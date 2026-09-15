@@ -1,0 +1,76 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/LoginScreen.gd" id="1_login"]
+
+[node name="MainScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_login")
+
+[node name="LoginPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -140.0
+offset_right = 160.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LoginPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="LoginPanel/VBoxContainer"]
+layout_mode = 2
+text = "Green Tycoon"
+horizontal_alignment = 1
+
+[node name="email_input" type="LineEdit" parent="LoginPanel/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "E-Mail"
+
+[node name="password_input" type="LineEdit" parent="LoginPanel/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Passwort"
+secret = true
+
+[node name="city_input" type="LineEdit" parent="LoginPanel/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "Stadtname (nur bei Registrierung)"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="LoginPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="login_button" type="Button" parent="LoginPanel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Login"
+
+[node name="signup_button" type="Button" parent="LoginPanel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Registrieren"
+
+[node name="status_label" type="Label" parent="LoginPanel/VBoxContainer"]
+layout_mode = 2
+text = ""
+autowrap_mode = 2
