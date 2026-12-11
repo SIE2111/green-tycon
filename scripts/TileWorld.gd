@@ -18,7 +18,7 @@ const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
-const TEXTUR_GROESSE := {"strasse": 2.2, "platz": 3.5}
+const TEXTUR_GROESSE := {"strasse": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
 const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
@@ -60,11 +60,14 @@ const LANDSCHAFT := [
 	# Brunnen-Platz
 	["brunnen", Vector2i(3, 10), 2],
 	# Park in der Suedstadt
-	["baum_laub", Vector2i(5, 12), 1], ["baum_laub", Vector2i(4, 13), 1], ["baum_nadel", Vector2i(6, 13), 1], ["baum_laub", Vector2i(5, 14), 1],
+	["baum_laub", Vector2i(4, 12), 1], ["baum_laub", Vector2i(6, 14), 1],
+	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
+	["baum_laub", Vector2i(7, 10), 1], ["baum_laub", Vector2i(8, 10), 1], ["baum_laub", Vector2i(9, 10), 1], ["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(11, 10), 1],
+	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(14, 10), 1], ["baum_laub", Vector2i(14, 12), 1],
 	# Park am Ostufer (zwischen Universitaet und Strasse)
 	["teich", Vector2i(16, 11), 2], ["baum_laub", Vector2i(15, 11), 1], ["baum_nadel", Vector2i(18, 12), 1], ["baum_laub", Vector2i(18, 11), 1], ["baum_laub", Vector2i(15, 12), 1],
 	# kleine Gruenflaechen
-	["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(19, 12), 1], ["baum_nadel", Vector2i(20, 12), 1],
+	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(19, 12), 1], ["baum_nadel", Vector2i(20, 12), 1],
 ]
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)

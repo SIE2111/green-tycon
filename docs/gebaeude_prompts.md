@@ -207,3 +207,7 @@ Speichern als `assets/landschaft_roh/<id>.png`.
 - Weißer Hintergrund ist Absicht: Den mache ich beim Einbau automatisch durchsichtig.
 - Wenn ein Bild „zu dunkel“ oder „zu bunt“ wird: am Ende ergänzen `same colors and brightness as the reference image`.
 - Rauch kommt nicht ins Bild hinein (den macht das Spiel selbst). Falls Gemini trotzdem Rauch malt: `no smoke` ergänzen.
+
+
+## E. Allee-Baeume (je 1x1, Landschaft, ohne Stil-Vorlage)
+baum_laub_2 (Linde, gross, rund), baum_ahorn (roter Herbst-Ahorn), baum_birke (weisse Rinde, hell), baum_kastanie (breit, mit Bluetenkerzen), baum_pappel (schlank, hoch). Prompt siehe Chat.
