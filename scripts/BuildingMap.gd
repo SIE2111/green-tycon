@@ -1161,8 +1161,8 @@ func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 			o["kachel"] = _welt.objekt_pos[o["id"]]
 			o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
 			_place_bau_img(o)
-		_welt.baue_landschaft()
 		_layout()
+	_welt.baue_landschaft()   # entfernt auch alles, was auf Strasse oder Wasser steht
 	_welt.speichern()
 
 func _plot_dict(id: String, nm: String, k: Vector2i, g: int) -> Dictionary:
@@ -1214,6 +1214,8 @@ func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 	_place_bau_img(o)
 	_layout()
 	_welt.speichern()
+	if StadtGenerator.zufahrt(_welt, k, int(o["groesse"]), String(StadtGenerator.EINGANG.get(o["id"], "xy"))) == 0:
+		_show_toast("Achtung: %s hat keine Zufahrt. Der Eingang (siehe Bild) braucht eine Straße davor." % String(o["name"]))
 
 func _obj_entferne(o: Dictionary) -> void:
 	var oid: String = o["id"]

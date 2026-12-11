@@ -160,6 +160,8 @@ func _lege_karte_an() -> void:
 		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
 	for x in range(-RAND, 15):
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (mit zweiter Bruecke)
+	for x in range(-RAND, 12):
+		strassen[Vector2i(x, 16)] = true    # Suedstrasse (Zufahrt fuer die Suedstadt)
 	_platz_stempel()
 	for x in range(14, N + RAND):
 		strassen[Vector2i(x, 13)] = true
@@ -209,6 +211,11 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 	if geaendert:
 		queue_redraw()
+		if werkzeug == "strasse" or werkzeug == "wasser":
+			var i := land_index_bei(k)
+			if i >= 0:
+				land.remove_at(i)
+				baue_landschaft()
 	return geaendert
 
 func speichern() -> void:
@@ -614,7 +621,22 @@ func entferne_knoten(oid: String) -> void:
 		n.queue_free()
 	_knoten.erase(oid)
 
+# Regel: nichts Gepflanztes auf Strassen oder Wasser
+func land_bereinigen() -> void:
+	for i in range(land.size() - 1, -1, -1):
+		var a: Vector2i = land[i][1]
+		var g: int = int(land[i][2])
+		var weg := false
+		for x in g:
+			for y in g:
+				var t := a + Vector2i(x, y)
+				if strassen.has(t) or boden.get(t, "gras") == "wasser":
+					weg = true
+		if weg:
+			land.remove_at(i)
+
 func baue_landschaft() -> void:
+	land_bereinigen()
 	for n in _land_knoten:
 		if is_instance_valid(n):
 			n.queue_free()

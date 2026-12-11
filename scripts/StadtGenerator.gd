@@ -17,6 +17,12 @@ const ZONEN := {
 	"plot_coal_yard": Rect2i(15, 0, 5, 20), "plot_empty_field": Rect2i(15, 11, 5, 9), "bauplatz_ost": Rect2i(15, 11, 5, 9),
 	"bauplatz_fluss": Rect2i(7, 10, 5, 10), "bauplatz_sued": Rect2i(0, 12, 12, 8),
 }
+# Eingangsseite im Bild: "y" = untere linke Kante, "x" = untere rechte Kante, "xy" = beide (Ecke/offen)
+const EINGANG := {
+	"dom": "y", "rathaus": "y", "fabrik": "y", "kraftwerk": "x", "uni": "xy", "gewerbe": "y",
+	"altstadt_w": "xy", "altstadt_r": "xy", "werkzeugladen": "xy", "altstadt_l": "x",
+	"plot_old_quarry": "alle", "plot_coal_yard": "alle", "plot_empty_field": "alle", "bauplatz_nord": "alle", "bauplatz_fluss": "alle", "bauplatz_ost": "alle", "bauplatz_sued": "alle",
+}
 const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r"]
 
 static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberGenerator) -> Dictionary:
@@ -69,6 +75,23 @@ static func _frei(welt, belegt: Dictionary, k: Vector2i, g: int) -> bool:
 static func _ist_weg(welt, t: Vector2i) -> bool:
 	return welt.strassen.has(t) or welt.boden.get(t, "gras") == "platz"
 
+# Liegt vor einer Eingangsseite eine Strasse oder der Platz? Rueckgabe: Anzahl Zufahrts-Kacheln
+static func zufahrt(welt, k: Vector2i, g: int, seiten: String) -> int:
+	var n := 0
+	if seiten == "alle":
+		seiten = "xy"
+		for i in g:
+			if _ist_weg(welt, k + Vector2i(-1, i)):
+				n += 1
+			if _ist_weg(welt, k + Vector2i(i, -1)):
+				n += 1
+	for i in g:
+		if seiten.contains("y") and _ist_weg(welt, k + Vector2i(i, g)):
+			n += 1
+		if seiten.contains("x") and _ist_weg(welt, k + Vector2i(g, i)):
+			n += 1
+	return n
+
 # Wie gut liegt eine Flaeche? Strasse nebenan und Nachbarn sind gut (dichte Stadt)
 static func _wert(welt, belegt: Dictionary, k: Vector2i, g: int) -> float:
 	var w := 0.0
@@ -98,7 +121,10 @@ static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNum
 				var w := _wert(welt, belegt, k, g)
 				if w < 1.4:
 					continue    # muss an einer Strasse oder am Platz liegen
-				var note := w + rng.randf() * 3.0
+				var zu := zufahrt(welt, k, g, String(EINGANG.get(id, "xy")))
+				if durchgang < 2 and zu == 0:
+					continue    # Zufahrt muss dort sein, wo der Eingang im Bild zu sehen ist
+				var note := w + zu * 2.0 + rng.randf() * 3.0
 				if note > beste_note:
 					beste_note = note
 					bester = k
