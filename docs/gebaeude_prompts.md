@@ -68,6 +68,8 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 | brunnen | 1x1 | round stone fountain on a cobblestone square with benches and street lamps |
 | alte_fabrik | 3x3 | old red-brick factory hall with two tall brick chimneys, sawtooth roof, rails and crates in the yard |
 | kohlekraftwerk | 4x4 | coal power plant with two big cooling towers, a tall smokestack, coal heaps and a conveyor belt |
+| wohnblock_west | 3x3 | block of old brick tenement houses with steep roofs, shops on the ground floor, laundry on balconies |
+| wohnblock_ost | 3x3 | block of old narrow brick town houses with a small inner courtyard, chimneys, a corner pub with a sign |
 | altstadt | 2x2 | group of narrow old town houses with steep roofs and small chimneys around a little alley |
 | universitaet | 3x3 | historic university building around a courtyard, central tower with a small spire, trees in the yard |
 | gewerbehalle | 3x3 | large old industrial warehouse hall with loading docks, trucks and pallets |

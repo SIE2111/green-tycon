@@ -11,7 +11,7 @@ const MAX_LEVEL := 4
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
 	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
-	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "altstadt", "altstadt_r": "altstadt",
+	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
 }
 const YEAR_SECONDS := 120.0
