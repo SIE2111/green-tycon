@@ -537,6 +537,7 @@ func _build_lab_corner() -> void:
 	lab.anchor_right = 0.98
 	lab.anchor_top = 0.04
 	lab.anchor_bottom = 0.98
+	lab.offset_bottom = 110.0   # Werkbank steht auf dem Boden (reicht hinter das Textfeld)
 	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage_area.add_child(lab)
 
@@ -600,8 +601,8 @@ func _build_lab_corner() -> void:
 	if bench_tex != null:
 		var br := TextureRect.new()
 		br.texture = bench_tex
-		br.custom_minimum_size = Vector2(0, 170)
-		box.add_theme_constant_override("separation", -62)
+		br.custom_minimum_size = Vector2(0, 300)
+		box.add_theme_constant_override("separation", -110)
 		br.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		br.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		br.mouse_filter = Control.MOUSE_FILTER_IGNORE
