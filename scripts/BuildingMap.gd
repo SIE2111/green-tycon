@@ -649,12 +649,19 @@ var _plan_mode: bool = false
 var _plan_tool: String = "strasse"
 var _plan_box: VBoxContainer
 var _plan_tools: VBoxContainer
+var _plan_scroll: ScrollContainer
 var _plan_painting: bool = false
 var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
+	["bewegen", "✋ Verschieben"], ["weg", "🗑️ Entfernen"],
+	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
+	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
+	["plot_1", "🏗️ Bauplatz 1x1"], ["plot_2", "🏗️ Bauplatz 2x2"], ["plot_3", "🏗️ Bauplatz 3x3"], ["plot_4", "🏗️ Bauplatz 4x4"],
 ]
+const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_teich": 2, "neu_brunnen": 2}
+var _plan_grab: Dictionary = {}   # {"art": "obj"|"land", "id"/"i", "g", "off": Vector2i}
 const CARD_H := 150.0
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
@@ -827,24 +834,17 @@ func _ready() -> void:
 	_haze.color = Color(0.6, 0.58, 0.52, 0.0)
 	_area.add_child(_haze)
 
+	# Vom Spieler geplante Aenderungen anwenden (Karte planen)
+	for o in objs.duplicate():
+		if _welt.entfernt.has(o["id"]):
+			objs.erase(o)
+	for np in _welt.neue_plots:
+		objs.append(_plot_dict(String(np["id"]), String(np["name"]), np["kachel"], int(np["groesse"])))
 	for o in objs:
-		o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.flat = false
-		b.tooltip_text = String(o["name"])
-		var oid: String = o["id"]
-		b.pressed.connect(func(): _open(oid))
-		_area.add_child(b)
-		_buttons[oid] = b
-		# Markierung als Kreis/Ellipse um das Gebaeude
-		var ring := Control.new()
-		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ring.draw.connect(_draw_ring.bind(ring, oid))
-		_area.add_child(ring)
-		_rings[oid] = ring
-		b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw())
-		b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw())
+		if _welt.objekt_pos.has(o["id"]):
+			o["kachel0"] = o["kachel"]
+			o["kachel"] = _welt.objekt_pos[o["id"]]
+		_objekt_ui(o)
 
 	_build_max()
 	_build_popup()
@@ -1135,6 +1135,87 @@ func _set_zoom(z: float) -> void:
 	_zoom = nz
 	_layout()
 
+func _plot_dict(id: String, nm: String, k: Vector2i, g: int) -> Dictionary:
+	return {"id": id, "name": nm, "kachel": k, "groesse": g, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 1500.0 * g, "forsale": true, "hint": ""}
+
+# Klickflaeche und Markierungsring fuer ein Objekt anlegen
+func _objekt_ui(o: Dictionary) -> void:
+	o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.flat = false
+	b.tooltip_text = String(o["name"])
+	var oid: String = o["id"]
+	b.pressed.connect(func(): _open(oid))
+	_area.add_child(b)
+	_buttons[oid] = b
+	var ring := Control.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.draw.connect(_draw_ring.bind(ring, oid))
+	_area.add_child(ring)
+	_rings[oid] = ring
+	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true))
+	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false))
+
+func _obj_bei(k: Vector2i, ausser: String = "") -> Dictionary:
+	for o in objs:
+		if String(o["id"]) == ausser:
+			continue
+		var a: Vector2i = o["kachel"]
+		var g: int = int(o["groesse"])
+		if k.x >= a.x and k.y >= a.y and k.x < a.x + g and k.y < a.y + g:
+			return o
+	return {}
+
+# Passt eine g x g Flaeche an diese Stelle? (keine Gebaeude, Strasse oder Wasser)
+func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "") -> bool:
+	if not _welt.flaeche_frei(k, g):
+		return false
+	for x in g:
+		for y in g:
+			if not _obj_bei(k + Vector2i(x, y), ausser).is_empty():
+				return false
+	return true
+
+func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
+	o["kachel"] = k
+	_welt.objekt_pos[o["id"]] = k
+	o["rect"] = _welt.flaeche_rect(k, int(o["groesse"]))
+	_place_bau_img(o)
+	_layout()
+	_welt.speichern()
+
+func _obj_entferne(o: Dictionary) -> void:
+	var oid: String = o["id"]
+	objs.erase(o)
+	_buttons[oid].queue_free()
+	_buttons.erase(oid)
+	_rings[oid].queue_free()
+	_rings.erase(oid)
+	_welt.entferne_knoten(oid)
+	var idx := -1
+	for i in _welt.neue_plots.size():
+		if _welt.neue_plots[i]["id"] == oid:
+			idx = i
+	if idx >= 0:
+		_welt.neue_plots.remove_at(idx)
+	else:
+		_welt.entfernt.append(oid)
+	_welt.speichern()
+
+func _plot_neu(k: Vector2i, g: int) -> void:
+	var oid := "plot_neu_%d" % Time.get_ticks_msec()
+	var nm := "Neuer Bauplatz %dx%d" % [g, g]
+	_welt.neue_plots.append({"id": oid, "name": nm, "kachel": k, "groesse": g})
+	var o := _plot_dict(oid, nm, k, g)
+	objs.append(o)
+	_objekt_ui(o)
+	_place_bau_img(o)
+	_refresh_all()
+	_layout()
+	_set_plan_mode(true)
+	_welt.speichern()
+
 func _build_plan_ui() -> void:
 	_plan_box = VBoxContainer.new()
 	_plan_box.z_index = 55
@@ -1147,9 +1228,10 @@ func _build_plan_ui() -> void:
 	_plan_box.add_child(toggle)
 	_plan_tools = VBoxContainer.new()
 	_plan_tools.visible = false
+	_plan_tools.custom_minimum_size = Vector2(190, 0)
 	_plan_tools.add_theme_constant_override("separation", 3)
 	var hinweis := Label.new()
-	hinweis.text = "Linke Maustaste malen,\nrechte Taste = Karte schieben"
+	hinweis.text = "Linke Maustaste malen/setzen,\nVerschieben: Objekt anklicken\nund ziehen. Rechte Taste = Karte"
 	hinweis.add_theme_font_size_override("font_size", 12)
 	hinweis.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	hinweis.add_theme_constant_override("outline_size", 5)
@@ -1169,15 +1251,30 @@ func _build_plan_ui() -> void:
 	reset.text = "↩ Karte zurücksetzen"
 	reset.focus_mode = Control.FOCUS_NONE
 	reset.pressed.connect(func():
+		for o in objs.duplicate():
+			if String(o["id"]).begins_with("plot_neu_"):
+				_obj_entferne(o)
 		_welt.zuruecksetzen()
+		for o in objs:
+			if o.has("kachel0"):
+				o["kachel"] = o["kachel0"]
+				o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
+				_place_bau_img(o)
+		_layout()
 		_show_toast("Karte zurückgesetzt."))
 	_plan_tools.add_child(reset)
-	_plan_box.add_child(_plan_tools)
+	_plan_scroll = ScrollContainer.new()
+	_plan_scroll.visible = false
+	_plan_scroll.custom_minimum_size = Vector2(210, 330)
+	_plan_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_plan_scroll.add_child(_plan_tools)
+	_plan_tools.visible = true
+	_plan_box.add_child(_plan_scroll)
 	_area.add_child(_plan_box)
 
 func _set_plan_mode(an: bool) -> void:
 	_plan_mode = an
-	_plan_tools.visible = an
+	_plan_scroll.visible = an
 	_plan_painting = false
 	if an:
 		_close()
@@ -1200,6 +1297,76 @@ func _tile_belegt(k: Vector2i) -> bool:
 			return true
 	return false
 
+func _plan_objekt_werkzeug() -> bool:
+	return _plan_tool in ["bewegen", "weg"] or _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_")
+
+func _plan_press(k: Vector2i) -> void:
+	_plan_grab = {}
+	if _plan_tool == "bewegen":
+		var o := _obj_bei(k)
+		if not o.is_empty():
+			_plan_grab = {"art": "obj", "id": o["id"], "g": int(o["groesse"]), "off": k - (o["kachel"] as Vector2i)}
+			return
+		var i: int = _welt.land_index_bei(k)
+		if i >= 0:
+			_plan_grab = {"art": "land", "i": i, "g": int(_welt.land[i][2]), "off": k - (_welt.land[i][1] as Vector2i)}
+		else:
+			_show_toast("Hier ist nichts zum Verschieben.")
+	elif _plan_tool == "weg":
+		var o := _obj_bei(k)
+		if not o.is_empty():
+			if String(o["type"]) == "leer" and String(o["owner"]) != "player":
+				_obj_entferne(o)
+			else:
+				_show_toast("Nur leere Bauplätze lassen sich entfernen.")
+			return
+		var i: int = _welt.land_index_bei(k)
+		if i >= 0:
+			_welt.land_loesche(i)
+	elif _plan_tool.begins_with("neu_"):
+		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
+		if _plan_platz_frei(k, g):
+			_welt.land_neu(_plan_tool.substr(4), k, g)
+		else:
+			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
+	elif _plan_tool.begins_with("plot_"):
+		var g2: int = int(_plan_tool.substr(5))
+		if _plan_platz_frei(k, g2):
+			_plot_neu(k, g2)
+		else:
+			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
+
+func _plan_release(k: Vector2i) -> void:
+	if _plan_grab.is_empty():
+		return
+	var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
+	var g: int = int(_plan_grab["g"])
+	if _plan_grab["art"] == "obj":
+		var o := _find(String(_plan_grab["id"]))
+		if not o.is_empty():
+			if _plan_platz_frei(ziel, g, String(o["id"])):
+				_obj_verschiebe(o, ziel)
+			else:
+				_show_toast("Dort ist kein Platz.")
+	else:
+		var i: int = int(_plan_grab["i"])
+		if _plan_platz_frei(ziel, g):
+			_welt.land_verschiebe(i, ziel)
+		else:
+			_show_toast("Dort ist kein Platz.")
+	_plan_grab = {}
+
+func _plan_vorschau(k: Vector2i) -> void:
+	if not _plan_grab.is_empty():
+		var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
+		var ausser: String = String(_plan_grab["id"]) if _plan_grab["art"] == "obj" else ""
+		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser))
+	elif _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_"):
+		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1)) if _plan_tool.begins_with("neu_") else int(_plan_tool.substr(5))
+		_welt.markiere_flaeche(k, g, _plan_platz_frei(k, g))
+	else:
+		_welt.markiere(k)
+
 func _plan_paint(k: Vector2i) -> void:
 	if k == _plan_last:
 		return
@@ -1217,6 +1384,12 @@ func _plan_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if _plan_objekt_werkzeug():
+				if mb.pressed:
+					_plan_press(_plan_tile_at_mouse())
+				else:
+					_plan_release(_plan_tile_at_mouse())
+				return true
 			_plan_painting = mb.pressed
 			if mb.pressed:
 				_plan_last = Vector2i(-9999, -9999)
@@ -1230,7 +1403,7 @@ func _plan_input(event: InputEvent) -> bool:
 			return true
 	elif event is InputEventMouseMotion:
 		var k := _plan_tile_at_mouse()
-		_welt.markiere(k)
+		_plan_vorschau(k)
 		if _plan_painting:
 			_plan_paint(k)
 			return true

@@ -46,8 +46,13 @@ const SCHORNSTEINE := {
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 const LANDSCHAFT := [
 	# Aussen: Wald, Berge, Doerfer, Teich
-	["wald", Vector2i(-3, 1), 2], ["wald", Vector2i(-3, 8), 2], ["wald", Vector2i(-2, 4), 2], ["wald", Vector2i(2, -1), 2],
-	["wald", Vector2i(6, -1), 2], ["wald", Vector2i(-3, 13), 2], ["wald", Vector2i(10, -2), 2],
+	["baum_laub", Vector2i(-3, 1), 1], ["baum_nadel", Vector2i(-2, 1), 1], ["baum_nadel", Vector2i(-3, 2), 1], ["baum_laub", Vector2i(-2, 2), 1],
+	["baum_laub", Vector2i(-3, 8), 1], ["baum_nadel", Vector2i(-2, 8), 1], ["baum_nadel", Vector2i(-3, 9), 1], ["baum_laub", Vector2i(-2, 9), 1],
+	["baum_laub", Vector2i(-2, 4), 1], ["baum_nadel", Vector2i(-1, 4), 1], ["baum_nadel", Vector2i(-2, 5), 1], ["baum_laub", Vector2i(-1, 5), 1],
+	["baum_laub", Vector2i(2, -1), 1], ["baum_nadel", Vector2i(3, -1), 1], ["baum_nadel", Vector2i(2, 0), 1], ["baum_laub", Vector2i(3, 0), 1],
+	["baum_laub", Vector2i(6, -1), 1], ["baum_nadel", Vector2i(7, -1), 1], ["baum_nadel", Vector2i(6, 0), 1], ["baum_laub", Vector2i(7, 0), 1],
+	["baum_laub", Vector2i(-3, 13), 1], ["baum_nadel", Vector2i(-2, 13), 1], ["baum_nadel", Vector2i(-3, 14), 1], ["baum_laub", Vector2i(-2, 14), 1],
+	["baum_laub", Vector2i(10, -2), 1], ["baum_nadel", Vector2i(11, -2), 1], ["baum_nadel", Vector2i(10, -1), 1], ["baum_laub", Vector2i(11, -1), 1],
 	["baum_nadel", Vector2i(0, 17), 1], ["baum_laub", Vector2i(12, -3), 1], ["baum_laub", Vector2i(3, 19), 1],
 	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus", Vector2i(19, 21), 1], ["dorf_haus", Vector2i(20, 19), 1],
@@ -75,6 +80,11 @@ var strassen: Dictionary = {}  # Vector2i -> true
 var rauch_nodes: Array = []
 
 var _texturen: Dictionary = {}
+var land: Array = []             # bearbeitbare Landschaft: [id, Vector2i, groesse]
+var _land_knoten: Array = []
+var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
+var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
+var entfernt: Array = []         # ids entfernter Bauplaetze
 # Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
 const BRUECKEN := [Vector2(12, 5.5), Vector2(12, 10.5)]
 const BRUECKE_PFAD := "res://assets/landschaft/bruecke.png"
@@ -119,8 +129,10 @@ func _init() -> void:
 	_ebene.y_sort_enabled = true
 	add_child(_ebene)
 	_baue_dunst()
-	for l in LANDSCHAFT:
-		_zeige_landschaft(l[0], l[1], l[2])
+	if land.is_empty():
+		for l in LANDSCHAFT:
+			land.append([l[0], l[1], l[2]])
+	baue_landschaft()
 	if ResourceLoader.exists(BRUECKE_PFAD):
 		for b in BRUECKEN:
 			var spr := _sprite(load(BRUECKE_PFAD), 2)
@@ -199,7 +211,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "boden": boden, "strassen": strassen})
+		f.store_var({"v": 1, "stempel": 1, "boden": boden, "strassen": strassen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -213,6 +225,11 @@ func laden() -> void:
 	if d is Dictionary and int(d.get("v", 0)) == 1 and d.get("boden") is Dictionary and d.get("strassen") is Dictionary:
 		boden = d["boden"]
 		strassen = d["strassen"]
+		if d.get("land") is Array:
+			land = d["land"]
+		objekt_pos = d.get("objekt_pos", {})
+		neue_plots = d.get("neue_plots", [])
+		entfernt = d.get("entfernt", [])
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
 
@@ -222,6 +239,14 @@ func zuruecksetzen() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(KARTE_SPEICHER))
 	boden.clear()
 	strassen.clear()
+	land.clear()
+	objekt_pos.clear()
+	neue_plots.clear()
+	entfernt.clear()
+	for l in LANDSCHAFT:
+		land.append([l[0], l[1], l[2]])
+	if _ebene != null:
+		baue_landschaft()
 	_lege_karte_an()
 	queue_redraw()
 
@@ -361,7 +386,7 @@ func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 # art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
 # rauch: Staerke 0..1 fuer Schornsteine (nur wenn das Gebaeude Schadstoffe ausstoesst)
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0) -> void:
-	var sig := "%s|%d|%s|%s|%.2f|%s" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0]
+	var sig := "%s|%d|%s|%s|%.2f|%s|%s" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0, kachel]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
 		return # nichts geaendert
@@ -575,7 +600,67 @@ func _als_baum(n: Node) -> void:
 	for c in n.get_children():
 		_als_baum(c)
 
-func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> void:
+# Bild eines entfernten Objekts loeschen
+func entferne_knoten(oid: String) -> void:
+	var n = _knoten.get(oid)
+	if n != null:
+		for sm in n.get_meta("rauch", []):
+			rauch_nodes.erase(sm)
+			if is_instance_valid(sm):
+				sm.queue_free()
+		n.queue_free()
+	_knoten.erase(oid)
+
+func baue_landschaft() -> void:
+	for n in _land_knoten:
+		if is_instance_valid(n):
+			n.queue_free()
+	_land_knoten.clear()
+	for l in land:
+		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
+
+# Index des Landschaftsobjekts auf dieser Kachel (-1 = keins)
+func land_index_bei(k: Vector2i) -> int:
+	for i in range(land.size() - 1, -1, -1):
+		var a: Vector2i = land[i][1]
+		var g: int = int(land[i][2])
+		if k.x >= a.x and k.y >= a.y and k.x < a.x + g and k.y < a.y + g:
+			return i
+	return -1
+
+func land_verschiebe(i: int, k: Vector2i) -> void:
+	land[i][1] = k
+	baue_landschaft()
+	speichern()
+
+func land_loesche(i: int) -> void:
+	land.remove_at(i)
+	baue_landschaft()
+	speichern()
+
+func land_neu(id: String, k: Vector2i, g: int) -> void:
+	land.append([id, k, g])
+	baue_landschaft()
+	speichern()
+
+# Ist die Flaeche frei von Strasse und Wasser?
+func flaeche_frei(k: Vector2i, g: int) -> bool:
+	for x in g:
+		for y in g:
+			var t := k + Vector2i(x, y)
+			if strassen.has(t) or boden.get(t, "gras") == "wasser":
+				return false
+	return true
+
+# Gelber Rahmen ueber mehrere Kacheln (Planungsmodus)
+func markiere_flaeche(k: Vector2i, g: int, ok: bool = true) -> void:
+	if _marker == null:
+		return
+	_marker.visible = true
+	_marker.color = Color(1, 1, 0.3, 0.45) if ok else Color(1, 0.3, 0.3, 0.5)
+	_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2(g, g))
+
+func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	var pfad: String = LANDSCHAFT_PFAD % id
 	var knoten: Node2D
 	if ResourceLoader.exists(pfad):
@@ -586,6 +671,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> void:
 	if id.begins_with("baum") or id == "wald":
 		_als_baum(knoten)
 	_ebene.add_child(knoten)
+	return knoten
 
 const KLOTZ_FARBE := {
 	"industrie": Color(0.62, 0.38, 0.30), "wohn": Color(0.78, 0.66, 0.52), "denkmal": Color(0.66, 0.64, 0.60),
@@ -622,24 +708,59 @@ func _klotz(groesse: int, art: String, name_text: String) -> Node2D:
 
 # Freier Bauplatz: Erdflaeche mit Schild
 func _bauplatz(groesse: int, name_text: String) -> Node2D:
+	# Nur leicht angedeutet: zarte Flaeche mit Rand. Das Verkaufsschild erscheint beim Darueberfahren.
 	var n := Node2D.new()
 	var g := float(groesse)
-	var b := g * KACHEL_B / 2.0 * 0.86
-	var h := g * KACHEL_H / 2.0 * 0.86
+	var b := g * KACHEL_B / 2.0
+	var h := g * KACHEL_H / 2.0
 	var mitte := Vector2(0, -g * KACHEL_H / 2.0)
-	_poly(n, [mitte + Vector2(-b, 0), mitte + Vector2(0, h), mitte + Vector2(b, 0), mitte + Vector2(0, -h)], BODEN_FARBE["erde"])
-	_poly(n, [mitte + Vector2(-4, 0), mitte + Vector2(4, 0), mitte + Vector2(4, -50), mitte + Vector2(-4, -50)], Color(0.4, 0.3, 0.2))
-	_poly(n, [mitte + Vector2(-34, -78), mitte + Vector2(34, -78), mitte + Vector2(34, -46), mitte + Vector2(-34, -46)], Color(0.92, 0.88, 0.75))
+	var pkt := [mitte + Vector2(-b, 0), mitte + Vector2(0, h), mitte + Vector2(b, 0), mitte + Vector2(0, -h)]
+	var flaeche := Polygon2D.new()
+	flaeche.polygon = PackedVector2Array(pkt)
+	flaeche.color = Color(0.55, 0.42, 0.28, 0.14)
+	n.add_child(flaeche)
+	var rand := Line2D.new()
+	rand.points = PackedVector2Array(pkt + [pkt[0]])
+	rand.width = 2.0
+	rand.default_color = Color(0.95, 0.9, 0.7, 0.35)
+	n.add_child(rand)
+	var schild := Node2D.new()
+	schild.modulate = Color(1, 1, 1, 0)
+	schild.position = mitte
+	n.add_child(schild)
+	n.set_meta("schild", schild)
+	_poly(schild, [Vector2(-3, 0), Vector2(3, 0), Vector2(3, -56), Vector2(-3, -56)], Color(0.36, 0.25, 0.15))
+	_poly(schild, [Vector2(-62, -112), Vector2(62, -112), Vector2(62, -54), Vector2(-62, -54)], Color(0.3, 0.2, 0.12))
+	_poly(schild, [Vector2(-58, -108), Vector2(58, -108), Vector2(58, -58), Vector2(-58, -58)], Color(0.95, 0.9, 0.74))
+	_poly(schild, [Vector2(-58, -108), Vector2(58, -108), Vector2(58, -90), Vector2(-58, -90)], Color(0.75, 0.2, 0.15))
+	var kopf := Label.new()
+	kopf.text = "ZU VERKAUFEN"
+	kopf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kopf.add_theme_font_size_override("font_size", 12)
+	kopf.add_theme_color_override("font_color", Color(1, 1, 1))
+	kopf.size = Vector2(116, 18)
+	kopf.position = Vector2(-58, -109)
+	schild.add_child(kopf)
 	var l := Label.new()
 	l.text = name_text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	l.add_theme_constant_override("outline_size", 6)
-	l.size = Vector2(240, 30)
-	l.position = mitte + Vector2(-120, -112)
-	n.add_child(l)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", Color(0.25, 0.15, 0.08))
+	l.size = Vector2(112, 34)
+	l.position = Vector2(-56, -90)
+	schild.add_child(l)
 	return n
+
+# Verkaufsschild eines Bauplatzes ein-/ausblenden (Maus darueber)
+func plot_hover(oid: String, an: bool) -> void:
+	var kn = _knoten.get(oid)
+	if kn == null or not kn.has_meta("schild"):
+		return
+	var sc: Node2D = kn.get_meta("schild")
+	var tw := create_tween()
+	tw.tween_property(sc, "modulate:a", 1.0 if an else 0.0, 0.15)
 
 func _poly(n: Node2D, punkte: Array, farbe: Color) -> void:
 	var p := Polygon2D.new()
