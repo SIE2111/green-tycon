@@ -24,6 +24,7 @@ MAX_BREITE = 768  # Zielbreite nach dem Zuschneiden (reicht fuer das Spiel)
 
 HELL = 232      # ab dieser Helligkeit zaehlt ein Pixel als Hintergrund
 WEICH = 200     # zwischen WEICH und HELL: halb durchsichtiger Rand
+MIN_LOCH = 1500 # eingeschlossene reinweisse Flaechen ab dieser Pixelzahl werden entfernt
 
 
 def freistellen(pfad: Path) -> Image.Image:
@@ -54,6 +55,27 @@ def freistellen(pfad: Path) -> Image.Image:
             if 0 <= ny < h and 0 <= nx < w and not weg[ny, nx] and rand[ny, nx]:
                 weg[ny, nx] = True
                 q.append((ny, nx))
+
+    # Eingeschlossene weisse Flaechen (z. B. Hintergrund hinter einem Geruest):
+    # nur wenn sie gross und fast reinweiss sind, sonst gehoeren sie zum Gebaeude.
+    rein = (hell >= 242) & (bunt < 12) & ~weg
+    besucht = np.zeros((h, w), dtype=bool)
+    for sy, sx in zip(*np.nonzero(rein)):
+        if besucht[sy, sx]:
+            continue
+        gruppe = [(sy, sx)]
+        besucht[sy, sx] = True
+        i = 0
+        while i < len(gruppe):
+            y, x = gruppe[i]
+            i += 1
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and rein[ny, nx] and not besucht[ny, nx]:
+                    besucht[ny, nx] = True
+                    gruppe.append((ny, nx))
+        if len(gruppe) >= MIN_LOCH:
+            ys, xs = zip(*gruppe)
+            weg[list(ys), list(xs)] = True
 
     alpha = np.full((h, w), 255, dtype=np.int16)
     alpha[weg & hinter] = 0
