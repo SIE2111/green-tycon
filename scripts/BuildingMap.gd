@@ -3183,6 +3183,6 @@ func _on_co2_changed(new_co2: float) -> void:
 	_rauch_staerke = k
 	_welt.setze_luft(k)
 	if _haze != null:
-		_haze.color.a = 0.15 * k
+		_haze.color.a = 0.0 # kein Schleier mehr, Smog sind jetzt einzelne Wolken
 	for s in _welt.rauch_nodes:
 		s.intensity = k * float(s.get_meta("faktor", 1.0))

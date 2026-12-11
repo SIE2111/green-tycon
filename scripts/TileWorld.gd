@@ -499,38 +499,52 @@ func _deko(id: String, g: float) -> Node2D:
 			n.add_child(p)
 	return n
 
-# Smog in der Luft: grosse weiche graue Wolken, die langsam ueber die Stadt ziehen
+# Smog: einzelne dichte Wolken (kein Schleier), die langsam ueber die Stadt ziehen
+func _wolken_textur() -> ImageTexture:
+	var b := 128
+	var h := 80
+	var img := Image.create(b, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	# mehrere runde Beulen uebereinander = Blumenkohl-Form einer Wolke
+	var beulen: Array = []
+	for n in 9:
+		var t := float(n) / 8.0
+		beulen.append([lerpf(0.2, 0.8, t) * b, h * (0.62 - sin(t * PI) * 0.22 + rng.randf_range(-0.04, 0.04)), rng.randf_range(0.14, 0.2) * b + sin(t * PI) * 0.08 * b])
+	for y in h:
+		for x in b:
+			var d := 0.0
+			for bl in beulen:
+				var dist: float = Vector2(x - float(bl[0]), (y - float(bl[1])) * 1.15).length() / float(bl[2])
+				d = maxf(d, 1.0 - dist)
+			var a := clampf(d * 3.2, 0.0, 1.0)
+			a *= clampf((h - y) / 10.0, 0.0, 1.0) # unten flach auslaufen
+			# oben heller, unten dunkler/grauer
+			var hell := lerpf(0.78, 0.45, float(y) / h)
+			img.set_pixel(x, y, Color(hell, hell * 0.97, hell * 0.88, a))
+	return ImageTexture.create_from_image(img)
+
 func _baue_dunst() -> void:
 	_dunst = CPUParticles2D.new()
-	var weich := Gradient.new()
-	weich.offsets = PackedFloat32Array([0.0, 1.0])
-	weich.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-	var tex := GradientTexture2D.new()
-	tex.gradient = weich
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	tex.width = 64
-	tex.height = 64
-	_dunst.texture = tex
+	_dunst.texture = _wolken_textur()
 	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
-	ramp.colors = PackedColorArray([Color(0.58, 0.56, 0.5, 0.0), Color(0.58, 0.56, 0.5, 0.2), Color(0.58, 0.56, 0.5, 0.2), Color(0.58, 0.56, 0.5, 0.0)])
+	ramp.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
+	ramp.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.0)])
 	_dunst.color_ramp = ramp
 	var w := welt_groesse()
 	_dunst.position = w / 2.0
 	_dunst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	_dunst.emission_rect_extents = w / 2.0
 	_dunst.local_coords = false
-	_dunst.lifetime = 16.0
-	_dunst.preprocess = 16.0
-	_dunst.direction = Vector2(1, -0.15)
-	_dunst.spread = 25.0
-	_dunst.initial_velocity_min = 8.0
-	_dunst.initial_velocity_max = 20.0
+	_dunst.lifetime = 40.0
+	_dunst.preprocess = 40.0
+	_dunst.direction = Vector2(1, 0.1)
+	_dunst.spread = 8.0
+	_dunst.initial_velocity_min = 6.0
+	_dunst.initial_velocity_max = 14.0
 	_dunst.gravity = Vector2.ZERO
-	_dunst.scale_amount_min = 7.0
-	_dunst.scale_amount_max = 12.0
+	_dunst.scale_amount_min = 2.6
+	_dunst.scale_amount_max = 4.4
 	_dunst.z_index = 20
 	_dunst.emitting = false
 	add_child(_dunst)
@@ -549,7 +563,7 @@ func setze_luft(k: float) -> void:
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
 		_dunst.emitting = stufe > 0
-		_dunst.amount = maxi(1, stufe * 5)
+		_dunst.amount = maxi(1, stufe * 2)
 
 # Baum-Material auf einen Knoten und alle Kinder anwenden
 func _als_baum(n: Node) -> void:
