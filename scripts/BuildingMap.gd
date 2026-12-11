@@ -5,6 +5,7 @@ extends CanvasLayer
 # Jedes Gebaeude hat eine Kachel-Position (kachel = linke obere Kachel) und eine Groesse (1 bis 4).
 # "rect" wird beim Start aus der Kachel-Position berechnet (Welt-Pixel).
 
+const KIHelferScript = preload("res://scripts/KIHelfer.gd")
 const StadtGenerator = preload("res://scripts/StadtGenerator.gd")
 const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const MAX_LEVEL := 4
@@ -677,6 +678,8 @@ const QUESTS := [
 var _quest_i: int = 0
 var _quest_drawn: bool = false # Auftragskarte muss gezogen werden
 var _draw_btn: Button
+var _ki: Control
+var _ki_smog_gemeldet := false
 var _quest_label: Label
 var _arrow: Label
 var _arrow_off: float = 0.0
@@ -804,6 +807,7 @@ func setup(dashboard) -> void:
 		dash.update_dashboard_ui()
 	if loaded:
 		call_deferred("_after_load")
+	call_deferred("_ki_start")
 	var st := Timer.new()
 	st.wait_time = 5.0
 	st.autostart = true
@@ -856,6 +860,9 @@ func _ready() -> void:
 	_build_max()
 	_build_popup()
 	_build_hand()
+	_ki = KIHelferScript.new()
+	_area.add_child(_ki)
+	_ki.kontext_cb = _ki_kontext
 	_build_quest_ui()
 	_build_hud()
 	get_viewport().size_changed.connect(_layout)
@@ -1165,6 +1172,29 @@ func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 		_layout()
 	_welt.baue_landschaft()   # entfernt auch alles, was auf Strasse oder Wasser steht
 	_welt.speichern()
+
+func _ki_start() -> void:
+	if _ki != null:
+		_ki.sage("start")
+		_ki.call_deferred("sage", "auftrag_neu")
+
+func _ki_kontext() -> Dictionary:
+	var fehlt: Array = []
+	var q: Dictionary = QUESTS[mini(_quest_i, QUESTS.size() - 1)]
+	var c: Dictionary = {
+		"year": _year(), "era": TimelineManager.current_era_name,
+		"co2": int(dash.current_co2) if dash != null else 0, "co2_ziel": int(_plan_target()) if dash != null else 0,
+		"kapital": int(dash.player_capital) if dash != null else 0, "einwohner": int(population),
+		"labor_stufe": lab_level, "werkzeug": tools, "skills": skills, "erfindungen_fertig": researched,
+		"freie_stunden": int(_free_hours()),
+		"auftrag": {"nr": _quest_i + 1, "von": QUESTS.size(), "text": String(q["text"])},
+		"auftrag_fehlt": fehlt, "ort": "stadt",
+	}
+	if not _pending.is_empty():
+		c["erfindung_laeuft"] = String(PRODUCTS[String(_pending[0])][0])
+	if not _current.is_empty():
+		c["ausgewaehlt"] = {"id": _current["id"], "name": _current["name"], "typ": _current["type"], "preis": int(_current["price"])}
+	return c
 
 func _plot_dict(id: String, nm: String, k: Vector2i, g: int) -> Dictionary:
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 1500.0 * g, "forsale": true, "hint": ""}
@@ -1482,6 +1512,8 @@ func _touch_input(event: InputEvent) -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if _ki != null and (event is InputEventMouseButton or event is InputEventKey):
+		_ki.aktiv()
 	if _touch_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
@@ -1715,6 +1747,8 @@ func _advance_days(days: float) -> String:
 				_inv_left.erase(pid)
 				researched.append(pid)
 				msg += "Erfindung fertig: %s! " % PRODUCTS[pid][0]
+				if _ki != null:
+					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
 			else:
 				_inv_left[pid] = rest
 				break
@@ -1820,6 +1854,10 @@ func _next_year() -> void:
 	var done_txt: String = _advance_days(maxf(0.0, DAYS_PER_YEAR - _days_done))
 	_days_done = 0.0
 	TimelineManager.advance_time(1)
+	if _ki != null:
+		_ki.sage("jahr_neu", {"jahr": _year()})
+		if dash != null and float(dash.player_capital) < 500.0:
+			_ki.sage("geld_knapp")
 	var pop_change: int = _update_population()
 	var built_txt: String = _advance_construction()
 	_produce()
@@ -1933,6 +1971,9 @@ func _place_quest() -> void:
 	if _quest_label == null:
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if _ki != null:
+		_ki.set_meta("unten_frei", _hand_height())
+		_ki.platziere(_hand_height())
 	var w: float = minf(vp.x - 40.0, 780.0)
 	_quest_label.custom_minimum_size = Vector2(w, 0)
 	_quest_label.size = Vector2(w, 0)
@@ -1982,6 +2023,8 @@ func _check_quests() -> String:
 	while _quest_i < QUESTS.size() - 1 and _quest_done(_quest_i):
 		var rw: float = float(QUESTS[_quest_i]["reward"])
 		msg += "Auftrag erfüllt!"
+		if _ki != null:
+			_ki.sage("auftrag_fertig", {"nr": _quest_i + 1})
 		if rw > 0.0 and dash != null:
 			dash.player_capital += rw
 			dash.update_dashboard_ui()
@@ -1989,6 +2032,8 @@ func _check_quests() -> String:
 		msg += " "
 		_quest_i += 1
 		_quest_drawn = false
+		if _ki != null:
+			_ki.call_deferred("sage", "auftrag_neu")
 	_update_quest_ui()
 	return msg.strip_edges()
 
@@ -3354,6 +3399,8 @@ func _do_extend() -> void:
 		_current["emission"] = maxf(0.0, e - maxf(5.0, e * 0.1))
 		cut = e - float(_current["emission"])
 	_cut_co2(cut)
+	if _ki != null:
+		_ki.sage("modernisiert", {"gebaeude": String(_current["name"]), "n": int(_current["level"])})
 	_show_popup("Erweitert! Mit besseren Filtern sinkt der CO2-Ausstoss.")
 
 func _do_convert() -> void:
@@ -3418,6 +3465,8 @@ func _advance_construction() -> String:
 			_cut_co2(float(d[2]))
 			_sync_property(o)
 			txt += "%s ist fertig gebaut! CO2 -%d t.\n" % [d[0], int(d[2])]
+			if _ki != null:
+				_ki.sage("gebaut", {"gebaeude": d[0]})
 	if txt != "":
 		_refresh_all()
 	return txt.strip_edges()
@@ -3426,6 +3475,12 @@ func _on_co2_changed(new_co2: float) -> void:
 	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
 	_rauch_staerke = k
 	_welt.setze_luft(k)
+	if _ki != null:
+		if k >= 0.9 and not _ki_smog_gemeldet:
+			_ki_smog_gemeldet = true
+			_ki.sage("smog_hoch")
+		elif k < 0.8:
+			_ki_smog_gemeldet = false
 	if _haze != null:
 		_haze.color.a = 0.0 # kein Schleier mehr, Smog sind jetzt einzelne Wolken
 	for s in _welt.rauch_nodes:
