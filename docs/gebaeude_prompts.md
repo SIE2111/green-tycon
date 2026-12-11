@@ -64,6 +64,9 @@ Für die 2040-Version: `clean, renovated, green roofs, solar panels, trees, brig
 | kohlekraftwerk | 4x4 | coal power plant with two big cooling towers, a tall smokestack, coal heaps and a conveyor belt |
 | altstadt | 2x2 | group of narrow old town houses with steep roofs and small chimneys around a little alley |
 | universitaet | 3x3 | historic university building around a courtyard, central tower with a small spire, trees in the yard |
+| gewerbehalle | 3x3 | large old industrial warehouse hall with loading docks, trucks and pallets |
+| studentenbude | 1x1 | narrow old town house with a small attic flat, bicycle at the door (home of the student Max) |
+| laden | 1x1 | small old tool shop with a shop window full of tools and a sign above the door |
 | tycoon_buero | 2x2 | pompous dark office villa of a coal baron, black iron fence, golden details, expensive black car in front |
 
 ---

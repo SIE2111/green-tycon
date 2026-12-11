@@ -1,13 +1,19 @@
 extends CanvasLayer
-# Smogville 1980: das Stadtbild mit anklickbaren Gebaeuden und freien Flaechen.
-# Klick auf ein Gebaeude oeffnet ein Fenster mit: Kaufen, Erweitern, Umbauen,
+# Smogville: die Kachel-Welt (TileWorld.gd) mit anklickbaren Gebaeuden und freien Bauplaetzen.
+# Klick auf ein Gebaeude oeffnet ein Fenster mit: Kaufen, Modernisieren, Umbauen,
 # Abreissen, Neubauen (je nachdem, was gerade moeglich ist).
-# Die Rechtecke (rect) sind Pixel im Bild (1024 x 1024) und lassen sich leicht anpassen.
+# Jedes Gebaeude hat eine Kachel-Position (kachel = linke obere Kachel) und eine Groesse (1 bis 4).
+# "rect" wird beim Start aus der Kachel-Position berechnet (Welt-Pixel).
 
-const IMG_PATH := "res://assets/smogville_1980.jpg"
-const IMG_SIZE := 1024.0
-const SMOKE_SCENE := "res://scenes/Smoke.tscn"
-const MAX_LEVEL := 3
+const TileWorldScript = preload("res://scripts/TileWorld.gd")
+const MAX_LEVEL := 4
+# Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
+# Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
+const BILD := {
+	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
+	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "altstadt", "altstadt_r": "altstadt",
+	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
+}
 const YEAR_SECONDS := 120.0
 const END_YEAR := 2040
 const START_POP := 5000.0
@@ -573,23 +579,27 @@ func _req_chips(pid: String) -> String:
 
 # owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
 var objs: Array = [
-	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "rect": Rect2(405, 472, 82, 98), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
-	{"id": "dom", "name": "Dom", "rect": Rect2(80, 215, 230, 275), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
-	{"id": "rathaus", "name": "Rathaus", "rect": Rect2(235, 370, 175, 280), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
-	{"id": "fabrik", "name": "Alte Fabrik", "rect": Rect2(400, 195, 370, 200), "owner": "korf", "type": "industrie", "level": 1, "emission": 150.0, "price": 9000.0, "forsale": true, "hint": ""},
-	{"id": "kraftwerk", "name": "Kohlekraftwerk", "rect": Rect2(590, 115, 300, 175), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "uni", "name": "Universitaet", "rect": Rect2(725, 320, 290, 160), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 7000.0, "forsale": true, "hint": ""},
-	{"id": "gewerbe", "name": "Gewerbehalle", "rect": Rect2(485, 490, 265, 200), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 6000.0, "forsale": true, "hint": ""},
-	{"id": "altstadt_w", "name": "Altstadt West", "rect": Rect2(0, 590, 400, 430), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 4000.0, "forsale": true, "hint": ""},
-	{"id": "altstadt_r", "name": "Altstadt Ost", "rect": Rect2(470, 700, 460, 300), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 5000.0, "forsale": true, "hint": ""},
-	{"id": "altstadt_l", "name": "Max' Studentenbude", "rect": Rect2(8, 652, 130, 165), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
-	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "rect": Rect2(0, 120, 190, 110), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 5000.0, "forsale": true, "hint": ""},
-	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "rect": Rect2(880, 250, 144, 70), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "rect": Rect2(895, 648, 125, 82), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": ""},
+	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(6, 12), "groesse": 1, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
+	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
+	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(4, 8), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
+	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 2), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 150.0, "price": 9000.0, "forsale": true, "hint": ""},
+	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 1), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 15000.0, "forsale": true, "hint": ""},
+	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(15, 8), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 7000.0, "forsale": true, "hint": ""},
+	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 6000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(1, 12), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 4000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_r", "name": "Altstadt Ost", "kachel": Vector2i(8, 14), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 5000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 13), "groesse": 1, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
+	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(1, 1), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 5000.0, "forsale": true, "hint": ""},
+	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(18, 8), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(16, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(4, 2), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 4000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_fluss", "name": "Bauplatz am Fluss", "kachel": Vector2i(9, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 5000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(15, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 4000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 15), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 4500.0, "forsale": true, "hint": ""},
 ]
 
 var dash = null
-var _tex: TextureRect
+var _welt # TileWorld: Boden, Strassen, Gebaeudebilder
 var _area: Control
 var _buttons: Dictionary = {}
 # Spielerliste: aktuell nur Max, spaeter bis zu 6 Spieler (Besitzer "player" = Spieler am Zug)
@@ -610,7 +620,7 @@ var _max_bob: float = 0.0
 var _walking: bool = false
 var _pending: Array = [] # Erfindungen, die bis zum Jahreswechsel fertig werden
 const RING_SCALE := 0.26
-var _smoke_nodes: Array = []
+var _rauch_staerke: float = 1.0 # 0..1 aus dem CO2-Wert
 var _popup: PanelContainer
 var _title: Label
 var _info: Label
@@ -628,7 +638,7 @@ var population: float = START_POP
 var researched: Array = ["stahl"]
 var stock: Dictionary = {}
 var _offset: Vector2 = Vector2.ZERO
-var _zoom: float = 1.4
+var _zoom: float = 2.0
 var _pan: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _drag_moved: float = 0.0
@@ -654,7 +664,6 @@ var _hand_cards: HFlowContainer
 var _sel_win: PanelContainer = null
 var _sel_title: Label = null
 var _sel_open: bool = false
-var _bau_imgs: Dictionary = {} # Objekt-ID -> TextureRect mit Gebaeudebild
 var _info_bar: HFlowContainer
 var _hand_tabs: HBoxContainer
 var _cat: String = "bauen"
@@ -795,14 +804,11 @@ func _ready() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_area.add_child(bg)
 
-	_tex = TextureRect.new()
-	_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_tex.stretch_mode = TextureRect.STRETCH_SCALE
-	_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tex.texture = _load_image()
-	_area.add_child(_tex)
+	_welt = TileWorldScript.new()
+	_area.add_child(_welt)
 
 	for o in objs:
+		o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.flat = false
@@ -820,7 +826,6 @@ func _ready() -> void:
 		b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw())
 		b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw())
 
-	_add_smoke()
 	_build_max()
 	_build_popup()
 	_build_hand()
@@ -830,20 +835,11 @@ func _ready() -> void:
 	_refresh_all()
 	_layout()
 
-func _load_image() -> Texture2D:
-	if ResourceLoader.exists(IMG_PATH):
-		var t = load(IMG_PATH)
-		if t is Texture2D:
-			return t
-	var img := Image.load_from_file(ProjectSettings.globalize_path(IMG_PATH))
-	if img != null:
-		return ImageTexture.create_from_image(img)
-	return null
-
 func _door_of(id: String) -> Vector2:
 	var o: Dictionary = _find(id)
 	var r: Rect2 = o["rect"]
-	return Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.78)
+	# Eingang: vorne am Grundstueck, etwas oberhalb der unteren Spitze
+	return Vector2(r.position.x + r.size.x * 0.5, r.end.y - TileWorldScript.KACHEL_H * 0.45)
 
 func _build_max() -> void:
 	_max_pos = _door_of(_max_loc)
@@ -907,17 +903,6 @@ func _set_max_bob(v: float) -> void:
 	_max_bob = v
 	_place_max()
 
-func _add_smoke() -> void:
-	if not ResourceLoader.exists(SMOKE_SCENE):
-		return
-	var scene: PackedScene = load(SMOKE_SCENE)
-	# Schornsteine im Bild: Fabrik (zwei) und Kraftwerk (Kuehltuerme)
-	for p in [Vector2(445, 200), Vector2(525, 195), Vector2(725, 150), Vector2(830, 165)]:
-		var s = scene.instantiate()
-		s.set_meta("img_pos", p)
-		_area.add_child(s)
-		_smoke_nodes.append(s)
-
 func _build_popup() -> void:
 	_popup = PanelContainer.new()
 	_popup.visible = false
@@ -944,15 +929,16 @@ func _build_popup() -> void:
 
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_scale = maxf(vp.x, vp.y) / IMG_SIZE * _zoom # Bild fuellt den ganzen Bildschirm
-	var img_px: Vector2 = Vector2(IMG_SIZE, IMG_SIZE) * _scale
+	var welt: Vector2 = _welt.welt_groesse()
+	_scale = maxf(vp.x / welt.x, vp.y / welt.y) * _zoom # Welt fuellt den ganzen Bildschirm
+	var img_px: Vector2 = welt * _scale
 	# Verschieben begrenzen: Bild fuellt den Bildschirm oder bleibt zentriert
 	for ax in [0, 1]:
 		var extra: float = (img_px[ax] - vp[ax]) / 2.0
 		_pan[ax] = clampf(_pan[ax], -extra, extra) if extra > 0.0 else 0.0
 	_offset = Vector2((vp.x - img_px.x) / 2.0, (vp.y - img_px.y) / 2.0) + _pan
-	_tex.position = _offset
-	_tex.size = Vector2(IMG_SIZE, IMG_SIZE) * _scale
+	_welt.position = _offset
+	_welt.scale = Vector2(_scale, _scale)
 	for o in objs:
 		var b: Button = _buttons[o["id"]]
 		var r: Rect2 = o["rect"]
@@ -962,11 +948,6 @@ func _layout() -> void:
 		rg.position = b.position
 		rg.size = b.size
 		rg.queue_redraw()
-		_place_bau_img(o)
-	for s in _smoke_nodes:
-		var p: Vector2 = s.get_meta("img_pos")
-		s.position = _offset + p * _scale
-		s.scale = Vector2(_scale, _scale)
 	if _skip != null:
 		var bt: float = 64.0 if OS.get_name() == "Android" else 24.0
 		_skip.position = Vector2(16, 52.0)
@@ -1609,7 +1590,7 @@ func _fix_quest_size() -> void:
 
 func _center_on(img_pos: Vector2) -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var img_px: Vector2 = Vector2(IMG_SIZE, IMG_SIZE) * _scale
+	var img_px: Vector2 = _welt.welt_groesse() * _scale
 	_pan = vp / 2.0 - ((vp - img_px) / 2.0 + img_pos * _scale)
 	_layout()
 
@@ -2695,46 +2676,43 @@ func _draw_ring(ring: Control, oid: String) -> void:
 		fill = Color(1, 1, 1, 0.16)
 		border = Color(1, 1, 1, 0.95)
 		width = 3.0
-	var c: Vector2 = ring.size / 2.0
-	var pts := PackedVector2Array()
-	for i in 61:
-		var a: float = TAU * float(i) / 60.0
-		pts.append(c + Vector2(cos(a) * minf(c.x * RING_SCALE, 44.0), sin(a) * minf(c.y * RING_SCALE, 30.0)))
+	# Raute um das Grundstueck (unterer Teil des Umrisses)
+	var w: float = ring.size.x
+	var gh: float = w / 2.0 # Grundstueck ist doppelt so breit wie hoch
+	var yb: float = ring.size.y
+	var pts := PackedVector2Array([Vector2(0, yb - gh / 2.0), Vector2(w / 2.0, yb), Vector2(w, yb - gh / 2.0), Vector2(w / 2.0, yb - gh), Vector2(0, yb - gh / 2.0)])
 	if fill.a > 0.0:
 		ring.draw_colored_polygon(pts, fill)
 	ring.draw_polyline(pts, border, width, true)
 
-# Gebaeudebild (assets/bau_<typ>.png) ueber der Flaeche; Baustelle = blass
+# Gebaeude in der Kachel-Welt anzeigen: Bild je nach Typ und Stufe, Baustelle = blass
 func _place_bau_img(o: Dictionary) -> void:
-	var t: String = String(o["type"])
-	if t == "baustelle":
-		t = String(o.get("bau_t", ""))
-	var path := "res://assets/bau_%s.png" % t
-	var tr: TextureRect = _bau_imgs.get(o["id"])
-	if t == "" or t == "leer" or not ResourceLoader.exists(path):
-		if tr != null:
-			tr.visible = false
+	if _welt == null:
 		return
-	if tr == null:
-		tr = TextureRect.new()
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_area.add_child(tr)
-		var bb: Button = _buttons[o["id"]]
-		_area.move_child(tr, bb.get_index())
-		_bau_imgs[o["id"]] = tr
-	tr.texture = load(path)
-	tr.visible = true
-	tr.modulate = Color(1, 1, 1, 0.5) if o["type"] == "baustelle" else Color(1, 1, 1, 1)
-	var r: Rect2 = o["rect"]
-	var w: float = r.size.x * 1.7
-	var tex_size: Vector2 = tr.texture.get_size()
-	var h: float = w * tex_size.y / tex_size.x
-	var cx: float = minf(r.position.x + r.size.x / 2.0, IMG_SIZE - w / 2.0)
-	var by: float = minf(r.position.y + r.size.y + 8.0, IMG_SIZE)
-	tr.position = _offset + Vector2(cx - w / 2.0, by - h) * _scale
-	tr.size = Vector2(w, h) * _scale
+	var t: String = String(o["type"])
+	var bild: String = String(BILD.get(o["id"], ""))
+	var stufe: int = 1
+	var transparenz: float = 1.0
+	var art: String = t
+	if t == "baustelle":
+		bild = String(o.get("bau_t", ""))
+		transparenz = 0.5
+	elif t == "leer":
+		bild = ""
+	elif NEW_BUILDINGS.has(t):
+		bild = t
+		stufe = clampi(int(o["level"]), 1, 4)
+	elif t == "umgebaut":
+		stufe = 4 # sauber umgebaut: modernste Ansicht
+	else:
+		stufe = clampi(int(o["level"]), 1, 3)
+	var name_text: String = String(o["name"])
+	if t == "baustelle":
+		name_text = "Baustelle"
+	if o["id"] in ["altstadt_l", "werkzeugladen"]:
+		name_text = "" # haben schon ein eigenes Schild (Knopf-Text)
+	var rauch: float = _rauch_staerke if float(o["emission"]) > 0.0 else 0.0
+	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch)
 
 func _refresh_all() -> void:
 	_rebuild_hand()
@@ -2796,6 +2774,8 @@ func _owner_text(o: Dictionary) -> String:
 		_: return "Stadt"
 
 func _show_popup(message: String) -> void:
+	if not _current.is_empty():
+		_place_bau_img(_current)
 	if _quest_label != null:
 		var qm: String = _check_quests()
 		if qm != "":
@@ -2881,7 +2861,7 @@ func _build_actions(o: Dictionary) -> void:
 			var ppid: String = pid
 			_add_action("Forschen: %s (%d h)" % [pd[0], _inv_hours(pid)], _inv_material(pid), func(): _do_research(ppid))
 	if int(o["level"]) < MAX_LEVEL:
-		_add_action("Erweitern", float(o["price"]) * 0.3, _do_extend)
+		_add_action("Modernisieren (Stufe %d)" % (int(o["level"]) + 1), float(o["price"]) * 0.3, _do_extend)
 	if o["type"] == "industrie" or o["type"] == "wohn":
 		_add_action("Umbauen (sauber machen)", float(o["price"]) * 0.5, _do_convert)
 	if o["type"] != "denkmal":
@@ -3070,5 +3050,6 @@ func _advance_construction() -> String:
 
 func _on_co2_changed(new_co2: float) -> void:
 	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
-	for s in _smoke_nodes:
+	_rauch_staerke = k
+	for s in _welt.rauch_nodes:
 		s.intensity = k

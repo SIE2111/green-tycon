@@ -1,0 +1,342 @@
+extends Control
+# Die Spielwelt von Smogville im Kachel-Stil.
+# Kein TileMap: Boden, Fluss und Strassen werden hier gezeichnet,
+# Gebaeude und Landschaft sind Bilder (oder einfache Platzhalter-Kloetze).
+# Koordinaten: "Welt-Pixel" (0,0 = links oben). BuildingMap verschiebt und skaliert dieses Control.
+#
+# Bilder:
+#   assets/gebaeude/<id>_<stufe>.png   Gebaeude, Stufe 1 bis 4
+#   assets/landschaft/<id>.png         Baeume, Wald, Berge ...
+#   assets/boden/<art>.png             Texturen von oben: gras, strasse, wasser, feld, sand
+
+const KACHEL_B := 128.0   # Breite einer Kachel in Welt-Pixeln
+const KACHEL_H := 64.0    # Hoehe einer Kachel (2:1)
+const N := 20             # Spielfeld: 20 x 20 Kacheln
+const RAND := 4           # Wiese rundherum (nur Landschaft)
+const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
+const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
+const BODEN_PFAD := "res://assets/boden/%s.png"
+const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
+const STRASSE_BREITE := 0.5
+const SMOKE_SCENE := "res://scenes/Smoke.tscn"
+
+const BODEN_FARBE := {
+	"gras": Color(0.45, 0.62, 0.33),
+	"feld": Color(0.66, 0.55, 0.32),
+	"sand": Color(0.78, 0.72, 0.55),
+	"wasser": Color(0.33, 0.50, 0.66),
+	"strasse": Color(0.52, 0.50, 0.48),
+	"erde": Color(0.55, 0.45, 0.33),
+}
+
+# Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
+const SCHORNSTEINE := {
+	"alte_fabrik": [Vector2(0.168, 0.17), Vector2(0.42, 0.06)],
+	"biomasse": [Vector2(0.53, 0.055)],
+}
+
+# Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
+const LANDSCHAFT := [
+	["wald", Vector2i(-3, 1), 2], ["wald", Vector2i(-3, 8), 2], ["wald", Vector2i(-2, 4), 2],
+	["baum_laub", Vector2i(0, 4), 1], ["baum_nadel", Vector2i(0, 10), 1], ["baum_laub", Vector2i(5, 4), 1],
+	["baum_laub", Vector2i(3, 4), 1], ["baum_nadel", Vector2i(0, 15), 1], ["baum_laub", Vector2i(12, -3), 1],
+	["brunnen", Vector2i(5, 10), 1],
+	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
+	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus", Vector2i(19, 21), 1], ["dorf_haus", Vector2i(20, 19), 1],
+	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
+]
+
+var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
+var strassen: Dictionary = {}  # Vector2i -> true
+var rauch_nodes: Array = []
+
+var _texturen: Dictionary = {}
+var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
+var _knoten: Dictionary = {}   # id -> Node2D
+var _smoke_scene: PackedScene = null
+
+func welt_groesse() -> Vector2:
+	var n := float(N + 2 * RAND)
+	return Vector2(n * KACHEL_B, n * KACHEL_H)
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	size = welt_groesse()
+	_lege_karte_an()
+	for art in BODEN_FARBE.keys():
+		var pfad: String = BODEN_PFAD % art
+		if ResourceLoader.exists(pfad):
+			_texturen[art] = load(pfad)
+	if ResourceLoader.exists(SMOKE_SCENE):
+		_smoke_scene = load(SMOKE_SCENE)
+	_ebene = Node2D.new()
+	_ebene.y_sort_enabled = true
+	add_child(_ebene)
+	for l in LANDSCHAFT:
+		_zeige_landschaft(l[0], l[1], l[2])
+
+# Fluss (auf dem Bildschirm schraeg), Felder, Strassennetz mit Bruecke
+func _lege_karte_an() -> void:
+	for y in range(-RAND, N + RAND):
+		boden[Vector2i(12, y)] = "wasser"
+		boden[Vector2i(13, y)] = "wasser"
+		boden[Vector2i(11, y)] = "sand"
+	for x in range(1, 6):
+		for y in range(17, 21):
+			boden[Vector2i(x, y)] = "feld"
+	for x in range(-4, 0):
+		for y in range(11, 16):
+			boden[Vector2i(x, y)] = "feld"
+	for i in range(-RAND, N + RAND):
+		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
+		strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse
+		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
+	for x in range(-RAND, 12):
+		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse
+	for x in range(14, N + RAND):
+		strassen[Vector2i(x, 13)] = true
+
+# Kachel-Koordinate -> Welt-Pixel
+func iso(k: Vector2) -> Vector2:
+	var n := float(N + 2 * RAND)
+	return Vector2((k.x - k.y) * KACHEL_B / 2.0 + n * KACHEL_B / 2.0, (k.x + k.y + 2 * RAND) * KACHEL_H / 2.0)
+
+# Untere Spitze eines Grundstuecks (Sortier- und Ankerpunkt der Bilder)
+func unten(kachel: Vector2i, groesse: int) -> Vector2:
+	return iso(Vector2(kachel) + Vector2(groesse, groesse))
+
+# Umriss eines Gebaeudes (fuer Klickflaeche, Ring, Pfeil): Grundstueck plus Gebaeudehoehe
+func flaeche_rect(kachel: Vector2i, groesse: int) -> Rect2:
+	var u := unten(kachel, groesse)
+	var b := groesse * KACHEL_B
+	var h := groesse * KACHEL_H + groesse * KACHEL_B * 0.5
+	return Rect2(u.x - b / 2.0, u.y - h, b, h)
+
+func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([iso(a), iso(Vector2(b.x, a.y)), iso(b), iso(Vector2(a.x, b.y))])
+
+func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
+	var punkte := _flaeche(a, b)
+	var tex: Texture2D = _texturen.get(art)
+	if tex == null:
+		draw_colored_polygon(punkte, BODEN_FARBE[art] * Color(hell, hell, hell))
+		return
+	var uvs := PackedVector2Array()
+	for e in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
+		uvs.append(e / TEXTUR_KACHELN)
+	draw_polygon(punkte, PackedColorArray([Color(hell, hell, hell)]), uvs, tex)
+
+func _draw() -> void:
+	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
+	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"] * Color(0.92, 0.92, 0.92))
+	var von := -RAND - 2
+	var bis := N + RAND + 2
+	for x in range(von, bis):
+		for y in range(von, bis):
+			var k := Vector2i(x, y)
+			var art: String = boden.get(k, "gras")
+			var hell := 1.0
+			if art == "gras" and not _texturen.has("gras"):
+				hell = 1.0 if (x + y) % 2 == 0 else 0.95
+			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
+	# Uferlinien
+	for k in boden.keys():
+		if boden[k] != "wasser":
+			continue
+		for nx in [-1, 1]:
+			if boden.get(k + Vector2i(nx, 0), "gras") != "wasser":
+				var x0: float = k.x + (0.0 if nx < 0 else 1.0)
+				draw_line(iso(Vector2(x0, k.y)), iso(Vector2(x0, k.y + 1)), Color(0.88, 0.84, 0.7), 3.0)
+	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
+	var r := STRASSE_BREITE / 2.0
+	for k in strassen.keys():
+		var m := Vector2(k) + Vector2(0.5, 0.5)
+		var bruecke: bool = boden.get(k, "gras") == "wasser"
+		if bruecke:
+			_fuelle(m - Vector2(r + 0.08, r + 0.08), m + Vector2(r + 0.08, r + 0.08), "sand", 0.65)
+		_fuelle(m - Vector2(r, r), m + Vector2(r, r), "strasse")
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not strassen.has(k + n):
+				continue
+			var nv := Vector2(n)
+			var quer := Vector2(abs(nv.y), abs(nv.x))
+			var a := m + nv * r - quer * r
+			var b := m + nv * 0.5 + quer * r
+			var lo := Vector2(minf(a.x, b.x), minf(a.y, b.y))
+			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
+			if bruecke:
+				_fuelle(lo - quer * 0.08, hi + quer * 0.08, "sand", 0.65)
+			_fuelle(lo, hi, "strasse")
+
+func gebaeude_bild(id: String, stufe: int) -> Texture2D:
+	# Fehlt das Bild dieser Stufe, nimm die naechstniedrigere
+	for s in range(stufe, 0, -1):
+		var pfad := GEBAEUDE_PFAD % [id, s]
+		if ResourceLoader.exists(pfad):
+			return load(pfad)
+	return null
+
+func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+	var faktor: float = groesse * KACHEL_B / float(tex.get_width())
+	s.scale = Vector2(faktor, faktor)
+	return s
+
+# Gebaeude anzeigen oder austauschen.
+# art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
+# rauch: Staerke 0..1 fuer Schornsteine (nur wenn das Gebaeude Schadstoffe ausstoesst)
+func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0) -> void:
+	var sig := "%s|%d|%s|%s|%.2f|%s" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0]
+	var alt = _knoten.get(oid)
+	if alt != null and alt.get_meta("sig", "") == sig:
+		return # nichts geaendert
+	if alt != null:
+		for s in alt.get_meta("rauch", []):
+			rauch_nodes.erase(s)
+		alt.queue_free()
+	var knoten: Node2D
+	var tex: Texture2D = null
+	if art != "leer" and bild_id != "":
+		tex = gebaeude_bild(bild_id, stufe)
+	var schornsteine: Array = []
+	if tex != null:
+		knoten = _sprite(tex, groesse)
+		for p in SCHORNSTEINE.get(bild_id, []):
+			schornsteine.append(Vector2((p.x - 0.5) * groesse * KACHEL_B, -(1.0 - p.y) * tex.get_height() * groesse * KACHEL_B / float(tex.get_width())))
+	elif art == "leer":
+		knoten = _bauplatz(groesse, name_text)
+	else:
+		knoten = _klotz(groesse, art, name_text)
+		schornsteine.append(Vector2(groesse * KACHEL_B * 0.12, -groesse * KACHEL_H * 0.5 - groesse * KACHEL_B * 0.62))
+	knoten.position = unten(kachel, groesse)
+	knoten.modulate = Color(1, 1, 1, transparenz)
+	_ebene.add_child(knoten)
+	_knoten[oid] = knoten
+	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird
+	var liste: Array = []
+	if rauch > 0.0 and _smoke_scene != null:
+		for p in schornsteine:
+			var s = _smoke_scene.instantiate()
+			s.position = knoten.position + p
+			s.scale = Vector2(1.6, 1.6)
+			s.max_particles = 10
+			_ebene.add_child(s)
+			s.intensity = rauch
+			liste.append(s)
+			rauch_nodes.append(s)
+	knoten.set_meta("rauch", liste)
+	knoten.set_meta("sig", sig)
+
+func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> void:
+	var pfad: String = LANDSCHAFT_PFAD % id
+	var knoten: Node2D
+	if ResourceLoader.exists(pfad):
+		knoten = _sprite(load(pfad), groesse)
+	else:
+		knoten = _natur(id, groesse)
+	knoten.position = unten(kachel, groesse)
+	_ebene.add_child(knoten)
+
+const KLOTZ_FARBE := {
+	"industrie": Color(0.62, 0.38, 0.30), "wohn": Color(0.78, 0.66, 0.52), "denkmal": Color(0.66, 0.64, 0.60),
+	"laden": Color(0.86, 0.72, 0.40), "umgebaut": Color(0.48, 0.70, 0.45), "baustelle": Color(0.85, 0.70, 0.30),
+}
+
+# Platzhalter-Gebaeude: einfacher isometrischer Klotz mit Dach und Namen
+func _klotz(groesse: int, art: String, name_text: String) -> Node2D:
+	var n := Node2D.new()
+	var g := float(groesse)
+	var b := g * KACHEL_B / 2.0 * 0.72   # halbe Breite der Grundflaeche
+	var h := g * KACHEL_H / 2.0 * 0.72   # halbe Hoehe der Grundflaeche
+	var hoch := g * KACHEL_B * 0.32
+	var mitte := Vector2(0, -g * KACHEL_H / 2.0)
+	var farbe: Color = KLOTZ_FARBE.get(art, Color(0.55, 0.72, 0.55))
+	var links := mitte + Vector2(-b, 0)
+	var vorn := mitte + Vector2(0, h)
+	var rechts := mitte + Vector2(b, 0)
+	var hinten := mitte + Vector2(0, -h)
+	var auf := Vector2(0, -hoch)
+	_poly(n, [links, vorn, vorn + auf, links + auf], farbe.darkened(0.25))
+	_poly(n, [vorn, rechts, rechts + auf, vorn + auf], farbe.darkened(0.08))
+	_poly(n, [links + auf, vorn + auf, rechts + auf, hinten + auf], farbe.lightened(0.15))
+	var l := Label.new()
+	l.text = name_text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", int(18 + 4 * g))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 8)
+	l.size = Vector2(b * 2.4, 40)
+	l.position = mitte + auf + Vector2(-b * 1.2, -h - 46)
+	n.add_child(l)
+	return n
+
+# Freier Bauplatz: Erdflaeche mit Schild
+func _bauplatz(groesse: int, name_text: String) -> Node2D:
+	var n := Node2D.new()
+	var g := float(groesse)
+	var b := g * KACHEL_B / 2.0 * 0.86
+	var h := g * KACHEL_H / 2.0 * 0.86
+	var mitte := Vector2(0, -g * KACHEL_H / 2.0)
+	_poly(n, [mitte + Vector2(-b, 0), mitte + Vector2(0, h), mitte + Vector2(b, 0), mitte + Vector2(0, -h)], BODEN_FARBE["erde"])
+	_poly(n, [mitte + Vector2(-4, 0), mitte + Vector2(4, 0), mitte + Vector2(4, -50), mitte + Vector2(-4, -50)], Color(0.4, 0.3, 0.2))
+	_poly(n, [mitte + Vector2(-34, -78), mitte + Vector2(34, -78), mitte + Vector2(34, -46), mitte + Vector2(-34, -46)], Color(0.92, 0.88, 0.75))
+	var l := Label.new()
+	l.text = name_text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 6)
+	l.size = Vector2(240, 30)
+	l.position = mitte + Vector2(-120, -112)
+	n.add_child(l)
+	return n
+
+func _poly(n: Node2D, punkte: Array, farbe: Color) -> void:
+	var p := Polygon2D.new()
+	p.polygon = PackedVector2Array(punkte)
+	p.color = farbe
+	n.add_child(p)
+
+# Einfache Formen, solange es kein Landschaftsbild gibt
+func _natur(id: String, groesse: int) -> Node2D:
+	var n := Node2D.new()
+	var h := groesse * KACHEL_H / 2.0
+	var b := groesse * KACHEL_B / 2.0
+	match id:
+		"berg":
+			_poly(n, [Vector2(-b * 0.9, -h), Vector2(0, -h - b * 0.9), Vector2(b * 0.9, -h)], Color(0.52, 0.5, 0.48))
+			_poly(n, [Vector2(-b * 0.22, -h - b * 0.68), Vector2(0, -h - b * 0.9), Vector2(b * 0.22, -h - b * 0.68)], Color(0.95, 0.95, 0.97))
+		"felsen":
+			_poly(n, [Vector2(-b * 0.5, -h), Vector2(-b * 0.2, -h - b * 0.45), Vector2(b * 0.3, -h - b * 0.35), Vector2(b * 0.5, -h)], Color(0.58, 0.58, 0.56))
+		"baum_nadel":
+			_poly(n, [Vector2(-3, -h), Vector2(3, -h), Vector2(3, -h - 14), Vector2(-3, -h - 14)], Color(0.4, 0.28, 0.18))
+			_poly(n, [Vector2(-b * 0.28, -h - 10), Vector2(0, -h - b * 1.1), Vector2(b * 0.28, -h - 10)], Color(0.18, 0.40, 0.25))
+		"teich":
+			_poly(n, [Vector2(-b * 0.7, -h), Vector2(0, -h + h * 0.7), Vector2(b * 0.7, -h), Vector2(0, -h - h * 0.7)], BODEN_FARBE["wasser"])
+		"brunnen":
+			_poly(n, [Vector2(-b * 0.5, -h), Vector2(0, -h + h * 0.5), Vector2(b * 0.5, -h), Vector2(0, -h - h * 0.5)], Color(0.6, 0.6, 0.62))
+			_poly(n, [Vector2(-b * 0.35, -h), Vector2(0, -h + h * 0.35), Vector2(b * 0.35, -h), Vector2(0, -h - h * 0.35)], BODEN_FARBE["wasser"])
+		"dorf_haus":
+			_poly(n, [Vector2(-b * 0.45, -h + 6), Vector2(b * 0.45, -h + 6), Vector2(b * 0.45, -h - 30), Vector2(-b * 0.45, -h - 30)], Color(0.85, 0.8, 0.7))
+			_poly(n, [Vector2(-b * 0.55, -h - 30), Vector2(0, -h - 62), Vector2(b * 0.55, -h - 30)], Color(0.7, 0.3, 0.22))
+		_:
+			var stamm := 14.0 if id != "wald" else 0.0
+			if stamm > 0.0:
+				_poly(n, [Vector2(-4, -h), Vector2(4, -h), Vector2(4, -h - stamm), Vector2(-4, -h - stamm)], Color(0.4, 0.28, 0.18))
+			var anzahl := 1 if id != "wald" else 5
+			for i in anzahl:
+				var versatz := Vector2.ZERO if anzahl == 1 else Vector2.from_angle(TAU * i / anzahl) * Vector2(b * 0.4, h * 0.4)
+				var pkt := PackedVector2Array()
+				var mitte := Vector2(0, -h - stamm - b * 0.3) + versatz
+				var radius := b * (0.36 if id != "wald" else 0.3)
+				for j in 14:
+					pkt.append(mitte + Vector2.from_angle(TAU * j / 14.0) * radius)
+				var p := Polygon2D.new()
+				p.polygon = pkt
+				p.color = Color(0.22, 0.46, 0.24).lightened(0.05 * i)
+				n.add_child(p)
+	return n
