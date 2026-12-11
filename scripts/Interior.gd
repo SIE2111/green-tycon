@@ -263,7 +263,20 @@ func _build() -> void:
 	_options.columns = 2
 	_options.add_theme_constant_override("h_separation", 8)
 	_options.add_theme_constant_override("v_separation", 6)
-	vbox.add_child(_options)
+	# Lange Listen scrollen; "Zurueck zur Stadt" bleibt immer sichtbar darunter
+	var opt_scroll := ScrollContainer.new()
+	opt_scroll.custom_minimum_size = Vector2(0, 150)
+	opt_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	opt_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opt_scroll.add_child(_options)
+	vbox.add_child(opt_scroll)
+	var leave := Button.new()
+	leave.text = "Zurück zur Stadt"
+	leave.focus_mode = Control.FOCUS_NONE
+	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	leave.pressed.connect(_leave)
+	vbox.add_child(leave)
 	if _bid == "altstadt_l":
 		_home_menu()
 	elif _bid == "fabrik":
@@ -287,12 +300,6 @@ func _set_options(entries: Array) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
 		_options.add_child(b)
-	var leave := Button.new()
-	leave.text = "Zurück zur Stadt"
-	leave.focus_mode = Control.FOCUS_NONE
-	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	leave.pressed.connect(_leave)
-	_options.add_child(leave)
 
 const LAB_TALK := {
 	1: "Geschafft, das Hobby-Labor steht! Eine Werkbank unterm Dachfenster, mehr braucht es für den Anfang nicht. Jetzt fehlt nur noch Werkzeug aus dem Laden, dann können wir tüfteln.",

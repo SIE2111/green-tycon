@@ -664,6 +664,7 @@ const PLAN_TOOLS := [
 const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_grab: Dictionary = {}   # {"art": "obj"|"land", "id"/"i", "g", "off": Vector2i}
 const CARD_H := 150.0
+const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
 	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Karte „Kaufen“, 3.000 €).", "target": "plot_empty_field", "reward": 300.0},
@@ -3257,7 +3258,17 @@ func _open_room_now(id: String) -> void:
 			if not (pid in researched) and not (pid in _pending) and _prod_visible(pid) and _prod_ok(pid):
 				ids.append(pid)
 		ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+		# Nicht zu viel auf einmal: hoechstens 10 Ideen, machbare zuerst, dann die naechsten gesperrten
+		var machbar: Array = []
+		var gesperrt: Array = []
 		for pid in ids:
+			if _missing(pid).is_empty():
+				machbar.append(pid)
+			else:
+				gesperrt.append(pid)
+		var auswahl: Array = machbar + gesperrt
+		auswahl = auswahl.slice(0, MAX_IDEEN)
+		for pid in auswahl:
 			il.append([pid, PRODUCTS[pid][0], _inv_hours(pid), _inv_material(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
 		room.invent_list = il
 		room.invent_cb = func(pid): _card_invent(pid)
