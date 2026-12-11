@@ -5,6 +5,7 @@ extends CanvasLayer
 # Jedes Gebaeude hat eine Kachel-Position (kachel = linke obere Kachel) und eine Groesse (1 bis 4).
 # "rect" wird beim Start aus der Kachel-Position berechnet (Welt-Pixel).
 
+const StadtGenerator = preload("res://scripts/StadtGenerator.gd")
 const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
@@ -784,6 +785,8 @@ func _new_game() -> void:
 	_no_save = true
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	if FileAccess.file_exists("user://karte.save"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://karte.save"))
 	get_tree().reload_current_scene()
 
 func _notification(what: int) -> void:
@@ -834,6 +837,9 @@ func _ready() -> void:
 	_haze.color = Color(0.6, 0.58, 0.52, 0.0)
 	_area.add_child(_haze)
 
+	# Neues Spiel (keine gespeicherte Karte): Stadt zufaellig, aber schoen aufbauen
+	if not _welt.hat_karte():
+		_stadt_wuerfeln(true)
 	# Vom Spieler geplante Aenderungen anwenden (Karte planen)
 	for o in objs.duplicate():
 		if _welt.entfernt.has(o["id"]):
@@ -1135,6 +1141,30 @@ func _set_zoom(z: float) -> void:
 	_zoom = nz
 	_layout()
 
+# Stadt neu wuerfeln. vor_aufbau = true: Objekte haben noch keine Knoepfe/Bilder
+func _stadt_wuerfeln(vor_aufbau: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var plan: Dictionary = {}
+	for versuch in 6:
+		var offen: Array = []
+		for o in objs:
+			offen.append({"id": o["id"], "groesse": o["groesse"], "kachel": o.get("kachel0", o["kachel"])})
+		plan = StadtGenerator.wuerfeln(_welt, offen, _welt.LANDSCHAFT, rng)
+		break
+	_welt.objekt_pos = plan["pos"]
+	_welt.land = plan["land"]
+	if not vor_aufbau:
+		for o in objs:
+			if not o.has("kachel0"):
+				o["kachel0"] = o["kachel"]
+			o["kachel"] = _welt.objekt_pos[o["id"]]
+			o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
+			_place_bau_img(o)
+		_welt.baue_landschaft()
+		_layout()
+	_welt.speichern()
+
 func _plot_dict(id: String, nm: String, k: Vector2i, g: int) -> Dictionary:
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 1500.0 * g, "forsale": true, "hint": ""}
 
@@ -1247,6 +1277,13 @@ func _build_plan_ui() -> void:
 		var tid: String = spec[0]
 		b.pressed.connect(func(): _plan_tool = tid)
 		_plan_tools.add_child(b)
+	var wuerfel := Button.new()
+	wuerfel.text = "🎲 Stadt neu würfeln"
+	wuerfel.focus_mode = Control.FOCUS_NONE
+	wuerfel.pressed.connect(func():
+		_stadt_wuerfeln(false)
+		_show_toast("Neue Stadt gewürfelt. Gefällt sie dir nicht, würfle nochmal."))
+	_plan_tools.add_child(wuerfel)
 	var reset := Button.new()
 	reset.text = "↩ Karte zurücksetzen"
 	reset.focus_mode = Control.FOCUS_NONE

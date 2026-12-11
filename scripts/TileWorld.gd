@@ -94,6 +94,9 @@ var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
 var _dunst_stufe: int = -1
 var _marker: Polygon2D
 const KARTE_SPEICHER := "user://karte.save"
+func hat_karte() -> bool:
+	return FileAccess.file_exists(KARTE_SPEICHER)
+
 const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
