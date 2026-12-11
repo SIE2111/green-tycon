@@ -1897,26 +1897,6 @@ func _build_quest_ui() -> void:
 	_quest_label.add_theme_stylebox_override("normal", qs)
 	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_area.add_child(_quest_label)
-	_draw_btn = Button.new()
-	_draw_btn.z_index = 58
-	_draw_btn.focus_mode = Control.FOCUS_NONE
-	_draw_btn.text = "🃏  Auftragskarte ziehen"
-	_draw_btn.add_theme_font_size_override("font_size", 24)
-	_draw_btn.custom_minimum_size = Vector2(360, 60)
-	var bs := StyleBoxFlat.new()
-	bs.bg_color = Color(0.15, 0.3, 0.55)
-	bs.border_color = Color(0.85, 0.95, 1.0)
-	bs.set_border_width_all(4)
-	bs.set_corner_radius_all(12)
-	_draw_btn.add_theme_stylebox_override("normal", bs)
-	_draw_btn.add_theme_stylebox_override("hover", bs)
-	_draw_btn.add_theme_stylebox_override("pressed", bs)
-	_draw_btn.pressed.connect(_draw_quest)
-	_area.add_child(_draw_btn)
-	var pulse := create_tween()
-	pulse.set_loops()
-	pulse.tween_property(_draw_btn, "modulate", Color(1.4, 1.4, 1.6), 0.6)
-	pulse.tween_property(_draw_btn, "modulate", Color(1, 1, 1), 0.6)
 	_arrow = Label.new()
 	_arrow.text = "⬇️"
 	_arrow.z_index = 57
@@ -1933,9 +1913,10 @@ func _update_quest_ui() -> void:
 	if _quest_label == null:
 		return
 	var q: Dictionary = QUESTS[mini(_quest_i, QUESTS.size() - 1)]
-	_quest_label.text = "🃏 K.I.-Auftrag %d/%d\n%s" % [_quest_i + 1, QUESTS.size(), q["text"]]
-	_quest_label.visible = _quest_drawn
-	_draw_btn.visible = not _quest_drawn
+	# Kein Karten-Ziehen mehr: die K.I. gibt den Auftrag direkt aus
+	_quest_drawn = true
+	_quest_label.text = "🤖 K.I. sagt (Auftrag %d/%d):\n%s" % [_quest_i + 1, QUESTS.size(), q["text"]]
+	_quest_label.visible = true
 	_place_quest()
 	_place_arrow()
 
@@ -1952,8 +1933,6 @@ func _place_quest() -> void:
 	if _quest_label == null:
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	if _draw_btn != null:
-		_draw_btn.position = Vector2((vp.x - 360.0) / 2.0, 10.0)
 	var w: float = minf(vp.x - 40.0, 780.0)
 	_quest_label.custom_minimum_size = Vector2(w, 0)
 	_quest_label.size = Vector2(w, 0)
