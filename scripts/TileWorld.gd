@@ -45,13 +45,26 @@ const SCHORNSTEINE := {
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 const LANDSCHAFT := [
-	["wald", Vector2i(-3, 1), 2], ["wald", Vector2i(-3, 8), 2], ["wald", Vector2i(-2, 4), 2],
-	["baum_laub", Vector2i(0, 4), 1], ["baum_nadel", Vector2i(0, 10), 1], ["baum_laub", Vector2i(5, 4), 1],
-	["baum_laub", Vector2i(3, 4), 1], ["baum_nadel", Vector2i(0, 15), 1], ["baum_laub", Vector2i(12, -3), 1],
-	["brunnen", Vector2i(3, 10), 2],
+	# Aussen: Wald, Berge, Doerfer, Teich
+	["wald", Vector2i(-3, 1), 2], ["wald", Vector2i(-3, 8), 2], ["wald", Vector2i(-2, 4), 2], ["wald", Vector2i(2, -1), 2],
+	["wald", Vector2i(6, -1), 2], ["wald", Vector2i(-3, 13), 2], ["wald", Vector2i(10, -2), 2],
+	["baum_nadel", Vector2i(0, 17), 1], ["baum_laub", Vector2i(12, -3), 1], ["baum_laub", Vector2i(3, 19), 1],
 	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus", Vector2i(19, 21), 1], ["dorf_haus", Vector2i(20, 19), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
+	# Park nordwestlich (zwischen Steinbruch/Acker und Strasse)
+	["baum_laub", Vector2i(5, 4), 1], ["baum_nadel", Vector2i(6, 5), 1], ["baum_laub", Vector2i(6, 4), 1],
+	# Park beim Rathaus
+	["baum_laub", Vector2i(4, 7), 1], ["baum_laub", Vector2i(4, 9), 1], ["baum_nadel", Vector2i(4, 8), 1],
+	["baum_laub", Vector2i(5, 7), 1], ["baum_laub", Vector2i(6, 7), 1],
+	# Brunnen-Platz
+	["brunnen", Vector2i(3, 10), 2],
+	# Park in der Suedstadt
+	["baum_laub", Vector2i(5, 12), 1], ["baum_laub", Vector2i(4, 13), 1], ["baum_nadel", Vector2i(6, 13), 1], ["baum_laub", Vector2i(5, 14), 1],
+	# Park am Ostufer (zwischen Universitaet und Strasse)
+	["teich", Vector2i(16, 11), 2], ["baum_laub", Vector2i(15, 11), 1], ["baum_nadel", Vector2i(18, 12), 1], ["baum_laub", Vector2i(18, 11), 1], ["baum_laub", Vector2i(15, 12), 1],
+	# kleine Gruenflaechen
+	["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(19, 12), 1], ["baum_nadel", Vector2i(20, 12), 1],
 ]
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
@@ -59,6 +72,9 @@ var strassen: Dictionary = {}  # Vector2i -> true
 var rauch_nodes: Array = []
 
 var _texturen: Dictionary = {}
+# Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
+const BRUECKEN := [Vector2(12, 5.5), Vector2(12, 10.5)]
+const BRUECKE_PFAD := "res://assets/landschaft/bruecke.png"
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
 var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
 var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
@@ -102,6 +118,11 @@ func _init() -> void:
 	_baue_dunst()
 	for l in LANDSCHAFT:
 		_zeige_landschaft(l[0], l[1], l[2])
+	if ResourceLoader.exists(BRUECKE_PFAD):
+		for b in BRUECKEN:
+			var spr := _sprite(load(BRUECKE_PFAD), 2)
+			spr.position = iso(b + Vector2(2, 2))
+			_ebene.add_child(spr)
 
 # Fluss (auf dem Bildschirm schraeg), Felder, Strassennetz mit Bruecke
 func _lege_karte_an() -> void:
@@ -259,7 +280,8 @@ func _draw() -> void:
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var bruecke: bool = boden.get(k, "gras") == "wasser"
 		if bruecke:
-			bruecken.append(k)
+			if not ResourceLoader.exists(BRUECKE_PFAD):
+				bruecken.append(k)
 			continue
 		_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
 		_fuelle(m - Vector2(r, r), m + Vector2(r, r), "strasse")
