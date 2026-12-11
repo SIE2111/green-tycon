@@ -28,7 +28,7 @@ const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
 	"feld": Color(0.66, 0.55, 0.32),
 	"sand": Color(0.78, 0.72, 0.55),
-	"wasser": Color(0.33, 0.50, 0.66),
+	"wasser": Color(0.31, 0.46, 0.50),
 	"strasse": Color(0.52, 0.50, 0.48),
 	"erde": Color(0.55, 0.45, 0.33),
 	"bordstein": Color(0.36, 0.34, 0.32),

@@ -2777,7 +2777,13 @@ func _place_popup() -> void:
 	_popup.size = Vector2.ZERO
 	var sz: Vector2 = _popup.get_combined_minimum_size()
 	_popup.size = sz
-	_popup.position = Vector2((vp.x - sz.x) / 2.0, maxf(8.0, vp.y - sz.y - bottom))
+	# Info-Leiste: rechts am Rand, unter dem Tagesplan, bis knapp ueber die Kartenleiste
+	var oben: float = 350.0
+	if _tasks_panel != null and _tasks_panel.is_inside_tree():
+		oben = _tasks_panel.get_global_rect().end.y + 10.0
+	var hoehe: float = maxf(sz.y, vp.y - bottom - oben - 8.0)
+	_popup.size = Vector2(maxf(sz.x, 380.0), hoehe)
+	_popup.position = Vector2(vp.x - _popup.size.x - 8.0, oben)
 
 func _find(oid: String) -> Dictionary:
 	for o in objs:
