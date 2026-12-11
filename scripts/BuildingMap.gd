@@ -1185,8 +1185,8 @@ func _objekt_ui(o: Dictionary) -> void:
 	ring.draw.connect(_draw_ring.bind(ring, oid))
 	_area.add_child(ring)
 	_rings[oid] = ring
-	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true))
-	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false))
+	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid))
+	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))))
 
 func _obj_bei(k: Vector2i, ausser: String = "") -> Dictionary:
 	for o in objs:
@@ -1449,7 +1449,41 @@ func _plan_input(event: InputEvent) -> bool:
 			return true
 	return false
 
+var _finger: Dictionary = {}   # Touch-Index -> Position
+var _pinch_dist: float = 0.0
+
+# Zwei Finger: zoomen (Abstand) und die Karte schieben (Mitte). Gibt true zurueck, wenn verarbeitet.
+func _touch_input(event: InputEvent) -> bool:
+	if event is InputEventMagnifyGesture:
+		_set_zoom(_zoom * (event as InputEventMagnifyGesture).factor)
+		return true
+	if event is InputEventScreenTouch:
+		var t := event as InputEventScreenTouch
+		if t.pressed:
+			_finger[t.index] = t.position
+		else:
+			_finger.erase(t.index)
+		_pinch_dist = 0.0
+		if _finger.size() >= 2:
+			_dragging = false
+		return _finger.size() >= 2
+	if event is InputEventScreenDrag:
+		var d := event as InputEventScreenDrag
+		_finger[d.index] = d.position
+		if _finger.size() >= 2:
+			var ps: Array = _finger.values()
+			var dist: float = (ps[0] as Vector2).distance_to(ps[1])
+			if _pinch_dist > 0.0 and dist > 0.0:
+				_set_zoom(_zoom * dist / _pinch_dist)
+			_pinch_dist = dist
+			_pan += d.relative / 2.0
+			_layout()
+			return true
+	return false
+
 func _input(event: InputEvent) -> void:
+	if _touch_input(event):
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		var m := DisplayServer.window_get_mode()
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if m == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -3107,6 +3141,7 @@ func _open(oid: String) -> void:
 	if _walking:
 		return
 	_current = _find(oid)
+	_welt.setze_durchsicht(oid)
 	_redraw_rings()
 	_choosing_new = false
 	_show_popup("")
@@ -3114,6 +3149,7 @@ func _open(oid: String) -> void:
 func _close() -> void:
 	_popup.visible = false
 	_current = {}
+	_welt.setze_durchsicht("")
 	_redraw_rings()
 
 func _owner_text(o: Dictionary) -> String:

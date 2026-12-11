@@ -427,6 +427,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		_stufen_zusaetze(knoten, groesse, stufe)
 	knoten.position = unten(kachel, groesse)
 	knoten.modulate = Color(1, 1, 1, transparenz)
+	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)
 	_knoten[oid] = knoten
 	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird.
@@ -609,6 +610,40 @@ func _als_baum(n: Node) -> void:
 		(n as CanvasItem).material = _baum_mat
 	for c in n.get_children():
 		_als_baum(c)
+
+# Durchsicht: Was vor dem Gebaeude `oid` steht und es verdeckt, wird halb durchsichtig.
+# oid = "" stellt alles wieder her.
+var _durchsichtig: Array = []
+
+func _bild_rect(n: Node2D) -> Rect2:
+	for c in n.get_children():
+		if c is Sprite2D:
+			var sp := c as Sprite2D
+			var t := sp.get_global_transform()
+			var r := sp.get_rect()
+			var a := t * r.position
+			var b := t * (r.position + r.size)
+			return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(absf(b.x - a.x), absf(b.y - a.y)))
+	return Rect2()
+
+func setze_durchsicht(oid: String) -> void:
+	for n in _durchsichtig:
+		if is_instance_valid(n):
+			n.modulate.a = float(n.get_meta("alpha0", 1.0))
+	_durchsichtig.clear()
+	var ziel = _knoten.get(oid)
+	if oid == "" or ziel == null:
+		return
+	var zr := _bild_rect(ziel)
+	if zr.size == Vector2.ZERO:
+		return
+	var kandidaten: Array = _knoten.values() + _land_knoten
+	for n in kandidaten:
+		if n == ziel or not is_instance_valid(n) or n.position.y <= ziel.position.y:
+			continue
+		if _bild_rect(n).intersects(zr):
+			n.modulate.a = 0.35
+			_durchsichtig.append(n)
 
 # Bild eines entfernten Objekts loeschen
 func entferne_knoten(oid: String) -> void:
