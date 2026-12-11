@@ -680,6 +680,7 @@ var _quest_drawn: bool = false # Auftragskarte muss gezogen werden
 var _draw_btn: Button
 var _ki: Control
 var _ki_smog_gemeldet := false
+var _arrow_bis: int = 0   # Pfeil zum Auftragsziel nur kurz zeigen, wenn die K.I. gefragt wurde
 var _quest_label: Label
 var _arrow: Label
 var _arrow_off: float = 0.0
@@ -863,6 +864,10 @@ func _ready() -> void:
 	_ki = KIHelferScript.new()
 	_area.add_child(_ki)
 	_ki.kontext_cb = _ki_kontext
+	_ki.hilfe_angefragt.connect(func():
+		_arrow_bis = Time.get_ticks_msec() + 15000
+		_place_arrow()
+		get_tree().create_timer(15.2).timeout.connect(_place_arrow))
 	_build_quest_ui()
 	_build_hud()
 	get_viewport().size_changed.connect(_layout)
@@ -1954,7 +1959,7 @@ func _update_quest_ui() -> void:
 	# Kein Karten-Ziehen mehr: die K.I. gibt den Auftrag direkt aus
 	_quest_drawn = true
 	_quest_label.text = "🤖 K.I. sagt (Auftrag %d/%d):\n%s" % [_quest_i + 1, QUESTS.size(), q["text"]]
-	_quest_label.visible = true
+	_quest_label.visible = false   # nicht fest anzeigen: Max fragt die K.I. (Knopf unten links)
 	_place_quest()
 	_place_arrow()
 
@@ -1996,7 +2001,7 @@ func _place_arrow() -> void:
 		return
 	var q: Dictionary = QUESTS[mini(_quest_i, QUESTS.size() - 1)]
 	var tid: String = String(q["target"])
-	_arrow.visible = _quest_drawn and tid != "" and not _find(tid).is_empty()
+	_arrow.visible = Time.get_ticks_msec() < _arrow_bis and tid != "" and not _find(tid).is_empty()
 	if not _arrow.visible:
 		return
 	var r: Rect2 = _find(tid)["rect"]

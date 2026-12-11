@@ -43,7 +43,12 @@ const PROMPTS := {
 	"leerlauf": "Gib einen freundlichen kleinen Tipp, was Max als Nächstes tun könnte.",
 }
 
-var kontext_cb: Callable = Callable()   # liefert das Kontext-Dictionary
+signal hilfe_angefragt
+
+var kontext_cb: Callable = Callable()
+var _nachricht := ""
+var _knopf: Button
+var _blink: Tween   # liefert das Kontext-Dictionary
 var _text: Label
 var _box: PanelContainer
 var _frage: LineEdit
@@ -92,28 +97,27 @@ func _ready() -> void:
 	_text.add_theme_font_size_override("font_size", 16)
 	_text.add_theme_color_override("font_color", Color(0.18, 0.1, 0.04))
 	h.add_child(_text)
-	var knopf := Button.new()
-	knopf.text = "💬 Frag K.I."
-	knopf.focus_mode = Control.FOCUS_NONE
-	knopf.pressed.connect(func():
-		_frage.visible = not _frage.visible
-		if _frage.visible:
-			_frage.grab_focus()
-			_box.modulate.a = 1.0
-			if _tw != null: _tw.kill())
-	v.add_child(knopf)
 	_frage = LineEdit.new()
 	_frage.placeholder_text = "Deine Frage an die K.I. ..."
 	_frage.visible = false
 	_frage.text_submitted.connect(_on_frage)
 	v.add_child(_frage)
 	_box.visible = false
+	_knopf = Button.new()
+	_knopf.text = "🤖 Frag K.I."
+	_knopf.focus_mode = Control.FOCUS_NONE
+	_knopf.add_theme_font_size_override("font_size", 18)
+	_knopf.custom_minimum_size = Vector2(150, 44)
+	_knopf.pressed.connect(_knopf_klick)
+	add_child(_knopf)
 	set_process(true)
 
 func platziere(unten_frei: float) -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_knopf.reset_size()
+	_knopf.position = Vector2(16.0, maxf(8.0, vp.y - unten_frei - _knopf.size.y - 8.0))
 	_box.reset_size()
-	_box.position = Vector2(16.0, maxf(8.0, vp.y - unten_frei - _box.size.y - 8.0))
+	_box.position = Vector2(16.0, maxf(8.0, _knopf.position.y - _box.size.y - 6.0))
 
 func aktiv() -> void:
 	_leerlauf = 0.0
@@ -122,7 +126,8 @@ func _process(delta: float) -> void:
 	_leerlauf += delta
 	if _leerlauf >= LEERLAUF_SEKUNDEN:
 		_leerlauf = 0.0
-		sage("leerlauf")
+		if _nachricht == "":
+			sage("leerlauf")
 
 func _ctx() -> Dictionary:
 	if kontext_cb.is_valid():
@@ -161,27 +166,63 @@ func _on_frage(t: String) -> void:
 	_frage.visible = false
 	var c := _ctx()
 	var nr: int = clampi(int(c.get("auftrag", {}).get("nr", 1)) - 1, 0, AUFTRAEGE.size() - 1)
-	zeige("Hmm, ich überlege ... Tipp bis dahin: " + AUFTRAEGE[nr][1])
-	_server(t, true)
+	_blase("Hmm, ich überlege ... Tipp bis dahin: " + AUFTRAEGE[nr][1])
+	_server(t, true, true)
 
-func _server(prompt: String, gedrosselt: bool) -> void:
+func _server(prompt: String, gedrosselt: bool, direkt: bool = false) -> void:
 	if prompt == "" or NetworkManager.access_token == "":
 		return
 	var jetzt := Time.get_ticks_msec()
 	if gedrosselt and jetzt - _letzte_anfrage_ms < SERVER_PAUSE_MS:
 		return
 	_letzte_anfrage_ms = jetzt
-	KIManager.ask_ki(_ctx(), prompt, func(reply: String): zeige(reply))
+	KIManager.ask_ki(_ctx(), prompt, func(reply: String):
+		if direkt:
+			_blase(reply)
+		else:
+			zeige(reply))
 
+# Nachricht der K.I.: wird nicht aufgedraengt, der Knopf blinkt, bis Max fragt
 func zeige(t: String) -> void:
+	_nachricht = t
+	_knopf.text = "🤖 K.I. hat was! ❗"
+	if _blink != null:
+		_blink.kill()
+	_blink = create_tween().set_loops()
+	_blink.tween_property(_knopf, "modulate", Color(1.5, 1.4, 0.8), 0.5)
+	_blink.tween_property(_knopf, "modulate", Color(1, 1, 1), 0.5)
+
+func _knopf_klick() -> void:
+	if _box.visible and _nachricht == "":
+		_blase_zu()
+		return
+	var t := _nachricht
+	if t == "":
+		var c := _ctx()
+		var nr: int = clampi(int(c.get("auftrag", {}).get("nr", 1)) - 1, 0, AUFTRAEGE.size() - 1)
+		t = "Dein Auftrag: " + String(c.get("auftrag", {}).get("text", "")) + "\n\n" + AUFTRAEGE[nr][0] + " Tipp: " + AUFTRAEGE[nr][1]
+		hilfe_angefragt.emit()
+	_nachricht = ""
+	if _blink != null:
+		_blink.kill()
+	_knopf.modulate = Color(1, 1, 1)
+	_knopf.text = "🤖 Frag K.I."
+	_blase(t)
+	_frage.visible = true
+	_frage.grab_focus()
+
+func _blase_zu() -> void:
+	_box.visible = false
+	_frage.visible = false
+
+func _blase(t: String) -> void:
 	_text.text = t
 	_box.visible = true
 	_box.modulate.a = 1.0
 	if _tw != null:
 		_tw.kill()
 	_tw = create_tween()
-	_tw.tween_interval(ANZEIGE_SEKUNDEN)
-	_tw.tween_property(_box, "modulate:a", 0.0, 1.0)
-	_tw.tween_callback(func(): _box.visible = false)
-	_box.reset_size()
+	_tw.tween_interval(ANZEIGE_SEKUNDEN + 10.0)
+	_tw.tween_callback(_blase_zu)
 	platziere(float(get_meta("unten_frei", 0.0)))
+	call_deferred("platziere", float(get_meta("unten_frei", 0.0)))
