@@ -17,7 +17,9 @@ const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
-const STRASSE_BREITE := 0.5
+# Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
+const TEXTUR_GROESSE := {"strasse": 4.0}
+const STRASSE_BREITE := 0.56
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
 const BODEN_FARBE := {
@@ -27,6 +29,7 @@ const BODEN_FARBE := {
 	"wasser": Color(0.33, 0.50, 0.66),
 	"strasse": Color(0.52, 0.50, 0.48),
 	"erde": Color(0.55, 0.45, 0.33),
+	"bordstein": Color(0.36, 0.34, 0.32),
 }
 
 # Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
@@ -125,7 +128,7 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 		return
 	var uvs := PackedVector2Array()
 	for e in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
-		uvs.append(e / TEXTUR_KACHELN)
+		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
 	draw_polygon(punkte, PackedColorArray([Color(hell, hell, hell)]), uvs, tex)
 
 func _draw() -> void:
@@ -156,6 +159,7 @@ func _draw() -> void:
 		var bruecke: bool = boden.get(k, "gras") == "wasser"
 		if bruecke:
 			_fuelle(m - Vector2(r + 0.08, r + 0.08), m + Vector2(r + 0.08, r + 0.08), "sand", 0.65)
+		_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
 		_fuelle(m - Vector2(r, r), m + Vector2(r, r), "strasse")
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not strassen.has(k + n):
@@ -168,6 +172,7 @@ func _draw() -> void:
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 			if bruecke:
 				_fuelle(lo - quer * 0.08, hi + quer * 0.08, "sand", 0.65)
+			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
 			_fuelle(lo, hi, "strasse")
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
