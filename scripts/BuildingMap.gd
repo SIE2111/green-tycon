@@ -654,6 +654,7 @@ var _hand_cards: HFlowContainer
 var _sel_win: PanelContainer = null
 var _sel_title: Label = null
 var _sel_open: bool = false
+var _bau_imgs: Dictionary = {} # Objekt-ID -> TextureRect mit Gebaeudebild
 var _info_bar: HFlowContainer
 var _hand_tabs: HBoxContainer
 var _cat: String = "bauen"
@@ -961,6 +962,7 @@ func _layout() -> void:
 		rg.position = b.position
 		rg.size = b.size
 		rg.queue_redraw()
+		_place_bau_img(o)
 	for s in _smoke_nodes:
 		var p: Vector2 = s.get_meta("img_pos")
 		s.position = _offset + p * _scale
@@ -2702,6 +2704,38 @@ func _draw_ring(ring: Control, oid: String) -> void:
 		ring.draw_colored_polygon(pts, fill)
 	ring.draw_polyline(pts, border, width, true)
 
+# Gebaeudebild (assets/bau_<typ>.png) ueber der Flaeche; Baustelle = blass
+func _place_bau_img(o: Dictionary) -> void:
+	var t: String = String(o["type"])
+	if t == "baustelle":
+		t = String(o.get("bau_t", ""))
+	var path := "res://assets/bau_%s.png" % t
+	var tr: TextureRect = _bau_imgs.get(o["id"])
+	if t == "" or t == "leer" or not ResourceLoader.exists(path):
+		if tr != null:
+			tr.visible = false
+		return
+	if tr == null:
+		tr = TextureRect.new()
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_area.add_child(tr)
+		var bb: Button = _buttons[o["id"]]
+		_area.move_child(tr, bb.get_index())
+		_bau_imgs[o["id"]] = tr
+	tr.texture = load(path)
+	tr.visible = true
+	tr.modulate = Color(1, 1, 1, 0.5) if o["type"] == "baustelle" else Color(1, 1, 1, 1)
+	var r: Rect2 = o["rect"]
+	var w: float = r.size.x * 1.7
+	var tex_size: Vector2 = tr.texture.get_size()
+	var h: float = w * tex_size.y / tex_size.x
+	var cx: float = minf(r.position.x + r.size.x / 2.0, IMG_SIZE - w / 2.0)
+	var by: float = minf(r.position.y + r.size.y + 8.0, IMG_SIZE)
+	tr.position = _offset + Vector2(cx - w / 2.0, by - h) * _scale
+	tr.size = Vector2(w, h) * _scale
+
 func _refresh_all() -> void:
 	_rebuild_hand()
 	if _quest_label != null:
@@ -2725,6 +2759,7 @@ func _refresh_all() -> void:
 			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 			b.add_theme_constant_override("outline_size", 6)
 			b.add_theme_font_size_override("font_size", 16)
+		_place_bau_img(o)
 		if o["type"] == "baustelle":
 			b.text = "🚧 %d J." % int(o.get("bau_left", 0))
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))

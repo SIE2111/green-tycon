@@ -12,7 +12,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Quelle der Geschichte: Projekt-Dokument green_tycoon_masterhandbuch.md (Max Student 1980, 2020 Bürgermeister mit 60, 2034 Fusionsdurchbruch mit Dr. Anna Weber, Ziel 2040 CO2 = 0, "Greenest City of the Century"). Startkapital im Spiel 15.000 € (Handbuch nennt 1.000 €, aber Grundstücke kosten 3.000–12.000 €).
 
 ## Technik
-- Godot 4 (GDScript), Versionierung in GitHub
+- Godot 4 (GDScript), Versionierung in GitHub: https://github.com/SIE2111/green-tycon (Branch main)
+- Manager-Autoloads liegen in scripts/managers/ (nicht in docs/)
 - Backend: Supabase-Projekt "green-tycoon" (ID zxvhlughktfdepnmrirj, eu-central-1, Free-Tier)
 - Tabellen (alle mit RLS): profiles, player_inventory, player_properties, game_logs; Auto-Profil-Trigger bei Registrierung
 - Edge Function `ki-dialogue` (GPT-4o-mini, verify_jwt=true). Der OPENAI_API_KEY liegt als Supabase-Secret, NIE im Client oder Repo.
