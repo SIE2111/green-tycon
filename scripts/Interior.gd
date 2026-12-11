@@ -1,0 +1,810 @@
+extends CanvasLayer
+# Innenraum eines Gebaeudes: Raum, eine Person und ein Gespraech mit Auswahl-Antworten.
+# Platzhalter in Texten: {co2} = aktueller CO2-Wert, {geld} = Kapital.
+# Neue Raeume: einfach in ROOMS einen Eintrag mit der Gebaeude-ID ergaenzen.
+
+signal closed
+
+const ROOMS := {
+	"altstadt_l": {
+		"title": "Max' Dachgeschosswohnung",
+		"wall": Color(0.45, 0.33, 0.25), "floor": Color(0.28, 0.2, 0.15),
+		"props": "🛏️  📚  🕰️  ☎️",
+		"npc": "Max", "icon": "🎓", "color": Color(0.45, 0.85, 0.5),
+		"greeting": "Willkommen in meiner Bude! Viel Platz habe ich nicht, aber der Blick auf die graue Stadt erinnert mich jeden Morgen, warum ich das mache.",
+		"options": [
+			{"label": "Wie läuft das Studium?", "reply": "Morgens Physik und Energietechnik, nachmittags arbeite ich in der Werkstatt, und abends lese ich Schaltpläne. Müde bin ich, aber glücklich."},
+			{"label": "Was ist unser Plan?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Wir kaufen die alten Fabriken, wenn sie billig werden, bauen sie um und setzen auf Sonne, Wind und Recycling."},
+			{"label": "Wie viel Geld haben wir?", "reply": "Im Moment {geld} Euro. Gib es klug aus. Umbauen ist meistens besser als Abreißen."},
+			{"label": "Wie verdienen wir Geld?", "reply": "Drei Wege: Erstens mein Werkstatt-Job, das bringt jedes Jahr 1.500 Euro. Zweitens kaufen wir Gebäude, die gehören uns dann und werfen jedes Jahr Gewinn ab. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir."},
+			{"label": "Was sollen wir als Erstes tun?", "reply": "Spare auf die Uni oder die Gewerbehalle, dort kannst du forschen und produzieren. Die erste Erfindung bringt Geld, davon kaufen wir die nächste Fabrik. Und gewinnen wir einen Umweltpreis, gibt es Preisgeld obendrauf!"},
+		],
+	},
+	"uni": {
+		"title": "Hörsaal der Universität",
+		"wall": Color(0.38, 0.4, 0.45), "floor": Color(0.25, 0.22, 0.2),
+		"props": "📐  🔬  📖  🪑",
+		"npc": "Max", "icon": "🎓", "color": Color(0.45, 0.85, 0.5),
+		"greeting": "Psst, die Vorlesung hat gleich angefangen! Heute geht es um Energie. Setz dich zu mir.",
+		"options": [
+			{"label": "Was lernst du gerade?", "reply": "Photovoltaik und Wärmepumpen. Später will ich sogar Kernfusion erforschen. Aber das dauert Jahrzehnte."},
+			{"label": "Kann uns die Uni helfen?", "reply": "Wenn uns die Uni gehört, können wir hier forschen. Das schaltet später neue Technik frei."},
+			{"label": "Wie steht es um die Stadt?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Jede saubere Anlage hilft."},
+		],
+	},
+	"gewerbe": {
+		"title": "Werkstatt",
+		"wall": Color(0.35, 0.3, 0.28), "floor": Color(0.2, 0.2, 0.2),
+		"props": "🔧  ⚙️  🔩  🪛",
+		"npc": "Meister Hans", "icon": "🧑‍🔧", "color": Color(0.95, 0.75, 0.35),
+		"greeting": "Hier wird noch echte Handarbeit gemacht. Keine Computer, keine Roboter, nur Muskeln und Verstand.",
+		"options": [
+			{"label": "Wie viel Dreck macht die Halle?", "reply": "Die alte Esse bläst ordentlich Ruß raus. Mit einem Filter wäre das schon viel besser."},
+			{"label": "Brauchst du etwas?", "reply": "Neue Maschinen wären schön. Aber erst muss die Halle sauber werden."},
+		],
+	},
+	"fabrik": {
+		"title": "Alte Fabrik – Büro des Chefs",
+		"wall": Color(0.4, 0.28, 0.22), "floor": Color(0.2, 0.18, 0.18),
+		"props": "🏭  ⚙️  📋  🔥",
+		"npc": "Chef Brachvogel", "icon": "🧔", "color": Color(0.95, 0.65, 0.3),
+		"greeting": "Ah, der Student. Meine Zeit ist Geld. Wenn Sie etwas erfunden haben, das meine Fabrik bauen kann, zeigen Sie her. Sonst stehen Sie nur im Weg.",
+		"options": [
+			{"label": "Warum so viel Rauch?", "reply": "Rauch heißt Arbeit, junger Mann. Die Kessel brennen billige Kohle, und das bleibt vorerst so."},
+			{"label": "Was passiert mit euren Jobs?", "reply": "Meine Leute haben Arbeit, solange die Maschinen laufen. Wer sauber umbauen will, soll mir erst zeigen, dass es sich rechnet."},
+		],
+	},
+	"kraftwerk": {
+		"title": "Kohlekraftwerk – Leitstand",
+		"wall": Color(0.3, 0.32, 0.36), "floor": Color(0.15, 0.15, 0.17),
+		"props": "📟  🔌  ⚡  🌡️",
+		"npc": "Schichtleiter Otto", "icon": "🧑‍💼", "color": Color(0.7, 0.75, 0.9),
+		"greeting": "Das ist der Leitstand. Hier laufen 250 Tonnen CO2 zusammen. Fass bitte nichts an!",
+		"options": [
+			{"label": "Geht das auch sauberer?", "reply": "Mit Sonne, Wind und später Wasserstoff, ja. Aber das kostet viel Geld und Zeit."},
+			{"label": "Wem gehört das Kraftwerk?", "reply": "Viktor Brachvogel. Er verdient gut daran und will nichts ändern."},
+		],
+	},
+	"rathaus": {
+		"title": "Rathaus – Büro des Bürgermeisters",
+		"wall": Color(0.45, 0.2, 0.22), "floor": Color(0.3, 0.2, 0.14),
+		"props": "🖋️  📜  🕰️  🪑",
+		"npc": "Bürgermeister Lindner", "icon": "🎩", "color": Color(0.95, 0.42, 0.42),
+		"greeting": "Ein Student in meinem Büro? Haben Sie einen Termin? Ich habe zu tun.",
+		"options": [
+			{"label": "Wir müssen die Luft verbessern!", "reply": "Papperlapapp! Arbeitsplätze sind wichtiger als saubere Luft. Kommen Sie wieder, wenn Sie Bürgermeister sind."},
+			{"label": "Das werden wir sehen.", "reply": "Hahaha! Raus hier. Und schließen Sie die Tür."},
+		],
+	},
+	"altstadt_r": {
+		"title": "Mietshaus in der Altstadt",
+		"wall": Color(0.5, 0.42, 0.32), "floor": Color(0.3, 0.22, 0.16),
+		"props": "🛋️  🪟  🕯️  🍲",
+		"npc": "Frau Huber", "icon": "👵", "color": Color(0.9, 0.6, 0.8),
+		"greeting": "Kommen Sie rein, junger Mann! Entschuldigen Sie den Ruß an den Wänden. Der kommt vom Ofen.",
+		"options": [
+			{"label": "Heizen Sie mit Kohle?", "reply": "Ja, ein anderer Ofen ist zu teuer. Im Winter ist es trotzdem kalt, weil die Fenster nicht dicht sind."},
+			{"label": "Was würde Ihnen helfen?", "reply": "Bessere Dämmung und eine saubere Heizung. Dann würde ich auch weniger husten."},
+		],
+	},
+}
+
+var dash = null
+var _room: Dictionary = {}
+var _speech: Label
+var _options: GridContainer
+var _tween: Tween = null
+var _stage_area: Control
+var _max: Control
+var _npc: Control = null
+var _walk_tween: Tween = null
+var _bob_tween: Tween = null
+var _placed: bool = false
+var _bid: String = ""
+
+const MAX_TEX := "res://assets/max.png"
+var fig_size: Vector2 = Vector2(80, 170)
+const WALK_SPEED := 240.0
+
+# Labor-Ausstattung (wird von BuildingMap vor open_room gesetzt)
+var lab_level: int = 0
+var lab_title: String = ""
+var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
+# Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
+var ctx: Dictionary = {}          # visits, lab_seen, working, learning, skills, missing_tools
+var invent_list: Array = []       # [pid, Name, Stunden, Kosten, fehlt-Text, Jahr]
+var invent_cb: Callable = Callable()
+var lic_list_cb: Callable = Callable()   # liefert [pid, Name, Preis, Anteil, gesperrt-bis, Jahresumsatz]
+var lic_cb: Callable = Callable()
+var sale_offer_cb: Callable = Callable()   # (pid, Preis) -> ["ok"|"counter", Preis]
+var sale_done_cb: Callable = Callable()    # (pid, Preis) -> Text        # (pid, "annehmen"|"verhandeln") -> Text
+
+static func has_room(building_id: String) -> bool:
+	return ROOMS.has(building_id)
+
+static func room_title(building_id: String) -> String:
+	if ROOMS.has(building_id):
+		var r: Dictionary = ROOMS[building_id]
+		return String(r["title"])
+	return ""
+
+func open_room(building_id: String, dashboard) -> void:
+	dash = dashboard
+	_bid = building_id
+	_room = ROOMS[building_id]
+	layer = 40
+	_load_voice_setting()
+	_build()
+	_say(_greeting_text())
+
+func _load_tex(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		var t = load(path)
+		if t is Texture2D:
+			return t
+	var abs_path: String = ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.load_from_file(abs_path)
+		if img != null:
+			return ImageTexture.create_from_image(img)
+	return null
+
+func _fill(text: String) -> String:
+	var co2 := "?"
+	var geld := "?"
+	if dash != null:
+		co2 = str(snappedf(dash.current_co2, 1.0))
+		geld = str(snappedf(dash.player_capital, 1.0))
+	return text.format({"co2": co2, "geld": geld})
+
+func _build() -> void:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+
+	var wall := ColorRect.new()
+	wall.color = _room["wall"]
+	wall.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(wall)
+
+	# Hintergrundbild des Raums, falls vorhanden: assets/zimmer_<Gebaeude-ID>.png
+	var bg_tex: Texture2D = _load_tex("res://assets/zimmer_%s.png" % _bid)
+	if bg_tex != null:
+		var bgr := TextureRect.new()
+		bgr.texture = bg_tex
+		bgr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bgr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bgr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bgr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bgr)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bottom: int = 64 if OS.get_name() == "Android" else 24
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", bottom)
+	root.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = String(_room["title"])
+	title.add_theme_font_size_override("font_size", 26)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	title.add_theme_constant_override("outline_size", 8)
+	vbox.add_child(title)
+
+	_voice_btn = Button.new()
+	_voice_btn.text = "🔊" if _voice_on else "🔇"
+	_voice_btn.focus_mode = Control.FOCUS_NONE
+	_voice_btn.tooltip_text = "Sprache an/aus"
+	_voice_btn.custom_minimum_size = Vector2(56, 44)
+	_voice_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_voice_btn.position = Vector2(-80, 16)
+	_voice_btn.pressed.connect(_toggle_voice)
+	root.add_child(_voice_btn)
+
+	var props := Label.new()
+	props.text = String(_room["props"])
+	props.add_theme_font_size_override("font_size", 40)
+	props.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	props.visible = bg_tex == null
+	vbox.add_child(props)
+
+	var pc: Color = _room["color"]
+	var stage := PanelContainer.new()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var floor_style := StyleBoxFlat.new()
+	var fl: Color = _room["floor"]
+	floor_style.bg_color = Color(fl.r, fl.g, fl.b, 0.0 if bg_tex != null else 1.0)
+	floor_style.set_corner_radius_all(12)
+	stage.add_theme_stylebox_override("panel", floor_style)
+	vbox.add_child(stage)
+
+	# Buehne: hier laeuft Max herum. Klick auf den Boden = Max geht dorthin.
+	_stage_area = Control.new()
+	_stage_area.custom_minimum_size = Vector2(0, 300)
+	_stage_area.clip_contents = false
+	_stage_area.gui_input.connect(_on_stage_input)
+	stage.add_child(_stage_area)
+
+	if _bid == "altstadt_l":
+		_build_lab_corner()
+
+	_max = _make_figure("🎓", MAX_TEX, Color(0.45, 0.85, 0.5))
+	_stage_area.add_child(_max)
+	if String(_room["npc"]) != "Max":
+		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % _bid, pc)
+		_stage_area.add_child(_npc)
+		_npc.gui_input.connect(_on_npc_input)
+	_stage_area.resized.connect(_place_figures)
+
+	var bubble := PanelContainer.new()
+	vbox.add_child(bubble)
+	var bvbox := VBoxContainer.new()
+	bubble.add_child(bvbox)
+	var name_label := Label.new()
+	name_label.text = String(_room["npc"])
+	name_label.add_theme_font_size_override("font_size", 20)
+	name_label.add_theme_color_override("font_color", pc)
+	bvbox.add_child(name_label)
+	_speech = Label.new()
+	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_speech.custom_minimum_size = Vector2(0, 52)
+	_speech.add_theme_font_size_override("font_size", 18)
+	bvbox.add_child(_speech)
+
+	_options = GridContainer.new()
+	_options.columns = 2
+	_options.add_theme_constant_override("h_separation", 8)
+	_options.add_theme_constant_override("v_separation", 6)
+	vbox.add_child(_options)
+	if _bid == "altstadt_l":
+		_home_menu()
+	elif _bid == "fabrik":
+		_fabrik_menu()
+	else:
+		var entries: Array = []
+		for o in _room["options"]:
+			var reply: String = o["reply"]
+			entries.append([String(o["label"]), func(): _say(_fill(reply))])
+		_set_options(entries)
+
+# Auswahl-Knoepfe neu aufbauen; "Zurueck zur Stadt" steht immer am Ende
+func _set_options(entries: Array) -> void:
+	for c in _options.get_children():
+		_options.remove_child(c)
+		c.queue_free()
+	for e in entries:
+		var b := Button.new()
+		b.text = String(e[0])
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(e[1])
+		_options.add_child(b)
+	var leave := Button.new()
+	leave.text = "Zurück zur Stadt"
+	leave.focus_mode = Control.FOCUS_NONE
+	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	leave.pressed.connect(_leave)
+	_options.add_child(leave)
+
+const LAB_TALK := {
+	1: "Geschafft, das Hobby-Labor steht! Eine Werkbank unterm Dachfenster, mehr braucht es für den Anfang nicht. Jetzt fehlt nur noch Werkzeug aus dem Laden, dann können wir tüfteln.",
+	2: "Stufe 2, das Werkstatt-Labor! Mehr Platz, mehr Strom und eine richtige Werkbank. Damit sind Erfindungen aus den Neunzigern möglich. Aber Werkzeug und Wissen brauchen wir trotzdem.",
+	3: "Ein echtes Forschungslabor! Messtechnik, Abzug, ein eigener Starkstromanschluss. Frau Huber wundert sich schon über den Lärm. Jetzt rücken die Erfindungen der 2000er in Reichweite.",
+	4: "Das Hightech-Labor! Reinluft, Spezialmessgeräte, Datenleitungen. Wer hätte gedacht, dass das mal in einer Dachwohnung stehen würde.",
+	5: "Das Spitzenlabor, besser geht es nicht. Jetzt hängt alles nur noch von unseren Ideen ab und davon, wie viele Stunden der Tag hat.",
+}
+
+func _greeting_text() -> String:
+	if _bid != "altstadt_l":
+		return String(_room["greeting"])
+	var lvl: int = lab_level
+	var seen: int = int(ctx.get("lab_seen", 0))
+	var visits: int = int(ctx.get("visits", 0))
+	if visits == 0:
+		return String(_room["greeting"]) + " Wenn wir wirklich etwas erfinden wollen, brauche ich zuerst ein Labor."
+	if lvl > seen and LAB_TALK.has(lvl):
+		return String(LAB_TALK[lvl])
+	if lvl == 0:
+		return "Schön, dass du da bist. Ohne Labor kann ich nichts erfinden. Richte es unter „Labor“ ein, das kostet 400 Euro. Danach brauchen wir Werkzeug aus dem Laden."
+	var w: String = String(ctx.get("working", ""))
+	if w != "":
+		return "Ich bin mitten in der Arbeit: " + w + " Frag mich ruhig, was als Nächstes dran ist."
+	return "Das Labor ist Stufe %d (%s). Es läuft gerade nichts. Was erfinden wir als Nächstes?" % [lvl, lab_title]
+
+func _home_menu() -> void:
+	var entries: Array = []
+	entries.append(["💡 Was erfinden wir?", _invent_menu])
+	entries.append(["💰 Wem verkaufen wir das?", func(): _say("Das besprichst du persönlich mit Herrn Brachvogel, dem Chef der Alten Fabrik, in seinem Büro. Er baut aber nur, was in seine Hallen passt: Dinge aus Metall, Motor, Akku oder Solarzelle. Keine Software, kein Gartenzeug. Und er zahlt entweder einen Anteil vom Umsatz oder einmalig einen Preis, den du nennst.")])
+	entries.append(["Wie sieht es im Labor aus?", func(): _say(_lab_status())])
+	entries.append(["Wie läuft das Studium?", func(): _say(_study_text())])
+	for o in _room["options"]:
+		var lbl: String = String(o["label"])
+		if lbl.begins_with("Wie läuft das Studium") or lbl.begins_with("Was sollen wir"):
+			continue
+		var reply: String = o["reply"]
+		entries.append([lbl, func(): _say(_fill(reply))])
+	entries.append(["Was sollen wir als Erstes tun?", func(): _say(_next_step_text())])
+	_set_options(entries)
+
+func _lab_status() -> String:
+	if lab_level == 0:
+		return "Noch gibt es kein Labor, nur meine Bude. Unter „Labor“ kostet Stufe 1 nur 400 Euro."
+	var names: Array = []
+	for t in lab_tools:
+		names.append(String(t[1]))
+	var tools_txt: String = "noch kein Werkzeug" if names.is_empty() else ", ".join(names)
+	return "Labor Stufe %d (%s). Werkzeug: %s. Mehr gibt es im Werkzeug-Laden unter „Shop“." % [lab_level, lab_title, tools_txt]
+
+func _study_text() -> String:
+	var sk: Array = ctx.get("skills", [])
+	var ln: Array = ctx.get("learning", [])
+	var t: String = "Ich kann schon: " + (", ".join(sk) if not sk.is_empty() else "noch nicht viel") + "."
+	if not ln.is_empty():
+		t += " Gerade lerne ich: " + ", ".join(ln) + ". Das kostet mich täglich Stunden."
+	else:
+		t += " Neue Fächer belege ich an der Uni, oder ich mache ein Praktikum in der Alten Fabrik."
+	return t
+
+func _next_step_text() -> String:
+	if lab_level == 0:
+		return "Erst das Labor einrichten (400 Euro), dann Werkzeug kaufen. Danach erfinden wir die Solar-Taschenlampe, die bringt das erste Geld."
+	if lab_tools.is_empty():
+		return "Wir haben ein Labor, aber keine Werkzeuge. Im Werkzeug-Laden ein Lötkolben-Set, dann können wir loslegen."
+	return "Such dir unter „Was erfinden wir?“ etwas aus. Vom Verkauf kaufen wir Grundstücke und bauen saubere Anlagen."
+
+func _fabrik_menu() -> void:
+	var entries: Array = []
+	entries.append(["💡 Erfindung anbieten", _license_menu])
+	entries.append(["Was baut die Fabrik?", func(): _say("Alles mit Metall, Motor, Akku oder Solarzelle: Lampen, Fahrräder, Lader, Kocher und dergleichen, wenn sie sich in Massen verkaufen lassen. Software, Gartenbedarf und Papier nicht.")])
+	for o in _room["options"]:
+		var reply: String = o["reply"]
+		entries.append([String(o["label"]), func(): _say(_fill(reply))])
+	_set_options(entries)
+
+func _license_menu() -> void:
+	var lst: Array = lic_list_cb.call() if lic_list_cb.is_valid() else []
+	if lst.is_empty():
+		_say("Sie haben noch nichts erfunden? Dann kommen Sie wieder, wenn Sie etwas in der Hand haben. Ich kaufe keine Ideen, nur fertige Dinge.")
+		return
+	_say("Zeigen Sie her. Ich baue etwa 500 Stück im Jahr, aber nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?")
+	var entries: Array = []
+	for it in lst:
+		var e: Array = it
+		var pid: String = String(e[0])
+		var rate: float = float(e[3])
+		var lbl: String
+		if String(e[8]) != "":
+			entries.append(["✖ %s · nichts für uns" % e[1], func(): _say(String(e[8]))])
+		elif float(e[6]) > 0.0:
+			entries.append(["✔ %s · verkauft für %d EUR" % [e[1], int(e[6])], func(): _say("%s gehört mir bereits, ich habe Ihnen dafür %d Euro gezahlt." % [e[1], int(e[6])])])
+		elif rate > 0.0:
+			entries.append(["✔ %s · Vertrag %d %%" % [e[1], int(rate * 100.0)], func(): _say("Für %s haben wir einen Vertrag: %d Prozent vom Umsatz, etwa %d Euro im Jahr." % [e[1], int(rate * 100.0), int(float(e[5]) * rate)])])
+		else:
+			entries.append(["%s · Umsatz %d EUR/Jahr" % [e[1], int(e[5])], func(): _license_pick(pid)])
+	entries.append(["« Zurück", _home_menu_back])
+	_set_options(entries)
+
+func _license_pick(pid: String) -> void:
+	var e: Array = []
+	for it in lic_list_cb.call():
+		if String(it[0]) == pid:
+			e = it
+	if e.is_empty():
+		return
+	if int(e[4]) > int(ctx.get("year", 0)):
+		_say("Ich habe mich über %s bereits geärgert. Kommen Sie im Jahr %d wieder." % [e[1], int(e[4])])
+		return
+	_say("%s, ja, das kann ich bauen: etwa 500 im Jahr für je %d Euro, das sind %d Euro Umsatz. Ich biete Ihnen zehn Prozent davon, %d Euro im Jahr. Wollen Sie mehr, verhandeln wir, aber überspannen Sie den Bogen nicht. Oder Sie nennen mir einen Preis für die kompletten Rechte." % [e[1], int(e[2]), int(e[5]), int(float(e[5]) * 0.1)])
+	_set_options([
+		["Angebot annehmen (10 %)", func(): _license_go(pid, "annehmen")],
+		["Verhandeln (Chance auf mehr, Risiko)", func(): _license_go(pid, "verhandeln")],
+		["Rechte verkaufen: Preis selbst nennen", func(): _price_menu(pid)],
+		["« Zurück", _license_menu],
+	])
+
+func _price_menu(pid: String) -> void:
+	var e: Array = []
+	for it in lic_list_cb.call():
+		if String(it[0]) == pid:
+			e = it
+	if e.is_empty():
+		return
+	_say("Sie wollen die Rechte an %s ganz verkaufen? Dann nennen Sie mir Ihren Preis in Euro. Ist er unverschämt, mache ich ein Gegenangebot." % e[1])
+	_set_options([])
+	var le := LineEdit.new()
+	le.placeholder_text = "Preis in Euro"
+	le.text = str(int(float(e[7]) * 1.2))
+	le.custom_minimum_size = Vector2(0, 44)
+	le.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	le.add_theme_font_size_override("font_size", 20)
+	_options.add_child(le)
+	_options.move_child(le, 0)
+	var ok := Button.new()
+	ok.text = "Anbieten"
+	ok.focus_mode = Control.FOCUS_NONE
+	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ok.pressed.connect(func(): _price_offer(pid, float(le.text.to_int())))
+	_options.add_child(ok)
+	_options.move_child(ok, 1)
+
+func _price_offer(pid: String, price: float) -> void:
+	if price <= 0.0:
+		_say("Ohne Preis wird das nichts. Nennen Sie eine Zahl in Euro.")
+		return
+	var r: Array = sale_offer_cb.call(pid, price)
+	if String(r[0]) == "ok":
+		_say(String(sale_done_cb.call(pid, float(r[1]))))
+		_license_menu_after()
+		return
+	var counter: float = float(r[1])
+	_say("%d Euro? Viel zu viel. Ich rechne mit zehn Prozent Umsatzanteil über fünf Jahre und biete Ihnen %d Euro." % [int(price), int(counter)])
+	_set_options([
+		["Annehmen (%d EUR)" % int(counter), func():
+			_say(String(sale_done_cb.call(pid, counter)))
+			_license_menu_after()],
+		["Ablehnen, lieber Lizenz", func(): _license_pick(pid)],
+	])
+
+func _license_go(pid: String, mode: String) -> void:
+	var t: String = String(lic_cb.call(pid, mode)) if lic_cb.is_valid() else ""
+	_say(t)
+	_license_menu_after()
+
+func _license_menu_after() -> void:
+	var lst: Array = lic_list_cb.call() if lic_list_cb.is_valid() else []
+	var entries: Array = []
+	for it in lst:
+		var e: Array = it
+		var pid: String = String(e[0])
+		if String(e[8]) == "" and float(e[3]) <= 0.0 and float(e[6]) <= 0.0:
+			entries.append(["%s · Umsatz %d EUR/Jahr" % [e[1], int(e[5])], func(): _license_pick(pid)])
+	entries.append(["« Zurück", _home_menu_back])
+	_set_options(entries)
+
+func _invent_menu() -> void:
+	if lab_level == 0:
+		_say("Ohne Labor können wir nichts erfinden. Richte zuerst eins ein, Karte „Labor“.")
+		return
+	if invent_list.is_empty():
+		_say("Im Moment fällt mir nichts ein, was wir schon erfinden könnten. Mit jedem Jahr kommen neue Möglichkeiten.")
+		return
+	_say("Woran sollen wir tüfteln? Hinter jeder Idee stehen Dauer und Preis.")
+	var entries: Array = []
+	for it in invent_list:
+		var e: Array = it
+		var pid: String = String(e[0])
+		var lbl: String = "%s · %d h · %s" % [e[1], int(e[2]), ("nur Zeit" if float(e[3]) <= 0.0 else "Material %d EUR" % int(e[3]))]
+		if String(e[4]) != "":
+			lbl = "🔒 " + lbl
+		entries.append([lbl, func(): _invent_pick(pid)])
+	entries.append(["« Zurück", _home_menu_back])
+	_set_options(entries)
+
+func _home_menu_back() -> void:
+	_say(_greeting_text())
+	if _bid == "fabrik":
+		_fabrik_menu()
+	else:
+		_home_menu()
+
+func _invent_pick(pid: String) -> void:
+	var e: Array = []
+	for it in invent_list:
+		if String(it[0]) == pid:
+			e = it
+	if e.is_empty():
+		return
+	if String(e[4]) != "":
+		_say("%s geht noch nicht. Uns fehlt:\n%s" % [e[1], String(e[6]) if e.size() > 6 and String(e[6]) != "" else String(e[4])])
+		return
+	var cap: float = float(dash.player_capital) if dash != null else 0.0
+	if cap < float(e[3]):
+		_say("Das Material für %s kostet %d Euro, so viel haben wir gerade nicht." % [e[1], int(e[3])])
+		return
+	_say("%s: das dauert etwa %d Stunden%s. Fangen wir an?" % [e[1], int(e[2]), ("" if float(e[3]) <= 0.0 else " und braucht Material für %d Euro" % int(e[3]))])
+	_set_options([
+		["Ja, anfangen", func(): _invent_go(pid)],
+		["Nein, lieber etwas anderes", _invent_menu],
+	])
+
+func _invent_go(pid: String) -> void:
+	var nm: String = pid
+	for it in invent_list:
+		if String(it[0]) == pid:
+			nm = String(it[1])
+	if invent_cb.is_valid():
+		invent_cb.call(pid)
+	_say("Los geht's, ich fange an: %s. Den Fortschritt siehst du rechts oben im Tagesplan." % nm)
+	invent_list = invent_list.filter(func(it): return String(it[0]) != pid)
+	_home_menu()
+
+# Labor-Ecke in Max' Zimmer: Werkbank + alle gekauften Werkzeuge.
+# Austauschbar: assets/items/<id>.png ersetzt das Symbol eines Werkzeugs,
+# assets/items/werkbank_zimmer.png ersetzt die gezeichnete Werkbank.
+func _build_lab_corner() -> void:
+	if lab_level <= 0 and lab_tools.is_empty():
+		return
+	var lab := Control.new()
+	lab.anchor_left = 0.50
+	lab.anchor_right = 0.98
+	lab.anchor_top = 0.04
+	lab.anchor_bottom = 0.98
+	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage_area.add_child(lab)
+
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.add_theme_constant_override("separation", 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lab.add_child(box)
+
+	if lab_level > 0:
+		var plate := Label.new()
+		plate.text = "🔬 Labor Stufe %d: %s" % [lab_level, lab_title]
+		plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		plate.add_theme_font_size_override("font_size", 16)
+		plate.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+		plate.add_theme_constant_override("outline_size", 6)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.z_index = 1
+		plate.anchor_left = 0.0
+		plate.anchor_right = 1.0
+		plate.anchor_top = 0.10
+		plate.anchor_bottom = 0.18
+		lab.add_child(plate)
+
+	var items := HFlowContainer.new()
+	items.alignment = FlowContainer.ALIGNMENT_CENTER
+	items.add_theme_constant_override("h_separation", 6)
+	items.add_theme_constant_override("v_separation", 2)
+	items.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	items.z_index = 1
+	box.add_child(items)
+	for t in lab_tools:
+		var id: String = String(t[0])
+		var it := Control.new()
+		it.custom_minimum_size = Vector2(64, 64)
+		it.tooltip_text = String(t[1])
+		it.mouse_filter = Control.MOUSE_FILTER_PASS
+		var tex: Texture2D = _load_tex("res://assets/items/%s.png" % id)
+		if tex != null:
+			var tr := TextureRect.new()
+			tr.texture = tex
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			it.add_child(tr)
+		else:
+			var l := Label.new()
+			l.text = String(t[2])
+			l.set_anchors_preset(Control.PRESET_FULL_RECT)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			l.add_theme_font_size_override("font_size", 40)
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			it.add_child(l)
+		items.add_child(it)
+
+	# Werkbank (gezeichnet oder Bild)
+	var bench_tex: Texture2D = _load_tex("res://assets/items/werkbank_zimmer.png")
+	if bench_tex != null:
+		var br := TextureRect.new()
+		br.texture = bench_tex
+		br.custom_minimum_size = Vector2(0, 170)
+		box.add_theme_constant_override("separation", -62)
+		br.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		br.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		br.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(br)
+	else:
+		var top := Panel.new()
+		top.custom_minimum_size = Vector2(0, 16)
+		var ts := StyleBoxFlat.new()
+		ts.bg_color = Color(0.55, 0.38, 0.2)
+		ts.border_color = Color(0.3, 0.19, 0.08)
+		ts.set_border_width_all(2)
+		ts.set_corner_radius_all(3)
+		top.add_theme_stylebox_override("panel", ts)
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(top)
+		var legs := HBoxContainer.new()
+		legs.custom_minimum_size = Vector2(0, 56)
+		legs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l1 := Control.new()
+		l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		legs.add_child(_bench_leg())
+		legs.add_child(l1)
+		legs.add_child(_bench_leg())
+		box.add_child(legs)
+
+func _bench_leg() -> Control:
+	var leg := Panel.new()
+	leg.custom_minimum_size = Vector2(14, 56)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.4, 0.27, 0.12)
+	st.border_color = Color(0.22, 0.14, 0.05)
+	st.set_border_width_all(2)
+	leg.add_theme_stylebox_override("panel", st)
+	leg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return leg
+
+# Figur: Bild (falls vorhanden) oder grosses Symbol
+func _make_figure(icon: String, tex_path: String, color: Color) -> Control:
+	var f := Control.new()
+	f.custom_minimum_size = fig_size
+	f.size = fig_size
+	f.pivot_offset = fig_size / 2.0
+	var ftex: Texture2D = null
+	if tex_path != "":
+		ftex = _load_tex(tex_path)
+	if ftex != null:
+		var tr := TextureRect.new()
+		tr.texture = ftex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.add_child(tr)
+	else:
+		var p := Panel.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = color.darkened(0.55)
+		st.border_color = color
+		st.set_border_width_all(4)
+		st.set_corner_radius_all(40)
+		p.add_theme_stylebox_override("panel", st)
+		p.set_anchors_preset(Control.PRESET_FULL_RECT)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.add_child(p)
+		var l := Label.new()
+		l.text = icon
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size", 64)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.add_child(l)
+	return f
+
+func _ground_y() -> float:
+	# Fuesse leicht unter dem Buehnenrand: Max steht auf dem Zimmerboden
+	return _stage_area.size.y - fig_size.y + 62.0
+
+func _resize_figures() -> void:
+	var h: float = clampf(_stage_area.size.y - 6.0, 170.0, 600.0)
+	fig_size = Vector2(h * 0.33, h)
+	for f in [_max, _npc]:
+		if f == null:
+			continue
+		f.custom_minimum_size = Vector2.ZERO
+		f.size = fig_size
+		if f == _npc and _bid == "fabrik":
+			f.size = Vector2(h * 0.52, h * 1.04)
+		f.pivot_offset = f.size / 2.0
+
+func _place_figures() -> void:
+	var w: float = _stage_area.size.x
+	if w <= 0.0:
+		return
+	_resize_figures()
+	if not _placed:
+		_placed = true
+		_max.position = Vector2(w * 0.3 - fig_size.x / 2.0, _ground_y())
+		if _npc != null:
+			_npc.position = Vector2(w * 0.7 - _npc.size.x / 2.0, _ground_y() - (_npc.size.y - fig_size.y))
+	else:
+		_max.position = Vector2(clampf(_max.position.x, 0.0, maxf(0.0, w - fig_size.x)), _ground_y())
+		if _npc != null:
+			_npc.position = Vector2(clampf(_npc.position.x, 0.0, maxf(0.0, w - _npc.size.x)), _ground_y() - (_npc.size.y - fig_size.y))
+
+func _on_stage_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_walk_to(event.position.x, false)
+
+func _on_npc_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_walk_to(_npc.position.x - fig_size.x / 2.0 - 6.0, true)
+		get_viewport().set_input_as_handled()
+
+func _walk_to(target_x: float, then_talk: bool) -> void:
+	var w: float = _stage_area.size.x
+	var tx: float = clampf(target_x - fig_size.x / 2.0, 0.0, w - fig_size.x)
+	var dist: float = absf(tx - _max.position.x)
+	if dist < 4.0:
+		if then_talk:
+			_say(_greeting_text())
+		return
+	# in Laufrichtung drehen (Bild spiegeln)
+	_max.scale.x = 1.0 if tx > _max.position.x else -1.0
+	if _walk_tween != null:
+		_walk_tween.kill()
+	if _bob_tween != null:
+		_bob_tween.kill()
+	var dur: float = dist / WALK_SPEED
+	_walk_tween = create_tween()
+	_walk_tween.tween_property(_max, "position:x", tx, dur)
+	_walk_tween.finished.connect(_on_walk_done.bind(then_talk))
+	# Wippen beim Gehen
+	var gy: float = _ground_y()
+	_bob_tween = create_tween()
+	_bob_tween.set_loops(maxi(1, int(dur / 0.3)))
+	_bob_tween.tween_property(_max, "position:y", gy - fig_size.y * 0.05, 0.15)
+	_bob_tween.tween_property(_max, "position:y", gy, 0.15)
+
+func _on_walk_done(then_talk: bool) -> void:
+	if _bob_tween != null:
+		_bob_tween.kill()
+	_max.position.y = _ground_y()
+	if then_talk:
+		_say(_greeting_text())
+
+const SETTINGS_FILE := "user://einstellungen.cfg"
+var _voice_on: bool = true
+var _voice_btn: Button
+var _emoji_re: RegEx
+
+func _load_voice_setting() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_FILE) == OK:
+		_voice_on = bool(cfg.get_value("spiel", "sprache_an", true))
+
+func _save_voice_setting() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_FILE)
+	cfg.set_value("spiel", "sprache_an", _voice_on)
+	cfg.save(SETTINGS_FILE)
+
+func _toggle_voice() -> void:
+	_voice_on = not _voice_on
+	_voice_btn.text = "🔊" if _voice_on else "🔇"
+	_save_voice_setting()
+	if not _voice_on:
+		DisplayServer.tts_stop()
+
+func _speak(text: String) -> void:
+	DisplayServer.tts_stop()
+	if not _voice_on:
+		return
+	if _emoji_re == null:
+		_emoji_re = RegEx.new()
+		_emoji_re.compile("[\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}]")
+	var clean: String = _emoji_re.sub(text, "", true)
+	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
+	if voices.is_empty():
+		return
+	# Jede Figur bekommt eine eigene Stimmlage; Max klingt normal
+	var who: String = String(_room["npc"])
+	var pitch: float = 1.3 # Max: heller, juenger
+	var vid: String = voices[0]
+	if who != "Max":
+		pitch = 0.75 + float(abs(who.hash()) % 60) / 100.0
+		vid = voices[abs(who.hash()) % voices.size()]
+	DisplayServer.tts_speak(clean, vid, 85, pitch, 1.05)
+
+func _say(text: String) -> void:
+	_speak(_fill(text))
+	_speech.text = _fill(text)
+	_speech.visible_ratio = 0.0
+	if _tween != null:
+		_tween.kill()
+	var duration: float = maxf(0.3, float(_speech.text.length()) / 60.0)
+	_tween = create_tween()
+	_tween.tween_property(_speech, "visible_ratio", 1.0, duration)
+
+func _leave() -> void:
+	DisplayServer.tts_stop()
+	if _tween != null:
+		_tween.kill()
+	closed.emit()
+	queue_free()

@@ -1,11 +1,13 @@
 extends Control
 
+signal co2_changed(new_co2: float)
+
 @onready var capital_label: Label = $TopBar/HBoxContainer/CapitalLabel
 @onready var co2_label: Label = $TopBar/HBoxContainer/Co2Label
 @onready var year_label: Label = $TopBar/HBoxContainer/YearLabel
 @onready var storage_label: Label = $StoragePanel/VBoxContainer/StorageLabel
 
-var player_capital: float = 15000.0 # Startkapital 1980
+var player_capital: float = 1000.0 # Startkapital 1980 (Handbuch: 1.000 EUR Erspartes)
 var current_co2: float = 500.0      # Tonnen CO2 (Startwert unter der Smog-Glocke)
 
 func _ready() -> void:
@@ -17,6 +19,7 @@ func update_dashboard_ui() -> void:
 	capital_label.text = "Kapital: %s €" % str(player_capital)
 	co2_label.text = "CO2: %s t" % str(current_co2)
 	year_label.text = "Jahr: %s" % str(TimelineManager.current_year)
+	co2_changed.emit(current_co2)
 
 	# Lagerbestände dynamisch zusammenfassen
 	var storage_text := "Lagerbestand:\n"

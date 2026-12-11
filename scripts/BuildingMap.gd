@@ -1,0 +1,3039 @@
+extends CanvasLayer
+# Smogville 1980: das Stadtbild mit anklickbaren Gebaeuden und freien Flaechen.
+# Klick auf ein Gebaeude oeffnet ein Fenster mit: Kaufen, Erweitern, Umbauen,
+# Abreissen, Neubauen (je nachdem, was gerade moeglich ist).
+# Die Rechtecke (rect) sind Pixel im Bild (1024 x 1024) und lassen sich leicht anpassen.
+
+const IMG_PATH := "res://assets/smogville_1980.jpg"
+const IMG_SIZE := 1024.0
+const SMOKE_SCENE := "res://scenes/Smoke.tscn"
+const MAX_LEVEL := 3
+const YEAR_SECONDS := 120.0
+const END_YEAR := 2040
+const START_POP := 5000.0
+# Produkte: Id -> [Name, Verkaufspreis pro Stueck, Forschungskosten]
+const PRODUCTS := {
+	"stahl": ["Stahl", 60.0, 0.0],
+	"taschenlampe": ["Solar-Taschenlampen", 40.0, 300.0],
+	"dynamo": ["Fahrrad-Dynamos", 70.0, 600.0],
+	"wasserspar": ["Wasserspar-Perlatoren", 25.0, 400.0],
+	"kompostbox": ["Komposter-Boxen", 35.0, 400.0],
+	"recyclingpapier": ["Recyclingpapier-Sets", 30.0, 500.0],
+	"miniwind": ["Mini-Windräder", 120.0, 900.0],
+	"fahrradanhaenger": ["Fahrrad-Anhänger", 55.0, 600.0],
+	"waermetauscher": ["Wärmetauscher", 190.0, 4000.0],
+	"windpumpe": ["Windpumpen", 90.0, 1000.0],
+	"katalysator": ["Katalysatoren", 200.0, 4000.0],
+	"windrad": ["Windräder", 220.0, 5000.0],
+	"solarwasser": ["Solar-Warmwasserspeicher", 200.0, 4500.0],
+	"solarkocher": ["Solarkocher", 130.0, 1000.0],
+	"rauchfilter": ["Rauchgasfilter-Module", 220.0, 4500.0],
+	"abwasserfilter": ["Abwasser-Filter", 210.0, 5000.0],
+	"solarrechner": ["Solar-Taschenrechner", 70.0, 900.0],
+	"solarkollektor": ["Solarkollektoren", 180.0, 3500.0],
+	"fermenter": ["Biogas-Fermenter", 250.0, 6000.0],
+	"daemmplatte": ["Wärmedämm-Platten", 200.0, 5000.0],
+	"fckwfrei": ["FCKW-freie Kühlschränke", 270.0, 7000.0],
+	"solarmodul": ["Solarmodule", 250.0, 3000.0],
+	"waermerueck": ["Wärmerückgewinnungs-Geräte", 260.0, 5000.0],
+	"plastikrecycler": ["Kunststoff-Recycler", 280.0, 6000.0],
+	"sparlampe": ["Energiesparlampen", 60.0, 800.0],
+	"biodieselmotor": ["Biodiesel-Motoren", 330.0, 8000.0],
+	"brennwert": ["Brennwertkessel", 300.0, 6500.0],
+	"dreifachglas": ["Dreifach-Verglasung", 350.0, 9000.0],
+	"ebike": ["E-Bikes", 120.0, 1500.0],
+	"pelletpresse": ["Pelletpressen", 340.0, 8500.0],
+	"mehrwegbecher": ["Mehrweg-Becher", 40.0, 800.0],
+	"akku": ["Akkus", 300.0, 9000.0],
+	"wechselrichter": ["PV-Wechselrichter", 400.0, 10000.0],
+	"gearless": ["Getriebelose Windturbinen", 400.0, 12000.0],
+	"partikelfilter": ["Partikelfilter", 350.0, 8000.0],
+	"niedrigenergiehaus": ["Niedrigenergiehaus-Bausätze", 420.0, 11000.0],
+	"hybridauto": ["Hybrid-Autos", 450.0, 12000.0],
+	"aplusfridge": ["A+-Kühlschränke", 380.0, 9500.0],
+	"hybridbus": ["Hybrid-Busse", 550.0, 13000.0],
+	"rotorblatt": ["GFK-Rotorblätter", 450.0, 12000.0],
+	"dreiliter": ["Drei-Liter-Autos", 500.0, 14000.0],
+	"waermepumpe": ["Wärmepumpen", 900.0, 20000.0],
+	"pelletkessel": ["Pelletkessel", 500.0, 12000.0],
+	"fairlampe": ["Solar-Lampen fürs Dorf", 80.0, 1000.0],
+	"vakuumroehre": ["Vakuumröhren-Kollektoren", 600.0, 14000.0],
+	"led": ["LED-Leuchten", 90.0, 1200.0],
+	"biogasmodul": ["Biogas-Kraftmodule", 650.0, 15000.0],
+	"energierouter": ["Energiespar-Router", 120.0, 1500.0],
+	"duennschicht": ["Dünnschicht-Module", 600.0, 20000.0],
+	"fussbodenheizung": ["Niedertemperatur-Heizungen", 550.0, 13000.0],
+	"turbine5": ["5-MW-Windturbinen", 900.0, 25000.0],
+	"eauto": ["E-Autos", 500.0, 15000.0],
+	"windfern": ["Windrad-Fernüberwachung", 700.0, 18000.0],
+	"steckdose": ["Stromspar-Steckdosen", 70.0, 900.0],
+	"co2app": ["CO2-Rechner-Apps", 80.0, 1000.0],
+	"hanfdaemm": ["Hanf-Dämmstoff", 500.0, 12000.0],
+	"solarlader": ["Solar-Ladegeräte", 100.0, 1500.0],
+	"liion": ["Lithium-Ionen-Akkus", 800.0, 28000.0],
+	"solartasche": ["Solar-Handy-Taschen", 140.0, 1800.0],
+	"aerogel": ["Aerogel-Dämmstoff", 700.0, 22000.0],
+	"pluginhybrid": ["Plug-in-Hybrid-Autos", 900.0, 26000.0],
+	"smartmeter": ["Smart-Meter", 400.0, 25000.0],
+	"betonspeicher": ["Beton-Wärmespeicher", 900.0, 30000.0],
+	"heimspeicher": ["Heimspeicher", 950.0, 28000.0],
+	"thermostat": ["Smart-Thermostate", 160.0, 2000.0],
+	"batteriezelle": ["Batteriezellen", 600.0, 30000.0],
+	"kwk": ["Mikro-KWK-Geräte", 1000.0, 30000.0],
+	"wallbox": ["Wallboxen", 180.0, 2200.0],
+	"etaxi": ["Elektro-Taxis", 1300.0, 38000.0],
+	"eroller": ["E-Roller", 150.0, 2500.0],
+	"dachwindrad": ["Dach-Windräder", 200.0, 2500.0],
+	"schnelllader": ["Schnellladesäulen", 1100.0, 35000.0],
+	"solarradweg": ["Solar-Radwegplatten", 1600.0, 45000.0],
+	"ebus": ["Elektro-Busse", 1500.0, 40000.0],
+	"plusenergie": ["Plusenergiehaus-Pakete", 1700.0, 50000.0],
+	"lastenrad": ["Elektro-Lastenräder", 160.0, 2000.0],
+	"power2gas": ["Power-to-Gas-Module", 1500.0, 50000.0],
+	"smarthome": ["Smart-Home-Zentralen", 200.0, 2500.0],
+	"sortierkamera": ["KI-Sortierkameras", 1800.0, 55000.0],
+	"turbine8": ["8-MW-Windturbinen", 2000.0, 60000.0],
+	"lithiumrecycling": ["Lithium-Recycling-Anlagen", 2200.0, 65000.0],
+	"brennstoffzelle": ["Brennstoffzellen", 3000.0, 60000.0],
+	"elektrolyseur": ["Elektrolyseur-Module", 3200.0, 80000.0],
+	"schwimmpv": ["Schwimm-PV-Plattformen", 2700.0, 65000.0],
+	"h2tank": ["Wasserstofftanks", 3500.0, 70000.0],
+	"altbauwp": ["Altbau-Wärmepumpen", 2800.0, 70000.0],
+	"solarziegel": ["Solar-Dachziegel", 2900.0, 75000.0],
+	"wasserstoffzug": ["Wasserstoff-Züge", 3700.0, 95000.0],
+	"balkonkraft": ["Balkonkraftwerke", 250.0, 3000.0],
+	"festkoerper": ["Festkörperakkus", 3800.0, 90000.0],
+	"hanfbeton": ["Hanfbeton", 2500.0, 70000.0],
+	"balkonspeicher": ["Balkon-Speicher", 300.0, 3500.0],
+	"perowskit": ["Perowskit-Tandemzellen", 4500.0, 100000.0],
+	"agritracker": ["Agri-PV-Tracker", 3000.0, 80000.0],
+	"kinetz": ["KI-Netzsteuerungen", 4000.0, 80000.0],
+	"plastikenzym": ["Plastik-Enzyme", 4800.0, 115000.0],
+	"recyclingroboter": ["Recycling-Roboter", 5000.0, 110000.0],
+	"efuel": ["E-Fuel-Anlagen", 5500.0, 120000.0],
+	"gruenzement": ["Grüner Zement", 5600.0, 125000.0],
+	"eflug": ["Elektroflug-Antriebe", 6000.0, 120000.0],
+	"autobus": ["Autonome Elektro-Busse", 6300.0, 140000.0],
+	"co2modul": ["CO2-Filtermodule", 5000.0, 100000.0],
+	"raumluft": ["Raumluft-CO2-Filter", 6200.0, 130000.0],
+	"algenkraft": ["Algen-Biokraftstoff", 6000.0, 130000.0],
+	"solarroboter": ["Solar-Pflegeroboter", 6800.0, 140000.0],
+	"algenduenger": ["Algen-Dünger", 450.0, 6000.0],
+	"nanosolar": ["Nano-Solarfolien", 6500.0, 130000.0],
+	"bioplastik": ["Bioplastik-Module", 6500.0, 110000.0],
+	"wasserrecycler": ["Haus-Wasserrecycler", 400.0, 5000.0],
+	"quanten": ["Quanten-Netzoptimierer", 7500.0, 150000.0],
+	"fusionsmagnet": ["Fusions-Magnete", 8800.0, 180000.0],
+	"fusionproto": ["Fusions-Prototypen", 10000.0, 200000.0],
+	"wetterki": ["Wetter-KI", 7600.0, 160000.0],
+	"salzbatterie": ["Salzbatterie-Großspeicher", 8000.0, 160000.0],
+	"photosynthese": ["Künstliche Photosynthese-Blätter", 8200.0, 170000.0],
+	"supraleiter": ["Supraleiter-Kabel", 7000.0, 150000.0],
+	"meeresplastik": ["Meeresplastik-Sammler", 7200.0, 150000.0],
+	"heilbeton": ["Selbstheilender Beton", 7000.0, 140000.0],
+	"plasmaverwerter": ["Plasma-Müllverwerter", 9000.0, 190000.0],
+	"raumsolarantenne": ["Weltraum-Solar-Antennen", 9500.0, 200000.0],
+	"fassadenmodul": ["Klima-Fassadenmodule", 8500.0, 175000.0],
+}
+const SMALL_ORDER := ["taschenlampe", "dynamo", "wasserspar", "kompostbox", "recyclingpapier", "miniwind", "fahrradanhaenger", "windpumpe", "solarkocher", "solarrechner", "sparlampe", "ebike", "mehrwegbecher", "fairlampe", "led", "energierouter", "steckdose", "co2app", "solarlader", "solartasche", "thermostat", "wallbox", "eroller", "dachwindrad", "lastenrad", "smarthome", "balkonkraft", "balkonspeicher", "algenduenger", "wasserrecycler"]
+const SMALL_PER_YEAR := 10.0
+const PRODUCT_ORDER := ["stahl", "waermetauscher", "katalysator", "windrad", "solarwasser", "rauchfilter", "abwasserfilter", "solarkollektor", "fermenter", "daemmplatte", "fckwfrei", "solarmodul", "waermerueck", "plastikrecycler", "biodieselmotor", "brennwert", "dreifachglas", "pelletpresse", "akku", "wechselrichter", "gearless", "partikelfilter", "niedrigenergiehaus", "hybridauto", "aplusfridge", "hybridbus", "rotorblatt", "dreiliter", "waermepumpe", "pelletkessel", "vakuumroehre", "biogasmodul", "duennschicht", "fussbodenheizung", "turbine5", "eauto", "windfern", "hanfdaemm", "liion", "aerogel", "pluginhybrid", "smartmeter", "betonspeicher", "heimspeicher", "batteriezelle", "kwk", "etaxi", "schnelllader", "solarradweg", "ebus", "plusenergie", "power2gas", "sortierkamera", "turbine8", "lithiumrecycling", "brennstoffzelle", "elektrolyseur", "schwimmpv", "h2tank", "altbauwp", "solarziegel", "wasserstoffzug", "festkoerper", "hanfbeton", "perowskit", "agritracker", "kinetz", "plastikenzym", "recyclingroboter", "efuel", "gruenzement", "eflug", "autobus", "co2modul", "raumluft", "algenkraft", "solarroboter", "nanosolar", "bioplastik", "quanten", "fusionsmagnet", "fusionproto", "wetterki", "salzbatterie", "photosynthese", "supraleiter", "meeresplastik", "heilbeton", "plasmaverwerter", "raumsolarantenne", "fassadenmodul"]
+const MAX_STOCK := 200.0
+const WAGE := 1500.0 # Max' Nebenjob in der Werkstatt pro Jahr
+const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0}
+const InteriorScript = preload("res://scripts/Interior.gd")
+
+const TYPE_NAMES := {
+	"industrie": "Industrieanlage",
+	"wohn": "Wohnhaeuser",
+	"denkmal": "Denkmal / Rathaus",
+	"laden": "Werkzeug-Laden",
+	"leer": "Freie Flaeche",
+	"baustelle": "Baustelle",
+	"umgebaut": "Umgebaut (sauber)",
+	"recycling": "Recyclinghof",
+	"altglas": "Altglas-Sammelstelle",
+	"kompost": "Kompostieranlage",
+	"abgaspruef": "Abgas-Prüfstelle",
+	"entschwefelung": "Rauchgas-Entschwefelung",
+	"staubfilter": "Staubfilter-Anlage",
+	"klaeranlage": "Kläranlage",
+	"fernwaerme": "Fernwärmenetz",
+	"parkride": "Park-and-Ride-Bahnhof",
+	"radweg": "Fahrradweg-Netz",
+	"solarthermie": "Solarthermie-Dächer",
+	"kleinwasser": "Kleinwasserkraftwerk",
+	"bhkw": "Blockheizkraftwerk",
+	"muelltrennung": "Mülltrennanlage",
+	"mhkw": "Müllheizkraftwerk",
+	"gruendach": "Gründach-Siedlung",
+	"wind": "Windpark",
+	"altlasten": "Altlasten-Sanierung",
+	"daemmung": "Altbau-Dämmung",
+	"biomasse": "Biomasse-Heizwerk",
+	"sbahn": "S-Bahn-Ausbau",
+	"auwald": "Auwald-Renaturierung",
+	"gaskombi": "Gas-Kombikraftwerk",
+	"solardach": "Solardach-Programm",
+	"biogas": "Biogasanlage",
+	"pellet": "Pelletheizwerk",
+	"erdwaerme": "Erdwärme-Heizwerk",
+	"offshore": "Offshore-Windpark",
+	"passivhaus": "Passivhaus-Siedlung",
+	"emissionsamt": "Emissionshandel-Büro",
+	"biodiesel": "Biodiesel-Tankstelle",
+	"solarthermiegross": "Solarthermie-Großanlage",
+	"niedrigschule": "Niedrigenergie-Schule",
+	"solar": "Solarpark",
+	"carsharing": "Car-Sharing-Zentrale",
+	"urbangarden": "Stadtgarten-Netz",
+	"buergersolar": "Bürger-Solardächer",
+	"smartgrid": "Smart-Grid-Quartier",
+	"pumpspeicher": "Pumpspeicher-Kraftwerk",
+	"waermepumpe": "Wärmepumpen-Siedlung",
+	"bikesharing": "Bike-Sharing-Netz",
+	"ledstrasse": "LED-Straßenbeleuchtung",
+	"klimazentrale": "Klimaschutz-Zentrale",
+	"speicher": "Batteriespeicher",
+	"biomethan": "Biomethan-Anlage",
+	"fassadengruen": "Fassadenbegrünung",
+	"ladepark": "E-Ladepark",
+	"repowering": "Windpark-Repowering",
+	"wasserstoff": "Wasserstoff-Anlage",
+	"h2tankstelle": "H2-Tankstelle",
+	"grosswp": "Großwärmepumpe-Fernwärme",
+	"stadtwald": "Stadtwald",
+	"tinyforest": "Mini-Wald-Netz",
+	"waermespeicher": "Wärmespeicher-Großanlage",
+	"agripv": "Agri-PV-Feld",
+	"batterierecycling": "Batterie-Recycling-Werk",
+	"carport": "Solar-Carport-Park",
+	"kreislauf": "Kreislauf-Fabrik",
+	"h2stahl": "Wasserstoff-Stahlwerk",
+	"moor": "Moor-Renaturierung",
+	"co2filter": "CO2-Filteranlage",
+	"algen": "Algen-Bioreaktor-Fassade",
+	"geothermie": "Geothermie-Kraftwerk",
+	"co2speicher": "CO2-Untergrundspeicher",
+	"vertfarm": "Vertikal-Farm-Hochhaus",
+	"supratrasse": "Supraleiter-Stromtrasse",
+	"fusion": "Fusionskraftwerk",
+	"entsalzung": "Solar-Meerwasser-Entsalzung",
+	"oepnv": "Autonomes ÖPNV-Zentrum",
+	"smartcity": "Smart-City-Zentrale",
+	"raumsolar": "Weltraum-Solar-Empfang",
+	"energieinsel": "Bürger-Energie-Insel",
+}
+
+# Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
+const BUILD_YEAR := {"recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1985, "staubfilter": 1986, "klaeranlage": 1986, "fernwaerme": 1987, "parkride": 1987, "radweg": 1988, "solarthermie": 1988, "kleinwasser": 1989, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 1998, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039}
+const BUILD_EMOJI := {"recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️"}
+const PRODUCT_YEAR := {"stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
+# Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
+const NEW_BUILDINGS := {
+	"recycling": ["Recyclinghof", 5000.0, 20.0],
+	"altglas": ["Altglas-Sammelstelle", 2000.0, 8.0],
+	"kompost": ["Kompostieranlage", 3000.0, 15.0],
+	"abgaspruef": ["Abgas-Prüfstelle", 3500.0, 12.0],
+	"entschwefelung": ["Rauchgas-Entschwefelung", 4500.0, 25.0],
+	"staubfilter": ["Staubfilter-Anlage", 4000.0, 18.0],
+	"klaeranlage": ["Kläranlage", 6000.0, 15.0],
+	"fernwaerme": ["Fernwärmenetz", 7000.0, 35.0],
+	"parkride": ["Park-and-Ride-Bahnhof", 8000.0, 20.0],
+	"radweg": ["Fahrradweg-Netz", 2500.0, 15.0],
+	"solarthermie": ["Solarthermie-Dächer", 4000.0, 10.0],
+	"kleinwasser": ["Kleinwasserkraftwerk", 9000.0, 30.0],
+	"bhkw": ["Blockheizkraftwerk", 6000.0, 30.0],
+	"muelltrennung": ["Mülltrennanlage", 6000.0, 25.0],
+	"mhkw": ["Müllheizkraftwerk", 14000.0, 30.0],
+	"gruendach": ["Gründach-Siedlung", 5000.0, 20.0],
+	"wind": ["Windpark", 4000.0, 35.0],
+	"altlasten": ["Altlasten-Sanierung", 12000.0, 30.0],
+	"daemmung": ["Altbau-Dämmung", 7000.0, 25.0],
+	"biomasse": ["Biomasse-Heizwerk", 9000.0, 35.0],
+	"sbahn": ["S-Bahn-Ausbau", 15000.0, 40.0],
+	"auwald": ["Auwald-Renaturierung", 7000.0, 20.0],
+	"gaskombi": ["Gas-Kombikraftwerk", 20000.0, 45.0],
+	"solardach": ["Solardach-Programm", 9000.0, 25.0],
+	"biogas": ["Biogasanlage", 8000.0, 40.0],
+	"pellet": ["Pelletheizwerk", 6000.0, 30.0],
+	"erdwaerme": ["Erdwärme-Heizwerk", 14000.0, 35.0],
+	"offshore": ["Offshore-Windpark", 12000.0, 60.0],
+	"passivhaus": ["Passivhaus-Siedlung", 9000.0, 40.0],
+	"emissionsamt": ["Emissionshandel-Büro", 5000.0, 15.0],
+	"biodiesel": ["Biodiesel-Tankstelle", 5000.0, 15.0],
+	"solarthermiegross": ["Solarthermie-Großanlage", 10000.0, 30.0],
+	"niedrigschule": ["Niedrigenergie-Schule", 9000.0, 25.0],
+	"solar": ["Solarpark", 12000.0, 40.0],
+	"carsharing": ["Car-Sharing-Zentrale", 4000.0, 10.0],
+	"urbangarden": ["Stadtgarten-Netz", 4000.0, 10.0],
+	"buergersolar": ["Bürger-Solardächer", 8000.0, 35.0],
+	"smartgrid": ["Smart-Grid-Quartier", 18000.0, 40.0],
+	"pumpspeicher": ["Pumpspeicher-Kraftwerk", 25000.0, 45.0],
+	"waermepumpe": ["Wärmepumpen-Siedlung", 10000.0, 45.0],
+	"bikesharing": ["Bike-Sharing-Netz", 5000.0, 12.0],
+	"ledstrasse": ["LED-Straßenbeleuchtung", 6000.0, 20.0],
+	"klimazentrale": ["Klimaschutz-Zentrale", 7000.0, 15.0],
+	"speicher": ["Batteriespeicher", 15000.0, 50.0],
+	"biomethan": ["Biomethan-Anlage", 14000.0, 40.0],
+	"fassadengruen": ["Fassadenbegrünung", 7000.0, 15.0],
+	"ladepark": ["E-Ladepark", 12000.0, 40.0],
+	"repowering": ["Windpark-Repowering", 16000.0, 45.0],
+	"wasserstoff": ["Wasserstoff-Anlage", 30000.0, 80.0],
+	"h2tankstelle": ["H2-Tankstelle", 12000.0, 30.0],
+	"grosswp": ["Großwärmepumpe-Fernwärme", 35000.0, 70.0],
+	"stadtwald": ["Stadtwald", 20000.0, 60.0],
+	"tinyforest": ["Mini-Wald-Netz", 5000.0, 15.0],
+	"waermespeicher": ["Wärmespeicher-Großanlage", 30000.0, 55.0],
+	"agripv": ["Agri-PV-Feld", 25000.0, 70.0],
+	"batterierecycling": ["Batterie-Recycling-Werk", 45000.0, 60.0],
+	"carport": ["Solar-Carport-Park", 15000.0, 30.0],
+	"kreislauf": ["Kreislauf-Fabrik", 40000.0, 90.0],
+	"h2stahl": ["Wasserstoff-Stahlwerk", 80000.0, 120.0],
+	"moor": ["Moor-Renaturierung", 18000.0, 50.0],
+	"co2filter": ["CO2-Filteranlage", 60000.0, 120.0],
+	"algen": ["Algen-Bioreaktor-Fassade", 70000.0, 90.0],
+	"geothermie": ["Geothermie-Kraftwerk", 80000.0, 130.0],
+	"co2speicher": ["CO2-Untergrundspeicher", 90000.0, 140.0],
+	"vertfarm": ["Vertikal-Farm-Hochhaus", 60000.0, 70.0],
+	"supratrasse": ["Supraleiter-Stromtrasse", 120000.0, 110.0],
+	"fusion": ["Fusionskraftwerk", 200000.0, 250.0],
+	"entsalzung": ["Solar-Meerwasser-Entsalzung", 80000.0, 60.0],
+	"oepnv": ["Autonomes ÖPNV-Zentrum", 90000.0, 80.0],
+	"smartcity": ["Smart-City-Zentrale", 100000.0, 100.0],
+	"raumsolar": ["Weltraum-Solar-Empfang", 250000.0, 200.0],
+	"energieinsel": ["Bürger-Energie-Insel", 110000.0, 100.0],
+}
+
+# --- Labor, Skills, Werkzeug ---------------------------------------------
+# Erfinden geht nur mit Labor (Stufe nach Jahrzehnt), Skills (Uni oder Fabrik) und Werkzeug (Shop).
+# Skill: Id -> [Name, Emoji, ab Jahr, Uni-Kurs Preis (1 Jahr), Fabrik-Praktikum Jahre (0 = nur Uni)]
+const SKILLS := {
+	"elektro": ["Elektrotechnik", "⚡", 1980, 300.0, 2],
+	"mechanik": ["Mechanik", "⚙️", 1980, 300.0, 2],
+	"umwelt": ["Umwelttechnik", "🌱", 1980, 400.0, 2],
+	"chemie": ["Chemie", "🧪", 1980, 500.0, 3],
+	"physik": ["Physik", "⚛️", 1980, 800.0, 0],
+	"informatik": ["Informatik", "💻", 1985, 1500.0, 0],
+	"werkstoff": ["Werkstofftechnik", "🧱", 1990, 2500.0, 3],
+	"regelung": ["Regelungstechnik / KI", "🤖", 2010, 6000.0, 0],
+}
+# Werkzeug: Id -> [Name, Emoji, Preis, ab Jahr]
+const TOOLS := {
+	"loetkolben": ["Lötkolben-Set", "🔧", 100.0, 1980],
+	"werkbank": ["Werkbank", "🪚", 150.0, 1980],
+	"messgeraet": ["Messgeräte", "📏", 250.0, 1980],
+	"chemiesatz": ["Chemie-Ausrüstung", "⚗️", 350.0, 1980],
+	"oszilloskop": ["Oszilloskop", "📟", 800.0, 1985],
+	"pc": ["Labor-Computer", "🖥️", 1500.0, 1990],
+	"windkanal": ["Windkanal", "🌬️", 6000.0, 1990],
+	"pruefstand": ["Prüfstand", "🛠️", 8000.0, 1995],
+	"cnc": ["CNC-Fräse", "🏭", 12000.0, 2000],
+	"hochspannung": ["Hochspannungs-Prüffeld", "⚡", 15000.0, 2005],
+	"vakuum": ["Vakuumkammer", "🫧", 20000.0, 2010],
+	"drucker3d": ["3D-Drucker", "🖨️", 6000.0, 2012],
+	"reinraum": ["Reinraum", "🧼", 40000.0, 2012],
+	"mikroskop": ["Elektronenmikroskop", "🔬", 50000.0, 2015],
+	"supercomputer": ["Supercomputer-Zugang", "🧠", 100000.0, 2025],
+}
+# Erfindung -> [[Skills], [Werkzeuge]]
+const REQ := {
+	"recyclingpapier": [["umwelt"], ["werkbank"]],
+	"katalysator": [["chemie"], ["chemiesatz", "messgeraet"]],
+	"taschenlampe": [["elektro"], ["loetkolben"]],
+	"dynamo": [["elektro", "mechanik"], ["werkbank", "loetkolben"]],
+	"miniwind": [["mechanik"], ["werkbank"]],
+	"windrad": [["mechanik", "elektro"], ["werkbank", "messgeraet"]],
+	"solarkocher": [["physik"], ["werkbank"]],
+	"rauchfilter": [["chemie", "umwelt"], ["chemiesatz", "messgeraet"]],
+	"solarkollektor": [["physik"], ["werkbank", "messgeraet"]],
+	"fermenter": [["chemie", "umwelt"], ["chemiesatz"]],
+	"daemmplatte": [["chemie"], ["messgeraet"]],
+	"solarmodul": [["physik", "elektro"], ["loetkolben", "messgeraet"]],
+	"waermerueck": [["mechanik", "umwelt"], ["messgeraet", "werkbank"]],
+	"sparlampe": [["elektro"], ["loetkolben", "oszilloskop"]],
+	"brennwert": [["mechanik", "chemie"], ["messgeraet", "werkbank"]],
+	"ebike": [["elektro", "mechanik"], ["werkbank", "loetkolben"]],
+	"akku": [["chemie", "elektro"], ["chemiesatz", "oszilloskop"]],
+	"gearless": [["mechanik", "elektro"], ["windkanal", "pc"]],
+	"partikelfilter": [["chemie", "werkstoff"], ["pruefstand", "messgeraet"]],
+	"hybridauto": [["mechanik", "elektro"], ["pruefstand", "pc"]],
+	"dreiliter": [["mechanik", "werkstoff"], ["pruefstand", "pc"]],
+	"waermepumpe": [["mechanik", "physik"], ["pruefstand", "pc"]],
+	"pelletkessel": [["mechanik", "umwelt"], ["pruefstand"]],
+	"fairlampe": [["elektro", "umwelt"], ["loetkolben"]],
+	"led": [["elektro", "physik"], ["oszilloskop", "pc"]],
+	"duennschicht": [["physik", "werkstoff"], ["pc", "cnc"]],
+	"turbine5": [["mechanik", "elektro"], ["windkanal", "cnc"]],
+	"eauto": [["elektro", "mechanik"], ["pruefstand", "pc"]],
+	"steckdose": [["elektro"], ["loetkolben", "oszilloskop"]],
+	"solarlader": [["elektro"], ["loetkolben", "messgeraet"]],
+	"liion": [["chemie", "elektro"], ["chemiesatz", "hochspannung"]],
+	"aerogel": [["chemie", "werkstoff"], ["chemiesatz", "messgeraet"]],
+	"smartmeter": [["elektro", "informatik"], ["pc", "oszilloskop"]],
+	"betonspeicher": [["werkstoff", "umwelt"], ["cnc", "messgeraet"]],
+	"batteriezelle": [["chemie", "elektro"], ["vakuum", "hochspannung"]],
+	"eroller": [["elektro", "mechanik"], ["werkbank", "drucker3d"]],
+	"schnelllader": [["elektro", "informatik"], ["hochspannung", "pc"]],
+	"ebus": [["elektro", "mechanik"], ["pruefstand", "hochspannung"]],
+	"lastenrad": [["mechanik", "elektro"], ["werkbank", "drucker3d"]],
+	"power2gas": [["chemie", "umwelt"], ["chemiesatz", "vakuum"]],
+	"smarthome": [["informatik", "elektro"], ["pc", "drucker3d"]],
+	"turbine8": [["mechanik", "werkstoff"], ["windkanal", "cnc"]],
+	"brennstoffzelle": [["chemie", "physik"], ["reinraum", "vakuum"]],
+	"elektrolyseur": [["chemie", "elektro"], ["reinraum", "hochspannung"]],
+	"h2tank": [["werkstoff", "mechanik"], ["cnc", "vakuum"]],
+	"altbauwp": [["mechanik", "physik"], ["pruefstand", "drucker3d"]],
+	"balkonkraft": [["elektro", "physik"], ["loetkolben", "drucker3d"]],
+	"festkoerper": [["chemie", "werkstoff"], ["reinraum", "mikroskop"]],
+	"perowskit": [["physik", "chemie"], ["reinraum", "mikroskop"]],
+	"kinetz": [["informatik", "regelung"], ["supercomputer"]],
+	"recyclingroboter": [["informatik", "mechanik"], ["drucker3d", "supercomputer"]],
+	"efuel": [["chemie", "umwelt"], ["vakuum", "mikroskop"]],
+	"eflug": [["elektro", "werkstoff"], ["windkanal", "supercomputer"]],
+	"co2modul": [["chemie", "werkstoff"], ["reinraum", "mikroskop"]],
+	"algenkraft": [["chemie", "umwelt"], ["mikroskop", "supercomputer"]],
+	"nanosolar": [["physik", "werkstoff"], ["reinraum", "mikroskop"]],
+	"bioplastik": [["chemie", "werkstoff"], ["mikroskop", "drucker3d"]],
+	"quanten": [["informatik", "physik"], ["supercomputer"]],
+	"fusionproto": [["physik", "regelung"], ["supercomputer", "vakuum"]],
+	"salzbatterie": [["chemie", "elektro"], ["hochspannung", "mikroskop"]],
+	"supraleiter": [["physik", "werkstoff"], ["vakuum", "supercomputer"]],
+	"heilbeton": [["werkstoff", "chemie"], ["mikroskop", "cnc"]],
+	"raumsolarantenne": [["physik", "elektro"], ["supercomputer", "reinraum"]],
+	"wasserspar": [["umwelt"], ["werkbank"]],
+	"kompostbox": [["umwelt"], ["werkbank"]],
+	"fahrradanhaenger": [["mechanik"], ["werkbank"]],
+	"waermetauscher": [["mechanik"], ["werkbank", "messgeraet"]],
+	"windpumpe": [["mechanik"], ["werkbank"]],
+	"solarwasser": [["physik", "mechanik"], ["messgeraet"]],
+	"abwasserfilter": [["chemie", "umwelt"], ["chemiesatz"]],
+	"solarrechner": [["elektro", "physik"], ["loetkolben", "oszilloskop"]],
+	"fckwfrei": [["mechanik", "chemie"], ["messgeraet", "chemiesatz"]],
+	"plastikrecycler": [["chemie", "werkstoff"], ["chemiesatz", "pc"]],
+	"biodieselmotor": [["chemie", "mechanik"], ["chemiesatz", "werkbank"]],
+	"dreifachglas": [["werkstoff", "physik"], ["messgeraet", "pc"]],
+	"pelletpresse": [["mechanik", "umwelt"], ["werkbank", "pc"]],
+	"wechselrichter": [["elektro", "physik"], ["oszilloskop", "pc"]],
+	"mehrwegbecher": [["umwelt"], ["werkbank"]],
+	"niedrigenergiehaus": [["werkstoff", "umwelt"], ["messgeraet", "pc"]],
+	"aplusfridge": [["mechanik", "physik"], ["pruefstand", "pc"]],
+	"hybridbus": [["mechanik", "elektro"], ["pruefstand", "pc"]],
+	"rotorblatt": [["werkstoff", "mechanik"], ["windkanal", "pc"]],
+	"vakuumroehre": [["physik", "mechanik"], ["pruefstand", "pc"]],
+	"biogasmodul": [["mechanik", "chemie"], ["pruefstand", "pc"]],
+	"fussbodenheizung": [["mechanik", "physik"], ["pruefstand", "pc"]],
+	"energierouter": [["elektro", "informatik"], ["pc", "oszilloskop"]],
+	"windfern": [["informatik", "elektro"], ["pc", "oszilloskop"]],
+	"hanfdaemm": [["umwelt", "werkstoff"], ["messgeraet", "cnc"]],
+	"co2app": [["informatik", "umwelt"], ["pc"]],
+	"solartasche": [["elektro"], ["loetkolben", "messgeraet"]],
+	"pluginhybrid": [["elektro", "mechanik"], ["pruefstand", "hochspannung"]],
+	"heimspeicher": [["chemie", "elektro"], ["hochspannung", "pc"]],
+	"kwk": [["mechanik", "chemie"], ["pruefstand", "pc"]],
+	"thermostat": [["informatik", "elektro"], ["pc", "drucker3d"]],
+	"wallbox": [["elektro"], ["loetkolben", "messgeraet"]],
+	"etaxi": [["elektro", "mechanik"], ["pruefstand", "hochspannung"]],
+	"dachwindrad": [["mechanik", "elektro"], ["werkbank", "drucker3d"]],
+	"solarradweg": [["physik", "werkstoff"], ["cnc", "vakuum"]],
+	"plusenergie": [["werkstoff", "umwelt"], ["drucker3d", "pc"]],
+	"sortierkamera": [["informatik", "regelung"], ["pc", "drucker3d"]],
+	"lithiumrecycling": [["chemie", "umwelt"], ["vakuum", "chemiesatz"]],
+	"schwimmpv": [["werkstoff", "physik"], ["cnc", "pc"]],
+	"solarziegel": [["physik", "werkstoff"], ["reinraum", "cnc"]],
+	"wasserstoffzug": [["mechanik", "chemie"], ["pruefstand", "vakuum"]],
+	"hanfbeton": [["werkstoff", "umwelt"], ["cnc", "mikroskop"]],
+	"agritracker": [["mechanik", "informatik"], ["cnc", "pc"]],
+	"balkonspeicher": [["elektro", "informatik"], ["pc", "drucker3d"]],
+	"plastikenzym": [["chemie", "umwelt"], ["mikroskop", "vakuum"]],
+	"gruenzement": [["chemie", "werkstoff"], ["vakuum", "mikroskop"]],
+	"autobus": [["informatik", "regelung"], ["supercomputer", "hochspannung"]],
+	"raumluft": [["chemie", "werkstoff"], ["mikroskop", "reinraum"]],
+	"solarroboter": [["informatik", "regelung"], ["supercomputer", "drucker3d"]],
+	"algenduenger": [["chemie", "umwelt"], ["mikroskop", "drucker3d"]],
+	"wasserrecycler": [["umwelt", "chemie"], ["drucker3d", "mikroskop"]],
+	"fusionsmagnet": [["physik", "werkstoff"], ["vakuum", "supercomputer"]],
+	"wetterki": [["informatik", "regelung"], ["supercomputer"]],
+	"photosynthese": [["chemie", "physik"], ["reinraum", "mikroskop"]],
+	"meeresplastik": [["mechanik", "informatik"], ["drucker3d", "supercomputer"]],
+	"plasmaverwerter": [["physik", "chemie"], ["vakuum", "supercomputer"]],
+	"fassadenmodul": [["werkstoff", "umwelt"], ["mikroskop", "cnc"]]
+}
+# Labor: Stufe 1..5 kostet (Einrichten / Ausbauen)
+const LAB_COSTS := [400.0, 3000.0, 6000.0, 12000.0, 25000.0]
+const LAB_NAMES := ["Kein Labor", "Hobby-Labor", "Werkstatt-Labor", "Forschungslabor", "Hightech-Labor", "Spitzenlabor"]
+
+var lab_level: int = 0
+var skills: Array = ["elektro"] # Max hat Elektrotechnik im Studium gelernt
+var tools: Array = []
+var _learning: Dictionary = {} # Skill-Id -> Tage bis fertig
+var _learn_hpd: Dictionary = {} # Skill-Id -> Stunden pro Tag, die das Lernen braucht
+var _inv_left: Dictionary = {} # Erfindung -> noch offene Stunden
+var _days_done: float = 0.0
+var _last_done: String = ""
+var _last_done_ms: int = 0
+# Was die Alte Fabrik NICHT bauen kann (Erfindung -> Begruendung von Herrn Brachvogel)
+const FABRIK_NO := {
+	"kompostbox": "Eine Kompostbox? Das ist Gartenbedarf, keine Fabrikware.",
+	"recyclingpapier": "Papier machen wir nicht. Wir haben weder Zellstoff noch eine Papiermaschine.",
+	"windpumpe": "Eine Windpumpe wird auf dem Hof gebaut, nicht am Fließband.",
+	"energierouter": "Elektronische Steuergeräte? Dafür fehlt uns die Leiterplatten-Fertigung.",
+	"co2app": "Eine App? Ich baue Dinge, die man anfassen kann.",
+	"smarthome": "Das ist Software und Elektronik. Damit kenne ich mich nicht aus.",
+	"algenduenger": "Algen sind etwas für Biologen, nicht für meine Maschinen.",
+	"wasserrecycler": "Dafür bräuchten wir eine ganz andere Anlage. Das machen die Stadtwerke.",
+}
+
+# Lizenzen: Erfindung -> Anteil (z.B. 0.10), die Alte Fabrik baut und verkauft, wir bekommen den Anteil vom Umsatz
+var licenses: Dictionary = {}
+var deal_year: Dictionary = {} # Erfindung -> Jahr des Vertrags/Verkaufs
+var lic_earned: Dictionary = {} # Erfindung -> bisher erhaltene Provision
+var sold: Dictionary = {} # Erfindung -> Verkaufspreis (Rechte komplett an die Fabrik verkauft)
+var _lic_blocked: Dictionary = {} # Erfindung -> Jahr, in dem erneut verhandelt werden darf
+const LICENSE_UNITS := 500.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
+var _home_visits: int = 0
+var _home_lab_seen: int = 0
+var _tasks_panel: PanelContainer = null
+var _ui_acc: float = 0.0
+const DAY_HOURS := 10.0
+const DAYS_PER_YEAR := 365.0
+
+# Benoetigte Labor-Stufe nach Zeitalter der Erfindung
+func _lab_need(pid: String) -> int:
+	var y: int = int(PRODUCT_YEAR.get(pid, 1980))
+	if y < 1990:
+		return 1
+	if y < 2000:
+		return 2
+	if y < 2010:
+		return 3
+	if y < 2020:
+		return 4
+	return 5
+
+# Was fehlt fuer diese Erfindung? Liste von Texten (leer = alles da)
+func _missing(pid: String) -> Array:
+	var m: Array = []
+	var need: int = _lab_need(pid)
+	if lab_level < need:
+		m.append("Labor Stufe %d" % need if lab_level > 0 else "Labor einrichten")
+	var r: Array = REQ.get(pid, [[], []])
+	for s in r[0]:
+		if not (s in skills):
+			m.append("Skill " + String(SKILLS[s][0]))
+	for t in r[1]:
+		if not (t in tools):
+			m.append(String(TOOLS[t][0]))
+	return m
+
+# Erklaert, wo man bekommt, was fuer die Erfindung fehlt (fuer Max' Antworten)
+func _missing_help(pid: String) -> String:
+	var lines: Array = []
+	var need: int = _lab_need(pid)
+	if lab_level < need:
+		var lc: float = 0.0
+		for lv in range(lab_level, need):
+			lc += float(LAB_COSTS[lv])
+		lines.append("Labor Stufe %d: Karte „Labor“ in der Leiste unten, einrichten bzw. ausbauen (zusammen %d €)." % [need, int(lc)])
+	var r: Array = REQ.get(pid, [[], []])
+	for sid in r[0]:
+		if sid in skills:
+			continue
+		var sd: Array = SKILLS[sid]
+		if _learning.has(sid):
+			lines.append("Skill %s: den lernst du gerade, noch %d Tage." % [sd[0], int(ceil(float(_learning[sid])))])
+			continue
+		var t: String = "Skill %s: Klicke auf der Karte die Universität an und wähle „Uni-Kurs“ (%d €, 4 h pro Tag, 1 Jahr)" % [sd[0], int(sd[3])]
+		if int(sd[4]) > 0:
+			t += " oder die Alte Fabrik und „Praktikum“ (gratis, 6 h pro Tag, %d Jahre)" % int(sd[4])
+		t += "."
+		if int(sd[2]) > _year():
+			t = "Skill %s: gibt es erst ab %d." % [sd[0], int(sd[2])]
+		lines.append(t)
+	for tid in r[1]:
+		if tid in tools:
+			continue
+		var td: Array = TOOLS[tid]
+		if int(td[3]) > _year():
+			lines.append("%s: gibt es erst ab %d." % [td[0], int(td[3])])
+		else:
+			lines.append("%s: im Werkzeug-Laden (Karte „Shop“), %d €." % [td[0], int(td[2])])
+	return "\n".join(lines)
+
+# Kurzform fuer Karten: "Labor 2 ✘  ⚡ ✔  🔧 ✘"
+func _req_chips(pid: String) -> String:
+	var need: int = _lab_need(pid)
+	var s: String = "Labor %d %s" % [need, "✔" if lab_level >= need else "✘"]
+	var r: Array = REQ.get(pid, [[], []])
+	for sk in r[0]:
+		s += "  %s%s" % [SKILLS[sk][1], "✔" if sk in skills else "✘"]
+	for t in r[1]:
+		s += "  %s%s" % [TOOLS[t][1], "✔" if t in tools else "✘"]
+	return s
+
+# owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
+var objs: Array = [
+	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "rect": Rect2(405, 472, 82, 98), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
+	{"id": "dom", "name": "Dom", "rect": Rect2(80, 215, 230, 275), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
+	{"id": "rathaus", "name": "Rathaus", "rect": Rect2(235, 370, 175, 280), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
+	{"id": "fabrik", "name": "Alte Fabrik", "rect": Rect2(400, 195, 370, 200), "owner": "korf", "type": "industrie", "level": 1, "emission": 150.0, "price": 9000.0, "forsale": true, "hint": ""},
+	{"id": "kraftwerk", "name": "Kohlekraftwerk", "rect": Rect2(590, 115, 300, 175), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 15000.0, "forsale": true, "hint": ""},
+	{"id": "uni", "name": "Universitaet", "rect": Rect2(725, 320, 290, 160), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 7000.0, "forsale": true, "hint": ""},
+	{"id": "gewerbe", "name": "Gewerbehalle", "rect": Rect2(485, 490, 265, 200), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 6000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_w", "name": "Altstadt West", "rect": Rect2(0, 590, 400, 430), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 4000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_r", "name": "Altstadt Ost", "rect": Rect2(470, 700, 460, 300), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 5000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_l", "name": "Max' Studentenbude", "rect": Rect2(8, 652, 130, 165), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
+	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "rect": Rect2(0, 120, 190, 110), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 5000.0, "forsale": true, "hint": ""},
+	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "rect": Rect2(880, 250, 144, 70), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "rect": Rect2(895, 648, 125, 82), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": ""},
+]
+
+var dash = null
+var _tex: TextureRect
+var _area: Control
+var _buttons: Dictionary = {}
+# Spielerliste: aktuell nur Max, spaeter bis zu 6 Spieler (Besitzer "player" = Spieler am Zug)
+const PLAYERS := [
+	{"id": "p1", "name": "Max", "color": Color(0.3, 1.0, 0.4)},
+]
+var _cur_player: int = 0
+var _rings: Dictionary = {}
+const MAX_HOME := "altstadt_l" # Max' Zuhause
+const MAX_TEX := "res://assets/max.png"
+const MAX_IMG_H := 62.0 # Hoehe von Max im Stadtbild (Bildpunkte)
+const MAX_SPEED := 230.0 # Bildpunkte pro Sekunde
+var _max_loc: String = "altstadt_l" # Gebaeude, in/bei dem Max gerade ist
+var _max_pos: Vector2 = Vector2.ZERO # Position (Bildpunkte)
+var _max_sprite: TextureRect
+var _max_walk: Tween = null
+var _max_bob: float = 0.0
+var _walking: bool = false
+var _pending: Array = [] # Erfindungen, die bis zum Jahreswechsel fertig werden
+const RING_SCALE := 0.26
+var _smoke_nodes: Array = []
+var _popup: PanelContainer
+var _title: Label
+var _info: Label
+var _actions: VBoxContainer
+var _current: Dictionary = {}
+var _choosing_new: bool = false
+var _scale: float = 1.0
+var _timer: Timer
+var _clock: Control
+var _toast: Label
+var _skip: Button
+var _awards: Dictionary = {}
+var _ended: bool = false
+var population: float = START_POP
+var researched: Array = ["stahl"]
+var stock: Dictionary = {}
+var _offset: Vector2 = Vector2.ZERO
+var _zoom: float = 1.4
+var _pan: Vector2 = Vector2.ZERO
+var _dragging: bool = false
+var _drag_moved: float = 0.0
+var _zoom_box: HBoxContainer
+const CARD_H := 150.0
+const QUESTS := [
+	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
+	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Karte „Kaufen“, 3.000 €).", "target": "plot_empty_field", "reward": 300.0},
+	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 5.000 €).", "target": "plot_empty_field", "reward": 0.0},
+	{"id": "q4", "text": "Kaufe die Universität (7.000 €), dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
+	{"id": "q5", "text": "Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).", "target": "uni", "reward": 1000.0},
+	{"id": "q6", "text": "Kaufe die Alte Fabrik und baue sie sauber um.", "target": "fabrik", "reward": 0.0},
+	{"id": "q7", "text": "Bringe den CO2-Wert auf 0 bis 2040. Du schaffst das, Max!", "target": "", "reward": 0.0},
+]
+var _quest_i: int = 0
+var _quest_drawn: bool = false # Auftragskarte muss gezogen werden
+var _draw_btn: Button
+var _quest_label: Label
+var _arrow: Label
+var _arrow_off: float = 0.0
+var _hand: PanelContainer
+var _hand_cards: HFlowContainer
+var _sel_win: PanelContainer = null
+var _sel_title: Label = null
+var _sel_open: bool = false
+var _info_bar: HFlowContainer
+var _hand_tabs: HBoxContainer
+var _cat: String = "bauen"
+var _hand_sig: String = ""
+const CATEGORIES := [
+	["bauen", "🏗️ Bauen"],
+	["erfinden", "💡 Erfinden"],
+	["labor", "🔬 Labor"],
+	["shop", "🛒 Shop"],
+	["kaufen", "🏭 Kaufen"],
+	["inventar", "📋 Übersicht"],
+	["preise", "🏆 Preise"],
+]
+
+# --- Spielstand: wird automatisch gespeichert und beim Start geladen ---
+const SAVE_PATH := "user://spielstand.save"
+var _no_save: bool = false
+
+func _save_game() -> void:
+	if _no_save or dash == null:
+		return
+	var od: Dictionary = {}
+	for o in objs:
+		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "bau_left": o.get("bau_left", 0)}
+	var d: Dictionary = {
+		"v": 1, "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
+		"population": population, "researched": researched, "pending": _pending, "inv_left": _inv_left,
+		"learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
+		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"objs": od,
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_var(d)
+		f.close()
+
+func _load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var d = f.get_var()
+	f.close()
+	if not (d is Dictionary) or int(d.get("v", 0)) != 1:
+		return false
+	TimelineManager.current_year = int(d["year"])
+	dash.player_capital = float(d["capital"])
+	dash.current_co2 = float(d["co2"])
+	population = float(d["population"])
+	researched = d["researched"]
+	_pending = d["pending"]
+	_inv_left = d["inv_left"]
+	_learning = d["learning"]
+	_learn_hpd = d["learn_hpd"]
+	skills = d["skills"]
+	tools = d["tools"]
+	lab_level = int(d["lab_level"])
+	stock = d["stock"]
+	_awards = d["awards"]
+	_quest_i = int(d["quest_i"])
+	_quest_drawn = bool(d["quest_drawn"])
+	_ended = bool(d["ended"])
+	_max_loc = String(d["max_loc"])
+	_home_visits = int(d["home_visits"])
+	_home_lab_seen = int(d["home_lab_seen"])
+	_days_done = float(d["days_done"])
+	licenses = d.get("licenses", {})
+	sold = d.get("sold", {})
+	deal_year = d.get("deal_year", {})
+	lic_earned = d.get("lic_earned", {})
+	_lic_blocked = d.get("lic_blocked", {})
+	var od: Dictionary = d["objs"]
+	for o in objs:
+		if od.has(o["id"]):
+			var s: Dictionary = od[o["id"]]
+			o["owner"] = s["owner"]
+			o["type"] = s["type"]
+			o["level"] = s["level"]
+			o["emission"] = s["emission"]
+			o["forsale"] = s["forsale"]
+			o["bau_t"] = s.get("bau_t", "")
+			o["bau_left"] = s.get("bau_left", 0)
+			_sync_property(o)
+	return true
+
+func _after_load() -> void:
+	_max_pos = _door_of(_max_loc)
+	_place_max()
+	if dash != null:
+		dash.update_dashboard_ui()
+	_refresh_all()
+	_update_quest_ui()
+	_rebuild_hand(true)
+	_show_toast("Spielstand geladen: Jahr %d." % _year())
+
+func _new_game() -> void:
+	_no_save = true
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	get_tree().reload_current_scene()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game()
+
+const TEST_BONUS := 20000.0 # nur zum Testen: Zusatzkapital beim Spielstart (auf 0 setzen zum Abschalten)
+
+func setup(dashboard) -> void:
+	dash = dashboard
+	var loaded: bool = _load_game()
+	if not loaded and dash != null and TEST_BONUS > 0.0:
+		dash.player_capital += TEST_BONUS
+		dash.update_dashboard_ui()
+	if loaded:
+		call_deferred("_after_load")
+	var st := Timer.new()
+	st.wait_time = 5.0
+	st.autostart = true
+	st.timeout.connect(_save_game)
+	add_child(st)
+	if dash != null and dash.has_signal("co2_changed"):
+		dash.co2_changed.connect(_on_co2_changed)
+	call_deferred("_rebuild_hand", true)
+	call_deferred("_center_on", _door_of(_max_loc))
+
+func _ready() -> void:
+	layer = -1
+	_area = Control.new()
+	_area.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_area)
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.1, 0.12)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_area.add_child(bg)
+
+	_tex = TextureRect.new()
+	_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tex.texture = _load_image()
+	_area.add_child(_tex)
+
+	for o in objs:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.flat = false
+		b.tooltip_text = String(o["name"])
+		var oid: String = o["id"]
+		b.pressed.connect(func(): _open(oid))
+		_area.add_child(b)
+		_buttons[oid] = b
+		# Markierung als Kreis/Ellipse um das Gebaeude
+		var ring := Control.new()
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.draw.connect(_draw_ring.bind(ring, oid))
+		_area.add_child(ring)
+		_rings[oid] = ring
+		b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw())
+		b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw())
+
+	_add_smoke()
+	_build_max()
+	_build_popup()
+	_build_hand()
+	_build_quest_ui()
+	_build_hud()
+	get_viewport().size_changed.connect(_layout)
+	_refresh_all()
+	_layout()
+
+func _load_image() -> Texture2D:
+	if ResourceLoader.exists(IMG_PATH):
+		var t = load(IMG_PATH)
+		if t is Texture2D:
+			return t
+	var img := Image.load_from_file(ProjectSettings.globalize_path(IMG_PATH))
+	if img != null:
+		return ImageTexture.create_from_image(img)
+	return null
+
+func _door_of(id: String) -> Vector2:
+	var o: Dictionary = _find(id)
+	var r: Rect2 = o["rect"]
+	return Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.78)
+
+func _build_max() -> void:
+	_max_pos = _door_of(_max_loc)
+	_max_sprite = TextureRect.new()
+	_max_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_max_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_max_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_max_sprite.z_index = 20
+	var tex: Texture2D = null
+	if ResourceLoader.exists(MAX_TEX):
+		tex = load(MAX_TEX)
+	_max_sprite.texture = tex
+	_max_sprite.visible = tex != null
+	_area.add_child(_max_sprite)
+
+func _place_max() -> void:
+	if _max_sprite == null:
+		return
+	var h: float = MAX_IMG_H * _scale
+	var w: float = h * 0.33
+	_max_sprite.size = Vector2(w, h)
+	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
+	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -_max_bob * _scale)
+
+func _walk_max_to(id: String, done: Callable) -> void:
+	_walking = true
+	_popup.visible = false
+	var target: Vector2 = _door_of(id)
+	var dist: float = _max_pos.distance_to(target)
+	if _max_walk != null:
+		_max_walk.kill()
+	if dist < 6.0:
+		_walking = false
+		done.call()
+		return
+	if _max_sprite != null:
+		_max_sprite.scale.x = 1.0 if target.x >= _max_pos.x else -1.0
+	var dur: float = dist / MAX_SPEED
+	_max_walk = create_tween()
+	_max_walk.set_parallel(true)
+	_max_walk.tween_method(_set_max_pos, _max_pos, target, dur)
+	# Wippen beim Gehen
+	var steps: int = maxi(1, int(dur / 0.3))
+	var bob := create_tween()
+	bob.set_loops(steps)
+	bob.tween_method(_set_max_bob, 0.0, 6.0, 0.15)
+	bob.tween_method(_set_max_bob, 6.0, 0.0, 0.15)
+	_max_walk.chain().tween_callback(func():
+		_max_bob = 0.0
+		_max_loc = id
+		_walking = false
+		_place_max()
+		_redraw_rings()
+		done.call())
+
+func _set_max_pos(p: Vector2) -> void:
+	_max_pos = p
+	_place_max()
+
+func _set_max_bob(v: float) -> void:
+	_max_bob = v
+	_place_max()
+
+func _add_smoke() -> void:
+	if not ResourceLoader.exists(SMOKE_SCENE):
+		return
+	var scene: PackedScene = load(SMOKE_SCENE)
+	# Schornsteine im Bild: Fabrik (zwei) und Kraftwerk (Kuehltuerme)
+	for p in [Vector2(445, 200), Vector2(525, 195), Vector2(725, 150), Vector2(830, 165)]:
+		var s = scene.instantiate()
+		s.set_meta("img_pos", p)
+		_area.add_child(s)
+		_smoke_nodes.append(s)
+
+func _build_popup() -> void:
+	_popup = PanelContainer.new()
+	_popup.visible = false
+	_popup.z_index = 50
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_popup.add_child(box)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 22)
+	box.add_child(_title)
+	_info = Label.new()
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.custom_minimum_size = Vector2(340, 0)
+	box.add_child(_info)
+	_actions = VBoxContainer.new()
+	_actions.add_theme_constant_override("separation", 6)
+	box.add_child(_actions)
+	var close := Button.new()
+	close.text = "Schliessen"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(_close)
+	box.add_child(close)
+	_area.add_child(_popup)
+
+func _layout() -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_scale = maxf(vp.x, vp.y) / IMG_SIZE * _zoom # Bild fuellt den ganzen Bildschirm
+	var img_px: Vector2 = Vector2(IMG_SIZE, IMG_SIZE) * _scale
+	# Verschieben begrenzen: Bild fuellt den Bildschirm oder bleibt zentriert
+	for ax in [0, 1]:
+		var extra: float = (img_px[ax] - vp[ax]) / 2.0
+		_pan[ax] = clampf(_pan[ax], -extra, extra) if extra > 0.0 else 0.0
+	_offset = Vector2((vp.x - img_px.x) / 2.0, (vp.y - img_px.y) / 2.0) + _pan
+	_tex.position = _offset
+	_tex.size = Vector2(IMG_SIZE, IMG_SIZE) * _scale
+	for o in objs:
+		var b: Button = _buttons[o["id"]]
+		var r: Rect2 = o["rect"]
+		b.position = _offset + r.position * _scale
+		b.size = r.size * _scale
+		var rg: Control = _rings[o["id"]]
+		rg.position = b.position
+		rg.size = b.size
+		rg.queue_redraw()
+	for s in _smoke_nodes:
+		var p: Vector2 = s.get_meta("img_pos")
+		s.position = _offset + p * _scale
+		s.scale = Vector2(_scale, _scale)
+	if _skip != null:
+		var bt: float = 64.0 if OS.get_name() == "Android" else 24.0
+		_skip.position = Vector2(16, 52.0)
+	if _zoom_box != null:
+		_zoom_box.position = Vector2(16, 100.0)
+	if _clock != null:
+		var cvp: Vector2 = get_viewport().get_visible_rect().size
+		_clock.position = Vector2(cvp.x - CLOCK_D - 10.0, 52.0)
+	if _tasks_panel != null:
+		_update_tasks_panel()
+	_place_max()
+	_place_hand()
+	_place_quest()
+	_place_arrow()
+	_place_popup()
+
+func _build_hud() -> void:
+	_timer = Timer.new()
+	_timer.wait_time = YEAR_SECONDS
+	_timer.autostart = true
+	_timer.timeout.connect(_next_year)
+	add_child(_timer)
+
+	_toast = Label.new()
+	_toast.visible = false
+	_toast.z_index = 60
+	_toast.add_theme_font_size_override("font_size", 20)
+	_toast.add_theme_color_override("font_color", Color(1, 0.95, 0.6))
+	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_toast.add_theme_constant_override("outline_size", 6)
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_area.add_child(_toast)
+
+	_zoom_box = HBoxContainer.new()
+	_zoom_box.z_index = 55
+	for spec in [["－", -0.25], ["＋", 0.25]]:
+		var zb := Button.new()
+		zb.text = spec[0]
+		zb.focus_mode = Control.FOCUS_NONE
+		zb.custom_minimum_size = Vector2(56, 44)
+		var d: float = spec[1]
+		zb.pressed.connect(func(): _set_zoom(_zoom + d))
+		_zoom_box.add_child(zb)
+	_area.add_child(_zoom_box)
+
+	_tasks_panel = PanelContainer.new()
+	_tasks_panel.z_index = 66
+	_tasks_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tps := StyleBoxFlat.new()
+	tps.bg_color = Color(0.08, 0.08, 0.1, 0.78)
+	tps.set_corner_radius_all(8)
+	tps.set_content_margin_all(8)
+	_tasks_panel.add_theme_stylebox_override("panel", tps)
+	var tbox := VBoxContainer.new()
+	tbox.add_theme_constant_override("separation", 3)
+	tbox.custom_minimum_size = Vector2(250, 0)
+	tbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tasks_panel.add_child(tbox)
+	_area.add_child(_tasks_panel)
+
+	_skip = Button.new()
+	_skip.text = "Jahr überspringen ▶▶"
+	_skip.focus_mode = Control.FOCUS_NONE
+	_skip.pressed.connect(_skip_year)
+	_area.add_child(_skip)
+
+	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
+	_clock = Control.new()
+	_clock.custom_minimum_size = Vector2(CLOCK_D, CLOCK_D + 30.0)
+	_clock.size = Vector2(CLOCK_D, CLOCK_D + 30.0)
+	_clock.z_index = 40
+	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clock.draw.connect(_draw_clock)
+	_area.add_child(_clock)
+
+const CLOCK_D := 150.0
+const MONTHS := ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+
+func _year_progress() -> float:
+	if _timer == null or _timer.is_stopped():
+		return 0.0
+	return clampf(1.0 - _timer.time_left / _timer.wait_time, 0.0, 0.999)
+
+func _process(delta: float) -> void:
+	if _clock != null:
+		_clock.queue_redraw()
+	if not _ended and _timer != null and not _timer.is_stopped():
+		var target: float = _year_progress() * DAYS_PER_YEAR
+		if target > _days_done:
+			_advance_days(target - _days_done)
+			_days_done = target
+	_ui_acc += delta
+	if _ui_acc >= 0.25:
+		_ui_acc = 0.0
+		_update_tasks_panel()
+		_update_info_bar()
+
+# Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
+func _plan_target() -> float:
+	var t: float = clampf(float(_year() - 1980) / float(END_YEAR - 1980), 0.0, 1.0)
+	return 500.0 * (1.0 - t)
+
+func _plan_status() -> int:
+	var diff: float = float(dash.current_co2) - _plan_target()
+	if diff <= 0.0:
+		return 0
+	if diff <= 60.0:
+		return 1
+	return 2
+
+func _draw_clock() -> void:
+	var c := Vector2(CLOCK_D, CLOCK_D) / 2.0
+	var r: float = CLOCK_D / 2.0 - 3.0
+	var font: Font = ThemeDB.fallback_font
+	_clock.draw_circle(c, r, Color(0.08, 0.07, 0.06, 0.88))
+	# Jahreszeiten-Ring: Winter blau, Fruehling gruen, Sommer gelb, Herbst orange
+	var cols := [Color(0.45, 0.65, 0.95), Color(0.45, 0.85, 0.45), Color(0.98, 0.85, 0.30), Color(0.95, 0.55, 0.20)]
+	for s in 4:
+		var a0: float = -PI / 2.0 + (float(s) - 0.5) * TAU / 4.0 + PI / 12.0 * 0.0
+		_clock.draw_arc(c, r - 5.0, a0 + TAU * 0.0, a0 + TAU / 4.0, 20, cols[s], 8.0, true)
+	_clock.draw_arc(c, r, 0, TAU, 48, Color(0.93, 0.87, 0.70), 3.0, true)
+	var prog: float = _year_progress()
+	var cur_month: int = clampi(int(prog * 12.0), 0, 11)
+	for m in 12:
+		var ang: float = -PI / 2.0 + (float(m) + 0.5) * TAU / 12.0
+		var dir := Vector2(cos(ang), sin(ang))
+		_clock.draw_line(c + dir * (r - 14.0), c + dir * (r - 20.0), Color(1, 1, 1, 0.7), 2.0)
+		var mc := Color(1, 1, 0.5) if m == cur_month else Color(0.85, 0.85, 0.85, 0.85)
+		var txt: String = MONTHS[m]
+		var tp: Vector2 = c + dir * (r - 31.0)
+		_clock.draw_string(font, tp + Vector2(-9, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, mc)
+	# Zeiger
+	var ha: float = -PI / 2.0 + prog * TAU
+	var hd := Vector2(cos(ha), sin(ha))
+	var scol := [Color(0.35, 0.95, 0.4), Color(1.0, 0.85, 0.2), Color(1.0, 0.3, 0.25)]
+	var stxt := ["Im Plan", "Knapp dahinter", "Im Rückstand"]
+	var stt: int = _plan_status() if dash != null else 0
+	_clock.draw_line(c + hd * (r - 22.0), c + hd * (r - 2.0), scol[stt], 5.0, true)
+	_clock.draw_circle(c + hd * (r - 22.0), 5.0, scol[stt])
+	# Jahreszahl
+	var ys: String = str(_year())
+	var fs := 22
+	var w: float = font.get_string_size(ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	_clock.draw_string(font, c + Vector2(-w / 2.0, 8.0), ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.98, 0.92, 0.7))
+	var st2: String = "Soll %d t" % int(_plan_target())
+	var w2: float = font.get_string_size(st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	_clock.draw_string(font, c + Vector2(-w2 / 2.0, 26.0), st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.85, 0.85, 0.8))
+	# Plan-Ampel unter der Uhr
+	var py: float = CLOCK_D + 2.0
+	_clock.draw_rect(Rect2(0, py, CLOCK_D, 26), Color(0.08, 0.07, 0.06, 0.88), true)
+	_clock.draw_circle(Vector2(14, py + 13), 8.0, scol[stt])
+	var lbl: String = stxt[stt]
+	_clock.draw_string(font, Vector2(28, py + 18), lbl, HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
+
+func _set_zoom(z: float) -> void:
+	var nz: float = clampf(z, 1.0, 3.0) # nie kleiner als der Bildschirm: Bild bleibt immer vollflaechig
+	if nz == _zoom:
+		return
+	_pan *= nz / _zoom
+	_zoom = nz
+	_layout()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
+		var m := DisplayServer.window_get_mode()
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if m == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
+	if _popup != null and _popup.visible and _popup.get_global_rect().has_point(get_viewport().get_mouse_position()):
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			_set_zoom(_zoom + 0.15)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			_set_zoom(_zoom - 0.15)
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = mb.pressed
+			_drag_moved = 0.0
+	elif event is InputEventMouseMotion and _dragging:
+		var rel: Vector2 = (event as InputEventMouseMotion).relative
+		_drag_moved += rel.length()
+		if _drag_moved > 8.0:
+			_pan += rel
+			_layout()
+
+func _skip_year() -> void:
+	_timer.start()
+	_next_year()
+
+func _show_toast(text: String) -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_toast.text = text
+	_toast.size = Vector2(minf(vp.x - 40.0, 700.0), 0)
+	_toast.position = Vector2((vp.x - _toast.size.x) / 2.0, 70.0)
+	_toast.modulate = Color(1, 1, 1, 1)
+	_toast.visible = true
+	var tw := create_tween()
+	tw.tween_interval(6.0)
+	tw.tween_property(_toast, "modulate:a", 0.0, 1.0)
+
+func _year_income() -> float:
+	# Mehr Einwohner = mehr Umsatz
+	var mult: float = population / START_POP
+	var sum: float = WAGE
+	for o in objs:
+		if o["owner"] == "player" and INCOME.has(o["type"]):
+			sum += float(INCOME[o["type"]]) * maxi(1, int(o["level"])) * mult
+	return sum
+
+# Beste erforschte Produkt fuer umgebaute (saubere) Betriebe
+func _best_green_product() -> String:
+	var best := "stahl"
+	for pid in PRODUCT_ORDER:
+		if pid in researched:
+			best = pid
+	return best
+
+func _produce() -> void:
+	for o in objs:
+		if o["owner"] != "player":
+			continue
+		var lvl: int = maxi(1, int(o["level"]))
+		var pid := ""
+		var amount: float = 0.0
+		if o["type"] == "industrie":
+			pid = "stahl"
+			amount = 10.0 * lvl
+		elif o["type"] == "umgebaut":
+			pid = _best_green_product()
+			amount = 8.0 * lvl
+		if pid != "":
+			stock[pid] = minf(MAX_STOCK, float(stock.get(pid, 0.0)) + amount)
+	# Max baut seine Kleinerfindungen abends in der Werkstatt
+	for sp in SMALL_ORDER:
+		if sp in researched and not sold.has(sp):
+			stock[sp] = minf(MAX_STOCK, float(stock.get(sp, 0.0)) + SMALL_PER_YEAR)
+
+# Verkauf: Nachfrage waechst mit der Einwohnerzahl. Gibt [Erloes, Text] zurueck.
+func _sell() -> Array:
+	var revenue: float = 0.0
+	var parts: Array = []
+	var demand: float = population / 100.0
+	for pid in PRODUCT_ORDER + SMALL_ORDER:
+		var have: float = float(stock.get(pid, 0.0))
+		if have <= 0.0:
+			continue
+		var sold: float = minf(have, demand)
+		var d: Array = PRODUCTS[pid]
+		revenue += sold * float(d[1])
+		stock[pid] = have - sold
+		parts.append("%s %d" % [d[0], int(sold)])
+	return [revenue, ", ".join(parts)]
+
+# Saubere Luft zieht Menschen an, Smog vertreibt sie
+func _update_population() -> int:
+	var co2: float = dash.current_co2
+	var growth: float = clampf((350.0 - co2) / 350.0 * 0.03, -0.02, 0.03)
+	var old: float = population
+	population = maxf(500.0, population * (1.0 + growth))
+	return int(round(population - old))
+
+# Forschung kostet vor allem Zeit; Material nur bei teuren Erfindungen
+func _inv_material(pid: String) -> float:
+	var c: float = float(PRODUCTS[pid][2])
+	if c <= 100.0:
+		return 0.0
+	return float(int(round(c * 0.15 / 10.0)) * 10)
+
+func _mat_text(pid: String) -> String:
+	var m: float = _inv_material(pid)
+	return "nur Zeit" if m <= 0.0 else "Material %d EUR" % int(m)
+
+func _license_revenue(pid: String) -> float:
+	return LICENSE_UNITS * float(PRODUCTS[pid][1])
+
+func _license_income() -> Array:
+	var total := 0.0
+	var txt := ""
+	for pid in licenses.keys():
+		var v: float = _license_revenue(pid) * float(licenses[pid])
+		total += v
+		txt += "%s +%d EUR  " % [PRODUCTS[pid][0], int(v)]
+	return [total, txt.strip_edges()]
+
+# Liste fuer Max' Dialog: [pid, Name, Preis, Anteil (0 = kein Vertrag), gesperrt bis Jahr]
+func _license_list() -> Array:
+	var out: Array = []
+	for pid in SMALL_ORDER:
+		if pid in researched:
+			out.append([pid, PRODUCTS[pid][0], float(PRODUCTS[pid][1]), float(licenses.get(pid, 0.0)), int(_lic_blocked.get(pid, 0)), _license_revenue(pid), float(sold.get(pid, 0.0)), _sale_fair(pid), String(FABRIK_NO.get(pid, ""))])
+	return out
+
+# mode: "annehmen" (10 %) oder "verhandeln" (Chance auf mehr, Risiko des Abbruchs)
+# Fairer Preis fuer den kompletten Rechte-Verkauf: 10 % Umsatzanteil ueber 5 Jahre
+func _sale_fair(pid: String) -> float:
+	return float(int(round(_license_revenue(pid) * 0.10 * 5.0 / 10.0)) * 10)
+
+# Angebot der Fabrik auf unseren Wunschpreis: ["ok", ""] oder ["counter", Gegenangebot]
+func _sale_offer(pid: String, price: float) -> Array:
+	var f: float = _sale_fair(pid)
+	if price <= f * 1.25:
+		return ["ok", price]
+	return ["counter", float(int(round(f * 1.1 / 10.0)) * 10)]
+
+func _sale_done(pid: String, price: float) -> String:
+	sold[pid] = price
+	deal_year[pid] = _year()
+	licenses.erase(pid)
+	if dash != null:
+		dash.player_capital += price
+		dash.update_dashboard_ui()
+	_rebuild_hand()
+	return "Verkauft! Die Alte Fabrik besitzt jetzt die Rechte an %s und zahlt uns einmalig %d Euro. Selbst bauen wir sie nicht mehr." % [PRODUCTS[pid][0], int(price)]
+
+func _license_deal(pid: String, mode: String) -> String:
+	if FABRIK_NO.has(pid):
+		return String(FABRIK_NO[pid])
+	if sold.has(pid):
+		return "Die Rechte daran haben wir schon verkauft."
+	if licenses.has(pid):
+		return "Dafür haben wir schon einen Vertrag."
+	var nm: String = String(PRODUCTS[pid][0])
+	if mode == "annehmen":
+		licenses[pid] = 0.10
+		deal_year[pid] = _year()
+		return "Abgemacht! Die Alte Fabrik baut %s und wir bekommen 10 %% vom Umsatz, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.10)]
+	var r: float = randf()
+	if r < 0.30:
+		licenses[pid] = 0.15
+		deal_year[pid] = _year()
+		return "Verhandelt wie ein Profi! Die Fabrik zahlt uns 15 %% vom Umsatz von %s, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.15)]
+	if r < 0.70:
+		licenses[pid] = 0.12
+		deal_year[pid] = _year()
+		return "Ein Kompromiss: 12 %% vom Umsatz bei %s, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.12)]
+	if r < 0.90:
+		licenses[pid] = 0.10
+		deal_year[pid] = _year()
+		return "Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.10)]
+	_lic_blocked[pid] = _year() + 1
+	return "Zu viel verlangt, Herr Brachvogel hat das Gespräch abgebrochen. Vor dem nächsten Jahr will er nichts mehr von %s hören." % nm
+
+func _inv_hours(pid: String) -> int:
+	var c: float = float(PRODUCTS[pid][2])
+	return maxi(40, int(round(sqrt(c) * 5.8 / 10.0)) * 10)
+
+# Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
+const RESEARCH_SHARE := 0.2
+
+func _research_hours() -> float:
+	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE)
+
+func _free_hours() -> float:
+	var used := 0.0
+	for sid in _learning.keys():
+		used += float(_learn_hpd.get(sid, 0.0))
+	return maxf(0.0, DAY_HOURS - used)
+
+# Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
+func _advance_days(days: float) -> String:
+	var msg := ""
+	var left: float = days
+	while left > 0.0:
+		var step: float = minf(left, 5.0)
+		left -= step
+		var free: float = _research_hours()
+		var finished: Array = []
+		for sid in _learning.keys():
+			_learning[sid] = float(_learning[sid]) - step
+			if float(_learning[sid]) <= 0.0:
+				finished.append(sid)
+		for sid in finished:
+			_learning.erase(sid)
+			_learn_hpd.erase(sid)
+			if not (sid in skills):
+				skills.append(sid)
+			msg += "Skill gelernt: %s! " % SKILLS[sid][0]
+		var hours: float = free * step
+		while hours > 0.0 and not _pending.is_empty():
+			var pid: String = String(_pending[0])
+			var rest: float = float(_inv_left.get(pid, 0.0))
+			var take: float = minf(hours, rest)
+			rest -= take
+			hours -= take
+			if rest <= 0.0:
+				_pending.pop_front()
+				_inv_left.erase(pid)
+				researched.append(pid)
+				msg += "Erfindung fertig: %s! " % PRODUCTS[pid][0]
+			else:
+				_inv_left[pid] = rest
+				break
+	if msg != "":
+		_last_done = msg.strip_edges()
+		_last_done_ms = Time.get_ticks_msec()
+	if msg != "" and days < DAYS_PER_YEAR - 0.001:
+		var qm: String = _check_quests()
+		_show_toast(msg + ("\n" + qm if qm != "" else ""))
+		_rebuild_hand()
+	return msg
+
+func _update_tasks_panel() -> void:
+	if _tasks_panel == null:
+		return
+	var box: VBoxContainer = _tasks_panel.get_child(0)
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	var head := Label.new()
+	head.text = "⏱ Tagesplan (%d h pro Tag)" % int(DAY_HOURS)
+	head.add_theme_font_size_override("font_size", 14)
+	box.add_child(head)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 1)
+	for sid in _learning.keys():
+		var seg := ColorRect.new()
+		seg.color = Color(0.35, 0.55, 0.95)
+		seg.custom_minimum_size = Vector2(0, 12)
+		seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		seg.size_flags_stretch_ratio = float(_learn_hpd.get(sid, 1.0))
+		bar.add_child(seg)
+	var fr: float = _research_hours()
+	if fr > 0.0:
+		var fs := ColorRect.new()
+		fs.color = Color(0.45, 0.8, 0.45) if not _pending.is_empty() else Color(0.5, 0.5, 0.5, 0.6)
+		fs.custom_minimum_size = Vector2(0, 12)
+		fs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fs.size_flags_stretch_ratio = fr
+		bar.add_child(fs)
+	var rest_free: float = _free_hours() - fr
+	if rest_free > 0.0:
+		var gs := ColorRect.new()
+		gs.color = Color(0.5, 0.5, 0.5, 0.6)
+		gs.custom_minimum_size = Vector2(0, 12)
+		gs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gs.size_flags_stretch_ratio = rest_free
+		bar.add_child(gs)
+	box.add_child(bar)
+	for sid in _learning.keys():
+		var l := Label.new()
+		var sd: Array = SKILLS[sid]
+		l.text = "%s %s: %d h/Tag, noch %d Tage" % [sd[1], sd[0], int(_learn_hpd.get(sid, 0.0)), int(ceil(float(_learning[sid])))]
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
+		box.add_child(l)
+	var first := true
+	for pid in _pending:
+		var tot: float = float(_inv_hours(pid))
+		var rest: float = float(_inv_left.get(pid, tot))
+		var l2 := Label.new()
+		if first:
+			l2.text = "🔧 %s: %d / %d h (%s h/Tag)" % [PRODUCTS[pid][0], int(tot - rest), int(tot), str(snappedf(fr, 0.1))]
+		else:
+			l2.text = "⏳ %s wartet (%d h)" % [PRODUCTS[pid][0], int(tot)]
+		l2.add_theme_font_size_override("font_size", 13)
+		l2.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
+		box.add_child(l2)
+		if first:
+			var pb := ProgressBar.new()
+			pb.custom_minimum_size = Vector2(0, 10)
+			pb.show_percentage = false
+			pb.max_value = tot
+			pb.value = tot - rest
+			box.add_child(pb)
+		first = false
+	if _last_done != "" and Time.get_ticks_msec() - _last_done_ms < 45000:
+		var ld := Label.new()
+		ld.text = "✔ " + _last_done
+		ld.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ld.custom_minimum_size = Vector2(250, 0)
+		ld.add_theme_font_size_override("font_size", 13)
+		ld.add_theme_color_override("font_color", Color(1, 0.9, 0.4))
+		box.add_child(ld)
+	if _learning.is_empty() and _pending.is_empty():
+		var l3 := Label.new()
+		l3.text = "Frei: %d h/Tag – nichts in Arbeit" % int(DAY_HOURS)
+		l3.add_theme_font_size_override("font_size", 13)
+		box.add_child(l3)
+	elif fr <= 0.0 and not _pending.is_empty():
+		var l4 := Label.new()
+		l4.text = "Keine freie Zeit zum Erfinden!"
+		l4.add_theme_font_size_override("font_size", 13)
+		l4.add_theme_color_override("font_color", Color(1, 0.6, 0.5))
+		box.add_child(l4)
+	_tasks_panel.reset_size()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 52.0 + CLOCK_D + 62.0)
+
+func _next_year() -> void:
+	if _ended or dash == null:
+		return
+	var done_txt: String = _advance_days(maxf(0.0, DAYS_PER_YEAR - _days_done))
+	_days_done = 0.0
+	TimelineManager.advance_time(1)
+	var pop_change: int = _update_population()
+	var built_txt: String = _advance_construction()
+	_produce()
+	var sale: Array = _sell()
+	var lic: Array = _license_income()
+	for lpid in licenses.keys():
+		lic_earned[lpid] = float(lic_earned.get(lpid, 0.0)) + _license_revenue(lpid) * float(licenses[lpid])
+	var income: float = _year_income() + float(sale[0]) + float(lic[0])
+	dash.player_capital += income
+	dash.update_dashboard_ui()
+	var msg := "Jahr %d: Einnahmen +%s EUR" % [TimelineManager.current_year, str(int(income))]
+	if String(sale[1]) != "":
+		msg += "\nVerkauft: " + String(sale[1]) + " (+" + str(int(sale[0])) + " EUR)"
+	if String(lic[1]) != "":
+		msg += "\nLizenz-Einnahmen: " + String(lic[1])
+	msg += "\nEinwohner: %d (%s%d)" % [int(population), "+" if pop_change >= 0 else "", pop_change]
+	if built_txt != "":
+		msg += "\n" + built_txt
+	if done_txt != "":
+		msg += "\n" + done_txt
+	var award: String = _check_awards()
+	if award != "":
+		msg += "\n" + award
+	var qmsg: String = _check_quests()
+	if qmsg != "":
+		msg += "\n" + qmsg
+	if TimelineManager.current_year >= END_YEAR:
+		_ended = true
+		_timer.stop()
+		if dash.current_co2 <= 0.0:
+			msg = "2040! CO2 = 0. Smogville ist die Greenest City of the Century!"
+		else:
+			msg = "2040! Noch %s t CO2 übrig. Das Ziel wurde nicht ganz erreicht." % str(int(dash.current_co2))
+	_show_toast(msg)
+	if _popup.visible:
+		_show_popup("")
+
+# Auszeichnungen aus dem Handbuch (einmalige Geld-Boni)
+func _check_awards() -> String:
+	var text := ""
+	if not _awards.has("innovation"):
+		for o in objs:
+			if o["owner"] == "player" and _is_clean(String(o["type"])):
+				_awards["innovation"] = true
+				dash.player_capital += 50000.0
+				text += "Innovationspreis der Region: +50000 EUR Fördergeld!"
+				break
+	if not _awards.has("umwelt"):
+		var f: Dictionary = _find("fabrik")
+		if f["owner"] == "player" and f["type"] == "umgebaut":
+			_awards["umwelt"] = true
+			dash.player_capital += 40000.0
+			if text != "":
+				text += "\n"
+			text += "Deutscher Umweltpreis: +40000 EUR für die erste sanierte Fabrik!"
+	if text != "":
+		dash.update_dashboard_ui()
+	return text
+
+func _build_quest_ui() -> void:
+	_quest_label = Label.new()
+	_quest_label.z_index = 58
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_label.add_theme_font_size_override("font_size", 20)
+	_quest_label.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05))
+	var qs := StyleBoxFlat.new()
+	qs.bg_color = Color(0.95, 0.9, 0.78)
+	qs.border_color = Color(0.35, 0.22, 0.1)
+	qs.set_border_width_all(4)
+	qs.set_corner_radius_all(12)
+	qs.content_margin_left = 14
+	qs.content_margin_right = 14
+	qs.content_margin_top = 8
+	qs.content_margin_bottom = 8
+	_quest_label.add_theme_stylebox_override("normal", qs)
+	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_area.add_child(_quest_label)
+	_draw_btn = Button.new()
+	_draw_btn.z_index = 58
+	_draw_btn.focus_mode = Control.FOCUS_NONE
+	_draw_btn.text = "🃏  Auftragskarte ziehen"
+	_draw_btn.add_theme_font_size_override("font_size", 24)
+	_draw_btn.custom_minimum_size = Vector2(360, 60)
+	var bs := StyleBoxFlat.new()
+	bs.bg_color = Color(0.15, 0.3, 0.55)
+	bs.border_color = Color(0.85, 0.95, 1.0)
+	bs.set_border_width_all(4)
+	bs.set_corner_radius_all(12)
+	_draw_btn.add_theme_stylebox_override("normal", bs)
+	_draw_btn.add_theme_stylebox_override("hover", bs)
+	_draw_btn.add_theme_stylebox_override("pressed", bs)
+	_draw_btn.pressed.connect(_draw_quest)
+	_area.add_child(_draw_btn)
+	var pulse := create_tween()
+	pulse.set_loops()
+	pulse.tween_property(_draw_btn, "modulate", Color(1.4, 1.4, 1.6), 0.6)
+	pulse.tween_property(_draw_btn, "modulate", Color(1, 1, 1), 0.6)
+	_arrow = Label.new()
+	_arrow.text = "⬇️"
+	_arrow.z_index = 57
+	_arrow.add_theme_font_size_override("font_size", 40)
+	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_area.add_child(_arrow)
+	var tw := create_tween()
+	tw.set_loops()
+	tw.tween_method(func(v: float): _arrow_off = v; _place_arrow(), 0.0, -14.0, 0.5)
+	tw.tween_method(func(v: float): _arrow_off = v; _place_arrow(), -14.0, 0.0, 0.5)
+	_update_quest_ui()
+
+func _update_quest_ui() -> void:
+	if _quest_label == null:
+		return
+	var q: Dictionary = QUESTS[mini(_quest_i, QUESTS.size() - 1)]
+	_quest_label.text = "🃏 K.I.-Auftrag %d/%d\n%s" % [_quest_i + 1, QUESTS.size(), q["text"]]
+	_quest_label.visible = _quest_drawn
+	_draw_btn.visible = not _quest_drawn
+	_place_quest()
+	_place_arrow()
+
+func _draw_quest() -> void:
+	_quest_drawn = true
+	_update_quest_ui()
+	# Karte umdrehen
+	_quest_label.pivot_offset = Vector2(_quest_label.size.x / 2.0, 0)
+	_quest_label.scale = Vector2(0.0, 1.0)
+	var tw := create_tween()
+	tw.tween_property(_quest_label, "scale:x", 1.0, 0.35)
+
+func _place_quest() -> void:
+	if _quest_label == null:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if _draw_btn != null:
+		_draw_btn.position = Vector2((vp.x - 360.0) / 2.0, 10.0)
+	var w: float = minf(vp.x - 40.0, 780.0)
+	_quest_label.custom_minimum_size = Vector2(w, 0)
+	_quest_label.size = Vector2(w, 0)
+	_quest_label.reset_size()
+	_quest_label.position = Vector2((vp.x - w) / 2.0, 6.0)
+	call_deferred("_fix_quest_size")
+
+func _fix_quest_size() -> void:
+	if _quest_label != null:
+		_quest_label.size = Vector2(_quest_label.custom_minimum_size.x, 0)
+
+func _center_on(img_pos: Vector2) -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var img_px: Vector2 = Vector2(IMG_SIZE, IMG_SIZE) * _scale
+	_pan = vp / 2.0 - ((vp - img_px) / 2.0 + img_pos * _scale)
+	_layout()
+
+func _place_arrow() -> void:
+	if _arrow == null:
+		return
+	var q: Dictionary = QUESTS[mini(_quest_i, QUESTS.size() - 1)]
+	var tid: String = String(q["target"])
+	_arrow.visible = _quest_drawn and tid != "" and not _find(tid).is_empty()
+	if not _arrow.visible:
+		return
+	var r: Rect2 = _find(tid)["rect"]
+	var top: Vector2 = Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.25)
+	_arrow.position = _offset + top * _scale - Vector2(24, 54) + Vector2(0, _arrow_off)
+
+func _quest_done(i: int) -> bool:
+	match String(QUESTS[i]["id"]):
+		"q1": return "taschenlampe" in researched or "taschenlampe" in _pending
+		"q2": return _find("plot_empty_field")["owner"] == "player"
+		"q3":
+			for o in objs:
+				if o["owner"] == "player" and _is_clean(String(o["type"])):
+					return true
+			return false
+		"q4": return _find("uni")["owner"] == "player"
+		"q5": return researched.any(func(p): return PRODUCT_ORDER.has(p) and p != "stahl")
+		"q6": return _find("fabrik")["owner"] == "player" and _find("fabrik")["type"] == "umgebaut"
+	return false
+
+# Prueft, ob der aktuelle K.I.-Auftrag erfuellt ist; gibt eine Meldung zurueck
+func _check_quests() -> String:
+	var msg := ""
+	while _quest_i < QUESTS.size() - 1 and _quest_done(_quest_i):
+		var rw: float = float(QUESTS[_quest_i]["reward"])
+		msg += "Auftrag erfüllt!"
+		if rw > 0.0 and dash != null:
+			dash.player_capital += rw
+			dash.update_dashboard_ui()
+			msg += " Belohnung +%d EUR." % int(rw)
+		msg += " "
+		_quest_i += 1
+		_quest_drawn = false
+	_update_quest_ui()
+	return msg.strip_edges()
+
+func _build_hand() -> void:
+	_hand = PanelContainer.new()
+	_hand.z_index = 45
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.07, 0.06, 0.82)
+	_hand.add_theme_stylebox_override("panel", st)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	_hand.add_child(vb)
+	_info_bar = HFlowContainer.new()
+	_info_bar.add_theme_constant_override("h_separation", 6)
+	_info_bar.add_theme_constant_override("v_separation", 4)
+	vb.add_child(_info_bar)
+	for ik in ["geld", "co2", "labor", "skills", "werk", "erf", "arbeit"]:
+		var ib := Button.new()
+		ib.focus_mode = Control.FOCUS_NONE
+		ib.add_theme_font_size_override("font_size", 19)
+		var ikk: String = ik
+		ib.pressed.connect(func(): _open_detail(ikk))
+		ib.set_meta("kind", ik)
+		_info_bar.add_child(ib)
+	_hand_tabs = HBoxContainer.new()
+	_hand_tabs.add_theme_constant_override("separation", 6)
+	vb.add_child(_hand_tabs)
+	for c in CATEGORIES:
+		var tb := Button.new()
+		tb.text = String(c[1])
+		tb.toggle_mode = true
+		tb.focus_mode = Control.FOCUS_NONE
+		var cid: String = c[0]
+		tb.pressed.connect(func(): _set_cat(cid))
+		tb.set_meta("cat", cid)
+		_hand_tabs.add_child(tb)
+	var zb := Button.new()
+	zb.text = "🗓️ Zeitkarte"
+	zb.focus_mode = Control.FOCUS_NONE
+	zb.pressed.connect(_toggle_timeline)
+	_hand_tabs.add_child(zb)
+	var nb := Button.new()
+	nb.text = "🆕 Neu"
+	nb.focus_mode = Control.FOCUS_NONE
+	nb.pressed.connect(func(): _confirm_buy("Der gespeicherte Stand geht verloren, das Spiel beginnt wieder im Jahr 1980.", "", _new_game, "Neues Spiel starten?", "Ja, neu starten"))
+	_hand_tabs.add_child(nb)
+	_area.add_child(_hand)
+	# Auswahlfenster: oeffnet sich beim Klick auf einen Reiter
+	_sel_win = PanelContainer.new()
+	_sel_win.z_index = 65
+	_sel_win.visible = false
+	var ws := StyleBoxFlat.new()
+	ws.bg_color = Color(0.12, 0.09, 0.06, 0.96)
+	ws.border_color = Color(0.55, 0.38, 0.18)
+	ws.set_border_width_all(4)
+	ws.set_corner_radius_all(10)
+	ws.set_content_margin_all(8)
+	_sel_win.add_theme_stylebox_override("panel", ws)
+	var wv := VBoxContainer.new()
+	wv.add_theme_constant_override("separation", 6)
+	_sel_win.add_child(wv)
+	var wh := HBoxContainer.new()
+	wv.add_child(wh)
+	_sel_title = Label.new()
+	_sel_title.add_theme_font_size_override("font_size", 20)
+	_sel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wh.add_child(_sel_title)
+	var xb := Button.new()
+	xb.text = "✖"
+	xb.focus_mode = Control.FOCUS_NONE
+	xb.custom_minimum_size = Vector2(48, 40)
+	xb.pressed.connect(_close_sel)
+	wh.add_child(xb)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	wv.add_child(sc)
+	_hand_cards = HFlowContainer.new()
+	_hand_cards.add_theme_constant_override("h_separation", 8)
+	_hand_cards.add_theme_constant_override("v_separation", 8)
+	_hand_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_hand_cards)
+	_area.add_child(_sel_win)
+	_rebuild_hand(true)
+
+# Zeitkarte: alle 6 Jahrzehnte auf einer Karte (Brettspiel-Idee)
+var _tl_panel: PanelContainer = null
+
+func _toggle_timeline() -> void:
+	if _tl_panel != null:
+		_tl_panel.queue_free()
+		_tl_panel = null
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var p := PanelContainer.new()
+	p.z_index = 60
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.93, 0.87, 0.70, 0.97)
+	st.border_color = Color(0.40, 0.27, 0.12)
+	st.set_border_width_all(4)
+	st.set_corner_radius_all(10)
+	st.set_content_margin_all(12)
+	p.add_theme_stylebox_override("panel", st)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	p.add_child(vb)
+	var head := HBoxContainer.new()
+	vb.add_child(head)
+	var t := Label.new()
+	t.text = "🗓️ Zeitkarte 1980 – 2040"
+	t.add_theme_font_size_override("font_size", 20)
+	t.add_theme_color_override("font_color", Color(0.25, 0.15, 0.05))
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	var x := Button.new()
+	x.text = "✖"
+	x.focus_mode = Control.FOCUS_NONE
+	x.pressed.connect(_toggle_timeline)
+	head.add_child(x)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 5)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(rows)
+	vb.add_child(sc)
+	var dc: int = _decade(_year())
+	for d in [1980, 1990, 2000, 2010, 2020, 2030]:
+		var bl: Array = []
+		for k in NEW_BUILDINGS.keys():
+			if _decade(int(BUILD_YEAR[k])) == d:
+				bl.append("%s %s (%d)" % [BUILD_EMOJI[k], NEW_BUILDINGS[k][0], int(BUILD_YEAR[k])])
+		var il: Array = []
+		for k in PRODUCT_YEAR.keys():
+			if k != "stahl" and _decade(int(PRODUCT_YEAR[k])) == d:
+				il.append("%s (%d)" % [PRODUCTS[k][0], int(PRODUCT_YEAR[k])])
+		var row := Label.new()
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var mark := "▶ " if d == dc else ("✓ " if d < dc else "🔒 ")
+		row.text = "%s%der\n🏗️ %s\n💡 %s" % [mark, d, ", ".join(bl), ", ".join(il)]
+		row.add_theme_font_size_override("font_size", 14)
+		var col := Color(0.15, 0.08, 0.02)
+		if d < dc:
+			col = Color(0.45, 0.38, 0.28)
+		elif d > dc:
+			col = Color(0.35, 0.30, 0.25)
+		row.add_theme_color_override("font_color", col)
+		var pc := PanelContainer.new()
+		var rs := StyleBoxFlat.new()
+		rs.bg_color = Color(0.55, 0.85, 0.45, 0.45) if d == dc else Color(0, 0, 0, 0.06)
+		rs.set_corner_radius_all(6)
+		rs.set_content_margin_all(6)
+		pc.add_theme_stylebox_override("panel", rs)
+		pc.add_child(row)
+		rows.add_child(pc)
+	var w: float = minf(vp.x - 24.0, 720.0)
+	var h: float = minf(vp.y - 40.0, 560.0)
+	sc.custom_minimum_size = Vector2(w - 30.0, h - 70.0)
+	p.size = Vector2(w, h)
+	p.position = Vector2((vp.x - w) / 2.0, (vp.y - h) / 2.0)
+	_area.add_child(p)
+	_tl_panel = p
+
+func _set_cat(cid: String) -> void:
+	if _sel_open and _cat == cid:
+		_close_sel()
+		return
+	_cat = cid
+	_sel_open = true
+	_sel_win.visible = true
+	for c in CATEGORIES:
+		if c[0] == cid:
+			_sel_title.text = String(c[1])
+	_rebuild_hand(true)
+	_place_sel()
+
+func _close_sel() -> void:
+	_sel_open = false
+	if _sel_win != null:
+		_sel_win.visible = false
+	for t in _hand_tabs.get_children():
+		if t is Button and t.has_meta("cat"):
+			t.button_pressed = false
+
+func _place_sel() -> void:
+	if _sel_win == null:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var side: float = 270.0 if vp.x >= 900.0 else 0.0
+	var w: float = minf(vp.x - 24.0 - side, 980.0)
+	var bottom: float = _hand_height() + 8.0
+	var h: float = clampf(vp.y - bottom - 60.0, 200.0, 460.0)
+	_sel_win.custom_minimum_size = Vector2(w, h)
+	_sel_win.size = Vector2(w, h)
+	_sel_win.position = Vector2(12.0, vp.y - bottom - h)
+
+# Status einer Erfindung: [Kurztext, Beschreibung]
+func _inv_status(pid: String) -> Array:
+	var pd: Array = PRODUCTS[pid]
+	if sold.has(pid):
+		return ["verkauft", "Einmalig verkauft (%d) für %d EUR.\nKeine laufenden Einnahmen mehr." % [int(deal_year.get(pid, 0)), int(sold[pid])]]
+	if licenses.has(pid):
+		var rate: float = float(licenses[pid])
+		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt %d EUR im Jahr (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
+	if FABRIK_NO.has(pid):
+		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, ca. %d EUR." % [int(SMALL_PER_YEAR), int(SMALL_PER_YEAR * float(pd[1]))]]
+	if pid in SMALL_ORDER:
+		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, ca. %d EUR.\nTipp: Der Fabrik-Chef zahlt mehr (Provision oder Verkauf)." % [int(SMALL_PER_YEAR), int(SMALL_PER_YEAR * float(pd[1]))]]
+	return ["erfunden", "Im Spiel freigeschaltet."]
+
+func _site_count() -> int:
+	var n := 0
+	for o in objs:
+		if o["type"] == "baustelle":
+			n += 1
+	return n
+
+func _own_sales() -> float:
+	var own: float = 0.0
+	for sp in SMALL_ORDER:
+		if sp in researched and not sold.has(sp):
+			own += SMALL_PER_YEAR * float(PRODUCTS[sp][1])
+	return own
+
+func _update_info_bar() -> void:
+	if _info_bar == null or dash == null:
+		return
+	var lic: Array = _license_income()
+	var einn: int = int(_year_income() + float(lic[0]) + _own_sales())
+	var texts := {
+		"geld": "💶 %s €  (+%s/Jahr)" % [str(int(dash.player_capital)), str(einn)],
+		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
+		"labor": "🔬 Labor %d" % lab_level,
+		"skills": "🎓 Skills %d" % skills.size(),
+		"werk": "🛠️ Werkzeug %d" % tools.size(),
+		"erf": "💡 Erfindungen %d" % maxi(0, researched.size() - 1),
+		"arbeit": "⏳ Keine Arbeit",
+	}
+	if not _pending.is_empty():
+		var p0: String = String(_pending[0])
+		texts["arbeit"] = "⏳ %s %d/%d h" % [PRODUCTS[p0][0], int(float(_inv_hours(p0)) - float(_inv_left.get(p0, float(_inv_hours(p0))))), _inv_hours(p0)]
+	elif _site_count() > 0:
+		texts["arbeit"] = "🚧 %d Baustelle" % _site_count()
+	elif not _learning.is_empty():
+		texts["arbeit"] = "📚 Lernt %d Fach" % _learning.size()
+	var changed := false
+	for b in _info_bar.get_children():
+		var t: String = String(texts[String(b.get_meta("kind"))])
+		if b.text != t:
+			b.text = t
+			changed = true
+		b.flat = not (_sel_open and _cat == "d_" + String(b.get_meta("kind")))
+	if changed:
+		_place_hand()
+	if _sel_open and _cat.begins_with("d_"):
+		_rebuild_hand()
+
+func _open_detail(kind: String) -> void:
+	var cid := "d_" + kind
+	if _sel_open and _cat == cid:
+		_close_sel()
+		return
+	_cat = cid
+	_sel_open = true
+	_sel_win.visible = true
+	var titles := {"geld": "💶 Geld und Einnahmen", "co2": "🌫️ CO2 der Stadt", "labor": "🔬 Labor", "skills": "🎓 Skills", "werk": "🛠️ Werkzeug", "erf": "💡 Erfindungen", "arbeit": "⏳ Was gerade läuft"}
+	_sel_title.text = String(titles[kind])
+	_rebuild_hand(true)
+	_place_sel()
+
+func _detail_cards(kind: String) -> void:
+	match kind:
+		"geld":
+			var lic0: Array = _license_income()
+			var own: float = _own_sales()
+			var yi: float = _year_income()
+			_hand_cards.add_child(_card("💶", "Kapital", "%d €" % int(dash.player_capital), "Einnahmen im Jahr: ca. %d EUR" % int(yi + float(lic0[0]) + own), true, Callable()))
+			_hand_cards.add_child(_card("🧑‍🔧", "Max' Nebenjob", "%d EUR" % int(WAGE), "Werkstatt, pro Jahr.", true, Callable()))
+			var mult: float = population / START_POP
+			for o in objs:
+				if o["owner"] == "player" and INCOME.has(o["type"]):
+					var v: float = float(INCOME[o["type"]]) * maxi(1, int(o["level"])) * mult
+					_hand_cards.add_child(_card("🏠", String(o["name"]), "%d EUR/Jahr" % int(v), "%s, Stufe %d" % [String(TYPE_NAMES.get(o["type"], o["type"])), int(o["level"])], true, Callable()))
+			for lp in licenses.keys():
+				_hand_cards.add_child(_card("🏭", "Lizenz: " + String(PRODUCTS[lp][0]), "%d EUR/Jahr" % int(_license_revenue(lp) * float(licenses[lp])), "Fabrik zahlt %d %% vom Umsatz." % int(float(licenses[lp]) * 100.0), true, Callable()))
+			for sp in SMALL_ORDER:
+				if sp in researched and not sold.has(sp):
+					_hand_cards.add_child(_card("🔧", "Eigenbau: " + String(PRODUCTS[sp][0]), "%d EUR/Jahr" % int(SMALL_PER_YEAR * float(PRODUCTS[sp][1])), "%d Stück à %d EUR, abends in der Werkstatt." % [int(SMALL_PER_YEAR), int(PRODUCTS[sp][1])], true, Callable()))
+			for sk in sold.keys():
+				_hand_cards.add_child(_card("🤝", "Rechte verkauft: " + String(PRODUCTS[sk][0]), "%d EUR" % int(sold[sk]), "Einmalig an die Alte Fabrik.", true, Callable()))
+		"co2":
+			_hand_cards.add_child(_card("🌫️", "Aktuell", "%d t" % int(dash.current_co2), "So viel CO2 stößt Smogville aus.", true, Callable()))
+			_hand_cards.add_child(_card("🎯", "Ziel 2040", "0 t", "Greenest City of the Century.", true, Callable()))
+			var em: Array = []
+			for o in objs:
+				if float(o.get("emission", 0.0)) > 0.0:
+					em.append(o)
+			em.sort_custom(func(x, y): return float(x["emission"]) > float(y["emission"]))
+			for i in mini(8, em.size()):
+				var o2: Dictionary = em[i]
+				var who: String = "dir" if o2["owner"] == "player" else ("Stadt" if o2["owner"] == "city" else "Viktor Brachvogel")
+				_hand_cards.add_child(_card("🏭", String(o2["name"]), "%d t" % int(o2["emission"]), "Gehört: " + who, true, Callable()))
+		"labor":
+			_hand_cards.add_child(_card("🔬", "Labor Stufe %d" % lab_level, "", String(LAB_NAMES[lab_level]), lab_level > 0, Callable()))
+			if lab_level < 5:
+				_hand_cards.add_child(_card("⬆️", "Nächste Stufe", "%d €" % int(LAB_COSTS[lab_level]), String(LAB_NAMES[lab_level + 1]) + ". Tippen für Erklärung.", true, _lab_ask))
+			for tid in tools:
+				_hand_cards.add_child(_card(String(TOOLS[tid][1]), String(TOOLS[tid][0]), "", "Steht im Labor.", true, Callable()))
+		"skills":
+			for sid in SKILLS.keys():
+				var sd: Array = SKILLS[sid]
+				if sid in skills:
+					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "✔ gelernt", "Das kann Max.", true, Callable()))
+				elif _learning.has(sid):
+					_hand_cards.add_child(_card("⏳", String(sd[0]), "lernt", "Noch %d Tage, %d h pro Tag." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
+			if skills.is_empty() and _learning.is_empty():
+				_hand_cards.add_child(_card("🎓", "Noch nichts gelernt", "", "Kurse gibt es in der Uni, Praktika in der Alten Fabrik.", false, Callable()))
+		"werk":
+			for tid in tools:
+				_hand_cards.add_child(_card(String(TOOLS[tid][1]), String(TOOLS[tid][0]), "✔ vorhanden", "Steht in Max' Labor.", true, Callable()))
+			if tools.is_empty():
+				_hand_cards.add_child(_card("🛒", "Kein Werkzeug", "", "Im Werkzeug-Laden kaufen (Karte „Shop“).", false, func(): _set_cat("shop")))
+		"erf":
+			for pid in researched:
+				if pid == "stahl":
+					continue
+				var stt: Array = _inv_status(pid)
+				_hand_cards.add_child(_card("💡", String(PRODUCTS[pid][0]), String(stt[0]), String(stt[1]), true, Callable()))
+			for pid in _pending:
+				_hand_cards.add_child(_card("⏳", String(PRODUCTS[pid][0]), "in Arbeit", "%d von %d Stunden." % [int(float(_inv_hours(pid)) - float(_inv_left.get(pid, 0.0))), _inv_hours(pid)], false, Callable()))
+			if researched.size() <= 1 and _pending.is_empty():
+				_hand_cards.add_child(_card("💡", "Noch nichts erfunden", "", "Richte ein Labor ein und erfinde die Solar-Taschenlampe.", false, Callable()))
+		"arbeit":
+			for pid in _pending:
+				var tot: int = _inv_hours(pid)
+				var done: int = int(float(tot) - float(_inv_left.get(pid, float(tot))))
+				_hand_cards.add_child(_card("💡", "Erfindung: " + String(PRODUCTS[pid][0]), "%d / %d h" % [done, tot], "Forschen geht mit %.1f h pro Tag." % _research_hours(), true, Callable()))
+			for sid in _learning.keys():
+				_hand_cards.add_child(_card("📚", "Studium: " + String(SKILLS[sid][0]), "%d Tage" % int(ceil(float(_learning[sid]))), "%d h pro Tag." % int(_learn_hpd.get(sid, 0.0)), true, Callable()))
+			for o in objs:
+				if o["type"] == "baustelle":
+					_hand_cards.add_child(_card("🚧", "Baustelle: " + String(NEW_BUILDINGS[o["bau_t"]][0]), "%d Jahre" % int(o["bau_left"]), "%s. Fertig beim Jahreswechsel." % String(o["name"]), true, Callable()))
+			_hand_cards.add_child(_card("⏱️", "Tagesplan", "%.1f h frei" % _free_hours(), "Max hat %d Stunden pro Tag." % int(DAY_HOURS), true, Callable()))
+
+func _hand_bottom() -> float:
+	return 64.0 if OS.get_name() == "Android" else 8.0
+
+func _place_hand() -> void:
+	if _hand == null:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_hand.size = Vector2(vp.x, 0)
+	var sz: Vector2 = _hand.get_combined_minimum_size()
+	_hand.size = Vector2(vp.x, sz.y)
+	_hand.position = Vector2(0, vp.y - sz.y - _hand_bottom())
+	if _sel_open:
+		_place_sel()
+
+func _hand_height() -> float:
+	if _hand == null:
+		return 0.0
+	return _hand.size.y + _hand_bottom()
+
+func _toast_msg(text: String) -> void:
+	_show_toast(text)
+
+func _card(emoji: String, title: String, cost_text: String, desc: String, enabled: bool, cb: Callable) -> Control:
+	var p := PanelContainer.new()
+	p.custom_minimum_size = Vector2(150, CARD_H - 56.0)
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.93, 0.88, 0.76) if enabled else Color(0.55, 0.52, 0.47)
+	s.border_color = Color(0.35, 0.22, 0.1)
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(10)
+	s.set_content_margin_all(6)
+	p.add_theme_stylebox_override("panel", s)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	p.add_child(v)
+	var dark := Color(0.15, 0.1, 0.05)
+	var l1 := Label.new()
+	l1.text = "%s %s" % [emoji, title]
+	l1.add_theme_color_override("font_color", dark)
+	l1.add_theme_font_size_override("font_size", 15)
+	v.add_child(l1)
+	var l2 := Label.new()
+	l2.text = desc
+	l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l2.add_theme_color_override("font_color", Color(0.3, 0.2, 0.1))
+	l2.add_theme_font_size_override("font_size", 12)
+	l2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(l2)
+	var l3 := Label.new()
+	l3.text = cost_text
+	l3.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1) if not enabled else Color(0.1, 0.4, 0.15))
+	l3.add_theme_font_size_override("font_size", 14)
+	v.add_child(l3)
+	if cb.is_valid():
+		var btn := Button.new()
+		btn.flat = true
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		if enabled and (cost_text.ends_with("EUR") or cost_text == "nur Zeit"):
+			var ctxt: String = cost_text
+			var ttxt: String = "%s %s" % [emoji, title]
+			btn.pressed.connect(func(): _confirm_buy(ttxt, ctxt, cb))
+		else:
+			btn.pressed.connect(cb)
+		p.add_child(btn)
+	return p
+
+# Kauf-Bestaetigung: jeder Kauf muss mit "Ja, kaufen" bestaetigt werden
+var _confirm_layer: Control = null
+
+func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Kauf bestätigen", yes_text: String = "Ja, kaufen") -> void:
+	if _confirm_layer != null:
+		_confirm_layer.queue_free()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var layer := Control.new()
+	layer.z_index = 100
+	layer.size = vp
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var pan := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.93, 0.88, 0.76)
+	st.border_color = Color(0.35, 0.22, 0.1)
+	st.set_border_width_all(4)
+	st.set_corner_radius_all(12)
+	st.set_content_margin_all(16)
+	pan.add_theme_stylebox_override("panel", st)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pan.add_child(v)
+	var dark := Color(0.15, 0.1, 0.05)
+	var l0 := Label.new()
+	l0.text = title
+	l0.add_theme_font_size_override("font_size", 20)
+	l0.add_theme_color_override("font_color", dark)
+	v.add_child(l0)
+	var l1 := Label.new()
+	l1.text = what
+	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var pw: float = clampf(vp.x - 40.0, 300.0, 640.0)
+	var long_text: bool = what.length() > 160
+	l1.custom_minimum_size = Vector2(pw - 40.0, 0)
+	l1.add_theme_font_size_override("font_size", 16 if long_text else 18)
+	l1.add_theme_color_override("font_color", dark)
+	if long_text:
+		var scr := ScrollContainer.new()
+		scr.custom_minimum_size = Vector2(pw - 24.0, clampf(vp.y * 0.5, 160.0, 420.0))
+		scr.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scr.add_child(l1)
+		v.add_child(scr)
+	else:
+		v.add_child(l1)
+	var l2 := Label.new()
+	l2.text = "Preis: " + price
+	l2.visible = price != ""
+	l2.add_theme_font_size_override("font_size", 18)
+	l2.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
+	v.add_child(l2)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	var yes := Button.new()
+	yes.text = yes_text
+	yes.focus_mode = Control.FOCUS_NONE
+	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	yes.custom_minimum_size = Vector2(0, 44)
+	row.add_child(yes)
+	var no := Button.new()
+	no.text = "Abbrechen"
+	no.focus_mode = Control.FOCUS_NONE
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	no.custom_minimum_size = Vector2(0, 44)
+	row.add_child(no)
+	layer.add_child(pan)
+	_area.add_child(layer)
+	_confirm_layer = layer
+	pan.size = Vector2.ZERO
+	pan.position = Vector2((vp.x - pw) / 2.0, vp.y * (0.06 if long_text else 0.3))
+	var close_it := func():
+		if _confirm_layer != null:
+			_confirm_layer.queue_free()
+			_confirm_layer = null
+	no.pressed.connect(close_it)
+	yes.pressed.connect(func():
+		close_it.call()
+		cb.call())
+
+func _year() -> int:
+	return int(TimelineManager.current_year)
+
+func _decade(y: int) -> int:
+	return int(y / 10) * 10
+
+func _is_clean(t: String) -> bool:
+	return t == "umgebaut" or NEW_BUILDINGS.has(t)
+
+# Gebaeude: nur die, die im aktuellen Jahrzehnt schon moeglich sind (nichts Gesperrtes)
+func _build_visible(t: String) -> bool:
+	var by: int = int(BUILD_YEAR.get(t, 1980))
+	return _decade(by) == _decade(_year()) and by <= _year()
+
+# Erfindungen: aktuelles Jahrzehnt, nicht Erledigtes aus frueheren Jahrzehnten bleibt verfuegbar
+func _prod_visible(pid: String) -> bool:
+	var dy: int = _decade(int(PRODUCT_YEAR.get(pid, 1980)))
+	var dc: int = _decade(_year())
+	return dy == dc or (dy < dc and not (pid in researched) and not (pid in _pending))
+
+func _build_ok(t: String) -> bool:
+	return _year() >= int(BUILD_YEAR.get(t, 1980))
+
+func _prod_ok(pid: String) -> bool:
+	return _year() >= int(PRODUCT_YEAR.get(pid, 1980))
+
+func _money_ok(cost: float) -> bool:
+	return dash == null or dash.player_capital >= cost
+
+func _owned_of_type(t: String) -> Dictionary:
+	for o in objs:
+		if o["owner"] == "player" and o["type"] == t:
+			return o
+	return {}
+
+func _rebuild_hand(force: bool = false) -> void:
+	if _hand_cards == null:
+		return
+	var cap: int = int(dash.player_capital) if dash != null else 0
+	var owned: String = ""
+	for o in objs:
+		owned += "%s%s%s," % [o["owner"], o["type"], o["level"]]
+	var sig := "%s|%d|%d|%d|%d|%s" % [_cat + (str(int(_days_done / 4.0)) if _cat.begins_with("d_") else ""), cap, researched.size(), _pending.size(), _decade(_year()) * 100 + _year() % 10, owned + "L%d|S%d|T%d|W%d|V%d|%d" % [lab_level, skills.size(), tools.size(), _learning.size(), sold.size(), licenses.size()]]
+	if not force and sig == _hand_sig:
+		return
+	_hand_sig = sig
+	for t in _hand_tabs.get_children():
+		t.button_pressed = _sel_open and t.has_meta("cat") and String(t.get_meta("cat")) == _cat
+	for c in _hand_cards.get_children():
+		c.queue_free()
+	if _cat.begins_with("d_"):
+		_detail_cards(_cat.substr(2))
+		call_deferred("_place_hand")
+		call_deferred("_place_popup")
+		return
+	match _cat:
+		"bauen":
+			if _owned_of_type("leer").is_empty():
+				_hand_cards.add_child(_card("🌾", "Kein Grundstück", "", "Gebäude kannst du nur auf einem freien Grundstück bauen. Kaufe zuerst eines (Karte „Kaufen“).", true, func(): _set_cat("kaufen")))
+				call_deferred("_place_hand")
+				call_deferred("_place_popup")
+				return
+			for t in NEW_BUILDINGS.keys():
+				if not _build_visible(t):
+					continue
+				var d: Array = NEW_BUILDINGS[t]
+				var tt: String = t
+				if not _build_ok(t):
+					_hand_cards.add_child(_card("🔒", String(d[0]), "ab %d" % int(BUILD_YEAR[t]), "Die Technik gibt es noch nicht.", false, Callable()))
+					continue
+				var ok: bool = _money_ok(float(d[1]))
+				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %d Jahre, danach spart es %d t CO2. Braucht eine eigene freie Fläche." % [_build_years(tt), int(d[2])], ok, func(): _card_build(tt)))
+		"erfinden":
+			var any := false
+			var ids: Array = []
+			for sp in SMALL_ORDER:
+				if _prod_visible(sp) or (sp in researched and _decade(int(PRODUCT_YEAR[sp])) == _decade(_year())):
+					ids.append(sp)
+			for pid in PRODUCT_ORDER:
+				if pid != "stahl" and not (pid in researched) and _prod_visible(pid):
+					ids.append(pid)
+			ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+			for pid in ids:
+				var pd: Array = PRODUCTS[pid]
+				var ppid: String = pid
+				if SMALL_ORDER.has(pid):
+					if pid in researched:
+						_hand_cards.add_child(_card("🔧", String(pd[0]), "✔ erfunden", "Max baut %d pro Jahr (Verkauf %d EUR).\n%s" % [int(SMALL_PER_YEAR), int(pd[1]), ("Lizenz: Fabrik zahlt %d %%." % int(float(licenses[pid]) * 100.0)) if licenses.has(pid) else "Tipp: Erfindung im Büro von Herrn Brachvogel (Alte Fabrik) anbieten."], false, Callable()))
+					elif pid in _pending:
+						_hand_cards.add_child(_card("⏳", String(pd[0]), "in Arbeit", "Läuft, siehe Tagesplan rechts oben.", false, Callable()))
+					elif not _prod_ok(pid):
+						_hand_cards.add_child(_card("🔒", String(pd[0]), "ab %d" % int(PRODUCT_YEAR[pid]), "Tisch-Erfindung. Die Technik gibt es noch nicht.", false, Callable()))
+					else:
+						var sok: bool = _money_ok(_inv_material(pid)) and _missing(pid).is_empty()
+						_hand_cards.add_child(_card("🔧", String(pd[0]), _mat_text(pid), "Tisch. Dauer %d h. Max baut %d/Jahr, Verkauf %d EUR.\n%s" % [_inv_hours(pid), int(SMALL_PER_YEAR), int(pd[1]), _req_chips(pid)], sok, func(): _card_invent(ppid)))
+				else:
+					any = true
+					if pid in _pending:
+						_hand_cards.add_child(_card("⏳", String(pd[0]), "in Arbeit", "Forschung läuft, siehe Tagesplan rechts oben.", false, Callable()))
+					elif not _prod_ok(pid):
+						_hand_cards.add_child(_card("🔒", String(pd[0]), "ab %d" % int(PRODUCT_YEAR[pid]), "Uni-Erfindung. Die Wissenschaft ist noch nicht so weit.", false, Callable()))
+					else:
+						var ok: bool = _money_ok(_inv_material(pid)) and _missing(pid).is_empty()
+						_hand_cards.add_child(_card("💡", String(pd[0]), _mat_text(pid), "Uni. Dauer %d h, Verkauf %d EUR.\n%s" % [_inv_hours(pid), int(pd[1]), _req_chips(pid)], ok, func(): _card_research(ppid)))
+			if not any:
+				_hand_cards.add_child(_card("🎓", "Alles erfunden", "", "Mehr Erfindungen folgen im nächsten Jahrzehnt.", true, Callable()))
+		"inventar":
+			var lic0: Array = _license_income()
+			var yi: float = _year_income()
+			var own_sales: float = 0.0
+			for sp0 in SMALL_ORDER:
+				if sp0 in researched and not sold.has(sp0):
+					own_sales += SMALL_PER_YEAR * float(PRODUCTS[sp0][1])
+			_hand_cards.add_child(_card("💶", "Einnahmen pro Jahr", "~ %d EUR" % int(yi + float(lic0[0]) + own_sales), "Gebäude %d EUR\nFabrik-Lizenzen %d EUR\nEigene Erfindungen ca. %d EUR" % [int(yi), int(lic0[0]), int(own_sales)], true, Callable()))
+			for lp in licenses.keys():
+				_hand_cards.add_child(_card("🏭", "Fabrik zahlt: " + String(PRODUCTS[lp][0]), "%d EUR/Jahr" % int(_license_revenue(lp) * float(licenses[lp])), "%d %% vom Umsatz, kommt jedes Jahreswechsel." % int(float(licenses[lp]) * 100.0), true, Callable()))
+			_hand_cards.add_child(_card("🔬", "Labor", "Stufe %d" % lab_level, "%s." % (LAB_NAMES[lab_level] if lab_level > 0 else "Noch keins eingerichtet"), lab_level > 0, Callable()))
+			for sid in SKILLS.keys():
+				var sd0: Array = SKILLS[sid]
+				if sid in skills:
+					_hand_cards.add_child(_card(String(sd0[1]), "Skill: " + String(sd0[0]), "✔ gelernt", "Du beherrschst %s." % sd0[0], true, Callable()))
+				elif _learning.has(sid):
+					_hand_cards.add_child(_card("⏳", "Skill: " + String(sd0[0]), "lernt noch", "Noch %d Tage (%d h/Tag)." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
+			if skills.is_empty() and _learning.is_empty():
+				_hand_cards.add_child(_card("🎓", "Keine Skills", "", "Noch nichts gelernt.", false, Callable()))
+			for tid in tools:
+				var td0: Array = TOOLS[tid]
+				_hand_cards.add_child(_card(String(td0[1]), "Werkzeug: " + String(td0[0]), "✔ vorhanden", "Steht in deinem Labor.", true, Callable()))
+			if tools.is_empty():
+				_hand_cards.add_child(_card("🛒", "Kein Werkzeug", "", "Im Werkzeug-Laden (Karte Shop) kaufen.", false, Callable()))
+			for pid in researched:
+				if pid == "stahl":
+					continue
+				var stt0: Array = _inv_status(pid)
+				_hand_cards.add_child(_card("💡", "Erfindung: " + String(PRODUCTS[pid][0]), String(stt0[0]), String(stt0[1]), true, Callable()))
+			for pid in _pending:
+				_hand_cards.add_child(_card("⏳", "Erfindung: " + String(PRODUCTS[pid][0]), "in Arbeit", "%d von %d Stunden." % [int(float(_inv_hours(pid)) - float(_inv_left.get(pid, 0.0))), _inv_hours(pid)], false, Callable()))
+		"labor":
+			if lab_level < 5:
+				var lc: float = LAB_COSTS[lab_level]
+				var lt: String = "Labor einrichten" if lab_level == 0 else "Labor ausbauen"
+				_hand_cards.add_child(_card("🔬", "%s: Stufe %d" % [lt, lab_level + 1], "%d €" % int(lc), "%s. Tippen für Erklärung: wofür, was reinkommt, welches Werkzeug." % LAB_NAMES[lab_level + 1], true, _lab_ask))
+			else:
+				_hand_cards.add_child(_card("🔬", "Spitzenlabor", "✔ voll", "Mehr geht nicht!", false, Callable()))
+			for sid in SKILLS.keys():
+				var sd: Array = SKILLS[sid]
+				if int(sd[2]) > _year():
+					continue
+				if sid in skills:
+					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "✔ gelernt", "Du beherrschst %s." % sd[0], false, Callable()))
+				elif _learning.has(sid):
+					_hand_cards.add_child(_card("⏳", String(sd[0]), "lernt noch", "Noch %d Tage (%d h/Tag)." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
+				else:
+					var how: String = "Universität kaufen/besuchen: Kurs %d EUR (1 Jahr)" % int(sd[3])
+					if int(sd[4]) > 0:
+						how += "\noder Alte Fabrik: Praktikum gratis (%d Jahre)" % int(sd[4])
+					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "fehlt", how, false, Callable()))
+		"shop":
+			var have: int = tools.size()
+			_hand_cards.add_child(_card("🛒", "Werkzeug-Laden", "", "Zeigt dir, wo der Laden in der Stadt steht. Du hast %d Teil(e)." % have, true, _goto_shop))
+			for tid in tools:
+				var td0: Array = TOOLS[tid]
+				_hand_cards.add_child(_card(String(td0[1]), String(td0[0]), "✔ gekauft", "Steht in deinem Labor.", false, Callable()))
+		"kaufen":
+			var list: Array = []
+			for o in objs:
+				if o["owner"] != "player" and o["forsale"]:
+					list.append(o)
+			list.sort_custom(func(x, y): return float(x["price"]) < float(y["price"]))
+			var emo2 := {"industrie": "🏭", "wohn": "🏠", "leer": "🌾"}
+			for o in list:
+				var oid: String = o["id"]
+				var ok: bool = _money_ok(float(o["price"]))
+				var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
+				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR" % int(o["price"]), "Gehört: %s. CO2 %d t." % [info, int(o["emission"])], ok, func(): _card_buy(oid)))
+			if list.is_empty():
+				_hand_cards.add_child(_card("🎉", "Alles gekauft", "", "Dir gehört die ganze Stadt!", true, Callable()))
+		"preise":
+			var aw := [
+				["innovation", "🏆", "Innovationspreis", "50.000 EUR", "Baue die erste saubere Anlage."],
+				["umwelt", "🌿", "Umweltpreis", "40.000 EUR", "Baue die Alte Fabrik sauber um."],
+			]
+			for a in aw:
+				var got: bool = _awards.has(a[0])
+				_hand_cards.add_child(_card(a[1], String(a[2]), "✔ erhalten" if got else String(a[3]), String(a[4]), not got, Callable()))
+			_hand_cards.add_child(_card("🌍", "Grünste Stadt", "2040", "CO2 auf 0 bis zum Jahr 2040.", true, Callable()))
+	call_deferred("_place_hand")
+	call_deferred("_place_popup")
+
+func _card_build(t: String) -> void:
+	if not _build_ok(t):
+		return
+	var plot: Dictionary = _owned_of_type("leer")
+	if plot.is_empty():
+		_show_toast("Kaufe zuerst eine freie Fläche (Karte „Kaufen“).")
+		return
+	_current = plot
+	_choosing_new = false
+	_do_new(t)
+	_rebuild_hand()
+
+# Werkzeug-Laden: Auswahl der Artikel mit Preis
+var _shop_panel: Control = null
+
+# Zeigt den Laden auf der Karte (Kamera hin, Gebaeude markiert, Weg dorthin anbieten)
+func _goto_shop() -> void:
+	_close_sel()
+	_center_on(_door_of("werkzeugladen"))
+	_open("werkzeugladen")
+
+func _enter_shop() -> void:
+	_walk_max_to("werkzeugladen", func():
+		if _shop_panel == null:
+			_toggle_shop())
+
+func _toggle_shop() -> void:
+	if _shop_panel != null:
+		_shop_panel.queue_free()
+		_shop_panel = null
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = minf(vp.x - 20.0, 960.0)
+	var h: float = minf(vp.y - 30.0, 620.0)
+	var root := Control.new()
+	root.z_index = 70
+	root.size = Vector2(w, h)
+	root.position = Vector2((vp.x - w) / 2.0, (vp.y - h) / 2.0)
+	var bg := Panel.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.16, 0.11, 0.07, 0.98)
+	st.border_color = Color(0.55, 0.38, 0.18)
+	st.set_border_width_all(4)
+	st.set_corner_radius_all(10)
+	bg.add_theme_stylebox_override("panel", st)
+	root.add_child(bg)
+	if ResourceLoader.exists("res://assets/laden.png"):
+		var tr := TextureRect.new()
+		tr.texture = load("res://assets/laden.png")
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		root.add_child(tr)
+		var dim := ColorRect.new()
+		dim.color = Color(0, 0, 0, 0.35)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		root.add_child(dim)
+	# Verkaeufer (Bild assets/npc_laden.png), rechts neben den Artikeln
+	var right_room: float = 0.0
+	if w > 700.0 and ResourceLoader.exists("res://assets/npc_laden.png"):
+		var vt := TextureRect.new()
+		vt.texture = load("res://assets/npc_laden.png")
+		vt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		vt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var fh: float = h * 0.66
+		var fw: float = fh * 225.0 / 487.0
+		vt.size = Vector2(fw, fh)
+		vt.position = Vector2(w - fw - 14.0, h - fh - 6.0)
+		vt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(vt)
+		right_room = fw + 24.0
+		var sp := PanelContainer.new()
+		var sps := StyleBoxFlat.new()
+		sps.bg_color = Color(0.93, 0.88, 0.76, 0.95)
+		sps.set_corner_radius_all(8)
+		sps.set_content_margin_all(8)
+		sp.add_theme_stylebox_override("panel", sps)
+		var sl := Label.new()
+		sl.text = "Guten Tag! Schauen Sie sich in Ruhe um. Für jede Erfindung das passende Werkzeug."
+		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.custom_minimum_size = Vector2(fw + 10.0, 0)
+		sl.add_theme_font_size_override("font_size", 14)
+		sl.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05))
+		sp.add_child(sl)
+		sp.position = Vector2(w - fw - 19.0, 60.0)
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(sp)
+	var mc := MarginContainer.new()
+	mc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		mc.add_theme_constant_override("margin_" + side, 12)
+	if right_room > 0.0:
+		mc.add_theme_constant_override("margin_right", int(12.0 + right_room))
+	root.add_child(mc)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	mc.add_child(vb)
+	var head := HBoxContainer.new()
+	vb.add_child(head)
+	var t := Label.new()
+	t.name = "ShopTitle"
+	t.add_theme_font_size_override("font_size", 22)
+	t.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	var x := Button.new()
+	x.text = "✖"
+	x.focus_mode = Control.FOCUS_NONE
+	x.pressed.connect(_toggle_shop)
+	head.add_child(x)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+	var grid := GridContainer.new()
+	grid.name = "ShopGrid"
+	grid.columns = 4 if w > 800.0 else (3 if w > 560.0 else 2)
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(grid)
+	_area.add_child(root)
+	_shop_panel = root
+	_fill_shop()
+
+func _fill_shop() -> void:
+	if _shop_panel == null:
+		return
+	var grid: GridContainer = _shop_panel.find_child("ShopGrid", true, false)
+	var title: Label = _shop_panel.find_child("ShopTitle", true, false)
+	var cap: int = int(dash.player_capital) if dash != null else 0
+	title.text = "🛒 Werkzeug-Laden    Kapital: %d EUR" % cap
+	for c in grid.get_children():
+		c.queue_free()
+	var ids: Array = []
+	for tid in TOOLS.keys():
+		if int(TOOLS[tid][3]) <= _year():
+			ids.append(tid)
+	for tid in ids:
+		var td: Array = TOOLS[tid]
+		var tt: String = tid
+		var pc := PanelContainer.new()
+		pc.custom_minimum_size = Vector2(150, 150)
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.93, 0.87, 0.70, 0.95) if not (tid in tools) else Color(0.6, 0.75, 0.55, 0.95)
+		sb.set_corner_radius_all(8)
+		sb.set_content_margin_all(8)
+		pc.add_theme_stylebox_override("panel", sb)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
+		pc.add_child(v)
+		var em := Label.new()
+		em.text = String(td[1])
+		em.add_theme_font_size_override("font_size", 40)
+		em.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(em)
+		var nm := Label.new()
+		nm.text = String(td[0])
+		nm.add_theme_font_size_override("font_size", 15)
+		nm.add_theme_color_override("font_color", Color(0.2, 0.1, 0.03))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(nm)
+		var bt := Button.new()
+		bt.focus_mode = Control.FOCUS_NONE
+		if tid in tools:
+			bt.text = "✔ gekauft"
+			bt.disabled = true
+		else:
+			bt.text = "Kaufen  %d EUR" % int(td[2])
+			bt.disabled = not _money_ok(float(td[2]))
+			var tn: String = "%s %s" % [td[1], td[0]]
+			var tp: String = "%d EUR" % int(td[2])
+			bt.pressed.connect(func(): _confirm_buy(tn, tp, func(): _card_tool(tt)))
+		v.add_child(bt)
+		grid.add_child(pc)
+
+const LAB_EQUIP := [
+	"",
+	"Eine Werkbank unter dem Dachfenster, ein Regal und genug Steckdosen in Max' Dachwohnung.",
+	"Mehr Platz, eine richtige Werkbank und eine stärkere Stromleitung.",
+	"Messtechnik, ein Abzug und ein eigener Starkstromanschluss.",
+	"Reinluft, Spezialmessgeräte und Datenleitungen.",
+	"Platz für Großgeräte und Spezialräume, das beste Labor der Stadt.",
+]
+
+# Erklaerung zur naechsten Labor-Stufe: wofuer, was reinkommt, welches Werkzeug/Skill noetig ist
+func _lab_explain_text() -> String:
+	var lv: int = lab_level + 1
+	var lines: Array = []
+	lines.append("Wofür? Ohne passende Labor-Stufe kann Max keine Erfindung der entsprechenden Zeit entwickeln. Stufe %d erlaubt Erfindungen ab etwa dem Jahr %d." % [lv, [0, 1980, 1990, 2000, 2010, 2020][lv]])
+	lines.append("Was kommt rein: " + String(LAB_EQUIP[lv]))
+	var names: Array = []
+	var tl: Array = []
+	var sl: Array = []
+	var all: Array = []
+	for pid in SMALL_ORDER + PRODUCT_ORDER:
+		if pid != "stahl" and not (pid in researched) and _lab_need(pid) == lv:
+			all.append(pid)
+	all.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+	for pid in all:
+		if names.size() < 6:
+			names.append("%s (%d)" % [PRODUCTS[pid][0], int(PRODUCT_YEAR[pid])])
+		var r: Array = REQ.get(pid, [[], []])
+		for t in r[1]:
+			if not (t in tools) and not (t in tl):
+				tl.append(t)
+		for sk in r[0]:
+			if not (sk in skills) and not (sk in sl):
+				sl.append(sk)
+	if not names.is_empty():
+		lines.append("Das kannst du dann erfinden: " + ", ".join(names) + (" ..." if all.size() > names.size() else ""))
+	if not tl.is_empty():
+		var tt: Array = []
+		for t in tl:
+			tt.append("%s (%d €, ab %d)" % [TOOLS[t][0], int(TOOLS[t][2]), int(TOOLS[t][3])])
+		lines.append("Werkzeug, das du dafür kaufen musst (Shop): " + ", ".join(tt))
+	else:
+		lines.append("Werkzeug: das nötige hast du schon.")
+	if not sl.is_empty():
+		var st: Array = []
+		for sk in sl:
+			st.append(String(SKILLS[sk][0]))
+		lines.append("Skills dafür: " + ", ".join(st) + " (Uni oder Praktikum).")
+	return "\n\n".join(lines)
+
+func _lab_ask() -> void:
+	if lab_level >= 5:
+		return
+	var lv: int = lab_level + 1
+	_confirm_buy(_lab_explain_text(), "%d EUR" % int(LAB_COSTS[lab_level]), _card_lab, "%s: Stufe %d" % ["Labor einrichten" if lab_level == 0 else "Labor ausbauen", lv], "Ja, einrichten" if lab_level == 0 else "Ja, ausbauen")
+
+func _card_lab() -> void:
+	if lab_level >= 5:
+		return
+	var c: float = LAB_COSTS[lab_level]
+	if dash != null and dash.player_capital < c:
+		_show_toast("Zu wenig Kapital fürs Labor!")
+		return
+	if dash != null:
+		dash.player_capital -= c
+		dash.update_dashboard_ui()
+	lab_level += 1
+	_show_toast("%s eingerichtet! Jetzt brauchst du noch Skills und Werkzeug (Shop)." % LAB_NAMES[lab_level])
+	_rebuild_hand()
+
+func _card_tool(tid: String) -> void:
+	var td: Array = TOOLS[tid]
+	if tid in tools:
+		return
+	if dash != null and dash.player_capital < float(td[2]):
+		_show_toast("Zu wenig Kapital für %s!" % td[0])
+		return
+	if dash != null:
+		dash.player_capital -= float(td[2])
+		dash.update_dashboard_ui()
+	tools.append(tid)
+	_show_toast("%s gekauft. Es steht in deinem Labor." % td[0])
+	_rebuild_hand()
+	_fill_shop()
+
+func _learn_skill(sid: String, years: int, cost: float, hpd: float = 4.0) -> void:
+	if sid in skills or _learning.has(sid):
+		return
+	if hpd > _free_hours():
+		_show_popup("Dafür fehlt dir die Zeit: Du hast nur %d freie Stunden pro Tag." % int(_free_hours()))
+		return
+	if not _pay(cost):
+		return
+	_learning[sid] = float(years) * DAYS_PER_YEAR
+	_learn_hpd[sid] = hpd
+	if dash != null:
+		dash.update_dashboard_ui()
+	_show_popup("Du lernst %s: %d h pro Tag, %d Jahr(e). Siehe Tagesplan rechts." % [SKILLS[sid][0], int(hpd), years])
+
+func _card_invent(pid: String) -> void:
+	var miss: Array = _missing(pid)
+	if not miss.is_empty():
+		_show_toast("Dir fehlt noch: " + ", ".join(miss))
+		return
+	if not _prod_ok(pid):
+		return
+	var d: Array = PRODUCTS[pid]
+	if pid in researched or pid in _pending:
+		return
+	if dash != null and dash.player_capital < _inv_material(pid):
+		_show_toast("Zu wenig Kapital fürs Material!")
+		return
+	if dash != null:
+		dash.player_capital -= _inv_material(pid)
+		dash.update_dashboard_ui()
+	_pending.append(pid)
+	_inv_left[pid] = float(_inv_hours(pid))
+	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(SMALL_PER_YEAR)]
+	var qm2: String = _check_quests()
+	if qm2 != "":
+		tmsg += "\n" + qm2
+	_show_toast(tmsg)
+	_rebuild_hand(true)
+
+func _card_research(pid: String) -> void:
+	if not _prod_ok(pid) or pid in _pending or pid in researched:
+		return
+	var miss: Array = _missing(pid)
+	if not miss.is_empty():
+		_show_toast("Dir fehlt noch: " + ", ".join(miss))
+		return
+	var uni: Dictionary = _find("uni")
+	if uni["owner"] != "player":
+		_show_toast("Zum Erfinden brauchst du die Universität. Kaufe sie zuerst!")
+		return
+	_current = uni
+	_do_research(pid)
+	_rebuild_hand()
+
+func _card_buy(oid: String) -> void:
+	_current = _find(oid)
+	_do_buy()
+	_rebuild_hand()
+
+func _place_popup() -> void:
+	if _popup == null:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var bottom: float = _hand_height() + 8.0
+	_popup.size = Vector2.ZERO
+	var sz: Vector2 = _popup.get_combined_minimum_size()
+	_popup.size = sz
+	_popup.position = Vector2((vp.x - sz.x) / 2.0, maxf(8.0, vp.y - sz.y - bottom))
+
+func _find(oid: String) -> Dictionary:
+	for o in objs:
+		if o["id"] == oid:
+			return o
+	return {}
+
+func _draw_ring(ring: Control, oid: String) -> void:
+	var o: Dictionary = _find(oid)
+	if o.is_empty():
+		return
+	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
+	var max_here: bool = oid == _max_loc
+	if not selected and not max_here:
+		return
+	var hover: bool = false
+	var fill := Color(1, 1, 1, 0.0)
+	var border := Color(1, 1, 1, 0.45)
+	var width := 2.0
+	if o["owner"] == "player" or oid == _max_loc:
+		var pc: Color = PLAYERS[_cur_player]["color"]
+		fill = Color(pc.r, pc.g, pc.b, 0.18)
+		border = Color(pc.r, pc.g, pc.b, 0.95)
+		width = 4.0 if oid == _max_loc else 3.0
+	if selected and o["owner"] != "player":
+		fill = Color(1, 1, 1, 0.16)
+		border = Color(1, 1, 1, 0.95)
+		width = 3.0
+	var c: Vector2 = ring.size / 2.0
+	var pts := PackedVector2Array()
+	for i in 61:
+		var a: float = TAU * float(i) / 60.0
+		pts.append(c + Vector2(cos(a) * minf(c.x * RING_SCALE, 44.0), sin(a) * minf(c.y * RING_SCALE, 30.0)))
+	if fill.a > 0.0:
+		ring.draw_colored_polygon(pts, fill)
+	ring.draw_polyline(pts, border, width, true)
+
+func _refresh_all() -> void:
+	_rebuild_hand()
+	if _quest_label != null:
+		var qm: String = _check_quests()
+		if qm != "":
+			_show_toast(qm)
+	for o in objs:
+		var b: Button = _buttons[o["id"]]
+		for st in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		if o["id"] == "altstadt_l":
+			b.text = "🏠 Max"
+			b.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
+		if o["id"] == "werkzeugladen":
+			b.text = "🛒 Laden"
+			b.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
+			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			b.add_theme_constant_override("outline_size", 6)
+			b.add_theme_color_override("font_hover_color", Color(0.7, 1.0, 0.7))
+			b.add_theme_color_override("font_pressed_color", Color(0.7, 1.0, 0.7))
+			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			b.add_theme_constant_override("outline_size", 6)
+			b.add_theme_font_size_override("font_size", 16)
+		if o["type"] == "baustelle":
+			b.text = "🚧 %d J." % int(o.get("bau_left", 0))
+			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			b.add_theme_constant_override("outline_size", 6)
+			b.add_theme_font_size_override("font_size", 16)
+		elif b.text.begins_with("🚧"):
+			b.text = ""
+		var rg: Control = _rings.get(o["id"])
+		if rg != null:
+			rg.queue_redraw()
+
+func _redraw_rings() -> void:
+	for k in _rings:
+		_rings[k].queue_redraw()
+
+func _open(oid: String) -> void:
+	if _walking:
+		return
+	_current = _find(oid)
+	_redraw_rings()
+	_choosing_new = false
+	_show_popup("")
+
+func _close() -> void:
+	_popup.visible = false
+	_current = {}
+	_redraw_rings()
+
+func _owner_text(o: Dictionary) -> String:
+	match String(o["owner"]):
+		"player": return String(PLAYERS[_cur_player]["name"])
+		"korf": return "Viktor Brachvogel"
+		_: return "Stadt"
+
+func _show_popup(message: String) -> void:
+	if _quest_label != null:
+		var qm: String = _check_quests()
+		if qm != "":
+			message = (message + "\n" + qm).strip_edges()
+	_rebuild_hand()
+	if _current.is_empty():
+		return
+	var o: Dictionary = _current
+	_title.text = String(o["name"])
+	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [TYPE_NAMES.get(o["type"], "?"), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
+	if dash != null:
+		txt += "\nKapital: %s EUR   |   Einwohner: %d" % [str(snappedf(dash.player_capital, 1.0)), int(population)]
+	if message != "":
+		txt += "\n\n" + message
+	_info.text = txt
+	for c in _actions.get_children():
+		c.queue_free()
+	_build_actions(o)
+	_popup.visible = true
+	call_deferred("_place_popup")
+
+func _add_action(label: String, cost: float, cb: Callable) -> void:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.text = label if cost <= 0.0 else "%s  (%s EUR)" % [label, str(int(cost))]
+	if dash != null and cost > dash.player_capital:
+		b.disabled = true
+	if cost > 0.0:
+		var lbl: String = label
+		var ctxt: String = "%d EUR" % int(cost)
+		b.pressed.connect(func(): _confirm_buy(lbl, ctxt, cb))
+	else:
+		b.pressed.connect(cb)
+	_actions.add_child(b)
+
+func _build_actions(o: Dictionary) -> void:
+	if o["id"] == "werkzeugladen":
+		_add_action("🛒 Laden betreten (Werkzeug kaufen)", 0.0, _enter_shop)
+		return
+	if InteriorScript.has_room(String(o["id"])):
+		_add_action("Hineingehen: " + InteriorScript.room_title(String(o["id"])), 0.0, _enter)
+	if o["id"] == "uni":
+		for sid in SKILLS.keys():
+			var sd: Array = SKILLS[sid]
+			if sid in skills or _learning.has(sid) or int(sd[2]) > _year():
+				continue
+			var ssid: String = sid
+			var sc: float = float(sd[3])
+			_add_action("Uni-Kurs: %s (4 h/Tag, 1 Jahr)" % sd[0], sc, func(): _learn_skill(ssid, 1, sc, 4.0))
+	if o["id"] == "fabrik":
+		for sid in SKILLS.keys():
+			var sd2: Array = SKILLS[sid]
+			if sid in skills or _learning.has(sid) or int(sd2[2]) > _year() or int(sd2[4]) <= 0:
+				continue
+			var ssid2: String = sid
+			var yrs: int = int(sd2[4])
+			_add_action("Praktikum: %s (6 h/Tag, %d Jahre, gratis)" % [sd2[0], yrs], 0.0, func(): _learn_skill(ssid2, yrs, 0.0, 6.0))
+	if o["owner"] != "player":
+		if o["forsale"]:
+			_add_action("Kaufen", float(o["price"]), _do_buy)
+		else:
+			_info.text += "\n\n" + String(o["hint"])
+		return
+	if _choosing_new:
+		for t in NEW_BUILDINGS.keys():
+			if not _build_ok(t) or not _build_visible(t):
+				continue
+			var d: Array = NEW_BUILDINGS[t]
+			var tt: String = t
+			_add_action("%s bauen (-%s t CO2)" % [d[0], str(int(d[2]))], float(d[1]), func(): _do_new(tt))
+		return
+	if o["type"] == "baustelle":
+		_info.text += "\n\n🚧 Hier entsteht: %s. Noch %d Jahre Bauzeit." % [String(NEW_BUILDINGS[o["bau_t"]][0]), int(o["bau_left"])]
+		return
+	if o["type"] == "leer":
+		_add_action("Neubauen", 0.0, _start_new)
+		return
+	if o["id"] == "uni":
+		for pid in PRODUCT_ORDER:
+			if pid in researched or pid in _pending or pid == "stahl" or not _prod_ok(pid) or not _prod_visible(pid) or not _missing(pid).is_empty():
+				continue
+			var pd: Array = PRODUCTS[pid]
+			var ppid: String = pid
+			_add_action("Forschen: %s (%d h)" % [pd[0], _inv_hours(pid)], _inv_material(pid), func(): _do_research(ppid))
+	if int(o["level"]) < MAX_LEVEL:
+		_add_action("Erweitern", float(o["price"]) * 0.3, _do_extend)
+	if o["type"] == "industrie" or o["type"] == "wohn":
+		_add_action("Umbauen (sauber machen)", float(o["price"]) * 0.5, _do_convert)
+	if o["type"] != "denkmal":
+		_add_action("Abreissen", float(o["price"]) * 0.1, _do_demolish)
+
+func _enter() -> void:
+	if _current.is_empty() or _walking:
+		return
+	var id: String = String(_current["id"])
+	_walk_max_to(id, func(): _open_room_now(id))
+
+func _open_room_now(id: String) -> void:
+	var room = InteriorScript.new()
+	room.lab_level = lab_level
+	room.lab_title = LAB_NAMES[lab_level] if lab_level > 0 else ""
+	var lt: Array = []
+	for tid in tools:
+		if TOOLS.has(tid):
+			lt.append([tid, TOOLS[tid][0], TOOLS[tid][1]])
+	room.lab_tools = lt
+	if id == "fabrik":
+		room.lic_list_cb = func(): return _license_list()
+		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
+		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
+		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
+		room.ctx = {"year": _year()}
+	if id == "altstadt_l":
+		var names_sk: Array = []
+		for sid in skills:
+			names_sk.append(SKILLS[sid][0])
+		var names_ln: Array = []
+		for sid in _learning.keys():
+			names_ln.append(SKILLS[sid][0])
+		var work := ""
+		if not _pending.is_empty():
+			var p0: String = String(_pending[0])
+			var tot: float = float(_inv_hours(p0))
+			work = "%s (%d von %d Stunden)." % [PRODUCTS[p0][0], int(tot - float(_inv_left.get(p0, tot))), int(tot)]
+		room.ctx = {"year": _year(), "visits": _home_visits, "lab_seen": _home_lab_seen, "working": work, "skills": names_sk, "learning": names_ln}
+		_home_visits += 1
+		_home_lab_seen = lab_level
+		var il: Array = []
+		var ids: Array = []
+		for pid in SMALL_ORDER:
+			if not (pid in researched) and not (pid in _pending) and _prod_visible(pid) and _prod_ok(pid):
+				ids.append(pid)
+		ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+		for pid in ids:
+			il.append([pid, PRODUCTS[pid][0], _inv_hours(pid), _inv_material(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
+		room.invent_list = il
+		room.invent_cb = func(pid): _card_invent(pid)
+		room.lic_list_cb = func(): return _license_list()
+		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
+		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
+		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
+	add_child(room)
+	room.open_room(id, dash)
+	room.closed.connect(_on_room_closed)
+
+func _on_room_closed() -> void:
+	_show_popup("")
+
+func _do_research(pid: String) -> void:
+	var d: Array = PRODUCTS[pid]
+	if not _pay(_inv_material(pid)):
+		return
+	_pending.append(pid)
+	_inv_left[pid] = float(_inv_hours(pid))
+	if dash != null:
+		dash.update_dashboard_ui()
+	_show_popup("Forschung gestartet: %s braucht %d Stunden. Siehe Tagesplan rechts oben." % [d[0], _inv_hours(pid)])
+
+func _start_new() -> void:
+	_choosing_new = true
+	_show_popup("Was soll hier entstehen?")
+
+func _pay(cost: float) -> bool:
+	if dash == null:
+		return true
+	if dash.player_capital < cost:
+		_show_popup("Zu wenig Kapital!")
+		return false
+	dash.player_capital -= cost
+	return true
+
+func _cut_co2(amount: float) -> void:
+	if dash == null:
+		return
+	dash.current_co2 = maxf(0.0, dash.current_co2 - amount)
+	dash.update_dashboard_ui()
+
+func _sync_property(o: Dictionary) -> void:
+	if PropertyManager.properties.has(o["id"]):
+		PropertyManager.properties[o["id"]]["owner"] = o["owner"]
+		PropertyManager.properties[o["id"]]["is_polluting"] = o["emission"] > 0.0
+
+func _do_buy() -> void:
+	var cost: float = _current["price"]
+	if not _pay(cost):
+		return
+	_current["owner"] = "player"
+	_sync_property(_current)
+	_refresh_all()
+	if dash != null:
+		dash.update_dashboard_ui()
+	_show_popup("Gekauft! Jetzt gehoert es dir.")
+
+func _do_extend() -> void:
+	var cost: float = float(_current["price"]) * 0.3
+	if not _pay(cost):
+		return
+	_current["level"] = int(_current["level"]) + 1
+	var cut: float = 10.0
+	if float(_current["emission"]) > 0.0:
+		var e: float = _current["emission"]
+		_current["emission"] = maxf(0.0, e - maxf(5.0, e * 0.1))
+		cut = e - float(_current["emission"])
+	_cut_co2(cut)
+	_show_popup("Erweitert! Mit besseren Filtern sinkt der CO2-Ausstoss.")
+
+func _do_convert() -> void:
+	var cost: float = float(_current["price"]) * 0.5
+	if not _pay(cost):
+		return
+	var e: float = _current["emission"]
+	_current["emission"] = 0.0
+	_current["type"] = "umgebaut"
+	_cut_co2(e + 10.0)
+	_sync_property(_current)
+	var a1: String = _check_awards()
+	_show_popup("Umgebaut! Hier entsteht kein Rauch mehr." + ("\n" + a1 if a1 != "" else ""))
+
+func _do_demolish() -> void:
+	var cost: float = float(_current["price"]) * 0.1
+	if not _pay(cost):
+		return
+	var e: float = _current["emission"]
+	_current["emission"] = 0.0
+	_current["type"] = "leer"
+	_current["level"] = 0
+	_cut_co2(e)
+	_sync_property(_current)
+	_show_popup("Abgerissen. Jetzt ist die Flaeche frei fuer einen Neubau.")
+
+# Bauzeit in Jahren: je teurer, desto laenger (1 bis 4 Jahre)
+func _build_years(t: String) -> int:
+	return clampi(int(round(float(NEW_BUILDINGS[t][1]) / 3000.0)), 1, 4)
+
+func _do_new(t: String) -> void:
+	var d: Array = NEW_BUILDINGS[t]
+	if not _pay(float(d[1])):
+		return
+	var yrs: int = _build_years(t)
+	_current["type"] = "baustelle"
+	_current["bau_t"] = t
+	_current["bau_left"] = yrs
+	_current["level"] = 0
+	_current["emission"] = 0.0
+	_choosing_new = false
+	_sync_property(_current)
+	_refresh_all()
+	_show_popup("Baustelle eröffnet: %s. Bezahlt: %d EUR. Die Bauzeit beträgt %d Jahre, danach steht das Gebäude und senkt das CO2 um %d t." % [d[0], int(d[1]), yrs, int(d[2])])
+
+# Jahreswechsel: Baustellen rücken vor, fertige Gebäude entstehen
+func _advance_construction() -> String:
+	var txt := ""
+	for o in objs:
+		if o["type"] != "baustelle":
+			continue
+		o["bau_left"] = int(o.get("bau_left", 1)) - 1
+		if int(o["bau_left"]) <= 0:
+			var t: String = String(o.get("bau_t", ""))
+			if not NEW_BUILDINGS.has(t):
+				continue
+			var d: Array = NEW_BUILDINGS[t]
+			o["type"] = t
+			o["level"] = 1
+			o["emission"] = 0.0
+			o["bau_t"] = ""
+			_cut_co2(float(d[2]))
+			_sync_property(o)
+			txt += "%s ist fertig gebaut! CO2 -%d t.\n" % [d[0], int(d[2])]
+	if txt != "":
+		_refresh_all()
+	return txt.strip_edges()
+
+func _on_co2_changed(new_co2: float) -> void:
+	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
+	for s in _smoke_nodes:
+		s.intensity = k

@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/MainMap.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/BuildingPlacer.gd" id="2_placer"]
+[ext_resource type="PackedScene" path="res://scenes/Dashboard.tscn" id="3_dash"]
+[ext_resource type="PackedScene" path="res://scenes/KIDialogPanel.tscn" id="4_ki"]
+[ext_resource type="PackedScene" path="res://scenes/CityBackdrop.tscn" id="5_backdrop"]
+
+[node name="MainMap" type="Node2D"]
+script = ExtResource("1_map")
+
+[node name="CityBackdrop" parent="." instance=ExtResource("5_backdrop")]
+
+[node name="BuildingPlacer" type="Node2D" parent="."]
+script = ExtResource("2_placer")
+
+[node name="Dashboard" parent="." instance=ExtResource("3_dash")]
+
+[node name="KIDialogPanel" parent="." instance=ExtResource("4_ki")]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="BuildMenu" type="HBoxContainer" parent="UILayer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -56.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="solar_button" type="Button" parent="UILayer/BuildMenu"]
+layout_mode = 2
+text = "☀️ Solarzelle"
+
+[node name="wind_button" type="Button" parent="UILayer/BuildMenu"]
+layout_mode = 2
+text = "💨 Windrad"
+
+[node name="recycling_button" type="Button" parent="UILayer/BuildMenu"]
+layout_mode = 2
+text = "♻️ Recycling-Fabrik"
+
+[node name="buy_quarry_button" type="Button" parent="UILayer/BuildMenu"]
+layout_mode = 2
+text = "Alter Steinbruch kaufen (5.000 €)"
+
+[node name="buy_coalyard_button" type="Button" parent="UILayer/BuildMenu"]
+layout_mode = 2
+text = "Kohle-Lagerplatz kaufen"
+
+[node name="buy_field_button" type="Button" parent="UILayer/BuildMenu"]
+layout_mode = 2
+text = "Brachland kaufen (3.000 €)"

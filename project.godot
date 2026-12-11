@@ -11,9 +11,9 @@ config_version=5
 [application]
 
 config/name="Greentycoon"
-config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
 run/main_scene="res://scenes/MainScreen.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
 
 [autoload]
 
@@ -33,6 +33,8 @@ TutorialManager="*res://scripts/managers/TutorialManager.gd"
 
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
@@ -42,5 +44,5 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://c5f3p8hxu6ly4"]
+
+[node name="MainMenu" type="Control" unique_id=1711410888]
+layout_mode = 3
+anchors_preset = 0

@@ -1,0 +1,1 @@
+LoginScreen.gd: email_input und password_input sind null, @onready-Pfade passen nicht zur Node-Struktur in MainScreen.tscn. Bitte Szene prüfen und Pfade/Namen angleichen.

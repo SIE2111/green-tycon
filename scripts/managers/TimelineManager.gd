@@ -4,7 +4,7 @@ signal year_advanced(new_year: int)
 signal era_changed(era_name: String)
 
 var current_year: int = 1980
-var target_year: int = 2026 # Oder Gegenwart
+var target_year: int = 2040 # Oder Gegenwart
 var years_per_real_minute: int = 2 # Bestimmt die Geschwindigkeit des Zeitraffers
 
 # Historische Epochen des Spiels
@@ -12,7 +12,7 @@ const ERAS: Array[Dictionary] = [
 	{"start": 1980, "end": 1988, "name": "Die verrauchte Ära (1980–1988)", "description": "Kohle und Stahl dominieren Smogville."},
 	{"start": 1989, "end": 1996, "name": "Die ersten Warnungen (1989–1996)", "description": "Erste Umweltwellen nach dem Erdgipfel in Rio de Janeiro."},
 	{"start": 1997, "end": 2007, "name": "Das Kyoto-Dilemma (1997–2007)", "description": "Strengere CO₂-Grenzwerte setzen die Kohleindustrie unter Druck."},
-	{"start": 2008, "end": 2026, "name": "Die grüne Revolution (2008–Gegenwart)", "description": "Die letzten fossilen Bastionen fallen."},
+	{"start": 2008, "end": 2040, "name": "Die grüne Revolution (2008–2040)", "description": "Die letzten fossilen Bastionen fallen."},
 ]
 
 var current_era_name: String = ""
