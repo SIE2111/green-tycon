@@ -147,6 +147,50 @@ Für die 2040-Version: `clean, renovated, green roofs, solar panels, trees, brig
 
 ---
 
+## C. Boden-Texturen (für Straßen, Wasser, Wiese, Acker)
+Straßen und Flüsse zeichnet das Spiel selbst, damit sie immer nahtlos anschließen.
+Von Gemini kommt nur die **Oberfläche, gerade von oben gesehen** (nicht schräg!).
+Speichern als `assets/boden_roh/<id>.png`.
+
+Grund-Prompt Textur:
+```
+Seamless tileable texture, seen straight from above (top-down, flat, no perspective),
+hand-drawn ink and watercolor style matching a classic city building game, soft colors,
+even lighting, no shadows of objects, no borders, no text. Square image 1024x1024.
+Texture: [BESCHREIBUNG]
+```
+
+| id | Beschreibung |
+|---|---|
+| gras | short green meadow grass with tiny flowers and slight color variation |
+| strasse | old grey cobblestone road surface, worn stones |
+| wasser | calm river water, blue-green with soft light ripples |
+| feld | ploughed brown farm field with straight furrows |
+| sand | light sandy river bank with small pebbles |
+
+Später möglich: `asphalt` (moderne Straße), `weg` (Feldweg), `schotter`.
+
+## D. Landschaftsobjekte
+Wie Gebäude (isometrisch, weißer Hintergrund, gleicher Grund-Prompt), aber **ohne Grundstück und ohne Zaun**:
+Statt „The building stands on its own square plot …“ diesen Satz verwenden:
+`The object stands on a small diamond-shaped patch of grass of [GRÖSSE] isometric tiles, no fence, the patch fills the full image width.`
+Speichern als `assets/landschaft_roh/<id>.png`.
+
+| id | Größe | Beschreibung |
+|---|---|---|
+| baum_laub | 1x1 | single large deciduous tree (oak), round green crown |
+| baum_nadel | 1x1 | single tall dark green fir tree |
+| wald | 2x2 | dense group of mixed trees, small forest patch |
+| felsen | 1x1 | group of grey rocks with a little moss |
+| berg | 3x3 | rocky mountain with grey cliffs and a little snow on the top |
+| bergwerk | 3x3 | old mine entrance in a hillside with rails, mine carts and a wooden head frame |
+| bauernhof | 3x3 | small farm with farmhouse, red barn, haystacks and a tractor |
+| teich | 2x2 | small pond with reeds and water lilies |
+| dorf_haus | 1x1 | small village house with a red tile roof and a tiny garden |
+| windmuehle | 1x1 | old wooden windmill (historic, not a wind turbine) |
+
+---
+
 ## Hinweise
 - Weißer Hintergrund ist Absicht: Den mache ich beim Einbau automatisch durchsichtig.
 - Wenn ein Bild „zu dunkel“ oder „zu bunt“ wird: am Ende ergänzen `same colors and brightness as the reference image`.

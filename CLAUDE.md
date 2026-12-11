@@ -21,6 +21,7 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 
 ## Architektur-Regeln
 - Gebäude-Stil (Entscheidung 11.12.2026): isometrische, gezeichnete Gebäudebilder auf Kachel-Grundstücken (1x1, 2x2, 3x3, 4x4), je 4 Ausbaustufen (`assets/gebaeude/<id>_<stufe>.png`). Bilder erzeugt der Nutzer mit Gemini nach `docs/gebaeude_prompts.md`; Rohbilder in `assets/gebaeude_roh/`, freistellen mit `python tools/gebaeude_freistellen.py`. Vorbild: `scenes/GebaeudeTest.tscn`.
+- Straßen, Wasser, Felder: Form zeichnet der Code (verbinden sich automatisch, Brücke über Wasser), Gemini liefert nur Texturen von oben (`assets/boden/<art>.png`). Landschaftsobjekte (Bäume, Wald, Berge …) sind freigestellte Bilder in `assets/landschaft/`, wie Gebäude, aber ohne Stufen.
 - Trotzdem einfach halten: KEIN TileMap-Node, keine Leitungs-Layer, kein freies Raster-Bausystem. Der Boden wird nur gezeichnet; Bauplätze sind eine feste Dictionary-Liste (Kachel-Position, Größe, Stufe). Gebäude werden per Mausklick gewählt/gebaut (BuildingPlacer.gd).
 - Spiellogik in 12 Manager-Skripten als Autoloads.
 - Kindgerecht halten: einfach, keine komplexen Systeme.

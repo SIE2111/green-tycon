@@ -1,6 +1,10 @@
-"""Gebaeude-Bilder freistellen.
+"""Gebaeude-, Landschafts- und Boden-Bilder vorbereiten.
 
-Liest alle Bilder aus assets/gebaeude_roh/ (png, jpg, webp),
+assets/gebaeude_roh/   -> assets/gebaeude/    (freistellen)
+assets/landschaft_roh/ -> assets/landschaft/  (freistellen)
+assets/boden_roh/      -> assets/boden/       (quadratisch zuschneiden, 512x512, kein Freistellen)
+
+Freistellen: liest die Bilder (png, jpg, webp),
 macht den weissen Hintergrund durchsichtig (nur die Flaeche, die vom Rand
 her erreichbar ist - weisse Stellen IM Gebaeude bleiben erhalten),
 schneidet auf das Grundstueck zu und speichert als PNG in assets/gebaeude/.
@@ -69,16 +73,39 @@ def freistellen(pfad: Path) -> Image.Image:
     return res
 
 
-def main() -> None:
-    DST.mkdir(parents=True, exist_ok=True)
-    dateien = [p for p in sorted(SRC.iterdir()) if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
-    if not dateien:
-        print("Keine Bilder in", SRC)
-    for p in dateien:
-        ziel = DST / (p.stem + ".png")
-        bild = freistellen(p)
+TEXTUR_GROESSE = 512  # Boden-Texturen (von oben gesehen) werden nur verkleinert
+
+
+def textur(pfad: Path) -> Image.Image:
+    img = Image.open(pfad).convert("RGB")
+    seite = min(img.width, img.height)
+    links = (img.width - seite) // 2
+    oben = (img.height - seite) // 2
+    img = img.crop((links, oben, links + seite, oben + seite))
+    return img.resize((TEXTUR_GROESSE, TEXTUR_GROESSE), Image.LANCZOS)
+
+
+def bearbeite(quelle: Path, ziel_ordner: Path, funktion) -> None:
+    if not quelle.exists():
+        return
+    ziel_ordner.mkdir(parents=True, exist_ok=True)
+    for p in sorted(quelle.iterdir()):
+        if p.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+            continue
+        ziel = ziel_ordner / (p.stem + ".png")
+        if ziel.exists() and ziel.stat().st_mtime >= p.stat().st_mtime:
+            continue  # schon erledigt
+        bild = funktion(p)
         bild.save(ziel)
         print(f"{p.name} -> {ziel.relative_to(ROOT)}  ({bild.width}x{bild.height})")
+
+
+def main() -> None:
+    assets = ROOT / "assets"
+    bearbeite(SRC, DST, freistellen)
+    bearbeite(assets / "landschaft_roh", assets / "landschaft", freistellen)
+    bearbeite(assets / "boden_roh", assets / "boden", textur)
+    print("Fertig.")
 
 
 if __name__ == "__main__":
