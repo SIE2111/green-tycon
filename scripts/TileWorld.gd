@@ -18,7 +18,7 @@ const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
-const TEXTUR_GROESSE := {"strasse": 4.0, "platz": 6.0}
+const TEXTUR_GROESSE := {"strasse": 2.2, "platz": 3.5}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
 const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
@@ -33,6 +33,7 @@ const BODEN_FARBE := {
 	"erde": Color(0.55, 0.45, 0.33),
 	"bordstein": Color(0.36, 0.34, 0.32),
 	"platz": Color(0.64, 0.60, 0.54),
+	"stein": Color(0.68, 0.64, 0.58),
 }
 
 # Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
@@ -118,8 +119,8 @@ func _lege_karte_an() -> void:
 		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
 		strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse
 		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
-	for x in range(-RAND, 12):
-		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse
+	for x in range(-RAND, 15):
+		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (mit zweiter Bruecke)
 	_platz_stempel()
 	for x in range(14, N + RAND):
 		strassen[Vector2i(x, 13)] = true
@@ -253,11 +254,13 @@ func _draw() -> void:
 				draw_line(iso(Vector2(x0, k.y)), iso(Vector2(x0, k.y + 1)), Color(0.88, 0.84, 0.7), 3.0)
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
+	var bruecken: Array = []
 	for k in strassen.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var bruecke: bool = boden.get(k, "gras") == "wasser"
 		if bruecke:
-			_fuelle(m - Vector2(r + 0.08, r + 0.08), m + Vector2(r + 0.08, r + 0.08), "sand", 0.65)
+			bruecken.append(k)
+			continue
 		_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
 		_fuelle(m - Vector2(r, r), m + Vector2(r, r), "strasse")
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -269,10 +272,48 @@ func _draw() -> void:
 			var b := m + nv * 0.5 + quer * r
 			var lo := Vector2(minf(a.x, b.x), minf(a.y, b.y))
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
-			if bruecke:
-				_fuelle(lo - quer * 0.08, hi + quer * 0.08, "sand", 0.65)
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
 			_fuelle(lo, hi, "strasse")
+	_zeichne_bruecken(bruecken)
+
+# Steinbruecke: Fahrbahn mit Rand und niedrigen Mauern an beiden Seiten.
+# Reihenfolge: hintere Mauern, Fahrbahn, vordere Mauern (damit nichts falsch uebermalt wird).
+const MAUER_HOEHE := 15.0
+
+func _mauer(a: Vector2, b: Vector2, farbe: Color) -> void:
+	var up := Vector2(0, -MAUER_HOEHE)
+	var pa := iso(a)
+	var pb := iso(b)
+	draw_colored_polygon(PackedVector2Array([pa, pb, pb + up, pa + up]), farbe)
+	draw_colored_polygon(PackedVector2Array([pa + up, pb + up, pb + up + Vector2(0, -4), pa + up + Vector2(0, -4)]), Color(0.76, 0.72, 0.66))
+
+func _zeichne_bruecken(liste: Array) -> void:
+	var r := STRASSE_BREITE / 2.0
+	var rand := r + 0.1     # Rand der Fahrbahn
+	var wand := r + 0.06    # Lage der Mauern
+	var arme := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for durchgang in 3:
+		for k in liste:
+			var m := Vector2(k) + Vector2(0.5, 0.5)
+			if durchgang == 1:
+				_fuelle(m - Vector2(rand, rand), m + Vector2(rand, rand), "stein")
+				_fuelle(m - Vector2(r, r), m + Vector2(r, r), "strasse")
+			for n in arme:
+				if not strassen.has(k + n):
+					continue
+				var nv := Vector2(n)
+				var quer := Vector2(abs(nv.y), abs(nv.x))
+				if durchgang == 1:
+					var a := m + nv * r - quer * rand
+					var b := m + nv * 0.5 + quer * rand
+					_fuelle(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y)), "stein")
+					a = m + nv * r - quer * r
+					b = m + nv * 0.5 + quer * r
+					_fuelle(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y)), "strasse")
+				elif durchgang == 0:
+					_mauer(m - quer * wand, m - quer * wand + nv * 0.5, Color(0.5, 0.47, 0.43))   # hintere Mauer (innen dunkler)
+				else:
+					_mauer(m + quer * wand, m + quer * wand + nv * 0.5, Color(0.58, 0.55, 0.5))   # vordere Mauer
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	# Fehlt das Bild dieser Stufe, nimm die naechstniedrigere
