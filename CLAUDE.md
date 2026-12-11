@@ -29,7 +29,7 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 ## Stand
 Fertig: Phase 2 (Login/Auth), Phase 3 (Manager, BuildingPlacer, Dashboard, KIDialogPanel), Phase 4 (KIManager mit Edge Function).
 Vorbereitet, Umsetzungsstand im Repo prüfen: Phase 5 (MainMap), 5b (Platzhalter-Wahrzeichen), 5c (Smogville-Hintergrund mit klickbaren Gebäuden: Dom, Rathaus, Brunnen, alte Fabrik, Kohlekraftwerk, Fluss, Altstadt, Universität).
-Umbau Kachel-Stil (11.12.2026): Die Spielkarte (BuildingMap.gd, Szene MainMap) nutzt jetzt TileWorld.gd statt des gemalten Bildes smogville_1980.jpg. objs haben "kachel" + "groesse"; "rect" wird daraus berechnet. "Erweitern" heißt "Modernisieren" (MAX_LEVEL 4), Bild wechselt mit der Stufe, umgebaute Altbauten zeigen Stufe 4. Gebäude ohne Bild = Platzhalter-Klotz. Fehlende Bilder: siehe docs/gebaeude_prompts.md.
+Umbau Kachel-Stil (11.12.2026): Die Spielkarte (BuildingMap.gd, Szene MainMap) nutzt jetzt TileWorld.gd statt des gemalten Bildes smogville_1980.jpg. objs haben "kachel" + "groesse"; "rect" wird daraus berechnet. "Erweitern" heißt "Modernisieren" (MAX_LEVEL 4), Pro Gebäude nur 1 Bild (<id>_1); Stufen 2-4 erzeugt TileWorld per Code (Farb-Shader, weniger Rauch, Bäume/Solar/Hecke). Nur Altindustrie hat zusätzlich <id>_4 (sauber umgebaut). Eigene Stufenbilder haben Vorrang. Gebäude ohne Bild = Platzhalter-Klotz. Fehlende Bilder: siehe docs/gebaeude_prompts.md.
 Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 20-fach; Berge/Bergbau oben rechts, Felder/Wald links, Dörfer unten, Fluss diagonal, Stadt in der Mitte). Wartet auf Kenney.nl-Assets (Nature Kit, Tiny Town, beide CC0).
 
 ## Offene manuelle Punkte (nicht per Tool machbar)

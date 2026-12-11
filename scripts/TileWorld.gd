@@ -199,38 +199,136 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		for s in alt.get_meta("rauch", []):
 			rauch_nodes.erase(s)
 		alt.queue_free()
-	var knoten: Node2D
+	var knoten := Node2D.new()   # Behaelter: Gebaeude + Zusaetze der Stufe
 	var tex: Texture2D = null
 	if art != "leer" and bild_id != "":
 		tex = gebaeude_bild(bild_id, stufe)
+	# Gibt es fuer diese Stufe ein eigenes Bild? Sonst erzeugt der Code die Stufe.
+	var eigenes_bild: bool = tex != null and ResourceLoader.exists(GEBAEUDE_PFAD % [bild_id, stufe])
 	var schornsteine: Array = []
 	if tex != null:
-		knoten = _sprite(tex, groesse)
+		var spr := _sprite(tex, groesse)
+		knoten.add_child(spr)
+		if not eigenes_bild:
+			spr.material = _stufen_material(stufe)
 		for p in SCHORNSTEINE.get(bild_id, []):
 			schornsteine.append(Vector2((p.x - 0.5) * groesse * KACHEL_B, -(1.0 - p.y) * tex.get_height() * groesse * KACHEL_B / float(tex.get_width())))
 	elif art == "leer":
-		knoten = _bauplatz(groesse, name_text)
+		knoten.add_child(_bauplatz(groesse, name_text))
 	else:
-		knoten = _klotz(groesse, art, name_text)
+		knoten.add_child(_klotz(groesse, art, name_text))
 		schornsteine.append(Vector2(groesse * KACHEL_B * 0.12, -groesse * KACHEL_H * 0.5 - groesse * KACHEL_B * 0.62))
+	if art != "leer" and art != "baustelle" and not eigenes_bild:
+		_stufen_zusaetze(knoten, groesse, stufe)
 	knoten.position = unten(kachel, groesse)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	_ebene.add_child(knoten)
 	_knoten[oid] = knoten
-	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird
+	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird.
+	# Je hoeher die Stufe, desto weniger Rauch (Faktor wird mit dem CO2-Wert verrechnet).
+	var faktor: float = [1.0, 1.0, 0.6, 0.3, 0.0][clampi(stufe, 0, 4)]
 	var liste: Array = []
-	if rauch > 0.0 and _smoke_scene != null:
+	if rauch > 0.0 and faktor > 0.0 and _smoke_scene != null:
 		for p in schornsteine:
 			var s = _smoke_scene.instantiate()
 			s.position = knoten.position + p
 			s.scale = Vector2(1.6, 1.6)
 			s.max_particles = 10
+			s.set_meta("faktor", faktor)
 			_ebene.add_child(s)
-			s.intensity = rauch
+			s.intensity = rauch * faktor
 			liste.append(s)
 			rauch_nodes.append(s)
 	knoten.set_meta("rauch", liste)
 	knoten.set_meta("sig", sig)
+
+# Farben je Stufe: 1 = etwas grau und trueb, 4 = satt und hell
+const STUFEN_SHADER := """
+shader_type canvas_item;
+uniform float saettigung = 1.0;
+uniform float helligkeit = 1.0;
+uniform vec3 toenung = vec3(1.0);
+void fragment() {
+	vec4 c = COLOR; // enthaelt in Godot 4 schon die Bildfarbe
+	float grau = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	c.rgb = mix(vec3(grau), c.rgb, saettigung) * helligkeit * toenung;
+	COLOR = c;
+}
+"""
+const STUFEN_WERTE := [
+	[1.0, 1.0, Vector3(1.0, 1.0, 1.0)],
+	[0.85, 0.96, Vector3(1.0, 1.0, 1.0)],    # Stufe 1: alt
+	[1.0, 1.02, Vector3(1.0, 1.01, 1.0)],    # Stufe 2: verbessert
+	[1.12, 1.06, Vector3(0.99, 1.03, 0.99)], # Stufe 3: modern
+	[1.22, 1.1, Vector3(0.98, 1.05, 0.98)],  # Stufe 4: Zukunft
+]
+var _materialien: Dictionary = {}
+
+func _stufen_material(stufe: int) -> ShaderMaterial:
+	stufe = clampi(stufe, 1, 4)
+	if not _materialien.has(stufe):
+		var sh := Shader.new()
+		sh.code = STUFEN_SHADER
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("saettigung", STUFEN_WERTE[stufe][0])
+		m.set_shader_parameter("helligkeit", STUFEN_WERTE[stufe][1])
+		m.set_shader_parameter("toenung", STUFEN_WERTE[stufe][2])
+		_materialien[stufe] = m
+	return _materialien[stufe]
+
+# Zusaetze je Stufe am Rand des Grundstuecks: Baeume (ab 2), Solarmodule (ab 3), mehr Gruen (4).
+# Positionen als Anteil des Grundstuecks: x = -1 linke Spitze, +1 rechte Spitze; y = 0 untere Spitze, 1 obere
+func _stufen_zusaetze(knoten: Node2D, groesse: int, stufe: int) -> void:
+	var g := float(groesse)
+	var plaetze: Array = []
+	if stufe >= 2:
+		plaetze += [["baum_laub", Vector2(-0.82, 0.5)], ["baum_laub", Vector2(0.82, 0.5)]]
+	if stufe >= 3:
+		plaetze += [["anbau_solar", Vector2(-0.45, 0.24)], ["baum_nadel", Vector2(0.55, 0.3)]]
+	if stufe >= 4:
+		plaetze += [["anbau_solar", Vector2(0.4, 0.2)], ["baum_laub", Vector2(-0.6, 0.62)], ["baum_laub", Vector2(0.62, 0.66)], ["hecke", Vector2(0.0, 0.06)]]
+	for pl in plaetze:
+		var pos := Vector2(pl[1].x * g * KACHEL_B / 2.0, -pl[1].y * g * KACHEL_H)
+		var d := _deko(pl[0], minf(g, 2.0))
+		d.position = pos
+		knoten.add_child(d)
+
+# Kleines Deko-Objekt fuer die Stufen (Bild aus assets/landschaft/<id>.png oder einfache Form)
+func _deko(id: String, g: float) -> Node2D:
+	var breite: float = KACHEL_B * 0.42 * g / 2.0 * (1.6 if id == "anbau_solar" or id == "hecke" else 1.0)
+	var pfad: String = LANDSCHAFT_PFAD % id
+	if ResourceLoader.exists(pfad):
+		var tex: Texture2D = load(pfad)
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+		var f: float = breite / float(tex.get_width())
+		s.scale = Vector2(f, f)
+		return s
+	var n := Node2D.new()
+	var b := breite / 2.0
+	match id:
+		"anbau_solar":
+			for i in 3:
+				var o := Vector2((i - 1) * b * 0.62, -i * 2.0)
+				_poly(n, [o + Vector2(-b * 0.3, 0), o + Vector2(b * 0.3, -b * 0.15), o + Vector2(b * 0.3, -b * 0.45), o + Vector2(-b * 0.3, -b * 0.3)], Color(0.16, 0.24, 0.42))
+		"hecke":
+			_poly(n, [Vector2(-b, 0), Vector2(b, 0), Vector2(b, -b * 0.25), Vector2(-b, -b * 0.25)], Color(0.24, 0.45, 0.22))
+		"baum_nadel":
+			_poly(n, [Vector2(-2, 0), Vector2(2, 0), Vector2(2, -b * 0.4), Vector2(-2, -b * 0.4)], Color(0.4, 0.28, 0.18))
+			_poly(n, [Vector2(-b * 0.5, -b * 0.3), Vector2(0, -b * 2.2), Vector2(b * 0.5, -b * 0.3)], Color(0.18, 0.40, 0.25))
+		_:
+			_poly(n, [Vector2(-2, 0), Vector2(2, 0), Vector2(2, -b * 0.6), Vector2(-2, -b * 0.6)], Color(0.4, 0.28, 0.18))
+			var pkt := PackedVector2Array()
+			for j in 14:
+				pkt.append(Vector2(0, -b * 1.2) + Vector2.from_angle(TAU * j / 14.0) * b * 0.7)
+			var p := Polygon2D.new()
+			p.polygon = pkt
+			p.color = Color(0.25, 0.5, 0.25)
+			n.add_child(p)
+	return n
 
 func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> void:
 	var pfad: String = LANDSCHAFT_PFAD % id

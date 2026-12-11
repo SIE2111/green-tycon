@@ -6,7 +6,7 @@ Jedes Gebäude steht auf einem Grundstück aus Kacheln: 1×1, 2×2, 3×3 oder 4�
 ## So gehst du vor
 1. Den **Grund-Prompt** kopieren.
 2. `[GRÖSSE]` und `[BESCHREIBUNG]` durch die Zeile aus der Liste unten ersetzen.
-3. Bild speichern unter `assets/gebaeude_roh/<id>_<stufe>.png` (die `id` steht in der Liste, z. B. `recycling_1.png`).
+3. Bild in Downloads speichern und Claude sagen, welches Gebäude es ist (Datei wird `<id>_1.png`).
 4. Tipp: Das Biomasse-Bild jedes Mal als Stil-Vorlage mit hochladen. Dann bleiben alle Bilder einheitlich.
 
 ## Grund-Prompt (immer gleich lassen)
@@ -24,36 +24,42 @@ Square image 1024x1024, plot centered, bottom tip of the diamond close to the lo
 Building: [BESCHREIBUNG]
 ```
 
-## Ausbaustufen (jedes Gebäude 4 Bilder)
-Dateinamen: `<id>_1.png` bis `<id>_4.png`, abgelegt in `assets/gebaeude_roh/`.
-Danach `python tools/gebaeude_freistellen.py` ausführen (oder Claude Bescheid sagen), das legt die fertigen Bilder in `assets/gebaeude/` ab.
+## Ausbaustufen: nur 1 Bild pro Gebäude!
+Die Stufen 2 bis 4 erzeugt das Spiel selbst: frischere Farben, weniger Rauch, Bäume (ab Stufe 2),
+Solarmodule (ab Stufe 3), Hecke und mehr Grün (Stufe 4).
+- **Jedes Gebäude:** nur `<id>_1.png` erzeugen.
+- **Nur die alten Dreckschleudern** (`kohlekraftwerk`, `alte_fabrik`, `gewerbehalle`): zusätzlich `<id>_4.png`
+  = die komplett umgebaute, saubere Version (wird nach „Umbauen“ gezeigt).
+- Ein eigenes Bild für Stufe 2 oder 3 ist möglich, aber nicht nötig.
 
-1. **Stufe 1** mit dem Grund-Prompt erzeugen.
-2. Für **Stufe 2, 3 und 4**: das Bild der vorherigen Stufe bei Gemini hochladen und diesen Prompt schicken
-   (so bleiben Kamera, Grundstück und Gebäudeform gleich):
-
+Prompt für die saubere Version (`_4`): Stufe-1-Bild bei Gemini hochladen, dann:
 ```
-Use the uploaded image as the base. Keep exactly the same camera angle, the same square
-plot, the same size and the same drawing style, plain pure white background.
-Only change the building to upgrade level [STUFE]:
-[STUFENTEXT]
+Use the uploaded image only as a reference for camera angle, plot size and drawing style.
+Same isometric view, same square plot, plain pure white background, no text.
+Redraw the site completely transformed into a clean green version of the year 2040:
+[UMBAU]
+Many trees and green areas, solar panels on all roofs, no smoke, no coal, bright friendly colors.
 ```
+| id | UMBAU |
+|---|---|
+| kohlekraftwerk | the cooling towers are now covered in green plants and used as a climbing park, the turbine hall is a modern battery storage and hydrogen plant with glass roof, the smokestack is gone |
+| alte_fabrik | the old brick hall is a modern recycling and innovation center with glass extensions, green roofs and a small wind turbine, one chimney kept as a monument with plants |
+| gewerbehalle | the warehouse is a bright e-mobility hub with solar canopy, charging stations and electric delivery vans |
 
-| Stufe | Name im Spiel | STUFENTEXT |
+### Deko-Bilder für die Stufen (einmalig, gelten für alle Gebäude)
+Wie Landschaftsobjekte (Teil D), speichern in `assets/landschaft_roh/`:
+`baum_laub`, `baum_nadel` (stehen schon in Teil D) und zusätzlich:
+| id | Größe | Beschreibung |
 |---|---|---|
-| 1 | Alt | (Grund-Prompt, Beschreibung aus der Liste) |
-| 2 | Verbessert | repaired and cleaned, new windows, first solar panels on part of the roof, a filter unit on the chimney, tidier yard, a few more plants |
-| 3 | Modern | fully renovated, modern facade with brick kept, full solar roof, modern machines, green areas and young trees, electric truck instead of the old one, only thin white steam |
-| 4 | Zukunft | futuristic eco version: green roof with plants, glass and wood additions, solar everywhere, many trees and flowers, electric vehicles, no smoke at all, very clean and friendly |
+| anbau_solar | 1x1 | one short row of three tilted solar panels on metal stands on grass |
+| hecke | 1x1 | a short straight green hedge with a few flowers |
 
 Größen: `1x1` = klein (Kiosk, Station), `2x2` = normal (wie Biomasse-Bild), `3x3` = groß (Kraftwerk), `4x4` = sehr groß (Park, Werk).
 
 ---
 
 ## A. Bestehende Wahrzeichen von Smogville
-Jeweils **zwei Versionen**: `_1980` (grau, verrußt, Smog) und `_2040` (sauber, begrünt, Solardach).
-Für die 1980-Version am Ende ergänzen: `dirty, grey soot, smoggy, 1980s industrial town`.
-Für die 2040-Version: `clean, renovated, green roofs, solar panels, trees, bright and friendly`.
+Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial town`.
 
 | id | Größe | Beschreibung |
 |---|---|---|

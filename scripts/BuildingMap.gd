@@ -3052,4 +3052,4 @@ func _on_co2_changed(new_co2: float) -> void:
 	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
 	_rauch_staerke = k
 	for s in _welt.rauch_nodes:
-		s.intensity = k
+		s.intensity = k * float(s.get_meta("faktor", 1.0))
