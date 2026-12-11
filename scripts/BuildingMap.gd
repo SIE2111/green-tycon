@@ -903,30 +903,107 @@ func _place_max() -> void:
 	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
 	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -_max_bob * _scale)
 
+# Ist hier ein Weg? (Strasse, Bruecke oder Platz)
+func _ist_weg(t: Vector2i) -> bool:
+	return _welt.strassen.has(t) or _welt.boden.get(t, "gras") == "platz"
+
+func _kachel_mitte(t: Vector2i) -> Vector2:
+	return _welt.iso(Vector2(t) + Vector2(0.5, 0.5))
+
+# Wegkachel direkt am Gebaeude (naechste zum Eingang); sonst die naechste Wegkachel ueberhaupt
+func _weg_am_haus(id: String) -> Vector2i:
+	var o: Dictionary = _find(id)
+	var a: Vector2i = o["kachel"]
+	var g: int = int(o["groesse"])
+	var tuer: Vector2 = _door_of(id)
+	var beste := Vector2i(-9999, -9999)
+	var bd := INF
+	for x in range(-1, g + 1):
+		for y in range(-1, g + 1):
+			if x >= 0 and y >= 0 and x < g and y < g:
+				continue
+			var t := a + Vector2i(x, y)
+			if _ist_weg(t):
+				var d: float = _kachel_mitte(t).distance_to(tuer)
+				if d < bd:
+					bd = d
+					beste = t
+	if beste.x > -9000:
+		return beste
+	for t in _welt.strassen.keys():
+		var d2: float = _kachel_mitte(t).distance_to(tuer)
+		if d2 < bd:
+			bd = d2
+			beste = t
+	return beste
+
+# Kuerzester Weg auf Strassen (Breitensuche); leer, wenn es keinen gibt
+func _weg_suche(von: Vector2i, nach: Vector2i) -> Array:
+	if von == nach:
+		return [von]
+	var vorher: Dictionary = {von: von}
+	var warte: Array = [von]
+	var i := 0
+	while i < warte.size():
+		var t: Vector2i = warte[i]
+		i += 1
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var u: Vector2i = t + n
+			if vorher.has(u) or not _ist_weg(u):
+				continue
+			vorher[u] = t
+			if u == nach:
+				var weg: Array = [u]
+				var c: Vector2i = u
+				while c != von:
+					c = vorher[c]
+					weg.push_front(c)
+				return weg
+			warte.append(u)
+	return []
+
 func _walk_max_to(id: String, done: Callable) -> void:
 	_walking = true
 	_popup.visible = false
 	var target: Vector2 = _door_of(id)
-	var dist: float = _max_pos.distance_to(target)
 	if _max_walk != null:
 		_max_walk.kill()
-	if dist < 6.0:
+	if _max_pos.distance_to(target) < 6.0:
 		_walking = false
 		done.call()
 		return
-	if _max_sprite != null:
-		_max_sprite.scale.x = 1.0 if target.x >= _max_pos.x else -1.0
-	var dur: float = dist / MAX_SPEED
+	# Route: Tuer -> Weg am Haus -> Strassen entlang -> Weg am Ziel -> Tuer. Max geht nur auf Wegen.
+	var punkte: Array = [_max_pos]
+	var start_id: String = _max_loc if not _find(_max_loc).is_empty() else ""
+	if start_id != "":
+		var ta: Vector2i = _weg_am_haus(start_id)
+		var tb: Vector2i = _weg_am_haus(id)
+		var weg: Array = _weg_suche(ta, tb)
+		for t in weg:
+			punkte.append(_kachel_mitte(t))
+	punkte.append(target)
+	var gesamt := 0.0
+	for i in range(1, punkte.size()):
+		gesamt += (punkte[i - 1] as Vector2).distance_to(punkte[i])
+	var dur_ges: float = gesamt / MAX_SPEED
 	_max_walk = create_tween()
-	_max_walk.set_parallel(true)
-	_max_walk.tween_method(_set_max_pos, _max_pos, target, dur)
+	for i in range(1, punkte.size()):
+		var von: Vector2 = punkte[i - 1]
+		var nach: Vector2 = punkte[i]
+		var seg: float = von.distance_to(nach)
+		if seg < 1.0:
+			continue
+		_max_walk.tween_callback(func():
+			if _max_sprite != null:
+				_max_sprite.scale.x = 1.0 if nach.x >= von.x else -1.0)
+		_max_walk.tween_method(_set_max_pos, von, nach, seg / MAX_SPEED)
 	# Wippen beim Gehen
-	var steps: int = maxi(1, int(dur / 0.3))
+	var steps: int = maxi(1, int(dur_ges / 0.3))
 	var bob := create_tween()
 	bob.set_loops(steps)
 	bob.tween_method(_set_max_bob, 0.0, 6.0, 0.15)
 	bob.tween_method(_set_max_bob, 6.0, 0.0, 0.15)
-	_max_walk.chain().tween_callback(func():
+	_max_walk.tween_callback(func():
 		_max_bob = 0.0
 		_max_loc = id
 		_walking = false
