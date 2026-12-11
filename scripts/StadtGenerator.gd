@@ -20,9 +20,10 @@ const ZONEN := {
 # Eingangsseite im Bild: "y" = untere linke Kante, "x" = untere rechte Kante, "xy" = beide (Ecke/offen)
 const EINGANG := {
 	"dom": "y", "rathaus": "y", "fabrik": "y", "kraftwerk": "x", "uni": "xy", "gewerbe": "y",
-	"altstadt_w": "xy", "altstadt_r": "xy", "werkzeugladen": "xy", "altstadt_l": "x",
+	"altstadt_w": "xy", "altstadt_r": "xy", "werkzeugladen": "xy", "altstadt_l": "xy",
 	"plot_old_quarry": "alle", "plot_coal_yard": "alle", "plot_empty_field": "alle", "bauplatz_nord": "alle", "bauplatz_fluss": "alle", "bauplatz_ost": "alle", "bauplatz_sued": "alle",
 }
+const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
 const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r"]
 
 static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberGenerator) -> Dictionary:
@@ -39,13 +40,22 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 			rest.append(o)
 	rest.sort_custom(func(a, b): return int(a["groesse"]) > int(b["groesse"]))
 	reihe.append_array(rest)
+	# Kleine Haeuser zuletzt setzen, damit sie vorne an der Strasse stehen und nicht verdeckt werden
+	for kid in ["werkzeugladen", "altstadt_l"]:
+		for o in reihe.duplicate():
+			if o["id"] == kid:
+				reihe.erase(o)
+				reihe.append(o)
+	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
 		var g: int = int(o["groesse"])
 		var id: String = o["id"]
-		var k := _waehle(welt, belegt, id, g, rng)
+		var k := _waehle(welt, belegt, id, g, rng, geschuetzt)
 		if k == Vector2i(-99, -99):
 			k = o["kachel"]   # notfalls bleibt es, wo es war
 		pos[id] = k
+		if id in VORNE:
+			geschuetzt.append([k, g])
 		for x in g:
 			for y in g:
 				belegt[k + Vector2i(x, y)] = true
@@ -104,7 +114,7 @@ static func _wert(welt, belegt: Dictionary, k: Vector2i, g: int) -> float:
 				w += 0.6
 	return w
 
-static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNumberGenerator) -> Vector2i:
+static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNumberGenerator, geschuetzt: Array = []) -> Vector2i:
 	var bester := Vector2i(-99, -99)
 	var beste_note := -1.0
 	var zone: Rect2i = ZONEN.get(id, Rect2i(0, 0, N, N))
@@ -121,6 +131,10 @@ static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNum
 				var w := _wert(welt, belegt, k, g)
 				if w < 1.4:
 					continue    # muss an einer Strasse oder am Platz liegen
+				if durchgang < 2 and id in VORNE and _verdeckt(belegt, k, g):
+					continue
+				if durchgang < 2 and _verdeckt_schon(k, g, geschuetzt):
+					continue
 				var zu := zufahrt(welt, k, g, String(EINGANG.get(id, "xy")))
 				if durchgang < 2 and zu == 0:
 					continue    # Zufahrt muss dort sein, wo der Eingang im Bild zu sehen ist
@@ -131,6 +145,27 @@ static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNum
 		if bester != Vector2i(-99, -99):
 			return bester
 	return bester
+
+# Steht etwas davor (Richtung Bildschirmunterkante), das das Haus verdecken wuerde?
+static func _verdeckt(belegt: Dictionary, k: Vector2i, g: int) -> bool:
+	for a in range(0, g + 2):
+		for b in range(0, g + 2):
+			if a < g and b < g:
+				continue
+			if belegt.has(k + Vector2i(a, b)):
+				return true
+	return false
+
+# Wuerde dieses neue Haus (k, g) ein schon gesetztes kleines Haus verdecken?
+static func _verdeckt_schon(k: Vector2i, g: int, geschuetzt: Array) -> bool:
+	var neu: Dictionary = {}
+	for x in g:
+		for y in g:
+			neu[k + Vector2i(x, y)] = true
+	for e in geschuetzt:
+		if _verdeckt(neu, e[0], int(e[1])):
+			return true
+	return false
 
 static func _in_zone(k: Vector2i, g: int, zone: Rect2i, id: String) -> bool:
 	if id == "dom" or id == "rathaus":
