@@ -600,6 +600,7 @@ var objs: Array = [
 
 var dash = null
 var _welt # TileWorld: Boden, Strassen, Gebaeudebilder
+var _haze: ColorRect
 var _area: Control
 var _buttons: Dictionary = {}
 # Spielerliste: aktuell nur Max, spaeter bis zu 6 Spieler (Besitzer "player" = Spieler am Zug)
@@ -643,6 +644,17 @@ var _pan: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _drag_moved: float = 0.0
 var _zoom_box: HBoxContainer
+# Planungsmodus: Strassen, Wasser, Felder per Mausklick setzen
+var _plan_mode: bool = false
+var _plan_tool: String = "strasse"
+var _plan_box: VBoxContainer
+var _plan_tools: VBoxContainer
+var _plan_painting: bool = false
+var _plan_last: Vector2i = Vector2i(-9999, -9999)
+const PLAN_TOOLS := [
+	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["gras", "🌱 Wiese"],
+	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
+]
 const CARD_H := 150.0
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
@@ -790,6 +802,8 @@ func setup(dashboard) -> void:
 		dash.co2_changed.connect(_on_co2_changed)
 	call_deferred("_rebuild_hand", true)
 	call_deferred("_center_on", _door_of(_max_loc))
+	if dash != null:
+		call_deferred("_on_co2_changed", float(dash.current_co2))
 
 func _ready() -> void:
 	layer = -1
@@ -806,6 +820,12 @@ func _ready() -> void:
 
 	_welt = TileWorldScript.new()
 	_area.add_child(_welt)
+	# Smog-Schleier ueber der ganzen Ansicht (je mehr CO2, desto dichter)
+	_haze = ColorRect.new()
+	_haze.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_haze.color = Color(0.6, 0.58, 0.52, 0.0)
+	_area.add_child(_haze)
 
 	for o in objs:
 		o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
@@ -953,6 +973,8 @@ func _layout() -> void:
 		_skip.position = Vector2(16, 52.0)
 	if _zoom_box != null:
 		_zoom_box.position = Vector2(16, 100.0)
+	if _plan_box != null:
+		_plan_box.position = Vector2(16, 148.0)
 	if _clock != null:
 		var cvp: Vector2 = get_viewport().get_visible_rect().size
 		_clock.position = Vector2(cvp.x - CLOCK_D - 10.0, 52.0)
@@ -1008,6 +1030,8 @@ func _build_hud() -> void:
 	tbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tasks_panel.add_child(tbox)
 	_area.add_child(_tasks_panel)
+
+	_build_plan_ui()
 
 	_skip = Button.new()
 	_skip.text = "Jahr überspringen ▶▶"
@@ -1111,6 +1135,107 @@ func _set_zoom(z: float) -> void:
 	_zoom = nz
 	_layout()
 
+func _build_plan_ui() -> void:
+	_plan_box = VBoxContainer.new()
+	_plan_box.z_index = 55
+	_plan_box.add_theme_constant_override("separation", 4)
+	var toggle := Button.new()
+	toggle.text = "🛠️ Karte planen"
+	toggle.toggle_mode = true
+	toggle.focus_mode = Control.FOCUS_NONE
+	toggle.toggled.connect(_set_plan_mode)
+	_plan_box.add_child(toggle)
+	_plan_tools = VBoxContainer.new()
+	_plan_tools.visible = false
+	_plan_tools.add_theme_constant_override("separation", 3)
+	var hinweis := Label.new()
+	hinweis.text = "Linke Maustaste malen,\nrechte Taste = Karte schieben"
+	hinweis.add_theme_font_size_override("font_size", 12)
+	hinweis.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	hinweis.add_theme_constant_override("outline_size", 5)
+	_plan_tools.add_child(hinweis)
+	var gruppe := ButtonGroup.new()
+	for spec in PLAN_TOOLS:
+		var b := Button.new()
+		b.text = spec[1]
+		b.toggle_mode = true
+		b.button_group = gruppe
+		b.focus_mode = Control.FOCUS_NONE
+		b.button_pressed = spec[0] == _plan_tool
+		var tid: String = spec[0]
+		b.pressed.connect(func(): _plan_tool = tid)
+		_plan_tools.add_child(b)
+	var reset := Button.new()
+	reset.text = "↩ Karte zurücksetzen"
+	reset.focus_mode = Control.FOCUS_NONE
+	reset.pressed.connect(func():
+		_welt.zuruecksetzen()
+		_show_toast("Karte zurückgesetzt."))
+	_plan_tools.add_child(reset)
+	_plan_box.add_child(_plan_tools)
+	_area.add_child(_plan_box)
+
+func _set_plan_mode(an: bool) -> void:
+	_plan_mode = an
+	_plan_tools.visible = an
+	_plan_painting = false
+	if an:
+		_close()
+	else:
+		_welt.markiere(Vector2i(-9999, -9999))
+		_welt.speichern()
+	# Gebaeude-Klickflaechen sperren, solange geplant wird
+	for k in _buttons:
+		_buttons[k].mouse_filter = Control.MOUSE_FILTER_IGNORE if an else Control.MOUSE_FILTER_STOP
+
+func _plan_tile_at_mouse() -> Vector2i:
+	var mp: Vector2 = get_viewport().get_mouse_position()
+	return _welt.kachel_bei((mp - _offset) / _scale)
+
+func _tile_belegt(k: Vector2i) -> bool:
+	for o in objs:
+		var a: Vector2i = o["kachel"]
+		var g: int = int(o["groesse"])
+		if k.x >= a.x and k.y >= a.y and k.x < a.x + g and k.y < a.y + g:
+			return true
+	return false
+
+func _plan_paint(k: Vector2i) -> void:
+	if k == _plan_last:
+		return
+	_plan_last = k
+	if _tile_belegt(k):
+		_show_toast("Hier steht ein Gebäude oder Bauplatz.")
+		return
+	_welt.male(k, _plan_tool)
+
+func _plan_input(event: InputEvent) -> bool:
+	# true = Ereignis wurde vom Planungsmodus verarbeitet
+	var mp: Vector2 = get_viewport().get_mouse_position()
+	if _plan_box != null and _plan_box.get_global_rect().has_point(mp):
+		return false
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_plan_painting = mb.pressed
+			if mb.pressed:
+				_plan_last = Vector2i(-9999, -9999)
+				_plan_paint(_plan_tile_at_mouse())
+			else:
+				_welt.speichern()
+			return true
+		if mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
+			_dragging = mb.pressed
+			_drag_moved = 99.0
+			return true
+	elif event is InputEventMouseMotion:
+		var k := _plan_tile_at_mouse()
+		_welt.markiere(k)
+		if _plan_painting:
+			_plan_paint(k)
+			return true
+	return false
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		var m := DisplayServer.window_get_mode()
@@ -1118,6 +1243,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if _popup != null and _popup.visible and _popup.get_global_rect().has_point(get_viewport().get_mouse_position()):
 		return
+	if _plan_mode and _plan_input(event):
+		if event is InputEventMouseButton:
+			return
+		if not (event is InputEventMouseMotion and _dragging):
+			return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -3051,5 +3181,8 @@ func _advance_construction() -> String:
 func _on_co2_changed(new_co2: float) -> void:
 	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
 	_rauch_staerke = k
+	_welt.setze_luft(k)
+	if _haze != null:
+		_haze.color.a = 0.15 * k
 	for s in _welt.rauch_nodes:
 		s.intensity = k * float(s.get_meta("faktor", 1.0))

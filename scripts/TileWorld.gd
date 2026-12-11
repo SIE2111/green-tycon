@@ -55,6 +55,14 @@ var strassen: Dictionary = {}  # Vector2i -> true
 var rauch_nodes: Array = []
 
 var _texturen: Dictionary = {}
+var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
+var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
+var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
+var _dunst_stufe: int = -1
+var _marker: Polygon2D
+const KARTE_SPEICHER := "user://karte.save"
+const PLAN_MIN := -RAND - 2
+const PLAN_MAX := N + RAND + 1
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var _knoten: Dictionary = {}   # id -> Node2D
 var _smoke_scene: PackedScene = null
@@ -68,15 +76,26 @@ func _init() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	size = welt_groesse()
 	_lege_karte_an()
+	laden()
+	_marker = Polygon2D.new()
+	_marker.color = Color(1, 1, 0.3, 0.45)
+	_marker.z_index = 30
+	_marker.visible = false
+	add_child(_marker)
 	for art in BODEN_FARBE.keys():
 		var pfad: String = BODEN_PFAD % art
 		if ResourceLoader.exists(pfad):
 			_texturen[art] = load(pfad)
 	if ResourceLoader.exists(SMOKE_SCENE):
 		_smoke_scene = load(SMOKE_SCENE)
+	_baum_mat = ShaderMaterial.new()
+	var bsh := Shader.new()
+	bsh.code = STUFEN_SHADER
+	_baum_mat.shader = bsh
 	_ebene = Node2D.new()
 	_ebene.y_sort_enabled = true
 	add_child(_ebene)
+	_baue_dunst()
 	for l in LANDSCHAFT:
 		_zeige_landschaft(l[0], l[1], l[2])
 
@@ -100,6 +119,73 @@ func _lege_karte_an() -> void:
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse
 	for x in range(14, N + RAND):
 		strassen[Vector2i(x, 13)] = true
+
+# Welt-Pixel -> Kachel (Umkehrung von iso)
+func kachel_bei(p: Vector2) -> Vector2i:
+	var n := float(N + 2 * RAND)
+	var a := (p.x - n * KACHEL_B / 2.0) / (KACHEL_B / 2.0)
+	var b := p.y / (KACHEL_H / 2.0) - 2.0 * RAND
+	return Vector2i(floori((a + b) / 2.0), floori((b - a) / 2.0))
+
+func kachel_gueltig(k: Vector2i) -> bool:
+	return k.x >= PLAN_MIN and k.y >= PLAN_MIN and k.x <= PLAN_MAX and k.y <= PLAN_MAX
+
+# Gelbe Markierung auf einer Kachel (Planungsmodus); Vector2i(-999, -999) = aus
+func markiere(k: Vector2i) -> void:
+	if _marker == null:
+		return
+	_marker.visible = kachel_gueltig(k)
+	if _marker.visible:
+		_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2.ONE)
+
+# Werkzeug anwenden: strasse, strasse_weg, gras, wasser, feld, sand. Gibt true zurueck, wenn sich etwas aendert.
+func male(k: Vector2i, werkzeug: String) -> bool:
+	if not kachel_gueltig(k):
+		return false
+	var geaendert := false
+	match werkzeug:
+		"strasse":
+			if not strassen.has(k):
+				strassen[k] = true
+				geaendert = true
+		"strasse_weg":
+			geaendert = strassen.erase(k)
+		"gras":
+			geaendert = boden.erase(k)
+		_:
+			if boden.get(k, "gras") != werkzeug:
+				boden[k] = werkzeug
+				geaendert = true
+	if geaendert:
+		queue_redraw()
+	return geaendert
+
+func speichern() -> void:
+	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
+	if f != null:
+		f.store_var({"v": 1, "boden": boden, "strassen": strassen})
+		f.close()
+
+func laden() -> void:
+	if not FileAccess.file_exists(KARTE_SPEICHER):
+		return
+	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.READ)
+	if f == null:
+		return
+	var d = f.get_var()
+	f.close()
+	if d is Dictionary and int(d.get("v", 0)) == 1 and d.get("boden") is Dictionary and d.get("strassen") is Dictionary:
+		boden = d["boden"]
+		strassen = d["strassen"]
+
+# Zurueck auf die Standard-Karte
+func zuruecksetzen() -> void:
+	if FileAccess.file_exists(KARTE_SPEICHER):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(KARTE_SPEICHER))
+	boden.clear()
+	strassen.clear()
+	_lege_karte_an()
+	queue_redraw()
 
 # Kachel-Koordinate -> Welt-Pixel
 func iso(k: Vector2) -> Vector2:
@@ -296,6 +382,8 @@ func _stufen_zusaetze(knoten: Node2D, groesse: int, stufe: int) -> void:
 	for pl in plaetze:
 		var pos := Vector2(pl[1].x * g * KACHEL_B / 2.0, -pl[1].y * g * KACHEL_H)
 		var d := _deko(pl[0], minf(g, 2.0))
+		if String(pl[0]).begins_with("baum"):
+			_als_baum(d)
 		d.position = pos
 		knoten.add_child(d)
 
@@ -335,6 +423,65 @@ func _deko(id: String, g: float) -> Node2D:
 			n.add_child(p)
 	return n
 
+# Smog in der Luft: grosse weiche graue Wolken, die langsam ueber die Stadt ziehen
+func _baue_dunst() -> void:
+	_dunst = CPUParticles2D.new()
+	var weich := Gradient.new()
+	weich.offsets = PackedFloat32Array([0.0, 1.0])
+	weich.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = weich
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	_dunst.texture = tex
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	ramp.colors = PackedColorArray([Color(0.58, 0.56, 0.5, 0.0), Color(0.58, 0.56, 0.5, 0.2), Color(0.58, 0.56, 0.5, 0.2), Color(0.58, 0.56, 0.5, 0.0)])
+	_dunst.color_ramp = ramp
+	var w := welt_groesse()
+	_dunst.position = w / 2.0
+	_dunst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_dunst.emission_rect_extents = w / 2.0
+	_dunst.local_coords = false
+	_dunst.lifetime = 16.0
+	_dunst.preprocess = 16.0
+	_dunst.direction = Vector2(1, -0.15)
+	_dunst.spread = 25.0
+	_dunst.initial_velocity_min = 8.0
+	_dunst.initial_velocity_max = 20.0
+	_dunst.gravity = Vector2.ZERO
+	_dunst.scale_amount_min = 7.0
+	_dunst.scale_amount_max = 12.0
+	_dunst.z_index = 20
+	_dunst.emitting = false
+	add_child(_dunst)
+
+# Luftverschmutzung setzen: 0 = sauber, 1 = voller Smog (CO2 / 500)
+func setze_luft(k: float) -> void:
+	luft = clampf(k, 0.0, 1.0)
+	# Baeume: bei Smog grau und matt statt gruen
+	_baum_mat.set_shader_parameter("saettigung", lerpf(1.0, 0.1, luft))
+	_baum_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.78, luft))
+	_baum_mat.set_shader_parameter("toenung", Vector3(1.0, 1.0, 1.0).lerp(Vector3(1.0, 0.97, 0.88), luft))
+	# Boden: gelblich-grauer Schleier
+	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft)
+	# Dunstwolken: nur neu starten, wenn sich die Stufe aendert
+	var stufe := int(round(luft * 10.0))
+	if stufe != _dunst_stufe:
+		_dunst_stufe = stufe
+		_dunst.emitting = stufe > 0
+		_dunst.amount = maxi(1, stufe * 5)
+
+# Baum-Material auf einen Knoten und alle Kinder anwenden
+func _als_baum(n: Node) -> void:
+	if n is CanvasItem and not (n is Label):
+		(n as CanvasItem).material = _baum_mat
+	for c in n.get_children():
+		_als_baum(c)
+
 func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> void:
 	var pfad: String = LANDSCHAFT_PFAD % id
 	var knoten: Node2D
@@ -343,6 +490,8 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> void:
 	else:
 		knoten = _natur(id, groesse)
 	knoten.position = unten(kachel, groesse)
+	if id.begins_with("baum") or id == "wald":
+		_als_baum(knoten)
 	_ebene.add_child(knoten)
 
 const KLOTZ_FARBE := {
