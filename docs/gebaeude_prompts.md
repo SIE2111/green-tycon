@@ -1,0 +1,153 @@
+# Gebäude-Bilder für Gemini (Green Tycoon)
+
+Vorlage ist das Bild „Biomasse-Heizwerk“ (gezeichnet, isometrisch, eigenes Grundstück mit Zaun).
+Jedes Gebäude steht auf einem Grundstück aus Kacheln: 1×1, 2×2, 3×3 oder 4×4.
+
+## So gehst du vor
+1. Den **Grund-Prompt** kopieren.
+2. `[GRÖSSE]` und `[BESCHREIBUNG]` durch die Zeile aus der Liste unten ersetzen.
+3. Bild speichern unter `assets/gebaeude_roh/<id>_<stufe>.png` (die `id` steht in der Liste, z. B. `recycling_1.png`).
+4. Tipp: Das Biomasse-Bild jedes Mal als Stil-Vorlage mit hochladen. Dann bleiben alle Bilder einheitlich.
+
+## Grund-Prompt (immer gleich lassen)
+
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of [GRÖSSE] isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: [BESCHREIBUNG]
+```
+
+## Ausbaustufen (jedes Gebäude 4 Bilder)
+Dateinamen: `<id>_1.png` bis `<id>_4.png`, abgelegt in `assets/gebaeude_roh/`.
+Danach `python tools/gebaeude_freistellen.py` ausführen (oder Claude Bescheid sagen), das legt die fertigen Bilder in `assets/gebaeude/` ab.
+
+1. **Stufe 1** mit dem Grund-Prompt erzeugen.
+2. Für **Stufe 2, 3 und 4**: das Bild der vorherigen Stufe bei Gemini hochladen und diesen Prompt schicken
+   (so bleiben Kamera, Grundstück und Gebäudeform gleich):
+
+```
+Use the uploaded image as the base. Keep exactly the same camera angle, the same square
+plot, the same size and the same drawing style, plain pure white background.
+Only change the building to upgrade level [STUFE]:
+[STUFENTEXT]
+```
+
+| Stufe | Name im Spiel | STUFENTEXT |
+|---|---|---|
+| 1 | Alt | (Grund-Prompt, Beschreibung aus der Liste) |
+| 2 | Verbessert | repaired and cleaned, new windows, first solar panels on part of the roof, a filter unit on the chimney, tidier yard, a few more plants |
+| 3 | Modern | fully renovated, modern facade with brick kept, full solar roof, modern machines, green areas and young trees, electric truck instead of the old one, only thin white steam |
+| 4 | Zukunft | futuristic eco version: green roof with plants, glass and wood additions, solar everywhere, many trees and flowers, electric vehicles, no smoke at all, very clean and friendly |
+
+Größen: `1x1` = klein (Kiosk, Station), `2x2` = normal (wie Biomasse-Bild), `3x3` = groß (Kraftwerk), `4x4` = sehr groß (Park, Werk).
+
+---
+
+## A. Bestehende Wahrzeichen von Smogville
+Jeweils **zwei Versionen**: `_1980` (grau, verrußt, Smog) und `_2040` (sauber, begrünt, Solardach).
+Für die 1980-Version am Ende ergänzen: `dirty, grey soot, smoggy, 1980s industrial town`.
+Für die 2040-Version: `clean, renovated, green roofs, solar panels, trees, bright and friendly`.
+
+| id | Größe | Beschreibung |
+|---|---|---|
+| dom | 3x3 | large gothic cathedral with two pointed towers, dark slate roof, stained glass windows, small square in front |
+| rathaus | 2x2 | old brick town hall with a clock tower, slate roof, wide stairs at the entrance |
+| brunnen | 1x1 | round stone fountain on a cobblestone square with benches and street lamps |
+| alte_fabrik | 3x3 | old red-brick factory hall with two tall brick chimneys, sawtooth roof, rails and crates in the yard |
+| kohlekraftwerk | 4x4 | coal power plant with two big cooling towers, a tall smokestack, coal heaps and a conveyor belt |
+| altstadt | 2x2 | group of narrow old town houses with steep roofs and small chimneys around a little alley |
+| universitaet | 3x3 | historic university building around a courtyard, central tower with a small spire, trees in the yard |
+| tycoon_buero | 2x2 | pompous dark office villa of a coal baron, black iron fence, golden details, expensive black car in front |
+
+---
+
+## B. Neubauten (aus dem Spiel, sortiert nach Jahr)
+
+| id | Größe | Beschreibung |
+|---|---|---|
+| recycling | 2x2 | recycling yard with colored containers, a small office hut and a sorting roof |
+| altglas | 1x1 | small glass collection point with green, white and brown bottle containers |
+| kompost | 2x2 | composting site with long brown compost rows, a small shed and a wheel loader |
+| abgaspruef | 1x1 | small car emission test station with one garage bay and a sign pole |
+| entschwefelung | 2x2 | flue gas desulfurization unit: tall scrubber tower with pipes next to a chimney |
+| staubfilter | 2x2 | industrial dust filter plant with large filter boxes, ducts and a short clean chimney |
+| klaeranlage | 3x3 | sewage treatment plant with round clarifier basins, walkways and a small control building |
+| fernwaerme | 2x2 | district heating station with insulated pipes, pumps and a brick pump house |
+| parkride | 3x3 | park-and-ride train stop with a platform roof, parked cars and bike racks |
+| radweg | 2x2 | crossing of red bike lanes with a small bike bridge, trees and a bike service station |
+| solarthermie | 2x2 | small houses with solar thermal collectors (tubes) on the roofs |
+| kleinwasser | 2x2 | small hydro power station at a river weir with a stone turbine house |
+| bhkw | 2x2 | combined heat and power plant: compact brick building with a short steel chimney and pipes |
+| muelltrennung | 3x3 | waste sorting hall with conveyor belts, colored bins and a truck at the gate |
+| mhkw | 3x3 | waste-to-energy plant with a big hall, a slim tall chimney and a garbage truck ramp |
+| gruendach | 2x2 | small housing estate with green grass roofs and gardens |
+| wind | 3x3 | three white wind turbines (1990s style) on a green meadow with a gravel path |
+| altlasten | 3x3 | soil cleanup site with excavators, white tents and piles of earth, warning fences |
+| daemmung | 2x2 | old brick house wrapped in scaffolding getting new insulation, workers' materials |
+| biomasse | 2x2 | biomass heating plant (siehe Vorlagebild): brick hall, silo, conveyor to wood chip shed |
+| sbahn | 3x3 | commuter rail station with red train, platform roof and overhead wires |
+| auwald | 3x3 | restored riverside floodplain forest with ponds, reeds, ducks and a wooden walkway |
+| gaskombi | 3x3 | modern gas combined-cycle power plant, grey hall, two slim chimneys, transformer yard |
+| solardach | 2x2 | row of town houses with dark blue solar panels on every roof |
+| biogas | 2x2 | biogas plant with two green domed fermenter tanks, a corn silage heap and pipes |
+| pellet | 2x2 | wood pellet heating plant with a tall silo, a small hall and a pellet truck |
+| erdwaerme | 2x2 | geothermal heating station: small drilling tower next to a low technical building |
+| offshore | 3x3 | offshore wind turbines in the sea on yellow foundations, water fills the plot |
+| passivhaus | 3x3 | modern passive house estate, compact white houses with big windows and wooden facades |
+| emissionsamt | 1x1 | small modern office building with a screen showing a falling CO2 chart |
+| biodiesel | 1x1 | small filling station with green pumps and a yellow rapeseed field behind |
+| solarthermiegross | 3x3 | large field of solar thermal collectors with a round heat storage tank |
+| niedrigschule | 3x3 | low-energy school building with a green roof, schoolyard and solar panels |
+| solar | 4x4 | large solar park with many rows of solar panels on a green meadow, sheep grazing |
+| carsharing | 1x1 | car sharing station with three small colorful cars and a charging sign |
+| urbangarden | 2x2 | urban garden with raised beds, a greenhouse, tool shed and sunflowers |
+| buergersolar | 2x2 | neighborhood houses with solar roofs and a small community info board |
+| smartgrid | 2x2 | modern quarter control station with antennas, a battery container and cables |
+| pumpspeicher | 4x4 | pumped storage power plant: upper lake on a hill, pipeline down to a turbine house |
+| waermepumpe | 3x3 | modern housing estate with heat pump units beside every house |
+| bikesharing | 1x1 | bike sharing station with a row of identical green rental bikes |
+| ledstrasse | 1x1 | street corner with modern LED street lamps and a small control box |
+| klimazentrale | 2x2 | modern climate office with glass facade, green roof and a big wall screen |
+| speicher | 2x2 | battery storage park: rows of white battery containers and a transformer |
+| biomethan | 2x2 | biomethane upgrading plant with tall gas columns, domed tanks and pipes |
+| fassadengruen | 2x2 | city building completely covered in green climbing plants and balcony gardens |
+| ladepark | 2x2 | electric car charging park with canopy roof, solar panels and many chargers |
+| repowering | 3x3 | two giant modern wind turbines replacing old small ones (stumps visible) |
+| wasserstoff | 3x3 | hydrogen plant with electrolyzer halls, white spherical tanks and pipelines |
+| h2tankstelle | 1x1 | hydrogen filling station with blue H2 sign and a modern canopy |
+| grosswp | 3x3 | large heat pump plant at a river with big pipes and a modern technical hall |
+| stadtwald | 4x4 | young city forest with mixed trees, paths, benches and a small lookout tower |
+| tinyforest | 1x1 | tiny dense mini forest patch with a wooden fence and an info sign |
+| waermespeicher | 2x2 | huge round insulated heat storage tower with a small pump house |
+| agripv | 4x4 | farm field with raised solar panels on stilts, crops growing underneath |
+| batterierecycling | 3x3 | modern battery recycling factory, clean white halls, sorting area, trucks |
+| carport | 3x3 | large parking lot fully covered with solar carport roofs |
+| kreislauf | 3x3 | circular economy factory with green roof, recycling loop symbol made of pipes |
+| h2stahl | 4x4 | modern green steel works with hydrogen tanks, blast furnace without smoke |
+| moor | 3x3 | restored wet moor with water pools, cotton grass, birch trees and a boardwalk |
+| co2filter | 2x2 | direct air capture plant: wall of large fans in a modern frame |
+| algen | 2x2 | modern building with green glowing algae bioreactor panels on the facade |
+| geothermie | 3x3 | geothermal power plant with steam rising from cooling units, drill tower |
+| co2speicher | 2x2 | CO2 storage site: injection well head, pipes going into the ground, control hut |
+| vertfarm | 2x2 | tall glass vertical farm tower with green plants on every floor |
+| supratrasse | 2x2 | futuristic superconducting power line: silver tube on pylons crossing a field |
+| fusion | 4x4 | futuristic fusion power plant with a round dome reactor, glowing blue, clean campus |
+| entsalzung | 3x3 | solar seawater desalination plant at the coast with solar mirrors and white tanks |
+| oepnv | 3x3 | autonomous public transport hub with small self-driving shuttles and glass roof |
+| smartcity | 2x2 | futuristic city control center with glass dome, antennas and green terraces |
+| raumsolar | 4x4 | space solar receiving station: big field of antennas pointing to the sky |
+| energieinsel | 3x3 | community energy island in a lake with small wind turbine, solar and a jetty |
+
+---
+
+## Hinweise
+- Weißer Hintergrund ist Absicht: Den mache ich beim Einbau automatisch durchsichtig.
+- Wenn ein Bild „zu dunkel“ oder „zu bunt“ wird: am Ende ergänzen `same colors and brightness as the reference image`.
+- Rauch kommt nicht ins Bild hinein (den macht das Spiel selbst). Falls Gemini trotzdem Rauch malt: `no smoke` ergänzen.

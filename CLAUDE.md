@@ -20,7 +20,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Im Client nur den Publishable Key (sb_publishable_...) verwenden. Nie service_role-Key oder DB-Passwort.
 
 ## Architektur-Regeln
-- KEIN Grid-/TileMap-System, keine Isometrie, keine Leitungs-Layer. Gebäude werden per Mausklick platziert (BuildingPlacer.gd). Grundstücke = einfache Dictionary-Liste (plot_old_quarry, plot_coal_yard, plot_empty_field).
+- Gebäude-Stil (Entscheidung 11.12.2026): isometrische, gezeichnete Gebäudebilder auf Kachel-Grundstücken (1x1, 2x2, 3x3, 4x4), je 4 Ausbaustufen (`assets/gebaeude/<id>_<stufe>.png`). Bilder erzeugt der Nutzer mit Gemini nach `docs/gebaeude_prompts.md`; Rohbilder in `assets/gebaeude_roh/`, freistellen mit `python tools/gebaeude_freistellen.py`. Vorbild: `scenes/GebaeudeTest.tscn`.
+- Trotzdem einfach halten: KEIN TileMap-Node, keine Leitungs-Layer, kein freies Raster-Bausystem. Der Boden wird nur gezeichnet; Bauplätze sind eine feste Dictionary-Liste (Kachel-Position, Größe, Stufe). Gebäude werden per Mausklick gewählt/gebaut (BuildingPlacer.gd).
 - Spiellogik in 12 Manager-Skripten als Autoloads.
 - Kindgerecht halten: einfach, keine komplexen Systeme.
 
