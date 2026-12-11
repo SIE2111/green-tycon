@@ -33,6 +33,7 @@ const BODEN_FARBE := {
 const SCHORNSTEINE := {
 	"alte_fabrik": [Vector2(0.168, 0.17), Vector2(0.42, 0.06)],
 	"biomasse": [Vector2(0.53, 0.055)],
+	"kohlekraftwerk": [Vector2(0.753, 0.07), Vector2(0.345, 0.235), Vector2(0.497, 0.16)],
 }
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
