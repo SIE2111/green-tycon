@@ -18,7 +18,9 @@ const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
-const TEXTUR_GROESSE := {"strasse": 4.0}
+const TEXTUR_GROESSE := {"strasse": 4.0, "platz": 6.0}
+# Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
+const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
@@ -30,6 +32,7 @@ const BODEN_FARBE := {
 	"strasse": Color(0.52, 0.50, 0.48),
 	"erde": Color(0.55, 0.45, 0.33),
 	"bordstein": Color(0.36, 0.34, 0.32),
+	"platz": Color(0.64, 0.60, 0.54),
 }
 
 # Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
@@ -44,7 +47,7 @@ const LANDSCHAFT := [
 	["wald", Vector2i(-3, 1), 2], ["wald", Vector2i(-3, 8), 2], ["wald", Vector2i(-2, 4), 2],
 	["baum_laub", Vector2i(0, 4), 1], ["baum_nadel", Vector2i(0, 10), 1], ["baum_laub", Vector2i(5, 4), 1],
 	["baum_laub", Vector2i(3, 4), 1], ["baum_nadel", Vector2i(0, 15), 1], ["baum_laub", Vector2i(12, -3), 1],
-	["brunnen", Vector2i(5, 10), 1],
+	["brunnen", Vector2i(3, 10), 2],
 	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus", Vector2i(19, 21), 1], ["dorf_haus", Vector2i(20, 19), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
@@ -117,8 +120,16 @@ func _lege_karte_an() -> void:
 		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
 	for x in range(-RAND, 12):
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse
+	_platz_stempel()
 	for x in range(14, N + RAND):
 		strassen[Vector2i(x, 13)] = true
+
+# Gepflasterter Platz vor Dom und Rathaus (ersetzt dort ein Stueck der Altstadt-Strasse)
+func _platz_stempel() -> void:
+	for x in range(0, 7):
+		for y in range(10, 12):
+			boden[Vector2i(x, y)] = "platz"
+		strassen.erase(Vector2i(x, 11))
 
 # Welt-Pixel -> Kachel (Umkehrung von iso)
 func kachel_bei(p: Vector2) -> Vector2i:
@@ -163,7 +174,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "boden": boden, "strassen": strassen})
+		f.store_var({"v": 1, "stempel": 1, "boden": boden, "strassen": strassen})
 		f.close()
 
 func laden() -> void:
@@ -177,6 +188,8 @@ func laden() -> void:
 	if d is Dictionary and int(d.get("v", 0)) == 1 and d.get("boden") is Dictionary and d.get("strassen") is Dictionary:
 		boden = d["boden"]
 		strassen = d["strassen"]
+		if int(d.get("stempel", 0)) < 1:
+			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
 
 # Zurueck auf die Standard-Karte
 func zuruecksetzen() -> void:
@@ -208,7 +221,7 @@ func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 
 func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var punkte := _flaeche(a, b)
-	var tex: Texture2D = _texturen.get(art)
+	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
 	if tex == null:
 		draw_colored_polygon(punkte, BODEN_FARBE[art] * Color(hell, hell, hell))
 		return

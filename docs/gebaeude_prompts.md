@@ -65,7 +65,7 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 |---|---|---|
 | dom | 3x3 | large gothic cathedral with two pointed towers, dark slate roof, stained glass windows, small square in front |
 | rathaus | 2x2 | old brick town hall with a clock tower, slate roof, wide stairs at the entrance |
-| brunnen | 1x1 | round stone fountain on a cobblestone square with benches and street lamps |
+| brunnen_alt | 1x1 | round stone fountain on a cobblestone square with benches and street lamps |
 | alte_fabrik | 3x3 | old red-brick factory hall with two tall brick chimneys, sawtooth roof, rails and crates in the yard |
 | kohlekraftwerk | 4x4 | coal power plant with two big cooling towers, a tall smokestack, coal heaps and a conveyor belt |
 | wohnblock_west | 3x3 | block of old brick tenement houses with steep roofs, shops on the ground floor, laundry on balconies |
@@ -189,6 +189,7 @@ Speichern als `assets/landschaft_roh/<id>.png`.
 
 | id | Größe | Beschreibung |
 |---|---|---|
+| brunnen | 2x2 | town square with a big old stone fountain with a basin and a figure on top, cobblestone paving, four benches, two old street lamps, flower pots, a few pigeons, no fence (plot has no border, light cobblestone fills the whole diamond) |
 | baum_laub | 1x1 | single large deciduous tree (oak), round green crown |
 | baum_nadel | 1x1 | single tall dark green fir tree |
 | wald | 2x2 | dense group of mixed trees, small forest patch |
