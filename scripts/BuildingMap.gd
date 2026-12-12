@@ -22,6 +22,28 @@ const BILD := {
 const BEWOHNER_ANTEIL := {"altstadt_w": 28.0, "altstadt_r": 24.0, "wohnblock_nord": 20.0, "wohnblock_sued": 18.0}
 const SIEDLUNG_ANTEIL := 10.0
 
+# Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
+const ARBEIT_ID := {"fabrik": 400, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
+const ARBEIT_TYP := {"recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18}
+const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Rentner, Studenten ausgenommen)
+
+func _arbeitsplaetze(o: Dictionary) -> int:
+	var oid: String = String(o["id"])
+	if ARBEIT_ID.has(oid):
+		return int(ARBEIT_ID[oid])
+	var t: String = String(o["type"])
+	if ARBEIT_TYP.has(t):
+		return int(ARBEIT_TYP[t])
+	if NEW_BUILDINGS.has(t):
+		return maxi(5, int(round(float(NEW_BUILDINGS[t][1]) / 600.0)))
+	return 0
+
+func _arbeit_summe() -> int:
+	var n := 0
+	for o in objs:
+		n += _arbeitsplaetze(o)
+	return n
+
 func _bewohner(oid: String) -> int:
 	return int(round(population * float(BEWOHNER_ANTEIL.get(oid, 0.0)) / 100.0))
 const YEAR_SECONDS := 1440.0   # 1 Spieljahr = 24 Minuten, 1 Dekade = 4 Stunden
@@ -2630,6 +2652,10 @@ func _detail_cards(kind: String) -> void:
 			var siedl: int = int(round(population * SIEDLUNG_ANTEIL / 100.0))
 			wohn_text += "%d Einfamilienhäuser am Rand: %d (je ca. %d)" % [haeuser, siedl, int(round(float(siedl) / float(haeuser)))]
 			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
+			var jobs: int = _arbeit_summe()
+			var kann: int = int(round(population * ERWERB_ANTEIL))
+			var ohne: int = maxi(0, kann - jobs)
+			_hand_cards.add_child(_card("👷", "Arbeit", "%d Stellen" % jobs, "%d Einwohner können arbeiten. Ohne Arbeit: %d. Neue Anlagen schaffen neue Stellen." % [kann, ohne], true, Callable()))
 			var mult: float = population / START_POP
 			for o in objs:
 				if o["owner"] == "player" and INCOME.has(o["type"]):
@@ -3663,6 +3689,9 @@ func _show_popup(message: String) -> void:
 	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [TYPE_NAMES.get(o["type"], "?"), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
 	if dash != null:
 		txt += "\nKapital: %s EUR   |   Einwohner: %d" % [str(int(round(dash.player_capital))), int(population)]
+	var ap: int = _arbeitsplaetze(o)
+	if ap > 0:
+		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
 	if BEWOHNER_ANTEIL.has(String(o["id"])):
 		txt += "\n👥 Hier wohnen etwa %d Menschen." % _bewohner(String(o["id"]))
 	elif String(o["id"]) == "altstadt_l":
