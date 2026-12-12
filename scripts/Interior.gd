@@ -814,7 +814,7 @@ func _ground_y() -> float:
 # egal wie gross die Buehne ist)
 const FUSS_ANTEIL := 0.76
 func _fuss_y() -> float:
-	return _stage_area.size.y + 34.0
+	return _stage_area.size.y + 124.0
 
 func _npc_y() -> float:
 	if _bid == "altstadt_l":

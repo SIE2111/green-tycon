@@ -432,14 +432,17 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	_knoten[oid] = knoten
 	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird.
 	# Je hoeher die Stufe, desto weniger Rauch (Faktor wird mit dem CO2-Wert verrechnet).
-	var faktor: float = [1.0, 1.0, 0.6, 0.3, 0.0][clampi(stufe, 0, 4)]
+	# Stufe 1: viel schwarzer Russ. Stufe 2 und 3: weniger und heller. Stufe 4: gar kein Rauch.
+	var faktor: float = [1.0, 1.0, 0.6, 0.25, 0.0][clampi(stufe, 0, 4)]
+	var rauch_hell: float = [0.0, 0.0, 0.4, 0.75, 1.0][clampi(stufe, 0, 4)]
 	var liste: Array = []
 	if rauch > 0.0 and faktor > 0.0 and _smoke_scene != null:
 		for p in schornsteine:
 			var s = _smoke_scene.instantiate()
 			s.position = knoten.position + p
-			s.scale = Vector2(1.6, 1.6)
-			s.max_particles = 10
+			s.scale = Vector2(2.3, 2.3)
+			s.max_particles = 16
+			s.helligkeit = rauch_hell
 			s.set_meta("faktor", faktor)
 			_ebene.add_child(s)
 			s.intensity = rauch * faktor
@@ -463,10 +466,10 @@ void fragment() {
 """
 const STUFEN_WERTE := [
 	[1.0, 1.0, Vector3(1.0, 1.0, 1.0)],
-	[0.85, 0.96, Vector3(1.0, 1.0, 1.0)],    # Stufe 1: alt
-	[1.0, 1.02, Vector3(1.0, 1.01, 1.0)],    # Stufe 2: verbessert
-	[1.12, 1.06, Vector3(0.99, 1.03, 0.99)], # Stufe 3: modern
-	[1.22, 1.1, Vector3(0.98, 1.05, 0.98)],  # Stufe 4: Zukunft
+	[0.8, 0.92, Vector3(1.0, 1.0, 1.0)],     # Stufe 1: alt, grau und dunkel
+	[0.95, 1.0, Vector3(1.0, 1.01, 1.0)],    # Stufe 2: verbessert
+	[1.1, 1.1, Vector3(0.99, 1.03, 0.99)],   # Stufe 3: modern, heller
+	[1.2, 1.2, Vector3(0.98, 1.05, 0.98)],   # Stufe 4: Zukunft, hell und frisch
 ]
 var _materialien: Dictionary = {}
 

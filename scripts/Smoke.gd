@@ -3,6 +3,13 @@ extends CPUParticles2D
 
 @export var max_particles: int = 16
 
+# Farbe: 0.0 = schwarzer, russiger Rauch (Stufe 1), 1.0 = heller, weisser Dampf (hohe Stufe)
+@export_range(0.0, 1.0) var helligkeit: float = 0.0:
+	set(value):
+		helligkeit = clampf(value, 0.0, 1.0)
+		if is_node_ready():
+			_setze_farbe()
+
 @export_range(0.0, 1.0) var intensity: float = 1.0:
 	set(value):
 		intensity = clampf(value, 0.0, 1.0)
@@ -30,8 +37,8 @@ func _setup_look() -> void:
 	# Rauch wird nach oben hin heller und durchsichtig
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 1.0])
-	fade.colors = PackedColorArray([Color(0.22, 0.22, 0.22, 0.85), Color(0.55, 0.55, 0.55, 0.0)])
 	color_ramp = fade
+	_setze_farbe()
 
 	# Rauch wird beim Aufsteigen groesser
 	var grow := Curve.new()
@@ -48,9 +55,17 @@ func _setup_look() -> void:
 	initial_velocity_min = 18.0
 	initial_velocity_max = 30.0
 	gravity = Vector2(8, 0) # leichter Wind nach rechts
-	scale_amount_min = 0.5
-	scale_amount_max = 0.8
+	scale_amount_min = 1.2
+	scale_amount_max = 1.9
 
 func _apply_intensity() -> void:
 	amount = maxi(1, int(round(max_particles * intensity)))
 	emitting = intensity > 0.02
+
+func _setze_farbe() -> void:
+	var g: Gradient = color_ramp
+	if g == null:
+		return
+	var unten: float = lerpf(0.04, 0.8, helligkeit)   # am Schornstein
+	var oben: float = lerpf(0.25, 0.95, helligkeit)   # oben, durchsichtig
+	g.colors = PackedColorArray([Color(unten, unten, unten, lerpf(0.95, 0.7, helligkeit)), Color(oben, oben, oben, 0.0)])
