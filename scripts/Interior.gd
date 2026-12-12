@@ -374,6 +374,18 @@ const ROOMS := {
 			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
 		],
 	},
+	"forschungshalle": {
+		"title": "Forschungshalle – Windkanal", "im_bild": true,
+		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
+		"props": "🌬️  🔬  💻  ✈️",
+		"npc": "Dr. Luft", "icon": "👩‍🔬", "color": Color(0.8, 0.9, 1.0),
+		"greeting": "Willkommen im Windkanal, Max! Hier testen wir, wie der Wind um Flügel und Windräder strömt, bevor etwas gebaut wird.",
+		"options": [
+			{"label": "Wozu ist ein Windkanal gut?", "reply": "Ein starker Ventilator bläst Luft über das Modell. Rauch macht die Strömung sichtbar. So bauen wir Flügel, die viel Strom machen und leise sind."},
+			{"label": "Wie bekomme ich Mitarbeiter?", "reply": "Im Bauen-Reiter schaltest du eine Stellenanzeige. Nach etwa anderthalb Monaten meldet sich jemand. Wer einen Uni-Kurs gemacht hat, findet sofort Leute."},
+			{"label": "Wie hilft das dem CO2?", "reply": "Bessere Windräder bringen mehr saubere Energie. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
+		],
+	},
 	"wind": {
 		"title": "Windrad – Steuerraum", "im_bild": true,
 		"wall": Color(0.55, 0.65, 0.75), "floor": Color(0.35, 0.35, 0.38),

@@ -141,7 +141,10 @@ def main() -> None:
     dateien = [p for p in SRC.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
     if not dateien:
         print("Keine Bilder in assets/dreier_roh/")
+    nur = sys.argv[1:]   # optional: nur diese Ids bearbeiten, z. B. python tools/dreierbild_teilen.py wind
     for p in dateien:
+        if nur and p.stem not in nur:
+            continue
         teile(p)
     for f in TMP.glob("*.png"):
         f.unlink()

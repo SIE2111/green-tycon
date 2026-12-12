@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcdh20yfp7rpe"
-path="res://.godot/imported/t0.png-3669ed54a24594b091ffc87794965d54.ctex"
+uid="uid://cty1h6oa7jo6i"
+path="res://.godot/imported/forschungshalle.jpeg-f2fcba32a6a3a2e44bb3950b0713c2b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/dreier_roh/_tmp/t0.png"
-dest_files=["res://.godot/imported/t0.png-3669ed54a24594b091ffc87794965d54.ctex"]
+source_file="res://assets/dreier_roh/forschungshalle.jpeg"
+dest_files=["res://.godot/imported/forschungshalle.jpeg-f2fcba32a6a3a2e44bb3950b0713c2b4.ctex"]
 
 [params]
 

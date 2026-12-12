@@ -29,6 +29,8 @@ const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Ren
 
 func _arbeitsplaetze(o: Dictionary) -> int:
 	var oid: String = String(o["id"])
+	if String(o["type"]) == "forschungshalle":
+		return mitarbeiter
 	if ARBEIT_ID.has(oid):
 		return int(ARBEIT_ID[oid])
 	var t: String = String(o["type"])
@@ -181,7 +183,7 @@ const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich g
 const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
-const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0}
+const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
 
@@ -210,6 +212,7 @@ const TYPE_NAMES := {
 	"mhkw": "Müllheizkraftwerk",
 	"gruendach": "Gründach-Siedlung",
 	"wind": "Windrad",
+	"forschungshalle": "Forschungshalle",
 	"altlasten": "Altlasten-Sanierung",
 	"daemmung": "Altbau-Dämmung",
 	"biomasse": "Biomasse-Heizwerk",
@@ -268,8 +271,8 @@ const TYPE_NAMES := {
 }
 
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
-const BUILD_YEAR := {"recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1985, "staubfilter": 1986, "klaeranlage": 1986, "fernwaerme": 1987, "parkride": 1987, "radweg": 1988, "solarthermie": 1988, "kleinwasser": 1989, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 1998, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039}
-const BUILD_EMOJI := {"recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️"}
+const BUILD_YEAR := {"recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1985, "staubfilter": 1986, "klaeranlage": 1986, "fernwaerme": 1987, "parkride": 1987, "radweg": 1988, "solarthermie": 1988, "kleinwasser": 1989, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1990, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 1998, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039}
+const BUILD_EMOJI := {"recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️"}
 const PRODUCT_YEAR := {"stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
@@ -281,6 +284,7 @@ const NEW_BUILDINGS := {
 	"staubfilter": ["Staubfilter-Anlage", 12000.0, 18.0],
 	"klaeranlage": ["Kläranlage", 18000.0, 15.0],
 	"fernwaerme": ["Fernwärmenetz", 21000.0, 35.0],
+	"forschungshalle": ["Forschungshalle (Windkanal)", 25000.0, 5.0],
 	"parkride": ["Park-and-Ride-Bahnhof", 24000.0, 20.0],
 	"radweg": ["Fahrradweg-Netz", 7500.0, 15.0],
 	"solarthermie": ["Solarthermie-Feld", 12000.0, 10.0],
@@ -532,6 +536,113 @@ var licenses: Dictionary = {}
 # Werkstatt-Vertraege: Meister Hans baut Erfindungen von Hand, Max bekommt einen Anteil vom Verkauf
 const WERKSTATT_OK := ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"]
 const WERKSTATT_UNITS := 150.0   # Stueck pro Jahr
+# ---- Forschungshalle (Windkanal): eigenes Gebaeude, braucht Mitarbeiter ----
+const MA_GEHALT := 700.0          # pro Mitarbeiter und Monat
+const MA_ANZEIGE := 300.0         # Stellenanzeige
+const MA_BONUS_STUNDEN := 3.0     # mehr Erfinder-Stunden pro Tag und Mitarbeiter
+const MA_NAMEN := ["Anna Berg", "Tim Falk", "Lea Sommer", "Jonas Roth", "Mia Wendt", "Paul Kern", "Nora Heck", "Ben Auer"]
+var mitarbeiter: int = 0
+var _anzeige_tage: float = -1.0   # >= 0: Stellenanzeige laeuft, noch so viele Tage
+var _bewerber: String = ""
+var _ki_gesagt: Dictionary = {}   # Bauhinweise, die K.I. schon gegeben hat
+
+func _halle() -> Dictionary:
+	for o in objs:
+		if o["owner"] == "player" and o["type"] == "forschungshalle":
+			return o
+	return {}
+
+func _halle_plaetze() -> int:
+	var h: Dictionary = _halle()
+	return 0 if h.is_empty() else mini(4, 1 + int(h["level"]))
+
+func _halle_aktiv() -> bool:
+	return not _halle().is_empty() and mitarbeiter >= 1
+
+# K.I. sagt, wann Max etwas bauen soll
+var _ki_takt: float = 0.0
+
+func _ki_bauhinweise(dt: float) -> void:
+	if _ki == null or dash == null:
+		return
+	_ki_takt += dt
+	if _ki_takt < 3.0:
+		return
+	_ki_takt = 0.0
+	for t in BAU_BRAUCHT.keys():
+		if _ki_gesagt.has(t) or not _build_ok(t) or _bau_sperre(t) != "" or not NEW_BUILDINGS.has(t):
+			continue
+		var da := false
+		for o in objs:
+			if o["owner"] == "player" and (o["type"] == t or String(o.get("bau_t", "")) == t):
+				da = true
+		if da:
+			continue
+		_ki_gesagt[t] = true
+		var gn: int = int(BAU_GROESSE.get(t, 1))
+		var platz := "" if not _plot_fuer(t).is_empty() else ("Dafür brauchst du erst ein freies Grundstück%s (Karte „Kaufen“)." % ((" %dx%d" % [gn, gn]) if gn > 1 else ""))
+		_ki.sage("bau_jetzt", {"gebaeude": String(NEW_BUILDINGS[t][0]), "platz": platz})
+		return
+	if _build_ok("forschungshalle") and _halle().is_empty() and not _ki_gesagt.has("halle_bauen") and _year() >= 1990 and (("mechanik" in skills) or ("windrad" in researched)):
+		_ki_gesagt["halle_bauen"] = true
+		_ki.sage("halle_bauen")
+	elif not _halle().is_empty() and mitarbeiter == 0 and not _ki_gesagt.has("halle_personal"):
+		_ki_gesagt["halle_personal"] = true
+		_ki.sage("halle_personal")
+
+func _stelle_ausschreiben() -> void:
+	if _halle().is_empty() or mitarbeiter >= _halle_plaetze() or _anzeige_tage >= 0.0 or _bewerber != "":
+		return
+	if not _pay(MA_ANZEIGE):
+		return
+	_anzeige_tage = 0.0 if skills.size() >= 2 else 45.0
+	_show_toast("Stellenanzeige geschaltet." if _anzeige_tage > 0.0 else "Ein Uni-Absolvent hat sich sofort gemeldet!")
+	_rebuild_hand(true)
+
+func _anzeige_vor(tage: float) -> void:
+	if _anzeige_tage < 0.0:
+		return
+	_anzeige_tage = maxf(0.0, _anzeige_tage - tage)
+	if _anzeige_tage <= 0.0:
+		_anzeige_tage = -1.0
+		_bewerber = MA_NAMEN[randi() % MA_NAMEN.size()]
+		_show_toast("%s hat sich auf deine Stelle beworben. Bauen-Reiter: einstellen." % _bewerber)
+		_rebuild_hand(true)
+
+func _einstellen() -> void:
+	if _bewerber == "" or mitarbeiter >= _halle_plaetze():
+		return
+	mitarbeiter += 1
+	_show_toast("%s arbeitet jetzt in der Forschungshalle. Gehalt: %d EUR im Monat." % [_bewerber, int(MA_GEHALT)])
+	_bewerber = ""
+	_rebuild_hand(true)
+
+func _ablehnen() -> void:
+	_bewerber = ""
+	_rebuild_hand(true)
+
+func _kuendigen() -> void:
+	if mitarbeiter > 0:
+		mitarbeiter -= 1
+		_show_toast("Ein Mitarbeiter wurde entlassen. Das spart %d EUR im Monat." % int(MA_GEHALT))
+		_rebuild_hand(true)
+
+func _bau_katalog_halle() -> void:
+	var h: Dictionary = _halle()
+	if h.is_empty():
+		return
+	var pl: int = _halle_plaetze()
+	_hand_cards.add_child(_card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder gibt dir +%d Erfinder-Stunden am Tag und kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable()))
+	if _bewerber != "":
+		_hand_cards.add_child(_card("🧑‍🔬", _bewerber, "einstellen", "Bewirbt sich als Mitarbeiter. Gehalt %d EUR im Monat." % int(MA_GEHALT), mitarbeiter < pl, func(): _einstellen()))
+		_hand_cards.add_child(_card("🙅", "Ablehnen", "", "Die Stelle bleibt frei.", true, func(): _ablehnen()))
+	elif _anzeige_tage >= 0.0:
+		_hand_cards.add_child(_card("⏳", "Anzeige läuft", "%d Tage" % int(ceil(_anzeige_tage)), "Bald meldet sich jemand.", false, Callable()))
+	elif mitarbeiter < pl:
+		_hand_cards.add_child(_card("📢", "Stellenanzeige", "%d EUR" % int(MA_ANZEIGE), "Mit Uni-Kursen melden sich Bewerber sofort, sonst dauert es etwa 1,5 Monate.", _money_ok(MA_ANZEIGE), func(): _stelle_ausschreiben()))
+	if mitarbeiter > 0:
+		_hand_cards.add_child(_card("👋", "Kündigen", "", "Entlässt einen Mitarbeiter und spart das Gehalt.", true, func(): _kuendigen()))
+
 var werkstatt: Dictionary = {}   # Erfindung -> Max' Anteil (z.B. 0.40)
 var _wk_gehandelt: Dictionary = {}
 
@@ -641,6 +752,8 @@ func _missing(pid: String) -> Array:
 	for t in r[1]:
 		if not (t in tools):
 			m.append(String(TOOLS[t][0]))
+		elif t == "windkanal" and not _halle_aktiv():
+			m.append("Forschungshalle mit Mitarbeiter")
 	return m
 
 # Erklaert, wo man bekommt, was fuer die Erfindung fehlt (fuer Max' Antworten)
@@ -836,7 +949,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -879,6 +992,10 @@ func _load_game() -> bool:
 	_days_done = float(d["days_done"])
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
+	mitarbeiter = int(d.get("mitarbeiter", 0))
+	_bewerber = String(d.get("bewerber", ""))
+	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
+	_ki_gesagt = d.get("ki_gesagt", {})
 	res_year = d.get("res_year", {})
 	sold = d.get("sold", {})
 	deal_year = d.get("deal_year", {})
@@ -1387,6 +1504,7 @@ func _process(delta: float) -> void:
 		_ui_acc = 0.0
 		_update_tasks_panel()
 		_update_info_bar()
+		_ki_bauhinweise(0.25)
 
 # Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:
@@ -2159,7 +2277,8 @@ func _zeit_grund() -> String:
 	return ""
 
 func _research_hours() -> float:
-	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE)
+	var bonus: float = MA_BONUS_STUNDEN * mitarbeiter if not _halle().is_empty() else 0.0
+	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE + bonus)
 
 func _free_hours() -> float:
 	var used := 0.0
@@ -2172,7 +2291,7 @@ func _free_hours() -> float:
 func _monatsabrechnung() -> void:
 	if dash == null:
 		return
-	var neu: float = float(dash.player_capital) + WAGE / 12.0 - LEBEN_MONAT + _aufsteller_miete_summe()
+	var neu: float = float(dash.player_capital) + WAGE / 12.0 - LEBEN_MONAT + _aufsteller_miete_summe() - MA_GEHALT * mitarbeiter
 	if neu < 0.0:
 		neu = 0.0
 		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Max muss Extra-Schichten schieben. Verdiene mehr mit Erfindungen.")
@@ -2188,6 +2307,7 @@ func _advance_days(days: float) -> String:
 		var step: float = minf(left, 5.0)
 		left -= step
 		_monat_tage += step
+		_anzeige_vor(step)
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
 			_monatsabrechnung()
@@ -2756,7 +2876,7 @@ func _update_info_bar() -> void:
 	if _info_bar == null or dash == null:
 		return
 	var lic: Array = _license_income()
-	var einn: int = int(_year_income() + float(lic[0]) + _own_sales() + WAGE - LEBEN_MONAT * 12.0 + _aufsteller_miete_summe() * 12.0)
+	var einn: int = int(_year_income() + float(lic[0]) + _own_sales() + WAGE - LEBEN_MONAT * 12.0 + _aufsteller_miete_summe() * 12.0 - MA_GEHALT * mitarbeiter * 12.0)
 	var texts := {
 		"geld": "💶 %s €  (+%s/Jahr)" % [str(int(dash.player_capital)), str(einn)],
 		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
@@ -3093,7 +3213,7 @@ func _money_ok(cost: float) -> bool:
 	return dash == null or dash.player_capital >= cost
 
 # Manche Bauwerke brauchen ein groesseres Grundstueck (Kantenlaenge in Kacheln)
-const BAU_GROESSE := {"solarthermie": 4, "wind": 4}
+const BAU_GROESSE := {"solarthermie": 4, "wind": 4, "forschungshalle": 4}
 # Manche Bauwerke gehen nur auf einem bestimmten Bauplatz (Wasserkraft quer im Fluss)
 const BAU_PLOT := {"kleinwasser": "bauplatz_wehr"}
 
@@ -3289,6 +3409,7 @@ func _rebuild_hand(force: bool = false) -> void:
 func _bau_katalog_stadt() -> void:
 	_bau_katalog_aufsteller()
 	# Wohnen
+	_bau_katalog_halle()
 	_hand_cards.add_child(_card("🏘️", "Wohnen", "", "Hier wohnen die Einwohner. Klick auf eine Karte zeigt das Haus auf der Karte.", true, Callable()))
 	for o in objs:
 		if String(o["type"]) == "wohn" and String(o["id"]) != "uni":
@@ -3511,7 +3632,9 @@ func _fill_shop() -> void:
 			bt.disabled = true
 		else:
 			bt.text = "Kaufen  %d EUR" % int(td[2])
-			bt.disabled = not _money_ok(float(td[2]))
+			bt.disabled = not _money_ok(float(td[2])) or (tid == "windkanal" and _halle().is_empty())
+			if tid == "windkanal" and _halle().is_empty():
+				bt.text = "Erst Forschungshalle bauen"
 			var tn: String = "%s %s" % [td[1], td[0]]
 			var tp: String = "%d EUR" % int(td[2])
 			bt.pressed.connect(func(): _confirm_buy(tn, tp, func(): _card_tool(tt)))
@@ -3590,6 +3713,9 @@ func _card_lab() -> void:
 func _card_tool(tid: String) -> void:
 	var td: Array = TOOLS[tid]
 	if tid in tools:
+		return
+	if tid == "windkanal" and _halle().is_empty():
+		_show_toast("Der Windkanal braucht ein eigenes Gebäude: Bau zuerst die Forschungshalle (Bauen-Reiter).")
 		return
 	if dash != null and dash.player_capital < float(td[2]):
 		_show_toast("Zu wenig Kapital für %s!" % td[0])
