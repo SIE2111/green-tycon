@@ -1681,6 +1681,37 @@ func _set_plan_mode(an: bool) -> void:
 		_buttons[k].mouse_filter = Control.MOUSE_FILTER_IGNORE if an else Control.MOUSE_FILTER_STOP
 
 # Planungsmodus oeffnen und gleich ein Werkzeug waehlen (von den Bauen-Karten aus)
+# ---- Aufsteller: fertige Werkstatt-Erfindungen, die Max in der Stadt aufstellt und vermietet ----
+const MAX_AUFSTELLER := 10          # so viele je Sorte
+const AUFSTELLER_MIETE := 0.4       # Miete im Monat = 40 % vom Stueckpreis
+const AUFSTELLER_PREIS := 3.0       # Aufstellen kostet 3 Stueckpreise
+const AUFSTELLER_EMOJI := {"kompostbox": "🍂", "windpumpe": "💨", "recyclingpapier": "♻️", "algenduenger": "🌿"}
+
+func _aufsteller_name(pid: String) -> String:
+	return String(PRODUCTS[pid][0])
+
+func _aufsteller_preis(pid: String) -> float:
+	return float(PRODUCTS[pid][1]) * AUFSTELLER_PREIS
+
+func _aufsteller_miete(pid: String) -> float:
+	return float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE if _aktiv(pid) else 0.0
+
+func _aufsteller_anzahl(pid: String) -> int:
+	var n := 0
+	for l in _welt.land:
+		if str(l[0]) == "box_" + pid:
+			n += 1
+	return n
+
+func _aufsteller_miete_summe() -> float:
+	var sum := 0.0
+	for pid in WERKSTATT_OK:
+		sum += _aufsteller_anzahl(pid) * _aufsteller_miete(pid)
+	return sum
+
+func _aufsteller_starten(pid: String) -> void:
+	_plan_oeffne("box_" + pid)
+
 func _natur_co2() -> float:
 	var sum := 0.0
 	for l in _welt.land:
@@ -1707,7 +1738,7 @@ func _tile_belegt(k: Vector2i) -> bool:
 	return false
 
 func _plan_objekt_werkzeug() -> bool:
-	return _plan_tool in ["bewegen", "weg"] or _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_")
+	return _plan_tool in ["bewegen", "weg"] or _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_") or _plan_tool.begins_with("box_")
 
 func _plan_press(k: Vector2i) -> void:
 	_plan_grab = {}
@@ -1736,6 +1767,17 @@ func _plan_press(k: Vector2i) -> void:
 			_show_toast("Der See und der Hügel sind fest und lassen sich nicht entfernen.")
 		elif i >= 0:
 			_welt.land_loesche(i)
+	elif _plan_tool.begins_with("box_"):
+		var bpid: String = _plan_tool.substr(4)
+		if not _plan_platz_frei(k, 1):
+			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
+		elif not werkstatt.has(bpid):
+			_show_toast("Das gibt es noch nicht. Lass es zuerst in der Werkstatt fertigen.")
+		elif _aufsteller_anzahl(bpid) >= MAX_AUFSTELLER:
+			_show_toast("Mehr als %d davon passen nicht in die Stadt." % MAX_AUFSTELLER)
+		elif _pay(_aufsteller_preis(bpid)):
+			_welt.land_neu(_plan_tool, k, 1)
+			_show_toast("Aufgestellt! %s bringt dir %d EUR Miete im Monat. Insgesamt %d EUR im Monat." % [_aufsteller_name(bpid), int(_aufsteller_miete(bpid)), int(_aufsteller_miete_summe())])
 	elif _plan_tool.begins_with("neu_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
 		if _plan_platz_frei(k, g):
@@ -1777,6 +1819,8 @@ func _plan_vorschau(k: Vector2i) -> void:
 		var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
 		var ausser: String = String(_plan_grab["id"]) if _plan_grab["art"] == "obj" else ""
 		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser))
+	elif _plan_tool.begins_with("box_"):
+		_welt.markiere_flaeche(k, 1, _plan_platz_frei(k, 1))
 	elif _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1)) if _plan_tool.begins_with("neu_") else int(_plan_tool.substr(5))
 		_welt.markiere_flaeche(k, g, _plan_platz_frei(k, g))
@@ -2128,7 +2172,7 @@ func _free_hours() -> float:
 func _monatsabrechnung() -> void:
 	if dash == null:
 		return
-	var neu: float = float(dash.player_capital) + WAGE / 12.0 - LEBEN_MONAT
+	var neu: float = float(dash.player_capital) + WAGE / 12.0 - LEBEN_MONAT + _aufsteller_miete_summe()
 	if neu < 0.0:
 		neu = 0.0
 		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Max muss Extra-Schichten schieben. Verdiene mehr mit Erfindungen.")
@@ -2712,7 +2756,7 @@ func _update_info_bar() -> void:
 	if _info_bar == null or dash == null:
 		return
 	var lic: Array = _license_income()
-	var einn: int = int(_year_income() + float(lic[0]) + _own_sales() + WAGE - LEBEN_MONAT * 12.0)
+	var einn: int = int(_year_income() + float(lic[0]) + _own_sales() + WAGE - LEBEN_MONAT * 12.0 + _aufsteller_miete_summe() * 12.0)
 	var texts := {
 		"geld": "💶 %s €  (+%s/Jahr)" % [str(int(dash.player_capital)), str(einn)],
 		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
@@ -2771,6 +2815,7 @@ func _detail_cards(kind: String) -> void:
 			wohn_text += "%d Einfamilienhäuser am Rand: %d (je ca. %d)" % [haeuser, siedl, int(round(float(siedl) / float(haeuser)))]
 			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
 			var jobs: int = _arbeit_summe()
+			_hand_cards.add_child(_card("🧰", "Aufsteller", "%d EUR/Monat" % int(_aufsteller_miete_summe()), "Von dir aufgestellte Erfindungen (Komposter-Boxen & Co.) bringen jeden Monat Miete.", true, Callable()))
 			_hand_cards.add_child(_card("🌳", "Natur", "%s t/Jahr" % str(snappedf(_natur_co2(), 0.1)), "Jeder Baum, Wald, See und Teich bindet CO2. Pflanze mehr Bäume im Planungsmodus!", true, Callable()))
 			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Hängt von sauberer Luft und genug Arbeit ab. Zufriedene ziehen zu, Unzufriedene ziehen weg. Ziel: %d Einwohner." % int(ZIEL_EINWOHNER), true, Callable()))
 			var kann: int = int(round(population * ERWERB_ANTEIL))
@@ -3012,6 +3057,32 @@ func _prod_visible(pid: String) -> bool:
 	var dc: int = _decade(_year())
 	return dy == dc or (dy < dc and not (pid in researched) and not (pid in _pending))
 
+# Ein Bauwerk gibt es erst, wenn die passende Erfindung einen Abnehmer hat
+# (Fabrik-Lizenz, Werkstatt-Vertrag oder verkaufte Rechte) und etwas damit anfaengt.
+const BAU_BRAUCHT := {
+	"kompost": "kompostbox", "abgaspruef": "katalysator", "entschwefelung": "rauchfilter", "staubfilter": "rauchfilter",
+	"klaeranlage": "abwasserfilter", "fernwaerme": "waermetauscher", "radweg": "dynamo", "solarthermie": "solarkollektor",
+	"bhkw": "waermetauscher", "muelltrennung": "plastikrecycler", "gruendach": "daemmplatte", "wind": "windrad",
+	"daemmung": "daemmplatte", "biomasse": "pelletpresse", "solardach": "solarmodul", "gaskombi": "brennwert",
+}
+
+func _hat_abnehmer(pid: String) -> bool:
+	return licenses.has(pid) or werkstatt.has(pid) or sold.has(pid)
+
+# Leer = darf gebaut werden, sonst der Grund
+func _bau_sperre(t: String) -> String:
+	if not BAU_BRAUCHT.has(t):
+		return ""
+	var pid: String = BAU_BRAUCHT[t]
+	if not PRODUCTS.has(pid):
+		return ""
+	var nm: String = String(PRODUCTS[pid][0])
+	if not (pid in researched):
+		return "Erst erfinden: %s." % nm
+	if not _hat_abnehmer(pid):
+		return "%s brauchen erst einen Abnehmer (Fabrik oder Werkstatt), der damit etwas anfängt." % nm
+	return ""
+
 func _build_ok(t: String) -> bool:
 	return _year() >= int(BUILD_YEAR.get(t, 1980))
 
@@ -3089,6 +3160,10 @@ func _rebuild_hand(force: bool = false) -> void:
 				var tt: String = t
 				if not _build_ok(t):
 					_hand_cards.add_child(_card("🔒", String(d[0]), "ab %d" % int(BUILD_YEAR[t]), "Die Technik gibt es noch nicht.", false, Callable()))
+					continue
+				var sperre: String = _bau_sperre(t)
+				if sperre != "":
+					_hand_cards.add_child(_card("🔒", String(d[0]), "gesperrt", sperre, false, Callable()))
 					continue
 				var ok: bool = _money_ok(float(d[1])) and not _plot_fuer(t).is_empty()
 				var gn2: int = int(BAU_GROESSE.get(t, 1))
@@ -3212,6 +3287,7 @@ func _rebuild_hand(force: bool = false) -> void:
 
 # Bauen-Reiter, Teil 1: alles, was es in der Stadt gibt, nach Kategorie getrennt
 func _bau_katalog_stadt() -> void:
+	_bau_katalog_aufsteller()
 	# Wohnen
 	_hand_cards.add_child(_card("🏘️", "Wohnen", "", "Hier wohnen die Einwohner. Klick auf eine Karte zeigt das Haus auf der Karte.", true, Callable()))
 	for o in objs:
@@ -3237,11 +3313,30 @@ func _bau_katalog_stadt() -> void:
 		var tid2: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", "", true, func(): _plan_oeffne(tid2)))
 
+# Bauen-Reiter: Aufsteller (Erfindungen aus der Werkstatt)
+func _bau_katalog_aufsteller() -> void:
+	_hand_cards.add_child(_card("🧰", "Aufstellen", "", "Was die Werkstatt fertigt, kannst du in der Stadt aufstellen und vermieten. Du bekommst jeden Monat Miete. Zuerst in der Werkstatt fertigen lassen.", true, Callable()))
+	for pid in WERKSTATT_OK:
+		if not PRODUCTS.has(pid):
+			continue
+		var nm: String = _aufsteller_name(pid)
+		var emo: String = String(AUFSTELLER_EMOJI.get(pid, "📦"))
+		if not werkstatt.has(pid):
+			_hand_cards.add_child(_card("🔒", nm, "gesperrt", "Erst erfinden und in der Werkstatt fertigen lassen.", false, Callable()))
+			continue
+		var pid2: String = pid
+		var n: int = _aufsteller_anzahl(pid)
+		var ok: bool = _money_ok(_aufsteller_preis(pid)) and n < MAX_AUFSTELLER
+		_hand_cards.add_child(_card(emo, nm, "%d EUR" % int(_aufsteller_preis(pid)), "Miete %d EUR im Monat pro Stück. Aufgestellt: %d von %d.%s" % [int(float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE), n, MAX_AUFSTELLER, "" if _aktiv(pid) else " Nicht mehr gefragt, keine Miete." ], ok, func(): _aufsteller_starten(pid2)))
+
 func anzahl_siedlungshaeuser_oder_null() -> int:
 	return _welt.anzahl_siedlungshaeuser() if _welt != null else 0
 
 func _card_build(t: String) -> void:
 	if not _build_ok(t):
+		return
+	if _bau_sperre(t) != "":
+		_show_toast(_bau_sperre(t))
 		return
 	var plot: Dictionary = _plot_fuer(t)
 	if plot.is_empty():

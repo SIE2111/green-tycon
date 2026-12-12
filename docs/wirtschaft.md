@@ -31,3 +31,8 @@ Rechenergebnis (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h
 Zeiten (ZEIT_FAKTOR 0.25): Uni-Kurs 3 Monate, Praktikum 3 Monate je altes Jahr, Erfindungen ein Viertel der Stunden, Bauzeit 1-2 Jahre.
 
 Jede Dekade soll man alle 20 Erfindungen und alle 12 Bauwerke schaffen: Forschung ab 2020 nur 15 %, ab 2030 12 % der alten Stunden, Forschungsanteil 25 % des Tages (2,5 h). Bauwerke je Dekade ca. 175k/250k/200k/300k/400k/400k EUR.
+
+## Erfindung -> Abnehmer -> Bauwerk / Aufsteller
+- Eine Erfindung wird nicht von selbst gebaut. Sie braucht einen **Abnehmer**, der damit etwas anfängt: Fabrik-Lizenz (große Produkte), Werkstatt-Vertrag (Kleinerfindungen) oder verkaufte Rechte.
+- Erst danach gibt es das passende **Bauwerk** (Tabelle `BAU_BRAUCHT` in BuildingMap.gd, z. B. Windrad braucht die Erfindung "Windräder" mit Abnehmer).
+- Kleinerfindungen mit Werkstatt-Vertrag (Komposter-Boxen, Windpumpen, Papier-Sets, Algendünger) kann Max in der Stadt **aufstellen** (Bauen-Reiter "Aufstellen"): Kosten 3 Stückpreise, Miete 40 % vom Stückpreis pro Monat, höchstens 10 je Sorte.

@@ -1005,6 +1005,12 @@ func _natur(id: String, groesse: int) -> Node2D:
 		"baum_nadel":
 			_poly(n, [Vector2(-3, -h), Vector2(3, -h), Vector2(3, -h - 14), Vector2(-3, -h - 14)], Color(0.4, 0.28, 0.18))
 			_poly(n, [Vector2(-b * 0.28, -h - 10), Vector2(0, -h - b * 1.1), Vector2(b * 0.28, -h - 10)], Color(0.18, 0.40, 0.25))
+		"box_kompostbox", "box_windpumpe", "box_recyclingpapier", "box_algenduenger":
+			# Platzhalter: kleine Holzkiste mit Deckel
+			_poly(n, [Vector2(-18, -h), Vector2(0, -h + 9), Vector2(18, -h), Vector2(0, -h - 9)], Color(0.45, 0.32, 0.2))
+			_poly(n, [Vector2(-18, -h), Vector2(0, -h + 9), Vector2(0, -h - 12), Vector2(-18, -h - 21)], Color(0.55, 0.4, 0.25))
+			_poly(n, [Vector2(0, -h + 9), Vector2(18, -h), Vector2(18, -h - 21), Vector2(0, -h - 12)], Color(0.5, 0.36, 0.22))
+			_poly(n, [Vector2(-18, -h - 21), Vector2(0, -h - 12), Vector2(18, -h - 21), Vector2(0, -h - 30)], Color(0.35, 0.55, 0.3))
 		"teich", "see":
 			var fak: float = 0.7 if id == "teich" else 0.92
 			_poly(n, [Vector2(-b * fak, -h), Vector2(0, -h + h * fak), Vector2(b * fak, -h), Vector2(0, -h - h * fak)], BODEN_FARBE["wasser"])
