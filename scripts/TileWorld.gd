@@ -44,6 +44,9 @@ const SCHORNSTEINE := {
 }
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
+# Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
+const FESTE_OBJEKTE := ["see", "huegel_wald"]
+
 const LANDSCHAFT := [
 	# Aussen: Wald, Berge, Doerfer, Teich
 	["baum_laub", Vector2i(-3, 1), 1], ["baum_nadel", Vector2i(-2, 1), 1], ["baum_nadel", Vector2i(-3, 2), 1], ["baum_laub", Vector2i(-2, 2), 1],
@@ -62,7 +65,7 @@ const LANDSCHAFT := [
 	["dorf_haus", Vector2i(-5, 10), 1], ["dorf_haus2", Vector2i(-6, 12), 1], ["dorf_haus3", Vector2i(-5, 14), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
 	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
-	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["wald", Vector2i(-6, 2), 3], ["wald", Vector2i(-6, 6), 3],
+	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["see", Vector2i(6, -6), 5], ["huegel_wald", Vector2i(-7, 2), 4], ["wald", Vector2i(-6, 6), 3],
 	["wald", Vector2i(0, -4), 2], ["wald", Vector2i(3, -4), 2], ["wald", Vector2i(-6, 17), 3], ["wald", Vector2i(-3, 20), 3],
 	# Park nordwestlich (zwischen Steinbruch/Acker und Strasse)
 	["baum_laub", Vector2i(5, 4), 1], ["baum_nadel", Vector2i(6, 5), 1], ["baum_laub", Vector2i(6, 4), 1],
@@ -155,14 +158,13 @@ func _lege_karte_an() -> void:
 		boden[Vector2i(12, y)] = "wasser"
 		boden[Vector2i(13, y)] = "wasser"
 		boden[Vector2i(11, y)] = "sand"
-	# See im Norden ausserhalb der Stadt, ein Bach fliesst ueber das Sandufer in den Fluss
-	for x in range(8, 11):
-		for y in range(-4, 0):
-			boden[Vector2i(x, y)] = "wasser"
-	boden.erase(Vector2i(8, -4))      # runde Ecken
-	boden.erase(Vector2i(10, -4))
-	boden[Vector2i(11, -3)] = "wasser"  # Bach vom See zum Fluss
-	boden[Vector2i(11, -2)] = "wasser"
+	# See im Norden ausserhalb der Stadt (Bild "see", 5x5), ein Bach fliesst ueber das Sandufer in den Fluss
+	if not ResourceLoader.exists(LANDSCHAFT_PFAD % "see"):
+		for x in range(7, 11):
+			for y in range(-5, -1):
+				boden[Vector2i(x, y)] = "wasser"
+	boden[Vector2i(11, -4)] = "wasser"  # Bach vom See zum Fluss
+	boden[Vector2i(11, -3)] = "wasser"
 	for x in range(1, 6):
 		for y in range(17, 21):
 			boden[Vector2i(x, y)] = "feld"
@@ -171,7 +173,8 @@ func _lege_karte_an() -> void:
 			boden[Vector2i(x, y)] = "feld"
 	for i in range(-RAND, N + RAND):
 		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
-		strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse
+		if i >= 0:
+			strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse (beginnt unter dem See)
 		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
 	for x in range(-RAND, 8):
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (endet an der Nord-Sued-Strasse, nicht am Fluss)
@@ -228,7 +231,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 		queue_redraw()
 		if werkzeug == "strasse" or werkzeug == "wasser":
 			var i := land_index_bei(k)
-			if i >= 0:
+			if i >= 0 and not land_fest(i):
 				land.remove_at(i)
 				baue_landschaft()
 	return geaendert
@@ -257,6 +260,7 @@ func laden() -> void:
 		entfernt = d.get("entfernt", [])
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
+		_feste_ergaenzen()
 
 # Zurueck auf die Standard-Karte
 func zuruecksetzen() -> void:
@@ -679,6 +683,8 @@ func land_bereinigen() -> void:
 	for i in range(land.size() - 1, -1, -1):
 		var a: Vector2i = land[i][1]
 		var g: int = int(land[i][2])
+		if str(land[i][0]) in FESTE_OBJEKTE:
+			continue
 		var weg := false
 		# Dorfhaeuser ohne Bild (nur roter Platzhalter-Klotz) werden nicht angezeigt
 		if str(land[i][0]).begins_with("dorf_haus") and not ResourceLoader.exists(LANDSCHAFT_PFAD % str(land[i][0])):
@@ -708,6 +714,20 @@ func anzahl_siedlungshaeuser() -> int:
 		if str(l[0]).begins_with("dorf_haus"):
 			n += 1
 	return n
+
+func land_fest(i: int) -> bool:
+	return i >= 0 and i < land.size() and str(land[i][0]) in FESTE_OBJEKTE
+
+# Feste Objekte (See, Huegel) gehoeren immer auf die Karte, auch in alten Spielstaenden
+func _feste_ergaenzen() -> void:
+	for l in LANDSCHAFT:
+		if str(l[0]) in FESTE_OBJEKTE:
+			var da := false
+			for e in land:
+				if str(e[0]) == str(l[0]):
+					da = true
+			if not da:
+				land.append([l[0], l[1], l[2]])
 
 func land_index_bei(k: Vector2i) -> int:
 	for i in range(land.size() - 1, -1, -1):
@@ -871,8 +891,14 @@ func _natur(id: String, groesse: int) -> Node2D:
 		"baum_nadel":
 			_poly(n, [Vector2(-3, -h), Vector2(3, -h), Vector2(3, -h - 14), Vector2(-3, -h - 14)], Color(0.4, 0.28, 0.18))
 			_poly(n, [Vector2(-b * 0.28, -h - 10), Vector2(0, -h - b * 1.1), Vector2(b * 0.28, -h - 10)], Color(0.18, 0.40, 0.25))
-		"teich":
-			_poly(n, [Vector2(-b * 0.7, -h), Vector2(0, -h + h * 0.7), Vector2(b * 0.7, -h), Vector2(0, -h - h * 0.7)], BODEN_FARBE["wasser"])
+		"teich", "see":
+			var fak: float = 0.7 if id == "teich" else 0.92
+			_poly(n, [Vector2(-b * fak, -h), Vector2(0, -h + h * fak), Vector2(b * fak, -h), Vector2(0, -h - h * fak)], BODEN_FARBE["wasser"])
+		"huegel_wald":
+			_poly(n, [Vector2(-b * 0.9, -h), Vector2(0, -h - b * 0.7), Vector2(b * 0.9, -h)], Color(0.38, 0.55, 0.3))
+			for i in 6:
+				var pm := Vector2(-b * 0.5 + i * b * 0.2, -h - b * (0.12 + 0.2 * (i % 3)))
+				_poly(n, [pm + Vector2(-10, 0), pm + Vector2(0, -24), pm + Vector2(10, 0)], Color(0.18, 0.40, 0.25))
 		"brunnen":
 			_poly(n, [Vector2(-b * 0.5, -h), Vector2(0, -h + h * 0.5), Vector2(b * 0.5, -h), Vector2(0, -h - h * 0.5)], Color(0.6, 0.6, 0.62))
 			_poly(n, [Vector2(-b * 0.35, -h), Vector2(0, -h + h * 0.35), Vector2(b * 0.35, -h), Vector2(0, -h - h * 0.35)], BODEN_FARBE["wasser"])

@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gebaeude_freistellen import freistellen  # noqa: E402
@@ -27,7 +27,7 @@ from gebaeude_freistellen import freistellen  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "dreier_roh"
 TMP = SRC / "_tmp"
-WEISS = 235  # ab dieser Helligkeit zaehlt ein Pixel als weiss
+WEISS = 246  # ab dieser Helligkeit zaehlt ein Pixel als weiss
 
 
 def luecken(inhalt: np.ndarray, min_laenge: int) -> list:
@@ -59,24 +59,47 @@ def teile(pfad: Path) -> None:
         ob = (g[0] + g[1]) // 2
     else:
         ob = int(h * 0.48)
-    oben = mask[:ob]
-    # 2) Spalten-Luecken in der oberen Zeile: die zwei groessten trennen 3 Teile (sonst die groesste = 2 Teile)
-    spalten = oben.sum(axis=0) > 2
-    gs = [g for g in luecken(spalten, int(w * 0.004)) if g[0] > w * 0.15 and g[1] < w * 0.95]
-    gs.sort(key=lambda x: x[1] - x[0], reverse=True)
-    schnitte = sorted(((g[0] + g[1]) // 2) for g in gs[:2])
     TMP.mkdir(exist_ok=True)
-
-    if len(schnitte) >= 2 and (schnitte[1] - schnitte[0]) > w * 0.08:
-        teile_x = [(0, schnitte[0]), (schnitte[0], schnitte[1]), (schnitte[1], w)]
-    else:
-        s = schnitte[0] if schnitte else int(w * 0.6)
-        teile_x = [(0, s), (s, w)]
+    # 2) Teile der oberen Zeile = zusammenhaengende Inhalts-Flaechen (leicht aufgeblaeht), von links nach rechts
+    f = 8
+    klein = Image.fromarray((mask[:ob] * 255).astype(np.uint8)).resize((w // f, ob // f), Image.BOX)
+    klein = klein.point(lambda v: 255 if v > 20 else 0).filter(ImageFilter.MaxFilter(5))
+    km = np.asarray(klein) > 0
+    lab = np.zeros(km.shape, dtype=np.int32)
+    n = 0
+    for sy, sx in zip(*np.nonzero(km)):
+        if lab[sy, sx]:
+            continue
+        n += 1
+        q = [(sy, sx)]
+        lab[sy, sx] = n
+        while q:
+            y, x = q.pop()
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < km.shape[0] and 0 <= nx < km.shape[1] and km[ny, nx] and not lab[ny, nx]:
+                    lab[ny, nx] = n
+                    q.append((ny, nx))
+    gruppen = []
+    for k in range(1, n + 1):
+        ys, xs = np.nonzero(lab == k)
+        if len(xs) > km.size * 0.004:
+            gruppen.append((int(xs.min()), k))
+    gruppen.sort()
+    ganz = np.asarray(img).copy()
     stuecke = []
-    for i, (a, b) in enumerate(teile_x):
-        p = TMP / f"t{i}.png"
-        img.crop((a, 0, b, ob)).save(p)
-        stuecke.append(freistellen(p))
+    teile_x = []
+    for i, (_, k) in enumerate(gruppen):
+        flaeche = np.kron(lab == k, np.ones((f, f), dtype=bool))
+        flaeche = np.pad(flaeche, ((0, max(0, ob - flaeche.shape[0])), (0, max(0, w - flaeche.shape[1]))))[:ob, :w]
+        flaeche = np.asarray(Image.fromarray((flaeche * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * f + 1))) > 0
+        teil = ganz[:ob].copy()
+        teil[~flaeche] = 255
+        ys, xs = np.nonzero(flaeche)
+        pfad_t = TMP / f"t{i}.png"
+        Image.fromarray(teil).crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)).save(pfad_t)
+        stuecke.append(freistellen(pfad_t))
+        teile_x.append((int(xs.min()), int(xs.max())))
+    schnitte = [t[0] for t in teile_x]
 
     anlage = stuecke[0]
     if len(stuecke) == 3:

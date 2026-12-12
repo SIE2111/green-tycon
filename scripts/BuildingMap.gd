@@ -1678,7 +1678,9 @@ func _plan_press(k: Vector2i) -> void:
 			_plan_grab = {"art": "obj", "id": o["id"], "g": int(o["groesse"]), "off": k - (o["kachel"] as Vector2i)}
 			return
 		var i: int = _welt.land_index_bei(k)
-		if i >= 0:
+		if i >= 0 and _welt.land_fest(i):
+			_show_toast("Der See und der Hügel sind fest und lassen sich nicht verschieben.")
+		elif i >= 0:
 			_plan_grab = {"art": "land", "i": i, "g": int(_welt.land[i][2]), "off": k - (_welt.land[i][1] as Vector2i)}
 		else:
 			_show_toast("Hier ist nichts zum Verschieben.")
@@ -1691,7 +1693,9 @@ func _plan_press(k: Vector2i) -> void:
 				_show_toast("Nur leere Bauplätze lassen sich entfernen.")
 			return
 		var i: int = _welt.land_index_bei(k)
-		if i >= 0:
+		if i >= 0 and _welt.land_fest(i):
+			_show_toast("Der See und der Hügel sind fest und lassen sich nicht entfernen.")
+		elif i >= 0:
 			_welt.land_loesche(i)
 	elif _plan_tool.begins_with("neu_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
