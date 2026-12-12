@@ -3690,9 +3690,17 @@ func _add_action(label: String, cost: float, cb: Callable) -> void:
 		b.pressed.connect(cb)
 	_actions.add_child(b)
 
-func _build_actions(o: Dictionary) -> void:
+# Zimmer-Schluessel eines Objekts: die eigene Id (Wahrzeichen) oder der Gebaeude-Typ (Neubauten)
+func _raum_key(o: Dictionary) -> String:
 	if InteriorScript.has_room(String(o["id"])):
-		var gid: String = String(o["id"])
+		return String(o["id"])
+	if InteriorScript.has_room(String(o["type"])):
+		return String(o["type"])
+	return ""
+
+func _build_actions(o: Dictionary) -> void:
+	if _raum_key(o) != "":
+		var gid: String = _raum_key(o)
 		var knopf: String = "🛒 Laden betreten und mit dem Verkäufer reden" if gid == "werkzeugladen" else "Hineingehen: " + InteriorScript.room_title(gid)
 		_add_action(knopf, 0.0, _enter)
 	if o["owner"] != "player":
@@ -3726,7 +3734,10 @@ func _enter() -> void:
 	if _current.is_empty() or _walking:
 		return
 	var id: String = String(_current["id"])
-	_walk_max_to(id, func(): _open_room_now(id))
+	var rk: String = _raum_key(_current)
+	if rk == "":
+		return
+	_walk_max_to(id, func(): _open_room_now(rk))
 
 func _open_room_now(id: String) -> void:
 	var room = InteriorScript.new()

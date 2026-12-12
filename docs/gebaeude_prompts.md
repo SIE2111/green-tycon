@@ -281,3 +281,31 @@ Building: small single-storey bungalow, light yellow walls, grey flat-pitched ro
 Alle Beschreibungen stehen in Abschnitt B. Rohbild nach `assets/gebaeude_roh/<id>.png`, dann `python tools/gebaeude_freistellen.py`.
 Schon fertig: recycling. Noch offen (nach Jahr): altglas, kompost, abgaspruef, entschwefelung, staubfilter, klaeranlage, fernwaerme, parkride, radweg, solarthermie, kleinwasser.
 Zusätzlich: `wohnblock_nord` und `wohnblock_sued` (je 3x3, mehrstöckiges Mietshaus aus Backstein, Flachdach, Balkone, kleiner Hof mit Bäumen).
+
+
+## I. Innenräume der Neubauten mit Chef/Chefin im selben Bild (1980er)
+Pro Gebäude **ein** Bild: Zimmer und Person zusammen. Speichern als `assets/zimmer_<id>.png` (1600x900, querformat). Gespeichert im Spiel: Unten liegt der Text, deshalb Person und Möbel **in der oberen zwei Dritteln** des Bildes.
+Ohne Bild zeigt das Spiel einen Platzhalter mit Symbol. Mit Bild entfällt die extra Figur.
+
+Grund-Prompt (immer gleich):
+```
+Interior scene illustration for a family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, detailed but readable, Germany in the 1980s. Wide 16:9 image 1600x900.
+The room is shown from the front like a stage, the back wall and floor are visible. One friendly cartoon person stands inside the room, in the middle-right of the image, full body visible from head to feet, standing on the floor, looking at the viewer with a welcoming smile. Keep the lower third of the image calm (floor only, no important details, no text), because a text box covers it. No text, no logo, no border, no other people.
+Scene: [SZENE]
+```
+[SZENE] je Gebäude:
+
+| id | Szene |
+|---|---|
+| recycling | small office of a recycling yard, window view to colored containers, shelves with sorted bottles and paper, a scale; person: Frau Krause, woman in green work vest with gloves |
+| altglas | tiny hut of a glass collection point, crates with green, white and brown bottles, a ledger on a table; person: Herr Brandl, man in overalls and cap |
+| kompost | shed at a composting site, wheelbarrow, rakes, a jar of black soil, window view to brown compost rows; person: Frau Moos, woman farmer in rubber boots and headscarf |
+| abgaspruef | garage test bay with a car on a roller test bench, exhaust hose, measuring devices; person: Herr Dr. Winter, man in white lab coat with clipboard |
+| entschwefelung | control room with pipes, big gauges and a window to a scrubber tower; person: Frau Sommer, engineer woman with hard hat and glasses |
+| staubfilter | control room next to big filter boxes, dust gauges, dusty shelves; person: Herr Kurz, worker in hard hat and blue overall |
+| klaeranlage | lab corner of a sewage plant, water sample bottles, microscope, window view to round basins; person: Frau Dr. Wasser, woman scientist in lab coat |
+| fernwaerme | boiler room with big insulated pipes, valves, pressure gauges; person: Herr Heiß, man in work trousers with a wrench |
+| parkride | station office with timetables, ticket counter, window view to a train and parked cars; person: Frau Fahrplan, woman railway clerk in uniform with cap |
+| radweg | bike workshop and office with bikes on the wall, tools, a city map with red bike lanes; person: Herr Speiche, man in cycling jersey with helmet |
+| solarthermie | office with a model house showing solar tubes, a water tank, charts; person: Frau Sonnenschein, woman in light blouse with a clipboard |
+| kleinwasser | turbine house with a big turbine, wooden floor, window view to a river weir; person: Herr Strom, man in overalls with a hard hat |
