@@ -358,3 +358,9 @@ Dreierbild wie in J, Datei `assets/dreier_roh/kraftwerk.png`, dann `python tools
 Eigenes Feld mit Kollektoren (Bauplatz 4x4). Bilder: `assets/gebaeude_roh/solarthermie_1.png`, `_2.png`, `_3.png`, danach `python tools/gebaeude_freistellen.py` und `python tools/landschaft_flach.py`.
 Stufe 1: small field with a few rows of flat solar thermal collectors and one small pump house. Stufe 2: more rows of collectors, a pipe line and a small buffer tank. Stufe 3: the whole plot full of collectors, a big round heat storage tank, neat pipes.
 Person und Zimmer als Dreierbild wie in J (Frau Sonnenschein, Büro mit Modellhaus), `assets/dreier_roh/solarthermie.png`; die Anlage daraus ersetzt dann Stufe 1, wenn du das willst.
+
+
+## N. Kleinwasserkraftwerk quer im Fluss (Bauplatz "Bauplatz im Fluss (Wehr)", 2x2 bei Kachel 12/9)
+Der Bauplatz ist genau so breit wie der Fluss. Das Bild ist die Raute selbst: Wasser, Wehr und Turbinenhaus. Die Ufer sind die obere linke und die untere rechte Kante der Raute, das Wasser fließt von der oberen rechten zur unteren linken Ecke. Als Dreierbild wie in J (`assets/dreier_roh/kleinwasser.png`), nur mit diesem [ANLAGE]:
+- [ANLAGE] = a flat diamond-shaped patch of river water, the upper-left and lower-right edges are stone river banks, the water flows from the upper-right corner to the lower-left corner, a low stone weir with white foaming water crosses the river from bank to bank, a small stone turbine house with a pitched roof standing on the lower-right bank end of the weir, a fish ladder at the weir, no soil cross-section
+- [BUERO] = nothing extra, the turbine house is the office

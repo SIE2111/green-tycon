@@ -707,6 +707,7 @@ var objs: Array = [
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 7), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(16, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(3, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier passt ein Wasserkraftwerk quer hinein."},
 	{"id": "bauplatz_fluss", "name": "Bauplatz am Fluss", "kachel": Vector2i(8, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(16, 16), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 15), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 14000.0, "forsale": true, "hint": ""},
@@ -3022,11 +3023,19 @@ func _money_ok(cost: float) -> bool:
 
 # Manche Bauwerke brauchen ein groesseres Grundstueck (Kantenlaenge in Kacheln)
 const BAU_GROESSE := {"solarthermie": 4}
+# Manche Bauwerke gehen nur auf einem bestimmten Bauplatz (Wasserkraft quer im Fluss)
+const BAU_PLOT := {"kleinwasser": "bauplatz_wehr"}
 
 func _plot_fuer(t: String) -> Dictionary:
 	var need: int = int(BAU_GROESSE.get(t, 1))
 	var best: Dictionary = {}
 	for o in objs:
+		if BAU_PLOT.has(t):
+			if o["id"] == BAU_PLOT[t] and o["owner"] == "player" and o["type"] == "leer":
+				return o
+			continue
+		if String(o["id"]) in BAU_PLOT.values():
+			continue
 		if o["owner"] == "player" and o["type"] == "leer" and int(o["groesse"]) >= need:
 			if best.is_empty() or int(o["groesse"]) < int(best["groesse"]):
 				best = o
@@ -3083,7 +3092,7 @@ func _rebuild_hand(force: bool = false) -> void:
 					continue
 				var ok: bool = _money_ok(float(d[1])) and not _plot_fuer(t).is_empty()
 				var gn2: int = int(BAU_GROESSE.get(t, 1))
-				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %d Jahre, danach spart es %d t CO2. Braucht eine eigene freie Fläche%s." % [_build_years(tt), int(d[2]), (" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""], ok, func(): _card_build(tt)))
+				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %d Jahre, danach spart es %d t CO2. Braucht %s." % [_build_years(tt), int(d[2]), "den Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else ("eine eigene freie Fläche" + ((" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""))], ok, func(): _card_build(tt)))
 		"erfinden":
 			var any := false
 			var ids: Array = []
@@ -3237,6 +3246,9 @@ func _card_build(t: String) -> void:
 	var plot: Dictionary = _plot_fuer(t)
 	if plot.is_empty():
 		var gn: int = int(BAU_GROESSE.get(t, 1))
+		if BAU_PLOT.has(t):
+			_show_toast("Dafür brauchst du den Bauplatz im Fluss (Karte „Kaufen“).")
+			return
 		_show_toast("Kaufe zuerst eine freie Fläche (Karte „Kaufen“)." if gn <= 1 else "Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine." % [gn, gn])
 		return
 	_current = plot

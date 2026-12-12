@@ -51,6 +51,12 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 	for o in reihe:
 		var g: int = int(o["groesse"])
 		var id: String = o["id"]
+		if id == "bauplatz_wehr":   # liegt fest im Fluss
+			pos[id] = o["kachel"]
+			for x in g:
+				for y in g:
+					belegt[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
+			continue
 		var k := _waehle(welt, belegt, id, g, rng, geschuetzt)
 		if k == Vector2i(-99, -99):
 			k = o["kachel"]   # notfalls bleibt es, wo es war
