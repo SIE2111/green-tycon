@@ -125,6 +125,7 @@ var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 var ctx: Dictionary = {}          # visits, lab_seen, working, learning, skills, missing_tools
 var invent_list: Array = []       # [pid, Name, Stunden, Kosten, fehlt-Text, Jahr]
 var invent_cb: Callable = Callable()
+var zeit_cb: Callable = Callable()        # liefert "" oder den Grund, warum Max keine Zeit fuer Neues hat
 var lic_list_cb: Callable = Callable()   # liefert [pid, Name, Preis, Anteil, gesperrt-bis, Jahresumsatz]
 var lic_cb: Callable = Callable()
 var sale_offer_cb: Callable = Callable()   # (pid, Preis) -> ["ok"|"counter", Preis]
@@ -630,6 +631,10 @@ func _invent_pick(pid: String) -> void:
 		return
 	if String(e[4]) != "":
 		_say("%s geht noch nicht. Uns fehlt:\n%s" % [e[1], String(e[6]) if e.size() > 6 and String(e[6]) != "" else String(e[4])])
+		return
+	var grund: String = String(zeit_cb.call()) if zeit_cb.is_valid() else ""
+	if grund != "":
+		_say(grund)
 		return
 	var cap: float = float(dash.player_capital) if dash != null else 0.0
 	if cap < float(e[3]):

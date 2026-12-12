@@ -1964,6 +1964,15 @@ func _inv_hours(pid: String) -> int:
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.2
+const MAX_ERFINDUNGEN := 3   # so viele Erfindungen koennen gleichzeitig laufen
+
+# Hat Max Zeit fuer eine neue Erfindung? Leer = ja, sonst der Grund.
+func _zeit_grund() -> String:
+	if _free_hours() < 2.0:
+		return "Dein Tag ist voll: Kurse und Praktika brauchen deine Zeit (frei: %d h). Warte, bis ein Kurs fertig ist." % int(_free_hours())
+	if _pending.size() >= MAX_ERFINDUNGEN:
+		return "Max hat schon %d Erfindungen in Arbeit. Erst muss eine fertig werden, bevor er die nächste anfängt." % _pending.size()
+	return ""
 
 func _research_hours() -> float:
 	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE)
@@ -3285,6 +3294,10 @@ func _card_invent(pid: String) -> void:
 	var d: Array = PRODUCTS[pid]
 	if pid in researched or pid in _pending:
 		return
+	var grund: String = _zeit_grund()
+	if grund != "":
+		_show_toast(grund)
+		return
 	if dash != null and dash.player_capital < _inv_material(pid):
 		_show_toast("Zu wenig Kapital fürs Material!")
 		return
@@ -3310,6 +3323,10 @@ func _card_research(pid: String) -> void:
 	var uni: Dictionary = _find("uni")
 	if uni["owner"] != "player":
 		_show_toast("Zum Erfinden brauchst du die Universität. Kaufe sie zuerst!")
+		return
+	var grund2: String = _zeit_grund()
+	if grund2 != "":
+		_show_toast(grund2)
 		return
 	_current = uni
 	_do_research(pid)
@@ -3726,6 +3743,7 @@ func _open_room_now(id: String) -> void:
 			il.append([pid, PRODUCTS[pid][0], _inv_hours(pid), _inv_material(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
 		room.invent_list = il
 		room.invent_cb = func(pid): _card_invent(pid)
+		room.zeit_cb = func(): return _zeit_grund()
 		room.lic_list_cb = func(): return _license_list()
 		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
 		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
@@ -3739,6 +3757,10 @@ func _on_room_closed() -> void:
 
 func _do_research(pid: String) -> void:
 	var d: Array = PRODUCTS[pid]
+	var grund: String = _zeit_grund()
+	if grund != "":
+		_show_popup(grund)
+		return
 	if not _pay(_inv_material(pid)):
 		return
 	_pending.append(pid)
