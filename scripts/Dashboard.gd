@@ -16,7 +16,7 @@ func _ready() -> void:
 	TimelineManager.year_advanced.connect(_on_year_advanced)
 
 func update_dashboard_ui() -> void:
-	capital_label.text = "Kapital: %s €" % str(player_capital)
+	capital_label.text = "Kapital: %d €" % int(round(player_capital))
 	co2_label.text = "CO2: %s t" % str(current_co2)
 	year_label.text = "Jahr: %s" % str(TimelineManager.current_year)
 	co2_changed.emit(current_co2)
