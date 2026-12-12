@@ -57,6 +57,9 @@ const LANDSCHAFT := [
 	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus", Vector2i(19, 21), 1], ["dorf_haus", Vector2i(20, 19), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
+	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
+	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["wald", Vector2i(-6, 2), 3], ["wald", Vector2i(-6, 6), 3],
+	["wald", Vector2i(0, -4), 2], ["wald", Vector2i(3, -4), 2], ["wald", Vector2i(-6, 17), 3], ["wald", Vector2i(-3, 20), 3],
 	# Park nordwestlich (zwischen Steinbruch/Acker und Strasse)
 	["baum_laub", Vector2i(5, 4), 1], ["baum_nadel", Vector2i(6, 5), 1], ["baum_laub", Vector2i(6, 4), 1],
 	# Park beim Rathaus
@@ -148,6 +151,14 @@ func _lege_karte_an() -> void:
 		boden[Vector2i(12, y)] = "wasser"
 		boden[Vector2i(13, y)] = "wasser"
 		boden[Vector2i(11, y)] = "sand"
+	# See im Norden ausserhalb der Stadt, ein Bach fliesst ueber das Sandufer in den Fluss
+	for x in range(8, 11):
+		for y in range(-4, 0):
+			boden[Vector2i(x, y)] = "wasser"
+	boden.erase(Vector2i(8, -4))      # runde Ecken
+	boden.erase(Vector2i(10, -4))
+	boden[Vector2i(11, -3)] = "wasser"  # Bach vom See zum Fluss
+	boden[Vector2i(11, -2)] = "wasser"
 	for x in range(1, 6):
 		for y in range(17, 21):
 			boden[Vector2i(x, y)] = "feld"
@@ -668,7 +679,7 @@ func land_bereinigen() -> void:
 		for x in g:
 			for y in g:
 				var t := a + Vector2i(x, y)
-				if strassen.has(t) or boden.get(t, "gras") == "wasser":
+				if strassen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 					weg = true
 		if weg:
 			land.remove_at(i)
@@ -706,12 +717,12 @@ func land_neu(id: String, k: Vector2i, g: int) -> void:
 	baue_landschaft()
 	speichern()
 
-# Ist die Flaeche frei von Strasse und Wasser?
+# Ist die Flaeche frei von Strasse, Wasser und Sand? (Auf Sand darf nichts stehen)
 func flaeche_frei(k: Vector2i, g: int) -> bool:
 	for x in g:
 		for y in g:
 			var t := k + Vector2i(x, y)
-			if strassen.has(t) or boden.get(t, "gras") == "wasser":
+			if strassen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 
