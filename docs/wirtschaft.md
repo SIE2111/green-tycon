@@ -1,0 +1,26 @@
+# Wirtschaft: was Max verdient und was Dinge kosten
+
+## Einnahmen pro Jahr (Rechnung für einen fleißigen Spieler)
+- Nebenjob in der Werkstatt: 1.500 €
+- Erfindungen: Die Fabrik zahlt 10-15 % von 500 Stück. Beispiel Taschenlampe (40 €): 2.000 € im Jahr. Teurere Dinge entsprechend mehr.
+- Eigenbau: 10 Stück im Jahr zum Verkaufspreis. Werkstatt (Meister Hans): 150 Stück zu 40 % (nur Handgemachtes).
+- Eigene Gebäude: Betrag aus `INCOME` je Typ (zum Beispiel Recyclinghof 500 €).
+- Erfindungen verkaufen sich nur **10 Jahre** (Preis unter 100 €), **12 Jahre** (unter 300 €) oder **15 Jahre** (darüber). Danach gibt es kein Geld mehr, Max muss etwas Neues erfinden. Einmal-Verkäufe der Rechte sind davon nicht betroffen.
+
+Rechenergebnis (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h pro Tag):
+
+| Jahr | gleichzeitig aktive Erfindungen | Einnahmen pro Jahr (ohne Gebäude) |
+|------|------|------|
+| 1980 | 0 | ca. 1.500 € |
+| 1985 | 8 | ca. 20.000 € |
+| 1990 | 10 | ca. 31.000 € |
+| 2000 | 3 | ca. 14.000 € |
+| 2010 | 7 | ca. 30.000 € |
+| 2020 | 7 | ca. 58.000 € |
+| 2030 | 2 | ca. 32.000 € |
+
+## Preise (neu)
+- Startgeld: 15.000 € (1.000 € Grundkapital plus 14.000 € Startbonus).
+- Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 90.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).
+- Neubauten (CO2-Anlagen): Preis wie bisher mal 3 (bis 1999), mal 2,5 (2000-2019), mal 1,8 (ab 2020), gerundet. Ein Neubau kostet damit etwa ein Jahreseinkommen der jeweiligen Zeit.
+- Modernisieren 30 %, Umbauen 50 %, Abreißen 10 % vom Preis. Das steigt also mit.

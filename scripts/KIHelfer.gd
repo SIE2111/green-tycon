@@ -23,7 +23,7 @@ const TEXTE := {
 # Die sieben Auftraege: Erklaerung, Hinweis, Lob
 const AUFTRAEGE := [
 	["Ein Erfinder braucht eine Werkstatt, Max. Das Labor ist deine, der Lötkolben dein erstes Werkzeug.", "Karte „Labor“ für 400 Euro, dann „Shop“ für den Lötkolben.", "Deine erste Erfindung leuchtet. Smogville bekommt Licht ohne Kohle!"],
-	["Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.", "Spare 3.000 Euro, dann Karte „Kaufen“.", "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen."],
+	["Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.", "Spare 8.000 Euro, dann Karte „Kaufen“.", "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen."],
 	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 5.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
 	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "7.000 Euro, dann auf das rote Backsteingebäude klicken.", "Die Uni gehört dir, jetzt wird groß geforscht."],
 	["Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.", "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.", "Das erste große Produkt ist fertig!"],
