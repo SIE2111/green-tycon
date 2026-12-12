@@ -2880,9 +2880,18 @@ func _rebuild_hand(force: bool = false) -> void:
 				call_deferred("_place_hand")
 				call_deferred("_place_popup")
 				return
-			for t in NEW_BUILDINGS.keys():
-				if not _build_visible(t):
-					continue
+			# Fester Plan je Dekade: zuerst Kopfkarte, dann alle Bauwerke dieser Dekade nach Jahr sortiert
+			var plan: Array = []
+			var gebaut := 0
+			for t0 in NEW_BUILDINGS.keys():
+				if _build_visible(t0) or _decade(int(BUILD_YEAR.get(t0, 1980))) == _decade(_year()):
+					plan.append(t0)
+					for o0 in objs:
+						if String(o0["owner"]) == "player" and String(o0["type"]) == t0:
+							gebaut += 1
+			plan.sort_custom(func(a, b): return int(BUILD_YEAR[a]) < int(BUILD_YEAR[b]))
+			_hand_cards.add_child(_card("🗓️", "Die %der Jahre" % _decade(_year()), "%d Bauwerke" % plan.size(), "Jedes Jahrzehnt hat seinen festen Bauplan. Gebaut: %d von %d." % [gebaut, plan.size()], true, Callable()))
+			for t in plan:
 				var d: Array = NEW_BUILDINGS[t]
 				var tt: String = t
 				if not _build_ok(t):
