@@ -456,6 +456,29 @@ func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	return null
 
 var _kanten_cache: Dictionary = {}
+var _hoehen_cache: Dictionary = {}
+
+# Wie flach die Grundflaeche im Bild ist: Soll-Halbhoehe (2:1) geteilt durch die gemessene.
+# Gemini-Bilder sind meist etwas zu steil, so passt die Platte wieder auf den Kachel-Rahmen.
+func _hoehen_faktor(tex: Texture2D) -> float:
+	var key: String = tex.resource_path
+	if _hoehen_cache.has(key):
+		return _hoehen_cache[key]
+	var f := 1.0
+	var img: Image = tex.get_image()
+	if img != null and not img.is_empty():
+		var w := img.get_width()
+		var top := -1
+		for y in img.get_height():
+			if img.get_pixel(3, y).a > 0.04:
+				top = y
+				break
+		if top >= 0:
+			var halb: float = float(img.get_height()) - _kantendicke(tex) - float(top)
+			if halb > 10.0:
+				f = clampf((w / 4.0) / halb, 0.8, 1.05)
+	_hoehen_cache[key] = f
+	return f
 
 # Dicke der Erdkante in Bildpixeln: Hoehe des Bildrands ganz links/rechts
 func _kantendicke(tex: Texture2D) -> float:
@@ -487,7 +510,7 @@ func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 	# Kachel-Rahmen liegt, wird das Bild um diese Dicke nach unten geschoben.
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + _kantendicke(tex))
 	var faktor: float = groesse * KACHEL_B / float(tex.get_width())
-	s.scale = Vector2(faktor, faktor)
+	s.scale = Vector2(faktor, faktor * _hoehen_faktor(tex))
 	return s
 
 # Gebaeude anzeigen oder austauschen.
