@@ -455,11 +455,37 @@ func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 			return load(pfad)
 	return null
 
+var _kanten_cache: Dictionary = {}
+
+# Dicke der Erdkante in Bildpixeln: Hoehe des Bildrands ganz links/rechts
+func _kantendicke(tex: Texture2D) -> float:
+	var key: String = tex.resource_path
+	if _kanten_cache.has(key):
+		return _kanten_cache[key]
+	var dicke := 0.0
+	var img: Image = tex.get_image()
+	if img != null and not img.is_empty():
+		var w := img.get_width()
+		for x in [3, w - 4]:
+			var lo := -1
+			var hi := -1
+			for y in img.get_height():
+				if img.get_pixel(x, y).a > 0.04:
+					if lo < 0:
+						lo = y
+					hi = y
+			if lo >= 0:
+				dicke = maxf(dicke, float(hi - lo))
+	_kanten_cache[key] = dicke
+	return dicke
+
 func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
-	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
+	# Die Bilder haben unten eine Erdkante (Plattendicke). Damit die Oberflaeche genau auf dem
+	# Kachel-Rahmen liegt, wird das Bild um diese Dicke nach unten geschoben.
+	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height() + _kantendicke(tex))
 	var faktor: float = groesse * KACHEL_B / float(tex.get_width())
 	s.scale = Vector2(faktor, faktor)
 	return s
