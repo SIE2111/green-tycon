@@ -16,7 +16,7 @@ const BILD := {
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
 }
-const YEAR_SECONDS := 120.0
+const YEAR_SECONDS := 1440.0   # 1 Spieljahr = 24 Minuten, 1 Dekade = 4 Stunden
 const END_YEAR := 2040
 const START_POP := 5000.0
 # Produkte: Id -> [Name, Verkaufspreis pro Stueck, Forschungskosten]

@@ -24,3 +24,6 @@ Rechenergebnis (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h
 - Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 90.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).
 - Neubauten (CO2-Anlagen): Preis wie bisher mal 3 (bis 1999), mal 2,5 (2000-2019), mal 1,8 (ab 2020), gerundet. Ein Neubau kostet damit etwa ein Jahreseinkommen der jeweiligen Zeit.
 - Modernisieren 30 %, Umbauen 50 %, Abreißen 10 % vom Preis. Das steigt also mit.
+
+## Spielzeit
+1 Spieljahr = 24 Minuten echte Zeit (YEAR_SECONDS 1440), 1 Dekade = 4 Stunden, 1980 bis 2040 = 24 Stunden. Die Wirtschaft rechnet pro Spieljahr, sie bleibt gleich. „Jahr überspringen“ spult ein Jahr vor.
