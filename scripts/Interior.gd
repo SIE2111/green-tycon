@@ -21,15 +21,26 @@ const ROOMS := {
 		],
 	},
 	"uni": {
-		"title": "Hörsaal der Universität",
+		"title": "Universität – Büro des Professors",
 		"wall": Color(0.38, 0.4, 0.45), "floor": Color(0.25, 0.22, 0.2),
 		"props": "📐  🔬  📖  🪑",
-		"npc": "Max", "icon": "🎓", "color": Color(0.45, 0.85, 0.5),
-		"greeting": "Psst, die Vorlesung hat gleich angefangen! Heute geht es um Energie. Setz dich zu mir.",
+		"npc": "Professor Brandt", "icon": "🧑‍🏫", "color": Color(0.6, 0.75, 0.95),
+		"greeting": "Guten Tag, Max! Schön, dass Sie sich für Wissenschaft interessieren. Setzen Sie sich. Sagen Sie mir, was Sie lernen oder erforschen möchten.",
 		"options": [
-			{"label": "Was lernst du gerade?", "reply": "Photovoltaik und Wärmepumpen. Später will ich sogar Kernfusion erforschen. Aber das dauert Jahrzehnte."},
-			{"label": "Kann uns die Uni helfen?", "reply": "Wenn uns die Uni gehört, können wir hier forschen. Das schaltet später neue Technik frei."},
+			{"label": "Was lernt man hier?", "reply": "Photovoltaik, Wärmepumpen, später sogar Kernfusion. Aber alles der Reihe nach, das dauert Jahre."},
+			{"label": "Kann uns die Uni helfen?", "reply": "Gehört Ihnen die Uni, können Sie hier forschen. Das schaltet neue Technik frei."},
 			{"label": "Wie steht es um die Stadt?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Jede saubere Anlage hilft."},
+		],
+	},
+	"werkzeugladen": {
+		"title": "Werkzeug-Laden",
+		"wall": Color(0.5, 0.38, 0.24), "floor": Color(0.3, 0.22, 0.14),
+		"props": "🔨  🪛  🔧  📦",
+		"npc": "Verkäufer Fritz", "icon": "👴", "color": Color(0.9, 0.8, 0.4),
+		"greeting": "Willkommen im Werkzeug-Laden! Schauen Sie sich in Ruhe um. Sagen Sie Bescheid, wenn Sie etwas brauchen.",
+		"options": [
+			{"label": "Was brauche ich fürs Labor?", "reply": "Einen Lötkolben für den Anfang. Später Messgeräte und bessere Werkbänke. Alles der Reihe nach."},
+			{"label": "Wer kauft bei Ihnen?", "reply": "Bastler, Handwerker und neuerdings ein paar junge Erfinder. Sie sind der Erste, der gleich ein Labor baut!"},
 		],
 	},
 	"gewerbe": {
@@ -37,7 +48,7 @@ const ROOMS := {
 		"wall": Color(0.35, 0.3, 0.28), "floor": Color(0.2, 0.2, 0.2),
 		"props": "🔧  ⚙️  🔩  🪛",
 		"npc": "Meister Hans", "icon": "🧑‍🔧", "color": Color(0.95, 0.75, 0.35),
-		"greeting": "Hier wird noch echte Handarbeit gemacht. Keine Computer, keine Roboter, nur Muskeln und Verstand.",
+		"greeting": "Hier wird noch echte Handarbeit gemacht. Keine Computer, keine Roboter, nur Muskeln und Verstand. Hast du etwas erfunden, das ich für dich bauen kann?",
 		"options": [
 			{"label": "Wie viel Dreck macht die Halle?", "reply": "Die alte Esse bläst ordentlich Ruß raus. Mit einem Filter wäre das schon viel besser."},
 			{"label": "Brauchst du etwas?", "reply": "Neue Maschinen wären schön. Aber erst muss die Halle sauber werden."},
@@ -117,6 +128,11 @@ var invent_cb: Callable = Callable()
 var lic_list_cb: Callable = Callable()   # liefert [pid, Name, Preis, Anteil, gesperrt-bis, Jahresumsatz]
 var lic_cb: Callable = Callable()
 var sale_offer_cb: Callable = Callable()   # (pid, Preis) -> ["ok"|"counter", Preis]
+var kauf_liste_cb: Callable = Callable()   # liefert [id, Name, Preis, Listenpreis]
+var kauf_cb: Callable = Callable()         # (id, "kaufen"|"verhandeln") -> {text, preis, fertig}
+var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhandeln will
+var _gehandelt: Dictionary = {}
+var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text}
 var sale_done_cb: Callable = Callable()    # (pid, Preis) -> Text        # (pid, "annehmen"|"verhandeln") -> Text
 
 static func has_room(building_id: String) -> bool:
@@ -136,6 +152,8 @@ func open_room(building_id: String, dashboard) -> void:
 	_load_voice_setting()
 	_build()
 	_say(_greeting_text())
+	if kauf_fokus != "":
+		call_deferred("_kauf_pick", kauf_fokus)
 
 func _load_tex(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
@@ -239,7 +257,7 @@ func _build() -> void:
 	_max = _make_figure("🎓", MAX_TEX, Color(0.45, 0.85, 0.5))
 	_stage_area.add_child(_max)
 	if String(_room["npc"]) != "Max":
-		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % _bid, pc)
+		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else _bid), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
 	_stage_area.resized.connect(_place_figures)
@@ -277,16 +295,50 @@ func _build() -> void:
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	leave.pressed.connect(_leave)
 	vbox.add_child(leave)
+	_main_menu()
+
+func _main_menu() -> void:
 	if _bid == "altstadt_l":
 		_home_menu()
 	elif _bid == "fabrik":
 		_fabrik_menu()
+	elif _bid == "rathaus":
+		_rathaus_menu()
 	else:
-		var entries: Array = []
+		var entries: Array = _angebot_entries()
 		for o in _room["options"]:
 			var reply: String = o["reply"]
 			entries.append([String(o["label"]), func(): _say(_fill(reply))])
 		_set_options(entries)
+
+# Erst reden, dann auswaehlen: Einkaufs-/Kurslisten gibt es nur im Gespraech mit der Person im Raum
+func _angebot_entries() -> Array:
+	var res: Array = []
+	for a in angebote:
+		var ad: Dictionary = a
+		res.append([String(ad["label"]), func(): _angebot_zeigen(ad)])
+	return res
+
+func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
+	var lst: Array = ad["list_cb"].call()
+	_say(text if text != "" else String(ad["intro"]))
+	var entries: Array = []
+	for it in lst:
+		var iid: String = String(it[0])
+		var b: Array = [String(it[1]), func():
+			var t: String = String(ad["buy_cb"].call(iid))
+			_angebot_zeigen(ad, t)]
+		entries.append(b)
+	entries.append(["« Zurück", _home_menu_back])
+	_set_options(entries)
+	# nicht leistbare Eintraege grau
+	var n: int = 0
+	for it in lst:
+		if not bool(it[2]):
+			var btn := _options.get_child(n) as Button
+			if btn != null:
+				btn.disabled = true
+		n += 1
 
 # Auswahl-Knoepfe neu aufbauen; "Zurueck zur Stadt" steht immer am Ende
 func _set_options(entries: Array) -> void:
@@ -367,8 +419,75 @@ func _next_step_text() -> String:
 		return "Wir haben ein Labor, aber keine Werkzeuge. Im Werkzeug-Laden ein Lötkolben-Set, dann können wir loslegen."
 	return "Such dir unter „Was erfinden wir?“ etwas aus. Vom Verkauf kaufen wir Grundstücke und bauen saubere Anlagen."
 
-func _fabrik_menu() -> void:
+func _rathaus_menu() -> void:
+	var entries: Array = _angebot_entries()
+	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
+	for o in _room["options"]:
+		var reply: String = o["reply"]
+		entries.append([String(o["label"]), func(): _say(_fill(reply))])
+	_set_options(entries)
+
+func _kauf_menu() -> void:
+	var lst: Array = kauf_liste_cb.call() if kauf_liste_cb.is_valid() else []
+	if lst.is_empty():
+		_say("Ich habe nichts mehr zu verkaufen. Es gehört alles schon Ihnen oder jemand anderem.")
+		return
+	_say(_kauf_frage())
 	var entries: Array = []
+	for e in lst:
+		var kid: String = String(e[0])
+		entries.append(["%s · %d EUR" % [e[1], int(e[2])], func(): _kauf_pick(kid)])
+	entries.append(["« Zurück", _home_menu_back])
+	_set_options(entries)
+
+func _kauf_frage() -> String:
+	if _bid == "fabrik":
+		return "Sie wollen kaufen? Das lässt sich hören. Hier ist, was mir gehört und ich zu verkaufen bereit bin. Alles hat seinen Preis."
+	return "Sie interessieren sich für Grundstücke der Stadt? Das lässt sich einrichten. Hier ist die Liste, die Preise sind amtlich."
+
+func _kauf_pick(kid: String) -> void:
+	var e: Array = []
+	for it in (kauf_liste_cb.call() if kauf_liste_cb.is_valid() else []):
+		if String(it[0]) == kid:
+			e = it
+	if e.is_empty():
+		_kauf_menu()
+		return
+	var preis: int = int(e[2])
+	if _bid == "fabrik":
+		_say("%s? Ein feines Stück, das gebe ich nur ungern her. %d Euro. Das ist ein fairer Preis, junger Mann." % [e[1], preis])
+	else:
+		_say("%s gehört der Stadt. Der Preis liegt bei %d Euro. Sie können zahlen oder verhandeln, aber erwarten Sie nicht zu viel." % [e[1], preis])
+	var entries: Array = []
+	entries.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen")])
+	if not _gehandelt.has(kid):
+		entries.append(["Verhandeln (Rabatt möglich, Risiko)", func(): _kauf_go(kid, "verhandeln")])
+	entries.append(["« Andere Liste", _kauf_menu])
+	_set_options(entries)
+
+func _kauf_go(kid: String, mode: String) -> void:
+	var r: Dictionary = kauf_cb.call(kid, mode) if kauf_cb.is_valid() else {}
+	if r.is_empty():
+		return
+	_say(String(r["text"]))
+	if mode == "verhandeln":
+		_gehandelt[kid] = true
+	if bool(r["fertig"]):
+		var entries: Array = [["« Weitere Liste ansehen", _kauf_menu]]
+		_set_options(entries)
+		return
+	# Noch nicht gekauft: Auswahl mit neuem Preis wieder zeigen
+	var preis: int = int(r["preis"])
+	var entries2: Array = []
+	entries2.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen")])
+	if not _gehandelt.has(kid):
+		entries2.append(["Verhandeln (Rabatt möglich, Risiko)", func(): _kauf_go(kid, "verhandeln")])
+	entries2.append(["« Andere Liste", _kauf_menu])
+	_set_options(entries2)
+
+func _fabrik_menu() -> void:
+	var entries: Array = _angebot_entries()
+	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
 	entries.append(["💡 Erfindung anbieten", _license_menu])
 	entries.append(["Was baut die Fabrik?", func(): _say("Alles mit Metall, Motor, Akku oder Solarzelle: Lampen, Fahrräder, Lader, Kocher und dergleichen, wenn sie sich in Massen verkaufen lassen. Software, Gartenbedarf und Papier nicht.")])
 	for o in _room["options"]:
@@ -497,10 +616,7 @@ func _invent_menu() -> void:
 
 func _home_menu_back() -> void:
 	_say(_greeting_text())
-	if _bid == "fabrik":
-		_fabrik_menu()
-	else:
-		_home_menu()
+	_main_menu()
 
 func _invent_pick(pid: String) -> void:
 	var e: Array = []
@@ -689,6 +805,12 @@ func _ground_y() -> float:
 	# Fuesse leicht unter dem Buehnenrand: Max steht auf dem Zimmerboden
 	return _stage_area.size.y - fig_size.y + 62.0
 
+# Manche Figuren stehen tiefer im Raum (naeher am Boden)
+func _npc_runter() -> float:
+	if _bid == "fabrik":
+		return 120.0
+	return 0.0
+
 func _resize_figures() -> void:
 	var h: float = clampf(_stage_area.size.y + 40.0, 170.0, 600.0)
 	fig_size = Vector2(h * 0.33, h)
@@ -710,11 +832,11 @@ func _place_figures() -> void:
 		_placed = true
 		_max.position = Vector2(w * 0.3 - fig_size.x / 2.0, _ground_y())
 		if _npc != null:
-			_npc.position = Vector2(w * 0.7 - _npc.size.x / 2.0, _ground_y() - (_npc.size.y - fig_size.y))
+			_npc.position = Vector2(w * 0.7 - _npc.size.x / 2.0, _ground_y() - (_npc.size.y - fig_size.y) + _npc_runter())
 	else:
 		_max.position = Vector2(clampf(_max.position.x, 0.0, maxf(0.0, w - fig_size.x)), _ground_y())
 		if _npc != null:
-			_npc.position = Vector2(clampf(_npc.position.x, 0.0, maxf(0.0, w - _npc.size.x)), _ground_y() - (_npc.size.y - fig_size.y))
+			_npc.position = Vector2(clampf(_npc.position.x, 0.0, maxf(0.0, w - _npc.size.x)), _ground_y() - (_npc.size.y - fig_size.y) + _npc_runter())
 
 func _on_stage_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

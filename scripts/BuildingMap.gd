@@ -494,6 +494,58 @@ const FABRIK_NO := {
 
 # Lizenzen: Erfindung -> Anteil (z.B. 0.10), die Alte Fabrik baut und verkauft, wir bekommen den Anteil vom Umsatz
 var licenses: Dictionary = {}
+
+# Werkstatt-Vertraege: Meister Hans baut Erfindungen von Hand, Max bekommt einen Anteil vom Verkauf
+const WERKSTATT_OK := ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"]
+const WERKSTATT_UNITS := 150.0   # Stueck pro Jahr
+var werkstatt: Dictionary = {}   # Erfindung -> Max' Anteil (z.B. 0.40)
+var _wk_gehandelt: Dictionary = {}
+
+func _wk_einnahme(pid: String) -> float:
+	return WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * float(werkstatt.get(pid, 0.0))
+
+func _wk_liste() -> Array:
+	var l: Array = []
+	for pid in WERKSTATT_OK:
+		if not (pid in researched) or sold.has(pid):
+			continue
+		var nm: String = String(PRODUCTS[pid][0])
+		var gesamt: float = WERKSTATT_UNITS * float(PRODUCTS[pid][1])
+		if werkstatt.has(pid):
+			l.append([pid + "|info", "✔ %s · Vertrag %d %% = %d EUR/Jahr" % [nm, int(float(werkstatt[pid]) * 100.0), int(_wk_einnahme(pid))], false])
+		else:
+			l.append([pid + "|ok", "%s fertigen lassen · 40 %% von %d EUR = %d EUR/Jahr" % [nm, int(gesamt), int(gesamt * 0.4)], true])
+			if not _wk_gehandelt.has(pid):
+				l.append([pid + "|verhandeln", "%s: verhandeln (Chance auf 55 %%, Risiko 30 %%)" % nm, true])
+	return l
+
+func _wk_abschluss(code: String) -> String:
+	var teile: PackedStringArray = code.split("|")
+	var pid: String = teile[0]
+	var modus: String = teile[1]
+	if werkstatt.has(pid) or modus == "info":
+		return "Das läuft schon, Max."
+	var nm: String = String(PRODUCTS[pid][0])
+	var rate := 0.4
+	var text := ""
+	if modus == "verhandeln":
+		_wk_gehandelt[pid] = true
+		var w: float = randf()
+		if w < 0.35:
+			rate = 0.55
+			text = "Hm. Du hast einen guten Draht zu mir, Junge. Fünfundfünfzig Prozent für dich, aber sag es keinem."
+		elif w < 0.8:
+			text = "Vierzig Prozent, wie gesagt. Material, Arbeit und die Halle kosten Geld."
+			return text + " Möchtest du trotzdem abschließen?"
+		else:
+			rate = 0.3
+			text = "Du feilschst mir zu viel. Dann eben dreißig Prozent, Handschlag drauf."
+	else:
+		text = "Abgemacht. Handschlag!"
+	werkstatt[pid] = rate
+	deal_year[pid] = _year()
+	_rebuild_hand()
+	return "%s Ich baue %d Stück %s im Jahr. Du bekommst %d Prozent, das sind etwa %d Euro pro Jahr." % [text, int(WERKSTATT_UNITS), nm, int(rate * 100.0), int(_wk_einnahme(pid))]
 var deal_year: Dictionary = {} # Erfindung -> Jahr des Vertrags/Verkaufs
 var lic_earned: Dictionary = {} # Erfindung -> bisher erhaltene Provision
 var sold: Dictionary = {} # Erfindung -> Verkaufspreis (Rechte komplett an die Fabrik verkauft)
@@ -718,7 +770,7 @@ func _save_game() -> void:
 		"population": population, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -758,6 +810,7 @@ func _load_game() -> bool:
 	_home_lab_seen = int(d["home_lab_seen"])
 	_days_done = float(d["days_done"])
 	licenses = d.get("licenses", {})
+	werkstatt = d.get("werkstatt", {})
 	sold = d.get("sold", {})
 	deal_year = d.get("deal_year", {})
 	lic_earned = d.get("lic_earned", {})
@@ -1718,6 +1771,10 @@ func _license_revenue(pid: String) -> float:
 func _license_income() -> Array:
 	var total := 0.0
 	var txt := ""
+	for wpid in werkstatt.keys():
+		var wv: float = _wk_einnahme(wpid)
+		total += wv
+		txt += "%s (Werkstatt) +%d EUR  " % [PRODUCTS[wpid][0], int(wv)]
 	for pid in licenses.keys():
 		var v: float = _license_revenue(pid) * float(licenses[pid])
 		total += v
@@ -2785,7 +2842,7 @@ func _rebuild_hand(force: bool = false) -> void:
 				var oid: String = o["id"]
 				var ok: bool = _money_ok(float(o["price"]))
 				var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
-				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR" % int(o["price"]), "Gehört: %s. CO2 %d t." % [info, int(o["emission"])], ok, func(): _card_buy(oid)))
+				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 🤝 Zum Büro" % int(o["price"]), "Gehört: %s. CO2 %d t. Klick: Max geht ins Büro und verhandelt." % [info, int(o["emission"])], true, func(): _card_buy(oid)))
 			if list.is_empty():
 				_hand_cards.add_child(_card("🎉", "Alles gekauft", "", "Dir gehört die ganze Stadt!", true, Callable()))
 		"preise":
@@ -3119,8 +3176,140 @@ func _card_research(pid: String) -> void:
 
 func _card_buy(oid: String) -> void:
 	_current = _find(oid)
-	_do_buy()
+	_kauf_im_buero(oid)
+
+# ---- Angebote im Raum: Laden, Uni-Kurse, Praktikum, Forschung (erst reden, dann auswaehlen) ----
+func _raum_angebote(id: String) -> Array:
+	var res: Array = []
+	var geld: float = dash.player_capital if dash != null else 0.0
+	if id == "werkzeugladen":
+		res.append({"label": "🛒 Werkzeug ansehen und kaufen",
+			"intro": "Bitte sehr, das habe ich im Angebot. Alles solide Ware, jedes Teil hält Jahre.",
+			"list_cb": func():
+				var l: Array = []
+				for tid in TOOLS.keys():
+					var td: Array = TOOLS[tid]
+					if tid in tools:
+						l.append([tid, "%s %s · ✔ gekauft" % [td[1], td[0]], false])
+					else:
+						l.append([tid, "%s %s · %d EUR" % [td[1], td[0], int(td[2])], _money_ok(float(td[2]))])
+				return l,
+			"buy_cb": func(tid):
+				_card_tool(String(tid))
+				return "Das macht %d Euro. Danke! Das %s steht jetzt in Ihrem Labor." % [int(TOOLS[tid][2]), TOOLS[tid][0]] if tid in tools else "Dafür reicht das Geld leider nicht."})
+	if id == "uni":
+		res.append({"label": "📚 Kurs belegen",
+			"intro": "Ein Kurs kostet Geld und täglich ein paar Stunden Ihrer Zeit. Dafür bleibt das Wissen für immer. Was möchten Sie lernen?",
+			"list_cb": func():
+				var l: Array = []
+				for sid in SKILLS.keys():
+					var sd: Array = SKILLS[sid]
+					if sid in skills or _learning.has(sid) or int(sd[2]) > _year():
+						continue
+					l.append([sid, "%s · %d EUR · 4 h/Tag, 1 Jahr" % [sd[0], int(sd[3])], _money_ok(float(sd[3]))])
+				return l,
+			"buy_cb": func(sid):
+				_learn_skill(String(sid), 1, float(SKILLS[sid][3]), 4.0)
+				return "Eingeschrieben! Sie lernen jetzt %s. Das kostet Sie täglich 4 Stunden, ein Jahr lang." % SKILLS[sid][0] if _learning.has(sid) else "Das geht leider nicht. Entweder fehlen Geld oder freie Stunden am Tag."})
+		var uni_o: Dictionary = _find("uni")
+		if String(uni_o.get("owner", "")) == "player":
+			res.append({"label": "🔬 Forschen",
+				"intro": "Da die Universität Ihnen gehört, dürfen Sie hier forschen. Was soll es sein?",
+				"list_cb": func():
+					var l: Array = []
+					for pid in PRODUCT_ORDER:
+						if pid in researched or pid in _pending or pid == "stahl" or not _prod_ok(pid) or not _prod_visible(pid) or not _missing(pid).is_empty():
+							continue
+						l.append([pid, "%s · %d EUR · %d h" % [PRODUCTS[pid][0], int(_inv_material(pid)), _inv_hours(pid)], _money_ok(_inv_material(pid))])
+					return l,
+				"buy_cb": func(pid):
+					_do_research(String(pid))
+					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else "Daraus wird nichts, das Geld reicht nicht."})
+	if id == "gewerbe":
+		res.append({"label": "🔧 Erfindung fertigen lassen",
+			"intro": "Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?",
+			"list_cb": func():
+				var l: Array = _wk_liste()
+				if l.is_empty():
+					l.append(["leer|info", "Noch nichts, was ich bauen kann. Erfinde etwas Handfestes!", false])
+				return l,
+			"buy_cb": func(code): return _wk_abschluss(String(code))})
+	if id == "fabrik":
+		res.append({"label": "🛠️ Praktikum machen",
+			"intro": "Ein Praktikum bei mir kostet Sie nichts, nur Zeit. Sie arbeiten, ich bringe Ihnen was bei.",
+			"list_cb": func():
+				var l: Array = []
+				for sid in SKILLS.keys():
+					var sd: Array = SKILLS[sid]
+					if sid in skills or _learning.has(sid) or int(sd[2]) > _year() or int(sd[4]) <= 0:
+						continue
+					l.append([sid, "%s · 6 h/Tag, %d Jahre, gratis" % [sd[0], int(sd[4])], true])
+				return l,
+			"buy_cb": func(sid):
+				_learn_skill(String(sid), int(SKILLS[sid][4]), 0.0, 6.0)
+				return "Gut, Sie fangen an. Pünktlich sein, junger Mann!" if _learning.has(sid) else "Dafür haben Sie nicht genug freie Stunden am Tag."})
+	return res
+
+# ---- Kauf nur im Buero des Besitzers: Viktor (Alte Fabrik) oder Buergermeister Lindner (Rathaus) ----
+var _kauf_fokus: String = ""
+var _kauf_preis: Dictionary = {}   # id -> ausgehandelter Preis
+
+func _kauf_raum(o: Dictionary) -> String:
+	return "fabrik" if String(o["owner"]) == "korf" else "rathaus"
+
+func _kauf_buero_name(o: Dictionary) -> String:
+	return "Viktor Brachvogel" if String(o["owner"]) == "korf" else "Bürgermeister Lindner"
+
+func _kauf_im_buero(oid: String) -> void:
+	var o: Dictionary = _find(oid)
+	if o.is_empty() or _walking or String(o["owner"]) == "player":
+		return
+	_popup.visible = false
+	_show_toast("Max geht ins Büro von %s ..." % _kauf_buero_name(o))
+	var raum: String = _kauf_raum(o)
+	_kauf_fokus = oid
+	_walk_max_to(raum, func(): _open_room_now(raum))
+
+# Liste fuer den Raum: alles, was dem Besitzer dieses Raums gehoert und zu verkaufen ist
+func _kauf_liste(raum: String) -> Array:
+	var wer: String = "korf" if raum == "fabrik" else "city"
+	var res: Array = []
+	for o in objs:
+		if String(o["owner"]) == wer and o["forsale"]:
+			res.append([String(o["id"]), String(o["name"]), float(_kauf_preis.get(o["id"], o["price"])), float(o["price"])])
+	res.sort_custom(func(x, y): return float(x[3]) < float(y[3]))
+	return res
+
+# mode: "kaufen" oder "verhandeln". Antwort: {text, preis, fertig}
+func _kauf_handel(id: String, mode: String) -> Dictionary:
+	var o: Dictionary = _find(id)
+	if o.is_empty() or String(o["owner"]) == "player":
+		return {"text": "Das gehört Ihnen doch schon.", "preis": 0.0, "fertig": true}
+	var p: float = float(_kauf_preis.get(id, o["price"]))
+	var viktor: bool = String(o["owner"]) == "korf"
+	if mode == "verhandeln":
+		var w: float = randf()
+		if w < 0.35:
+			p = float(int(round(p * 0.85 / 10.0)) * 10)
+			_kauf_preis[id] = p
+			return {"text": ("Hmpf. Sie haben Mut, junger Mann. Na gut, %d Euro, aber nur, weil ich heute gute Laune habe." if viktor else "Nun gut, ich will nicht so sein. Sagen wir %d Euro, aber das bleibt unter uns.") % int(p), "preis": p, "fertig": false}
+		if w < 0.8:
+			return {"text": ("Keinen Cent weniger. %d Euro, oder Sie gehen." if viktor else "Die Preise sind festgelegt, Herr Student. %d Euro.") % int(p), "preis": p, "fertig": false}
+		p = float(int(round(p * 1.1 / 10.0)) * 10)
+		_kauf_preis[id] = p
+		return {"text": ("Frechheit! Jetzt kostet es %d Euro. Wer mit mir feilscht, zahlt drauf." if viktor else "Wie bitte?! Das macht dann %d Euro. Verhandeln Sie nicht mit der Stadt.") % int(p), "preis": p, "fertig": false}
+	if dash != null and dash.player_capital < p:
+		return {"text": ("Sie haben ja nicht einmal %d Euro. Kommen Sie wieder, wenn Sie Geld haben." if viktor else "Dafür brauchen Sie %d Euro. Kommen Sie wieder, wenn Sie das Geld haben.") % int(p), "preis": p, "fertig": false}
+	if dash != null:
+		dash.player_capital -= p
+	o["owner"] = "player"
+	_sync_property(o)
+	_kauf_preis.erase(id)
+	_refresh_all()
+	if dash != null:
+		dash.update_dashboard_ui()
 	_rebuild_hand()
+	return {"text": ("Abgemacht. %s gehört Ihnen. Unterschreiben Sie hier, und verschwenden Sie nicht meine Zeit." if viktor else "Der Vertrag ist unterschrieben. %s ist Ihr Eigentum. Machen Sie etwas Vernünftiges daraus.") % String(o["name"]), "preis": p, "fertig": true}
 
 func _place_popup() -> void:
 	if _popup == null:
@@ -3303,30 +3492,13 @@ func _add_action(label: String, cost: float, cb: Callable) -> void:
 	_actions.add_child(b)
 
 func _build_actions(o: Dictionary) -> void:
-	if o["id"] == "werkzeugladen":
-		_add_action("🛒 Laden betreten (Werkzeug kaufen)", 0.0, _enter_shop)
-		return
 	if InteriorScript.has_room(String(o["id"])):
-		_add_action("Hineingehen: " + InteriorScript.room_title(String(o["id"])), 0.0, _enter)
-	if o["id"] == "uni":
-		for sid in SKILLS.keys():
-			var sd: Array = SKILLS[sid]
-			if sid in skills or _learning.has(sid) or int(sd[2]) > _year():
-				continue
-			var ssid: String = sid
-			var sc: float = float(sd[3])
-			_add_action("Uni-Kurs: %s (4 h/Tag, 1 Jahr)" % sd[0], sc, func(): _learn_skill(ssid, 1, sc, 4.0))
-	if o["id"] == "fabrik":
-		for sid in SKILLS.keys():
-			var sd2: Array = SKILLS[sid]
-			if sid in skills or _learning.has(sid) or int(sd2[2]) > _year() or int(sd2[4]) <= 0:
-				continue
-			var ssid2: String = sid
-			var yrs: int = int(sd2[4])
-			_add_action("Praktikum: %s (6 h/Tag, %d Jahre, gratis)" % [sd2[0], yrs], 0.0, func(): _learn_skill(ssid2, yrs, 0.0, 6.0))
+		var gid: String = String(o["id"])
+		var knopf: String = "🛒 Laden betreten und mit dem Verkäufer reden" if gid == "werkzeugladen" else "Hineingehen: " + InteriorScript.room_title(gid)
+		_add_action(knopf, 0.0, _enter)
 	if o["owner"] != "player":
 		if o["forsale"]:
-			_add_action("Kaufen", float(o["price"]), _do_buy)
+			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])
 		return
@@ -3344,13 +3516,6 @@ func _build_actions(o: Dictionary) -> void:
 	if o["type"] == "leer":
 		_add_action("Neubauen", 0.0, _start_new)
 		return
-	if o["id"] == "uni":
-		for pid in PRODUCT_ORDER:
-			if pid in researched or pid in _pending or pid == "stahl" or not _prod_ok(pid) or not _prod_visible(pid) or not _missing(pid).is_empty():
-				continue
-			var pd: Array = PRODUCTS[pid]
-			var ppid: String = pid
-			_add_action("Forschen: %s (%d h)" % [pd[0], _inv_hours(pid)], _inv_material(pid), func(): _do_research(ppid))
 	if int(o["level"]) < MAX_LEVEL:
 		_add_action("Modernisieren (Stufe %d)" % (int(o["level"]) + 1), float(o["price"]) * 0.3, _do_extend)
 	if o["type"] == "industrie" or o["type"] == "wohn":
@@ -3373,6 +3538,12 @@ func _open_room_now(id: String) -> void:
 		if TOOLS.has(tid):
 			lt.append([tid, TOOLS[tid][0], TOOLS[tid][1]])
 	room.lab_tools = lt
+	room.angebote = _raum_angebote(id)
+	if id == "fabrik" or id == "rathaus":
+		room.kauf_liste_cb = func(): return _kauf_liste(id)
+		room.kauf_cb = func(pid, mode): return _kauf_handel(pid, mode)
+		room.kauf_fokus = _kauf_fokus
+		_kauf_fokus = ""
 	if id == "fabrik":
 		room.lic_list_cb = func(): return _license_list()
 		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)

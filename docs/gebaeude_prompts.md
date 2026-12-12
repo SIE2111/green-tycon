@@ -211,3 +211,22 @@ Speichern als `assets/landschaft_roh/<id>.png`.
 
 ## E. Allee-Baeume (je 1x1, Landschaft, ohne Stil-Vorlage)
 baum_laub_2 (Linde, gross, rund), baum_ahorn (roter Herbst-Ahorn), baum_birke (weisse Rinde, hell), baum_kastanie (breit, mit Bluetenkerzen), baum_pappel (schlank, hoch). Prompt siehe Chat.
+
+## F. Figuren für Büros (Gespräch im Raum)
+Dateiname: `assets/npc_<raum>.png`, Hochformat, freigestellt (weißer Hintergrund, dann `python tools/gebaeude_freistellen.py` oder Transparenz), ganze Figur von Kopf bis Fuß, Füße unten am Bildrand.
+
+**npc_rathaus (Bürgermeister Thomas Lindner)**
+```
+Full-body character illustration, hand-drawn ink outlines with soft watercolor and gouache shading, cartoon style for a children's game (age 12+), same style as a classic city building game. A pompous, self-satisfied town mayor in his late 50s, round belly, small round glasses, thin combed-over grey hair, a bushy moustache, dark red three-piece suit with a gold watch chain and a golden mayor's chain of office around his neck, holding a rolled-up document in one hand, the other hand tucked into his vest, chin raised, smug look. Standing straight, facing slightly to the left, feet visible at the bottom edge. Plain pure white background, no shadow on the floor, no text. Portrait format 2:5 (for example 800x2000), figure centered and filling the height.
+```
+Für die Uni (Professor Brandt) und den Laden-Verkäufer (Fritz) gibt es Figuren-Prompts auf Wunsch: `npc_uni` (Professor, grauer Kittel, Brille, Buch) und `npc_laden` ist schon da.
+
+**zimmer_gewerbe (Hintergrund der Werkstatt, Querformat 16:9, z. B. 1254x704)**
+```
+Interior background illustration for a children's game, hand-drawn ink outlines with soft watercolor and gouache shading, same style as a classic city building game. The inside of an old 1980s craftsman workshop in a brick industrial hall: a big sturdy wooden workbench in the middle back with a vise, hand tools hanging on a pegboard wall (hammers, wrenches, saws), a small lathe and a drill press on the left, shelves with metal parts, wooden crates and paint cans on the right, a big arched window with warm daylight and a hint of grey smog outside, a stone floor with a few oil stains. Empty room, no people. Wide landscape 16:9, camera straight on at eye level, the floor visible in the lower third so that characters can stand on it. No text.
+```
+
+**npc_gewerbe (Meister Hans, der Arbeiter / Werkstatt-Meister)**
+```
+Full-body character illustration, hand-drawn ink outlines with soft watercolor and gouache shading, cartoon style for a children's game (age 12+). A friendly gruff master craftsman in his early 50s, strong arms, short grey beard, flat cap, blue work overalls with a leather apron, rolled-up sleeves, sooty hands, a folding ruler in the pocket and a pencil behind the ear, holding a big wrench in one hand, a kind, proud smile. Standing straight, facing slightly to the left, feet visible at the bottom edge. Plain pure white background, no floor shadow, no text. Portrait format 2:5 (for example 800x2000), figure centered and filling the height.
+```
