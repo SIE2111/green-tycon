@@ -276,3 +276,8 @@ Building: small half-timbered settlement house, dark brown timber beams with cre
 (same text as above, only the last line changes)
 Building: small single-storey bungalow, light yellow walls, grey flat-pitched roof, a carport on the side, a small lawn, a letter box and a bicycle leaning at the wall.
 ```
+
+## H. Dekade 1 (1980er): Reihenfolge zum Erzeugen
+Alle Beschreibungen stehen in Abschnitt B. Rohbild nach `assets/gebaeude_roh/<id>.png`, dann `python tools/gebaeude_freistellen.py`.
+Schon fertig: recycling. Noch offen (nach Jahr): altglas, kompost, abgaspruef, entschwefelung, staubfilter, klaeranlage, fernwaerme, parkride, radweg, solarthermie, kleinwasser.
+Zusätzlich: `wohnblock_nord` und `wohnblock_sued` (je 3x3, mehrstöckiges Mietshaus aus Backstein, Flachdach, Balkone, kleiner Hof mit Bäumen).
