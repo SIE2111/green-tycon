@@ -242,6 +242,18 @@ const ROOMS := {
 			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
 		],
 	},
+	"wind": {
+		"title": "Windrad – Steuerraum", "im_bild": true,
+		"wall": Color(0.55, 0.65, 0.75), "floor": Color(0.35, 0.35, 0.38),
+		"props": "💨  ⚡  📈  🧭",
+		"npc": "Frau Böe", "icon": "👩‍🔧", "color": Color(0.7, 0.9, 1.0),
+		"greeting": "Willkommen im Windrad! Hier oben weht immer eine frische Brise. Der Wind macht den Strom ganz ohne Rauch.",
+		"options": [
+			{"label": "Wie macht ein Windrad Strom?", "reply": "Der Wind dreht die Flügel, die Flügel drehen einen Generator, und der macht Strom. Je windiger, desto mehr."},
+			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
+			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
+		],
+	},
 }
 
 var dash = null

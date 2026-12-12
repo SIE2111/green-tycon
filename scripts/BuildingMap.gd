@@ -3022,7 +3022,7 @@ func _money_ok(cost: float) -> bool:
 	return dash == null or dash.player_capital >= cost
 
 # Manche Bauwerke brauchen ein groesseres Grundstueck (Kantenlaenge in Kacheln)
-const BAU_GROESSE := {"solarthermie": 4}
+const BAU_GROESSE := {"solarthermie": 4, "wind": 4}
 # Manche Bauwerke gehen nur auf einem bestimmten Bauplatz (Wasserkraft quer im Fluss)
 const BAU_PLOT := {"kleinwasser": "bauplatz_wehr"}
 

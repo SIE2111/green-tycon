@@ -364,3 +364,7 @@ Person und Zimmer als Dreierbild wie in J (Frau Sonnenschein, Büro mit Modellha
 Der Bauplatz ist genau so breit wie der Fluss. Das Bild ist die Raute selbst: Wasser, Wehr und Turbinenhaus. Die Ufer sind die obere linke und die untere rechte Kante der Raute, das Wasser fließt von der oberen rechten zur unteren linken Ecke. Als Dreierbild wie in J (`assets/dreier_roh/kleinwasser.png`), nur mit diesem [ANLAGE]:
 - [ANLAGE] = a flat diamond-shaped patch of river water, the upper-left and lower-right edges are stone river banks, the water flows from the upper-right corner to the lower-left corner, a low stone weir with white foaming water crosses the river from bank to bank, a small stone turbine house with a pitched roof standing on the lower-right bank end of the weir, a fish ladder at the weir, no soil cross-section
 - [BUERO] = nothing extra, the turbine house is the office
+
+
+## O. Windrad 4x4 (hoch), mit Person und Innenraum
+Dreierbild wie in J, `assets/dreier_roh/wind.png`. Anlage = hohes Windrad auf 4x4-Platte (Bild wird hoch, das ist gewollt). Person: Frau Böe. Raum: Steuerraum im Turmfuß.
