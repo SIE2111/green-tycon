@@ -777,6 +777,9 @@ const PLAN_TOOLS := [
 	["plot_1", "🏗️ Bauplatz 1x1"], ["plot_2", "🏗️ Bauplatz 2x2"], ["plot_3", "🏗️ Bauplatz 3x3"], ["plot_4", "🏗️ Bauplatz 4x4"],
 ]
 const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_teich": 2, "neu_brunnen": 2}
+var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
+# Natur bindet CO2: Tonnen pro Jahr je Objekt (Baeume, Wald, See ...)
+const NATUR_CO2 := {"baum_laub": 0.03, "baum_nadel": 0.03, "wald": 0.15, "huegel_wald": 0.5, "see": 0.4, "teich": 0.1, "bauernhof_felder": 0.3, "brunnen": 0.02}
 var _plan_grab: Dictionary = {}   # {"art": "obj"|"land", "id"/"i", "g", "off": Vector2i}
 const CARD_H := 150.0
 const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
@@ -1629,6 +1632,7 @@ func _build_plan_ui() -> void:
 		b.button_pressed = spec[0] == _plan_tool
 		var tid: String = spec[0]
 		b.pressed.connect(func(): _plan_tool = tid)
+		_plan_buttons[tid] = b
 		_plan_tools.add_child(b)
 	var wuerfel := Button.new()
 	wuerfel.text = "🎲 Stadt neu würfeln"
@@ -1674,6 +1678,20 @@ func _set_plan_mode(an: bool) -> void:
 	# Gebaeude-Klickflaechen sperren, solange geplant wird
 	for k in _buttons:
 		_buttons[k].mouse_filter = Control.MOUSE_FILTER_IGNORE if an else Control.MOUSE_FILTER_STOP
+
+# Planungsmodus oeffnen und gleich ein Werkzeug waehlen (von den Bauen-Karten aus)
+func _natur_co2() -> float:
+	var sum := 0.0
+	for l in _welt.land:
+		sum += float(NATUR_CO2.get(str(l[0]), 0.0))
+	return sum
+
+func _plan_oeffne(tid: String) -> void:
+	_plan_tool = tid
+	_set_plan_mode(true)
+	if _plan_buttons.has(tid):
+		(_plan_buttons[tid] as Button).button_pressed = true
+	_show_toast("Planungsmodus: Male oder setze es mit der Maus auf die Karte.")
 
 func _plan_tile_at_mouse() -> Vector2i:
 	var mp: Vector2 = get_viewport().get_mouse_position()
@@ -1721,6 +1739,9 @@ func _plan_press(k: Vector2i) -> void:
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
 		if _plan_platz_frei(k, g):
 			_welt.land_neu(_plan_tool.substr(4), k, g)
+			var bind: float = NATUR_CO2.get(_plan_tool.substr(4), 0.0)
+			if bind > 0.0:
+				_show_toast("Gesetzt. Das bindet etwa %s t CO2 pro Jahr. Gesamt: %s t pro Jahr." % [str(snappedf(bind, 0.01)), str(snappedf(_natur_co2(), 0.1))])
 		else:
 			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
 	elif _plan_tool.begins_with("plot_"):
@@ -2262,6 +2283,8 @@ func _next_year() -> void:
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
 	var pop_change: int = _update_population()
+	var natur_t: float = _natur_co2()
+	_cut_co2(natur_t)
 	var built_txt: String = _advance_construction()
 	_produce()
 	var sale: Array = _sell()
@@ -2279,6 +2302,7 @@ func _next_year() -> void:
 		msg += "\nVerkauft: " + String(sale[1]) + " (+" + str(int(sale[0])) + " EUR)"
 	if String(lic[1]) != "":
 		msg += "\nLizenz-Einnahmen: " + String(lic[1])
+	msg += "\n🌳 Bäume, Wald und See haben %s t CO2 gebunden." % str(snappedf(natur_t, 0.1))
 	msg += "\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)" % [int(population), _zuzug, _wegzug, int(_zufrieden())]
 	if population >= ZIEL_EINWOHNER and not _awards.has("einwohner"):
 		_awards["einwohner"] = true
@@ -2746,6 +2770,7 @@ func _detail_cards(kind: String) -> void:
 			wohn_text += "%d Einfamilienhäuser am Rand: %d (je ca. %d)" % [haeuser, siedl, int(round(float(siedl) / float(haeuser)))]
 			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
 			var jobs: int = _arbeit_summe()
+			_hand_cards.add_child(_card("🌳", "Natur", "%s t/Jahr" % str(snappedf(_natur_co2(), 0.1)), "Jeder Baum, Wald, See und Teich bindet CO2. Pflanze mehr Bäume im Planungsmodus!", true, Callable()))
 			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Hängt von sauberer Luft und genug Arbeit ab. Zufriedene ziehen zu, Unzufriedene ziehen weg. Ziel: %d Einwohner." % int(ZIEL_EINWOHNER), true, Callable()))
 			var kann: int = int(round(population * ERWERB_ANTEIL))
 			var ohne: int = maxi(0, kann - jobs)
@@ -3023,11 +3048,10 @@ func _rebuild_hand(force: bool = false) -> void:
 		return
 	match _cat:
 		"bauen":
-			if _owned_of_type("leer").is_empty():
-				_hand_cards.add_child(_card("🌾", "Kein Grundstück", "", "Gebäude kannst du nur auf einem freien Grundstück bauen. Kaufe zuerst eines (Karte „Kaufen“).", true, func(): _set_cat("kaufen")))
-				call_deferred("_place_hand")
-				call_deferred("_place_popup")
-				return
+			var hat_platz: bool = not _owned_of_type("leer").is_empty()
+			_bau_katalog_stadt()
+			if not hat_platz:
+				_hand_cards.add_child(_card("🌾", "Umwelt-Anlagen", "", "Die Anlagen unten kannst du nur auf einem freien Grundstück bauen. Kaufe zuerst eines (Karte „Kaufen“).", true, func(): _set_cat("kaufen")))
 			# Fester Plan je Dekade: zuerst Kopfkarte, dann alle Bauwerke dieser Dekade nach Jahr sortiert
 			var plan: Array = []
 			var gebaut := 0
@@ -3038,7 +3062,7 @@ func _rebuild_hand(force: bool = false) -> void:
 						if String(o0["owner"]) == "player" and String(o0["type"]) == t0:
 							gebaut += 1
 			plan.sort_custom(func(a, b): return int(BUILD_YEAR[a]) < int(BUILD_YEAR[b]))
-			_hand_cards.add_child(_card("🗓️", "Die %der Jahre" % _decade(_year()), "%d Bauwerke" % plan.size(), "Jedes Jahrzehnt hat seinen festen Bauplan. Gebaut: %d von %d." % [gebaut, plan.size()], true, Callable()))
+			_hand_cards.add_child(_card("🌿", "Umwelt-Anlagen", "%der: %d" % [_decade(_year()), plan.size()], "Jedes Jahrzehnt hat seinen festen Bauplan. Gebaut: %d von %d." % [gebaut, plan.size()], true, Callable()))
 			for t in plan:
 				var d: Array = NEW_BUILDINGS[t]
 				var tt: String = t
@@ -3163,6 +3187,36 @@ func _rebuild_hand(force: bool = false) -> void:
 			_hand_cards.add_child(_card("🌍", "Grünste Stadt", "2040", "CO2 auf 0 bis zum Jahr 2040.", true, Callable()))
 	call_deferred("_place_hand")
 	call_deferred("_place_popup")
+
+# Bauen-Reiter, Teil 1: alles, was es in der Stadt gibt, nach Kategorie getrennt
+func _bau_katalog_stadt() -> void:
+	# Wohnen
+	_hand_cards.add_child(_card("🏘️", "Wohnen", "", "Hier wohnen die Einwohner. Klick auf eine Karte zeigt das Haus auf der Karte.", true, Callable()))
+	for o in objs:
+		if String(o["type"]) == "wohn" and String(o["id"]) != "uni":
+			var oid: String = o["id"]
+			var wn: String = "Etwa %d Menschen." % _bewohner(oid)
+			_hand_cards.add_child(_card("🏠", String(o["name"]), "", wn + (" Gehört dir." if String(o["owner"]) == "player" else ""), true, func(): _center_on(_door_of(oid))))
+	_hand_cards.add_child(_card("🏡", "Siedlungshäuser", "", "Kleine Häuser am Stadtrand. Sie stehen fest in der Landschaft, hier wohnen etwa %d Menschen." % int(float(anzahl_siedlungshaeuser_oder_null()) * SIEDLUNG_ANTEIL), true, Callable()))
+	# Arbeit und Stadt
+	_hand_cards.add_child(_card("🏛️", "Stadt und Arbeit", "", "Die großen Gebäude von Smogville. Klick zeigt sie auf der Karte.", true, Callable()))
+	for o in objs:
+		if String(o["type"]) in ["industrie", "denkmal", "laden"] or String(o["id"]) in ["uni", "gewerbe"]:
+			var oid2: String = o["id"]
+			_hand_cards.add_child(_card("🏭" if String(o["type"]) == "industrie" else "🏛️", String(o["name"]), "", "%s Arbeitsplätze: etwa %d." % [String(TYPE_NAMES.get(o["type"], "")), _arbeitsplaetze(o)], true, func(): _center_on(_door_of(oid2))))
+	# Strassen und Wege
+	_hand_cards.add_child(_card("🛣️", "Straßen und Wege", "", "Straßen und kleine Wege malst du im Planungsmodus. Klick auf eine Karte öffnet ihn.", true, Callable()))
+	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["strasse_weg", "❌", "Straße entfernen", ""], ["pfad_weg", "❌", "Weg entfernen", ""]]:
+		var tid: String = spec[0]
+		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
+	# Stadtbild
+	_hand_cards.add_child(_card("⛲", "Stadtbild", "", "Bäume, Brunnen und Plätze verschönern die Stadt. Klick öffnet den Planungsmodus.", true, Callable()))
+	for spec in [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_felsen", "🪨", "Felsen"], ["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["plot_3", "🏗️", "Bauplatz 3x3"]]:
+		var tid2: String = spec[0]
+		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", "", true, func(): _plan_oeffne(tid2)))
+
+func anzahl_siedlungshaeuser_oder_null() -> int:
+	return _welt.anzahl_siedlungshaeuser() if _welt != null else 0
 
 func _card_build(t: String) -> void:
 	if not _build_ok(t):
