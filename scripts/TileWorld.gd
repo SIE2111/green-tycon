@@ -676,6 +676,9 @@ func land_bereinigen() -> void:
 		var a: Vector2i = land[i][1]
 		var g: int = int(land[i][2])
 		var weg := false
+		# Dorfhaeuser ohne Bild (nur roter Platzhalter-Klotz) werden nicht angezeigt
+		if str(land[i][0]) == "dorf_haus" and not ResourceLoader.exists(LANDSCHAFT_PFAD % "dorf_haus"):
+			weg = true
 		for x in g:
 			for y in g:
 				var t := a + Vector2i(x, y)
