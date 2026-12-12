@@ -90,6 +90,7 @@ const LANDSCHAFT := [
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
 var strassen: Dictionary = {}  # Vector2i -> true
+var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
 var dunst_an: bool = true      # Wolken und Dunst anzeigen
 var rauch_nodes: Array = []
@@ -367,6 +368,26 @@ func _draw() -> void:
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
 			_fuelle(lo, hi, "strasse")
 	_zeichne_bruecken(bruecken)
+	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
+	var belegt: Dictionary = {}
+	for hid in haus_flaechen.keys():
+		var hk: Vector2i = haus_flaechen[hid][0]
+		var hg: int = haus_flaechen[hid][1]
+		for hx in hg:
+			for hy in hg:
+				belegt[hk + Vector2i(hx, hy)] = true
+	for k in strassen.keys():
+		if boden.get(k, "gras") == "wasser":
+			continue
+		var hm := Vector2(k) + Vector2(0.5, 0.5)
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not belegt.has(k + n):
+				continue
+			var hv := Vector2(n)
+			var hq := Vector2(abs(hv.y), abs(hv.x))
+			var p1 := hm + hv * (r + 0.04) - hq * 0.5
+			var p2 := hm + hv * 0.5 + hq * 0.5
+			_fuelle(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(maxf(p1.x, p2.x), maxf(p1.y, p2.y)), "platz")
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
 	for k in wege.keys():
@@ -447,6 +468,9 @@ func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 # art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
 # rauch: Staerke 0..1 fuer Schornsteine (nur wenn das Gebaeude Schadstoffe ausstoesst)
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0) -> void:
+	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse]:
+		haus_flaechen[oid] = [kachel, groesse]
+		queue_redraw()
 	var sig := "%s|%d|%s|%s|%.2f|%s|%s" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0, kachel]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
@@ -708,6 +732,8 @@ func setze_durchsicht(oid: String) -> void:
 
 # Bild eines entfernten Objekts loeschen
 func entferne_knoten(oid: String) -> void:
+	if haus_flaechen.erase(oid):
+		queue_redraw()
 	var n = _knoten.get(oid)
 	if n != null:
 		for sm in n.get_meta("rauch", []):
