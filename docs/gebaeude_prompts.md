@@ -310,16 +310,15 @@ Scene: [SZENE]
 | solarthermie | office with a model house showing solar tubes, a water tank, charts; person: Frau Sonnenschein, woman in light blouse with a clipboard |
 | kleinwasser | turbine house with a big turbine, wooden floor, window view to a river weir; person: Herr Strom, man in overalls with a hard hat |
 
-## J. Viererbild: Anlage + Bürogebäude + Person + Innenraum auf EINEM Bild
+## J. Dreierbild: Anlage + Bürogebäude auf einem Grundstück, Person und Innenraum auf EINEM Bild
 Ein Gemini-Bild pro Gebäude (quadratisch, 1:1), Speichern in `assets/dreier_roh/<id>.png`, dann `python tools/dreierbild_teilen.py`.
-Das Werkzeug schneidet: Anlage + Büro (Büro links vorne an die Anlage gesetzt) -> `assets/gebaeude/<id>_1.png`, Person -> `assets/npc_<id>.png`, Innenraum -> `assets/zimmer_<id>.png` (1600x900).
+Das Werkzeug schneidet: Anlage mit Büro -> `assets/gebaeude/<id>_1.png`, Person -> `assets/npc_<id>.png`, Innenraum -> `assets/zimmer_<id>.png` (1600x900).
 
 Grund-Prompt (Teile in [ ] ersetzen):
 ```
-One square image 1:1 with FOUR separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1980s.
-TOP LEFT (about 40 percent of the width, upper 40 percent of the image): [ANLAGE], isometric 2:1 view from the south, 30 degrees from above, standing on its own diamond-shaped plot with grass and a low fence, light from the upper left.
-TOP MIDDLE (about 25 percent of the width, upper 40 percent): [BUERO], a small separate office building with a door, a window and a small signboard without text, same isometric view and drawing style, on its own tiny patch of grass, no people.
-TOP RIGHT (about 35 percent of the width, upper 40 percent): [PERSON], one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1980s.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): [ANLAGE] together with [BUERO], both standing on ONE shared diamond-shaped plot with grass, paths and a low fence around the whole plot, isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, no people.
+TOP RIGHT (the other 40 percent, upper 40 percent): [PERSON], one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
 BOTTOM (the whole width, lower 55 percent): the interior of the office, a wide 16:9 room seen from the front like a stage with back wall and floor, [RAUM], no people in the room, the lower part of the room is calm floor.
 ```
 Die Teile je Gebäude (ANLAGE und PERSON/RAUM wie in Abschnitt I):
