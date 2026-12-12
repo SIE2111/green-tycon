@@ -368,3 +368,23 @@ Der Bauplatz ist genau so breit wie der Fluss. Das Bild ist die Raute selbst: Wa
 
 ## O. Windrad 4x4 (hoch), mit Person und Innenraum
 Dreierbild wie in J, `assets/dreier_roh/wind.png`. Anlage = hohes Windrad auf 4x4-Platte (Bild wird hoch, das ist gewollt). Person: Frau Böe. Raum: Steuerraum im Turmfuß.
+
+
+## P. Dekade 2 (1990er), Reihenfolge und Teile fuer das Dreierbild (Grund-Prompt aus J)
+Reihenfolge nach Jahr: bhkw 1990, muelltrennung 1991, mhkw 1992, gruendach 1993, wind 1994 (4x4, Abschnitt O), altlasten 1994, daemmung 1995, biomasse 1996, sbahn 1996, auwald 1997, gaskombi 1998, solardach 1999.
+Speichern als `assets/dreier_roh/<id>.png`. Die Raeume stehen schon in `Interior.gd`.
+
+| id | [ANLAGE] + [BUERO] | [PERSON] | [RAUM] |
+|---|---|---|---|
+| bhkw | compact brick combined heat and power plant with a short steel chimney and pipes + small office hut | Herr Kessel, man in blue overalls with a wrench | engine room with a big green engine, pipes and a gauge wall, window to the yard |
+| muelltrennung | waste sorting hall with conveyor belts, colored bins and a truck at the gate + small glass office | Frau Trenner, woman in orange high-visibility vest with gloves | control room with screens showing conveyor belts, sample bottles and papers on the desk |
+| mhkw | waste-to-energy plant with a big hall, a slim tall chimney and a garbage truck ramp + small office building | Herr Asche, man in grey overall with a white hard hat | control room with a big panel of dials, window to the furnace hall |
+| gruendach | small housing estate with green grass roofs and gardens + small community house with a green roof | Frau Gras, woman in a gardening apron with a watering can | community room with plants everywhere, a model of a green roof, seed jars on shelves |
+| wind | siehe Abschnitt O | Frau Böe | siehe O |
+| altlasten | soil cleanup site with excavators, white tents, piles of earth and warning fences + small site container office | Dr. Boden, man in white protective suit with a clipboard and safety glasses | container office with soil samples in jars, a map of the site, a microscope |
+| daemmung | old brick house wrapped in scaffolding getting new insulation, material stacks + small site hut | Herr Putz, man in white work clothes with a spatula and a cap | site office with insulation samples, a thermal camera picture on the wall, a blueprint |
+| biomasse | biomass heating plant: brick hall, silo, conveyor to a wood chip shed + small office hut | Frau Holz, woman in a green work jacket with wood chips on her sleeve | boiler room with a big boiler, a heap of wood chips seen through a window, pipes |
+| sbahn | commuter rail station with a red train, platform roof and overhead wires + small ticket building | Herr Schaffner, man in a blue railway uniform with a signal paddle | station master office with a timetable board, a telephone, a model train |
+| auwald | restored riverside floodplain forest with ponds, reeds, ducks and a wooden walkway + small forester house | Frau Aue, woman in a green forester jacket with binoculars | forester house room with stuffed birds, a nature map, binoculars on the desk, window to the forest |
+| gaskombi | modern gas combined-cycle power plant, grey hall, two slim chimneys, transformer yard + small control building | Herr Turbo, man in a dark blue overall with a tablet | control room with big screens, turbine pictures, a coffee machine |
+| solardach | row of town houses with dark blue solar panels on every roof + small advice office with solar panels | Frau Strahl, woman in a business suit with a solar panel sample | advice office with a model house with panels, charts and a roof map |
