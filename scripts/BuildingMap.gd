@@ -2626,7 +2626,9 @@ func _detail_cards(kind: String) -> void:
 			var wohn_text := ""
 			for wid in BEWOHNER_ANTEIL.keys():
 				wohn_text += "%s: %d\n" % [String(_find(String(wid))["name"]), _bewohner(String(wid))]
-			wohn_text += "Siedlungshäuser am Rand: %d" % int(round(population * SIEDLUNG_ANTEIL / 100.0))
+			var haeuser: int = maxi(1, _welt.anzahl_siedlungshaeuser())
+			var siedl: int = int(round(population * SIEDLUNG_ANTEIL / 100.0))
+			wohn_text += "%d Einfamilienhäuser am Rand: %d (je ca. %d)" % [haeuser, siedl, int(round(float(siedl) / float(haeuser)))]
 			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
 			var mult: float = population / START_POP
 			for o in objs:

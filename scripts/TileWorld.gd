@@ -56,6 +56,10 @@ const LANDSCHAFT := [
 	["baum_nadel", Vector2i(0, 17), 1], ["baum_laub", Vector2i(12, -3), 1], ["baum_laub", Vector2i(3, 19), 1],
 	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus2", Vector2i(19, 21), 1], ["dorf_haus3", Vector2i(20, 19), 1],
+	# Einfamilienhaus-Siedlung im Suedosten und am westlichen Stadtrand
+	["dorf_haus3", Vector2i(15, 21), 1], ["dorf_haus", Vector2i(18, 22), 1], ["dorf_haus2", Vector2i(21, 22), 1],
+	["dorf_haus", Vector2i(22, 20), 1], ["dorf_haus3", Vector2i(21, 17), 1], ["dorf_haus2", Vector2i(16, 23), 1],
+	["dorf_haus", Vector2i(-5, 10), 1], ["dorf_haus2", Vector2i(-6, 12), 1], ["dorf_haus3", Vector2i(-5, 14), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
 	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
 	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["wald", Vector2i(-6, 2), 3], ["wald", Vector2i(-6, 6), 3],
@@ -89,7 +93,7 @@ var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
 var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
 var entfernt: Array = []         # ids entfernter Bauplaetze
 # Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
-const BRUECKEN := [Vector2(12, 5.5), Vector2(12, 10.5)]
+const BRUECKEN := [Vector2(12, 5.5)]   # nur eine Bruecke ueber den Fluss
 const BRUECKE_PFAD := "res://assets/landschaft/bruecke.png"
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
 var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
@@ -169,10 +173,10 @@ func _lege_karte_an() -> void:
 		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
 		strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse
 		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
-	for x in range(-RAND, 15):
-		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (mit zweiter Bruecke)
-	for x in range(-RAND, 12):
-		strassen[Vector2i(x, 16)] = true    # Suedstrasse (Zufahrt fuer die Suedstadt)
+	for x in range(-RAND, 8):
+		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (endet an der Nord-Sued-Strasse, nicht am Fluss)
+	for x in range(-RAND, 8):
+		strassen[Vector2i(x, 16)] = true    # Suedstrasse (endet an der Nord-Sued-Strasse) (Zufahrt fuer die Suedstadt)
 	_platz_stempel()
 	for x in range(14, N + RAND):
 		strassen[Vector2i(x, 13)] = true
@@ -697,6 +701,14 @@ func baue_landschaft() -> void:
 		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
 
 # Index des Landschaftsobjekts auf dieser Kachel (-1 = keins)
+# Wie viele Siedlungshaeuser (Einfamilienhaeuser) stehen auf der Karte?
+func anzahl_siedlungshaeuser() -> int:
+	var n := 0
+	for l in land:
+		if str(l[0]).begins_with("dorf_haus"):
+			n += 1
+	return n
+
 func land_index_bei(k: Vector2i) -> int:
 	for i in range(land.size() - 1, -1, -1):
 		var a: Vector2i = land[i][1]
