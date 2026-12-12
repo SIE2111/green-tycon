@@ -64,7 +64,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 	for l in land_standard:
 		var a: Vector2i = l[1]
 		var innen: bool = a.x >= 0 and a.y >= 0 and a.x < N and a.y < N
-		if not innen or l[0] in ["berg", "felsen", "dorf_haus", "brunnen"]:
+		if not innen or (l[0] in ["berg", "felsen", "brunnen"] or str(l[0]).begins_with("dorf_haus")):
 			land.append([l[0], a, l[2]])
 			for x in int(l[2]):
 				for y in int(l[2]):

@@ -55,7 +55,7 @@ const LANDSCHAFT := [
 	["baum_laub", Vector2i(10, -2), 1], ["baum_nadel", Vector2i(11, -2), 1], ["baum_nadel", Vector2i(10, -1), 1], ["baum_laub", Vector2i(11, -1), 1],
 	["baum_nadel", Vector2i(0, 17), 1], ["baum_laub", Vector2i(12, -3), 1], ["baum_laub", Vector2i(3, 19), 1],
 	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
-	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus", Vector2i(19, 21), 1], ["dorf_haus", Vector2i(20, 19), 1],
+	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus2", Vector2i(19, 21), 1], ["dorf_haus3", Vector2i(20, 19), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
 	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
 	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["wald", Vector2i(-6, 2), 3], ["wald", Vector2i(-6, 6), 3],
@@ -677,7 +677,7 @@ func land_bereinigen() -> void:
 		var g: int = int(land[i][2])
 		var weg := false
 		# Dorfhaeuser ohne Bild (nur roter Platzhalter-Klotz) werden nicht angezeigt
-		if str(land[i][0]) == "dorf_haus" and not ResourceLoader.exists(LANDSCHAFT_PFAD % "dorf_haus"):
+		if str(land[i][0]).begins_with("dorf_haus") and not ResourceLoader.exists(LANDSCHAFT_PFAD % str(land[i][0])):
 			weg = true
 		for x in g:
 			for y in g:

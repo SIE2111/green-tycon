@@ -250,3 +250,29 @@ Interior background illustration for a children's game, hand-drawn ink outlines 
 ```
 Full-body character illustration, hand-drawn ink outlines with soft watercolor and gouache shading, cartoon style for a children's game (age 12+). A friendly absent-minded university professor in his late 50s, wild grey hair, round glasses, tweed jacket with elbow patches, bow tie, a stack of books under one arm and a piece of chalk in the other hand, warm smile. Standing straight, facing slightly to the left, feet visible at the bottom edge. Plain pure white background, no floor shadow, no text. Portrait format 2:5 (for example 800x2000), figure centered and filling the height.
 ```
+
+
+## G. Kleine Siedlungshäuser (3 Varianten, je 1x1, Landschaft)
+Speichern als `assets/landschaft_roh/dorf_haus.png`, `dorf_haus2.png`, `dorf_haus3.png` (weißer Hintergrund bleibt, den macht Claude durchsichtig).
+Ohne Stil-Vorlage, jeder Prompt ist fertig zum Kopieren:
+
+**dorf_haus (rotes Ziegeldach)**
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and gouache shading, slightly weathered, detailed but readable, style of a classic city building game. Camera: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left, soft shadow to the lower right.
+The object stands on a small diamond-shaped patch of grass of 1 isometric tile, no fence, the patch fills the full image width. Nothing outside the patch.
+Plain pure white background, no text, no labels, no logo, no border, no people, no smoke.
+Square image 1024x1024, object centered, bottom tip of the diamond close to the lower edge.
+Building: small cosy settlement house of the 1980s, white plastered walls, steep red clay tile roof, small chimney, two windows with green shutters, wooden front door, tiny garden with a low hedge and a few flowers.
+```
+
+**dorf_haus2 (Fachwerk)**
+```
+(same text as above, only the last line changes)
+Building: small half-timbered settlement house, dark brown timber beams with cream plaster, brown shingle roof, a small porch with a bench, a rain barrel, vegetable beds in front.
+```
+
+**dorf_haus3 (Siedlungsbungalow)**
+```
+(same text as above, only the last line changes)
+Building: small single-storey bungalow, light yellow walls, grey flat-pitched roof, a carport on the side, a small lawn, a letter box and a bicycle leaning at the wall.
+```
