@@ -150,6 +150,7 @@ const MAX_STOCK := 200.0
 const WAGE := 1500.0 # Max' Nebenjob in der Werkstatt pro Jahr
 const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
+const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
 
 const TYPE_NAMES := {
 	"industrie": "Industrieanlage",
@@ -1113,6 +1114,8 @@ func _layout() -> void:
 		var r: Rect2 = o["rect"]
 		b.position = _offset + r.position * _scale
 		b.size = r.size * _scale
+		if "welt_scale" in b:
+			b.welt_scale = _scale
 		var rg: Control = _rings[o["id"]]
 		rg.position = b.position
 		rg.size = b.size
@@ -1337,7 +1340,10 @@ func _plot_dict(id: String, nm: String, k: Vector2i, g: int) -> Dictionary:
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
 func _objekt_ui(o: Dictionary) -> void:
 	o["rect"] = _welt.flaeche_rect(o["kachel"], int(o["groesse"]))
-	var b := Button.new()
+	var b: Button = RautenKnopfScript.new()
+	b.gr = int(o["groesse"])
+	b.kachel_h = TileWorldScript.KACHEL_H
+	b.vorne = _knopf_vorne
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = false
 	b.tooltip_text = String(o["name"])
@@ -1352,6 +1358,23 @@ func _objekt_ui(o: Dictionary) -> void:
 	_rings[oid] = ring
 	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid))
 	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))))
+
+# Liegt dieser Knopf an der Stelle ganz vorne? (Gebaeude weiter vorne verdecken die hinteren)
+func _knopf_vorne(knopf: Button, gpunkt: Vector2) -> bool:
+	var beste: Button = null
+	var tiefe := -1.0
+	for o in objs:
+		var b: Button = _buttons.get(o["id"])
+		if b == null or not b.visible:
+			continue
+		if not RautenKnopfScript.trifft(gpunkt - b.global_position, b.size, int(o["groesse"]), TileWorldScript.KACHEL_H, _scale):
+			continue
+		var k: Vector2i = o["kachel"]
+		var t: float = float(k.x + k.y + int(o["groesse"])) + float(b.get_index()) * 0.001
+		if t > tiefe:
+			tiefe = t
+			beste = b
+	return beste == knopf
 
 func _obj_bei(k: Vector2i, ausser: String = "") -> Dictionary:
 	for o in objs:
