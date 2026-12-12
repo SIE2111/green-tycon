@@ -194,6 +194,7 @@ const TYPE_NAMES := {
 	"laden": "Werkzeug-Laden",
 	"leer": "Freie Flaeche",
 	"baustelle": "Baustelle",
+	"abriss": "Abriss",
 	"umgebaut": "Umgebaut (sauber)",
 	"recycling": "Recyclinghof",
 	"altglas": "Altglas-Sammelstelle",
@@ -943,13 +944,13 @@ func _save_game() -> void:
 		return
 	var od: Dictionary = {}
 	for o in objs:
-		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "bau_left": o.get("bau_left", 0)}
+		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0)}
 	var d: Dictionary = {
 		"v": 1, "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -995,6 +996,7 @@ func _load_game() -> bool:
 	mitarbeiter = int(d.get("mitarbeiter", 0))
 	_bewerber = String(d.get("bewerber", ""))
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
+	_box_bau = d.get("box_bau", [])
 	_ki_gesagt = d.get("ki_gesagt", {})
 	res_year = d.get("res_year", {})
 	sold = d.get("sold", {})
@@ -1011,7 +1013,8 @@ func _load_game() -> bool:
 			o["emission"] = s["emission"]
 			o["forsale"] = s["forsale"]
 			o["bau_t"] = s.get("bau_t", "")
-			o["bau_left"] = s.get("bau_left", 0)
+			o["bau_left"] = float(s.get("bau_left", 0))
+			o["alt_t"] = s.get("alt_t", "")
 			_sync_property(o)
 	return true
 
@@ -1818,6 +1821,15 @@ func _aufsteller_preis(pid: String) -> float:
 func _aufsteller_miete(pid: String) -> float:
 	return float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE if _aktiv(pid) else 0.0
 
+var _box_bau: Array = []   # [[pid, Tage bis fertig], ...]: Kisten, die noch aufgebaut werden
+
+func _aufsteller_fertig(pid: String) -> int:
+	var w := 0
+	for b in _box_bau:
+		if b[0] == pid:
+			w += 1
+	return maxi(0, _aufsteller_anzahl(pid) - w)
+
 func _aufsteller_anzahl(pid: String) -> int:
 	var n := 0
 	for l in _welt.land:
@@ -1828,7 +1840,7 @@ func _aufsteller_anzahl(pid: String) -> int:
 func _aufsteller_miete_summe() -> float:
 	var sum := 0.0
 	for pid in WERKSTATT_OK:
-		sum += _aufsteller_anzahl(pid) * _aufsteller_miete(pid)
+		sum += _aufsteller_fertig(pid) * _aufsteller_miete(pid)
 	return sum
 
 func _aufsteller_starten(pid: String) -> void:
@@ -1899,7 +1911,8 @@ func _plan_press(k: Vector2i) -> void:
 			_show_toast("Mehr als %d davon passen nicht in die Stadt." % MAX_AUFSTELLER)
 		elif _pay(_aufsteller_preis(bpid)):
 			_welt.land_neu(_plan_tool, k, 1)
-			_show_toast("Aufgestellt! %s bringt dir %d EUR Miete im Monat. Insgesamt %d EUR im Monat." % [_aufsteller_name(bpid), int(_aufsteller_miete(bpid)), int(_aufsteller_miete_summe())])
+			_box_bau.append([bpid, 0.4])
+			_show_toast("Aufbau läuft (4 Stunden). Dann bringt %s dir %d EUR Miete im Monat. Insgesamt %d EUR im Monat." % [_aufsteller_name(bpid), int(_aufsteller_miete(bpid)), int(_aufsteller_miete_summe())])
 	elif _plan_tool.begins_with("neu_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
 		if _plan_platz_frei(k, g):
@@ -2312,6 +2325,7 @@ func _advance_days(days: float) -> String:
 		left -= step
 		_monat_tage += step
 		_anzeige_vor(step)
+		_baustellen_vor(step)
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
 			_monatsabrechnung()
@@ -2851,7 +2865,7 @@ func _inv_status(pid: String) -> Array:
 func _site_count() -> int:
 	var n := 0
 	for o in objs:
-		if o["type"] == "baustelle":
+		if o["type"] == "baustelle" or o["type"] == "abriss":
 			n += 1
 	return n
 
@@ -3008,7 +3022,7 @@ func _detail_cards(kind: String) -> void:
 				_hand_cards.add_child(_card("📚", "Studium: " + String(SKILLS[sid][0]), "%d Tage" % int(ceil(float(_learning[sid]))), "%d h pro Tag." % int(_learn_hpd.get(sid, 0.0)), true, Callable()))
 			for o in objs:
 				if o["type"] == "baustelle":
-					_hand_cards.add_child(_card("🚧", "Baustelle: " + String(NEW_BUILDINGS[o["bau_t"]][0]), "%d Jahre" % int(o["bau_left"]), "%s. Fertig beim Jahreswechsel." % String(o["name"]), true, Callable()))
+					_hand_cards.add_child(_card("🚧", "Baustelle: " + String(NEW_BUILDINGS[o["bau_t"]][0]), _tage_text(float(o["bau_left"])), "%s. Fertig in %s." % [String(o["name"]), _tage_text(float(o["bau_left"]))], true, Callable()))
 			_hand_cards.add_child(_card("⏱️", "Tagesplan", "%.1f h frei" % _free_hours(), "Max hat %d Stunden pro Tag." % int(DAY_HOURS), true, Callable()))
 
 func _hand_bottom() -> float:
@@ -3291,7 +3305,7 @@ func _rebuild_hand(force: bool = false) -> void:
 					continue
 				var ok: bool = _money_ok(float(d[1])) and not _plot_fuer(t).is_empty()
 				var gn2: int = int(BAU_GROESSE.get(t, 1))
-				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %d Jahre, danach spart es %d t CO2. Braucht %s." % [_build_years(tt), int(d[2]), "den Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else ("eine eigene freie Fläche" + ((" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""))], ok, func(): _card_build(tt)))
+				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %s, danach spart es %d t CO2. Braucht %s." % [_tage_text(_bau_tage(float(d[1]))), int(d[2]), "den Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else ("eine eigene freie Fläche" + ((" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""))], ok, func(): _card_build(tt)))
 		"erfinden":
 			var any := false
 			var ids: Array = []
@@ -3995,6 +4009,9 @@ func _place_bau_img(o: Dictionary) -> void:
 	if t == "baustelle":
 		bild = String(o.get("bau_t", ""))
 		transparenz = 0.5
+	elif t == "abriss":
+		bild = String(BILD.get(o["id"], o.get("alt_t", "")))
+		transparenz = 0.4
 	elif t == "leer":
 		bild = ""
 	elif NEW_BUILDINGS.has(t):
@@ -4005,8 +4022,8 @@ func _place_bau_img(o: Dictionary) -> void:
 	else:
 		stufe = clampi(int(o["level"]), 1, 3)
 	var name_text: String = String(o["name"])
-	if t == "baustelle":
-		name_text = "Baustelle"
+	if t == "baustelle" or t == "abriss":
+		name_text = "Baustelle" if t == "baustelle" else "Abriss"
 	if o["id"] in ["altstadt_l", "werkzeugladen"]:
 		name_text = "" # haben schon ein eigenes Schild (Knopf-Text)
 	var rauch: float = _rauch_staerke if float(o["emission"]) > 0.0 else 0.0
@@ -4036,8 +4053,8 @@ func _refresh_all() -> void:
 			b.add_theme_constant_override("outline_size", 6)
 			b.add_theme_font_size_override("font_size", 16)
 		_place_bau_img(o)
-		if o["type"] == "baustelle":
-			b.text = "🚧 %d J." % int(o.get("bau_left", 0))
+		if o["type"] == "baustelle" or o["type"] == "abriss":
+			b.text = "🚧 " + _tage_text(float(o.get("bau_left", 0)))
 			b.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 			b.add_theme_constant_override("outline_size", 6)
@@ -4146,7 +4163,10 @@ func _build_actions(o: Dictionary) -> void:
 			_add_action("%s bauen (-%s t CO2)" % [d[0], str(int(d[2]))], float(d[1]), func(): _do_new(tt))
 		return
 	if o["type"] == "baustelle":
-		_info.text += "\n\n🚧 Hier entsteht: %s. Noch %d Jahre Bauzeit." % [String(NEW_BUILDINGS[o["bau_t"]][0]), int(o["bau_left"])]
+		_info.text += "\n\n🚧 Hier entsteht: %s. Noch %s Bauzeit." % [String(NEW_BUILDINGS[o["bau_t"]][0]), _tage_text(float(o["bau_left"]))]
+		return
+	if o["type"] == "abriss":
+		_info.text += "\n\n🚧 Wird abgerissen. Noch %s." % _tage_text(float(o["bau_left"]))
 		return
 	if o["type"] == "leer":
 		_add_action("Neubauen", 0.0, _start_new)
@@ -4316,22 +4336,75 @@ func _do_demolish() -> void:
 	if not _pay(cost):
 		return
 	var e: float = _current["emission"]
+	var tage: float = _bau_tage(float(_current["price"])) * 0.1
 	_current["emission"] = 0.0
-	_current["type"] = "leer"
-	_current["level"] = 0
+	_current["alt_t"] = String(_current["type"])
+	_current["type"] = "abriss"
+	_current["bau_left"] = tage
 	_cut_co2(e)
 	_sync_property(_current)
-	_show_popup("Abgerissen. Jetzt ist die Flaeche frei fuer einen Neubau.")
+	_refresh_all()
+	_show_popup("Der Abriss hat begonnen und dauert %s. Danach ist die Fläche frei für einen Neubau." % _tage_text(tage))
 
-# Bauzeit in Jahren: je teurer, desto laenger (1 bis 4 Jahre)
-func _build_years(t: String) -> int:
-	return clampi(int(round(float(NEW_BUILDINGS[t][1]) / 20000.0)), 1, 2)   # 1 bis 2 Jahre (je 24 Minuten)
+# Bauzeit in Spieltagen: je teurer, desto laenger. Kleine Kiste 4 Stunden, grosse Fabrik 1 Jahr.
+# Abreissen dauert nur ein Zehntel davon. (1 Tag = 10 Arbeitsstunden)
+func _bau_tage(preis: float) -> float:
+	return clampf(preis / 250.0, 0.4, 365.0)
+
+func _tage_text(d: float) -> String:
+	if d < 1.0:
+		return "%d Std." % maxi(1, int(ceil(d * DAY_HOURS)))
+	if d < 60.0:
+		return "%d Tage" % int(ceil(d))
+	if d < 330.0:
+		return "%d Monate" % int(round(d / 30.4))
+	return "1 Jahr"
+
+# Baustellen und Abriss laufen mit der Zeit
+func _baustellen_vor(tage: float) -> void:
+	var fertig := false
+	for o in objs:
+		var t: String = String(o["type"])
+		if t != "baustelle" and t != "abriss":
+			continue
+		o["bau_left"] = float(o.get("bau_left", 1.0)) - tage
+		if float(o["bau_left"]) > 0.0:
+			continue
+		fertig = true
+		if t == "abriss":
+			o["type"] = "leer"
+			o["level"] = 0
+			o["bau_t"] = ""
+			_sync_property(o)
+			_show_toast("Abgerissen: %s. Die Fläche ist frei für einen Neubau." % String(o["name"]))
+			continue
+		var bt: String = String(o.get("bau_t", ""))
+		if not NEW_BUILDINGS.has(bt):
+			continue
+		var d: Array = NEW_BUILDINGS[bt]
+		o["type"] = bt
+		o["level"] = 1
+		o["emission"] = 0.0
+		o["bau_t"] = ""
+		_cut_co2(float(d[2]))
+		_sync_property(o)
+		_show_toast("%s ist fertig gebaut! CO2 -%d t." % [d[0], int(d[2])])
+		if _ki != null:
+			_ki.sage("gebaut", {"gebaeude": d[0]})
+	# Aufsteller-Kisten: aufbauen dauert 4 Stunden
+	for i in range(_box_bau.size() - 1, -1, -1):
+		_box_bau[i][1] = float(_box_bau[i][1]) - tage
+		if float(_box_bau[i][1]) <= 0.0:
+			_box_bau.remove_at(i)
+			_show_toast("Eine Kiste ist aufgebaut und bringt jetzt Miete.")
+	if fertig:
+		_refresh_all()
 
 func _do_new(t: String) -> void:
 	var d: Array = NEW_BUILDINGS[t]
 	if not _pay(float(d[1])):
 		return
-	var yrs: int = _build_years(t)
+	var yrs: float = _bau_tage(float(d[1]))
 	_current["type"] = "baustelle"
 	_current["bau_t"] = t
 	_current["bau_left"] = yrs
@@ -4340,32 +4413,10 @@ func _do_new(t: String) -> void:
 	_choosing_new = false
 	_sync_property(_current)
 	_refresh_all()
-	_show_popup("Baustelle eröffnet: %s. Bezahlt: %d EUR. Die Bauzeit beträgt %d Jahre, danach steht das Gebäude und senkt das CO2 um %d t." % [d[0], int(d[1]), yrs, int(d[2])])
+	_show_popup("Baustelle eröffnet: %s. Bezahlt: %d EUR. Die Bauzeit beträgt %s, danach steht das Gebäude und senkt das CO2 um %d t." % [d[0], int(d[1]), _tage_text(yrs), int(d[2])])
 
-# Jahreswechsel: Baustellen rücken vor, fertige Gebäude entstehen
 func _advance_construction() -> String:
-	var txt := ""
-	for o in objs:
-		if o["type"] != "baustelle":
-			continue
-		o["bau_left"] = int(o.get("bau_left", 1)) - 1
-		if int(o["bau_left"]) <= 0:
-			var t: String = String(o.get("bau_t", ""))
-			if not NEW_BUILDINGS.has(t):
-				continue
-			var d: Array = NEW_BUILDINGS[t]
-			o["type"] = t
-			o["level"] = 1
-			o["emission"] = 0.0
-			o["bau_t"] = ""
-			_cut_co2(float(d[2]))
-			_sync_property(o)
-			txt += "%s ist fertig gebaut! CO2 -%d t.\n" % [d[0], int(d[2])]
-			if _ki != null:
-				_ki.sage("gebaut", {"gebaeude": d[0]})
-	if txt != "":
-		_refresh_all()
-	return txt.strip_edges()
+	return ""   # Baustellen laufen jetzt in _baustellen_vor()
 
 func _on_co2_changed(new_co2: float) -> void:
 	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
