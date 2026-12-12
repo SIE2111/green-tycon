@@ -402,7 +402,7 @@ func _build() -> void:
 	_max = _make_figure("🎓", MAX_TEX, Color(0.45, 0.85, 0.5))
 	_stage_area.add_child(_max)
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
-	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bid)
+	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bid) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bid)
 	if String(_room["npc"]) != "Max" and not im_bild:
 		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else _bid), pc)
 		_stage_area.add_child(_npc)

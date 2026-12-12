@@ -309,3 +309,29 @@ Scene: [SZENE]
 | radweg | bike workshop and office with bikes on the wall, tools, a city map with red bike lanes; person: Herr Speiche, man in cycling jersey with helmet |
 | solarthermie | office with a model house showing solar tubes, a water tank, charts; person: Frau Sonnenschein, woman in light blouse with a clipboard |
 | kleinwasser | turbine house with a big turbine, wooden floor, window view to a river weir; person: Herr Strom, man in overalls with a hard hat |
+
+## J. Dreierbild: Bauwerk + Innenraum + Person auf EINEM Bild
+Ein Gemini-Bild pro Gebäude (quadratisch, 1:1). Speichern in `assets/dreier_roh/<id>.png`, dann `python tools/dreierbild_teilen.py`.
+Das Werkzeug schneidet: Bauwerk -> `assets/gebaeude/<id>_1.png`, Person -> `assets/npc_<id>.png`, Innenraum -> `assets/zimmer_<id>.png` (1600x900).
+
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1980s.
+TOP LEFT (about half of the width, upper 40 percent of the image): [BAUWERK], isometric 2:1 view from the south, 30 degrees from above, standing on its own diamond-shaped plot with grass and a low fence, light from the upper left.
+TOP RIGHT (the other half, upper 40 percent): [PERSON], one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the interior of the building, a wide 16:9 room seen from the front like a stage with back wall and floor, [RAUM], no people in the room, the lower part of the room is calm floor.
+```
+Die drei Teile ersetzen:
+
+| id | [BAUWERK] | [PERSON] | [RAUM] |
+|---|---|---|---|
+| altglas | small glass collection point with green, white and brown bottle containers | Herr Brandl, man in overalls and cap | tiny hut, crates with bottles, ledger on a table |
+| kompost | composting site with long brown compost rows, small shed and wheel loader | Frau Moos, woman farmer in rubber boots and headscarf | shed with wheelbarrow, rakes, jar of black soil, window to compost rows |
+| abgaspruef | small car emission test station with one garage bay and a sign pole | Herr Dr. Winter, man in white lab coat with clipboard | garage test bay with car on roller test bench, exhaust hose, measuring devices |
+| entschwefelung | flue gas desulfurization unit: tall scrubber tower with pipes next to a chimney | Frau Sommer, engineer woman with hard hat and glasses | control room with pipes, big gauges, window to a scrubber tower |
+| staubfilter | industrial dust filter plant with large filter boxes, ducts and a short clean chimney | Herr Kurz, worker in hard hat and blue overall | control room next to big filter boxes, dust gauges, dusty shelves |
+| klaeranlage | sewage treatment plant with round clarifier basins, walkways and a small control building | Frau Dr. Wasser, woman scientist in lab coat | lab corner with water sample bottles, microscope, window to round basins |
+| fernwaerme | district heating station with insulated pipes, pumps and a brick pump house | Herr Heiß, man in work trousers with a wrench | boiler room with big insulated pipes, valves, pressure gauges |
+| parkride | park-and-ride train stop with platform roof, parked cars and bike racks | Frau Fahrplan, woman railway clerk in uniform with cap | station office with timetables, ticket counter, window to a train |
+| radweg | crossing of red bike lanes with a small bike bridge, trees and a bike service station | Herr Speiche, man in cycling jersey with helmet | bike workshop with bikes on the wall, tools, city map with red bike lanes |
+| solarthermie | small houses with solar thermal collectors (tubes) on the roofs | Frau Sonnenschein, woman in light blouse with clipboard | office with model house showing solar tubes, water tank, charts |
+| kleinwasser | small hydro power station at a river weir with a stone turbine house | Herr Strom, man in overalls with a hard hat | turbine house with a big turbine, wooden floor, window to a river weir |
