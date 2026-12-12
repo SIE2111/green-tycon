@@ -21,7 +21,7 @@ const ZONEN := {
 # Eingangsseite im Bild: "y" = untere linke Kante, "x" = untere rechte Kante, "xy" = beide (Ecke/offen)
 const EINGANG := {
 	"dom": "y", "rathaus": "y", "fabrik": "y", "kraftwerk": "xy", "uni": "xy", "gewerbe": "alle",
-	"altstadt_w": "xy", "altstadt_r": "xy", "wohnblock_nord": "xy", "wohnblock_sued": "xy", "wohnblock_industrie": "xy", "werkzeugladen": "xy", "altstadt_l": "xy",
+	"altstadt_w": "xy", "altstadt_r": "xy", "wohnblock_nord": "xy", "wohnblock_sued": "xy", "wohnblock_industrie": "alle", "werkzeugladen": "xy", "altstadt_l": "xy",
 	"plot_old_quarry": "alle", "plot_coal_yard": "alle", "plot_empty_field": "alle", "bauplatz_nord": "alle", "bauplatz_fluss": "alle", "bauplatz_ost": "alle", "bauplatz_sued": "alle",
 }
 const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
