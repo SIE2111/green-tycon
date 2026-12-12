@@ -15,7 +15,15 @@ const BILD := {
 	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
+	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost",   # vorerst die Bilder der anderen Blocks
 }
+
+# Wie viele Menschen wohnen wo? Anteil an der Einwohnerzahl (Summe 100). Der Rest lebt in den Siedlungshaeusern am Stadtrand.
+const BEWOHNER_ANTEIL := {"altstadt_w": 28.0, "altstadt_r": 24.0, "wohnblock_nord": 20.0, "wohnblock_sued": 18.0}
+const SIEDLUNG_ANTEIL := 10.0
+
+func _bewohner(oid: String) -> int:
+	return int(round(population * float(BEWOHNER_ANTEIL.get(oid, 0.0)) / 100.0))
 const YEAR_SECONDS := 1440.0   # 1 Spieljahr = 24 Minuten, 1 Dekade = 4 Stunden
 const END_YEAR := 2040
 const START_POP := 5000.0
@@ -670,6 +678,8 @@ var objs: Array = [
 	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(1, 12), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 18000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_r", "name": "Altstadt Ost", "kachel": Vector2i(8, 14), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 22000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 13), "groesse": 1, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
+	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(3, 1), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 20000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
+	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 16), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 24000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
 	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(1, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 7), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(16, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
@@ -2613,6 +2623,11 @@ func _detail_cards(kind: String) -> void:
 			_hand_cards.add_child(_card("💶", "Kapital", "%d €" % int(dash.player_capital), "Einnahmen im Jahr: ca. %d EUR (ohne Lohn)" % int(yi + float(lic0[0]) + own), true, Callable()))
 			_hand_cards.add_child(_card("🧑‍🔧", "Max' Nebenjob", "+%d EUR/Monat" % int(WAGE / 12.0), "Werkstatt, wird jeden Monat gezahlt.", true, Callable()))
 			_hand_cards.add_child(_card("🏠", "Leben", "-%d EUR/Monat" % int(LEBEN_MONAT), "Miete, Essen und Kleinkram. Das muss Max jeden Monat bezahlen.", true, Callable()))
+			var wohn_text := ""
+			for wid in BEWOHNER_ANTEIL.keys():
+				wohn_text += "%s: %d\n" % [String(_find(String(wid))["name"]), _bewohner(String(wid))]
+			wohn_text += "Siedlungshäuser am Rand: %d" % int(round(population * SIEDLUNG_ANTEIL / 100.0))
+			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
 			var mult: float = population / START_POP
 			for o in objs:
 				if o["owner"] == "player" and INCOME.has(o["type"]):
@@ -3646,6 +3661,10 @@ func _show_popup(message: String) -> void:
 	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [TYPE_NAMES.get(o["type"], "?"), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
 	if dash != null:
 		txt += "\nKapital: %s EUR   |   Einwohner: %d" % [str(int(round(dash.player_capital))), int(population)]
+	if BEWOHNER_ANTEIL.has(String(o["id"])):
+		txt += "\n👥 Hier wohnen etwa %d Menschen." % _bewohner(String(o["id"]))
+	elif String(o["id"]) == "altstadt_l":
+		txt += "\n👥 Hier wohnt Max (und seine Werkbank)."
 	if message != "":
 		txt += "\n\n" + message
 	_info.text = txt
