@@ -339,3 +339,8 @@ Die Teile je Gebäude (ANLAGE und PERSON/RAUM wie in Abschnitt I):
 | radweg | small wooden bike shop building with bikes leaning at the wall |
 | solarthermie | small house-like office with a few solar tubes on the pitched roof |
 | kleinwasser | small stone office building with a pitched roof next to the weir |
+
+
+## K. Arbeiter-Wohnblock (Industrie), 3x3
+Wie ein Gebäude (Grund-Prompt aus dem Anfang, `[GRÖSSE]` = 3). Speichern als `assets/gebaeude_roh/wohnblock_industrie.png`, dann `python tools/gebaeude_freistellen.py`. Danach in `BILD` den Eintrag `wohnblock_industrie` auf `wohnblock_industrie` stellen.
+Beschreibung: dark sooty brick workers' tenement block of five floors for factory workers, flat tar roof with many small chimneys, laundry hanging on balconies, small courtyard with a bench and one dead tree, a coal heap at the side, soot-stained walls

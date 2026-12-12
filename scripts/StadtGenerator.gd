@@ -13,7 +13,7 @@ const ZONEN := {
 	"fabrik": Rect2i(7, 0, 5, 6), "gewerbe": Rect2i(15, 14, 5, 6),
 	"altstadt_w": Rect2i(0, 12, 9, 5), "altstadt_r": Rect2i(0, 12, 9, 5),
 	"werkzeugladen": Rect2i(0, 12, 9, 5), "altstadt_l": Rect2i(0, 12, 9, 5),
-	"wohnblock_nord": Rect2i(0, 0, 12, 10), "wohnblock_sued": Rect2i(0, 12, 12, 8),
+	"wohnblock_nord": Rect2i(0, 0, 12, 10), "wohnblock_sued": Rect2i(0, 12, 12, 8), "wohnblock_industrie": Rect2i(15, 0, 5, 20),
 	"plot_old_quarry": Rect2i(0, 0, 7, 10), "bauplatz_nord": Rect2i(0, 0, 7, 10),
 	"plot_coal_yard": Rect2i(15, 0, 5, 20), "plot_empty_field": Rect2i(15, 11, 5, 9), "bauplatz_ost": Rect2i(15, 11, 5, 9),
 	"bauplatz_fluss": Rect2i(7, 10, 5, 10), "bauplatz_sued": Rect2i(0, 12, 12, 8),
@@ -21,11 +21,11 @@ const ZONEN := {
 # Eingangsseite im Bild: "y" = untere linke Kante, "x" = untere rechte Kante, "xy" = beide (Ecke/offen)
 const EINGANG := {
 	"dom": "y", "rathaus": "y", "fabrik": "y", "kraftwerk": "xy", "uni": "xy", "gewerbe": "alle",
-	"altstadt_w": "xy", "altstadt_r": "xy", "wohnblock_nord": "xy", "wohnblock_sued": "xy", "werkzeugladen": "xy", "altstadt_l": "xy",
+	"altstadt_w": "xy", "altstadt_r": "xy", "wohnblock_nord": "xy", "wohnblock_sued": "xy", "wohnblock_industrie": "xy", "werkzeugladen": "xy", "altstadt_l": "xy",
 	"plot_old_quarry": "alle", "plot_coal_yard": "alle", "plot_empty_field": "alle", "bauplatz_nord": "alle", "bauplatz_fluss": "alle", "bauplatz_ost": "alle", "bauplatz_sued": "alle",
 }
 const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
-const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r", "wohnblock_nord", "wohnblock_sued"]
+const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r", "wohnblock_nord", "wohnblock_sued", "wohnblock_industrie"]
 
 static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var belegt: Dictionary = {}   # Kachel -> true

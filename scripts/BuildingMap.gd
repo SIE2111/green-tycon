@@ -15,11 +15,11 @@ const BILD := {
 	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
-	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost",   # vorerst die Bilder der anderen Blocks
+	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_ost",   # vorerst die Bilder der anderen Blocks
 }
 
 # Wie viele Menschen wohnen wo? Anteil an der Einwohnerzahl (Summe 100). Der Rest lebt in den Siedlungshaeusern am Stadtrand.
-const BEWOHNER_ANTEIL := {"altstadt_w": 28.0, "altstadt_r": 24.0, "wohnblock_nord": 20.0, "wohnblock_sued": 18.0}
+const BEWOHNER_ANTEIL := {"altstadt_w": 24.0, "altstadt_r": 20.0, "wohnblock_nord": 18.0, "wohnblock_sued": 16.0, "wohnblock_industrie": 12.0}
 const SIEDLUNG_ANTEIL := 10.0
 
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
@@ -702,6 +702,7 @@ var objs: Array = [
 	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 13), "groesse": 1, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
 	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(3, 1), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 20000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
 	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 16), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 24000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
+	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(16, 12), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 35.0, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(1, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 7), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(16, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
