@@ -943,6 +943,10 @@ func _make_figure(icon: String, tex_path: String, color: Color) -> Control:
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		f.add_child(tr)
+		var bild: Image = ftex.get_image()
+		if bild != null and not bild.is_empty():
+			f.set_meta("tex_size", Vector2(ftex.get_width(), ftex.get_height()))
+			f.set_meta("inhalt", Rect2(bild.get_used_rect()))
 	else:
 		var p := Panel.new()
 		var st := StyleBoxFlat.new()
@@ -979,6 +983,12 @@ func _fuss_y() -> float:
 func _npc_y() -> float:
 	if _bid == "altstadt_l":
 		return _ground_y() - (_npc.size.y - fig_size.y)
+	if _npc.has_meta("inhalt"):
+		# Fuesse der Figur (unterste Bildzeile mit Inhalt) stehen auf dem Boden
+		var tsz: Vector2 = _npc.get_meta("tex_size")
+		var inh: Rect2 = _npc.get_meta("inhalt")
+		var sk: float = _npc.size.y / tsz.y
+		return _fuss_y() - _npc.size.y + (tsz.y - (inh.position.y + inh.size.y)) * sk
 	return _fuss_y() - _npc.size.y
 
 func _resize_figures() -> void:
@@ -989,7 +999,17 @@ func _resize_figures() -> void:
 			continue
 		f.custom_minimum_size = Vector2.ZERO
 		f.size = fig_size
-		if f == _npc and _bid == "fabrik":
+		if f == _npc and f.has_meta("inhalt") and _max != null and _max.has_meta("inhalt"):
+			# Gleiche Koerpergroesse wie Max: sichtbare Hoehe der Figur = sichtbare Hoehe von Max
+			var mt: Vector2 = _max.get_meta("tex_size")
+			var mi: Rect2 = _max.get_meta("inhalt")
+			var ms: float = minf(fig_size.x / mt.x, fig_size.y / mt.y)
+			var max_hoehe: float = mi.size.y * ms
+			var nt: Vector2 = f.get_meta("tex_size")
+			var ni: Rect2 = f.get_meta("inhalt")
+			var ns: float = max_hoehe / maxf(1.0, ni.size.y)
+			f.size = nt * ns
+		elif f == _npc and _bid == "fabrik":
 			f.size = Vector2(h * 0.52, h * 1.04)
 		f.pivot_offset = f.size / 2.0
 
