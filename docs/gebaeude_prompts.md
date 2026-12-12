@@ -198,6 +198,7 @@ Speichern als `assets/landschaft_roh/<id>.png`.
 | bergwerk | 3x3 | old mine entrance in a hillside with rails, mine carts and a wooden head frame |
 | bauernhof | 3x3 | small farm with farmhouse, red barn, haystacks and a tractor |
 | teich | 2x2 | small pond with reeds and water lilies |
+| bauernhof_felder | 8x8 | big farm: a farmhouse, a red barn, a silo, a tractor and a farmyard in one corner, the rest of the diamond is 8 by 8 neat rectangular fields of grain, corn, vegetables, meadow and one orchard, narrow field tracks between them, a few hedges, no fence around the whole patch (fixed landscape) |
 | see | 5x5 | big natural lake with a sandy and reedy shore, a few lily pads, two small wooden jetties and a tiny stream leaving the lake at the middle of the lower-right edge; the whole diamond is the lake and its green shore, no fence (fixed landscape) |
 | huegel_wald | 4x4 | small green hill covered with a dense mixed forest of oaks and firs, a few rocks at the foot of the hill, a narrow footpath winding up, no fence (fixed landscape) |
 | dorf_haus | 1x1 | small village house with a red tile roof and a tiny garden |

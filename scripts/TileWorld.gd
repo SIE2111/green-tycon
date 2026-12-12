@@ -48,7 +48,7 @@ const SCHORNSTEINE := {
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
-const FESTE_OBJEKTE := ["see", "huegel_wald"]
+const FESTE_OBJEKTE := ["see", "huegel_wald", "bauernhof_felder"]
 
 const LANDSCHAFT := [
 	# Aussen: Wald, Berge, Doerfer, Teich
@@ -68,7 +68,7 @@ const LANDSCHAFT := [
 	["dorf_haus", Vector2i(-5, 10), 1], ["dorf_haus2", Vector2i(-6, 12), 1], ["dorf_haus3", Vector2i(-5, 14), 1],
 	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
 	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
-	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["see", Vector2i(6, -6), 5], ["huegel_wald", Vector2i(-7, 2), 4], ["wald", Vector2i(-6, 6), 3],
+	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["see", Vector2i(6, -6), 5], ["bauernhof_felder", Vector2i(1, 21), 8], ["huegel_wald", Vector2i(-7, 2), 4], ["wald", Vector2i(-6, 6), 3],
 	["wald", Vector2i(0, -4), 2], ["wald", Vector2i(3, -4), 2], ["wald", Vector2i(-6, 17), 3], ["wald", Vector2i(-3, 20), 3],
 	# Park nordwestlich (zwischen Steinbruch/Acker und Strasse)
 	["baum_laub", Vector2i(5, 4), 1], ["baum_nadel", Vector2i(6, 5), 1], ["baum_laub", Vector2i(6, 4), 1],
@@ -933,6 +933,13 @@ func _natur(id: String, groesse: int) -> Node2D:
 		"teich", "see":
 			var fak: float = 0.7 if id == "teich" else 0.92
 			_poly(n, [Vector2(-b * fak, -h), Vector2(0, -h + h * fak), Vector2(b * fak, -h), Vector2(0, -h - h * fak)], BODEN_FARBE["wasser"])
+		"bauernhof_felder":
+			var bf := Vector2(-b * 0.95, -h)
+			_poly(n, [Vector2(-b * 0.95, -h), Vector2(0, -h + h * 0.95), Vector2(b * 0.95, -h), Vector2(0, -h - h * 0.95)], Color(0.62, 0.52, 0.30))
+			for i in 4:
+				var f0: float = -0.8 + i * 0.4
+				_poly(n, [Vector2(f0 * b, -h - h * 0.5 + f0 * h * 0.5), Vector2((f0 + 0.3) * b, -h - h * 0.5 + (f0 + 0.3) * h * 0.5 + h * 0.35), Vector2((f0 + 0.3) * b + b * 0.3, -h - h * 0.5 + (f0 + 0.3) * h * 0.5), Vector2(f0 * b + b * 0.3, -h - h * 0.5 + f0 * h * 0.5 - h * 0.35)], Color(0.45, 0.62, 0.30))
+			_poly(n, [bf + Vector2(10, -8), bf + Vector2(60, -8), bf + Vector2(60, -40), bf + Vector2(10, -40)], Color(0.72, 0.30, 0.22))
 		"huegel_wald":
 			_poly(n, [Vector2(-b * 0.9, -h), Vector2(0, -h - b * 0.7), Vector2(b * 0.9, -h)], Color(0.38, 0.55, 0.3))
 			for i in 6:
