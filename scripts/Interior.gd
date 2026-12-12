@@ -271,6 +271,9 @@ func _build() -> void:
 	name_label.add_theme_font_size_override("font_size", 20)
 	name_label.add_theme_color_override("font_color", pc)
 	bvbox.add_child(name_label)
+	# Text oben (unter dem Titel), damit er die Figuren am Boden nicht verdeckt
+	if _bid != "altstadt_l":
+		vbox.move_child(bubble, 2)
 	_speech = Label.new()
 	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_speech.custom_minimum_size = Vector2(0, 52)
@@ -802,14 +805,21 @@ func _make_figure(icon: String, tex_path: String, color: Color) -> Control:
 	return f
 
 func _ground_y() -> float:
-	# Fuesse leicht unter dem Buehnenrand: Max steht auf dem Zimmerboden
-	return _stage_area.size.y - fig_size.y + 62.0
+	if _bid == "altstadt_l":
+		# Fuesse leicht unter dem Buehnenrand: Max steht auf dem Zimmerboden
+		return _stage_area.size.y - fig_size.y + 62.0
+	return _fuss_y() - fig_size.y
 
-# Manche Figuren stehen tiefer im Raum (naeher am Boden)
-func _npc_runter() -> float:
-	if _bid == "fabrik":
-		return 120.0
-	return 0.0
+# Fussboden-Linie: ein fester Anteil der Bildschirmhoehe (so steht man im Bild auf dem Boden,
+# egal wie gross die Buehne ist)
+const FUSS_ANTEIL := 0.76
+func _fuss_y() -> float:
+	return _stage_area.size.y + 34.0
+
+func _npc_y() -> float:
+	if _bid == "altstadt_l":
+		return _ground_y() - (_npc.size.y - fig_size.y)
+	return _fuss_y() - _npc.size.y
 
 func _resize_figures() -> void:
 	var h: float = clampf(_stage_area.size.y + 40.0, 170.0, 600.0)
@@ -832,11 +842,11 @@ func _place_figures() -> void:
 		_placed = true
 		_max.position = Vector2(w * 0.3 - fig_size.x / 2.0, _ground_y())
 		if _npc != null:
-			_npc.position = Vector2(w * 0.7 - _npc.size.x / 2.0, _ground_y() - (_npc.size.y - fig_size.y) + _npc_runter())
+			_npc.position = Vector2(w * 0.7 - _npc.size.x / 2.0, _npc_y())
 	else:
 		_max.position = Vector2(clampf(_max.position.x, 0.0, maxf(0.0, w - fig_size.x)), _ground_y())
 		if _npc != null:
-			_npc.position = Vector2(clampf(_npc.position.x, 0.0, maxf(0.0, w - _npc.size.x)), _ground_y() - (_npc.size.y - fig_size.y) + _npc_runter())
+			_npc.position = Vector2(clampf(_npc.position.x, 0.0, maxf(0.0, w - _npc.size.x)), _npc_y())
 
 func _on_stage_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
