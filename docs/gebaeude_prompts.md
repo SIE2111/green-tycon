@@ -93,7 +93,7 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 | fernwaerme | 2x2 | district heating station with insulated pipes, pumps and a brick pump house |
 | parkride | 3x3 | park-and-ride train stop with a platform roof, parked cars and bike racks |
 | radweg | 2x2 | crossing of red bike lanes with a small bike bridge, trees and a bike service station |
-| solarthermie | 2x2 | small houses with solar thermal collectors (tubes) on the roofs |
+| solarthermie | 4x4 | Solarthermie-Feld mit 3 Ausbaustufen (_1, _2, _3), siehe Abschnitt M |
 | kleinwasser | 2x2 | small hydro power station at a river weir with a stone turbine house |
 | bhkw | 2x2 | combined heat and power plant: compact brick building with a short steel chimney and pipes |
 | muelltrennung | 3x3 | waste sorting hall with conveyor belts, colored bins and a truck at the gate |
@@ -352,3 +352,9 @@ Dreierbild wie in J, Datei `assets/dreier_roh/kraftwerk.png`, dann `python tools
 - [BUERO] = small grey control building with a flat roof and a big window to the plant
 - [PERSON] = shift supervisor Otto, a stocky man of about 50 in a grey overall and a white hard hat, a clipboard under his arm, sooty smudge on the cheek
 - [RAUM] = power plant control room: a big wall of old analog dials, switches and blinking lamps, a long desk with a telephone and a coffee mug, a window with a view to the cooling tower, dim yellowish light
+
+
+## M. Solarthermie-Feld 4x4, 3 Stufen
+Eigenes Feld mit Kollektoren (Bauplatz 4x4). Bilder: `assets/gebaeude_roh/solarthermie_1.png`, `_2.png`, `_3.png`, danach `python tools/gebaeude_freistellen.py` und `python tools/landschaft_flach.py`.
+Stufe 1: small field with a few rows of flat solar thermal collectors and one small pump house. Stufe 2: more rows of collectors, a pipe line and a small buffer tank. Stufe 3: the whole plot full of collectors, a big round heat storage tank, neat pipes.
+Person und Zimmer als Dreierbild wie in J (Frau Sonnenschein, Büro mit Modellhaus), `assets/dreier_roh/solarthermie.png`; die Anlage daraus ersetzt dann Stufe 1, wenn du das willst.

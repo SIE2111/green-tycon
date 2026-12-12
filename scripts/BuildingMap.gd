@@ -203,7 +203,7 @@ const TYPE_NAMES := {
 	"fernwaerme": "Fernwärmenetz",
 	"parkride": "Park-and-Ride-Bahnhof",
 	"radweg": "Fahrradweg-Netz",
-	"solarthermie": "Solarthermie-Dächer",
+	"solarthermie": "Solarthermie-Feld",
 	"kleinwasser": "Kleinwasserkraftwerk",
 	"bhkw": "Blockheizkraftwerk",
 	"muelltrennung": "Mülltrennanlage",
@@ -283,7 +283,7 @@ const NEW_BUILDINGS := {
 	"fernwaerme": ["Fernwärmenetz", 21000.0, 35.0],
 	"parkride": ["Park-and-Ride-Bahnhof", 24000.0, 20.0],
 	"radweg": ["Fahrradweg-Netz", 7500.0, 15.0],
-	"solarthermie": ["Solarthermie-Dächer", 12000.0, 10.0],
+	"solarthermie": ["Solarthermie-Feld", 12000.0, 10.0],
 	"kleinwasser": ["Kleinwasserkraftwerk", 27000.0, 30.0],
 	"bhkw": ["Blockheizkraftwerk", 13000, 30.0],
 	"muelltrennung": ["Mülltrennanlage", 13000, 25.0],
@@ -3020,6 +3020,18 @@ func _prod_ok(pid: String) -> bool:
 func _money_ok(cost: float) -> bool:
 	return dash == null or dash.player_capital >= cost
 
+# Manche Bauwerke brauchen ein groesseres Grundstueck (Kantenlaenge in Kacheln)
+const BAU_GROESSE := {"solarthermie": 4}
+
+func _plot_fuer(t: String) -> Dictionary:
+	var need: int = int(BAU_GROESSE.get(t, 1))
+	var best: Dictionary = {}
+	for o in objs:
+		if o["owner"] == "player" and o["type"] == "leer" and int(o["groesse"]) >= need:
+			if best.is_empty() or int(o["groesse"]) < int(best["groesse"]):
+				best = o
+	return best
+
 func _owned_of_type(t: String) -> Dictionary:
 	for o in objs:
 		if o["owner"] == "player" and o["type"] == t:
@@ -3069,8 +3081,9 @@ func _rebuild_hand(force: bool = false) -> void:
 				if not _build_ok(t):
 					_hand_cards.add_child(_card("🔒", String(d[0]), "ab %d" % int(BUILD_YEAR[t]), "Die Technik gibt es noch nicht.", false, Callable()))
 					continue
-				var ok: bool = _money_ok(float(d[1]))
-				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %d Jahre, danach spart es %d t CO2. Braucht eine eigene freie Fläche." % [_build_years(tt), int(d[2])], ok, func(): _card_build(tt)))
+				var ok: bool = _money_ok(float(d[1])) and not _plot_fuer(t).is_empty()
+				var gn2: int = int(BAU_GROESSE.get(t, 1))
+				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(d[1]), "Bauzeit %d Jahre, danach spart es %d t CO2. Braucht eine eigene freie Fläche%s." % [_build_years(tt), int(d[2]), (" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""], ok, func(): _card_build(tt)))
 		"erfinden":
 			var any := false
 			var ids: Array = []
@@ -3221,9 +3234,10 @@ func anzahl_siedlungshaeuser_oder_null() -> int:
 func _card_build(t: String) -> void:
 	if not _build_ok(t):
 		return
-	var plot: Dictionary = _owned_of_type("leer")
+	var plot: Dictionary = _plot_fuer(t)
 	if plot.is_empty():
-		_show_toast("Kaufe zuerst eine freie Fläche (Karte „Kaufen“).")
+		var gn: int = int(BAU_GROESSE.get(t, 1))
+		_show_toast("Kaufe zuerst eine freie Fläche (Karte „Kaufen“)." if gn <= 1 else "Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine." % [gn, gn])
 		return
 	_current = plot
 	_choosing_new = false
