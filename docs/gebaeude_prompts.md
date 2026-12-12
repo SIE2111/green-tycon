@@ -344,3 +344,11 @@ Die Teile je Gebäude (ANLAGE und PERSON/RAUM wie in Abschnitt I):
 ## K. Arbeiter-Wohnblock (Industrie), 3x3
 Wie ein Gebäude (Grund-Prompt aus dem Anfang, `[GRÖSSE]` = 3). Speichern als `assets/gebaeude_roh/wohnblock_industrie.png`, dann `python tools/gebaeude_freistellen.py`. Danach in `BILD` den Eintrag `wohnblock_industrie` auf `wohnblock_industrie` stellen.
 Beschreibung: dark sooty brick workers' tenement block of five floors for factory workers, flat tar roof with many small chimneys, laundry hanging on balconies, small courtyard with a bench and one dead tree, a coal heap at the side, soot-stained walls
+
+
+## L. Kohlekraftwerk: Person und Leitstand
+Dreierbild wie in J, Datei `assets/dreier_roh/kraftwerk.png`, dann `python tools/dreierbild_teilen.py`. Das Werkzeug legt auch `assets/gebaeude/kraftwerk_1.png` an, das wird nicht gebraucht (das Spiel nimmt `kohlekraftwerk_1.png`) und kann gelöscht werden.
+- [ANLAGE] = small coal power plant with one cooling tower and one chimney
+- [BUERO] = small grey control building with a flat roof and a big window to the plant
+- [PERSON] = shift supervisor Otto, a stocky man of about 50 in a grey overall and a white hard hat, a clipboard under his arm, sooty smudge on the cheek
+- [RAUM] = power plant control room: a big wall of old analog dials, switches and blinking lamps, a long desk with a telephone and a coffee mug, a window with a view to the cooling tower, dim yellowish light
