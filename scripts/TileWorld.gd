@@ -22,6 +22,7 @@ const TEXTUR_GROESSE := {"strasse": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
 const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
+const PFAD_BREITE := 0.22   # kleine Wege zu den Haeusern
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
 const BODEN_FARBE := {
@@ -34,6 +35,8 @@ const BODEN_FARBE := {
 	"bordstein": Color(0.36, 0.34, 0.32),
 	"platz": Color(0.64, 0.60, 0.54),
 	"stein": Color(0.68, 0.64, 0.58),
+	"pfad": Color(0.70, 0.62, 0.45),
+	"pfad_rand": Color(0.52, 0.45, 0.32),
 }
 
 # Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
@@ -87,6 +90,8 @@ const LANDSCHAFT := [
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
 var strassen: Dictionary = {}  # Vector2i -> true
+var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
+var dunst_an: bool = true      # Wolken und Dunst anzeigen
 var rauch_nodes: Array = []
 
 var _texturen: Dictionary = {}
@@ -221,6 +226,12 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 		"strasse_weg":
 			geaendert = strassen.erase(k)
+		"pfad":
+			if boden.get(k, "gras") != "wasser" and not wege.has(k):
+				wege[k] = true
+				geaendert = true
+		"pfad_weg":
+			geaendert = wege.erase(k)
 		"gras":
 			geaendert = boden.erase(k)
 		_:
@@ -239,7 +250,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "boden": boden, "strassen": strassen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -253,6 +264,7 @@ func laden() -> void:
 	if d is Dictionary and int(d.get("v", 0)) == 1 and d.get("boden") is Dictionary and d.get("strassen") is Dictionary:
 		boden = d["boden"]
 		strassen = d["strassen"]
+		wege = d.get("wege", {})
 		if d.get("land") is Array:
 			land = d["land"]
 		objekt_pos = d.get("objekt_pos", {})
@@ -268,6 +280,7 @@ func zuruecksetzen() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(KARTE_SPEICHER))
 	boden.clear()
 	strassen.clear()
+	wege.clear()
 	land.clear()
 	objekt_pos.clear()
 	neue_plots.clear()
@@ -354,6 +367,25 @@ func _draw() -> void:
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
 			_fuelle(lo, hi, "strasse")
 	_zeichne_bruecken(bruecken)
+	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
+	var rp := PFAD_BREITE / 2.0
+	for k in wege.keys():
+		if strassen.has(k):
+			continue
+		var pm := Vector2(k) + Vector2(0.5, 0.5)
+		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), "pfad_rand")
+		_fuelle(pm - Vector2(rp, rp), pm + Vector2(rp, rp), "pfad")
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not (wege.has(k + n) or strassen.has(k + n)):
+				continue
+			var nv2 := Vector2(n)
+			var quer2 := Vector2(abs(nv2.y), abs(nv2.x))
+			var a2 := pm + nv2 * rp - quer2 * rp
+			var b2 := pm + nv2 * 0.5 + quer2 * rp
+			var lo2 := Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y))
+			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
+			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
+			_fuelle(lo2, hi2, "pfad")
 
 # Steinbruecke: Fahrbahn mit Rand und niedrigen Mauern an beiden Seiten.
 # Reihenfolge: hintere Mauern, Fahrbahn, vordere Mauern (damit nichts falsch uebermalt wird).
@@ -610,6 +642,13 @@ func _baue_dunst() -> void:
 	_dunst.emitting = false
 	add_child(_dunst)
 
+# Wolken und Dunst ein- oder ausschalten
+func setze_dunst(an: bool) -> void:
+	dunst_an = an
+	_dunst.visible = an
+	_dunst_stufe = -1
+	setze_luft(luft)
+
 # Luftverschmutzung setzen: 0 = sauber, 1 = voller Smog (CO2 / 500)
 func setze_luft(k: float) -> void:
 	luft = clampf(k, 0.0, 1.0)
@@ -618,12 +657,12 @@ func setze_luft(k: float) -> void:
 	_baum_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.78, luft))
 	_baum_mat.set_shader_parameter("toenung", Vector3(1.0, 1.0, 1.0).lerp(Vector3(1.0, 0.97, 0.88), luft))
 	# Boden: gelblich-grauer Schleier
-	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft)
+	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft) if dunst_an else Color(1, 1, 1)
 	# Dunstwolken: nur neu starten, wenn sich die Stufe aendert
 	var stufe := int(round(luft * 10.0))
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
-		_dunst.emitting = stufe > 0
+		_dunst.emitting = stufe > 0 and dunst_an
 		_dunst.amount = maxi(1, stufe * 2)
 
 # Baum-Material auf einen Knoten und alle Kinder anwenden
