@@ -230,3 +230,23 @@ Interior background illustration for a children's game, hand-drawn ink outlines 
 ```
 Full-body character illustration, hand-drawn ink outlines with soft watercolor and gouache shading, cartoon style for a children's game (age 12+). A friendly gruff master craftsman in his early 50s, strong arms, short grey beard, flat cap, blue work overalls with a leather apron, rolled-up sleeves, sooty hands, a folding ruler in the pocket and a pencil behind the ear, holding a big wrench in one hand, a kind, proud smile. Standing straight, facing slightly to the left, feet visible at the bottom edge. Plain pure white background, no floor shadow, no text. Portrait format 2:5 (for example 800x2000), figure centered and filling the height.
 ```
+
+**zimmer_rathaus (Büro des Bürgermeisters, 16:9)**
+```
+Interior background illustration for a children's game, hand-drawn ink outlines with soft watercolor and gouache shading, same style as a classic city building game. A grand but stuffy 1980s town hall mayor's office: a huge dark wooden desk in the middle back with a green leather top, a red leather armchair behind it, a city flag and a framed portrait of the town founder on the wall, tall windows with heavy red curtains showing a grey smoggy town square, a big city map on the wall, a marble bust on a shelf, a thick patterned carpet, parquet floor in the lower third. Empty room, no people, no text. Wide landscape 16:9, straight-on eye-level view.
+```
+
+**zimmer_werkzeugladen (Laden, 16:9)**
+```
+Interior background illustration for a children's game, hand-drawn ink outlines with soft watercolor and gouache shading, same style as a classic city building game. A cosy old hardware and tool shop: a long wooden counter with an old brass cash register, wall shelves full of tool boxes, soldering irons, cables, screws in small drawers, hanging saws and hammers, a small window with warm daylight, wooden plank floor in the lower third. Empty room, no people, no text. Wide landscape 16:9, straight-on eye-level view.
+```
+
+**zimmer_uni (Büro des Professors, 16:9)**
+```
+Interior background illustration for a children's game, hand-drawn ink outlines with soft watercolor and gouache shading, same style as a classic city building game. A professor's study at an old university: tall bookshelves full of books, a blackboard with physics formulas and a sketch of a solar panel, a large desk with papers, a globe and a desk lamp, a skeleton model of an atom on a shelf, a big arched window with a grey smoggy town outside, wooden parquet floor in the lower third. Empty room, no people, no text. Wide landscape 16:9, straight-on eye-level view.
+```
+
+**npc_uni (Professor Brandt)**
+```
+Full-body character illustration, hand-drawn ink outlines with soft watercolor and gouache shading, cartoon style for a children's game (age 12+). A friendly absent-minded university professor in his late 50s, wild grey hair, round glasses, tweed jacket with elbow patches, bow tie, a stack of books under one arm and a piece of chalk in the other hand, warm smile. Standing straight, facing slightly to the left, feet visible at the bottom edge. Plain pure white background, no floor shadow, no text. Portrait format 2:5 (for example 800x2000), figure centered and filling the height.
+```
