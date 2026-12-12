@@ -630,9 +630,9 @@ func _missing_help(pid: String) -> String:
 		if _learning.has(sid):
 			lines.append("Skill %s: den lernst du gerade, noch %d Tage." % [sd[0], int(ceil(float(_learning[sid])))])
 			continue
-		var t: String = "Skill %s: Klicke auf der Karte die Universität an und wähle „Uni-Kurs“ (%d €, 4 h pro Tag, 1 Jahr)" % [sd[0], int(sd[3])]
+		var t: String = "Skill %s: Klicke auf der Karte die Universität an und wähle „Uni-Kurs“ (%d €, 4 h pro Tag, 3 Monate)" % [sd[0], int(sd[3])]
 		if int(sd[4]) > 0:
-			t += " oder die Alte Fabrik und „Praktikum“ (gratis, 6 h pro Tag, %d Jahre)" % int(sd[4])
+			t += " oder die Alte Fabrik und „Praktikum“ (gratis, 6 h pro Tag, %d Monate)" % (int(sd[4]) * 3)
 		t += "."
 		if int(sd[2]) > _year():
 			t = "Skill %s: gibt es erst ab %d." % [sd[0], int(sd[2])]
@@ -1960,10 +1960,12 @@ func _license_deal(pid: String, mode: String) -> String:
 
 func _inv_hours(pid: String) -> int:
 	var c: float = float(PRODUCTS[pid][2])
-	return maxi(40, int(round(sqrt(c) * 5.8 / 10.0)) * 10)
+	# Mit 24 Minuten pro Jahr sind die Zeiten auf ein Viertel gekuerzt (ZEIT_FAKTOR)
+	return maxi(10, int(round(sqrt(c) * 5.8 * ZEIT_FAKTOR / 5.0)) * 5)
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.2
+const ZEIT_FAKTOR := 0.25   # Kurse, Praktika und Erfindungen dauern nur so viel von der alten Zeit
 const MAX_ERFINDUNGEN := 3   # so viele Erfindungen koennen gleichzeitig laufen
 
 # Hat Max Zeit fuer eine neue Erfindung? Leer = ja, sonst der Grund.
@@ -2980,9 +2982,9 @@ func _rebuild_hand(force: bool = false) -> void:
 				elif _learning.has(sid):
 					_hand_cards.add_child(_card("⏳", String(sd[0]), "lernt noch", "Noch %d Tage (%d h/Tag)." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
 				else:
-					var how: String = "Universität kaufen/besuchen: Kurs %d EUR (1 Jahr)" % int(sd[3])
+					var how: String = "Universität kaufen/besuchen: Kurs %d EUR (3 Monate)" % int(sd[3])
 					if int(sd[4]) > 0:
-						how += "\noder Alte Fabrik: Praktikum gratis (%d Jahre)" % int(sd[4])
+						how += "\noder Alte Fabrik: Praktikum gratis (%d Monate)" % (int(sd[4]) * 3)
 					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "fehlt", how, false, Callable()))
 		"shop":
 			var have: int = tools.size()
@@ -3287,7 +3289,7 @@ func _learn_skill(sid: String, years: int, cost: float, hpd: float = 4.0) -> voi
 		return
 	if not _pay(cost):
 		return
-	_learning[sid] = float(years) * DAYS_PER_YEAR
+	_learning[sid] = float(years) * DAYS_PER_YEAR * ZEIT_FAKTOR
 	_learn_hpd[sid] = hpd
 	if dash != null:
 		dash.update_dashboard_ui()
@@ -3854,7 +3856,7 @@ func _do_demolish() -> void:
 
 # Bauzeit in Jahren: je teurer, desto laenger (1 bis 4 Jahre)
 func _build_years(t: String) -> int:
-	return clampi(int(round(float(NEW_BUILDINGS[t][1]) / 10000.0)), 1, 4)
+	return clampi(int(round(float(NEW_BUILDINGS[t][1]) / 20000.0)), 1, 2)   # 1 bis 2 Jahre (je 24 Minuten)
 
 func _do_new(t: String) -> void:
 	var d: Array = NEW_BUILDINGS[t]

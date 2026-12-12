@@ -27,3 +27,5 @@ Rechenergebnis (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h
 
 ## Spielzeit
 1 Spieljahr = 24 Minuten echte Zeit (YEAR_SECONDS 1440), 1 Dekade = 4 Stunden, 1980 bis 2040 = 24 Stunden. Die Wirtschaft rechnet pro Spieljahr, sie bleibt gleich. „Jahr überspringen“ spult ein Jahr vor.
+
+Zeiten (ZEIT_FAKTOR 0.25): Uni-Kurs 3 Monate, Praktikum 3 Monate je altes Jahr, Erfindungen ein Viertel der Stunden, Bauzeit 1-2 Jahre.
