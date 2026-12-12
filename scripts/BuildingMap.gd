@@ -840,8 +840,67 @@ func _after_load() -> void:
 	_rebuild_hand(true)
 	_show_toast("Spielstand geladen: Jahr %d." % _year())
 
+# Einstellungen: kompletter Neustart (Zeit, Geld, Karte, alles auf Anfang)
+var _einst_layer: Control = null
+
+func _einstellungen() -> void:
+	if _einst_layer != null:
+		_einst_layer.queue_free()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var layer := Control.new()
+	layer.z_index = 100
+	layer.size = vp
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var pc := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.16, 0.11, 0.07, 0.98)
+	st.border_color = Color(0.55, 0.38, 0.18)
+	st.set_border_width_all(4)
+	st.set_corner_radius_all(10)
+	st.set_content_margin_all(18)
+	pc.add_theme_stylebox_override("panel", st)
+	layer.add_child(pc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	v.custom_minimum_size = Vector2(420, 0)
+	pc.add_child(v)
+	var t := Label.new()
+	t.text = "⚙️ Einstellungen"
+	t.add_theme_font_size_override("font_size", 26)
+	v.add_child(t)
+	var info := Label.new()
+	info.text = "Aktuell: Jahr %d, %d EUR." % [_year(), int(dash.player_capital) if dash != null else 0]
+	info.add_theme_font_size_override("font_size", 16)
+	v.add_child(info)
+	var reset := Button.new()
+	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
+	reset.focus_mode = Control.FOCUS_NONE
+	reset.custom_minimum_size = Vector2(0, 52)
+	reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	reset.pressed.connect(func():
+		layer.queue_free()
+		_einst_layer = null
+		_confirm_buy("Alles geht verloren: Jahr, Geld, Gebäude, Erfindungen und die Karte. Das Spiel beginnt wieder im Jahr 1980.", "", _new_game, "Wirklich alles zurücksetzen?", "Ja, ganz neu starten"))
+	v.add_child(reset)
+	var zu := Button.new()
+	zu.text = "Schließen"
+	zu.focus_mode = Control.FOCUS_NONE
+	zu.custom_minimum_size = Vector2(0, 44)
+	zu.pressed.connect(func():
+		layer.queue_free()
+		_einst_layer = null)
+	v.add_child(zu)
+	pc.position = (vp - Vector2(460, 260)) / 2.0
+	_einst_layer = layer
+	add_child(layer)
+
 func _new_game() -> void:
 	_no_save = true
+	ResetManager.reset_alles()   # Jahr, Lager, Besitz, Tutorial ... auf Anfang
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	if FileAccess.file_exists("user://karte.save"):
@@ -2238,9 +2297,9 @@ func _build_hand() -> void:
 	zb.pressed.connect(_toggle_timeline)
 	_hand_tabs.add_child(zb)
 	var nb := Button.new()
-	nb.text = "🆕 Neu"
+	nb.text = "⚙️ Einstellungen"
 	nb.focus_mode = Control.FOCUS_NONE
-	nb.pressed.connect(func(): _confirm_buy("Der gespeicherte Stand geht verloren, das Spiel beginnt wieder im Jahr 1980.", "", _new_game, "Neues Spiel starten?", "Ja, neu starten"))
+	nb.pressed.connect(_einstellungen)
 	_hand_tabs.add_child(nb)
 	_area.add_child(_hand)
 	# Auswahlfenster: oeffnet sich beim Klick auf einen Reiter

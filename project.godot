@@ -30,6 +30,7 @@ TechInfrastructureManager="*res://scripts/managers/TechInfrastructureManager.gd"
 HydroPowerManager="*res://scripts/managers/HydroPowerManager.gd"
 AgricultureManager="*res://scripts/managers/AgricultureManager.gd"
 TutorialManager="*res://scripts/managers/TutorialManager.gd"
+ResetManager="*res://scripts/managers/ResetManager.gd"
 
 [display]
 
