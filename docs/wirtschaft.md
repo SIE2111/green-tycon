@@ -29,3 +29,5 @@ Rechenergebnis (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h
 1 Spieljahr = 24 Minuten echte Zeit (YEAR_SECONDS 1440), 1 Dekade = 4 Stunden, 1980 bis 2040 = 24 Stunden. Die Wirtschaft rechnet pro Spieljahr, sie bleibt gleich. „Jahr überspringen“ spult ein Jahr vor.
 
 Zeiten (ZEIT_FAKTOR 0.25): Uni-Kurs 3 Monate, Praktikum 3 Monate je altes Jahr, Erfindungen ein Viertel der Stunden, Bauzeit 1-2 Jahre.
+
+Jede Dekade soll man alle 20 Erfindungen und alle 12 Bauwerke schaffen: Forschung ab 2020 nur 15 %, ab 2030 12 % der alten Stunden, Forschungsanteil 25 % des Tages (2,5 h). Bauwerke je Dekade ca. 175k/250k/200k/300k/400k/400k EUR.
