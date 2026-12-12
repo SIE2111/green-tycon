@@ -1678,6 +1678,10 @@ func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "") -> bool:
 		for y in g:
 			if not _obj_bei(k + Vector2i(x, y), ausser).is_empty():
 				return false
+			# Bei Landschaft (Baeume, Kisten ...) darf nichts uebereinander stehen
+			var li: int = _welt.land_index_bei(k + Vector2i(x, y))
+			if li >= 0 and not (not _plan_grab.is_empty() and _plan_grab.get("art", "") == "land" and int(_plan_grab.get("i", -2)) == li):
+				return false
 	return true
 
 func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
