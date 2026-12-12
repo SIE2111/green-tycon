@@ -357,8 +357,8 @@ func _set_options(entries: Array) -> void:
 		_options.add_child(b)
 
 const LAB_TALK := {
-	1: "Geschafft, das Hobby-Labor steht! Eine Werkbank unterm Dachfenster, mehr braucht es für den Anfang nicht. Jetzt fehlt nur noch Werkzeug aus dem Laden, dann können wir tüfteln.",
-	2: "Stufe 2, das Werkstatt-Labor! Mehr Platz, mehr Strom und eine richtige Werkbank. Damit sind Erfindungen aus den Neunzigern möglich. Aber Werkzeug und Wissen brauchen wir trotzdem.",
+	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir tüfteln.",
+	2: "Stufe 2, das Werkstatt-Labor! Mehr Platz, mehr Strom und ein stabiler Arbeitstisch. Damit sind Erfindungen aus den Neunzigern möglich. Aber Werkzeug und Wissen brauchen wir trotzdem.",
 	3: "Ein echtes Forschungslabor! Messtechnik, Abzug, ein eigener Starkstromanschluss. Frau Huber wundert sich schon über den Lärm. Jetzt rücken die Erfindungen der 2000er in Reichweite.",
 	4: "Das Hightech-Labor! Reinluft, Spezialmessgeräte, Datenleitungen. Wer hätte gedacht, dass das mal in einer Dachwohnung stehen würde.",
 	5: "Das Spitzenlabor, besser geht es nicht. Jetzt hängt alles nur noch von unseren Ideen ab und davon, wie viele Stunden der Tag hat.",
@@ -723,7 +723,12 @@ func _build_lab_corner() -> void:
 		items.add_child(it)
 
 	# Werkbank (gezeichnet oder Bild)
-	var bench_tex: Texture2D = _load_tex("res://assets/items/werkbank_zimmer.png")
+	# Die richtige Werkbank gibt es erst, wenn Max sie im Laden gekauft hat; vorher steht nur ein Klapptisch
+	var hat_bank := false
+	for wt in lab_tools:
+		if String(wt[0]) == "werkbank":
+			hat_bank = true
+	var bench_tex: Texture2D = _load_tex("res://assets/items/werkbank_zimmer.png") if hat_bank else null
 	if bench_tex != null:
 		var br := TextureRect.new()
 		br.texture = bench_tex
@@ -734,26 +739,30 @@ func _build_lab_corner() -> void:
 		br.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(br)
 	else:
-		var top := Panel.new()
-		top.custom_minimum_size = Vector2(0, 16)
-		var ts := StyleBoxFlat.new()
-		ts.bg_color = Color(0.55, 0.38, 0.2)
-		ts.border_color = Color(0.3, 0.19, 0.08)
-		ts.set_border_width_all(2)
-		ts.set_corner_radius_all(3)
-		top.add_theme_stylebox_override("panel", ts)
-		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(top)
-		var legs := HBoxContainer.new()
-		legs.custom_minimum_size = Vector2(0, 56)
-		legs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var l1 := Control.new()
-		l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		legs.add_child(_bench_leg())
-		legs.add_child(l1)
-		legs.add_child(_bench_leg())
-		box.add_child(legs)
+		# Noch keine Werkbank gekauft: eine einfache Holzkiste als Ablage
+		var mitte := CenterContainer.new()
+		mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var kiste := Panel.new()
+		kiste.custom_minimum_size = Vector2(170, 190)
+		var ks := StyleBoxFlat.new()
+		ks.bg_color = Color(0.62, 0.44, 0.24)
+		ks.border_color = Color(0.3, 0.19, 0.08)
+		ks.set_border_width_all(4)
+		ks.set_corner_radius_all(4)
+		kiste.add_theme_stylebox_override("panel", ks)
+		kiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for ly in [0.33, 0.66]:
+			var latte := ColorRect.new()
+			latte.color = Color(0.3, 0.19, 0.08)
+			latte.anchor_left = 0.0
+			latte.anchor_right = 1.0
+			latte.anchor_top = ly
+			latte.anchor_bottom = ly
+			latte.offset_bottom = 3.0
+			latte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			kiste.add_child(latte)
+		mitte.add_child(kiste)
+		box.add_child(mitte)
 
 func _bench_leg() -> Control:
 	var leg := Panel.new()

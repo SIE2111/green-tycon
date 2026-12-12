@@ -147,7 +147,10 @@ const SMALL_ORDER := ["taschenlampe", "dynamo", "wasserspar", "kompostbox", "rec
 const SMALL_PER_YEAR := 10.0
 const PRODUCT_ORDER := ["stahl", "waermetauscher", "katalysator", "windrad", "solarwasser", "rauchfilter", "abwasserfilter", "solarkollektor", "fermenter", "daemmplatte", "fckwfrei", "solarmodul", "waermerueck", "plastikrecycler", "biodieselmotor", "brennwert", "dreifachglas", "pelletpresse", "akku", "wechselrichter", "gearless", "partikelfilter", "niedrigenergiehaus", "hybridauto", "aplusfridge", "hybridbus", "rotorblatt", "dreiliter", "waermepumpe", "pelletkessel", "vakuumroehre", "biogasmodul", "duennschicht", "fussbodenheizung", "turbine5", "eauto", "windfern", "hanfdaemm", "liion", "aerogel", "pluginhybrid", "smartmeter", "betonspeicher", "heimspeicher", "batteriezelle", "kwk", "etaxi", "schnelllader", "solarradweg", "ebus", "plusenergie", "power2gas", "sortierkamera", "turbine8", "lithiumrecycling", "brennstoffzelle", "elektrolyseur", "schwimmpv", "h2tank", "altbauwp", "solarziegel", "wasserstoffzug", "festkoerper", "hanfbeton", "perowskit", "agritracker", "kinetz", "plastikenzym", "recyclingroboter", "efuel", "gruenzement", "eflug", "autobus", "co2modul", "raumluft", "algenkraft", "solarroboter", "nanosolar", "bioplastik", "quanten", "fusionsmagnet", "fusionproto", "wetterki", "salzbatterie", "photosynthese", "supraleiter", "meeresplastik", "heilbeton", "plasmaverwerter", "raumsolarantenne", "fassadenmodul"]
 const MAX_STOCK := 200.0
-const WAGE := 1500.0 # Max' Nebenjob in der Werkstatt pro Jahr
+const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich gezahlt: 800 EUR)
+const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
+const TAGE_MONAT := 30.4
+var _monat_tage: float = 0.0
 const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
@@ -935,7 +938,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_game()
 
-const TEST_BONUS := 14000.0 # nur zum Testen: Zusatzkapital beim Spielstart (auf 0 setzen zum Abschalten)
+const TEST_BONUS := 4000.0 # nur zum Testen: Zusatzkapital beim Spielstart (auf 0 setzen zum Abschalten)
 
 func setup(dashboard) -> void:
 	dash = dashboard
@@ -1802,7 +1805,7 @@ func _show_toast(text: String) -> void:
 func _year_income() -> float:
 	# Mehr Einwohner = mehr Umsatz
 	var mult: float = population / START_POP
-	var sum: float = WAGE
+	var sum: float = 0.0   # Lohn und Lebenshaltung laufen monatlich (siehe _monatsabrechnung)
 	for o in objs:
 		if o["owner"] == "player" and INCOME.has(o["type"]):
 			sum += float(INCOME[o["type"]]) * maxi(1, int(o["level"])) * mult
@@ -1972,12 +1975,29 @@ func _free_hours() -> float:
 	return maxf(0.0, DAY_HOURS - used)
 
 # Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
+# Jeden Monat: Lohn rein, Miete und Essen raus. Reicht das Geld nicht, bleibt es bei 0 (Max schiebt Extra-Schichten).
+func _monatsabrechnung() -> void:
+	if dash == null:
+		return
+	var neu: float = float(dash.player_capital) + WAGE / 12.0 - LEBEN_MONAT
+	if neu < 0.0:
+		neu = 0.0
+		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Max muss Extra-Schichten schieben. Verdiene mehr mit Erfindungen.")
+		if _ki != null:
+			_ki.sage("geld_knapp")
+	dash.player_capital = neu
+	dash.update_dashboard_ui()
+
 func _advance_days(days: float) -> String:
 	var msg := ""
 	var left: float = days
 	while left > 0.0:
 		var step: float = minf(left, 5.0)
 		left -= step
+		_monat_tage += step
+		while _monat_tage >= TAGE_MONAT:
+			_monat_tage -= TAGE_MONAT
+			_monatsabrechnung()
 		var free: float = _research_hours()
 		var finished: Array = []
 		for sid in _learning.keys():
@@ -2522,7 +2542,7 @@ func _update_info_bar() -> void:
 	if _info_bar == null or dash == null:
 		return
 	var lic: Array = _license_income()
-	var einn: int = int(_year_income() + float(lic[0]) + _own_sales())
+	var einn: int = int(_year_income() + float(lic[0]) + _own_sales() + WAGE - LEBEN_MONAT * 12.0)
 	var texts := {
 		"geld": "💶 %s €  (+%s/Jahr)" % [str(int(dash.player_capital)), str(einn)],
 		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
@@ -2570,8 +2590,9 @@ func _detail_cards(kind: String) -> void:
 			var lic0: Array = _license_income()
 			var own: float = _own_sales()
 			var yi: float = _year_income()
-			_hand_cards.add_child(_card("💶", "Kapital", "%d €" % int(dash.player_capital), "Einnahmen im Jahr: ca. %d EUR" % int(yi + float(lic0[0]) + own), true, Callable()))
-			_hand_cards.add_child(_card("🧑‍🔧", "Max' Nebenjob", "%d EUR" % int(WAGE), "Werkstatt, pro Jahr.", true, Callable()))
+			_hand_cards.add_child(_card("💶", "Kapital", "%d €" % int(dash.player_capital), "Einnahmen im Jahr: ca. %d EUR (ohne Lohn)" % int(yi + float(lic0[0]) + own), true, Callable()))
+			_hand_cards.add_child(_card("🧑‍🔧", "Max' Nebenjob", "+%d EUR/Monat" % int(WAGE / 12.0), "Werkstatt, wird jeden Monat gezahlt.", true, Callable()))
+			_hand_cards.add_child(_card("🏠", "Leben", "-%d EUR/Monat" % int(LEBEN_MONAT), "Miete, Essen und Kleinkram. Das muss Max jeden Monat bezahlen.", true, Callable()))
 			var mult: float = population / START_POP
 			for o in objs:
 				if o["owner"] == "player" and INCOME.has(o["type"]):
@@ -3158,8 +3179,8 @@ func _fill_shop() -> void:
 
 const LAB_EQUIP := [
 	"",
-	"Eine Werkbank unter dem Dachfenster, ein Regal und genug Steckdosen in Max' Dachwohnung.",
-	"Mehr Platz, eine richtige Werkbank und eine stärkere Stromleitung.",
+	"Ein kleiner Klapptisch unter dem Dachfenster, ein Regal und genug Steckdosen in Max' Dachwohnung. Die richtige Werkbank kaufst du im Laden.",
+	"Mehr Platz, ein stabiler Arbeitstisch und eine stärkere Stromleitung.",
 	"Messtechnik, ein Abzug und ein eigener Starkstromanschluss.",
 	"Reinluft, Spezialmessgeräte und Datenleitungen.",
 	"Platz für Großgeräte und Spezialräume, das beste Labor der Stadt.",

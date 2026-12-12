@@ -9,7 +9,7 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Gegenspieler: Kohlebaron Viktor Brachvogel ("Tycoon") und korrupter Bürgermeister Thomas Lindner
 - Stil: Cartoon, kindgerecht, hell. Smogville anfangs grau/verraucht, später grün.
 
-- Quelle der Geschichte: Projekt-Dokument green_tycoon_masterhandbuch.md (Max Student 1980, 2020 Bürgermeister mit 60, 2034 Fusionsdurchbruch mit Dr. Anna Weber, Ziel 2040 CO2 = 0, "Greenest City of the Century"). Startkapital im Spiel 15.000 € (Handbuch nennt 1.000 €, aber Grundstücke kosten 3.000–12.000 €).
+- Quelle der Geschichte: Projekt-Dokument green_tycoon_masterhandbuch.md (Max Student 1980, 2020 Bürgermeister mit 60, 2034 Fusionsdurchbruch mit Dr. Anna Weber, Ziel 2040 CO2 = 0, "Greenest City of the Century"). Startkapital im Spiel 5.000 € (mit Lohn 800 €/Monat und Lebenshaltung 700 €/Monat) (Handbuch nennt 1.000 €, aber Grundstücke kosten 3.000–12.000 €).
 
 ## Technik
 - Godot 4 (GDScript), Versionierung in GitHub: https://github.com/SIE2111/green-tycon (Branch main)
