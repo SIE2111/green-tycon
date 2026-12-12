@@ -746,6 +746,8 @@ var _timer: Timer
 var _clock: Control
 var _toast: Label
 var _skip: Button
+var _pop_box: PanelContainer
+var _pop_label: Label
 var _awards: Dictionary = {}
 var _ended: bool = false
 var population: float = START_POP
@@ -826,7 +828,7 @@ func _save_game() -> void:
 		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "bau_left": o.get("bau_left", 0)}
 	var d: Dictionary = {
 		"v": 1, "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
-		"population": population, "researched": researched, "pending": _pending, "inv_left": _inv_left,
+		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
@@ -851,6 +853,8 @@ func _load_game() -> bool:
 	dash.player_capital = float(d["capital"])
 	dash.current_co2 = float(d["co2"])
 	population = float(d["population"])
+	_zuzug = int(d.get("zuzug", 0))
+	_wegzug = int(d.get("wegzug", 0))
 	researched = d["researched"]
 	_pending = d["pending"]
 	_inv_left = d["inv_left"]
@@ -1245,6 +1249,8 @@ func _layout() -> void:
 		_zoom_box.position = Vector2(16, 100.0)
 	if _plan_box != null:
 		_plan_box.position = Vector2(16, 148.0)
+	if _pop_box != null:
+		_pop_box.position = Vector2(16, 196.0)
 	if _clock != null:
 		var cvp: Vector2 = get_viewport().get_visible_rect().size
 		_clock.position = Vector2(cvp.x - CLOCK_D - 10.0, 52.0)
@@ -1302,6 +1308,24 @@ func _build_hud() -> void:
 	_area.add_child(_tasks_panel)
 
 	_build_plan_ui()
+
+	_pop_box = PanelContainer.new()
+	_pop_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pst := StyleBoxFlat.new()
+	pst.bg_color = Color(0.07, 0.1, 0.08, 0.72)
+	pst.set_corner_radius_all(8)
+	pst.content_margin_left = 10
+	pst.content_margin_right = 10
+	pst.content_margin_top = 6
+	pst.content_margin_bottom = 6
+	_pop_box.add_theme_stylebox_override("panel", pst)
+	_pop_label = Label.new()
+	_pop_label.add_theme_font_size_override("font_size", 15)
+	_pop_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	_pop_label.add_theme_constant_override("outline_size", 3)
+	_pop_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pop_box.add_child(_pop_label)
+	_area.add_child(_pop_box)
 
 	_skip = Button.new()
 	_skip.text = "Jahr überspringen ▶▶"
@@ -1888,12 +1912,39 @@ func _sell() -> Array:
 		parts.append("%s %d" % [d[0], int(sold)])
 	return [revenue, ", ".join(parts)]
 
-# Saubere Luft zieht Menschen an, Smog vertreibt sie
+# ---- Einwohner: wer arbeitet, wer nicht, wie zufrieden sind sie, wer zieht zu oder weg ----
+const ZIEL_EINWOHNER := 12000.0   # Spielziel: die Stadt waechst
+const KINDER_ANTEIL := 0.20
+const RENTNER_ANTEIL := 0.35      # Rentner und Studenten
+
+var _zuzug: int = 0               # im letzten Jahr zugezogen
+var _wegzug: int = 0              # im letzten Jahr weggezogen
+
+# Aufteilung: {kinder, rentner, erwerb, arbeit, ohne}
+func _leute() -> Dictionary:
+	var erwerb: float = population * ERWERB_ANTEIL
+	var arbeit: float = minf(erwerb, float(_arbeit_summe()))
+	return {"kinder": population * KINDER_ANTEIL, "rentner": population * RENTNER_ANTEIL, "erwerb": erwerb, "arbeit": arbeit, "ohne": erwerb - arbeit}
+
+# Zufriedenheit 0..100: saubere Luft (55 %) und genug Arbeit (45 %)
+func _zufrieden() -> float:
+	var luft: float = 1.0
+	if dash != null:
+		luft = 1.0 - clampf(float(dash.current_co2) / 700.0, 0.0, 1.0)
+	var l: Dictionary = _leute()
+	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
+	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
+	return 100.0 * (0.55 * luft + 0.45 * arbeit)
+
+# Jedes Jahr: Zufriedene Leute ziehen zu, Unzufriedene ziehen weg
 func _update_population() -> int:
-	var co2: float = dash.current_co2
-	var growth: float = clampf((350.0 - co2) / 350.0 * 0.03, -0.02, 0.03)
+	var z: float = _zufrieden()
 	var old: float = population
-	population = maxf(500.0, population * (1.0 + growth))
+	var zu: float = population * clampf(maxf(0.0, z - 35.0) / 65.0 * 0.06, 0.0, 0.06)
+	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
+	_zuzug = int(round(zu))
+	_wegzug = int(round(weg))
+	population = maxf(500.0, population + zu - weg)
 	return int(round(population - old))
 
 # Forschung kostet vor allem Zeit; Material nur bei teuren Erfindungen
@@ -2204,7 +2255,10 @@ func _next_year() -> void:
 		msg += "\nVerkauft: " + String(sale[1]) + " (+" + str(int(sale[0])) + " EUR)"
 	if String(lic[1]) != "":
 		msg += "\nLizenz-Einnahmen: " + String(lic[1])
-	msg += "\nEinwohner: %d (%s%d)" % [int(population), "+" if pop_change >= 0 else "", pop_change]
+	msg += "\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)" % [int(population), _zuzug, _wegzug, int(_zufrieden())]
+	if population >= ZIEL_EINWOHNER and not _awards.has("einwohner"):
+		_awards["einwohner"] = true
+		msg += "\n🎉 %d Einwohner! Smogville ist zur Großstadt gewachsen." % int(ZIEL_EINWOHNER)
 	if built_txt != "":
 		msg += "\n" + built_txt
 	if done_txt != "":
@@ -2222,6 +2276,7 @@ func _next_year() -> void:
 			msg = "2040! CO2 = 0. Smogville ist die Greenest City of the Century!"
 		else:
 			msg = "2040! Noch %s t CO2 übrig. Das Ziel wurde nicht ganz erreicht." % str(int(dash.current_co2))
+		msg += "\nEinwohner: %d von %d (Start: 5000)." % [int(population), int(ZIEL_EINWOHNER)]
 	_show_toast(msg)
 	if _popup.visible:
 		_show_popup("")
@@ -2590,7 +2645,21 @@ func _own_sales() -> float:
 			own += SMALL_PER_YEAR * float(PRODUCTS[sp][1])
 	return own
 
+func _update_pop_box() -> void:
+	if _pop_label == null:
+		return
+	var l: Dictionary = _leute()
+	var z: float = _zufrieden()
+	var smiley: String = "😀" if z >= 70.0 else ("🙂" if z >= 50.0 else ("😐" if z >= 35.0 else "😠"))
+	var t := "👥 Einwohner %d  (Ziel %d)\n" % [int(population), int(ZIEL_EINWOHNER)]
+	t += "👷 arbeiten %d   ⛔ arbeitslos %d\n" % [int(l["arbeit"]), int(l["ohne"])]
+	t += "🧒 Kinder %d   🧓 Rentner/Studenten %d\n" % [int(l["kinder"]), int(l["rentner"])]
+	t += "%s zufrieden %d %%\n" % [smiley, int(z)]
+	t += "Letztes Jahr: ⬆ %d Zuzug   ⬇ %d Wegzug" % [_zuzug, _wegzug]
+	_pop_label.text = t
+
 func _update_info_bar() -> void:
+	_update_pop_box()
 	if _info_bar == null or dash == null:
 		return
 	var lic: Array = _license_income()
@@ -2653,6 +2722,7 @@ func _detail_cards(kind: String) -> void:
 			wohn_text += "%d Einfamilienhäuser am Rand: %d (je ca. %d)" % [haeuser, siedl, int(round(float(siedl) / float(haeuser)))]
 			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
 			var jobs: int = _arbeit_summe()
+			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Hängt von sauberer Luft und genug Arbeit ab. Zufriedene ziehen zu, Unzufriedene ziehen weg. Ziel: %d Einwohner." % int(ZIEL_EINWOHNER), true, Callable()))
 			var kann: int = int(round(population * ERWERB_ANTEIL))
 			var ohne: int = maxi(0, kann - jobs)
 			_hand_cards.add_child(_card("👷", "Arbeit", "%d Stellen" % jobs, "%d Einwohner können arbeiten. Ohne Arbeit: %d. Neue Anlagen schaffen neue Stellen." % [kann, ohne], true, Callable()))
