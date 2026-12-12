@@ -1132,7 +1132,14 @@ func _npc_y() -> float:
 		var tsz: Vector2 = _npc.get_meta("tex_size")
 		var inh: Rect2 = _npc.get_meta("inhalt")
 		var sk: float = _npc.size.y / tsz.y
-		return _fuss_y() - _npc.size.y + (tsz.y - (inh.position.y + inh.size.y)) * sk
+		var fuss: float = _fuss_y()
+		if _max != null and _max.has_meta("inhalt"):
+			# Max' Fuesse (sichtbare Unterkante seines Bildes im Kasten) sind die Bodenlinie fuer alle
+			var mt: Vector2 = _max.get_meta("tex_size")
+			var mi: Rect2 = _max.get_meta("inhalt")
+			var ms: float = minf(fig_size.x / mt.x, fig_size.y / mt.y)
+			fuss = _ground_y() + (fig_size.y - mt.y * ms) / 2.0 + (mi.position.y + mi.size.y) * ms
+		return fuss - (inh.position.y + inh.size.y) * sk
 	return _fuss_y() - _npc.size.y
 
 func _resize_figures() -> void:

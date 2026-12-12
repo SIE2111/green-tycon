@@ -15,7 +15,7 @@ const BILD := {
 	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
-	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_ost",   # vorerst die Bilder der anderen Blocks
+	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie",
 }
 
 # Wie viele Menschen wohnen wo? Anteil an der Einwohnerzahl (Summe 100). Der Rest lebt in den Siedlungshaeusern am Stadtrand.
