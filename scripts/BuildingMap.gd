@@ -12,7 +12,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "kraftwerk": "kohlekraftwerk",
+	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
 	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie", "wohnblock_ind2": "wohnblock_industrie", "wohnblock_ind3": "wohnblock_industrie", "wohnblock_ind4": "wohnblock_industrie", "wohnblock_ind5": "wohnblock_industrie", "wohnblock_ind6": "wohnblock_industrie", "wohnblock_ind7": "wohnblock_industrie", "wohnblock_ind8": "wohnblock_industrie", "wohnblock_ind9": "wohnblock_industrie", "wohnblock_ind10": "wohnblock_industrie",
@@ -23,7 +23,7 @@ const BEWOHNER_ANTEIL := {"altstadt_w": 7.2, "altstadt_r": 7.2, "wohnblock_nord"
 const SIEDLUNG_ANTEIL := 1.2
 
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
-const ARBEIT_ID := {"fabrik": 400, "giesserei": 350, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
+const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
 const ARBEIT_TYP := {"recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18}
 const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Rentner, Studenten ausgenommen)
 
@@ -807,8 +807,10 @@ var objs: Array = [
 	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(6, 12), "groesse": 1, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
 	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
 	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(5, 8), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
-	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 90.0, "price": 40000.0, "forsale": true, "hint": ""},
-	{"id": "giesserei", "name": "Gießerei Eisenhart", "kachel": Vector2i(22, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 60.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
+	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 65.0, "price": 40000.0, "forsale": true, "hint": ""},
+	{"id": "giesserei", "name": "Gießerei Eisenhart", "kachel": Vector2i(22, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
+	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(22, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
+	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
 	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 90000.0, "forsale": true, "hint": ""},
 	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(15, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
@@ -1581,7 +1583,7 @@ func _haus_wege() -> void:
 
 # Steht im neuen Land im Osten/Sueden (nicht im gewuerfelten Stadtkern)
 func _im_neuen_land(id: String) -> bool:
-	return id == "giesserei" or (id.begins_with("wohnblock_ind") and id != "wohnblock_industrie")
+	return id in ["giesserei", "zementwerk", "glashuette"] or (id.begins_with("wohnblock_ind") and id != "wohnblock_industrie")
 
 # Die zusaetzlichen Arbeiter-Wohnbloecke (Osten). Belegte Stellen (z. B. eigene
 # Bauplaetze des Spielers) werden nicht angetastet, der Block sucht sich dann Platz daneben.
@@ -3096,7 +3098,7 @@ func _detail_cards(kind: String) -> void:
 			em.sort_custom(func(x, y): return float(x["emission"]) > float(y["emission"]))
 			for i in mini(8, em.size()):
 				var o2: Dictionary = em[i]
-				var who: String = "dir" if o2["owner"] == "player" else ("Stadt" if o2["owner"] == "city" else "Viktor Brachvogel")
+				var who: String = "dir" if o2["owner"] == "player" else _owner_text(o2)
 				_hand_cards.add_child(_card("🏭", String(o2["name"]), "%d t" % int(o2["emission"]), "Gehört: " + who, true, Callable()))
 		"labor":
 			_hand_cards.add_child(_card("🔬", "Labor Stufe %d" % lab_level, "", String(LAB_NAMES[lab_level]), lab_level > 0, Callable()))
@@ -4277,6 +4279,7 @@ func _owner_text(o: Dictionary) -> String:
 	match String(o["owner"]):
 		"player": return String(PLAYERS[_cur_player]["name"])
 		"korf": return "Viktor Brachvogel"
+		"kristall": return "Frau Kristall"
 		_: return "Stadt"
 
 func _show_popup(message: String) -> void:

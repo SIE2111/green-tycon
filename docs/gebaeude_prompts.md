@@ -437,3 +437,12 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Frau Kristall, the master gl
 BOTTOM (the whole width, lower 55 percent): the interior of the glassworks, a wide 16:9 room seen from the front like a stage with back wall and floor, a round brick furnace with a bright orange opening, workbenches with glass blowing tools, shelves full of colourful bottles and vases shining in the light, sooty wooden beams, no people in the room, the lower part of the room is calm empty floor.
 ```
 
+## V) Lagerhalle mit Lagerist (Dreierbild, `assets/dreier_roh/lagerhalle.jpeg`)
+
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, a polluted industrial town in Germany around 1980.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): a simple warehouse standing on ONE diamond-shaped square plot of 4 by 4 tiles: a long brick storage hall with a low corrugated metal roof, two big sliding doors, a loading ramp, stacked wooden crates and barrels, pallets, a small forklift, a delivery van, a wire fence around the whole plot. Isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, flat tile without soil cross-section, no people, no smoke.
+TOP RIGHT (the other 40 percent, upper 40 percent): Paul, the warehouse keeper, a friendly young man around 25 with curly brown hair, a blue work jacket, a pencil behind the ear and a clipboard in his hand, one cartoon person, full body from head to feet, standing, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the inside of the warehouse, a wide 16:9 room seen from the front like a stage with back wall and floor, tall wooden and metal shelves with cardboard boxes and crates, an open sliding door with daylight, a hand pallet truck and a small desk with a delivery book, no people in the room, the lower part of the room is calm empty floor.
+```
+

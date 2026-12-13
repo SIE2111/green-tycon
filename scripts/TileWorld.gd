@@ -43,6 +43,8 @@ const BODEN_FARBE := {
 # Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
 const SCHORNSTEINE := {
 	"alte_fabrik": [Vector2(0.168, 0.17), Vector2(0.42, 0.06)],
+	"zementwerk": [Vector2(0.607, 0.01)],
+	"glashuette": [Vector2(0.445, 0.03), Vector2(0.81, 0.31)],
 	"giesserei": [Vector2(0.432, 0.02), Vector2(0.597, 0.04), Vector2(0.475, 0.22)],
 	"biomasse": [Vector2(0.53, 0.055)],
 	"kohlekraftwerk": [Vector2(0.753, 0.07), Vector2(0.345, 0.235), Vector2(0.497, 0.16)],

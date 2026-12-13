@@ -386,6 +386,30 @@ const ROOMS := {
 			{"label": "Ginge das sauberer?", "reply": "Mit Rauchfiltern und einem Elektroofen, ja. Die Abwärme könnte sogar Häuser heizen. Aktuell liegen wir bei {co2} Tonnen CO2 in der Stadt."},
 		],
 	},
+	"zementwerk": {
+		"title": "Zementwerk – Leitstand", "im_bild": true,
+		"wall": Color(0.55, 0.53, 0.5), "floor": Color(0.4, 0.39, 0.37),
+		"props": "🏭  🧱  📊  🚚",
+		"npc": "Frau Steinbach", "icon": "👷‍♀️", "color": Color(0.9, 0.9, 0.85),
+		"greeting": "Hallo Max. Zieh lieber einen Helm an. Bei uns staubt es, aber ohne Zement steht kein Haus.",
+		"options": [
+			{"label": "Wie macht man Zement?", "reply": "Kalkstein und Ton kommen in den langen Drehofen und werden bei 1450 Grad gebrannt. Danach mahlen wir alles ganz fein."},
+			{"label": "Warum so viel CO2?", "reply": "Zum einen heizen wir mit Kohle. Zum anderen gibt der Kalkstein beim Brennen selbst CO2 ab. Das ist das schwierige Problem."},
+			{"label": "Ginge das sauberer?", "reply": "Staubfilter gehen bald. Irgendwann vielleicht Grüner Zement, wenn den jemand erfindet. Aktuell liegen wir bei {co2} Tonnen CO2 in der Stadt."},
+		],
+	},
+	"glashuette": {
+		"title": "Glashütte – Ofenraum", "im_bild": true,
+		"wall": Color(0.45, 0.3, 0.22), "floor": Color(0.32, 0.26, 0.2),
+		"props": "🔥  🍾  🏺  🪟",
+		"npc": "Frau Kristall", "icon": "👩‍🏭", "color": Color(1.0, 0.85, 0.65),
+		"greeting": "Komm rein, Max! Nur nicht zu nah an den Ofen. Willst du sehen, wie aus Sand Glas wird?",
+		"options": [
+			{"label": "Wie wird aus Sand Glas?", "reply": "Sand, Soda und Kalk schmelzen bei über 1400 Grad. Dann blase ich die zähe Masse mit der Pfeife in Form."},
+			{"label": "Was ist mit Altglas?", "reply": "Altglas schmilzt leichter als Sand. Je mehr Scherben ich bekomme, desto weniger muss ich heizen."},
+			{"label": "Kannst du auch Scheiben?", "reply": "Fensterscheiben ja. Und wenn du eines Tages Sonnenkollektoren erfindest, mache ich dir das Glas dafür."},
+		],
+	},
 	"forschungshalle": {
 		"title": "Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),

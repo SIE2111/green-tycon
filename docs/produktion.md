@@ -1,0 +1,47 @@
+# Produktion: Max laesst bauen (Entwurf, noch nicht eingebaut)
+
+## Zwei Wege
+
+| | Auf Auftrag | Fuer sich selber (auf Vorrat) |
+|---|---|---|
+| Wer bestellt? | Ein Kunde (Stadt, Stadtwerke, Laden) will X Stueck bis zu einem Termin | Max selbst, so viele er will |
+| Lagerhalle noetig? | Nein, das Werk liefert direkt | Ja, Lagerhalle muss fertig gebaut sein |
+| Geld | Kunde zahlt einen festen Preis, kleiner Gewinn | Max zahlt die Herstellung voraus (ca. 50 % vom Verkaufspreis) |
+| Risiko | klein | gross: unverkaufte Ware bleibt liegen |
+| Gewinn | ca. 20 % | ca. 50 % |
+
+## Wer baut was?
+
+| Werk | Ansprechpartner | Erfindungen |
+|---|---|---|
+| Werkstatt | Meister Hans | kompostbox, windpumpe, recyclingpapier, algenduenger |
+| Giesserei | Herr Eisenhart | waermetauscher, windrad, turbine5, turbine8, gearless, kwk, h2tank, fusionsmagnet |
+| Glashuette | Frau Kristall | sparlampe, solarwasser, solarkollektor, dreifachglas, vakuumroehre, solarmodul, duennschicht, perowskit |
+| Zementwerk | Frau Steinbach | daemmplatte, betonspeicher, hanfbeton, gruenzement, heilbeton |
+| Alte Fabrik | Viktor Brachvogel | alle uebrigen (Elektrik, Fahrzeuge, Maschinen) |
+
+## Lagerhalle
+
+Grundstueck 4x4, Preis ca. 20.000 EUR, Platz fuer 1.000 Stueck, Lagerist Paul.
+
+## Freie Kapazitaet
+
+Die anderen Werke haben eigene Kunden. Fuer Max bleibt pro Jahr nur ein Rest:
+
+| Werk | frei fuer Max (Stueck pro Jahr) |
+|---|---|
+| Werkstatt | 150 |
+| Giesserei | 60 |
+| Glashuette | 120 |
+| Zementwerk | 100 |
+| Alte Fabrik | 200, weniger wenn Brachvogel sauer ist |
+
+Ist die Kapazitaet voll, muss Max warten oder selber bauen.
+
+## Ausbau in Schritten
+
+1. Lagerhalle (4x4, ca. 20.000 EUR): auf Vorrat produzieren lassen.
+2. Danach: **Max' Montagewerk** (4x4, ca. 45.000 EUR, erst mit Lagerhalle): baut kleine Elektrogeraete
+   selbst (Sparlampe, LED, Solarrechner, Solarlader, Thermostat, E-Bike, Wechselrichter, Smartmeter).
+   500 Stueck pro Jahr, 4 Arbeitsplaetze pro 100 Stueck, kein Anteil an andere, kein Brachvogel.
+
