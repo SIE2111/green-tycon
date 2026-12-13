@@ -188,25 +188,6 @@ static func _in_zone(k: Vector2i, g: int, zone: Rect2i, id: String) -> bool:
 
 static func _baeume(welt, belegt: Dictionary, land: Array, rng: RandomNumberGenerator) -> void:
 	var arten := ["baum_laub", "baum_laub", "baum_nadel"]
-	# 1) Parks: ein paar freie 2x2-Flaechen mit Teich oder Baumgruppe
-	var parks := 0
-	var versuche := 0
-	while parks < 4 and versuche < 200:
-		versuche += 1
-		var k := Vector2i(rng.randi_range(0, N - 2), rng.randi_range(0, N - 2))
-		if not _frei(welt, belegt, k, 2) or _wert(welt, belegt, k, 2) < 1.0:
-			continue
-		parks += 1
-		for x in 2:
-			for y in 2:
-				belegt[k + Vector2i(x, y)] = true
-		if parks == 1 and rng.randf() < 0.8:
-			land.append(["teich", k, 2])
-			continue
-		for x in 2:
-			for y in 2:
-				if rng.randf() < 0.8:
-					land.append([arten[rng.randi() % 3], k + Vector2i(x, y), 1])
 	# 2) Allee: Baeume neben Strassen, mit Luecken
 	for t in welt.strassen.keys():
 		if t.x < 0 or t.y < 0 or t.x >= N or t.y >= N:

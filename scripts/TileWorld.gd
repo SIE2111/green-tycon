@@ -48,7 +48,7 @@ const SCHORNSTEINE := {
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
-const FESTE_OBJEKTE := ["see", "huegel_wald", "bauernhof_felder"]
+const FESTE_OBJEKTE := ["huegel_wald"]
 
 const LANDSCHAFT := [
 	# Aussen: Wald, Berge, Doerfer, Teich
@@ -66,24 +66,15 @@ const LANDSCHAFT := [
 	["dorf_haus3", Vector2i(15, 21), 1], ["dorf_haus", Vector2i(18, 22), 1], ["dorf_haus2", Vector2i(21, 22), 1],
 	["dorf_haus", Vector2i(22, 20), 1], ["dorf_haus3", Vector2i(21, 17), 1], ["dorf_haus2", Vector2i(16, 23), 1],
 	["dorf_haus", Vector2i(-5, 10), 1], ["dorf_haus2", Vector2i(-6, 12), 1], ["dorf_haus3", Vector2i(-5, 14), 1],
-	["baum_laub", Vector2i(21, 21), 1], ["teich", Vector2i(-3, 16), 2],
+	["baum_laub", Vector2i(21, 21), 1],
 	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
-	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["see", Vector2i(6, -6), 5], ["bauernhof_felder", Vector2i(1, 21), 8], ["huegel_wald", Vector2i(-7, 2), 4], ["wald", Vector2i(-6, 6), 3],
+	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["huegel_wald", Vector2i(-7, 2), 4], ["wald", Vector2i(-6, 6), 3],
 	["wald", Vector2i(0, -4), 2], ["wald", Vector2i(3, -4), 2], ["wald", Vector2i(-6, 17), 3], ["wald", Vector2i(-3, 20), 3],
-	# Park nordwestlich (zwischen Steinbruch/Acker und Strasse)
-	["baum_laub", Vector2i(5, 4), 1], ["baum_nadel", Vector2i(6, 5), 1], ["baum_laub", Vector2i(6, 4), 1],
-	# Park beim Rathaus
-	["baum_laub", Vector2i(4, 7), 1], ["baum_laub", Vector2i(4, 9), 1], ["baum_nadel", Vector2i(4, 8), 1],
-	["baum_laub", Vector2i(5, 7), 1], ["baum_laub", Vector2i(6, 7), 1],
 	# Brunnen-Platz
 	["brunnen", Vector2i(3, 10), 2],
-	# Park in der Suedstadt
-	["baum_laub", Vector2i(4, 12), 1], ["baum_laub", Vector2i(6, 14), 1],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
 	["baum_laub", Vector2i(7, 10), 1], ["baum_laub", Vector2i(8, 10), 1], ["baum_laub", Vector2i(9, 10), 1], ["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(11, 10), 1],
 	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(14, 10), 1], ["baum_laub", Vector2i(14, 12), 1],
-	# Park am Ostufer (zwischen Universitaet und Strasse)
-	["teich", Vector2i(16, 11), 2], ["baum_laub", Vector2i(15, 11), 1], ["baum_nadel", Vector2i(18, 12), 1], ["baum_laub", Vector2i(18, 11), 1], ["baum_laub", Vector2i(15, 12), 1],
 	# kleine Gruenflaechen
 	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(19, 12), 1], ["baum_nadel", Vector2i(20, 12), 1],
 ]
@@ -164,13 +155,6 @@ func _lege_karte_an() -> void:
 		boden[Vector2i(12, y)] = "wasser"
 		boden[Vector2i(13, y)] = "wasser"
 		boden[Vector2i(11, y)] = "sand"
-	# See im Norden ausserhalb der Stadt (Bild "see", 5x5), ein Bach fliesst ueber das Sandufer in den Fluss
-	if not ResourceLoader.exists(LANDSCHAFT_PFAD % "see"):
-		for x in range(7, 11):
-			for y in range(-5, -1):
-				boden[Vector2i(x, y)] = "wasser"
-	boden[Vector2i(11, -4)] = "wasser"  # Bach vom See zum Fluss
-	boden[Vector2i(11, -3)] = "wasser"
 	for x in range(1, 6):
 		for y in range(17, 21):
 			boden[Vector2i(x, y)] = "feld"
@@ -251,7 +235,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 2, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 3, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -280,6 +264,12 @@ func laden() -> void:
 		objekt_pos = d.get("objekt_pos", {})
 		neue_plots = d.get("neue_plots", [])
 		entfernt = d.get("entfernt", [])
+		if int(d.get("welt", 1)) < 3:   # See (mit Bach) und Bauernhof gibt es zu Beginn nicht mehr
+			for i in range(land.size() - 1, -1, -1):
+				if str(land[i][0]) in ["see", "bauernhof_felder"]:
+					land.remove_at(i)
+			for y in [-4, -3]:
+				boden[Vector2i(11, y)] = "sand"
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
 		_feste_ergaenzen()
