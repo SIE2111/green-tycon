@@ -926,7 +926,7 @@ var _quest_label: Label
 var _arrow: Label
 var _arrow_off: float = 0.0
 var _hand: PanelContainer
-var _hand_cards: HFlowContainer
+var _hand_cards: VFlowContainer   # fuellt Spalten, gescrollt wird nach rechts
 var _sel_win: PanelContainer = null
 var _sel_title: Label = null
 var _sel_open: bool = false
@@ -2743,7 +2743,20 @@ func _check_quests() -> String:
 	_update_quest_ui()
 	return msg.strip_edges()
 
+# Breite Scrollbalken, gut zu greifen (gilt fuer das ganze Spiel)
+func _breite_scrollbalken() -> void:
+	var th: Theme = ThemeDB.get_default_theme()
+	var farben := {"scroll": Color(0, 0, 0, 0.45), "grabber": Color(0.85, 0.65, 0.3), "grabber_highlight": Color(1.0, 0.8, 0.4), "grabber_pressed": Color(1.0, 0.9, 0.55)}
+	for typ in ["VScrollBar", "HScrollBar"]:
+		for name in farben.keys():
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = farben[name]
+			sb.set_corner_radius_all(8)
+			sb.set_content_margin_all(11)   # 22 Pixel breit
+			th.set_stylebox(name, typ, sb)
+
 func _build_hand() -> void:
+	_breite_scrollbalken()
 	_hand = PanelContainer.new()
 	_hand.z_index = 45
 	var st := StyleBoxFlat.new()
@@ -2801,10 +2814,24 @@ func _build_hand() -> void:
 	var wv := VBoxContainer.new()
 	wv.add_theme_constant_override("separation", 6)
 	_sel_win.add_child(wv)
+	# Kopfzeile: hebt sich deutlich ab und bleibt beim Scrollen stehen
+	var kopf := PanelContainer.new()
+	var ks := StyleBoxFlat.new()
+	ks.bg_color = Color(1.0, 0.76, 0.22)
+	ks.set_corner_radius_all(8)
+	ks.content_margin_left = 14
+	ks.content_margin_right = 6
+	ks.content_margin_top = 4
+	ks.content_margin_bottom = 4
+	kopf.add_theme_stylebox_override("panel", ks)
+	wv.add_child(kopf)
 	var wh := HBoxContainer.new()
-	wv.add_child(wh)
+	kopf.add_child(wh)
 	_sel_title = Label.new()
-	_sel_title.add_theme_font_size_override("font_size", 20)
+	_sel_title.add_theme_font_size_override("font_size", 28)
+	_sel_title.add_theme_color_override("font_color", Color(0.18, 0.1, 0.02))
+	_sel_title.add_theme_color_override("font_outline_color", Color(0.18, 0.1, 0.02))
+	_sel_title.add_theme_constant_override("outline_size", 1)
 	_sel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wh.add_child(_sel_title)
 	var xb := Button.new()
@@ -2815,12 +2842,12 @@ func _build_hand() -> void:
 	wh.add_child(xb)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	wv.add_child(sc)
-	_hand_cards = HFlowContainer.new()
+	_hand_cards = VFlowContainer.new()
 	_hand_cards.add_theme_constant_override("h_separation", 8)
 	_hand_cards.add_theme_constant_override("v_separation", 8)
-	_hand_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hand_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.add_child(_hand_cards)
 	_area.add_child(_sel_win)
 	_rebuild_hand(true)
