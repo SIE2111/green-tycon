@@ -49,27 +49,17 @@ const SCHORNSTEINE := {
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
-const FESTE_OBJEKTE := ["huegel_wald"]
+const FESTE_OBJEKTE := []
+# Baumgruppen der alten Startkarte, die es nicht mehr gibt
+const ALTE_WAELDER := [Vector2i(-3, 1), Vector2i(-2, 1), Vector2i(-3, 2), Vector2i(-2, 2), Vector2i(-3, 8), Vector2i(-2, 8), Vector2i(-3, 9), Vector2i(-2, 9), Vector2i(-2, 4), Vector2i(-1, 4), Vector2i(-2, 5), Vector2i(-1, 5), Vector2i(2, -1), Vector2i(3, -1), Vector2i(2, 0), Vector2i(3, 0), Vector2i(6, -1), Vector2i(7, -1), Vector2i(6, 0), Vector2i(7, 0), Vector2i(-3, 13), Vector2i(-2, 13), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(10, -2), Vector2i(11, -2), Vector2i(10, -1), Vector2i(11, -1), Vector2i(0, 17), Vector2i(12, -3), Vector2i(3, 19)]
 
 const LANDSCHAFT := [
-	# Aussen: Wald, Berge, Doerfer, Teich
-	["baum_laub", Vector2i(-3, 1), 1], ["baum_nadel", Vector2i(-2, 1), 1], ["baum_nadel", Vector2i(-3, 2), 1], ["baum_laub", Vector2i(-2, 2), 1],
-	["baum_laub", Vector2i(-3, 8), 1], ["baum_nadel", Vector2i(-2, 8), 1], ["baum_nadel", Vector2i(-3, 9), 1], ["baum_laub", Vector2i(-2, 9), 1],
-	["baum_laub", Vector2i(-2, 4), 1], ["baum_nadel", Vector2i(-1, 4), 1], ["baum_nadel", Vector2i(-2, 5), 1], ["baum_laub", Vector2i(-1, 5), 1],
-	["baum_laub", Vector2i(2, -1), 1], ["baum_nadel", Vector2i(3, -1), 1], ["baum_nadel", Vector2i(2, 0), 1], ["baum_laub", Vector2i(3, 0), 1],
-	["baum_laub", Vector2i(6, -1), 1], ["baum_nadel", Vector2i(7, -1), 1], ["baum_nadel", Vector2i(6, 0), 1], ["baum_laub", Vector2i(7, 0), 1],
-	["baum_laub", Vector2i(-3, 13), 1], ["baum_nadel", Vector2i(-2, 13), 1], ["baum_nadel", Vector2i(-3, 14), 1], ["baum_laub", Vector2i(-2, 14), 1],
-	["baum_laub", Vector2i(10, -2), 1], ["baum_nadel", Vector2i(11, -2), 1], ["baum_nadel", Vector2i(10, -1), 1], ["baum_laub", Vector2i(11, -1), 1],
-	["baum_nadel", Vector2i(0, 17), 1], ["baum_laub", Vector2i(12, -3), 1], ["baum_laub", Vector2i(3, 19), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus2", Vector2i(19, 21), 1], ["dorf_haus3", Vector2i(20, 19), 1],
 	# Einfamilienhaus-Siedlung im Suedosten und am westlichen Stadtrand
 	["dorf_haus3", Vector2i(15, 21), 1], ["dorf_haus", Vector2i(18, 22), 1], ["dorf_haus2", Vector2i(21, 22), 1],
 	["dorf_haus", Vector2i(22, 20), 1], ["dorf_haus3", Vector2i(21, 17), 1], ["dorf_haus2", Vector2i(16, 23), 1],
 	["dorf_haus", Vector2i(-5, 10), 1], ["dorf_haus2", Vector2i(-6, 12), 1], ["dorf_haus3", Vector2i(-5, 14), 1],
 	["baum_laub", Vector2i(21, 21), 1],
-	# Grosser Wald im Westen und Nordwesten (ausserhalb der Stadt)
-	["wald", Vector2i(-6, -2), 3], ["wald", Vector2i(-3, -3), 3], ["huegel_wald", Vector2i(-7, 2), 4], ["wald", Vector2i(-6, 6), 3],
-	["wald", Vector2i(0, -4), 2], ["wald", Vector2i(3, -4), 2], ["wald", Vector2i(-6, 17), 3], ["wald", Vector2i(-3, 20), 3],
 	# Brunnen-Platz
 	["brunnen", Vector2i(3, 10), 2],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
@@ -229,7 +219,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 5, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 6, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -274,6 +264,11 @@ func laden() -> void:
 			for i in range(land.size() - 1, -1, -1):
 				var id: String = str(land[i][0])
 				if id == "berg" or (id == "felsen" and (land[i][1] as Vector2i) in [Vector2i(19, 0), Vector2i(22, 2)]):
+					land.remove_at(i)
+		if int(d.get("welt", 1)) < 6:   # Waelder gibt es zu Beginn nicht mehr
+			for i in range(land.size() - 1, -1, -1):
+				var wid: String = str(land[i][0])
+				if wid in ["wald", "huegel_wald"] or (wid.begins_with("baum") and (land[i][1] as Vector2i) in ALTE_WAELDER):
 					land.remove_at(i)
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
@@ -743,7 +738,7 @@ func setze_luft(k: float) -> void:
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
 		queue_redraw()   # Gras neu zeichnen (duerr oder gruen)
-		_dunst.emitting = stufe > 0 and dunst_an
+		_dunst.emitting = false   # keine ziehenden Wolken mehr (nur Schornstein-Rauch)
 		_dunst.amount = maxi(1, stufe * 2)
 
 # Baum-Material auf einen Knoten und alle Kinder anwenden
