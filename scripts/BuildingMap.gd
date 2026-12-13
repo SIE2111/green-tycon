@@ -3561,7 +3561,7 @@ func _rebuild_hand(force: bool = false) -> void:
 				var oid: String = o["id"]
 				var ok: bool = _money_ok(float(o["price"]))
 				var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
-				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 🤝 Zum Büro" % int(o["price"]), "Gehört: %s. CO2 %d t. Klick: Max geht ins Büro und verhandelt." % [info, int(o["emission"])], true, func(): _card_buy(oid)))
+				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, func(): _ansehen(oid)))
 			if list.is_empty():
 				_hand_cards.add_child(_card("🎉", "Alles gekauft", "", "Dir gehört die ganze Stadt!", true, Callable()))
 		"preise":
@@ -4241,9 +4241,20 @@ func _redraw_rings() -> void:
 	for k in _rings:
 		_rings[k].queue_redraw()
 
-func _open(oid: String) -> void:
+var _aus_liste := false   # Objekt-Fenster wurde aus der Kaufen-Liste geoeffnet
+
+# Vor dem Kauf ansehen: Liste zu, hinfahren, Objekt-Fenster mit allen Daten
+func _ansehen(oid: String) -> void:
 	if _walking:
 		return
+	_close_sel()
+	_center_on(_door_of(oid))
+	_open(oid, true)
+
+func _open(oid: String, aus_liste: bool = false) -> void:
+	if _walking:
+		return
+	_aus_liste = aus_liste
 	_current = _find(oid)
 	_welt.setze_durchsicht(oid)
 	_redraw_rings()
@@ -4323,6 +4334,10 @@ func _build_actions(o: Dictionary) -> void:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])
+		if _aus_liste:
+			_add_action("↩ Zurück zur Kaufen-Liste", 0.0, func():
+				_close()
+				_set_cat("kaufen"))
 		return
 	if _choosing_new:
 		for t in NEW_BUILDINGS.keys():
