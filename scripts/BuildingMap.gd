@@ -15,12 +15,12 @@ const BILD := {
 	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
-	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie",
+	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie", "wohnblock_ind2": "wohnblock_industrie", "wohnblock_ind3": "wohnblock_industrie", "wohnblock_ind4": "wohnblock_industrie", "wohnblock_ind5": "wohnblock_industrie", "wohnblock_ind6": "wohnblock_industrie", "wohnblock_ind7": "wohnblock_industrie", "wohnblock_ind8": "wohnblock_industrie", "wohnblock_ind9": "wohnblock_industrie", "wohnblock_ind10": "wohnblock_industrie",
 }
 
 # Wie viele Menschen wohnen wo? Anteil an der Einwohnerzahl (Summe 100). Der Rest lebt in den Siedlungshaeusern am Stadtrand.
-const BEWOHNER_ANTEIL := {"altstadt_w": 24.0, "altstadt_r": 20.0, "wohnblock_nord": 18.0, "wohnblock_sued": 16.0, "wohnblock_industrie": 12.0}
-const SIEDLUNG_ANTEIL := 10.0
+const BEWOHNER_ANTEIL := {"altstadt_w": 7.2, "altstadt_r": 7.2, "wohnblock_nord": 7.2, "wohnblock_sued": 7.2, "wohnblock_industrie": 7.0, "wohnblock_ind2": 7.0, "wohnblock_ind3": 7.0, "wohnblock_ind4": 7.0, "wohnblock_ind5": 7.0, "wohnblock_ind6": 7.0, "wohnblock_ind7": 7.0, "wohnblock_ind8": 7.0, "wohnblock_ind9": 7.0, "wohnblock_ind10": 7.0}
+const SIEDLUNG_ANTEIL := 1.2
 
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
 const ARBEIT_ID := {"fabrik": 400, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
@@ -816,7 +816,16 @@ var objs: Array = [
 	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 13), "groesse": 1, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
 	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(3, 1), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 20000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
 	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 16), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 24000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
-	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(16, 12), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 35.0, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(16, 12), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind2", "name": "Arbeiter-Wohnblock 2", "kachel": Vector2i(22, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind3", "name": "Arbeiter-Wohnblock 3", "kachel": Vector2i(25, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind4", "name": "Arbeiter-Wohnblock 4", "kachel": Vector2i(28, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind5", "name": "Arbeiter-Wohnblock 5", "kachel": Vector2i(22, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind6", "name": "Arbeiter-Wohnblock 6", "kachel": Vector2i(25, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind7", "name": "Arbeiter-Wohnblock 7", "kachel": Vector2i(28, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind8", "name": "Arbeiter-Wohnblock 8", "kachel": Vector2i(22, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind9", "name": "Arbeiter-Wohnblock 9", "kachel": Vector2i(25, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(28, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(1, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 7), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(16, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
@@ -1147,6 +1156,7 @@ func _ready() -> void:
 	# Neues Spiel (keine gespeicherte Karte): Stadt zufaellig, aber schoen aufbauen
 	if not _welt.hat_karte():
 		_stadt_wuerfeln(true)
+	_arbeiterviertel_platzieren()
 	# Vom Spieler geplante Aenderungen anwenden (Karte planen)
 	for o in objs.duplicate():
 		if _welt.entfernt.has(o["id"]):
@@ -1574,6 +1584,82 @@ func _set_zoom(z: float) -> void:
 	_zoom = nz
 	_layout()
 
+# Die zusaetzlichen Arbeiter-Wohnbloecke (Osten). Belegte Stellen (z. B. eigene
+# Bauplaetze des Spielers) werden nicht angetastet, der Block sucht sich dann Platz daneben.
+func _arbeiterviertel_platzieren() -> void:
+	var neu: Array = []
+	for o in objs:
+		var oid: String = o["id"]
+		if oid.begins_with("wohnblock_ind") and oid != "wohnblock_industrie" and not _welt.objekt_pos.has(oid):
+			neu.append(o)
+	if neu.is_empty():
+		return
+	var belegt: Dictionary = {}
+	for o in objs:
+		if neu.has(o) or _welt.entfernt.has(o["id"]):
+			continue
+		var a: Vector2i = _welt.objekt_pos.get(o["id"], o["kachel"])
+		for x in int(o["groesse"]):
+			for y in int(o["groesse"]):
+				belegt[a + Vector2i(x, y)] = true
+	for np in _welt.neue_plots:
+		var pk: Vector2i = _welt.objekt_pos.get(np["id"], np["kachel"])
+		for x in int(np["groesse"]):
+			for y in int(np["groesse"]):
+				belegt[pk + Vector2i(x, y)] = true
+	for i in _welt.land.size():
+		if _welt.land_fest(i) or str(_welt.land[i][0]).begins_with("box_"):
+			for x in int(_welt.land[i][2]):
+				for y in int(_welt.land[i][2]):
+					belegt[(_welt.land[i][1] as Vector2i) + Vector2i(x, y)] = true
+	for o in neu:
+		var k: Vector2i = _block_platz(o["kachel"], belegt)
+		_welt.objekt_pos[o["id"]] = k
+		o["kachel"] = k
+		for x in 3:
+			for y in 3:
+				belegt[k + Vector2i(x, y)] = true
+		# Baeume und Felsen unter dem Block wegraeumen
+		for i in range(_welt.land.size() - 1, -1, -1):
+			if _welt.land_fest(i):
+				continue
+			var a: Vector2i = _welt.land[i][1]
+			var g: int = int(_welt.land[i][2])
+			if a.x < k.x + 3 and a.x + g > k.x and a.y < k.y + 3 and a.y + g > k.y:
+				_welt.land.remove_at(i)
+	_welt.baue_landschaft()
+	_welt.speichern()
+
+func _block_frei(k: Vector2i, belegt: Dictionary) -> bool:
+	if not _welt.flaeche_frei(k, 3):
+		return false
+	for x in 3:
+		for y in 3:
+			var t := k + Vector2i(x, y)
+			if belegt.has(t) or _welt.boden.get(t, "gras") == "platz":
+				return false
+	return true
+
+func _block_platz(wunsch: Vector2i, belegt: Dictionary) -> Vector2i:
+	if _block_frei(wunsch, belegt):
+		return wunsch
+	var best := wunsch
+	var note := 99999.0
+	for x in range(-4, TileWorldScript.N + 2):
+		for y in range(-4, TileWorldScript.N + 2):
+			var k := Vector2i(x, y)
+			if not _block_frei(k, belegt):
+				continue
+			var n: float = Vector2(k).distance_to(Vector2(wunsch))
+			if x < 0 or y < 0:
+				n += 50.0   # lieber im Osten/Sueden als noerdlich am See
+			if StadtGenerator.zufahrt(_welt, k, 3, "alle") == 0:
+				n += 100.0
+			if n < note:
+				note = n
+				best = k
+	return best
+
 # Stadt neu wuerfeln. vor_aufbau = true: Objekte haben noch keine Knoepfe/Bilder
 func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1582,11 +1668,14 @@ func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 	for versuch in 6:
 		var offen: Array = []
 		for o in objs:
+			if String(o["id"]).begins_with("wohnblock_ind") and o["id"] != "wohnblock_industrie":
+				continue   # diese stehen im Arbeiterviertel, siehe _arbeiterviertel_platzieren()
 			offen.append({"id": o["id"], "groesse": o["groesse"], "kachel": o.get("kachel0", o["kachel"])})
 		plan = StadtGenerator.wuerfeln(_welt, offen, _welt.LANDSCHAFT, rng)
 		break
 	_welt.objekt_pos = plan["pos"]
 	_welt.land = plan["land"]
+	_arbeiterviertel_platzieren()
 	if not vor_aufbau:
 		for o in objs:
 			if not o.has("kachel0"):

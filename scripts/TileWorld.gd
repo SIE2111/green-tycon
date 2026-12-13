@@ -11,7 +11,7 @@ extends Control
 
 const KACHEL_B := 128.0   # Breite einer Kachel in Welt-Pixeln
 const KACHEL_H := 64.0    # Hoehe einer Kachel (2:1)
-const N := 20             # Spielfeld: 20 x 20 Kacheln
+const N := 28             # Spielfeld (mit Arbeiterviertel im Osten und Sueden)
 const RAND := 4           # Wiese rundherum (nur Landschaft)
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
@@ -251,7 +251,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 2, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -263,8 +263,17 @@ func laden() -> void:
 	var d = f.get_var()
 	f.close()
 	if d is Dictionary and int(d.get("v", 0)) == 1 and d.get("boden") is Dictionary and d.get("strassen") is Dictionary:
+		var neu_boden: Dictionary = boden
+		var neu_strassen: Dictionary = strassen
 		boden = d["boden"]
 		strassen = d["strassen"]
+		if int(d.get("welt", 1)) < 2:   # groessere Karte: Fluss und Strassen ins neue Land verlaengern
+			for k in neu_boden.keys():
+				if (k.x >= 24 or k.y >= 24) and not boden.has(k):
+					boden[k] = neu_boden[k]
+			for k in neu_strassen.keys():
+				if k.x >= 24 or k.y >= 24:
+					strassen[k] = true
 		wege = d.get("wege", {})
 		if d.get("land") is Array:
 			land = d["land"]
