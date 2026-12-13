@@ -41,6 +41,9 @@ func laden(d: Dictionary) -> void:
 	gefertigt = d.get("gefertigt", {})
 	auftrag_jahr = d.get("auftrag_jahr", {})
 
+func werk_name(werk: String) -> String:
+	return String(WERKE[werk]["name"]) if WERKE.has(werk) else "Deine Halle"
+
 func hat_lager() -> bool:
 	return not map._owned_of_type("lagerhalle").is_empty()
 
@@ -68,7 +71,7 @@ func laufend(werk: String) -> Dictionary:
 func produkte(werk: String) -> Array:
 	var res: Array = []
 	for pid in map.researched:
-		if pid == "stahl" or map.sold.has(pid) or not map._aktiv(pid):
+		if pid == "stahl" or map.filt.FILTER.has(pid) or map.sold.has(pid) or not map._aktiv(pid):
 			continue
 		var passt := false
 		if werk == "montagewerk":
@@ -176,6 +179,8 @@ func monat() -> void:
 	var nachfrage: int = maxi(1, int(map.population / 50.0 / 12.0))
 	var erloes := 0.0
 	for pid in lager.keys():
+		if map.filt.FILTER.has(pid):
+			continue   # Filter verkauft Max selbst an die Fabriken
 		if not map._aktiv(pid):
 			continue   # veraltet: bleibt liegen
 		var stueck: int = mini(int(lager[pid]), nachfrage)

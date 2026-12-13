@@ -1,4 +1,4 @@
-# Produktion: Max laesst bauen (Entwurf, noch nicht eingebaut)
+# Produktion: Max laesst bauen (eingebaut: scripts/Produktion.gd, scripts/Filter.gd)
 
 ## Zwei Wege
 
@@ -22,7 +22,7 @@
 
 ## Lagerhalle
 
-Grundstueck 4x4, Preis ca. 20.000 EUR, Platz fuer 1.000 Stueck, Lagerist Paul.
+Grundstueck 4x4 (Gewerbegrund West 1.000 EUR), Preis 2.500 EUR, Platz fuer 1.000 Stueck, Lagerist Paul.
 
 ## Freie Kapazitaet
 
@@ -40,8 +40,15 @@ Ist die Kapazitaet voll, muss Max warten oder selber bauen.
 
 ## Ausbau in Schritten
 
-1. Lagerhalle (4x4, ca. 20.000 EUR): auf Vorrat produzieren lassen.
+1. Lagerhalle (4x4, 2.500 EUR): auf Vorrat produzieren lassen.
 2. Danach: **Max' Montagewerk** (4x4, ca. 45.000 EUR, erst mit Lagerhalle): baut kleine Elektrogeraete
    selbst (Sparlampe, LED, Solarrechner, Solarlader, Thermostat, E-Bike, Wechselrichter, Smartmeter).
    500 Stueck pro Jahr, 4 Arbeitsplaetze pro 100 Stueck, kein Anteil an andere, kein Brachvogel.
+
+## Filter
+
+Russfilter (Giesserei), Staubfang-Filter (Zementwerk), Ofenfilter (Glashuette): ab 1980 erfindbar,
+in der Lagerhalle gebaut, einmal an das Werk verkauft. Halbiert dessen CO2.
+Brachvogel lehnt ab und schimpft. Je aergerlicher er ist, desto mehr schikaniert Buergermeister
+Lindner: Bauen +10 %, Bauzeit +25 %, 20 EUR Sondergebuehr im Monat je Stufe (hoechstens 3, endet 2020).
 
