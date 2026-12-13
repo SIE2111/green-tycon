@@ -22,7 +22,7 @@ const TEXTUR_GROESSE := {"strasse": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
 const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
-const PFAD_BREITE := 0.22   # kleine Wege zu den Haeusern
+const PFAD_BREITE := 0.3   # kleine Wege zu den Haeusern
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
 const BODEN_FARBE := {
@@ -73,6 +73,7 @@ var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst G
 var strassen: Dictionary = {}  # Vector2i -> true
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
+var haus_wege_fertig := false   # Sandwege zu den Einfamilienhaeusern schon angelegt?
 var dunst_an: bool = true      # Wolken und Dunst anzeigen
 var rauch_nodes: Array = []
 
@@ -219,7 +220,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 6, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 6, "haus_wege": haus_wege_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -243,6 +244,7 @@ func laden() -> void:
 				if k.x >= 24 or k.y >= 24:
 					strassen[k] = true
 		wege = d.get("wege", {})
+		haus_wege_fertig = bool(d.get("haus_wege", false))
 		if d.get("land") is Array:
 			land = d["land"]
 		objekt_pos = d.get("objekt_pos", {})
@@ -281,6 +283,7 @@ func zuruecksetzen() -> void:
 	boden.clear()
 	strassen.clear()
 	wege.clear()
+	haus_wege_fertig = false
 	land.clear()
 	objekt_pos.clear()
 	neue_plots.clear()
@@ -824,6 +827,49 @@ func baue_landschaft() -> void:
 		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
 
 # Index des Landschaftsobjekts auf dieser Kachel (-1 = keins)
+# Sandweg von jedem Einfamilienhaus zur naechsten Strasse (einmalig; danach im
+# Planungsmodus aenderbar). belegt = Kacheln, auf denen Gebaeude stehen.
+func haus_wege_anlegen(belegt: Dictionary) -> void:
+	if haus_wege_fertig:
+		return
+	haus_wege_fertig = true
+	var nachbarn := [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
+	var sperre: Dictionary = belegt.duplicate()
+	var haeuser: Array = []
+	for l in land:
+		if str(l[0]).begins_with("dorf_haus"):
+			haeuser.append(l[1])
+		for x in int(l[2]):
+			for y in int(l[2]):
+				sperre[(l[1] as Vector2i) + Vector2i(x, y)] = true
+	for h in haeuser:
+		var woher: Dictionary = {h: h}
+		var reihe: Array = [h]
+		while not reihe.is_empty():
+			var k: Vector2i = reihe.pop_front()
+			var am_ziel := false
+			for n in nachbarn:
+				var t: Vector2i = k + n
+				if strassen.has(t) or boden.get(t, "gras") == "platz" or (k != h and wege.has(t)):
+					am_ziel = true
+			if am_ziel:
+				while true:
+					wege[k] = true
+					if k == h:
+						break
+					k = woher[k]
+				break
+			for n in nachbarn:
+				var t: Vector2i = k + n
+				if woher.has(t) or sperre.has(t) or not kachel_gueltig(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+					continue
+				if absi(t.x - h.x) + absi(t.y - h.y) > 12:
+					continue
+				woher[t] = k
+				reihe.append(t)
+	queue_redraw()
+	speichern()
+
 # Wie viele Siedlungshaeuser (Einfamilienhaeuser) stehen auf der Karte?
 func anzahl_siedlungshaeuser() -> int:
 	var n := 0

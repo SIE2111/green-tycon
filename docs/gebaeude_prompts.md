@@ -396,3 +396,12 @@ Speichern als `assets/boden/gras_duerr.png` (quadratisch). Das Spiel nimmt es au
 ```
 Seamless tileable ground texture, viewed straight from above (top-down, no perspective), square 1:1. Withered dirty grass of a polluted industrial town around 1980: sparse dry yellow-brown and grey-olive grass tufts, patches of bare trodden earth, a few small pebbles, light soot dust and dark grime specks. Hand-drawn with soft watercolor and gouache shading, family-friendly, muted warm-grey colours, even flat lighting, no shadows, no objects, no litter, no text, no frame, the edges must match perfectly when repeated side by side.
 ```
+
+## R) Sandweg (Boden-Textur fuer die Wege zu den Haeusern)
+
+Speichern als `assets/boden/pfad.png` (quadratisch). Die Form (schmaler Weg, Ecken, Anschluss an die Strasse) zeichnet das Spiel selbst.
+
+```
+Seamless tileable ground texture, viewed straight from above (top-down, no perspective), square 1:1. A trodden sandy dirt path surface: light ochre-beige compacted sand with tiny pebbles, grains and a few faint footprints, small darker patches. Hand-drawn with soft watercolor and gouache shading, family-friendly, warm muted colours, even flat lighting, no shadows, no grass, no borders, no edges of a path, no objects, no text, no frame, the edges must match perfectly when repeated side by side.
+```
+
