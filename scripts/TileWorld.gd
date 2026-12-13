@@ -318,6 +318,67 @@ func flaeche_rect(kachel: Vector2i, groesse: int) -> Rect2:
 func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([iso(a), iso(Vector2(b.x, a.y)), iso(b), iso(Vector2(a.x, b.y))])
 
+# Natuerliches Ufer: wellige Sandkante ins Wasser und in die Wiese, dazu Schaum, Steine und Schilf.
+# Die Welle haengt nur von der Lage ab, darum passen Nachbarkacheln nahtlos zusammen.
+func _welle(t: float, linie: float) -> float:
+	return 0.13 + 0.06 * sin(t * 4.3 + linie * 1.7) + 0.04 * sin(t * 9.7 + linie * 3.1) + 0.025 * sin(t * 21.0 + linie)
+
+func _zeichne_ufer() -> void:
+	var seiten := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for k in boden.keys():
+		var art: String = boden[k]
+		if art != "wasser" and art != "sand":
+			continue
+		for n in seiten:
+			var nachbar: String = boden.get(k + n, "gras")
+			if art == "wasser" and nachbar != "wasser":
+				_ufer_kante(k, n, false)   # Sand ragt ins Wasser
+			elif art == "sand" and nachbar == "gras" and not strassen.has(k + n) and not strassen.has(k):
+				_ufer_kante(k + n, -n, true)   # Sand franst in die Wiese aus
+
+# Kante der Kachel k auf der Seite n; der Sand waechst von dort in die Kachel k hinein
+func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
+	var v := Vector2(n)
+	var laengs := Vector2(absf(v.y), absf(v.x))
+	var start := Vector2(k) + Vector2(maxf(v.x, 0.0), maxf(v.y, 0.0))
+	var linie: float = start.x if n.x != 0 else start.y + 100.0
+	var rand_punkte: Array = []
+	var innen: Array = []
+	for i in 9:
+		var e: Vector2 = start + laengs * (i / 8.0)
+		var t: float = e.y if n.x != 0 else e.x
+		var w: float = _welle(t, linie) * (1.3 if wiese else 1.0)
+		rand_punkte.append(e)
+		innen.append(e - v * w)
+	for i in 8:
+		var ecken := [rand_punkte[i], rand_punkte[i + 1], innen[i + 1], innen[i]]
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for e in ecken:
+			pts.append(iso(e))
+			uvs.append(e / TEXTUR_KACHELN)
+		var tex: Texture2D = _texturen.get("sand")
+		if tex != null:
+			draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, tex)
+		else:
+			draw_colored_polygon(pts, BODEN_FARBE["sand"])
+		if not wiese:
+			draw_line(iso(innen[i]), iso(innen[i + 1]), Color(0.82, 0.86, 0.80, 0.75), 2.0)   # Schaum
+			draw_line(iso(innen[i] - v * 0.07), iso(innen[i + 1] - v * 0.07), Color(0.20, 0.30, 0.32, 0.35), 4.0)
+	# Steine und Schilfbueschel
+	var z: int = posmod(k.x * 53 + k.y * 29 + n.x * 7 + n.y * 13, 97)
+	for i in 3:
+		var t := float((z + i * 31) % 80) / 90.0 + 0.05
+		var ort: Vector2 = start + laengs * t - v * _welle((start + laengs * t).y if n.x != 0 else (start + laengs * t).x, linie) * 0.8
+		var pos := iso(ort)
+		if (z + i) % 3 == 0:
+			for h in 5:
+				draw_line(pos + Vector2(h * 3 - 6, 0), pos + Vector2(h * 4 - 8, -9 - (h * 5 + z) % 7), Color(0.36, 0.38, 0.18), 2.0)
+		else:
+			var r := 2.0 + float((z + i * 5) % 4)
+			draw_circle(pos, r, Color(0.45, 0.43, 0.39))
+			draw_circle(pos + Vector2(-1, -1), r * 0.6, Color(0.62, 0.60, 0.55))
+
 func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var punkte := _flaeche(a, b)
 	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
@@ -345,14 +406,7 @@ func _draw() -> void:
 			if art.begins_with("gras") and not _texturen.has(art):
 				hell = 1.0 if (x + y) % 2 == 0 else 0.95
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
-	# Uferlinien
-	for k in boden.keys():
-		if boden[k] != "wasser":
-			continue
-		for nx in [-1, 1]:
-			if boden.get(k + Vector2i(nx, 0), "gras") != "wasser":
-				var x0: float = k.x + (0.0 if nx < 0 else 1.0)
-				draw_line(iso(Vector2(x0, k.y)), iso(Vector2(x0, k.y + 1)), Color(0.88, 0.84, 0.7), 3.0)
+	_zeichne_ufer()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
 	var bruecken: Array = []

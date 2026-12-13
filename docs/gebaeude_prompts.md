@@ -405,3 +405,17 @@ Speichern als `assets/boden/pfad.png` (quadratisch). Die Form (schmaler Weg, Eck
 Seamless tileable ground texture, viewed straight from above (top-down, no perspective), square 1:1. A trodden sandy dirt path surface: light ochre-beige compacted sand with tiny pebbles, grains and a few faint footprints, small darker patches. Hand-drawn with soft watercolor and gouache shading, family-friendly, warm muted colours, even flat lighting, no shadows, no grass, no borders, no edges of a path, no objects, no text, no frame, the edges must match perfectly when repeated side by side.
 ```
 
+## S) Flusswasser und Ufersand (Boden-Texturen)
+
+Beide quadratisch. Die wellige Uferkante, Schaum, Steine und Schilf zeichnet das Spiel selbst.
+
+`assets/boden/wasser.png`
+```
+Seamless tileable water texture of a slow river, viewed straight from above (top-down, no perspective), square 1:1. Murky slightly polluted river water of an industrial town around 1980: muted grey-green blue with soft ripples, gentle light reflections and a few darker swirls. Hand-drawn with soft watercolor and gouache shading, family-friendly, even flat lighting, no shore, no objects, no boats, no fish, no text, no frame, the edges must match perfectly when repeated side by side.
+```
+
+`assets/boden/sand.png`
+```
+Seamless tileable ground texture of a river bank, viewed straight from above (top-down, no perspective), square 1:1. Damp grey-beige sand mixed with fine gravel, small pebbles, tiny dry plant bits and patches of darker mud. Hand-drawn with soft watercolor and gouache shading, family-friendly, muted colours, even flat lighting, no water, no grass tufts, no objects, no litter, no text, no frame, the edges must match perfectly when repeated side by side.
+```
+
