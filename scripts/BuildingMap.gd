@@ -12,7 +12,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "kraftwerk": "kohlekraftwerk",
+	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "kraftwerk": "kohlekraftwerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
 	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie", "wohnblock_ind2": "wohnblock_industrie", "wohnblock_ind3": "wohnblock_industrie", "wohnblock_ind4": "wohnblock_industrie", "wohnblock_ind5": "wohnblock_industrie", "wohnblock_ind6": "wohnblock_industrie", "wohnblock_ind7": "wohnblock_industrie", "wohnblock_ind8": "wohnblock_industrie", "wohnblock_ind9": "wohnblock_industrie", "wohnblock_ind10": "wohnblock_industrie",
@@ -23,7 +23,7 @@ const BEWOHNER_ANTEIL := {"altstadt_w": 7.2, "altstadt_r": 7.2, "wohnblock_nord"
 const SIEDLUNG_ANTEIL := 1.2
 
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
-const ARBEIT_ID := {"fabrik": 400, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
+const ARBEIT_ID := {"fabrik": 400, "giesserei": 350, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
 const ARBEIT_TYP := {"recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18}
 const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Rentner, Studenten ausgenommen)
 
@@ -807,7 +807,8 @@ var objs: Array = [
 	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(6, 12), "groesse": 1, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
 	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
 	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(5, 8), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
-	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 150.0, "price": 40000.0, "forsale": true, "hint": ""},
+	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 90.0, "price": 40000.0, "forsale": true, "hint": ""},
+	{"id": "giesserei", "name": "Gießerei Eisenhart", "kachel": Vector2i(22, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 60.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
 	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 90000.0, "forsale": true, "hint": ""},
 	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(15, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
@@ -1578,13 +1579,17 @@ func _haus_wege() -> void:
 				belegt[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
 	_welt.haus_bloecke_anlegen(belegt)
 
+# Steht im neuen Land im Osten/Sueden (nicht im gewuerfelten Stadtkern)
+func _im_neuen_land(id: String) -> bool:
+	return id == "giesserei" or (id.begins_with("wohnblock_ind") and id != "wohnblock_industrie")
+
 # Die zusaetzlichen Arbeiter-Wohnbloecke (Osten). Belegte Stellen (z. B. eigene
 # Bauplaetze des Spielers) werden nicht angetastet, der Block sucht sich dann Platz daneben.
 func _arbeiterviertel_platzieren() -> void:
 	var neu: Array = []
 	for o in objs:
 		var oid: String = o["id"]
-		if oid.begins_with("wohnblock_ind") and oid != "wohnblock_industrie" and not _welt.objekt_pos.has(oid):
+		if _im_neuen_land(oid) and not _welt.objekt_pos.has(oid):
 			neu.append(o)
 	if neu.is_empty():
 		return
@@ -1607,11 +1612,12 @@ func _arbeiterviertel_platzieren() -> void:
 				for y in int(_welt.land[i][2]):
 					belegt[(_welt.land[i][1] as Vector2i) + Vector2i(x, y)] = true
 	for o in neu:
-		var k: Vector2i = _block_platz(o["kachel"], belegt)
+		var g3: int = int(o["groesse"])
+		var k: Vector2i = _block_platz(o["kachel"], belegt, g3)
 		_welt.objekt_pos[o["id"]] = k
 		o["kachel"] = k
-		for x in 3:
-			for y in 3:
+		for x in g3:
+			for y in g3:
 				belegt[k + Vector2i(x, y)] = true
 		# Baeume und Felsen unter dem Block wegraeumen
 		for i in range(_welt.land.size() - 1, -1, -1):
@@ -1619,35 +1625,35 @@ func _arbeiterviertel_platzieren() -> void:
 				continue
 			var a: Vector2i = _welt.land[i][1]
 			var g: int = int(_welt.land[i][2])
-			if a.x < k.x + 3 and a.x + g > k.x and a.y < k.y + 3 and a.y + g > k.y:
+			if a.x < k.x + g3 and a.x + g > k.x and a.y < k.y + g3 and a.y + g > k.y:
 				_welt.land.remove_at(i)
 	_welt.baue_landschaft()
 	_welt.speichern()
 
-func _block_frei(k: Vector2i, belegt: Dictionary) -> bool:
-	if not _welt.flaeche_frei(k, 3):
+func _block_frei(k: Vector2i, belegt: Dictionary, gr: int) -> bool:
+	if not _welt.flaeche_frei(k, gr) or k.x + gr > TileWorldScript.N + 4 or k.y + gr > TileWorldScript.N + 4:
 		return false
-	for x in 3:
-		for y in 3:
+	for x in gr:
+		for y in gr:
 			var t := k + Vector2i(x, y)
 			if belegt.has(t) or _welt.boden.get(t, "gras") == "platz":
 				return false
 	return true
 
-func _block_platz(wunsch: Vector2i, belegt: Dictionary) -> Vector2i:
-	if _block_frei(wunsch, belegt):
+func _block_platz(wunsch: Vector2i, belegt: Dictionary, gr: int) -> Vector2i:
+	if _block_frei(wunsch, belegt, gr):
 		return wunsch
 	var best := wunsch
 	var note := 99999.0
 	for x in range(-4, TileWorldScript.N + 2):
 		for y in range(-4, TileWorldScript.N + 2):
 			var k := Vector2i(x, y)
-			if not _block_frei(k, belegt):
+			if not _block_frei(k, belegt, gr):
 				continue
 			var n: float = Vector2(k).distance_to(Vector2(wunsch))
 			if x < 0 or y < 0:
 				n += 50.0   # lieber im Osten/Sueden als noerdlich am See
-			if StadtGenerator.zufahrt(_welt, k, 3, "alle") == 0:
+			if StadtGenerator.zufahrt(_welt, k, gr, "alle") == 0:
 				n += 100.0
 			if n < note:
 				note = n
@@ -1662,7 +1668,7 @@ func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 	for versuch in 6:
 		var offen: Array = []
 		for o in objs:
-			if String(o["id"]).begins_with("wohnblock_ind") and o["id"] != "wohnblock_industrie":
+			if _im_neuen_land(String(o["id"])):
 				continue   # diese stehen im Arbeiterviertel, siehe _arbeiterviertel_platzieren()
 			offen.append({"id": o["id"], "groesse": o["groesse"], "kachel": o.get("kachel0", o["kachel"])})
 		plan = StadtGenerator.wuerfeln(_welt, offen, _welt.LANDSCHAFT, rng)

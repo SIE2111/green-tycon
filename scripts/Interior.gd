@@ -374,6 +374,18 @@ const ROOMS := {
 			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
 		],
 	},
+	"giesserei": {
+		"title": "Gießerei – Büro und Halle", "im_bild": true,
+		"wall": Color(0.45, 0.32, 0.26), "floor": Color(0.3, 0.27, 0.25),
+		"props": "🔥  ⚒️  🏗️  🧱",
+		"npc": "Herr Eisenhart", "icon": "👨‍🏭", "color": Color(1.0, 0.8, 0.6),
+		"greeting": "Na, Junge? Pass auf die Gussformen auf. Hier fließt Eisen mit über tausend Grad.",
+		"options": [
+			{"label": "Was wird hier gemacht?", "reply": "Wir schmelzen Schrott und gießen daraus Teile: Gullydeckel, Heizkörper, Maschinenteile. Altes Eisen wird also wieder zu etwas Neuem."},
+			{"label": "Warum raucht es so?", "reply": "Der Ofen läuft mit Koks. Das kostet viel Luft: Ruß und CO2. Filter wären teuer, sagt Herr Brachvogel."},
+			{"label": "Ginge das sauberer?", "reply": "Mit Rauchfiltern und einem Elektroofen, ja. Die Abwärme könnte sogar Häuser heizen. Aktuell liegen wir bei {co2} Tonnen CO2 in der Stadt."},
+		],
+	},
 	"forschungshalle": {
 		"title": "Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),

@@ -419,3 +419,21 @@ Seamless tileable water texture of a slow river, viewed straight from above (top
 Seamless tileable ground texture of a river bank, viewed straight from above (top-down, no perspective), square 1:1. Damp grey-beige sand mixed with fine gravel, small pebbles, tiny dry plant bits and patches of darker mud. Hand-drawn with soft watercolor and gouache shading, family-friendly, muted colours, even flat lighting, no water, no grass tufts, no objects, no litter, no text, no frame, the edges must match perfectly when repeated side by side.
 ```
 
+## T) Zementwerk mit Chefin (Dreierbild, `assets/dreier_roh/zementwerk.jpeg`)
+
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, a polluted industrial town in Germany around 1980.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): an old cement works standing on ONE diamond-shaped square plot of 6 by 6 tiles: a long inclined rotary kiln on concrete supports, a tall preheater tower, three round grey cement silos, one very tall concrete chimney, conveyor belts, a limestone pile, a loading yard with a cement truck, everything dusted grey, a low concrete wall around the whole plot. Isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, flat tile without soil cross-section, no people, no smoke.
+TOP RIGHT (the other 40 percent, upper 40 percent): Frau Steinbach, the manager of the cement works, a confident woman around 50 with short dark blonde hair, a white hard hat, a brown leather jacket over a blouse, trousers and sturdy boots, a rolled building plan under her arm, friendly but strict, one cartoon person, full body from head to feet, standing, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the interior of the control room and kiln hall of the cement works, a wide 16:9 room seen from the front like a stage with back wall and floor, a big window looking at the glowing rotary kiln, a control desk with round gauges, switches and lamps, sacks of cement stacked at the side, grey dust on the floor, no people in the room, the lower part of the room is calm empty floor.
+```
+
+## U) Glashütte mit Chefin (Dreierbild, `assets/dreier_roh/glashuette.jpeg`)
+
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, a polluted industrial town in Germany around 1980.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): an old glassworks standing on ONE diamond-shaped square plot of 4 by 4 tiles: a red brick hall with tall arched windows glowing orange inside, a conical brick kiln chimney, a small office house, wooden crates with straw and bottles, a sand pile and a heap of broken green glass, a low brick wall around the whole plot. Isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, flat tile without soil cross-section, no people, no smoke.
+TOP RIGHT (the other 40 percent, upper 40 percent): Frau Kristall, the master glassblower and owner, a warm cheerful woman around 40 with red hair tied up under a headscarf, safety glasses pushed up, a linen shirt and leather apron, holding a long glass blowing pipe with a small glowing glass bubble, one cartoon person, full body from head to feet, standing, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the interior of the glassworks, a wide 16:9 room seen from the front like a stage with back wall and floor, a round brick furnace with a bright orange opening, workbenches with glass blowing tools, shelves full of colourful bottles and vases shining in the light, sooty wooden beams, no people in the room, the lower part of the room is calm empty floor.
+```
+
