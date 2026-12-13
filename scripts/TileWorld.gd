@@ -848,7 +848,7 @@ func _baue_dunst() -> void:
 	_dunst.texture = _wolken_textur()
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array([0.0, 0.15, 0.85, 1.0])
-	ramp.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.0)])
+	ramp.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0.0)])   # gut durchsichtig
 	_dunst.color_ramp = ramp
 	var w := welt_groesse()
 	_dunst.position = w / 2.0
@@ -889,8 +889,8 @@ func setze_luft(k: float) -> void:
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
 		queue_redraw()   # Gras neu zeichnen (duerr oder gruen)
-		_dunst.emitting = false   # keine ziehenden Wolken mehr (nur Schornstein-Rauch)
 		_dunst.amount = maxi(1, stufe * 2)
+		_dunst.emitting = stufe > 0 and dunst_an   # je mehr CO2, desto mehr Wolken
 
 # Baum-Material auf einen Knoten und alle Kinder anwenden
 func _als_baum(n: Node) -> void:

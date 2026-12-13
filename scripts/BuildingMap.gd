@@ -1468,7 +1468,25 @@ func _build_hud() -> void:
 		var d: float = spec[1]
 		zb.pressed.connect(func(): _set_zoom(_zoom + d))
 		_zoom_box.add_child(zb)
-	_welt.setze_dunst(false)   # keine Wolken und kein Schleier
+	# Knopf: Wolken und Dunst an/aus (merkt sich die Wahl)
+	var cfg := ConfigFile.new()
+	cfg.load("user://einstellungen.cfg")
+	var dunst_an: bool = bool(cfg.get_value("anzeige", "dunst", true))
+	_welt.setze_dunst(dunst_an)
+	var wb := Button.new()
+	wb.text = "☁ aus" if dunst_an else "☁ an"
+	wb.tooltip_text = "Wolken und Dunst an/aus"
+	wb.focus_mode = Control.FOCUS_NONE
+	wb.custom_minimum_size = Vector2(80, 44)
+	wb.pressed.connect(func():
+		var neu: bool = not _welt.dunst_an
+		_welt.setze_dunst(neu)
+		wb.text = "☁ aus" if neu else "☁ an"
+		var c2 := ConfigFile.new()
+		c2.load("user://einstellungen.cfg")
+		c2.set_value("anzeige", "dunst", neu)
+		c2.save("user://einstellungen.cfg"))
+	_zoom_box.add_child(wb)
 	_area.add_child(_zoom_box)
 
 	_tasks_panel = PanelContainer.new()
