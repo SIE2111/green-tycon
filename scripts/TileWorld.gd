@@ -156,12 +156,6 @@ func _lege_karte_an() -> void:
 		boden[Vector2i(12, y)] = "wasser"
 		boden[Vector2i(13, y)] = "wasser"
 		boden[Vector2i(11, y)] = "sand"
-	for x in range(1, 6):
-		for y in range(17, 21):
-			boden[Vector2i(x, y)] = "feld"
-	for x in range(-4, 0):
-		for y in range(11, 16):
-			boden[Vector2i(x, y)] = "feld"
 	for i in range(-RAND, N + RAND):
 		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
 		if i >= 0:
@@ -236,7 +230,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 3, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 4, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -271,6 +265,12 @@ func laden() -> void:
 					land.remove_at(i)
 			for y in [-4, -3]:
 				boden[Vector2i(11, y)] = "sand"
+		if int(d.get("welt", 1)) < 4:   # die braunen Start-Felder gibt es nicht mehr
+			for x in range(-4, 6):
+				for y in range(11, 21):
+					var start_feld: bool = (x >= 1 and y >= 17) or (x < 0 and y < 16)
+					if start_feld and boden.get(Vector2i(x, y), "") == "feld":
+						boden.erase(Vector2i(x, y))
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
 		_feste_ergaenzen()
