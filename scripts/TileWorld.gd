@@ -61,7 +61,6 @@ const LANDSCHAFT := [
 	["baum_laub", Vector2i(-3, 13), 1], ["baum_nadel", Vector2i(-2, 13), 1], ["baum_nadel", Vector2i(-3, 14), 1], ["baum_laub", Vector2i(-2, 14), 1],
 	["baum_laub", Vector2i(10, -2), 1], ["baum_nadel", Vector2i(11, -2), 1], ["baum_nadel", Vector2i(10, -1), 1], ["baum_laub", Vector2i(11, -1), 1],
 	["baum_nadel", Vector2i(0, 17), 1], ["baum_laub", Vector2i(12, -3), 1], ["baum_laub", Vector2i(3, 19), 1],
-	["berg", Vector2i(20, -3), 3], ["felsen", Vector2i(19, 0), 1], ["felsen", Vector2i(22, 2), 1],
 	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus2", Vector2i(19, 21), 1], ["dorf_haus3", Vector2i(20, 19), 1],
 	# Einfamilienhaus-Siedlung im Suedosten und am westlichen Stadtrand
 	["dorf_haus3", Vector2i(15, 21), 1], ["dorf_haus", Vector2i(18, 22), 1], ["dorf_haus2", Vector2i(21, 22), 1],
@@ -230,7 +229,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 4, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 5, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -271,6 +270,11 @@ func laden() -> void:
 					var start_feld: bool = (x >= 1 and y >= 17) or (x < 0 and y < 16)
 					if start_feld and boden.get(Vector2i(x, y), "") == "feld":
 						boden.erase(Vector2i(x, y))
+		if int(d.get("welt", 1)) < 5:   # Berg und Felsen der Startkarte gibt es nicht mehr
+			for i in range(land.size() - 1, -1, -1):
+				var id: String = str(land[i][0])
+				if id == "berg" or (id == "felsen" and (land[i][1] as Vector2i) in [Vector2i(19, 0), Vector2i(22, 2)]):
+					land.remove_at(i)
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
 		_feste_ergaenzen()
