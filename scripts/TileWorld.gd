@@ -27,7 +27,7 @@ const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
 const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
-	"gras_duerr": Color(0.56, 0.50, 0.32),   # verdorrtes, schmutziges Gras (freie Flaechen)
+	"gras_duerr": Color(0.52, 0.46, 0.35),   # verdorrtes, schmutziges Gras (freie Flaechen)
 	"feld": Color(0.66, 0.55, 0.32),
 	"sand": Color(0.78, 0.72, 0.55),
 	"wasser": Color(0.31, 0.46, 0.50),

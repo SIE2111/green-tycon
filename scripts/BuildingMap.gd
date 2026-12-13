@@ -4192,8 +4192,6 @@ func _show_popup(message: String) -> void:
 	var o: Dictionary = _current
 	_title.text = String(o["name"])
 	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [TYPE_NAMES.get(o["type"], "?"), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
-	if dash != null:
-		txt += "\nKapital: %s EUR   |   Einwohner: %d" % [str(int(round(dash.player_capital))), int(population)]
 	var ap: int = _arbeitsplaetze(o)
 	if ap > 0:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
