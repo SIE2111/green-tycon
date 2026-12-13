@@ -1569,14 +1569,14 @@ func _set_zoom(z: float) -> void:
 	_zoom = nz
 	_layout()
 
-# Sandwege zu den Einfamilienhaeusern anlegen (nur einmal je Karte)
+# Einfamilienhaus-Bloecke mit Sandwegen anlegen (nur einmal je Karte)
 func _haus_wege() -> void:
 	var belegt: Dictionary = {}
 	for o in objs:
 		for x in int(o["groesse"]):
 			for y in int(o["groesse"]):
 				belegt[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
-	_welt.haus_wege_anlegen(belegt)
+	_welt.haus_bloecke_anlegen(belegt)
 
 # Die zusaetzlichen Arbeiter-Wohnbloecke (Osten). Belegte Stellen (z. B. eigene
 # Bauplaetze des Spielers) werden nicht angetastet, der Block sucht sich dann Platz daneben.

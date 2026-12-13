@@ -22,7 +22,7 @@ const TEXTUR_GROESSE := {"strasse": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
 const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
-const PFAD_BREITE := 0.3   # kleine Wege zu den Haeusern
+const PFAD_BREITE := 0.5     # halbe Kachel, der Rest bleibt Wiese   # kleine Wege zu den Haeusern
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
 const BODEN_FARBE := {
@@ -36,7 +36,7 @@ const BODEN_FARBE := {
 	"bordstein": Color(0.36, 0.34, 0.32),
 	"platz": Color(0.64, 0.60, 0.54),
 	"stein": Color(0.68, 0.64, 0.58),
-	"pfad": Color(0.70, 0.62, 0.45),
+	"pfad": Color(0.86, 0.75, 0.58),
 	"pfad_rand": Color(0.52, 0.45, 0.32),
 }
 
@@ -50,16 +50,18 @@ const SCHORNSTEINE := {
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
 const FESTE_OBJEKTE := []
+# Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
+const HAUS_WEGE := [Vector2i(15, 21), Vector2i(16, 21), Vector2i(17, 21), Vector2i(18, 21),
+	Vector2i(-4, 14), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(-1, 14), Vector2i(-1, 13), Vector2i(-1, 12)]
 # Baumgruppen der alten Startkarte, die es nicht mehr gibt
 const ALTE_WAELDER := [Vector2i(-3, 1), Vector2i(-2, 1), Vector2i(-3, 2), Vector2i(-2, 2), Vector2i(-3, 8), Vector2i(-2, 8), Vector2i(-3, 9), Vector2i(-2, 9), Vector2i(-2, 4), Vector2i(-1, 4), Vector2i(-2, 5), Vector2i(-1, 5), Vector2i(2, -1), Vector2i(3, -1), Vector2i(2, 0), Vector2i(3, 0), Vector2i(6, -1), Vector2i(7, -1), Vector2i(6, 0), Vector2i(7, 0), Vector2i(-3, 13), Vector2i(-2, 13), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(10, -2), Vector2i(11, -2), Vector2i(10, -1), Vector2i(11, -1), Vector2i(0, 17), Vector2i(12, -3), Vector2i(3, 19)]
 
 const LANDSCHAFT := [
-	["dorf_haus", Vector2i(17, 20), 1], ["dorf_haus2", Vector2i(19, 21), 1], ["dorf_haus3", Vector2i(20, 19), 1],
-	# Einfamilienhaus-Siedlung im Suedosten und am westlichen Stadtrand
-	["dorf_haus3", Vector2i(15, 21), 1], ["dorf_haus", Vector2i(18, 22), 1], ["dorf_haus2", Vector2i(21, 22), 1],
-	["dorf_haus", Vector2i(22, 20), 1], ["dorf_haus3", Vector2i(21, 17), 1], ["dorf_haus2", Vector2i(16, 23), 1],
-	["dorf_haus", Vector2i(-5, 10), 1], ["dorf_haus2", Vector2i(-6, 12), 1], ["dorf_haus3", Vector2i(-5, 14), 1],
-	["baum_laub", Vector2i(21, 21), 1],
+	# Einfamilienhaeuser in zwei Bloecken zu je 6 Haeusern, dazwischen ein Sandweg (siehe HAUS_WEGE)
+	["dorf_haus", Vector2i(16, 20), 1], ["dorf_haus2", Vector2i(17, 20), 1], ["dorf_haus3", Vector2i(18, 20), 1],
+	["dorf_haus3", Vector2i(16, 22), 1], ["dorf_haus", Vector2i(17, 22), 1], ["dorf_haus2", Vector2i(18, 22), 1],
+	["dorf_haus2", Vector2i(-4, 13), 1], ["dorf_haus3", Vector2i(-3, 13), 1], ["dorf_haus", Vector2i(-2, 13), 1],
+	["dorf_haus", Vector2i(-4, 15), 1], ["dorf_haus2", Vector2i(-3, 15), 1], ["dorf_haus3", Vector2i(-2, 15), 1],
 	# Brunnen-Platz
 	["brunnen", Vector2i(3, 10), 2],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
@@ -73,7 +75,7 @@ var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst G
 var strassen: Dictionary = {}  # Vector2i -> true
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
-var haus_wege_fertig := false   # Sandwege zu den Einfamilienhaeusern schon angelegt?
+var haus_bloecke_fertig := false   # Haeuser-Bloecke mit Sandwegen schon angelegt?
 var dunst_an: bool = true      # Wolken und Dunst anzeigen
 var rauch_nodes: Array = []
 
@@ -220,7 +222,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 6, "haus_wege": haus_wege_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 6, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -244,7 +246,7 @@ func laden() -> void:
 				if k.x >= 24 or k.y >= 24:
 					strassen[k] = true
 		wege = d.get("wege", {})
-		haus_wege_fertig = bool(d.get("haus_wege", false))
+		haus_bloecke_fertig = bool(d.get("haus_bloecke", false))
 		if d.get("land") is Array:
 			land = d["land"]
 		objekt_pos = d.get("objekt_pos", {})
@@ -283,7 +285,7 @@ func zuruecksetzen() -> void:
 	boden.clear()
 	strassen.clear()
 	wege.clear()
-	haus_wege_fertig = false
+	haus_bloecke_fertig = false
 	land.clear()
 	objekt_pos.clear()
 	neue_plots.clear()
@@ -407,7 +409,9 @@ func _draw() -> void:
 			var nv2 := Vector2(n)
 			var quer2 := Vector2(abs(nv2.y), abs(nv2.x))
 			var a2 := pm + nv2 * rp - quer2 * rp
-			var b2 := pm + nv2 * 0.5 + quer2 * rp
+			# zur Strasse weiter, bis an ihren Rand (die Strasse ist schmaler als die Kachel)
+			var weit: float = 0.5 + ((1.0 - STRASSE_BREITE) / 2.0 if strassen.has(k + n) else 0.0)
+			var b2 := pm + nv2 * weit + quer2 * rp
 			var lo2 := Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y))
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
 			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
@@ -827,46 +831,33 @@ func baue_landschaft() -> void:
 		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
 
 # Index des Landschaftsobjekts auf dieser Kachel (-1 = keins)
-# Sandweg von jedem Einfamilienhaus zur naechsten Strasse (einmalig; danach im
-# Planungsmodus aenderbar). belegt = Kacheln, auf denen Gebaeude stehen.
-func haus_wege_anlegen(belegt: Dictionary) -> void:
-	if haus_wege_fertig:
+# Haeuser-Bloecke mit Sandwegen (einmal je Karte; aeltere Spielstaende werden umgebaut).
+# belegt = Kacheln, auf denen Gebaeude stehen.
+func haus_bloecke_anlegen(belegt: Dictionary) -> void:
+	if haus_bloecke_fertig:
 		return
-	haus_wege_fertig = true
-	var nachbarn := [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
-	var sperre: Dictionary = belegt.duplicate()
-	var haeuser: Array = []
+	haus_bloecke_fertig = true
+	# verstreute Haeuser und ihre alten Wege wegraeumen
+	for i in range(land.size() - 1, -1, -1):
+		if str(land[i][0]).begins_with("dorf_haus"):
+			land.remove_at(i)
+	for k in wege.keys():
+		if (k.x >= 15 and k.y >= 17) or (k.x <= -1 and k.y >= 9 and k.y <= 16):
+			wege.erase(k)
+	var voll: Dictionary = belegt.duplicate()
 	for l in land:
-		if str(l[0]).begins_with("dorf_haus"):
-			haeuser.append(l[1])
 		for x in int(l[2]):
 			for y in int(l[2]):
-				sperre[(l[1] as Vector2i) + Vector2i(x, y)] = true
-	for h in haeuser:
-		var woher: Dictionary = {h: h}
-		var reihe: Array = [h]
-		while not reihe.is_empty():
-			var k: Vector2i = reihe.pop_front()
-			var am_ziel := false
-			for n in nachbarn:
-				var t: Vector2i = k + n
-				if strassen.has(t) or boden.get(t, "gras") == "platz" or (k != h and wege.has(t)):
-					am_ziel = true
-			if am_ziel:
-				while true:
-					wege[k] = true
-					if k == h:
-						break
-					k = woher[k]
-				break
-			for n in nachbarn:
-				var t: Vector2i = k + n
-				if woher.has(t) or sperre.has(t) or not kachel_gueltig(t) or boden.get(t, "gras") in ["wasser", "sand"]:
-					continue
-				if absi(t.x - h.x) + absi(t.y - h.y) > 12:
-					continue
-				woher[t] = k
-				reihe.append(t)
+				voll[(l[1] as Vector2i) + Vector2i(x, y)] = true
+	for l in LANDSCHAFT:
+		if str(l[0]).begins_with("dorf_haus"):
+			var k: Vector2i = l[1]
+			if not voll.has(k) and not strassen.has(k) and not boden.get(k, "gras") in ["wasser", "sand"]:
+				land.append([l[0], k, l[2]])
+	for k in HAUS_WEGE:
+		if not belegt.has(k) and not strassen.has(k) and boden.get(k, "gras") != "wasser":
+			wege[k] = true
+	baue_landschaft()
 	queue_redraw()
 	speichern()
 
