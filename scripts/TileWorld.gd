@@ -212,6 +212,8 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 	if geaendert:
 		queue_redraw()
+		if werkzeug.begins_with("pfad"):
+			baue_landschaft()   # Zugaenge zu den Haeusern neu zeichnen
 		if werkzeug == "strasse" or werkzeug == "wasser":
 			var i := land_index_bei(k)
 			if i >= 0 and not land_fest(i):
@@ -829,6 +831,44 @@ func baue_landschaft() -> void:
 	_land_knoten.clear()
 	for l in land:
 		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
+	_zeichne_zugaenge()
+
+# Schmaler Zugang vom Sandweg zu jedem Einfamilienhaus (liegt auf dem Rasen des Hausbildes)
+func _zeichne_zugaenge() -> void:
+	for l in land:
+		if not str(l[0]).begins_with("dorf_haus"):
+			continue
+		var k: Vector2i = l[1]
+		for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			if not wege.has(k + d):
+				continue
+			var v := Vector2(d)
+			var quer := Vector2(absf(v.y), absf(v.x)) * 0.09
+			var mitte := Vector2(k) + Vector2(0.5, 0.5)
+			var innen: float = 0.2 if d.x + d.y > 0 else 0.36   # hinter dem Haus kuerzer
+			var a := mitte + v * (1.0 - PFAD_BREITE / 2.0 + 0.02)
+			var b := mitte + v * innen
+			var ecken := [a - quer, a + quer, b + quer, b - quer]
+			var fuss: Vector2 = unten(k, 1) + Vector2(0, 0.5)   # direkt nach dem Haus gezeichnet
+			var pts := PackedVector2Array()
+			var uvs := PackedVector2Array()
+			var tex: Texture2D = _texturen.get("pfad")
+			for e in ecken:
+				pts.append(iso(e) - fuss)
+				if tex != null:
+					uvs.append(e / TEXTUR_KACHELN * tex.get_size())
+			var fl := Polygon2D.new()
+			fl.polygon = pts
+			if tex != null:
+				fl.texture = tex
+				fl.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				fl.uv = uvs
+			else:
+				fl.color = BODEN_FARBE["pfad"]
+			fl.position = fuss
+			_ebene.add_child(fl)
+			_land_knoten.append(fl)
+			break
 
 # Index des Landschaftsobjekts auf dieser Kachel (-1 = keins)
 # Haeuser-Bloecke mit Sandwegen (einmal je Karte; aeltere Spielstaende werden umgebaut).
