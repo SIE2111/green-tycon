@@ -1323,14 +1323,42 @@ func _speak(text: String) -> void:
 	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
 	if voices.is_empty():
 		return
-	# Jede Figur bekommt eine eigene Stimmlage; Max klingt normal
+	# Jede Figur bekommt eine passende Stimme: Frauen weiblich, Maenner maennlich
 	var who: String = String(_room["npc"])
-	var pitch: float = 1.3 # Max: heller, juenger
-	var vid: String = voices[0]
-	if who != "Max":
-		pitch = 0.75 + float(abs(who.hash()) % 60) / 100.0
-		vid = voices[abs(who.hash()) % voices.size()]
-	DisplayServer.tts_speak(clean, vid, 85, pitch, 1.05)
+	var frau: bool = String(_room.get("icon", "")).contains("👩") or who.begins_with("Frau") or who.begins_with("Vorarbeiterin")
+	var liste: Array = _stimmen(voices, ["Katja", "Hedda"] if frau else ["Stefan", "Michael"])
+	var h: int = abs(who.hash())
+	var vid: String = liste[h % liste.size()]
+	var pitch: float = (0.95 + float(h % 30) / 100.0) if frau else (0.75 + float(h % 30) / 100.0)
+	var tempo: float = 1.05
+	if who == "Max":
+		vid = _stimmen(voices, ["Michael", "Stefan"])[0]
+		pitch = 1.7      # hell, jung und freundlich
+		tempo = 1.12
+	elif STIMMEN.has(who):
+		pitch = float(STIMMEN[who][0])
+		tempo = float(STIMMEN[who][1])
+		vid = liste[0]
+	DisplayServer.tts_speak(clean, vid, 85, pitch, tempo)
+
+# Besondere Stimmen: Name -> [Tonhoehe, Tempo]
+const STIMMEN := {
+	"Herr Eisenhart": [0.3, 0.9],     # Giesser: sehr tief und gemaechlich
+	"Chef Brachvogel": [0.5, 0.95],
+	"Bürgermeister Lindner": [0.7, 1.0],
+	"Paul": [1.15, 1.08],
+}
+
+# Sucht unter den installierten Stimmen die gewuenschten Namen (sonst die erste vorhandene)
+func _stimmen(voices: PackedStringArray, namen: Array) -> Array:
+	var res: Array = []
+	for n in namen:
+		for v in voices:
+			if v.to_lower().contains(String(n).to_lower()):
+				res.append(v)
+	if res.is_empty():
+		res.append(voices[0])
+	return res
 
 func _say(text: String) -> void:
 	_speak(_fill(text))
