@@ -388,3 +388,11 @@ Speichern als `assets/dreier_roh/<id>.png`. Die Raeume stehen schon in `Interior
 | auwald | restored riverside floodplain forest with ponds, reeds, ducks and a wooden walkway + small forester house | Frau Aue, woman in a green forester jacket with binoculars | forester house room with stuffed birds, a nature map, binoculars on the desk, window to the forest |
 | gaskombi | modern gas combined-cycle power plant, grey hall, two slim chimneys, transformer yard + small control building | Herr Turbo, man in a dark blue overall with a tablet | control room with big screens, turbine pictures, a coffee machine |
 | solardach | row of town houses with dark blue solar panels on every roof + small advice office with solar panels | Frau Strahl, woman in a business suit with a solar panel sample | advice office with a model house with panels, charts and a roof map |
+
+## Q) Verdorrtes, schmutziges Gras (Boden-Textur)
+
+Speichern als `assets/boden/gras_duerr.png` (quadratisch). Das Spiel nimmt es automatisch für alle freien Wiesen.
+
+```
+Seamless tileable ground texture, viewed straight from above (top-down, no perspective), square 1:1. Withered dirty grass of a polluted industrial town around 1980: sparse dry yellow-brown and grey-olive grass tufts, patches of bare trodden earth, a few small pebbles, light soot dust and dark grime specks. Hand-drawn with soft watercolor and gouache shading, family-friendly, muted warm-grey colours, even flat lighting, no shadows, no objects, no litter, no text, no frame, the edges must match perfectly when repeated side by side.
+```

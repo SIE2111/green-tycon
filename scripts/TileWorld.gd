@@ -27,6 +27,7 @@ const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 
 const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
+	"gras_duerr": Color(0.56, 0.50, 0.32),   # verdorrtes, schmutziges Gras (freie Flaechen)
 	"feld": Color(0.66, 0.55, 0.32),
 	"sand": Color(0.78, 0.72, 0.55),
 	"wasser": Color(0.31, 0.46, 0.50),
@@ -324,7 +325,7 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 
 func _draw() -> void:
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
-	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"] * Color(0.92, 0.92, 0.92))
+	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"].lerp(BODEN_FARBE["gras_duerr"], luft) * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
 	var bis := N + RAND + 2
 	for x in range(von, bis):
@@ -332,7 +333,10 @@ func _draw() -> void:
 			var k := Vector2i(x, y)
 			var art: String = boden.get(k, "gras")
 			var hell := 1.0
-			if art == "gras" and not _texturen.has("gras"):
+			# Freie Wiese: bei schmutziger Luft verdorrt, wird Kachel fuer Kachel wieder gruen
+			if art == "gras" and float(posmod(x * 37 + y * 91 + x * y * 7, 100)) / 100.0 < luft:
+				art = "gras_duerr"
+			if art.begins_with("gras") and not _texturen.has(art):
 				hell = 1.0 if (x + y) % 2 == 0 else 0.95
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
 	# Uferlinien
@@ -734,6 +738,7 @@ func setze_luft(k: float) -> void:
 	var stufe := int(round(luft * 10.0))
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
+		queue_redraw()   # Gras neu zeichnen (duerr oder gruen)
 		_dunst.emitting = stufe > 0 and dunst_an
 		_dunst.amount = maxi(1, stufe * 2)
 
