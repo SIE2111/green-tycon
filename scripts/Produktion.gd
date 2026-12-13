@@ -1,0 +1,188 @@
+extends RefCounted
+# Max laesst seine Erfindungen in den Werken bauen:
+#  "auftrag": ein Kunde hat bestellt, das Werk liefert direkt, Max bekommt seinen Gewinn bei Lieferung
+#  "vorrat":  Max zahlt die Herstellung voraus, die Ware kommt ins Lager und verkauft sich nach und nach
+
+const LAGER_PLATZ := 1000
+# frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Jedes Werk baut nur einen Auftrag gleichzeitig.
+const WERKE := {
+	"gewerbe": {"name": "Werkstatt", "frei": 150},
+	"giesserei": {"name": "Gießerei", "frei": 60},
+	"glashuette": {"name": "Glashütte", "frei": 120},
+	"zementwerk": {"name": "Zementwerk", "frei": 100},
+	"fabrik": {"name": "Alte Fabrik", "frei": 200},
+	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
+}
+# Wer baut was? Alles, was hier nicht steht, baut die Alte Fabrik.
+const SPEZIAL := {
+	"gewerbe": ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"],
+	"giesserei": ["waermetauscher", "windrad", "turbine5", "turbine8", "gearless", "kwk", "h2tank", "fusionsmagnet"],
+	"glashuette": ["sparlampe", "solarwasser", "solarkollektor", "dreifachglas", "vakuumroehre", "solarmodul", "duennschicht", "perowskit"],
+	"zementwerk": ["daemmplatte", "betonspeicher", "hanfbeton", "gruenzement", "heilbeton"],
+}
+const MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
+const KUNDEN := ["die Stadtwerke", "das Rathaus", "ein Händler aus der Nachbarstadt", "eine Baugenossenschaft"]
+
+var map                               # BuildingMap
+var auftraege: Array = []             # {werk, pid, n, art, rest (Tage)}
+var lager: Dictionary = {}            # Erfindung -> Stueck im Lager
+var gefertigt: Dictionary = {}        # Erfindung -> true, sobald einmal gebaut
+var auftrag_jahr: Dictionary = {}     # Erfindung -> Jahr des letzten Kundenauftrags
+
+func _init(karte = null) -> void:
+	map = karte
+
+func speichern() -> Dictionary:
+	return {"auftraege": auftraege, "lager": lager, "gefertigt": gefertigt, "auftrag_jahr": auftrag_jahr}
+
+func laden(d: Dictionary) -> void:
+	auftraege = d.get("auftraege", [])
+	lager = d.get("lager", {})
+	gefertigt = d.get("gefertigt", {})
+	auftrag_jahr = d.get("auftrag_jahr", {})
+
+func hat_lager() -> bool:
+	return not map._owned_of_type("lagerhalle").is_empty()
+
+func lager_summe() -> int:
+	var n := 0
+	for pid in lager.keys():
+		n += int(lager[pid])
+	return n
+
+# Im Lager und schon dorthin unterwegs
+func lager_belegt() -> int:
+	var n := lager_summe()
+	for a in auftraege:
+		if a["art"] == "vorrat":
+			n += int(a["n"])
+	return n
+
+func laufend(werk: String) -> Dictionary:
+	for a in auftraege:
+		if a["werk"] == werk:
+			return a
+	return {}
+
+# Welche fertigen Erfindungen kann dieses Werk bauen?
+func produkte(werk: String) -> Array:
+	var res: Array = []
+	for pid in map.researched:
+		if pid == "stahl" or map.sold.has(pid) or not map._aktiv(pid):
+			continue
+		var passt := false
+		if werk == "montagewerk":
+			passt = pid in MONTAGE
+		elif werk == "fabrik":
+			passt = not map.FABRIK_NO.has(pid)
+			for w in SPEZIAL.keys():
+				if pid in SPEZIAL[w]:
+					passt = false
+		else:
+			passt = pid in SPEZIAL.get(werk, [])
+		if passt:
+			res.append(pid)
+	return res
+
+func stueckzahl(werk: String) -> int:
+	return int(WERKE[werk]["frei"]) / 2
+
+func dauer(werk: String, n: int) -> float:
+	return clampf(n * 365.0 / float(WERKE[werk]["frei"]), 30.0, 365.0)
+
+func _preis(pid: String) -> float:
+	return float(map.PRODUCTS[pid][1])
+
+# Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
+func kosten(werk: String, pid: String) -> float:
+	return roundf(stueckzahl(werk) * _preis(pid) * (0.3 if werk == "montagewerk" else 0.5))
+
+# Gewinn bei einem Kundenauftrag: 20 %, im eigenen Werk 40 %
+func gewinn(werk: String, pid: String) -> float:
+	return roundf(stueckzahl(werk) * _preis(pid) * (0.4 if werk == "montagewerk" else 0.2))
+
+# Liste fuer den Dialog im Werk: [id, Text, waehlbar]
+func liste(werk: String) -> Array:
+	var l: Array = []
+	var a: Dictionary = laufend(werk)
+	if not a.is_empty():
+		l.append(["info|info", "⏳ In Arbeit: %d × %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
+		return l
+	var n: int = stueckzahl(werk)
+	for pid in produkte(werk):
+		var nm: String = String(map.PRODUCTS[pid][0])
+		if int(auftrag_jahr.get(pid, 0)) != map._year():
+			l.append([pid + "|auftrag", "📋 Auftrag: %d × %s · Gewinn %d EUR" % [n, nm, int(gewinn(werk, pid))], true])
+		if not hat_lager():
+			l.append([pid + "|info", "🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle" % nm, false])
+		elif lager_belegt() + n > LAGER_PLATZ:
+			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll" % nm, false])
+		else:
+			var k: float = kosten(werk, pid)
+			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [n, nm, int(k)], map._money_ok(k)])
+	if l.is_empty():
+		l.append(["info|info", "Hier gibt es gerade nichts zu bauen. Erfinde etwas Passendes!", false])
+	return l
+
+func bestellen(werk: String, code: String) -> String:
+	var teile: PackedStringArray = code.split("|")
+	var pid: String = teile[0]
+	var art: String = teile[1]
+	if art == "info" or not laufend(werk).is_empty():
+		return "Eins nach dem anderen. Mehr Platz habe ich gerade nicht."
+	var n: int = stueckzahl(werk)
+	var nm: String = String(map.PRODUCTS[pid][0])
+	var zeit: float = dauer(werk, n)
+	var text := ""
+	if art == "auftrag":
+		auftrag_jahr[pid] = map._year()
+		var kunde: String = KUNDEN[randi() % KUNDEN.size()]
+		text = "Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro Gewinn." % [kunde, n, nm, map._tage_text(zeit), int(gewinn(werk, pid))]
+	else:
+		var k: float = kosten(werk, pid)
+		if not map._pay(k):
+			return "Dafür reicht das Geld nicht."
+		text = "Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro." % [n, nm, map._tage_text(zeit), int(k)]
+	auftraege.append({"werk": werk, "pid": pid, "n": n, "art": art, "rest": zeit})
+	map._rebuild_hand(true)
+	return text
+
+# Zeit vergeht: fertige Auftraege ausliefern
+func vor(tage: float) -> void:
+	for a in auftraege.duplicate():
+		a["rest"] = float(a["rest"]) - tage
+		if float(a["rest"]) > 0.0:
+			continue
+		auftraege.erase(a)
+		var pid: String = a["pid"]
+		var n: int = int(a["n"])
+		var nm: String = String(map.PRODUCTS[pid][0])
+		gefertigt[pid] = true
+		if a["art"] == "auftrag":
+			var g: float = roundf(n * _preis(pid) * (0.4 if a["werk"] == "montagewerk" else 0.2))
+			if map.dash != null:
+				map.dash.player_capital += g
+				map.dash.update_dashboard_ui()
+			map._show_toast("Geliefert: %d × %s. Du verdienst %d EUR." % [n, nm, int(g)])
+		else:
+			lager[pid] = int(lager.get(pid, 0)) + n
+			map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
+		map._rebuild_hand(true)
+
+# Jeden Monat verkauft sich ein Teil aus dem Lager (mehr Einwohner = mehr Kaeufer)
+func monat() -> void:
+	if not hat_lager():
+		return
+	var nachfrage: int = maxi(1, int(map.population / 50.0 / 12.0))
+	var erloes := 0.0
+	for pid in lager.keys():
+		if not map._aktiv(pid):
+			continue   # veraltet: bleibt liegen
+		var stueck: int = mini(int(lager[pid]), nachfrage)
+		erloes += stueck * _preis(pid)
+		lager[pid] = int(lager[pid]) - stueck
+		if int(lager[pid]) <= 0:
+			lager.erase(pid)
+	if erloes > 0.0 and map.dash != null:
+		map.dash.player_capital += erloes
+		map.dash.update_dashboard_ui()

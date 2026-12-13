@@ -410,6 +410,27 @@ const ROOMS := {
 			{"label": "Kannst du auch Scheiben?", "reply": "Fensterscheiben ja. Und wenn du eines Tages Sonnenkollektoren erfindest, mache ich dir das Glas dafür."},
 		],
 	},
+	"lagerhalle": {
+		"title": "Lagerhalle", "im_bild": true,
+		"wall": Color(0.55, 0.45, 0.35), "floor": Color(0.35, 0.33, 0.3),
+		"props": "📦  📦  🛢️  🚚",
+		"npc": "Paul", "icon": "👷", "color": Color(0.75, 0.85, 1.0),
+		"greeting": "Hallo Chef! Ich passe auf deine Ware auf.",
+		"options": [
+			{"label": "Wie verkaufe ich die Ware?", "reply": "Das geht von selbst: Jeden Monat holen Kunden etwas ab. Je mehr Menschen in der Stadt leben, desto schneller."},
+			{"label": "Was, wenn etwas liegen bleibt?", "reply": "Alte Erfindungen will irgendwann keiner mehr. Bestell lieber nicht zu viel davon."},
+		],
+	},
+	"montagewerk": {
+		"title": "Max' Montagewerk", "im_bild": true,
+		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
+		"props": "🔩  🔧  💡  🚲",
+		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
+		"greeting": "Chef, die Werkbänke sind bereit. Was bauen wir?",
+		"options": [
+			{"label": "Was können wir bauen?", "reply": "Kleine Elektrogeräte: Sparlampen, LEDs, Solarrechner, Solarlader, Thermostate, E-Bikes, Wechselrichter und Stromzähler."},
+		],
+	},
 	"forschungshalle": {
 		"title": "Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),

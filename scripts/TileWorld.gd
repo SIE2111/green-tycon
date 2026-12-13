@@ -78,6 +78,8 @@ var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst G
 var strassen: Dictionary = {}  # Vector2i -> true
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
+var zufahrten: Dictionary = {}   # Vector2i -> Richtungen zum Gebaeude (Wege, die sich selbst bauen)
+var leere_plaetze: Dictionary = {} # id -> true (Grundstuecke ohne Gebaeude bekommen keinen Weg)
 var haus_bloecke_fertig := false   # Haeuser-Bloecke mit Sandwegen schon angelegt?
 var dunst_an: bool = true      # Wolken und Dunst anzeigen
 var rauch_nodes: Array = []
@@ -456,25 +458,102 @@ func _draw() -> void:
 			_fuelle(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(maxf(p1.x, p2.x), maxf(p1.y, p2.y)), "platz")
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
-	for k in wege.keys():
+	_rechne_zufahrten()
+	var alle: Dictionary = wege.duplicate()
+	for k in zufahrten.keys():
+		alle[k] = true
+	for k in alle.keys():
 		if strassen.has(k):
 			continue
 		var pm := Vector2(k) + Vector2(0.5, 0.5)
 		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), "pfad_rand")
 		_fuelle(pm - Vector2(rp, rp), pm + Vector2(rp, rp), "pfad")
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			if not (wege.has(k + n) or strassen.has(k + n)):
+			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
+			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus):
 				continue
 			var nv2 := Vector2(n)
 			var quer2 := Vector2(abs(nv2.y), abs(nv2.x))
 			var a2 := pm + nv2 * rp - quer2 * rp
 			# zur Strasse weiter, bis an ihren Rand (die Strasse ist schmaler als die Kachel)
 			var weit: float = 0.5 + ((1.0 - STRASSE_BREITE) / 2.0 if strassen.has(k + n) else 0.0)
+			if zum_haus and not alle.has(k + n):
+				weit = 0.65   # bis unter den Rand des Gebaeudebilds
 			var b2 := pm + nv2 * weit + quer2 * rp
 			var lo2 := Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y))
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
 			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
 			_fuelle(lo2, hi2, "pfad")
+
+# Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
+func _an_strasse(t: Vector2i) -> bool:
+	return strassen.has(t) or boden.get(t, "gras") == "platz"
+
+func _rechne_zufahrten() -> void:
+	zufahrten.clear()
+	var voll := {}
+	for oid in haus_flaechen.keys():
+		var k: Vector2i = haus_flaechen[oid][0]
+		var g: int = haus_flaechen[oid][1]
+		for x in g:
+			for y in g:
+				voll[k + Vector2i(x, y)] = true
+	for l in land:
+		for x in int(l[2]):
+			for y in int(l[2]):
+				voll[(l[1] as Vector2i) + Vector2i(x, y)] = true
+	var ids: Array = haus_flaechen.keys()
+	ids.sort()
+	for oid in ids:
+		if not leere_plaetze.has(oid):
+			_zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll)
+
+# Kuerzester Weg vom Grundstuecksrand zu Strasse, Platz oder einem vorhandenen Weg
+func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
+	var rand_felder: Array = []   # [Feld, Richtung zum Haus]; vordere Seiten zuerst
+	for i in g:
+		var m: int = (g / 2 + (i + 1) / 2 * (1 if i % 2 == 1 else -1))   # von der Mitte nach aussen
+		rand_felder.append([k + Vector2i(m, g), Vector2i(0, -1)])
+		rand_felder.append([k + Vector2i(g, m), Vector2i(-1, 0)])
+	for i in g:
+		rand_felder.append([k + Vector2i(i, -1), Vector2i(0, 1)])
+		rand_felder.append([k + Vector2i(-1, i), Vector2i(1, 0)])
+	for r in rand_felder:
+		if _an_strasse(r[0]):
+			return   # liegt schon an der Strasse
+	var vorher := {}
+	var start_richtung := {}
+	var schlange: Array = []
+	for r in rand_felder:
+		var t: Vector2i = r[0]
+		if wege.has(t) or zufahrten.has(t):
+			if zufahrten.has(t):
+				zufahrten[t].append(r[1])
+			else:
+				zufahrten[t] = [r[1]]
+			return
+		if kachel_gueltig(t) and not voll.has(t) and boden.get(t, "gras") != "wasser" and not vorher.has(t):
+			vorher[t] = t
+			start_richtung[t] = r[1]
+			schlange.append(t)
+	var i := 0
+	while i < schlange.size():
+		var t: Vector2i = schlange[i]
+		i += 1
+		for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			var u: Vector2i = t + n
+			if _an_strasse(u) or wege.has(u) or zufahrten.has(u):
+				var c: Vector2i = t
+				while true:
+					if not zufahrten.has(c):
+						zufahrten[c] = []
+					if vorher[c] == c:
+						zufahrten[c].append(start_richtung[c])
+						return
+					c = vorher[c]
+			if kachel_gueltig(u) and not voll.has(u) and boden.get(u, "gras") != "wasser" and not vorher.has(u):
+				vorher[u] = t
+				schlange.append(u)
 
 # Steinbruecke: Fahrbahn mit Rand und niedrigen Mauern an beiden Seiten.
 # Reihenfolge: hintere Mauern, Fahrbahn, vordere Mauern (damit nichts falsch uebermalt wird).
@@ -587,6 +666,12 @@ func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0) -> void:
 	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse]:
 		haus_flaechen[oid] = [kachel, groesse]
+		queue_redraw()
+	if leere_plaetze.has(oid) != (art == "leer"):
+		if art == "leer":
+			leere_plaetze[oid] = true
+		else:
+			leere_plaetze.erase(oid)
 		queue_redraw()
 	var sig := "%s|%d|%s|%s|%.2f|%s|%s" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0, kachel]
 	var alt = _knoten.get(oid)
