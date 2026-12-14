@@ -644,15 +644,28 @@ func _kuendigen() -> void:
 		_rebuild_hand(true)
 
 # Lagerhalle und eigenes Montagewerk, dazu die laufenden Bestellungen
+# Gebaeude der Art t, das Max gehoert (steht oder wird gerade gebaut)
+func _bau_objekt(t: String) -> Dictionary:
+	for o in objs:
+		if String(o["owner"]) == "player" and (String(o["type"]) == t or String(o.get("bau_t", "")) == t):
+			return o
+	return {}
+
+# Karte fuer etwas, das schon da ist: bleibt in der Liste, Klick zeigt es auf der Karte
+func _fertig_karte(t: String, o: Dictionary) -> void:
+	var steht: bool = String(o["type"]) == t
+	var oid: String = o["id"]
+	_hand_cards.add_child(_card(BUILD_EMOJI[t], String(NEW_BUILDINGS[t][0]), "✔ steht" if steht else "⏳ im Bau", "Klick: auf der Karte ansehen.", true, func(): _ansehen(oid), "fertig"))
+
 func _bau_katalog_betrieb() -> void:
-	if prod.auftraege.is_empty() and not BETRIEBE.any(func(t): return _owned_of_type(t).is_empty()):
-		return   # alles gebaut, nichts in Arbeit
-	_hand_cards.add_child(_card("🏗️", "Betrieb", "", "Lass deine Erfindungen in den Werken bauen: Geh hinein und bestell Stückzahlen.", true, Callable()))
+	_hand_cards.add_child(_card("🏗️", "Betrieb", "", "Lass deine Erfindungen in den Werken bauen: Geh hinein und bestell Stückzahlen.", true, Callable(), "kopf"))
 	for t in BETRIEBE:
 		var tt: String = t
 		var d: Array = NEW_BUILDINGS[t]
-		if not _owned_of_type(t).is_empty():
-			continue   # steht schon (auf der Karte anklicken und hineingehen)
+		var da: Dictionary = _bau_objekt(t)
+		if not da.is_empty():
+			_fertig_karte(t, da)
+			continue
 		if _bau_sperre(t) != "":
 			_hand_cards.add_child(_card("🔒", String(d[0]), "gesperrt", _bau_sperre(t), false, Callable()))
 			continue
@@ -666,7 +679,7 @@ func _bau_katalog_halle() -> void:
 	if h.is_empty():
 		return
 	var pl: int = _halle_plaetze()
-	_hand_cards.add_child(_card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder gibt dir +%d Erfinder-Stunden am Tag und kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable()))
+	_hand_cards.add_child(_card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder gibt dir +%d Erfinder-Stunden am Tag und kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable(), "kopf"))
 	if _bewerber != "":
 		_hand_cards.add_child(_card("🧑‍🔬", _bewerber, "einstellen", "Bewirbt sich als Mitarbeiter. Gehalt %d EUR im Monat." % int(MA_GEHALT), mitarbeiter < pl, func(): _einstellen()))
 		_hand_cards.add_child(_card("🙅", "Ablehnen", "", "Die Stelle bleibt frei.", true, func(): _ablehnen()))
@@ -3257,7 +3270,7 @@ func _hand_height() -> float:
 func _toast_msg(text: String) -> void:
 	_show_toast(text)
 
-func _card(emoji: String, title: String, cost_text: String, desc: String, enabled: bool, cb: Callable) -> Control:
+func _card(emoji: String, title: String, cost_text: String, desc: String, enabled: bool, cb: Callable, art: String = "") -> Control:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(210, 100)   # flach und breit, damit mehrere Zeilen passen
 	var s := StyleBoxFlat.new()
@@ -3266,26 +3279,39 @@ func _card(emoji: String, title: String, cost_text: String, desc: String, enable
 	s.set_border_width_all(3)
 	s.set_corner_radius_all(10)
 	s.set_content_margin_all(6)
+	var dark := Color(0.15, 0.1, 0.05)
+	var leise := Color(0.3, 0.2, 0.1)
+	if art == "kopf":   # Ueberschrift: dunkelgruen mit heller Schrift
+		s.bg_color = Color(0.11, 0.37, 0.31)
+		s.border_color = Color(1.0, 0.79, 0.23)
+		s.set_border_width_all(4)
+		dark = Color(1.0, 0.95, 0.72)
+		leise = Color(0.88, 0.96, 0.90)
+	elif art == "fertig":   # steht schon: hellgruen
+		s.bg_color = Color(0.76, 0.89, 0.66)
+		s.border_color = Color(0.2, 0.42, 0.18)
 	p.add_theme_stylebox_override("panel", s)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	p.add_child(v)
-	var dark := Color(0.15, 0.1, 0.05)
 	var l1 := Label.new()
 	l1.text = "%s %s" % [emoji, title]
 	l1.add_theme_color_override("font_color", dark)
-	l1.add_theme_font_size_override("font_size", 15)
+	l1.add_theme_font_size_override("font_size", 17 if art == "kopf" else 15)
 	v.add_child(l1)
 	var l2 := Label.new()
 	l2.text = desc
 	l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l2.add_theme_color_override("font_color", Color(0.3, 0.2, 0.1))
+	l2.add_theme_color_override("font_color", leise)
 	l2.add_theme_font_size_override("font_size", 12)
 	l2.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(l2)
 	var l3 := Label.new()
 	l3.text = cost_text
-	l3.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1) if not enabled else Color(0.1, 0.4, 0.15))
+	var preisfarbe := Color(0.6, 0.1, 0.1) if not enabled else Color(0.1, 0.4, 0.15)
+	if art == "kopf":
+		preisfarbe = dark
+	l3.add_theme_color_override("font_color", preisfarbe)
 	l3.add_theme_font_size_override("font_size", 14)
 	v.add_child(l3)
 	if cb.is_valid():
@@ -3504,36 +3530,26 @@ func _rebuild_hand(force: bool = false) -> void:
 			_bau_katalog_stadt()
 			_neue_zeile()
 			if not hat_platz:
-				_hand_cards.add_child(_card("🌾", "Umwelt-Anlagen", "", "Die Anlagen unten kannst du nur auf einem freien Grundstück bauen. Kaufe zuerst eines (Karte „Kaufen“).", true, func(): _set_cat("kaufen")))
-			# Fester Plan je Dekade: zuerst Kopfkarte, dann alle Bauwerke dieser Dekade nach Jahr sortiert
-			var plan: Array = []
-			var gebaut := 0
+				_hand_cards.add_child(_card("🌾", "Umwelt-Anlagen", "", "Die Anlagen unten kannst du nur auf einem freien Grundstück bauen. Kaufe zuerst eines (Karte „Kaufen“).", true, func(): _set_cat("kaufen"), "kopf"))
+			# Am Anfang nur die kleinen Projekte; jedes Jahr kommen 1-2 dazu, Gebautes bleibt stehen
+			var offen: Array = []
+			var fertig: Array = []
+			var naechste := ""   # ein Ausblick auf das, was als Naechstes kommt
 			for t0 in NEW_BUILDINGS.keys():
 				if t0 in BETRIEBE:
 					continue
-				if _build_visible(t0) or _decade(int(BUILD_YEAR.get(t0, 1980))) == _decade(_year()):
-					plan.append(t0)
-					for o0 in objs:
-						if String(o0["owner"]) == "player" and String(o0["type"]) == t0:
-							gebaut += 1
-			plan.sort_custom(func(a, b): return int(BUILD_YEAR[a]) < int(BUILD_YEAR[b]))
-			_hand_cards.add_child(_card("🌿", "Umwelt-Anlagen", "%der: %d" % [_decade(_year()), plan.size()], "Jedes Jahrzehnt hat seinen festen Bauplan. Gebaut: %d von %d." % [gebaut, plan.size()], true, Callable()))
-			var gesperrt := 0
-			var gezeigt := 0
-			plan.sort_custom(func(a, b): return int(_bau_sperre(a) != "" or not _build_ok(a)) * 10000 + int(BUILD_YEAR[a]) < int(_bau_sperre(b) != "" or not _build_ok(b)) * 10000 + int(BUILD_YEAR[b]))
-			for t in plan:
+				if not _bau_objekt(t0).is_empty():
+					fertig.append(t0)
+				elif _build_ok(t0):
+					offen.append(t0)
+				elif naechste == "" or int(BUILD_YEAR[t0]) < int(BUILD_YEAR[naechste]):
+					naechste = t0
+			offen.sort_custom(func(a, b): return int(_bau_sperre(a) != "") * 10000 + int(BUILD_YEAR[a]) < int(_bau_sperre(b) != "") * 10000 + int(BUILD_YEAR[b]))
+			fertig.sort_custom(func(a, b): return int(BUILD_YEAR[a]) < int(BUILD_YEAR[b]))
+			_hand_cards.add_child(_card("🌿", "Umwelt-Anlagen", "Gebaut: %d" % fertig.size(), "Jedes Jahr kommen neue dazu.", true, Callable(), "kopf"))
+			for t in offen:
 				var d: Array = NEW_BUILDINGS[t]
 				var tt: String = t
-				if gezeigt >= NEU_SICHTBAR or objs.any(func(o1): return String(o1["owner"]) == "player" and (String(o1["type"]) == tt or String(o1.get("bau_t", "")) == tt)):
-					continue
-				if not _build_ok(t) or _bau_sperre(t) != "":
-					gesperrt += 1
-					if gesperrt > NEU_SICHTBAR - 1:
-						continue   # nur die naechsten als Ausblick zeigen
-				gezeigt += 1
-				if not _build_ok(t):
-					_hand_cards.add_child(_card("🔒", String(d[0]), "ab %d" % int(BUILD_YEAR[t]), "Die Technik gibt es noch nicht.", false, Callable()))
-					continue
 				var sperre: String = _bau_sperre(t)
 				if sperre != "":
 					_hand_cards.add_child(_card("🔒", String(d[0]), "gesperrt", sperre, false, Callable()))
@@ -3541,6 +3557,10 @@ func _rebuild_hand(force: bool = false) -> void:
 				var ok: bool = _money_ok(_bau_preis(t)) and not _plot_fuer(t).is_empty()
 				var gn2: int = int(BAU_GROESSE.get(t, 1))
 				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(_bau_preis(t)), "Bauzeit %s, danach spart es %d t CO2. Braucht %s." % [_tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor()), int(d[2]), "den Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else ("eine eigene freie Fläche" + ((" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""))], ok, func(): _card_build(tt)))
+			if naechste != "":
+				_hand_cards.add_child(_card("🔒", String(NEW_BUILDINGS[naechste][0]), "ab %d" % int(BUILD_YEAR[naechste]), "Die Technik gibt es noch nicht.", false, Callable()))
+			for t in fertig:
+				_fertig_karte(t, _bau_objekt(t))
 		"erfinden":
 			var any := false
 			var ids: Array = []
@@ -3552,7 +3572,7 @@ func _rebuild_hand(force: bool = false) -> void:
 					ids.append(pid)
 			ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
 			# Zeile Filter: an die Fabriken verkaufen
-			_hand_cards.add_child(_card("🧯", "Filter für Fabriken", "", "Erfinden, in der Lagerhalle bauen, an Gießerei, Zementwerk und Glashütte verkaufen.", true, Callable()))
+			_hand_cards.add_child(_card("🧯", "Filter für Fabriken", "", "Erfinden, in der Lagerhalle bauen, an Gießerei, Zementwerk und Glashütte verkaufen.", true, Callable(), "kopf"))
 			for fid in filt.FILTER.keys():
 				var fd: Array = PRODUCTS[fid]
 				var ff: String = fid
@@ -3709,13 +3729,13 @@ func _bau_katalog_stadt() -> void:
 	_neue_zeile()
 	# Strassen und Wege
 	_neue_zeile()
-	_hand_cards.add_child(_card("🛣️", "Straßen und Wege", "", "Straßen und kleine Wege malst du im Planungsmodus. Klick auf eine Karte öffnet ihn.", true, Callable()))
+	_hand_cards.add_child(_card("🛣️", "Straßen und Wege", "", "Straßen und kleine Wege malst du im Planungsmodus. Klick auf eine Karte öffnet ihn.", true, Callable(), "kopf"))
 	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
 	# Stadtbild
 	_neue_zeile()
-	_hand_cards.add_child(_card("⛲", "Stadtbild", "", "Bäume, Brunnen und Plätze verschönern die Stadt. Klick öffnet den Planungsmodus.", true, Callable()))
+	_hand_cards.add_child(_card("⛲", "Stadtbild", "", "Bäume, Brunnen und Plätze verschönern die Stadt. Klick öffnet den Planungsmodus.", true, Callable(), "kopf"))
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["plot_3", "🏗️", "Bauplatz 3x3"]]
 	if _year() >= 1990:
 		bild += [["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
@@ -3725,7 +3745,7 @@ func _bau_katalog_stadt() -> void:
 
 # Bauen-Reiter: Aufsteller (Erfindungen aus der Werkstatt)
 func _bau_katalog_aufsteller() -> void:
-	_hand_cards.add_child(_card("🧰", "Aufstellen", "", "Was die Werkstatt fertigt, kannst du in der Stadt aufstellen und vermieten. Du bekommst jeden Monat Miete. Zuerst in der Werkstatt fertigen lassen.", true, Callable()))
+	_hand_cards.add_child(_card("🧰", "Aufstellen", "", "Was die Werkstatt fertigt, kannst du in der Stadt aufstellen und vermieten. Du bekommst jeden Monat Miete. Zuerst in der Werkstatt fertigen lassen.", true, Callable(), "kopf"))
 	var zu := 0
 	for pid in WERKSTATT_OK:
 		if not PRODUCTS.has(pid):
