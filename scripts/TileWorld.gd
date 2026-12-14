@@ -52,7 +52,7 @@ const SCHORNSTEINE := {
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
-const FESTE_OBJEKTE := []
+const FESTE_OBJEKTE := ["berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(15, 21), Vector2i(16, 21), Vector2i(17, 21), Vector2i(18, 21),
 	Vector2i(-4, 14), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(-1, 14), Vector2i(-1, 13), Vector2i(-1, 12)]
@@ -72,6 +72,10 @@ const LANDSCHAFT := [
 	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(14, 10), 1], ["baum_laub", Vector2i(14, 12), 1],
 	# kleine Gruenflaechen
 	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(19, 12), 1], ["baum_nadel", Vector2i(20, 12), 1],
+	# Berg im Nordosten (fest), dazu Felsen und Tannen am Fuss
+	["berg", Vector2i(26, -4), 4],
+	["felsen", Vector2i(24, -2), 1], ["felsen", Vector2i(29, 0), 1],
+	["baum_nadel", Vector2i(25, 0), 1], ["baum_nadel", Vector2i(30, -2), 1], ["baum_nadel", Vector2i(24, -4), 1],
 ]
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
@@ -236,7 +240,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 6, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 7, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
 		f.close()
 
 func laden() -> void:
@@ -290,6 +294,11 @@ func laden() -> void:
 					land.remove_at(i)
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
+		if int(d.get("welt", 1)) < 7:   # Felsen und Tannen am neuen Berg
+			for l in LANDSCHAFT:
+				var lk: Vector2i = l[1]
+				if lk.y <= 0 and lk.x >= 24 and str(l[0]) != "berg":
+					land.append([l[0], l[1], l[2]])
 		_feste_ergaenzen()
 
 # Zurueck auf die Standard-Karte
@@ -1191,6 +1200,8 @@ func _feste_ergaenzen() -> void:
 			for e in land:
 				if str(e[0]) == str(l[0]):
 					da = true
+					e[1] = l[1]   # feste Objekte immer an ihrer festen Stelle und in voller Groesse
+					e[2] = l[2]
 			if not da:
 				land.append([l[0], l[1], l[2]])
 
@@ -1242,7 +1253,8 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	else:
 		knoten = _natur(id, groesse)
 	knoten.position = unten(kachel, groesse)
-	if id.begins_with("baum") or id == "wald":
+	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume)
+	if id.begins_with("baum") or id in ["wald", "berg", "felsen", "teich"]:
 		_als_baum(knoten)
 	_ebene.add_child(knoten)
 	return knoten

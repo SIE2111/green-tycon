@@ -28,6 +28,9 @@ MIN_LOCH = 1500 # eingeschlossene reinweisse Flaechen ab dieser Pixelzahl werden
 # Bilder mit vielen kleinen Luecken (z. B. zwischen Baumkronen): kleinere Grenze.
 # Nicht fuer Bilder mit weissen Teilen (Schnee, weisse Waende)!
 MIN_LOCH_JE_BILD = {"wald": 40}
+# Bilder mit Weiss am Rand des Motivs (Schnee auf dem Gipfel): Luecken in der Umrisslinie
+# werden mit diesem Radius (Pixel) geschlossen, alles Weisse innerhalb des Umrisses bleibt.
+UMRISS_SCHLIESSEN = {"berg": 12}
 
 
 def freistellen(pfad: Path) -> Image.Image:
@@ -80,6 +83,10 @@ def freistellen(pfad: Path) -> Image.Image:
             ys, xs = zip(*gruppe)
             weg[list(ys), list(xs)] = True
 
+    r = UMRISS_SCHLIESSEN.get(pfad.stem, 0)
+    if r > 0:
+        weg = _umriss_schuetzen(weg, r)
+
     alpha = np.full((h, w), 255, dtype=np.int16)
     alpha[weg & hinter] = 0
     # weicher Uebergang am Rand
@@ -96,6 +103,37 @@ def freistellen(pfad: Path) -> Image.Image:
     if res.width > MAX_BREITE:
         res = res.resize((MAX_BREITE, round(res.height * MAX_BREITE / res.width)), Image.LANCZOS)
     return res
+
+
+def _umriss_schuetzen(weg: np.ndarray, r: int) -> np.ndarray:
+    """Schliesst Luecken im Umriss (Dilatation + Erosion) und gibt nur den Hintergrund
+    ausserhalb des geschlossenen Umrisses frei."""
+    from PIL import ImageFilter
+    motiv = Image.fromarray(((~weg) * 255).astype(np.uint8), "L")
+    groesse = 2 * r + 1
+    zu = motiv.filter(ImageFilter.MaxFilter(groesse)).filter(ImageFilter.MinFilter(groesse))
+    innen = np.asarray(zu) > 0
+    # Aussenbereich: vom Bildrand aus ueber Pixel, die nicht im geschlossenen Motiv liegen
+    h, w = weg.shape
+    aussen = np.zeros((h, w), dtype=bool)
+    q = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if not innen[y, x] and not aussen[y, x]:
+                aussen[y, x] = True
+                q.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if not innen[y, x] and not aussen[y, x]:
+                aussen[y, x] = True
+                q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not aussen[ny, nx] and not innen[ny, nx]:
+                aussen[ny, nx] = True
+                q.append((ny, nx))
+    return weg & aussen
 
 
 TEXTUR_GROESSE = 512  # Boden-Texturen (von oben gesehen) werden nur verkleinert
