@@ -1482,6 +1482,7 @@ func _build_hud() -> void:
 		var neu: bool = not _welt.dunst_an
 		_welt.setze_dunst(neu)
 		wb.text = "☁ aus" if neu else "☁ an"
+		_dunstschleier()
 		var c2 := ConfigFile.new()
 		c2.load("user://einstellungen.cfg")
 		c2.set_value("anzeige", "dunst", neu)
@@ -1564,8 +1565,10 @@ func _process(delta: float) -> void:
 
 # Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:
-	var t: float = clampf(float(_year() - 1980) / float(END_YEAR - 1980), 0.0, 1.0)
-	return 500.0 * (1.0 - t)
+	if _year() <= 1990:
+		return 500.0 + 5.0 * maxi(0, _year() - 1980)   # die Industrie waechst noch
+	var t: float = clampf(float(_year() - 1990) / float(END_YEAR - 1990), 0.0, 1.0)
+	return 550.0 * (1.0 - t)
 
 func _plan_status() -> int:
 	var diff: float = float(dash.current_co2) - _plan_target()
@@ -2451,10 +2454,29 @@ func _free_hours() -> float:
 
 # Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
 # Jeden Monat: Lohn rein, Miete und Essen raus. Reicht das Geld nicht, bleibt es bei 0 (Max schiebt Extra-Schichten).
+# Bis Mitte der 90er waechst die Industrie: ohne Filter und Umbau steigt das CO2 jeden Monat
+const CO2_WACHSTUM_BIS := 1995
+
+func _co2_wachstum() -> void:
+	if dash == null or _year() > CO2_WACHSTUM_BIS:
+		return
+	var industrie := 0.0
+	for o in objs:
+		if o["type"] == "industrie":
+			industrie += float(o["emission"])
+	dash.current_co2 += industrie / 50.0 / 12.0   # etwa 9 t im Jahr zu Beginn
+
+# Dunstschleier ueber der ganzen Stadt: je mehr CO2, desto dichter
+func _dunstschleier() -> void:
+	if _haze == null or dash == null or _welt == null:
+		return
+	_haze.color.a = clampf((float(dash.current_co2) - 350.0) / 300.0 * 0.2, 0.0, 0.24) if _welt.dunst_an else 0.0
+
 func _monatsabrechnung() -> void:
 	if dash == null:
 		return
 	prod.monat()
+	_co2_wachstum()
 	var neu: float = float(dash.player_capital) + WAGE / 12.0 - LEBEN_MONAT + _aufsteller_miete_summe() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat()
 	if neu < 0.0:
 		neu = 0.0
@@ -4715,14 +4737,13 @@ func _advance_construction() -> String:
 func _on_co2_changed(new_co2: float) -> void:
 	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
 	_rauch_staerke = k
-	_welt.setze_luft(k)
+	_welt.setze_luft(new_co2 / 500.0)
+	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:
 			_ki_smog_gemeldet = true
 			_ki.sage("smog_hoch")
 		elif k < 0.8:
 			_ki_smog_gemeldet = false
-	if _haze != null:
-		_haze.color.a = 0.0 # kein Schleier mehr, Smog sind jetzt einzelne Wolken
 	for s in _welt.rauch_nodes:
 		s.intensity = k * float(s.get_meta("faktor", 1.0))

@@ -94,6 +94,7 @@ var entfernt: Array = []         # ids entfernter Bauplaetze
 const BRUECKEN := [Vector2(12, 5.5)]   # nur eine Bruecke ueber den Fluss
 const BRUECKE_PFAD := "res://assets/landschaft/bruecke.png"
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
+var _belastung: float = 1.0     # wie luft, aber bis 1.4 (fuer die Wolken)
 var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
 var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
 var _dunst_stufe: int = -1
@@ -873,10 +874,11 @@ func setze_dunst(an: bool) -> void:
 	dunst_an = an
 	_dunst.visible = an
 	_dunst_stufe = -1
-	setze_luft(luft)
+	setze_luft(_belastung)
 
 # Luftverschmutzung setzen: 0 = sauber, 1 = voller Smog (CO2 / 500)
 func setze_luft(k: float) -> void:
+	_belastung = clampf(k, 0.0, 1.4)   # ueber 1 = mehr als zu Spielbeginn: noch mehr Wolken
 	luft = clampf(k, 0.0, 1.0)
 	# Baeume: bei Smog grau und matt statt gruen
 	_baum_mat.set_shader_parameter("saettigung", lerpf(1.0, 0.1, luft))
@@ -885,7 +887,7 @@ func setze_luft(k: float) -> void:
 	# Boden: gelblich-grauer Schleier
 	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft) if dunst_an else Color(1, 1, 1)
 	# Dunstwolken: nur neu starten, wenn sich die Stufe aendert
-	var stufe := int(round(luft * 10.0))
+	var stufe := int(round(_belastung * 10.0))
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
 		queue_redraw()   # Gras neu zeichnen (duerr oder gruen)
