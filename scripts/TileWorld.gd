@@ -130,6 +130,11 @@ func _init() -> void:
 			_texturen[art] = load(pfad)
 	if ResourceLoader.exists(SMOKE_SCENE):
 		_smoke_scene = load(SMOKE_SCENE)
+	var wmat := ShaderMaterial.new()
+	var wsh := Shader.new()
+	wsh.code = WASSER_SHADER
+	wmat.shader = wsh
+	material = wmat
 	_baum_mat = ShaderMaterial.new()
 	var bsh := Shader.new()
 	bsh.code = STUFEN_SHADER
@@ -394,7 +399,8 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var uvs := PackedVector2Array()
 	for e in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
 		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
-	draw_polygon(punkte, PackedColorArray([Color(hell, hell, hell)]), uvs, tex)
+	var farbe := WASSER_MARKE if art == "wasser" else Color(hell, hell, hell)
+	draw_polygon(punkte, PackedColorArray([farbe]), uvs, tex)
 
 func _draw() -> void:
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
@@ -749,6 +755,33 @@ const STUFEN_WERTE := [
 	[1.1, 1.1, Vector3(0.99, 1.03, 0.99)],   # Stufe 3: modern, heller
 	[1.2, 1.2, Vector3(0.98, 1.05, 0.98)],   # Stufe 4: Zukunft, hell und frisch
 ]
+# Fliessendes Wasser: Wasserflaechen werden mit WASSER_MARKE gezeichnet (Blau = 0).
+# Der Shader erkennt sie daran und laesst nur dort die Textur fliessen und leicht wabern.
+const WASSER_MARKE := Color(1.0, 1.0, 0.0, 1.0)
+const WASSER_SHADER := """
+shader_type canvas_item;
+uniform float tempo = 0.035;   // Fliessgeschwindigkeit (Texturen pro Sekunde)
+uniform float wabern = 0.012;  // Staerke der Wellenbewegung
+varying float ist_wasser;
+varying vec4 toenung;
+void vertex() {
+	ist_wasser = (COLOR.b < 0.01 && COLOR.r > 0.2) ? 1.0 : 0.0;
+	if (ist_wasser > 0.5) {
+		toenung = vec4(vec3(COLOR.r), COLOR.a); // Smog-Toenung (Helligkeit) behalten
+		COLOR = vec4(1.0);
+	}
+}
+void fragment() {
+	if (ist_wasser > 0.5) {
+		vec2 uv = UV;
+		uv += vec2(sin(uv.y * 9.0 + TIME * 1.3), cos(uv.x * 7.0 + TIME * 1.1)) * wabern;
+		vec4 a = texture(TEXTURE, uv + vec2(0.0, TIME * tempo));
+		vec4 b = texture(TEXTURE, uv * 1.37 + vec2(0.31, TIME * tempo * 0.6));
+		COLOR = vec4(mix(a.rgb, b.rgb, 0.3) * toenung.rgb, toenung.a);
+	}
+}
+"""
+
 var _materialien: Dictionary = {}
 
 func _stufen_material(stufe: int) -> ShaderMaterial:
