@@ -556,7 +556,7 @@ func _build() -> void:
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bottom: int = 64 if OS.get_name() == "Android" else 24
+	var bottom: int = 0   # die Buehne reicht bis zum unteren Bildrand
 	margin.add_theme_constant_override("margin_left", 24)
 	margin.add_theme_constant_override("margin_right", 24)
 	margin.add_theme_constant_override("margin_top", 16)
@@ -594,17 +594,20 @@ func _build() -> void:
 
 	var pc: Color = _room["color"]
 	var stage := PanelContainer.new()
-	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var floor_style := StyleBoxFlat.new()
 	var fl: Color = _room["floor"]
 	floor_style.bg_color = Color(fl.r, fl.g, fl.b, 0.0 if bg_tex != null else 1.0)
 	floor_style.set_corner_radius_all(12)
 	stage.add_theme_stylebox_override("panel", floor_style)
-	vbox.add_child(stage)
+	root.add_child(stage)
+	root.move_child(stage, margin.get_index())   # Text und Auswahl liegen vor der Buehne
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# Buehne: hier laeuft Max herum. Klick auf den Boden = Max geht dorthin.
 	_stage_area = Control.new()
-	_stage_area.custom_minimum_size = Vector2(0, 300)
+	_stage_area.custom_minimum_size = Vector2(0, 260)
 	_stage_area.clip_contents = false
 	_stage_area.gui_input.connect(_on_stage_input)
 	stage.add_child(_stage_area)
@@ -623,7 +626,12 @@ func _build() -> void:
 	_stage_area.resized.connect(_place_figures)
 
 	var bubble := PanelContainer.new()
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(bubble)
+	# Luecke bis unten: hier sieht man das Zimmer
+	var luecke := Control.new()
+	luecke.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	luecke.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bvbox := VBoxContainer.new()
 	bubble.add_child(bvbox)
 	var name_label := Label.new()
@@ -631,9 +639,6 @@ func _build() -> void:
 	name_label.add_theme_font_size_override("font_size", 20)
 	name_label.add_theme_color_override("font_color", pc)
 	bvbox.add_child(name_label)
-	# Text oben (unter dem Titel), damit er die Figuren am Boden nicht verdeckt
-	if _bid != "altstadt_l":
-		vbox.move_child(bubble, 2)
 	_speech = Label.new()
 	_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_speech.custom_minimum_size = Vector2(0, 52)
@@ -648,16 +653,23 @@ func _build() -> void:
 	var opt_scroll := ScrollContainer.new()
 	opt_scroll.custom_minimum_size = Vector2(0, 150)
 	opt_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	opt_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opt_scroll.custom_minimum_size.x = AUSWAHL_BREITE
+	opt_scroll.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(luecke)
 	_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opt_scroll.add_child(_options)
 	vbox.add_child(opt_scroll)
 	var leave := Button.new()
 	leave.text = "Zurück zur Stadt"
 	leave.focus_mode = Control.FOCUS_NONE
-	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	leave.custom_minimum_size = Vector2(AUSWAHL_BREITE, 0)
+	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leave.pressed.connect(_leave)
 	vbox.add_child(leave)
+	var unten := Control.new()
+	unten.custom_minimum_size = Vector2(0, 10)
+	unten.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_child(unten)
 	_main_menu()
 
 func _main_menu() -> void:
@@ -704,6 +716,8 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 		n += 1
 
 # Auswahl-Knoepfe neu aufbauen; "Zurueck zur Stadt" steht immer am Ende
+const AUSWAHL_BREITE := 600.0
+
 func _set_options(entries: Array) -> void:
 	for c in _options.get_children():
 		_options.remove_child(c)
@@ -715,6 +729,12 @@ func _set_options(entries: Array) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
 		_options.add_child(b)
+	var laengste := 0
+	for e in entries:
+		laengste = maxi(laengste, String(e[0]).length())
+	_options.columns = 2 if laengste <= 30 else 1
+	var zeilen: int = ceili(entries.size() / float(_options.columns))
+	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(190.0, zeilen * 37.0)
 
 const LAB_TALK := {
 	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir tüfteln.",
@@ -959,6 +979,8 @@ func _license_menu_after() -> void:
 	_set_options(entries)
 
 func _invent_menu() -> void:
+	if _bid == "altstadt_l" and _placed:
+		_walk_to(_stage_area.size.x * 0.74, false)
 	if lab_level == 0:
 		_say("Ohne Labor können wir nichts erfinden. Richte zuerst eins ein, Karte „Labor“.")
 		return
@@ -1023,11 +1045,11 @@ func _build_lab_corner() -> void:
 	if lab_level <= 0 and lab_tools.is_empty():
 		return
 	var lab := Control.new()
-	lab.anchor_left = 0.50
-	lab.anchor_right = 0.98
+	lab.anchor_left = 0.74
+	lab.anchor_right = 0.995
 	lab.anchor_top = 0.04
-	lab.anchor_bottom = 0.98
-	lab.offset_bottom = 135.0   # Werkbank steht auf dem Boden (reicht hinter das Textfeld)
+	lab.anchor_bottom = 1.0
+	lab.offset_bottom = -BODEN_ABSTAND + 8.0   # Werkbank steht auf derselben Bodenlinie wie Max
 	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage_area.add_child(lab)
 
@@ -1049,8 +1071,8 @@ func _build_lab_corner() -> void:
 		plate.z_index = 1
 		plate.anchor_left = 0.0
 		plate.anchor_right = 1.0
-		plate.anchor_top = 0.10
-		plate.anchor_bottom = 0.18
+		plate.anchor_top = 0.52
+		plate.anchor_bottom = 0.57
 		lab.add_child(plate)
 
 	var items := HFlowContainer.new()
@@ -1062,6 +1084,8 @@ func _build_lab_corner() -> void:
 	box.add_child(items)
 	for t in lab_tools:
 		var id: String = String(t[0])
+		if id == "werkbank":
+			continue   # die Werkbank steht schon gross da
 		var it := Control.new()
 		it.custom_minimum_size = Vector2(64, 64)
 		it.tooltip_text = String(t[1])
@@ -1181,38 +1205,32 @@ func _make_figure(icon: String, tex_path: String, color: Color) -> Control:
 		f.add_child(l)
 	return f
 
-func _ground_y() -> float:
-	if _bid == "altstadt_l":
-		# Fuesse leicht unter dem Buehnenrand: Max steht auf dem Zimmerboden
-		return _stage_area.size.y - fig_size.y + 62.0
-	return _fuss_y() - fig_size.y
+# Fussboden-Linie: alle stehen etwa 2 cm ueber dem unteren Bildrand
+const BODEN_ABSTAND := 72.0
 
-# Fussboden-Linie: ein fester Anteil der Bildschirmhoehe (so steht man im Bild auf dem Boden,
-# egal wie gross die Buehne ist)
-const FUSS_ANTEIL := 0.76
 func _fuss_y() -> float:
-	return _stage_area.size.y + 124.0
+	return _stage_area.size.y - BODEN_ABSTAND
+
+# Obere Kante von Max' Kasten, damit seine sichtbaren Fuesse auf der Bodenlinie stehen
+func _ground_y() -> float:
+	var fuss_im_kasten: float = fig_size.y
+	if _max != null and _max.has_meta("inhalt"):
+		var mt: Vector2 = _max.get_meta("tex_size")
+		var mi: Rect2 = _max.get_meta("inhalt")
+		var ms: float = minf(fig_size.x / mt.x, fig_size.y / mt.y)
+		fuss_im_kasten = (fig_size.y - mt.y * ms) / 2.0 + (mi.position.y + mi.size.y) * ms
+	return _fuss_y() - fuss_im_kasten
 
 func _npc_y() -> float:
-	if _bid == "altstadt_l":
-		return _ground_y() - (_npc.size.y - fig_size.y)
 	if _npc.has_meta("inhalt"):
 		# Fuesse der Figur (unterste Bildzeile mit Inhalt) stehen auf dem Boden
 		var tsz: Vector2 = _npc.get_meta("tex_size")
 		var inh: Rect2 = _npc.get_meta("inhalt")
-		var sk: float = _npc.size.y / tsz.y
-		var fuss: float = _fuss_y()
-		if _max != null and _max.has_meta("inhalt"):
-			# Max' Fuesse (sichtbare Unterkante seines Bildes im Kasten) sind die Bodenlinie fuer alle
-			var mt: Vector2 = _max.get_meta("tex_size")
-			var mi: Rect2 = _max.get_meta("inhalt")
-			var ms: float = minf(fig_size.x / mt.x, fig_size.y / mt.y)
-			fuss = _ground_y() + (fig_size.y - mt.y * ms) / 2.0 + (mi.position.y + mi.size.y) * ms
-		return fuss - (inh.position.y + inh.size.y) * sk
+		return _fuss_y() - (inh.position.y + inh.size.y) * (_npc.size.y / tsz.y)
 	return _fuss_y() - _npc.size.y
 
 func _resize_figures() -> void:
-	var h: float = clampf(_stage_area.size.y + 40.0, 170.0, 600.0)
+	var h: float = clampf(_stage_area.size.y * 0.62, 170.0, 620.0)   # grosse Figuren
 	fig_size = Vector2(h * 0.33, h)
 	for f in [_max, _npc]:
 		if f == null:
@@ -1231,7 +1249,7 @@ func _resize_figures() -> void:
 			f.size = nt * ns
 		elif f == _npc and _bid == "fabrik":
 			f.size = Vector2(h * 0.52, h * 1.04)
-		f.pivot_offset = f.size / 2.0
+		f.pivot_offset = Vector2(f.size.x / 2.0, f.size.y)   # Drehpunkt unten: Fuesse bleiben stehen
 
 func _place_figures() -> void:
 	var w: float = _stage_area.size.x
@@ -1240,13 +1258,35 @@ func _place_figures() -> void:
 	_resize_figures()
 	if not _placed:
 		_placed = true
-		_max.position = Vector2(w * 0.3 - fig_size.x / 2.0, _ground_y())
+		_max.position = Vector2(-fig_size.x * 0.5, _ground_y())
+		_walk_to.call_deferred(w * 0.13, false)   # Max kommt herein
 		if _npc != null:
-			_npc.position = Vector2(w * 0.7 - _npc.size.x / 2.0, _npc_y())
+			_npc.position = Vector2(w * 0.86 - _npc.size.x / 2.0, _npc_y())
 	else:
 		_max.position = Vector2(clampf(_max.position.x, 0.0, maxf(0.0, w - fig_size.x)), _ground_y())
 		if _npc != null:
 			_npc.position = Vector2(clampf(_npc.position.x, 0.0, maxf(0.0, w - _npc.size.x)), _npc_y())
+
+var _atem: float = 0.0
+
+# Figuren atmen leicht; mit den Pfeiltasten laeuft Max selbst
+func _process(delta: float) -> void:
+	if _max == null or _stage_area == null:
+		return
+	_atem += delta
+	_max.scale.y = 1.0 + sin(_atem * 2.2) * 0.006
+	if _npc != null:
+		_npc.scale.y = 1.0 + sin(_atem * 1.9 + 1.0) * 0.006
+	var richtung: float = Input.get_axis("ui_left", "ui_right")
+	var laeuft: bool = _walk_tween != null and _walk_tween.is_running()
+	if richtung != 0.0 and not laeuft:
+		_max.scale.x = 1.0 if richtung > 0.0 else -1.0
+		_max.position.x = clampf(_max.position.x + richtung * WALK_SPEED * delta, 0.0, _stage_area.size.x - fig_size.x)
+		_max.position.y = _ground_y() - absf(sin(_atem * 11.0)) * fig_size.y * 0.04
+		_max.rotation_degrees = sin(_atem * 11.0) * 2.5
+	elif not laeuft and _max.rotation_degrees != 0.0:
+		_max.rotation_degrees = 0.0
+		_max.position.y = _ground_y()
 
 func _on_stage_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -1279,13 +1319,16 @@ func _walk_to(target_x: float, then_talk: bool) -> void:
 	var gy: float = _ground_y()
 	_bob_tween = create_tween()
 	_bob_tween.set_loops(maxi(1, int(dur / 0.3)))
-	_bob_tween.tween_property(_max, "position:y", gy - fig_size.y * 0.05, 0.15)
+	_bob_tween.tween_property(_max, "position:y", gy - fig_size.y * 0.04, 0.15)
+	_bob_tween.parallel().tween_property(_max, "rotation_degrees", 2.5, 0.15)
 	_bob_tween.tween_property(_max, "position:y", gy, 0.15)
+	_bob_tween.parallel().tween_property(_max, "rotation_degrees", -2.5, 0.15)
 
 func _on_walk_done(then_talk: bool) -> void:
 	if _bob_tween != null:
 		_bob_tween.kill()
 	_max.position.y = _ground_y()
+	_max.rotation_degrees = 0.0
 	if then_talk:
 		_say(_greeting_text())
 
