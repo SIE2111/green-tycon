@@ -25,6 +25,9 @@ MAX_BREITE = 768  # Zielbreite nach dem Zuschneiden (reicht fuer das Spiel)
 HELL = 232      # ab dieser Helligkeit zaehlt ein Pixel als Hintergrund
 WEICH = 200     # zwischen WEICH und HELL: halb durchsichtiger Rand
 MIN_LOCH = 1500 # eingeschlossene reinweisse Flaechen ab dieser Pixelzahl werden entfernt
+# Bilder mit vielen kleinen Luecken (z. B. zwischen Baumkronen): kleinere Grenze.
+# Nicht fuer Bilder mit weissen Teilen (Schnee, weisse Waende)!
+MIN_LOCH_JE_BILD = {"wald": 40}
 
 
 def freistellen(pfad: Path) -> Image.Image:
@@ -73,7 +76,7 @@ def freistellen(pfad: Path) -> Image.Image:
                 if 0 <= ny < h and 0 <= nx < w and rein[ny, nx] and not besucht[ny, nx]:
                     besucht[ny, nx] = True
                     gruppe.append((ny, nx))
-        if len(gruppe) >= MIN_LOCH:
+        if len(gruppe) >= MIN_LOCH_JE_BILD.get(pfad.stem, MIN_LOCH):
             ys, xs = zip(*gruppe)
             weg[list(ys), list(xs)] = True
 
