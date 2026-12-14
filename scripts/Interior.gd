@@ -466,7 +466,6 @@ var _stage_area: Control
 var _max: Control
 var _npc: Control = null
 var _walk_tween: Tween = null
-var _bob_tween: Tween = null
 var _placed: bool = false
 var _bid: String = ""
 
@@ -617,6 +616,7 @@ func _build() -> void:
 
 	_max = _make_figure("🎓", MAX_TEX, Color(0.45, 0.85, 0.5))
 	_stage_area.add_child(_max)
+	_baue_laufbild()
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
 	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bid) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bid)
 	if String(_room["npc"]) != "Max" and not im_bild:
@@ -1269,7 +1269,7 @@ func _place_figures() -> void:
 
 var _atem: float = 0.0
 
-# Figuren atmen leicht; mit den Pfeiltasten laeuft Max selbst
+# Figuren atmen leicht; beim Gehen (Klick oder Pfeiltasten) wechseln die Laufbilder
 func _process(delta: float) -> void:
 	if _max == null or _stage_area == null:
 		return
@@ -1282,11 +1282,11 @@ func _process(delta: float) -> void:
 	if richtung != 0.0 and not laeuft:
 		_max.scale.x = 1.0 if richtung > 0.0 else -1.0
 		_max.position.x = clampf(_max.position.x + richtung * WALK_SPEED * delta, 0.0, _stage_area.size.x - fig_size.x)
-		_max.position.y = _ground_y() - absf(sin(_atem * 11.0)) * fig_size.y * 0.04
-		_max.rotation_degrees = sin(_atem * 11.0) * 2.5
-	elif not laeuft and _max.rotation_degrees != 0.0:
-		_max.rotation_degrees = 0.0
-		_max.position.y = _ground_y()
+		laeuft = true
+	if laeuft:
+		_zeige_gehend(delta)
+	else:
+		_zeige_stehend()
 
 func _on_stage_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -1309,28 +1309,61 @@ func _walk_to(target_x: float, then_talk: bool) -> void:
 	_max.scale.x = 1.0 if tx > _max.position.x else -1.0
 	if _walk_tween != null:
 		_walk_tween.kill()
-	if _bob_tween != null:
-		_bob_tween.kill()
 	var dur: float = dist / WALK_SPEED
 	_walk_tween = create_tween()
 	_walk_tween.tween_property(_max, "position:x", tx, dur)
 	_walk_tween.finished.connect(_on_walk_done.bind(then_talk))
-	# Wippen beim Gehen
-	var gy: float = _ground_y()
-	_bob_tween = create_tween()
-	_bob_tween.set_loops(maxi(1, int(dur / 0.3)))
-	_bob_tween.tween_property(_max, "position:y", gy - fig_size.y * 0.04, 0.15)
-	_bob_tween.parallel().tween_property(_max, "rotation_degrees", 2.5, 0.15)
-	_bob_tween.tween_property(_max, "position:y", gy, 0.15)
-	_bob_tween.parallel().tween_property(_max, "rotation_degrees", -2.5, 0.15)
 
 func _on_walk_done(then_talk: bool) -> void:
-	if _bob_tween != null:
-		_bob_tween.kill()
-	_max.position.y = _ground_y()
-	_max.rotation_degrees = 0.0
+	_zeige_stehend()
 	if then_talk:
 		_say(_greeting_text())
+
+# ---- Gehen: vier Laufbilder (assets/max_lauf_1..4.png), Blick nach rechts ----
+const LAUF_BILD_DAUER := 0.16   # Sekunden pro Schritt-Bild
+var _lauf_bilder: Array = []
+var _lauf: TextureRect = null    # nur beim Gehen sichtbar
+var _lauf_zeit: float = 0.0
+
+func _baue_laufbild() -> void:
+	_lauf_bilder = []
+	for i in range(1, 5):
+		var t: Texture2D = _load_tex("res://assets/max_lauf_%d.png" % i)
+		if t != null:
+			_lauf_bilder.append(t)
+	_lauf = TextureRect.new()
+	_lauf.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_lauf.stretch_mode = TextureRect.STRETCH_SCALE
+	_lauf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lauf.visible = false
+	_max.add_child(_lauf)
+
+func _zeige_gehend(delta: float) -> void:
+	if _lauf_bilder.size() < 4:
+		return
+	_lauf_zeit += delta
+	var tex: Texture2D = _lauf_bilder[int(_lauf_zeit / LAUF_BILD_DAUER) % 4]
+	# so gross wie der stehende Max, Fuesse auf derselben Linie
+	var hoehe: float = fig_size.y
+	var fuss: float = fig_size.y
+	if _max.has_meta("inhalt"):
+		var mt: Vector2 = _max.get_meta("tex_size")
+		var mi: Rect2 = _max.get_meta("inhalt")
+		var ms: float = minf(fig_size.x / mt.x, fig_size.y / mt.y)
+		hoehe = mi.size.y * ms
+		fuss = (fig_size.y - mt.y * ms) / 2.0 + (mi.position.y + mi.size.y) * ms
+	var breite: float = hoehe * tex.get_width() / tex.get_height()
+	_lauf.texture = tex
+	_lauf.size = Vector2(breite, hoehe)
+	_lauf.position = Vector2((fig_size.x - breite) / 2.0, fuss - hoehe)
+	_lauf.visible = true
+	_max.get_child(0).visible = false
+
+func _zeige_stehend() -> void:
+	_lauf_zeit = 0.0
+	if _lauf != null and _lauf.visible:
+		_lauf.visible = false
+		_max.get_child(0).visible = true
 
 const SETTINGS_FILE := "user://einstellungen.cfg"
 var _voice_on: bool = true
