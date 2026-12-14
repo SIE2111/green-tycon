@@ -412,7 +412,32 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var farbe := WASSER_MARKE if art == "wasser" else Color(hell, hell, hell)
 	draw_polygon(punkte, PackedColorArray([farbe]), uvs, tex)
 
+# Fluss und Ufer laufen ueber den Spielfeldrand hinaus bis zum Bildrand (nur zum Zeichnen)
+func _boden_mit_rand() -> Dictionary:
+	var alle: Dictionary = boden.duplicate()
+	var sicht := Rect2(Vector2.ZERO, size).grow(KACHEL_B)
+	var erste := -RAND
+	var letzte := N + RAND - 1
+	for seite in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		var laengs := Vector2i(absi(seite.y), absi(seite.x))
+		var kante: int = erste if seite.x + seite.y < 0 else letzte
+		for i in range(erste, letzte + 1):
+			var k: Vector2i = laengs * i + Vector2i(absi(seite.x), absi(seite.y)) * kante
+			var art: String = boden.get(k, "gras")
+			var ufer: bool = art == "sand" and (boden.get(k + laengs, "gras") == "wasser" or boden.get(k - laengs, "gras") == "wasser")
+			if art != "wasser" and not ufer:
+				continue
+			for weit in range(1, 40):
+				var t: Vector2i = k + seite * weit
+				if not sicht.has_point(iso(Vector2(t) + Vector2(0.5, 0.5))):
+					break
+				if not alle.has(t):
+					alle[t] = art
+	return alle
+
 func _draw() -> void:
+	var echter_boden: Dictionary = boden
+	boden = _boden_mit_rand()
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
 	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"].lerp(BODEN_FARBE["gras_duerr"], luft) * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
@@ -428,6 +453,9 @@ func _draw() -> void:
 			if art.begins_with("gras") and not _texturen.has(art):
 				hell = 1.0 if (x + y) % 2 == 0 else 0.95
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
+	for k in boden.keys():   # Fluss ausserhalb der Wiese
+		if k.x < von or k.y < von or k.x >= bis or k.y >= bis:
+			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, boden[k])
 	_zeichne_ufer()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
@@ -512,6 +540,8 @@ func _draw() -> void:
 		_fuelle(slo, shi, "pfad")
 
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
+	boden = echter_boden
+
 func _an_strasse(t: Vector2i) -> bool:
 	return strassen.has(t) or boden.get(t, "gras") == "platz"
 
@@ -813,8 +843,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		for p in schornsteine:
 			var s = _smoke_scene.instantiate()
 			s.position = knoten.position + p
-			s.scale = Vector2(2.3, 2.3)
-			s.max_particles = 16
+			s.scale = Vector2(2.0, 2.0)
+			s.max_particles = 24
 			s.helligkeit = rauch_hell
 			s.set_meta("faktor", faktor)
 			_ebene.add_child(s)
