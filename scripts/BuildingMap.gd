@@ -768,6 +768,7 @@ func _rest_jahre(pid: String) -> int:
 const LICENSE_UNITS := 500.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
 var _home_visits: int = 0
 var _home_lab_seen: int = 0
+var _besuche: Dictionary = {}   # Raum -> {"n": Besuche, "stand": was Max beim letzten Mal hatte}
 var _tasks_panel: PanelContainer = null
 var _ui_acc: float = 0.0
 const DAY_HOURS := 10.0
@@ -1012,7 +1013,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1052,6 +1053,7 @@ func _load_game() -> bool:
 	_max_loc = String(d["max_loc"])
 	_home_visits = int(d["home_visits"])
 	_home_lab_seen = int(d["home_lab_seen"])
+	_besuche = d.get("besuche", {})
 	_days_done = float(d["days_done"])
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
@@ -4590,9 +4592,29 @@ func _open_room_now(id: String) -> void:
 		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
 		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
 		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
+	room.besuch = _besuch_merken(id)
 	add_child(room)
 	room.open_room(id, dash)
 	room.closed.connect(_on_room_closed)
+
+# Wie oft war Max schon hier, und was ist seitdem neu? (fuer die Begruessung)
+func _besuch_merken(id: String) -> Dictionary:
+	var stand := {"bau": 0, "land": 0, "erfindung": researched.size(), "werkzeug": tools.size()}
+	for o in objs:
+		if String(o["owner"]) == "player":
+			stand["land"] += 1
+			if String(o["type"]) != "leer":
+				stand["bau"] += 1
+	var alt: Dictionary = _besuche.get(id, {})
+	var n: int = int(alt.get("n", 0))
+	var neu := ""
+	if n > 0:
+		for art in ["bau", "land", "erfindung", "werkzeug"]:
+			if int(stand[art]) > int(alt["stand"].get(art, 0)):
+				neu = art
+				break
+	_besuche[id] = {"n": n + 1, "stand": stand}
+	return {"n": n, "neu": neu}
 
 func _on_room_closed() -> void:
 	_show_popup("")

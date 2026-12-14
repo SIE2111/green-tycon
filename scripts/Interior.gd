@@ -489,6 +489,8 @@ var kauf_liste_cb: Callable = Callable()   # liefert [id, Name, Preis, Listenpre
 var kauf_cb: Callable = Callable()         # (id, "kaufen"|"verhandeln") -> {text, preis, fertig}
 var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhandeln will
 var _gehandelt: Dictionary = {}
+var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
+var _begruesst: bool = false
 var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text}
 var sale_done_cb: Callable = Callable()    # (pid, Preis) -> Text        # (pid, "annehmen"|"verhandeln") -> Text
 
@@ -744,9 +746,31 @@ const LAB_TALK := {
 	5: "Das Spitzenlabor, besser geht es nicht. Jetzt hängt alles nur noch von unseren Ideen ab und davon, wie viele Stunden der Tag hat.",
 }
 
+# Kurze Begruessungen: [Gruss, nach Bau, nach Grundstueckskauf, nach Erfindung, nach Werkzeugkauf]
+const GRUSS_SIE := ["Schön, Sie wiederzusehen.", "Ich habe gehört, Sie haben gebaut. Sehr ordentlich!", "Ein neues Grundstück, habe ich gehört. Glückwunsch!", "Sie haben etwas erfunden? Das freut mich.", "Neues Werkzeug? Dann kann es ja losgehen."]
+const GRUSS_DU := ["Hallo Max, schön dich zu sehen.", "Hallo Max! Ich habe gesehen, du hast gebaut. Stark!", "Hallo Max! Du hast ein neues Grundstück? Glückwunsch!", "Hallo Max! Man erzählt, du hast etwas erfunden.", "Hallo Max! Neues Werkzeug, was? Dann leg los."]
+const GRUSS_EIGEN := {
+	"rathaus": ["Sie schon wieder. Fassen Sie sich kurz.", "Sie bauen neuerdings in meiner Stadt? Hoffentlich mit Genehmigung.", "Sie kaufen Grundstücke? Übernehmen Sie sich nicht.", "Schon wieder eine Erfindung? Machen Sie mir damit keinen Ärger.", "Ich habe zu tun. Was gibt es?"],
+	"fabrik": ["Der Student. Was wollen Sie?", "Sie bauen jetzt selbst? Spielen Sie bloß nicht Unternehmer.", "Grundstücke kaufen? Woher haben Sie das Geld?", "Sie haben etwas Neues? Dann zeigen Sie her, aber schnell.", "Zeit ist Geld. Reden Sie."],
+}
+
 func _greeting_text() -> String:
 	if _bid != "altstadt_l":
-		return String(_room["greeting"])
+		var n: int = int(besuch.get("n", 0))
+		if n == 0 and not _begruesst:
+			_begruesst = true
+			return String(_room["greeting"])   # die ganze Vorstellung nur beim ersten Mal
+		var satz: Array = GRUSS_SIE if String(_room["greeting"]).contains(" Sie") else GRUSS_DU
+		if GRUSS_EIGEN.has(_bid):
+			satz = GRUSS_EIGEN[_bid]
+		var welcher: int = 0
+		if not _begruesst:
+			welcher = maxi(0, ["", "bau", "land", "erfindung", "werkzeug"].find(String(besuch.get("neu", ""))))
+		_begruesst = true
+		return String(satz[welcher])
+	if _begruesst:
+		return "Was machen wir als Nächstes?"
+	_begruesst = true
 	var lvl: int = lab_level
 	var seen: int = int(ctx.get("lab_seen", 0))
 	var visits: int = int(ctx.get("visits", 0))
