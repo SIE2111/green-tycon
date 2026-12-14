@@ -79,6 +79,7 @@ var strassen: Dictionary = {}  # Vector2i -> true
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
 var zufahrten: Dictionary = {}   # Vector2i -> Richtungen zum Gebaeude (Wege, die sich selbst bauen)
+var stiche: Array = []          # gerade Wege von der Mitte einer Grundstuecksseite: [Start, Ende] in Kachel-Koordinaten
 var leere_plaetze: Dictionary = {} # id -> true (Grundstuecke ohne Gebaeude bekommen keinen Weg)
 var haus_bloecke_fertig := false   # Haeuser-Bloecke mit Sandwegen schon angelegt?
 var dunst_an: bool = true      # Wolken und Dunst anzeigen
@@ -491,6 +492,15 @@ func _draw() -> void:
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
 			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
 			_fuelle(lo2, hi2, "pfad")
+	# Gerade Wege von der Seitenmitte der Grundstuecke
+	for st in stiche:
+		var sa: Vector2 = st[0]
+		var sb: Vector2 = st[1]
+		var sq := Vector2(1, 0) if is_equal_approx(sa.x, sb.x) else Vector2(0, 1)   # quer zum Weg
+		var slo := Vector2(minf(sa.x, sb.x), minf(sa.y, sb.y)) - sq * rp
+		var shi := Vector2(maxf(sa.x, sb.x), maxf(sa.y, sb.y)) + sq * rp
+		_fuelle(slo - sq * 0.03, shi + sq * 0.03, "pfad_rand")
+		_fuelle(slo, shi, "pfad")
 
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
 func _an_strasse(t: Vector2i) -> bool:
@@ -498,6 +508,7 @@ func _an_strasse(t: Vector2i) -> bool:
 
 func _rechne_zufahrten() -> void:
 	zufahrten.clear()
+	stiche.clear()
 	var voll := {}
 	for oid in haus_flaechen.keys():
 		var k: Vector2i = haus_flaechen[oid][0]
@@ -515,8 +526,61 @@ func _rechne_zufahrten() -> void:
 		if not leere_plaetze.has(oid):
 			_zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll)
 
+# Gerader Weg von der Mitte einer Grundstuecksseite bis zur naechsten Strasse oder zum naechsten Weg.
+# Bei gerader Groesse (2x2, 4x4) liegt der Weg genau auf der Linie zwischen den beiden mittleren Kacheln.
+# Gibt "strasse" zurueck, wenn das Grundstueck schon mittig an einer Strasse liegt, "stich" wenn ein
+# gerader Weg angelegt wurde, sonst "" (dann sucht _zufahrt_fuer einen Weg mit Abbiegungen).
+const STICH_MAX := 8
+func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
+	var seitlich: Array = [g / 2] if g % 2 == 1 else [g / 2 - 1, g / 2]
+	var beste: Array = []   # [Schritte, Richtung, Ende-Art]
+	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+		var vor: bool = d.x + d.y > 0
+		for schritt in STICH_MAX:
+			var laengs: int = (g + schritt) if vor else (-1 - schritt)
+			var felder: Array = []
+			for l in seitlich:
+				felder.append(k + (Vector2i(laengs, l) if d.x != 0 else Vector2i(l, laengs)))
+			var ende := ""
+			var frei := true
+			for t in felder:
+				if _an_strasse(t):
+					ende = "strasse"
+				elif wege.has(t) or zufahrten.has(t):
+					ende = "weg"
+				elif not kachel_gueltig(t) or voll.has(t) or boden.get(t, "gras") == "wasser":
+					frei = false
+			if ende != "":
+				if schritt == 0 and ende == "strasse":
+					return "strasse"
+				if beste.is_empty() or schritt < beste[0]:
+					beste = [schritt, d, ende]
+				break
+			if not frei:
+				break
+	if beste.is_empty():
+		return ""
+	var dd: Vector2i = beste[1]
+	var achse: int = 0 if dd.x != 0 else 1
+	var vz: float = float(dd.x + dd.y)   # +1 oder -1
+	var vorn: bool = vz > 0.0
+	var mitte_q: float = float(k.y if achse == 0 else k.x) + g / 2.0         # seitlich: Seitenmitte
+	var kante: float = float(k.x if achse == 0 else k.y) + (g if vorn else 0) # Grundstuecksrand
+	var ende_l: float = kante + vz * beste[0]                                # Anfang der Ziel-Kachel
+	if beste[2] == "strasse":
+		ende_l += vz * ((1.0 - STRASSE_BREITE) / 2.0)   # bis an den Strassenrand
+	else:
+		ende_l += vz * 0.5                              # bis zur Mitte des Wegs
+	var start_l: float = kante - vz * 0.15             # etwas unter das Gebaeudebild
+	var a := Vector2(start_l, mitte_q) if achse == 0 else Vector2(mitte_q, start_l)
+	var b := Vector2(ende_l, mitte_q) if achse == 0 else Vector2(mitte_q, ende_l)
+	stiche.append([a, b])
+	return "stich"
+
 # Kuerzester Weg vom Grundstuecksrand zu Strasse, Platz oder einem vorhandenen Weg
 func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
+	if _stich_fuer(k, g, voll) != "":
+		return
 	var rand_felder: Array = []   # [Feld, Richtung zum Haus]; vordere Seiten zuerst
 	for i in g:
 		var m: int = (g / 2 + (i + 1) / 2 * (1 if i % 2 == 1 else -1))   # von der Mitte nach aussen
@@ -528,6 +592,21 @@ func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
 	for r in rand_felder:
 		if _an_strasse(r[0]):
 			return   # liegt schon an der Strasse
+	# Erst nur von der Mitte jeder Seite aus suchen, damit der Weg mittig am Gebaeude ankommt
+	var mitte: Array = [g / 2] if g % 2 == 1 else [g / 2 - 1, g / 2]
+	var mittig: Array = []
+	for r in rand_felder:
+		var t: Vector2i = r[0]
+		var d: Vector2i = r[1]
+		var seitlich: int = (t.x - k.x) if d.x == 0 else (t.y - k.y)
+		if seitlich in mitte:
+			mittig.append(r)
+	if _weg_suchen(mittig, voll):
+		return
+	_weg_suchen(rand_felder, voll)
+
+# Breitensuche von den Startfeldern zur naechsten Strasse oder zum naechsten Weg. true = gefunden.
+func _weg_suchen(rand_felder: Array, voll: Dictionary) -> bool:
 	var vorher := {}
 	var start_richtung := {}
 	var schlange: Array = []
@@ -538,7 +617,7 @@ func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
 				zufahrten[t].append(r[1])
 			else:
 				zufahrten[t] = [r[1]]
-			return
+			return true
 		if kachel_gueltig(t) and not voll.has(t) and boden.get(t, "gras") != "wasser" and not vorher.has(t):
 			vorher[t] = t
 			start_richtung[t] = r[1]
@@ -556,11 +635,12 @@ func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
 						zufahrten[c] = []
 					if vorher[c] == c:
 						zufahrten[c].append(start_richtung[c])
-						return
+						return true
 					c = vorher[c]
 			if kachel_gueltig(u) and not voll.has(u) and boden.get(u, "gras") != "wasser" and not vorher.has(u):
 				vorher[u] = t
 				schlange.append(u)
+	return false
 
 # Steinbruecke: Fahrbahn mit Rand und niedrigen Mauern an beiden Seiten.
 # Reihenfolge: hintere Mauern, Fahrbahn, vordere Mauern (damit nichts falsch uebermalt wird).
@@ -948,6 +1028,20 @@ func _bild_rect(n: Node2D) -> Rect2:
 			var b := t * (r.position + r.size)
 			return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(absf(b.x - a.x), absf(b.y - a.y)))
 	return Rect2()
+
+# Liegt der Punkt (global) auf dem sichtbaren Gebaeudebild? 1 = ja, 0 = durchsichtig, -1 = kein Bild
+func bild_trifft(oid: String, gpunkt: Vector2) -> int:
+	var n: Node2D = _knoten.get(oid)
+	if n == null:
+		return -1
+	for c in n.get_children():
+		if c is Sprite2D and (c as Sprite2D).texture != null:
+			var sp := c as Sprite2D
+			var lokal: Vector2 = sp.get_global_transform().affine_inverse() * gpunkt
+			if not sp.get_rect().has_point(lokal):
+				return 0
+			return 1 if sp.is_pixel_opaque(lokal) else 0
+	return -1
 
 func setze_durchsicht(oid: String) -> void:
 	for n in _durchsichtig:

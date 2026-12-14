@@ -1795,6 +1795,18 @@ func _objekt_ui(o: Dictionary) -> void:
 	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid))
 	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))))
 
+# Trifft der Punkt dieses Gebaeude? Bodenraute immer; darueber nur dort, wo das Bild etwas zeigt
+# (sonst verdecken hohe, grosse Fabriken mit ihrer unsichtbaren Flaeche Gebaeude dahinter).
+func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
+	var lokal: Vector2 = gpunkt - b.global_position
+	var g: int = int(o["groesse"])
+	if RautenKnopfScript.trifft(lokal, b.size, g, TileWorldScript.KACHEL_H, _scale, true):
+		return true
+	var bild: int = _welt.bild_trifft(String(o["id"]), gpunkt)
+	if bild >= 0:
+		return bild == 1
+	return RautenKnopfScript.trifft(lokal, b.size, g, TileWorldScript.KACHEL_H, _scale)
+
 # Liegt dieser Knopf an der Stelle ganz vorne? (Gebaeude weiter vorne verdecken die hinteren)
 func _knopf_vorne(knopf: Button, gpunkt: Vector2) -> bool:
 	var beste: Button = null
@@ -1803,7 +1815,7 @@ func _knopf_vorne(knopf: Button, gpunkt: Vector2) -> bool:
 		var b: Button = _buttons.get(o["id"])
 		if b == null or not b.visible:
 			continue
-		if not RautenKnopfScript.trifft(gpunkt - b.global_position, b.size, int(o["groesse"]), TileWorldScript.KACHEL_H, _scale):
+		if not _knopf_trifft(o, b, gpunkt):
 			continue
 		var k: Vector2i = o["kachel"]
 		var t: float = float(k.x + k.y + int(o["groesse"])) + float(b.get_index()) * 0.001
