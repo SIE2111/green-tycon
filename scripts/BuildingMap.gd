@@ -1817,6 +1817,7 @@ func _process(delta: float) -> void:
 		_ki_bauhinweise(0.25)
 		_pruefe_anbindung()
 		projekte.auffrischen()
+		_welt.verkehr.setze(population, _year())
 
 # Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:

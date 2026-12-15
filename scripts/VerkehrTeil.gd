@@ -1,0 +1,233 @@
+extends Node2D
+# Ein Fussgaenger, Radfahrer, Auto oder Bus. Autos sehen je nach Baujahr anders aus.
+# Bilder: assets/verkehr/<id>_v.png (faehrt nach rechts unten) und _h.png (nach rechts oben), fuer links
+# wird gespiegelt. Gibt es fuer eine Art noch kein Bild, wird sie aus einfachen Formen gezeichnet.
+
+const GROESSE := 1.5   # alles etwas groesser, damit man es gut sieht
+
+const BILD_PFAD := "res://assets/verkehr/%s.png"
+# id -> [Art, Baujahr von, bis, Breite in Pixeln (Menschen und Raeder: Hoehe), Haeufigkeit, Lackfarben]
+const BILDER := {
+	"auto_klein_alt": ["auto", 1900, 1998, 46.0, 4, 3], "auto_limousine_alt": ["auto", 1900, 1998, 52.0, 4, 3],
+	"auto_kombi_alt": ["auto", 1900, 1998, 53.0, 2, 1], "lieferwagen_alt": ["auto", 1900, 1998, 54.0, 1, 1],
+	"auto_klein": ["auto", 1998, 2100, 46.0, 4, 3], "auto_kombi": ["auto", 1998, 2100, 53.0, 3, 1],
+	"auto_van": ["auto", 1998, 2100, 54.0, 3, 3], "lieferwagen": ["auto", 1998, 2100, 58.0, 1, 1],
+	"eauto_klein": ["eauto", 2012, 2100, 45.0, 4, 3], "eauto_limousine": ["eauto", 2012, 2100, 53.0, 3, 1],
+	"eauto_lieferwagen": ["eauto", 2012, 2100, 57.0, 1, 1], "eauto_solar": ["eauto", 2028, 2100, 46.0, 4, 1],
+	"muellwagen": ["auto", 1900, 2100, 72.0, 1, 1],
+	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2015, 90.0, 1, 1], "ebus": ["bus", 2015, 2100, 90.0, 1, 1],
+	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
+	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
+	"mensch_buero": ["mensch", 1900, 2100, 36.0, 2, 1], "mensch_studentin": ["mensch", 1900, 2100, 35.0, 2, 1],
+	"mensch_kinderwagen": ["mensch", 1900, 2100, 35.0, 1, 1], "mensch_hund": ["mensch", 1900, 2100, 36.0, 1, 1],
+	"mensch_jogger": ["mensch", 2000, 2100, 35.0, 2, 1], "mensch_jute": ["mensch", 2000, 2100, 36.0, 2, 1],
+	"mensch_rollstuhl": ["mensch", 2000, 2100, 30.0, 1, 1], "mensch_gaertner": ["mensch", 2000, 2100, 35.0, 1, 1],
+	"rad_mann": ["rad", 1900, 2100, 40.0, 2, 1], "rad_frau": ["rad", 1900, 2100, 40.0, 2, 1],
+	"rad_kind": ["rad", 1990, 2100, 33.0, 1, 1], "rad_lasten": ["rad", 2010, 2100, 40.0, 1, 1],
+}
+
+var bild_v: Texture2D = null
+var bild_h: Texture2D = null
+var bild_mass := 0.0
+
+var art := "mensch"
+var baujahr := 1980
+var von := Vector2i.ZERO
+var nach := Vector2i.ZERO
+var anteil := 0.0
+var tempo := 0.4              # Kacheln pro Sekunde
+var richtung := Vector2(1, 0) # in Kachel-Koordinaten
+var spur := Vector2.INF
+var hoehe := 0.0              # Versatz nach oben (Bruecke)
+var schritt := 0.0
+var farbe := Color.WHITE
+var haar := Color(0.3, 0.2, 0.1)
+var elektro := false
+
+const KLEIDUNG := [Color(0.75, 0.22, 0.2), Color(0.2, 0.4, 0.7), Color(0.25, 0.55, 0.3), Color(0.85, 0.65, 0.15), Color(0.5, 0.3, 0.55), Color(0.35, 0.35, 0.4), Color(0.9, 0.5, 0.2)]
+const HAARE := [Color(0.2, 0.13, 0.08), Color(0.45, 0.28, 0.12), Color(0.85, 0.7, 0.35), Color(0.55, 0.55, 0.55), Color(0.1, 0.08, 0.07)]
+const LACK_ALT := [Color(0.62, 0.25, 0.18), Color(0.35, 0.42, 0.30), Color(0.72, 0.62, 0.40), Color(0.30, 0.36, 0.50), Color(0.55, 0.53, 0.50), Color(0.80, 0.45, 0.15)]
+const LACK_NEU := [Color(0.82, 0.84, 0.86), Color(0.16, 0.17, 0.2), Color(0.66, 0.1, 0.12), Color(0.14, 0.32, 0.66), Color(0.55, 0.58, 0.62), Color(0.93, 0.93, 0.93)]
+const LACK_E := [Color(0.25, 0.68, 0.42), Color(0.35, 0.75, 0.82), Color(0.94, 0.95, 0.94), Color(0.55, 0.78, 0.3)]
+
+func richte_ein(neue_art: String, jahr: int) -> void:
+	art = neue_art
+	baujahr = jahr - randi() % 8
+	farbe = KLEIDUNG[randi() % KLEIDUNG.size()]
+	haar = HAARE[randi() % HAARE.size()]
+	match art:
+		"mensch":
+			tempo = randf_range(0.22, 0.36)
+		"rad":
+			tempo = randf_range(0.6, 0.8)
+		"auto":
+			tempo = randf_range(1.0, 1.4)
+			elektro = baujahr >= 2012 and randf() < clampf((baujahr - 2012) / 20.0, 0.1, 1.0)
+			var lack: Array = LACK_E if elektro else (LACK_ALT if baujahr < 1998 else LACK_NEU)
+			farbe = lack[randi() % lack.size()]
+		"bus":
+			tempo = randf_range(0.7, 0.9)
+			elektro = baujahr >= 2015
+			farbe = Color(0.25, 0.68, 0.42) if elektro else (Color(0.82, 0.62, 0.16) if baujahr < 2000 else Color(0.82, 0.2, 0.18))
+	_waehle_bild()
+	queue_redraw()
+
+# Laenge in Kacheln, fuer den Abstand zum Vordermann
+func laenge() -> float:
+	return bild_mass / 64.0 * 0.68 if bild_v != null else (0.96 if art == "bus" else 0.51)
+
+func _waehle_bild() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bild_v = null
+	var gruppe: String = "eauto" if art == "auto" and elektro else art
+	var wahl: Array = []
+	for id in BILDER:
+		var b: Array = BILDER[id]
+		if b[0] == gruppe and baujahr >= int(b[1]) and baujahr < int(b[2]) and ResourceLoader.exists(BILD_PFAD % (id + "_v")):
+			for i in int(b[4]) * (1 if id == "muellwagen" else 3):
+				wahl.append(id)
+	if wahl.is_empty():
+		return
+	var name_id: String = wahl[randi() % wahl.size()]
+	bild_mass = float(BILDER[name_id][3]) * (1.2 if art in ["auto", "bus"] else 1.0)
+	var lack: int = randi() % int(BILDER[name_id][5])
+	if lack > 0:
+		name_id += "_f%d" % lack
+	bild_v = load(BILD_PFAD % (name_id + "_v"))
+	bild_h = load(BILD_PFAD % (name_id + "_h"))
+
+# Auspuffwolke nur bei alten Verbrennern
+func _auspuff(l: float) -> void:
+	if elektro or baujahr >= 2000:
+		return
+	var heck: Vector2 = _iso(-richtung * (l / 2.0 + 0.04)) + Vector2(0, -5)
+	var p: float = fmod(schritt * 2.0, 1.0)
+	draw_circle(heck - _iso(richtung) * p * 0.12 + Vector2(0, -p * 7.0), 2.0 + p * 4.0, Color(0.4, 0.4, 0.4, 0.45 * (1.0 - p)))
+
+func _zeichne_bild() -> void:
+	var v: Vector2 = _iso(richtung)
+	var t: Texture2D = bild_v if v.y > 0.0 else bild_h
+	var fahrzeug: bool = art in ["auto", "bus"]
+	var faktor: float = bild_mass / float(t.get_width() if fahrzeug else t.get_height())
+	var g: Vector2 = t.get_size() * faktor
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, 0.5))
+	if fahrzeug:   # weicher Schatten in Raute-Form, laengs zur Fahrt
+		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+		var quer := Vector2(-richtung.y, richtung.x)
+		var l: float = g.x / 64.0 * 0.68
+		var b: float = g.x / 64.0 * 0.34
+		var rand := PackedVector2Array()
+		for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+			rand.append(_iso(richtung * (e[0] * l / 2.0) + quer * (e[1] * b / 2.0)))
+		draw_colored_polygon(rand, Color(0, 0, 0, 0.3))
+		_auspuff(l)
+	else:
+		draw_circle(Vector2.ZERO, g.x * 0.36, Color(0, 0, 0, 0.28))
+	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" else 0.0
+	# Fahrzeuge stehen mit der Mitte auf dem Punkt, Figuren mit den Fuessen
+	var unten: float = g.x * 0.25 if fahrzeug else 2.0
+	draw_set_transform(Vector2(0, hoehe - wippen), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
+	draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
+
+# Kachel-Richtung -> Bildschirm
+func _iso(v: Vector2) -> Vector2:
+	return Vector2((v.x - v.y) * 64.0, (v.x + v.y) * 32.0)
+
+func _draw() -> void:
+	if bild_v != null:
+		_zeichne_bild()
+		return
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(GROESSE, GROESSE))
+	match art:
+		"mensch":
+			_mensch()
+		"rad":
+			_rad()
+		_:
+			_fahrzeug()
+
+func _mensch() -> void:
+	var s: float = sin(schritt * 9.0) * 2.5
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(GROESSE, GROESSE * 0.5))
+	draw_circle(Vector2.ZERO, 5.0, Color(0, 0, 0, 0.3))
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(GROESSE, GROESSE))
+	draw_line(Vector2(-1, -7), Vector2(-1 - s, 0), Color(0.2, 0.2, 0.28), 2.5)
+	draw_line(Vector2(1, -7), Vector2(1 + s, 0), Color(0.2, 0.2, 0.28), 2.5)
+	draw_rect(Rect2(-3.5, -16, 7, 10), farbe)
+	draw_circle(Vector2(0, -19.5), 3.6, Color(0.95, 0.78, 0.62))
+	draw_circle(Vector2(0, -21.0), 3.0, haar)
+
+func _rad() -> void:
+	var v: Vector2 = _iso(richtung).normalized()
+	var hinten := -v * 7.0 + Vector2(0, -4)
+	var vorne := v * 7.0 + Vector2(0, -4)
+	for r in [hinten, vorne]:
+		draw_arc(r, 4.2, 0.0, TAU, 12, Color(0.1, 0.1, 0.1), 1.6)
+	draw_line(hinten, vorne, Color(0.15, 0.35, 0.3), 2.0)
+	var sitz := Vector2(0, -11) - v * 2.0
+	draw_line(hinten, sitz, Color(0.15, 0.35, 0.3), 1.8)
+	var s: float = sin(schritt * 10.0) * 2.0
+	draw_line(sitz, Vector2(s, -4), Color(0.2, 0.2, 0.28), 2.4)
+	draw_line(sitz, sitz + v * 3.0 + Vector2(0, -8), farbe, 5.0)
+	var kopf := sitz + v * 4.0 + Vector2(0, -12)
+	draw_circle(kopf, 3.4, Color(0.95, 0.78, 0.62))
+	draw_circle(kopf + Vector2(0, -1.5), 2.8, haar)
+
+# Ein Quader auf der Strasse: l laengs, b quer (in Kacheln), von Hoehe z0 bis z1 (Pixel)
+func _quader(mitte: float, l: float, b: float, z0: float, z1: float, col: Color) -> void:
+	var quer := Vector2(-richtung.y, richtung.x)
+	var ecken: Array = []
+	for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+		ecken.append(_iso(richtung * (mitte + e[0] * l / 2.0) + quer * (e[1] * b / 2.0)))
+	var vorn := 0   # unterste Ecke zeigt zum Betrachter
+	for i in 4:
+		if ecken[i].y > ecken[vorn].y:
+			vorn = i
+	for nb in [(vorn + 3) % 4, (vorn + 1) % 4]:
+		var p: Vector2 = ecken[vorn]
+		var q: Vector2 = ecken[nb]
+		var dunkel: float = 0.18 if q.x > p.x else 0.34
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -z0), q + Vector2(0, -z0), q + Vector2(0, -z1), p + Vector2(0, -z1)]), col.darkened(dunkel))
+	var dach := PackedVector2Array()
+	for e in ecken:
+		dach.append(e + Vector2(0, -z1))
+	draw_colored_polygon(dach, col)
+	var rand := dach.duplicate()
+	rand.append(dach[0])
+	draw_polyline(rand, col.darkened(0.55), 1.0)
+
+func _raeder(l: float, b: float) -> void:
+	var quer := Vector2(-richtung.y, richtung.x)
+	for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+		var p: Vector2 = _iso(richtung * (e[0] * l * 0.33) + quer * (e[1] * b / 2.0))
+		draw_circle(p + Vector2(0, -3), 3.3, Color(0.08, 0.08, 0.08))
+
+func _fahrzeug() -> void:
+	var l: float = 0.34
+	var b: float = 0.17
+	if art == "bus":
+		l = 0.64
+		b = 0.19
+	var schatten := PackedVector2Array()
+	var quer := Vector2(-richtung.y, richtung.x)
+	for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+		schatten.append(_iso(richtung * (e[0] * l * 0.54) + quer * (e[1] * b * 0.6)))
+	draw_colored_polygon(schatten, Color(0, 0, 0, 0.28))
+	_raeder(l, b)
+	var glas := Color(0.62, 0.8, 0.9)
+	if art == "bus":
+		_quader(0.0, l, b, 4.0, 12.0, farbe)
+		_quader(0.0, l * 0.96, b * 0.98, 12.0, 19.0, glas)
+		_quader(0.0, l, b, 19.0, 23.0, farbe)
+	elif baujahr < 1998:   # kantig: Motorhaube, Kabine, Kofferraum
+		_quader(0.0, l, b, 4.0, 11.0, farbe)
+		_quader(-0.02, l * 0.5, b * 0.92, 11.0, 17.0, glas)
+		_quader(-0.02, l * 0.52, b * 0.94, 17.0, 19.0, farbe)
+	else:                  # runder und hoeher
+		_quader(0.0, l * 0.96, b, 4.0, 12.0, farbe)
+		_quader(-0.035, l * 0.62, b * 0.92, 12.0, 18.0, glas)
+		_quader(-0.04, l * 0.42, b * 0.82, 18.0, 20.0, farbe)
+	# Scheinwerfer vorne
+	var front: Vector2 = _iso(richtung * (l / 2.0)) + Vector2(0, -8)
+	draw_circle(front, 1.6, Color(1.0, 0.95, 0.6))
+	_auspuff(l)

@@ -119,6 +119,7 @@ func hat_karte() -> bool:
 const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
+var verkehr: Node2D = null
 var _knoten: Dictionary = {}   # id -> Node2D
 var _smoke_scene: PackedScene = null
 
@@ -155,6 +156,9 @@ func _init() -> void:
 	_ebene = Node2D.new()
 	_ebene.y_sort_enabled = true
 	add_child(_ebene)
+	verkehr = load("res://scripts/Verkehr.gd").new()   # Menschen und Autos
+	verkehr.welt = self
+	_ebene.add_child(verkehr)
 	_baue_dunst()
 	if land.is_empty():
 		for l in LANDSCHAFT:
