@@ -213,14 +213,14 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
 	for a in map.prod.auftraege:
 		l.append([a["pid"], ceilf(float(a["rest"]))])
 	for p in map._pending:
 		l.append([p, int(float(map._inv_left.get(p, 0.0)) / 5.0)])
 	for o in map.objs:
 		if o["owner"] == "player":
-			l.append([o["id"], o["type"], o["level"], int(float(o.get("bau_left", 0.0)) / 5.0), map._angebunden(o["id"])])
+			l.append([o["id"], o["type"], o["level"], int(float(o.get("bau_left", 0.0)) / 5.0), ceilf(float(o.get("modern_left", 0.0))), map._angebunden(o["id"])])
 	return hash(l)
 
 func _fuellen() -> void:
@@ -303,6 +303,12 @@ func _baustellen(liste: VBoxContainer) -> void:
 			var d: Array = map.NEW_BUILDINGS[o["bau_t"]]
 			var ganz: float = maxf(0.1, map._bau_tage(float(d[1])))
 			l.append(["🚧 " + String(d[0]), 1.0 - float(o["bau_left"]) / ganz, "noch " + map._tage_text(float(o["bau_left"]))])
+	for o in map.objs:
+		if map._im_umbau(o):
+			l.append(["🔧 %s (%s)" % [map.NEW_BUILDINGS[o["type"]][0] if map.NEW_BUILDINGS.has(o["type"]) else o["name"], "wird Stufe %d" % (int(o["level"]) + 1) if o["modern"] == "stufe" else "wird sauber umgebaut"],
+				1.0 - float(o["modern_left"]) / maxf(0.1, float(o["modern_ganz"])), "noch " + map._tage_text(float(o["modern_left"]))])
+	if map._lab_left > 0.0:
+		l.append(["🔬 " + String(map.LAB_NAMES[map.lab_level + 1]), 1.0 - map._lab_left / maxf(0.1, map._lab_tage(map.lab_level)), "noch " + map._tage_text(map._lab_left)])
 	for p in map._pending:
 		var h: float = map._inv_hours(p)
 		l.append(["💡 " + String(map.PRODUCTS[p][0]), 1.0 - float(map._inv_left.get(p, h)) / h, "noch %d Stunden" % int(ceil(float(map._inv_left.get(p, h))))])

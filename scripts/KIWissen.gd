@@ -303,9 +303,9 @@ func _thema_text(t: String) -> String:
 		"shop":
 			return "Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
 		"modern":
-			return "Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und weniger Dreck."
+			return "Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und weniger Dreck. Die Handwerker brauchen dafür etwas Zeit, das Gebäude läuft solange weiter."
 		"umbau":
-			return "Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis. Danach raucht dort nichts mehr."
+			return "Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis und braucht etwas Zeit. Danach raucht dort nichts mehr."
 		"miete":
 			return "Deine Bude gehört der Stadt, du zahlst %d € Miete im Monat. Kaufst du selbst ein Wohnhaus, zahlen die Bewohner dir Miete. Umgebaut bringt es doppelt so viel." % int(map.MIETE_MONAT)
 		"material":
