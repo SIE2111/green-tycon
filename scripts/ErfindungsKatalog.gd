@@ -17,6 +17,8 @@ const NUTZEN := {
 	"staubfang": ["🧵", "Riesige Stoffschläuche halten auch feinen Staub fest. Passt in jede Fabrik."],
 	"ofenfilter": ["⚡", "Lädt den Staub mit Strom auf, er klebt an Metallplatten. Passt in jede Fabrik."],
 	"kraftfilter": ["🚿", "Wäscht Staub und giftige Gase mit Wasser aus. Passt in jede Fabrik."],
+	"denox": ["🧫", "Ein Katalysator macht aus giftigen Stickoxiden harmlosen Stickstoff und Wasser. Passt in jede Fabrik."],
+	"co2waesche": ["🧪", "Fängt die Hälfte vom CO2 im Rauch ein. Für Kraftwerk und Zementwerk, sie machen am meisten."],
 	"taschenlampe": ["🔦", "Licht aus der Sonne statt aus Wegwerf-Batterien."],
 	"dynamo": ["🚲", "Fahrradlicht ganz ohne Batterie."],
 	"wasserspar": ["🚰", "Mischt Luft ins Wasser und halbiert den Verbrauch."],

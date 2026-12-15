@@ -86,12 +86,12 @@ func co2_spart(o: Dictionary) -> float:
 		return float(map.NEW_BUILDINGS[t][2]) + map.MODERN_CO2 * maxi(0, int(o["level"]) - 1)
 	return 0.0
 
-# Anteil an der Zufriedenheit in Punkten: Freizeit, saubere Luft und Arbeitsplaetze
+# Anteil an der Zufriedenheit in Punkten: Freizeit, Luft, Wasser, Recycling und Arbeitsplaetze
 func freude(o: Dictionary) -> float:
 	var p := 0.0
 	if map.BauKatalogScript.FREUDE.has(o["type"]):
 		p += float(map.BauKatalogScript.FREUDE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * minf(1.0, map.START_POP / maxf(1.0, map.population))
-	p += co2_spart(o) / 700.0 * 55.0
+	p += map.klima.freude(o)
 	p += float(map._arbeitsplaetze(o)) / maxf(1.0, map.population * map.ERWERB_ANTEIL) * 67.5
 	return p
 

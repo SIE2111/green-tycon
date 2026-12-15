@@ -1,0 +1,179 @@
+extends RefCounted
+# Was das Spiel ueber Umwelt, Klima und Nachhaltigkeit lehrt:
+# 1. Werte der Stadt (Luft, Wasser, sauberer Strom, Recycling), 2. echte Klimageschichte je Jahr,
+# 3. Technik-Linien: wie Forschung ueber die Jahrzehnte immer bessere Loesungen gefunden hat.
+# Wichtig: Luftschmutz (Staub, Russ, Gase) und CO2 sind zweierlei. Filter machen die Luft sauber, sparen aber kein CO2.
+# Quellen der Fakten: docs/klimawissen.md
+
+# ---- 1. Werte der Stadt, alle in Prozent, je hoeher, desto besser ----
+const WERTE := {
+	"luft": {"emoji": "🌬️", "name": "Saubere Luft", "kurz": "Luft", "start": 30.0, "text": "Staub, Ruß und giftige Gase machen krank. Filter, saubere Fabriken und weniger Autos helfen."},
+	"wasser": {"emoji": "💧", "name": "Sauberes Wasser", "kurz": "Wasser", "start": 20.0, "text": "Fluss und Grundwasser. Kläranlage, Wassersparen und Äcker ohne Gift helfen."},
+	"strom": {"emoji": "⚡", "name": "Sauberer Strom", "kurz": "Sauberer Strom", "start": 4.0, "text": "Strom ohne Kohle und CO2. Sonne, Wind, Wasser und Speicher helfen."},
+	"recycling": {"emoji": "♻️", "name": "Recycling", "kurz": "Recycling", "start": 10.0, "text": "So viel Müll wird wieder zu Rohstoff. Sammeln, reparieren und wiederverwenden hilft."},
+}
+# Eigene Bauwerke: Punkte je Wert (jede Modernisierung bringt ein Viertel mehr)
+const BAUWERK := {
+	"luft": {"staubfilter": 8, "entschwefelung": 8, "abgaspruef": 4, "fernwaerme": 4, "parkride": 3, "radweg": 3, "sbahn": 5, "carsharing": 2, "bikesharing": 2, "ladepark": 2, "stadtwald": 4, "tinyforest": 2, "gruenlogistik": 2, "oepnv": 5},
+	"wasser": {"klaeranlage": 30, "trinkwasser": 15, "altlasten": 10, "auwald": 10, "biohof": 5, "gruendach": 3, "aquaponik": 6, "moor": 10, "vertfarm": 4, "entsalzung": 8},
+	"strom": {"kleinwasser": 5, "wind": 8, "solardach": 5, "windpark": 15, "biogas": 5, "offshore": 20, "solar": 12, "solarsiedlung": 4, "solarturm": 10, "buergersolar": 8, "smartgrid": 6, "pumpspeicher": 8, "speicher": 6, "repowering": 10, "plusenergiehaus": 3, "agripv": 8, "carport": 3, "riesenwindrad": 20, "hybridkraftwerk": 20, "geothermie": 12, "fusion": 40, "raumsolar": 15, "energieinsel": 6, "hoehenwind": 10},
+	"recycling": {"recycling": 20, "altglas": 8, "kompost": 8, "muelltrennung": 15, "mhkw": 3, "reparaturhaus": 8, "kunststoffwerk": 10, "unverpackt": 5, "batterierecycling": 8, "kreislauf": 20, "nullmuell": 8, "modulhaus": 2},
+}
+# Erfindungen wirken auch ein wenig, sobald es sie gibt
+const ERFINDUNG := {
+	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1},
+	"wasser": {"wasserspar": 3, "abwasserfilter": 5, "wasserrecycler": 6, "algenduenger": 5, "meeresplastik": 5},
+	"strom": {"miniwind": 1, "solarmodul": 2, "heimspeicher": 2, "balkonkraft": 2, "kinetz": 3},
+	"recycling": {"kompostbox": 3, "recyclingpapier": 4, "plastikrecycler": 4, "mehrwegbecher": 3, "sortierkamera": 5, "lithiumrecycling": 3, "plastikenzym": 4, "recyclingroboter": 4},
+}
+# So viel vom Luftschmutz kommt aus den alten Werken (in %). Der Rest: Oefen und Autos.
+const SCHMUTZ := {"kraftwerk": 40.0, "zementwerk": 14.0, "fabrik": 12.0, "giesserei": 12.0, "glashuette": 4.0}
+const SCHMUTZ_REST := 18.0
+const SMOG := 70.0   # so viele Prozent saubere Luft fehlen 1980
+
+# ---- 2. Echte Klimageschichte: Jahr -> [Bild, Titel, Text] ----
+const GESCHICHTE := {
+	1981: ["🌧️", "Saurer Regen", "Schwefel aus Kohlerauch macht den Regen sauer. Bäume werden krank, alle reden vom Waldsterben. Was hilft: den Schwefel aus dem Rauch waschen."],
+	1983: ["📜", "Strenge Regeln für Schornsteine", "In Deutschland müssen große Kraftwerke ab jetzt ihren Rauch besser reinigen. Das wirkt: Von 1990 bis 2024 sinkt der Ausstoß von Schwefeldioxid um 96 %."],
+	1985: ["🕳️", "Das Ozonloch", "Forscher entdecken über der Antarktis ein Loch in der Ozonschicht. Sie schützt uns vor gefährlicher Sonnenstrahlung. Schuld sind FCKW-Gase aus Kühlschränken und Spraydosen."],
+	1987: ["🤝", "Die Welt hält zusammen", "Im Montrealer Protokoll beschließen die Länder, FCKW abzuschaffen. Im selben Jahr erklärt ein UNO-Bericht „nachhaltig“: heute so leben, dass auch die Kinder von morgen gut leben können."],
+	1988: ["🔬", "Der Weltklimarat", "Die UNO gründet den IPCC. Forscher aus aller Welt sammeln dort, was man über den Klimawandel weiß."],
+	1990: ["📘", "Der erste Klimabericht", "Der Weltklimarat warnt: CO2 aus Kohle, Öl und Gas heizt die Erde auf, wenn wir so weitermachen."],
+	1992: ["🌍", "Erdgipfel in Rio", "Sehr viele Länder treffen sich und beschließen einen Vertrag zum Schutz des Klimas."],
+	1997: ["✍️", "Das Kyoto-Protokoll", "Zum ersten Mal versprechen Industrieländer verbindlich, weniger Treibhausgase auszustoßen. In Kraft tritt es erst 2005."],
+	2000: ["☀️", "Vorfahrt für Ökostrom", "Ein neues Gesetz in Deutschland fördert Sonne und Wind. Damals kommen gut 6 % des Stroms aus erneuerbaren Quellen, 2025 sind es 55 %."],
+	2005: ["🏭", "CO2 bekommt einen Preis", "In Europa brauchen Kraftwerke und große Fabriken jetzt für jede Tonne CO2 eine Erlaubnis, mit der man handeln kann. Wer CO2 spart, hat einen Vorteil."],
+	2011: ["🔌", "Die Energiewende", "Nach dem Unglück im Atomkraftwerk Fukushima beschließt Deutschland den Ausstieg aus der Atomkraft. Sonne und Wind sollen schneller wachsen."],
+	2014: ["🧪", "CO2 wird eingefangen", "In Kanada fängt ein großes Kohlekraftwerk einen Teil seines CO2 mit einer Waschlösung ein. Das kostet viel Energie. Besser ist es, CO2 gar nicht erst zu machen."],
+	2015: ["🌡️", "Das Abkommen von Paris", "Fast alle Länder wollen die Erwärmung deutlich unter 2 Grad halten, am besten bei 1,5 Grad."],
+	2019: ["📣", "Schüler für das Klima", "Auf der ganzen Welt gehen Millionen Leute für mehr Klimaschutz auf die Straße, viele davon sind Schüler."],
+	2021: ["⚖️", "Deutschland will klimaneutral werden", "Neues Ziel im Gesetz: Bis 2045 soll das Land nur noch so viel Treibhausgas ausstoßen, wie wieder aufgenommen wird, zum Beispiel von Wäldern und Mooren."],
+	2024: ["🔥", "Das wärmste Jahr", "2024 ist das wärmste Jahr seit Beginn der Messungen. Es ist etwa 1,6 Grad wärmer als vor der Zeit der Fabriken. Jedes Zehntelgrad weniger zählt."],
+	2025: ["🧱", "Zement mit CO2-Fänger", "In Norwegen startet das erste Zementwerk, das im großen Stil CO2 auffängt: rund die Hälfte seines Ausstoßes."],
+	2030: ["🎯", "Europas Zwischenziel", "Bis hierher will die EU ihre Treibhausgase um mindestens 55 % senken, verglichen mit 1990. Ab jetzt erzählt das Spiel eine mögliche Zukunft."],
+	2034: ["⭐", "Fusion: so könnte es werden", "Im Spiel gelingt der Durchbruch. In echt wird daran noch geforscht, und keiner weiß, wann es klappt. Sonne und Wind gibt es schon heute."],
+}
+
+# CO2 in der Luft der Welt, Teilchen je Million (NOAA, Messstation Mauna Loa, Jahresmittel 1980 bis 2025)
+const PPM := [338.76, 340.12, 341.48, 343.15, 344.87, 346.35, 347.61, 349.31, 351.69, 353.20, 354.45, 355.70, 356.54, 357.21, 358.96, 360.97, 362.74, 363.88, 366.84, 368.54, 369.71, 371.32, 373.45, 375.98, 377.70, 379.98, 382.09, 384.02, 385.83, 387.64, 390.10, 391.85, 394.06, 396.74, 398.81, 401.01, 404.41, 406.76, 408.72, 411.65, 414.21, 416.41, 418.53, 421.08, 424.61, 427.35]
+
+# ---- 3. Technik-Linien: [Bild, Name, was man daran lernt, Erfindungen] ----
+const LINIEN := {
+	"sonne": ["☀️", "Sonnenenergie", "Von der Taschenlampe zum Sonnendach: Solarmodule sind in 40 Jahren um etwa 99 % billiger geworden.", ["taschenlampe", "solarwasser", "solarkollektor", "solarmodul", "wechselrichter", "vakuumroehre", "duennschicht", "solarziegel", "balkonkraft", "perowskit", "agritracker", "nanosolar"]],
+	"wind": ["🌬️", "Windkraft", "Längere Flügel, höhere Türme: Ein großes Windrad auf dem Meer leistet heute mehr als 100-mal so viel wie ein übliches um 1985.", ["miniwind", "windpumpe", "windrad", "gearless", "rotorblatt", "turbine5", "windfern", "turbine8", "wetterki"]],
+	"rauch": ["🏭", "Saubere Schornsteine", "Erst fing man Staub, dann Schwefel, dann Stickoxide. CO2 einzufangen ist am schwersten.", ["russfilter", "staubfang", "ofenfilter", "kraftfilter", "rauchfilter", "denox", "partikelfilter", "co2waesche", "co2modul"]],
+	"sparen": ["💡", "Strom sparen", "Strom, den keiner braucht, muss niemand machen. Eine LED braucht über 80 % weniger Strom als eine Glühbirne.", ["sparlampe", "aplusfridge", "led", "steckdose", "energierouter", "smartmeter", "smarthome"]],
+	"heizen": ["🏠", "Warm ohne Kohle", "Erst dämmen, dann sauber heizen. Eine gute Wärmepumpe macht aus 1 Teil Strom etwa 3 bis 4 Teile Wärme.", ["daemmplatte", "waermerueck", "brennwert", "dreifachglas", "niedrigenergiehaus", "waermepumpe", "fussbodenheizung", "hanfdaemm", "aerogel", "thermostat", "plusenergie", "altbauwp"]],
+	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus"]],
+	"speicher": ["🔋", "Strom speichern", "Sonne und Wind liefern nicht immer. Gute Speicher machen sie erst richtig stark.", ["akku", "liion", "batteriezelle", "heimspeicher", "power2gas", "elektrolyseur", "h2tank", "festkoerper", "balkonspeicher", "salzbatterie"]],
+	"kreislauf": ["♻️", "Kreislauf statt Müll", "Erst vermeiden, dann reparieren, dann recyceln. So bleiben Rohstoffe für später.", ["kompostbox", "recyclingpapier", "plastikrecycler", "mehrwegbecher", "sortierkamera", "lithiumrecycling", "plastikenzym", "recyclingroboter", "bioplastik", "meeresplastik"]],
+}
+const VORWISSEN := 10       # je Vorgaenger in derselben Linie forscht Max so viel Prozent schneller
+const VORWISSEN_MAX := 3
+
+var map   # BuildingMap
+
+func _init(karte = null) -> void:
+	map = karte
+
+# ---- Werte berechnen ----
+# 1 = Smog wie 1980, 0 = keiner. Ueber 1: noch schlimmer.
+func _schmutz() -> float:
+	var s: float = SCHMUTZ_REST * (clampf(float(map.dash.current_co2) / 500.0, 0.0, 1.5) if map.dash != null else 1.0)
+	for w in SCHMUTZ:
+		if float(map._find(w).get("emission", 0.0)) > 0.0:
+			s += float(SCHMUTZ[w]) * (1.0 - map.filt.reinigung(w))
+	return s / 100.0
+
+func _punkte(k: String) -> float:
+	var p := 0.0
+	for o in map.objs:
+		if o["owner"] == "player" and BAUWERK[k].has(o["type"]):
+			p += float(BAUWERK[k][o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
+	# Eine groessere Stadt braucht mehr davon
+	p *= sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
+	for e in ERFINDUNG[k]:
+		if e in map.researched:
+			p += float(ERFINDUNG[k][e])
+	return p
+
+# Was ein Gebaeude ueber Luft, Wasser und Recycling zur Zufriedenheit beitraegt (Gewichte wie in BuildingMap._zufrieden)
+func freude(o: Dictionary) -> float:
+	var p := 0.0
+	if SCHMUTZ.has(o["id"]):
+		p = float(SCHMUTZ[o["id"]]) / 100.0 * SMOG * 0.4
+		return p if float(o["emission"]) <= 0.0 else -p * (1.0 - map.filt.reinigung(o["id"]))
+	var g := {"luft": 0.4, "wasser": 0.1, "recycling": 0.05}
+	for k in g:
+		p += float(BAUWERK[k].get(o["type"], 0.0)) * g[k]
+	return p * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
+
+func _luft_roh() -> float:
+	return 100.0 - SMOG * _schmutz() + _punkte("luft")
+
+func wert(k: String) -> float:
+	return clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k), 0.0, 100.0)
+
+# Fuer Karte, Dunst und Rauch: 0 = klar, 1 = Smog wie 1980
+func smog() -> float:
+	return clampf((100.0 - _luft_roh()) / SMOG, 0.0, 1.4)
+
+# "Luft +8 %, Wasser +3 %" fuer Gebaeude (BAUWERK) und Erfindungen (ERFINDUNG)
+func wirkung_text(id: String, tabelle: Dictionary) -> String:
+	var l: Array = []
+	for k in tabelle:
+		if tabelle[k].has(id):
+			l.append("%s %s +%d %%" % [WERTE[k]["emoji"], WERTE[k]["kurz"], int(tabelle[k][id])])
+	return ", ".join(l)
+
+# ---- Klimageschichte ----
+func ereignis(jahr: int) -> Array:
+	return GESCHICHTE.get(jahr, [])
+
+func welt_text(jahr: int) -> Array:
+	var n: int = maxi(0, jahr - 1980)
+	if n < PPM.size():
+		return ["%d ppm" % int(round(PPM[n])), "Echte Messung: So viele von 1 Million Luftteilchen sind CO2. 1980 waren es 339. Das betrifft die ganze Erde."]
+	return ["%d ppm (2025)" % int(round(PPM[-1])), "Der letzte echte Messwert. 1980 waren es 339. Wie es weitergeht, entscheiden wir alle."]
+
+# ---- Technik-Linien ----
+func linie_ids(k: String) -> Array:
+	var l: Array = LINIEN[k][3].duplicate()
+	l.sort_custom(func(a, b): return int(map.PRODUCT_YEAR[a]) < int(map.PRODUCT_YEAR[b]))
+	return l
+
+func linie_von(pid: String) -> String:
+	for k in LINIEN:
+		if pid in LINIEN[k][3]:
+			return k
+	return ""
+
+func _vorgaenger(pid: String) -> int:
+	var k := linie_von(pid)
+	if k == "":
+		return 0
+	return mini(VORWISSEN_MAX, LINIEN[k][3].filter(func(p): return p != pid and p in map.researched and int(map.PRODUCT_YEAR[p]) <= int(map.PRODUCT_YEAR[pid])).size())
+
+# Faktor fuer die Forschungszeit
+func vorwissen(pid: String) -> float:
+	return 1.0 - VORWISSEN * _vorgaenger(pid) / 100.0
+
+# Zeile auf der Erfinden-Karte
+func linie_text(pid: String) -> String:
+	var k := linie_von(pid)
+	if k == "":
+		return ""
+	var l := linie_ids(k)
+	var n := _vorgaenger(pid)
+	return "%s %s: Schritt %d von %d%s" % [LINIEN[k][0], LINIEN[k][1], l.find(pid) + 1, l.size(), ". Vorwissen: %d %% schneller" % (n * VORWISSEN) if n > 0 else ""]
+
+# Alles bis heute, vom naechsten Schritt nur das Jahr
+func linie_verlauf(k: String) -> String:
+	var t: Array = []
+	for p in linie_ids(k):
+		var j: int = int(map.PRODUCT_YEAR[p])
+		if j > map._year():
+			t.append("🔒 ab %d" % j)
+			break
+		t.append("%s %s (%d)" % ["✔" if p in map.researched else "💡", map.PRODUCTS[p][0], j])
+	return "  →  ".join(t)

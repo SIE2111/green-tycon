@@ -12,7 +12,12 @@ const THEMEN := {
 	"naechstes": ["was soll ich", "was muss ich", "was jetzt", "als naechstes", "was tun", "was mache ich", "auftrag", "aufgabe", "hilfe", "hilf mir", "weiss nicht weiter", "wie geht es weiter", "wie gehts weiter", "wie fange ich an", "tipp"],
 	"geld": ["geld", "verdien", "reich", "einnahm", "pleite", "gewinn", "euro", "kapital", "einkommen"],
 	"verlust": ["verlust", "minus", "ausgaben", "lebenshaltung", "weniger geld"],
-	"co2": ["co2", "klimagas", "treibhaus", "klima", "ausstoss", "emission"],
+	"co2": ["co2", "klimagas", "ausstoss", "emission"],
+	"klima": ["klima", "klimawandel", "treibhaus", "erderwaermung", "erwaermung"],
+	"nachhaltig": ["nachhaltig"],
+	"ozon": ["ozon", "fckw"],
+	"regen": ["saurer regen", "saure regen", "sauren regen", "waldsterben", "schwefel"],
+	"werte": ["werte", "sauberes wasser", "sauberer strom", "sauberen strom"],
 	"smog": ["smog", "luft", "dreck", "rauch", "grau", "schmutz", "verschmutz"],
 	"zufrieden": ["zufrieden", "gluecklich", "unzufrieden", "freizeit", "spass", "stimmung"],
 	"einwohner": ["einwohner", "leute", "bewohner", "menschen", "zuzug", "wegzug", "ziehen weg", "bevoelkerung"],
@@ -267,11 +272,21 @@ func _thema_text(t: String) -> String:
 		"verlust":
 			return "Im Monat bleiben dir %s. Öffne „Übersicht“: Dort siehst du alle Einnahmen und Ausgaben. Neue Erfindungen und eigene Betriebe bringen Plus." % _eur(_monat())
 		"co2":
-			return "CO2 ist das Gas, das die Erde aufheizt. Smogville macht gerade %d t, der Plan für dieses Jahr sind %d t. Am meisten hilft es, alte Werke zu kaufen und umzubauen. Auch saubere Neubauten senken den Wert." % [co2, ziel]
+			return "CO2 ist das Gas, das die Erde aufheizt. Man sieht und riecht es nicht, und Staubfilter halten es nicht auf. Smogville macht gerade %d t, der Plan für dieses Jahr sind %d t. Am meisten hilft es, alte Werke zu kaufen und umzubauen. Auch saubere Neubauten senken den Wert." % [co2, ziel]
 		"smog":
-			return "Der Dreck kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter erfinden, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!"
+			return "Die Luft ist zu %d %% sauber. " % int(map.klima.wert("luft")) + "Der Dreck (Staub, Ruß, giftige Gase) kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter einbauen, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!"
+		"klima":
+			return "Beim Verbrennen von Kohle, Öl und Gas entsteht CO2. Es liegt wie eine Decke um die Erde und hält die Wärme fest. So gibt es mehr Hitze, Dürre und Starkregen. Was hilft: weniger verbrauchen, Strom aus Sonne und Wind, Wälder und Moore schützen. Schau unten auf „Klima“!"
+		"nachhaltig":
+			return "Nachhaltig heißt: heute so leben, dass auch die Kinder von morgen gut leben können. Also nur so viel nehmen, wie nachwächst, und Dinge lange nutzen, reparieren und recyceln."
+		"ozon":
+			return "Die Ozonschicht schützt uns vor gefährlicher Sonnenstrahlung. FCKW-Gase haben sie beschädigt. 1987 hat die Welt beschlossen, sie abzuschaffen, und es klappt: Die Schicht erholt sich. Gemeinsamer Umweltschutz wirkt!"
+		"regen":
+			return "Im Rauch von Kohle steckt Schwefel. Mit Wasser in den Wolken wird daraus saurer Regen, der Bäume und Seen krank macht. Nasswäscher und Entschwefelung holen ihn aus dem Rauch."
+		"werte":
+			return "Smogville hat gerade: %s. Je höher, desto besser. Unten auf „Klima“ siehst du, was hilft." % ", ".join(map.klima.WERTE.keys().map(func(k): return "%s %d %%" % [map.klima.WERTE[k]["name"], int(map.klima.wert(k))]))
 		"zufrieden":
-			return "Die Leute sind zu %d %% zufrieden. Sie wollen saubere Luft, Arbeit und Freizeit. Bau zum Beispiel: %s." % [int(map._zufrieden()), _namen(_moeglich(Bau.FREUDE.keys(), map.BUILD_YEAR, []))]
+			return "Die Leute sind zu %d %% zufrieden. Sie wollen saubere Luft, sauberes Wasser, Arbeit und Freizeit. Bau zum Beispiel: %s." % [int(map._zufrieden()), _namen(_moeglich(Bau.FREUDE.keys(), map.BUILD_YEAR, []))]
 		"einwohner":
 			return "In Smogville wohnen %s Leute. Sind sie zufrieden, ziehen neue zu, sonst ziehen sie weg. Neue Wohnhäuser schaffen Platz und bringen Miete." % map.projekte.punkte(map.population)
 		"arbeit":
@@ -288,7 +303,7 @@ func _thema_text(t: String) -> String:
 		"weg":
 			return "Jedes Gebäude braucht einen Weg zur Stadt. Bis 4 Kacheln baut er sich von selbst. Ist es weiter weg, siehst du ein Warnzeichen: Öffne „Einstellungen“, dann „Stadt planen“, und male eine Straße."
 		"filter":
-			return "Es gibt vier Filter, und jeder passt in jede Fabrik: Der Zyklonfilter holt groben Staub heraus, der Gewebefilter auch feinen, der Elektrofilter fängt Staub mit Strom, der Nasswäscher wäscht sogar giftige Gase aus. Erfinde sie zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Zyklonfilter zum Beispiel %s. Danach bietest du sie den Werken an: Gießerei, Zementwerk, Glashütte oder Kohlekraftwerk. Ins Kraftwerk passen 4 Stück, in die anderen je 2. Sind alle Plätze voll, tauschst du schwache Filter gegen bessere." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
+			return "Filter holen Staub und giftige Gase aus dem Rauch, aber kein CO2. Jeder passt in jede Fabrik: Der Zyklonfilter holt groben Staub heraus, der Gewebefilter auch feinen, der Elektrofilter fängt Staub mit Strom, der Nasswäscher wäscht auch giftige Gase aus, der Katalysator (ab 1988) zerlegt Stickoxide. Erst der CO2-Wäscher (ab 2014) fängt CO2 ein. Erfinde sie zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Zyklonfilter zum Beispiel %s. Danach bietest du sie den Werken an: Gießerei, Zementwerk, Glashütte oder Kohlekraftwerk. Ins Kraftwerk passen 4 Stück, in die anderen je 2. Sind alle Plätze voll, tauschst du schwache Filter gegen bessere." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
 		"planen":
 			return "Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“."
 		"erfinden":

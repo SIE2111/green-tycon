@@ -2,22 +2,27 @@ extends RefCounted
 # Max' Filter: erfinden, bauen (selbst in der Lagerhalle oder fremd in der Gewerbehalle) und an die Fabriken verkaufen.
 # Brachvogel will keine Filter. Er und sein Freund, Buergermeister Lindner, machen Max das Leben schwer.
 
-# Vier Bauarten, jede passt in jedes Werk (so ist es auch in echt: oft arbeiten mehrere hintereinander).
-# Die Kuerzel stammen aus alten Spielstaenden. wirkung: Anteil von "tonnen" des Werks, material: Baukosten in der Halle
+# Jede Bauart passt in jedes Werk (so ist es auch in echt: oft arbeiten mehrere hintereinander).
+# Die Kuerzel stammen aus alten Spielstaenden. wirkung: so viel Schmutz haelt er auf seinem Platz zurueck.
+# Diese Filter halten Staub, Russ und giftige Gase zurueck, aber KEIN CO2. Das kann nur der CO2-Waescher (co2: Anteil
+# vom Ausstoss). Er bekommt einen eigenen Platz und braucht vorher gereinigten Rauch.
 const FILTER := {
-	"russfilter": {"wirkung": 0.4, "material": 600.0, "tage": 20.0},    # Zyklonfilter
-	"staubfang": {"wirkung": 0.6, "material": 900.0, "tage": 30.0},     # Gewebefilter
-	"ofenfilter": {"wirkung": 0.8, "material": 1600.0, "tage": 40.0},   # Elektrofilter
-	"kraftfilter": {"wirkung": 1.0, "material": 2500.0, "tage": 45.0},  # Nasswaescher
+	"russfilter": {"wirkung": 0.3, "material": 600.0, "tage": 20.0},    # Zyklonfilter
+	"staubfang": {"wirkung": 0.5, "material": 900.0, "tage": 30.0},     # Gewebefilter
+	"ofenfilter": {"wirkung": 0.65, "material": 1600.0, "tage": 40.0},   # Elektrofilter
+	"kraftfilter": {"wirkung": 0.8, "material": 2500.0, "tage": 45.0},  # Nasswaescher
+	"denox": {"wirkung": 1.0, "material": 4000.0, "tage": 50.0},        # Stickoxid-Katalysator
+	"co2waesche": {"wirkung": 0.0, "co2": 0.5, "nur": ["kraftwerk", "zementwerk"], "material": 40000.0, "tage": 180.0},
 }
-# plaetze: so viele Filter passen hinein, tonnen: so viel CO2 spart der beste Filter auf einem Platz
+# plaetze: so viele Filter passen hinein
 const WERKE := {
-	"giesserei": {"plaetze": 2, "tonnen": 15.0},
-	"zementwerk": {"plaetze": 2, "tonnen": 12.0},
-	"glashuette": {"plaetze": 2, "tonnen": 4.0},
-	"kraftwerk": {"plaetze": 4, "tonnen": 25.0},
+	"giesserei": {"plaetze": 2},
+	"zementwerk": {"plaetze": 2},
+	"glashuette": {"plaetze": 2},
+	"kraftwerk": {"plaetze": 4},
 }
 const ALT_WERK := {"russfilter": "giesserei", "staubfang": "zementwerk", "ofenfilter": "glashuette", "kraftfilter": "kraftwerk"}
+const REST := 0.95    # ganz ohne Schmutz geht es nie: 5 % kommen immer durch
 const TAUSCH := 0.5   # wird ein schwaecherer Filter ersetzt, zahlt das Werk nur die Haelfte
 const SCHIMPFEN := [
 	"Filter?! Du Grünschnabel! Mein Rauch ist der Geruch von Geld. Raus aus meinem Büro!",
@@ -80,17 +85,36 @@ func drin(werk: String) -> Array:
 func _wirkung(id: String) -> float:
 	return float(FILTER[id]["wirkung"])
 
-func _spart(werk: String, id: String) -> float:
-	return roundf(float(WERKE[werk]["tonnen"]) * _wirkung(id))
+func _ist_co2(id: String) -> bool:
+	return FILTER[id].has("co2")
+
+func _rauchfilter(werk: String) -> Array:
+	return drin(werk).filter(func(f): return not _ist_co2(f))
 
 func _frei(werk: String) -> int:
-	return int(WERKE[werk]["plaetze"]) - drin(werk).size()
+	return int(WERKE[werk]["plaetze"]) - _rauchfilter(werk).size()
+
+# Anteil des Schmutzes, der in den Filtern haengen bleibt (0..0.95)
+func reinigung(werk: String) -> float:
+	if not WERKE.has(werk):
+		return 0.0
+	var s := 0.0
+	for f in drin(werk):
+		s += _wirkung(f)
+	return REST * s / float(WERKE[werk]["plaetze"])
+
+# So viel Prozent sauberer wird die Luft in der Stadt
+func _luft_plus(werk: String, id: String, alt: String) -> float:
+	var mehr: float = _wirkung(id) - (_wirkung(alt) if alt != "" else 0.0)
+	return mehr * REST / float(WERKE[werk]["plaetze"]) * float(map.klima.SCHMUTZ[werk]) / 100.0 * map.klima.SMOG
 
 # So viele Filter dieser Art kann das Werk brauchen: freie Plaetze und solche mit einem schwaecheren Filter
 func platz(werk: String, id: String) -> int:
 	if float(map._find(werk)["emission"]) <= 0.0:
 		return 0
-	return _frei(werk) + drin(werk).filter(func(f): return _wirkung(f) < _wirkung(id)).size()
+	if _ist_co2(id):
+		return 1 if werk in FILTER[id]["nur"] and not (id in drin(werk)) and not _rauchfilter(werk).is_empty() else 0
+	return _frei(werk) + _rauchfilter(werk).filter(func(f): return _wirkung(f) < _wirkung(id)).size()
 
 func anzahl(id: String) -> int:
 	var n := 0
@@ -184,7 +208,7 @@ func fremd_bauen(id: String) -> String:
 func verkauf_liste(werk: String) -> Array:
 	var l: Array = []
 	var namen: String = ", ".join(drin(werk).map(_name))
-	l.append(["info", "Filter eingebaut: %d von %d%s" % [drin(werk).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
+	l.append(["info", "Filter eingebaut: %d von %d%s" % [_rauchfilter(werk).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
 	if float(map._find(werk)["emission"]) <= 0.0:
 		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
 		return l
@@ -196,20 +220,29 @@ func verkauf_liste(werk: String) -> Array:
 		elif int(map.prod.lager.get(id, 0)) <= 0:
 			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle oder Gewerbehalle)" % _name(id), false])
 		else:
-			var alt: String = _schwaechster(werk) if _frei(werk) <= 0 else ""
-			l.append([id, "🧯 %s einbauen%s · CO2 -%d t · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", int(_gewinn_co2(werk, id, alt)), int(_preis(id, alt))], true])
+			var alt: String = _ersetzt(werk, id)
+			l.append([id, "🧯 %s einbauen%s · %s · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", _nutzen(werk, id, alt), int(_preis(id, alt))], true])
 	return l
 
+func _nutzen(werk: String, id: String, alt: String) -> String:
+	if _ist_co2(id):
+		return "CO2 -%d t" % int(_weniger_co2(werk, id))
+	return "Luft +%s %%" % String.num(_luft_plus(werk, id, alt), 1).replace(".", ",")
+
+# Sind alle Plaetze voll, wird der schwaechste Filter getauscht
+func _ersetzt(werk: String, id: String) -> String:
+	return _schwaechster(werk) if _frei(werk) <= 0 and not _ist_co2(id) else ""
+
 func _schwaechster(werk: String) -> String:
-	var l: Array = drin(werk).duplicate()
+	var l: Array = _rauchfilter(werk)
 	l.sort_custom(func(a, b): return _wirkung(a) < _wirkung(b))
 	return l[0]
 
 func _preis(id: String, alt: String) -> float:
 	return roundf(float(map.PRODUCTS[id][1]) * (TAUSCH if alt != "" else 1.0))
 
-func _gewinn_co2(werk: String, id: String, alt: String) -> float:
-	return minf(float(map._find(werk)["emission"]), _spart(werk, id) - (_spart(werk, alt) if alt != "" else 0.0))
+func _weniger_co2(werk: String, id: String) -> float:
+	return roundf(float(map._find(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))
 
 func verkaufen(werk: String, id: String) -> String:
 	if not FILTER.has(id) or platz(werk, id) <= 0 or int(map.prod.lager.get(id, 0)) <= 0:
@@ -217,8 +250,9 @@ func verkaufen(werk: String, id: String) -> String:
 	map.prod.lager[id] = int(map.prod.lager[id]) - 1
 	if int(map.prod.lager[id]) <= 0:
 		map.prod.lager.erase(id)
-	var alt: String = _schwaechster(werk) if _frei(werk) <= 0 else ""
-	var weniger: float = _gewinn_co2(werk, id, alt)
+	var alt: String = _ersetzt(werk, id)
+	var nutzen: String = _nutzen(werk, id, alt)
+	var weniger: float = _weniger_co2(werk, id)
 	var geld: float = _preis(id, alt)
 	var erster: bool = drin(werk).is_empty()
 	var l: Array = drin(werk)
@@ -234,7 +268,7 @@ func verkaufen(werk: String, id: String) -> String:
 	if erster:   # beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
 		_aergern()
 	map._rebuild_hand(true)
-	return "Abgemacht! Der %s wird eingebaut%s. Das spart %d Tonnen CO2, und du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", int(weniger), int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
+	return "Abgemacht! Der %s wird eingebaut%s. Das bringt: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
 
 # ---- Brachvogel ----
 func anbieten_brachvogel() -> String:

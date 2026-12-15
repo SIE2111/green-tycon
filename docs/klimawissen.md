@@ -1,0 +1,39 @@
+# Klimawissen im Spiel
+
+Leitlinie: Das Spiel lehrt Umwelt, Klima und Nachhaltigkeit. Was als echt erzählt wird, muss stimmen.
+Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.gd`.
+
+## Was die Kinder lernen
+
+1. **Luftschmutz und CO2 sind zweierlei.** Filter holen Staub, Ruß und Gase aus dem Rauch, aber kein CO2.
+2. **Fünf Werte hängen zusammen:** CO2, Luft, Wasser, sauberer Strom, Recycling. Luft, Wasser und Recycling machen die Leute zufriedener.
+3. **Forschung baut aufeinander auf:** acht Technik-Linien. Je erfundenem Schritt davor forscht Max 10 % schneller (höchstens 30 %).
+4. **Echte Klimageschichte:** K.I. meldet sich im passenden Jahr, alles steht im Fenster „Klima“ zum Nachlesen.
+
+## Vereinfacht oder fürs Spiel festgelegt
+
+- Prozentwerte der Stadt, Wirkung und Preise der Filter und Gebäude, Jahre mancher Erfindungen.
+- CO2 der Stadt in Tonnen ist eine Spielzahl, keine echte Bilanz.
+- Der CO2-Wäscher fängt die Hälfte des CO2 und kostet im Spiel keine Energie (in echt viel).
+- Fusion 2034 ist erfunden, der Text im Spiel sagt das.
+
+## Quellen
+
+| Fakt | Quelle |
+|---|---|
+| CO2 in der Luft 1980 bis 2025 (ppm) | NOAA, https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.txt |
+| Schwefeldioxid in Deutschland 1990 bis 2024: minus 96 % | https://www.umweltbundesamt.de/daten/luft/luftschadstoff-emissionen-in-deutschland/schwefeldioxid-emissionen |
+| Regeln für Großfeuerungsanlagen (1983) | https://www.umweltbundesamt.de/daten/luft/emissionsminderung-bei-grossfeuerungsanlagen |
+| Montrealer Protokoll, Erholung der Ozonschicht | https://wmo.int/media/press-release/wmo-bulletin-shows-recovery-of-ozone-layer-driven-science |
+| Nachhaltigkeit (Brundtland 1987), IPCC 1988, erster Bericht 1990 | https://www.bpb.de/shop/zeitschriften/izpb/umweltpolitik-287/8983/leitbild-der-nachhaltigen-entwicklung/ |
+| Rio 1992, Kyoto 1997 (in Kraft 2005), Paris 2015 | https://www.bundesregierung.de/breg-de/themen/klimaschutz/klimakonferenzen-rueckblick-1965144 |
+| Erneuerbarer Strom: 6,3 % (2000), 55,1 % (2025) | https://www.umweltbundesamt.de/indikator-anteil-erneuerbare-am |
+| Solarmodule in 40 Jahren 99 % billiger | https://news.mit.edu/2018/explaining-dropping-solar-cost-1120 |
+| 2024 wärmstes Jahr, etwa 1,6 Grad | https://germany.representation.ec.europa.eu/news/copernicus-bericht-2024-war-das-warmste-jahr-seit-beginn-der-aufzeichnungen-2025-01-10_de |
+| Klimaneutral bis 2045 | https://www.bundesregierung.de/breg-de/aktuelles/klimaschutzgesetz-2021-1913672 |
+| EU: minus 55 % bis 2030 | https://www.bundesregierung.de/breg-de/mehr-klimaschutz-in-der-eu-1790042 |
+| Zementwerk Brevik (CO2-Fänger) | https://www.cleanthinking.de/brevik-ccs-zement-co2-abscheidung/ |
+| Filterarten | https://chemanager-online.com/news/heissgasentstaubung-und-nox-reduzierung-der-zementindustrie |
+
+Allgemeinwissen, bei Gelegenheit noch mit einer Quelle belegen: Entdeckung des Ozonlochs 1985, EU-Emissionshandel 2005,
+Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleiche zu Windrad, LED und Wärmepumpe.

@@ -16,11 +16,13 @@ const HandelScript = preload("res://scripts/Handel.gd")
 var handel = HandelScript.new(self)   # Import-Export-Firma
 var mat = MaterialScript.new(self)   # Material fuer die Fabriken
 const FilterScript = preload("res://scripts/Filter.gd")
+const KlimaScript = preload("res://scripts/Klima.gd")
 const BauKatalogScript := preload("res://scripts/BauKatalog.gd")
 const KatalogScript := preload("res://scripts/ErfindungsKatalog.gd")
 const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
 var projekte = preload("res://scripts/Projekte.gd").new(self)   # Uebersicht aller Projekte
+var klima = KlimaScript.new(self)      # Luft, Wasser, Strom, Recycling, Klimageschichte, Technik-Linien
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const BETRIEBE := ["lagerhalle", "montagewerk", "handelsfirma"]   # eigene Betriebe, keine Umwelt-Anlagen
 const MAX_LEVEL := 4
@@ -91,6 +93,8 @@ const PRODUCTS := {
 	"staubfang": ["Gewebefilter", 3000.0, 100.0],
 	"ofenfilter": ["Elektrofilter", 4500.0, 100.0],
 	"kraftfilter": ["Nasswäscher", 6000.0, 100.0],
+	"denox": ["Stickoxid-Katalysator", 9000.0, 4000.0],
+	"co2waesche": ["CO2-Wäscher", 90000.0, 60000.0],
 	"abwasserfilter": ["Abwasser-Filter", 210.0, 5000.0],
 	"solarrechner": ["Solar-Taschenrechner", 70.0, 900.0],
 	"solarkollektor": ["Solarkollektoren", 180.0, 3500.0],
@@ -373,7 +377,7 @@ const TYPE_NAMES := {
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
 const BUILD_YEAR := {"handelsfirma": 1990, "recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1985, "staubfilter": 1986, "klaeranlage": 1986, "fernwaerme": 1987, "parkride": 1987, "radweg": 1988, "solarthermie": 1988, "kleinwasser": 1989, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1990, "lagerhalle": 1980, "montagewerk": 1980, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 1998, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1983, "reihenhaus": 1984, "fahrradfabrik": 1985, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 1996, "windpark": 1997, "gewerbepark": 1998, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1982, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 1999, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1983, "kino": 1984, "freibad": 1986, "sportplatz": 1988, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 1997, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
 const BUILD_EMOJI := {"handelsfirma": "🚢", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
-const PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
+const PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "denox": 1988, "co2waesche": 2014, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
 	"recycling": ["Recyclinghof", 15000.0, 5.0],
@@ -553,6 +557,8 @@ const REQ := {
 	"staubfang": [["umwelt"], ["werkbank"]],
 	"ofenfilter": [["umwelt", "elektro"], ["werkbank", "messgeraet"]],
 	"kraftfilter": [["umwelt", "chemie"], ["werkbank", "chemiesatz"]],
+	"denox": [["umwelt", "chemie"], ["chemiesatz", "messgeraet"]],
+	"co2waesche": [["umwelt", "chemie"], ["chemiesatz", "vakuum"]],
 	"recyclingpapier": [["umwelt"], ["werkbank"]],
 	"katalysator": [["chemie"], ["chemiesatz", "messgeraet"]],
 	"taschenlampe": [["elektro"], ["loetkolben"]],
@@ -1142,6 +1148,7 @@ const CATEGORIES := [
 	["bauen", "🏗️ Bauen & Kaufen"],
 	["erfinden", "💡 Erfinden"],
 	["labor", "🔬 Labor"],
+	["d_co2", "🌍 Klima"],
 	["shop", "🛒 Shop"],
 	["preise", "🏆 Preise"],
 ]
@@ -2172,6 +2179,7 @@ func _ki_kontext() -> Dictionary:
 		"kapital": int(dash.player_capital) if dash != null else 0, "einwohner": int(population),
 		"labor_stufe": lab_level, "werkzeug": tools, "skills": skills, "erfindungen_fertig": researched,
 		"freie_stunden": int(_free_hours()),
+		"luft_prozent": int(klima.wert("luft")), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
 		"auftrag": {"nr": _quest_i + 1, "von": QUESTS.size(), "text": String(q["text"])},
 		"auftrag_fehlt": fehlt, "ort": "stadt",
 	}
@@ -3497,15 +3505,12 @@ func _freizeit() -> float:
 			sum += float(BauKatalogScript.FREUDE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
 	return minf(FREUDE_MAX, sum * minf(1.0, START_POP / maxf(1.0, population)))
 
-# Zufriedenheit 0..100: saubere Luft (55 %) und genug Arbeit (45 %), dazu die Freizeit-Gebaeude
+# Zufriedenheit 0..100: Luft (40 %), Wasser (10 %), Recycling (5 %) und genug Arbeit (45 %), dazu die Freizeit-Gebaeude
 func _zufrieden() -> float:
-	var luft: float = 1.0
-	if dash != null:
-		luft = 1.0 - clampf(float(dash.current_co2) / 700.0, 0.0, 1.0)
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return minf(100.0, 100.0 * (0.55 * luft + 0.45 * arbeit) + _freizeit())
+	return minf(100.0, 0.4 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.05 * klima.wert("recycling") + 45.0 * arbeit + _freizeit())
 
 # Jedes Jahr: Zufriedene Leute ziehen zu, Unzufriedene ziehen weg
 func _update_population() -> int:
@@ -3643,7 +3648,7 @@ func _inv_hours(pid: String) -> int:
 	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
-	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe / 5.0)) * 5)
+	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * klima.vorwissen(pid) / 5.0)) * 5)
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
@@ -3672,7 +3677,7 @@ func _free_hours() -> float:
 
 # Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
 # Jeden Monat: Lohn rein, Miete und Essen raus. Reicht das Geld nicht, bleibt es bei 0 (Max schiebt Extra-Schichten).
-# Bis Mitte der 90er waechst die Industrie: ohne Filter und Umbau steigt das CO2 jeden Monat
+# Bis Mitte der 90er waechst die Industrie: ohne Umbau steigt das CO2 jeden Monat
 const CO2_WACHSTUM_BIS := 1995
 
 func _co2_wachstum() -> void:
@@ -3684,11 +3689,11 @@ func _co2_wachstum() -> void:
 			industrie += float(o["emission"])
 	dash.current_co2 += industrie / 50.0 / 12.0   # etwa 9 t im Jahr zu Beginn
 
-# Dunstschleier ueber der ganzen Stadt: je mehr CO2, desto dichter
+# Dunstschleier ueber der ganzen Stadt: je schmutziger die Luft, desto dichter
 func _dunstschleier() -> void:
 	if _haze == null or dash == null or _welt == null:
 		return
-	_haze.color.a = clampf((float(dash.current_co2) - 350.0) / 300.0 * 0.2, 0.0, 0.24) if _welt.dunst_an else 0.0
+	_haze.color.a = clampf((klima.smog() - 0.7) / 0.6 * 0.2, 0.0, 0.24) if _welt.dunst_an else 0.0
 
 func _leben_monat() -> float:
 	return maxf(200.0, LEBEN_MONAT - laden_art.ersparnis_monat())
@@ -3886,7 +3891,11 @@ func _next_year() -> void:
 	_days_done = 0.0
 	TimelineManager.advance_time(1)
 	if _ki != null:
-		_ki.sage("jahr_neu", {"jahr": _year()})
+		var kg: Array = klima.ereignis(_year())
+		if kg.is_empty():
+			_ki.sage("jahr_neu", {"jahr": _year()})
+		else:
+			_ki.zeige("%s %d: %s\n%s\nZum Nachlesen: unten auf „Klima“." % [kg[0], _year(), kg[1], kg[2]])
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
 	var pop_change: int = _update_population()
@@ -4108,8 +4117,8 @@ func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
 # Obere Zeile der Leiste: nur Kennzahlen, keine Knoepfe. [Schluessel, Ueberschrift, Antippen zeigt]
 const KENNZAHLEN := [
 	["geld", "Geld", "inventar"], ["monat", "im Monat", "inventar"], ["co2", "CO2", "co2"], ["jahr", "Jahr", ""],
-	["einwohner", "Einwohner", "leute"], ["arbeit", "arbeiten", "leute"], ["ohne", "ohne Arbeit", "leute"],
-	["kinder", "Kinder", "leute"], ["rentner", "Rentner, Studenten", "leute"], ["zufrieden", "zufrieden", "leute"], ["zuzug", "Zuzug, Wegzug", "leute"],
+	["luft", "Luft", "co2"], ["wasser", "Wasser", "co2"], ["strom", "Sauberer Strom", "co2"], ["recycling", "Recycling", "co2"],
+	["einwohner", "Einwohner", "leute"], ["ohne", "ohne Arbeit", "leute"], ["zufrieden", "zufrieden", "leute"],
 ]
 var _kennzahl: Dictionary = {}   # Schluessel -> Label mit dem Wert
 
@@ -4262,6 +4271,12 @@ func _set_cat(cid: String) -> void:
 	var laden_offen: bool = _shop_panel != null
 	if laden_offen:
 		_toggle_shop()
+	if cid == "d_co2":
+		var klima_offen: bool = _sel_open and _cat == cid
+		_close_sel()
+		if not klima_offen:
+			_open_detail("co2")
+		return
 	if cid == "shop":   # oeffnet gleich den Laden
 		_close_sel()
 		if not laden_offen:
@@ -4336,7 +4351,7 @@ func _inv_status(pid: String) -> Array:
 	if FABRIK_NO.has(pid):
 		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, ca. %d EUR." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
 	if filt.FILTER.has(pid):
-		return ["erfunden", "Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an eine Fabrik verkaufen, er passt in jede."]
+		return ["erfunden", "Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an eine Fabrik verkaufen."]
 	if pid in SMALL_ORDER:
 		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, ca. %d EUR.\nTipp: Der Fabrik-Chef zahlt mehr (Provision oder Verkauf)." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
 	return ["erfunden", "Im Spiel freigeschaltet."]
@@ -4368,13 +4383,12 @@ func _update_info_bar() -> void:
 	_setze_kennzahl("jahr", str(_year()), gold)
 	var l: Dictionary = _leute()
 	_setze_kennzahl("einwohner", projekte.punkte(population))
-	_setze_kennzahl("arbeit", projekte.punkte(float(l["arbeit"])))
+	for k in klima.WERTE:
+		var w: float = klima.wert(k)
+		_setze_kennzahl(k, "%d %%" % int(w), gut if w >= 50.0 else schlecht)
 	_setze_kennzahl("ohne", projekte.punkte(float(l["ohne"])))
-	_setze_kennzahl("kinder", projekte.punkte(float(l["kinder"])))
-	_setze_kennzahl("rentner", projekte.punkte(float(l["rentner"])))
 	var z: float = _zufrieden()
 	_setze_kennzahl("zufrieden", "%s %d %%" % ["😀" if z >= 70.0 else ("🙂" if z >= 50.0 else ("😐" if z >= 35.0 else "😠")), int(z)], gut if z >= 50.0 else schlecht)
-	_setze_kennzahl("zuzug", "+%d / -%d" % [_zuzug, _wegzug])
 	if _sel_open and _cat.begins_with("d_"):
 		_rebuild_hand()
 
@@ -4386,7 +4400,7 @@ func _open_detail(kind: String) -> void:
 	_cat = cid
 	_sel_open = true
 	_sel_win.visible = true
-	var titles := {"co2": "🌫️ CO2 der Stadt", "leute": "👥 Die Menschen in Smogville"}
+	var titles := {"co2": "🌍 Umwelt und Klima", "leute": "👥 Die Menschen in Smogville"}
 	_sel_title.text = String(titles[kind])
 	_rebuild_hand(true)
 	_place_sel()
@@ -4394,17 +4408,34 @@ func _open_detail(kind: String) -> void:
 func _detail_cards(kind: String) -> void:
 	match kind:
 		"co2":
-			_hand_cards.add_child(_card("🌫️", "Aktuell", "%d t" % int(dash.current_co2), "So viel CO2 stößt Smogville aus.", true, Callable()))
-			_hand_cards.add_child(_card("🎯", "Ziel 2040", "0 t", "Greenest City of the Century.", true, Callable()))
+			for k in klima.WERTE:
+				var wt: Dictionary = klima.WERTE[k]
+				_hand_cards.add_child(_card(wt["emoji"], wt["name"], "%d %%" % int(klima.wert(k)), wt["text"], true, Callable(), "fertig" if klima.wert(k) >= 50.0 else ""))
+			_neue_zeile()
+			var welt: Array = klima.welt_text(_year())
+			for wk in [_card("🌡️", "CO2 der Stadt", "%d t, Ziel 2040: 0 t" % int(dash.current_co2), "CO2 ist kein Schmutz: Man sieht und riecht es nicht. Aber es heizt die Erde auf.", true, Callable()), _card("🌍", "CO2 in der Luft der Welt", welt[0], welt[1], true, Callable())]:
+				wk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_hand_cards.add_child(wk)
+			_klima_zeile("🏭 Wer macht in Smogville das meiste CO2?", "")
+			_neue_zeile()
 			var em: Array = []
 			for o in objs:
 				if float(o.get("emission", 0.0)) > 0.0:
 					em.append(o)
 			em.sort_custom(func(x, y): return float(x["emission"]) > float(y["emission"]))
-			for i in mini(8, em.size()):
+			for i in mini(4, em.size()):
 				var o2: Dictionary = em[i]
 				var who: String = "dir" if o2["owner"] == "player" else _owner_text(o2)
 				_hand_cards.add_child(_card("🏭", String(o2["name"]), "%d t" % int(o2["emission"]), "Gehört: " + who, true, Callable()))
+			_klima_zeile("🔬 Forschung wird immer besser", "Jede Technik baut auf der davor auf. Hast du die Schritte davor erfunden, forschst du schneller.")
+			for k in klima.LINIEN:
+				_klima_zeile("%s %s" % [klima.LINIEN[k][0], klima.LINIEN[k][1]], "%s\n%s" % [klima.LINIEN[k][2], klima.linie_verlauf(k)], false)
+			var jahre: Array = klima.GESCHICHTE.keys().filter(func(j): return j <= _year())
+			jahre.reverse()
+			_klima_zeile("📅 Echte Klimageschichte", "Ab 1981 steht hier, was auf der Welt wirklich passiert ist." if jahre.is_empty() else "Das ist wirklich passiert. Das Neueste steht oben.")
+			for j in jahre:
+				var g: Array = klima.GESCHICHTE[j]
+				_klima_zeile("%s %d: %s" % [g[0], j, g[1]], g[2], false)
 		"leute":
 			var l: Dictionary = _leute()
 			_hand_cards.add_child(_card("👥", "Einwohner", projekte.punkte(population), "Ziel: %s bis 2040. Neue Wohnhäuser bringen neue Leute." % projekte.punkte(ZIEL_EINWOHNER), true, Callable()))
@@ -4413,6 +4444,19 @@ func _detail_cards(kind: String) -> void:
 			_neue_zeile()
 			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Saubere Luft, Arbeit und Freizeit machen die Leute froh. Freizeit bringt gerade +%d." % int(round(_freizeit())), true, Callable()))
 			_hand_cards.add_child(_card("🚚", "Letztes Jahr", "+%d / -%d" % [_zuzug, _wegzug], "So viele sind zugezogen und weggezogen.", true, Callable()))
+
+# Breite Zeile im Klima-Fenster: gruene Ueberschrift oder heller Kasten mit Text
+func _klima_zeile(titel: String, text: String, kopf: bool = true) -> void:
+	_neue_zeile()
+	var c: Control = _card("", titel, "", text, true, Callable(), "kopf" if kopf else "")
+	c.custom_minimum_size = Vector2.ZERO
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v: Node = c.get_child(0)
+	v.get_child(0).text = titel
+	v.get_child(1).add_theme_font_size_override("font_size", 14)
+	v.get_child(1).visible = text != ""
+	v.get_child(2).visible = false
+	_hand_cards.add_child(c)
 
 func _hand_bottom() -> float:
 	return 64.0 if OS.get_name() == "Android" else 8.0
@@ -5406,7 +5450,7 @@ func _erf_karte(pid: String) -> PanelContainer:
 	var zeilen: Array = [[String(KatalogScript.NUTZEN[pid][0]), 32], [String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
 	if pid in researched:
 		if filt.FILTER.has(pid):
-			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen. Passt in jede.", 11])
+			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
 		else:
 			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
 		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable())
@@ -5414,6 +5458,12 @@ func _erf_karte(pid: String) -> PanelContainer:
 		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable())
 	if not _prod_ok(pid):
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable())
+	var mehr: String = klima.wirkung_text(pid, klima.ERFINDUNG)
+	if mehr != "":
+		zeilen.append([mehr, 11])
+	var linie: String = klima.linie_text(pid)
+	if linie != "":
+		zeilen.append([linie, 11])
 	zeilen.append(["Dauer %d h, Verkauf %d €" % [_inv_hours(pid), int(PRODUCTS[pid][1])], 11])
 	zeilen.append([_req_chips(pid), 11])
 	var fehlt: Array = _missing(pid)
@@ -5499,6 +5549,9 @@ func _bau_karte(t: String) -> PanelContainer:
 		var oid: String = da["id"]
 		return _katalog_karte(zeilen, "fertig", "✔ steht · ansehen" if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
 	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())], 11])
+	var mehr: String = klima.wirkung_text(t, klima.BAUWERK)
+	if mehr != "":
+		zeilen.append([mehr, 11])
 	if MaterialScript.FABRIKEN.has(t):
 		zeilen.append(["Braucht Material: %s" % MaterialScript.text_fuer(t), 11])
 	var plus: Array = ["%d €/Jahr" % int(float(INCOME.get(t, 0.0)) * (MaterialScript.BONUS if MaterialScript.FABRIKEN.has(t) else 1.0))]
@@ -6662,10 +6715,11 @@ func _do_new(t: String) -> void:
 func _advance_construction() -> String:
 	return ""   # Baustellen laufen jetzt in _baustellen_vor()
 
-func _on_co2_changed(new_co2: float) -> void:
-	var k: float = clampf(new_co2 / 500.0, 0.0, 1.0)
+func _on_co2_changed(_co2: float) -> void:
+	var smog: float = klima.smog()   # Dunst kommt vom Schmutz in der Luft, nicht vom unsichtbaren CO2
+	var k: float = clampf(smog, 0.0, 1.0)
 	_rauch_staerke = k
-	_welt.setze_luft(new_co2 / 500.0)
+	_welt.setze_luft(smog)
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:

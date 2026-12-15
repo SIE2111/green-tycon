@@ -28,6 +28,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 1987 | 🔢 Solar-Taschenrechner | Rechnet mit Licht, braucht nie eine Batterie. |
 | 1987 | ☀️ Solarkollektoren | Sammelt Sonnenwärme für die Heizung. |
 | 1988 | 🐄 Biogas-Fermenter | Macht aus Mist und Abfall sauberes Gas. |
+| 1988 | 🧫 Stickoxid-Katalysator | Ein Katalysator macht aus giftigen Stickoxiden harmlosen Stickstoff und Wasser. Passt in jede Fabrik. |
 | 1989 | 🏠 Wärmedämm-Platten | Das Haus verliert viel weniger Wärme. |
 | 1989 | 🧊 FCKW-freie Kühlschränke | Kühlt ohne Gase, die die Ozonschicht zerstören. |
 
@@ -97,6 +98,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 2014 | 🌀 Dach-Windräder | Windstrom direkt vom eigenen Dach. |
 | 2014 | ⚡ Schnellladesäulen | Macht auch lange Reisen elektrisch möglich. |
 | 2014 | 🚴 Solar-Radwegplatten | Der Radweg macht Strom, ohne Wiesen zu verbrauchen. |
+| 2014 | 🧪 CO2-Wäscher | Fängt die Hälfte vom CO2 im Rauch ein. Für Kraftwerk und Zementwerk. |
 | 2015 | 🚌 Elektro-Busse | Ein Bus ersetzt 50 Autos, ganz ohne Abgas. |
 | 2015 | 🏡 Plusenergiehaus-Pakete | Das Haus macht mehr Energie, als es braucht. |
 | 2016 | 🚲 Elektro-Lastenräder | Bringt Pakete ohne Lieferwagen. |

@@ -1196,7 +1196,7 @@ func setze_dunst(an: bool) -> void:
 	_dunst_stufe = -1
 	setze_luft(_belastung)
 
-# Luftverschmutzung setzen: 0 = sauber, 1 = voller Smog (CO2 / 500)
+# Luftverschmutzung setzen: 0 = sauber, 1 = voller Smog (Klima.smog)
 func setze_luft(k: float) -> void:
 	_belastung = clampf(k, 0.0, 1.4)   # ueber 1 = mehr als zu Spielbeginn: noch mehr Wolken
 	luft = clampf(k, 0.0, 1.0)
@@ -1212,7 +1212,7 @@ func setze_luft(k: float) -> void:
 		_dunst_stufe = stufe
 		queue_redraw()   # Gras neu zeichnen (duerr oder gruen)
 		_dunst.amount = maxi(1, stufe * 2)
-		_dunst.emitting = stufe > 0 and dunst_an   # je mehr CO2, desto mehr Wolken
+		_dunst.emitting = stufe > 0 and dunst_an   # je mehr Smog, desto mehr Wolken
 
 # Baum-Material auf einen Knoten und alle Kinder anwenden
 func _als_baum(n: Node) -> void:
