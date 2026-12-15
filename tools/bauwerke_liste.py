@@ -45,7 +45,7 @@ def daten(i):
     return {
         "id": i, "Name": name, "Art": ARTEN[ART.get(i, "umwelt")].split(" ", 1)[1], "ab Jahr": int(JAHR[i]),
         "Größe": f"{g}x{g}", "Preis €": int(preis), "Bautage": math.ceil(min(365, max(0.4, preis / 250))),
-        "CO2 t": -int(co2), "Einnahmen €/Jahr": int(GELD.get(i, 0)), "Zufriedenheit": FREUDE.get(i, 0), "Einwohner": leute,
+        "CO2 t": -int(co2), "Einnahmen €/Monat": int(GELD.get(i, 0) / 12), "Zufriedenheit": FREUDE.get(i, 0), "Einwohner": leute,
         "Arbeitsplätze": "Forscher nach Wahl" if i == "forschungshalle" else arbeit, "Max": "kann hinein" if i in FABRIK or i in RAEUME else "läuft allein",
         "braucht Material": " und ".join(SORTE[x][0] for x in FABRIK.get(i, [])),
         "liefert Material": " und ".join(n for n, g in SORTE.values() if g == i),

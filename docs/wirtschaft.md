@@ -1,11 +1,13 @@
 # Wirtschaft: was Max verdient und was Dinge kosten
 
-## Einnahmen pro Jahr (Rechnung für einen fleißigen Spieler)
-- Nebenjob in der Werkstatt: 1.500 €
-- Erfindungen: Die Fabrik zahlt 10-15 % vom Umsatz. Sie baut 100 Stück im Jahr, von Dingen über 300 € weniger (je teurer, desto weniger, siehe `_license_revenue`). Beispiele bei 10 %: Taschenlampe (40 €) 400 €, Windrad (220 €) 2.200 €, Staubfang-Filter (4.000 €) etwa 11.000 € im Jahr.
+## Einnahmen
+**Alles Laufende wird jeden Monat gebucht** (`_monatsabrechnung`), am Jahresende kommt nichts extra. Im Spiel steht überall „jeden Monat“ oder „einmalig“. Einmalig sind: Rechte, Filter, Kundenaufträge, Import und Export, Fabrikarbeit, Belohnungen.
+- Nebenjob in der Werkstatt: 800 € im Monat
+- Erfindungen: Die Fabrik zahlt 10-15 % vom Umsatz. Sie baut 200 Stück im Jahr, von Dingen über 300 € weniger (je teurer, desto weniger, siehe `_license_revenue`). Beispiel bei 10 %: Taschenlampe (40 €) etwa 67 € im Monat.
 - Eigenbau: 10 Stück im Jahr zum Verkaufspreis, über 100 € weniger (`_eigenbau`). Werkstatt (Meister Hans): 150 Stück zu 40 % (nur Handgemachtes).
-- Eigene Gebäude: Betrag aus `INCOME` je Typ (zum Beispiel Recyclinghof 500 €), mal Wurzel aus Einwohner/5.000 (`umsatz_faktor`), jede Ausbaustufe bringt die Hälfte dazu (`stufen_faktor`).
-- Wohnhäuser bringen Miete je Bewohner und Monat (nach Reparaturen und Heizung): alte Wohnblöcke 0,50 €, umgebaute und neue 1 €. Ein Arbeiter-Wohnblock mit 350 Leuten bringt also 175 € im Monat, umgebaut 350 €.
+- Eigene Gebäude: `INCOME` je Typ und Jahr, davon jeden Monat ein Zwölftel (Recyclinghof 165 €, Bauernmarkt-Halle 280 € im Monat), mal Wurzel aus Einwohner/5.000 (`umsatz_faktor`), jede Ausbaustufe bringt die Hälfte dazu (`stufen_faktor`). Am 15.12.2026 auf das Vierfache angehoben, höchstens 24 % vom Baupreis im Jahr: Die meisten Neubauten haben sich nach 4 bis 8 Jahren bezahlt gemacht, vorher nach 20 bis 30.
+- Alte Werke: 8 % vom Kaufpreis im Jahr, umgebaut 12 % (`WERK_ERTRAG`), dazu der Verkauf ihrer Ware (`_ware`).
+- Wohnhäuser bringen Miete je Bewohner und Monat (nach Reparaturen und Heizung): alte Wohnblöcke 0,80 €, umgebaute 1,60 €. Ein Arbeiter-Wohnblock mit 350 Leuten bringt also 280 € im Monat, umgebaut 560 €.
 - Max' Studentenbude gehört der Stadt: 150 € Miete im Monat, sie steckt in den 700 € Lebenshaltung.
 - Erfindungen verkaufen sich nur **10 Jahre** (Preis unter 100 €), **12 Jahre** (unter 300 €) oder **15 Jahre** (darüber). Danach gibt es kein Geld mehr, Max muss etwas Neues erfinden. Einmal-Verkäufe der Rechte sind davon nicht betroffen.
 

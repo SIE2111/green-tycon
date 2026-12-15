@@ -25,8 +25,8 @@ func _init(karte = null) -> void:
 var verkauft: Dictionary = {}      # Ware -> {"n" Stueck, "geld" Einnahmen, "gewinn", "co2" gesparte Tonnen}
 var lagerkosten: Dictionary = {}   # Erfindung -> was die Stuecke im Lager und in Arbeit gekostet haben
 
-func buche(id: String, n: int, geld: float, gewinn: float, co2: float = 0.0) -> void:
-	if n == 0 and geld == 0.0:
+func buche(id: String, n: float, geld: float, gewinn: float, co2: float = 0.0) -> void:
+	if n == 0.0 and geld == 0.0:
 		return
 	var v: Dictionary = verkauft.get_or_add(id, {"n": 0, "geld": 0.0, "gewinn": 0.0, "co2": 0.0})
 	v["n"] += n
@@ -94,7 +94,8 @@ func geld_monat(o: Dictionary) -> Array:
 		for s in map.mat.FABRIKEN[t]:
 			k += map.mat.MENGE * maxi(1, int(o["level"])) * map.mat.preis(s)
 		return [map.mat.umsatz(o), k]
-	return [map._einnahme_jahr(o) * map.umsatz_faktor() / 12.0, 0.0]
+	var ware: Array = map._ware(o)   # alte und umgebaute Werke verkaufen auch, was sie herstellen
+	return [(map._einnahme_jahr(o) * map.umsatz_faktor() + (ware[1] * float(map.PRODUCTS[ware[0]][1]) if not ware.is_empty() else 0.0)) / 12.0, 0.0]
 
 # Alles, was im Monat hereinkommt: [Name, Euro]
 func einnahmen() -> Array:
@@ -107,7 +108,7 @@ func einnahmen() -> Array:
 			else:
 				haus += geld_monat(o)[0]
 	return _ohne_null([["🧑‍🔧 Max' Nebenjob", map.WAGE / 12.0], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
-		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
+		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
 
 # Alles, was im Monat bezahlt wird: [Name, Euro]
 func ausgaben() -> Array:
@@ -177,7 +178,7 @@ func erfindungen() -> Array:
 		var g := 0.0
 		var t := ""
 		if map.sold.has(pid):
-			t = "Rechte verkauft"
+			t = "einmalig verkauft für %s €" % punkte(float(map.sold[pid]))
 		elif not map._aktiv(pid):
 			t = "Zeit vorbei, verkauft sich nicht mehr"
 		else:
@@ -433,9 +434,9 @@ func _verkauftes(liste: VBoxContainer) -> void:
 	var t := _text("💰 Schon verkauft", 17, GELB)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
-	for k in [["Einnahmen", "wert"], ["Gewinn", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"]]:
+	for k in [["Einnahmen", "wert"], ["Gewinn bisher", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"]]:
 		kopf.add_child(_fest(k[0], BREITEN[k[1]], 12, Color(0.78, 0.86, 0.76)))
-	kopf.add_child(_fest("", REST_VERKAUFT, 12))
+	kopf.add_child(_links("Geld kommt", REST_VERKAUFT, Color(0.78, 0.86, 0.76), 12))
 	var ids: Array = verkauft.keys()
 	ids.sort_custom(func(a, b): return float(verkauft[a]["gewinn"]) > float(verkauft[b]["gewinn"]))
 	var s := {"n": 0, "geld": 0.0, "gewinn": 0.0, "co2": 0.0}
@@ -452,13 +453,30 @@ func _verkauftes(liste: VBoxContainer) -> void:
 		var u := {"co2": float(v["co2"]), "staub": (map.filt.luft_von(id) + float(erf["luft"].get(id, 0.0))) * map.klima.STAUB_JE_PUNKT, "muell": float(erf["recycling"].get(id, 0.0)) * map.klima.MUELL_JE_PUNKT}
 		for k in alle:
 			alle[k] += u[k]
-		var mehr: Array = []
+		var im_monat: float = 0.0 if import else _laufend(ware)
+		var mehr: Array = ["📅 jeden Monat +%s €" % punkte(im_monat) if im_monat >= 0.5 else "1️⃣ einmalig"]
 		for k in ["wasser", "strom"]:
 			if erf[k].has(id):
 				mehr.append("%s +%d %%" % [map.klima.WERTE[k]["emoji"] + " " + map.klima.WERTE[k]["kurz"].trim_prefix("Sauberer "), int(erf[k][id])])
-		_verkauft_zeile(liste, map.handel.emoji_von(art, ware), map.handel.name_von(art, ware), v, u, ", ".join(mehr), Color(1, 1, 1, 0.07), "Rechte" if map.sold.has(id) else "Lizenz", filter)
+		_verkauft_zeile(liste, map.handel.emoji_von(art, ware), map.handel.name_von(art, ware), v, u, "\n".join(mehr), Color(1, 1, 1, 0.07), "Rechte" if map.sold.has(id) else "Lizenz", filter)
 	alle["co2"] = s["co2"]
 	_verkauft_zeile(liste, "💚", "Zusammen", s, alle, "", Color(0.55, 0.78, 0.45, 0.22))
+
+# Was eine Erfindung jeden Monat bringt: Provision, Werkstatt-Vertrag und Eigenbau
+func _laufend(pid: String) -> float:
+	var g := 0.0
+	if not map.PRODUCTS.has(pid) or map.sold.has(pid) or not map._aktiv(pid):
+		return g
+	if map.licenses.has(pid):
+		g += map._lic_einnahme(pid) / 12.0
+	if map.werkstatt.has(pid):
+		g += map._wk_einnahme(pid) / 12.0
+	if pid in map.SMALL_ORDER and pid in map.researched:
+		g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
+	for o in map.objs:
+		if o["owner"] == "player" and map._ware(o).has(pid):
+			g += map._ware(o)[1] * float(map.PRODUCTS[pid][1]) / 12.0
+	return g
 
 # "-5 µg" = so viel weniger, "+4 t" = so viel mehr. Kleine Mengen mit einer Stelle hinter dem Komma
 func _weniger(k: String, n: float) -> String:
@@ -477,7 +495,7 @@ func _verkauft_zeile(liste: VBoxContainer, emoji: String, name_: String, v: Dict
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
 	r.add_child(n)
-	r.add_child(_fest("%s Stück" % punkte(v["n"]) if v["n"] > 0 else art_text, 90.0, 14))
+	r.add_child(_fest("%s Stück" % punkte(ceilf(v["n"])) if v["n"] > 0 else art_text, 90.0, 14))
 	r.add_child(_fest(punkte(v["geld"]) + " €", BREITEN["wert"], 14))
 	var g: float = v["gewinn"]
 	r.add_child(_fest(("+" if g >= 0.5 else "") + punkte(g) + " €", BREITEN["geld"], 14, GRUEN if g >= 0.0 else ROT))
@@ -540,7 +558,7 @@ func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 	var platz := _text("", 12)
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	k.add_child(platz)
-	for s in [["Wert", "wert"], ["Gewinn/Verlust", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"], ["zufrieden", "freude"], ["Arbeit", "arbeit"]]:
+	for s in [["Wert", "wert"], ["jeden Monat", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"], ["zufrieden", "freude"], ["Arbeit", "arbeit"]]:
 		k.add_child(_fest(s[0], BREITEN[s[1]], 12, Color(0.78, 0.86, 0.76)))
 	for z in daten:
 		_gebaeude_zeile(liste, z, gross)

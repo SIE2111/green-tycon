@@ -32,14 +32,14 @@ In den 1980ern darf das CO2 noch leicht steigen (Start 500 t). Da geht es erst u
 | 2030er | Riesen-Windrad, Geothermie, Fusion (erfunden). Die letzten alten Werke umbauen. |
 
 ### Probelauf 1980 bis 2040
-Gerechnet noch mit Luft und Recycling in Prozent. Die Ziele für Feinstaub und Restmüll sind daraus umgerechnet und praktisch gleich schwer.
+Stand 15.12.2026, mit den Zielen für Feinstaub und Restmüll und den höheren Einnahmen, die jeden Monat gebucht werden.
 
 Ein Testspieler hat mit den echten Spielregeln gespielt, mit Filterverkauf über die Gewerbehalle und drei Monaten Fabrikarbeit im Jahr (vereinfacht: ohne Lernzeiten und Werkzeugkauf).
 
 | Spieler | Ergebnis |
 |---|---|
 | 3 Erfindungen im Jahr | alle sechs Jahrzehnte ohne Verlängerung |
-| 1 Erfindung im Jahr | zusammen 4 Jahre Verlängerung, alle in den 1980ern |
+| 1 Erfindung im Jahr | zusammen 6 Jahre Verlängerung, alle in den 1980ern (es fehlte das saubere Wasser) |
 
 Mit den ersten Zahlen (Wasser 40 %, CO2 550 t) hing der gemütliche Spieler über 20 Jahre in den 1980ern fest. Darum sind die ersten drei Jahrzehnte jetzt leichter. Ab 2000 ist Geld reichlich da.
 
@@ -96,4 +96,4 @@ Damit sich Warten nicht lohnt, altern Erfindungen in der Verlängerung weiter: I
 ## So entschieden (15.12.2026)
 1. Das Jahr bleibt in der Verlängerung stehen. Neue Einwohner und die alte Industrie bringen dann kein zusätzliches CO2, damit niemand festhängt.
 2. Das Klima-Quiz ist freiwillig und gibt einen Zusatz-Stern (💡).
-3. Endet die Verlängerung mitten im Jahr, gibt es nur den Anteil der Jahres-Einnahmen.
+3. Endet die Verlängerung mitten im Jahr, geht kein Geld verloren: Gebucht wird jeden Monat.

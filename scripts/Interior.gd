@@ -16,7 +16,7 @@ const ROOMS := {
 			{"label": "Wie läuft das Studium?", "reply": "Morgens Physik und Energietechnik, nachmittags arbeite ich in der Werkstatt, und abends lese ich Schaltpläne. Müde bin ich, aber glücklich."},
 			{"label": "Was ist unser Plan?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Wir kaufen die alten Fabriken, wenn sie billig werden, bauen sie um und setzen auf Sonne, Wind und Recycling."},
 			{"label": "Wie viel Geld haben wir?", "reply": "Im Moment {geld} Euro. Gib es klug aus. Umbauen ist meistens besser als Abreißen."},
-			{"label": "Wie verdienen wir Geld?", "reply": "Drei Wege: Erstens mein Werkstatt-Job, das bringt 800 Euro im Monat. Wenn es knapp wird, kann ich zusätzlich in einer Fabrik arbeiten. Zweitens kaufen wir Gebäude, die gehören uns dann und werfen jedes Jahr Gewinn ab. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir."},
+			{"label": "Wie verdienen wir Geld?", "reply": "Drei Wege: Erstens mein Werkstatt-Job, das bringt 800 Euro im Monat. Wenn es knapp wird, kann ich zusätzlich in einer Fabrik arbeiten. Zweitens kaufen wir Gebäude, die gehören uns dann und bringen jeden Monat Geld. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir."},
 			{"label": "Was sollen wir als Erstes tun?", "reply": "Spare auf die Uni oder die Gewerbehalle, dort kannst du forschen und produzieren. Die erste Erfindung bringt Geld, davon kaufen wir die nächste Fabrik. Und gewinnen wir einen Umweltpreis, gibt es Preisgeld obendrauf!"},
 		],
 	},
@@ -827,7 +827,7 @@ func _license_menu() -> void:
 	if lst.is_empty():
 		_say("Sie haben noch nichts erfunden? Dann kommen Sie wieder, wenn Sie etwas in der Hand haben. Ich kaufe keine Ideen, nur fertige Dinge.")
 		return
-	_say("Zeigen Sie her. Ich baue etwa 500 Stück im Jahr, aber nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?")
+	_say("Zeigen Sie her. Ich baue etwa 200 Stück im Jahr, von teuren Dingen weniger, und nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?")
 	var entries: Array = []
 	for it in lst:
 		var e: Array = it
@@ -839,9 +839,9 @@ func _license_menu() -> void:
 		elif float(e[6]) > 0.0:
 			entries.append(["✔ %s · verkauft für %d EUR" % [e[1], int(e[6])], func(): _say("%s gehört mir bereits, ich habe Ihnen dafür %d Euro gezahlt." % [e[1], int(e[6])])])
 		elif rate > 0.0:
-			entries.append(["✔ %s · Vertrag %d %%" % [e[1], int(rate * 100.0)], func(): _say("Für %s haben wir einen Vertrag: %d Prozent vom Umsatz, etwa %d Euro im Jahr." % [e[1], int(rate * 100.0), int(float(e[5]) * rate)])])
+			entries.append(["✔ %s · Vertrag %d %%" % [e[1], int(rate * 100.0)], func(): _say("Für %s haben wir einen Vertrag: %d Prozent vom Umsatz, etwa %d Euro jeden Monat." % [e[1], int(rate * 100.0), int(float(e[5]) * rate / 12.0)])])
 		else:
-			entries.append(["%s · Umsatz %d EUR/Jahr" % [e[1], int(e[5])], func(): _license_pick(pid)])
+			entries.append(["%s · 10 %% = %d € im Monat" % [e[1], int(float(e[5]) * 0.1 / 12.0)], func(): _license_pick(pid)])
 	entries.append(["« Zurück", _home_menu_back])
 	_set_options(entries)
 
@@ -855,7 +855,7 @@ func _license_pick(pid: String) -> void:
 	if int(e[4]) > int(ctx.get("year", 0)):
 		_say("Ich habe mich über %s bereits geärgert. Kommen Sie im Jahr %d wieder." % [e[1], int(e[4])])
 		return
-	_say("%s, ja, das kann ich bauen: etwa 500 im Jahr für je %d Euro, das sind %d Euro Umsatz. Ich biete Ihnen zehn Prozent davon, %d Euro im Jahr. Wollen Sie mehr, verhandeln wir, aber überspannen Sie den Bogen nicht. Oder Sie nennen mir einen Preis für die kompletten Rechte." % [e[1], int(e[2]), int(e[5]), int(float(e[5]) * 0.1)])
+	_say("%s, ja, das kann ich bauen: für je %d Euro. Das sind %d Euro Umsatz im Jahr. Ich biete Ihnen zehn Prozent davon, also %d Euro jeden Monat. Wollen Sie mehr, verhandeln wir, aber überspannen Sie den Bogen nicht. Oder Sie nennen mir einen Preis für die kompletten Rechte, den zahle ich einmalig." % [e[1], int(e[2]), int(e[5]), int(float(e[5]) * 0.1 / 12.0)])
 	_set_options([
 		["Angebot annehmen (10 %)", func(): _license_go(pid, "annehmen")],
 		["Verhandeln (Chance auf mehr, Risiko)", func(): _license_go(pid, "verhandeln")],
@@ -918,7 +918,7 @@ func _license_menu_after() -> void:
 		var e: Array = it
 		var pid: String = String(e[0])
 		if String(e[8]) == "" and float(e[3]) <= 0.0 and float(e[6]) <= 0.0:
-			entries.append(["%s · Umsatz %d EUR/Jahr" % [e[1], int(e[5])], func(): _license_pick(pid)])
+			entries.append(["%s · 10 %% = %d € im Monat" % [e[1], int(float(e[5]) * 0.1 / 12.0)], func(): _license_pick(pid)])
 	entries.append(["« Zurück", _home_menu_back])
 	_set_options(entries)
 

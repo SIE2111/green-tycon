@@ -222,7 +222,10 @@ const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
 const MIETE_MONAT := 150.0 # davon Miete fuer die Studentenbude, sie gehoert der Stadt
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
-const INCOME := {"handelsfirma": 0.0, "industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 2700.0, "algen": 3200.0, "geothermie": 3600.0, "co2speicher": 4000.0, "vertfarm": 2700.0, "supratrasse": 5400.0, "fusion": 9000.0, "entsalzung": 3600.0, "oepnv": 4000.0, "smartcity": 4500.0, "raumsolar": 11200.0, "energieinsel": 5000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 720.0, "fahrradfabrik": 1000.0, "solarhaus": 480.0, "holzsiedlung": 1320.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1800.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1560.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 720.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 2160.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2400.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2040.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 1080.0, "waldturm": 3840.0, "co2fabrik": 1500.0, "marktgarten": 2100.0, "hoehenwind": 1600.0, "klimaviertel": 6000.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0, "wuerstelbude": 300.0, "gasthaus": 600.0, "spielplatz": 0.0, "kino": 800.0, "freibad": 700.0, "sportplatz": 300.0, "restaurant": 900.0, "theater": 800.0, "stadtpark": 300.0, "bibliothek": 200.0, "vergnuegungspark": 3000.0, "eiscafe": 600.0, "tierpark": 1300.0, "museum": 900.0, "kletterhalle": 1000.0, "konzertbuehne": 1200.0, "dachrestaurant": 1600.0, "erlebnisbad": 1100.0}
+# Einnahmen im Jahr je Gebaeude, gebucht wird jeden Monat ein Zwoelftel. Ein Neubau hat sich nach etwa 4 bis 8 Jahren bezahlt gemacht.
+const INCOME := {"handelsfirma": 0.0, "recycling": 1980.0, "altglas": 1200.0, "kompost": 1200.0, "abgaspruef": 1620.0, "entschwefelung": 1620.0, "staubfilter": 1620.0, "klaeranlage": 2400.0, "fernwaerme": 2820.0, "parkride": 3180.0, "radweg": 1200.0, "solarthermie": 1620.0, "kleinwasser": 3600.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 2400.0, "muelltrennung": 2400.0, "mhkw": 5580.0, "gruendach": 1980.0, "wind": 1620.0, "altlasten": 4800.0, "daemmung": 2820.0, "biomasse": 3600.0, "sbahn": 6000.0, "auwald": 2820.0, "gaskombi": 7980.0, "solardach": 3600.0, "biogas": 3180.0, "pellet": 2400.0, "erdwaerme": 5580.0, "offshore": 4800.0, "passivhaus": 3600.0, "emissionsamt": 1980.0, "biodiesel": 1980.0, "solarthermiegross": 4020.0, "niedrigschule": 3600.0, "solar": 4800.0, "carsharing": 1620.0, "urbangarden": 1620.0, "buergersolar": 3180.0, "smartgrid": 7200.0, "pumpspeicher": 10020.0, "waermepumpe": 4020.0, "bikesharing": 1980.0, "ledstrasse": 2400.0, "klimazentrale": 2820.0, "speicher": 6000.0, "biomethan": 5580.0, "fassadengruen": 2820.0, "ladepark": 4800.0, "repowering": 6420.0, "wasserstoff": 8160.0, "h2tankstelle": 3240.0, "grosswp": 9480.0, "stadtwald": 5400.0, "tinyforest": 1320.0, "waermespeicher": 8160.0, "agripv": 6840.0, "batterierecycling": 12240.0, "carport": 4080.0, "kreislauf": 10920.0, "h2stahl": 21720.0, "moor": 4920.0, "co2filter": 4440.0, "algen": 5160.0, "geothermie": 5880.0, "co2speicher": 6480.0, "vertfarm": 4440.0, "supratrasse": 8760.0, "fusion": 14640.0, "entsalzung": 5880.0, "oepnv": 6480.0, "smartcity": 7320.0, "raumsolar": 18360.0, "energieinsel": 8160.0, "bioladen": 1680.0, "markthalle": 3360.0, "reihenhaus": 2880.0, "fahrradfabrik": 4020.0, "solarhaus": 1920.0, "holzsiedlung": 4800.0, "naturkaufhaus": 5280.0, "sonnenhaus": 5760.0, "solarfabrik": 7980.0, "windpark": 6000.0, "gewerbepark": 8640.0, "windradfabrik": 9120.0, "solarsiedlung": 6240.0, "gruencenter": 10080.0, "reparaturhaus": 2640.0, "solarturm": 8400.0, "kunststoffwerk": 6780.0, "plusenergiehaus": 2880.0, "unverpackt": 3120.0, "eautowerk": 13440.0, "holzhochhaus": 7680.0, "klimapark": 12000.0, "dachparkcenter": 12960.0, "batteriefabrik": 13980.0, "klimahaus": 9600.0, "riesenwindrad": 8820.0, "wpfabrik": 10560.0, "modulhaus": 8160.0, "nullmuell": 11520.0, "gruenlogistik": 13920.0, "hybridkraftwerk": 13620.0, "druckhaus": 4320.0, "waldturm": 14880.0, "co2fabrik": 6000.0, "marktgarten": 8400.0, "hoehenwind": 6420.0, "klimaviertel": 20400.0, "gaertnerei": 1560.0, "biohof": 3120.0, "trinkwasser": 4020.0, "obsthof": 3600.0, "forschungszentrum": 4800.0, "gewaechshaus": 6780.0, "aquaponik": 7980.0, "wuerstelbude": 720.0, "gasthaus": 2160.0, "spielplatz": 0.0, "kino": 3180.0, "freibad": 2820.0, "sportplatz": 1200.0, "restaurant": 3600.0, "theater": 3180.0, "stadtpark": 1200.0, "bibliothek": 780.0, "vergnuegungspark": 12000.0, "eiscafe": 1920.0, "tierpark": 5220.0, "museum": 3600.0, "kletterhalle": 4020.0, "konzertbuehne": 4800.0, "dachrestaurant": 6420.0, "erlebnisbad": 4380.0}
+# Alte und umgebaute Werke: Anteil vom Kaufpreis im Jahr, dazu kommt der Verkauf ihrer Ware (_ware)
+const WERK_ERTRAG := {"industrie": 0.08, "umgebaut": 0.12}
 const InteriorScript = preload("res://scripts/Interior.gd")
 const GeldFehltScript = preload("res://scripts/GeldFehlt.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
@@ -857,9 +860,9 @@ func _wk_liste() -> Array:
 		var nm: String = String(PRODUCTS[pid][0])
 		var gesamt: float = WERKSTATT_UNITS * float(PRODUCTS[pid][1])
 		if werkstatt.has(pid):
-			l.append([pid + "|info", "✔ %s · Vertrag %d %% = %d EUR/Jahr" % [nm, int(float(werkstatt[pid]) * 100.0), int(_wk_einnahme(pid))], false])
+			l.append([pid + "|info", "✔ %s · Vertrag %d %% = %d € im Monat" % [nm, int(float(werkstatt[pid]) * 100.0), int(_wk_einnahme(pid) / 12.0)], false])
 		else:
-			l.append([pid + "|ok", "%s fertigen lassen · 40 %% von %d EUR = %d EUR/Jahr" % [nm, int(gesamt), int(gesamt * 0.4)], true])
+			l.append([pid + "|ok", "%s fertigen lassen · 40 %% von %d € = %d € im Monat" % [nm, int(gesamt / 12.0), int(gesamt * 0.4 / 12.0)], true])
 			if not _wk_gehandelt.has(pid):
 				l.append([pid + "|verhandeln", "%s: verhandeln (Chance auf 55 %%, Risiko 30 %%)" % nm, true])
 	return l
@@ -892,7 +895,7 @@ func _wk_abschluss(code: String) -> String:
 	werkstatt[pid] = rate
 	deal_year[pid] = _year()
 	_rebuild_hand()
-	return "%s Ich baue %d Stück %s im Jahr. Du bekommst %d Prozent, das sind etwa %d Euro pro Jahr." % [text, int(WERKSTATT_UNITS), nm, int(rate * 100.0), int(_wk_einnahme(pid))]
+	return "%s Ich baue %d Stück %s im Jahr. Du bekommst %d Prozent, das sind etwa %d Euro im Monat." % [text, int(WERKSTATT_UNITS), nm, int(rate * 100.0), int(_wk_einnahme(pid) / 12.0)]
 var deal_year: Dictionary = {} # Erfindung -> Jahr des Vertrags/Verkaufs
 var lic_earned: Dictionary = {} # Erfindung -> bisher erhaltene Provision
 var sold: Dictionary = {} # Erfindung -> Verkaufspreis (Rechte komplett an die Fabrik verkauft)
@@ -916,7 +919,7 @@ func _aktiv(pid: String) -> bool:
 func _rest_jahre(pid: String) -> int:
 	return maxi(0, _res_year(pid) + _life(pid) - _year())
 
-const LICENSE_UNITS := 100.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
+const LICENSE_UNITS := 200.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
 const LICENSE_TEUER := 300.0 # ab diesem Stueckpreis verkauft sie immer weniger davon (teure Ware ist selten)
 var _home_visits: int = 0
 var _home_lab_seen: int = 0
@@ -3426,14 +3429,14 @@ func stufen_faktor(stufe: int) -> float:
 func _einnahme_jahr(o: Dictionary) -> float:
 	if o["id"] == MAX_HOME:
 		return 0.0
-	var grund: float = float(INCOME.get(o["type"], 0.0))
+	var grund: float = float(o["price"]) * float(WERK_ERTRAG[o["type"]]) if WERK_ERTRAG.has(o["type"]) else float(INCOME.get(o["type"], 0.0))
 	if BEWOHNER_ANTEIL.has(o["id"]) and o["type"] in ["wohn", "umgebaut"]:   # Miete je Bewohner (Stand 1980, waechst mit umsatz_faktor)
 		grund = START_POP * float(BEWOHNER_ANTEIL[o["id"]]) / 100.0 * _miete_kopf(o) * 12.0
 	return grund * stufen_faktor(int(o["level"]))
 
 # Was im Monat je Bewohner uebrig bleibt, nach Reparaturen und Heizung: alte Haeuser verheizen viel
 func _miete_kopf(o: Dictionary) -> float:
-	return 0.5 if o["type"] == "wohn" else 1.0
+	return 0.8 if o["type"] == "wohn" else 1.6
 
 func _year_income() -> float:
 	# Mehr Einwohner = mehr Umsatz
@@ -3452,43 +3455,45 @@ func _best_green_product() -> String:
 			best = pid
 	return best
 
+# Was ein altes oder umgebautes Werk im Jahr herstellt: [Produkt, Stueck]; leer = nichts
+func _ware(o: Dictionary) -> Array:
+	if BEWOHNER_ANTEIL.has(o["id"]) or o["id"] == MAX_HOME:   # Wohnhaeuser bringen Miete
+		return []
+	var lvl: int = maxi(1, int(o["level"]))
+	if o["type"] == "industrie":
+		return ["stahl", 10.0 * lvl]
+	if o["type"] == "umgebaut":
+		var pid: String = _best_green_product()
+		return [pid, _stueck(pid, 8.0) * lvl]
+	return []
+
+# Ein Monat Produktion: Werke und Max' Eigenbau
 func _produce() -> void:
 	for o in objs:
 		if o["owner"] != "player":
 			continue
-		var lvl: int = maxi(1, int(o["level"]))
-		var pid := ""
-		var amount: float = 0.0
-		if o["type"] == "industrie":
-			pid = "stahl"
-			amount = 10.0 * lvl
-		elif o["type"] == "umgebaut":
-			pid = _best_green_product()
-			amount = _stueck(pid, 8.0) * lvl
-		if pid != "":
-			stock[pid] = minf(MAX_STOCK, float(stock.get(pid, 0.0)) + amount)
+		var w: Array = _ware(o)
+		if not w.is_empty():
+			stock[w[0]] = minf(MAX_STOCK, float(stock.get(w[0], 0.0)) + w[1] / 12.0)
 	# Max baut seine Kleinerfindungen abends in der Werkstatt
 	for sp in SMALL_ORDER:
-		if sp in researched and not sold.has(sp):
-			if _aktiv(sp):
-				stock[sp] = minf(MAX_STOCK, float(stock.get(sp, 0.0)) + _eigenbau(sp))
+		if sp in researched and not sold.has(sp) and _aktiv(sp):
+			stock[sp] = minf(MAX_STOCK, float(stock.get(sp, 0.0)) + _eigenbau(sp) / 12.0)
 
-# Verkauf: Nachfrage waechst mit der Einwohnerzahl. Gibt [Erloes, Text] zurueck.
-func _sell() -> Array:
+# Ein Monat Verkauf: Nachfrage waechst mit der Einwohnerzahl. Gibt den Erloes zurueck.
+func _sell() -> float:
 	var revenue: float = 0.0
-	var parts: Array = []
-	var demand: float = population / 100.0
+	var demand: float = population / 100.0 / 12.0
 	for pid in PRODUCT_ORDER + SMALL_ORDER:
 		var have: float = float(stock.get(pid, 0.0))
 		if have <= 0.0:
 			continue
-		var sold: float = minf(have, demand)
-		var d: Array = PRODUCTS[pid]
-		revenue += sold * float(d[1])
-		projekte.buche(pid, int(sold), sold * float(d[1]), sold * float(d[1]))
-		stock[pid] = have - sold
-		parts.append("%s %d" % [d[0], int(sold)])
-	return [revenue, ", ".join(parts)]
+		var n: float = minf(have, demand)
+		var geld: float = n * float(PRODUCTS[pid][1])
+		revenue += geld
+		projekte.buche(pid, n, geld, geld)
+		stock[pid] = have - n
+	return revenue
 
 # ---- Einwohner: wer arbeitet, wer nicht, wie zufrieden sind sie, wer zieht zu oder weg ----
 const ZIEL_EINWOHNER := 12000.0   # Spielziel: die Stadt waechst
@@ -3636,20 +3641,20 @@ func _license_deal(pid: String, mode: String) -> String:
 	if mode == "annehmen":
 		licenses[pid] = 0.10
 		deal_year[pid] = _year()
-		return "Abgemacht! Die Alte Fabrik baut %s und wir bekommen 10 %% vom Umsatz, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.10)]
+		return "Abgemacht! Die Alte Fabrik baut %s und wir bekommen 10 %% vom Umsatz, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.10 / 12.0)]
 	var r: float = randf()
 	if r < 0.30:
 		licenses[pid] = 0.15
 		deal_year[pid] = _year()
-		return "Verhandelt wie ein Profi! Die Fabrik zahlt uns 15 %% vom Umsatz von %s, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.15)]
+		return "Verhandelt wie ein Profi! Die Fabrik zahlt uns 15 %% vom Umsatz von %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.15 / 12.0)]
 	if r < 0.70:
 		licenses[pid] = 0.12
 		deal_year[pid] = _year()
-		return "Ein Kompromiss: 12 %% vom Umsatz bei %s, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.12)]
+		return "Ein Kompromiss: 12 %% vom Umsatz bei %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.12 / 12.0)]
 	if r < 0.90:
 		licenses[pid] = 0.10
 		deal_year[pid] = _year()
-		return "Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro pro Jahr." % [nm, int(_license_revenue(pid) * 0.10)]
+		return "Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.10 / 12.0)]
 	_lic_blocked[pid] = _year() + 1
 	return "Zu viel verlangt, Herr Brachvogel hat das Gespräch abgebrochen. Vor dem nächsten Jahr will er nichts mehr von %s hören." % nm
 
@@ -3697,7 +3702,7 @@ func _free_hours() -> float:
 	return maxf(0.0, DAY_HOURS - used)
 
 # Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
-# Jeden Monat: Lohn rein, Miete und Essen raus. Reicht das Geld nicht, bleibt es bei 0 (Max schiebt Extra-Schichten).
+# Jeden Monat: Lohn, Gebaeude, Erfindungen rein, Miete und Essen raus. Reicht das Geld nicht, bleibt es bei 0 (Max schiebt Extra-Schichten).
 # Bis Mitte der 90er waechst die Industrie: ohne Umbau steigt das CO2 jeden Monat
 const CO2_WACHSTUM_BIS := 1995
 
@@ -3724,7 +3729,16 @@ func _monatsabrechnung() -> void:
 		return
 	prod.monat()
 	_co2_wachstum()
-	var neu: float = float(dash.player_capital) + WAGE / 12.0 - _leben_monat() + _aufsteller_miete_summe() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat()
+	# Erfindungen: Provision und Werkstatt-Vertraege
+	for pid in licenses:
+		var v: float = _lic_einnahme(pid) / 12.0
+		lic_earned[pid] = float(lic_earned.get(pid, 0.0)) + v
+		projekte.buche(pid, 0, v, v)
+	for pid in werkstatt:
+		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
+	_produce()
+	var rein: float = WAGE / 12.0 + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
+	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat()
 	if neu < 0.0:
 		neu = 0.0
 		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Verdiene mehr mit Erfindungen oder geh in einer Fabrik arbeiten.")
@@ -3905,11 +3919,10 @@ func _update_tasks_panel() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 34.0 + SKIP_H + 8.0)
 
-# sprung = die Verlaengerung endet mitten im Jahr: Es gibt nur den Anteil der Jahres-Einnahmen
+# sprung = die Verlaengerung endet mitten im Jahr. Geld gibt es jeden Monat (_monatsabrechnung), nicht hier.
 func _next_year(sprung: bool = false) -> void:
 	if _ended or dash == null:
 		return
-	var anteil: float = clampf(_days_done / DAYS_PER_YEAR, 0.0, 1.0) if sprung else 1.0
 	var done_txt: String = "" if sprung else _advance_days(maxf(0.0, DAYS_PER_YEAR - _days_done))
 	_days_done = 0.0
 	var alt: int = ziel.dek()
@@ -3930,32 +3943,18 @@ func _next_year(sprung: bool = false) -> void:
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
 	var natur_t: float = 0.0
-	var sale: Array = [0.0, ""]
 	if not sprung:
 		_update_population()
 		natur_t = _natur_co2()
 		_cut_co2(natur_t)
 		_cut_co2(-_co2_neue_leute())   # mehr Leute, mehr CO2
-		_produce()
-		sale = _sell()
 	var built_txt: String = _advance_construction()
-	var lic: Array = _license_income()
-	for lpid in licenses.keys():
-		lic_earned[lpid] = float(lic_earned.get(lpid, 0.0)) + _lic_einnahme(lpid) * anteil
-		projekte.buche(lpid, 0, _lic_einnahme(lpid) * anteil, _lic_einnahme(lpid) * anteil)
-	for wpid in werkstatt.keys():
-		projekte.buche(wpid, 0, _wk_einnahme(wpid) * anteil, _wk_einnahme(wpid) * anteil)
-	var income: float = (_year_income() + float(lic[0])) * anteil + float(sale[0])
-	dash.player_capital += income
 	dash.update_dashboard_ui()
-	var msg := "%s %d: Einnahmen +%s EUR" % ["⏳ Verlängerung" if bleibt else "Jahr", TimelineManager.current_year, str(int(income))]
+	var plus: float = projekte.summe(projekte.einnahmen()) - projekte.summe(projekte.ausgaben())
+	var msg := "%s %d: Jeden Monat %s%s €" % ["⏳ Verlängerung" if bleibt else "Jahr", TimelineManager.current_year, "+" if plus >= 0.0 else "", projekte.punkte(plus)]
 	for epid in researched:
 		if epid != "stahl" and epid in SMALL_ORDER and _res_year(epid) + _life(epid) == _year():
 			msg += "\n⏳ %s verkaufen sich nicht mehr: Die Zeit dafür ist vorbei. Erfinde etwas Neues!" % PRODUCTS[epid][0]
-	if String(sale[1]) != "":
-		msg += "\nVerkauft: " + String(sale[1]) + " (+" + str(int(sale[0])) + " EUR)"
-	if String(lic[1]) != "":
-		msg += "\nLizenz-Einnahmen: " + String(lic[1])
 	if not sprung:
 		msg += "\n🌳 Natur und Container haben %s t CO2 gespart." % str(snappedf(natur_t, 0.1))
 	if not sprung and _co2_neue_leute() >= 0.05:
@@ -4388,13 +4387,13 @@ func _inv_status(pid: String) -> Array:
 		return ["verkauft", "Einmalig verkauft (%d) für %d EUR.\nKeine laufenden Einnahmen mehr." % [int(deal_year.get(pid, 0)), int(sold[pid])]]
 	if licenses.has(pid):
 		var rate: float = float(licenses[pid])
-		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt %d EUR im Jahr (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
+		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate / 12.0), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
 	if FABRIK_NO.has(pid):
-		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, ca. %d EUR." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
+		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) / 12.0)]]
 	if filt.FILTER.has(pid):
 		return ["erfunden", "Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an eine Fabrik verkaufen."]
 	if pid in SMALL_ORDER:
-		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, ca. %d EUR.\nTipp: Der Fabrik-Chef zahlt mehr (Provision oder Verkauf)." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
+		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat.\nTipp: Der Fabrik-Chef zahlt mehr: jeden Monat eine Provision oder einmalig den Kaufpreis." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) / 12.0)]]
 	return ["erfunden", "Im Spiel freigeschaltet."]
 
 func _site_count() -> int:
@@ -4407,7 +4406,7 @@ func _site_count() -> int:
 func _own_sales() -> float:
 	var own: float = 0.0
 	for sp in SMALL_ORDER:
-		if sp in researched and not sold.has(sp):
+		if sp in researched and not sold.has(sp) and _aktiv(sp):
 			own += _eigenbau(sp) * float(PRODUCTS[sp][1])
 	return own
 
@@ -5657,7 +5656,7 @@ func _bau_karte(t: String) -> PanelContainer:
 		zeilen.append([mehr, 11])
 	if MaterialScript.FABRIKEN.has(t):
 		zeilen.append(["Braucht Material: %s" % MaterialScript.text_fuer(t), 11])
-	var plus: Array = ["%d €/Jahr" % int(float(INCOME.get(t, 0.0)) * (MaterialScript.BONUS if MaterialScript.FABRIKEN.has(t) else 1.0))]
+	var plus: Array = ["💶 jeden Monat +%d €" % int(float(INCOME.get(t, 0.0)) * (MaterialScript.BONUS if MaterialScript.FABRIKEN.has(t) else 1.0) / 12.0)]
 	if float(INCOME.get(t, 0.0)) <= 0.0:
 		plus = []
 	if WOHNPLAETZE.has(t):

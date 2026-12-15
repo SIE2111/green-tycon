@@ -39,7 +39,7 @@ for nr, b in plan.items():
     for n, r in enumerate(g, 1):
         leute = f"+{r['Einwohner']} Einwohner" if r["Einwohner"] != "0" else f"{r['Arbeitsplätze']} Arbeitsplätze"
         stoff = "; ".join(x for x in ("braucht " + r["braucht Material"] if r["braucht Material"] else "", "liefert " + r["liefert Material"] if r["liefert Material"] else "") if x) or "keins"
-        t += "<tr>" + "".join(f"<td>{e(x)}</td>" for x in (str(n), r["Name"], r["ab Jahr"], r["Größe"], zahl(r["Preis €"]) + " €", r["CO2 t"] + " t", zahl(r["Einnahmen €/Jahr"]) + " €", "+" + r["Zufriedenheit"] if r["Zufriedenheit"] != "0" else "", leute, r["Max"], stoff)) + "</tr>"
+        t += "<tr>" + "".join(f"<td>{e(x)}</td>" for x in (str(n), r["Name"], r["ab Jahr"], r["Größe"], zahl(r["Preis €"]) + " €", r["CO2 t"] + " t", zahl(r["Einnahmen €/Monat"]) + " € im Monat", "+" + r["Zufriedenheit"] if r["Zufriedenheit"] != "0" else "", leute, r["Max"], stoff)) + "</tr>"
     freizeit = "Freizeit: " if all(r["Art"] == "Freizeit" for r in g) else ""
     teile.append(karte(f"Bogen {int(nr)}", f"{freizeit}{len(g)} Gebäude, auf dem Bild von links nach rechts, oben zuerst.", prompts[nr], t + "</table></div>"))
 teile.append(karte("Werkhalle mit Meisterin", "Ein Innenraum für alle Fabriken. Hierfür kein Vorlagenbild hochladen.", halle))
