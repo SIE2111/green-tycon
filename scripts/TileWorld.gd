@@ -418,12 +418,12 @@ func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
 			uvs.append(e / TEXTUR_KACHELN)
 		var tex: Texture2D = _texturen.get("sand")
 		if tex != null:
-			draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, tex)
+			_form(pts, Color.WHITE, uvs, tex)
 		else:
-			draw_colored_polygon(pts, BODEN_FARBE["sand"])
+			_form(pts, BODEN_FARBE["sand"])
 		if not wiese:
-			draw_line(iso(innen[i]), iso(innen[i + 1]), Color(0.82, 0.86, 0.80, 0.75), 2.0)   # Schaum
-			draw_line(iso(innen[i] - v * 0.07), iso(innen[i + 1] - v * 0.07), Color(0.20, 0.30, 0.32, 0.35), 4.0)
+			_linie(iso(innen[i]), iso(innen[i + 1]), Color(0.82, 0.86, 0.80, 0.75), 2.0)   # Schaum
+			_linie(iso(innen[i] - v * 0.07), iso(innen[i + 1] - v * 0.07), Color(0.20, 0.30, 0.32, 0.35), 4.0)
 	# Steine und Schilfbueschel
 	var z: int = posmod(k.x * 53 + k.y * 29 + n.x * 7 + n.y * 13, 97)
 	for i in 3:
@@ -432,23 +432,56 @@ func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
 		var pos := iso(ort)
 		if (z + i) % 3 == 0:
 			for h in 5:
-				draw_line(pos + Vector2(h * 3 - 6, 0), pos + Vector2(h * 4 - 8, -9 - (h * 5 + z) % 7), Color(0.36, 0.38, 0.18), 2.0)
+				_linie(pos + Vector2(h * 3 - 6, 0), pos + Vector2(h * 4 - 8, -9 - (h * 5 + z) % 7), Color(0.36, 0.38, 0.18), 2.0)
 		else:
 			var r := 2.0 + float((z + i * 5) % 4)
-			draw_circle(pos, r, Color(0.45, 0.43, 0.39))
-			draw_circle(pos + Vector2(-1, -1), r * 0.6, Color(0.62, 0.60, 0.55))
+			_kreis(pos, r, Color(0.45, 0.43, 0.39))
+			_kreis(pos + Vector2(-1, -1), r * 0.6, Color(0.62, 0.60, 0.55))
 
 func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var punkte := _flaeche(a, b)
 	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
 	if tex == null:
-		draw_colored_polygon(punkte, BODEN_FARBE[art] * Color(hell, hell, hell))
+		_form(punkte, BODEN_FARBE[art] * Color(hell, hell, hell))
 		return
 	var uvs := PackedVector2Array()
 	for e in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
 		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
 	var farbe := WASSER_MARKE if art == "wasser" else Color(hell, hell, hell)
-	draw_polygon(punkte, PackedColorArray([farbe]), uvs, tex)
+	_form(punkte, farbe, uvs, tex)
+
+# Der Boden besteht aus tausenden Flaechen. Einzeln gezeichnet bremsen sie das ganze Spiel, deshalb
+# sammelt _form alle mit gleicher Textur und _stapel_zeichnen gibt sie in einem Rutsch aus.
+# Reihenfolge: zuerst benutzte Textur liegt unten. Was darueber soll, kommt nach _stapel_zeichnen.
+var _stapel: Dictionary = {}   # Textur (oder null) -> [Punkte, Farben, UVs, Index]
+
+func _form(punkte: PackedVector2Array, farbe: Color, uvs := PackedVector2Array(), tex: Texture2D = null) -> void:
+	if not _stapel.has(tex):
+		_stapel[tex] = [PackedVector2Array(), PackedColorArray(), PackedVector2Array(), PackedInt32Array()]
+	var s: Array = _stapel[tex]
+	var n: int = s[0].size()
+	for i in punkte.size():
+		s[0].append(punkte[i])
+		s[1].append(farbe)
+		s[2].append(uvs[i] if tex != null else Vector2.ZERO)
+		if i >= 2:
+			s[3].append_array(PackedInt32Array([n, n + i - 1, n + i]))
+
+func _linie(a: Vector2, b: Vector2, farbe: Color, breite: float) -> void:
+	var q: Vector2 = (b - a).orthogonal().normalized() * breite / 2.0
+	_form(PackedVector2Array([a + q, b + q, b - q, a - q]), farbe)
+
+func _kreis(m: Vector2, r: float, farbe: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 12:
+		pts.append(m + Vector2.from_angle(TAU * i / 12.0) * r)
+	_form(pts, farbe)
+
+func _stapel_zeichnen() -> void:
+	for tex in _stapel:
+		var s: Array = _stapel[tex]
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), s[3], s[0], s[1], s[2], PackedInt32Array(), PackedFloat32Array(), tex.get_rid() if tex != null else RID())
+	_stapel.clear()
 
 # Fluss und Ufer laufen ueber den Spielfeldrand hinaus bis zum Bildrand (nur zum Zeichnen)
 func _boden_mit_rand() -> Dictionary:
@@ -494,7 +527,9 @@ func _draw() -> void:
 	for k in boden.keys():   # Fluss ausserhalb der Wiese
 		if k.x < von or k.y < von or k.x >= bis or k.y >= bis:
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, boden[k])
+	_stapel_zeichnen()
 	_zeichne_ufer()
+	_stapel_zeichnen()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
 	var bruecken: Array = []
@@ -518,6 +553,7 @@ func _draw() -> void:
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
 			_fuelle(lo, hi, "strasse")
+	_stapel_zeichnen()
 	_zeichne_bruecken(bruecken)
 	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
 	var belegt: Dictionary = {}
@@ -539,6 +575,7 @@ func _draw() -> void:
 			var p1 := hm + hv * (r + 0.04) - hq * 0.5
 			var p2 := hm + hv * 0.5 + hq * 0.5
 			_fuelle(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(maxf(p1.x, p2.x), maxf(p1.y, p2.y)), "platz")
+	_stapel_zeichnen()
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
 	_rechne_zufahrten()
@@ -567,6 +604,7 @@ func _draw() -> void:
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
 			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
 			_fuelle(lo2, hi2, "pfad")
+	_stapel_zeichnen()
 	# Gerade Wege von der Seitenmitte der Grundstuecke
 	for st in stiche:
 		var sa: Vector2 = st[0]
@@ -578,6 +616,7 @@ func _draw() -> void:
 		_fuelle(slo, shi, "pfad")
 
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
+	_stapel_zeichnen()
 	boden = echter_boden
 
 func _an_strasse(t: Vector2i) -> bool:
@@ -799,6 +838,7 @@ func _zeichne_bruecken(liste: Array) -> void:
 					_mauer(m - quer * wand, m - quer * wand + nv * 0.5, Color(0.5, 0.47, 0.43))   # hintere Mauer (innen dunkler)
 				else:
 					_mauer(m + quer * wand, m + quer * wand + nv * 0.5, Color(0.58, 0.55, 0.5))   # vordere Mauer
+		_stapel_zeichnen()
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	# Fehlt das Bild dieser Stufe, nimm die naechstniedrigere
