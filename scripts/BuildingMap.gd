@@ -2383,23 +2383,42 @@ func _bestes_angebot(g: int) -> Dictionary:
 			best = {"o": o, "wiese": wiese, "kosten": kosten}
 	return best
 
+# Eigenes freies Grundstueck, das mit Land daneben gross genug wird, wenn das guenstiger ist als ein neues: {"id", "kosten"} oder {}
+var _dazu_merk: Dictionary = {}   # gilt, bis das Bauen-Fenster neu gefuellt oder ein Knopf gedrueckt wird
+
+func _vergroessern(g: int) -> Dictionary:
+	if _dazu_merk.has(g):
+		return _dazu_merk[g]
+	var best: Dictionary = {}
+	for o in objs:
+		var gr: Dictionary = _groesser_platz(o, g)
+		if not gr.is_empty() and (best.is_empty() or float(gr["kosten"]) < float(best["kosten"])):
+			best = {"id": o["id"], "kosten": gr["kosten"]}
+	if not best.is_empty():
+		var neu: float = _grund_preis(g) if _year() >= GRUND_WAHL_AB else float(_bestes_angebot(g).get("kosten", INF))
+		if neu < float(best["kosten"]):
+			best = {}
+	_dazu_merk[g] = best
+	return best
+
+func _land_dazu(t: String) -> void:
+	_dazu_merk.clear()
+	var v: Dictionary = _vergroessern(_bau_g(t))
+	if v.is_empty():
+		return
+	_grund_fuer[v["id"]] = t
+	_ansehen(v["id"])
+	_show_toast("📍 „%s“ ist noch zu klein für: %s. Kauf das Land daneben dazu." % [_find(v["id"])["name"], NEW_BUILDINGS[t][0]])
+
 func _grundstueck_fuer_bau(t: String) -> void:
 	if not BAU_PLOT.has(t):
-		if _year() >= GRUND_WAHL_AB:
+		_dazu_merk.clear()
+		if not _vergroessern(_bau_g(t)).is_empty():
+			_land_dazu(t)
+		elif _year() >= GRUND_WAHL_AB:
 			_grund_waehlen(_bau_g(t), t)
 		else:
-			# Hat Max schon ein kleines? Dann das guenstigste davon vergroessern
-			var eigen: Dictionary = {}
-			for o in objs:
-				var gr: Dictionary = _groesser_platz(o, _bau_g(t))
-				if not gr.is_empty() and int(gr["g"]) == _bau_g(t) and (eigen.is_empty() or float(gr["kosten"]) < float(eigen["kosten"])):
-					eigen = {"id": o["id"], "kosten": gr["kosten"]}
 			var a: Dictionary = _bestes_angebot(_bau_g(t))
-			if not eigen.is_empty() and (a.is_empty() or float(eigen["kosten"]) <= float(a["kosten"])):
-				_grund_fuer[eigen["id"]] = t
-				_ansehen(eigen["id"])
-				_show_toast("📍 Dein Grundstück ist noch zu klein für: %s. Kauf das Land daneben dazu." % NEW_BUILDINGS[t][0])
-				return
 			if a.is_empty():
 				_set_cat("kaufen")
 				_show_toast("Gerade ist kein Grundstück groß genug. Ab %d suchst du dir die Stelle selbst aus." % GRUND_WAHL_AB)
@@ -5331,6 +5350,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	var l: Array = []
 	var erf: bool = _katalog_art == "erfinden"
 	_zusammen_merk.clear()
+	_dazu_merk.clear()
 	if not erf and _bau_filter == "kauf":
 		l.append(_katalog_gruppe.bind(liste, 3, "Freie Grundstücke der Stadt", [_kauf_karten.bind(true)]))
 		l.append(_katalog_gruppe.bind(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)]))
@@ -5552,9 +5572,21 @@ func _bau_karte(t: String) -> PanelContainer:
 	var plaetze: Array = _plaetze_fuer(t)
 	var markiert: bool = _bau_wunsch != "" and not _find(_bau_wunsch).is_empty()
 	if plaetze.is_empty() and (BAU_PLOT.has(t) or _zusammen_platz(_bau_g(t)).is_empty()):
-		zeilen.append(["Du hast noch %s." % ("keinen Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "kein freies Grundstück %dx%d" % [_bau_g(t), _bau_g(t)]), 11])
+		var g: int = _bau_g(t)
+		var frei: Array = [] if BAU_PLOT.has(t) else objs.filter(func(o): return _eigen_leer(o))
+		if BAU_PLOT.has(t):
+			zeilen.append(["Du hast noch keinen Bauplatz im Fluss (Wehr).", 11])
+		elif frei.is_empty():
+			zeilen.append(["Du hast noch kein freies Grundstück %dx%d." % [g, g], 11])
+		else:   # Max hat Grund, aber zu wenig: genau sagen, was er hat und was er braucht
+			var namen: Array = frei.slice(0, 3).map(func(o): return "%s %dx%d" % [o["name"], int(o["groesse"]), _tiefe(o)])
+			zeilen.append(["⚠️ Dein Grund ist zu klein: %s%s." % [", ".join(namen), " …" if frei.size() > 3 else ""], 12])
+			zeilen.append(["Du brauchst %dx%d." % [g, g], 12])
 		zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
-		return _katalog_karte(zeilen, "offen", "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else "📍 Erst Grundstück kaufen", true, _grundstueck_fuer_bau.bind(t), bild)
+		var dazu: Dictionary = {} if frei.is_empty() else _vergroessern(g)
+		if not dazu.is_empty():
+			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(dazu["kosten"]), _money_ok(float(dazu["kosten"])), _land_dazu.bind(t), bild)
+		return _katalog_karte(zeilen, "offen", "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else ("📍 Erst Grundstück kaufen" if frei.is_empty() else "📍 Größeren Grund kaufen"), true, _grundstueck_fuer_bau.bind(t), bild)
 	var waehlen := false   # erst fragen, auf welchem Grundstueck
 	if plaetze.is_empty():
 		zeilen.append(["✔ Deine Grundstücke nebeneinander werden dafür zusammengelegt.", 11])
