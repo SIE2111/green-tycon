@@ -5084,9 +5084,14 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 		grid.add_theme_constant_override("v_separation", 8)
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		liste.add_child(grid)
+		var werkzeug: Array = ShopArtikelScript.ids_der_dekade(TOOLS, dek)
+		if _tool_wunsch in werkzeug and not (_tool_wunsch in tools):
+			var w: String = _tool_wunsch
+			werkzeug.erase(w)
+			l.append(func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w))))
 		for aid in ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek):
 			l.append(func(): grid.add_child(_shop_karte(aid, laden_art.ARTIKEL[aid], aid in laden_art.gekauft, laden_art.wirkung_text(aid), _card_artikel.bind(aid))))
-		for tid in ShopArtikelScript.ids_der_dekade(TOOLS, dek):
+		for tid in werkzeug:
 			l.append(func(): grid.add_child(_shop_karte(tid, TOOLS[tid], tid in tools, "Labor-Werkzeug für Erfindungen", _card_tool.bind(tid))))
 	return l
 
@@ -5310,7 +5315,7 @@ var _katalog_sig: int = 0
 
 # Alles, was die Karten im Fenster veraendert; nur dann lohnt das Neuaufbauen
 func _katalog_stand() -> int:
-	var l: Array = [_year(), researched.size(), _pending.size(), skills.size(), tools.size(), lab_level, mitarbeiter, _welt.land.size()]
+	var l: Array = [_year(), researched.size(), _pending.size(), skills.size(), tools.size(), lab_level, _lab_left > 0.0, _learning.size(), mitarbeiter, _welt.land.size()]
 	for o in objs:
 		if o["owner"] == "player":
 			l.append([o["id"], o["type"], o["level"], o["groesse"]])
@@ -5460,11 +5465,57 @@ func _erf_karte(pid: String) -> PanelContainer:
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable())
 	zeilen.append(["Dauer %d h, Verkauf %d €" % [_inv_hours(pid), int(PRODUCTS[pid][1])], 11])
 	zeilen.append([_req_chips(pid), 11])
-	if not _mat_da(pid):
-		return _katalog_karte(zeilen, "offen", "🛒 Material kaufen · %d €" % int(_inv_material(pid)), true, _mat_shop.bind(pid))
-	return _katalog_karte(zeilen, "offen", "💡 Erfinden", _missing(pid).is_empty(), func():
+	var fehlt: Array = _missing(pid).filter(func(x): return x != "Material-Paket (Shop)")
+	if not fehlt.is_empty():
+		zeilen.append(["Es fehlt noch: %s." % ", ".join(fehlt), 11])
+	var s: Array = _erf_schritt(pid)
+	if not s.is_empty():
+		return _katalog_karte(zeilen, "offen", s[0], true, s[1])
+	return _katalog_karte(zeilen, "offen", "💡 Erfinden", true, func():
 		_close_sel()
 		_card_invent(pid))
+
+# Was muss Max als Naechstes tun, um das zu erfinden? [Knopf-Text, Funktion fuer den Klick] oder [] = kann losgehen
+func _erf_schritt(pid: String) -> Array:
+	var warten: Array = []   # laeuft schon, braucht nur noch Zeit
+	if lab_level < _lab_need(pid):
+		if _lab_left <= 0.0:
+			return ["🔬 Erst Labor einrichten" if lab_level == 0 else "🔬 Erst Labor ausbauen", func():
+				_set_cat("labor")
+				_show_toast("🔬 Dafür brauchst du Labor Stufe %d." % _lab_need(pid))]
+		warten = ["⏳ Labor wird ausgebaut", func(): _show_toast("Das Labor ist in %s fertig." % _tage_text(_lab_left))]
+	var r: Array = REQ.get(pid, [[], []])
+	for sid in r[0]:
+		if sid in skills:
+			continue
+		var name_: String = SKILLS[sid][0]
+		if _learning.has(sid):
+			warten = ["⏳ Kurs läuft noch", func(): _show_toast("📚 %s lernst du gerade, noch %d Tage." % [name_, int(ceil(float(_learning.get(sid, 0.0))))])]
+			continue
+		return ["📚 Erst Skill lernen", func():
+			_ansehen("uni")
+			_show_toast("📚 Lerne zuerst %s: Geh in die Universität und belege den Kurs (%s €)." % [name_, projekte.punkte(float(SKILLS[sid][3]))])]
+	for tid in r[1]:
+		if tid == "windkanal" and not _halle_aktiv():
+			var steht: bool = not _halle().is_empty()
+			return ["🧑‍🔬 Erst Mitarbeiter finden" if steht else "🏗️ Erst Forschungshalle", func():
+				_bau_filter = "alle"
+				_set_cat("bauen")
+				_shop_zeige.call_deferred(2 if steht else _decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
+				_show_toast("Für den Windkanal brauchst du die Forschungshalle und mindestens einen Mitarbeiter.")]
+		if not (tid in tools):
+			return ["🔧 Erst Werkzeug kaufen", func():
+				_tool_wunsch = tid
+				_close_sel()
+				if _shop_panel == null:
+					_toggle_shop()
+				_shop_zeige.call_deferred(_decade(int(TOOLS[tid][3])))
+				_show_toast("🔧 Dafür brauchst du: %s." % TOOLS[tid][0])]
+	if not _mat_da(pid):
+		return ["🛒 Material kaufen · %d €" % int(_inv_material(pid)), _mat_shop.bind(pid)]
+	return warten
+
+var _tool_wunsch: String = ""   # dieses Werkzeug steht im Shop in seinem Jahrzehnt ganz vorne
 
 # Gesperrtes Bauwerk: der Knopf sagt, was zuerst kommt, und ein Klick fuehrt dorthin
 func _sperre_knopf(t: String) -> String:
