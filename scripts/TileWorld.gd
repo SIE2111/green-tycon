@@ -86,6 +86,8 @@ var strassen: Dictionary = {}  # Vector2i -> true
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
 var zufahrten: Dictionary = {}   # Vector2i -> Richtungen zum Gebaeude (Wege, die sich selbst bauen)
+var netz: Dictionary = {}       # Vector2i -> true (Strassen und Wege, die mit der Stadt verbunden sind)
+var ohne_weg: Dictionary = {}   # id -> true (Gebaeude ohne Anbindung an Strasse oder Weg)
 var stiche: Array = []          # gerade Wege von der Mitte einer Grundstuecksseite: [Start, Ende] in Kachel-Koordinaten
 var leere_plaetze: Dictionary = {} # id -> true (Grundstuecke ohne Gebaeude bekommen keinen Weg)
 var haus_bloecke_fertig := false   # Haeuser-Bloecke mit Sandwegen schon angelegt?
@@ -575,11 +577,47 @@ func _draw() -> void:
 	boden = echter_boden
 
 func _an_strasse(t: Vector2i) -> bool:
-	return strassen.has(t) or boden.get(t, "gras") == "platz"
+	return netz.has(t) and (strassen.has(t) or boden.get(t, "gras") == "platz")
+
+# Schmaler Weg mit Verbindung zur Stadt
+func _am_weg(t: Vector2i) -> bool:
+	return zufahrten.has(t) or (wege.has(t) and netz.has(t))
+
+# Strasse oder Weg ohne Verbindung zur Stadt: dort fuehrt auch keine Zufahrt durch
+func _abgeschnitten(t: Vector2i) -> bool:
+	return not netz.has(t) and (strassen.has(t) or wege.has(t))
+
+# Zusammenhaengendes Wegenetz der Stadt: das groesste Stueck aus Strassen, Wegen und Platz.
+# Ein einzelnes Strassenstueck ohne Verbindung zur Stadt zaehlt nicht.
+func _rechne_netz() -> void:
+	netz = {}
+	var alle := {}
+	for k in strassen.keys() + wege.keys():
+		alle[k] = true
+	for k in boden.keys():
+		if boden[k] == "platz":
+			alle[k] = true
+	var gesehen := {}
+	for start in alle.keys():
+		if gesehen.has(start):
+			continue
+		var stueck := {start: true}
+		var schlange: Array = [start]
+		while not schlange.is_empty():
+			var t: Vector2i = schlange.pop_back()
+			for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+				if alle.has(t + n) and not stueck.has(t + n):
+					stueck[t + n] = true
+					schlange.append(t + n)
+		gesehen.merge(stueck)
+		if stueck.size() > netz.size():
+			netz = stueck
 
 func _rechne_zufahrten() -> void:
 	zufahrten.clear()
 	stiche.clear()
+	ohne_weg.clear()
+	_rechne_netz()
 	var voll := {}
 	for oid in haus_flaechen.keys():
 		var k: Vector2i = haus_flaechen[oid][0]
@@ -595,13 +633,15 @@ func _rechne_zufahrten() -> void:
 	ids.sort()
 	for oid in ids:
 		if not leere_plaetze.has(oid):
-			_zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll)
+			if not _zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll):
+				ohne_weg[oid] = true
 
 # Gerader Weg von der Mitte einer Grundstuecksseite bis zur naechsten Strasse oder zum naechsten Weg.
 # Bei gerader Groesse (2x2, 4x4) liegt der Weg genau auf der Linie zwischen den beiden mittleren Kacheln.
 # Gibt "strasse" zurueck, wenn das Grundstueck schon mittig an einer Strasse liegt, "stich" wenn ein
 # gerader Weg angelegt wurde, sonst "" (dann sucht _zufahrt_fuer einen Weg mit Abbiegungen).
-const STICH_MAX := 8
+const ZUFAHRT_MAX := 4
+const STICH_MAX := ZUFAHRT_MAX
 func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
 	var seitlich: Array = [g / 2] if g % 2 == 1 else [g / 2 - 1, g / 2]
 	var beste: Array = []   # [Schritte, Richtung, Ende-Art]
@@ -617,9 +657,9 @@ func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
 			for t in felder:
 				if _an_strasse(t):
 					ende = "strasse"
-				elif wege.has(t) or zufahrten.has(t):
+				elif _am_weg(t):
 					ende = "weg"
-				elif not kachel_gueltig(t) or voll.has(t) or boden.get(t, "gras") == "wasser":
+				elif not kachel_gueltig(t) or voll.has(t) or _abgeschnitten(t) or boden.get(t, "gras") == "wasser":
 					frei = false
 			if ende != "":
 				if schritt == 0 and ende == "strasse":
@@ -649,9 +689,10 @@ func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
 	return "stich"
 
 # Kuerzester Weg vom Grundstuecksrand zu Strasse, Platz oder einem vorhandenen Weg
-func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
+# true = angebunden. Weiter als ZUFAHRT_MAX Kacheln baut sich kein Weg von selbst, dann muss der Spieler ran.
+func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> bool:
 	if _stich_fuer(k, g, voll) != "":
-		return
+		return true
 	var rand_felder: Array = []   # [Feld, Richtung zum Haus]; vordere Seiten zuerst
 	for i in g:
 		var m: int = (g / 2 + (i + 1) / 2 * (1 if i % 2 == 1 else -1))   # von der Mitte nach aussen
@@ -662,7 +703,7 @@ func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
 		rand_felder.append([k + Vector2i(-1, i), Vector2i(1, 0)])
 	for r in rand_felder:
 		if _an_strasse(r[0]):
-			return   # liegt schon an der Strasse
+			return true   # liegt schon an der Strasse
 	# Erst nur von der Mitte jeder Seite aus suchen, damit der Weg mittig am Gebaeude ankommt
 	var mitte: Array = [g / 2] if g % 2 == 1 else [g / 2 - 1, g / 2]
 	var mittig: Array = []
@@ -673,24 +714,26 @@ func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> void:
 		if seitlich in mitte:
 			mittig.append(r)
 	if _weg_suchen(mittig, voll):
-		return
-	_weg_suchen(rand_felder, voll)
+		return true
+	return _weg_suchen(rand_felder, voll)
 
 # Breitensuche von den Startfeldern zur naechsten Strasse oder zum naechsten Weg. true = gefunden.
 func _weg_suchen(rand_felder: Array, voll: Dictionary) -> bool:
 	var vorher := {}
 	var start_richtung := {}
+	var schritte := {}
 	var schlange: Array = []
 	for r in rand_felder:
 		var t: Vector2i = r[0]
-		if wege.has(t) or zufahrten.has(t):
+		if _am_weg(t):
 			if zufahrten.has(t):
 				zufahrten[t].append(r[1])
 			else:
 				zufahrten[t] = [r[1]]
 			return true
-		if kachel_gueltig(t) and not voll.has(t) and boden.get(t, "gras") != "wasser" and not vorher.has(t):
+		if kachel_gueltig(t) and not voll.has(t) and not _abgeschnitten(t) and boden.get(t, "gras") != "wasser" and not vorher.has(t):
 			vorher[t] = t
+			schritte[t] = 1
 			start_richtung[t] = r[1]
 			schlange.append(t)
 	var i := 0
@@ -699,7 +742,7 @@ func _weg_suchen(rand_felder: Array, voll: Dictionary) -> bool:
 		i += 1
 		for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
 			var u: Vector2i = t + n
-			if _an_strasse(u) or wege.has(u) or zufahrten.has(u):
+			if _an_strasse(u) or _am_weg(u):
 				var c: Vector2i = t
 				while true:
 					if not zufahrten.has(c):
@@ -708,8 +751,9 @@ func _weg_suchen(rand_felder: Array, voll: Dictionary) -> bool:
 						zufahrten[c].append(start_richtung[c])
 						return true
 					c = vorher[c]
-			if kachel_gueltig(u) and not voll.has(u) and boden.get(u, "gras") != "wasser" and not vorher.has(u):
+			if schritte[t] < ZUFAHRT_MAX and kachel_gueltig(u) and not voll.has(u) and not _abgeschnitten(u) and boden.get(u, "gras") != "wasser" and not vorher.has(u):
 				vorher[u] = t
+				schritte[u] = int(schritte[t]) + 1
 				schlange.append(u)
 	return false
 

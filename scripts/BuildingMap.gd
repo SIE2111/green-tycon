@@ -1482,7 +1482,37 @@ func _weg_suche(von: Vector2i, nach: Vector2i) -> Array:
 			warte.append(u)
 	return []
 
+# ---- Anbindung: ohne Strasse oder Weg kommt Max in kein Gebaeude ----
+const WEG_HINWEIS := "⚠️ Hier führt keine Straße und kein Weg hin. Max kommt nicht hinein. Bau eine Verbindung zur Stadt."
+var _weg_gemeldet: Dictionary = {}   # id -> true (Hinweis schon gezeigt)
+
+func _angebunden(id: String) -> bool:
+	return not _welt.ohne_weg.has(id)
+
+# Neue eigene Gebaeude ohne Anbindung melden, Warnzeichen auffrischen
+func _pruefe_anbindung() -> void:
+	for id in _weg_gemeldet.keys():
+		if _angebunden(id):
+			_weg_gemeldet.erase(id)
+			if _rings.has(id):
+				_rings[id].queue_redraw()
+	for id in _welt.ohne_weg.keys():
+		if _weg_gemeldet.has(id) or not _rings.has(id):
+			continue
+		if _plan_mode:
+			return   # erst fertig planen lassen
+		_weg_gemeldet[id] = true
+		_rings[id].queue_redraw()
+		var o: Dictionary = _find(id)
+		if not o.is_empty() and o["owner"] == "player":
+			var nm: String = String(NEW_BUILDINGS[o["bau_t"]][0]) if o["type"] == "baustelle" and NEW_BUILDINGS.has(o.get("bau_t", "")) else String(o["name"])
+			_show_toast("⚠️ „%s“ hat keine Straße und keinen Weg. Klick das Gebäude an und bau eine Verbindung, sonst kommt Max nicht hinein." % nm)
+
 func _walk_max_to(id: String, done: Callable) -> void:
+	_welt._rechne_zufahrten()
+	if not _angebunden(id):
+		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung (Karte planen)." % String(_find(id)["name"]))
+		return
 	_walking = true
 	_popup.visible = false
 	var target: Vector2 = _door_of(id)
@@ -1748,6 +1778,7 @@ func _process(delta: float) -> void:
 		_update_tasks_panel()
 		_update_info_bar()
 		_ki_bauhinweise(0.25)
+		_pruefe_anbindung()
 
 # Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:
@@ -5359,9 +5390,10 @@ func _kauf_im_buero(oid: String) -> void:
 	var o: Dictionary = _find(oid)
 	if o.is_empty() or _walking or String(o["owner"]) == "player":
 		return
-	_popup.visible = false
-	_show_toast("Max geht ins Büro von %s ..." % _kauf_buero_name(o))
 	var raum: String = _kauf_raum(o)
+	_popup.visible = false
+	if _angebunden(raum):
+		_show_toast("Max geht ins Büro von %s ..." % _kauf_buero_name(o))
 	_kauf_fokus = oid
 	_walk_max_to(raum, func(): _open_room_now(raum))
 
@@ -5435,7 +5467,9 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	var o: Dictionary = _find(oid)
 	if o.is_empty():
 		return
-	if _raum_key(o) != "" and not _plan_mode:
+	if not _angebunden(oid):
+		_weg_warnung(ring, o)
+	elif _raum_key(o) != "" and not _plan_mode:
 		_tuer_schild(ring, o, false)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
 	var max_here: bool = oid == _max_loc
@@ -5463,7 +5497,7 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if fill.a > 0.0:
 		ring.draw_colored_polygon(pts, fill)
 	ring.draw_polyline(pts, border, width, true)
-	if _raum_key(o) != "" and not _plan_mode:
+	if _raum_key(o) != "" and not _plan_mode and _angebunden(oid):
 		_tuer_schild(ring, o, true)   # liegt ueber der Markierung
 
 # Gebaeude in der Kachel-Welt anzeigen: Bild je nach Typ und Stufe, Baustelle = blass
@@ -5636,6 +5670,18 @@ func _raum_key(o: Dictionary) -> String:
 static func _betretbar(t: String) -> bool:
 	return MaterialScript.FABRIKEN.has(t) or InteriorScript.has_room(t)
 
+# Warnzeichen statt Tuer: hierher fuehrt kein Weg
+func _weg_warnung(ring: Control, o: Dictionary) -> void:
+	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))
+	var h: float = clampf(ring.size.x * 0.16, 16.0, 30.0)
+	var m := Vector2(ring.size.x * f, ring.size.y - h * 0.75)
+	var drei := PackedVector2Array([m + Vector2(0, -h * 0.55), m + Vector2(h * 0.6, h * 0.45), m + Vector2(-h * 0.6, h * 0.45)])
+	ring.draw_colored_polygon(drei, Color(1.0, 0.82, 0.2))
+	drei.append(drei[0])
+	ring.draw_polyline(drei, Color(0.35, 0.2, 0.05), maxf(1.5, h * 0.08), true)
+	ring.draw_line(m + Vector2(0, -h * 0.2), m + Vector2(0, h * 0.12), Color(0.35, 0.2, 0.05), h * 0.11)
+	ring.draw_circle(m + Vector2(0, h * 0.28), h * 0.065, Color(0.35, 0.2, 0.05))
+
 # Kleine, unauffaellige Tuer vorne am Grundstueck: hier kann Max hineingehen
 func _tuer_schild(ring: Control, o: Dictionary, deutlich: bool) -> void:
 	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))
@@ -5649,7 +5695,12 @@ func _tuer_schild(ring: Control, o: Dictionary, deutlich: bool) -> void:
 	ring.draw_circle(r.position + Vector2(b * 0.76, h * 0.55), maxf(0.8, h * 0.07), Color(0.97, 0.85, 0.5, a))
 
 func _build_actions(o: Dictionary) -> void:
-	if _raum_key(o) != "":
+	_welt._rechne_zufahrten()
+	if not _angebunden(String(o["id"])):
+		_info.text += "\n\n" + WEG_HINWEIS
+		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
+		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
+	elif _raum_key(o) != "":
 		var gid: String = _raum_key(o)
 		var knopf: String = "🛒 Laden betreten und mit dem Verkäufer reden" if gid == "werkzeugladen" else "🚪 Hineingehen: " + InteriorScript.room_title(gid)
 		_add_action(knopf, 0.0, _enter)
