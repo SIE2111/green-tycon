@@ -307,6 +307,8 @@ func _baustellen(liste: VBoxContainer) -> void:
 		if map._im_umbau(o):
 			l.append(["🔧 %s (%s)" % [map.NEW_BUILDINGS[o["type"]][0] if map.NEW_BUILDINGS.has(o["type"]) else o["name"], "wird Stufe %d" % (int(o["level"]) + 1) if o["modern"] == "stufe" else "wird sauber umgebaut"],
 				1.0 - float(o["modern_left"]) / maxf(0.1, float(o["modern_ganz"])), "noch " + map._tage_text(float(o["modern_left"]))])
+	if not map._job.is_empty():
+		l.append(["👷 Fabrikarbeit: " + String(map._find(map._job["ort"])["name"]), 1.0 - float(map._job["rest"]) / float(map._job["ganz"]), "noch " + map._tage_text(float(map._job["rest"]))])
 	if map._lab_left > 0.0:
 		l.append(["🔬 " + String(map.LAB_NAMES[map.lab_level + 1]), 1.0 - map._lab_left / maxf(0.1, map._lab_tage(map.lab_level)), "noch " + map._tage_text(map._lab_left)])
 	for p in map._pending:

@@ -16,7 +16,7 @@ const ROOMS := {
 			{"label": "Wie läuft das Studium?", "reply": "Morgens Physik und Energietechnik, nachmittags arbeite ich in der Werkstatt, und abends lese ich Schaltpläne. Müde bin ich, aber glücklich."},
 			{"label": "Was ist unser Plan?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Wir kaufen die alten Fabriken, wenn sie billig werden, bauen sie um und setzen auf Sonne, Wind und Recycling."},
 			{"label": "Wie viel Geld haben wir?", "reply": "Im Moment {geld} Euro. Gib es klug aus. Umbauen ist meistens besser als Abreißen."},
-			{"label": "Wie verdienen wir Geld?", "reply": "Drei Wege: Erstens mein Werkstatt-Job, das bringt jedes Jahr 1.500 Euro. Zweitens kaufen wir Gebäude, die gehören uns dann und werfen jedes Jahr Gewinn ab. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir."},
+			{"label": "Wie verdienen wir Geld?", "reply": "Drei Wege: Erstens mein Werkstatt-Job, das bringt 800 Euro im Monat. Wenn es knapp wird, kann ich zusätzlich in einer Fabrik arbeiten. Zweitens kaufen wir Gebäude, die gehören uns dann und werfen jedes Jahr Gewinn ab. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir."},
 			{"label": "Was sollen wir als Erstes tun?", "reply": "Spare auf die Uni oder die Gewerbehalle, dort kannst du forschen und produzieren. Die erste Erfindung bringt Geld, davon kaufen wir die nächste Fabrik. Und gewinnen wir einen Umweltpreis, gibt es Preisgeld obendrauf!"},
 		],
 	},
@@ -338,6 +338,7 @@ const ROOMS := {
 }
 
 var dash = null
+const GeldFehlt = preload("res://scripts/GeldFehlt.gd")
 var _room: Dictionary = {}
 var _speech: Label
 var _options: GridContainer
@@ -601,10 +602,23 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 	for it in lst:
 		if not bool(it[2]):
 			var btn := _options.get_child(n) as Button
-			if btn != null:
+			var kosten: float = GeldFehlt.betrag(String(it[1]))
+			if btn != null and _zu_teuer(kosten):   # Betrag blinkt rot, beim Klick sagt die Person, was fehlt
+				GeldFehlt.blinke(btn)
+				for c in btn.pressed.get_connections():
+					btn.pressed.disconnect(c["callable"])
+				btn.pressed.connect(func():
+					if _zu_teuer(kosten):
+						_say(GeldFehlt.satz(kosten, dash.player_capital))
+					else:   # inzwischen reicht es
+						_angebot_zeigen(ad))
+			elif btn != null:
 				btn.disabled = true
 				btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.85, 0.82))   # vor dem Raumbild lesbar
 		n += 1
+
+func _zu_teuer(kosten: float) -> bool:
+	return dash != null and kosten > 0.0 and float(dash.player_capital) < kosten
 
 # Auswahl-Knoepfe neu aufbauen; "Zurueck zur Stadt" steht immer am Ende
 const AUSWAHL_BREITE := 600.0
@@ -620,6 +634,8 @@ func _set_options(entries: Array) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
 		_options.add_child(b)
+		if e.size() > 2 and _zu_teuer(float(e[2])):   # dritter Wert = Preis
+			GeldFehlt.blinke(b)
 	var laengste := 0
 	for e in entries:
 		laengste = maxi(laengste, String(e[0]).length())
@@ -732,7 +748,7 @@ func _kauf_menu() -> void:
 	var entries: Array = []
 	for e in lst:
 		var kid: String = String(e[0])
-		entries.append(["%s · %d EUR" % [e[1], int(e[2])], func(): _kauf_pick(kid)])
+		entries.append(["%s · %d EUR" % [e[1], int(e[2])], func(): _kauf_pick(kid), float(e[2])])
 	entries.append(["« Zurück", _home_menu_back])
 	_set_options(entries)
 
@@ -755,7 +771,7 @@ func _kauf_pick(kid: String) -> void:
 	else:
 		_say("%s gehört der Stadt. Der Preis liegt bei %d Euro. Sie können zahlen oder verhandeln, aber erwarten Sie nicht zu viel." % [e[1], preis])
 	var entries: Array = []
-	entries.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen")])
+	entries.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen"), preis])
 	if not _gehandelt.has(kid):
 		entries.append(["Verhandeln (Rabatt möglich, Risiko)", func(): _kauf_go(kid, "verhandeln")])
 	entries.append(["« Andere Liste", _kauf_menu])
@@ -775,7 +791,7 @@ func _kauf_go(kid: String, mode: String) -> void:
 	# Noch nicht gekauft: Auswahl mit neuem Preis wieder zeigen
 	var preis: int = int(r["preis"])
 	var entries2: Array = []
-	entries2.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen")])
+	entries2.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen"), preis])
 	if not _gehandelt.has(kid):
 		entries2.append(["Verhandeln (Rabatt möglich, Risiko)", func(): _kauf_go(kid, "verhandeln")])
 	entries2.append(["« Andere Liste", _kauf_menu])

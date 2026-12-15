@@ -16,7 +16,7 @@ const THEMEN := {
 	"smog": ["smog", "luft", "dreck", "rauch", "grau", "schmutz", "verschmutz"],
 	"zufrieden": ["zufrieden", "gluecklich", "unzufrieden", "freizeit", "spass", "stimmung"],
 	"einwohner": ["einwohner", "leute", "bewohner", "menschen", "zuzug", "wegzug", "ziehen weg", "bevoelkerung"],
-	"arbeit": ["arbeitslos", "ohne arbeit", "arbeitsplaetze", "jobs", "nebenjob", "job"],
+	"arbeit": ["arbeitslos", "ohne arbeit", "arbeitsplaetze", "jobs", "nebenjob", "job", "arbeiten gehen", "fabrikarbeit", "in der fabrik arbeiten"],
 	"grund": ["grundstueck", "bauplatz", "land kaufen", "platz", "flaeche", "kaufen"],
 	"bauen": ["bauen", "gebaeude gibt", "bau ", "baue"],
 	"weg": ["strasse", "weg ", "wege", "anbindung", "warnzeichen", "komme nicht", "nicht hinein"],
@@ -263,7 +263,7 @@ func _thema_text(t: String) -> String:
 		"naechstes":
 			return "Dein Auftrag: " + String(map.QUESTS[mini(map._quest_i, map.QUESTS.size() - 1)]["text"])
 		"geld":
-			return "Du hast %s, im Monat kommen %s dazu. Mehr verdienst du mit Erfindungen (verkaufen oder selbst bauen), mit eigenen Betrieben und mit Miete aus Wohnhäusern." % [_eur(map.dash.player_capital), _eur(_monat())] if _monat() >= 0.0 else _thema_text("verlust")
+			return "Du hast %s, im Monat kommen %s dazu. Mehr verdienst du mit Erfindungen (verkaufen oder selbst bauen), mit eigenen Betrieben und mit Miete aus Wohnhäusern. Brauchst du schnell Geld, geh in einer Fabrik arbeiten." % [_eur(map.dash.player_capital), _eur(_monat())] if _monat() >= 0.0 else _thema_text("verlust")
 		"verlust":
 			return "Im Monat bleiben dir %s. Öffne „Übersicht“: Dort siehst du alle Einnahmen und Ausgaben. Neue Erfindungen und eigene Betriebe bringen Plus." % _eur(_monat())
 		"co2":
@@ -275,7 +275,7 @@ func _thema_text(t: String) -> String:
 		"einwohner":
 			return "In Smogville wohnen %s Leute. Sind sie zufrieden, ziehen neue zu, sonst ziehen sie weg. Neue Wohnhäuser schaffen Platz und bringen Miete." % map.projekte.punkte(map.population)
 		"arbeit":
-			return "%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
+			return "Max kann in einer Fabrik arbeiten: 1 Woche für 200 €, 1 Monat für 1.000 € oder 3 Monate für 3.300 €. Geh dazu in die Alte Fabrik, die Gießerei, das Zementwerk, die Glashütte oder das Kraftwerk.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
 		"grund":
 			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.")
 		"bauen", "neu":

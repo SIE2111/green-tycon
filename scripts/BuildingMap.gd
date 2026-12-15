@@ -215,6 +215,7 @@ const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
 const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 2700.0, "algen": 3200.0, "geothermie": 3600.0, "co2speicher": 4000.0, "vertfarm": 2700.0, "supratrasse": 5400.0, "fusion": 9000.0, "entsalzung": 3600.0, "oepnv": 4000.0, "smartcity": 4500.0, "raumsolar": 11200.0, "energieinsel": 5000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 720.0, "fahrradfabrik": 1000.0, "solarhaus": 480.0, "holzsiedlung": 1320.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1800.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1560.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 720.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 2160.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2400.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2040.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 1080.0, "waldturm": 3840.0, "co2fabrik": 1500.0, "marktgarten": 2100.0, "hoehenwind": 1600.0, "klimaviertel": 6000.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0, "wuerstelbude": 300.0, "gasthaus": 600.0, "spielplatz": 0.0, "kino": 800.0, "freibad": 700.0, "sportplatz": 300.0, "restaurant": 900.0, "theater": 800.0, "stadtpark": 300.0, "bibliothek": 200.0, "vergnuegungspark": 3000.0, "eiscafe": 600.0, "tierpark": 1300.0, "museum": 900.0, "kletterhalle": 1000.0, "konzertbuehne": 1200.0, "dachrestaurant": 1600.0, "erlebnisbad": 1100.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
+const GeldFehltScript = preload("res://scripts/GeldFehlt.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
 
 const TYPE_NAMES := {
@@ -1169,7 +1170,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1223,6 +1224,7 @@ func _load_game() -> bool:
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
 	matpakete = d.get("matpakete", [])
+	_job = d.get("fabrikjob", {})
 	_ki_gesagt = d.get("ki_gesagt", {})
 	res_year = d.get("res_year", {})
 	sold = d.get("sold", {})
@@ -1830,6 +1832,48 @@ const LEERLAUF := 0.1   # Zeit-Tempo, wenn nichts in Arbeit ist
 func _etwas_laeuft() -> bool:
 	return not _ended and (not _learning.is_empty() or not _pending.is_empty() or not _laufende_arbeiten().is_empty())
 
+# ---- Max geht in einer Fabrik arbeiten: feste Tage, 8 Stunden am Tag, Lohn am Ende ----
+const FABRIKJOB_ORTE := ["fabrik", "giesserei", "zementwerk", "glashuette", "kraftwerk"]
+const FABRIKJOB_STUNDEN := 8.0
+const FABRIKJOB := {"woche": ["1 Woche", 7, 200.0], "monat": ["1 Monat", 30, 1000.0], "quartal": ["3 Monate", 90, 3300.0]}   # [Name, Tage, Lohn]
+var _job: Dictionary = {}   # {"ort", "rest", "ganz", "lohn"}; leer = keine Fabrikarbeit
+
+func _job_liste() -> Array:
+	if not _job.is_empty():
+		return [["info", "⏳ Max arbeitet schon: %s, noch %s" % [_find(_job["ort"])["name"], _tage_text(float(_job["rest"]))], false]]
+	if _free_hours() < FABRIKJOB_STUNDEN:
+		return [["info", "🔒 Dafür braucht Max %d freie Stunden am Tag (frei: %d). Erst muss der Kurs fertig sein." % [int(FABRIKJOB_STUNDEN), int(_free_hours())], false]]
+	var l: Array = []
+	for k in FABRIKJOB:
+		var d: Array = FABRIKJOB[k]
+		l.append([k, "👷 %s (%d Tage) · Lohn %s €" % [d[0], d[1], projekte.punkte(d[2])], true])
+	return l
+
+func _job_start(ort: String, k: String) -> String:
+	if not FABRIKJOB.has(k) or not _job.is_empty() or _free_hours() < FABRIKJOB_STUNDEN:
+		return "Das geht gerade nicht."
+	var d: Array = FABRIKJOB[k]
+	_job = {"ort": ort, "rest": float(d[1]), "ganz": float(d[1]), "lohn": float(d[2])}
+	_rebuild_hand(true)
+	return "Abgemacht: %d Tage lang jeden Tag %d Stunden. Am Ende gibt es %s Euro Lohn." % [d[1], int(FABRIKJOB_STUNDEN), projekte.punkte(d[2])]
+
+func _job_vor(tage: float) -> void:
+	if _job.is_empty():
+		return
+	_job["rest"] = float(_job["rest"]) - tage
+	if float(_job["rest"]) > 0.0:
+		return
+	var lohn: float = _job["lohn"]
+	var ort: String = _find(_job["ort"])["name"]
+	_job = {}
+	if dash != null:
+		dash.player_capital += lohn
+		dash.update_dashboard_ui()
+	_last_done = "Fabrikarbeit: +%s €" % projekte.punkte(lohn)
+	_last_done_ms = Time.get_ticks_msec()
+	_show_toast("👷 Geschafft! Deine Arbeit ist zu Ende (%s). Lohn: +%s €." % [ort, projekte.punkte(lohn)])
+	_rebuild_hand(true)
+
 # Alles ausser Kursen und Erfindungen, das gerade Zeit braucht: [Text, Rest-Tage, Tage insgesamt (0 = unbekannt)]
 func _laufende_arbeiten() -> Array:
 	var l: Array = []
@@ -1843,6 +1887,8 @@ func _laufende_arbeiten() -> Array:
 	for o in objs:
 		if _im_umbau(o):
 			l.append(["🔧 %s %s" % ["Modernisieren:" if o["modern"] == "stufe" else "Umbau:", String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])], float(o["modern_left"]), float(o["modern_ganz"])])
+	if not _job.is_empty():
+		l.append(["👷 Fabrikarbeit", float(_job["rest"]), float(_job["ganz"])])
 	if _lab_left > 0.0:
 		l.append(["🔬 %s" % LAB_NAMES[lab_level + 1], _lab_left, maxf(_lab_left, _lab_tage(lab_level))])
 	for a in prod.auftraege:
@@ -2350,7 +2396,7 @@ func _grund_preis(g: int) -> float:
 
 func _grund_waehlen(g: int, t: String = "") -> void:
 	if not _money_ok(_grund_preis(g)):
-		_show_toast("Ein Grundstück %dx%d kostet %d €. Dafür reicht dein Geld noch nicht." % [g, g, int(_grund_preis(g))])
+		_geld_fehlt(_grund_preis(g))
 		return
 	_grund_g = g
 	_grund_typ = t
@@ -3458,7 +3504,7 @@ func _card_material(pid: String) -> void:
 		return
 	if dash != null:
 		if dash.player_capital < _inv_material(pid):
-			_show_toast("Zu wenig Kapital fürs Material!")
+			_geld_fehlt(_inv_material(pid))
 			return
 		dash.player_capital -= _inv_material(pid)
 		dash.update_dashboard_ui()
@@ -3589,7 +3635,7 @@ const MAX_ERFINDUNGEN := 3   # so viele Erfindungen koennen gleichzeitig laufen
 # Hat Max Zeit fuer eine neue Erfindung? Leer = ja, sonst der Grund.
 func _zeit_grund() -> String:
 	if _free_hours() < 2.0:
-		return "Dein Tag ist voll: Kurse und Praktika brauchen deine Zeit (frei: %d h). Warte, bis ein Kurs fertig ist." % int(_free_hours())
+		return "Dein Tag ist voll: Kurse und Arbeit brauchen deine Zeit (frei: %d h). Warte, bis etwas davon fertig ist." % int(_free_hours())
 	if _pending.size() >= MAX_ERFINDUNGEN:
 		return "Max hat schon %d Erfindungen in Arbeit. Erst muss eine fertig werden, bevor er die nächste anfängt." % _pending.size()
 	return ""
@@ -3602,6 +3648,8 @@ func _free_hours() -> float:
 	var used := 0.0
 	for sid in _learning.keys():
 		used += float(_learn_hpd.get(sid, 0.0))
+	if not _job.is_empty():
+		used += FABRIKJOB_STUNDEN
 	return maxf(0.0, DAY_HOURS - used)
 
 # Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
@@ -3635,7 +3683,7 @@ func _monatsabrechnung() -> void:
 	var neu: float = float(dash.player_capital) + WAGE / 12.0 - _leben_monat() + _aufsteller_miete_summe() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat()
 	if neu < 0.0:
 		neu = 0.0
-		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Max muss Extra-Schichten schieben. Verdiene mehr mit Erfindungen.")
+		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Verdiene mehr mit Erfindungen oder geh in einer Fabrik arbeiten.")
 		if _ki != null:
 			_ki.sage("geld_knapp")
 	dash.player_capital = neu
@@ -3716,6 +3764,13 @@ func _update_tasks_panel() -> void:
 		seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		seg.size_flags_stretch_ratio = float(_learn_hpd.get(sid, 1.0))
 		bar.add_child(seg)
+	if not _job.is_empty():
+		var js := ColorRect.new()
+		js.color = Color(0.95, 0.65, 0.3)
+		js.custom_minimum_size = Vector2(0, 12)
+		js.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		js.size_flags_stretch_ratio = FABRIKJOB_STUNDEN
+		bar.add_child(js)
 	var fr: float = _research_hours()
 	if fr > 0.0:
 		var fs := ColorRect.new()
@@ -4406,6 +4461,10 @@ func _card(emoji: String, title: String, cost_text: String, desc: String, enable
 	l3.add_theme_color_override("font_color", preisfarbe)
 	l3.add_theme_font_size_override("font_size", 14)
 	v.add_child(l3)
+	var betrag: float = GeldFehltScript.betrag(cost_text) if cb.is_valid() else 0.0
+	var teuer: bool = betrag > 0.0 and not _money_ok(betrag) and (not enabled or cost_text.contains("Ansehen"))
+	if teuer:
+		GeldFehltScript.blinke(l3, Color(0.85, 0.05, 0.05))
 	if cb.is_valid():
 		var btn := Button.new()
 		btn.flat = true
@@ -4415,6 +4474,8 @@ func _card(emoji: String, title: String, cost_text: String, desc: String, enable
 			var ctxt: String = cost_text
 			var ttxt: String = "%s %s" % [emoji, title]
 			btn.pressed.connect(func(): _confirm_buy(ttxt, ctxt, cb))
+		elif teuer and not enabled:
+			btn.pressed.connect(func(): _geld_fehlt(betrag))
 		else:
 			btn.pressed.connect(cb)
 		p.add_child(btn)
@@ -4564,6 +4625,34 @@ func _prod_ok(pid: String) -> bool:
 
 func _money_ok(cost: float) -> bool:
 	return dash == null or dash.player_capital >= cost
+
+# Sagen, wie viel fehlt; das Geld unten in der Leiste blinkt dazu rot
+var _geld_tw: Tween = null
+
+func _geld_fehlt(kosten: float) -> void:
+	var satz: String = GeldFehltScript.satz(kosten, dash.player_capital)
+	_show_toast("⚠ " + satz + (" Tipp: In einer Fabrik kannst du arbeiten und Geld verdienen." if _job.is_empty() else ""))
+	_shop_spruch(satz)
+	var l: Label = _kennzahl.get("geld")
+	if l == null:
+		return
+	if _geld_tw != null:
+		_geld_tw.kill()
+	_geld_tw = create_tween()
+	for i in 6:
+		_geld_tw.tween_property(l, "modulate", Color(1.0, 0.25, 0.25), 0.2)
+		_geld_tw.tween_property(l, "modulate", Color(1.0, 0.25, 0.25, 0.15), 0.2)
+	_geld_tw.tween_property(l, "modulate", Color.WHITE, 0.2)
+
+# Knopf fuer etwas, das gerade zu teuer ist: Betrag blinkt, ein Klick sagt, was fehlt
+func _zu_teuer(b: Button, kosten: float, cb: Callable) -> void:
+	b.disabled = false
+	GeldFehltScript.blinke(b)
+	b.pressed.connect(func():
+		if _money_ok(kosten):   # inzwischen reicht es
+			cb.call()
+		else:
+			_geld_fehlt(kosten))
 
 # Jedes Bauwerk hat eine feste Groesse (Kantenlaenge in Kacheln), egal wie gross das Grundstueck ist.
 # Was hier nicht steht, ist 2x2. Bleibt Platz uebrig, kann dort ein weiteres Gebaeude stehen.
@@ -4749,7 +4838,7 @@ func _card_build(t: String) -> void:
 		if not z.is_empty():
 			var wiese: float = float(z["wiese"]) * WIESE_PREIS
 			if not _money_ok(_bau_preis(t) + wiese):
-				_show_toast("Dafür reicht dein Geld noch nicht.")
+				_geld_fehlt(_bau_preis(t) + wiese)
 				return
 			if wiese > 0.0 and not _pay(wiese):
 				return
@@ -5006,7 +5095,7 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 	var bt := Button.new()
 	bt.focus_mode = Control.FOCUS_NONE
 	var halle_fehlt: bool = id == "windkanal" and _halle().is_empty()
-	bt.disabled = hat or not gibt_es or halle_fehlt or not _money_ok(float(d[2]))
+	bt.disabled = hat or not gibt_es or halle_fehlt
 	if hat:
 		bt.text = "✔ gekauft"
 	elif not gibt_es:
@@ -5016,7 +5105,11 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 	else:
 		bt.text = "Kaufen  %d EUR" % int(d[2])
 		var frage: String = "%s %s" % [d[1], d[0]] + ("\n%s\n%s" % [d[5], wirkung] if d.size() > 5 else "")
-		bt.pressed.connect(func(): _confirm_buy(frage, "%d EUR" % int(d[2]), kaufen))
+		var fragen := func(): _confirm_buy(frage, "%d EUR" % int(d[2]), kaufen)
+		if _money_ok(float(d[2])):
+			bt.pressed.connect(fragen)
+		else:
+			_zu_teuer(bt, float(d[2]), fragen)
 	v.add_child(bt)
 	return pc
 
@@ -5299,6 +5392,8 @@ func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb
 	bt.disabled = not aktiv
 	if aktiv:
 		bt.pressed.connect(cb)
+	elif cb.is_valid() and not _money_ok(GeldFehltScript.betrag(knopf)):
+		_zu_teuer(bt, GeldFehltScript.betrag(knopf), cb)
 	v.add_child(bt)
 	if not zweit.is_empty():   # zweiter Knopf: [Text, geht, Funktion]
 		var b2 := Button.new()
@@ -5306,7 +5401,10 @@ func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb
 		b2.text = zweit[0]
 		b2.disabled = not zweit[1]
 		b2.add_theme_font_size_override("font_size", 14)
-		b2.pressed.connect(zweit[2])
+		if zweit[1]:
+			b2.pressed.connect(zweit[2])
+		else:
+			_zu_teuer(b2, GeldFehltScript.betrag(zweit[0]), zweit[2])
 		v.add_child(b2)
 	return pc
 
@@ -5376,7 +5474,7 @@ func _bau_karte(t: String) -> PanelContainer:
 		return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), false, Callable(), bild, kauf)
 	else:
 		zeilen.append([("✔ Auf dem markierten Grundstück „%s“." if String(_plot_fuer(t)["id"]) == _bau_wunsch else "✔ Dein Grundstück „%s“ passt.") % String(_plot_fuer(t)["name"]), 11])
-	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), func():
+	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), Callable() if sperre != "" else func():
 		_close_sel()
 		_card_build(t), bild, kauf)
 
@@ -5397,8 +5495,8 @@ func _card_artikel(aid: String) -> void:
 	var d: Array = laden_art.ARTIKEL[aid]
 	if aid in laden_art.gekauft or int(d[3]) > _year():
 		return
-	if dash != null and dash.player_capital < float(d[2]):
-		_show_toast("Zu wenig Kapital für %s!" % d[0])
+	if not _money_ok(float(d[2])):
+		_geld_fehlt(float(d[2]))
 		return
 	laden_art.gekauft.append(aid)
 	if dash != null:
@@ -5474,7 +5572,7 @@ func _card_lab() -> void:
 		return
 	var c: float = LAB_COSTS[lab_level]
 	if dash != null and dash.player_capital < c:
-		_show_toast("Zu wenig Kapital fürs Labor!")
+		_geld_fehlt(c)
 		return
 	if dash != null:
 		dash.player_capital -= c
@@ -5491,7 +5589,7 @@ func _card_tool(tid: String) -> void:
 		_show_toast("Der Windkanal braucht ein eigenes Gebäude: Bau zuerst die Forschungshalle (Bauen-Reiter).")
 		return
 	if dash != null and dash.player_capital < float(td[2]):
-		_show_toast("Zu wenig Kapital für %s!" % td[0])
+		_geld_fehlt(float(td[2]))
 		return
 	if dash != null:
 		dash.player_capital -= float(td[2])
@@ -5569,6 +5667,10 @@ func _raum_angebote(id: String) -> Array:
 	var geld: float = dash.player_capital if dash != null else 0.0
 	if id == "werkzeugladen":
 		res.append({"label": "🛒 Waren ansehen und kaufen", "fenster": _toggle_shop})   # dasselbe Fenster wie beim Reiter "Shop"
+	if id in FABRIKJOB_ORTE and String(_find(id)["owner"]) != "player":
+		res.append({"label": "👷 Hier arbeiten und Geld verdienen",
+			"intro": "Arbeit gibt es hier genug: %d Stunden am Tag. Den Lohn gibt es am letzten Tag. Erfinden geht nebenher, nur langsamer. Wie lange?" % int(FABRIKJOB_STUNDEN),
+			"list_cb": _job_liste, "buy_cb": func(k): return _job_start(id, String(k))})
 	if id == "uni":
 		res.append({"label": "📚 Kurs belegen",
 			"intro": "Ein Kurs kostet Geld und täglich ein paar Stunden Ihrer Zeit. Dafür bleibt das Wissen für immer. Was möchten Sie lernen?",
@@ -5644,7 +5746,7 @@ func _raum_angebote(id: String) -> Array:
 			"list_cb": func():
 				var l: Array = []
 				for pid in prod.lager.keys():
-					l.append([pid, "%d × %s · Wert %d EUR" % [int(prod.lager[pid]), PRODUCTS[pid][0], int(prod.lager[pid]) * int(PRODUCTS[pid][1])], false])
+					l.append([pid, "%d × %s · Wert %d Euro" % [int(prod.lager[pid]), PRODUCTS[pid][0], int(prod.lager[pid]) * int(PRODUCTS[pid][1])], false])
 				for a in prod.auftraege:
 					l.append(["a", "⏳ %d × %s aus: %s, noch %s" % [int(a["n"]), PRODUCTS[a["pid"]][0], prod.werk_name(a["werk"]), _tage_text(float(a["rest"]))], false])
 				if l.is_empty():
@@ -5968,12 +6070,14 @@ func _add_action(label: String, cost: float, cb: Callable) -> void:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.text = label if cost <= 0.0 else "%s  (%s EUR)" % [label, str(int(cost))]
-	if dash != null and cost > dash.player_capital:
-		b.disabled = true
 	if cost > 0.0:
 		var lbl: String = label
 		var ctxt: String = "%d EUR" % int(cost)
-		b.pressed.connect(func(): _confirm_buy(lbl, ctxt, cb))
+		var fragen := func(): _confirm_buy(lbl, ctxt, cb)
+		if _money_ok(cost):
+			b.pressed.connect(fragen)
+		else:
+			_zu_teuer(b, cost, fragen)
 	else:
 		b.pressed.connect(cb)
 	_actions.add_child(b)
@@ -6186,7 +6290,7 @@ func _pay(cost: float) -> bool:
 	if dash == null:
 		return true
 	if dash.player_capital < cost:
-		_show_popup("Zu wenig Kapital!")
+		_geld_fehlt(cost)
 		return false
 	dash.player_capital -= cost
 	return true
@@ -6311,6 +6415,7 @@ func _tage_text(d: float) -> String:
 func _baustellen_vor(tage: float) -> void:
 	var mat_fertig: Array = []
 	var fertig := false
+	_job_vor(tage)
 	if _lab_left > 0.0:
 		_lab_left -= tage
 		if _lab_left <= 0.0:
