@@ -9,6 +9,8 @@ Jedes Gebäude steht auf einem Grundstück aus Kacheln: 1×1, 2×2, 3×3 oder 4�
 3. Bild in Downloads speichern und Claude sagen, welches Gebäude es ist (Datei wird `<id>_1.png`).
 4. Tipp: Das Biomasse-Bild jedes Mal als Stil-Vorlage mit hochladen. Dann bleiben alle Bilder einheitlich.
 
+**Schneller:** mehrere Gebäude auf einem Bild, fertige Prompts in `docs/bilderbogen.md`.
+
 ## Grund-Prompt (immer gleich lassen)
 
 ```
