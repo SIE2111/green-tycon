@@ -169,7 +169,10 @@ func vor(tage: float) -> void:
 			map._show_toast("Geliefert: %d × %s. Du verdienst %d EUR." % [n, nm, int(g)])
 		else:
 			lager[pid] = int(lager.get(pid, 0)) + n
-			map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
+			if map.filt.FILTER.has(pid):
+				map._show_toast("%s ist fertig! Biete ihn jetzt hier an: %s." % [nm, map._find(map.filt.FILTER[pid]["werk"])["name"]])
+			else:
+				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
 		map._rebuild_hand(true)
 
 # Jeden Monat verkauft sich ein Teil aus dem Lager (mehr Einwohner = mehr Kaeufer)

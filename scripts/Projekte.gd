@@ -133,7 +133,7 @@ func erfindungen() -> Array:
 				g += map._wk_einnahme(pid) / 12.0
 				t = "Werkstatt-Vertrag"
 			elif map.filt.FILTER.has(pid):
-				t = "Filter: in der Lagerhalle bauen"
+				t = "Filter: eingebaut" if map.filt.eingebaut.has(pid) else "Filter: bauen und verkaufen"
 			if pid in map.SMALL_ORDER:
 				g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
 				t = (t + " + " if t != "" else "") + "Eigenbau"

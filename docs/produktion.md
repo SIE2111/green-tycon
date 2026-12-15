@@ -49,6 +49,9 @@ Ist die Kapazitaet voll, muss Max warten oder selber bauen.
 
 Russfilter (Giesserei), Staubfang-Filter (Zementwerk), Ofenfilter (Glashuette): ab 1980 erfindbar,
 in der Lagerhalle gebaut, einmal an das Werk verkauft. Halbiert dessen CO2.
+
+Ohne eigene Lagerhalle: Fremdfertigung bei Meister Hans in der Gewerbehalle, doppelte Materialkosten
+und 1,5-fache Bauzeit (`Filter.gd`: FREMD_KOSTEN, FREMD_ZEIT).
 Brachvogel lehnt ab und schimpft. Je aergerlicher er ist, desto mehr schikaniert Buergermeister
 Lindner: Bauen +10 %, Bauzeit +25 %, 20 EUR Sondergebuehr im Monat je Stufe (hoechstens 3, endet 2020).
 

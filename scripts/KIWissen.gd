@@ -20,6 +20,7 @@ const THEMEN := {
 	"grund": ["grundstueck", "bauplatz", "land kaufen", "platz", "flaeche", "kaufen"],
 	"bauen": ["bauen", "gebaeude gibt", "bau ", "baue"],
 	"weg": ["strasse", "weg ", "wege", "anbindung", "warnzeichen", "komme nicht", "nicht hinein"],
+	"filter": ["filter", "fremdfertig"],
 	"planen": ["stadt planen", "planen", "verschieb", "abreiss", "loesch", "entfern", "umstellen"],
 	"erfinden": ["erfind", "forsch", "produkt", "patent", "lizenz"],
 	"labor": ["labor"],
@@ -45,6 +46,11 @@ const THEMEN := {
 	"witz": ["witz", "lustig", "langweilig"],
 	"energie": ["erneuerbar", "energie", "strom", "sonne", "kohle", "solaranlage", "solarzelle", "windkraft"],
 	"recycl": ["recycling", "recyceln", "muell", "abfall"],
+}
+# Gebaeude ohne Umwelt-Text im BauKatalog
+const EIGENE := {
+	"lagerhalle": "Hier baust du Filter billiger und lagerst deine Waren, bis Kunden sie holen.",
+	"montagewerk": "Dein eigenes Werk: Hier baust du kleine Elektrogeräte selbst und behältst mehr vom Gewinn.",
 }
 const WITZE := [
 	"Warum hat das Windrad so viele Freunde? Weil es sich immer um andere dreht!",
@@ -79,6 +85,8 @@ func _eur(n: float) -> String:
 func antwort(frage: String) -> String:
 	_n += 1
 	var q := klein(frage)
+	if q.contains("filter ") and (q.contains(" bau") or q.contains("halle") or q.contains("fertig")):
+		return _thema_text("filter")
 	var ding := _finde_ding(q)
 	if ding.is_empty() and _steht_in(q, "uni") and (q.contains("kost") or q.contains("kauf")):
 		ding = ["ort", "uni"]
@@ -189,7 +197,7 @@ func _ding_text(art: String, id: String) -> String:
 			return t + _geld_fehlt(float(o["price"]))
 		"bau":
 			var d: Array = map.NEW_BUILDINGS[id]
-			var t: String = "%s: %s" % [d[0], Bau.NUTZEN.get(id, "")]
+			var t: String = "%s: %s" % [d[0], Bau.NUTZEN.get(id, EIGENE.get(id, "Ein Gebäude für Smogville."))]
 			t += " Kostet %s" % _eur(map._bau_preis(id))
 			t += " und spart %s t CO2." % String.num(float(d[2]), 1).trim_suffix(".0").replace(".", ",") if float(d[2]) > 0.0 else "."
 			if Bau.FREUDE.has(id):
@@ -279,6 +287,8 @@ func _thema_text(t: String) -> String:
 			return s + " Du brauchst ein eigenes Grundstück, dann öffne „Bauen & Kaufen“."
 		"weg":
 			return "Jedes Gebäude braucht einen Weg zur Stadt. Bis 4 Kacheln baut er sich von selbst. Ist es weiter weg, siehst du ein Warnzeichen: Öffne „Einstellungen“, dann „Stadt planen“, und male eine Straße."
+		"filter":
+			return "Filter erfindest du zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 4x4-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Rußfilter zum Beispiel %s. Danach bietest du sie den Werken an: Gießerei, Zementwerk oder Glashütte." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
 		"planen":
 			return "Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“."
 		"erfinden":

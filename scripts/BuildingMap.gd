@@ -4149,7 +4149,7 @@ func _inv_status(pid: String) -> Array:
 	if FABRIK_NO.has(pid):
 		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, ca. %d EUR." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
 	if filt.FILTER.has(pid):
-		return ["erfunden", "Jetzt in der Lagerhalle bauen und an die Fabrik verkaufen."]
+		return ["erfunden", "Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an die Fabrik verkaufen."]
 	if pid in SMALL_ORDER:
 		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, ca. %d EUR.\nTipp: Der Fabrik-Chef zahlt mehr (Provision oder Verkauf)." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
 	return ["erfunden", "Im Spiel freigeschaltet."]
@@ -5110,7 +5110,7 @@ func _erf_karte(pid: String) -> PanelContainer:
 	var zeilen: Array = [[String(KatalogScript.NUTZEN[pid][0]), 32], [String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
 	if pid in researched:
 		if filt.FILTER.has(pid):
-			zeilen.append(["In der Fabrik eingebaut." if filt.eingebaut.has(pid) else "In der Lagerhalle bauen und an die Fabrik verkaufen.", 11])
+			zeilen.append(["In der Fabrik eingebaut." if filt.eingebaut.has(pid) else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an die Fabrik verkaufen.", 11])
 		else:
 			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
 		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable())
@@ -5392,6 +5392,11 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
 			"list_cb": func(): return prod.liste(id),
 			"buy_cb": func(code): return prod.bestellen(id, String(code))})
+	if id == "gewerbe":
+		res.append({"label": "🔧 Filter bauen lassen (Fremdfertigung)",
+			"intro": "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",
+			"list_cb": func(): return filt.fremd_liste(),
+			"buy_cb": func(fid): return filt.fremd_bauen(String(fid))})
 	if id in ["giesserei", "zementwerk", "glashuette"]:
 		res.append({"label": "🧯 Filter anbieten",
 			"intro": "Ein Filter? Lass hören. Was hast du dabei?",

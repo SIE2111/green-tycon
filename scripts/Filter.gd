@@ -1,5 +1,5 @@
 extends RefCounted
-# Max' Filter: erfinden, in der eigenen Halle bauen und an die Fabriken verkaufen.
+# Max' Filter: erfinden, bauen (selbst in der Lagerhalle oder fremd in der Gewerbehalle) und an die Fabriken verkaufen.
 # Brachvogel will keine Filter. Er und sein Freund, Buergermeister Lindner, machen Max das Leben schwer.
 
 # Filter -> kommt in welches Werk, Baukosten in der Halle, Bauzeit in Tagen
@@ -82,6 +82,45 @@ func bauen(id: String) -> String:
 	map._rebuild_hand(true)
 	return "Wir schrauben los. Der %s ist in %d Tagen fertig." % [_name(id), int(FILTER[id]["tage"])]
 
+# ---- Fremdfertigung: Meister Hans baut in der Gewerbehalle, ohne eigene Lagerhalle ----
+const FREMD_KOSTEN := 2.0   # mal Material
+const FREMD_ZEIT := 1.5     # alles Handarbeit, dauert laenger
+
+func fremd_preis(id: String) -> float:
+	return roundf(float(FILTER[id]["material"]) * FREMD_KOSTEN)
+
+func _in_arbeit(id: String) -> bool:
+	return map.prod.auftraege.any(func(a): return a["pid"] == id)
+
+func fremd_liste() -> Array:
+	var l: Array = []
+	var a: Dictionary = map.prod.laufend("gewerbe")
+	if not a.is_empty():
+		l.append(["info", "⏳ In Arbeit: %s, noch %s" % [_name(a["pid"]), map._tage_text(float(a["rest"]))], false])
+		return l
+	for id in FILTER.keys():
+		if not (id in map.researched):
+			l.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
+		elif eingebaut.has(id):
+			l.append(["info", "✔ %s ist eingebaut" % _name(id), false])
+		elif int(map.prod.lager.get(id, 0)) > 0:
+			l.append(["info", "✔ %s ist fertig. Biete ihn hier an: %s" % [_name(id), map._find(FILTER[id]["werk"])["name"]], false])
+		elif _in_arbeit(id):
+			l.append(["info", "⏳ %s: baust du schon in deiner Lagerhalle" % _name(id), false])
+		else:
+			l.append([id, "🔧 %s bauen lassen · %d EUR, %d Tage" % [_name(id), int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT)], map._money_ok(fremd_preis(id))])
+	return l
+
+func fremd_bauen(id: String) -> String:
+	if not FILTER.has(id) or _in_arbeit(id) or not map.prod.laufend("gewerbe").is_empty():
+		return "Eins nach dem anderen, Max. Mehr Hände habe ich nicht."
+	if not map._pay(fremd_preis(id)):
+		return "Dafür reicht das Geld nicht."
+	var tage: float = float(FILTER[id]["tage"]) * FREMD_ZEIT
+	map.prod.auftraege.append({"werk": "gewerbe", "pid": id, "n": 1, "art": "vorrat", "rest": tage})
+	map._rebuild_hand(true)
+	return "Abgemacht. Der %s ist in %d Tagen fertig. In einer eigenen Lagerhalle zahlst du nur die Hälfte." % [_name(id), int(tage)]
+
 # ---- In der Fabrik verkaufen ----
 func verkauf_liste(werk: String) -> Array:
 	var l: Array = []
@@ -94,7 +133,7 @@ func verkauf_liste(werk: String) -> Array:
 		elif not (id in map.researched):
 			l.append(["info", "🔒 Wir bräuchten einen %s. Erfinde ihn (Reiter „Erfinden“)." % _name(id), false])
 		elif int(map.prod.lager.get(id, 0)) <= 0:
-			l.append(["info", "🔒 %s: erst in deiner Lagerhalle bauen" % _name(id), false])
+			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle oder Gewerbehalle)" % _name(id), false])
 		else:
 			l.append([id, "🧯 %s verkaufen und einbauen · %d EUR" % [_name(id), preis], true])
 	return l
