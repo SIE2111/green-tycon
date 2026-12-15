@@ -1959,6 +1959,7 @@ func _objekt_ui(o: Dictionary) -> void:
 	b.tiefe = _tiefe(o)
 	b.kachel_h = TileWorldScript.KACHEL_H
 	b.vorne = _knopf_vorne
+	b.klein = o["id"] in KLEINE_HAEUSER
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = false
 	b.tooltip_text = String(o["name"])
@@ -1976,7 +1977,12 @@ func _objekt_ui(o: Dictionary) -> void:
 
 # Trifft der Punkt dieses Gebaeude? Bodenraute immer; darueber nur dort, wo das Bild etwas zeigt
 # (sonst verdecken hohe, grosse Fabriken mit ihrer unsichtbaren Flaeche Gebaeude dahinter).
+const KLEINE_HAEUSER := ["altstadt_l", "werkzeugladen"]   # 1x1 mit Beschriftung: grosszuegig anklickbar
+
 func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
+	if o["id"] in KLEINE_HAEUSER:
+		var r: Rect2 = o["rect"]   # ganzes Haus samt Beschriftung, auch wenn weit herausgezoomt ist
+		return Rect2(_offset + r.position * _scale, r.size * _scale).merge(b.get_global_rect()).grow(6.0).has_point(gpunkt)
 	var lokal: Vector2 = gpunkt - b.global_position
 	var g: int = int(o["groesse"])
 	if RautenKnopfScript.trifft(lokal, b.size, g, TileWorldScript.KACHEL_H, _scale, true, _tiefe(o)):
@@ -1998,6 +2004,8 @@ func _knopf_vorne(knopf: Button, gpunkt: Vector2) -> bool:
 			continue
 		var k: Vector2i = o["kachel"]
 		var t: float = float(k.x + k.y + int(o["groesse"])) + float(b.get_index()) * 0.001
+		if o["id"] in KLEINE_HAEUSER:
+			t += 1000.0   # gehen immer vor
 		if t > tiefe:
 			tiefe = t
 			beste = b
@@ -2384,10 +2392,36 @@ const AUFSTELLER_MIETE := 0.4       # Miete im Monat = 40 % vom Stueckpreis
 const AUFSTELLER_PREIS := 3.0       # Aufstellen kostet 3 Stueckpreise
 const AUFSTELLER_EMOJI := {"kompostbox": "🍂", "windpumpe": "💨", "recyclingpapier": "♻️", "algenduenger": "🌿"}
 
+# Container, die man ohne Erfindung aufstellen kann: [Name, Bild, Preis, spart t CO2 im Jahr]
+const CONTAINER := {
+	"altglas": ["Altglas-Container", "🍾", 300.0, 0.3],
+	"altpapier": ["Altpapier-Container", "📰", 250.0, 0.2],
+}
+
+# Boxen und Container duerfen ueberall stehen, nur nicht auf Grundstuecken, Wegen, Wasser oder
+# uebereinander. Rueckgabe: "" = frei, sonst der Grund
+func _box_hindernis(k: Vector2i) -> String:
+	if not _obj_bei(k).is_empty():
+		return "Auf Grundstücken geht das nicht. Nimm eine freie Stelle daneben."
+	if not _welt.kachel_gueltig(k):
+		return "Das ist außerhalb der Stadt."
+	if _welt.strassen.has(k) or _welt.wege.has(k) or _welt.zufahrten.has(k):
+		return "Mitten auf dem Weg geht das nicht. Nimm eine Stelle daneben."
+	if _welt.boden.get(k, "gras") == "wasser":
+		return "Im Wasser geht das nicht."
+	var li: int = _welt.land_index_bei(k)
+	if li >= 0 and not (_plan_grab.get("art", "") == "land" and int(_plan_grab.get("i", -2)) == li):
+		return "Hier steht schon etwas."
+	return ""
+
 func _aufsteller_name(pid: String) -> String:
+	if CONTAINER.has(pid):
+		return String(CONTAINER[pid][0])
 	return String(PRODUCTS[pid][0])
 
 func _aufsteller_preis(pid: String) -> float:
+	if CONTAINER.has(pid):
+		return float(CONTAINER[pid][2])
 	return float(PRODUCTS[pid][1]) * AUFSTELLER_PREIS
 
 func _aufsteller_miete(pid: String) -> float:
@@ -2415,13 +2449,20 @@ func _aufsteller_miete_summe() -> float:
 		sum += _aufsteller_fertig(pid) * _aufsteller_miete(pid)
 	return sum
 
+# Erfunden (oder schon in der Werkstatt gefertigt): dann darf Max es aufstellen
+func _aufsteller_frei(pid: String) -> bool:
+	return pid in researched or werkstatt.has(pid)
+
 func _aufsteller_starten(pid: String) -> void:
 	_plan_oeffne("box_" + pid)
+	_show_toast("%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Zum Beenden links auf „Fertig“." % _aufsteller_name(pid))
 
 func _natur_co2() -> float:
 	var sum := 0.0
 	for l in _welt.land:
 		sum += float(NATUR_CO2.get(str(l[0]), 0.0))
+	for cid in CONTAINER:
+		sum += _aufsteller_fertig(cid) * float(CONTAINER[cid][3])
 	return sum
 
 func _plan_oeffne(tid: String) -> void:
@@ -2475,16 +2516,21 @@ func _plan_press(k: Vector2i) -> void:
 			_welt.land_loesche(i)
 	elif _plan_tool.begins_with("box_"):
 		var bpid: String = _plan_tool.substr(4)
-		if not _plan_platz_frei(k, 1):
-			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
-		elif not werkstatt.has(bpid):
-			_show_toast("Das gibt es noch nicht. Lass es zuerst in der Werkstatt fertigen.")
+		var grund: String = _box_hindernis(k)
+		if grund != "":
+			_show_toast(grund)
+		elif not CONTAINER.has(bpid) and not _aufsteller_frei(bpid):
+			_show_toast("Das gibt es noch nicht. Erfinde es zuerst.")
 		elif _aufsteller_anzahl(bpid) >= MAX_AUFSTELLER:
 			_show_toast("Mehr als %d davon passen nicht in die Stadt." % MAX_AUFSTELLER)
 		elif _pay(_aufsteller_preis(bpid)):
 			_welt.land_neu(_plan_tool, k, 1)
 			_box_bau.append([bpid, 0.4])
-			_show_toast("Aufbau läuft (4 Stunden). Dann bringt %s dir %d EUR Miete im Monat. Insgesamt %d EUR im Monat." % [_aufsteller_name(bpid), int(_aufsteller_miete(bpid)), int(_aufsteller_miete_summe())])
+			var stand: String = "%s %d von %d: Aufbau läuft (4 Stunden)." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
+			if CONTAINER.has(bpid):
+				_show_toast("%s Spart %s t CO2 im Jahr." % [stand, str(CONTAINER[bpid][3]).replace(".", ",")])
+			else:
+				_show_toast("%s Danach bringt jedes Stück %d EUR Miete im Monat." % [stand, int(_aufsteller_miete(bpid))])
 	elif _plan_tool.begins_with("neu_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
 		if _plan_platz_frei(k, g):
@@ -2514,7 +2560,8 @@ func _plan_release(k: Vector2i) -> void:
 				_show_toast("Dort ist kein Platz.")
 	else:
 		var i: int = int(_plan_grab["i"])
-		if _plan_platz_frei(ziel, g):
+		var kiste: bool = str(_welt.land[i][0]).begins_with("box_")
+		if (_box_hindernis(ziel) == "") if kiste else _plan_platz_frei(ziel, g):
 			_welt.land_verschiebe(i, ziel)
 		else:
 			_show_toast("Dort ist kein Platz.")
@@ -2527,7 +2574,7 @@ func _plan_vorschau(k: Vector2i) -> void:
 		var gt: int = int(_plan_grab.get("t", _plan_grab["g"]))
 		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser, gt), gt)
 	elif _plan_tool.begins_with("box_"):
-		_welt.markiere_flaeche(k, 1, _plan_platz_frei(k, 1))
+		_welt.markiere_flaeche(k, 1, _box_hindernis(k) == "")
 	elif _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_"):
 		var plot: bool = _plan_tool == PLOT_TOOL
 		var g: int = _plot_breite if plot else int(PLAN_GROESSE.get(_plan_tool, 1))
@@ -3106,7 +3153,7 @@ func _next_year() -> void:
 		msg += "\nVerkauft: " + String(sale[1]) + " (+" + str(int(sale[0])) + " EUR)"
 	if String(lic[1]) != "":
 		msg += "\nLizenz-Einnahmen: " + String(lic[1])
-	msg += "\n🌳 Bäume, Wald und See haben %s t CO2 gebunden." % str(snappedf(natur_t, 0.1))
+	msg += "\n🌳 Natur und Container haben %s t CO2 gespart." % str(snappedf(natur_t, 0.1))
 	msg += "\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)" % [int(population), _zuzug, _wegzug, int(_zufrieden())]
 	if population >= ZIEL_EINWOHNER and not _awards.has("einwohner"):
 		_awards["einwohner"] = true
@@ -4189,19 +4236,22 @@ func _bau_katalog_stadt() -> void:
 
 # Bauen-Reiter: Aufsteller (Erfindungen aus der Werkstatt)
 func _bau_katalog_aufsteller() -> void:
-	_hand_cards.add_child(_card("🧰", "Aufstellen", "", "Was die Werkstatt fertigt, kannst du in der Stadt aufstellen und vermieten. Du bekommst jeden Monat Miete. Zuerst in der Werkstatt fertigen lassen.", true, Callable(), "kopf"))
+	_hand_cards.add_child(_card("🧰", "Aufstellen", "", "Überall in der Stadt, nur nicht auf Grundstücken. Container sparen CO2, deine eigenen Erfindungen bringen jeden Monat Miete.", true, Callable(), "kopf"))
+	for cid in CONTAINER:
+		var cn: int = _aufsteller_anzahl(cid)
+		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Spart %s t CO2 im Jahr pro Stück. Aufgestellt: %d von %d." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
 	var zu := 0
 	for pid in WERKSTATT_OK:
 		if not PRODUCTS.has(pid):
 			continue
-		if not werkstatt.has(pid):
+		if not _aufsteller_frei(pid):
 			zu += 1
 			if zu > 1:
 				continue
 		var nm: String = _aufsteller_name(pid)
 		var emo: String = String(AUFSTELLER_EMOJI.get(pid, "📦"))
-		if not werkstatt.has(pid):
-			_hand_cards.add_child(_card("🔒", nm, "gesperrt", "Erst erfinden und in der Werkstatt fertigen lassen.", false, Callable()))
+		if not _aufsteller_frei(pid):
+			_hand_cards.add_child(_card("🔒", nm, "ab %d" % int(PRODUCT_YEAR[pid]) if not _prod_ok(pid) else "gesperrt", "Erst erfinden (Reiter „Erfinden“), dann aufstellen.", false, Callable()))
 			continue
 		var pid2: String = pid
 		var n: int = _aufsteller_anzahl(pid)
@@ -5407,8 +5457,9 @@ func _baustellen_vor(tage: float) -> void:
 	for i in range(_box_bau.size() - 1, -1, -1):
 		_box_bau[i][1] = float(_box_bau[i][1]) - tage
 		if float(_box_bau[i][1]) <= 0.0:
+			var bid: String = _box_bau[i][0]
 			_box_bau.remove_at(i)
-			_show_toast("Eine Kiste ist aufgebaut und bringt jetzt Miete.")
+			_show_toast("%s: aufgebaut%s" % [_aufsteller_name(bid), " und spart jetzt CO2." if CONTAINER.has(bid) else " und bringt jetzt Miete."])
 	if fertig:
 		_teilung_pruefen()
 		_refresh_all()

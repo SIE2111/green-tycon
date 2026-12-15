@@ -22,7 +22,7 @@ const ARTIKEL := {
 	"regentonne": ["Regentonne", "🛢️", 60.0, 1981, {"leben": 4}, "Regenwasser gießt den Garten gratis."],
 	"betonmischer": ["Betonmischer", "🌀", 650.0, 1981, {"tempo": 4}, "Mischt Beton, während du schon weiterbaust."],
 	"steinwolle": ["Dämmwolle fürs Dach", "🧶", 400.0, 1982, {"leben": 15, "co2": 1.0}, "Die Wärme bleibt im Haus."],
-	"altglascontainer": ["Altglas-Container", "🍾", 500.0, 1983, {"co2": 1.5}, "Aus alten Flaschen werden neue, das spart Energie."],
+	"altglascontainer": ["Mehrweg-Kiste", "🍾", 120.0, 1983, {"co2": 0.5, "leben": 3}, "Pfandflaschen werden bis zu 50-mal neu gefüllt."],
 	"baugeruest": ["Baugerüst", "🚧", 1200.0, 1984, {"tempo": 3, "bau": 1}, "Sicher arbeiten in der Höhe."],
 	"setzlinge": ["Baum-Setzlinge", "🌱", 150.0, 1985, {"co2": 1.0}, "Hundert kleine Bäume gegen das Waldsterben."],
 

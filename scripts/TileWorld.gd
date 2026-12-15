@@ -1141,7 +1141,7 @@ func land_bereinigen() -> void:
 		for x in g:
 			for y in g:
 				var t := a + Vector2i(x, y)
-				if strassen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+				if strassen.has(t) or boden.get(t, "gras") == "wasser" or (boden.get(t, "gras") == "sand" and not str(land[i][0]).begins_with("box_")):
 					weg = true
 		if weg:
 			land.remove_at(i)

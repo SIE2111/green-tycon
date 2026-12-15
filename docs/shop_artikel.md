@@ -13,7 +13,7 @@ Quelle im Spiel: `scripts/ShopArtikel.gd` (Umwelt und Bau) und `TOOLS` in `scrip
 | 1981 | 🛢️ Regentonne | 60 € | spart 4 €/Monat |
 | 1981 | 🌀 Betonmischer | 650 € | Bauen 4 % schneller |
 | 1982 | 🧶 Dämmwolle fürs Dach | 400 € | CO2 -1 t, spart 15 €/Monat |
-| 1983 | 🍾 Altglas-Container | 500 € | CO2 -1,5 t |
+| 1983 | 🍾 Mehrweg-Kiste | 120 € | CO2 -0,5 t, spart 3 €/Monat |
 | 1984 | 🚧 Baugerüst | 1200 € | Bauen 1 % billiger, Bauen 3 % schneller |
 | 1985 | 🌱 Baum-Setzlinge | 150 € | CO2 -1 t |
 | 1980 | 🔧 Lötkolben-Set | 100 € | Labor-Werkzeug |
