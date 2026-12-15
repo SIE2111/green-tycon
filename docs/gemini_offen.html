@@ -1,22 +1,4 @@
 <!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Green Tycoon: offene Bilder</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;background:#f6f1e2;color:#2b2116}section{background:#fff;border:2px solid #6fb9a0;border-radius:12px;padding:16px;margin:18px 0}h2{margin:0;font-size:20px}button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:#2f7a5f;color:#fff;cursor:pointer}pre{white-space:pre-wrap;font-size:13px;max-height:180px;overflow:auto;background:#f3f3ee;padding:10px;border-radius:8px}code{background:#eee6cf;padding:1px 5px;border-radius:4px}</style>
-<h1>Offene Bilder für Gemini: 1</h1><section><h2>Bogen A5: Shop 2000er</h2>
-<p>1. In Gemini dieses Bild als Vorlage hochladen: <code>assets/items/werkbank.png</code><br>2. Prompt kopieren und einfügen.<br>3. Das fertige Bild herunterladen (volle Größe) und in den Downloads lassen.</p>
-<button>Prompt kopieren</button><pre>One square image with exactly NINE separate single objects arranged in a grid of 3 columns and 3 rows.
-Use the uploaded picture only as a reference for drawing style and level of detail.
-Style: warm, softly painted game item illustrations with thin dark outlines and gentle shading, rich natural colours, friendly, for a children&#x27;s city building game.
-Every object is seen slightly from above at a three-quarter angle, light from the upper left. Big simple shapes that stay readable when the picture is only 64 pixels wide.
-Very important: all objects are drawn at about the same size in the picture, no matter how big they are in reality. Parts that belong to one object touch each other, so that each object is one compact group.
-Very important: wide empty pure white space between all objects and around them. Nothing touches or overlaps a neighbour.
-Plain pure white background, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo, no people.
-The objects:
-1. row 1, column 1: handheld laser distance meter with a red laser beam
-2. row 1, column 2: wooden window with a cut corner that shows three glass panes
-3. row 1, column 3: timber wall frame of a small house with stacked wooden beams beside it
-4. row 2, column 1: handheld thermal camera, its screen shows a small house in red, yellow and blue
-5. row 2, column 2: cut piece of a green roof with visible layers: wood, mat, soil and small flowering plants
-6. row 2, column 3: surveying tripod with a round white satellite receiver on top and a handheld device
-7. row 3, column 1: small green car with a plain plastic card and a car key in front of it
-8. row 3, column 2: white motion sensor with a glowing energy saving lamp
-9. row 3, column 3: small modern green heating pump with two copper pipe ends</pre></section>
+<h1>Offene Bilder für Gemini: 0</h1>
 <script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent)}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}b.textContent="Kopiert ✔";setTimeout(()=>b.textContent="Prompt kopieren",2000)})</script></html>
