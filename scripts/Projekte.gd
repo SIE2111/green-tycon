@@ -8,6 +8,9 @@ const ROT := Color(0.88, 0.38, 0.28)
 const GELB := Color(1.0, 0.78, 0.25)
 const BLAU := Color(0.42, 0.68, 0.95)
 const BREITEN := {"wert": 92.0, "geld": 112.0, "balken": 168.0, "arbeit": 74.0}
+const ABSTAND := 12.0   # zwischen den Spalten
+# Alles rechts neben den beiden Geld-Spalten (Wert, Euro im Monat), damit Betraege in allen Abschnitten untereinander stehen
+const REST := 168.0 * 2 + 74.0 + ABSTAND * 2
 
 var map
 var fenster: PanelContainer = null
@@ -174,7 +177,8 @@ func produkte() -> Array:
 	for pid in map.WERKSTATT_OK:
 		var n: int = map._aufsteller_anzahl(pid)
 		if n > 0:
-			l.append(_produkt(pid, n, "🏙️ in der Stadt aufgestellt, %s € Miete im Monat" % punkte(map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)), -1.0))
+			l.append(_produkt(pid, n, "🏙️ in der Stadt aufgestellt, bringt Miete", -1.0))
+			l[-1]["geld"] = map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)
 	# 4. Schon verkauft
 	for pid in map.filt.eingebaut:
 		l.append(_produkt(pid, 1, "✔ verkauft und eingebaut: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"], -1.0))
@@ -331,15 +335,9 @@ func _baustellen(liste: VBoxContainer) -> void:
 		r.add_child(_fest(z[2], 130.0, 13))
 
 func _produkte(liste: VBoxContainer) -> void:
-	var kopf := HBoxContainer.new()
-	liste.add_child(kopf)
-	var t := _text("📦 Meine Produkte", 17, GELB)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kopf.add_child(t)
 	var l: Array = produkte()
 	var leise := Color(0.78, 0.86, 0.76)
-	if map.prod.hat_lager():
-		kopf.add_child(_text("Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.LAGER_PLATZ)], 13, leise))
+	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.LAGER_PLATZ)] if map.prod.hat_lager() else "")
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
 	if l.is_empty() and material.is_empty():
 		liste.add_child(_text("Noch nichts gefertigt. Erfinde etwas und lass es in einem Werk bauen!", 14))
@@ -363,13 +361,36 @@ func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
 	r.add_child(n)
-	if z["anteil"] >= 0.0:
-		var b := _balken(z["anteil"], BLAU, 12.0)
-		b.custom_minimum_size.x = 120.0
-		r.add_child(b)
-	r.add_child(_fest(z["text"], 400.0, 13, GELB if String(z["text"]).begins_with("⚠️") else leise))
 	r.add_child(_fest("%s Stück" % punkte(z["stueck"]) if z["stueck"] > 0 else "", 90.0, 14))
-	r.add_child(_fest("Wert %s €" % punkte(z["wert"]) if z["wert"] >= 0.0 else "", 130.0, 14, GELB))
+	if z["anteil"] >= 0.0:   # noch im Bau, bringt noch kein Geld: Balken an der Stelle der Betraege
+		var b := _balken(z["anteil"], BLAU, 12.0)
+		b.custom_minimum_size.x = BREITEN["wert"] + BREITEN["geld"] + ABSTAND
+		r.add_child(b)
+	else:
+		_geld_spalten(r, punkte(z["wert"]) + " €" if z["wert"] >= 0.0 else "", float(z.get("geld", 0.0)))
+	r.add_child(_links(z["text"], REST, GELB if String(z["text"]).begins_with("⚠️") else leise))
+
+# Ueberschrift eines Abschnitts mit den Namen der Geld-Spalten
+func _titel(liste: VBoxContainer, titel: String, wert: String, geld: String, rest: String = "") -> void:
+	var r := _zeile(liste, Color(0, 0, 0, 0))
+	(r.get_parent() as PanelContainer).get_theme_stylebox("panel").content_margin_left = 0
+	var leise := Color(0.78, 0.86, 0.76)
+	var t := _text(titel, 17, GELB)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(t)
+	r.add_child(_fest(wert, BREITEN["wert"], 12, leise))
+	r.add_child(_fest(geld, BREITEN["geld"], 12, leise))
+	r.add_child(_links(rest, REST, leise, 12))
+
+# Wert und Euro im Monat, immer an derselben Stelle
+func _geld_spalten(r: HBoxContainer, wert: String, geld: float) -> void:
+	r.add_child(_fest(wert, BREITEN["wert"], 14))
+	r.add_child(_fest("+%s €" % punkte(geld) if geld >= 0.5 else "", BREITEN["geld"], 14, GRUEN))
+
+func _links(s: String, breite: float, farbe: Color, groesse: int = 13) -> Label:
+	var l := _fest(s, breite, groesse, farbe)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return l
 
 func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 	var kopf := HBoxContainer.new()
@@ -452,14 +473,14 @@ func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, max_co2: float, max_fr
 func _erfindungen(liste: VBoxContainer, erf: Array) -> void:
 	if erf.is_empty():
 		return
-	liste.add_child(_text("💡 Erfindungen", 17, GELB))
+	_titel(liste, "💡 Erfindungen", "", "im Monat")
 	for e in erf:
 		var r := _zeile(liste)
 		var n := _text(e[0], 15)
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(n)
-		r.add_child(_fest(e[2], 320.0, 13, Color(0.78, 0.86, 0.76)))
-		r.add_child(_fest(("+" if e[1] > 0.0 else "") + punkte(e[1]) + " €/Monat", 140.0, 14, GRUEN if e[1] > 0.0 else Color(0.8, 0.8, 0.78)))
+		_geld_spalten(r, "", e[1])
+		r.add_child(_links(e[2], REST, Color(0.78, 0.86, 0.76)))
 
 # Was Max im Shop gekauft hat und was es bringt
 func _einkaeufe(liste: VBoxContainer) -> void:
@@ -468,7 +489,7 @@ func _einkaeufe(liste: VBoxContainer) -> void:
 	if ids.is_empty():
 		return
 	ids.sort_custom(func(x, y): return float(a.ARTIKEL[x][4].get("leben", 0)) > float(a.ARTIKEL[y][4].get("leben", 0)))
-	liste.add_child(_text("🛒 Einkäufe, die sich lohnen", 17, GELB))
+	_titel(liste, "🛒 Einkäufe, die sich lohnen", "", "spart im Monat")
 	for id in ids:
 		var d: Array = a.ARTIKEL[id]
 		var bau: Array = []
@@ -506,9 +527,13 @@ func _einkauf_zeile(liste: VBoxContainer, id: String, name_: String, bau: String
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
 	r.add_child(n)
-	r.add_child(_fest(bau, 330.0, 13, Color(0.78, 0.86, 0.76)))
-	r.add_child(_fest("CO2 -%s t" % String.num(co2, 1).trim_suffix(".0").replace(".", ",") if co2 > 0.0 else "", 110.0, 14, GRUEN))
-	r.add_child(_fest("spart %s €/Monat" % punkte(geld) if geld > 0.0 else "", 150.0, 14, GRUEN))
+	_geld_spalten(r, "", geld)
+	var t: Array = []
+	if co2 > 0.0:
+		t.append("🌍 CO2 -%s t" % String.num(co2, 1).trim_suffix(".0").replace(".", ","))
+	if bau != "":
+		t.append("🏗️ " + bau)
+	r.add_child(_links("   ".join(t), REST, Color(0.78, 0.86, 0.76)))
 
 # ---- Bausteine ----
 
@@ -547,7 +572,7 @@ func _zeile(liste: VBoxContainer, farbe: Color = Color(1, 1, 1, 0.07)) -> HBoxCo
 	pc.add_theme_stylebox_override("panel", st)
 	var r := HBoxContainer.new()
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.add_theme_constant_override("separation", 12)
+	r.add_theme_constant_override("separation", int(ABSTAND))
 	pc.add_child(r)
 	liste.add_child(pc)
 	return r
