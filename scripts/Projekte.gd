@@ -213,7 +213,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
 	for a in map.prod.auftraege:
 		l.append([a["pid"], ceilf(float(a["rest"]))])
 	for p in map._pending:
@@ -261,6 +261,7 @@ func _fuellen() -> void:
 	_produkte(liste)
 	_gebaeude(liste, daten)
 	_erfindungen(liste, erf)
+	_einkaeufe(liste)
 	sc.set_deferred("scroll_vertical", weite)
 
 # Felder oben: alles zusammen
@@ -270,6 +271,8 @@ func _summen(vb: VBoxContainer, daten: Array) -> void:
 	for z in daten:
 		wert += z["wert"]
 		spart += maxf(0.0, z["co2"])
+	spart += map.laden_art.co2_gespart()   # Einkaeufe im Shop zaehlen mit
+	var billiger: float = map.laden_art.ersparnis_monat()
 	var ein: float = summe(einnahmen())
 	var aus: float = summe(ausgaben())
 	var plus: bool = ein >= aus
@@ -279,7 +282,7 @@ func _summen(vb: VBoxContainer, daten: Array) -> void:
 	var co2: float = map.dash.current_co2
 	var soll: float = map._plan_target()
 	for f in [
-		["💶 Gewinn im Monat" if plus else "💶 Verlust im Monat", ("+" if plus else "") + punkte(ein - aus) + " €", "Einnahmen %s · Ausgaben %s" % [punkte(ein), punkte(aus)], -1.0, GRUEN if plus else ROT],
+		["💶 Gewinn im Monat" if plus else "💶 Verlust im Monat", ("+" if plus else "") + punkte(ein - aus) + " €", "Einnahmen %s · Ausgaben %s%s" % [punkte(ein), punkte(aus), " (%s gespart)" % punkte(billiger) if billiger > 0.0 else ""], -1.0, GRUEN if plus else ROT],
 		["🏷️ Wert", punkte(wert) + " €", "%d Gebäude" % daten.filter(func(z): return z["o"]["id"] != map.MAX_HOME).size(), -1.0, GELB],
 		["🌍 CO2 der Stadt", "%d t" % int(co2), "Soll %d · du sparst %d t" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
 		["😊 Zufriedenheit", "%d %%" % int(map._zufrieden()), "%s Einwohner" % punkte(map.population), map._zufrieden() / 100.0, GRUEN if map._zufrieden() >= 50.0 else ROT]]:
@@ -457,6 +460,55 @@ func _erfindungen(liste: VBoxContainer, erf: Array) -> void:
 		r.add_child(n)
 		r.add_child(_fest(e[2], 320.0, 13, Color(0.78, 0.86, 0.76)))
 		r.add_child(_fest(("+" if e[1] > 0.0 else "") + punkte(e[1]) + " €/Monat", 140.0, 14, GRUEN if e[1] > 0.0 else Color(0.8, 0.8, 0.78)))
+
+# Was Max im Shop gekauft hat und was es bringt
+func _einkaeufe(liste: VBoxContainer) -> void:
+	var a = map.laden_art
+	var ids: Array = a.gekauft.filter(func(id): return a.ARTIKEL.has(id))
+	if ids.is_empty():
+		return
+	ids.sort_custom(func(x, y): return float(a.ARTIKEL[x][4].get("leben", 0)) > float(a.ARTIKEL[y][4].get("leben", 0)))
+	liste.add_child(_text("🛒 Einkäufe, die sich lohnen", 17, GELB))
+	for id in ids:
+		var d: Array = a.ARTIKEL[id]
+		var bau: Array = []
+		if d[4].has("bau"):
+			bau.append("Bauen %d %% billiger" % int(d[4]["bau"]))
+		if d[4].has("tempo"):
+			bau.append("Bauen %d %% schneller" % int(d[4]["tempo"]))
+		_einkauf_zeile(liste, id, String(d[0]), ", ".join(bau), float(d[4].get("co2", 0.0)), float(d[4].get("leben", 0.0)))
+	var b: int = roundi((1.0 - a.preisfaktor()) * 100.0)
+	var s: int = roundi((1.0 - a.zeitfaktor()) * 100.0)
+	var zusammen: Array = []
+	if b > 0:
+		zusammen.append("Bauen %d %% billiger" % b)
+	if s > 0:
+		zusammen.append("Bauen %d %% schneller" % s)
+	_einkauf_zeile(liste, "", "Zusammen", ", ".join(zusammen), a.co2_gespart(), a.ersparnis_monat())
+
+func _einkauf_zeile(liste: VBoxContainer, id: String, name_: String, bau: String, co2: float, geld: float) -> void:
+	var r := _zeile(liste, Color(1, 1, 1, 0.07) if id != "" else Color(0.55, 0.78, 0.45, 0.22))
+	var pfad: String = "res://assets/items/%s.png" % id
+	if id != "" and ResourceLoader.exists(pfad):
+		var tr := TextureRect.new()
+		tr.texture = map._karten_bild(pfad)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(34, 30)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.add_child(tr)
+	else:
+		var e := _text(String(map.laden_art.ARTIKEL[id][1]) if id != "" else "💚", 20)
+		e.custom_minimum_size.x = 34.0
+		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		r.add_child(e)
+	var n := _text(name_, 15)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.clip_text = true
+	r.add_child(n)
+	r.add_child(_fest(bau, 330.0, 13, Color(0.78, 0.86, 0.76)))
+	r.add_child(_fest("CO2 -%s t" % String.num(co2, 1).trim_suffix(".0").replace(".", ",") if co2 > 0.0 else "", 110.0, 14, GRUEN))
+	r.add_child(_fest("spart %s €/Monat" % punkte(geld) if geld > 0.0 else "", 150.0, 14, GRUEN))
 
 # ---- Bausteine ----
 

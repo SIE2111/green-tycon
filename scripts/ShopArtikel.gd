@@ -102,6 +102,9 @@ func zeitfaktor() -> float:
 func ersparnis_monat() -> float:
 	return _summe("leben")
 
+func co2_gespart() -> float:
+	return _summe("co2")
+
 func wirkung_text(id: String) -> String:
 	var w: Dictionary = ARTIKEL[id][4]
 	var t: Array = []
