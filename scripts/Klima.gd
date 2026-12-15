@@ -54,6 +54,30 @@ const GESCHICHTE := {
 	2034: ["⭐", "Fusion: so könnte es werden", "Im Spiel gelingt der Durchbruch. In echt wird daran noch geforscht, und keiner weiß, wann es klappt. Sonne und Wind gibt es schon heute."],
 }
 
+# Quiz zu jedem Ereignis: [Frage, richtige Antwort, falsch, falsch, Erklaerung]. K.I. mischt die Antworten.
+const QUIZ := {
+	1981: ["Was macht den Regen sauer?", "Schwefel aus Kohlerauch", "Salz aus dem Meer", "Zu viel Sonne", "Schwefel und Wasser werden in den Wolken zu Säure. Saubere Schornsteine stoppen das."],
+	1983: ["Was hat gegen den Schwefel in der Luft geholfen?", "Gesetze und Rauchwäscher", "Höhere Schornsteine", "Mehr Kohle", "Hohe Schornsteine verteilen den Dreck nur weiter weg. Erst das Reinigen hilft."],
+	1985: ["Wovor schützt uns die Ozonschicht?", "Vor gefährlicher Sonnenstrahlung", "Vor Regen", "Vor Lärm", "Ohne sie bekämen wir viel schneller Sonnenbrand, und auch Pflanzen würden leiden."],
+	1987: ["Was heißt „nachhaltig“?", "Auch an die Kinder von morgen denken", "Alles möglichst billig kaufen", "Jedes Jahr etwas Neues kaufen", "Wer nachhaltig lebt, nimmt nur so viel, dass für später genug bleibt."],
+	1988: ["Was macht der Weltklimarat?", "Er sammelt das Wissen über den Klimawandel", "Er macht das Wetter", "Er verkauft Windräder", "Tausende Forscher helfen mit. So wissen alle Länder, was gesichert ist."],
+	1990: ["Welches Gas aus Kohle, Öl und Gas heizt die Erde auf?", "CO2", "Sauerstoff", "Stickstoff", "CO2 hält die Wärme fest wie eine Decke. Je mehr davon, desto wärmer wird es."],
+	1992: ["Warum müssen beim Klima alle Länder mitmachen?", "CO2 verteilt sich um die ganze Erde", "Weil es überall gleich warm ist", "Weil CO2 an der Grenze stoppt", "Egal, wo CO2 entsteht: Es wirkt überall. Darum zählt jede Stadt, auch Smogville."],
+	1997: ["Was war neu am Kyoto-Protokoll?", "Länder haben verbindlich weniger Treibhausgas versprochen", "Autos wurden verboten", "Jedes Land bekam ein Windrad", "Verbindlich heißt: Das Versprechen gilt, man darf es nicht einfach vergessen."],
+	2000: ["Was ist erneuerbare Energie?", "Energie aus Sonne, Wind und Wasser", "Energie aus Kohle", "Energie aus alten Batterien", "Sonne und Wind gehen nie aus. Kohle ist irgendwann verbrannt und weg."],
+	2005: ["Warum bekommt CO2 einen Preis?", "Damit es sich lohnt, CO2 zu sparen", "Damit Fabriken mehr davon machen", "Weil man CO2 essen kann", "Wer viel CO2 macht, zahlt mehr. So lohnt sich saubere Technik."],
+	2011: ["Was braucht man, wenn kein Wind weht und es dunkel ist?", "Stromspeicher", "Mehr Schornsteine", "Größere Lampen", "Akkus und Pumpspeicher heben den Strom auf, bis man ihn braucht."],
+	2014: ["Was ist besser, als CO2 einzufangen?", "CO2 gar nicht erst zu machen", "CO2 grün anmalen", "Das Fenster zumachen", "Einfangen kostet viel Energie. Strom aus Sonne und Wind macht gar keinen Rauch."],
+	2015: ["Welches Ziel gibt es seit Paris für die Erwärmung?", "Deutlich unter 2 Grad, am besten 1,5", "Höchstens 10 Grad", "Es soll überall gleich warm sein", "1,5 Grad klingt wenig. Aber schon das bringt mehr Hitze, Dürre und Starkregen."],
+	2019: ["Was spart auf dem Schulweg das meiste CO2?", "Zu Fuß gehen oder Rad fahren", "Mit dem Auto gebracht werden", "Schneller fahren", "Füße und Fahrrad brauchen keinen Sprit. Das hält auch noch fit."],
+	2021: ["Was heißt „klimaneutral“?", "Nur so viel ausstoßen, wie wieder aufgenommen wird", "Das Wetter ist allen egal", "Immer 20 Grad", "Wälder und Moore nehmen CO2 auf. Mehr darf dann nicht mehr dazukommen."],
+	2024: ["Was ist der Unterschied zwischen Wetter und Klima?", "Wetter ist heute, Klima ist der Durchschnitt vieler Jahre", "Es gibt keinen", "Klima gibt es nur im Sommer", "Ein kalter Tag widerlegt den Klimawandel nicht. Für das Klima schaut man auf etwa 30 Jahre."],
+	2025: ["Warum ist Zement ein Problem für das Klima?", "Beim Brennen gibt der Kalkstein CO2 ab", "Zement ist zu schwer", "Zement ist grau", "Das CO2 steckt im Stein selbst. Darum hilft hier Einfangen oder weniger Beton, zum Beispiel Bauen mit Holz."],
+	2030: ["Was hilft am besten gegen Müll?", "Dinge gar nicht erst wegwerfen", "Müll vergraben", "Größere Tonnen", "Erst vermeiden, dann reparieren, dann recyceln. Das spart auch CO2."],
+	2034: ["Worauf können wir beim Klimaschutz heute schon bauen?", "Auf Sonne und Wind", "Nur auf die Fusion", "Auf Zauberei", "Auf Fusion sollte niemand warten. Sonne, Wind und Energiesparen funktionieren schon jetzt."],
+}
+const QUIZ_GELD := 200.0   # nur, wenn gleich die erste Antwort stimmt
+
 # CO2 in der Luft der Welt, Teilchen je Million (NOAA, Messstation Mauna Loa, Jahresmittel 1980 bis 2025)
 const PPM := [338.76, 340.12, 341.48, 343.15, 344.87, 346.35, 347.61, 349.31, 351.69, 353.20, 354.45, 355.70, 356.54, 357.21, 358.96, 360.97, 362.74, 363.88, 366.84, 368.54, 369.71, 371.32, 373.45, 375.98, 377.70, 379.98, 382.09, 384.02, 385.83, 387.64, 390.10, 391.85, 394.06, 396.74, 398.81, 401.01, 404.41, 406.76, 408.72, 411.65, 414.21, 416.41, 418.53, 421.08, 424.61, 427.35]
 
@@ -72,6 +96,7 @@ const VORWISSEN := 10       # je Vorgaenger in derselben Linie forscht Max so vi
 const VORWISSEN_MAX := 3
 
 var map   # BuildingMap
+var quiz: Dictionary = {}   # "Jahr" -> 0 = schon falsch geraten, 1 = geloest, 2 = gleich beim ersten Mal geloest
 
 func _init(karte = null) -> void:
 	map = karte
@@ -129,6 +154,34 @@ func wirkung_text(id: String, tabelle: Dictionary) -> String:
 # ---- Klimageschichte ----
 func ereignis(jahr: int) -> Array:
 	return GESCHICHTE.get(jahr, [])
+
+func quiz_geloest(jahr: int) -> bool:
+	return int(quiz.get(str(jahr), 0)) > 0
+
+# [Jahr, Frage, [[Antwort, richtig], ...]] gemischt, oder [] wenn es nichts zu fragen gibt
+func quiz_frage(jahr: int) -> Array:
+	if not QUIZ.has(jahr) or quiz_geloest(jahr):
+		return []
+	var q: Array = QUIZ[jahr]
+	var a: Array = [[q[1], true], [q[2], false], [q[3], false]]
+	a.shuffle()
+	return [jahr, q[0], a]
+
+# Gibt den Text von K.I. zurueck
+func quiz_antwort(jahr: int, richtig: bool) -> String:
+	var k := str(jahr)
+	if quiz_geloest(jahr):
+		return String(QUIZ[jahr][4])
+	if not richtig:
+		quiz[k] = 0
+		return "Nicht ganz, Max. Versuch es noch einmal!"
+	var gleich: bool = not quiz.has(k)
+	quiz[k] = 2 if gleich else 1
+	if gleich and map.dash != null:
+		map.dash.player_capital += QUIZ_GELD
+		map.dash.update_dashboard_ui()
+	map._rebuild_hand(true)
+	return "Richtig! %s%s" % [QUIZ[jahr][4], "\n\n💶 Dafür bekommst du %d €." % int(QUIZ_GELD) if gleich else ""]
 
 func welt_text(jahr: int) -> Array:
 	var n: int = maxi(0, jahr - 1980)

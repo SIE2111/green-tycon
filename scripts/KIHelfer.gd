@@ -55,11 +55,15 @@ const PROMPTS := {
 }
 
 signal hilfe_angefragt
+signal blase_auf   # die Sprechblase geht auf
 
 var kontext_cb: Callable = Callable()
 var wissen = null              # KIWissen: Antworten ohne Server
 var _frage_nr := 0             # nur die Antwort auf die letzte Frage zaehlt
 var _nachricht := ""
+var quiz_cb: Callable = Callable()   # (Jahr, richtig) -> Antwort-Text
+var _quiz: Array = []                # Frage zur wartenden Nachricht: [Jahr, Frage, [[Antwort, richtig], ...]]
+var _antworten: VBoxContainer
 var _gesicht := ROBOTER_BILD   # Gesicht zur wartenden Nachricht
 var _lob := ""                 # Lob fuer den letzten Auftrag, kommt vor dem neuen Auftrag
 var _blase_bild: TextureRect = null
@@ -117,6 +121,9 @@ func _ready() -> void:
 	_text.add_theme_font_size_override("font_size", 16)
 	_text.add_theme_color_override("font_color", Color(0.18, 0.1, 0.04))
 	h.add_child(_text)
+	_antworten = VBoxContainer.new()
+	_antworten.visible = false
+	v.add_child(_antworten)
 	_frage = LineEdit.new()
 	_frage.placeholder_text = "Deine Frage an die K.I. ..."
 	_frage.visible = false
@@ -292,8 +299,9 @@ func _server(prompt: String, gedrosselt: bool, direkt: bool = false, spielwissen
 			zeige(reply, _gesicht if _nachricht != "" else ROBOTER_NEU))
 
 # Nachricht der K.I.: wird nicht aufgedraengt, der Roboter wackelt, bis Max fragt
-func zeige(t: String, gesicht: String = ROBOTER_NEU) -> void:
+func zeige(t: String, gesicht: String = ROBOTER_NEU, quiz: Array = []) -> void:
 	_nachricht = t
+	_quiz = quiz
 	_gesicht = gesicht
 	_aussehen(true)
 
@@ -311,9 +319,44 @@ func _knopf_klick() -> void:
 		hilfe_angefragt.emit()
 	_nachricht = ""
 	_aussehen(false)
+	if not _quiz.is_empty():
+		var q := _quiz
+		_quiz = []
+		frag_quiz(q, t, gesicht)
+		return
 	_blase(t, gesicht)
 	_frage.visible = true
 	_frage.grab_focus()
+
+# Quizfrage mit Antwort-Knoepfen. Die Blase bleibt offen, bis Max antwortet oder sie schliesst.
+func frag_quiz(q: Array, davor: String = "", gesicht: String = ROBOTER_NEU) -> void:
+	_frage_nr += 1   # eine spaete Server-Antwort soll die Frage nicht ersetzen
+	_frage.text = ""
+	_frage.visible = false
+	_blase((davor + "\n\n" if davor != "" else "") + "❓ " + String(q[1]), gesicht)
+	if _tw != null:
+		_tw.kill()
+	for a in q[2]:
+		var b := Button.new()
+		b.text = a[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 16)
+		for n in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(n, _kasten(Color(0.16, 0.45, 0.34) if n == "hover" else Color(0.11, 0.37, 0.31), Color(0.07, 0.25, 0.2), 8))
+		b.pressed.connect(_quiz_klick.bind(q, a, b))
+		_antworten.add_child(b)
+	_antworten.visible = true
+	platziere.call_deferred()
+
+func _quiz_klick(q: Array, a: Array, b: Button) -> void:
+	_leerlauf = 0.0
+	var t: String = quiz_cb.call(int(q[0]), bool(a[1]))
+	if a[1]:
+		_blase(t, ROBOTER_FREUT)
+	else:
+		b.disabled = true
+		_text.text = "%s\n\n❓ %s" % [t, q[1]]
+		platziere.call_deferred()
 
 func _blase_zu() -> void:
 	if _frage.visible and _frage.text != "":   # Max tippt gerade
@@ -323,10 +366,15 @@ func _blase_zu() -> void:
 	_frage.visible = false
 
 func _blase(t: String, gesicht: String = ROBOTER_BILD) -> void:
+	for c in _antworten.get_children():
+		_antworten.remove_child(c)
+		c.queue_free()
+	_antworten.visible = false
 	_text.text = t
 	if _blase_bild != null:
 		_blase_bild.texture = _bild(gesicht)
 	_box.visible = true
+	blase_auf.emit()
 	_box.modulate.a = 1.0
 	_blase_zeit()
 	platziere()

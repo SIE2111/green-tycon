@@ -1168,7 +1168,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1217,6 +1217,7 @@ func _load_game() -> bool:
 	handel.laden(d.get("handel", {}))
 	mat.laden(d.get("material", {}))
 	filt.laden(d.get("filter", {}))
+	klima.quiz = d.get("quiz", {})
 	mitarbeiter = int(d.get("mitarbeiter", 0))
 	_bewerber = String(d.get("bewerber", ""))
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
@@ -1423,6 +1424,8 @@ func _ready() -> void:
 	_ki = KIHelferScript.new()
 	_area.add_child(_ki)
 	_ki.kontext_cb = _ki_kontext
+	_ki.quiz_cb = klima.quiz_antwort
+	_ki.blase_auf.connect(func(): _toast.visible = false)   # sonst verdeckt die Meldung die Sprechblase
 	_ki.wissen = KIWissenScript.new(self)
 	_ki.hilfe_angefragt.connect(func():
 		_arrow_bis = Time.get_ticks_msec() + 15000
@@ -3895,7 +3898,7 @@ func _next_year() -> void:
 		if kg.is_empty():
 			_ki.sage("jahr_neu", {"jahr": _year()})
 		else:
-			_ki.zeige("%s %d: %s\n%s\nZum Nachlesen: unten auf „Klima“." % [kg[0], _year(), kg[1], kg[2]])
+			_ki.zeige("%s %d: %s\n%s" % [kg[0], _year(), kg[1], kg[2]], KIHelferScript.ROBOTER_NEU, klima.quiz_frage(_year()))
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
 	var pop_change: int = _update_population()
@@ -4432,10 +4435,17 @@ func _detail_cards(kind: String) -> void:
 				_klima_zeile("%s %s" % [klima.LINIEN[k][0], klima.LINIEN[k][1]], "%s\n%s" % [klima.LINIEN[k][2], klima.linie_verlauf(k)], false)
 			var jahre: Array = klima.GESCHICHTE.keys().filter(func(j): return j <= _year())
 			jahre.reverse()
-			_klima_zeile("📅 Echte Klimageschichte", "Ab 1981 steht hier, was auf der Welt wirklich passiert ist." if jahre.is_empty() else "Das ist wirklich passiert. Das Neueste steht oben.")
+			_klima_zeile("📅 Echte Klimageschichte", "Ab 1981 steht hier, was auf der Welt wirklich passiert ist." if jahre.is_empty() else "Das ist wirklich passiert. Das Neueste steht oben. Quiz gelöst: %d von %d." % [jahre.filter(klima.quiz_geloest).size(), jahre.size()])
 			for j in jahre:
 				var g: Array = klima.GESCHICHTE[j]
-				_klima_zeile("%s %d: %s" % [g[0], j, g[1]], g[2], false)
+				var kz: Control = _klima_zeile("%s %d: %s%s" % [g[0], j, g[1], "   ✔ Quiz gelöst" if klima.quiz_geloest(j) else ""], g[2], false)
+				if not klima.quiz_geloest(j) and _ki != null:
+					var qb := Button.new()
+					qb.text = "❓ Quizfrage"
+					qb.focus_mode = Control.FOCUS_NONE
+					qb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+					qb.pressed.connect(func(): _ki.frag_quiz(klima.quiz_frage(j)))
+					kz.get_child(0).add_child(qb)
 		"leute":
 			var l: Dictionary = _leute()
 			_hand_cards.add_child(_card("👥", "Einwohner", projekte.punkte(population), "Ziel: %s bis 2040. Neue Wohnhäuser bringen neue Leute." % projekte.punkte(ZIEL_EINWOHNER), true, Callable()))
@@ -4446,7 +4456,7 @@ func _detail_cards(kind: String) -> void:
 			_hand_cards.add_child(_card("🚚", "Letztes Jahr", "+%d / -%d" % [_zuzug, _wegzug], "So viele sind zugezogen und weggezogen.", true, Callable()))
 
 # Breite Zeile im Klima-Fenster: gruene Ueberschrift oder heller Kasten mit Text
-func _klima_zeile(titel: String, text: String, kopf: bool = true) -> void:
+func _klima_zeile(titel: String, text: String, kopf: bool = true) -> Control:
 	_neue_zeile()
 	var c: Control = _card("", titel, "", text, true, Callable(), "kopf" if kopf else "")
 	c.custom_minimum_size = Vector2.ZERO
@@ -4457,6 +4467,7 @@ func _klima_zeile(titel: String, text: String, kopf: bool = true) -> void:
 	v.get_child(1).visible = text != ""
 	v.get_child(2).visible = false
 	_hand_cards.add_child(c)
+	return c
 
 func _hand_bottom() -> float:
 	return 64.0 if OS.get_name() == "Android" else 8.0

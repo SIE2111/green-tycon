@@ -9,6 +9,8 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 2. **Fünf Werte hängen zusammen:** CO2, Luft, Wasser, sauberer Strom, Recycling. Luft, Wasser und Recycling machen die Leute zufriedener.
 3. **Forschung baut aufeinander auf:** acht Technik-Linien. Je erfundenem Schritt davor forscht Max 10 % schneller (höchstens 30 %).
 4. **Echte Klimageschichte:** K.I. meldet sich im passenden Jahr, alles steht im Fenster „Klima“ zum Nachlesen.
+5. **Quiz:** Zu jedem Ereignis stellt K.I. eine Frage. Falsch ist nicht schlimm: Man darf weiter raten, danach kommt immer eine Erklärung.
+   200 € gibt es nur für die richtige erste Antwort. Verpasste Fragen stehen im Fenster „Klima“.
 
 ## Vereinfacht oder fürs Spiel festgelegt
 
