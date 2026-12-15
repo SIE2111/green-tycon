@@ -17,7 +17,7 @@ One image, 3:2 landscape, with exactly SIX separate isometric game buildings arr
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -37,7 +37,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -55,7 +55,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -73,7 +73,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -91,7 +91,7 @@ One image, 3:2 landscape, with exactly SIX separate isometric game buildings arr
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -111,7 +111,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -129,7 +129,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -147,7 +147,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -165,7 +165,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -183,7 +183,7 @@ One image, 3:2 landscape, with exactly SIX separate isometric game buildings arr
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -203,7 +203,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -221,7 +221,7 @@ One image, 3:2 landscape, with exactly SIX separate isometric game buildings arr
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -241,7 +241,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -259,7 +259,7 @@ One image, 3:2 landscape, with exactly SIX separate isometric game buildings arr
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -279,7 +279,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -297,7 +297,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -315,7 +315,7 @@ One image, 3:2 landscape, with exactly SIX separate isometric game buildings arr
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -335,7 +335,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -353,7 +353,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -371,7 +371,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -389,7 +389,7 @@ One image, 1:1 square, with exactly FOUR separate isometric game buildings arran
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -407,7 +407,7 @@ One image, wide landscape, with exactly TWO separate isometric game buildings ar
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 2x2 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -423,7 +423,7 @@ One image, 1:1 square, with exactly THREE separate isometric game buildings arra
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 4x4 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
@@ -440,7 +440,7 @@ One image, 1:1 square, with exactly ONE separate isometric game buildings arrang
 Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
 Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass, paths and a low fence along the edges. All diamonds have exactly the same size.
+Each building stands on its own square plot of 3x3 isometric tiles, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds have exactly the same size.
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
