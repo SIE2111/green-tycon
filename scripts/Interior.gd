@@ -70,9 +70,9 @@ const ROOMS := {
 		"wall": Color(0.3, 0.32, 0.36), "floor": Color(0.15, 0.15, 0.17),
 		"props": "📟  🔌  ⚡  🌡️",
 		"npc": "Schichtleiter Otto", "icon": "🧑‍💼", "color": Color(0.7, 0.75, 0.9),
-		"greeting": "Das ist der Leitstand. Hier laufen 250 Tonnen CO2 zusammen. Fass bitte nichts an!",
+		"greeting": "Das ist der Leitstand. Aus unseren Schornsteinen kommt der meiste Rauch der Stadt. Fass bitte nichts an!",
 		"options": [
-			{"label": "Geht das auch sauberer?", "reply": "Mit Sonne, Wind und später Wasserstoff, ja. Aber das kostet viel Geld und Zeit."},
+			{"label": "Geht das auch sauberer?", "reply": "Wir haben 4 Kessel. Mit einem Filter an jedem kommt viel weniger Dreck heraus. Ganz sauber geht es nur mit Sonne, Wind und später Wasserstoff."},
 			{"label": "Wem gehört das Kraftwerk?", "reply": "Viktor Brachvogel. Er verdient gut daran und will nichts ändern."},
 		],
 	},

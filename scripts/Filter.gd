@@ -2,11 +2,13 @@ extends RefCounted
 # Max' Filter: erfinden, bauen (selbst in der Lagerhalle oder fremd in der Gewerbehalle) und an die Fabriken verkaufen.
 # Brachvogel will keine Filter. Er und sein Freund, Buergermeister Lindner, machen Max das Leben schwer.
 
-# Filter -> kommt in welches Werk, Baukosten in der Halle, Bauzeit in Tagen
+# Filter -> kommt in welches Werk, Baukosten in der Halle, Bauzeit in Tagen.
+# plaetze: so viele passen hinein (sonst 1), spart: t CO2 je Stueck (sonst die Haelfte vom Werk)
 const FILTER := {
 	"russfilter": {"werk": "giesserei", "material": 900.0, "tage": 30.0, "wofuer": "den Gießofen"},
 	"staubfang": {"werk": "zementwerk", "material": 1200.0, "tage": 45.0, "wofuer": "den Drehofen"},
 	"ofenfilter": {"werk": "glashuette", "material": 600.0, "tage": 20.0, "wofuer": "den Glasofen"},
+	"kraftfilter": {"werk": "kraftwerk", "material": 2500.0, "tage": 40.0, "wofuer": "den nächsten Kessel", "plaetze": 4, "spart": 15.0},
 }
 const SCHIMPFEN := [
 	"Filter?! Du Grünschnabel! Mein Rauch ist der Geruch von Geld. Raus aus meinem Büro!",
@@ -21,7 +23,7 @@ const LINDNER := [
 ]
 
 var map                          # BuildingMap
-var eingebaut: Dictionary = {}   # Filter -> true
+var eingebaut: Dictionary = {}   # Filter -> Anzahl (alte Spielstaende: true)
 var aerger: int = 0              # wie sauer Brachvogel und Lindner sind
 var _angebot_jahr: int = 0       # Brachvogel zaehlt nur einmal im Jahr neu mit
 
@@ -54,6 +56,29 @@ func _aergern() -> void:
 	if aerger <= LINDNER.size() and map._year() < 2020:
 		map._show_toast(LINDNER[aerger - 1])
 
+func plaetze(id: String) -> int:
+	return int(FILTER[id].get("plaetze", 1))
+
+func anzahl(id: String) -> int:
+	return int(eingebaut.get(id, 0))
+
+func voll(id: String) -> bool:
+	return anzahl(id) >= plaetze(id)
+
+func stand(id: String) -> String:
+	return "Eingebaut: %d von %d." % [anzahl(id), plaetze(id)] if plaetze(id) > 1 else "In der Fabrik eingebaut."
+
+# So viele werden noch gebraucht (eingebaute, fertige und laufende sind abgezogen)
+func offen(id: String) -> int:
+	return plaetze(id) - anzahl(id) - int(map.prod.lager.get(id, 0)) - map.prod.auftraege.filter(func(a): return a["pid"] == id).size()
+
+func _genug(id: String) -> String:
+	if voll(id):
+		return "✔ %s: %s" % [_name(id), stand(id)]
+	if int(map.prod.lager.get(id, 0)) > 0:
+		return "✔ %s ist fertig. Biete ihn hier an: %s" % [_name(id), map._find(FILTER[id]["werk"])["name"]]
+	return "⏳ %s: ist schon in Arbeit" % _name(id)
+
 func _name(id: String) -> String:
 	return String(map.PRODUCTS[id][0])
 
@@ -68,13 +93,16 @@ func bauen_liste() -> Array:
 		if not (id in map.researched):
 			l.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
 			continue
+		if offen(id) <= 0:
+			l.append(["info", _genug(id), false])
+			continue
 		var m: float = FILTER[id]["material"]
 		var vorrat: int = int(map.prod.lager.get(id, 0))
 		l.append([id, "🔧 %s bauen · Material %d EUR (im Lager: %d)" % [_name(id), int(m), vorrat], map._money_ok(m)])
 	return l
 
 func bauen(id: String) -> String:
-	if not FILTER.has(id) or not map.prod.laufend("lagerhalle").is_empty():
+	if not FILTER.has(id) or offen(id) <= 0 or not map.prod.laufend("lagerhalle").is_empty():
 		return "Eins nach dem anderen, Chef."
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
@@ -89,9 +117,6 @@ const FREMD_ZEIT := 1.5     # alles Handarbeit, dauert laenger
 func fremd_preis(id: String) -> float:
 	return roundf(float(FILTER[id]["material"]) * FREMD_KOSTEN)
 
-func _in_arbeit(id: String) -> bool:
-	return map.prod.auftraege.any(func(a): return a["pid"] == id)
-
 func fremd_liste() -> Array:
 	var l: Array = []
 	var a: Dictionary = map.prod.laufend("gewerbe")
@@ -101,18 +126,14 @@ func fremd_liste() -> Array:
 	for id in FILTER.keys():
 		if not (id in map.researched):
 			l.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
-		elif eingebaut.has(id):
-			l.append(["info", "✔ %s ist eingebaut" % _name(id), false])
-		elif int(map.prod.lager.get(id, 0)) > 0:
-			l.append(["info", "✔ %s ist fertig. Biete ihn hier an: %s" % [_name(id), map._find(FILTER[id]["werk"])["name"]], false])
-		elif _in_arbeit(id):
-			l.append(["info", "⏳ %s: baust du schon in deiner Lagerhalle" % _name(id), false])
+		elif offen(id) <= 0:
+			l.append(["info", _genug(id), false])
 		else:
 			l.append([id, "🔧 %s bauen lassen · %d EUR, %d Tage" % [_name(id), int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT)], map._money_ok(fremd_preis(id))])
 	return l
 
 func fremd_bauen(id: String) -> String:
-	if not FILTER.has(id) or _in_arbeit(id) or not map.prod.laufend("gewerbe").is_empty():
+	if not FILTER.has(id) or offen(id) <= 0 or not map.prod.laufend("gewerbe").is_empty():
 		return "Eins nach dem anderen, Max. Mehr Hände habe ich nicht."
 	if not map._pay(fremd_preis(id)):
 		return "Dafür reicht das Geld nicht."
@@ -128,9 +149,11 @@ func verkauf_liste(werk: String) -> Array:
 		if FILTER[id]["werk"] != werk:
 			continue
 		var preis: int = int(map.PRODUCTS[id][1])
-		if eingebaut.has(id):
-			l.append(["info", "✔ %s ist eingebaut" % _name(id), false])
-		elif not (id in map.researched):
+		if anzahl(id) > 0:
+			l.append(["info", "✔ %s: %s" % [_name(id), stand(id)], false])
+		if voll(id):
+			continue
+		if not (id in map.researched):
 			l.append(["info", "🔒 Wir bräuchten einen %s. Erfinde ihn (Reiter „Erfinden“)." % _name(id), false])
 		elif int(map.prod.lager.get(id, 0)) <= 0:
 			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle oder Gewerbehalle)" % _name(id), false])
@@ -139,22 +162,23 @@ func verkauf_liste(werk: String) -> Array:
 	return l
 
 func verkaufen(id: String) -> String:
-	if not FILTER.has(id) or eingebaut.has(id) or int(map.prod.lager.get(id, 0)) <= 0:
+	if not FILTER.has(id) or voll(id) or int(map.prod.lager.get(id, 0)) <= 0:
 		return "Gerade nicht, Max."
 	map.prod.lager[id] = int(map.prod.lager[id]) - 1
 	if int(map.prod.lager[id]) <= 0:
 		map.prod.lager.erase(id)
-	eingebaut[id] = true
+	eingebaut[id] = anzahl(id) + 1
 	var werk: Dictionary = map._find(FILTER[id]["werk"])
-	var weniger: float = roundf(float(werk["emission"]) * 0.5)
+	var weniger: float = minf(float(werk["emission"]), float(FILTER[id].get("spart", roundf(float(werk["emission"]) * 0.5))))
 	werk["emission"] = float(werk["emission"]) - weniger
 	map._cut_co2(weniger)
 	if map.dash != null:
 		map.dash.player_capital += float(map.PRODUCTS[id][1])
 		map.dash.update_dashboard_ui()
-	_aergern()
+	if anzahl(id) == 1:   # beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
+		_aergern()
 	map._rebuild_hand(true)
-	return "Abgemacht! Der %s kommt an %s. Das spart %d Tonnen CO2, und du bekommst %d Euro." % [_name(id), FILTER[id]["wofuer"], int(weniger), int(map.PRODUCTS[id][1])]
+	return "Abgemacht! Der %s kommt an %s. Das spart %d Tonnen CO2, und du bekommst %d Euro.%s" % [_name(id), FILTER[id]["wofuer"], int(weniger), int(map.PRODUCTS[id][1]), " Noch ohne Filter: %d Kessel." % (plaetze(id) - anzahl(id)) if not voll(id) else ""]
 
 # ---- Brachvogel ----
 func anbieten_brachvogel() -> String:

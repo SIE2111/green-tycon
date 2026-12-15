@@ -288,7 +288,7 @@ func _thema_text(t: String) -> String:
 		"weg":
 			return "Jedes Gebäude braucht einen Weg zur Stadt. Bis 4 Kacheln baut er sich von selbst. Ist es weiter weg, siehst du ein Warnzeichen: Öffne „Einstellungen“, dann „Stadt planen“, und male eine Straße."
 		"filter":
-			return "Filter erfindest du zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Rußfilter zum Beispiel %s. Danach bietest du sie den Werken an: Gießerei, Zementwerk oder Glashütte." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
+			return "Filter erfindest du zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Rußfilter zum Beispiel %s. Danach bietest du sie den Werken an: Gießerei, Zementwerk, Glashütte oder Kohlekraftwerk. Ins Kraftwerk passen 4 Stück." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
 		"planen":
 			return "Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“."
 		"erfinden":

@@ -13,6 +13,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 1980 | 🚲 Fahrrad-Dynamos | Fahrradlicht ganz ohne Batterie. |
 | 1981 | 🚰 Wasserspar-Perlatoren | Mischt Luft ins Wasser und halbiert den Verbrauch. |
 | 1982 | 🍂 Komposter-Boxen | Aus Küchenabfall wird Erde statt Müll. |
+| 1982 | 🧯 Kraftwerksfilter | Reinigt den Rauch im Kohlekraftwerk. Jeder der 4 Kessel braucht einen. |
 | 1983 | 📄 Recyclingpapier-Sets | Schont Bäume, Wasser und Energie. |
 | 1983 | 🌀 Mini-Windräder | Sauberer Strom für Garten und Hütte. |
 | 1983 | 🚲 Fahrrad-Anhänger | Einkaufen und Kinder fahren ohne Auto. |

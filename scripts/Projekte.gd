@@ -136,7 +136,7 @@ func erfindungen() -> Array:
 				g += map._wk_einnahme(pid) / 12.0
 				t = "Werkstatt-Vertrag"
 			elif map.filt.FILTER.has(pid):
-				t = "Filter: eingebaut" if map.filt.eingebaut.has(pid) else "Filter: bauen und verkaufen"
+				t = ("Filter: " + map.filt.stand(pid)) if map.filt.anzahl(pid) > 0 else "Filter: bauen und verkaufen"
 			if pid in map.SMALL_ORDER:
 				g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
 				t = (t + " + " if t != "" else "") + "Eigenbau"
@@ -184,7 +184,7 @@ func produkte() -> Array:
 			l[-1]["geld"] = map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)
 	# 4. Schon verkauft
 	for pid in map.filt.eingebaut:
-		l.append(_produkt(pid, 1, "✔ verkauft und eingebaut: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"], -1.0))
+		l.append(_produkt(pid, map.filt.anzahl(pid), "✔ verkauft und eingebaut: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"], -1.0))
 	for pid in prod.gefertigt:
 		if int(prod.lager.get(pid, 0)) <= 0 and not map.filt.FILTER.has(pid) and not prod.auftraege.any(func(a): return a["pid"] == pid):
 			l.append(_produkt(pid, 0, "✔ alles verkauft", -1.0))
@@ -220,7 +220,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
 	for h in map.handel.reisen:
 		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
