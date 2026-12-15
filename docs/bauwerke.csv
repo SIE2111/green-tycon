@@ -2,29 +2,29 @@
 recycling;Recyclinghof;Umwelt und Verkehr;1980;2x2;15000;60;-5;500;0;0;40;kann hinein;;;;ja;Aus Schrott, Papier und Holz werden neue Rohstoffe.
 lagerhalle;Lagerhalle;Fabriken und Gewerbe;1980;4x4;2500;10;0;0;0;0;6;kann hinein;;;;ja;Gehört zu Max' Betrieb, baut und lagert Umwelttechnik.
 montagewerk;Max' Montagewerk;Fabriken und Gewerbe;1980;4x4;45000;180;0;0;0;0;20;kann hinein;;;;ja;Gehört zu Max' Betrieb, baut und lagert Umwelttechnik.
-wuerstelbude;Würstelbude;Freizeit;1980;2x2;3000;12;0;300;2;0;3;läuft allein;;;;fehlt;Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße.
+wuerstelbude;Würstelbude;Freizeit;1980;2x2;3000;12;0;300;2;0;3;läuft allein;;;;ja;Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße.
 gaertnerei;Gärtnerei;Versorgung;1980;3x3;6500;26;-2;450;0;0;11;läuft allein;;Holz;;ja;Zieht junge Bäume und Gemüse für die ganze Stadt.
 altglas;Altglas-Sammelstelle;Umwelt und Verkehr;1981;2x2;6000;24;-2;300;0;0;6;kann hinein;;Glas;;ja;Altes Glas wird eingeschmolzen und spart Energie.
 bioladen;Bioladen;Einkaufen;1981;2x2;7000;28;-1;450;0;0;12;läuft allein;;;;ja;Obst und Gemüse vom Bauern nebenan, ohne lange Transporte.
-gasthaus;Gasthaus;Freizeit;1981;2x2;9000;36;0;600;3;0;15;läuft allein;;;;fehlt;Gutes Essen aus der Region und ein schattiger Gastgarten.
+gasthaus;Gasthaus;Freizeit;1981;2x2;9000;36;0;600;3;0;15;läuft allein;;;;ja;Gutes Essen aus der Region und ein schattiger Gastgarten.
 kompost;Kompostieranlage;Umwelt und Verkehr;1982;2x2;9000;36;-4;300;0;0;25;kann hinein;;;Komposter-Boxen;ja;Grünabfall wird zu Erde statt zu Deponiegas.
 biohof;Bio-Bauernhof;Versorgung;1982;5x5;13000;52;-3;850;0;0;22;läuft allein;;;;ja;Frisches Essen aus der Nähe, ohne Gift auf dem Acker.
 markthalle;Bauernmarkt-Halle;Einkaufen;1983;3x3;14000;56;-2;900;0;0;23;läuft allein;;;;ja;Regionale Waren statt Verpackungsmüll.
-spielplatz;Spielplatz;Freizeit;1983;2x2;5000;20;-1;0;3;0;1;läuft allein;;;;fehlt;Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.
+spielplatz;Spielplatz;Freizeit;1983;2x2;5000;20;-1;0;3;0;1;läuft allein;;;;ja;Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.
 abgaspruef;Abgas-Prüfstelle;Umwelt und Verkehr;1984;2x2;10500;42;-3;400;0;0;12;kann hinein;;;Katalysatoren;ja;Findet Autos, die zu viel Dreck machen.
 reihenhaus;Energiespar-Reihenhäuser;Wohnen;1984;3x3;12000;48;-2;720;0;60;3;läuft allein;;;;ja;Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn.
-kino;Kino;Freizeit;1984;2x2;14000;56;0;800;3;0;23;läuft allein;;;;fehlt;Ein Film für viele braucht weniger Strom als viele Fernseher.
+kino;Kino;Freizeit;1984;2x2;14000;56;0;800;3;0;23;läuft allein;;;;ja;Ein Film für viele braucht weniger Strom als viele Fernseher.
 entschwefelung;Rauchgas-Entschwefelung;Umwelt und Verkehr;1985;2x2;13500;54;-6;400;0;0;30;kann hinein;;;Rauchgasfilter-Module;ja;Stoppt den sauren Regen aus dem Kraftwerk.
 fahrradfabrik;Fahrradfabrik;Fabriken und Gewerbe;1985;4x4;18000;72;-3;1000;0;0;30;kann hinein;Stahl;;;ja;Jedes Rad von hier ersetzt viele Autofahrten.
 staubfilter;Staubfilter-Anlage;Umwelt und Verkehr;1986;2x2;12000;48;-4;400;0;0;25;kann hinein;;;Rauchgasfilter-Module;ja;Holt Staub und Ruß aus der Stadtluft.
 klaeranlage;Kläranlage;Versorgung;1986;3x3;18000;72;-4;600;0;0;45;kann hinein;;;Abwasser-Filter;ja;Nur noch sauberes Wasser fließt in den Fluss.
-freibad;Freibad;Freizeit;1986;4x4;20000;80;0;700;5;0;33;läuft allein;;;;fehlt;Abkühlung im Sommer, das Wasser wärmt die Sonne.
+freibad;Freibad;Freizeit;1986;4x4;20000;80;0;700;5;0;33;läuft allein;;;;ja;Abkühlung im Sommer, das Wasser wärmt die Sonne.
 fernwaerme;Fernwärmenetz;Energie;1987;2x2;21000;84;-9;700;0;0;35;kann hinein;;;Wärmetauscher;ja;Abwärme heizt ganze Straßen statt den Himmel.
 parkride;Park-and-Ride-Bahnhof;Umwelt und Verkehr;1987;3x3;24000;96;-5;800;0;0;20;kann hinein;;;;ja;Autos bleiben draußen, alle fahren Bahn.
 solarhaus;Erste Solarhäuser;Wohnen;1987;2x2;14000;56;-2;480;0;40;3;läuft allein;;;;ja;Große Südfenster und Kollektoren fangen die Sonne ein.
 radweg;Fahrradweg-Netz;Umwelt und Verkehr;1988;2x2;7500;30;-4;300;0;0;15;kann hinein;;;Fahrrad-Dynamos;ja;Sichere Wege machen das Auto überflüssig.
 solarthermie;Solarthermie-Feld;Energie;1988;4x4;12000;48;-2;400;0;0;20;kann hinein;;;Solarkollektoren;ja;Die Sonne macht warmes Wasser für die Stadt.
-sportplatz;Sportplatz;Freizeit;1988;4x4;12000;48;0;300;4;0;5;läuft allein;;;;fehlt;Bewegung und Verein halten gesund und bringen alle zusammen.
+sportplatz;Sportplatz;Freizeit;1988;4x4;12000;48;0;300;4;0;5;läuft allein;;;;ja;Bewegung und Verein halten gesund und bringen alle zusammen.
 kleinwasser;Kleinwasserkraftwerk;Energie;1989;2x2;27000;108;-8;900;0;0;18;kann hinein;;;;ja;Der Fluss macht Strom, Tag und Nacht.
 forschungshalle;Forschungshalle (Windkanal);Fabriken und Gewerbe;1990;4x4;25000;100;-1;0;0;0;Forscher nach Wahl;kann hinein;;;;ja;Hier testet Max seine Windräder im Windkanal.
 bhkw;Blockheizkraftwerk;Energie;1990;2x2;13000;52;-4;600;0;0;22;läuft allein;;;Wärmetauscher;ja;Macht Strom und Wärme aus demselben Brennstoff.

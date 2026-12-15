@@ -313,7 +313,7 @@ const ROOMS := {
 		],
 	},
 	"forschungszentrum": {
-		"title": "Forschungszentrum – Labor", "im_bild": true, "bild": "forschungshalle",
+		"title": "Forschungszentrum – Labor", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
 		"props": "🔬  💻  🌱  ⚗️",
 		"npc": "Dr. Luft", "icon": "👩‍🔬", "color": Color(0.8, 0.9, 1.0),

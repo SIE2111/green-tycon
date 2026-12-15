@@ -24,13 +24,47 @@ GROESSE = 256
 frei.MAX_BREITE = 10 ** 6   # erst hier verkleinern, sonst bekommen breite Bilder einen anderen Massstab
 # weisse Luecken (z. B. unter Tischen) ab dieser Pixelzahl entfernen, siehe gebaeude_freistellen.py
 frei.MIN_LOCH_JE_BILD.update({"windkanal_1": 400, "pruefstand_1": 150, "messgeraet_1": 150, "reinraum_1": frei.NIE})
+# weisse Gegenstaende: innen nie etwas entfernen
+for _i in ["dichtband", "oekostrom", "drohne", "luftsensor", "materialpass", "waermeplan", "stadtzwilling", "bim", "baumdrohnen"]:
+    frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
+# viele kleine Durchblicke: auch kleine Luecken entfernen
+for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebagger", "regentonne"]:
+    frei.MIN_LOCH_JE_BILD[_i + "_1"] = 120
+
+
+def schneide_raster(pfad, spalten, reihen, ids, ziel):
+    """Jedes zusammenhaengende Teil gehoert zu dem Rasterfeld, in dem seine Mitte liegt.
+    So bleiben lose Teile (Drohnen ueber den Setzlingen) beisammen und schmale Dinge gehen nicht verloren."""
+    r = bogen_schneiden.RASTER
+    bild = np.asarray(Image.open(pfad).convert("RGB"))
+    hell = bild.min(axis=2).astype(int)
+    motiv = (hell < 225) | (bild.max(axis=2).astype(int) - hell > 30)
+    h, w = motiv.shape[0] // r, motiv.shape[1] // r
+    klein = motiv[:h * r, :w * r].reshape(h, r, w, r).sum(axis=(1, 3)) >= 3
+    feld = np.full((h, w), -1)
+    for ys, xs in bogen_schneiden.teile_finden(klein):
+        if len(ys) >= 4:
+            y, x = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+            feld[ys, xs] = int(y * reihen / h) * spalten + int(x * spalten / w)
+    for nr, name in enumerate(ids):
+        m = np.pad(feld == nr, 1)
+        if m.sum() < 400:
+            raise ValueError(f"{pfad.name}: Feld {nr + 1} ({name}) ist leer")
+        m = m[1:-1, 1:-1] | m[:-2, 1:-1] | m[2:, 1:-1] | m[1:-1, :-2] | m[1:-1, 2:]
+        ys, xs = np.nonzero(m)
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        aus = bild[y0 * r:y1 * r, x0 * r:x1 * r].copy()
+        aus[~np.kron(m[y0:y1, x0:x1], np.ones((r, r), dtype=bool))] = 255
+        rand = bogen_schneiden.RAND
+        fertig = Image.new("RGB", (aus.shape[1] + 2 * rand, aus.shape[0] + 2 * rand), "white")
+        fertig.paste(Image.fromarray(aus), (rand, rand))
+        fertig.save(ziel / f"{name}_1.jpg", quality=95)
 
 
 def teile(pfad, spalten, reihen, ids):
     """Schneidet den Bogen und stellt jedes Teil frei: {id: RGBA-Bild}"""
     with tempfile.TemporaryDirectory() as t:
-        bogen_schneiden.ZIEL = Path(t)
-        bogen_schneiden.schneide(pfad, spalten, reihen, ids)
+        schneide_raster(pfad, spalten, reihen, ids, Path(t))
         return {i: frei.freistellen(Path(t) / f"{i}_1.jpg") for i in ids}
 
 
