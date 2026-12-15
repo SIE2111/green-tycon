@@ -93,18 +93,22 @@ static func _ist_weg(welt, t: Vector2i) -> bool:
 	return welt.strassen.has(t) or welt.boden.get(t, "gras") == "platz"
 
 # Liegt vor einer Eingangsseite eine Strasse oder der Platz? Rueckgabe: Anzahl Zufahrts-Kacheln
-static func zufahrt(welt, k: Vector2i, g: int, seiten: String) -> int:
+static func zufahrt(welt, k: Vector2i, g: int, seiten: String, tiefe: int = 0) -> int:
 	var n := 0
+	if tiefe <= 0:
+		tiefe = g
 	if seiten == "alle":
 		seiten = "xy"
-		for i in g:
+		for i in tiefe:
 			if _ist_weg(welt, k + Vector2i(-1, i)):
 				n += 1
+		for i in g:
 			if _ist_weg(welt, k + Vector2i(i, -1)):
 				n += 1
 	for i in g:
-		if seiten.contains("y") and _ist_weg(welt, k + Vector2i(i, g)):
+		if seiten.contains("y") and _ist_weg(welt, k + Vector2i(i, tiefe)):
 			n += 1
+	for i in tiefe:
 		if seiten.contains("x") and _ist_weg(welt, k + Vector2i(g, i)):
 			n += 1
 	return n

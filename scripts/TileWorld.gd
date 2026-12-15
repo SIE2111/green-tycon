@@ -94,6 +94,8 @@ var land: Array = []             # bearbeitbare Landschaft: [id, Vector2i, groes
 var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
 var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
+var objekt_groesse: Dictionary = {}  # id -> Kantenlaenge (geteilte Grundstuecke)
+var teilung: Array = []         # geteilte Grundstuecke, siehe BuildingMap._teile_grundstueck()
 var entfernt: Array = []         # ids entfernter Bauplaetze
 # Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
 const BRUECKEN := [Vector2(12, 5.5)]   # nur eine Bruecke ueber den Fluss
@@ -240,7 +242,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 7, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt})
+		f.store_var({"v": 1, "stempel": 1, "welt": 7, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung})
 		f.close()
 
 func laden() -> void:
@@ -270,6 +272,8 @@ func laden() -> void:
 		objekt_pos = d.get("objekt_pos", {})
 		neue_plots = d.get("neue_plots", [])
 		entfernt = d.get("entfernt", [])
+		objekt_groesse = d.get("objekt_groesse", {})
+		teilung = d.get("teilung", [])
 		if int(d.get("welt", 1)) < 3:   # See (mit Bach) und Bauernhof gibt es zu Beginn nicht mehr
 			for i in range(land.size() - 1, -1, -1):
 				if str(land[i][0]) in ["see", "bauernhof_felder"]:
@@ -313,6 +317,8 @@ func zuruecksetzen() -> void:
 	objekt_pos.clear()
 	neue_plots.clear()
 	entfernt.clear()
+	objekt_groesse.clear()
+	teilung.clear()
 	for l in LANDSCHAFT:
 		land.append([l[0], l[1], l[2]])
 	if _ebene != null:
@@ -326,15 +332,17 @@ func iso(k: Vector2) -> Vector2:
 	return Vector2((k.x - k.y) * KACHEL_B / 2.0 + n * KACHEL_B / 2.0, (k.x + k.y + 2 * RAND) * KACHEL_H / 2.0)
 
 # Untere Spitze eines Grundstuecks (Sortier- und Ankerpunkt der Bilder)
-func unten(kachel: Vector2i, groesse: int) -> Vector2:
-	return iso(Vector2(kachel) + Vector2(groesse, groesse))
+# tiefe = Kantenlaenge in y-Richtung (0 = quadratisch); nur leere Grundstuecke sind rechteckig
+func unten(kachel: Vector2i, groesse: int, tiefe: int = 0) -> Vector2:
+	return iso(Vector2(kachel) + Vector2(groesse, tiefe if tiefe > 0 else groesse))
 
 # Umriss eines Gebaeudes (fuer Klickflaeche, Ring, Pfeil): Grundstueck plus Gebaeudehoehe
-func flaeche_rect(kachel: Vector2i, groesse: int) -> Rect2:
-	var u := unten(kachel, groesse)
-	var b := groesse * KACHEL_B
-	var h := groesse * KACHEL_H + groesse * KACHEL_B * 0.5
-	return Rect2(u.x - b / 2.0, u.y - h, b, h)
+func flaeche_rect(kachel: Vector2i, groesse: int, tiefe: int = 0) -> Rect2:
+	var u := unten(kachel, groesse, tiefe)
+	var seiten: float = (groesse + (tiefe if tiefe > 0 else groesse)) / 2.0
+	var b: float = seiten * KACHEL_B
+	var h: float = seiten * KACHEL_H + seiten * KACHEL_B * 0.5
+	return Rect2(u.x - groesse * KACHEL_B / 2.0, u.y - h, b, h)
 
 func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([iso(a), iso(Vector2(b.x, a.y)), iso(b), iso(Vector2(a.x, b.y))])
@@ -487,7 +495,7 @@ func _draw() -> void:
 		var hk: Vector2i = haus_flaechen[hid][0]
 		var hg: int = haus_flaechen[hid][1]
 		for hx in hg:
-			for hy in hg:
+			for hy in int(haus_flaechen[hid][2]):
 				belegt[hk + Vector2i(hx, hy)] = true
 	for k in strassen.keys():
 		if boden.get(k, "gras") == "wasser":
@@ -553,7 +561,7 @@ func _rechne_zufahrten() -> void:
 		var k: Vector2i = haus_flaechen[oid][0]
 		var g: int = haus_flaechen[oid][1]
 		for x in g:
-			for y in g:
+			for y in int(haus_flaechen[oid][2]):
 				voll[k + Vector2i(x, y)] = true
 	for l in land:
 		for x in int(l[2]):
@@ -789,9 +797,11 @@ func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 # Gebaeude anzeigen oder austauschen.
 # art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
 # rauch: Staerke 0..1 fuer Schornsteine (nur wenn das Gebaeude Schadstoffe ausstoesst)
-func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0) -> void:
-	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse]:
-		haus_flaechen[oid] = [kachel, groesse]
+func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
+	if tiefe <= 0:
+		tiefe = groesse
+	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse, tiefe]:
+		haus_flaechen[oid] = [kachel, groesse, tiefe]
 		queue_redraw()
 	if leere_plaetze.has(oid) != (art == "leer"):
 		if art == "leer":
@@ -799,7 +809,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		else:
 			leere_plaetze.erase(oid)
 		queue_redraw()
-	var sig := "%s|%d|%s|%s|%.2f|%s|%s" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0, kachel]
+	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0, kachel, groesse, tiefe]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
 		return # nichts geaendert
@@ -822,13 +832,13 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		for p in SCHORNSTEINE.get(bild_id, []):
 			schornsteine.append(Vector2((p.x - 0.5) * groesse * KACHEL_B, -(1.0 - p.y) * tex.get_height() * groesse * KACHEL_B / float(tex.get_width())))
 	elif art == "leer":
-		knoten.add_child(_bauplatz(groesse, name_text))
+		knoten.add_child(_bauplatz(groesse, tiefe, name_text))
 	else:
 		knoten.add_child(_klotz(groesse, art, name_text))
 		schornsteine.append(Vector2(groesse * KACHEL_B * 0.12, -groesse * KACHEL_H * 0.5 - groesse * KACHEL_B * 0.62))
 	if art != "leer" and art != "baustelle" and not eigenes_bild:
 		_stufen_zusaetze(knoten, groesse, stufe)
-	knoten.position = unten(kachel, groesse)
+	knoten.position = unten(kachel, groesse, tiefe)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)
@@ -1259,21 +1269,21 @@ func land_neu(id: String, k: Vector2i, g: int) -> void:
 	speichern()
 
 # Ist die Flaeche frei von Strasse, Wasser und Sand? (Auf Sand darf nichts stehen)
-func flaeche_frei(k: Vector2i, g: int) -> bool:
+func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
 	for x in g:
-		for y in g:
+		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)
 			if strassen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 
 # Gelber Rahmen ueber mehrere Kacheln (Planungsmodus)
-func markiere_flaeche(k: Vector2i, g: int, ok: bool = true) -> void:
+func markiere_flaeche(k: Vector2i, g: int, ok: bool = true, tiefe: int = 0) -> void:
 	if _marker == null:
 		return
 	_marker.visible = true
 	_marker.color = Color(1, 1, 0.3, 0.45) if ok else Color(1, 0.3, 0.3, 0.5)
-	_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2(g, g))
+	_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2(g, tiefe if tiefe > 0 else g))
 
 func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	var pfad: String = LANDSCHAFT_PFAD % id
@@ -1323,14 +1333,13 @@ func _klotz(groesse: int, art: String, name_text: String) -> Node2D:
 	return n
 
 # Freier Bauplatz: Erdflaeche mit Schild
-func _bauplatz(groesse: int, name_text: String) -> Node2D:
+func _bauplatz(groesse: int, tiefe: int, name_text: String) -> Node2D:
 	# Nur leicht angedeutet: zarte Flaeche mit Rand. Das Verkaufsschild erscheint beim Darueberfahren.
 	var n := Node2D.new()
-	var g := float(groesse)
-	var b := g * KACHEL_B / 2.0
-	var h := g * KACHEL_H / 2.0
-	var mitte := Vector2(0, -g * KACHEL_H / 2.0)
-	var pkt := [mitte + Vector2(-b, 0), mitte + Vector2(0, h), mitte + Vector2(b, 0), mitte + Vector2(0, -h)]
+	var gx := Vector2(KACHEL_B, KACHEL_H) / 2.0 * groesse    # Kante in x-Richtung
+	var gy := Vector2(-KACHEL_B, KACHEL_H) / 2.0 * tiefe     # Kante in y-Richtung
+	var mitte := -(gx + gy) / 2.0
+	var pkt := [-gx, Vector2.ZERO, -gy, -(gx + gy)]
 	var flaeche := Polygon2D.new()
 	flaeche.polygon = PackedVector2Array(pkt)
 	flaeche.color = Color(0.55, 0.42, 0.28, 0.14)
