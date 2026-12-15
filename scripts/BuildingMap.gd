@@ -17,6 +17,7 @@ const BauKatalogScript := preload("res://scripts/BauKatalog.gd")
 const KatalogScript := preload("res://scripts/ErfindungsKatalog.gd")
 const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
+var projekte = preload("res://scripts/Projekte.gd").new(self)   # Uebersicht aller Projekte
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const BETRIEBE := ["lagerhalle", "montagewerk"]   # eigene Betriebe, keine Umwelt-Anlagen
 const MAX_LEVEL := 4
@@ -1137,12 +1138,12 @@ var _hand_tabs: HBoxContainer
 var _cat: String = "bauen"
 var _hand_sig: String = ""
 const CATEGORIES := [
+	["inventar", "📋 Übersicht"],
 	["bauen", "🏗️ Bauen"],
 	["erfinden", "💡 Erfinden"],
 	["labor", "🔬 Labor"],
 	["shop", "🛒 Shop"],
 	["kaufen", "🏭 Kaufen"],
-	["inventar", "📋 Übersicht"],
 	["preise", "🏆 Preise"],
 ]
 
@@ -1339,7 +1340,11 @@ func setup(dashboard) -> void:
 	if dash != null:
 		call_deferred("_on_co2_changed", float(dash.current_co2))
 
+var start_emission: Dictionary = {}   # id -> t CO2 zu Spielbeginn (fuer die Uebersicht)
+
 func _ready() -> void:
+	for o in objs:
+		start_emission[o["id"]] = float(o["emission"])
 	layer = -1
 	_area = Control.new()
 	_area.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1788,6 +1793,7 @@ func _process(delta: float) -> void:
 		_update_info_bar()
 		_ki_bauhinweise(0.25)
 		_pruefe_anbindung()
+		projekte.auffrischen()
 
 # Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:
@@ -3765,15 +3771,59 @@ func _breite_scrollbalken() -> void:
 			sb.set_content_margin_all(11)   # 22 Pixel breit
 			th.set_stylebox(name, typ, sb)
 
+func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = farbe
+	sb.border_color = rand
+	sb.set_border_width_all(dicke)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 5
+	sb.content_margin_bottom = 5
+	return sb
+
+# Obere Zeile der Leiste: Werte der Stadt als kleine dunkle Felder
+func _stil_anzeige(b: Button, art: String) -> void:
+	var farben := {"geld": Color(1.0, 0.83, 0.35), "co2": Color(0.75, 0.9, 0.72), "arbeit": Color(0.65, 0.83, 1.0)}
+	var c: Color = farben.get(art, Color(0.93, 0.9, 0.82))
+	b.add_theme_font_size_override("font_size", 17 if art == "geld" else 15)
+	for n in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(n, c)
+	b.add_theme_stylebox_override("normal", _leisten_kasten(Color(0, 0, 0, 0.35), Color(1, 1, 1, 0.1), 1))
+	b.add_theme_stylebox_override("hover", _leisten_kasten(Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.25), 1))
+	b.add_theme_stylebox_override("pressed", _leisten_kasten(Color(1, 1, 1, 0.2), c, 1))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_stretch_ratio = {"geld": 1.8, "arbeit": 1.6}.get(art, 1.0)
+
+# Untere Zeile: grosse helle Knoepfe, der offene Reiter ist gelb
+func _stil_reiter(b: Button) -> void:
+	var dunkel := Color(0.2, 0.12, 0.04)
+	b.add_theme_font_size_override("font_size", 17)
+	for n in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(n, dunkel)
+	b.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.93, 0.88, 0.76), Color(0.55, 0.38, 0.18), 2))
+	b.add_theme_stylebox_override("hover", _leisten_kasten(Color(1.0, 0.96, 0.85), Color(0.85, 0.62, 0.25), 2))
+	for n in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(n, _leisten_kasten(Color(1.0, 0.76, 0.22), Color(0.4, 0.25, 0.08), 2))
+	b.custom_minimum_size.y = 42.0
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
 func _build_hand() -> void:
 	_breite_scrollbalken()
 	_hand = PanelContainer.new()
 	_hand.z_index = 45
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.08, 0.07, 0.06, 0.82)
+	st.bg_color = Color(0.13, 0.1, 0.07, 0.96)
+	st.border_color = Color(0.85, 0.62, 0.25)
+	st.border_width_top = 3
+	st.content_margin_left = 8
+	st.content_margin_right = 8
+	st.content_margin_top = 6
+	st.content_margin_bottom = 6
 	_hand.add_theme_stylebox_override("panel", st)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 4)
+	vb.add_theme_constant_override("separation", 6)
 	_hand.add_child(vb)
 	_info_bar = HFlowContainer.new()
 	_info_bar.add_theme_constant_override("h_separation", 6)
@@ -3782,13 +3832,13 @@ func _build_hand() -> void:
 	for ik in ["geld", "co2", "labor", "skills", "werk", "erf", "arbeit"]:
 		var ib := Button.new()
 		ib.focus_mode = Control.FOCUS_NONE
-		ib.add_theme_font_size_override("font_size", 19)
+		_stil_anzeige(ib, ik)
 		var ikk: String = ik
 		ib.pressed.connect(func(): _open_detail(ikk))
 		ib.set_meta("kind", ik)
 		_info_bar.add_child(ib)
 	_hand_tabs = HBoxContainer.new()
-	_hand_tabs.add_theme_constant_override("separation", 6)
+	_hand_tabs.add_theme_constant_override("separation", 5)
 	vb.add_child(_hand_tabs)
 	for c in CATEGORIES:
 		var tb := Button.new()
@@ -3798,16 +3848,13 @@ func _build_hand() -> void:
 		var cid: String = c[0]
 		tb.pressed.connect(func(): _set_cat(cid))
 		tb.set_meta("cat", cid)
+		_stil_reiter(tb)
 		_hand_tabs.add_child(tb)
-	var zb := Button.new()
-	zb.text = "🗓️ Zeitkarte"
-	zb.focus_mode = Control.FOCUS_NONE
-	zb.pressed.connect(_toggle_timeline)
-	_hand_tabs.add_child(zb)
 	var nb := Button.new()
 	nb.text = "⚙️ Einstellungen"
 	nb.focus_mode = Control.FOCUS_NONE
 	nb.pressed.connect(_einstellungen)
+	_stil_reiter(nb)
 	_hand_tabs.add_child(nb)
 	_area.add_child(_hand)
 	# Auswahlfenster: oeffnet sich beim Klick auf einen Reiter
@@ -3861,85 +3908,6 @@ func _build_hand() -> void:
 	_area.add_child(_sel_win)
 	_rebuild_hand(true)
 
-# Zeitkarte: alle 6 Jahrzehnte auf einer Karte (Brettspiel-Idee)
-var _tl_panel: PanelContainer = null
-
-func _toggle_timeline() -> void:
-	if _tl_panel != null:
-		_tl_panel.queue_free()
-		_tl_panel = null
-		return
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var p := PanelContainer.new()
-	p.z_index = 60
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.93, 0.87, 0.70, 0.97)
-	st.border_color = Color(0.40, 0.27, 0.12)
-	st.set_border_width_all(4)
-	st.set_corner_radius_all(10)
-	st.set_content_margin_all(12)
-	p.add_theme_stylebox_override("panel", st)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
-	p.add_child(vb)
-	var head := HBoxContainer.new()
-	vb.add_child(head)
-	var t := Label.new()
-	t.text = "🗓️ Zeitkarte 1980 – 2040"
-	t.add_theme_font_size_override("font_size", 20)
-	t.add_theme_color_override("font_color", Color(0.25, 0.15, 0.05))
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(t)
-	var x := Button.new()
-	x.text = "✖"
-	x.focus_mode = Control.FOCUS_NONE
-	x.pressed.connect(_toggle_timeline)
-	head.add_child(x)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 5)
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(rows)
-	vb.add_child(sc)
-	var dc: int = _decade(_year())
-	for d in [1980, 1990, 2000, 2010, 2020, 2030]:
-		var bl: Array = []
-		for k in NEW_BUILDINGS.keys():
-			if _decade(int(BUILD_YEAR[k])) == d:
-				bl.append("%s %s (%d)" % [BUILD_EMOJI[k], NEW_BUILDINGS[k][0], int(BUILD_YEAR[k])])
-		var il: Array = []
-		for k in PRODUCT_YEAR.keys():
-			if k != "stahl" and _decade(int(PRODUCT_YEAR[k])) == d:
-				il.append("%s (%d)" % [PRODUCTS[k][0], int(PRODUCT_YEAR[k])])
-		var row := Label.new()
-		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var mark := "▶ " if d == dc else ("✓ " if d < dc else "🔒 ")
-		row.text = "%s%der\n🏗️ %s\n💡 %s" % [mark, d, ", ".join(bl), ", ".join(il)]
-		row.add_theme_font_size_override("font_size", 14)
-		var col := Color(0.15, 0.08, 0.02)
-		if d < dc:
-			col = Color(0.45, 0.38, 0.28)
-		elif d > dc:
-			col = Color(0.35, 0.30, 0.25)
-		row.add_theme_color_override("font_color", col)
-		var pc := PanelContainer.new()
-		var rs := StyleBoxFlat.new()
-		rs.bg_color = Color(0.55, 0.85, 0.45, 0.45) if d == dc else Color(0, 0, 0, 0.06)
-		rs.set_corner_radius_all(6)
-		rs.set_content_margin_all(6)
-		pc.add_theme_stylebox_override("panel", rs)
-		pc.add_child(row)
-		rows.add_child(pc)
-	var w: float = minf(vp.x - 24.0, 720.0)
-	var h: float = minf(vp.y - 40.0, 560.0)
-	sc.custom_minimum_size = Vector2(w - 30.0, h - 70.0)
-	p.size = Vector2(w, h)
-	p.position = Vector2((vp.x - w) / 2.0, (vp.y - h) / 2.0)
-	_area.add_child(p)
-	_tl_panel = p
-
 func _set_cat(cid: String) -> void:
 	var laden_offen: bool = _shop_panel != null
 	if laden_offen:
@@ -3949,6 +3917,14 @@ func _set_cat(cid: String) -> void:
 		if not laden_offen:
 			_toggle_shop()
 		_place_hand.call_deferred()
+		return
+	if cid == "inventar":   # Uebersicht: Max' Projekte
+		var ueb_offen: bool = projekte.fenster != null
+		_close_sel()
+		if not ueb_offen:
+			_cat = cid
+			projekte.auf()
+			_rebuild_hand(true)
 		return
 	if cid in ["bauen", "erfinden"]:   # grosses Fenster nach Jahrzehnten
 		var war_offen: bool = _katalog_art == cid
@@ -4042,7 +4018,7 @@ func _update_info_bar() -> void:
 	var lic: Array = _license_income()
 	var einn: int = int(_year_income() + mat.prognose() + float(lic[0]) + _own_sales() + WAGE - _leben_monat() * 12.0 + _aufsteller_miete_summe() * 12.0 - MA_GEHALT * mitarbeiter * 12.0)
 	var texts := {
-		"geld": "💶 %s €  (+%s/Jahr)" % [str(int(dash.player_capital)), str(einn)],
+		"geld": "💶 %s €   %s im Monat" % [projekte.punkte(dash.player_capital), ("+" if einn >= 0 else "") + projekte.punkte(einn / 12.0)],
 		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
 		"labor": "🔬 Labor %d" % lab_level,
 		"skills": "🎓 Skills %d" % skills.size(),
@@ -4063,7 +4039,6 @@ func _update_info_bar() -> void:
 		if b.text != t:
 			b.text = t
 			changed = true
-		b.flat = not (_sel_open and _cat == "d_" + String(b.get_meta("kind")))
 	if changed:
 		_place_hand()
 	if _sel_open and _cat.begins_with("d_"):
@@ -4454,7 +4429,7 @@ func _rebuild_hand(force: bool = false) -> void:
 	if _katalog != null and (force or _katalog_stand() != _katalog_sig):
 		_katalog_fuellen()
 	for t in _hand_tabs.get_children():
-		t.button_pressed = t.has_meta("cat") and ((_sel_open and String(t.get_meta("cat")) == _cat) or String(t.get_meta("cat")) == _katalog_art)
+		t.button_pressed = t.has_meta("cat") and ((_sel_open and String(t.get_meta("cat")) == _cat) or String(t.get_meta("cat")) == _katalog_art or (String(t.get_meta("cat")) == "inventar" and projekte.fenster != null))
 	for c in _hand_rows.get_children():
 		_hand_rows.remove_child(c)
 		c.queue_free()
@@ -4466,37 +4441,6 @@ func _rebuild_hand(force: bool = false) -> void:
 		call_deferred("_place_popup")
 		return
 	match _cat:
-		"inventar":
-			var lic0: Array = _license_income()
-			var yi: float = _year_income() + mat.prognose()
-			var own_sales: float = 0.0
-			for sp0 in SMALL_ORDER:
-				if sp0 in researched and not sold.has(sp0):
-					own_sales += _eigenbau(sp0) * float(PRODUCTS[sp0][1])
-			_hand_cards.add_child(_card("💶", "Einnahmen pro Jahr", "~ %d EUR" % int(yi + float(lic0[0]) + own_sales), "Gebäude %d EUR\nFabrik-Lizenzen %d EUR\nEigene Erfindungen ca. %d EUR" % [int(yi), int(lic0[0]), int(own_sales)], true, Callable()))
-			for lp in licenses.keys():
-				_hand_cards.add_child(_card("🏭", "Fabrik zahlt: " + String(PRODUCTS[lp][0]), "%d EUR/Jahr" % int(_license_revenue(lp) * float(licenses[lp])), "%d %% vom Umsatz, kommt jedes Jahreswechsel." % int(float(licenses[lp]) * 100.0), true, Callable()))
-			_hand_cards.add_child(_card("🔬", "Labor", "Stufe %d" % lab_level, "%s." % (LAB_NAMES[lab_level] if lab_level > 0 else "Noch keins eingerichtet"), lab_level > 0, Callable()))
-			for sid in SKILLS.keys():
-				var sd0: Array = SKILLS[sid]
-				if sid in skills:
-					_hand_cards.add_child(_card(String(sd0[1]), "Skill: " + String(sd0[0]), "✔ gelernt", "Du beherrschst %s." % sd0[0], true, Callable()))
-				elif _learning.has(sid):
-					_hand_cards.add_child(_card("⏳", "Skill: " + String(sd0[0]), "lernt noch", "Noch %d Tage (%d h/Tag)." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
-			if skills.is_empty() and _learning.is_empty():
-				_hand_cards.add_child(_card("🎓", "Keine Skills", "", "Noch nichts gelernt.", false, Callable()))
-			for tid in tools:
-				var td0: Array = TOOLS[tid]
-				_hand_cards.add_child(_card(String(td0[1]), "Werkzeug: " + String(td0[0]), "✔ vorhanden", "Steht in deinem Labor.", true, Callable()))
-			if tools.is_empty():
-				_hand_cards.add_child(_card("🛒", "Kein Werkzeug", "", "Im Werkzeug-Laden (Karte Shop) kaufen.", false, Callable()))
-			for pid in researched:
-				if pid == "stahl":
-					continue
-				var stt0: Array = _inv_status(pid)
-				_hand_cards.add_child(_card("💡", "Erfindung: " + String(PRODUCTS[pid][0]), String(stt0[0]), String(stt0[1]), true, Callable()))
-			for pid in _pending:
-				_hand_cards.add_child(_card("⏳", "Erfindung: " + String(PRODUCTS[pid][0]), "in Arbeit", "%d von %d Stunden." % [int(float(_inv_hours(pid)) - float(_inv_left.get(pid, 0.0))), _inv_hours(pid)], false, Callable()))
 		"labor":
 			if lab_level < 5:
 				var lc: float = LAB_COSTS[lab_level]
@@ -4832,6 +4776,7 @@ var _bau_filter: String = "alle"   # Bauen-Fenster: nur eine Art zeigen
 var _katalog_art: String = ""      # "erfinden", "bauen" oder "" (zu)
 
 func _katalog_zu() -> void:
+	projekte.zu()
 	if _katalog != null:
 		_katalog.queue_free()
 		_katalog = null
@@ -5769,11 +5714,11 @@ func _build_actions(o: Dictionary) -> void:
 			_add_action("➕ Nebenan dazukaufen: dann %dx%d" % [gr["g"], gr["g"]], float(gr["kosten"]), func(): _nebenan_kaufen(gid2))
 		return
 	if int(o["level"]) < MAX_LEVEL:
-		_add_action("Modernisieren (Stufe %d)" % (int(o["level"]) + 1), float(o["price"]) * 0.3, _do_extend)
+		_add_action("Modernisieren (Stufe %d)" % (int(o["level"]) + 1), _hauspreis(o) * 0.3, _do_extend)
 	if o["type"] == "industrie" or o["type"] == "wohn":
 		_add_action("Umbauen (sauber machen)", float(o["price"]) * 0.5, _do_convert)
 	if o["type"] != "denkmal":
-		_add_action("Abreissen", float(o["price"]) * 0.1, _do_demolish)
+		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
 
 func _enter() -> void:
 	if _current.is_empty() or _walking:
@@ -5924,10 +5869,18 @@ func _do_buy() -> void:
 		dash.update_dashboard_ui()
 	_show_popup("Gekauft! Jetzt gehoert es dir.")
 
+# Wert eines Grundstuecks samt Gebaeude; jede Ausbaustufe macht es wertvoller
+func _wert(o: Dictionary) -> float:
+	return float(o["price"]) + _hauspreis(o) * (1.0 + 0.3 * maxi(0, int(o["level"]) - 1)) if NEW_BUILDINGS.has(o["type"]) else float(o["price"])
+
+# Wovon Modernisieren und Abreissen berechnet werden: Baukosten, bei alten Gebaeuden der Kaufpreis
+func _hauspreis(o: Dictionary) -> float:
+	return float(NEW_BUILDINGS[o["type"]][1]) if NEW_BUILDINGS.has(o["type"]) else float(o["price"])
+
 const MODERN_CO2 := 2.0   # t weniger je Ausbaustufe (saubere Gebaeude)
 
 func _do_extend() -> void:
-	var cost: float = float(_current["price"]) * 0.3
+	var cost: float = _hauspreis(_current) * 0.3
 	if not _pay(cost):
 		return
 	_current["level"] = int(_current["level"]) + 1
@@ -5954,7 +5907,7 @@ func _do_convert() -> void:
 	_show_popup("Umgebaut! Hier entsteht kein Rauch mehr." + ("\n" + a1 if a1 != "" else ""))
 
 func _do_demolish() -> void:
-	var cost: float = float(_current["price"]) * 0.1
+	var cost: float = _hauspreis(_current) * 0.1
 	if not _pay(cost):
 		return
 	var e: float = _current["emission"]

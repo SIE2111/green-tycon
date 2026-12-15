@@ -1,0 +1,390 @@
+extends RefCounted
+# Uebersicht: alle Gebaeude und Erfindungen von Max mit Wert, Gewinn im Monat, CO2 und Zufriedenheit.
+# map = BuildingMap (dort liegen die Spielwerte)
+
+const SORTEN := [["gewinn", "💶 Gewinn"], ["co2", "🌍 CO2"], ["freude", "😊 Zufriedenheit"], ["wert", "🏷️ Wert"]]
+const GRUEN := Color(0.42, 0.78, 0.36)
+const ROT := Color(0.88, 0.38, 0.28)
+const GELB := Color(1.0, 0.78, 0.25)
+const BLAU := Color(0.42, 0.68, 0.95)
+const BREITEN := {"wert": 92.0, "gewinn": 104.0, "balken": 168.0, "arbeit": 74.0}
+
+var map
+var fenster: PanelContainer = null
+var sorte := "gewinn"
+var _stand := 0
+
+func _init(karte = null) -> void:
+	map = karte
+
+# ---- Werte ----
+
+static func punkte(n: float) -> String:
+	var s := str(absi(int(round(n))))
+	var t := ""
+	while s.length() > 3:
+		t = "." + s.right(3) + t
+		s = s.left(s.length() - 3)
+	return ("-" if round(n) < 0.0 else "") + s + t
+
+func gewinn_monat(o: Dictionary) -> float:
+	var t: String = o["type"]
+	if map.mat.FABRIKEN.has(t):
+		if map.mat.steht.has(o["id"]):
+			return 0.0
+		var k := 0.0
+		for s in map.mat.FABRIKEN[t]:
+			k += map.mat.MENGE * maxi(1, int(o["level"])) * map.mat.preis(s)
+		return map.mat.umsatz(o) - k
+	return float(map.INCOME.get(t, 0.0)) * map.stufen_faktor(int(o["level"])) * map.umsatz_faktor() / 12.0
+
+# Gesparte Tonnen; negativ = das Gebaeude stoesst noch CO2 aus
+func co2_spart(o: Dictionary) -> float:
+	if float(o["emission"]) > 0.0:
+		return -float(o["emission"])
+	var t: String = o["type"]
+	if t == "umgebaut":
+		return float(map.start_emission.get(o["id"], 0.0)) + 10.0
+	if map.NEW_BUILDINGS.has(t):
+		return float(map.NEW_BUILDINGS[t][2]) + map.MODERN_CO2 * maxi(0, int(o["level"]) - 1)
+	return 0.0
+
+# Anteil an der Zufriedenheit in Punkten: Freizeit, saubere Luft und Arbeitsplaetze
+func freude(o: Dictionary) -> float:
+	var p := 0.0
+	if map.BauKatalogScript.FREUDE.has(o["type"]):
+		p += float(map.BauKatalogScript.FREUDE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * minf(1.0, map.START_POP / maxf(1.0, map.population))
+	p += co2_spart(o) / 700.0 * 55.0
+	p += float(map._arbeitsplaetze(o)) / maxf(1.0, map.population * map.ERWERB_ANTEIL) * 67.5
+	return p
+
+func zeilen() -> Array:
+	var l: Array = []
+	for o in map.objs:
+		if o["owner"] != "player" or o["type"] in ["leer", "baustelle", "abriss"] or o["type"] in ["laden", "denkmal"]:
+			continue
+		var t: String = o["type"]
+		var lage := "✅ läuft"
+		if not map._angebunden(o["id"]):
+			lage = "⚠️ keine Straße"
+		elif map.mat.steht.has(o["id"]):
+			lage = "⛔ es fehlt %s" % map.mat.name_von(map.mat.steht[o["id"]])
+		elif float(o["emission"]) > 0.0:
+			lage = "💨 noch schmutzig"
+		l.append({"o": o, "name": map.NEW_BUILDINGS[t][0] if map.NEW_BUILDINGS.has(t) else o["name"], "lage": lage,
+			"wert": map._wert(o), "gewinn": gewinn_monat(o), "co2": co2_spart(o), "freude": freude(o), "arbeit": map._arbeitsplaetze(o)})
+	l.sort_custom(func(a, b): return float(a[sorte]) > float(b[sorte]))
+	return l
+
+# Erfindungen: [Name, Gewinn im Monat, Text]
+func erfindungen() -> Array:
+	var l: Array = []
+	for pid in map.researched:
+		if pid == "stahl":
+			continue
+		var g := 0.0
+		var t := ""
+		if map.sold.has(pid):
+			t = "Rechte verkauft"
+		elif not map._aktiv(pid):
+			t = "Zeit vorbei, verkauft sich nicht mehr"
+		else:
+			if map.licenses.has(pid):
+				g += map._lic_einnahme(pid) / 12.0
+				t = "Fabrik-Lizenz %d %%" % int(float(map.licenses[pid]) * 100.0)
+			elif map.werkstatt.has(pid):
+				g += map._wk_einnahme(pid) / 12.0
+				t = "Werkstatt-Vertrag"
+			elif map.filt.FILTER.has(pid):
+				t = "Filter: in der Lagerhalle bauen"
+			if pid in map.SMALL_ORDER:
+				g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
+				t = (t + " + " if t != "" else "") + "Eigenbau"
+		l.append([map.PRODUCTS[pid][0], g, t])
+	l.sort_custom(func(a, b): return a[1] > b[1])
+	return l
+
+# ---- Fenster ----
+
+func auf() -> void:
+	zu()
+	var vp: Vector2 = map.get_viewport().get_visible_rect().size
+	var root := PanelContainer.new()
+	root.z_index = 70
+	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
+	root.size.y = minf(root.size.y, vp.y - map._hand_height() - 54.0)   # oben bleibt die Kapital-Anzeige frei
+	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(46.0, (vp.y - map._hand_height() - root.size.y) / 2.0))
+	root.add_theme_stylebox_override("panel", _kasten(Color(0.13, 0.17, 0.15, 0.98), 14, Color(0.55, 0.78, 0.45), 4))
+	map._area.add_child(root)
+	fenster = root
+	_fuellen()
+
+func zu() -> void:
+	if fenster != null:
+		fenster.queue_free()
+		fenster = null
+
+# Wird laufend gerufen: nur neu aufbauen, wenn sich etwas geaendert hat
+func auffrischen() -> void:
+	if fenster != null and _hash() != _stand:
+		_fuellen()
+
+func _hash() -> int:
+	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2)]
+	for p in map._pending:
+		l.append([p, int(float(map._inv_left.get(p, 0.0)) / 5.0)])
+	for o in map.objs:
+		if o["owner"] == "player":
+			l.append([o["id"], o["type"], o["level"], int(float(o.get("bau_left", 0.0)) / 5.0), map._angebunden(o["id"])])
+	return hash(l)
+
+func _fuellen() -> void:
+	_stand = _hash()
+	var weite := 0
+	var alt = fenster.find_child("ProjektScroll", true, false)
+	if alt != null:
+		weite = alt.scroll_vertical
+	for c in fenster.get_children():
+		fenster.remove_child(c)
+		c.queue_free()
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	fenster.add_child(vb)
+	var daten: Array = zeilen()
+	var erf: Array = erfindungen()
+	var kopf := HBoxContainer.new()
+	vb.add_child(kopf)
+	var t := _text("📋 Max' Projekte", 22)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(t)
+	var x := Button.new()
+	x.text = "✖"
+	x.focus_mode = Control.FOCUS_NONE
+	x.pressed.connect(map._close_sel)
+	kopf.add_child(x)
+	_summen(vb, daten, erf)
+	var sc := ScrollContainer.new()
+	sc.name = "ProjektScroll"
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 5)
+	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(liste)
+	_baustellen(liste)
+	_gebaeude(liste, daten)
+	_erfindungen(liste, erf)
+	sc.set_deferred("scroll_vertical", weite)
+
+# Vier Felder oben: alles zusammen
+func _summen(vb: VBoxContainer, daten: Array, erf: Array) -> void:
+	var wert := 0.0
+	var gewinn := 0.0
+	var spart := 0.0
+	for z in daten:
+		wert += z["wert"]
+		gewinn += z["gewinn"]
+		spart += maxf(0.0, z["co2"])
+	for e in erf:
+		gewinn += e[1]
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 8)
+	vb.add_child(reihe)
+	var co2: float = map.dash.current_co2
+	var soll: float = map._plan_target()
+	for f in [
+		["🏷️ Wert", punkte(wert) + " €", "%d Gebäude" % daten.size(), -1.0, GELB],
+		["💶 Gewinn im Monat", "%s €" % punkte(gewinn), "Gebäude und Erfindungen", -1.0, GELB],
+		["🌍 CO2 der Stadt", "%d t" % int(co2), "Soll: %d t · du sparst %d t" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
+		["😊 Zufriedenheit", "%d %%" % int(map._zufrieden()), "%s Einwohner" % punkte(map.population), map._zufrieden() / 100.0, GRUEN if map._zufrieden() >= 50.0 else ROT]]:
+		var p := PanelContainer.new()
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.add_theme_stylebox_override("panel", _kasten(Color(0.2, 0.26, 0.22), 8))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		p.add_child(v)
+		v.add_child(_text(f[0], 13, Color(0.78, 0.86, 0.76)))
+		v.add_child(_text(f[1], 21, f[4]))
+		if f[3] >= 0.0:
+			v.add_child(_balken(f[3], f[4], 8.0))
+		v.add_child(_text(f[2], 12, Color(0.78, 0.86, 0.76)))
+		reihe.add_child(p)
+
+func _baustellen(liste: VBoxContainer) -> void:
+	var l: Array = []
+	for o in map.objs:
+		if o["owner"] == "player" and o["type"] == "baustelle" and map.NEW_BUILDINGS.has(o["bau_t"]):
+			var d: Array = map.NEW_BUILDINGS[o["bau_t"]]
+			var ganz: float = maxf(0.1, map._bau_tage(float(d[1])))
+			l.append(["🚧 " + String(d[0]), 1.0 - float(o["bau_left"]) / ganz, "noch " + map._tage_text(float(o["bau_left"]))])
+	for p in map._pending:
+		var h: float = map._inv_hours(p)
+		l.append(["💡 " + String(map.PRODUCTS[p][0]), 1.0 - float(map._inv_left.get(p, h)) / h, "noch %d Stunden" % int(ceil(float(map._inv_left.get(p, h))))])
+	if l.is_empty():
+		return
+	liste.add_child(_text("⏳ Gerade in Arbeit", 17, GELB))
+	for z in l:
+		var r := _zeile(liste)
+		var n := _text(z[0], 15)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(n)
+		var b := _balken(clampf(z[1], 0.0, 1.0), BLAU, 12.0)
+		b.custom_minimum_size.x = 260.0
+		r.add_child(b)
+		r.add_child(_fest(z[2], 130.0, 13))
+
+func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
+	var kopf := HBoxContainer.new()
+	kopf.add_theme_constant_override("separation", 6)
+	liste.add_child(kopf)
+	var t := _text("🏠 Gebäude", 17, GELB)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(t)
+	if daten.is_empty():
+		liste.add_child(_text("Noch kein eigenes Gebäude. Kauf ein Grundstück und bau etwas!", 14))
+		return
+	kopf.add_child(_text("Sortieren:", 13))
+	for s in SORTEN:
+		var b := Button.new()
+		b.text = s[1]
+		b.toggle_mode = true
+		b.button_pressed = sorte == s[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 13)
+		b.pressed.connect(func():
+			sorte = s[0]
+			_fuellen.call_deferred())
+		kopf.add_child(b)
+	var max_co2 := 1.0
+	var max_freude := 0.1
+	for z in daten:
+		max_co2 = maxf(max_co2, absf(z["co2"]))
+		max_freude = maxf(max_freude, absf(z["freude"]))
+	var k := _zeile(liste, Color(0, 0, 0, 0))
+	var platz := _text("", 12)
+	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	k.add_child(platz)
+	for s in [["Wert", "wert"], ["Gewinn/Monat", "gewinn"], ["CO2 gespart", "balken"], ["Zufriedenheit", "balken"], ["Arbeit", "arbeit"]]:
+		k.add_child(_fest(s[0], BREITEN[s[1]], 12, Color(0.78, 0.86, 0.76)))
+	for z in daten:
+		_gebaeude_zeile(liste, z, max_co2, max_freude)
+
+func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, max_co2: float, max_freude: float) -> void:
+	var o: Dictionary = z["o"]
+	var r := _zeile(liste)
+	var bild := TextureRect.new()
+	bild.custom_minimum_size = Vector2(62, 44)
+	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var bid: String = o["type"] if map.NEW_BUILDINGS.has(o["type"]) else String(map.BILD.get(o["id"], ""))
+	bild.texture = map._welt.gebaeude_bild(bid, 1) if bid != "" else null
+	if bild.texture == null:
+		var e := _text(String(map.BUILD_EMOJI.get(o["type"], "🏠")), 26)
+		e.custom_minimum_size = Vector2(62, 44)
+		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		r.add_child(e)
+	else:
+		r.add_child(bild)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var n := _text(z["name"], 15)
+	n.clip_text = true
+	v.add_child(n)
+	var warn: bool = not String(z["lage"]).begins_with("✅")
+	v.add_child(_text("Stufe %d · %s" % [int(o["level"]), z["lage"]], 12, GELB if warn else Color(0.75, 0.82, 0.74)))
+	r.add_child(v)
+	r.add_child(_fest(punkte(z["wert"]) + " €", BREITEN["wert"], 14))
+	r.add_child(_fest(("+" if z["gewinn"] > 0.0 else "") + punkte(z["gewinn"]) + " €", BREITEN["gewinn"], 14, GRUEN if z["gewinn"] > 0.0 else Color(0.8, 0.8, 0.78)))
+	var c: float = z["co2"]
+	r.add_child(_balken_text(absf(c) / max_co2, GRUEN if c >= 0.0 else ROT, "%d t" % int(round(c)) if c >= 0.0 else "stößt %d t aus" % int(round(-c))))
+	var f: float = z["freude"]
+	r.add_child(_balken_text(absf(f) / max_freude, GELB if f >= 0.0 else ROT, ("+" if f >= 0.0 else "") + ("%.1f" % f).replace(".", ",")))
+	r.add_child(_fest("👷 %d" % int(z["arbeit"]), BREITEN["arbeit"], 13))
+	# Klick auf die Zeile: hinfahren und Fenster des Gebaeudes oeffnen
+	var pc: PanelContainer = r.get_parent()
+	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pc.tooltip_text = "Klick: ansehen, modernisieren, hineingehen"
+	var oid: String = o["id"]
+	pc.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+			map._ansehen(oid))
+
+func _erfindungen(liste: VBoxContainer, erf: Array) -> void:
+	if erf.is_empty():
+		return
+	liste.add_child(_text("💡 Erfindungen", 17, GELB))
+	for e in erf:
+		var r := _zeile(liste)
+		var n := _text(e[0], 15)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(n)
+		r.add_child(_fest(e[2], 320.0, 13, Color(0.78, 0.86, 0.76)))
+		r.add_child(_fest(("+" if e[1] > 0.0 else "") + punkte(e[1]) + " €/Monat", 140.0, 14, GRUEN if e[1] > 0.0 else Color(0.8, 0.8, 0.78)))
+
+# ---- Bausteine ----
+
+static func _kasten(farbe: Color, rand: int, linie: Color = Color(0, 0, 0, 0), dicke: int = 0) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = farbe
+	st.set_corner_radius_all(8)
+	st.set_content_margin_all(rand)
+	if dicke > 0:
+		st.border_color = linie
+		st.set_border_width_all(dicke)
+	return st
+
+static func _text(s: String, groesse: int, farbe: Color = Color(0.97, 0.96, 0.9)) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", groesse)
+	l.add_theme_color_override("font_color", farbe)
+	return l
+
+func _fest(s: String, breite: float, groesse: int, farbe: Color = Color(0.97, 0.96, 0.9)) -> Label:
+	var l := _text(s, groesse, farbe)
+	l.custom_minimum_size.x = breite
+	l.clip_text = true
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return l
+
+func _zeile(liste: VBoxContainer, farbe: Color = Color(1, 1, 1, 0.07)) -> HBoxContainer:
+	var pc := PanelContainer.new()
+	pc.mouse_filter = Control.MOUSE_FILTER_PASS
+	var st := _kasten(farbe, 3)
+	st.content_margin_left = 8
+	st.content_margin_right = 10
+	pc.add_theme_stylebox_override("panel", st)
+	var r := HBoxContainer.new()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_constant_override("separation", 12)
+	pc.add_child(r)
+	liste.add_child(pc)
+	return r
+
+func _balken(anteil: float, farbe: Color, hoehe: float) -> Control:
+	var b := ProgressBar.new()
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.show_percentage = false
+	b.max_value = 1.0
+	b.step = 0.001
+	b.value = clampf(anteil, 0.0, 1.0)
+	b.custom_minimum_size.y = hoehe
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_stylebox_override("background", _kasten(Color(0, 0, 0, 0.4), 0))
+	b.add_theme_stylebox_override("fill", _kasten(farbe, 0))
+	return b
+
+# Balken mit Wert darunter
+func _balken_text(anteil: float, farbe: Color, s: String) -> Control:
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 1)
+	v.custom_minimum_size.x = BREITEN["balken"]
+	v.add_child(_balken(anteil, farbe, 11.0))
+	v.add_child(_fest(s, BREITEN["balken"], 12))
+	return v
