@@ -141,6 +141,52 @@ func erfindungen() -> Array:
 	l.sort_custom(func(a, b): return a[1] > b[1])
 	return l
 
+# Gefertigte Produkte: {emoji, name, stueck (-1 = keine Zahl), text, wert, anteil (-1 = kein Balken), gut}
+func produkte() -> Array:
+	var l: Array = []
+	var prod = map.prod
+	# 1. Wird gerade gebaut
+	for a in prod.auftraege:
+		var pid: String = a["pid"]
+		var ganz: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) else float(a["rest"])
+		if map.filt.FILTER.has(pid):
+			ganz = float(map.filt.FILTER[pid]["tage"]) * (map.filt.FREMD_ZEIT if a["werk"] == "gewerbe" else 1.0)
+		var wo: String = "in deiner Lagerhalle" if a["werk"] == "lagerhalle" else ("in der Gewerbehalle" if a["werk"] == "gewerbe" else "Werk: " + prod.werk_name(a["werk"]))
+		l.append(_produkt(pid, int(a["n"]), "⏳ %s, noch %s%s" % [wo, map._tage_text(float(a["rest"])), " (für einen Kunden)" if a["art"] == "auftrag" else ""],
+			-1.0, clampf(1.0 - float(a["rest"]) / maxf(0.1, ganz), 0.0, 1.0)))
+	# 2. Liegt fertig da
+	var im_monat: int = maxi(1, int(map.population / 50.0 / 12.0))
+	for pid in prod.lager:
+		var n: int = int(prod.lager[pid])
+		if n <= 0:
+			continue
+		var t := ""
+		if map.filt.FILTER.has(pid):
+			t = "✔ fertig, biete ihn an: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"]
+		elif not map._aktiv(pid):
+			t = "⚠️ veraltet, will keiner mehr"
+		elif not prod.hat_lager():
+			t = "⚠️ ohne Lagerhalle kein Verkauf"
+		else:
+			t = "📦 im Lager, %d verkaufen sich im Monat" % mini(n, im_monat)
+		l.append(_produkt(pid, n, t, n * float(map.PRODUCTS[pid][1])))
+	# 3. Steht in der Stadt
+	for pid in map.WERKSTATT_OK:
+		var n: int = map._aufsteller_anzahl(pid)
+		if n > 0:
+			l.append(_produkt(pid, n, "🏙️ in der Stadt aufgestellt, %s € Miete im Monat" % punkte(map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)), -1.0))
+	# 4. Schon verkauft
+	for pid in map.filt.eingebaut:
+		l.append(_produkt(pid, 1, "✔ verkauft und eingebaut: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"], -1.0))
+	for pid in prod.gefertigt:
+		if int(prod.lager.get(pid, 0)) <= 0 and not map.filt.FILTER.has(pid) and not prod.auftraege.any(func(a): return a["pid"] == pid):
+			l.append(_produkt(pid, 0, "✔ alles verkauft", -1.0))
+	return l
+
+func _produkt(pid: String, n: int, t: String, wert: float, anteil: float = -1.0) -> Dictionary:
+	var k: Dictionary = map.KatalogScript.NUTZEN
+	return {"emoji": String(k[pid][0]) if k.has(pid) else "📦", "name": String(map.PRODUCTS[pid][0]), "stueck": n, "text": t, "wert": wert, "anteil": anteil}
+
 # ---- Fenster ----
 
 func auf() -> void:
@@ -167,7 +213,9 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, int(summe(einnahmen())), int(summe(ausgaben()))]
+	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	for a in map.prod.auftraege:
+		l.append([a["pid"], ceilf(float(a["rest"]))])
 	for p in map._pending:
 		l.append([p, int(float(map._inv_left.get(p, 0.0)) / 5.0)])
 	for o in map.objs:
@@ -210,6 +258,7 @@ func _fuellen() -> void:
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
 	_baustellen(liste)
+	_produkte(liste)
 	_gebaeude(liste, daten)
 	_erfindungen(liste, erf)
 	sc.set_deferred("scroll_vertical", weite)
@@ -269,6 +318,47 @@ func _baustellen(liste: VBoxContainer) -> void:
 		b.custom_minimum_size.x = 260.0
 		r.add_child(b)
 		r.add_child(_fest(z[2], 130.0, 13))
+
+func _produkte(liste: VBoxContainer) -> void:
+	var kopf := HBoxContainer.new()
+	liste.add_child(kopf)
+	var t := _text("📦 Meine Produkte", 17, GELB)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(t)
+	var l: Array = produkte()
+	var leise := Color(0.78, 0.86, 0.76)
+	if map.prod.hat_lager():
+		kopf.add_child(_text("Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.LAGER_PLATZ)], 13, leise))
+	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
+	if l.is_empty() and material.is_empty():
+		liste.add_child(_text("Noch nichts gefertigt. Erfinde etwas und lass es in einem Werk bauen!", 14))
+		return
+	for z in l:
+		_produkt_zeile(liste, z, leise)
+	for s in material:   # Material fuer die eigenen Fabriken
+		var d: Dictionary = map.mat.SORTEN[s]
+		var n: int = int(map.mat.bestand[s])
+		var b: int = map.mat.bedarf(s)
+		_produkt_zeile(liste, {"emoji": d["emoji"], "name": "%s (Material)" % d["name"], "stueck": n, "wert": n * float(d["preis"]), "anteil": -1.0,
+			"text": "🏭 für deine Fabriken, %d im Monat" % b if b > 0 else "wird gerade nicht gebraucht"}, leise)
+
+func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
+	var r := _zeile(liste)
+	var e := _text(z["emoji"], 20)
+	e.custom_minimum_size.x = 34.0
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	r.add_child(e)
+	var n := _text(z["name"], 15)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.clip_text = true
+	r.add_child(n)
+	if z["anteil"] >= 0.0:
+		var b := _balken(z["anteil"], BLAU, 12.0)
+		b.custom_minimum_size.x = 120.0
+		r.add_child(b)
+	r.add_child(_fest(z["text"], 400.0, 13, GELB if String(z["text"]).begins_with("⚠️") else leise))
+	r.add_child(_fest("%s Stück" % punkte(z["stueck"]) if z["stueck"] > 0 else "", 90.0, 14))
+	r.add_child(_fest("Wert %s €" % punkte(z["wert"]) if z["wert"] >= 0.0 else "", 130.0, 14, GELB))
 
 func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 	var kopf := HBoxContainer.new()
