@@ -56,7 +56,7 @@ Wie Landschaftsobjekte (Teil D), speichern in `assets/landschaft_roh/`:
 | anbau_solar | 1x1 | one short row of three tilted solar panels on metal stands on grass |
 | hecke | 1x1 | a short straight green hedge with a few flowers |
 
-Größen: `1x1` = klein (Kiosk, Station), `2x2` = normal (wie Biomasse-Bild), `3x3` = groß (Kraftwerk), `4x4` = sehr groß (Park, Werk).
+Größen: `1x1` = klein (Kiosk, Station), `2x2` = normal (wie Biomasse-Bild), `3x3` = groß (Kraftwerk), `4x4` = sehr groß (Park, Werk). Einkaufszentren, Gewerbeparks und Stadtviertel sind bis 6x6 groß; gültig ist immer die Größe in `docs/bauwerke.md`.
 
 ---
 

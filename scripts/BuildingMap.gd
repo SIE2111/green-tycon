@@ -1012,7 +1012,7 @@ var _title: Label
 var _info: Label
 var _actions: VBoxContainer
 var _current: Dictionary = {}
-var _choosing_new: bool = false
+var _bau_wunsch: String = ""   # Grundstueck, auf dem als Naechstes gebaut werden soll ("Hier bauen")
 var _scale: float = 1.0
 var _clock: Control
 var _toast: Label
@@ -1930,7 +1930,8 @@ const START_NAMEN := ["Birkenwiese", "Mühlacker", "Froschwiese", "Sonnenhang", 
 const START_GROESSEN := [[2, 2], [3, 3], [2, 4], [2, 2], [4, 4], [2, 3], [3, 2], [2, 2], [4, 2], [3, 3]]
 const START_WEIT := 4        # so weit darf die naechste Strasse hoechstens weg sein
 
-func _startplots_anlegen() -> void:
+# Wo schon etwas steht. ohne_angebote: unverkaufte Grundstuecke der Stadt zaehlen nicht
+func _belegte_kacheln(ohne_angebote: bool = false) -> Dictionary:
 	_welt._rechne_zufahrten()
 	var zu: Dictionary = {}   # hier duerfen keine Grundstuecke hin
 	for t in _welt.wege.keys() + _welt.zufahrten.keys():
@@ -1941,6 +1942,8 @@ func _startplots_anlegen() -> void:
 			for q in [Vector2(-0.3, -0.3), Vector2(0.3, 0.3)]:
 				zu[Vector2i((p + q).floor())] = true
 	for o in objs:
+		if ohne_angebote and _stadt_angebot(o):
+			continue
 		for x in int(o["groesse"]):
 			for y in _tiefe(o):
 				zu[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
@@ -1948,7 +1951,11 @@ func _startplots_anlegen() -> void:
 		for x in int(l[2]):
 			for y in int(l[2]):
 				zu[(l[1] as Vector2i) + Vector2i(x, y)] = true
-	var felder: Array = []    # [Entfernung zur Strasse, Zufall, Kachel]
+	return zu
+
+# Kacheln nahe an einer Strasse, die naechsten zuerst: [Entfernung, Zufall, Kachel]
+func _strassennahe_kacheln() -> Array:
+	var felder: Array = []
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	for x in range(-TileWorldScript.RAND, TileWorldScript.N + TileWorldScript.RAND):
@@ -1961,6 +1968,183 @@ func _startplots_anlegen() -> void:
 			if d <= START_WEIT:
 				felder.append([0 if d <= 1 else d, rng.randf(), Vector2i(x, y)])
 	felder.sort()
+	return felder
+
+# Unbebautes Grundstueck, das die Stadt noch verkauft und das beim Start zufaellig verteilt wurde
+func _stadt_angebot(o: Dictionary) -> bool:
+	return o["owner"] == "city" and o["type"] == "leer" and String(o["id"]).begins_with("start_")
+
+# Grundstueck zum Kaufen, auf das ein Gebaeude der Groesse g passt. Gibt es keins, bietet die
+# Stadt ein neues an; wenn es eng ist, legt sie dafuer kleine unverkaufte zusammen.
+func _grundstueck_anbieten(g: int) -> Dictionary:
+	var best: Dictionary = {}
+	for o in objs:
+		if o["owner"] != "player" and o["type"] == "leer" and o["forsale"] and not (String(o["id"]) in BAU_PLOT.values()) and mini(int(o["groesse"]), _tiefe(o)) >= g:
+			if best.is_empty() or float(o["price"]) < float(best["price"]):
+				best = o
+	if not best.is_empty():
+		return best
+	var felder: Array = _strassennahe_kacheln()
+	for zusammen in [false, true]:
+		var zu: Dictionary = _belegte_kacheln(zusammen)
+		for f in felder:
+			var k: Vector2i = f[2]
+			if not _startplot_frei(k, g, g, zu):
+				continue
+			if zusammen:
+				for o in objs.duplicate():
+					if _stadt_angebot(o) and Rect2i(k, Vector2i(g, g)).intersects(Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o)))):
+						_obj_entferne(o)
+			_plot_anlegen("start_%d_g" % Time.get_ticks_usec(), "Großes Grundstück" if g > 3 else "Neues Grundstück", k, g, g)
+			_welt.speichern()
+			_refresh_all()
+			_layout()
+			return objs[-1]
+	return {}
+
+# ---- Eigene leere Grundstuecke nebeneinander zaehlen zusammen ----
+const WIESE_PREIS := 500.0   # je Feld freie Wiese zwischen den Grundstuecken
+var _zusammen_merk: Dictionary = {}   # Groesse -> Ergebnis, gilt nur waehrend das Fenster gefuellt wird
+
+# Beste Lage g x g ueber mehrere eigene leere Grundstuecke: {"k": Kachel, "wiese": Felder} oder {}
+func _zusammen_platz(g: int) -> Dictionary:
+	if _zusammen_merk.has(g):
+		return _zusammen_merk[g]
+	if not _zusammen_merk.has("eigen"):
+		var alle: Dictionary = {}
+		for o in objs:
+			if _eigen_leer(o):
+				for x in int(o["groesse"]):
+					for y in _tiefe(o):
+						alle[(o["kachel"] as Vector2i) + Vector2i(x, y)] = String(o["id"])
+		_zusammen_merk["eigen"] = alle
+		_zusammen_merk["zu"] = _belegte_kacheln()
+		_zusammen_merk_leeren.call_deferred()
+	var eigen: Dictionary = _zusammen_merk["eigen"]
+	var zu: Dictionary = _zusammen_merk["zu"]
+	var best: Dictionary = {}
+	var geprueft: Dictionary = {}
+	var erlaubt: int = g * g / 2
+	for e in (eigen if eigen.size() * 2 >= g * g else {}):
+		for dx in g:
+			for dy in g:
+				var k: Vector2i = (e as Vector2i) - Vector2i(dx, dy)
+				if geprueft.has(k):
+					continue
+				geprueft[k] = true
+				var wiese := 0
+				var ids: Dictionary = {}
+				for i in g * g:
+					var t := k + Vector2i(i % g, i / g)
+					if eigen.has(t):
+						ids[eigen[t]] = true
+						continue
+					wiese += 1
+					if wiese > erlaubt or not _startplot_frei(t, 1, 1, zu):
+						wiese = 9999
+						break
+				if wiese <= erlaubt and ids.size() >= 2 and (best.is_empty() or wiese < int(best["wiese"])):
+					best = {"k": k, "wiese": wiese}
+	_zusammen_merk[g] = best
+	return best
+
+func _eigen_leer(o: Dictionary) -> bool:
+	return o["owner"] == "player" and o["type"] == "leer" and not (String(o["id"]) in BAU_PLOT.values())
+
+# Um ein Feld (oder mehr) vergroessertes Quadrat rund um ein eigenes Grundstueck: freie Wiese und
+# unverkaufte Grundstuecke der Stadt kosten je Feld, eigene leere sind gratis. {"k", "g", "kosten"} oder {}
+func _groesser_platz(o: Dictionary) -> Dictionary:
+	if not _eigen_leer(o):
+		return {}
+	var breit: int = int(o["groesse"])
+	var tief: int = _tiefe(o)
+	var g: int = maxi(breit, tief) + (1 if breit == tief else 0)
+	if g > BAU_MAX:
+		return {}
+	var zu: Dictionary = _belegte_kacheln(true)
+	var eigen: Dictionary = {}
+	for e in objs:
+		if _eigen_leer(e):
+			for x in int(e["groesse"]):
+				for y in _tiefe(e):
+					eigen[(e["kachel"] as Vector2i) + Vector2i(x, y)] = true
+	var best: Dictionary = {}
+	for dx in g - breit + 1:
+		for dy in g - tief + 1:
+			var k: Vector2i = (o["kachel"] as Vector2i) - Vector2i(dx, dy)
+			var n := 0
+			for i in g * g:
+				var t := k + Vector2i(i % g, i / g)
+				if eigen.has(t):
+					continue
+				n += 1
+				if not _startplot_frei(t, 1, 1, zu):
+					n = 9999
+					break
+			if n < 9999 and (best.is_empty() or n * WIESE_PREIS < float(best["kosten"])):
+				best = {"k": k, "g": g, "kosten": n * WIESE_PREIS}
+	return best
+
+func _nebenan_kaufen(oid: String) -> void:
+	var gr: Dictionary = _groesser_platz(_find(oid))
+	if gr.is_empty() or not _pay(float(gr["kosten"])):
+		return
+	_close()
+	var neu: Dictionary = _zusammenlegen(gr["k"], int(gr["g"]))
+	_refresh_all()
+	_save_game()
+	_ansehen(neu["id"])
+	_show_toast("Dein Grundstück ist jetzt %dx%d groß." % [gr["g"], gr["g"]])
+
+# Macht aus den Grundstuecken unter der Flaeche ein einziges; was uebersteht, bleibt eigenes Grundstueck
+func _zusammenlegen(k: Vector2i, g: int) -> Dictionary:
+	var flaeche := Rect2i(k, Vector2i(g, g))
+	var alte: Array = objs.filter(func(o): return (_eigen_leer(o) or _stadt_angebot(o)) and flaeche.intersects(Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o)))))
+	var aus: Array = []
+	var nr := 0
+	var stempel: int = Time.get_ticks_usec()
+	for o in alte:
+		var id: String = o["id"]
+		aus.append(id)
+		_welt.teilung = _welt.teilung.filter(func(e): return e["id"] != id and not e["teile"].any(func(t): return t[0] == id))
+		var k0: Vector2i = o["kachel"]
+		var breit: int = int(o["groesse"])
+		var tief: int = _tiefe(o)
+		_obj_entferne(o)
+		var voll: Dictionary = {}
+		for tg in range(mini(breit, tief), BAU_STANDARD - 1, -1):
+			for x in breit - tg + 1:
+				for y in tief - tg + 1:
+					var r := Rect2i(k0 + Vector2i(x, y), Vector2i(tg, tg))
+					if r.intersects(flaeche) or voll.keys().any(func(v): return r.intersects(v)):
+						continue
+					voll[r] = true
+					_plot_anlegen("start_%d_r%d" % [stempel, nr], String(o["name"]).trim_suffix(" (Rest)") + " (Rest)", r.position, tg, tg)
+					objs[-1]["owner"] = o["owner"]
+					objs[-1]["forsale"] = o["forsale"]
+					nr += 1
+	alte.sort_custom(func(x, y): return x["owner"] == "player" and y["owner"] != "player")
+	_plot_anlegen("start_%d_z" % stempel, String(alte[0]["name"]).trim_suffix(" (Rest)"), k, g, g)
+	_welt.neue_plots[-1]["aus"] = aus   # damit die alten Grundstuecke nach dem Zuruecksetzen nicht wiederkommen
+	var neu: Dictionary = objs[-1]
+	neu["owner"] = "player"
+	neu["forsale"] = false
+	_welt.speichern()
+	_layout()
+	return neu
+
+func _grundstueck_fuer_bau(t: String) -> void:
+	var o: Dictionary = _find(BAU_PLOT[t]) if BAU_PLOT.has(t) else _grundstueck_anbieten(_bau_g(t))
+	if o.is_empty():
+		_show_toast("Für ein Grundstück %dx%d ist kein Platz mehr frei. Kauf mehrere kleine Grundstücke nebeneinander, sie zählen zusammen." % [_bau_g(t), _bau_g(t)])
+		_set_cat("kaufen")
+		return
+	_ansehen(o["id"])
+	_show_toast("Dieses Grundstück passt für: %s." % String(NEW_BUILDINGS[t][0]))
+
+func _startplots_anlegen() -> void:
+	var zu: Dictionary = _belegte_kacheln()
+	var felder: Array = _strassennahe_kacheln()
 	var n := 0
 	for gi in START_NAMEN.size() * 2:
 		if n >= START_NAMEN.size():
@@ -2330,6 +2514,8 @@ func _teilung_merken() -> Dictionary:
 func _teilung_wiederherstellen(m: Dictionary) -> void:
 	var versatz: Dictionary = {}
 	_welt.neue_plots.append_array(m["plots"])
+	for np in m["plots"]:
+		_welt.entfernt.append_array(np.get("aus", []))
 	for e in m["teilung"]:
 		var o: Dictionary = _find(String(e["id"]))
 		if o.is_empty():
@@ -3391,7 +3577,9 @@ func _place_arrow() -> void:
 func _quest_done(i: int) -> bool:
 	match String(QUESTS[i]["id"]):
 		"q1": return "taschenlampe" in researched or "taschenlampe" in _pending
-		"q2": return _find("plot_empty_field")["owner"] == "player"
+		"q2":
+			var feld: Dictionary = _find("plot_empty_field")   # leer = schon mit dem Nachbarn zusammengelegt
+			return feld.is_empty() or feld["owner"] == "player"
 		"q3":
 			for o in objs:
 				if o["owner"] == "player" and _is_clean(String(o["type"])):
@@ -3613,6 +3801,7 @@ func _set_cat(cid: String) -> void:
 	if cid in ["bauen", "erfinden"]:   # grosses Fenster nach Jahrzehnten
 		var war_offen: bool = _katalog_art == cid
 		_close_sel()
+		_bau_wunsch = ""
 		if not war_offen:
 			_katalog_auf(cid)
 		return
@@ -4052,13 +4241,13 @@ func _money_ok(cost: float) -> bool:
 # Jedes Bauwerk hat eine feste Groesse (Kantenlaenge in Kacheln), egal wie gross das Grundstueck ist.
 # Was hier nicht steht, ist 2x2. Bleibt Platz uebrig, kann dort ein weiteres Gebaeude stehen.
 const BAU_GROESSE := {
-	"klaeranlage": 3, "parkride": 3, "muelltrennung": 3, "mhkw": 3, "altlasten": 3, "sbahn": 3, "auwald": 3, "gaskombi": 3, "offshore": 3, "passivhaus": 3, "solarthermiegross": 3, "niedrigschule": 3, "waermepumpe": 3, "repowering": 3, "wasserstoff": 3, "grosswp": 3, "batterierecycling": 3, "carport": 3, "kreislauf": 3, "moor": 3, "geothermie": 3, "entsalzung": 3, "oepnv": 3, "energieinsel": 3,
-	"forschungshalle": 4, "lagerhalle": 4, "montagewerk": 4, "solarthermie": 4, "wind": 4, "solar": 4, "pumpspeicher": 4, "stadtwald": 4, "agripv": 4, "h2stahl": 4, "fusion": 4, "raumsolar": 4,
-	"markthalle": 3, "fahrradfabrik": 3, "holzsiedlung": 3, "naturkaufhaus": 3, "sonnenhaus": 3, "solarsiedlung": 3, "kunststoffwerk": 3, "klimahaus": 3, "riesenwindrad": 3, "wpfabrik": 3, "modulhaus": 3, "nullmuell": 3, "waldturm": 3, "co2fabrik": 3, "hoehenwind": 3,
-	"solarfabrik": 4, "windpark": 4, "gewerbepark": 4, "windradfabrik": 4, "gruencenter": 4, "solarturm": 4, "eautowerk": 4, "klimapark": 4, "dachparkcenter": 4, "batteriefabrik": 4, "gruenlogistik": 4, "hybridkraftwerk": 4, "marktgarten": 4, "klimaviertel": 4,
-	"biohof": 3, "trinkwasser": 3, "obsthof": 3, "forschungszentrum": 4, "gewaechshaus": 4, "aquaponik": 3,
+	"klaeranlage": 3, "parkride": 3, "muelltrennung": 3, "solarthermiegross": 3, "niedrigschule": 3, "repowering": 3, "wasserstoff": 3, "grosswp": 3, "batterierecycling": 3, "carport": 3, "moor": 3, "geothermie": 3, "oepnv": 3, "markthalle": 3, "kunststoffwerk": 3, "riesenwindrad": 3, "wpfabrik": 3, "modulhaus": 3, "co2fabrik": 3, "hoehenwind": 3, "aquaponik": 3, "speicher": 3, "ladepark": 3, "smartcity": 3, "vertfarm": 3, "naturkaufhaus": 3, "gewaechshaus": 3, "gaertnerei": 3, "reihenhaus": 3, "solardach": 3, "biogas": 3,
+	"altlasten": 4, "fahrradfabrik": 4, "obsthof": 4, "mhkw": 4, "gaskombi": 4, "offshore": 4, "passivhaus": 4, "waermepumpe": 4, "kreislauf": 4, "entsalzung": 4, "energieinsel": 4, "forschungshalle": 4, "lagerhalle": 4, "montagewerk": 4, "solarthermie": 4, "wind": 4, "pumpspeicher": 4, "raumsolar": 4, "solarsiedlung": 4, "klimahaus": 4, "nullmuell": 4, "waldturm": 4, "forschungszentrum": 4, "gruendach": 4,
+	"auwald": 5, "sbahn": 5, "holzsiedlung": 5, "biohof": 5, "solar": 5, "stadtwald": 5, "agripv": 5, "h2stahl": 5, "fusion": 5, "solarfabrik": 5, "windradfabrik": 5, "solarturm": 5, "eautowerk": 5, "klimapark": 5, "batteriefabrik": 5, "hybridkraftwerk": 5, "marktgarten": 5,
+	"windpark": 6, "gewerbepark": 6, "gruencenter": 6, "dachparkcenter": 6, "gruenlogistik": 6, "klimaviertel": 6,
 }
 const BAU_STANDARD := 2
+const BAU_MAX := 6
 
 static func _bau_g(t: String) -> int:
 	return int(BAU_GROESSE.get(t, BAU_STANDARD))
@@ -4069,6 +4258,9 @@ const BAU_PLOT := {"kleinwasser": "bauplatz_wehr"}
 func _plot_fuer(t: String) -> Dictionary:
 	var need: int = _bau_g(t)
 	var best: Dictionary = {}
+	var wunsch: Dictionary = _find(_bau_wunsch) if _bau_wunsch != "" else {}
+	if not wunsch.is_empty() and wunsch["owner"] == "player" and wunsch["type"] == "leer" and _passt_auf(t, wunsch):
+		return wunsch
 	for o in objs:
 		if BAU_PLOT.has(t):
 			if o["id"] == BAU_PLOT[t] and o["owner"] == "player" and o["type"] == "leer":
@@ -4105,7 +4297,7 @@ func _rebuild_hand(force: bool = false) -> void:
 	if not force and sig == _hand_sig:
 		return
 	_hand_sig = sig
-	if _katalog != null:
+	if _katalog != null and (force or _katalog_stand() != _katalog_sig):
 		_katalog_fuellen()
 	for t in _hand_tabs.get_children():
 		t.button_pressed = t.has_meta("cat") and ((_sel_open and String(t.get_meta("cat")) == _cat) or String(t.get_meta("cat")) == _katalog_art)
@@ -4267,6 +4459,16 @@ func _card_build(t: String) -> void:
 		_show_toast(_bau_sperre(t))
 		return
 	var plot: Dictionary = _plot_fuer(t)
+	if plot.is_empty() and not BAU_PLOT.has(t):
+		var z: Dictionary = _zusammen_platz(_bau_g(t))
+		if not z.is_empty():
+			var wiese: float = float(z["wiese"]) * WIESE_PREIS
+			if not _money_ok(_bau_preis(t) + wiese):
+				_show_toast("Dafür reicht dein Geld noch nicht.")
+				return
+			if wiese > 0.0 and not _pay(wiese):
+				return
+			plot = _zusammenlegen(z["k"], _bau_g(t))
 	if plot.is_empty():
 		var gn: int = _bau_g(t)
 		if BAU_PLOT.has(t):
@@ -4275,7 +4477,6 @@ func _card_build(t: String) -> void:
 		_show_toast("Kaufe zuerst eine freie Fläche (Karte „Kaufen“)." if gn <= 1 else "Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine." % [gn, gn])
 		return
 	_current = plot
-	_choosing_new = false
 	_do_new(t)
 	_rebuild_hand()
 
@@ -4566,12 +4767,30 @@ func _katalog_auf(art: String) -> void:
 	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030), root)
 
 # Inhalt neu aufbauen (auch waehrend das Fenster offen ist, z. B. wenn sich das Geld aendert)
+var _katalog_sig: int = 0
+
+# Alles, was die Karten im Fenster veraendert; nur dann lohnt das Neuaufbauen
+func _katalog_stand() -> int:
+	var l: Array = [_year(), researched.size(), _pending.size(), skills.size(), tools.size(), lab_level, mitarbeiter, _welt.land.size()]
+	for o in objs:
+		if o["owner"] == "player":
+			l.append([o["id"], o["type"], o["level"], o["groesse"]])
+	for pid in (KatalogScript.NUTZEN if _katalog_art == "erfinden" else {}):
+		if not (pid in researched) and _prod_ok(pid):
+			l.append([_money_ok(_inv_material(pid)), _missing(pid).size()])
+	for t in (BauKatalogScript.NUTZEN if _katalog_art == "bauen" else {}):
+		if _build_ok(t):
+			l.append([_money_ok(_bau_preis(t)), _bau_sperre(t)])
+	return hash(l)
+
 func _katalog_fuellen() -> void:
+	_katalog_sig = _katalog_stand()
 	var liste: VBoxContainer = _katalog.find_child("KatalogListe", true, false)
 	for c in liste.get_children():
 		liste.remove_child(c)
 		c.queue_free()
 	var erf: bool = _katalog_art == "erfinden"
+	_zusammen_merk.clear()
 	if not erf and _bau_filter == "alle":
 		_katalog_gruppe(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller])
 		_katalog_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild])
@@ -4593,6 +4812,9 @@ func _katalog_fuellen() -> void:
 		liste.add_child(grid)
 		for id in ids:
 			grid.add_child(_erf_karte(id) if erf else _bau_karte(id))
+
+func _zusammen_merk_leeren() -> void:
+	_zusammen_merk.clear()
 
 func _katalog_kopf(liste: VBoxContainer, nr: int, text: String) -> void:
 	var l := Label.new()
@@ -4702,8 +4924,15 @@ func _bau_karte(t: String) -> PanelContainer:
 	if sperre != "":
 		zeilen.append(["🔒 " + sperre, 11])
 	elif _plot_fuer(t).is_empty():
-		zeilen.append(["Baukosten %d €. Es fehlt: %s." % [int(_bau_preis(t)), "der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein eigenes freies Grundstück"], 11])
-		return _katalog_karte(zeilen, "offen", "🌾 Grundstück kaufen", true, _set_cat.bind("kaufen"), bild)
+		var z: Dictionary = {} if BAU_PLOT.has(t) else _zusammen_platz(_bau_g(t))
+		if not z.is_empty():
+			var kosten: float = _bau_preis(t) + float(z["wiese"]) * WIESE_PREIS
+			zeilen.append(["Deine Grundstücke nebeneinander werden zusammengelegt%s." % (" (Wiese dazwischen: %d €)" % int(float(z["wiese"]) * WIESE_PREIS) if int(z["wiese"]) > 0 else ""), 11])
+			return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(kosten), _money_ok(kosten), func():
+				_close_sel()
+				_card_build(t), bild)
+		zeilen.append(["Baukosten %d €. Es fehlt: %s." % [int(_bau_preis(t)), "der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein freies Grundstück %dx%d oder mehrere nebeneinander" % [_bau_g(t), _bau_g(t)]], 11])
+		return _katalog_karte(zeilen, "offen", "🌾 Grundstück kaufen", true, _grundstueck_fuer_bau.bind(t), bild)
 	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), func():
 		_close_sel()
 		_card_build(t), bild)
@@ -5209,7 +5438,6 @@ func _open(oid: String, aus_liste: bool = false) -> void:
 	_current = _find(oid)
 	_welt.setze_durchsicht(oid)
 	_redraw_rings()
-	_choosing_new = false
 	_show_popup("")
 
 func _close() -> void:
@@ -5291,21 +5519,6 @@ func _build_actions(o: Dictionary) -> void:
 				_close()
 				_set_cat("kaufen"))
 		return
-	if _choosing_new:
-		var zu_gross := 0
-		for t in NEW_BUILDINGS.keys():
-			if not _build_ok(t) or not (_build_visible(t) or t in BETRIEBE) or _bau_sperre(t) != "":
-				continue
-			if not _passt_auf(t, o):
-				zu_gross += 1
-				continue
-			var d: Array = NEW_BUILDINGS[t]
-			var tt: String = t
-			var gt: int = _bau_g(t)
-			_add_action("%s bauen (%dx%d, -%s t CO2)" % [d[0], gt, gt, str(int(d[2]))], _bau_preis(tt), func(): _do_new(tt))
-		if zu_gross > 0:
-			_info.text += "\n\nDieses Grundstück ist %dx%d groß. %d weitere Bauwerke passen hier nicht hin." % [int(o["groesse"]), _tiefe(o), zu_gross]
-		return
 	if o["type"] == "baustelle":
 		_info.text += "\n\n🚧 Hier entsteht: %s. Noch %s Bauzeit." % [String(NEW_BUILDINGS[o["bau_t"]][0]), _tage_text(float(o["bau_left"]))]
 		return
@@ -5313,7 +5526,12 @@ func _build_actions(o: Dictionary) -> void:
 		_info.text += "\n\n🚧 Wird abgerissen. Noch %s." % _tage_text(float(o["bau_left"]))
 		return
 	if o["type"] == "leer":
-		_add_action("Neubauen", 0.0, _start_new)
+		_add_action("🏗️ Hier bauen", 0.0, _start_new)
+		var gr: Dictionary = _groesser_platz(o)
+		if not gr.is_empty():
+			_info.text += "\n\nDas Grundstück ist %dx%d groß. Du kannst das Land daneben dazukaufen, dann passen größere Gebäude darauf." % [int(o["groesse"]), _tiefe(o)]
+			var gid2: String = o["id"]
+			_add_action("➕ Nebenan dazukaufen: dann %dx%d" % [gr["g"], gr["g"]], float(gr["kosten"]), func(): _nebenan_kaufen(gid2))
 		return
 	if int(o["level"]) < MAX_LEVEL:
 		_add_action("Modernisieren (Stufe %d)" % (int(o["level"]) + 1), float(o["price"]) * 0.3, _do_extend)
@@ -5434,8 +5652,11 @@ func _do_research(pid: String) -> void:
 	_show_popup("Forschung gestartet: %s braucht %d Stunden. Siehe Tagesplan rechts oben." % [d[0], _inv_hours(pid)])
 
 func _start_new() -> void:
-	_choosing_new = true
-	_show_popup("Was soll hier entstehen?")
+	var wunsch: String = _current["id"]
+	_close()
+	_close_sel()
+	_bau_wunsch = wunsch
+	_katalog_auf("bauen")
 
 func _pay(cost: float) -> bool:
 	if dash == null:
@@ -5586,7 +5807,6 @@ func _do_new(t: String) -> void:
 	_current["bau_left"] = yrs
 	_current["level"] = 0
 	_current["emission"] = 0.0
-	_choosing_new = false
 	_sync_property(_current)
 	_refresh_all()
 	var folge: String = "danach steht das Gebäude" + (" und senkt das CO2 um %d t" % int(d[2]) if float(d[2]) > 0.0 else "")
