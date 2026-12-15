@@ -539,3 +539,19 @@ Kommen als Sammelbilder, Bogen 19 bis 21 in `docs/bilderbogen.md`.
 | konzertbuehne | Konzertbühne im Park | 2015 | 4x4 | open-air concert stage with a curved wooden shell roof covered with solar panels, semicircular grass terraces with benches, string lights between trees |
 | dachrestaurant | Dachgarten-Restaurant | 2022 | 2x2 | modern building with a rooftop garden restaurant, glass greenhouse on the roof, vegetable beds between the tables, green facade |
 | erlebnisbad | Solar-Erlebnisbad | 2031 | 5x5 | large water park with a glass dome full of palm trees, long colourful water slides winding outside, outdoor pools and solar panels |
+
+## HF) Import-Export-Firma (1990): Gebäude, Person und Raum auf einem Bild
+Dreierbild wie in J. Speichern als `assets/dreier_roh/handelsfirma.png` (oder .jpeg), dann `python tools/dreierbild_teilen.py handelsfirma` und `python tools/vorschau_bilder.py`.
+
+| Teil | Beschreibung |
+|---|---|
+| Gebäude | `handelsfirma`, 3x3, ab 1990, 16.000 €, 8 Arbeitsplätze |
+| Person | Einkäufer Marco |
+| Raum | Handelsbüro mit Weltkarte |
+
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1990s. Use the uploaded picture only as a reference for the drawing style.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): a small import-export trading company: a two-storey brick office building with large windows and a blue roof, attached to a warehouse with a loading ramp, three colourful shipping containers, stacked wooden crates, a small delivery truck and a few solar panels on the roof, all standing on ONE shared diamond-shaped plot with paving, a little grass and a low fence around the whole plot, isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, no people.
+TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the company, around 40, short dark curly hair, friendly moustache, light blue shirt with rolled-up sleeves, brown waistcoat, colourful tie, a notebook and pen in one hand, one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
+```

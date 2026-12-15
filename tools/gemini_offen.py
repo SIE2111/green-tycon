@@ -50,6 +50,11 @@ if not (ROOT / "assets/zimmer_forschungszentrum.png").exists():
     raum = re.search(r"^## FZ\).*?```\n(.*?)```", t, re.S | re.M).group(1)
     offen.append(("Forschungszentrum von innen", "assets/zimmer_forschungshalle.png", raum))
 
+# Import-Export-Firma: Gebaeude, Person und Raum auf einem Bild
+if not (ROOT / "assets/zimmer_handelsfirma.png").exists():
+    offen.append(("Import-Export-Firma (Gebäude, Einkäufer Marco und Büro auf einem Bild)", "assets/dreier_roh/montagewerk.jpeg",
+                  re.search(r"^## HF\).*?```\n(.*?)```", t, re.S | re.M).group(1)))
+
 karten = "".join(f"""<section><h2>{html.escape(a)}</h2>
 <p>1. In Gemini dieses Bild als Vorlage hochladen: <code>{html.escape(b)}</code><br>2. Prompt kopieren und einfügen.<br>3. Das fertige Bild herunterladen (volle Größe) und in den Downloads lassen.</p>
 <button>Prompt kopieren</button><pre>{html.escape(c.strip())}</pre></section>""" for a, b, c in offen)

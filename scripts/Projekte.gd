@@ -157,6 +157,9 @@ func produkte() -> Array:
 		var wo: String = "in deiner Lagerhalle" if a["werk"] == "lagerhalle" else ("in der Gewerbehalle" if a["werk"] == "gewerbe" else "Werk: " + prod.werk_name(a["werk"]))
 		l.append(_produkt(pid, int(a["n"]), "⏳ %s, noch %s%s" % [wo, map._tage_text(float(a["rest"])), " (für einen Kunden)" if a["art"] == "auftrag" else ""],
 			-1.0, clampf(1.0 - float(a["rest"]) / maxf(0.1, ganz), 0.0, 1.0)))
+	for h in map.handel.reisen:
+		l.append({"emoji": map.handel.emoji_von(h["art"], h["ware"]), "name": map.handel.name_von(h["art"], h["ware"]), "stueck": int(h["n"]), "wert": -1.0,
+			"text": "🚢 Marco verkauft es, noch %s, dann +%s €" % [map._tage_text(float(h["rest"])), punkte(h["erloes"])], "anteil": clampf(1.0 - float(h["rest"]) / float(h["ganz"]), 0.0, 1.0)})
 	# 2. Liegt fertig da
 	var im_monat: int = maxi(1, int(map.population / 50.0 / 12.0))
 	for pid in prod.lager:
@@ -218,6 +221,8 @@ func auffrischen() -> void:
 
 func _hash() -> int:
 	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, map.filt.eingebaut.size(), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	for h in map.handel.reisen:
+		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
 		l.append([a["pid"], ceilf(float(a["rest"]))])
 	for p in map._pending:

@@ -288,6 +288,19 @@ const ROOMS := {
 			{"label": "Was können wir bauen?", "reply": "Kleine Elektrogeräte: Sparlampen, LEDs, Solarrechner, Solarlader, Thermostate, E-Bikes, Wechselrichter und Stromzähler."},
 		],
 	},
+	"handelsfirma": {
+		"title": "Import-Export-Firma", "im_bild": true, "ersatz": "lagerhalle",
+		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.4, 0.33, 0.26),
+		"props": "🌍  📦  🚢  ☎️",
+		"npc": "Einkäufer Marco", "icon": "👨‍💼", "color": Color(1.0, 0.88, 0.6),
+		"greeting": "Hallo Chef! Ich kenne Händler in der ganzen Welt. Was soll ich besorgen oder verkaufen?",
+		"options": [
+			{"label": "Was heißt Import und Export?", "reply": "Import heißt: Wir holen Ware aus einem anderen Land zu uns. Export heißt: Wir verkaufen unsere Ware in ein anderes Land."},
+			{"label": "Wie verhandle ich gut?", "reply": "Du darfst bei jedem Geschäft einmal über den Einkauf und einmal über den Verkauf reden. Meistens klappt es. Geht es schief, wird der Preis etwas schlechter."},
+			{"label": "Schiff oder Flugzeug?", "reply": "Schiff und Bahn brauchen drei Monate, sind aber viel sauberer. Das Flugzeug ist in einem Monat da, kostet mehr und pustet CO2 in die Luft."},
+			{"label": "Was ist fairer Handel?", "reply": "Die Bauern bekommen einen guten Preis für ihre Arbeit. So können ihre Kinder zur Schule gehen, und die Felder werden geschont."},
+		],
+	},
 	"forschungshalle": {
 		"title": "Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
@@ -431,6 +444,8 @@ func _build() -> void:
 
 	# Hintergrundbild des Raums, falls vorhanden: assets/zimmer_<Gebaeude-ID>.png
 	var bg_tex: Texture2D = _load_tex("res://assets/zimmer_%s.png" % _bild_id())
+	if bg_tex == null and _room.has("ersatz"):   # bis das eigene Bild da ist
+		bg_tex = _load_tex("res://assets/zimmer_%s.png" % _room["ersatz"])
 	if bg_tex != null:
 		var bgr := TextureRect.new()
 		bgr.texture = bg_tex

@@ -1,0 +1,195 @@
+extends RefCounted
+# Import-Export-Firma: Einkaeufer Marco besorgt Ware und verkauft sie weiter. Max verhandelt beide Preise.
+#  Import: Max zahlt die Ware, nach der Reise kommt das Geld vom Verkauf
+#  Export: Ware aus der eigenen Lagerhalle auf einen Schlag ins Ausland, etwas billiger als zu Hause
+# Schiff und Bahn sind langsam und sauber, das Flugzeug ist schnell, teurer und macht CO2.
+
+const WAREN := {   # Einkaufspreis, ab Jahr
+	"kaffee": {"name": "Fairer Kaffee aus Peru", "emoji": "☕", "preis": 2000.0, "ab": 1990},
+	"spielzeug": {"name": "Holzspielzeug aus Schweden", "emoji": "🧸", "preis": 3000.0, "ab": 1990},
+	"baumwolle": {"name": "Bio-Baumwolle aus Indien", "emoji": "👕", "preis": 4500.0, "ab": 1991},
+	"olivenoel": {"name": "Bio-Olivenöl aus Griechenland", "emoji": "🫒", "preis": 6000.0, "ab": 1993},
+	"solarzellen": {"name": "Solarzellen aus Japan", "emoji": "☀️", "preis": 9000.0, "ab": 1995},
+	"led": {"name": "LED-Lampen aus Südkorea", "emoji": "💡", "preis": 14000.0, "ab": 2003},
+	"akkus": {"name": "Akkus aus Finnland", "emoji": "🔋", "preis": 22000.0, "ab": 2013},
+	"stahl": {"name": "Grüner Stahl aus Schweden", "emoji": "🔩", "preis": 35000.0, "ab": 2026},
+}
+const AUFSCHLAG := 1.15          # normaler Verkaufspreis beim Import
+const EXPORT := 0.85             # normaler Preis im Ausland
+const EXPORT_MENGE := 300
+const WEGE := {"schiff": {"text": "🚢 Schiff und Bahn", "tage": 90.0, "kosten": 0.0, "co2": 0.0},
+	"flug": {"text": "✈️ Flugzeug", "tage": 30.0, "kosten": 0.05, "co2": 1.0}}
+
+var map
+var reisen: Array = []           # {art, ware, n, rest, ganz, erloes, gewinn}
+var preise: Dictionary = {}      # ausgehandelt: "ek|kaffee" -> Faktor, gilt bis zum naechsten Geschaeft mit dieser Ware
+var immer := ""                  # Dauerauftrag: diese Ware kauft Marco von selbst nach
+var wahl := {"import": "", "export": ""}   # ueber diese Ware wird gerade gesprochen
+
+func _init(karte = null) -> void:
+	map = karte
+
+func speichern() -> Dictionary:
+	return {"reisen": reisen, "preise": preise, "immer": immer}
+
+func laden(d: Dictionary) -> void:
+	reisen = d.get("reisen", [])
+	preise = d.get("preise", {})
+	immer = d.get("immer", "")
+
+func laufend(art: String) -> Dictionary:
+	for r in reisen:
+		if r["art"] == art:
+			return r
+	return {}
+
+func name_von(art: String, ware: String) -> String:
+	return String(WAREN[ware]["name"]) if art == "import" else String(map.PRODUCTS[ware][0])
+
+func emoji_von(art: String, ware: String) -> String:
+	if art == "import":
+		return String(WAREN[ware]["emoji"])
+	var k: Dictionary = map.KatalogScript.NUTZEN
+	return String(k[ware][0]) if k.has(ware) else "📦"
+
+func _eur(n: float) -> String:
+	return map.projekte.punkte(n) + " €"
+
+func einkauf(ware: String) -> float:
+	return roundf(float(WAREN[ware]["preis"]) * float(preise.get("ek|" + ware, 1.0)))
+
+func menge(pid: String) -> int:
+	return mini(EXPORT_MENGE, int(map.prod.lager.get(pid, 0)))
+
+func verkauf(art: String, ware: String) -> float:
+	var f: float = float(preise.get("vk|" + ware, 1.0))
+	if art == "import":
+		return roundf(float(WAREN[ware]["preis"]) * AUFSCHLAG * f)
+	return roundf(menge(ware) * float(map.PRODUCTS[ware][1]) * EXPORT * f)
+
+func fracht(art: String, ware: String, weg: String) -> float:
+	return roundf(float(WEGE[weg]["kosten"]) * (float(WAREN[ware]["preis"]) if art == "import" else verkauf(art, ware)))
+
+# Was Max vorher bezahlt
+func kosten(art: String, ware: String, weg: String) -> float:
+	return fracht(art, ware, weg) + (einkauf(ware) if art == "import" else 0.0)
+
+func waren(art: String) -> Array:
+	if art == "import":
+		return WAREN.keys().filter(func(w): return int(WAREN[w]["ab"]) <= map._year())
+	return map.prod.lager.keys().filter(func(p): return int(map.prod.lager[p]) > 0 and not map.filt.FILTER.has(p) and map._aktiv(p))
+
+# ---- Gespraech mit Marco: [id, Text, waehlbar] ----
+
+func liste(art: String) -> Array:
+	var r: Dictionary = laufend(art)
+	if not r.is_empty():
+		var l: Array = [["info", "⏳ Unterwegs: %s, noch %s. Dann bekommst du %s." % [name_von(art, r["ware"]), map._tage_text(float(r["rest"])), _eur(r["erloes"])], false]]
+		if art == "import":
+			l.append(["ende", "⏹️ Nicht mehr von selbst nachkaufen", true] if immer != "" else ["immer", "🔁 Danach von selbst nachkaufen", true])
+		return l
+	var w: String = wahl[art]
+	if w == "" or not (w in waren(art)):
+		wahl[art] = ""
+		var l: Array = []
+		for x in waren(art):
+			if art == "import":
+				l.append(["w|" + x, "%s %s · Einkauf %s, Verkauf %s" % [emoji_von(art, x), name_von(art, x), _eur(einkauf(x)), _eur(verkauf(art, x))], true])
+			else:
+				l.append(["w|" + x, "%s %d × %s · für %s" % [emoji_von(art, x), menge(x), name_von(art, x), _eur(verkauf(art, x))], true])
+		if l.is_empty():
+			l.append(["info", "Du hast nichts im Lager. Bestell in einem Werk etwas auf Vorrat, dann verkaufe ich es im Ausland.", false])
+		return l
+	var l: Array = []
+	for weg in WEGE:
+		var k: float = kosten(art, w, weg)
+		var d: Dictionary = WEGE[weg]
+		var wie: String = "%s, %s, %s" % [d["text"], map._tage_text(float(d["tage"])), "sauber" if d["co2"] <= 0.0 else "%d t CO2" % int(d["co2"])]
+		if art == "import":
+			l.append(["los|" + weg, "%s · kostet %s · Gewinn %s Euro" % [wie, _eur(k), map.projekte.punkte(verkauf(art, w) - k)], map._money_ok(k)])
+		else:
+			l.append(["los|" + weg, "%s%s · du bekommst %s Euro" % [wie, " · Fracht kostet " + _eur(k) if k > 0.0 else "", map.projekte.punkte(verkauf(art, w))], map._money_ok(k)])
+	if art == "import" and not preise.has("ek|" + w):
+		l.append(["ek", "🤝 Billiger einkaufen: verhandeln", true])
+	if not preise.has("vk|" + w):
+		l.append(["vk", "🤝 Teurer verkaufen: verhandeln", true])
+	l.append(["andere", "📋 Andere Ware ansehen", true])
+	return l
+
+func handeln(art: String, code: String) -> String:
+	var t: PackedStringArray = code.split("|")
+	var w: String = wahl[art]
+	match t[0]:
+		"w":
+			wahl[art] = t[1]
+			return "%s, gute Wahl! Über den Preis können wir mit den Händlern noch reden. Aber Vorsicht: Wer zu viel will, zahlt manchmal drauf." % name_von(art, t[1])
+		"andere":
+			wahl[art] = ""
+			return "Gern. Was soll ich besorgen?" if art == "import" else "Gern. Was soll ich verkaufen?"
+		"immer":
+			immer = laufend("import").get("ware", "")
+			return "Mache ich! Ist die Ware verkauft, hole ich gleich neue, mit Schiff und Bahn zum normalen Preis."
+		"ende":
+			immer = ""
+			return "In Ordnung. Nach dieser Reise frage ich dich wieder."
+		"ek", "vk":
+			return _verhandeln(art, w, t[0]) if w != "" else ""
+		"los":
+			return _los(art, w, t[1]) if w != "" else ""
+	return ""
+
+# Einmal je Geschaeft und Preis: meistens klappt es, sonst wird es etwas schlechter
+func _verhandeln(art: String, w: String, was: String) -> String:
+	if preise.has(was + "|" + w):
+		return "Darüber haben wir schon verhandelt. Mehr geht nicht."
+	var gut: bool = randf() < 0.6
+	if was == "ek":
+		preise["ek|" + w] = 0.92 if gut else 1.03
+		return ("Geschafft! Der Händler gibt nach. Der Einkauf kostet jetzt %s." if gut else "Oh nein, der Händler ist beleidigt. Der Einkauf kostet jetzt %s.") % _eur(einkauf(w))
+	preise["vk|" + w] = 1.08 if gut else 0.97
+	return ("Geschafft! Der Kunde zahlt mehr: %s." if gut else "Schade, der Kunde hat ein anderes Angebot. Er zahlt nur noch %s.") % _eur(verkauf(art, w))
+
+func _los(art: String, w: String, weg: String) -> String:
+	if not laufend(art).is_empty() or not (w in waren(art)):
+		return "Eins nach dem anderen. Ich bin noch unterwegs."
+	var k: float = kosten(art, w, weg)
+	if k > 0.0 and not map._pay(k):
+		return "Dafür reicht das Geld nicht."
+	var d: Dictionary = WEGE[weg]
+	var n: int = menge(w) if art == "export" else 0
+	var e: float = verkauf(art, w)
+	reisen.append({"art": art, "ware": w, "n": n, "rest": float(d["tage"]), "ganz": float(d["tage"]), "erloes": e, "gewinn": e - k})
+	if art == "export":
+		map.prod.lager[w] = int(map.prod.lager[w]) - n
+		if int(map.prod.lager[w]) <= 0:
+			map.prod.lager.erase(w)
+	if d["co2"] > 0.0:
+		map._cut_co2(-float(d["co2"]))
+	preise.erase("ek|" + w)
+	preise.erase("vk|" + w)
+	wahl[art] = ""
+	map._rebuild_hand(true)
+	return "Abgemacht, ich kümmere mich um alles! Dauer: %s. Dann ist die Ware verkauft und du bekommst %s." % [map._tage_text(float(d["tage"])), _eur(e)]
+
+# Zeit vergeht: Ware verkauft, Geld da
+func vor(tage: float) -> void:
+	for r in reisen.duplicate():
+		r["rest"] = float(r["rest"]) - tage
+		if float(r["rest"]) > 0.0:
+			continue
+		reisen.erase(r)
+		if map.dash != null:
+			map.dash.player_capital += float(r["erloes"])
+			map.dash.update_dashboard_ui()
+		var text: String = "🚢 Marco hat verkauft: %s. Du bekommst %s." % [name_von(r["art"], r["ware"]), _eur(r["erloes"])]
+		if r["art"] == "import" and immer != "":
+			if map._owned_of_type("handelsfirma").is_empty():
+				immer = ""
+			elif map._money_ok(kosten("import", immer, "schiff")):
+				_los("import", immer, "schiff")
+				text += " Neue Ware ist schon bestellt."
+			else:
+				immer = ""
+				text += " Zum Nachkaufen reicht das Geld nicht."
+		map._show_toast(text)
+		map._rebuild_hand(true)
