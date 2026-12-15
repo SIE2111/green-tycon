@@ -108,6 +108,16 @@ func _luft_plus(werk: String, id: String, alt: String) -> float:
 	var mehr: float = _wirkung(id) - (_wirkung(alt) if alt != "" else 0.0)
 	return mehr * REST / float(WERKE[werk]["plaetze"]) * float(map.klima.SCHMUTZ[werk]) / 100.0 * map.klima.SMOG
 
+# So viel Prozent sauberer ist die Luft durch alle eingebauten Filter dieser Art
+func luft_von(id: String) -> float:
+	var s := 0.0
+	if not FILTER.has(id):
+		return s
+	for w in eingebaut:
+		if float(map._find(w)["emission"]) > 0.0:
+			s += eingebaut[w].count(id) * _luft_plus(w, id, "")
+	return s
+
 # So viele Filter dieser Art kann das Werk brauchen: freie Plaetze und solche mit einem schwaecheren Filter
 func platz(werk: String, id: String) -> int:
 	if float(map._find(werk)["emission"]) <= 0.0:
@@ -168,6 +178,7 @@ func bauen(id: String) -> String:
 		return "Eins nach dem anderen, Chef."
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
+	map.projekte.hergestellt(id, float(FILTER[id]["material"]))
 	map.prod.auftraege.append({"werk": "lagerhalle", "pid": id, "n": 1, "art": "vorrat", "rest": float(FILTER[id]["tage"])})
 	map._rebuild_hand(true)
 	return "Wir schrauben los. Der %s ist in %d Tagen fertig." % [_name(id), int(FILTER[id]["tage"])]
@@ -200,6 +211,7 @@ func fremd_bauen(id: String) -> String:
 	if not map._pay(fremd_preis(id)):
 		return "Dafür reicht das Geld nicht."
 	var tage: float = float(FILTER[id]["tage"]) * FREMD_ZEIT
+	map.projekte.hergestellt(id, fremd_preis(id))
 	map.prod.auftraege.append({"werk": "gewerbe", "pid": id, "n": 1, "art": "vorrat", "rest": tage})
 	map._rebuild_hand(true)
 	return "Abgemacht. Der %s ist in %d Tagen fertig. In einer eigenen Lagerhalle zahlst du nur die Hälfte." % [_name(id), int(tage)]
@@ -247,6 +259,7 @@ func _weniger_co2(werk: String, id: String) -> float:
 func verkaufen(werk: String, id: String) -> String:
 	if not FILTER.has(id) or platz(werk, id) <= 0 or int(map.prod.lager.get(id, 0)) <= 0:
 		return "Gerade nicht, Max."
+	var gekostet: float = map.projekte.entnommen(id, 1)
 	map.prod.lager[id] = int(map.prod.lager[id]) - 1
 	if int(map.prod.lager[id]) <= 0:
 		map.prod.lager.erase(id)
@@ -254,6 +267,7 @@ func verkaufen(werk: String, id: String) -> String:
 	var nutzen: String = _nutzen(werk, id, alt)
 	var weniger: float = _weniger_co2(werk, id)
 	var geld: float = _preis(id, alt)
+	map.projekte.buche(id, 1, geld, geld - gekostet, weniger)
 	var erster: bool = drin(werk).is_empty()
 	var l: Array = drin(werk)
 	l.erase(alt)

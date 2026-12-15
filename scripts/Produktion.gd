@@ -145,6 +145,7 @@ func bestellen(werk: String, code: String) -> String:
 		var k: float = kosten(werk, pid)
 		if not map._pay(k):
 			return "Dafür reicht das Geld nicht."
+		map.projekte.hergestellt(pid, k)
 		text = "Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro." % [n, nm, map._tage_text(zeit), int(k)]
 	auftraege.append({"werk": werk, "pid": pid, "n": n, "art": art, "rest": zeit})
 	map._rebuild_hand(true)
@@ -166,6 +167,7 @@ func vor(tage: float) -> void:
 			if map.dash != null:
 				map.dash.player_capital += g
 				map.dash.update_dashboard_ui()
+			map.projekte.buche(pid, n, g, g)
 			map._show_toast("Geliefert: %d × %s. Du verdienst %d EUR." % [n, nm, int(g)])
 		else:
 			lager[pid] = int(lager.get(pid, 0)) + n
@@ -188,6 +190,7 @@ func monat() -> void:
 			continue   # veraltet: bleibt liegen
 		var stueck: int = mini(int(lager[pid]), nachfrage)
 		erloes += stueck * _preis(pid)
+		map.projekte.buche(pid, stueck, stueck * _preis(pid), stueck * _preis(pid) - map.projekte.entnommen(pid, stueck))
 		lager[pid] = int(lager[pid]) - stueck
 		if int(lager[pid]) <= 0:
 			lager.erase(pid)

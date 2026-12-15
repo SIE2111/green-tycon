@@ -158,7 +158,7 @@ func _los(art: String, w: String, weg: String) -> String:
 	var d: Dictionary = WEGE[weg]
 	var n: int = menge(w) if art == "export" else 0
 	var e: float = verkauf(art, w)
-	reisen.append({"art": art, "ware": w, "n": n, "rest": float(d["tage"]), "ganz": float(d["tage"]), "erloes": e, "gewinn": e - k})
+	reisen.append({"art": art, "ware": w, "n": n, "rest": float(d["tage"]), "ganz": float(d["tage"]), "erloes": e, "gewinn": e - k, "co2": float(d["co2"]), "kosten": k + (map.projekte.entnommen(w, n) if art == "export" else 0.0)})
 	if art == "export":
 		map.prod.lager[w] = int(map.prod.lager[w]) - n
 		if int(map.prod.lager[w]) <= 0:
@@ -181,6 +181,7 @@ func vor(tage: float) -> void:
 		if map.dash != null:
 			map.dash.player_capital += float(r["erloes"])
 			map.dash.update_dashboard_ui()
+		map.projekte.buche(("import|" if r["art"] == "import" else "") + r["ware"], maxi(1, int(r["n"])), float(r["erloes"]), float(r["erloes"]) - float(r.get("kosten", float(r["erloes"]) - float(r["gewinn"]))), -float(r.get("co2", 0.0)))
 		var text: String = "🚢 Marco hat verkauft: %s. Du bekommst %s." % [name_von(r["art"], r["ware"]), _eur(r["erloes"])]
 		if r["art"] == "import" and immer != "":
 			if map._owned_of_type("handelsfirma").is_empty():

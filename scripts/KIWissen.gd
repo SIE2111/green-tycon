@@ -10,6 +10,8 @@ const Mat := preload("res://scripts/Material.gd")
 # Thema -> Wortteile (klein, ae/oe/ue). Das Thema mit den laengsten Treffern gewinnt.
 const THEMEN := {
 	"naechstes": ["was soll ich", "was muss ich", "was jetzt", "als naechstes", "was tun", "was mache ich", "auftrag", "aufgabe", "hilfe", "hilf mir", "weiss nicht weiter", "wie geht es weiter", "wie gehts weiter", "wie fange ich an", "tipp"],
+	"dekade": ["umweltziel", "jahrzehnt", "verlaengerung", "dekade"],
+	"feinstaub": ["feinstaub", "mikrogramm"],
 	"geld": ["geld", "verdien", "reich", "einnahm", "pleite", "gewinn", "euro", "kapital", "einkommen"],
 	"verlust": ["verlust", "minus", "ausgaben", "lebenshaltung", "weniger geld"],
 	"co2": ["co2", "klimagas", "ausstoss", "emission"],
@@ -92,6 +94,8 @@ func antwort(frage: String) -> String:
 	var q := klein(frage)
 	if q.contains("filter ") and (q.contains(" bau") or q.contains("halle") or q.contains("fertig")):
 		return _thema_text("filter")
+	if q.contains("feinstaub") and not q.contains("sensor"):
+		return _thema_text("feinstaub")
 	var ding := _finde_ding(q)
 	if ding.is_empty() and _steht_in(q, "uni") and (q.contains("kost") or q.contains("kauf")):
 		ding = ["ort", "uni"]
@@ -273,6 +277,10 @@ func _thema_text(t: String) -> String:
 			return "Im Monat bleiben dir %s. Öffne „Übersicht“: Dort siehst du alle Einnahmen und Ausgaben. Neue Erfindungen und eigene Betriebe bringen Plus." % _eur(_monat())
 		"co2":
 			return "CO2 ist das Gas, das die Erde aufheizt. Man sieht und riecht es nicht, und Staubfilter halten es nicht auf. Smogville macht gerade %d t, der Plan für dieses Jahr sind %d t. Am meisten hilft es, alte Werke zu kaufen und umzubauen. Auch saubere Neubauten senken den Wert." % [co2, ziel]
+		"dekade":
+			return map.ziel.ki_antwort()
+		"feinstaub":
+			return "In Smogville sind gerade %d Mikrogramm Feinstaub in jedem Kubikmeter Luft. " % int(map.klima.feinstaub()) + map.klima.STAUB_TEXT + " Filter, saubere Fabriken und weniger Autos helfen."
 		"smog":
 			return "Die Luft ist zu %d %% sauber. " % int(map.klima.wert("luft")) + "Der Dreck (Staub, Ruß, giftige Gase) kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter einbauen, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!"
 		"klima":

@@ -143,6 +143,16 @@ func wert(k: String) -> float:
 func smog() -> float:
 	return clampf((100.0 - _luft_roh()) / SMOG, 0.0, 1.4)
 
+# Feinstaub in Mikrogramm je Kubikmeter: aus demselben Schmutz wie "Saubere Luft" gerechnet.
+# 1980 etwa 100 wie damals im Ruhrgebiet, ganz sauber etwa 10 wie heute (Quellen: docs/klimawissen.md)
+const STAUB_TEXT := "Winzige Körnchen aus Rauch und Abgasen. Sie kommen tief in die Lunge. 1980 galt der Grenzwert noch nicht: Die EU erlaubt seit 2005 im Jahresmittel 40, ab 2030 nur noch 20."
+
+func feinstaub() -> float:
+	return 10.0 + 90.0 * smog()
+
+func staub_grenze(jahr: int) -> float:
+	return 40.0 if jahr < 2030 else 20.0
+
 # "Luft +8 %, Wasser +3 %" fuer Gebaeude (BAUWERK) und Erfindungen (ERFINDUNG)
 func wirkung_text(id: String, tabelle: Dictionary) -> String:
 	var l: Array = []

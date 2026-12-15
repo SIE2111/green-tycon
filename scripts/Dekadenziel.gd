@@ -1,0 +1,240 @@
+extends RefCounted
+# Umweltziele je Jahrzehnt: Erst wenn alle drei geschafft sind, beginnt das naechste Jahrzehnt.
+# Sonst gibt es eine Verlaengerung: Der Kalender bleibt im letzten Jahr stehen, das Spiel laeuft weiter.
+# Konzept und Zahlen: docs/dekadenziele.md. Werte kommen aus Klima.gd, map = BuildingMap.
+
+# Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei "co2" ist das Ziel die Hoechstmenge in Tonnen.
+const ZIELE := {
+	1980: ["Saubere Luft, sauberes Wasser", [["luft", 45.0], ["wasser", 30.0], ["co2", 610.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
+	1990: ["Müll trennen, erster Windstrom", [["recycling", 40.0], ["strom", 15.0], ["co2", 550.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	2000: ["Energie aus Sonne und Wind", [["strom", 40.0], ["luft", 55.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2010: ["Strom speichern, CO2 einfangen", [["strom", 60.0], ["luft", 65.0], ["co2", 230.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
+	2020: ["Natur und Kreislauf", [["wasser", 70.0], ["recycling", 70.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
+	2030: ["Klimaneutrale Stadt", [["strom", 90.0], ["luft", 80.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
+}
+const START_CO2 := 500.0
+const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
+
+var map
+var aktiv := false             # laeuft gerade eine Verlaengerung?
+var jahre := 0                 # so viele Jahre Verlaengerung in diesem Jahrzehnt
+var sterne: Dictionary = {}    # "1980" -> 1 bis 3
+var anfang: Dictionary = {}    # Werte zu Beginn des Jahrzehnts, fuer das Zeugnis
+
+func _init(karte = null) -> void:
+	map = karte
+
+func speichern() -> Dictionary:
+	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang}
+
+func laden(d: Dictionary) -> void:
+	aktiv = bool(d.get("aktiv", false))
+	jahre = int(d.get("jahre", 0))
+	sterne = d.get("sterne", {})
+	anfang = d.get("anfang", {})
+
+func dek() -> int:
+	return clampi(int(map._year()) / 10 * 10, 1980, 2030)
+
+func ziele() -> Array:
+	return ZIELE[dek()][1]
+
+func stand(k: String) -> float:
+	if k == "co2":
+		return float(map.dash.current_co2) if map.dash != null else START_CO2
+	return map.klima.wert(k)
+
+func geschafft(z: Array) -> bool:
+	return stand(z[0]) <= float(z[1]) if z[0] == "co2" else stand(z[0]) >= float(z[1])
+
+func alle() -> bool:
+	return ziele().all(geschafft)
+
+func name_von(k: String) -> String:
+	return "🌍 CO2" if k == "co2" else "%s %s" % [map.klima.WERTE[k]["emoji"], map.klima.WERTE[k]["kurz"]]
+
+# "23 von 40 %" oder "560 t, höchstens 550 t". Gerundet wird so, dass ein knapp verfehltes Ziel nie wie erreicht aussieht.
+func stand_text(z: Array) -> String:
+	if z[0] == "co2":
+		return "%d t, höchstens %d t" % [ceili(stand("co2")), int(z[1])]
+	return "%d von %d %%" % [floori(stand(z[0])), int(z[1])]
+
+func anteil(z: Array) -> float:
+	if z[0] == "co2":
+		return clampf(float(z[1]) / maxf(1.0, stand("co2")), 0.0, 1.0)
+	return clampf(stand(z[0]) / float(z[1]), 0.0, 1.0)
+
+func fehlt_text() -> String:
+	return ", ".join(ziele().filter(func(z): return not geschafft(z)).map(func(z): return "%s %s" % [name_von(z[0]), stand_text(z)]))
+
+# CO2-Soll fuer die Uhr: gleichmaessig vom Ziel des letzten Jahrzehnts zum jetzigen
+func co2_soll(jahr: int) -> float:
+	var d: int = clampi(jahr / 10 * 10, 1980, 2030)
+	var von: float = START_CO2 if d == 1980 else _co2_ziel(d - 10)
+	return lerpf(von, _co2_ziel(d), clampf((jahr - d) / 9.0, 0.0, 1.0))
+
+func _co2_ziel(d: int) -> float:
+	for z in ZIELE[d][1]:
+		if z[0] == "co2":
+			return z[1]
+	return 0.0
+
+func stern_text(d: int) -> String:
+	var n: int = int(sterne.get(str(d), 0))
+	return "⭐".repeat(n) + ("💡" if n > 0 and quiz_voll(d) else "")
+
+# Alle Quizfragen des Jahrzehnts geloest: Zusatz-Stern
+func quiz_voll(d: int) -> bool:
+	var l: Array = map.klima.QUIZ.keys().filter(func(j): return j / 10 * 10 == d)
+	return not l.is_empty() and l.all(map.klima.quiz_geloest)
+
+# ---- Jahreswechsel ----
+
+# Vor dem Wechsel gerufen. true = Verlaengerung, der Kalender bleibt stehen
+func jahresende() -> bool:
+	if map._year() % 10 != 9:
+		return false
+	if alle():
+		return false
+	aktiv = true
+	jahre += 1
+	_altern()
+	return true
+
+# In der Verlaengerung steht der Kalender, aber alles andere wird ein Jahr aelter
+func _altern() -> void:
+	for pid in map.researched:
+		map.res_year[pid] = map._res_year(pid) - 1
+	for pid in map._lic_blocked:
+		map._lic_blocked[pid] = int(map._lic_blocked[pid]) - 1
+	map.prod.auftrag_jahr.clear()
+	map.filt._angebot_jahr = 0
+
+# Direkt nach dem Wechsel gerufen; alt = Jahrzehnt davor
+func neues_jahrzehnt(alt: int) -> void:
+	var zeugnis: Array = []
+	for z in ZIELE[alt][1]:
+		zeugnis.append([z[0], float(anfang.get(z[0], -1.0)), stand(z[0])])
+	sterne[str(alt)] = 3 if jahre == 0 else (2 if jahre <= 2 else 1)
+	aktiv = false
+	jahre = 0
+	anfang = {"co2": stand("co2")}
+	for k in map.klima.WERTE:
+		anfang[k] = stand(k)
+	if map.dash != null:
+		map.dash.player_capital += PRAEMIE
+	_zeugnis(alt, zeugnis)
+
+# Was K.I. in diesem Jahr zum Ziel sagt ("" = nichts)
+func ki_text(jahr: int) -> String:
+	if alle():
+		return ""
+	match jahr % 10:
+		6:
+			return "🎯 Halbzeit, Max! Es fehlt noch: %s. %s" % [fehlt_text(), ZIELE[dek()][2]]
+		8:
+			return "🎯 Nur noch dieses und nächstes Jahr! Es fehlt noch: %s." % fehlt_text()
+	return ""
+
+func ki_verlaengerung() -> String:
+	return "⏳ Verlängerung, Max! Das Jahr %d geht weiter, bis alle Ziele geschafft sind. Es fehlt noch: %s. Tipp: %s" % [map._year(), fehlt_text(), ZIELE[dek()][2]]
+
+func ki_antwort() -> String:
+	var d: int = dek()
+	var l: Array = ziele().map(func(z): return "%s %s %s" % ["✔" if geschafft(z) else "✖", name_von(z[0]), stand_text(z)])
+	return "Dein Ziel der %der heißt „%s“:\n%s\n%s" % [d, ZIELE[d][0], "\n".join(l), "Alles geschafft, super!" if alle() else ZIELE[d][2] + (" Vorher beginnt das nächste Jahrzehnt nicht." if d < 2030 else "")]
+
+# ---- Fenster ----
+
+func _wert_text(k: String, w: float) -> String:
+	return "%d t" % ceili(w) if k == "co2" else "%d %%" % floori(w)
+
+# Zeugnis der Stadt am Ende eines Jahrzehnts, dazu das neue Ziel
+func _zeugnis(alt: int, werte: Array) -> void:
+	var p = map.projekte
+	var root := PanelContainer.new()
+	root.z_index = 90
+	root.add_theme_stylebox_override("panel", p._kasten(Color(0.97, 0.94, 0.83), 20, Color(0.3, 0.55, 0.25), 5))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	root.add_child(v)
+	var dunkel := Color(0.15, 0.2, 0.1)
+	var zeile := func(s: String, g: int, farbe: Color = Color(0.15, 0.2, 0.1)) -> void:
+		var l: Label = p._text(s, g, farbe)
+		l.custom_minimum_size.x = 520.0
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	zeile.call("📜 Zeugnis für Smogville: die %der" % alt, 24)
+	zeile.call("⭐".repeat(int(sterne[str(alt)])), 30)
+	zeile.call({3: "Alles pünktlich geschafft!", 2: "Geschafft, mit kurzer Verlängerung.", 1: "Geschafft! Durchhalten lohnt sich."}[int(sterne[str(alt)])], 17)
+	for w in werte:
+		zeile.call("✔ %s: %s%s" % [name_von(w[0]), "von %s auf " % _wert_text(w[0], w[1]) if w[1] >= 0.0 else "", _wert_text(w[0], w[2])], 18)
+	zeile.call("💶 Fördergeld für die Stadt: +%s €" % p.punkte(PRAEMIE), 17)
+	if quiz_voll(alt):
+		zeile.call("💡 Zusatz-Stern: alle Quizfragen der %der gelöst!" % alt, 17)
+	if map._year() < map.END_YEAR:
+		v.add_child(HSeparator.new())
+		var d: int = dek()
+		zeile.call("🎯 Neues Ziel der %der: %s" % [d, ZIELE[d][0]], 20, Color(0.1, 0.4, 0.2))
+		zeile.call("   ".join(ziele().map(func(z): return "%s %s" % [name_von(z[0]), ("höchstens %d t" if z[0] == "co2" else "%d %%") % int(z[1])])), 17)
+		zeile.call(ZIELE[d][2], 15, dunkel.lightened(0.15))
+	var b := Button.new()
+	b.text = "Weiter geht's!"
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size", 18)
+	b.pressed.connect(root.queue_free)
+	v.add_child(b)
+	map._area.add_child(root)
+	var mitte := func() -> void:
+		root.reset_size()
+		root.position = ((map.get_viewport().get_visible_rect().size - root.size) / 2.0).max(Vector2(8, 8))
+	mitte.call()
+	map.get_tree().process_frame.connect(mitte, CONNECT_ONE_SHOT)
+
+# Karte oben in der Uebersicht: drei Balken, ein Klick zeigt, was hilft
+func karte(liste: VBoxContainer) -> void:
+	var p = map.projekte
+	var d: int = dek()
+	var kopf := "🎯 Ziel der %der: %s" % [d, ZIELE[d][0]]
+	if aktiv:
+		kopf += "   ⏳ Verlängerung"
+	elif alle():
+		kopf += "   ✔ alles geschafft"
+	liste.add_child(p._text(kopf, 17, p.GELB))
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 8)
+	liste.add_child(reihe)
+	for z in ziele():
+		var gut: bool = geschafft(z)
+		var pc := PanelContainer.new()
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pc.mouse_filter = Control.MOUSE_FILTER_PASS
+		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pc.tooltip_text = "Klick: Was hilft dabei?"
+		pc.add_theme_stylebox_override("panel", p._kasten(Color(0.2, 0.26, 0.22), 8, p.GRUEN if gut else Color(0.5, 0.45, 0.25), 2))
+		var v := VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_theme_constant_override("separation", 3)
+		pc.add_child(v)
+		v.add_child(p._text("%s%s: %s" % ["✔ " if gut else "", name_von(z[0]), stand_text(z)], 15))
+		v.add_child(p._balken(anteil(z), p.GRUEN if gut else p.GELB, 10.0))
+		v.add_child(p._text("geschafft" if gut else "Was hilft? Hier klicken", 12, Color(0.78, 0.86, 0.76)))
+		pc.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
+				map._ziel_hilfe(z[0]))
+		reihe.add_child(pc)
+
+# Hilft dieses Bauwerk bei einem Wert?
+func hilft(t: String, k: String) -> bool:
+	if k == "co2":
+		return map.NEW_BUILDINGS.has(t) and float(map.NEW_BUILDINGS[t][2]) > 0.0
+	return map.klima.BAUWERK[k].has(t)
+
+# Erfindungen, die bei einem Wert helfen und schon moeglich sind
+func erfindungen(k: String) -> Array:
+	var l: Array = ["co2waesche"] if k == "co2" else map.klima.ERFINDUNG[k].keys()
+	if k == "luft":
+		l = map.filt.FILTER.keys().filter(func(f): return f != "co2waesche") + l
+	return l.filter(map._prod_ok)

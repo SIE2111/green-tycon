@@ -20,6 +20,57 @@ var _stand := 0
 func _init(karte = null) -> void:
 	map = karte
 
+# ---- Verkaufsbuch: was Max verkauft hat und was es gebracht hat ----
+var verkauft: Dictionary = {}      # Ware -> {"n" Stueck, "geld" Einnahmen, "gewinn", "co2" gesparte Tonnen}
+var lagerkosten: Dictionary = {}   # Erfindung -> was die Stuecke im Lager und in Arbeit gekostet haben
+
+func buche(id: String, n: int, geld: float, gewinn: float, co2: float = 0.0) -> void:
+	if n == 0 and geld == 0.0:
+		return
+	var v: Dictionary = verkauft.get_or_add(id, {"n": 0, "geld": 0.0, "gewinn": 0.0, "co2": 0.0})
+	v["n"] += n
+	v["geld"] += geld
+	v["gewinn"] += gewinn
+	v["co2"] += co2
+
+func hergestellt(pid: String, kosten: float) -> void:
+	lagerkosten[pid] = float(lagerkosten.get(pid, 0.0)) + kosten
+
+func _vorrat(pid: String) -> int:
+	var n: int = int(map.prod.lager.get(pid, 0))
+	for a in map.prod.auftraege:
+		if a["pid"] == pid and a["art"] == "vorrat":
+			n += int(a["n"])
+	return n
+
+# n Stueck gehen aus dem Lager (vor dem Abziehen rufen): ihr Anteil an den Kosten
+func entnommen(pid: String, n: int) -> float:
+	var k: float = float(lagerkosten.get(pid, 0.0)) * n / maxf(1.0, _vorrat(pid))
+	lagerkosten[pid] = maxf(0.0, float(lagerkosten.get(pid, 0.0)) - k)
+	return k
+
+func _kosten_stueck(pid: String) -> float:
+	return float(map.filt.FILTER[pid]["material"]) if map.filt.FILTER.has(pid) else float(map.PRODUCTS[pid][1]) * 0.5
+
+# Alte Spielstaende haben noch kein Verkaufsbuch: schon eingebaute Filter und das Lager werden geschaetzt
+func laden(d: Dictionary) -> void:
+	verkauft = d.get("verkauft", {})
+	lagerkosten = d.get("lagerkosten", {})
+	if d.has("verkauft"):
+		return
+	for pid in map.filt.FILTER:
+		var n: int = map.filt.anzahl(pid)
+		if n > 0:
+			var preis: float = float(map.PRODUCTS[pid][1])
+			buche(pid, n, n * preis, n * (preis - _kosten_stueck(pid)))
+	for pid in map.lic_earned:
+		buche(pid, 0, float(map.lic_earned[pid]), float(map.lic_earned[pid]))
+	for pid in map.sold:
+		buche(pid, 0, float(map.sold[pid]), float(map.sold[pid]))
+	for pid in map.PRODUCTS:
+		if _vorrat(pid) > 0:
+			lagerkosten[pid] = _vorrat(pid) * _kosten_stueck(pid)
+
 # ---- Werte ----
 
 static func punkte(n: float) -> String:
@@ -182,13 +233,6 @@ func produkte() -> Array:
 		if n > 0:
 			l.append(_produkt(pid, n, "🏙️ in der Stadt aufgestellt, bringt Miete", -1.0))
 			l[-1]["geld"] = map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)
-	# 4. Schon verkauft
-	for pid in map.filt.FILTER:
-		if map.filt.anzahl(pid) > 0:
-			l.append(_produkt(pid, map.filt.anzahl(pid), "✔ verkauft und eingebaut: %s" % map.filt.orte(pid), -1.0))
-	for pid in prod.gefertigt:
-		if int(prod.lager.get(pid, 0)) <= 0 and not map.filt.FILTER.has(pid) and not prod.auftraege.any(func(a): return a["pid"] == pid):
-			l.append(_produkt(pid, 0, "✔ alles verkauft", -1.0))
 	return l
 
 func _produkt(pid: String, n: int, t: String, wert: float, anteil: float = -1.0) -> Dictionary:
@@ -221,7 +265,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
 	for h in map.handel.reisen:
 		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
@@ -267,8 +311,10 @@ func _fuellen() -> void:
 	liste.add_theme_constant_override("separation", 5)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
+	map.ziel.karte(liste)
 	_baustellen(liste)
 	_produkte(liste)
+	_verkauftes(liste)
 	_gebaeude(liste, daten)
 	_erfindungen(liste, erf)
 	_einkaeufe(liste)
@@ -375,6 +421,54 @@ func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 	else:
 		_geld_spalten(r, punkte(z["wert"]) + " €" if z["wert"] >= 0.0 else "", float(z.get("geld", 0.0)))
 	r.add_child(_links(z["text"], REST, GELB if String(z["text"]).begins_with("⚠️") else leise))
+
+# Was Max verkauft hat: Stueck, Einnahmen, Gewinn und was es der Umwelt bringt
+func _verkauftes(liste: VBoxContainer) -> void:
+	if verkauft.is_empty():
+		return
+	_titel(liste, "💰 Schon verkauft", "Einnahmen", "Gewinn", "Nutzen für die Umwelt")
+	var ids: Array = verkauft.keys()
+	ids.sort_custom(func(a, b): return float(verkauft[a]["gewinn"]) > float(verkauft[b]["gewinn"]))
+	var s := {"n": 0, "geld": 0.0, "gewinn": 0.0, "co2": 0.0}
+	var luft := 0.0
+	for id in ids:
+		var v: Dictionary = verkauft[id]
+		for k in s:
+			s[k] += v[k]
+		var lu: float = map.filt.luft_von(id)
+		luft += lu
+		var import: bool = String(id).begins_with("import|")
+		var ware: String = String(id).trim_prefix("import|")
+		var art: String = "import" if import else "export"
+		_verkauft_zeile(liste, map.handel.emoji_von(art, ware), map.handel.name_von(art, ware), v, _nutzen_text(v["co2"], lu, "" if import or map.filt.FILTER.has(ware) else map.klima.wirkung_text(ware, map.klima.ERFINDUNG)), Color(1, 1, 1, 0.07), "Rechte" if map.sold.has(id) else "Lizenz")
+	_verkauft_zeile(liste, "💚", "Zusammen", s, _nutzen_text(s["co2"], luft, ""), Color(0.55, 0.78, 0.45, 0.22))
+
+func _nutzen_text(co2: float, luft: float, mehr: String) -> String:
+	var t: Array = []
+	if absf(co2) >= 0.5:
+		t.append("🌍 CO2 %s%d t" % ["-" if co2 > 0.0 else "+", int(round(absf(co2)))])
+	if luft >= 0.05:
+		t.append("🌬️ Luft +%s %%" % String.num(luft, 1).replace(".", ","))
+		t.append("😷 Feinstaub -%d µg" % int(round(luft * 90.0 / map.klima.SMOG)))
+	if mehr != "":
+		t.append(mehr)
+	return "   ".join(t)
+
+func _verkauft_zeile(liste: VBoxContainer, emoji: String, name_: String, v: Dictionary, nutzen: String, farbe: Color = Color(1, 1, 1, 0.07), art_text: String = "") -> void:
+	var r := _zeile(liste, farbe)
+	var e := _text(emoji, 20)
+	e.custom_minimum_size.x = 34.0
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	r.add_child(e)
+	var n := _text(name_, 15)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.clip_text = true
+	r.add_child(n)
+	r.add_child(_fest("%s Stück" % punkte(v["n"]) if v["n"] > 0 else art_text, 90.0, 14))
+	r.add_child(_fest(punkte(v["geld"]) + " €", BREITEN["wert"], 14))
+	var g: float = v["gewinn"]
+	r.add_child(_fest(("+" if g >= 0.5 else "") + punkte(g) + " €", BREITEN["geld"], 14, GRUEN if g >= 0.0 else ROT))
+	r.add_child(_links(nutzen, REST, Color(0.78, 0.86, 0.76)))
 
 # Ueberschrift eines Abschnitts mit den Namen der Geld-Spalten
 func _titel(liste: VBoxContainer, titel: String, wert: String, geld: String, rest: String = "") -> void:

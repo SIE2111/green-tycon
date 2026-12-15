@@ -17,6 +17,7 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 - Prozentwerte der Stadt, Wirkung und Preise der Filter und Gebäude, Jahre mancher Erfindungen.
 - CO2 der Stadt in Tonnen ist eine Spielzahl, keine echte Bilanz.
 - Der CO2-Wäscher fängt die Hälfte des CO2 und kostet im Spiel keine Energie (in echt viel).
+- Feinstaub wird aus demselben Schmutz wie „Saubere Luft“ gerechnet: 10 + 90 × Smog, also etwa 100 µg im Jahr 1980 und 10 µg in der sauberen Stadt.
 - Fusion 2034 ist erfunden, der Text im Spiel sagt das.
 
 ## Quellen
@@ -35,7 +36,9 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 | Klimaneutral bis 2045 | https://www.bundesregierung.de/breg-de/aktuelles/klimaschutzgesetz-2021-1913672 |
 | EU: minus 55 % bis 2030 | https://www.bundesregierung.de/breg-de/mehr-klimaschutz-in-der-eu-1790042 |
 | Zementwerk Brevik (CO2-Fänger) | https://www.cleanthinking.de/brevik-ccs-zement-co2-abscheidung/ |
+| Feinstaub (PM10): EU-Grenzwert 40, ab 2030 20 µg je m³ im Jahresmittel, WHO 15 | https://www.umweltbundesamt.de/themen/luft/regelungen-strategien/luftreinhaltung-in-der-eu/ueberarbeitung-der-richtlinie-zur-luftqualitaet/beurteilung-der-vorgeschlagenen-neuen-grenzwerte |
+| Schwebstaub im Ruhrgebiet Mitte der 1980er über 100 µg je m³ (Auszug der Tabelle, Stationsauswahl nicht geprüft) | https://www.lanuk.nrw.de/fileadmin/lanuv/luft/immissionen/ber_trend/jk2004.pdf |
 | Filterarten | https://chemanager-online.com/news/heissgasentstaubung-und-nox-reduzierung-der-zementindustrie |
 
-Allgemeinwissen, bei Gelegenheit noch mit einer Quelle belegen: Entdeckung des Ozonlochs 1985, EU-Emissionshandel 2005,
+Allgemeinwissen, bei Gelegenheit noch mit einer Quelle belegen: Beginn des PM10-Grenzwerts 2005, Entdeckung des Ozonlochs 1985, EU-Emissionshandel 2005,
 Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleiche zu Windrad, LED und Wärmepumpe.

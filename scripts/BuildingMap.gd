@@ -23,6 +23,7 @@ const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
 var projekte = preload("res://scripts/Projekte.gd").new(self)   # Uebersicht aller Projekte
 var klima = KlimaScript.new(self)      # Luft, Wasser, Strom, Recycling, Klimageschichte, Technik-Linien
+var ziel = preload("res://scripts/Dekadenziel.gd").new(self)   # Umweltziel je Jahrzehnt, Verlaengerung
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const BETRIEBE := ["lagerhalle", "montagewerk", "handelsfirma"]   # eigene Betriebe, keine Umwelt-Anlagen
 const MAX_LEVEL := 4
@@ -1168,7 +1169,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1218,6 +1219,7 @@ func _load_game() -> bool:
 	mat.laden(d.get("material", {}))
 	filt.laden(d.get("filter", {}))
 	klima.quiz = d.get("quiz", {})
+	ziel.laden(d.get("ziel", {}))
 	mitarbeiter = int(d.get("mitarbeiter", 0))
 	_bewerber = String(d.get("bewerber", ""))
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
@@ -1231,6 +1233,7 @@ func _load_game() -> bool:
 	deal_year = d.get("deal_year", {})
 	lic_earned = d.get("lic_earned", {})
 	_lic_blocked = d.get("lic_blocked", {})
+	projekte.laden(d)
 	var od: Dictionary = d["objs"]
 	for o in objs:
 		if od.has(o["id"]):
@@ -1917,6 +1920,8 @@ func _process(delta: float) -> void:
 	_ui_acc += delta
 	if _ui_acc >= 0.25:
 		_ui_acc = 0.0
+		if ziel.aktiv and not _ended and ziel.alle():   # letztes Ziel geschafft: sofort ins neue Jahrzehnt
+			_next_year(true)
 		_update_tasks_panel()
 		_update_info_bar()
 		_ki_bauhinweise(0.25)
@@ -1925,12 +1930,9 @@ func _process(delta: float) -> void:
 		projekte.auffrischen()
 		_welt.verkehr.setze(population, _year())
 
-# Plan: CO2 sinkt linear von 500 t (1980) auf 0 t (2040). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
+# Plan: CO2 folgt den Zielen der Jahrzehnte (Dekadenziel.gd). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:
-	if _year() <= 1990:
-		return 500.0 + 5.0 * maxi(0, _year() - 1980)   # die Industrie waechst noch
-	var t: float = clampf(float(_year() - 1990) / float(END_YEAR - 1990), 0.0, 1.0)
-	return 550.0 * (1.0 - t)
+	return ziel.co2_soll(_year())
 
 func _plan_status() -> int:
 	var diff: float = float(dash.current_co2) - _plan_target()
@@ -1984,7 +1986,7 @@ func _draw_clock() -> void:
 	var py: float = CLOCK_D + 2.0
 	_clock.draw_rect(Rect2(0, py, CLOCK_D, 26), Color(0.08, 0.07, 0.06, 0.88), true)
 	_clock.draw_circle(Vector2(14, py + 13), 8.0, scol[stt])
-	var lbl: String = stxt[stt]
+	var lbl: String = "⏳ Verlängerung" if ziel.aktiv else stxt[stt]
 	_clock.draw_string(font, Vector2(28, py + 18), lbl, HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
 
 func _set_zoom(z: float) -> void:
@@ -2182,7 +2184,7 @@ func _ki_kontext() -> Dictionary:
 		"kapital": int(dash.player_capital) if dash != null else 0, "einwohner": int(population),
 		"labor_stufe": lab_level, "werkzeug": tools, "skills": skills, "erfindungen_fertig": researched,
 		"freie_stunden": int(_free_hours()),
-		"luft_prozent": int(klima.wert("luft")), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
+		"umweltziel": ziel.ki_antwort(), "feinstaub": int(klima.feinstaub()), "luft_prozent": int(klima.wert("luft")), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
 		"auftrag": {"nr": _quest_i + 1, "von": QUESTS.size(), "text": String(q["text"])},
 		"auftrag_fehlt": fehlt, "ort": "stadt",
 	}
@@ -3471,6 +3473,7 @@ func _sell() -> Array:
 		var sold: float = minf(have, demand)
 		var d: Array = PRODUCTS[pid]
 		revenue += sold * float(d[1])
+		projekte.buche(pid, int(sold), sold * float(d[1]), sold * float(d[1]))
 		stock[pid] = have - sold
 		parts.append("%s %d" % [d[0], int(sold)])
 	return [revenue, ", ".join(parts)]
@@ -3486,6 +3489,8 @@ const CO2_JE_NEUEM := 0.03        # t CO2 je neuem Einwohner (heizen, fahren), w
 
 # Ab 1990 werden Autos und Heizungen immer sauberer, ab 2035 bringen neue Leute kein CO2 mehr mit
 func _co2_neue_leute() -> float:
+	if ziel.aktiv:   # in der Verlaengerung soll niemand festhaengen
+		return 0.0
 	return _zuzug * CO2_JE_NEUEM * clampf((2035.0 - _year()) / 45.0, 0.0, 1.0)
 
 var _zuzug: int = 0               # im letzten Jahr zugezogen
@@ -3598,6 +3603,7 @@ func _sale_offer(pid: String, price: float) -> Array:
 func _sale_done(pid: String, price: float) -> String:
 	sold[pid] = price
 	deal_year[pid] = _year()
+	projekte.buche(pid, 0, price, price)
 	licenses.erase(pid)
 	if dash != null:
 		dash.player_capital += price
@@ -3684,7 +3690,7 @@ func _free_hours() -> float:
 const CO2_WACHSTUM_BIS := 1995
 
 func _co2_wachstum() -> void:
-	if dash == null or _year() > CO2_WACHSTUM_BIS:
+	if dash == null or _year() > CO2_WACHSTUM_BIS or ziel.aktiv:   # in der Verlaengerung soll niemand festhaengen
 		return
 	var industrie := 0.0
 	for o in objs:
@@ -3887,34 +3893,50 @@ func _update_tasks_panel() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 34.0 + SKIP_H + 8.0)
 
-func _next_year() -> void:
+# sprung = die Verlaengerung endet mitten im Jahr: Es gibt nur den Anteil der Jahres-Einnahmen
+func _next_year(sprung: bool = false) -> void:
 	if _ended or dash == null:
 		return
-	var done_txt: String = _advance_days(maxf(0.0, DAYS_PER_YEAR - _days_done))
+	var anteil: float = clampf(_days_done / DAYS_PER_YEAR, 0.0, 1.0) if sprung else 1.0
+	var done_txt: String = "" if sprung else _advance_days(maxf(0.0, DAYS_PER_YEAR - _days_done))
 	_days_done = 0.0
-	TimelineManager.advance_time(1)
+	var alt: int = ziel.dek()
+	var bleibt: bool = ziel.jahresende()   # Ziele nicht geschafft: Verlaengerung, der Kalender steht
+	if not bleibt:
+		TimelineManager.advance_time(1)
 	if _ki != null:
 		var kg: Array = klima.ereignis(_year())
-		if kg.is_empty():
-			_ki.sage("jahr_neu", {"jahr": _year()})
+		var zt: String = ziel.ki_text(_year())
+		if bleibt:
+			_ki.zeige(ziel.ki_verlaengerung())
+		elif not kg.is_empty():
+			_ki.zeige("%s %d: %s\n%s%s" % [kg[0], _year(), kg[1], kg[2], "\n\n" + zt if zt != "" else ""], KIHelferScript.ROBOTER_NEU, klima.quiz_frage(_year()))
+		elif zt != "":
+			_ki.zeige(zt)
 		else:
-			_ki.zeige("%s %d: %s\n%s" % [kg[0], _year(), kg[1], kg[2]], KIHelferScript.ROBOTER_NEU, klima.quiz_frage(_year()))
+			_ki.sage("jahr_neu", {"jahr": _year()})
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
-	var pop_change: int = _update_population()
-	var natur_t: float = _natur_co2()
-	_cut_co2(natur_t)
-	_cut_co2(-_co2_neue_leute())   # mehr Leute, mehr CO2
+	var natur_t: float = 0.0
+	var sale: Array = [0.0, ""]
+	if not sprung:
+		_update_population()
+		natur_t = _natur_co2()
+		_cut_co2(natur_t)
+		_cut_co2(-_co2_neue_leute())   # mehr Leute, mehr CO2
+		_produce()
+		sale = _sell()
 	var built_txt: String = _advance_construction()
-	_produce()
-	var sale: Array = _sell()
 	var lic: Array = _license_income()
 	for lpid in licenses.keys():
-		lic_earned[lpid] = float(lic_earned.get(lpid, 0.0)) + _lic_einnahme(lpid)
-	var income: float = _year_income() + float(sale[0]) + float(lic[0])
+		lic_earned[lpid] = float(lic_earned.get(lpid, 0.0)) + _lic_einnahme(lpid) * anteil
+		projekte.buche(lpid, 0, _lic_einnahme(lpid) * anteil, _lic_einnahme(lpid) * anteil)
+	for wpid in werkstatt.keys():
+		projekte.buche(wpid, 0, _wk_einnahme(wpid) * anteil, _wk_einnahme(wpid) * anteil)
+	var income: float = (_year_income() + float(lic[0])) * anteil + float(sale[0])
 	dash.player_capital += income
 	dash.update_dashboard_ui()
-	var msg := "Jahr %d: Einnahmen +%s EUR" % [TimelineManager.current_year, str(int(income))]
+	var msg := "%s %d: Einnahmen +%s EUR" % ["⏳ Verlängerung" if bleibt else "Jahr", TimelineManager.current_year, str(int(income))]
 	for epid in researched:
 		if epid != "stahl" and epid in SMALL_ORDER and _res_year(epid) + _life(epid) == _year():
 			msg += "\n⏳ %s verkaufen sich nicht mehr: Die Zeit dafür ist vorbei. Erfinde etwas Neues!" % PRODUCTS[epid][0]
@@ -3922,8 +3944,9 @@ func _next_year() -> void:
 		msg += "\nVerkauft: " + String(sale[1]) + " (+" + str(int(sale[0])) + " EUR)"
 	if String(lic[1]) != "":
 		msg += "\nLizenz-Einnahmen: " + String(lic[1])
-	msg += "\n🌳 Natur und Container haben %s t CO2 gespart." % str(snappedf(natur_t, 0.1))
-	if _co2_neue_leute() >= 0.05:
+	if not sprung:
+		msg += "\n🌳 Natur und Container haben %s t CO2 gespart." % str(snappedf(natur_t, 0.1))
+	if not sprung and _co2_neue_leute() >= 0.05:
 		msg += "\n🚗 Neue Einwohner heizen und fahren: +%s t CO2." % str(snappedf(_co2_neue_leute(), 0.1))
 	msg += "\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)" % [int(population), _zuzug, _wegzug, int(_zufrieden())]
 	if population >= ZIEL_EINWOHNER and not _awards.has("einwohner"):
@@ -3941,7 +3964,7 @@ func _next_year() -> void:
 		msg += "\n" + qmsg
 	if TimelineManager.current_year >= END_YEAR:
 		_ended = true
-		if dash.current_co2 <= ZIEL_REST:
+		if dash.current_co2 <= ZIEL_REST or not bleibt:
 			msg = "2040! CO2 = 0. Smogville ist die Greenest City of the Century!"
 		else:
 			msg = "2040! Noch %s t CO2 übrig. Das Ziel wurde nicht ganz erreicht." % str(int(dash.current_co2))
@@ -3949,6 +3972,9 @@ func _next_year() -> void:
 	_show_toast(msg)
 	if _popup.visible:
 		_show_popup("")
+	if ziel.dek() != alt or _ended:
+		_toast.visible = _ended   # das Zeugnis zeigt alles Wichtige
+		ziel.neues_jahrzehnt(alt)
 
 # Auszeichnungen aus dem Handbuch (einmalige Geld-Boni)
 func _check_awards() -> String:
@@ -4120,7 +4146,7 @@ func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
 # Obere Zeile der Leiste: nur Kennzahlen, keine Knoepfe. [Schluessel, Ueberschrift, Antippen zeigt]
 const KENNZAHLEN := [
 	["geld", "Geld", "inventar"], ["monat", "im Monat", "inventar"], ["co2", "CO2", "co2"], ["jahr", "Jahr", ""],
-	["luft", "Luft", "co2"], ["wasser", "Wasser", "co2"], ["strom", "Sauberer Strom", "co2"], ["recycling", "Recycling", "co2"],
+	["staub", "Feinstaub", "co2"], ["luft", "Luft", "co2"], ["wasser", "Wasser", "co2"], ["strom", "Sauberer Strom", "co2"], ["recycling", "Recycling", "co2"],
 	["einwohner", "Einwohner", "leute"], ["ohne", "ohne Arbeit", "leute"], ["zufrieden", "zufrieden", "leute"],
 ]
 var _kennzahl: Dictionary = {}   # Schluessel -> Label mit dem Wert
@@ -4304,7 +4330,7 @@ func _set_cat(cid: String) -> void:
 		_close_sel()
 		# Ist auf der Karte ein eigenes leeres Grundstueck markiert, wird darauf gebaut
 		_bau_wunsch = String(_current["id"]) if _popup.visible and not _current.is_empty() and _eigen_leer(_current) else ""
-		if _bau_filter == "kauf":
+		if _bau_filter == "kauf" or _bau_filter.begins_with("z_"):
 			_bau_filter = "alle"
 		if not war_offen:
 			_katalog_auf(cid)
@@ -4384,6 +4410,7 @@ func _update_info_bar() -> void:
 	_setze_kennzahl("monat", "%s%s €" % ["+" if einn >= 0.0 else "", projekte.punkte(einn)], gut if einn >= 0.0 else schlecht)
 	_setze_kennzahl("co2", "%d t" % int(dash.current_co2), gut if dash.current_co2 <= _plan_target() else schlecht)
 	_setze_kennzahl("jahr", str(_year()), gold)
+	_setze_kennzahl("staub", "%d µg" % int(klima.feinstaub()), gut if klima.feinstaub() <= klima.staub_grenze(_year()) else schlecht)
 	var l: Dictionary = _leute()
 	_setze_kennzahl("einwohner", projekte.punkte(population))
 	for k in klima.WERTE:
@@ -4416,7 +4443,7 @@ func _detail_cards(kind: String) -> void:
 				_hand_cards.add_child(_card(wt["emoji"], wt["name"], "%d %%" % int(klima.wert(k)), wt["text"], true, Callable(), "fertig" if klima.wert(k) >= 50.0 else ""))
 			_neue_zeile()
 			var welt: Array = klima.welt_text(_year())
-			for wk in [_card("🌡️", "CO2 der Stadt", "%d t, Ziel 2040: 0 t" % int(dash.current_co2), "CO2 ist kein Schmutz: Man sieht und riecht es nicht. Aber es heizt die Erde auf.", true, Callable()), _card("🌍", "CO2 in der Luft der Welt", welt[0], welt[1], true, Callable())]:
+			for wk in [_card("😷", "Feinstaub in der Stadt", "%d µg je m³, Grenzwert %d" % [int(klima.feinstaub()), int(klima.staub_grenze(_year()))], klima.STAUB_TEXT, true, Callable()), _card("🌡️", "CO2 der Stadt", "%d t, Ziel 2040: 0 t" % int(dash.current_co2), "CO2 ist kein Schmutz: Man sieht und riecht es nicht. Aber es heizt die Erde auf.", true, Callable()), _card("🌍", "CO2 in der Luft der Welt", welt[0], welt[1], true, Callable())]:
 				wk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				_hand_cards.add_child(wk)
 			_klima_zeile("🏭 Wer macht in Smogville das meiste CO2?", "")
@@ -4840,6 +4867,12 @@ func _rebuild_hand(force: bool = false) -> void:
 			for a in aw:
 				var got: bool = _awards.has(a[0])
 				_hand_cards.add_child(_card(a[1], String(a[2]), "✔ erhalten" if got else String(a[3]), String(a[4]), not got, Callable()))
+			_neue_zeile()
+			for sd in ziel.ZIELE:
+				if sd == 2010:
+					_neue_zeile()
+				var sn: String = ziel.stern_text(sd)
+				_hand_cards.add_child(_card("🎯", "Ziel der %der" % sd, sn if sn != "" else ("läuft gerade" if sd == ziel.dek() else ("ohne Wertung" if sd < ziel.dek() else "kommt noch")), String(ziel.ZIELE[sd][0]) + ". 3 Sterne ohne Verlängerung, 💡 für alle Quizfragen.", sn == "", Callable()))
 			_hand_cards.add_child(_card("🌍", "Grünste Stadt", "2040", "CO2 auf 0 bis zum Jahr 2040.", true, Callable()))
 	call_deferred("_place_hand")
 	call_deferred("_place_popup")
@@ -5089,7 +5122,7 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 		kopf.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
 		liste.add_child(kopf)
 		if dek > _decade(_year()):
-			kopf.text = "🔒 %s   (ab %d)" % [kopf.text, dek]
+			kopf.text = "🔒 %s   (%s)" % [kopf.text, _ab_text(dek)]
 			continue
 		var grid := GridContainer.new()
 		grid.columns = int(liste.get_meta("spalten"))
@@ -5321,7 +5354,7 @@ func _katalog_auf(art: String) -> void:
 	_area.add_child(root)
 	_katalog = root
 	_rebuild_hand(true)   # markiert den Reiter und fuellt das Fenster
-	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030), root)
+	_shop_zeige.call_deferred(6 if art == "bauen" and _bau_filter.begins_with("z_") else clampi(_decade(_year()), 1980, 2030), root)
 
 # Inhalt neu aufbauen (auch waehrend das Fenster offen ist, z. B. wenn sich das Geld aendert)
 var _katalog_sig: int = 0
@@ -5364,16 +5397,31 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		l.append(_katalog_gruppe.bind(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller]))
 		l.append(_katalog_gruppe.bind(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
 		l.append(_katalog_gruppe.bind(liste, 2, "Dein Betrieb: bestelle in den Werken, was du erfunden hast", [_bau_katalog_betrieb, _bau_katalog_halle]))
+	var hilfe: String = _bau_filter.trim_prefix("z_") if not erf and _bau_filter.begins_with("z_") else ""
+	if hilfe != "":
+		l.append(_katalog_kopf.bind(liste, 6, "🎯 Das hilft bei: %s" % ziel.name_von(hilfe)))
+		if hilfe == "co2":
+			l.append(_katalog_gruppe.bind(liste, 4, "Alte Werke kaufen und sauber umbauen: Das spart am meisten", [_werke_karten]))
+		var helfer: Array = ziel.erfindungen(hilfe)
+		if not helfer.is_empty():
+			l.append(_katalog_kopf.bind(liste, 7, "💡 Erfindungen"))
+			var eg := GridContainer.new()
+			eg.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
+			eg.add_theme_constant_override("h_separation", 8)
+			eg.add_theme_constant_override("v_separation", 8)
+			l.append(func(): liste.add_child(eg))
+			for pid in helfer:
+				l.append(func(): eg.add_child(_erf_karte(pid)))
 	var daten: Dictionary = KatalogScript.NUTZEN if erf else BauKatalogScript.NUTZEN
 	var jahre: Dictionary = PRODUCT_YEAR if erf else BUILD_YEAR
 	var titel: Dictionary = KatalogScript.DEKADEN if erf else BauKatalogScript.DEKADEN
 	for dek in titel:
-		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or BauKatalogScript.art(p) == _bau_filter))
+		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or (ziel.hilft(p, hilfe) if hilfe != "" else BauKatalogScript.art(p) == _bau_filter)))
 		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
 		if ids.is_empty():
 			continue
 		if dek > _decade(_year()):   # kommt erst noch: nur die Ueberschrift
-			l.append(_katalog_kopf.bind(liste, dek, "🔒 %der: %s   (ab %d)" % [dek, titel[dek], dek]))
+			l.append(_katalog_kopf.bind(liste, dek, "🔒 %der: %s   (%s)" % [dek, titel[dek], _ab_text(dek)]))
 			continue
 		var fertig: int = ids.filter(func(p): return (p in researched) if erf else not _bau_objekt(p).is_empty()).size()
 		l.append(_katalog_kopf.bind(liste, dek, "%der: %s   (%d von %d %s)" % [dek, titel[dek], fertig, ids.size(), "erfunden" if erf else "gebaut"]))
@@ -5385,6 +5433,26 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		for id in ids:
 			l.append(func(): grid.add_child(_erf_karte(id) if erf else _bau_karte(id)))
 	return l
+
+# Das naechste Jahrzehnt kommt erst, wenn das Umweltziel geschafft ist
+func _ab_text(d: int) -> String:
+	return "erst das Ziel der %der schaffen" % ziel.dek() if d == ziel.dek() + 10 and not ziel.alle() else "ab %d" % d
+
+# Die vier groessten CO2-Quellen, die Max kaufen oder umbauen kann
+func _werke_karten() -> void:
+	var l: Array = objs.filter(func(o): return float(o.get("emission", 0.0)) > 0.0 and (o["owner"] == "player" or o["forsale"]))
+	l.sort_custom(func(a, b): return float(a["emission"]) > float(b["emission"]))
+	for o in l.slice(0, 4):
+		var mein: bool = o["owner"] == "player"
+		_hand_cards.add_child(_card("🏭", String(o["name"]), "👁 Ansehen", "CO2 %d t. %s" % [int(o["emission"]), "Gehört dir, du kannst es umbauen." if mein else "Kaufen: %s €, danach umbauen." % projekte.punkte(float(o["price"]))], true, _ansehen.bind(String(o["id"]))))
+
+# Klick auf einen Balken in der Uebersicht: alles, was bei diesem Wert hilft
+func _ziel_hilfe(k: String) -> void:
+	_close_sel()
+	_bau_wunsch = ""
+	_bau_filter = "z_" + k
+	_cat = "bauen"
+	_katalog_auf("bauen")
 
 func _zusammen_merk_leeren() -> void:
 	_zusammen_merk.clear()
