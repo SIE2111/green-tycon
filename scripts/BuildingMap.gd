@@ -11,6 +11,7 @@ const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const ProduktionScript = preload("res://scripts/Produktion.gd")
 var prod = ProduktionScript.new(self)   # Fertigung in den Werken und Lager
 const FilterScript = preload("res://scripts/Filter.gd")
+const BauKatalogScript := preload("res://scripts/BauKatalog.gd")
 const KatalogScript := preload("res://scripts/ErfindungsKatalog.gd")
 const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
@@ -33,6 +34,8 @@ const SIEDLUNG_ANTEIL := 1.2
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
 const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
 const ARBEIT_TYP := {"recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "lagerhalle": 6, "montagewerk": 20}
+# Neue Wohnhaeuser: so viele Leute ziehen ein, sobald das Haus fertig ist
+const WOHNPLAETZE := {"reihenhaus": 60, "solarhaus": 40, "holzsiedlung": 110, "sonnenhaus": 150, "solarsiedlung": 130, "plusenergiehaus": 60, "holzhochhaus": 180, "klimahaus": 200, "modulhaus": 170, "druckhaus": 90, "waldturm": 320, "klimaviertel": 500}
 const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Rentner, Studenten ausgenommen)
 
 func _arbeitsplaetze(o: Dictionary) -> int:
@@ -42,6 +45,8 @@ func _arbeitsplaetze(o: Dictionary) -> int:
 	if ARBEIT_ID.has(oid):
 		return int(ARBEIT_ID[oid])
 	var t: String = String(o["type"])
+	if WOHNPLAETZE.has(t):
+		return 3   # Hausmeister und Gaertnerei
 	if ARBEIT_TYP.has(t):
 		return int(ARBEIT_TYP[t])
 	if NEW_BUILDINGS.has(t):
@@ -194,7 +199,7 @@ const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich g
 const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
-const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0}
+const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 600.0, "fahrradfabrik": 1000.0, "solarhaus": 650.0, "holzsiedlung": 1000.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1300.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1500.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 1300.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 1900.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2300.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2200.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 2000.0, "waldturm": 3300.0, "co2fabrik": 3400.0, "marktgarten": 4600.0, "hoehenwind": 3600.0, "klimaviertel": 5200.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
 
@@ -282,11 +287,55 @@ const TYPE_NAMES := {
 	"smartcity": "Smart-City-Zentrale",
 	"raumsolar": "Weltraum-Solar-Empfang",
 	"energieinsel": "Bürger-Energie-Insel",
+	"bioladen": "Bioladen",
+	"markthalle": "Bauernmarkt-Halle",
+	"reihenhaus": "Energiespar-Reihenhäuser",
+	"fahrradfabrik": "Fahrradfabrik",
+	"solarhaus": "Erste Solarhäuser",
+	"holzsiedlung": "Holzhaus-Siedlung",
+	"naturkaufhaus": "Natur-Kaufhaus",
+	"sonnenhaus": "Sonnen-Wohnhaus",
+	"solarfabrik": "Solarmodul-Fabrik",
+	"windpark": "Windpark",
+	"gewerbepark": "Grüner Gewerbepark",
+	"windradfabrik": "Windrad-Fabrik",
+	"solarsiedlung": "Solarsiedlung",
+	"gruencenter": "Grünes Einkaufszentrum",
+	"reparaturhaus": "Reparatur- und Second-Hand-Haus",
+	"solarturm": "Solarturm-Kraftwerk",
+	"kunststoffwerk": "Kunststoff-Recycling-Fabrik",
+	"plusenergiehaus": "Plusenergie-Häuser",
+	"unverpackt": "Unverpackt-Laden",
+	"eautowerk": "E-Auto-Werk",
+	"holzhochhaus": "Holz-Hochhaus",
+	"klimapark": "Klima-Gewerbepark",
+	"dachparkcenter": "Shopping-Center mit Dachpark",
+	"batteriefabrik": "Batteriefabrik",
+	"klimahaus": "Mehrgenerationen-Klimahaus",
+	"riesenwindrad": "Riesen-Windrad",
+	"wpfabrik": "Wärmepumpen-Fabrik",
+	"modulhaus": "Holz-Modulhäuser",
+	"nullmuell": "Null-Müll-Kaufhaus",
+	"gruenlogistik": "Grünes Logistikzentrum",
+	"hybridkraftwerk": "Wind-Sonne-Speicher-Kraftwerk",
+	"druckhaus": "Häuser aus dem 3D-Drucker",
+	"waldturm": "Vertikaler Wald",
+	"co2fabrik": "CO2-Baustoff-Fabrik",
+	"marktgarten": "Shopping-Garten",
+	"hoehenwind": "Höhenwind-Kraftwerk",
+	"klimaviertel": "Klimaneutrales Stadtviertel",
+	"gaertnerei": "Gärtnerei",
+	"biohof": "Bio-Bauernhof",
+	"trinkwasser": "Trinkwasserwerk",
+	"obsthof": "Obsthof mit Imkerei",
+	"forschungszentrum": "Forschungszentrum",
+	"gewaechshaus": "Solar-Gewächshäuser",
+	"aquaponik": "Fisch-und-Gemüse-Farm",
 }
 
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
-const BUILD_YEAR := {"recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1985, "staubfilter": 1986, "klaeranlage": 1986, "fernwaerme": 1987, "parkride": 1987, "radweg": 1988, "solarthermie": 1988, "kleinwasser": 1989, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1990, "lagerhalle": 1980, "montagewerk": 1980, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 1998, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039}
-const BUILD_EMOJI := {"recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️"}
+const BUILD_YEAR := {"recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1985, "staubfilter": 1986, "klaeranlage": 1986, "fernwaerme": 1987, "parkride": 1987, "radweg": 1988, "solarthermie": 1988, "kleinwasser": 1989, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1990, "lagerhalle": 1980, "montagewerk": 1980, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 1998, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1983, "reihenhaus": 1984, "fahrradfabrik": 1985, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 1996, "windpark": 1997, "gewerbepark": 1998, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1982, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 1999, "gewaechshaus": 2002, "aquaponik": 2018}
+const BUILD_EMOJI := {"recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟"}
 const PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1980, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
@@ -365,6 +414,50 @@ const NEW_BUILDINGS := {
 	"smartcity": ["Smart-City-Zentrale", 30500, 100.0],
 	"raumsolar": ["Weltraum-Solar-Empfang", 76500, 200.0],
 	"energieinsel": ["Bürger-Energie-Insel", 34000, 100.0],
+	"bioladen": ["Bioladen", 7000.0, 5.0],
+	"markthalle": ["Bauernmarkt-Halle", 14000.0, 8.0],
+	"reihenhaus": ["Energiespar-Reihenhäuser", 12000.0, 8.0],
+	"fahrradfabrik": ["Fahrradfabrik", 18000.0, 12.0],
+	"solarhaus": ["Erste Solarhäuser", 14000.0, 10.0],
+	"holzsiedlung": ["Holzhaus-Siedlung", 20000.0, 18.0],
+	"naturkaufhaus": ["Natur-Kaufhaus", 22000.0, 12.0],
+	"sonnenhaus": ["Sonnen-Wohnhaus", 24000.0, 20.0],
+	"solarfabrik": ["Solarmodul-Fabrik", 34000.0, 30.0],
+	"windpark": ["Windpark", 32000.0, 50.0],
+	"gewerbepark": ["Grüner Gewerbepark", 36000.0, 22.0],
+	"windradfabrik": ["Windrad-Fabrik", 38000.0, 35.0],
+	"solarsiedlung": ["Solarsiedlung", 28000.0, 30.0],
+	"gruencenter": ["Grünes Einkaufszentrum", 42000.0, 25.0],
+	"reparaturhaus": ["Reparatur- und Second-Hand-Haus", 11000.0, 14.0],
+	"solarturm": ["Solarturm-Kraftwerk", 44000.0, 60.0],
+	"kunststoffwerk": ["Kunststoff-Recycling-Fabrik", 30000.0, 38.0],
+	"plusenergiehaus": ["Plusenergie-Häuser", 22000.0, 28.0],
+	"unverpackt": ["Unverpackt-Laden", 13000.0, 16.0],
+	"eautowerk": ["E-Auto-Werk", 56000.0, 55.0],
+	"holzhochhaus": ["Holz-Hochhaus", 32000.0, 35.0],
+	"klimapark": ["Klima-Gewerbepark", 50000.0, 45.0],
+	"dachparkcenter": ["Shopping-Center mit Dachpark", 54000.0, 40.0],
+	"batteriefabrik": ["Batteriefabrik", 60000.0, 60.0],
+	"klimahaus": ["Mehrgenerationen-Klimahaus", 42000.0, 45.0],
+	"riesenwindrad": ["Riesen-Windrad", 46000.0, 85.0],
+	"wpfabrik": ["Wärmepumpen-Fabrik", 44000.0, 60.0],
+	"modulhaus": ["Holz-Modulhäuser", 40000.0, 50.0],
+	"nullmuell": ["Null-Müll-Kaufhaus", 48000.0, 55.0],
+	"gruenlogistik": ["Grünes Logistikzentrum", 58000.0, 70.0],
+	"hybridkraftwerk": ["Wind-Sonne-Speicher-Kraftwerk", 66000.0, 120.0],
+	"druckhaus": ["Häuser aus dem 3D-Drucker", 36000.0, 45.0],
+	"waldturm": ["Vertikaler Wald", 62000.0, 90.0],
+	"co2fabrik": ["CO2-Baustoff-Fabrik", 64000.0, 120.0],
+	"marktgarten": ["Shopping-Garten", 68000.0, 85.0],
+	"hoehenwind": ["Höhenwind-Kraftwerk", 70000.0, 150.0],
+	"klimaviertel": ["Klimaneutrales Stadtviertel", 85000.0, 160.0],
+	"gaertnerei": ["Gärtnerei", 6500.0, 6.0],
+	"biohof": ["Bio-Bauernhof", 13000.0, 12.0],
+	"trinkwasser": ["Trinkwasserwerk", 19000.0, 10.0],
+	"obsthof": ["Obsthof mit Imkerei", 15000.0, 16.0],
+	"forschungszentrum": ["Forschungszentrum", 40000.0, 15.0],
+	"gewaechshaus": ["Solar-Gewächshäuser", 30000.0, 28.0],
+	"aquaponik": ["Fisch-und-Gemüse-Farm", 34000.0, 38.0],
 }
 
 # --- Labor, Skills, Werkzeug ---------------------------------------------
@@ -661,7 +754,6 @@ func _fertig_karte(t: String, o: Dictionary) -> void:
 	_hand_cards.add_child(_card(BUILD_EMOJI[t], String(NEW_BUILDINGS[t][0]), "✔ steht" if steht else "⏳ im Bau", "Klick: auf der Karte ansehen.", true, func(): _ansehen(oid), "fertig"))
 
 func _bau_katalog_betrieb() -> void:
-	_hand_cards.add_child(_card("🏗️", "Betrieb", "", "Lass deine Erfindungen in den Werken bauen: Geh hinein und bestell Stückzahlen.", true, Callable(), "kopf"))
 	for t in BETRIEBE:
 		var tt: String = t
 		var d: Array = NEW_BUILDINGS[t]
@@ -985,7 +1077,7 @@ var _quest_label: Label
 var _arrow: Label
 var _arrow_off: float = 0.0
 var _hand: PanelContainer
-var _hand_cards: HBoxContainer   # aktuelle Zeile: eine Gruppe steht immer in einer Zeile
+var _hand_cards: Container   # aktuelle Zeile: eine Gruppe steht immer in einer Zeile
 var _hand_rows: VBoxContainer
 const GRUND_SICHTBAR := 12      # so viele Grundstuecke stehen im Kaufen-Reiter (guenstigste zuerst)
 const NEU_SICHTBAR := 3         # so viele offene Karten je Gruppe zu Beginn, der Rest kommt nach und nach
@@ -2668,6 +2760,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if _popup != null and _popup.visible and _popup.get_global_rect().has_point(get_viewport().get_mouse_position()):
 		return
+	for fenster in [_katalog, _shop_panel, _sel_win]:
+		if fenster != null and fenster.visible and fenster.get_global_rect().has_point(get_viewport().get_mouse_position()):
+			if event is InputEventMouseButton and not event.pressed:
+				_dragging = false
+			return
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
 			return
@@ -2895,10 +2992,14 @@ func _zeit_faktor(pid: String) -> float:
 		return 0.15
 	return ZEIT_FAKTOR
 
+const FORSCHUNGSZENTRUM_FAKTOR := 0.75
+
 func _inv_hours(pid: String) -> int:
 	var c: float = float(PRODUCTS[pid][2])
 	# Mit 24 Minuten pro Jahr sind die Zeiten auf ein Viertel gekuerzt (ZEIT_FAKTOR)
-	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) / 5.0)) * 5)
+	# Das Forschungszentrum hilft bei allen Erfindungen mit
+	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
+	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe / 5.0)) * 5)
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
@@ -3509,6 +3610,13 @@ func _toggle_timeline() -> void:
 	_tl_panel = p
 
 func _set_cat(cid: String) -> void:
+	if cid in ["bauen", "erfinden"]:   # grosses Fenster nach Jahrzehnten
+		var war_offen: bool = _katalog_art == cid
+		_close_sel()
+		if not war_offen:
+			_katalog_auf(cid)
+		return
+	_katalog_zu()
 	if _sel_open and _cat == cid:
 		_close_sel()
 		return
@@ -3522,6 +3630,7 @@ func _set_cat(cid: String) -> void:
 	_place_sel()
 
 func _close_sel() -> void:
+	_katalog_zu()
 	_sel_open = false
 	if _sel_win != null:
 		_sel_win.visible = false
@@ -3945,6 +4054,9 @@ func _money_ok(cost: float) -> bool:
 const BAU_GROESSE := {
 	"klaeranlage": 3, "parkride": 3, "muelltrennung": 3, "mhkw": 3, "altlasten": 3, "sbahn": 3, "auwald": 3, "gaskombi": 3, "offshore": 3, "passivhaus": 3, "solarthermiegross": 3, "niedrigschule": 3, "waermepumpe": 3, "repowering": 3, "wasserstoff": 3, "grosswp": 3, "batterierecycling": 3, "carport": 3, "kreislauf": 3, "moor": 3, "geothermie": 3, "entsalzung": 3, "oepnv": 3, "energieinsel": 3,
 	"forschungshalle": 4, "lagerhalle": 4, "montagewerk": 4, "solarthermie": 4, "wind": 4, "solar": 4, "pumpspeicher": 4, "stadtwald": 4, "agripv": 4, "h2stahl": 4, "fusion": 4, "raumsolar": 4,
+	"markthalle": 3, "fahrradfabrik": 3, "holzsiedlung": 3, "naturkaufhaus": 3, "sonnenhaus": 3, "solarsiedlung": 3, "kunststoffwerk": 3, "klimahaus": 3, "riesenwindrad": 3, "wpfabrik": 3, "modulhaus": 3, "nullmuell": 3, "waldturm": 3, "co2fabrik": 3, "hoehenwind": 3,
+	"solarfabrik": 4, "windpark": 4, "gewerbepark": 4, "windradfabrik": 4, "gruencenter": 4, "solarturm": 4, "eautowerk": 4, "klimapark": 4, "dachparkcenter": 4, "batteriefabrik": 4, "gruenlogistik": 4, "hybridkraftwerk": 4, "marktgarten": 4, "klimaviertel": 4,
+	"biohof": 3, "trinkwasser": 3, "obsthof": 3, "forschungszentrum": 4, "gewaechshaus": 4, "aquaponik": 3,
 }
 const BAU_STANDARD := 2
 
@@ -3993,8 +4105,10 @@ func _rebuild_hand(force: bool = false) -> void:
 	if not force and sig == _hand_sig:
 		return
 	_hand_sig = sig
+	if _katalog != null:
+		_katalog_fuellen()
 	for t in _hand_tabs.get_children():
-		t.button_pressed = _sel_open and t.has_meta("cat") and String(t.get_meta("cat")) == _cat
+		t.button_pressed = t.has_meta("cat") and ((_sel_open and String(t.get_meta("cat")) == _cat) or String(t.get_meta("cat")) == _katalog_art)
 	for c in _hand_rows.get_children():
 		_hand_rows.remove_child(c)
 		c.queue_free()
@@ -4006,107 +4120,6 @@ func _rebuild_hand(force: bool = false) -> void:
 		call_deferred("_place_popup")
 		return
 	match _cat:
-		"bauen":
-			var hat_platz: bool = not _owned_of_type("leer").is_empty()
-			_bau_katalog_stadt()
-			_neue_zeile()
-			if not hat_platz:
-				_hand_cards.add_child(_card("🌾", "Umwelt-Anlagen", "", "Die Anlagen unten kannst du nur auf einem freien Grundstück bauen. Kaufe zuerst eines (Karte „Kaufen“).", true, func(): _set_cat("kaufen"), "kopf"))
-			# Am Anfang nur die kleinen Projekte; jedes Jahr kommen 1-2 dazu, Gebautes bleibt stehen
-			var offen: Array = []
-			var fertig: Array = []
-			var naechste := ""   # ein Ausblick auf das, was als Naechstes kommt
-			for t0 in NEW_BUILDINGS.keys():
-				if t0 in BETRIEBE:
-					continue
-				if not _bau_objekt(t0).is_empty():
-					fertig.append(t0)
-				elif _build_ok(t0):
-					offen.append(t0)
-				elif naechste == "" or int(BUILD_YEAR[t0]) < int(BUILD_YEAR[naechste]):
-					naechste = t0
-			offen.sort_custom(func(a, b): return int(_bau_sperre(a) != "") * 10000 + int(BUILD_YEAR[a]) < int(_bau_sperre(b) != "") * 10000 + int(BUILD_YEAR[b]))
-			fertig.sort_custom(func(a, b): return int(BUILD_YEAR[a]) < int(BUILD_YEAR[b]))
-			_hand_cards.add_child(_card("🌿", "Umwelt-Anlagen", "Gebaut: %d" % fertig.size(), "Jedes Jahr kommen neue dazu.", true, Callable(), "kopf"))
-			for t in offen:
-				var d: Array = NEW_BUILDINGS[t]
-				var tt: String = t
-				var sperre: String = _bau_sperre(t)
-				if sperre != "":
-					_hand_cards.add_child(_card("🔒", String(d[0]), "gesperrt", sperre, false, Callable()))
-					continue
-				var ok: bool = _money_ok(_bau_preis(t)) and not _plot_fuer(t).is_empty()
-				var gn2: int = _bau_g(t)
-				_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(_bau_preis(t)), "Bauzeit %s, danach spart es %d t CO2. Braucht %s." % [_tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor()), int(d[2]), "den Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else ("eine eigene freie Fläche" + ((" %dx%d" % [gn2, gn2]) if gn2 > 1 else ""))], ok, func(): _card_build(tt)))
-			if naechste != "":
-				_hand_cards.add_child(_card("🔒", String(NEW_BUILDINGS[naechste][0]), "ab %d" % int(BUILD_YEAR[naechste]), "Die Technik gibt es noch nicht.", false, Callable()))
-			for t in fertig:
-				_fertig_karte(t, _bau_objekt(t))
-		"erfinden":
-			var any := false
-			var ids: Array = []
-			for sp in SMALL_ORDER:
-				if _prod_visible(sp) or (sp in researched and _decade(int(PRODUCT_YEAR[sp])) == _decade(_year())):
-					ids.append(sp)
-			for pid in PRODUCT_ORDER:
-				if pid != "stahl" and not (pid in researched) and _prod_visible(pid):
-					ids.append(pid)
-			ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
-			_hand_cards.add_child(_card("📖", "Alle Erfindungen", "1980 bis 2040", "Katalog nach Jahrzehnten: was wann möglich ist und was es der Umwelt bringt.", true, _toggle_erf_katalog))
-			_neue_zeile()
-			# Zeile Filter: an die Fabriken verkaufen
-			_hand_cards.add_child(_card("🧯", "Filter für Fabriken", "", "Erfinden, in der Lagerhalle bauen, an Gießerei, Zementwerk und Glashütte verkaufen.", true, Callable(), "kopf"))
-			for fid in filt.FILTER.keys():
-				var fd: Array = PRODUCTS[fid]
-				var ff: String = fid
-				if fid in researched:
-					_hand_cards.add_child(_card("🧯", String(fd[0]), "✔ eingebaut" if filt.eingebaut.has(fid) else "✔ erfunden", "Verkauf an die Fabrik: %d EUR." % int(fd[1]), false, Callable()))
-				elif fid in _pending:
-					_hand_cards.add_child(_card("⏳", String(fd[0]), "in Arbeit", "Läuft, siehe Tagesplan rechts oben.", false, Callable()))
-				else:
-					_hand_cards.add_child(_card("🧯", String(fd[0]), _mat_text(fid), "Dauer %d h. Verkauf %d EUR.\n%s" % [_inv_hours(fid), int(fd[1]), _req_chips(fid)], _missing(fid).is_empty(), func(): _card_invent(ff)))
-			_neue_zeile()
-			# Gruppe Tisch-Erfindungen (oben), Gruppe Uni (unten). Fertige bleiben sichtbar,
-			# von den offenen nur wenige, davon hoechstens eine gesperrte als Ausblick.
-			var gruppen: Array = [[], []]
-			var offen: Array = [0, 0]
-			var ausblick: Array = [false, false]
-			for gid in ids:
-				var gn: int = 0 if SMALL_ORDER.has(gid) else 1
-				if not (gid in researched or gid in _pending):
-					var zu: bool = not _prod_ok(gid)
-					if offen[gn] >= NEU_SICHTBAR or (zu and ausblick[gn]):
-						continue
-					offen[gn] += 1
-					ausblick[gn] = ausblick[gn] or zu
-				gruppen[gn].append(gid)
-			for pid in gruppen[0] + [""] + gruppen[1]:
-				if pid == "":
-					_neue_zeile()
-					continue
-				var pd: Array = PRODUCTS[pid]
-				var ppid: String = pid
-				if SMALL_ORDER.has(pid):
-					if pid in researched:
-						_hand_cards.add_child(_card("🔧", String(pd[0]), "✔ erfunden", "%s\nMax baut %d pro Jahr (Verkauf %d EUR).\n%s" % [("⏳ Noch %d Jahre am Markt." % _rest_jahre(pid)) if _aktiv(pid) else "⌛ Vorbei: verkauft sich nicht mehr.", int(SMALL_PER_YEAR), int(pd[1]), ("Lizenz: Fabrik zahlt %d %%." % int(float(licenses[pid]) * 100.0)) if licenses.has(pid) else "Tipp: Erfindung im Büro von Herrn Brachvogel (Alte Fabrik) anbieten."], false, Callable()))
-					elif pid in _pending:
-						_hand_cards.add_child(_card("⏳", String(pd[0]), "in Arbeit", "Läuft, siehe Tagesplan rechts oben.", false, Callable()))
-					elif not _prod_ok(pid):
-						_hand_cards.add_child(_card("🔒", String(pd[0]), "ab %d" % int(PRODUCT_YEAR[pid]), "Tisch-Erfindung. Die Technik gibt es noch nicht.", false, Callable()))
-					else:
-						var sok: bool = _money_ok(_inv_material(pid)) and _missing(pid).is_empty()
-						_hand_cards.add_child(_card("🔧", String(pd[0]), _mat_text(pid), "Tisch. Dauer %d h. Max baut %d/Jahr, Verkauf %d EUR.\n%s" % [_inv_hours(pid), int(SMALL_PER_YEAR), int(pd[1]), _req_chips(pid)], sok, func(): _card_invent(ppid)))
-				else:
-					any = true
-					if pid in _pending:
-						_hand_cards.add_child(_card("⏳", String(pd[0]), "in Arbeit", "Forschung läuft, siehe Tagesplan rechts oben.", false, Callable()))
-					elif not _prod_ok(pid):
-						_hand_cards.add_child(_card("🔒", String(pd[0]), "ab %d" % int(PRODUCT_YEAR[pid]), "Uni-Erfindung. Die Wissenschaft ist noch nicht so weit.", false, Callable()))
-					else:
-						var ok: bool = _money_ok(_inv_material(pid)) and _missing(pid).is_empty()
-						_hand_cards.add_child(_card("💡", String(pd[0]), _mat_text(pid), "Uni. Dauer %d h, Verkauf %d EUR.\n%s" % [_inv_hours(pid), int(pd[1]), _req_chips(pid)], ok, func(): _card_research(ppid)))
-			if not any:
-				_hand_cards.add_child(_card("🎓", "Alles erfunden", "", "Mehr Erfindungen folgen im nächsten Jahrzehnt.", true, Callable()))
 		"inventar":
 			var lic0: Array = _license_income()
 			var yi: float = _year_income()
@@ -4209,24 +4222,11 @@ func _rebuild_hand(force: bool = false) -> void:
 	call_deferred("_place_hand")
 	call_deferred("_place_popup")
 
-# Bauen-Reiter, Teil 1: alles, was es in der Stadt gibt, nach Kategorie getrennt
-func _bau_katalog_stadt() -> void:
-	# Nur, was es noch nicht gibt, und am Anfang nur wenig
-	_bau_katalog_aufsteller()
-	_neue_zeile()
-	_bau_katalog_halle()
-	_neue_zeile()
-	_bau_katalog_betrieb()
-	_neue_zeile()
-	# Strassen und Wege
-	_neue_zeile()
-	_hand_cards.add_child(_card("🛣️", "Straßen und Wege", "", "Klick auf eine Karte und male mit der Maus auf die Stadt.", true, Callable(), "kopf"))
+# Bauen-Fenster: Strassen, Wege, Baeume
+func _bau_katalog_stadtbild() -> void:
 	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
-	# Stadtbild
-	_neue_zeile()
-	_hand_cards.add_child(_card("⛲", "Stadtbild", "", "Bäume und Brunnen verschönern die Stadt. Klick auf eine Karte und setze sie mit der Maus.", true, Callable(), "kopf"))
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"]]
 	if _year() >= 1990:
 		bild += [["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
@@ -4236,7 +4236,6 @@ func _bau_katalog_stadt() -> void:
 
 # Bauen-Reiter: Aufsteller (Erfindungen aus der Werkstatt)
 func _bau_katalog_aufsteller() -> void:
-	_hand_cards.add_child(_card("🧰", "Aufstellen", "", "Überall in der Stadt, nur nicht auf Grundstücken. Container sparen CO2, deine eigenen Erfindungen bringen jeden Monat Miete.", true, Callable(), "kopf"))
 	for cid in CONTAINER:
 		var cn: int = _aufsteller_anzahl(cid)
 		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Spart %s t CO2 im Jahr pro Stück. Aufgestellt: %d von %d." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
@@ -4481,22 +4480,28 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 	v.add_child(bt)
 	return pc
 
-# ---- Katalog aller Erfindungen nach Jahrzehnten ----
-var _erf_panel: Control = null
+# ---- Grosses Fenster nach Jahrzehnten: Erfindungen und Bauwerke ----
+var _katalog: Control = null
+var _bau_filter: String = "alle"   # Bauen-Fenster: nur eine Art zeigen
+var _katalog_art: String = ""      # "erfinden", "bauen" oder "" (zu)
 
-func _toggle_erf_katalog() -> void:
-	if _erf_panel != null:
-		_erf_panel.queue_free()
-		_erf_panel = null
-		return
+func _katalog_zu() -> void:
+	if _katalog != null:
+		_katalog.queue_free()
+		_katalog = null
+	_katalog_art = ""
+
+func _katalog_auf(art: String) -> void:
+	_katalog_zu()
+	_katalog_art = art
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var root := PanelContainer.new()
 	root.z_index = 70
 	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
-	root.position = (vp - root.size) / 2.0
+	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(4.0, (vp.y - root.size.y) / 2.0 - 16.0))
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.1, 0.2, 0.13, 0.98)
-	st.border_color = Color(0.45, 0.7, 0.35)
+	st.bg_color = Color(0.1, 0.2, 0.13, 0.98) if art == "erfinden" else Color(0.2, 0.15, 0.09, 0.98)
+	st.border_color = Color(0.45, 0.7, 0.35) if art == "erfinden" else Color(0.85, 0.62, 0.25)
 	st.set_border_width_all(4)
 	st.set_corner_radius_all(10)
 	st.set_content_margin_all(14)
@@ -4507,70 +4512,132 @@ func _toggle_erf_katalog() -> void:
 	var kopf := HBoxContainer.new()
 	vb.add_child(kopf)
 	var t := Label.new()
-	t.text = "💡 Erfindungen für die Umwelt"
+	t.text = "💡 Erfindungen für die Umwelt" if art == "erfinden" else "🏗️ Bauen für die Umwelt"
 	t.add_theme_font_size_override("font_size", 22)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
 	var x := Button.new()
 	x.text = "✖"
 	x.focus_mode = Control.FOCUS_NONE
-	x.pressed.connect(_toggle_erf_katalog)
+	x.pressed.connect(_close_sel)
 	kopf.add_child(x)
-	var spr := HBoxContainer.new()
-	spr.add_theme_constant_override("separation", 6)
+	var spr := HFlowContainer.new()
+	spr.add_theme_constant_override("h_separation", 6)
 	vb.add_child(spr)
+	var ziele: Array = [[0, "🧰 Aufstellen"], [1, "🌳 Stadtbild"], [2, "🏭 Betrieb"]] if art == "bauen" else []
+	for dek in KatalogScript.DEKADEN:
+		ziele.append([dek, "%der" % dek])
+	for z in ziele:
+		var db := Button.new()
+		db.text = z[1]
+		db.focus_mode = Control.FOCUS_NONE
+		db.pressed.connect(_shop_zeige.bind(z[0], root))
+		spr.add_child(db)
+	if art == "bauen":
+		var fz := HFlowContainer.new()
+		fz.add_theme_constant_override("h_separation", 6)
+		vb.add_child(fz)
+		var gruppe := ButtonGroup.new()
+		for fa in BauKatalogScript.ARTEN:
+			var fb := Button.new()
+			fb.text = BauKatalogScript.ARTEN[fa]
+			fb.toggle_mode = true
+			fb.button_group = gruppe
+			fb.button_pressed = fa == _bau_filter
+			fb.focus_mode = Control.FOCUS_NONE
+			fb.pressed.connect(func():
+				_bau_filter = fa
+				_katalog_fuellen()
+				_shop_zeige(clampi(_decade(_year()), 1980, 2030), root))
+			fz.add_child(fb)
 	var sc := ScrollContainer.new()
 	sc.name = "ShopScroll"
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vb.add_child(sc)
 	var liste := VBoxContainer.new()
+	liste.name = "KatalogListe"
 	liste.add_theme_constant_override("separation", 8)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
 	_area.add_child(root)
-	_erf_panel = root
-	for dek in KatalogScript.DEKADEN:
-		var db := Button.new()
-		db.text = "%der" % dek
-		db.focus_mode = Control.FOCUS_NONE
-		db.pressed.connect(_shop_zeige.bind(dek, root))
-		spr.add_child(db)
-		var ids: Array = KatalogScript.NUTZEN.keys().filter(func(p): return _decade(int(PRODUCT_YEAR[p])) == dek)
-		ids.sort_custom(func(a, b): return int(PRODUCT_YEAR[a]) < int(PRODUCT_YEAR[b]))
-		var fertig: int = ids.filter(func(p): return p in researched).size()
-		var dl := Label.new()
-		dl.name = "Dek%d" % dek
-		dl.text = "%der: %s   (%d von %d erfunden)" % [dek, KatalogScript.DEKADEN[dek], fertig, ids.size()]
-		dl.add_theme_font_size_override("font_size", 19)
-		dl.add_theme_color_override("font_color", Color(0.85, 1.0, 0.7))
-		liste.add_child(dl)
+	_katalog = root
+	_rebuild_hand(true)   # markiert den Reiter und fuellt das Fenster
+	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030), root)
+
+# Inhalt neu aufbauen (auch waehrend das Fenster offen ist, z. B. wenn sich das Geld aendert)
+func _katalog_fuellen() -> void:
+	var liste: VBoxContainer = _katalog.find_child("KatalogListe", true, false)
+	for c in liste.get_children():
+		liste.remove_child(c)
+		c.queue_free()
+	var erf: bool = _katalog_art == "erfinden"
+	if not erf and _bau_filter == "alle":
+		_katalog_gruppe(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller])
+		_katalog_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild])
+		_katalog_gruppe(liste, 2, "Dein Betrieb: bestelle in den Werken, was du erfunden hast", [_bau_katalog_betrieb, _bau_katalog_halle])
+	var daten: Dictionary = KatalogScript.NUTZEN if erf else BauKatalogScript.NUTZEN
+	var jahre: Dictionary = PRODUCT_YEAR if erf else BUILD_YEAR
+	var titel: Dictionary = KatalogScript.DEKADEN if erf else BauKatalogScript.DEKADEN
+	for dek in titel:
+		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or BauKatalogScript.art(p) == _bau_filter))
+		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
+		if ids.is_empty():
+			continue
+		var fertig: int = ids.filter(func(p): return (p in researched) if erf else not _bau_objekt(p).is_empty()).size()
+		_katalog_kopf(liste, dek, "%der: %s   (%d von %d %s)" % [dek, titel[dek], fertig, ids.size(), "erfunden" if erf else "gebaut"])
 		var grid := GridContainer.new()
-		grid.columns = 4 if root.size.x > 900.0 else (3 if root.size.x > 640.0 else 2)
+		grid.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
 		grid.add_theme_constant_override("h_separation", 8)
 		grid.add_theme_constant_override("v_separation", 8)
 		liste.add_child(grid)
-		for pid in ids:
-			grid.add_child(_erf_karte(pid))
-	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030), root)
+		for id in ids:
+			grid.add_child(_erf_karte(id) if erf else _bau_karte(id))
 
-func _erf_karte(pid: String) -> PanelContainer:
-	var hat: bool = pid in researched
-	var gibt_es: bool = _prod_ok(pid)
+func _katalog_kopf(liste: VBoxContainer, nr: int, text: String) -> void:
+	var l := Label.new()
+	l.name = "Dek%d" % nr
+	l.text = text
+	l.add_theme_font_size_override("font_size", 19)
+	l.add_theme_color_override("font_color", Color(0.85, 1.0, 0.7) if _katalog_art == "erfinden" else Color(1.0, 0.88, 0.6))
+	liste.add_child(l)
+
+# Gruppe aus den ueblichen Karten; die Funktionen legen sie in _hand_cards ab
+func _katalog_gruppe(liste: VBoxContainer, nr: int, text: String, fuellen: Array) -> void:
+	_katalog_kopf(liste, nr, text)
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 8)
+	liste.add_child(flow)
+	var vorher = _hand_cards
+	_hand_cards = flow
+	for f in fuellen:
+		f.call()
+	_hand_cards = vorher
+
+# zeilen: [Text, Schriftgroesse]; farbe: "fertig", "offen" oder "zu"
+func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb: Callable, bild: Texture2D = null) -> PanelContainer:
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(150, 150)
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.6, 0.8, 0.55) if hat else (Color(0.93, 0.92, 0.78) if gibt_es else Color(0.62, 0.65, 0.6))
+	sb.bg_color = {"fertig": Color(0.6, 0.8, 0.55), "offen": Color(0.93, 0.92, 0.78), "zu": Color(0.62, 0.65, 0.6)}[farbe]
 	sb.set_corner_radius_all(8)
 	sb.set_content_margin_all(8)
 	pc.add_theme_stylebox_override("panel", sb)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
 	pc.add_child(v)
-	var zeilen: Array = [[String(KatalogScript.NUTZEN[pid][0]), 32], [String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
-	if gibt_es and not hat:
-		zeilen.append([_req_chips(pid), 11])
+	if bild != null:
+		var tr := TextureRect.new()
+		tr.texture = bild
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(0, 84)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if farbe == "zu":
+			tr.modulate = Color(0.75, 0.75, 0.75, 0.8)
+		v.add_child(tr)
 	for z in zeilen:
 		var l := Label.new()
 		l.text = z[0]
@@ -4586,21 +4653,60 @@ func _erf_karte(pid: String) -> PanelContainer:
 	v.add_child(platz)
 	var bt := Button.new()
 	bt.focus_mode = Control.FOCUS_NONE
-	bt.disabled = true
-	if hat:
-		bt.text = "✔ erfunden"
-	elif pid in _pending:
-		bt.text = "⏳ in Arbeit"
-	elif not gibt_es:
-		bt.text = "🔒 ab %d" % int(PRODUCT_YEAR[pid])
-	else:
-		bt.text = "Erfinden · %s" % _mat_text(pid)
-		bt.disabled = not _missing(pid).is_empty()
-		bt.pressed.connect(func():
-			_toggle_erf_katalog()
-			_card_invent(pid))
+	bt.text = knopf
+	bt.disabled = not aktiv
+	if aktiv:
+		bt.pressed.connect(cb)
 	v.add_child(bt)
 	return pc
+
+func _erf_karte(pid: String) -> PanelContainer:
+	var zeilen: Array = [[String(KatalogScript.NUTZEN[pid][0]), 32], [String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
+	if pid in researched:
+		if filt.FILTER.has(pid):
+			zeilen.append(["In der Fabrik eingebaut." if filt.eingebaut.has(pid) else "In der Lagerhalle bauen und an die Fabrik verkaufen.", 11])
+		else:
+			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
+		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable())
+	if pid in _pending:
+		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable())
+	if not _prod_ok(pid):
+		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable())
+	zeilen.append(["Dauer %d h, Verkauf %d €" % [_inv_hours(pid), int(PRODUCTS[pid][1])], 11])
+	zeilen.append([_req_chips(pid), 11])
+	return _katalog_karte(zeilen, "offen", "Erfinden · %s" % _mat_text(pid), _missing(pid).is_empty() and _money_ok(_inv_material(pid)), func():
+		_close_sel()
+		_card_invent(pid))
+
+func _bau_karte(t: String) -> PanelContainer:
+	var d: Array = NEW_BUILDINGS[t]
+	var pfad: String = "res://assets/gebaeude/%s_1.png" % t
+	var bild: Texture2D = load(pfad) if ResourceLoader.exists(pfad) else null
+	var zeilen: Array = [[String(d[0]), 15], [String(BauKatalogScript.NUTZEN[t]), 12]]
+	if bild == null:
+		zeilen.push_front([String(BUILD_EMOJI[t]), 32])
+	var da: Dictionary = _bau_objekt(t)
+	if not da.is_empty():
+		var oid: String = da["id"]
+		return _katalog_karte(zeilen, "fertig", "✔ steht · ansehen" if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
+	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())], 11])
+	var plus: Array = ["%d €/Jahr" % int(INCOME.get(t, 0.0))]
+	if WOHNPLAETZE.has(t):
+		plus.push_front("+%d Einwohner" % WOHNPLAETZE[t])
+	elif t != "forschungshalle":
+		plus.push_front("%d Arbeitsplätze" % _arbeitsplaetze({"id": "", "type": t}))
+	zeilen.append([", ".join(plus), 11])
+	if not _build_ok(t):
+		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(BUILD_YEAR[t]), false, Callable(), bild)
+	var sperre: String = _bau_sperre(t)
+	if sperre != "":
+		zeilen.append(["🔒 " + sperre, 11])
+	elif _plot_fuer(t).is_empty():
+		zeilen.append(["Baukosten %d €. Es fehlt: %s." % [int(_bau_preis(t)), "der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein eigenes freies Grundstück"], 11])
+		return _katalog_karte(zeilen, "offen", "🌾 Grundstück kaufen", true, _set_cat.bind("kaufen"), bild)
+	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), func():
+		_close_sel()
+		_card_build(t), bild)
 
 func _shop_zeige(dek: int, panel: Control = null) -> void:
 	var fenster = panel if panel != null else _shop_panel
@@ -5450,7 +5556,11 @@ func _baustellen_vor(tage: float) -> void:
 		o["bau_t"] = ""
 		_cut_co2(float(d[2]))
 		_sync_property(o)
-		_show_toast("%s ist fertig gebaut!%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else ""])
+		population += float(WOHNPLAETZE.get(bt, 0))
+		if bt == "forschungszentrum":   # auch laufende Erfindungen gehen schneller
+			for p in _inv_left:
+				_inv_left[p] = float(_inv_left[p]) * FORSCHUNGSZENTRUM_FAKTOR
+		_show_toast("%s ist fertig gebaut!%s%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else "", " %d Leute ziehen ein." % WOHNPLAETZE[bt] if WOHNPLAETZE.has(bt) else ""])
 		if _ki != null:
 			_ki.sage("gebaut", {"gebaeude": d[0]})
 	# Aufsteller-Kisten: aufbauen dauert 4 Stunden

@@ -158,6 +158,57 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 
 ---
 
+### B2. Neue grüne Bauwerke: Wohnen, Gewerbe, Einkaufen, Energie
+
+Mit dem Grund-Prompt von oben verwenden. Preise und Werte: `docs/bauwerke.md`.
+
+| id | Name | Jahr | Größe | Beschreibung |
+|---|---|---|---|---|
+| bioladen | Bioladen | 1981 | 2x2 | small 1980s organic food shop in a cosy brick house with a green striped awning, wooden crates of vegetables in front, a bicycle rack and a herb garden |
+| markthalle | Bauernmarkt-Halle | 1983 | 3x3 | open farmers market hall with a wooden timber roof, rows of colourful stalls with vegetables, bread and flowers, a small square with a tree |
+| reihenhaus | Energiespar-Reihenhäuser | 1984 | 2x2 | row of four narrow terraced houses from the 1980s with thick insulated walls, red tiled roofs, small front gardens and rain barrels |
+| fahrradfabrik | Fahrradfabrik | 1985 | 3x3 | friendly small bicycle factory, brick hall with saw-tooth glass roof, finished bicycles lined up outside, a loading ramp and a test track |
+| solarhaus | Erste Solarhäuser | 1987 | 2x2 | two experimental 1980s solar houses with large sloped south-facing glass fronts, solar collectors on the roof and a small greenhouse |
+| holzsiedlung | Holzhaus-Siedlung | 1992 | 3x3 | eco village of five wooden houses with grass roofs around a shared garden, gravel paths, a pond and a wooden playground |
+| naturkaufhaus | Natur-Kaufhaus | 1994 | 3x3 | two-storey eco department store with a wooden facade, large shop windows, climbing plants, flower tubs and a bicycle stand at the entrance |
+| sonnenhaus | Sonnen-Wohnhaus | 1995 | 3x3 | four-storey apartment building painted warm yellow with balconies full of plants, solar collectors on the flat roof and a green courtyard |
+| solarfabrik | Solarmodul-Fabrik | 1996 | 4x4 | modern solar panel factory, white hall with blue solar panels covering the roof and facade, stacks of finished panels, electric forklift, small office wing |
+| windpark | Windpark | 1997 | 4x4 | wind farm on a meadow with three tall white wind turbines, a small transformer house, a gravel path and grazing sheep |
+| gewerbepark | Grüner Gewerbepark | 1998 | 4x4 | green business park with four small modern office and workshop buildings, grass roofs, solar panels, trees, a shared pond and bicycle shelters |
+| windradfabrik | Windrad-Fabrik | 2001 | 4x4 | wind turbine factory, long hall with open gate, huge white rotor blades and tower segments lying in the yard, a yellow crane |
+| solarsiedlung | Solarsiedlung | 2003 | 3x3 | solar housing estate, rows of colourful modern houses with roofs completely covered in blue solar panels, car-free path with trees in the middle |
+| gruencenter | Grünes Einkaufszentrum | 2004 | 4x4 | green shopping centre with a glass entrance hall, living green roof, solar panels, trees in the car park, bicycle racks and a bus stop |
+| reparaturhaus | Reparatur- und Second-Hand-Haus | 2006 | 2x2 | repair cafe and second-hand shop in a renovated brick house, open workshop door with tools, used furniture and bicycles outside, colourful bunting |
+| solarturm | Solarturm-Kraftwerk | 2007 | 4x4 | solar tower power plant, slim concrete tower with a glowing tip in the centre, circles of tilted mirrors around it, a small turbine house |
+| kunststoffwerk | Kunststoff-Recycling-Fabrik | 2008 | 3x3 | plastic recycling factory, hall with green stripes, bales of colourful pressed bottles, conveyor belt leading into the building, silos with granulate |
+| plusenergiehaus | Plusenergie-Häuser | 2011 | 2x2 | two modern plus-energy houses with large sloped solar roofs, wooden facade, electric car at a charging point and a small garden |
+| unverpackt | Unverpackt-Laden | 2014 | 2x2 | zero-waste shop with big windows showing glass dispensers of grains, wooden sign board without text, potted plants and cargo bike in front |
+| eautowerk | E-Auto-Werk | 2014 | 4x4 | electric car factory, large bright hall with solar roof, rows of colourful small electric cars outside, charging stations and trees |
+| holzhochhaus | Holz-Hochhaus | 2015 | 2x2 | ten-storey wooden high-rise apartment tower with timber facade, plants on all balconies and a small green square in front |
+| klimapark | Klima-Gewerbepark | 2016 | 4x4 | climate-neutral business park, curved glass office buildings with vertical gardens, small wind turbines, solar carports and a water channel |
+| dachparkcenter | Shopping-Center mit Dachpark | 2017 | 4x4 | shopping mall with a large public park on its roof, trees, playground and cafe on top, glass facade and green walls, tram stop in front |
+| batteriefabrik | Batteriefabrik | 2019 | 4x4 | battery factory, long white and green hall with solar roof, rows of large battery containers, two small wind turbines, electric truck |
+| klimahaus | Mehrgenerationen-Klimahaus | 2021 | 3x3 | multi-generation climate house, U-shaped wooden building with green roof around a garden courtyard, playground, raised beds and benches |
+| riesenwindrad | Riesen-Windrad | 2022 | 3x3 | one gigantic modern wind turbine with a wide tower base, seen completely with all rotor blades, small service building and wildflower meadow |
+| wpfabrik | Wärmepumpen-Fabrik | 2023 | 3x3 | heat pump factory, modern hall with wooden and white facade, finished heat pump units on pallets, green roof with solar panels |
+| modulhaus | Holz-Modulhäuser | 2024 | 3x3 | modern modular housing made of stacked wooden boxes in different pastel colours, roof gardens, solar panels and shared terraces |
+| nullmuell | Null-Müll-Kaufhaus | 2025 | 3x3 | zero-waste department store made from reused bricks and windows, glass atrium, rooftop greenhouse, exchange stalls on the forecourt |
+| gruenlogistik | Grünes Logistikzentrum | 2026 | 4x4 | green logistics centre, large hall with grass roof and solar panels, electric delivery vans at loading docks, cargo bikes and a small train track |
+| hybridkraftwerk | Wind-Sonne-Speicher-Kraftwerk | 2028 | 4x4 | hybrid power plant with two wind turbines, a field of solar panels and rows of white battery containers next to a small control building |
+| druckhaus | Häuser aus dem 3D-Drucker | 2030 | 2x2 | two futuristic round 3D-printed clay houses with layered walls, domed green roofs, round windows and a small garden |
+| waldturm | Vertikaler Wald | 2031 | 3x3 | vertical forest, two residential towers with trees and bushes growing on every balcony, small park with a pond at the foot |
+| co2fabrik | CO2-Baustoff-Fabrik | 2032 | 3x3 | futuristic factory turning CO2 into bricks, rows of round air intake fans, glass pipes, stacks of light grey bricks, green facade |
+| marktgarten | Shopping-Garten | 2033 | 4x4 | shopping garden under a large transparent dome, small shops between palm trees and flowers, curved walkways, solar glass panels |
+| hoehenwind | Höhenwind-Kraftwerk | 2034 | 3x3 | high-altitude wind power station, round landing platform with a winch house and a large white power kite with small rotors on a tether above it |
+| klimaviertel | Klimaneutrales Stadtviertel | 2036 | 4x4 | climate-neutral city quarter with several curved green-roof buildings, rooftop gardens, solar facades, a car-free plaza with trees and a small tram |
+| gaertnerei | Gärtnerei | 1980 | 2x2 | small plant nursery with one greenhouse, rows of young trees and flower beds, a potting shed, rain barrels and a wheelbarrow |
+| biohof | Bio-Bauernhof | 1982 | 3x3 | small organic farm with a farmhouse, a red barn, a vegetable field, an orchard meadow with a few cows and chickens, a small tractor |
+| trinkwasser | Trinkwasserwerk | 1990 | 3x3 | friendly waterworks with a round brick water tower, a small pump house, two covered round basins and meadows |
+| obsthof | Obsthof mit Imkerei | 1993 | 3x3 | orchard farm with rows of blossoming apple trees, colourful wooden beehives, a small farm shop and ladders with fruit baskets |
+| forschungszentrum | Forschungszentrum | 1999 | 4x4 | green research centre, modern glass and wood buildings around a round laboratory dome, solar panels, a small test wind turbine, an experimental plant garden |
+| gewaechshaus | Solar-Gewächshäuser | 2002 | 4x4 | four long modern glass greenhouses full of tomatoes and salad, solar panels in between, a heat storage tank and a small packing hall |
+| aquaponik | Fisch-und-Gemüse-Farm | 2018 | 3x3 | aquaponics farm, glass hall with large round fish tanks below and green vegetable racks above, water pipes, solar roof |
+
 ## C. Boden-Texturen (für Straßen, Wasser, Wiese, Acker)
 Straßen und Flüsse zeichnet das Spiel selbst, damit sie immer nahtlos anschließen.
 Von Gemini kommt nur die **Oberfläche, gerade von oben gesehen** (nicht schräg!).
