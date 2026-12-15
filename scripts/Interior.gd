@@ -371,7 +371,7 @@ var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhande
 var _gehandelt: Dictionary = {}
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
 var _begruesst: bool = false
-var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text}
+var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text} oder {label, fenster(raum)}
 var sale_done_cb: Callable = Callable()    # (pid, Preis) -> Text        # (pid, "annehmen"|"verhandeln") -> Text
 
 static func has_room(building_id: String) -> bool:
@@ -577,7 +577,11 @@ func _angebot_entries() -> Array:
 	var res: Array = []
 	for a in angebote:
 		var ad: Dictionary = a
-		res.append([String(ad["label"]), func(): _angebot_zeigen(ad)])
+		res.append([String(ad["label"]), func():
+			if ad.has("fenster"):
+				ad["fenster"].call(self)
+			else:
+				_angebot_zeigen(ad)])
 	return res
 
 func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:

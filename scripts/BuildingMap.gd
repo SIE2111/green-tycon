@@ -4266,8 +4266,13 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	no.custom_minimum_size = Vector2(0, 44)
 	row.add_child(no)
 	layer.add_child(pan)
-	_area.add_child(layer)
+	# Im betretenen Laden liegt die Frage vor dem Raum, sonst waere sie unsichtbar dahinter
+	var eltern: Node = _shop_panel.get_parent() if _shop_panel != null else _area
+	eltern.add_child(layer)
 	_confirm_layer = layer
+	layer.tree_exited.connect(func():
+		if _confirm_layer == layer:
+			_confirm_layer = null)
 	pan.size = Vector2.ZERO
 	pan.position = Vector2((vp.x - pw) / 2.0, vp.y * (0.06 if long_text else 0.3))
 	var close_it := func():
@@ -4542,18 +4547,20 @@ func _enter_shop() -> void:
 		if _shop_panel == null:
 			_toggle_shop())
 
-func _toggle_shop() -> void:
+# raum = der betretene Laden: dann liegt das Fenster dort statt ueber der Karte
+func _toggle_shop(raum: Node = null) -> void:
 	if _shop_panel != null:
 		_shop_panel.queue_free()
 		_shop_panel = null
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var w: float = minf(vp.x - 20.0, 960.0)
-	var h: float = minf(vp.y - _hand_height() - 18.0, 620.0)
+	var unten: float = _hand_height() if raum == null else 0.0
+	var h: float = minf(vp.y - unten - 18.0, 620.0)
 	var root := Control.new()
 	root.z_index = 70
 	root.size = Vector2(w, h)
-	root.position = Vector2((vp.x - w) / 2.0, (vp.y - _hand_height() - h) / 2.0)
+	root.position = Vector2((vp.x - w) / 2.0, (vp.y - unten - h) / 2.0)
 	var bg := Panel.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var st := StyleBoxFlat.new()
@@ -4595,6 +4602,7 @@ func _toggle_shop() -> void:
 		sps.set_content_margin_all(8)
 		sp.add_theme_stylebox_override("panel", sps)
 		var sl := Label.new()
+		sl.name = "ShopSpruch"
 		sl.text = "Guten Tag! Schauen Sie sich in Ruhe um. Für jede Erfindung das passende Werkzeug."
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sl.custom_minimum_size = Vector2(fw + 10.0, 0)
@@ -4625,7 +4633,7 @@ func _toggle_shop() -> void:
 	var x := Button.new()
 	x.text = "✖"
 	x.focus_mode = Control.FOCUS_NONE
-	x.pressed.connect(_toggle_shop)
+	x.pressed.connect(func(): _toggle_shop())
 	head.add_child(x)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -4644,7 +4652,22 @@ func _toggle_shop() -> void:
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
 	sc.name = "ShopScroll"
-	_area.add_child(root)
+	if raum == null:
+		_area.add_child(root)
+	else:
+		var dunkel := ColorRect.new()   # verdeckt die Knoepfe im Raum, Klick daneben schliesst
+		dunkel.color = Color(0, 0, 0, 0.5)
+		dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dunkel.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				_toggle_shop())
+		raum.add_child(dunkel)
+		raum.add_child(root)
+		root.tree_exited.connect(func():
+			if is_instance_valid(dunkel):
+				dunkel.queue_free()
+			if _shop_panel == root:
+				_shop_panel = null)
 	_shop_panel = root
 	_fill_shop()
 	for dek in ShopArtikelScript.DEKADEN:
@@ -4654,6 +4677,12 @@ func _toggle_shop() -> void:
 		db.pressed.connect(_shop_zeige.bind(dek))
 		spr.add_child(db)
 	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030))
+
+# Der Verkaeufer im Shop-Fenster sagt etwas zum Kauf
+func _shop_spruch(text: String) -> void:
+	var l: Label = _shop_panel.find_child("ShopSpruch", true, false) if _shop_panel != null else null
+	if l != null:
+		l.text = text
 
 func _fill_shop() -> void:
 	if _shop_panel == null:
@@ -5043,6 +5072,7 @@ func _card_artikel(aid: String) -> void:
 		dash.player_capital -= float(d[2])
 		_cut_co2(float(d[4].get("co2", 0.0)))
 	_show_toast("%s %s gekauft: %s." % [d[1], d[0], laden_art.wirkung_text(aid)])
+	_shop_spruch("Gute Wahl! %s" % d[5])
 	_rebuild_hand()
 	_fill_shop()
 
@@ -5130,6 +5160,7 @@ func _card_tool(tid: String) -> void:
 		dash.update_dashboard_ui()
 	tools.append(tid)
 	_show_toast("%s gekauft. Es steht in deinem Labor." % td[0])
+	_shop_spruch("%s: Danke! Das steht jetzt in Ihrem Labor." % td[0])
 	_rebuild_hand()
 	_fill_shop()
 
@@ -5204,36 +5235,7 @@ func _raum_angebote(id: String) -> Array:
 	var res: Array = []
 	var geld: float = dash.player_capital if dash != null else 0.0
 	if id == "werkzeugladen":
-		res.append({"label": "🛒 Werkzeug ansehen und kaufen",
-			"intro": "Bitte sehr, das habe ich im Angebot. Alles solide Ware, jedes Teil hält Jahre.",
-			"list_cb": func():
-				var l: Array = []
-				for tid in TOOLS.keys():
-					var td: Array = TOOLS[tid]
-					if int(td[3]) > _year():
-						continue
-					if tid in tools:
-						l.append([tid, "%s %s · ✔ gekauft" % [td[1], td[0]], false])
-					else:
-						l.append([tid, "%s %s · %d EUR" % [td[1], td[0], int(td[2])], _money_ok(float(td[2]))])
-				return l,
-			"buy_cb": func(tid):
-				_card_tool(String(tid))
-				return "Das macht %d Euro. Danke! Das %s steht jetzt in Ihrem Labor." % [int(TOOLS[tid][2]), TOOLS[tid][0]] if tid in tools else "Dafür reicht das Geld leider nicht."})
-		res.append({"label": "🌿 Umwelt- und Bau-Artikel ansehen",
-			"intro": "Für Haus, Baustelle und Umwelt: Das gibt es zurzeit. Jedes Jahrzehnt kommt Neues dazu.",
-			"list_cb": func():
-				var l: Array = []
-				for dek in ShopArtikelScript.DEKADEN:
-					for aid in ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek):
-						var ad: Array = laden_art.ARTIKEL[aid]
-						if int(ad[3]) <= _year() and not (aid in laden_art.gekauft):
-							l.append([aid, "%s %s · %d EUR · %s" % [ad[1], ad[0], int(ad[2]), laden_art.wirkung_text(aid)], _money_ok(float(ad[2]))])
-				l.reverse()   # Neuestes zuerst
-				return l,
-			"buy_cb": func(aid):
-				_card_artikel(String(aid))
-				return "Gute Wahl! %s" % laden_art.ARTIKEL[aid][5] if aid in laden_art.gekauft else "Dafür reicht das Geld leider nicht."})
+		res.append({"label": "🛒 Waren ansehen und kaufen", "fenster": _toggle_shop})   # dasselbe Fenster wie beim Reiter "Shop"
 	if id == "uni":
 		res.append({"label": "📚 Kurs belegen",
 			"intro": "Ein Kurs kostet Geld und täglich ein paar Stunden Ihrer Zeit. Dafür bleibt das Wissen für immer. Was möchten Sie lernen?",
