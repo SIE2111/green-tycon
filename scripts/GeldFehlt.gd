@@ -1,4 +1,4 @@
-# Wenn das Geld nicht reicht: Betrag rot blinken lassen und sagen, wie viel fehlt
+# Wenn das Geld nicht reicht: Betrag rot zeigen (ohne Blinken) und sagen, wie viel fehlt
 extends RefCounted
 
 static var _re: RegEx = null
@@ -24,17 +24,16 @@ static func punkte(wert: float) -> String:
 static func satz(kosten: float, geld: float) -> String:
 	return "Dafür reicht das Geld nicht! Es kostet %s €, da sind aber nur %s €. Es fehlen noch %s €." % [punkte(kosten), punkte(floorf(maxf(0.0, geld))), punkte(ceilf(kosten - floorf(maxf(0.0, geld))))]
 
-# c = Button oder Label: der Text bleibt, nur der Betrag darin blinkt rot
-static func blinke(c: Control, rot: Color = Color(1.0, 0.42, 0.36)) -> void:
+# c = Button oder Label: der Text bleibt, nur der Betrag darin wird rot
+static func faerbe(c: Control, rot: Color = Color(1.0, 0.42, 0.36)) -> void:
 	if not c.is_inside_tree():   # erst im Baum stimmen Schrift und Farben
-		c.ready.connect(blinke.bind(c, rot), CONNECT_ONE_SHOT)
+		c.ready.connect(faerbe.bind(c, rot), CONNECT_ONE_SHOT)
 		return
 	var farbe: Color = c.get_theme_color("font_color")
 	var t: String = String(c.get("text")).replace("[", "[lb]")
-	var aus := Color(rot, 0.3)
-	t = _muster().sub(t, "[color=#%s][pulse freq=1.6 color=#%s ease=-2.0]$0[/pulse][/color]" % [rot.to_html(false), aus.to_html()], true)
+	t = _muster().sub(t, "[color=#%s]$0[/color]" % rot.to_html(false), true)
 	var r := RichTextLabel.new()
-	r.name = "Blinkt"
+	r.name = "Betrag"
 	r.bbcode_enabled = true
 	r.scroll_active = false
 	r.autowrap_mode = TextServer.AUTOWRAP_OFF

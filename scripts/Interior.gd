@@ -603,8 +603,8 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 		if not bool(it[2]):
 			var btn := _options.get_child(n) as Button
 			var kosten: float = GeldFehlt.betrag(String(it[1]))
-			if btn != null and _zu_teuer(kosten):   # Betrag blinkt rot, beim Klick sagt die Person, was fehlt
-				GeldFehlt.blinke(btn)
+			if btn != null and _zu_teuer(kosten):   # Betrag ist rot, beim Klick sagt die Person, was fehlt
+				GeldFehlt.faerbe(btn)
 				for c in btn.pressed.get_connections():
 					btn.pressed.disconnect(c["callable"])
 				btn.pressed.connect(func():
@@ -635,7 +635,7 @@ func _set_options(entries: Array) -> void:
 		b.pressed.connect(e[1])
 		_options.add_child(b)
 		if e.size() > 2 and _zu_teuer(float(e[2])):   # dritter Wert = Preis
-			GeldFehlt.blinke(b)
+			GeldFehlt.faerbe(b)
 	var laengste := 0
 	for e in entries:
 		laengste = maxi(laengste, String(e[0]).length())

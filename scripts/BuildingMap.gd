@@ -4502,7 +4502,7 @@ func _card(emoji: String, title: String, cost_text: String, desc: String, enable
 	var betrag: float = GeldFehltScript.betrag(cost_text) if cb.is_valid() else 0.0
 	var teuer: bool = betrag > 0.0 and not _money_ok(betrag) and (not enabled or cost_text.contains("Ansehen"))
 	if teuer:
-		GeldFehltScript.blinke(l3, Color(0.85, 0.05, 0.05))
+		GeldFehltScript.faerbe(l3, Color(0.85, 0.05, 0.05))
 	if cb.is_valid():
 		var btn := Button.new()
 		btn.flat = true
@@ -4664,7 +4664,7 @@ func _prod_ok(pid: String) -> bool:
 func _money_ok(cost: float) -> bool:
 	return dash == null or dash.player_capital >= cost
 
-# Sagen, wie viel fehlt; das Geld unten in der Leiste blinkt dazu rot
+# Sagen, wie viel fehlt; das Geld unten in der Leiste wird dazu kurz rot
 var _geld_tw: Tween = null
 
 func _geld_fehlt(kosten: float) -> void:
@@ -4677,15 +4677,14 @@ func _geld_fehlt(kosten: float) -> void:
 	if _geld_tw != null:
 		_geld_tw.kill()
 	_geld_tw = create_tween()
-	for i in 6:
-		_geld_tw.tween_property(l, "modulate", Color(1.0, 0.25, 0.25), 0.2)
-		_geld_tw.tween_property(l, "modulate", Color(1.0, 0.25, 0.25, 0.15), 0.2)
-	_geld_tw.tween_property(l, "modulate", Color.WHITE, 0.2)
+	l.modulate = Color(1.0, 0.35, 0.35)
+	_geld_tw.tween_interval(3.0)
+	_geld_tw.tween_property(l, "modulate", Color.WHITE, 0.4)
 
-# Knopf fuer etwas, das gerade zu teuer ist: Betrag blinkt, ein Klick sagt, was fehlt
+# Knopf fuer etwas, das gerade zu teuer ist: Betrag ist rot, ein Klick sagt, was fehlt
 func _zu_teuer(b: Button, kosten: float, cb: Callable) -> void:
 	b.disabled = false
-	GeldFehltScript.blinke(b)
+	GeldFehltScript.faerbe(b)
 	b.pressed.connect(func():
 		if _money_ok(kosten):   # inzwischen reicht es
 			cb.call()
