@@ -798,25 +798,11 @@ func _bau_objekt(t: String) -> Dictionary:
 			return o
 	return {}
 
-# Karte fuer etwas, das schon da ist: bleibt in der Liste, Klick zeigt es auf der Karte
-func _fertig_karte(t: String, o: Dictionary) -> void:
-	var steht: bool = String(o["type"]) == t
-	var oid: String = o["id"]
-	_hand_cards.add_child(_card(BUILD_EMOJI[t], String(NEW_BUILDINGS[t][0]), "✔ steht" if steht else "⏳ im Bau", "Klick: auf der Karte ansehen.", true, func(): _ansehen(oid), "fertig"))
-
 func _bau_katalog_betrieb() -> void:
-	for t in BETRIEBE:
-		var tt: String = t
-		var d: Array = NEW_BUILDINGS[t]
-		var da: Dictionary = _bau_objekt(t)
-		if not da.is_empty():
-			_fertig_karte(t, da)
-			continue
-		if _bau_sperre(t) != "":
-			_hand_cards.add_child(_card("🔒", String(d[0]), "gesperrt", _bau_sperre(t), false, Callable()))
-			continue
-		var ok: bool = _money_ok(_bau_preis(t)) and not _plot_fuer(t).is_empty()
-		_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(_bau_preis(t)), "Braucht eine eigene freie Fläche 4x4 (Gewerbegrund: Bauen, dann „Kaufen“).", ok, func(): _card_build(tt)))
+	for t in BETRIEBE:   # dieselben Karten wie bei den 1980ern
+		var k: PanelContainer = _bau_karte(t)
+		k.custom_minimum_size.x = 240
+		_hand_cards.add_child(k)
 	for a in prod.auftraege:
 		_hand_cards.add_child(_card("⏳", "%d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], _tage_text(float(a["rest"])), "%s bei: %s." % ["Kundenauftrag" if a["art"] == "auftrag" else "Für dein Lager", prod.werk_name(a["werk"])], true, Callable()))
 
@@ -5545,6 +5531,8 @@ func _bau_karte(t: String) -> PanelContainer:
 	if MaterialScript.FABRIKEN.has(t):
 		zeilen.append(["Braucht Material: %s" % MaterialScript.text_fuer(t), 11])
 	var plus: Array = ["%d €/Jahr" % int(float(INCOME.get(t, 0.0)) * (MaterialScript.BONUS if MaterialScript.FABRIKEN.has(t) else 1.0))]
+	if float(INCOME.get(t, 0.0)) <= 0.0:
+		plus = []
 	if WOHNPLAETZE.has(t):
 		plus.push_front("+%d Einwohner" % WOHNPLAETZE[t])
 	elif t != "forschungshalle":

@@ -8,8 +8,8 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Jahr | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 15000 | 60 | -5 | 500 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
-| lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 4x4 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Gehört zu Max' Betrieb, baut und lagert Umwelttechnik. |
-| montagewerk | Max' Montagewerk | Fabriken und Gewerbe | 1980 | 4x4 | 45000 | 180 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Gehört zu Max' Betrieb, baut und lagert Umwelttechnik. |
+| lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 4x4 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. |
+| montagewerk | Max' Montagewerk | Fabriken und Gewerbe | 1980 | 4x4 | 45000 | 180 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. |
 | wuerstelbude | Würstelbude | Freizeit | 1980 | 2x2 | 3000 | 12 | 0 | 300 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße. |
 | gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 26 | -2 | 450 | 0 | 0 | 11 | läuft allein |  | Holz |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
 | altglas | Altglas-Sammelstelle | Umwelt und Verkehr | 1981 | 2x2 | 6000 | 24 | -2 | 300 | 0 | 0 | 6 | kann hinein |  | Glas |  | ja | Altes Glas wird eingeschmolzen und spart Energie. |
