@@ -87,17 +87,6 @@ const ROOMS := {
 			{"label": "Das werden wir sehen.", "reply": "Hahaha! Raus hier. Und schließen Sie die Tür."},
 		],
 	},
-	"altstadt_r": {
-		"title": "Mietshaus in der Altstadt",
-		"wall": Color(0.5, 0.42, 0.32), "floor": Color(0.3, 0.22, 0.16),
-		"props": "🛋️  🪟  🕯️  🍲",
-		"npc": "Frau Huber", "icon": "👵", "color": Color(0.9, 0.6, 0.8),
-		"greeting": "Kommen Sie rein, junger Mann! Entschuldigen Sie den Ruß an den Wänden. Der kommt vom Ofen.",
-		"options": [
-			{"label": "Heizen Sie mit Kohle?", "reply": "Ja, ein anderer Ofen ist zu teuer. Im Winter ist es trotzdem kalt, weil die Fenster nicht dicht sind."},
-			{"label": "Was würde Ihnen helfen?", "reply": "Bessere Dämmung und eine saubere Heizung. Dann würde ich auch weniger husten."},
-		],
-	},
 	"recycling": {
 		"title": "Recyclinghof-Büro", "im_bild": true,
 		"wall": Color(0.35, 0.45, 0.35), "floor": Color(0.25, 0.2, 0.16),
@@ -242,138 +231,6 @@ const ROOMS := {
 			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
 		],
 	},
-	"bhkw": {
-		"title": "Blockheizkraftwerk – Maschinenraum", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Herr Kessel", "icon": "👨‍🔧", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Willkommen im Heizkraftwerk! Hier machen wir Strom und Wärme zugleich, nichts geht verloren.",
-		"options": [
-			{"label": "Warum Strom und Wärme zusammen?", "reply": "Die Abwärme heizt Häuser, statt in die Luft zu verschwinden. So brauchen wir viel weniger Brennstoff."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"muelltrennung": {
-		"title": "Mülltrennanlage – Leitstand", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Frau Trenner", "icon": "👩‍🔧", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Hallo! Bei uns wird jeder Müll sortiert: Papier, Glas, Plastik, Bio. Das meiste wird wieder zu Neuem.",
-		"options": [
-			{"label": "Was passiert mit dem Müll?", "reply": "Papier wird neues Papier, Glas wird neues Glas. Nur der Rest wird verbrannt. Das spart viel Rohstoff."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"mhkw": {
-		"title": "Müllheizkraftwerk – Kontrollraum", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Herr Asche", "icon": "👨‍🔧", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Willkommen! Was nicht recycelt werden kann, macht bei uns Strom und Fernwärme.",
-		"options": [
-			{"label": "Ist die Abluft sauber?", "reply": "Moderne Filter halten fast alle Schadstoffe zurück. Die Abwärme heizt Wohnungen in der Stadt."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"gruendach": {
-		"title": "Gründach-Siedlung – Gemeinschaftshaus", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Frau Gras", "icon": "👩‍🌾", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Schön, dass du da bist! Unsere Dächer sind Wiesen. Sie kühlen im Sommer und halten den Regen zurück.",
-		"options": [
-			{"label": "Warum Gras auf dem Dach?", "reply": "Gründächer dämmen, kühlen die Stadt und binden Staub. Außerdem summen dort die Bienen."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"altlasten": {
-		"title": "Altlasten-Sanierung – Baucontainer", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Dr. Boden", "icon": "👨‍🔬", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Guten Tag! Hier säubern wir den Boden, den alte Fabriken verschmutzt haben.",
-		"options": [
-			{"label": "Wie wird der Boden sauber?", "reply": "Wir graben belasteten Boden aus, reinigen ihn und füllen ihn wieder ein. Danach kann dort etwas Neues wachsen."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"daemmung": {
-		"title": "Altbau-Dämmung – Baubüro", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Herr Putz", "icon": "👷", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Hallo! Wir packen alte Häuser dick ein. So geht die Wärme nicht durchs Dach und die Wände.",
-		"options": [
-			{"label": "Spart das wirklich Energie?", "reply": "Ein gedämmtes Haus braucht oft nur halb so viel Heizung. Das spart Geld und CO2."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"biomasse": {
-		"title": "Biomasse-Heizwerk – Heizraum", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Frau Holz", "icon": "👩‍🔧", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Willkommen! Wir heizen mit Holzhackschnitzeln aus der Region. Das Holz hat vorher CO2 gespeichert.",
-		"options": [
-			{"label": "Warum ist Holz klimafreundlich?", "reply": "Beim Verbrennen kommt nur so viel CO2 frei, wie der Baum vorher aufgenommen hat. Neue Bäume nehmen es wieder auf."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"sbahn": {
-		"title": "S-Bahn-Bahnhof – Büro des Fahrdienstleiters", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Herr Schaffner", "icon": "👨‍✈️", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Einsteigen bitte! Die S-Bahn bringt viele Menschen ohne ein einziges Auto in die Stadt.",
-		"options": [
-			{"label": "Wie spart die S-Bahn CO2?", "reply": "Ein voller Zug ersetzt hunderte Autos. Das sind weniger Abgase und weniger Stau."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"auwald": {
-		"title": "Auwald – Försterhaus", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Frau Aue", "icon": "👩‍🌾", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Schön, dass du da bist! Hier darf der Fluss wieder überfluten. Das ist gut für Tiere und Pflanzen.",
-		"options": [
-			{"label": "Wozu ist ein Auwald gut?", "reply": "Er speichert Hochwasser, reinigt das Wasser und bindet CO2. Und Frösche, Enten und Biber fühlen sich wohl."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"gaskombi": {
-		"title": "Gas-Kombikraftwerk – Leitwarte", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Herr Turbo", "icon": "👨‍💼", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Willkommen in der Leitwarte! Wir nutzen das Gas zweimal: erst in der Turbine, dann den heißen Dampf.",
-		"options": [
-			{"label": "Ist Gas sauberer als Kohle?", "reply": "Ja, viel. Gas gibt etwa nur halb so viel CO2 ab wie Kohle und kaum Ruß. Eine gute Brücke zu Sonne und Wind."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
-	"solardach": {
-		"title": "Solardach-Programm – Beratungsbüro", "im_bild": true,
-		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.3, 0.28, 0.26),
-		"props": "🌍  ⚡  🌱  📈",
-		"npc": "Frau Strahl", "icon": "👩‍💼", "color": Color(0.7, 0.9, 0.8),
-		"greeting": "Hallo! Wir bringen Solarzellen auf die Dächer der Stadt. Jedes Dach wird zum kleinen Kraftwerk.",
-		"options": [
-			{"label": "Lohnt sich Solarstrom?", "reply": "Die Sonne schickt keine Rechnung. Nach einigen Jahren hat sich die Anlage bezahlt gemacht."},
-			{"label": "Wie hilft das dem CO2?", "reply": "Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
-			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
-		],
-	},
 	"giesserei": {
 		"title": "Gießerei – Büro und Halle", "im_bild": true,
 		"wall": Color(0.45, 0.32, 0.26), "floor": Color(0.3, 0.27, 0.25),
@@ -441,6 +298,29 @@ const ROOMS := {
 			{"label": "Wozu ist ein Windkanal gut?", "reply": "Ein starker Ventilator bläst Luft über das Modell. Rauch macht die Strömung sichtbar. So bauen wir Flügel, die viel Strom machen und leise sind."},
 			{"label": "Wie bekomme ich Mitarbeiter?", "reply": "Im Bauen-Reiter schaltest du eine Stellenanzeige. Nach etwa anderthalb Monaten meldet sich jemand. Wer einen Uni-Kurs gemacht hat, findet sofort Leute."},
 			{"label": "Wie hilft das dem CO2?", "reply": "Bessere Windräder bringen mehr saubere Energie. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
+		],
+	},
+	"werkhalle": {
+		"title": "Werkhalle", "im_bild": true,
+		"wall": Color(0.5, 0.56, 0.58), "floor": Color(0.36, 0.36, 0.36),
+		"props": "⚙️  🔩  📦  🔧",
+		"npc": "Meisterin Petra", "icon": "👩‍🏭", "color": Color(0.85, 1.0, 0.8),
+		"greeting": "Moin Chef! Hier wird gebaut, was die Stadt sauberer macht. Solange genug Material da ist, läuft alles von allein.",
+		"options": [
+			{"label": "Woher kommt das Material?", "reply": "Das kaufst du bei anderen Werken in der Stadt: Stahl in der Gießerei, Glas in der Glashütte, Kunststoff in der Alten Fabrik, Holz und Elektronik in der Gewerbehalle."},
+			{"label": "Was ist ein Liefervertrag?", "reply": "Du sagst einmal Ja, und jeden Monat kommt genau so viel, wie wir brauchen. Dann stehen die Maschinen nie still."},
+			{"label": "Geht das auch grüner?", "reply": "Klar! Gehört dir zum Beispiel eine Altglas-Sammelstelle, bekommen wir unser Glas von dort: halb so teuer und ohne CO2. Für Holz hilft eine Gärtnerei."},
+		],
+	},
+	"forschungszentrum": {
+		"title": "Forschungszentrum – Labor", "im_bild": true, "bild": "forschungshalle",
+		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
+		"props": "🔬  💻  🌱  ⚗️",
+		"npc": "Dr. Luft", "icon": "👩‍🔬", "color": Color(0.8, 0.9, 1.0),
+		"greeting": "Schön, dass du da bist, Max! Hier arbeiten Leute aus allen Fächern zusammen an deinen Ideen.",
+		"options": [
+			{"label": "Was bringt mir das Zentrum?", "reply": "Alle Erfindungen sind ein Viertel schneller fertig. Viele Köpfe finden schneller eine Lösung als einer allein."},
+			{"label": "Woran forscht ihr gerade?", "reply": "An allem, was der Stadt hilft: bessere Solarzellen, leise Windräder und Speicher für Ökostrom. Aktuell liegen wir bei {co2} Tonnen CO2."},
 		],
 	},
 	"wind": {
@@ -534,6 +414,10 @@ func _fill(text: String) -> String:
 		geld = str(snappedf(dash.player_capital, 1.0))
 	return text.format({"co2": co2, "geld": geld})
 
+# Manche Raeume nutzen das Bild eines anderen
+func _bild_id() -> String:
+	return String(_room.get("bild", _bid))
+
 func _build() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -545,7 +429,7 @@ func _build() -> void:
 	root.add_child(wall)
 
 	# Hintergrundbild des Raums, falls vorhanden: assets/zimmer_<Gebaeude-ID>.png
-	var bg_tex: Texture2D = _load_tex("res://assets/zimmer_%s.png" % _bid)
+	var bg_tex: Texture2D = _load_tex("res://assets/zimmer_%s.png" % _bild_id())
 	if bg_tex != null:
 		var bgr := TextureRect.new()
 		bgr.texture = bg_tex
@@ -620,9 +504,9 @@ func _build() -> void:
 	_stage_area.add_child(_max)
 	_baue_laufbild()
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
-	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bid) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bid)
+	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bild_id()) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id())
 	if String(_room["npc"]) != "Max" and not im_bild:
-		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else _bid), pc)
+		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else _bild_id()), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
 	_stage_area.resized.connect(_place_figures)

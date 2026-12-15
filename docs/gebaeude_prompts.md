@@ -499,3 +499,10 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Paul, the warehouse keeper, 
 BOTTOM (the whole width, lower 55 percent): the inside of the warehouse, a wide 16:9 room seen from the front like a stage with back wall and floor, tall wooden and metal shelves with cardboard boxes and crates, an open sliding door with daylight, a hand pallet truck and a small desk with a delivery book, no people in the room, the lower part of the room is calm empty floor.
 ```
 
+## W) Werkhalle mit Meisterin (Innenraum für alle Fabriken, `assets/zimmer_werkhalle.png`)
+
+```
+Interior scene illustration for a family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, detailed but readable. Wide 16:9 image 1600x900.
+The room is shown from the front like a stage, the back wall and floor are visible. One friendly cartoon person stands inside the room, in the middle-right of the image, full body visible from head to feet, standing on the floor, looking at the viewer with a welcoming smile. Keep the lower third of the image calm (floor only, no important details, no text), because a text box covers it. No text, no logo, no border, no other people.
+Scene: bright, tidy production hall of a small green factory, a short conveyor belt, a workbench with tools, shelves with metal parts, glass panes and wooden boards, big windows with a view to trees and a wind turbine; person: Petra, forewoman around 45 with a green work jacket, safety glasses pushed up into her short brown hair and a tablet-sized clipboard
+```

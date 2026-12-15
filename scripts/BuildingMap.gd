@@ -10,6 +10,8 @@ const StadtGenerator = preload("res://scripts/StadtGenerator.gd")
 const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const ProduktionScript = preload("res://scripts/Produktion.gd")
 var prod = ProduktionScript.new(self)   # Fertigung in den Werken und Lager
+const MaterialScript = preload("res://scripts/Material.gd")
+var mat = MaterialScript.new(self)   # Material fuer die Fabriken
 const FilterScript = preload("res://scripts/Filter.gd")
 const BauKatalogScript := preload("res://scripts/BauKatalog.gd")
 const KatalogScript := preload("res://scripts/ErfindungsKatalog.gd")
@@ -1113,7 +1115,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1159,6 +1161,7 @@ func _load_game() -> bool:
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
 	prod.laden(d.get("produktion", {}))
+	mat.laden(d.get("material", {}))
 	filt.laden(d.get("filter", {}))
 	mitarbeiter = int(d.get("mitarbeiter", 0))
 	_bewerber = String(d.get("bewerber", ""))
@@ -2991,7 +2994,7 @@ func _year_income() -> float:
 	var mult: float = population / START_POP
 	var sum: float = 0.0   # Lohn und Lebenshaltung laufen monatlich (siehe _monatsabrechnung)
 	for o in objs:
-		if o["owner"] == "player" and INCOME.has(o["type"]):
+		if o["owner"] == "player" and INCOME.has(o["type"]) and not MaterialScript.FABRIKEN.has(o["type"]):   # Fabriken: siehe Material.gd
 			sum += float(INCOME[o["type"]]) * maxi(1, int(o["level"])) * mult
 	return sum
 
@@ -3245,6 +3248,7 @@ func _monatsabrechnung() -> void:
 		if _ki != null:
 			_ki.sage("geld_knapp")
 	dash.player_capital = neu
+	mat.monat()
 	dash.update_dashboard_ui()
 
 func _advance_days(days: float) -> String:
@@ -3887,7 +3891,7 @@ func _update_info_bar() -> void:
 	if _info_bar == null or dash == null:
 		return
 	var lic: Array = _license_income()
-	var einn: int = int(_year_income() + float(lic[0]) + _own_sales() + WAGE - _leben_monat() * 12.0 + _aufsteller_miete_summe() * 12.0 - MA_GEHALT * mitarbeiter * 12.0)
+	var einn: int = int(_year_income() + mat.prognose() + float(lic[0]) + _own_sales() + WAGE - _leben_monat() * 12.0 + _aufsteller_miete_summe() * 12.0 - MA_GEHALT * mitarbeiter * 12.0)
 	var texts := {
 		"geld": "💶 %s €  (+%s/Jahr)" % [str(int(dash.player_capital)), str(einn)],
 		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
@@ -3934,7 +3938,7 @@ func _detail_cards(kind: String) -> void:
 		"geld":
 			var lic0: Array = _license_income()
 			var own: float = _own_sales()
-			var yi: float = _year_income()
+			var yi: float = _year_income() + mat.prognose()
 			_hand_cards.add_child(_card("💶", "Kapital", "%d €" % int(dash.player_capital), "Einnahmen im Jahr: ca. %d EUR (ohne Lohn)" % int(yi + float(lic0[0]) + own), true, Callable()))
 			_hand_cards.add_child(_card("🧑‍🔧", "Max' Nebenjob", "+%d EUR/Monat" % int(WAGE / 12.0), "Werkstatt, wird jeden Monat gezahlt.", true, Callable()))
 			_hand_cards.add_child(_card("🏠", "Leben", "-%d EUR/Monat" % int(_leben_monat()), "Miete, Essen und Kleinkram. Das muss Max jeden Monat bezahlen.", true, Callable()))
@@ -4314,7 +4318,7 @@ func _rebuild_hand(force: bool = false) -> void:
 	match _cat:
 		"inventar":
 			var lic0: Array = _license_income()
-			var yi: float = _year_income()
+			var yi: float = _year_income() + mat.prognose()
 			var own_sales: float = 0.0
 			for sp0 in SMALL_ORDER:
 				if sp0 in researched and not sold.has(sp0):
@@ -4912,12 +4916,15 @@ func _bau_karte(t: String) -> PanelContainer:
 		var oid: String = da["id"]
 		return _katalog_karte(zeilen, "fertig", "✔ steht · ansehen" if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
 	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())], 11])
-	var plus: Array = ["%d €/Jahr" % int(INCOME.get(t, 0.0))]
+	if MaterialScript.FABRIKEN.has(t):
+		zeilen.append(["Braucht Material: %s" % MaterialScript.text_fuer(t), 11])
+	var plus: Array = ["%d €/Jahr" % int(float(INCOME.get(t, 0.0)) * (MaterialScript.BONUS if MaterialScript.FABRIKEN.has(t) else 1.0))]
 	if WOHNPLAETZE.has(t):
 		plus.push_front("+%d Einwohner" % WOHNPLAETZE[t])
 	elif t != "forschungshalle":
 		plus.push_front("%d Arbeitsplätze" % _arbeitsplaetze({"id": "", "type": t}))
 	zeilen.append([", ".join(plus), 11])
+	zeilen.append(["🚪 Max kann hinein" if _betretbar(t) else "⚙️ läuft von allein", 11])
 	if not _build_ok(t):
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(BUILD_YEAR[t]), false, Callable(), bild)
 	var sperre: String = _bau_sperre(t)
@@ -5193,6 +5200,23 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Was willst du schon wieder?",
 			"list_cb": func(): return [["angebot", "„Ein Filter würde die Luft sauber machen …“", true]],
 			"buy_cb": func(_x): return filt.anbieten_brachvogel()})
+	var sorten: Array = mat.gebraucht().filter(func(s): return MaterialScript.SORTEN[s]["quelle"] == id and not mat.hat_gruen(s))
+	if not sorten.is_empty():
+		res.append({"label": "📦 Material für deine Fabriken kaufen",
+			"intro": "Material für deine Fabrik? Gern. Einmal oder jeden Monat?",
+			"list_cb": func(): return mat.kauf_liste(sorten),
+			"buy_cb": func(code): return mat.handeln(String(code))})
+	if id == "werkhalle":
+		res.append({"label": "📋 Läuft alles? Was brauchen wir?",
+			"intro": "Hier ist der Stand der Dinge, Chef.",
+			"list_cb": func(): return mat.uebersicht(),
+			"buy_cb": func(_x): return ""})
+		var eigen: Array = mat.gebraucht().filter(func(s): return mat.hat_gruen(s))
+		if not eigen.is_empty():
+			res.append({"label": "♻️ Material aus deinen eigenen Werken holen",
+				"intro": "Das machen wir selbst: halb so teuer und ohne CO2.",
+				"list_cb": func(): return mat.kauf_liste(eigen),
+				"buy_cb": func(code): return mat.handeln(String(code))})
 	if id == "lagerhalle":
 		res.append({"label": "🔧 Filter bauen",
 			"intro": "Die Werkbank steht bereit, Chef. Welchen Filter bauen wir?",
@@ -5310,7 +5334,10 @@ func _place_popup() -> void:
 		oben = _tasks_panel.get_global_rect().end.y + 10.0
 	var hoehe: float = maxf(sz.y, vp.y - bottom - oben - 8.0)
 	_popup.size = Vector2(maxf(sz.x, 380.0), hoehe)
-	_popup.position = Vector2(vp.x - _popup.size.x - 8.0, oben)
+	# Langer Text: nach oben ruecken statt unten aus dem Bild zu laufen
+	_popup.position = Vector2(vp.x - _popup.size.x - 8.0, maxf(8.0, minf(oben, vp.y - bottom - hoehe)))
+	if _popup.position.y < oben - 1.0 and _tasks_panel != null and _tasks_panel.visible:   # neben den Tagesplan
+		_popup.position.x = _tasks_panel.get_global_rect().position.x - _popup.size.x - 8.0
 
 func _find(oid: String) -> Dictionary:
 	for o in objs:
@@ -5322,6 +5349,8 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	var o: Dictionary = _find(oid)
 	if o.is_empty():
 		return
+	if _raum_key(o) != "" and not _plan_mode:
+		_tuer_schild(ring, o)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
 	var max_here: bool = oid == _max_loc
 	if not selected and not max_here:
@@ -5348,6 +5377,8 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if fill.a > 0.0:
 		ring.draw_colored_polygon(pts, fill)
 	ring.draw_polyline(pts, border, width, true)
+	if _raum_key(o) != "" and not _plan_mode:
+		_tuer_schild(ring, o)   # liegt ueber der Markierung
 
 # Gebaeude in der Kachel-Welt anzeigen: Bild je nach Typ und Stufe, Baustelle = blass
 func _place_bau_img(o: Dictionary) -> void:
@@ -5411,7 +5442,13 @@ func _refresh_all() -> void:
 			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 			b.add_theme_constant_override("outline_size", 6)
 			b.add_theme_font_size_override("font_size", 16)
-		elif b.text.begins_with("🚧"):
+		elif mat.steht.has(o["id"]) and MaterialScript.FABRIKEN.has(o["type"]):
+			b.text = "⛔ %s fehlt" % mat.name_von(mat.steht[o["id"]])
+			b.add_theme_color_override("font_color", Color(1.0, 0.7, 0.5))
+			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			b.add_theme_constant_override("outline_size", 6)
+			b.add_theme_font_size_override("font_size", 16)
+		elif b.text.begins_with("🚧") or b.text.begins_with("⛔"):
 			b.text = ""
 		var rg: Control = _rings.get(o["id"])
 		if rg != null:
@@ -5498,16 +5535,39 @@ func _add_action(label: String, cost: float, cb: Callable) -> void:
 
 # Zimmer-Schluessel eines Objekts: die eigene Id (Wahrzeichen) oder der Gebaeude-Typ (Neubauten)
 func _raum_key(o: Dictionary) -> String:
-	if InteriorScript.has_room(String(o["id"])):
+	var t: String = String(o["type"])
+	if t in ["leer", "baustelle", "abriss"]:
+		return ""
+	if MaterialScript.FABRIKEN.has(t):
+		return "werkhalle"
+	if InteriorScript.has_room(t):
+		return t
+	if not NEW_BUILDINGS.has(t) and InteriorScript.has_room(String(o["id"])):
 		return String(o["id"])
-	if InteriorScript.has_room(String(o["type"])):
-		return String(o["type"])
 	return ""
+
+# Kann Max in dieses Bauwerk hinein? Sonst laeuft es von allein.
+static func _betretbar(t: String) -> bool:
+	return MaterialScript.FABRIKEN.has(t) or InteriorScript.has_room(t)
+
+# Rundes Tuer-Schild vorne am Grundstueck: hier kann Max hineingehen
+func _tuer_schild(ring: Control, o: Dictionary) -> void:
+	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))
+	var w: float = ring.size.x
+	var rad: float = clampf(w * 0.07, 9.0, 17.0)
+	var m := Vector2(w * f, ring.size.y - rad * 0.4)
+	ring.draw_circle(m + Vector2(0, 1.5), rad + 2.0, Color(0, 0, 0, 0.35))
+	ring.draw_circle(m, rad + 1.5, Color(1, 1, 1))
+	ring.draw_circle(m, rad, Color(0.12, 0.45, 0.78))
+	var h: float = rad * 1.2
+	var b: float = rad * 0.75
+	ring.draw_rect(Rect2(m - Vector2(b, h) / 2.0, Vector2(b, h)), Color(1, 1, 1))
+	ring.draw_circle(m + Vector2(b * 0.25, h * 0.05), maxf(1.0, rad * 0.1), Color(0.12, 0.45, 0.78))
 
 func _build_actions(o: Dictionary) -> void:
 	if _raum_key(o) != "":
 		var gid: String = _raum_key(o)
-		var knopf: String = "🛒 Laden betreten und mit dem Verkäufer reden" if gid == "werkzeugladen" else "Hineingehen: " + InteriorScript.room_title(gid)
+		var knopf: String = "🛒 Laden betreten und mit dem Verkäufer reden" if gid == "werkzeugladen" else "🚪 Hineingehen: " + InteriorScript.room_title(gid)
 		_add_action(knopf, 0.0, _enter)
 	if o["owner"] != "player":
 		if o["forsale"]:
@@ -5525,6 +5585,11 @@ func _build_actions(o: Dictionary) -> void:
 	if o["type"] == "abriss":
 		_info.text += "\n\n🚧 Wird abgerissen. Noch %s." % _tage_text(float(o["bau_left"]))
 		return
+	if NEW_BUILDINGS.has(o["type"]) and _raum_key(o) == "":
+		_info.text += "\n\n⚙️ Läuft von allein, du musst hier nichts tun."
+	elif MaterialScript.FABRIKEN.has(o["type"]):
+		var fehlt: String = mat.steht.get(o["id"], "")
+		_info.text += "\n\n" + ("⛔ Steht still: Uns fehlt %s. %s" % [mat.name_von(fehlt), mat.wo_text(fehlt)] if fehlt != "" else "✅ Läuft. Braucht jeden Monat %s." % MaterialScript.text_fuer(o["type"]))
 	if o["type"] == "leer":
 		_add_action("🏗️ Hier bauen", 0.0, _start_new)
 		var gr: Dictionary = _groesser_platz(o)
@@ -5751,6 +5816,7 @@ func _tage_text(d: float) -> String:
 
 # Baustellen und Abriss laufen mit der Zeit
 func _baustellen_vor(tage: float) -> void:
+	var mat_fertig: Array = []
 	var fertig := false
 	for o in objs:
 		var t: String = String(o["type"])
@@ -5778,6 +5844,7 @@ func _baustellen_vor(tage: float) -> void:
 		_cut_co2(float(d[2]))
 		_sync_property(o)
 		population += float(WOHNPLAETZE.get(bt, 0))
+		mat_fertig.append(o)
 		if bt == "forschungszentrum":   # auch laufende Erfindungen gehen schneller
 			for p in _inv_left:
 				_inv_left[p] = float(_inv_left[p]) * FORSCHUNGSZENTRUM_FAKTOR
@@ -5793,6 +5860,8 @@ func _baustellen_vor(tage: float) -> void:
 			_show_toast("%s: aufgebaut%s" % [_aufsteller_name(bid), " und spart jetzt CO2." if CONTAINER.has(bid) else " und bringt jetzt Miete."])
 	if fertig:
 		_teilung_pruefen()
+		for o in mat_fertig:
+			mat.fabrik_fertig(o)
 		_refresh_all()
 
 func _do_new(t: String) -> void:

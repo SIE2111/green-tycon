@@ -1,0 +1,218 @@
+extends RefCounted
+# Material fuer die Fabriken. Max kauft es in einem Werk der Stadt, einmalig oder mit Liefervertrag.
+# Besitzt er die gruene Quelle (z. B. das Wasserstoff-Stahlwerk), kostet es die Haelfte und macht kein CO2.
+# Fehlt einer Fabrik Material, steht sie still und verdient nichts; mehr passiert nicht.
+
+const SORTEN := {
+	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 4.0, "quelle": "giesserei", "wo": "in der Gießerei", "gruen": "h2stahl"},
+	"glas": {"name": "Glas", "emoji": "🍾", "preis": 3.0, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
+	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 3.0, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
+	"holz": {"name": "Holz", "emoji": "🌲", "preis": 2.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "gaertnerei"},
+	"elektronik": {"name": "Elektronik", "emoji": "🔌", "preis": 6.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "batterierecycling"},
+}
+# Was jede Fabrik im Monat braucht (je Sorte MENGE Stueck, mal Ausbaustufe)
+const FABRIKEN := {
+	"fahrradfabrik": ["stahl"],
+	"biomasse": ["holz"],
+	"pellet": ["holz"],
+	"solarfabrik": ["glas", "elektronik"],
+	"windradfabrik": ["stahl", "kunststoff"],
+	"eautowerk": ["stahl", "elektronik"],
+	"batteriefabrik": ["kunststoff", "elektronik"],
+	"wpfabrik": ["stahl", "elektronik"],
+}
+const MENGE := 10
+const PAKET := 60                # einmaliger Kauf
+const PLATZ_HOF := 60            # ohne Lagerhalle liegt das Material im Hof
+const PLATZ_LAGER := 600
+const CO2_STUECK := 0.002        # t je Stueck aus einem alten Werk
+const BONUS := 1.25              # Fabriken mit Material verdienen mehr als Gebaeude ohne
+
+var map                          # BuildingMap
+var bestand: Dictionary = {}     # Sorte -> Stueck
+var vertrag: Dictionary = {}     # Sorte -> true
+var steht: Dictionary = {}       # Fabrik-Id -> fehlende Sorte
+
+func _init(karte = null) -> void:
+	map = karte
+
+func speichern() -> Dictionary:
+	return {"bestand": bestand, "vertrag": vertrag, "steht": steht}
+
+func laden(d: Dictionary) -> void:
+	bestand = d.get("bestand", {})
+	vertrag = d.get("vertrag", {})
+	steht = d.get("steht", {})
+
+func name_von(sorte: String) -> String:
+	return String(SORTEN[sorte]["name"])
+
+static func text_fuer(typ: String) -> String:
+	var l: Array = []
+	for sorte in FABRIKEN.get(typ, []):
+		l.append("%s %s" % [SORTEN[sorte]["emoji"], SORTEN[sorte]["name"]])
+	return " und ".join(l)
+
+func eigene() -> Array:
+	return map.objs.filter(func(o): return o["owner"] == "player" and FABRIKEN.has(String(o["type"])))
+
+func hat_gruen(sorte: String) -> bool:
+	return not map._owned_of_type(String(SORTEN[sorte]["gruen"])).is_empty()
+
+func preis(sorte: String) -> float:
+	return float(SORTEN[sorte]["preis"]) * (0.5 if hat_gruen(sorte) else 1.0)
+
+func platz() -> int:
+	return PLATZ_HOF if map._owned_of_type("lagerhalle").is_empty() else PLATZ_LAGER
+
+# Monatlicher Bedarf aller eigenen Fabriken
+func bedarf(sorte: String) -> int:
+	var n := 0
+	for o in eigene():
+		if sorte in FABRIKEN[o["type"]]:
+			n += MENGE * maxi(1, int(o["level"]))
+	return n
+
+func gebraucht() -> Array:
+	return SORTEN.keys().filter(func(s): return bedarf(s) > 0)
+
+# Umsatz im Monat: der normale Materialpreis ist schon eingerechnet, mit gruener Quelle bleibt mehr uebrig
+func umsatz(o: Dictionary) -> float:
+	var t: String = o["type"]
+	var jahr: float = float(map.INCOME[t]) * BONUS
+	for sorte in FABRIKEN[t]:
+		jahr += 12.0 * MENGE * float(SORTEN[sorte]["preis"])
+	return jahr * maxi(1, int(o["level"])) * map.population / map.START_POP / 12.0
+
+# Erwarteter Gewinn im Jahr (nur fuer die Anzeige)
+func prognose() -> float:
+	var sum := 0.0
+	for o in eigene():
+		if steht.has(o["id"]):
+			continue
+		sum += umsatz(o) * 12.0
+		for sorte in FABRIKEN[o["type"]]:
+			sum -= 12.0 * MENGE * maxi(1, int(o["level"])) * preis(sorte)
+	return sum
+
+func _liefern(sorte: String, n: int) -> void:
+	bestand[sorte] = int(bestand.get(sorte, 0)) + n
+	if not hat_gruen(sorte):
+		map._cut_co2(-n * CO2_STUECK)
+
+# Jeden Monat: Vertraege liefern, Fabriken verarbeiten Material und verdienen
+func monat() -> void:
+	for sorte in vertrag.keys():
+		var n: int = bedarf(sorte) - int(bestand.get(sorte, 0))
+		if n <= 0:
+			continue
+		var k: float = n * preis(sorte)
+		if float(map.dash.player_capital) >= k:
+			map.dash.player_capital -= k
+			_liefern(sorte, n)
+	var neu := false
+	for o in eigene():
+		var id: String = o["id"]
+		var n: int = MENGE * maxi(1, int(o["level"]))
+		var fehlt := ""
+		for sorte in FABRIKEN[o["type"]]:
+			if int(bestand.get(sorte, 0)) < n and fehlt == "":
+				fehlt = sorte
+		if fehlt == "":
+			for sorte in FABRIKEN[o["type"]]:
+				bestand[sorte] = int(bestand[sorte]) - n
+			map.dash.player_capital += umsatz(o)
+			if steht.has(id):
+				steht.erase(id)
+				neu = true
+				map._show_toast("%s: Das Material ist da, wir arbeiten wieder!" % map.NEW_BUILDINGS[o["type"]][0])
+		elif steht.get(id, "") != fehlt:
+			steht[id] = fehlt
+			neu = true
+			map._show_toast(meldung(o["type"], fehlt))
+	if neu:
+		map._refresh_all()
+
+func meldung(typ: String, sorte: String) -> String:
+	return "%s: Uns fehlt %s! %s" % [map.NEW_BUILDINGS[typ][0], name_von(sorte), wo_text(sorte)]
+
+func wo_text(sorte: String) -> String:
+	if hat_gruen(sorte):
+		return "Du stellst es selbst her: bestell es in der Werkhalle."
+	return "Kauf es %s, am besten mit Liefervertrag." % SORTEN[sorte]["wo"]
+
+# Neue Fabrik: gleich melden, was sie braucht
+func fabrik_fertig(o: Dictionary) -> void:
+	for sorte in FABRIKEN.get(String(o["type"]), []):
+		if not vertrag.has(sorte) and int(bestand.get(sorte, 0)) < MENGE:
+			steht[o["id"]] = sorte
+			map._show_toast(meldung(o["type"], sorte))
+			return
+
+# Gespraech: [id, Text, waehlbar]
+func kauf_liste(sorten: Array) -> Array:
+	var l: Array = []
+	for s in sorten:
+		var sorte: String = s
+		var sd: Dictionary = SORTEN[sorte]
+		var da: int = int(bestand.get(sorte, 0))
+		var k: float = PAKET * preis(sorte)
+		if da + PAKET > platz():
+			l.append([sorte + "|voll", "%s %s: %d da, mehr Platz ist nicht%s" % [sd["emoji"], sd["name"], da, "" if platz() == PLATZ_LAGER else " (bau eine Lagerhalle)"], false])
+		else:
+			l.append([sorte + "|kauf", "%s %d %s kaufen · %d EUR (im Lager: %d)" % [sd["emoji"], PAKET, sd["name"], int(k), da], map._money_ok(k)])
+		if vertrag.has(sorte):
+			l.append([sorte + "|ende", "❌ %s: Liefervertrag kündigen" % sd["name"], true])
+		else:
+			l.append([sorte + "|vertrag", "📝 %s: Liefervertrag, jeden Monat %d Stück für %d EUR" % [sd["name"], bedarf(sorte), int(bedarf(sorte) * preis(sorte))], bedarf(sorte) > 0])
+	if l.is_empty():
+		l.append(["x|info", "Gerade braucht keine deiner Fabriken etwas von hier.", false])
+	return l
+
+func handeln(code: String) -> String:
+	var teile: PackedStringArray = code.split("|")
+	var sorte: String = teile[0]
+	var text := ""
+	match teile[1]:
+		"kauf":
+			if not map._pay(PAKET * preis(sorte)):
+				return "Dafür reicht das Geld nicht."
+			_liefern(sorte, PAKET)
+			text = "Abgemacht: %d Stück %s sind unterwegs zu deinen Fabriken." % [PAKET, name_von(sorte)]
+		"vertrag":
+			vertrag[sorte] = true
+			text = "Der Vertrag steht. Ab jetzt kommt jeden Monat so viel %s, wie deine Fabriken brauchen." % name_von(sorte)
+		"ende":
+			vertrag.erase(sorte)
+			text = "In Ordnung, der Vertrag für %s ist beendet." % name_von(sorte)
+		_:
+			return ""
+	_steht_pruefen()
+	map._rebuild_hand(true)
+	return text
+
+# Nach dem Einkauf: Wer jetzt alles hat (oder einen Vertrag), arbeitet weiter
+func _steht_pruefen() -> void:
+	for o in eigene():
+		if not steht.has(o["id"]):
+			continue
+		var fehlt := ""
+		for sorte in FABRIKEN[o["type"]]:
+			if not vertrag.has(sorte) and int(bestand.get(sorte, 0)) < MENGE * maxi(1, int(o["level"])) and fehlt == "":
+				fehlt = sorte
+		if fehlt == "":
+			steht.erase(o["id"])
+		else:
+			steht[o["id"]] = fehlt
+	map._refresh_all()
+
+# Uebersicht in der Werkhalle
+func uebersicht() -> Array:
+	var l: Array = []
+	for o in eigene():
+		var s: String = steht.get(o["id"], "")
+		l.append(["x|info", "%s %s: %s" % ["⛔" if s != "" else "✅", map.NEW_BUILDINGS[o["type"]][0], "steht still, es fehlt " + name_von(s) if s != "" else "läuft"], false])
+	for sorte in gebraucht():
+		var sd: Dictionary = SORTEN[sorte]
+		l.append(["x|info", "%s %s: %d da, %d im Monat nötig. %s" % [sd["emoji"], sd["name"], int(bestand.get(sorte, 0)), bedarf(sorte), "Liefervertrag läuft." if vertrag.has(sorte) else wo_text(sorte)], false])
+	return l
