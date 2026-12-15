@@ -11,6 +11,7 @@ const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const ProduktionScript = preload("res://scripts/Produktion.gd")
 var prod = ProduktionScript.new(self)   # Fertigung in den Werken und Lager
 const FilterScript = preload("res://scripts/Filter.gd")
+const KatalogScript := preload("res://scripts/ErfindungsKatalog.gd")
 const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
@@ -2249,7 +2250,7 @@ func _teilung_wiederherstellen(m: Dictionary) -> void:
 
 func _build_plan_ui() -> void:
 	_plan_box = VBoxContainer.new()
-	_plan_box.z_index = 80   # ueber allen anderen Menues
+	_plan_box.z_index = 45   # offen liegt es ueber allen Menues, siehe _set_plan_mode()
 	_plan_box.add_theme_constant_override("separation", 4)
 	var toggle := Button.new()
 	toggle.text = "🛠️ Karte planen"
@@ -2359,6 +2360,7 @@ func _plot_eingabe() -> HBoxContainer:
 func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_mode = an
 	_plan_scroll.visible = an and menue
+	_plan_box.z_index = 80 if an else 45
 	_plan_toggle.set_pressed_no_signal(an)
 	_plan_toggle.text = "✔ Fertig" if an else "🛠️ Karte planen"
 	if an:
@@ -4003,6 +4005,8 @@ func _rebuild_hand(force: bool = false) -> void:
 				if pid != "stahl" and not (pid in researched) and _prod_visible(pid):
 					ids.append(pid)
 			ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+			_hand_cards.add_child(_card("📖", "Alle Erfindungen", "1980 bis 2040", "Katalog nach Jahrzehnten: was wann möglich ist und was es der Umwelt bringt.", true, _toggle_erf_katalog))
+			_neue_zeile()
 			# Zeile Filter: an die Fabriken verkaufen
 			_hand_cards.add_child(_card("🧯", "Filter für Fabriken", "", "Erfinden, in der Lagerhalle bauen, an Gießerei, Zementwerk und Glashütte verkaufen.", true, Callable(), "kopf"))
 			for fid in filt.FILTER.keys():
@@ -4427,12 +4431,134 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 	v.add_child(bt)
 	return pc
 
-func _shop_zeige(dek: int) -> void:
-	await get_tree().process_frame   # erst nach dem Aufbau stimmen die Positionen
-	if _shop_panel == null:
+# ---- Katalog aller Erfindungen nach Jahrzehnten ----
+var _erf_panel: Control = null
+
+func _toggle_erf_katalog() -> void:
+	if _erf_panel != null:
+		_erf_panel.queue_free()
+		_erf_panel = null
 		return
-	var sc: ScrollContainer = _shop_panel.find_child("ShopScroll", true, false)
-	var kopf: Control = _shop_panel.find_child("Dek%d" % dek, true, false)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var root := PanelContainer.new()
+	root.z_index = 70
+	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
+	root.position = (vp - root.size) / 2.0
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.1, 0.2, 0.13, 0.98)
+	st.border_color = Color(0.45, 0.7, 0.35)
+	st.set_border_width_all(4)
+	st.set_corner_radius_all(10)
+	st.set_content_margin_all(14)
+	root.add_theme_stylebox_override("panel", st)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	root.add_child(vb)
+	var kopf := HBoxContainer.new()
+	vb.add_child(kopf)
+	var t := Label.new()
+	t.text = "💡 Erfindungen für die Umwelt"
+	t.add_theme_font_size_override("font_size", 22)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(t)
+	var x := Button.new()
+	x.text = "✖"
+	x.focus_mode = Control.FOCUS_NONE
+	x.pressed.connect(_toggle_erf_katalog)
+	kopf.add_child(x)
+	var spr := HBoxContainer.new()
+	spr.add_theme_constant_override("separation", 6)
+	vb.add_child(spr)
+	var sc := ScrollContainer.new()
+	sc.name = "ShopScroll"
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 8)
+	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(liste)
+	_area.add_child(root)
+	_erf_panel = root
+	for dek in KatalogScript.DEKADEN:
+		var db := Button.new()
+		db.text = "%der" % dek
+		db.focus_mode = Control.FOCUS_NONE
+		db.pressed.connect(_shop_zeige.bind(dek, root))
+		spr.add_child(db)
+		var ids: Array = KatalogScript.NUTZEN.keys().filter(func(p): return _decade(int(PRODUCT_YEAR[p])) == dek)
+		ids.sort_custom(func(a, b): return int(PRODUCT_YEAR[a]) < int(PRODUCT_YEAR[b]))
+		var fertig: int = ids.filter(func(p): return p in researched).size()
+		var dl := Label.new()
+		dl.name = "Dek%d" % dek
+		dl.text = "%der: %s   (%d von %d erfunden)" % [dek, KatalogScript.DEKADEN[dek], fertig, ids.size()]
+		dl.add_theme_font_size_override("font_size", 19)
+		dl.add_theme_color_override("font_color", Color(0.85, 1.0, 0.7))
+		liste.add_child(dl)
+		var grid := GridContainer.new()
+		grid.columns = 4 if root.size.x > 900.0 else (3 if root.size.x > 640.0 else 2)
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		liste.add_child(grid)
+		for pid in ids:
+			grid.add_child(_erf_karte(pid))
+	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030), root)
+
+func _erf_karte(pid: String) -> PanelContainer:
+	var hat: bool = pid in researched
+	var gibt_es: bool = _prod_ok(pid)
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(150, 150)
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.6, 0.8, 0.55) if hat else (Color(0.93, 0.92, 0.78) if gibt_es else Color(0.62, 0.65, 0.6))
+	sb.set_corner_radius_all(8)
+	sb.set_content_margin_all(8)
+	pc.add_theme_stylebox_override("panel", sb)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	pc.add_child(v)
+	var zeilen: Array = [[String(KatalogScript.NUTZEN[pid][0]), 32], [String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
+	if gibt_es and not hat:
+		zeilen.append([_req_chips(pid), 11])
+	for z in zeilen:
+		var l := Label.new()
+		l.text = z[0]
+		l.add_theme_font_size_override("font_size", z[1])
+		l.add_theme_color_override("font_color", Color(0.08, 0.18, 0.06))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	var platz := Control.new()
+	platz.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	platz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(platz)
+	var bt := Button.new()
+	bt.focus_mode = Control.FOCUS_NONE
+	bt.disabled = true
+	if hat:
+		bt.text = "✔ erfunden"
+	elif pid in _pending:
+		bt.text = "⏳ in Arbeit"
+	elif not gibt_es:
+		bt.text = "🔒 ab %d" % int(PRODUCT_YEAR[pid])
+	else:
+		bt.text = "Erfinden · %s" % _mat_text(pid)
+		bt.disabled = not _missing(pid).is_empty()
+		bt.pressed.connect(func():
+			_toggle_erf_katalog()
+			_card_invent(pid))
+	v.add_child(bt)
+	return pc
+
+func _shop_zeige(dek: int, panel: Control = null) -> void:
+	var fenster = panel if panel != null else _shop_panel
+	await get_tree().process_frame   # erst nach dem Aufbau stimmen die Positionen
+	if not is_instance_valid(fenster):
+		return
+	var sc: ScrollContainer = fenster.find_child("ShopScroll", true, false)
+	var kopf: Control = fenster.find_child("Dek%d" % dek, true, false)
 	if sc != null and kopf != null:
 		sc.scroll_vertical = int(kopf.position.y)
 
