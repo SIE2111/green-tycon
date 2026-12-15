@@ -1604,16 +1604,55 @@ func _set_max_bob(v: float) -> void:
 	_max_bob = v
 	_place_max()
 
+var _tuer: Button = null   # gruener Knopf "Hineingehen" im Gebaeude-Fenster
+
+# Zeigt den Knopf bei jedem Gebaeude, das Max betreten kann. Ohne Strasse oder Weg ist er grau.
+func _zeige_tuer(o: Dictionary) -> void:
+	var raum: String = _raum_key(o)
+	_tuer.visible = raum != ""
+	if raum == "":
+		return
+	var offen: bool = _angebunden(String(o["id"]))
+	_tuer.disabled = not offen
+	if not offen:
+		_tuer.text = "🚪 Hineingehen: erst einen Weg bauen"
+	elif raum == "werkzeugladen":
+		_tuer.text = "🛒 In den Laden hineingehen"
+	elif o["id"] == MAX_HOME:
+		_tuer.text = "🚪 Nach Hause gehen"
+	else:
+		_tuer.text = "🚪 Hineingehen"
+
 func _build_popup() -> void:
 	_popup = PanelContainer.new()
 	_popup.visible = false
 	_popup.z_index = 50
+	var grund := StyleBoxFlat.new()
+	grund.bg_color = Color(0.13, 0.15, 0.13, 0.96)
+	grund.border_color = Color(0.55, 0.78, 0.45)
+	grund.set_border_width_all(2)
+	grund.set_corner_radius_all(10)
+	grund.set_content_margin_all(12)
+	_popup.add_theme_stylebox_override("panel", grund)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_popup.add_child(box)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 22)
 	box.add_child(_title)
+	_tuer = Button.new()   # immer gleich unter dem Namen
+	_tuer.focus_mode = Control.FOCUS_NONE
+	_tuer.custom_minimum_size = Vector2(340, 52)
+	_tuer.clip_text = true
+	_tuer.add_theme_font_size_override("font_size", 18)
+	for z in [["normal", Color(0.2, 0.55, 0.28)], ["hover", Color(0.26, 0.66, 0.34)], ["pressed", Color(0.15, 0.42, 0.22)], ["disabled", Color(0.3, 0.32, 0.3)]]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = z[1]
+		st.set_corner_radius_all(8)
+		st.set_content_margin_all(8)
+		_tuer.add_theme_stylebox_override(z[0], st)
+	_tuer.pressed.connect(_enter)
+	box.add_child(_tuer)
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(340, 0)
@@ -5890,14 +5929,11 @@ func _weg_warnung(ring: Control, o: Dictionary) -> void:
 
 func _build_actions(o: Dictionary) -> void:
 	_welt._rechne_zufahrten()
+	_zeige_tuer(o)
 	if not _angebunden(String(o["id"])):
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
 		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
-	elif _raum_key(o) != "":
-		var gid: String = _raum_key(o)
-		var knopf: String = "🛒 Laden betreten und mit dem Verkäufer reden" if gid == "werkzeugladen" else "🚪 Hineingehen: " + InteriorScript.room_title(gid)
-		_add_action(knopf, 0.0, _enter)
 	if o["owner"] != "player":
 		if o["forsale"]:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
