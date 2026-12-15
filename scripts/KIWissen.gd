@@ -293,7 +293,7 @@ func _thema_text(t: String) -> String:
 			return "Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“."
 		"erfinden":
 			var e := _moeglich(map.PRODUCT_ORDER, map.PRODUCT_YEAR, map.researched + map._pending + ["stahl"])
-			return "Öffne „Erfinden“ und such dir etwas aus. Auf der Karte steht, welches Labor, welchen Skill, welches Werkzeug und welches Material-Paket du brauchst. Werkzeug und Material gibt es im Shop." + (" Neu ist zum Beispiel: %s." % String(map.PRODUCTS[e[0]][0]) if not e.is_empty() else "")
+			return "Öffne „Erfinden“ und such dir etwas aus. Auf der Karte steht, welches Labor, welchen Skill und welches Werkzeug du brauchst. Werkzeug gibt es im Shop, das Material bezahlst du beim Start automatisch mit." + (" Neu ist zum Beispiel: %s." % String(map.PRODUCTS[e[0]][0]) if not e.is_empty() else "")
 		"labor":
 			var s: String = "Du hast: %s." % map.LAB_NAMES[clampi(map.lab_level, 0, map.LAB_NAMES.size() - 1)]
 			return s + (" Die nächste Stufe kostet %s, Knopf „Labor“ unten." % _eur(map.LAB_COSTS[map.lab_level]) if map.lab_level < map.LAB_COSTS.size() else " Das ist schon das beste!")
@@ -301,7 +301,7 @@ func _thema_text(t: String) -> String:
 			var offen: Array = map.SKILLS.keys().filter(func(i): return not (i in map.skills) and int(map.SKILLS[i][2]) <= map._year())
 			return "Skills lernst du in der Universität mit „Uni-Kurs“, manche auch gratis als Praktikum in der Alten Fabrik." + (" Noch offen: %s." % ", ".join(offen.map(func(i): return String(map.SKILLS[i][0]))) if not offen.is_empty() else " Du kannst schon alles, was es gerade gibt!")
 		"shop":
-			return "Im Shop gibt es Werkzeug und Material-Pakete für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
+			return "Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
 		"modern":
 			return "Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und weniger Dreck. Die Handwerker brauchen dafür etwas Zeit, das Gebäude läuft solange weiter."
 		"umbau":
@@ -309,7 +309,7 @@ func _thema_text(t: String) -> String:
 		"miete":
 			return "Deine Bude gehört der Stadt, du zahlst %d € Miete im Monat. Kaufst du selbst ein Wohnhaus, zahlen die Bewohner dir Miete. Umgebaut bringt es doppelt so viel." % int(map.MIETE_MONAT)
 		"material":
-			return "Für Erfindungen kaufst du im Shop ein Material-Paket. Fabriken brauchen auch Material: Stahl, Glas, Kunststoff, Holz oder Elektronik. Kauf es einmal oder schließ einen Liefervertrag ab, sonst steht die Fabrik still. Aus eigenen grünen Werken ist es halb so teuer!"
+			return "Für Erfindungen bezahlst du das Material automatisch, wenn du anfängst. Fabriken brauchen auch Material: Stahl, Glas, Kunststoff, Holz oder Elektronik. Kauf es einmal oder schließ einen Liefervertrag ab, sonst steht die Fabrik still. Aus eigenen grünen Werken ist es halb so teuer!"
 		"zeit":
 			return "Die Zeit läuft langsam, solange du nichts tust. Sie wird schneller, sobald du baust, lernst oder erfindest. Mit „Nächstes Jahr“ unter der Uhr springst du vor."
 		"speichern":

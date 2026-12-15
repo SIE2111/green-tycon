@@ -741,7 +741,7 @@ func _study_text() -> String:
 
 func _next_step_text() -> String:
 	if lab_level == 0:
-		return "Erst das Labor einrichten (400 Euro), dann im Laden Werkzeug und ein Material-Paket kaufen. Danach erfinden wir die Solar-Taschenlampe, die bringt das erste Geld."
+		return "Erst das Labor einrichten (400 Euro), dann im Laden einen Lötkolben kaufen. Danach erfinden wir die Solar-Taschenlampe, die bringt das erste Geld."
 	if lab_tools.is_empty():
 		return "Wir haben ein Labor, aber keine Werkzeuge. Im Werkzeug-Laden ein Lötkolben-Set, dann können wir loslegen."
 	return "Such dir unter „Was erfinden wir?“ etwas aus. Vom Verkauf kaufen wir Grundstücke und bauen saubere Anlagen."
@@ -931,7 +931,7 @@ func _invent_menu() -> void:
 	if invent_list.is_empty():
 		_say("Im Moment fällt mir nichts ein, was wir schon erfinden könnten. Mit jedem Jahr kommen neue Möglichkeiten.")
 		return
-	_say("Woran sollen wir tüfteln? Hinter jeder Idee stehen Dauer und Material. Das Material-Paket kaufen wir im Laden.")
+	_say("Woran sollen wir tüfteln? Hinter jeder Idee stehen Dauer und Material. Das Material bezahlen wir, wenn wir anfangen.")
 	var entries: Array = []
 	for it in invent_list:
 		var e: Array = it
@@ -963,7 +963,7 @@ func _invent_pick(pid: String) -> void:
 		return
 	var cap: float = float(dash.player_capital) if dash != null else 0.0
 	if cap < float(e[3]):
-		_say("Das Material für %s kostet %d Euro, so viel haben wir gerade nicht." % [e[1], int(e[3])])
+		_say("Das Material für %s bezahlen wir gleich mit. %s" % [e[1], GeldFehlt.satz(float(e[3]), cap)])
 		return
 	_say("%s: das dauert etwa %d Stunden%s. Fangen wir an?" % [e[1], int(e[2]), ("" if float(e[3]) <= 0.0 else " und braucht Material für %d Euro" % int(e[3]))])
 	_set_options([
