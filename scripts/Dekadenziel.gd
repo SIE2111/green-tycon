@@ -53,6 +53,13 @@ func name_von(k: String) -> String:
 	return "%s %s" % [d["emoji"], d["kurz"]]
 
 # "23 von 40 %" oder "560 t, höchstens 550 t". Gerundet wird so, dass ein knapp verfehltes Ziel nie wie erreicht aussieht.
+# "höchstens 80 µg" oder "mindestens 30 %"
+func ziel_text(z: Array) -> String:
+	return ("höchstens " if map.klima.HAUPT.has(z[0]) else "mindestens ") + _wert_text(z[0], z[1])
+
+func wert_jetzt(k: String) -> String:
+	return _wert_text(k, stand(k))
+
 func stand_text(z: Array) -> String:
 	if map.klima.HAUPT.has(z[0]):
 		return "%s, höchstens %s" % [map.klima.menge_text(z[0]), _wert_text(z[0], z[1])]

@@ -23,6 +23,7 @@ const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
 var projekte = preload("res://scripts/Projekte.gd").new(self)   # Uebersicht aller Projekte
 var klima = KlimaScript.new(self)      # Luft, Wasser, Strom, Recycling, Klimageschichte, Technik-Linien
+var einfuehrung = preload("res://scripts/Einfuehrung.gd").new(self)   # K.I. erklaert beim ersten Start die Kennzahlen
 var ziel = preload("res://scripts/Dekadenziel.gd").new(self)   # Umweltziel je Jahrzehnt, Verlaengerung
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const BETRIEBE := ["lagerhalle", "montagewerk", "handelsfirma"]   # eigene Betriebe, keine Umwelt-Anlagen
@@ -1310,6 +1311,15 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		_stadt_planen())
 	v.add_child(planen)
+	var erklaeren := Button.new()
+	erklaeren.text = "🤖 Einführung noch einmal ansehen"
+	erklaeren.focus_mode = Control.FOCUS_NONE
+	erklaeren.custom_minimum_size = Vector2(0, 52)
+	erklaeren.pressed.connect(func():
+		layer.queue_free()
+		_einst_layer = null
+		einfuehrung.zeige())
+	v.add_child(erklaeren)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE
@@ -1910,7 +1920,7 @@ func _laufende_arbeiten() -> Array:
 func _process(delta: float) -> void:
 	if _clock != null:
 		_clock.queue_redraw()
-	if dash != null and not _ended:
+	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * (1.0 if _etwas_laeuft() else LEERLAUF)
 		if _days_done + tage >= DAYS_PER_YEAR:
 			_next_year()
@@ -2171,7 +2181,9 @@ func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 	_welt.speichern()
 
 func _ki_start() -> void:
-	if _ki != null:
+	if not _ki_gesagt.has("einfuehrung"):   # auch einmal bei alten Spielstaenden, die Kennzahlen sind neu
+		einfuehrung.zeige(_ki_start)
+	elif _ki != null:
 		_ki.sage("start")
 		_ki.call_deferred("sage", "auftrag_neu")
 
@@ -3352,7 +3364,7 @@ func _input(event: InputEvent) -> void:
 			if event is InputEventMouseButton and not event.pressed:
 				_dragging = false
 			return
-	if _confirm_layer != null or _einst_layer != null:   # Fenster offen: Klicks gehoeren nicht der Karte
+	if _confirm_layer != null or _einst_layer != null or einfuehrung.offen():   # Fenster offen: Klicks gehoeren nicht der Karte
 		return
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
