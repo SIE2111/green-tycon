@@ -197,11 +197,20 @@ const SMALL_ORDER := ["taschenlampe", "dynamo", "wasserspar", "kompostbox", "rec
 const SMALL_PER_YEAR := 10.0
 const PRODUCT_ORDER := ["stahl", "waermetauscher", "katalysator", "windrad", "solarwasser", "rauchfilter", "abwasserfilter", "solarkollektor", "fermenter", "daemmplatte", "fckwfrei", "solarmodul", "waermerueck", "plastikrecycler", "biodieselmotor", "brennwert", "dreifachglas", "pelletpresse", "akku", "wechselrichter", "gearless", "partikelfilter", "niedrigenergiehaus", "hybridauto", "aplusfridge", "hybridbus", "rotorblatt", "dreiliter", "waermepumpe", "pelletkessel", "vakuumroehre", "biogasmodul", "duennschicht", "fussbodenheizung", "turbine5", "eauto", "windfern", "hanfdaemm", "liion", "aerogel", "pluginhybrid", "smartmeter", "betonspeicher", "heimspeicher", "batteriezelle", "kwk", "etaxi", "schnelllader", "solarradweg", "ebus", "plusenergie", "power2gas", "sortierkamera", "turbine8", "lithiumrecycling", "brennstoffzelle", "elektrolyseur", "schwimmpv", "h2tank", "altbauwp", "solarziegel", "wasserstoffzug", "festkoerper", "hanfbeton", "perowskit", "agritracker", "kinetz", "plastikenzym", "recyclingroboter", "efuel", "gruenzement", "eflug", "autobus", "co2modul", "raumluft", "algenkraft", "solarroboter", "nanosolar", "bioplastik", "quanten", "fusionsmagnet", "fusionproto", "wetterki", "salzbatterie", "photosynthese", "supraleiter", "meeresplastik", "heilbeton", "plasmaverwerter", "raumsolarantenne", "fassadenmodul"]
 const MAX_STOCK := 200.0
+const TEUER_AB := 100.0   # von teurer Ware wird weniger gebaut
+
+# Teure Dinge brauchen laenger: je hoeher der Preis, desto weniger Stueck schafft man im Jahr
+func _stueck(pid: String, n: float) -> float:
+	var preis: float = float(PRODUCTS[pid][1])
+	return maxf(1.0, floorf(n * sqrt(TEUER_AB / preis))) if preis > TEUER_AB else n
+
+func _eigenbau(pid: String) -> float:
+	return _stueck(pid, SMALL_PER_YEAR)
 const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich gezahlt: 800 EUR)
 const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
-const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 6000.0, "algen": 7000.0, "geothermie": 8000.0, "co2speicher": 9000.0, "vertfarm": 6000.0, "supratrasse": 12000.0, "fusion": 20000.0, "entsalzung": 8000.0, "oepnv": 9000.0, "smartcity": 10000.0, "raumsolar": 25000.0, "energieinsel": 11000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 600.0, "fahrradfabrik": 1000.0, "solarhaus": 650.0, "holzsiedlung": 1000.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1300.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1500.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 1300.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 1900.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2300.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2200.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 2000.0, "waldturm": 3300.0, "co2fabrik": 3400.0, "marktgarten": 4600.0, "hoehenwind": 3600.0, "klimaviertel": 5200.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0, "wuerstelbude": 300.0, "gasthaus": 600.0, "spielplatz": 0.0, "kino": 800.0, "freibad": 700.0, "sportplatz": 300.0, "restaurant": 900.0, "theater": 800.0, "stadtpark": 300.0, "bibliothek": 200.0, "vergnuegungspark": 3000.0, "eiscafe": 600.0, "tierpark": 1300.0, "museum": 900.0, "kletterhalle": 1000.0, "konzertbuehne": 1200.0, "dachrestaurant": 1600.0, "erlebnisbad": 2500.0}
+const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 2700.0, "algen": 3200.0, "geothermie": 3600.0, "co2speicher": 4000.0, "vertfarm": 2700.0, "supratrasse": 5400.0, "fusion": 9000.0, "entsalzung": 3600.0, "oepnv": 4000.0, "smartcity": 4500.0, "raumsolar": 11200.0, "energieinsel": 5000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 600.0, "fahrradfabrik": 1000.0, "solarhaus": 650.0, "holzsiedlung": 1000.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1300.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1500.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 1300.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 1900.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2300.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2200.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 900.0, "waldturm": 1500.0, "co2fabrik": 1500.0, "marktgarten": 2100.0, "hoehenwind": 1600.0, "klimaviertel": 2300.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0, "wuerstelbude": 300.0, "gasthaus": 600.0, "spielplatz": 0.0, "kino": 800.0, "freibad": 700.0, "sportplatz": 300.0, "restaurant": 900.0, "theater": 800.0, "stadtpark": 300.0, "bibliothek": 200.0, "vergnuegungspark": 3000.0, "eiscafe": 600.0, "tierpark": 1300.0, "museum": 900.0, "kletterhalle": 1000.0, "konzertbuehne": 1200.0, "dachrestaurant": 1600.0, "erlebnisbad": 1100.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
 
@@ -359,143 +368,143 @@ const BUILD_EMOJI := {"recycling": "♻️", "altglas": "🍾", "kompost": "🍂
 const PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1980, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
-	"recycling": ["Recyclinghof", 15000.0, 20.0],
-	"altglas": ["Altglas-Sammelstelle", 6000.0, 8.0],
-	"kompost": ["Kompostieranlage", 9000.0, 15.0],
-	"abgaspruef": ["Abgas-Prüfstelle", 10500.0, 12.0],
-	"entschwefelung": ["Rauchgas-Entschwefelung", 13500.0, 25.0],
-	"staubfilter": ["Staubfilter-Anlage", 12000.0, 18.0],
-	"klaeranlage": ["Kläranlage", 18000.0, 15.0],
-	"fernwaerme": ["Fernwärmenetz", 21000.0, 35.0],
-	"forschungshalle": ["Forschungshalle (Windkanal)", 25000.0, 5.0],
+	"recycling": ["Recyclinghof", 15000.0, 5.0],
+	"altglas": ["Altglas-Sammelstelle", 6000.0, 2.0],
+	"kompost": ["Kompostieranlage", 9000.0, 4.0],
+	"abgaspruef": ["Abgas-Prüfstelle", 10500.0, 3.0],
+	"entschwefelung": ["Rauchgas-Entschwefelung", 13500.0, 6.0],
+	"staubfilter": ["Staubfilter-Anlage", 12000.0, 4.0],
+	"klaeranlage": ["Kläranlage", 18000.0, 4.0],
+	"fernwaerme": ["Fernwärmenetz", 21000.0, 9.0],
+	"forschungshalle": ["Forschungshalle (Windkanal)", 25000.0, 1.0],
 	"lagerhalle": ["Lagerhalle", 2500.0, 0.0],
 	"montagewerk": ["Max' Montagewerk", 45000.0, 0.0],
-	"parkride": ["Park-and-Ride-Bahnhof", 24000.0, 20.0],
-	"radweg": ["Fahrradweg-Netz", 7500.0, 15.0],
-	"solarthermie": ["Solarthermie-Feld", 12000.0, 10.0],
-	"kleinwasser": ["Kleinwasserkraftwerk", 27000.0, 30.0],
-	"bhkw": ["Blockheizkraftwerk", 13000, 30.0],
-	"muelltrennung": ["Mülltrennanlage", 13000, 25.0],
-	"mhkw": ["Müllheizkraftwerk", 30500, 30.0],
-	"gruendach": ["Gründach-Siedlung", 11000, 20.0],
-	"wind": ["Windrad", 9000, 35.0],
-	"altlasten": ["Altlasten-Sanierung", 26500, 30.0],
-	"daemmung": ["Altbau-Dämmung", 15500, 25.0],
-	"biomasse": ["Biomasse-Heizwerk", 19500, 35.0],
-	"sbahn": ["S-Bahn-Ausbau", 33000, 40.0],
-	"auwald": ["Auwald-Renaturierung", 15500, 20.0],
-	"gaskombi": ["Gas-Kombikraftwerk", 44000, 45.0],
-	"solardach": ["Solardach-Programm", 19500, 25.0],
-	"biogas": ["Biogasanlage", 16500, 40.0],
-	"pellet": ["Pelletheizwerk", 12500, 30.0],
-	"erdwaerme": ["Erdwärme-Heizwerk", 28500, 35.0],
-	"offshore": ["Offshore-Windpark", 24500, 60.0],
-	"passivhaus": ["Passivhaus-Siedlung", 18500, 40.0],
-	"emissionsamt": ["Emissionshandel-Büro", 10000, 15.0],
-	"biodiesel": ["Biodiesel-Tankstelle", 10000, 15.0],
-	"solarthermiegross": ["Solarthermie-Großanlage", 20500, 30.0],
-	"niedrigschule": ["Niedrigenergie-Schule", 18500, 25.0],
-	"solar": ["Solarpark", 24500, 40.0],
-	"carsharing": ["Car-Sharing-Zentrale", 8000, 10.0],
-	"urbangarden": ["Stadtgarten-Netz", 8000, 10.0],
-	"buergersolar": ["Bürger-Solardächer", 17000, 35.0],
-	"smartgrid": ["Smart-Grid-Quartier", 38000, 40.0],
-	"pumpspeicher": ["Pumpspeicher-Kraftwerk", 52000, 45.0],
-	"waermepumpe": ["Wärmepumpen-Siedlung", 21000, 45.0],
-	"bikesharing": ["Bike-Sharing-Netz", 10500, 12.0],
-	"ledstrasse": ["LED-Straßenbeleuchtung", 12500, 20.0],
-	"klimazentrale": ["Klimaschutz-Zentrale", 14500, 15.0],
-	"speicher": ["Batteriespeicher", 31500, 50.0],
-	"biomethan": ["Biomethan-Anlage", 29500, 40.0],
-	"fassadengruen": ["Fassadenbegrünung", 14500, 15.0],
-	"ladepark": ["E-Ladepark", 25000, 40.0],
-	"repowering": ["Windpark-Repowering", 33500, 45.0],
-	"wasserstoff": ["Wasserstoff-Anlage", 34000, 80.0],
-	"h2tankstelle": ["H2-Tankstelle", 13500, 30.0],
-	"grosswp": ["Großwärmepumpe-Fernwärme", 39500, 70.0],
-	"stadtwald": ["Stadtwald", 22500, 60.0],
-	"tinyforest": ["Mini-Wald-Netz", 5500, 15.0],
-	"waermespeicher": ["Wärmespeicher-Großanlage", 34000, 55.0],
-	"agripv": ["Agri-PV-Feld", 28500, 70.0],
-	"batterierecycling": ["Batterie-Recycling-Werk", 51000, 60.0],
-	"carport": ["Solar-Carport-Park", 17000, 30.0],
-	"kreislauf": ["Kreislauf-Fabrik", 45500, 90.0],
-	"h2stahl": ["Wasserstoff-Stahlwerk", 90500, 120.0],
-	"moor": ["Moor-Renaturierung", 20500, 50.0],
-	"co2filter": ["CO2-Filteranlage", 18500, 120.0],
-	"algen": ["Algen-Bioreaktor-Fassade", 21500, 90.0],
-	"geothermie": ["Geothermie-Kraftwerk", 24500, 130.0],
-	"co2speicher": ["CO2-Untergrundspeicher", 27000, 140.0],
-	"vertfarm": ["Vertikal-Farm-Hochhaus", 18500, 70.0],
-	"supratrasse": ["Supraleiter-Stromtrasse", 36500, 110.0],
-	"fusion": ["Fusionskraftwerk", 61000, 250.0],
-	"entsalzung": ["Solar-Meerwasser-Entsalzung", 24500, 60.0],
-	"oepnv": ["Autonomes ÖPNV-Zentrum", 27000, 80.0],
-	"smartcity": ["Smart-City-Zentrale", 30500, 100.0],
-	"raumsolar": ["Weltraum-Solar-Empfang", 76500, 200.0],
-	"energieinsel": ["Bürger-Energie-Insel", 34000, 100.0],
-	"bioladen": ["Bioladen", 7000.0, 5.0],
-	"markthalle": ["Bauernmarkt-Halle", 14000.0, 8.0],
-	"reihenhaus": ["Energiespar-Reihenhäuser", 12000.0, 8.0],
-	"fahrradfabrik": ["Fahrradfabrik", 18000.0, 12.0],
-	"solarhaus": ["Erste Solarhäuser", 14000.0, 10.0],
-	"holzsiedlung": ["Holzhaus-Siedlung", 20000.0, 18.0],
-	"naturkaufhaus": ["Natur-Kaufhaus", 22000.0, 12.0],
-	"sonnenhaus": ["Sonnen-Wohnhaus", 24000.0, 20.0],
-	"solarfabrik": ["Solarmodul-Fabrik", 34000.0, 30.0],
-	"windpark": ["Windpark", 32000.0, 50.0],
-	"gewerbepark": ["Grüner Gewerbepark", 36000.0, 22.0],
-	"windradfabrik": ["Windrad-Fabrik", 38000.0, 35.0],
-	"solarsiedlung": ["Solarsiedlung", 28000.0, 30.0],
-	"gruencenter": ["Grünes Einkaufszentrum", 42000.0, 25.0],
-	"reparaturhaus": ["Reparatur- und Second-Hand-Haus", 11000.0, 14.0],
-	"solarturm": ["Solarturm-Kraftwerk", 44000.0, 60.0],
-	"kunststoffwerk": ["Kunststoff-Recycling-Fabrik", 30000.0, 38.0],
-	"plusenergiehaus": ["Plusenergie-Häuser", 22000.0, 28.0],
-	"unverpackt": ["Unverpackt-Laden", 13000.0, 16.0],
-	"eautowerk": ["E-Auto-Werk", 56000.0, 55.0],
-	"holzhochhaus": ["Holz-Hochhaus", 32000.0, 35.0],
-	"klimapark": ["Klima-Gewerbepark", 50000.0, 45.0],
-	"dachparkcenter": ["Shopping-Center mit Dachpark", 54000.0, 40.0],
-	"batteriefabrik": ["Batteriefabrik", 60000.0, 60.0],
-	"klimahaus": ["Mehrgenerationen-Klimahaus", 42000.0, 45.0],
-	"riesenwindrad": ["Riesen-Windrad", 46000.0, 85.0],
-	"wpfabrik": ["Wärmepumpen-Fabrik", 44000.0, 60.0],
-	"modulhaus": ["Holz-Modulhäuser", 40000.0, 50.0],
-	"nullmuell": ["Null-Müll-Kaufhaus", 48000.0, 55.0],
-	"gruenlogistik": ["Grünes Logistikzentrum", 58000.0, 70.0],
-	"hybridkraftwerk": ["Wind-Sonne-Speicher-Kraftwerk", 66000.0, 120.0],
-	"druckhaus": ["Häuser aus dem 3D-Drucker", 36000.0, 45.0],
-	"waldturm": ["Vertikaler Wald", 62000.0, 90.0],
-	"co2fabrik": ["CO2-Baustoff-Fabrik", 64000.0, 120.0],
-	"marktgarten": ["Shopping-Garten", 68000.0, 85.0],
-	"hoehenwind": ["Höhenwind-Kraftwerk", 70000.0, 150.0],
-	"klimaviertel": ["Klimaneutrales Stadtviertel", 85000.0, 160.0],
+	"parkride": ["Park-and-Ride-Bahnhof", 24000.0, 5.0],
+	"radweg": ["Fahrradweg-Netz", 7500.0, 4.0],
+	"solarthermie": ["Solarthermie-Feld", 12000.0, 2.0],
+	"kleinwasser": ["Kleinwasserkraftwerk", 27000.0, 8.0],
+	"bhkw": ["Blockheizkraftwerk", 13000, 4.0],
+	"muelltrennung": ["Mülltrennanlage", 13000, 4.0],
+	"mhkw": ["Müllheizkraftwerk", 30500, 4.0],
+	"gruendach": ["Gründach-Siedlung", 11000, 3.0],
+	"wind": ["Windrad", 9000, 5.0],
+	"altlasten": ["Altlasten-Sanierung", 26500, 4.0],
+	"daemmung": ["Altbau-Dämmung", 15500, 4.0],
+	"biomasse": ["Biomasse-Heizwerk", 19500, 5.0],
+	"sbahn": ["S-Bahn-Ausbau", 33000, 6.0],
+	"auwald": ["Auwald-Renaturierung", 15500, 3.0],
+	"gaskombi": ["Gas-Kombikraftwerk", 44000, 7.0],
+	"solardach": ["Solardach-Programm", 19500, 4.0],
+	"biogas": ["Biogasanlage", 16500, 7.0],
+	"pellet": ["Pelletheizwerk", 12500, 5.0],
+	"erdwaerme": ["Erdwärme-Heizwerk", 28500, 6.0],
+	"offshore": ["Offshore-Windpark", 24500, 10.0],
+	"passivhaus": ["Passivhaus-Siedlung", 18500, 7.0],
+	"emissionsamt": ["Emissionshandel-Büro", 10000, 3.0],
+	"biodiesel": ["Biodiesel-Tankstelle", 10000, 3.0],
+	"solarthermiegross": ["Solarthermie-Großanlage", 20500, 5.0],
+	"niedrigschule": ["Niedrigenergie-Schule", 18500, 4.0],
+	"solar": ["Solarpark", 24500, 7.0],
+	"carsharing": ["Car-Sharing-Zentrale", 8000, 2.0],
+	"urbangarden": ["Stadtgarten-Netz", 8000, 2.0],
+	"buergersolar": ["Bürger-Solardächer", 17000, 6.0],
+	"smartgrid": ["Smart-Grid-Quartier", 38000, 6.0],
+	"pumpspeicher": ["Pumpspeicher-Kraftwerk", 52000, 7.0],
+	"waermepumpe": ["Wärmepumpen-Siedlung", 21000, 7.0],
+	"bikesharing": ["Bike-Sharing-Netz", 10500, 2.0],
+	"ledstrasse": ["LED-Straßenbeleuchtung", 12500, 3.0],
+	"klimazentrale": ["Klimaschutz-Zentrale", 14500, 2.0],
+	"speicher": ["Batteriespeicher", 31500, 8.0],
+	"biomethan": ["Biomethan-Anlage", 29500, 6.0],
+	"fassadengruen": ["Fassadenbegrünung", 14500, 2.0],
+	"ladepark": ["E-Ladepark", 25000, 6.0],
+	"repowering": ["Windpark-Repowering", 33500, 7.0],
+	"wasserstoff": ["Wasserstoff-Anlage", 34000, 9.0],
+	"h2tankstelle": ["H2-Tankstelle", 13500, 3.0],
+	"grosswp": ["Großwärmepumpe-Fernwärme", 39500, 8.0],
+	"stadtwald": ["Stadtwald", 22500, 7.0],
+	"tinyforest": ["Mini-Wald-Netz", 5500, 2.0],
+	"waermespeicher": ["Wärmespeicher-Großanlage", 34000, 6.0],
+	"agripv": ["Agri-PV-Feld", 28500, 8.0],
+	"batterierecycling": ["Batterie-Recycling-Werk", 51000, 7.0],
+	"carport": ["Solar-Carport-Park", 17000, 3.0],
+	"kreislauf": ["Kreislauf-Fabrik", 45500, 10.0],
+	"h2stahl": ["Wasserstoff-Stahlwerk", 90500, 13.0],
+	"moor": ["Moor-Renaturierung", 20500, 6.0],
+	"co2filter": ["CO2-Filteranlage", 18500, 8.0],
+	"algen": ["Algen-Bioreaktor-Fassade", 21500, 6.0],
+	"geothermie": ["Geothermie-Kraftwerk", 24500, 8.0],
+	"co2speicher": ["CO2-Untergrundspeicher", 27000, 9.0],
+	"vertfarm": ["Vertikal-Farm-Hochhaus", 18500, 5.0],
+	"supratrasse": ["Supraleiter-Stromtrasse", 36500, 7.0],
+	"fusion": ["Fusionskraftwerk", 61000, 16.0],
+	"entsalzung": ["Solar-Meerwasser-Entsalzung", 24500, 4.0],
+	"oepnv": ["Autonomes ÖPNV-Zentrum", 27000, 5.0],
+	"smartcity": ["Smart-City-Zentrale", 30500, 6.0],
+	"raumsolar": ["Weltraum-Solar-Empfang", 76500, 13.0],
+	"energieinsel": ["Bürger-Energie-Insel", 34000, 6.0],
+	"bioladen": ["Bioladen", 7000.0, 1.0],
+	"markthalle": ["Bauernmarkt-Halle", 14000.0, 2.0],
+	"reihenhaus": ["Energiespar-Reihenhäuser", 12000.0, 2.0],
+	"fahrradfabrik": ["Fahrradfabrik", 18000.0, 3.0],
+	"solarhaus": ["Erste Solarhäuser", 14000.0, 2.0],
+	"holzsiedlung": ["Holzhaus-Siedlung", 20000.0, 3.0],
+	"naturkaufhaus": ["Natur-Kaufhaus", 22000.0, 2.0],
+	"sonnenhaus": ["Sonnen-Wohnhaus", 24000.0, 3.0],
+	"solarfabrik": ["Solarmodul-Fabrik", 34000.0, 4.0],
+	"windpark": ["Windpark", 32000.0, 8.0],
+	"gewerbepark": ["Grüner Gewerbepark", 36000.0, 3.0],
+	"windradfabrik": ["Windrad-Fabrik", 38000.0, 6.0],
+	"solarsiedlung": ["Solarsiedlung", 28000.0, 5.0],
+	"gruencenter": ["Grünes Einkaufszentrum", 42000.0, 4.0],
+	"reparaturhaus": ["Reparatur- und Second-Hand-Haus", 11000.0, 2.0],
+	"solarturm": ["Solarturm-Kraftwerk", 44000.0, 10.0],
+	"kunststoffwerk": ["Kunststoff-Recycling-Fabrik", 30000.0, 6.0],
+	"plusenergiehaus": ["Plusenergie-Häuser", 22000.0, 4.0],
+	"unverpackt": ["Unverpackt-Laden", 13000.0, 3.0],
+	"eautowerk": ["E-Auto-Werk", 56000.0, 9.0],
+	"holzhochhaus": ["Holz-Hochhaus", 32000.0, 6.0],
+	"klimapark": ["Klima-Gewerbepark", 50000.0, 7.0],
+	"dachparkcenter": ["Shopping-Center mit Dachpark", 54000.0, 6.0],
+	"batteriefabrik": ["Batteriefabrik", 60000.0, 10.0],
+	"klimahaus": ["Mehrgenerationen-Klimahaus", 42000.0, 5.0],
+	"riesenwindrad": ["Riesen-Windrad", 46000.0, 9.0],
+	"wpfabrik": ["Wärmepumpen-Fabrik", 44000.0, 7.0],
+	"modulhaus": ["Holz-Modulhäuser", 40000.0, 6.0],
+	"nullmuell": ["Null-Müll-Kaufhaus", 48000.0, 6.0],
+	"gruenlogistik": ["Grünes Logistikzentrum", 58000.0, 8.0],
+	"hybridkraftwerk": ["Wind-Sonne-Speicher-Kraftwerk", 66000.0, 13.0],
+	"druckhaus": ["Häuser aus dem 3D-Drucker", 36000.0, 3.0],
+	"waldturm": ["Vertikaler Wald", 62000.0, 6.0],
+	"co2fabrik": ["CO2-Baustoff-Fabrik", 64000.0, 8.0],
+	"marktgarten": ["Shopping-Garten", 68000.0, 6.0],
+	"hoehenwind": ["Höhenwind-Kraftwerk", 70000.0, 10.0],
+	"klimaviertel": ["Klimaneutrales Stadtviertel", 85000.0, 10.0],
 	"wuerstelbude": ["Würstelbude", 3000.0, 0.0],
 	"gasthaus": ["Gasthaus", 9000.0, 0.0],
-	"spielplatz": ["Spielplatz", 5000.0, 2.0],
+	"spielplatz": ["Spielplatz", 5000.0, 1.0],
 	"kino": ["Kino", 14000.0, 0.0],
 	"freibad": ["Freibad", 20000.0, 0.0],
 	"sportplatz": ["Sportplatz", 12000.0, 0.0],
-	"restaurant": ["Bio-Restaurant", 16000.0, 3.0],
+	"restaurant": ["Bio-Restaurant", 16000.0, 1.0],
 	"theater": ["Theater", 24000.0, 0.0],
-	"stadtpark": ["Stadtpark mit Café", 15000.0, 15.0],
-	"bibliothek": ["Stadtbibliothek", 17000.0, 2.0],
+	"stadtpark": ["Stadtpark mit Café", 15000.0, 2.0],
+	"bibliothek": ["Stadtbibliothek", 17000.0, 1.0],
 	"vergnuegungspark": ["Vergnügungspark", 60000.0, 0.0],
 	"eiscafe": ["Eiscafé", 8000.0, 0.0],
-	"tierpark": ["Tierpark", 35000.0, 10.0],
+	"tierpark": ["Tierpark", 35000.0, 2.0],
 	"museum": ["Mitmach-Museum", 28000.0, 0.0],
-	"kletterhalle": ["Kletterhalle", 26000.0, 2.0],
+	"kletterhalle": ["Kletterhalle", 26000.0, 1.0],
 	"konzertbuehne": ["Konzertbühne im Park", 30000.0, 0.0],
-	"dachrestaurant": ["Dachgarten-Restaurant", 32000.0, 5.0],
-	"erlebnisbad": ["Solar-Erlebnisbad", 65000.0, 15.0],
-	"gaertnerei": ["Gärtnerei", 6500.0, 6.0],
-	"biohof": ["Bio-Bauernhof", 13000.0, 12.0],
-	"trinkwasser": ["Trinkwasserwerk", 19000.0, 10.0],
-	"obsthof": ["Obsthof mit Imkerei", 15000.0, 16.0],
-	"forschungszentrum": ["Forschungszentrum", 40000.0, 15.0],
-	"gewaechshaus": ["Solar-Gewächshäuser", 30000.0, 28.0],
-	"aquaponik": ["Fisch-und-Gemüse-Farm", 34000.0, 38.0],
+	"dachrestaurant": ["Dachgarten-Restaurant", 32000.0, 1.0],
+	"erlebnisbad": ["Solar-Erlebnisbad", 65000.0, 1.0],
+	"gaertnerei": ["Gärtnerei", 6500.0, 2.0],
+	"biohof": ["Bio-Bauernhof", 13000.0, 3.0],
+	"trinkwasser": ["Trinkwasserwerk", 19000.0, 2.0],
+	"obsthof": ["Obsthof mit Imkerei", 15000.0, 2.0],
+	"forschungszentrum": ["Forschungszentrum", 40000.0, 2.0],
+	"gewaechshaus": ["Solar-Gewächshäuser", 30000.0, 5.0],
+	"aquaponik": ["Fisch-und-Gemüse-Farm", 34000.0, 6.0],
 }
 
 # --- Labor, Skills, Werkzeug ---------------------------------------------
@@ -994,7 +1003,7 @@ var objs: Array = [
 	{"id": "giesserei", "name": "Gießerei Eisenhart", "kachel": Vector2i(22, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
 	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(22, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
 	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
-	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 90000.0, "forsale": true, "hint": ""},
+	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
 	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(15, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(1, 12), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 18000.0, "forsale": true, "hint": ""},
@@ -3087,13 +3096,21 @@ func _show_toast(text: String) -> void:
 	tw.tween_interval(6.0)
 	tw.tween_property(_toast, "modulate:a", 0.0, 1.0)
 
+# Mehr Einwohner = mehr Umsatz, aber nicht unbegrenzt: viermal so viele Leute bringen doppelt so viel
+func umsatz_faktor() -> float:
+	return sqrt(population / START_POP)
+
+# Jede Ausbaustufe bringt die Haelfte der Grundeinnahmen dazu
+func stufen_faktor(stufe: int) -> float:
+	return 1.0 + 0.5 * maxi(0, stufe - 1)
+
 func _year_income() -> float:
 	# Mehr Einwohner = mehr Umsatz
-	var mult: float = population / START_POP
+	var mult: float = umsatz_faktor()
 	var sum: float = 0.0   # Lohn und Lebenshaltung laufen monatlich (siehe _monatsabrechnung)
 	for o in objs:
 		if o["owner"] == "player" and INCOME.has(o["type"]) and not MaterialScript.FABRIKEN.has(o["type"]):   # Fabriken: siehe Material.gd
-			sum += float(INCOME[o["type"]]) * maxi(1, int(o["level"])) * mult
+			sum += float(INCOME[o["type"]]) * stufen_faktor(int(o["level"])) * mult
 	return sum
 
 # Beste erforschte Produkt fuer umgebaute (saubere) Betriebe
@@ -3116,14 +3133,14 @@ func _produce() -> void:
 			amount = 10.0 * lvl
 		elif o["type"] == "umgebaut":
 			pid = _best_green_product()
-			amount = 8.0 * lvl
+			amount = _stueck(pid, 8.0) * lvl
 		if pid != "":
 			stock[pid] = minf(MAX_STOCK, float(stock.get(pid, 0.0)) + amount)
 	# Max baut seine Kleinerfindungen abends in der Werkstatt
 	for sp in SMALL_ORDER:
 		if sp in researched and not sold.has(sp):
 			if _aktiv(sp):
-				stock[sp] = minf(MAX_STOCK, float(stock.get(sp, 0.0)) + SMALL_PER_YEAR)
+				stock[sp] = minf(MAX_STOCK, float(stock.get(sp, 0.0)) + _eigenbau(sp))
 
 # Verkauf: Nachfrage waechst mit der Einwohnerzahl. Gibt [Erloes, Text] zurueck.
 func _sell() -> Array:
@@ -3145,6 +3162,14 @@ func _sell() -> Array:
 const ZIEL_EINWOHNER := 12000.0   # Spielziel: die Stadt waechst
 const KINDER_ANTEIL := 0.20
 const RENTNER_ANTEIL := 0.35      # Rentner und Studenten
+
+const ZIEL_REST := 5.0            # t: so wenig CO2 nehmen 2040 die Baeume der Stadt auf, das zaehlt als 0
+const ZUZUG_MAX := 0.03           # hoechstens so viel Zuzug im Jahr
+const CO2_JE_NEUEM := 0.03        # t CO2 je neuem Einwohner (heizen, fahren), wird bis 2035 weniger
+
+# Ab 1990 werden Autos und Heizungen immer sauberer, ab 2035 bringen neue Leute kein CO2 mehr mit
+func _co2_neue_leute() -> float:
+	return _zuzug * CO2_JE_NEUEM * clampf((2035.0 - _year()) / 45.0, 0.0, 1.0)
 
 var _zuzug: int = 0               # im letzten Jahr zugezogen
 var _wegzug: int = 0              # im letzten Jahr weggezogen
@@ -3180,7 +3205,7 @@ func _zufrieden() -> float:
 func _update_population() -> int:
 	var z: float = _zufrieden()
 	var old: float = population
-	var zu: float = population * clampf(maxf(0.0, z - 35.0) / 65.0 * 0.06, 0.0, 0.06)
+	var zu: float = population * clampf(maxf(0.0, z - 35.0) / 65.0 * ZUZUG_MAX, 0.0, ZUZUG_MAX)
 	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
 	_zuzug = int(round(zu))
 	_wegzug = int(round(weg))
@@ -3538,6 +3563,7 @@ func _next_year() -> void:
 	var pop_change: int = _update_population()
 	var natur_t: float = _natur_co2()
 	_cut_co2(natur_t)
+	_cut_co2(-_co2_neue_leute())   # mehr Leute, mehr CO2
 	var built_txt: String = _advance_construction()
 	_produce()
 	var sale: Array = _sell()
@@ -3556,6 +3582,8 @@ func _next_year() -> void:
 	if String(lic[1]) != "":
 		msg += "\nLizenz-Einnahmen: " + String(lic[1])
 	msg += "\n🌳 Natur und Container haben %s t CO2 gespart." % str(snappedf(natur_t, 0.1))
+	if _co2_neue_leute() >= 0.05:
+		msg += "\n🚗 Neue Einwohner heizen und fahren: +%s t CO2." % str(snappedf(_co2_neue_leute(), 0.1))
 	msg += "\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)" % [int(population), _zuzug, _wegzug, int(_zufrieden())]
 	if population >= ZIEL_EINWOHNER and not _awards.has("einwohner"):
 		_awards["einwohner"] = true
@@ -3572,7 +3600,7 @@ func _next_year() -> void:
 		msg += "\n" + qmsg
 	if TimelineManager.current_year >= END_YEAR:
 		_ended = true
-		if dash.current_co2 <= 0.0:
+		if dash.current_co2 <= ZIEL_REST:
 			msg = "2040! CO2 = 0. Smogville ist die Greenest City of the Century!"
 		else:
 			msg = "2040! Noch %s t CO2 übrig. Das Ziel wurde nicht ganz erreicht." % str(int(dash.current_co2))
@@ -3972,11 +4000,11 @@ func _inv_status(pid: String) -> Array:
 		var rate: float = float(licenses[pid])
 		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt %d EUR im Jahr (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
 	if FABRIK_NO.has(pid):
-		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, ca. %d EUR." % [int(SMALL_PER_YEAR), int(SMALL_PER_YEAR * float(pd[1]))]]
+		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, ca. %d EUR." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
 	if filt.FILTER.has(pid):
 		return ["erfunden", "Jetzt in der Lagerhalle bauen und an die Fabrik verkaufen."]
 	if pid in SMALL_ORDER:
-		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, ca. %d EUR.\nTipp: Der Fabrik-Chef zahlt mehr (Provision oder Verkauf)." % [int(SMALL_PER_YEAR), int(SMALL_PER_YEAR * float(pd[1]))]]
+		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, ca. %d EUR.\nTipp: Der Fabrik-Chef zahlt mehr (Provision oder Verkauf)." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]))]]
 	return ["erfunden", "Im Spiel freigeschaltet."]
 
 func _site_count() -> int:
@@ -3990,7 +4018,7 @@ func _own_sales() -> float:
 	var own: float = 0.0
 	for sp in SMALL_ORDER:
 		if sp in researched and not sold.has(sp):
-			own += SMALL_PER_YEAR * float(PRODUCTS[sp][1])
+			own += _eigenbau(sp) * float(PRODUCTS[sp][1])
 	return own
 
 func _update_pop_box() -> void:
@@ -4077,16 +4105,16 @@ func _detail_cards(kind: String) -> void:
 			var kann: int = int(round(population * ERWERB_ANTEIL))
 			var ohne: int = maxi(0, kann - jobs)
 			_hand_cards.add_child(_card("👷", "Arbeit", "%d Stellen" % jobs, "%d Einwohner können arbeiten. Ohne Arbeit: %d. Neue Anlagen schaffen neue Stellen." % [kann, ohne], true, Callable()))
-			var mult: float = population / START_POP
+			var mult: float = umsatz_faktor()
 			for o in objs:
 				if o["owner"] == "player" and INCOME.has(o["type"]):
-					var v: float = float(INCOME[o["type"]]) * maxi(1, int(o["level"])) * mult
+					var v: float = float(INCOME[o["type"]]) * stufen_faktor(int(o["level"])) * mult
 					_hand_cards.add_child(_card("🏠", String(o["name"]), "%d EUR/Jahr" % int(v), "%s, Stufe %d" % [String(TYPE_NAMES.get(o["type"], o["type"])), int(o["level"])], true, Callable()))
 			for lp in licenses.keys():
 				_hand_cards.add_child(_card("🏭", "Lizenz: " + String(PRODUCTS[lp][0]), "%d EUR/Jahr" % int(_license_revenue(lp) * float(licenses[lp])), "Fabrik zahlt %d %% vom Umsatz." % int(float(licenses[lp]) * 100.0), true, Callable()))
 			for sp in SMALL_ORDER:
 				if sp in researched and not sold.has(sp):
-					_hand_cards.add_child(_card("🔧", "Eigenbau: " + String(PRODUCTS[sp][0]), "%d EUR/Jahr" % int(SMALL_PER_YEAR * float(PRODUCTS[sp][1])), "%d Stück à %d EUR, abends in der Werkstatt." % [int(SMALL_PER_YEAR), int(PRODUCTS[sp][1])], true, Callable()))
+					_hand_cards.add_child(_card("🔧", "Eigenbau: " + String(PRODUCTS[sp][0]), "%d EUR/Jahr" % int(_eigenbau(sp) * float(PRODUCTS[sp][1])), "%d Stück à %d EUR, abends in der Werkstatt." % [int(_eigenbau(sp)), int(PRODUCTS[sp][1])], true, Callable()))
 			for sk in sold.keys():
 				_hand_cards.add_child(_card("🤝", "Rechte verkauft: " + String(PRODUCTS[sk][0]), "%d EUR" % int(sold[sk]), "Einmalig an die Alte Fabrik.", true, Callable()))
 		"co2":
@@ -4444,7 +4472,7 @@ func _rebuild_hand(force: bool = false) -> void:
 			var own_sales: float = 0.0
 			for sp0 in SMALL_ORDER:
 				if sp0 in researched and not sold.has(sp0):
-					own_sales += SMALL_PER_YEAR * float(PRODUCTS[sp0][1])
+					own_sales += _eigenbau(sp0) * float(PRODUCTS[sp0][1])
 			_hand_cards.add_child(_card("💶", "Einnahmen pro Jahr", "~ %d EUR" % int(yi + float(lic0[0]) + own_sales), "Gebäude %d EUR\nFabrik-Lizenzen %d EUR\nEigene Erfindungen ca. %d EUR" % [int(yi), int(lic0[0]), int(own_sales)], true, Callable()))
 			for lp in licenses.keys():
 				_hand_cards.add_child(_card("🏭", "Fabrik zahlt: " + String(PRODUCTS[lp][0]), "%d EUR/Jahr" % int(_license_revenue(lp) * float(licenses[lp])), "%d %% vom Umsatz, kommt jedes Jahreswechsel." % int(float(licenses[lp]) * 100.0), true, Callable()))
@@ -5209,7 +5237,7 @@ func _card_invent(pid: String) -> void:
 		dash.update_dashboard_ui()
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
-	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(SMALL_PER_YEAR)]
+	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(_eigenbau(pid))]
 	var qm2: String = _check_quests()
 	if qm2 != "":
 		tmsg += "\n" + qm2
@@ -5896,12 +5924,14 @@ func _do_buy() -> void:
 		dash.update_dashboard_ui()
 	_show_popup("Gekauft! Jetzt gehoert es dir.")
 
+const MODERN_CO2 := 2.0   # t weniger je Ausbaustufe (saubere Gebaeude)
+
 func _do_extend() -> void:
 	var cost: float = float(_current["price"]) * 0.3
 	if not _pay(cost):
 		return
 	_current["level"] = int(_current["level"]) + 1
-	var cut: float = 10.0
+	var cut: float = MODERN_CO2
 	if float(_current["emission"]) > 0.0:
 		var e: float = _current["emission"]
 		_current["emission"] = maxf(0.0, e - maxf(5.0, e * 0.1))

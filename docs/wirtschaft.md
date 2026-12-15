@@ -3,8 +3,8 @@
 ## Einnahmen pro Jahr (Rechnung für einen fleißigen Spieler)
 - Nebenjob in der Werkstatt: 1.500 €
 - Erfindungen: Die Fabrik zahlt 10-15 % vom Umsatz. Sie baut 100 Stück im Jahr, von Dingen über 300 € weniger (je teurer, desto weniger, siehe `_license_revenue`). Beispiele bei 10 %: Taschenlampe (40 €) 400 €, Windrad (220 €) 2.200 €, Staubfang-Filter (4.000 €) etwa 11.000 € im Jahr.
-- Eigenbau: 10 Stück im Jahr zum Verkaufspreis. Werkstatt (Meister Hans): 150 Stück zu 40 % (nur Handgemachtes).
-- Eigene Gebäude: Betrag aus `INCOME` je Typ (zum Beispiel Recyclinghof 500 €).
+- Eigenbau: 10 Stück im Jahr zum Verkaufspreis, über 100 € weniger (`_eigenbau`). Werkstatt (Meister Hans): 150 Stück zu 40 % (nur Handgemachtes).
+- Eigene Gebäude: Betrag aus `INCOME` je Typ (zum Beispiel Recyclinghof 500 €), mal Wurzel aus Einwohner/5.000 (`umsatz_faktor`), jede Ausbaustufe bringt die Hälfte dazu (`stufen_faktor`).
 - Erfindungen verkaufen sich nur **10 Jahre** (Preis unter 100 €), **12 Jahre** (unter 300 €) oder **15 Jahre** (darüber). Danach gibt es kein Geld mehr, Max muss etwas Neues erfinden. Einmal-Verkäufe der Rechte sind davon nicht betroffen.
 
 Rechenergebnis von früher, noch mit 500 Stück je Lizenz (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h pro Tag):
@@ -21,9 +21,15 @@ Rechenergebnis von früher, noch mit 500 Stück je Lizenz (Max erfindet alle kle
 
 ## Preise (neu)
 - Startgeld: 15.000 € (1.000 € Grundkapital plus 14.000 € Startbonus).
-- Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 90.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).
+- Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 250.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).
 - Neubauten (CO2-Anlagen): Preis wie bisher mal 3 (bis 1999), mal 2,5 (2000-2019), mal 1,8 (ab 2020), gerundet. Ein Neubau kostet damit etwa ein Jahreseinkommen der jeweiligen Zeit.
 - Modernisieren 30 %, Umbauen 50 %, Abreißen 10 % vom Preis. Das steigt also mit.
+
+## CO2
+- Start 500 t, bis 1995 wächst die Industrie. Neue Einwohner bringen 0,03 t mit, das sinkt ab 1990 und ist 2035 vorbei.
+- Alle Neubauten zusammen sparen etwa 650 t, die alten Werke durch Kauf und Umbau etwa 450 t, jede Ausbaustufe eines Neubaus 2 t. Es braucht also beides. Bis 5 t Rest zählen 2040 als geschafft (`ZIEL_REST`).
+- Simulation: Wer nur neu baut, hat 2040 noch etwa 155 t. Wer auch die alten Werke umbaut, ist um 2030 bei 0, wer alles baut und modernisiert, um 2020.
+- Geld eines gemütlichen Spielers: 2000 etwa 75.000 €, 2010 etwa 135.000 €, 2020 etwa 1 Mio. €, 2040 etwa 7,5 Mio. €.
 
 ## Spielzeit
 1 Spieljahr = 6 Minuten echte Zeit (YEAR_SECONDS 360), 1 Dekade = 1 Stunde, 1980 bis 2040 = 6 Stunden. Die Wirtschaft rechnet pro Spieljahr, sie bleibt gleich. „Jahr überspringen“ spult ein Jahr vor.

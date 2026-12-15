@@ -79,10 +79,10 @@ func gebraucht() -> Array:
 # Umsatz im Monat: der normale Materialpreis ist schon eingerechnet, mit gruener Quelle bleibt mehr uebrig
 func umsatz(o: Dictionary) -> float:
 	var t: String = o["type"]
-	var jahr: float = float(map.INCOME[t]) * BONUS
+	var jahr: float = float(map.INCOME[t]) * BONUS * map.stufen_faktor(int(o["level"])) * map.umsatz_faktor()
 	for sorte in FABRIKEN[t]:
-		jahr += 12.0 * MENGE * float(SORTEN[sorte]["preis"])
-	return jahr * maxi(1, int(o["level"])) * map.population / map.START_POP / 12.0
+		jahr += 12.0 * MENGE * maxi(1, int(o["level"])) * float(SORTEN[sorte]["preis"])
+	return jahr / 12.0
 
 # Erwarteter Gewinn im Jahr (nur fuer die Anzeige)
 func prognose() -> float:
