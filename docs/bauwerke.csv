@@ -2,32 +2,32 @@
 recycling;Recyclinghof;Umwelt und Verkehr;1980;2x2;15000;60;-20;500;0;40;;ja;Aus Schrott, Papier und Holz werden neue Rohstoffe.
 lagerhalle;Lagerhalle;Fabriken und Gewerbe;1980;4x4;2500;10;0;0;0;6;;ja;Gehört zu Max' Betrieb, baut und lagert Umwelttechnik.
 montagewerk;Max' Montagewerk;Fabriken und Gewerbe;1980;4x4;45000;180;0;0;0;20;;ja;Gehört zu Max' Betrieb, baut und lagert Umwelttechnik.
-gaertnerei;Gärtnerei;Versorgung;1980;2x2;6500;26;-6;450;0;11;;fehlt;Zieht junge Bäume und Gemüse für die ganze Stadt.
+gaertnerei;Gärtnerei;Versorgung;1980;2x2;6500;26;-6;450;0;11;;ja;Zieht junge Bäume und Gemüse für die ganze Stadt.
 altglas;Altglas-Sammelstelle;Umwelt und Verkehr;1981;2x2;6000;24;-8;300;0;6;;ja;Altes Glas wird eingeschmolzen und spart Energie.
-bioladen;Bioladen;Einkaufen;1981;2x2;7000;28;-5;450;0;12;;fehlt;Obst und Gemüse vom Bauern nebenan, ohne lange Transporte.
+bioladen;Bioladen;Einkaufen;1981;2x2;7000;28;-5;450;0;12;;ja;Obst und Gemüse vom Bauern nebenan, ohne lange Transporte.
 kompost;Kompostieranlage;Umwelt und Verkehr;1982;2x2;9000;36;-15;300;0;25;Komposter-Boxen;ja;Grünabfall wird zu Erde statt zu Deponiegas.
-biohof;Bio-Bauernhof;Versorgung;1982;3x3;13000;52;-12;850;0;22;;fehlt;Frisches Essen aus der Nähe, ohne Gift auf dem Acker.
-markthalle;Bauernmarkt-Halle;Einkaufen;1983;3x3;14000;56;-8;900;0;23;;fehlt;Regionale Waren statt Verpackungsmüll.
+biohof;Bio-Bauernhof;Versorgung;1982;3x3;13000;52;-12;850;0;22;;ja;Frisches Essen aus der Nähe, ohne Gift auf dem Acker.
+markthalle;Bauernmarkt-Halle;Einkaufen;1983;3x3;14000;56;-8;900;0;23;;ja;Regionale Waren statt Verpackungsmüll.
 abgaspruef;Abgas-Prüfstelle;Umwelt und Verkehr;1984;2x2;10500;42;-12;400;0;12;Katalysatoren;ja;Findet Autos, die zu viel Dreck machen.
-reihenhaus;Energiespar-Reihenhäuser;Wohnen;1984;2x2;12000;48;-8;600;60;3;;fehlt;Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn.
+reihenhaus;Energiespar-Reihenhäuser;Wohnen;1984;2x2;12000;48;-8;600;60;3;;ja;Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn.
 entschwefelung;Rauchgas-Entschwefelung;Umwelt und Verkehr;1985;2x2;13500;54;-25;400;0;30;Rauchgasfilter-Module;ja;Stoppt den sauren Regen aus dem Kraftwerk.
-fahrradfabrik;Fahrradfabrik;Fabriken und Gewerbe;1985;3x3;18000;72;-12;1000;0;30;;fehlt;Jedes Rad von hier ersetzt viele Autofahrten.
+fahrradfabrik;Fahrradfabrik;Fabriken und Gewerbe;1985;3x3;18000;72;-12;1000;0;30;;ja;Jedes Rad von hier ersetzt viele Autofahrten.
 staubfilter;Staubfilter-Anlage;Umwelt und Verkehr;1986;2x2;12000;48;-18;400;0;25;Rauchgasfilter-Module;ja;Holt Staub und Ruß aus der Stadtluft.
 klaeranlage;Kläranlage;Versorgung;1986;3x3;18000;72;-15;600;0;45;Abwasser-Filter;ja;Nur noch sauberes Wasser fließt in den Fluss.
 fernwaerme;Fernwärmenetz;Energie;1987;2x2;21000;84;-35;700;0;35;Wärmetauscher;ja;Abwärme heizt ganze Straßen statt den Himmel.
 parkride;Park-and-Ride-Bahnhof;Umwelt und Verkehr;1987;3x3;24000;96;-20;800;0;20;;ja;Autos bleiben draußen, alle fahren Bahn.
-solarhaus;Erste Solarhäuser;Wohnen;1987;2x2;14000;56;-10;650;40;3;;fehlt;Große Südfenster und Kollektoren fangen die Sonne ein.
+solarhaus;Erste Solarhäuser;Wohnen;1987;2x2;14000;56;-10;650;40;3;;ja;Große Südfenster und Kollektoren fangen die Sonne ein.
 radweg;Fahrradweg-Netz;Umwelt und Verkehr;1988;2x2;7500;30;-15;300;0;15;Fahrrad-Dynamos;ja;Sichere Wege machen das Auto überflüssig.
 solarthermie;Solarthermie-Feld;Energie;1988;4x4;12000;48;-10;400;0;20;Solarkollektoren;ja;Die Sonne macht warmes Wasser für die Stadt.
 kleinwasser;Kleinwasserkraftwerk;Energie;1989;2x2;27000;108;-30;900;0;18;;ja;Der Fluss macht Strom, Tag und Nacht.
 forschungshalle;Forschungshalle (Windkanal);Fabriken und Gewerbe;1990;4x4;25000;100;-5;0;0;Forscher nach Wahl;;ja;Hier testet Max seine Windräder im Windkanal.
-bhkw;Blockheizkraftwerk;Energie;1990;2x2;13000;52;-30;600;0;22;Wärmetauscher;fehlt;Macht Strom und Wärme aus demselben Brennstoff.
-trinkwasser;Trinkwasserwerk;Versorgung;1990;3x3;19000;76;-10;1000;0;32;;fehlt;Sauberes Wasser aus dem Hahn statt aus Plastikflaschen.
-muelltrennung;Mülltrennanlage;Umwelt und Verkehr;1991;3x3;13000;52;-25;600;0;22;Kunststoff-Recycler;fehlt;Sortiert, was noch zu gebrauchen ist.
-mhkw;Müllheizkraftwerk;Energie;1992;3x3;30500;122;-30;1400;0;51;;fehlt;Restmüll wird zu Wärme statt zu einer Müllhalde.
-holzsiedlung;Holzhaus-Siedlung;Wohnen;1992;3x3;20000;80;-18;1000;110;3;;fehlt;Holz speichert CO2 in jeder Wand.
-gruendach;Gründach-Siedlung;Wohnen;1993;2x2;11000;44;-20;500;0;18;Wärmedämm-Platten;fehlt;Wiesen auf dem Dach kühlen und halten Regen fest.
-obsthof;Obsthof mit Imkerei;Versorgung;1993;3x3;15000;60;-16;900;0;25;;fehlt;Bienen bestäuben Bäume und Felder, und es gibt Honig.
+bhkw;Blockheizkraftwerk;Energie;1990;2x2;13000;52;-30;600;0;22;Wärmetauscher;ja;Macht Strom und Wärme aus demselben Brennstoff.
+trinkwasser;Trinkwasserwerk;Versorgung;1990;3x3;19000;76;-10;1000;0;32;;ja;Sauberes Wasser aus dem Hahn statt aus Plastikflaschen.
+muelltrennung;Mülltrennanlage;Umwelt und Verkehr;1991;3x3;13000;52;-25;600;0;22;Kunststoff-Recycler;ja;Sortiert, was noch zu gebrauchen ist.
+mhkw;Müllheizkraftwerk;Energie;1992;3x3;30500;122;-30;1400;0;51;;ja;Restmüll wird zu Wärme statt zu einer Müllhalde.
+holzsiedlung;Holzhaus-Siedlung;Wohnen;1992;3x3;20000;80;-18;1000;110;3;;ja;Holz speichert CO2 in jeder Wand.
+gruendach;Gründach-Siedlung;Wohnen;1993;2x2;11000;44;-20;500;0;18;Wärmedämm-Platten;ja;Wiesen auf dem Dach kühlen und halten Regen fest.
+obsthof;Obsthof mit Imkerei;Versorgung;1993;3x3;15000;60;-16;900;0;25;;ja;Bienen bestäuben Bäume und Felder, und es gibt Honig.
 wind;Windrad;Energie;1994;4x4;9000;36;-35;400;0;15;Windräder;ja;Sauberer Strom, solange der Wind weht.
 altlasten;Altlasten-Sanierung;Umwelt und Verkehr;1994;3x3;26500;106;-30;1200;0;44;;fehlt;Reinigt vergifteten Boden aus der Industriezeit.
 naturkaufhaus;Natur-Kaufhaus;Einkaufen;1994;3x3;22000;88;-12;1600;0;37;;fehlt;Kleidung und Möbel ohne Gift und mit fairem Lohn.

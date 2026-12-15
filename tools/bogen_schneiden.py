@@ -1,6 +1,6 @@
 """Sammelbilder (mehrere Gebaeude auf einem Bild) in einzelne Gebaeudebilder zerlegen.
 
-assets/bogen_roh/bogen_<nr>.(png|jpg|jpeg|webp)  ->  assets/gebaeude_roh/<id>_1.png
+assets/bogen_roh/bogen_<nr>.(png|jpg|jpeg|webp)  ->  assets/gebaeude_roh/<id>_1.jpg
 Welche Gebaeude auf welchem Bogen sind, steht in tools/bilderbogen.json,
 die Prompts dazu in docs/bilderbogen.md.
 
@@ -86,7 +86,7 @@ def schneide(pfad, spalten, reihen, ids):
         aus[~voll] = 255
         fertig = Image.new("RGB", (x1 - x0 + 2 * RAND, y1 - y0 + 2 * RAND), "white")
         fertig.paste(Image.fromarray(aus), (RAND, RAND))
-        fertig.save(ZIEL / f"{ids[nr]}_1.png")
+        fertig.save(ZIEL / f"{ids[nr]}_1.jpg", quality=93)
         print(f"  {ids[nr]}: {x1 - x0}x{y1 - y0}" + ("  Achtung: klein, wird im Spiel unscharf" if x1 - x0 < 300 else ""))
 
 
@@ -98,7 +98,7 @@ if __name__ == "__main__":
         datei = [p for p in QUELLE.glob(f"bogen_{nr}.*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
         if not datei or (nur and nr not in nur):
             continue
-        if not nur and all((ZIEL / f"{i}_1.png").exists() for i in b["ids"]):
+        if not nur and all((ZIEL / f"{i}_1.jpg").exists() for i in b["ids"]):
             continue
         print(f"Bogen {nr}:")
         try:
