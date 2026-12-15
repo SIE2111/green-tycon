@@ -599,6 +599,7 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 			var btn := _options.get_child(n) as Button
 			if btn != null:
 				btn.disabled = true
+				btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.85, 0.82))   # vor dem Raumbild lesbar
 		n += 1
 
 # Auswahl-Knoepfe neu aufbauen; "Zurueck zur Stadt" steht immer am Ende

@@ -27,7 +27,12 @@ WEICH = 200     # zwischen WEICH und HELL: halb durchsichtiger Rand
 MIN_LOCH = 1500 # eingeschlossene reinweisse Flaechen ab dieser Pixelzahl werden entfernt
 # Bilder mit vielen kleinen Luecken (z. B. zwischen Baumkronen): kleinere Grenze.
 # Nicht fuer Bilder mit weissen Teilen (Schnee, weisse Waende)!
-MIN_LOCH_JE_BILD = {"wald": 40}
+NIE = 10 ** 9   # weisse Flaechen gehoeren zum Gebaeude (Dach, Tank)
+MIN_LOCH_JE_BILD = {
+    "wald": 40, "h2tankstelle_1": NIE, "h2stahl_1": NIE,
+    "sbahn_1": 250, "erdwaerme_1": 600, "pellet_1": 90, "reparaturhaus_1": 250, "smartgrid_1": 90,
+    "speicher_1": 900, "daemmung_1": 150, "windradfabrik_1": 300, "windpark_1": 250, "hoehenwind_1": 800, "waermespeicher_1": 150,
+}
 # Bilder mit Weiss am Rand des Motivs (Schnee auf dem Gipfel): Luecken in der Umrisslinie
 # werden mit diesem Radius (Pixel) geschlossen, alles Weisse innerhalb des Umrisses bleibt.
 UMRISS_SCHLIESSEN = {"berg": 12}
