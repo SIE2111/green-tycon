@@ -1,0 +1,105 @@
+"""Prompts fuer Menschen und Fahrzeuge auf der Karte schreiben: docs/verkehrsbogen.md
+
+Ein Bogen = 4 Figuren oder Fahrzeuge, jedes zweimal: obere Reihe von vorn, untere Reihe von hinten.
+Das Spiel spiegelt die Bilder fuer die anderen beiden Fahrtrichtungen. Zielnamen:
+assets/verkehr/<id>_v.png (faehrt nach rechts unten) und <id>_h.png (faehrt nach rechts oben).
+
+Aufruf (im Projektordner):  python tools/verkehrsbogen.py
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VORLAGE = "assets/gebaeude/wuerstelbude_1.png"
+
+# Bogen -> (Titel, Art, [(id, deutscher Name, ab Jahr, bis Jahr, englische Beschreibung)])
+BOGEN = {
+    "V1": ("Autos 1980er und 1990er", "auto", [
+        ("auto_klein_alt", "Kleinwagen", 1980, 1998, "small boxy 1970s hatchback car, faded orange paint, chrome bumpers"),
+        ("auto_limousine_alt", "Limousine", 1980, 1998, "boxy 1980s family sedan, dull olive green paint"),
+        ("auto_kombi_alt", "Kombi", 1980, 1998, "long boxy 1980s station wagon, beige paint, luggage on a roof rack"),
+        ("lieferwagen_alt", "Lieferwagen", 1980, 1998, "old rounded 1970s delivery van, cream and dark red paint"),
+    ]),
+    "V2": ("Autos 1998 bis 2020", "auto", [
+        ("auto_klein", "Kleinwagen", 1998, 2025, "small rounded 2000s city car, bright red paint"),
+        ("auto_kombi", "Kombi", 1998, 2025, "modern station wagon, silver paint"),
+        ("auto_van", "Familien-Van", 1998, 2025, "modern family minivan, dark blue paint"),
+        ("lieferwagen", "Lieferwagen", 1998, 2025, "modern high delivery van, plain white paint without any writing"),
+    ]),
+    "V3": ("Elektroautos ab 2012", "auto", [
+        ("eauto_klein", "E-Kleinwagen", 2012, 2040, "cute small electric city car, mint green paint, white roof, closed smooth front without a grille"),
+        ("eauto_limousine", "E-Limousine", 2015, 2040, "sleek electric sedan, light blue paint, glass roof, closed smooth front without a grille"),
+        ("eauto_lieferwagen", "E-Lieferwagen", 2015, 2040, "small boxy friendly electric delivery van, white and leaf green paint"),
+        ("eauto_solar", "Solar-Auto", 2028, 2040, "futuristic rounded small car, white paint, dark blue solar cells on the roof and the hood"),
+    ]),
+    "V4": ("Busse und große Wagen", "auto", [
+        ("bus_alt", "Linienbus 1980", 1980, 2000, "1970s rounded city bus, warm yellow paint with a cream stripe"),
+        ("bus", "Linienbus 2000", 2000, 2015, "modern low floor city bus, red paint with a white stripe"),
+        ("ebus", "E-Bus", 2015, 2040, "modern electric city bus, green and white paint, flat battery box on the roof"),
+        ("muellwagen", "Müllwagen", 1980, 2040, "friendly orange garbage truck with a round loading body"),
+    ]),
+    "M1": ("Menschen 1980er", "mensch", [
+        ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
+        ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
+        ("mensch_schulkind", "Schulkind", 1980, 2040, "school child with a big square colourful satchel on the back, yellow rain jacket"),
+        ("mensch_opa", "Opa mit Hut", 1980, 2040, "elderly man with a brown hat, grey jacket and a walking stick"),
+    ]),
+    "M2": ("Menschen in der Stadt", "mensch", [
+        ("mensch_buero", "Mann im Anzug", 1980, 2040, "man in a grey suit and tie, brown leather briefcase in one hand"),
+        ("mensch_studentin", "Studentin", 1980, 2040, "young student woman with curly hair, denim jacket, green backpack, books under one arm"),
+        ("mensch_kinderwagen", "Mutter mit Kinderwagen", 1980, 2040, "mother in a blue dress pushing a baby pram"),
+        ("mensch_hund", "Mann mit Hund", 1980, 2040, "man in a checked shirt walking a small brown dog on a short leash, the dog close to his leg"),
+    ]),
+    "M3": ("Menschen ab 2000", "mensch", [
+        ("mensch_jogger", "Joggerin", 2000, 2040, "running woman with a ponytail, turquoise sports shirt, black leggings"),
+        ("mensch_jute", "Mann mit Jutebeutel", 2000, 2040, "young bearded man, mustard yellow pullover, jute bag with vegetables over one shoulder"),
+        ("mensch_rollstuhl", "Frau im Rollstuhl", 2000, 2040, "smiling woman in a light modern wheelchair, purple jacket"),
+        ("mensch_gaertner", "Gärtnerin", 2000, 2040, "woman gardener with a straw hat, green apron, small potted plant in both hands"),
+    ]),
+    "R1": ("Radfahrer", "rad", [
+        ("rad_mann", "Radfahrer", 1980, 2040, "man in a brown jacket riding a simple black city bicycle"),
+        ("rad_frau", "Radfahrerin mit Korb", 1980, 2040, "woman in an orange dress riding a green bicycle with a flower basket in front"),
+        ("rad_kind", "Kind mit Helm", 1990, 2040, "child with a blue helmet riding a small red bicycle"),
+        ("rad_lasten", "Lastenrad", 2010, 2040, "father with a helmet riding a cargo bicycle, a laughing child sits in the wooden box in front"),
+    ]),
+}
+WAS = {
+    "auto": ("vehicles", "the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above",
+             "the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above",
+             "All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality."),
+    "mensch": ("people", "the person walks towards the lower right corner of the picture: you see the face and the front",
+               "the same person walks towards the upper right corner of the picture: you see the back and the back of the head",
+               "Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high."),
+    "rad": ("cyclists", "the cyclist rides towards the lower right corner of the picture: you see the face and the front wheel first",
+            "the same cyclist rides towards the upper right corner of the picture: you see the back and the rear wheel first",
+            "Both wheels stand on the ground, feet on the pedals, the gaps inside the wheels are pure white. Slightly big head and simple strong colours, so that the figure stays readable at only 45 pixels height. All four are drawn equally high."),
+}
+
+
+def prompt(art, figuren):
+    name, vorn, hinten, extra = WAS[art]
+    spalten = "\n".join(f"Column {i + 1}: {f[4]}" for i, f in enumerate(figuren))
+    return f"""One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different {name}, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: {vorn}.
+Bottom row: {hinten}. Same design, same colours and same size as the drawing above it.
+{extra}
+{spalten}
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo."""
+
+
+if __name__ == "__main__":
+    t = ["# Menschen und Fahrzeuge für die Karte", "",
+         "Bisher zeichnet das Spiel Menschen, Räder, Autos und Busse aus einfachen Formen. Hier sind die Prompts für schöne Bilder.", "",
+         f"- **Vorlage zum Hochladen:** `{VORLAGE}` (zeigt Blickwinkel und Stil)",
+         "- **Aufbau:** je Bogen 4 Figuren, oben von vorn, unten dieselbe von hinten. Links und rechts spiegelt das Spiel selbst.",
+         "- **Zielnamen:** `assets/verkehr/<id>_v.png` (vorn) und `<id>_h.png` (hinten)", "",
+         "Diese Datei wird erzeugt mit `python tools/verkehrsbogen.py`, Texte dort ändern.", ""]
+    for nr, (titel, art, fig) in BOGEN.items():
+        t += [f"## Bogen {nr}: {titel}", "", "| Spalte | Name | id | im Spiel |", "|---|---|---|---|"]
+        t += [f"| {i + 1} | {f[1]} | `{f[0]}` | {f[2]} bis {f[3]} |" for i, f in enumerate(fig)]
+        t += ["", "```", prompt(art, fig), "```", ""]
+    (ROOT / "docs/verkehrsbogen.md").write_text("\n".join(t), encoding="utf-8", newline="\n")
+    print(len(BOGEN), "Bögen,", sum(len(b[2]) for b in BOGEN.values()), "Figuren")

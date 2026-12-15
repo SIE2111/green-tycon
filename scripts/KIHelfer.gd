@@ -30,8 +30,8 @@ const TEXTE := {
 const AUFTRAEGE := [
 	["Ein Erfinder braucht eine Werkstatt, Max. Das Labor ist deine, der Lötkolben dein erstes Werkzeug.", "Karte „Labor“ für 400 Euro, dann „Shop“ für den Lötkolben.", "Deine erste Erfindung leuchtet. Smogville bekommt Licht ohne Kohle!"],
 	["Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.", "Spare 8.000 Euro, dann „Bauen“ und dort „Kaufen“.", "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen."],
-	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 5.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
-	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "7.000 Euro, dann auf das rote Backsteingebäude klicken.", "Die Uni gehört dir, jetzt wird groß geforscht."],
+	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 15.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
+	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "25.000 Euro, dann auf das rote Backsteingebäude klicken.", "Die Uni gehört dir, jetzt wird groß geforscht."],
 	["Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.", "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.", "Das erste große Produkt ist fertig!"],
 	["Die Fabrik pustet am meisten Dreck in die Luft. Wir bauen sie um.", "Erst kaufen, dann „Umbauen (sauber machen)“.", "Aus Schornsteinen werden Solardächer. Smogville atmet auf!"],
 	["Das ist unser großes Ziel: eine Stadt ohne Klimagas.", "Bau saubere Anlagen und modernisiere alte Gebäude.", "Null CO2. Greenest City of the Century!"],
@@ -55,6 +55,8 @@ const PROMPTS := {
 signal hilfe_angefragt
 
 var kontext_cb: Callable = Callable()
+var wissen = null              # KIWissen: Antworten ohne Server
+var _frage_nr := 0             # nur die Antwort auf die letzte Frage zaehlt
 var _nachricht := ""
 var _gesicht := ROBOTER_BILD   # Gesicht zur wartenden Nachricht
 var _lob := ""                 # Lob fuer den letzten Auftrag, kommt vor dem neuen Auftrag
@@ -261,22 +263,29 @@ func _on_frage(t: String) -> void:
 	if t == "":
 		return
 	_frage.text = ""
-	_frage.visible = false
-	var c := _ctx()
-	var nr: int = clampi(int(c.get("auftrag", {}).get("nr", 1)) - 1, 0, AUFTRAEGE.size() - 1)
-	_blase("Hmm, ich überlege ... Tipp bis dahin: " + AUFTRAEGE[nr][1], ROBOTER_DENKT)
-	_server(t, true, true)
+	_frage_nr += 1
+	_leerlauf = 0.0
+	# Antwort aus dem Spielwissen kommt sofort; die vom Server ersetzt sie, wenn sie da ist
+	var offline: String = wissen.antwort(t) if wissen != null else "Das weiß ich leider nicht, Max."
+	_blase("„%s“\n\n%s" % [t, offline], ROBOTER_DENKT if NetworkManager.access_token != "" else ROBOTER_BILD)
+	_server(t, true, true, offline)
+	_frage.grab_focus.call_deferred()   # gleich weiterfragen
 
-func _server(prompt: String, gedrosselt: bool, direkt: bool = false) -> void:
+func _server(prompt: String, gedrosselt: bool, direkt: bool = false, spielwissen: String = "") -> void:
 	if prompt == "" or NetworkManager.access_token == "":
 		return
 	var jetzt := Time.get_ticks_msec()
 	if gedrosselt and jetzt - _letzte_anfrage_ms < SERVER_PAUSE_MS:
 		return
 	_letzte_anfrage_ms = jetzt
-	KIManager.ask_ki(_ctx(), prompt, func(reply: String):
+	var nr := _frage_nr
+	var c := _ctx()
+	if spielwissen != "":
+		c["spielwissen"] = spielwissen
+	KIManager.ask_ki(c, prompt, func(reply: String):
 		if direkt:
-			_blase(reply)
+			if nr == _frage_nr and _box.visible:
+				_blase(reply)
 		else:
 			zeige(reply, _gesicht if _nachricht != "" else ROBOTER_NEU))
 
@@ -288,6 +297,7 @@ func zeige(t: String, gesicht: String = ROBOTER_NEU) -> void:
 
 func _knopf_klick() -> void:
 	if _box.visible and _nachricht == "":
+		_frage.text = ""
 		_blase_zu()
 		return
 	var t := _nachricht
@@ -304,6 +314,9 @@ func _knopf_klick() -> void:
 	_frage.grab_focus()
 
 func _blase_zu() -> void:
+	if _frage.visible and _frage.text != "":   # Max tippt gerade
+		_blase_zeit()
+		return
 	_box.visible = false
 	_frage.visible = false
 
@@ -313,10 +326,13 @@ func _blase(t: String, gesicht: String = ROBOTER_BILD) -> void:
 		_blase_bild.texture = _bild(gesicht)
 	_box.visible = true
 	_box.modulate.a = 1.0
+	_blase_zeit()
+	platziere()
+	platziere.call_deferred()
+
+func _blase_zeit() -> void:
 	if _tw != null:
 		_tw.kill()
 	_tw = create_tween()
 	_tw.tween_interval(ANZEIGE_SEKUNDEN + 10.0)
 	_tw.tween_callback(_blase_zu)
-	platziere()
-	platziere.call_deferred()

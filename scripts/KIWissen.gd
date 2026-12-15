@@ -1,0 +1,336 @@
+extends RefCounted
+# Spielwissen der K.I.: beantwortet Max' Fragen ohne Server, mit den echten Werten aus dem Spiel.
+# Reihenfolge: 1. Eigennamen (Gebaeude, Erfindung, Werkzeug, Kurs, Artikel), 2. Themen, 3. ehrlich "weiss ich nicht".
+
+const Bau := preload("res://scripts/BauKatalog.gd")
+const Erf := preload("res://scripts/ErfindungsKatalog.gd")
+const Artikel := preload("res://scripts/ShopArtikel.gd")
+const Mat := preload("res://scripts/Material.gd")
+
+# Thema -> Wortteile (klein, ae/oe/ue). Das Thema mit den laengsten Treffern gewinnt.
+const THEMEN := {
+	"naechstes": ["was soll ich", "was muss ich", "was jetzt", "als naechstes", "was tun", "was mache ich", "auftrag", "aufgabe", "hilfe", "hilf mir", "weiss nicht weiter", "wie geht es weiter", "wie gehts weiter", "wie fange ich an", "tipp"],
+	"geld": ["geld", "verdien", "reich", "einnahm", "pleite", "gewinn", "euro", "kapital", "einkommen"],
+	"verlust": ["verlust", "minus", "ausgaben", "lebenshaltung", "weniger geld"],
+	"co2": ["co2", "klimagas", "treibhaus", "klima", "ausstoss", "emission"],
+	"smog": ["smog", "luft", "dreck", "rauch", "grau", "schmutz", "verschmutz"],
+	"zufrieden": ["zufrieden", "gluecklich", "unzufrieden", "freizeit", "spass", "stimmung"],
+	"einwohner": ["einwohner", "leute", "bewohner", "menschen", "zuzug", "wegzug", "ziehen weg", "bevoelkerung"],
+	"arbeit": ["arbeitslos", "ohne arbeit", "arbeitsplaetze", "jobs", "nebenjob", "job"],
+	"grund": ["grundstueck", "bauplatz", "land kaufen", "platz", "flaeche", "kaufen"],
+	"bauen": ["bauen", "gebaeude gibt", "bau ", "baue"],
+	"weg": ["strasse", "weg ", "wege", "anbindung", "warnzeichen", "komme nicht", "nicht hinein"],
+	"planen": ["stadt planen", "planen", "verschieb", "abreiss", "loesch", "entfern", "umstellen"],
+	"erfinden": ["erfind", "forsch", "produkt", "patent", "lizenz"],
+	"labor": ["labor"],
+	"lernen": ["lern", "skill", "kurs", "praktikum", "studier", "uni", "schule"],
+	"shop": ["shop", "laden", "werkzeug", "einkauf"],
+	"modern": ["modernis", "ausbau", "stufe", "verbessern", "erweitern"],
+	"umbau": ["umbau", "sauber machen", "umruest"],
+	"miete": ["miete", "mieter", "wohnblock", "wohnung", "studentenbude", "bude"],
+	"material": ["material", "stahl", "glas", "kunststoff", "elektronik", "liefer", "stillstand", "rohstoff"],
+	"zeit": ["zeit", "schneller", "langsam", "jahr ueberspringen", "wie lange", "uhr", "vorspulen", "naechstes jahr"],
+	"neu": ["was ist neu", "was gibt es neu", "neues", "kann ich jetzt bauen", "was kann ich bauen", "was kann ich erfinden", "was gibt es"],
+	"speichern": ["speicher", "spielstand", "neu anfangen", "von vorne", "neustart"],
+	"ziel": ["ziel", "gewinnen", "gewinne ich", "2040", "ende des spiels", "geht es hier", "worum geht"],
+	"brachvogel": ["brachvogel", "tycoon", "kohlebaron", "viktor", "gegner", "boese"],
+	"lindner": ["lindner", "buergermeister", "korrupt", "rathaus"],
+	"anna": ["anna", "weber", "fusion"],
+	"ki": ["wer bist du", "wie heisst du", "bist du", "roboter", "wie alt bist"],
+	"max": ["wer bin ich", "wie heisse ich"],
+	"stadt": ["smogville"],
+	"gruss": ["hallo", "guten tag", "guten morgen", "servus", "moin"],
+	"gefuehl": ["wie geht es dir", "wie gehts dir", "wie geht s"],
+	"danke": ["danke", "super", "toll", "gut gemacht", "cool"],
+	"witz": ["witz", "lustig", "langweilig"],
+	"energie": ["erneuerbar", "energie", "strom", "sonne", "kohle", "solaranlage", "solarzelle", "windkraft"],
+	"recycl": ["recycling", "recyceln", "muell", "abfall"],
+}
+const WITZE := [
+	"Warum hat das Windrad so viele Freunde? Weil es sich immer um andere dreht!",
+	"Was macht eine Solarzelle im Urlaub? Sie sonnt sich und verdient dabei noch Strom.",
+	"Ich wollte mal joggen, aber ich habe nur Rädchen. Jetzt rolle ich eben für die Umwelt!",
+	"Treffen sich zwei Planeten. Sagt der eine: „Ich habe Menschen.“ Sagt der andere: „Keine Sorge, deiner lernt gerade Recycling!“",
+]
+const FRAGEN := ["Wie verdiene ich Geld?", "Was bringt ein Windrad?", "Wie werden die Leute zufriedener?", "Was kann ich jetzt bauen?", "Was brauche ich für die Solar-Taschenlampe?", "Wie senke ich den CO2-Wert?", "Was kostet die Alte Fabrik?", "Wer ist Brachvogel?", "Wo lerne ich Chemie?"]
+# Solche Woerter allein meinen kein bestimmtes Ding
+const ALLGEMEIN := ["gebaeude", "anlage", "stadt", "grosse", "grosser", "grosses", "kleine", "kleines", "alter", "altes", "werkzeug", "labor", "energie", "strom", "fabrik", "muell", "wasser", "papier", "fenster", "recycling", "bauen", "programm", "gruene", "gruenes", "solar", "material", "bauplatz", "acker", "wiese", "kohle", "grundstueck", "sammelstelle"]
+
+var map                   # BuildingMap
+var _n := 0               # zaehlt mit, damit sich Witze und Vorschlaege abwechseln
+var _letztes: Array = []  # worueber zuletzt gesprochen wurde ("Und was kostet das?")
+
+func _init(karte = null) -> void:
+	map = karte
+
+static func klein(t: String) -> String:
+	t = t.to_lower()
+	for p in [["ä", "ae"], ["ö", "oe"], ["ü", "ue"], ["ß", "ss"], ["₂", "2"]]:
+		t = t.replace(p[0], p[1])
+	for z in "?!.,;:-/()„“\"'’":
+		t = t.replace(z, " ")
+	while t.contains("  "):
+		t = t.replace("  ", " ")
+	return " " + t.strip_edges() + " "
+
+func _eur(n: float) -> String:
+	return "%s €" % map.projekte.punkte(n)
+
+func antwort(frage: String) -> String:
+	_n += 1
+	var q := klein(frage)
+	var ding := _finde_ding(q)
+	if ding.is_empty() and _steht_in(q, "uni") and (q.contains("kost") or q.contains("kauf")):
+		ding = ["ort", "uni"]
+	if ding.is_empty() and not _letztes.is_empty() and _thema(q) in ["", "geld"]:
+		for w in [" das ", " es ", " davon ", " dafuer ", " er ", " sie "]:
+			if q.contains(w) and (q.contains("kost") or q.contains("teuer") or q.contains("bringt") or q.contains("brauch") or q.contains("ab wann")):
+				ding = _letztes
+				break
+	if not ding.is_empty():
+		_letztes = ding
+		return _ding_text(ding[0], ding[1])
+	var t := _thema(q)
+	if t != "":
+		return _thema_text(t)
+	return "Das weiß ich leider nicht, Max. Ich kenne mich nur mit Smogville und der Umwelt aus. Frag mich zum Beispiel: „%s“ oder „%s“" % [FRAGEN[_n * 2 % FRAGEN.size()], FRAGEN[(_n * 2 + 1) % FRAGEN.size()]]
+
+func _thema(q: String) -> String:
+	var best := ""
+	var laenge := 0
+	for t in THEMEN:
+		for w in THEMEN[t]:
+			if String(w).length() > laenge and _steht_in(q, w):
+				best = t
+				laenge = String(w).length()
+	return best
+
+# Kurze Woerter nur am Wortanfang, sonst steckt "uni" auch in "Juni"
+func _steht_in(q: String, w: String) -> bool:
+	return q.contains(w) if w.length() >= 6 else q.contains(" " + w)
+
+# Sucht den Eigennamen in der Frage, der am besten passt: [Art, Id]
+func _finde_ding(q: String) -> Array:
+	var namen: Array = []
+	for o in map.objs:
+		if not (String(o["type"]) in ["leer", "baustelle", "abriss"]) and map.BILD.has(o["id"]):
+			namen.append(["ort", String(o["id"]), String(o["name"])])
+	for id in map.NEW_BUILDINGS:
+		namen.append(["bau", id, String(map.NEW_BUILDINGS[id][0])])
+	for id in map.PRODUCTS:
+		if id != "stahl":
+			namen.append(["erf", id, String(map.PRODUCTS[id][0])])
+	for id in map.TOOLS:
+		namen.append(["werkzeug", id, String(map.TOOLS[id][0])])
+	for id in map.SKILLS:
+		namen.append(["kurs", id, String(map.SKILLS[id][0])])
+	for id in Artikel.ARTIKEL:
+		namen.append(["artikel", id, String(Artikel.ARTIKEL[id][0])])
+	var best: Array = []
+	var punkte := 0.0
+	var worte := q.strip_edges().split(" ", false)
+	for n in namen:
+		var treffer := 0
+		var lang := 0
+		var gesamt := 0
+		for w in klein(n[2]).strip_edges().split(" ", false):
+			if w.length() < 4:
+				continue
+			gesamt += w.length()
+			var stamm: String = _stamm(w)
+			if stamm.length() >= 4 and q.contains(" " + stamm):
+				treffer += w.length()
+				if not (w in ALLGEMEIN):
+					lang = maxi(lang, w.length())
+			else:   # "fahrrad" meint auch das Stadtfahrrad
+				for f in worte:
+					if f.length() >= 6 and w.ends_with(f) and not (f in ALLGEMEIN):
+						treffer += f.length()
+						lang = maxi(lang, f.length())
+						break
+		if gesamt == 0 or lang < 4 or treffer * 2 <= gesamt:
+			continue
+		var p: float = float(treffer) / gesamt * 100.0 + treffer
+		if q.contains(klein(n[2])):   # ganz genau genannt
+			p += 30.0
+		# "erfinden", "bauen" oder "kaufen" in der Frage entscheidet bei gleichen Namen
+		if n[0] == "erf" and (q.contains("erfind") or q.contains("forsch")) or n[0] == "bau" and q.contains(" bau"):
+			p += 15.0
+		if p > punkte:
+			punkte = p
+			best = [n[0], n[1]]
+	return best
+
+func _stamm(w: String) -> String:
+	for e in ["en", "er", "n", "e", "s"]:
+		if w.ends_with(e) and w.length() - e.length() >= 5:
+			return w.substr(0, w.length() - e.length())
+	return w
+
+func _ab(jahr: int) -> String:
+	return "" if jahr <= map._year() else " Das gibt es aber erst ab %d." % jahr
+
+func _ding_text(art: String, id: String) -> String:
+	match art:
+		"ort":
+			var o: Dictionary = map._find(id)
+			var t: String = "%s: " % o["name"]
+			if float(o["emission"]) > 0.0:
+				t += "macht %d t CO2. " % int(o["emission"])
+			if o["owner"] == "player":
+				return t + ("Das gehört dir, Max! Klick es auf der Karte an, dort kannst du es modernisieren%s." % (" oder sauber umbauen" if o["type"] == "industrie" else ""))
+			if id == "uni":
+				return t + "Hier lernst du in Kursen neue Skills. Kaufen kannst du sie für %s, dann erfindest du auch große Produkte." % _eur(o["price"])
+			if not bool(o["forsale"]):
+				return t + (String(o["hint"]) if String(o["hint"]) != "" else "Das steht nicht zum Verkauf.")
+			t += "Kostet %s. " % _eur(o["price"])
+			if o["type"] == "industrie":
+				t += "Der Umbau zum sauberen Betrieb kostet danach noch %s. Dann raucht hier nichts mehr!" % _eur(float(o["price"]) * 0.5)
+			return t + _geld_fehlt(float(o["price"]))
+		"bau":
+			var d: Array = map.NEW_BUILDINGS[id]
+			var t: String = "%s: %s" % [d[0], Bau.NUTZEN.get(id, "")]
+			t += " Kostet %s" % _eur(map._bau_preis(id))
+			t += " und spart %s t CO2." % String.num(float(d[2]), 1).trim_suffix(".0").replace(".", ",") if float(d[2]) > 0.0 else "."
+			if Bau.FREUDE.has(id):
+				t += " Macht die Leute zufriedener (+%d)." % int(Bau.FREUDE[id])
+			if Mat.FABRIKEN.has(id):
+				t += " Braucht %s." % Mat.text_fuer(id)
+			var ab := _ab(int(map.BUILD_YEAR.get(id, 1980)))
+			return t + (ab if ab != "" else _geld_fehlt(map._bau_preis(id)))
+		"erf":
+			var t: String = "%s: %s" % [map.PRODUCTS[id][0], Erf.NUTZEN[id][1] if Erf.NUTZEN.has(id) else "Eine Erfindung für dein Labor."]
+			if id in map.researched:
+				return t + " Das hast du schon erfunden, Max!"
+			if id in map._pending:
+				return t + " Daran arbeitest du gerade."
+			var ab := _ab(int(map.PRODUCT_YEAR.get(id, 1980)))
+			if ab != "":
+				return t + ab
+			var fehlt: String = map._missing_help(id)
+			return t + ("\nDafür fehlt dir noch:\n" + fehlt if fehlt != "" else " Du hast alles dafür! Öffne „Erfinden“ und leg los.")
+		"werkzeug":
+			var d: Array = map.TOOLS[id]
+			if id in map.tools:
+				return "%s hast du schon, Max." % d[0]
+			var wofuer: Array = []
+			for p in map.REQ:
+				if id in map.REQ[p][1] and wofuer.size() < 3 and map.PRODUCTS.has(p):
+					wofuer.append(String(map.PRODUCTS[p][0]))
+			return "%s gibt es im Shop für %s.%s%s" % [d[0], _eur(d[2]), " Du brauchst es zum Beispiel für: %s." % ", ".join(wofuer) if not wofuer.is_empty() else "", _ab(int(d[3]))]
+		"kurs":
+			var d: Array = map.SKILLS[id]
+			if id in map.skills:
+				return "%s kannst du schon, Max. Stark!" % d[0]
+			if map._learning.has(id):
+				return "%s lernst du gerade, noch %d Tage." % [d[0], int(ceil(float(map._learning[id])))]
+			var t: String = "%s lernst du an der Universität: anklicken, dann „Uni-Kurs“ (%s, 3 Monate)." % [d[0], _eur(d[3])]
+			if int(d[4]) > 0:
+				t += " Oder gratis als Praktikum in der Alten Fabrik (%d Monate)." % (int(d[4]) * 3)
+			return t + _ab(int(d[2]))
+		"artikel":
+			var d: Array = Artikel.ARTIKEL[id]
+			if id in map.laden_art.gekauft:
+				return "%s hast du schon. %s" % [d[0], d[5]]
+			return "%s: %s Im Shop für %s (%s).%s" % [d[0], d[5], _eur(d[2]), map.laden_art.wirkung_text(id), _ab(int(d[3]))]
+	return ""
+
+func _geld_fehlt(preis: float) -> String:
+	var hat: float = map.dash.player_capital if map.dash != null else 0.0
+	return " Dein Geld reicht dafür!" if hat >= preis else " Dir fehlen noch %s." % _eur(preis - hat)
+
+func _monat() -> float:
+	return map.projekte.summe(map.projekte.einnahmen()) - map.projekte.summe(map.projekte.ausgaben())
+
+# Was im Moment gebaut oder erfunden werden kann, das Neueste zuerst
+func _moeglich(ids: Array, jahre: Dictionary, weg: Array) -> Array:
+	var l: Array = ids.filter(func(i): return int(jahre.get(i, 1980)) <= map._year() and not (i in weg))
+	l.sort_custom(func(a, b): return int(jahre.get(a, 1980)) > int(jahre.get(b, 1980)))
+	return l.slice(0, 3)
+
+func _thema_text(t: String) -> String:
+	var co2: int = int(map.dash.current_co2) if map.dash != null else 0
+	var ziel: int = int(map._plan_target()) if map.dash != null else 0
+	match t:
+		"naechstes":
+			return "Dein Auftrag: " + String(map.QUESTS[mini(map._quest_i, map.QUESTS.size() - 1)]["text"])
+		"geld":
+			return "Du hast %s, im Monat kommen %s dazu. Mehr verdienst du mit Erfindungen (verkaufen oder selbst bauen), mit eigenen Betrieben und mit Miete aus Wohnhäusern." % [_eur(map.dash.player_capital), _eur(_monat())] if _monat() >= 0.0 else _thema_text("verlust")
+		"verlust":
+			return "Im Monat bleiben dir %s. Öffne „Übersicht“: Dort siehst du alle Einnahmen und Ausgaben. Neue Erfindungen und eigene Betriebe bringen Plus." % _eur(_monat())
+		"co2":
+			return "CO2 ist das Gas, das die Erde aufheizt. Smogville macht gerade %d t, der Plan für dieses Jahr sind %d t. Am meisten hilft es, alte Werke zu kaufen und umzubauen. Auch saubere Neubauten senken den Wert." % [co2, ziel]
+		"smog":
+			return "Der Dreck kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter erfinden, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!"
+		"zufrieden":
+			return "Die Leute sind zu %d %% zufrieden. Sie wollen saubere Luft, Arbeit und Freizeit. Bau zum Beispiel: %s." % [int(map._zufrieden()), _namen(_moeglich(Bau.FREUDE.keys(), map.BUILD_YEAR, []))]
+		"einwohner":
+			return "In Smogville wohnen %s Leute. Sind sie zufrieden, ziehen neue zu, sonst ziehen sie weg. Neue Wohnhäuser schaffen Platz und bringen Miete." % map.projekte.punkte(map.population)
+		"arbeit":
+			return "%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
+		"grund":
+			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.")
+		"bauen", "neu":
+			var b := _moeglich(map.NEW_BUILDINGS.keys(), map.BUILD_YEAR, [])
+			var e := _moeglich(map.PRODUCT_ORDER, map.PRODUCT_YEAR, map.researched + map._pending + ["stahl"])
+			var s := "Das Neueste zum Bauen im Jahr %d: %s." % [map._year(), _namen(b)]
+			if not e.is_empty():
+				s += " Erfinden kannst du zum Beispiel: %s." % ", ".join(e.map(func(i): return String(map.PRODUCTS[i][0])))
+			return s + " Du brauchst ein eigenes Grundstück, dann öffne „Bauen & Kaufen“."
+		"weg":
+			return "Jedes Gebäude braucht einen Weg zur Stadt. Bis 4 Kacheln baut er sich von selbst. Ist es weiter weg, siehst du ein Warnzeichen: Öffne „Einstellungen“, dann „Stadt planen“, und male eine Straße."
+		"planen":
+			return "Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“."
+		"erfinden":
+			var e := _moeglich(map.PRODUCT_ORDER, map.PRODUCT_YEAR, map.researched + map._pending + ["stahl"])
+			return "Öffne „Erfinden“ und such dir etwas aus. Auf der Karte steht, welches Labor, welchen Skill und welches Werkzeug du brauchst." + (" Neu ist zum Beispiel: %s." % String(map.PRODUCTS[e[0]][0]) if not e.is_empty() else "")
+		"labor":
+			var s: String = "Du hast: %s." % map.LAB_NAMES[clampi(map.lab_level, 0, map.LAB_NAMES.size() - 1)]
+			return s + (" Die nächste Stufe kostet %s, Knopf „Labor“ unten." % _eur(map.LAB_COSTS[map.lab_level]) if map.lab_level < map.LAB_COSTS.size() else " Das ist schon das beste!")
+		"lernen":
+			var offen: Array = map.SKILLS.keys().filter(func(i): return not (i in map.skills) and int(map.SKILLS[i][2]) <= map._year())
+			return "Skills lernst du in der Universität mit „Uni-Kurs“, manche auch gratis als Praktikum in der Alten Fabrik." + (" Noch offen: %s." % ", ".join(offen.map(func(i): return String(map.SKILLS[i][0]))) if not offen.is_empty() else " Du kannst schon alles, was es gerade gibt!")
+		"shop":
+			return "Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
+		"modern":
+			return "Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und weniger Dreck."
+		"umbau":
+			return "Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis. Danach raucht dort nichts mehr."
+		"miete":
+			return "Deine Bude gehört der Stadt, du zahlst %d € Miete im Monat. Kaufst du selbst ein Wohnhaus, zahlen die Bewohner dir Miete. Umgebaut bringt es doppelt so viel." % int(map.MIETE_MONAT)
+		"material":
+			return "Fabriken brauchen Material: Stahl, Glas, Kunststoff, Holz oder Elektronik. Kauf es einmal oder schließ einen Liefervertrag ab, sonst steht die Fabrik still. Aus eigenen grünen Werken ist es halb so teuer!"
+		"zeit":
+			return "Die Zeit läuft langsam, solange du nichts tust. Sie wird schneller, sobald du baust, lernst oder erfindest. Mit „Nächstes Jahr“ unter der Uhr springst du vor."
+		"speichern":
+			return "Das Spiel speichert von selbst. Unter „Einstellungen“ findest du alles Weitere, auch den Neustart."
+		"ziel":
+			return "Bis 2040 soll Smogville kein CO2 mehr machen. Jetzt sind es %d t und wir haben %d. Dann sind wir die grünste Stadt des Jahrhunderts!" % [co2, map._year()]
+		"brachvogel":
+			return "Viktor Brachvogel ist der Kohlebaron. Ihm gehören die alten Werke, und saubere Luft ist ihm egal. Kauf ihm ein Werk nach dem anderen ab und bau es um!"
+		"lindner":
+			return "Thomas Lindner ist der Bürgermeister und ein Freund von Brachvogel. Er macht dir gern das Bauen teurer. Aber eines Tages sitzt du im Rathaus, Max!"
+		"anna":
+			return "Dr. Anna Weber ist Forscherin. 2034 gelingt mit ihr der Durchbruch bei der Fusion: Strom wie aus einer kleinen Sonne, ganz ohne Kohle."
+		"ki":
+			return "Ich bin K.I., dein Roboter aus den 80ern! Ich kenne Smogville, alle Gebäude und Erfindungen. Frag mich, was etwas kostet oder bringt."
+		"max":
+			return "Du bist Max, Student und Erfinder in Smogville. Und bald der Held der sauberen Luft!"
+		"stadt":
+			return "Smogville ist unsere Stadt: %s Einwohner, viele Schornsteine und %d t CO2. Zusammen machen wir sie grün!" % [map.projekte.punkte(map.population), co2]
+		"gruss":
+			return "Hallo Max! Schön, dass du fragst. Was möchtest du wissen?"
+		"gefuehl":
+			return "Mir geht es prima, meine Schrauben sitzen fest! Nur der Ruß kitzelt in der Antenne. Und dir, Max?"
+		"danke":
+			return "Gern geschehen, Max! Wir zwei sind ein gutes Team."
+		"witz":
+			return WITZE[_n % WITZE.size()]
+		"energie":
+			return "Strom aus Sonne, Wind und Wasser geht nie aus und macht keinen Dreck. Kohle macht am meisten CO2. Darum lohnen sich Solaranlagen und Windräder."
+		"recycl":
+			return "Beim Recycling werden aus Müll wieder neue Dinge. Das spart Rohstoffe und CO2. Der Recyclinghof kostet %s." % _eur(map._bau_preis("recycling"))
+	return ""
+
+func _namen(ids: Array) -> String:
+	return ", ".join(ids.map(func(i): return "%s (%s)" % [map.NEW_BUILDINGS[i][0], _eur(map._bau_preis(i))]))

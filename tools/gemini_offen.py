@@ -10,6 +10,7 @@ import html
 import re
 from pathlib import Path
 
+import verkehrsbogen
 from artikelbogen import BOGEN, prompt as prompt_artikel
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,11 @@ items = ROOT / "assets/items"
 for nr, (titel, sp, re_, art) in BOGEN.items():
     if not all((items / f"{i[0]}.png").exists() for i in art):
         offen.append((f"Bogen {nr}: {titel}", "assets/items/werkbank.png", prompt_artikel(sp, re_, art)))
+
+# Menschen und Fahrzeuge auf der Karte
+for nr, (titel, art, fig) in verkehrsbogen.BOGEN.items():
+    if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob(f"bogen_{nr}.*")):
+        offen.append((f"Bogen {nr}: {titel}", verkehrsbogen.VORLAGE, verkehrsbogen.prompt(art, fig)))
 
 # Alte Werke, komplett sauber umgebaut (<id>_4.png)
 t = (ROOT / "docs/gebaeude_prompts.md").read_text(encoding="utf-8")

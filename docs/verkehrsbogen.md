@@ -1,0 +1,209 @@
+# Menschen und Fahrzeuge für die Karte
+
+Bisher zeichnet das Spiel Menschen, Räder, Autos und Busse aus einfachen Formen. Hier sind die Prompts für schöne Bilder.
+
+- **Vorlage zum Hochladen:** `assets/gebaeude/wuerstelbude_1.png` (zeigt Blickwinkel und Stil)
+- **Aufbau:** je Bogen 4 Figuren, oben von vorn, unten dieselbe von hinten. Links und rechts spiegelt das Spiel selbst.
+- **Zielnamen:** `assets/verkehr/<id>_v.png` (vorn) und `<id>_h.png` (hinten)
+
+Diese Datei wird erzeugt mit `python tools/verkehrsbogen.py`, Texte dort ändern.
+
+## Bogen V1: Autos 1980er und 1990er
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Kleinwagen | `auto_klein_alt` | 1980 bis 1998 |
+| 2 | Limousine | `auto_limousine_alt` | 1980 bis 1998 |
+| 3 | Kombi | `auto_kombi_alt` | 1980 bis 1998 |
+| 4 | Lieferwagen | `lieferwagen_alt` | 1980 bis 1998 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: small boxy 1970s hatchback car, faded orange paint, chrome bumpers
+Column 2: boxy 1980s family sedan, dull olive green paint
+Column 3: long boxy 1980s station wagon, beige paint, luggage on a roof rack
+Column 4: old rounded 1970s delivery van, cream and dark red paint
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V2: Autos 1998 bis 2020
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Kleinwagen | `auto_klein` | 1998 bis 2025 |
+| 2 | Kombi | `auto_kombi` | 1998 bis 2025 |
+| 3 | Familien-Van | `auto_van` | 1998 bis 2025 |
+| 4 | Lieferwagen | `lieferwagen` | 1998 bis 2025 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: small rounded 2000s city car, bright red paint
+Column 2: modern station wagon, silver paint
+Column 3: modern family minivan, dark blue paint
+Column 4: modern high delivery van, plain white paint without any writing
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V3: Elektroautos ab 2012
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | E-Kleinwagen | `eauto_klein` | 2012 bis 2040 |
+| 2 | E-Limousine | `eauto_limousine` | 2015 bis 2040 |
+| 3 | E-Lieferwagen | `eauto_lieferwagen` | 2015 bis 2040 |
+| 4 | Solar-Auto | `eauto_solar` | 2028 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: cute small electric city car, mint green paint, white roof, closed smooth front without a grille
+Column 2: sleek electric sedan, light blue paint, glass roof, closed smooth front without a grille
+Column 3: small boxy friendly electric delivery van, white and leaf green paint
+Column 4: futuristic rounded small car, white paint, dark blue solar cells on the roof and the hood
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V4: Busse und große Wagen
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Linienbus 1980 | `bus_alt` | 1980 bis 2000 |
+| 2 | Linienbus 2000 | `bus` | 2000 bis 2015 |
+| 3 | E-Bus | `ebus` | 2015 bis 2040 |
+| 4 | Müllwagen | `muellwagen` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: 1970s rounded city bus, warm yellow paint with a cream stripe
+Column 2: modern low floor city bus, red paint with a white stripe
+Column 3: modern electric city bus, green and white paint, flat battery box on the roof
+Column 4: friendly orange garbage truck with a round loading body
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen M1: Menschen 1980er
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Arbeiter | `mensch_arbeiter` | 1980 bis 2000 |
+| 2 | Frau mit Einkaufstasche | `mensch_einkauf` | 1980 bis 2040 |
+| 3 | Schulkind | `mensch_schulkind` | 1980 bis 2040 |
+| 4 | Opa mit Hut | `mensch_opa` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: factory worker man, blue work overalls, flat cap, lunch tin in one hand
+Column 2: woman in a red 1980s coat and a skirt, full shopping bag in one hand
+Column 3: school child with a big square colourful satchel on the back, yellow rain jacket
+Column 4: elderly man with a brown hat, grey jacket and a walking stick
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen M2: Menschen in der Stadt
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Mann im Anzug | `mensch_buero` | 1980 bis 2040 |
+| 2 | Studentin | `mensch_studentin` | 1980 bis 2040 |
+| 3 | Mutter mit Kinderwagen | `mensch_kinderwagen` | 1980 bis 2040 |
+| 4 | Mann mit Hund | `mensch_hund` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: man in a grey suit and tie, brown leather briefcase in one hand
+Column 2: young student woman with curly hair, denim jacket, green backpack, books under one arm
+Column 3: mother in a blue dress pushing a baby pram
+Column 4: man in a checked shirt walking a small brown dog on a short leash, the dog close to his leg
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen M3: Menschen ab 2000
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Joggerin | `mensch_jogger` | 2000 bis 2040 |
+| 2 | Mann mit Jutebeutel | `mensch_jute` | 2000 bis 2040 |
+| 3 | Frau im Rollstuhl | `mensch_rollstuhl` | 2000 bis 2040 |
+| 4 | Gärtnerin | `mensch_gaertner` | 2000 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: running woman with a ponytail, turquoise sports shirt, black leggings
+Column 2: young bearded man, mustard yellow pullover, jute bag with vegetables over one shoulder
+Column 3: smiling woman in a light modern wheelchair, purple jacket
+Column 4: woman gardener with a straw hat, green apron, small potted plant in both hands
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen R1: Radfahrer
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Radfahrer | `rad_mann` | 1980 bis 2040 |
+| 2 | Radfahrerin mit Korb | `rad_frau` | 1980 bis 2040 |
+| 3 | Kind mit Helm | `rad_kind` | 1990 bis 2040 |
+| 4 | Lastenrad | `rad_lasten` | 2010 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different cyclists, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the cyclist rides towards the lower right corner of the picture: you see the face and the front wheel first.
+Bottom row: the same cyclist rides towards the upper right corner of the picture: you see the back and the rear wheel first. Same design, same colours and same size as the drawing above it.
+Both wheels stand on the ground, feet on the pedals, the gaps inside the wheels are pure white. Slightly big head and simple strong colours, so that the figure stays readable at only 45 pixels height. All four are drawn equally high.
+Column 1: man in a brown jacket riding a simple black city bicycle
+Column 2: woman in an orange dress riding a green bicycle with a flower basket in front
+Column 3: child with a blue helmet riding a small red bicycle
+Column 4: father with a helmet riding a cargo bicycle, a laughing child sits in the wooden box in front
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```

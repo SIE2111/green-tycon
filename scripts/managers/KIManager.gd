@@ -5,7 +5,8 @@ extends Node
 ## Erfordert einen eingeloggten Nutzer (NetworkManager.access_token gesetzt) --
 ## solange Phase 2 (Login) nicht durchlaufen wurde, wird ask_ki() übersprungen.
 
-const EDGE_FUNCTION_URL = "https://zxvhlughktfdepnmrirj.supabase.co/functions/v1/ki-dialogue"
+# Immer dasselbe Projekt wie die Anmeldung. Quelltext der Funktion: supabase/functions/ki-dialogue
+const EDGE_FUNCTION_URL = NetworkManager.SUPABASE_URL + "/functions/v1/ki-dialogue"
 
 signal ki_reply_received(reply_text: String)
 
@@ -15,6 +16,7 @@ func ask_ki(context: Dictionary, event_prompt: String, callback: Callable = Call
 		return
 
 	var http := HTTPRequest.new()
+	http.timeout = 15.0
 	add_child(http)
 	http.request_completed.connect(_on_response.bind(http, callback))
 

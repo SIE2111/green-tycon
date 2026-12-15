@@ -6,6 +6,7 @@ extends CanvasLayer
 # "rect" wird beim Start aus der Kachel-Position berechnet (Welt-Pixel).
 
 const KIHelferScript = preload("res://scripts/KIHelfer.gd")
+const KIWissenScript = preload("res://scripts/KIWissen.gd")
 const StadtGenerator = preload("res://scripts/StadtGenerator.gd")
 const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const ProduktionScript = preload("res://scripts/Produktion.gd")
@@ -1094,10 +1095,10 @@ var _plan_scroll: ScrollContainer
 var _plan_painting: bool = false
 var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
+	["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
 	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
-	["bewegen", "✋ Verschieben"], ["weg", "🗑️ Entfernen"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
 	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
 ]
@@ -1111,8 +1112,8 @@ const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
 	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
-	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 5.000 €).", "target": "plot_empty_field", "reward": 0.0},
-	{"id": "q4", "text": "Kaufe die Universität (7.000 €), dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
+	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 15.000 €).", "target": "plot_empty_field", "reward": 0.0},
+	{"id": "q4", "text": "Kaufe die Universität (25.000 €), dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
 	{"id": "q5", "text": "Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).", "target": "uni", "reward": 1000.0},
 	{"id": "q6", "text": "Kaufe die Alte Fabrik und baue sie sauber um.", "target": "fabrik", "reward": 0.0},
 	{"id": "q7", "text": "Bringe den CO2-Wert auf 0 bis 2040. Du schaffst das, Max!", "target": "", "reward": 0.0},
@@ -1251,6 +1252,8 @@ var _einst_layer: Control = null
 func _einstellungen() -> void:
 	if _einst_layer != null:
 		_einst_layer.queue_free()
+	if _plan_mode:
+		_set_plan_mode(false)
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var layer := Control.new()
 	layer.z_index = 100
@@ -1281,6 +1284,16 @@ func _einstellungen() -> void:
 	info.text = "Aktuell: Jahr %d, %d EUR." % [_year(), int(dash.player_capital) if dash != null else 0]
 	info.add_theme_font_size_override("font_size", 16)
 	v.add_child(info)
+	var planen := Button.new()
+	planen.text = "🗺️ Stadt planen: Gebäude verschieben und abreißen, Straßen malen"
+	planen.focus_mode = Control.FOCUS_NONE
+	planen.custom_minimum_size = Vector2(0, 52)
+	planen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	planen.pressed.connect(func():
+		layer.queue_free()
+		_einst_layer = null
+		_stadt_planen())
+	v.add_child(planen)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE
@@ -1299,7 +1312,7 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null)
 	v.add_child(zu)
-	pc.position = (vp - Vector2(460, 260)) / 2.0
+	pc.position = (vp - Vector2(460, 330)) / 2.0
 	_einst_layer = layer
 	add_child(layer)
 
@@ -1398,6 +1411,7 @@ func _ready() -> void:
 	_ki = KIHelferScript.new()
 	_area.add_child(_ki)
 	_ki.kontext_cb = _ki_kontext
+	_ki.wissen = KIWissenScript.new(self)
 	_ki.hilfe_angefragt.connect(func():
 		_arrow_bis = Time.get_ticks_msec() + 15000
 		_place_arrow()
@@ -1528,7 +1542,7 @@ func _pruefe_anbindung() -> void:
 func _walk_max_to(id: String, done: Callable) -> void:
 	_welt._rechne_zufahrten()
 	if not _angebunden(id):
-		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung (Karte planen)." % String(_find(id)["name"]))
+		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung (Einstellungen, „Stadt planen“)." % String(_find(id)["name"]))
 		return
 	_walking = true
 	_popup.visible = false
@@ -2707,7 +2721,8 @@ func _build_plan_ui() -> void:
 	_plan_box.z_index = 45   # offen liegt es ueber allen Menues, siehe _set_plan_mode()
 	_plan_box.add_theme_constant_override("separation", 4)
 	var toggle := Button.new()
-	toggle.text = "🛠️ Karte planen"
+	toggle.text = "✔ Fertig"
+	toggle.visible = false   # geoeffnet wird ueber die Einstellungen, der Knopf beendet nur
 	toggle.toggle_mode = true
 	toggle.focus_mode = Control.FOCUS_NONE
 	toggle.toggled.connect(func(an: bool): _set_plan_mode(an, an))
@@ -2718,7 +2733,7 @@ func _build_plan_ui() -> void:
 	_plan_tools.custom_minimum_size = Vector2(190, 0)
 	_plan_tools.add_theme_constant_override("separation", 3)
 	var hinweis := Label.new()
-	hinweis.text = "Linke Maustaste malen/setzen,\nVerschieben: Objekt anklicken\nund ziehen. Rechte Taste = Karte"
+	hinweis.text = "Verschieben: anklicken und ziehen.\nAbreißen: Gebäude anklicken.\nStraßen: mit der Maus malen.\nRechte Taste bewegt die Karte."
 	hinweis.add_theme_font_size_override("font_size", 12)
 	hinweis.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	hinweis.add_theme_constant_override("outline_size", 5)
@@ -2809,14 +2824,49 @@ func _plot_eingabe() -> HBoxContainer:
 		z.add_child(sb)
 	return z
 
-# menue = Werkzeugliste zeigen. Das passiert nur ueber den Knopf "Karte planen"; Karten aus dem
+# Einstellungen -> "Stadt planen"
+func _stadt_planen() -> void:
+	_plan_tool = "bewegen"
+	(_plan_buttons["bewegen"] as Button).button_pressed = true
+	_set_plan_mode(true, true)
+	_show_toast("Stadt planen: Zieh ein Gebäude mit der Maus an seinen neuen Platz. Links wählst du andere Werkzeuge.")
+
+# Gebaeude im Planungsmodus abreissen: gleiche Regeln und Kosten wie im Gebaeude-Fenster
+func _plan_abreissen(o: Dictionary) -> void:
+	var t: String = String(o["type"])
+	if t == "leer":
+		if String(o["owner"]) == "player":
+			_show_toast("Das Grundstück gehört dir und ist schon leer. Du kannst es verschieben oder bebauen.")
+		else:
+			_obj_entferne(o)
+	elif t == "baustelle" or t == "abriss":
+		_show_toast("Hier wird noch gearbeitet. Warte, bis die Baustelle fertig ist.")
+	elif t == "denkmal" or t == "laden" or String(o["id"]) == MAX_HOME:
+		_show_toast("%s gehört fest zur Stadt. Du kannst es aber verschieben." % String(o["name"]))
+	elif String(o["owner"]) != "player":
+		_show_toast("%s gehört dir nicht. Kauf es zuerst, dann darfst du es abreißen." % String(o["name"]))
+	else:
+		var oid: String = o["id"]
+		var kosten: float = _hauspreis(o) * 0.1
+		_confirm_buy("%s wird abgerissen und ist dann weg. Das Grundstück behältst du." % String(o["name"]), "%s €" % projekte.punkte(kosten), func():
+			_current = _find(oid)
+			if _current.is_empty():
+				return
+			_do_demolish()
+			var klappt: bool = String(_current["type"]) == "abriss"
+			var dauer: String = _tage_text(float(_current.get("bau_left", 1.0)))
+			_close()
+			_show_toast("Der Abriss läuft und dauert %s." % dauer if klappt else "Dafür reicht dein Geld nicht."), "Wirklich abreißen?", "Ja, abreißen")
+
+# menue = Werkzeugliste zeigen. Das passiert nur ueber die Einstellungen; Karten aus dem
 # Aktionsmenue waehlen nur ihr Werkzeug, beendet wird es mit demselben Knopf.
 func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_mode = an
 	_plan_scroll.visible = an and menue
 	_plan_box.z_index = 80 if an else 45
 	_plan_toggle.set_pressed_no_signal(an)
-	_plan_toggle.text = "✔ Fertig" if an else "🛠️ Karte planen"
+	_plan_toggle.text = "✔ Fertig"
+	_plan_toggle.visible = an
 	if an:
 		_plan_box.move_to_front()   # Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index
 		_close_sel()
@@ -2953,10 +3003,7 @@ func _plan_press(k: Vector2i) -> void:
 	elif _plan_tool == "weg":
 		var o := _obj_bei(k)
 		if not o.is_empty():
-			if String(o["type"]) == "leer" and String(o["owner"]) != "player":
-				_obj_entferne(o)
-			else:
-				_show_toast("Nur leere Bauplätze lassen sich entfernen.")
+			_plan_abreissen(o)
 			return
 		var i: int = _welt.land_index_bei(k)
 		if i >= 0 and _welt.land_fest(i):
@@ -3128,6 +3175,8 @@ func _input(event: InputEvent) -> void:
 			if event is InputEventMouseButton and not event.pressed:
 				_dragging = false
 			return
+	if _confirm_layer != null or _einst_layer != null:   # Fenster offen: Klicks gehoeren nicht der Karte
+		return
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
 			return
