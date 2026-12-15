@@ -507,6 +507,15 @@ The room is shown from the front like a stage, the back wall and floor are visib
 Scene: bright, tidy production hall of a small green factory, a short conveyor belt, a workbench with tools, shelves with metal parts, glass panes and wooden boards, big windows with a view to trees and a wind turbine; person: Petra, forewoman around 45 with a green work jacket, safety glasses pushed up into her short brown hair and a tablet-sized clipboard
 ```
 
+## FZ) Forschungszentrum von innen (`assets/zimmer_forschungszentrum.png`)
+Bisher wird der Raum der Forschungshalle mitbenutzt.
+
+```
+Interior scene illustration for a family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, detailed but readable. Use the uploaded picture only as a reference for drawing style. Wide 16:9 image 1600x900.
+The room is shown from the front like a stage, the back wall and floor are visible. One friendly cartoon person stands inside the room, in the middle-right of the image, full body visible from head to feet, standing on the floor, looking at the viewer with a welcoming smile. Keep the left third free of furniture in the foreground, because the player stands there. Keep the lower third of the image calm (floor only, no important details), because a text box covers it. No text, no letters, no logo, no border, no other people.
+Scene: bright modern research laboratory with a glass roof, a long lab table with microscopes, glass flasks with green plants, a small solar panel test stand, a model of a wind turbine, screens with simple curves, shelves with plant trays, large windows with a view to a green city; person: Dr. Luft, scientist around 40 with a white lab coat over a green sweater, dark hair tied in a bun, round glasses and a tablet in one hand
+```
+
 ## X) Freizeit-Gebäude (machen die Menschen glücklicher)
 Kommen als Sammelbilder, Bogen 19 bis 21 in `docs/bilderbogen.md`.
 

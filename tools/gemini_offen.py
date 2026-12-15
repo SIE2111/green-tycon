@@ -1,13 +1,16 @@
 """Baut docs/gemini_offen.html: alle Bilder, die noch fehlen, mit Prompt zum Kopieren.
 
 Offen ist ein Bogen aus docs/bilderbogen.md, solange assets/bogen_roh/bogen_<nr>.* fehlt.
-Dazu kommt der Roboter K.I. aus docs/ki_roboter.md, solange assets/ki_roboter_freut.png fehlt.
+Dazu kommt der Roboter K.I. aus docs/ki_roboter.md, solange assets/ki_roboter_freut.png fehlt,
+die Artikel aus tools/artikelbogen.py und die umgebauten alten Werke (<id>_4).
 
 Aufruf (im Projektordner):  python tools/gemini_offen.py
 """
 import html
 import re
 from pathlib import Path
+
+from artikelbogen import BOGEN, prompt as prompt_artikel
 
 ROOT = Path(__file__).resolve().parent.parent
 offen = []
@@ -20,6 +23,26 @@ vorlagen = [v for v in vorlagen if v.suffix != ".import"]
 for nr, titel, prompt in re.findall(r"^## Bogen (\d+): (.*?)\n.*?```\n(.*?)```", t, re.S | re.M):
     if not any(v.stem == f"bogen_{int(nr):02d}" or v.stem == f"bogen_{int(nr)}" for v in vorlagen):
         offen.append((f"Bogen {nr}: {titel}", f"assets/bogen_roh/{vorlagen[-1].name}", prompt))
+
+# Artikel fuer Shop und Labor
+items = ROOT / "assets/items"
+for nr, (titel, sp, re_, art) in BOGEN.items():
+    if not all((items / f"{i[0]}.png").exists() for i in art):
+        offen.append((f"Bogen {nr}: {titel}", "assets/items/werkbank.png", prompt_artikel(sp, re_, art)))
+
+# Alte Werke, komplett sauber umgebaut (<id>_4.png)
+t = (ROOT / "docs/gebaeude_prompts.md").read_text(encoding="utf-8")
+basis = re.search(r"Prompt für die saubere Version.*?```\n(.*?)```", t, re.S).group(1)
+tabelle = t[t.index("| id | UMBAU |"):].split("\n\n")[0]
+namen = {"kohlekraftwerk": "Kohlekraftwerk", "alte_fabrik": "Alte Fabrik", "gewerbehalle": "Gewerbehalle"}
+for gid, umbau in re.findall(r"^\| (\w+) \| (.+?) \|$", tabelle, re.M):
+    if gid in namen and not (ROOT / f"assets/gebaeude/{gid}_4.png").exists():
+        offen.append((f"{namen[gid]}, sauber umgebaut", f"assets/gebaeude/{gid}_1.png", basis.replace("[UMBAU]", umbau)))
+
+# Raum fuer das Forschungszentrum
+if not (ROOT / "assets/zimmer_forschungszentrum.png").exists():
+    raum = re.search(r"^## FZ\).*?```\n(.*?)```", t, re.S | re.M).group(1)
+    offen.append(("Forschungszentrum von innen", "assets/zimmer_forschungshalle.png", raum))
 
 karten = "".join(f"""<section><h2>{html.escape(a)}</h2>
 <p>1. In Gemini dieses Bild als Vorlage hochladen: <code>{html.escape(b)}</code><br>2. Prompt kopieren und einfügen.<br>3. Das fertige Bild herunterladen (volle Größe) und in den Downloads lassen.</p>

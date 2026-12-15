@@ -996,7 +996,7 @@ func _req_chips(pid: String) -> String:
 
 # owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
 var objs: Array = [
-	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(6, 12), "groesse": 1, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
+	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(6, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
 	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
 	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(5, 8), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
 	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 65.0, "price": 40000.0, "forsale": true, "hint": ""},
@@ -1384,6 +1384,7 @@ func _ready() -> void:
 		if np.has("von"):   # Rest eines eigenen Grundstuecks
 			objs.back()["owner"] = "player"
 			objs.back()["forsale"] = false
+	_laden_vergroessern()
 	for o in objs:
 		if _welt.objekt_pos.has(o["id"]):
 			o["kachel0"] = o["kachel"]
@@ -1632,13 +1633,12 @@ func _layout() -> void:
 		rg.position = b.position
 		rg.size = b.size
 		rg.queue_redraw()
-	if _skip != null:
-		var bt: float = 64.0 if OS.get_name() == "Android" else 24.0
-		_skip.position = Vector2(16, 10.0)
+	if _skip != null:   # unter der Uhr und der Plan-Ampel
+		_skip.position = Vector2(get_viewport().get_visible_rect().size.x - CLOCK_D - 10.0, 10.0 + CLOCK_D + 34.0)
 	if _zoom_box != null:
-		_zoom_box.position = Vector2(16, 58.0)
+		_zoom_box.position = Vector2(16, 10.0)
 	if _plan_box != null:
-		_plan_box.position = Vector2(16, 106.0)
+		_plan_box.position = Vector2(16, 58.0)
 	if _clock != null:
 		var cvp: Vector2 = get_viewport().get_visible_rect().size
 		_clock.position = Vector2(cvp.x - CLOCK_D - 10.0, 10.0)
@@ -1728,8 +1728,19 @@ func _build_hud() -> void:
 	_build_plan_ui()
 
 	_skip = Button.new()
-	_skip.text = "Jahr überspringen ▶▶"
+	_skip.text = "Nächstes Jahr  ▶▶"
+	_skip.tooltip_text = "Jahr überspringen"
 	_skip.focus_mode = Control.FOCUS_NONE
+	_skip.custom_minimum_size = Vector2(CLOCK_D, SKIP_H)
+	_skip.size = _skip.custom_minimum_size
+	_skip.z_index = 41
+	_skip.add_theme_font_size_override("font_size", 14)
+	var rand_f := Color(0.93, 0.87, 0.70)
+	_skip.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.45, 0.28), rand_f, 2))
+	_skip.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.56, 0.35), rand_f, 2))
+	_skip.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.34, 0.2), rand_f, 2))
+	for fn in ["font_color", "font_hover_color", "font_pressed_color"]:
+		_skip.add_theme_color_override(fn, Color(1.0, 0.97, 0.86))
 	_skip.pressed.connect(_skip_year)
 	_area.add_child(_skip)
 
@@ -1743,6 +1754,7 @@ func _build_hud() -> void:
 	_area.add_child(_clock)
 
 const CLOCK_D := 150.0
+const SKIP_H := 40.0   # Knopf "Naechstes Jahr" unter der Uhr
 const MONTHS := ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
 func _year_progress() -> float:
@@ -1881,6 +1893,56 @@ func _im_neuen_land(id: String) -> bool:
 
 # Die zusaetzlichen Arbeiter-Wohnbloecke (Osten). Belegte Stellen (z. B. eigene
 # Bauplaetze des Spielers) werden nicht angetastet, der Block sucht sich dann Platz daneben.
+# Der Laden war frueher 1x1 und ist jetzt 2x2: auf alten Karten waechst er an seinem Platz,
+# oder er zieht an eine freie Stelle an der Strasse. Findet sich nichts, bleibt er klein.
+func _laden_vergroessern() -> void:
+	var lid := "werkzeugladen"
+	if _welt.objekt_groesse.has(lid):
+		return
+	var laden := _find(lid)
+	if laden.is_empty():
+		return
+	var g: int = int(laden["groesse"])
+	var belegt: Dictionary = {}
+	for o in objs:
+		if o["id"] == lid:
+			continue
+		var a: Vector2i = _welt.objekt_pos.get(o["id"], o["kachel"])
+		for x in int(o["groesse"]):
+			for y in _tiefe(o):
+				belegt[a + Vector2i(x, y)] = true
+	for i in _welt.land.size():
+		if _welt.land_fest(i) or str(_welt.land[i][0]).begins_with("box_"):
+			for x in int(_welt.land[i][2]):
+				for y in int(_welt.land[i][2]):
+					belegt[(_welt.land[i][1] as Vector2i) + Vector2i(x, y)] = true
+	var alt: Vector2i = _welt.objekt_pos.get(lid, laden["kachel"])
+	var neu := Vector2i(-99, -99)
+	var beste := 0
+	for ecke in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
+		var k: Vector2i = alt + ecke
+		var zu: int = StadtGenerator.zufahrt(_welt, k, g, "xy")
+		if zu > beste and StadtGenerator._frei(_welt, belegt, k, g):
+			beste = zu
+			neu = k
+	if neu.x < -90:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1980
+		neu = StadtGenerator._waehle(_welt, belegt, lid, g, rng)
+	if neu.x < -90:
+		laden["groesse"] = 1
+		return
+	_welt.objekt_pos[lid] = neu
+	_welt.objekt_groesse[lid] = g
+	# Baeume unter dem groesseren Laden wegraeumen
+	for i in range(_welt.land.size() - 1, -1, -1):
+		var b: Vector2i = _welt.land[i][1]
+		var bg: int = int(_welt.land[i][2])
+		if not _welt.land_fest(i) and b.x < neu.x + g and b.x + bg > neu.x and b.y < neu.y + g and b.y + bg > neu.y:
+			_welt.land.remove_at(i)
+	_welt.baue_landschaft()
+	_welt.speichern()
+
 func _arbeiterviertel_platzieren() -> void:
 	var neu: Array = []
 	for o in objs:
@@ -2359,7 +2421,7 @@ func _objekt_ui(o: Dictionary) -> void:
 
 # Trifft der Punkt dieses Gebaeude? Bodenraute immer; darueber nur dort, wo das Bild etwas zeigt
 # (sonst verdecken hohe, grosse Fabriken mit ihrer unsichtbaren Flaeche Gebaeude dahinter).
-const KLEINE_HAEUSER := ["altstadt_l", "werkzeugladen"]   # 1x1 mit Beschriftung: grosszuegig anklickbar
+const KLEINE_HAEUSER := ["altstadt_l", "werkzeugladen"]   # klein, mit Beschriftung: grosszuegig anklickbar
 
 func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
 	if o["id"] in KLEINE_HAEUSER:
@@ -3579,7 +3641,7 @@ func _update_tasks_panel() -> void:
 		box.add_child(l4)
 	_tasks_panel.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 62.0)
+	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 34.0 + SKIP_H + 8.0)
 
 func _next_year() -> void:
 	if _ended or dash == null:
@@ -4554,9 +4616,9 @@ func _toggle_shop(raum: Node = null) -> void:
 		_shop_panel = null
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var w: float = minf(vp.x - 20.0, 960.0)
+	var w: float = minf(vp.x - 20.0, 1200.0)
 	var unten: float = _hand_height() if raum == null else 0.0
-	var h: float = minf(vp.y - unten - 18.0, 620.0)
+	var h: float = minf(vp.y - unten - 18.0, 760.0)
 	var root := Control.new()
 	root.z_index = 70
 	root.size = Vector2(w, h)
@@ -4609,7 +4671,7 @@ func _toggle_shop(raum: Node = null) -> void:
 		sl.add_theme_font_size_override("font_size", 14)
 		sl.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05))
 		sp.add_child(sl)
-		sp.position = Vector2(w - fw - 19.0, 60.0)
+		sp.position = Vector2(w - fw - 30.0, 60.0)
 		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(sp)
 	var mc := MarginContainer.new()
@@ -4647,7 +4709,7 @@ func _toggle_shop(raum: Node = null) -> void:
 	vb.move_child(spr, 1)
 	var liste := VBoxContainer.new()
 	liste.name = "ShopListe"
-	liste.set_meta("spalten", 4 if w > 800.0 else (3 if w > 560.0 else 2))
+	liste.set_meta("spalten", 5 if w > 1100.0 else 4 if w > 800.0 else (3 if w > 560.0 else 2))
 	liste.add_theme_constant_override("separation", 8)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
@@ -4728,7 +4790,19 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 	pc.add_child(v)
 	if d.size() > 5:
 		pc.tooltip_text = String(d[5])
-	for z in [[String(d[1]), 36], [String(d[0]), 15], [wirkung, 12]]:
+	# Bild des Artikels (assets/items/<id>.png), sonst das Emoji
+	var texte: Array = [[String(d[1]), 36], [String(d[0]), 15], [wirkung, 12]]
+	var bild: String = "res://assets/items/%s.png" % id
+	if ResourceLoader.exists(bild):
+		texte.remove_at(0)
+		var tr := TextureRect.new()
+		tr.texture = load(bild)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(0, 64)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tr)
+	for z in texte:
 		var l := Label.new()
 		l.text = z[0]
 		l.add_theme_font_size_override("font_size", z[1])
