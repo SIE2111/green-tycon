@@ -5549,17 +5549,19 @@ func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb
 	return pc
 
 func _erf_karte(pid: String) -> PanelContainer:
-	var zeilen: Array = [[String(KatalogScript.NUTZEN[pid][0]), 32], [String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
+	var pfad: String = "res://assets/items/%s.png" % pid   # ohne Bild: Emoji
+	var bild: Texture2D = _karten_bild(pfad) if ResourceLoader.exists(pfad) else null
+	var zeilen: Array = ([] if bild != null else [[String(KatalogScript.NUTZEN[pid][0]), 32]]) + [[String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
 	if pid in researched:
 		if filt.FILTER.has(pid):
 			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
 		else:
 			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
-		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable())
+		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable(), bild)
 	if pid in _pending:
-		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable())
+		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable(), bild)
 	if not _prod_ok(pid):
-		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable())
+		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable(), bild)
 	var mehr: String = klima.wirkung_text(pid, klima.ERFINDUNG)
 	if mehr != "":
 		zeilen.append([mehr, 11])
@@ -5573,11 +5575,12 @@ func _erf_karte(pid: String) -> PanelContainer:
 		zeilen.append(["Es fehlt noch: %s." % ", ".join(fehlt), 11])
 	var s: Array = _erf_schritt(pid)
 	if not s.is_empty():
-		return _katalog_karte(zeilen, "offen", s[0], true, s[1])
+		return _katalog_karte(zeilen, "offen", s[0], true, s[1], bild)
 	var mk: float = _mat_preis(pid)
-	return _katalog_karte(zeilen, "offen", "💡 Erfinden" + (" · Material %d €" % int(mk) if mk > 0.0 else ""), _money_ok(mk), func():
+	var los := func() -> void:
 		_close_sel()
-		_card_invent(pid))
+		_card_invent(pid)
+	return _katalog_karte(zeilen, "offen", "💡 Erfinden" + (" · Material %d €" % int(mk) if mk > 0.0 else ""), _money_ok(mk), los, bild)
 
 # Was muss Max als Naechstes tun, um das zu erfinden? [Knopf-Text, Funktion fuer den Klick] oder [] = kann losgehen
 func _erf_schritt(pid: String) -> Array:

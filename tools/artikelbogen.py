@@ -7,6 +7,8 @@ Aufruf (im Projektordner):  python tools/artikelbogen.py
 """
 from pathlib import Path
 
+import erfindungsbogen
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # Bogen -> (Titel, Spalten, Reihen, [(id, deutscher Name, englische Beschreibung)])
@@ -96,6 +98,9 @@ BOGEN = {
     ]),
 }
 
+# Erfindungen: Bogen A9 bis A22
+BOGEN.update(erfindungsbogen.BOGEN)
+
 ZAHL = {4: "FOUR", 8: "EIGHT", 9: "NINE", 10: "TEN"}
 FORMAT = {(3, 3): "One square image", (2, 2): "One square image", (5, 2): "One very wide image, 16:9 landscape,", (4, 2): "One wide image, 16:9 landscape,"}
 
@@ -116,8 +121,8 @@ The objects:
 
 
 if __name__ == "__main__":
-    t = ["# Artikel-Bilder für Shop und Labor", "",
-         "Bisher zeigen Shop und Labor für diese Artikel nur Emojis. Jeder Bogen ist ein Bild mit mehreren Gegenständen. "
+    t = ["# Artikel-Bilder für Shop, Labor und Erfindungen", "",
+         "Ohne Bild zeigt das Spiel ein Emoji. Jeder Bogen ist ein Bild mit mehreren Gegenständen. "
          "Stil-Vorlage zum Hochladen: `assets/items/werkbank.png`. Einzelbilder kommen nach `assets/items/<id>.png`.", "",
          "Diese Datei wird erzeugt mit `python tools/artikelbogen.py`, Texte dort ändern.", ""]
     for nr, (titel, sp, re_, art) in BOGEN.items():
