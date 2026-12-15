@@ -134,20 +134,45 @@ const NUTZEN := {
 	"marktgarten": "Läden unter einer Glaskuppel voller Pflanzen.",
 	"hoehenwind": "Fliegende Windräder ernten den starken Wind ganz oben.",
 	"klimaviertel": "Wohnen, arbeiten, einkaufen: alles zu Fuß und ohne CO2.",
+
+	"wuerstelbude": "Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße.",
+	"gasthaus": "Gutes Essen aus der Region und ein schattiger Gastgarten.",
+	"spielplatz": "Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.",
+	"kino": "Ein Film für viele braucht weniger Strom als viele Fernseher.",
+	"freibad": "Abkühlung im Sommer, das Wasser wärmt die Sonne.",
+	"sportplatz": "Bewegung und Verein halten gesund und bringen alle zusammen.",
+	"restaurant": "Kocht mit Gemüse vom Biohof, fast ohne Abfall.",
+	"theater": "Große Geschichten live auf der Bühne, für Jung und Alt.",
+	"stadtpark": "Bäume kühlen die Stadt, und alle finden einen Platz im Schatten.",
+	"bibliothek": "Bücher teilen statt kaufen, das spart Papier und Geld.",
+	"vergnuegungspark": "Riesenrad und Achterbahn fahren mit Ökostrom.",
+	"eiscafe": "Eis mit Obst aus der Region, in der Waffel statt im Plastikbecher.",
+	"tierpark": "Schützt bedrohte Tiere und zeigt, warum Natur wichtig ist.",
+	"museum": "Hier darf man alles anfassen und ausprobieren.",
+	"kletterhalle": "Eine alte Fabrikhalle wird zum Sportplatz für jedes Wetter.",
+	"konzertbuehne": "Musik unter freiem Himmel mit Strom aus Sonnenzellen.",
+	"dachrestaurant": "Das Gemüse wächst direkt neben dem Tisch.",
+	"erlebnisbad": "Rutschen und Palmen, geheizt nur mit Sonne und Erdwärme.",
 }
 
 # Filterknoepfe im Bauen-Fenster
 const ARTEN := {
 	"alle": "Alle", "wohnen": "🏠 Wohnen", "arbeit": "🏭 Fabriken und Gewerbe", "einkauf": "🛒 Einkaufen",
-	"versorgung": "🥕 Versorgung", "energie": "⚡ Energie", "umwelt": "🌳 Umwelt und Verkehr",
+	"freizeit": "🎡 Freizeit", "versorgung": "🥕 Versorgung", "energie": "⚡ Energie", "umwelt": "🌳 Umwelt und Verkehr",
 }
 # Was hier nicht steht, ist "umwelt"
 const ART := {
+	"wuerstelbude": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",
 	"gaertnerei": "versorgung", "biohof": "versorgung", "trinkwasser": "versorgung", "obsthof": "versorgung", "forschungszentrum": "arbeit", "gewaechshaus": "versorgung", "aquaponik": "versorgung", "urbangarden": "versorgung", "vertfarm": "versorgung", "klaeranlage": "versorgung", "entsalzung": "versorgung",
 	"reihenhaus": "wohnen", "solarhaus": "wohnen", "holzsiedlung": "wohnen", "sonnenhaus": "wohnen", "solarsiedlung": "wohnen", "plusenergiehaus": "wohnen", "holzhochhaus": "wohnen", "klimahaus": "wohnen", "modulhaus": "wohnen", "druckhaus": "wohnen", "waldturm": "wohnen", "klimaviertel": "wohnen", "gruendach": "wohnen", "daemmung": "wohnen", "passivhaus": "wohnen", "waermepumpe": "wohnen",
 	"fahrradfabrik": "arbeit", "solarfabrik": "arbeit", "gewerbepark": "arbeit", "windradfabrik": "arbeit", "kunststoffwerk": "arbeit", "eautowerk": "arbeit", "klimapark": "arbeit", "batteriefabrik": "arbeit", "wpfabrik": "arbeit", "gruenlogistik": "arbeit", "co2fabrik": "arbeit", "forschungshalle": "arbeit", "batterierecycling": "arbeit", "kreislauf": "arbeit", "h2stahl": "arbeit", "lagerhalle": "arbeit", "montagewerk": "arbeit",
 	"bioladen": "einkauf", "markthalle": "einkauf", "naturkaufhaus": "einkauf", "gruencenter": "einkauf", "reparaturhaus": "einkauf", "unverpackt": "einkauf", "dachparkcenter": "einkauf", "nullmuell": "einkauf", "marktgarten": "einkauf",
 	"windpark": "energie", "solarturm": "energie", "riesenwindrad": "energie", "hybridkraftwerk": "energie", "hoehenwind": "energie", "fernwaerme": "energie", "solarthermie": "energie", "kleinwasser": "energie", "bhkw": "energie", "mhkw": "energie", "wind": "energie", "biomasse": "energie", "gaskombi": "energie", "solardach": "energie", "biogas": "energie", "pellet": "energie", "erdwaerme": "energie", "offshore": "energie", "biodiesel": "energie", "solarthermiegross": "energie", "solar": "energie", "buergersolar": "energie", "smartgrid": "energie", "pumpspeicher": "energie", "speicher": "energie", "biomethan": "energie", "repowering": "energie", "wasserstoff": "energie", "grosswp": "energie", "waermespeicher": "energie", "agripv": "energie", "carport": "energie", "geothermie": "energie", "supratrasse": "energie", "fusion": "energie", "raumsolar": "energie", "energieinsel": "energie", "ledstrasse": "energie",
+}
+
+# Freizeit-Gebaeude: so viele Punkte mehr Zufriedenheit (siehe BuildingMap._freizeit)
+const FREUDE := {
+	"wuerstelbude": 2, "gasthaus": 3, "spielplatz": 3, "kino": 3, "freibad": 5, "sportplatz": 4, "restaurant": 3, "theater": 5, "stadtpark": 5, "bibliothek": 4, "vergnuegungspark": 8, "eiscafe": 2, "tierpark": 6, "museum": 4, "kletterhalle": 4, "konzertbuehne": 5, "dachrestaurant": 4, "erlebnisbad": 7,
 }
 
 static func art(id: String) -> String:

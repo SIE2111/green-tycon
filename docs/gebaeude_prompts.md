@@ -506,3 +506,27 @@ Interior scene illustration for a family-friendly city building game, hand-drawn
 The room is shown from the front like a stage, the back wall and floor are visible. One friendly cartoon person stands inside the room, in the middle-right of the image, full body visible from head to feet, standing on the floor, looking at the viewer with a welcoming smile. Keep the lower third of the image calm (floor only, no important details, no text), because a text box covers it. No text, no logo, no border, no other people.
 Scene: bright, tidy production hall of a small green factory, a short conveyor belt, a workbench with tools, shelves with metal parts, glass panes and wooden boards, big windows with a view to trees and a wind turbine; person: Petra, forewoman around 45 with a green work jacket, safety glasses pushed up into her short brown hair and a tablet-sized clipboard
 ```
+
+## X) Freizeit-Gebäude (machen die Menschen glücklicher)
+Kommen als Sammelbilder, Bogen 19 bis 21 in `docs/bilderbogen.md`.
+
+| id | Name | ab | Größe | Beschreibung |
+|---|---|---|---|---|
+| wuerstelbude | Würstelbude | 1980 | 2x2 | small wooden sausage stand with a striped awning, grill with a little smoke, a few high tables and benches under a chestnut tree |
+| gasthaus | Gasthaus | 1981 | 2x2 | cosy two-storey traditional country inn with flower boxes, wooden shutters and a shady beer garden with tables under chestnut trees |
+| spielplatz | Spielplatz | 1983 | 2x2 | children's playground with a wooden climbing tower, slide, swings, sandpit and shady trees |
+| kino | Kino | 1984 | 2x2 | small 1980s cinema with a rounded art deco facade, a lit canopy over the entrance, blank poster frames and a ticket booth |
+| freibad | Freibad | 1986 | 4x4 | outdoor swimming pool complex with a large blue pool, a children's pool, a diving board, a slide, sunbathing lawn with parasols, changing cabins with solar collectors on the roof |
+| sportplatz | Sportplatz | 1988 | 4x4 | football pitch with goals, running track around it, small wooden grandstand and a clubhouse with a green roof |
+| restaurant | Bio-Restaurant | 1991 | 2x2 | elegant small restaurant in a brick villa with large windows, a terrace with set tables, herb garden and climbing plants |
+| theater | Theater | 1992 | 3x3 | classic city theatre with columns, broad entrance steps, a triangular gable, red curtains behind tall windows and a small square with lanterns |
+| stadtpark | Stadtpark mit Café | 1994 | 4x4 | city park with large trees, a pond with a small wooden bridge, fountain, winding paths, benches, flower beds and a little glass café pavilion |
+| bibliothek | Stadtbibliothek | 1996 | 3x3 | city library, brick building with a large glass reading room, green roof and a quiet reading garden with benches |
+| vergnuegungspark | Vergnügungspark | 1997 | 6x6 | amusement park with a big ferris wheel, a wooden roller coaster, a carousel, bumper cars tent, small snack stalls, colourful flags and solar panels on the roofs |
+| eiscafe | Eiscafé | 2001 | 2x2 | small pastel-coloured ice cream parlour with a big ice cream cone sculpture on the roof, terrace with round tables and parasols |
+| tierpark | Tierpark | 2003 | 5x5 | wildlife park with natural enclosures for deer, storks, otters and donkeys, a pond, wooden viewing platforms, trees and a timber entrance house |
+| museum | Mitmach-Museum | 2006 | 3x3 | modern hands-on science museum with a glass cube and a white dome, a small wind turbine model and a water wheel exhibit in the garden |
+| kletterhalle | Kletterhalle | 2012 | 3x3 | climbing gym in a converted old brick factory hall, tall colourful outdoor climbing wall with grips, green roof with solar panels |
+| konzertbuehne | Konzertbühne im Park | 2015 | 4x4 | open-air concert stage with a curved wooden shell roof covered with solar panels, semicircular grass terraces with benches, string lights between trees |
+| dachrestaurant | Dachgarten-Restaurant | 2022 | 2x2 | modern building with a rooftop garden restaurant, glass greenhouse on the roof, vegetable beds between the tables, green facade |
+| erlebnisbad | Solar-Erlebnisbad | 2031 | 5x5 | large water park with a glass dome full of palm trees, long colourful water slides winding outside, outdoor pools and solar panels |

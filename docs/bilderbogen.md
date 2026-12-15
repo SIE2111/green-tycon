@@ -1,6 +1,6 @@
 # Sammelbilder für Gemini
 
-18 Bilder statt 102 einzelner: Auf jedem Bild sind mehrere Gebäude, das Spiel-Werkzeug schneidet sie auseinander.
+21 Bilder statt 120 einzelner: Auf jedem Bild sind mehrere Gebäude, das Spiel-Werkzeug schneidet sie auseinander.
 
 ## So geht es
 1. Prompt kopieren und das Bild **Biomasse-Heizwerk** (`assets/gebaeude_roh/biomasse_1.webp`) als Stil-Vorlage mit hochladen. Wenn möglich die höchste Auflösung wählen.
@@ -379,4 +379,67 @@ The buildings:
 3. top right (plot of 4x4 tiles): solar seawater desalination plant at the coast with solar mirrors and white tanks
 4. bottom left (plot of 3x3 tiles): autonomous public transport hub with small self-driving shuttles and glass roof
 5. bottom center (plot of 4x4 tiles): community energy island in a lake with small wind turbine, solar and a jetty
+```
+
+## Bogen 19: Würstelbude, Gasthaus, Spielplatz, Kino, Freibad, Sportplatz
+Ab 1980. Reihenfolge: von links nach rechts, oben zuerst.
+
+```
+One image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+The buildings are big and generous: each one fills most of its plot, only a narrow green strip stays free along the edges. Parks, forests and fields fill the whole plot.
+Each building stands on its own square plot, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds are drawn at exactly the same size in the picture; on plots with more tiles everything is drawn smaller and with more detail.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
+Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
+The buildings:
+1. top left (plot of 2x2 tiles): small wooden sausage stand with a striped awning, grill with a little smoke, a few high tables and benches under a chestnut tree
+2. top center (plot of 2x2 tiles): cosy two-storey traditional country inn with flower boxes, wooden shutters and a shady beer garden with tables under chestnut trees
+3. top right (plot of 2x2 tiles): children's playground with a wooden climbing tower, slide, swings, sandpit and shady trees
+4. bottom left (plot of 2x2 tiles): small 1980s cinema with a rounded art deco facade, a lit canopy over the entrance, blank poster frames and a ticket booth
+5. bottom center (plot of 4x4 tiles): outdoor swimming pool complex with a large blue pool, a children's pool, a diving board, a slide, sunbathing lawn with parasols, changing cabins with solar collectors on the roof
+6. bottom right (plot of 4x4 tiles): football pitch with goals, running track around it, small wooden grandstand and a clubhouse with a green roof
+```
+
+## Bogen 20: Bio-Restaurant, Theater, Stadtpark mit Café, Stadtbibliothek, Vergnügungspark, Eiscafé
+Ab 1991. Reihenfolge: von links nach rechts, oben zuerst.
+
+```
+One image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+The buildings are big and generous: each one fills most of its plot, only a narrow green strip stays free along the edges. Parks, forests and fields fill the whole plot.
+Each building stands on its own square plot, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds are drawn at exactly the same size in the picture; on plots with more tiles everything is drawn smaller and with more detail.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
+Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
+The buildings:
+1. top left (plot of 2x2 tiles): elegant small restaurant in a brick villa with large windows, a terrace with set tables, herb garden and climbing plants
+2. top center (plot of 3x3 tiles): classic city theatre with columns, broad entrance steps, a triangular gable, red curtains behind tall windows and a small square with lanterns
+3. top right (plot of 4x4 tiles): city park with large trees, a pond with a small wooden bridge, fountain, winding paths, benches, flower beds and a little glass café pavilion
+4. bottom left (plot of 3x3 tiles): city library, brick building with a large glass reading room, green roof and a quiet reading garden with benches
+5. bottom center (plot of 6x6 tiles): amusement park with a big ferris wheel, a wooden roller coaster, a carousel, bumper cars tent, small snack stalls, colourful flags and solar panels on the roofs
+6. bottom right (plot of 2x2 tiles): small pastel-coloured ice cream parlour with a big ice cream cone sculpture on the roof, terrace with round tables and parasols
+```
+
+## Bogen 21: Tierpark, Mitmach-Museum, Kletterhalle, Konzertbühne im Park, Dachgarten-Restaurant, Solar-Erlebnisbad
+Ab 2003. Reihenfolge: von links nach rechts, oben zuerst.
+
+```
+One image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+The buildings are big and generous: each one fills most of its plot, only a narrow green strip stays free along the edges. Parks, forests and fields fill the whole plot.
+Each building stands on its own square plot, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds are drawn at exactly the same size in the picture; on plots with more tiles everything is drawn smaller and with more detail.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
+Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
+The buildings:
+1. top left (plot of 5x5 tiles): wildlife park with natural enclosures for deer, storks, otters and donkeys, a pond, wooden viewing platforms, trees and a timber entrance house
+2. top center (plot of 3x3 tiles): modern hands-on science museum with a glass cube and a white dome, a small wind turbine model and a water wheel exhibit in the garden
+3. top right (plot of 3x3 tiles): climbing gym in a converted old brick factory hall, tall colourful outdoor climbing wall with grips, green roof with solar panels
+4. bottom left (plot of 4x4 tiles): open-air concert stage with a curved wooden shell roof covered with solar panels, semicircular grass terraces with benches, string lights between trees
+5. bottom center (plot of 2x2 tiles): modern building with a rooftop garden restaurant, glass greenhouse on the roof, vegetable beds between the tables, green facade
+6. bottom right (plot of 5x5 tiles): large water park with a glass dome full of palm trees, long colourful water slides winding outside, outdoor pools and solar panels
 ```

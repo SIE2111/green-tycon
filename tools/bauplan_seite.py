@@ -35,12 +35,13 @@ for nr, b in plan.items():
     if all(r["Bild"] == "ja" for r in g):
         continue
     offen += 1
-    t = "<div class='tab'><table><tr><th>Nr.</th><th>Gebäude</th><th>ab</th><th>Größe</th><th>Preis</th><th>CO2</th><th>pro Jahr</th><th>Leute</th><th>Max</th><th>Material</th></tr>"
+    t = "<div class='tab'><table><tr><th>Nr.</th><th>Gebäude</th><th>ab</th><th>Größe</th><th>Preis</th><th>CO2</th><th>pro Jahr</th><th>Freude</th><th>Leute</th><th>Max</th><th>Material</th></tr>"
     for n, r in enumerate(g, 1):
         leute = f"+{r['Einwohner']} Einwohner" if r["Einwohner"] != "0" else f"{r['Arbeitsplätze']} Arbeitsplätze"
         stoff = "; ".join(x for x in ("braucht " + r["braucht Material"] if r["braucht Material"] else "", "liefert " + r["liefert Material"] if r["liefert Material"] else "") if x) or "keins"
-        t += "<tr>" + "".join(f"<td>{e(x)}</td>" for x in (str(n), r["Name"], r["ab Jahr"], r["Größe"], zahl(r["Preis €"]) + " €", r["CO2 t"] + " t", zahl(r["Einnahmen €/Jahr"]) + " €", leute, r["Max"], stoff)) + "</tr>"
-    teile.append(karte(f"Bogen {int(nr)}", f"{len(g)} Gebäude, auf dem Bild von links nach rechts, oben zuerst.", prompts[nr], t + "</table></div>"))
+        t += "<tr>" + "".join(f"<td>{e(x)}</td>" for x in (str(n), r["Name"], r["ab Jahr"], r["Größe"], zahl(r["Preis €"]) + " €", r["CO2 t"] + " t", zahl(r["Einnahmen €/Jahr"]) + " €", "+" + r["Zufriedenheit"] if r["Zufriedenheit"] != "0" else "", leute, r["Max"], stoff)) + "</tr>"
+    freizeit = "Freizeit: " if all(r["Art"] == "Freizeit" for r in g) else ""
+    teile.append(karte(f"Bogen {int(nr)}", f"{freizeit}{len(g)} Gebäude, auf dem Bild von links nach rechts, oben zuerst.", prompts[nr], t + "</table></div>"))
 teile.append(karte("Werkhalle mit Meisterin", "Ein Innenraum für alle Fabriken. Hierfür kein Vorlagenbild hochladen.", halle))
 
 seite = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

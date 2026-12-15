@@ -16,5 +16,8 @@
  "15": {"spalten": 3, "reihen": 2, "ids": ["waermespeicher", "co2filter", "algen", "druckhaus", "co2speicher", "vertfarm"]},
  "16": {"spalten": 3, "reihen": 2, "ids": ["kreislauf", "moor", "geothermie", "waldturm", "co2fabrik", "hoehenwind"]},
  "17": {"spalten": 3, "reihen": 2, "ids": ["hybridkraftwerk", "marktgarten", "fusion", "klimaviertel", "raumsolar"]},
- "18": {"spalten": 3, "reihen": 2, "ids": ["supratrasse", "smartcity", "entsalzung", "oepnv", "energieinsel"]}
+ "18": {"spalten": 3, "reihen": 2, "ids": ["supratrasse", "smartcity", "entsalzung", "oepnv", "energieinsel"]},
+ "19": {"spalten": 3, "reihen": 2, "ids": ["wuerstelbude", "gasthaus", "spielplatz", "kino", "freibad", "sportplatz"]},
+ "20": {"spalten": 3, "reihen": 2, "ids": ["restaurant", "theater", "stadtpark", "bibliothek", "vergnuegungspark", "eiscafe"]},
+ "21": {"spalten": 3, "reihen": 2, "ids": ["tierpark", "museum", "kletterhalle", "konzertbuehne", "dachrestaurant", "erlebnisbad"]}
 }

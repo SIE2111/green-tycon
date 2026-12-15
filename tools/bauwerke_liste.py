@@ -33,6 +33,7 @@ MAT = (ROOT / "scripts/Material.gd").read_text(encoding="utf-8")
 RAEUME = set(re.findall(r'^\t"(\w+)": \{\r?$', (ROOT / "scripts/Interior.gd").read_text(encoding="utf-8"), re.M))
 SORTE = {k: (n, g) for k, n, g in re.findall(r'"(\w+)": \{"name": "(.*?)".*?"gruen": "(\w+)"\}', MAT)}
 FABRIK = {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r'"(\w+)": \[(.*?)\]', block(MAT, "FABRIKEN"))}
+FREUDE = {k: int(v) for k, v in re.findall(r'"(\w+)": (\d+)', block(KAT, "FREUDE"))}
 NUTZEN, ART, ARTEN, DEKADEN = texte(KAT, "NUTZEN"), texte(KAT, "ART"), texte(KAT, "ARTEN"), texte(KAT, "DEKADEN")
 
 
@@ -44,13 +45,13 @@ def daten(i):
     return {
         "id": i, "Name": name, "Art": ARTEN[ART.get(i, "umwelt")].split(" ", 1)[1], "ab Jahr": int(JAHR[i]),
         "Größe": f"{g}x{g}", "Preis €": int(preis), "Bautage": math.ceil(min(365, max(0.4, preis / 250))),
-        "CO2 t": -int(co2), "Einnahmen €/Jahr": int(GELD.get(i, 0)), "Einwohner": leute,
+        "CO2 t": -int(co2), "Einnahmen €/Jahr": int(GELD.get(i, 0)), "Zufriedenheit": FREUDE.get(i, 0), "Einwohner": leute,
         "Arbeitsplätze": "Forscher nach Wahl" if i == "forschungshalle" else arbeit, "Max": "kann hinein" if i in FABRIK or i in RAEUME else "läuft allein",
         "braucht Material": " und ".join(SORTE[x][0] for x in FABRIK.get(i, [])),
         "liefert Material": " und ".join(n for n, g in SORTE.values() if g == i),
         "braucht Erfindung": PRODUKT.get(BRAUCHT.get(i, ""), ""),
         "Bild": "ja" if (ROOT / f"assets/gebaeude/{i}_1.png").exists() else "fehlt",
-        "Nutzen für die Umwelt": NUTZEN.get(i, "Gehört zu Max' Betrieb, baut und lagert Umwelttechnik."),
+        "Nutzen": NUTZEN.get(i, "Gehört zu Max' Betrieb, baut und lagert Umwelttechnik."),
     }
 
 
