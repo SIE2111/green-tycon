@@ -11,12 +11,12 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 |
 |---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Luft 45 % | Wasser 30 % | CO2 höchstens 610 t |
-| 1990er | Müll trennen, erster Windstrom | Recycling 40 % | Sauberer Strom 15 % | CO2 höchstens 550 t |
-| 2000er | Energie aus Sonne und Wind | Sauberer Strom 40 % | Luft 55 % | CO2 höchstens 400 t |
-| 2010er | Strom speichern, CO2 einfangen | Sauberer Strom 60 % | Luft 65 % | CO2 höchstens 230 t |
-| 2020er | Natur und Kreislauf | Wasser 70 % | Recycling 70 % | CO2 höchstens 110 t |
-| 2030er | Klimaneutrale Stadt | Sauberer Strom 90 % | Luft 80 % | CO2 höchstens 5 t (gilt als 0) |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 610 t |
+| 1990er | Müll trennen, erster Windstrom | Restmüll höchstens 175 kg | Sauberer Strom 15 % | CO2 höchstens 550 t |
+| 2000er | Energie aus Sonne und Wind | Sauberer Strom 40 % | Feinstaub höchstens 68 µg | CO2 höchstens 400 t |
+| 2010er | Strom speichern, CO2 einfangen | Sauberer Strom 60 % | Feinstaub höchstens 55 µg | CO2 höchstens 230 t |
+| 2020er | Natur und Kreislauf | Wasser 70 % | Restmüll höchstens 110 kg | CO2 höchstens 110 t |
+| 2030er | Klimaneutrale Stadt | Sauberer Strom 90 % | Feinstaub höchstens 35 µg | CO2 höchstens 5 t (gilt als 0) |
 
 In den 1980ern darf das CO2 noch leicht steigen (Start 500 t). Da geht es erst um Rauch und Abwasser, so wie damals in echt.
 
@@ -32,6 +32,8 @@ In den 1980ern darf das CO2 noch leicht steigen (Start 500 t). Da geht es erst u
 | 2030er | Riesen-Windrad, Geothermie, Fusion (erfunden). Die letzten alten Werke umbauen. |
 
 ### Probelauf 1980 bis 2040
+Gerechnet noch mit Luft und Recycling in Prozent. Die Ziele für Feinstaub und Restmüll sind daraus umgerechnet und praktisch gleich schwer.
+
 Ein Testspieler hat mit den echten Spielregeln gespielt, mit Filterverkauf über die Gewerbehalle und drei Monaten Fabrikarbeit im Jahr (vereinfacht: ohne Lernzeiten und Werkzeugkauf).
 
 | Spieler | Ergebnis |

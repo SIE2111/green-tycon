@@ -3,14 +3,14 @@ extends RefCounted
 # Sonst gibt es eine Verlaengerung: Der Kalender bleibt im letzten Jahr stehen, das Spiel laeuft weiter.
 # Konzept und Zahlen: docs/dekadenziele.md. Werte kommen aus Klima.gd, map = BuildingMap.
 
-# Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei "co2" ist das Ziel die Hoechstmenge in Tonnen.
+# Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser", [["luft", 45.0], ["wasser", 30.0], ["co2", 610.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
-	1990: ["Müll trennen, erster Windstrom", [["recycling", 40.0], ["strom", 15.0], ["co2", 550.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind", [["strom", 40.0], ["luft", 55.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
-	2010: ["Strom speichern, CO2 einfangen", [["strom", 60.0], ["luft", 65.0], ["co2", 230.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
-	2020: ["Natur und Kreislauf", [["wasser", 70.0], ["recycling", 70.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
-	2030: ["Klimaneutrale Stadt", [["strom", 90.0], ["luft", 80.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
+	1980: ["Saubere Luft, sauberes Wasser", [["staub", 80.0], ["wasser", 30.0], ["co2", 610.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
+	1990: ["Müll trennen, erster Windstrom", [["muell", 175.0], ["strom", 15.0], ["co2", 550.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	2000: ["Energie aus Sonne und Wind", [["strom", 40.0], ["staub", 68.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2010: ["Strom speichern, CO2 einfangen", [["strom", 60.0], ["staub", 55.0], ["co2", 230.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
+	2020: ["Natur und Kreislauf", [["wasser", 70.0], ["muell", 110.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
+	2030: ["Klimaneutrale Stadt", [["strom", 90.0], ["staub", 35.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
 }
 const START_CO2 := 500.0
 const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
@@ -40,28 +40,30 @@ func ziele() -> Array:
 	return ZIELE[dek()][1]
 
 func stand(k: String) -> float:
-	if k == "co2":
-		return float(map.dash.current_co2) if map.dash != null else START_CO2
-	return map.klima.wert(k)
+	return map.klima.menge(k) if map.klima.HAUPT.has(k) else map.klima.wert(k)
 
 func geschafft(z: Array) -> bool:
-	return stand(z[0]) <= float(z[1]) if z[0] == "co2" else stand(z[0]) >= float(z[1])
+	return stand(z[0]) <= float(z[1]) if map.klima.HAUPT.has(z[0]) else stand(z[0]) >= float(z[1])
 
 func alle() -> bool:
 	return ziele().all(geschafft)
 
 func name_von(k: String) -> String:
-	return "🌍 CO2" if k == "co2" else "%s %s" % [map.klima.WERTE[k]["emoji"], map.klima.WERTE[k]["kurz"]]
+	var d: Dictionary = map.klima.HAUPT[k] if map.klima.HAUPT.has(k) else map.klima.WERTE[k]
+	return "%s %s" % [d["emoji"], d["kurz"]]
 
 # "23 von 40 %" oder "560 t, höchstens 550 t". Gerundet wird so, dass ein knapp verfehltes Ziel nie wie erreicht aussieht.
 func stand_text(z: Array) -> String:
-	if z[0] == "co2":
-		return "%d t, höchstens %d t" % [ceili(stand("co2")), int(z[1])]
+	if map.klima.HAUPT.has(z[0]):
+		return "%s, höchstens %s" % [map.klima.menge_text(z[0]), _wert_text(z[0], z[1])]
 	return "%d von %d %%" % [floori(stand(z[0])), int(z[1])]
 
 func anteil(z: Array) -> float:
 	if z[0] == "co2":
 		return clampf(float(z[1]) / maxf(1.0, stand("co2")), 0.0, 1.0)
+	if map.klima.HAUPT.has(z[0]):   # Weg von 1980 bis zum Ziel
+		var von: float = 100.0 if z[0] == "staub" else map.klima.MUELL_START
+		return clampf((von - stand(z[0])) / (von - float(z[1])), 0.0, 1.0)
 	return clampf(stand(z[0]) / float(z[1]), 0.0, 1.0)
 
 func fehlt_text() -> String:
@@ -118,8 +120,8 @@ func neues_jahrzehnt(alt: int) -> void:
 	sterne[str(alt)] = 3 if jahre == 0 else (2 if jahre <= 2 else 1)
 	aktiv = false
 	jahre = 0
-	anfang = {"co2": stand("co2")}
-	for k in map.klima.WERTE:
+	anfang = {}
+	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys():
 		anfang[k] = stand(k)
 	if map.dash != null:
 		map.dash.player_capital += PRAEMIE
@@ -147,7 +149,7 @@ func ki_antwort() -> String:
 # ---- Fenster ----
 
 func _wert_text(k: String, w: float) -> String:
-	return "%d t" % ceili(w) if k == "co2" else "%d %%" % floori(w)
+	return "%d %s" % [ceili(w - 0.001), map.klima.HAUPT[k]["einheit"]] if map.klima.HAUPT.has(k) else "%d %%" % floori(w)
 
 # Zeugnis der Stadt am Ende eines Jahrzehnts, dazu das neue Ziel
 func _zeugnis(alt: int, werte: Array) -> void:
@@ -177,7 +179,7 @@ func _zeugnis(alt: int, werte: Array) -> void:
 		v.add_child(HSeparator.new())
 		var d: int = dek()
 		zeile.call("🎯 Neues Ziel der %der: %s" % [d, ZIELE[d][0]], 20, Color(0.1, 0.4, 0.2))
-		zeile.call("   ".join(ziele().map(func(z): return "%s %s" % [name_von(z[0]), ("höchstens %d t" if z[0] == "co2" else "%d %%") % int(z[1])])), 17)
+		zeile.call("   ".join(ziele().map(func(z): return "%s %s%s" % [name_von(z[0]), "höchstens " if map.klima.HAUPT.has(z[0]) else "", _wert_text(z[0], z[1])])), 17)
 		zeile.call(ZIELE[d][2], 15, dunkel.lightened(0.15))
 	var b := Button.new()
 	b.text = "Weiter geht's!"
@@ -230,11 +232,11 @@ func karte(liste: VBoxContainer) -> void:
 func hilft(t: String, k: String) -> bool:
 	if k == "co2":
 		return map.NEW_BUILDINGS.has(t) and float(map.NEW_BUILDINGS[t][2]) > 0.0
-	return map.klima.BAUWERK[k].has(t)
+	return map.klima.BAUWERK[map.klima.ROH.get(k, k)].has(t)
 
 # Erfindungen, die bei einem Wert helfen und schon moeglich sind
 func erfindungen(k: String) -> Array:
-	var l: Array = ["co2waesche"] if k == "co2" else map.klima.ERFINDUNG[k].keys()
-	if k == "luft":
+	var l: Array = ["co2waesche"] if k == "co2" else map.klima.ERFINDUNG[map.klima.ROH.get(k, k)].keys()
+	if k == "staub":
 		l = map.filt.FILTER.keys().filter(func(f): return f != "co2waesche") + l
 	return l.filter(map._prod_ok)

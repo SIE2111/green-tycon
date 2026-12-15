@@ -6,7 +6,7 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 ## Was die Kinder lernen
 
 1. **Luftschmutz und CO2 sind zweierlei.** Filter holen Staub, Ruß und Gase aus dem Rauch, aber kein CO2.
-2. **Fünf Werte hängen zusammen:** CO2, Luft, Wasser, sauberer Strom, Recycling. Luft, Wasser und Recycling machen die Leute zufriedener.
+2. **Drei Kennzahlen müssen runter:** CO2 (Klima), Feinstaub (Gesundheit), Restmüll (Rohstoffe). Zwei müssen rauf: sauberes Wasser, sauberer Strom. Im Code rechnen Feinstaub aus „luft“ und Restmüll aus „recycling“ (`Klima.ROH`).
 3. **Forschung baut aufeinander auf:** acht Technik-Linien. Je erfundenem Schritt davor forscht Max 10 % schneller (höchstens 30 %).
 4. **Echte Klimageschichte:** K.I. meldet sich im passenden Jahr, alles steht im Fenster „Klima“ zum Nachlesen.
 5. **Quiz:** Zu jedem Ereignis stellt K.I. eine Frage. Falsch ist nicht schlimm: Man darf weiter raten, danach kommt immer eine Erklärung.
@@ -18,6 +18,7 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 - CO2 der Stadt in Tonnen ist eine Spielzahl, keine echte Bilanz.
 - Der CO2-Wäscher fängt die Hälfte des CO2 und kostet im Spiel keine Energie (in echt viel).
 - Feinstaub wird aus demselben Schmutz wie „Saubere Luft“ gerechnet: 10 + 90 × Smog, also etwa 100 µg im Jahr 1980 und 10 µg in der sauberen Stadt.
+- Restmüll je Einwohner wird aus dem Recycling-Anteil gerechnet: 10 % = 240 kg, 60 % = etwa 129 kg. Der Startwert 1980 ist der echte Wert von 1985.
 - Fusion 2034 ist erfunden, der Text im Spiel sagt das.
 
 ## Quellen
@@ -38,6 +39,7 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 | Zementwerk Brevik (CO2-Fänger) | https://www.cleanthinking.de/brevik-ccs-zement-co2-abscheidung/ |
 | Feinstaub (PM10): EU-Grenzwert 40, ab 2030 20 µg je m³ im Jahresmittel, WHO 15 | https://www.umweltbundesamt.de/themen/luft/regelungen-strategien/luftreinhaltung-in-der-eu/ueberarbeitung-der-richtlinie-zur-luftqualitaet/beurteilung-der-vorgeschlagenen-neuen-grenzwerte |
 | Schwebstaub im Ruhrgebiet Mitte der 1980er über 100 µg je m³ (Auszug der Tabelle, Stationsauswahl nicht geprüft) | https://www.lanuk.nrw.de/fileadmin/lanuv/luft/immissionen/ber_trend/jk2004.pdf |
+| Restmüll je Einwohner: 239 kg (1985, alte Bundesländer), 128 kg (2018) | https://www.bundesumweltministerium.de/pressemitteilung/deutschlands-restmuell-hat-sich-in-35-jahren-fast-halbiert |
 | Filterarten | https://chemanager-online.com/news/heissgasentstaubung-und-nox-reduzierung-der-zementindustrie |
 
 Allgemeinwissen, bei Gelegenheit noch mit einer Quelle belegen: Beginn des PM10-Grenzwerts 2005, Entdeckung des Ozonlochs 1985, EU-Emissionshandel 2005,

@@ -239,7 +239,7 @@ func verkauf_liste(werk: String) -> Array:
 func _nutzen(werk: String, id: String, alt: String) -> String:
 	if _ist_co2(id):
 		return "CO2 -%d t" % int(_weniger_co2(werk, id))
-	return "Luft +%s %%" % String.num(_luft_plus(werk, id, alt), 1).replace(".", ",")
+	return "Feinstaub -%s µg" % String.num(_luft_plus(werk, id, alt) * map.klima.STAUB_JE_PUNKT, 1).replace(".", ",")
 
 # Sind alle Plaetze voll, wird der schwaechste Filter getauscht
 func _ersetzt(werk: String, id: String) -> String:

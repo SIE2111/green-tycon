@@ -2184,7 +2184,7 @@ func _ki_kontext() -> Dictionary:
 		"kapital": int(dash.player_capital) if dash != null else 0, "einwohner": int(population),
 		"labor_stufe": lab_level, "werkzeug": tools, "skills": skills, "erfindungen_fertig": researched,
 		"freie_stunden": int(_free_hours()),
-		"umweltziel": ziel.ki_antwort(), "feinstaub": int(klima.feinstaub()), "luft_prozent": int(klima.wert("luft")), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
+		"umweltziel": ziel.ki_antwort(), "feinstaub": klima.menge_text("staub"), "restmuell_je_einwohner": klima.menge_text("muell"), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
 		"auftrag": {"nr": _quest_i + 1, "von": QUESTS.size(), "text": String(q["text"])},
 		"auftrag_fehlt": fehlt, "ort": "stadt",
 	}
@@ -4145,8 +4145,8 @@ func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
 
 # Obere Zeile der Leiste: nur Kennzahlen, keine Knoepfe. [Schluessel, Ueberschrift, Antippen zeigt]
 const KENNZAHLEN := [
-	["geld", "Geld", "inventar"], ["monat", "im Monat", "inventar"], ["co2", "CO2", "co2"], ["jahr", "Jahr", ""],
-	["staub", "Feinstaub", "co2"], ["luft", "Luft", "co2"], ["wasser", "Wasser", "co2"], ["strom", "Sauberer Strom", "co2"], ["recycling", "Recycling", "co2"],
+	["geld", "Geld", "inventar"], ["monat", "im Monat", "inventar"], ["jahr", "Jahr", ""],
+	["co2", "CO2", "co2"], ["staub", "Feinstaub", "co2"], ["muell", "Restmüll", "co2"], ["wasser", "Wasser", "co2"], ["strom", "Sauberer Strom", "co2"],
 	["einwohner", "Einwohner", "leute"], ["ohne", "ohne Arbeit", "leute"], ["zufrieden", "zufrieden", "leute"],
 ]
 var _kennzahl: Dictionary = {}   # Schluessel -> Label mit dem Wert
@@ -4408,12 +4408,13 @@ func _update_info_bar() -> void:
 	var gold := Color(1.0, 0.83, 0.35)
 	_setze_kennzahl("geld", "💶 %s €" % projekte.punkte(dash.player_capital), gold)
 	_setze_kennzahl("monat", "%s%s €" % ["+" if einn >= 0.0 else "", projekte.punkte(einn)], gut if einn >= 0.0 else schlecht)
-	_setze_kennzahl("co2", "%d t" % int(dash.current_co2), gut if dash.current_co2 <= _plan_target() else schlecht)
+	_setze_kennzahl("co2", klima.menge_text("co2"), gut if dash.current_co2 <= _plan_target() else schlecht)
+	_setze_kennzahl("muell", klima.menge_text("muell"), gut if klima.restmuell() <= 130.0 else schlecht)   # gruen = so wenig wie heute in echt
 	_setze_kennzahl("jahr", str(_year()), gold)
-	_setze_kennzahl("staub", "%d µg" % int(klima.feinstaub()), gut if klima.feinstaub() <= klima.staub_grenze(_year()) else schlecht)
+	_setze_kennzahl("staub", klima.menge_text("staub"), gut if klima.feinstaub() <= klima.staub_grenze(_year()) else schlecht)
 	var l: Dictionary = _leute()
 	_setze_kennzahl("einwohner", projekte.punkte(population))
-	for k in klima.WERTE:
+	for k in ["wasser", "strom"]:
 		var w: float = klima.wert(k)
 		_setze_kennzahl(k, "%d %%" % int(w), gut if w >= 50.0 else schlecht)
 	_setze_kennzahl("ohne", projekte.punkte(float(l["ohne"])))
@@ -4438,12 +4439,23 @@ func _open_detail(kind: String) -> void:
 func _detail_cards(kind: String) -> void:
 	match kind:
 		"co2":
-			for k in klima.WERTE:
-				var wt: Dictionary = klima.WERTE[k]
-				_hand_cards.add_child(_card(wt["emoji"], wt["name"], "%d %%" % int(klima.wert(k)), wt["text"], true, Callable(), "fertig" if klima.wert(k) >= 50.0 else ""))
+			_klima_zeile("⬇️ Diese drei müssen runter", "")
+			_neue_zeile()
+			var dazu := {"co2": "Ziel 2040: 0 t", "staub": "Grenzwert %d" % int(klima.staub_grenze(_year())), "muell": "%d %% Recycling" % int(klima.wert("recycling"))}
+			for hk in klima.HAUPT:
+				var hd: Dictionary = klima.HAUPT[hk]
+				var karte: Control = _card(hd["emoji"], hd["kurz"], "%s, %s" % [klima.menge_text(hk), dazu[hk]], hd["text"], true, Callable())
+				karte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_hand_cards.add_child(karte)
+			_klima_zeile("⬆️ Diese zwei müssen rauf", "")
 			_neue_zeile()
 			var welt: Array = klima.welt_text(_year())
-			for wk in [_card("😷", "Feinstaub in der Stadt", "%d µg je m³, Grenzwert %d" % [int(klima.feinstaub()), int(klima.staub_grenze(_year()))], klima.STAUB_TEXT, true, Callable()), _card("🌡️", "CO2 der Stadt", "%d t, Ziel 2040: 0 t" % int(dash.current_co2), "CO2 ist kein Schmutz: Man sieht und riecht es nicht. Aber es heizt die Erde auf.", true, Callable()), _card("🌍", "CO2 in der Luft der Welt", welt[0], welt[1], true, Callable())]:
+			var unten: Array = []
+			for k in ["wasser", "strom"]:
+				var wt: Dictionary = klima.WERTE[k]
+				unten.append(_card(wt["emoji"], wt["name"], "%d %%" % int(klima.wert(k)), wt["text"], true, Callable(), "fertig" if klima.wert(k) >= 50.0 else ""))
+			unten.append(_card("🌍", "CO2 in der Luft der Welt", welt[0], welt[1], true, Callable()))
+			for wk in unten:
 				wk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				_hand_cards.add_child(wk)
 			_klima_zeile("🏭 Wer macht in Smogville das meiste CO2?", "")

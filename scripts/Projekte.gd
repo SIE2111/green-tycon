@@ -2,15 +2,16 @@ extends RefCounted
 # Uebersicht: alle Gebaeude und Erfindungen von Max mit Wert, Gewinn im Monat, CO2 und Zufriedenheit.
 # map = BuildingMap (dort liegen die Spielwerte)
 
-const SORTEN := [["gewinn", "💶 Gewinn"], ["co2", "🌍 CO2"], ["freude", "😊 Zufriedenheit"], ["wert", "🏷️ Wert"]]
+const SORTEN := [["gewinn", "💶 Gewinn"], ["co2", "🌍 CO2"], ["staub", "😷 Feinstaub"], ["muell", "🗑️ Restmüll"], ["freude", "😊 Zufriedenheit"], ["wert", "🏷️ Wert"]]
 const GRUEN := Color(0.42, 0.78, 0.36)
 const ROT := Color(0.88, 0.38, 0.28)
 const GELB := Color(1.0, 0.78, 0.25)
 const BLAU := Color(0.42, 0.68, 0.95)
-const BREITEN := {"wert": 92.0, "geld": 112.0, "balken": 168.0, "arbeit": 74.0}
+const BREITEN := {"wert": 92.0, "geld": 112.0, "umwelt": 84.0, "freude": 74.0, "arbeit": 60.0}
 const ABSTAND := 12.0   # zwischen den Spalten
 # Alles rechts neben den beiden Geld-Spalten (Wert, Euro im Monat), damit Betraege in allen Abschnitten untereinander stehen
-const REST := 168.0 * 2 + 74.0 + ABSTAND * 2
+const REST := 84.0 * 3 + 74.0 + 60.0 + ABSTAND * 4
+const REST_VERKAUFT := 74.0 + 60.0 + ABSTAND   # neben den drei Umwelt-Spalten
 
 var map
 var fenster: PanelContainer = null
@@ -163,7 +164,7 @@ func zeilen() -> Array:
 			lage = "💨 noch schmutzig"
 		var g: Array = geld_monat(o)
 		l.append({"o": o, "name": map.NEW_BUILDINGS[t][0] if map.NEW_BUILDINGS.has(t) else o["name"], "lage": lage,
-			"wert": map._wert(o), "gewinn": g[0] - g[1], "co2": co2_spart(o), "freude": freude(o), "arbeit": map._arbeitsplaetze(o)})
+			"wert": map._wert(o), "gewinn": g[0] - g[1], "co2": co2_spart(o), "staub": map.klima.punkte_von(o, "luft") * map.klima.STAUB_JE_PUNKT, "muell": map.klima.punkte_von(o, "recycling") * map.klima.MUELL_JE_PUNKT, "freude": freude(o), "arbeit": map._arbeitsplaetze(o)})
 	l.sort_custom(func(a, b): return float(a[sorte]) > float(b[sorte]))
 	return l
 
@@ -328,7 +329,6 @@ func _summen(vb: VBoxContainer, daten: Array) -> void:
 		wert += z["wert"]
 		spart += maxf(0.0, z["co2"])
 	spart += map.laden_art.co2_gespart()   # Einkaeufe im Shop zaehlen mit
-	var billiger: float = map.laden_art.ersparnis_monat()
 	var ein: float = summe(einnahmen())
 	var aus: float = summe(ausgaben())
 	var plus: bool = ein >= aus
@@ -338,9 +338,11 @@ func _summen(vb: VBoxContainer, daten: Array) -> void:
 	var co2: float = map.dash.current_co2
 	var soll: float = map._plan_target()
 	for f in [
-		["💶 Gewinn im Monat" if plus else "💶 Verlust im Monat", ("+" if plus else "") + punkte(ein - aus) + " €", "Einnahmen %s · Ausgaben %s%s" % [punkte(ein), punkte(aus), " (%s gespart)" % punkte(billiger) if billiger > 0.0 else ""], -1.0, GRUEN if plus else ROT],
+		["💶 Plus im Monat" if plus else "💶 Minus im Monat", ("+" if plus else "") + punkte(ein - aus) + " €", "Ein %s · Aus %s" % [punkte(ein), punkte(aus)], -1.0, GRUEN if plus else ROT],
 		["🏷️ Wert", punkte(wert) + " €", "%d Gebäude" % daten.filter(func(z): return z["o"]["id"] != map.MAX_HOME).size(), -1.0, GELB],
-		["🌍 CO2 der Stadt", "%d t" % int(co2), "Soll %d · du sparst %d t" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
+		["🌍 CO2", map.klima.menge_text("co2"), "Soll %d · du sparst %d" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
+		["😷 Feinstaub", map.klima.menge_text("staub"), "Grenzwert %d" % int(map.klima.staub_grenze(map._year())), clampf(map.klima.feinstaub() / 100.0, 0.0, 1.0), GRUEN if map.klima.feinstaub() <= map.klima.staub_grenze(map._year()) else ROT],
+		["🗑️ Restmüll", map.klima.menge_text("muell"), "je Einwohner im Jahr", clampf(map.klima.restmuell() / 240.0, 0.0, 1.0), GRUEN if map.klima.restmuell() <= 130.0 else ROT],
 		["😊 Zufriedenheit", "%d %%" % int(map._zufrieden()), "%s Einwohner" % punkte(map.population), map._zufrieden() / 100.0, GRUEN if map._zufrieden() >= 50.0 else ROT]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -426,35 +428,46 @@ func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 func _verkauftes(liste: VBoxContainer) -> void:
 	if verkauft.is_empty():
 		return
-	_titel(liste, "💰 Schon verkauft", "Einnahmen", "Gewinn", "Nutzen für die Umwelt")
+	var kopf := _zeile(liste, Color(0, 0, 0, 0))
+	(kopf.get_parent() as PanelContainer).get_theme_stylebox("panel").content_margin_left = 0
+	var t := _text("💰 Schon verkauft", 17, GELB)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(t)
+	for k in [["Einnahmen", "wert"], ["Gewinn", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"]]:
+		kopf.add_child(_fest(k[0], BREITEN[k[1]], 12, Color(0.78, 0.86, 0.76)))
+	kopf.add_child(_fest("", REST_VERKAUFT, 12))
 	var ids: Array = verkauft.keys()
 	ids.sort_custom(func(a, b): return float(verkauft[a]["gewinn"]) > float(verkauft[b]["gewinn"]))
 	var s := {"n": 0, "geld": 0.0, "gewinn": 0.0, "co2": 0.0}
-	var luft := 0.0
+	var alle := {"staub": 0.0, "muell": 0.0}
 	for id in ids:
 		var v: Dictionary = verkauft[id]
 		for k in s:
 			s[k] += v[k]
-		var lu: float = map.filt.luft_von(id)
-		luft += lu
 		var import: bool = String(id).begins_with("import|")
 		var ware: String = String(id).trim_prefix("import|")
 		var art: String = "import" if import else "export"
-		_verkauft_zeile(liste, map.handel.emoji_von(art, ware), map.handel.name_von(art, ware), v, _nutzen_text(v["co2"], lu, "" if import or map.filt.FILTER.has(ware) else map.klima.wirkung_text(ware, map.klima.ERFINDUNG)), Color(1, 1, 1, 0.07), "Rechte" if map.sold.has(id) else "Lizenz")
-	_verkauft_zeile(liste, "💚", "Zusammen", s, _nutzen_text(s["co2"], luft, ""), Color(0.55, 0.78, 0.45, 0.22))
+		var filter: bool = map.filt.FILTER.has(ware)
+		var erf: Dictionary = map.klima.ERFINDUNG
+		var u := {"co2": float(v["co2"]), "staub": (map.filt.luft_von(id) + float(erf["luft"].get(id, 0.0))) * map.klima.STAUB_JE_PUNKT, "muell": float(erf["recycling"].get(id, 0.0)) * map.klima.MUELL_JE_PUNKT}
+		for k in alle:
+			alle[k] += u[k]
+		var mehr: Array = []
+		for k in ["wasser", "strom"]:
+			if erf[k].has(id):
+				mehr.append("%s +%d %%" % [map.klima.WERTE[k]["emoji"] + " " + map.klima.WERTE[k]["kurz"].trim_prefix("Sauberer "), int(erf[k][id])])
+		_verkauft_zeile(liste, map.handel.emoji_von(art, ware), map.handel.name_von(art, ware), v, u, ", ".join(mehr), Color(1, 1, 1, 0.07), "Rechte" if map.sold.has(id) else "Lizenz", filter)
+	alle["co2"] = s["co2"]
+	_verkauft_zeile(liste, "💚", "Zusammen", s, alle, "", Color(0.55, 0.78, 0.45, 0.22))
 
-func _nutzen_text(co2: float, luft: float, mehr: String) -> String:
-	var t: Array = []
-	if absf(co2) >= 0.5:
-		t.append("🌍 CO2 %s%d t" % ["-" if co2 > 0.0 else "+", int(round(absf(co2)))])
-	if luft >= 0.05:
-		t.append("🌬️ Luft +%s %%" % String.num(luft, 1).replace(".", ","))
-		t.append("😷 Feinstaub -%d µg" % int(round(luft * 90.0 / map.klima.SMOG)))
-	if mehr != "":
-		t.append(mehr)
-	return "   ".join(t)
+# "-5 µg" = so viel weniger, "+4 t" = so viel mehr. Kleine Mengen mit einer Stelle hinter dem Komma
+func _weniger(k: String, n: float) -> String:
+	if absf(n) < 0.05:
+		return "0 " + map.klima.HAUPT[k]["einheit"]
+	var z: String = String.num(absf(n), 1 if absf(n) < 10.0 else 0).trim_suffix(".0").replace(".", ",")
+	return "%s%s %s" % ["-" if n > 0.0 else "+", z, map.klima.HAUPT[k]["einheit"]]
 
-func _verkauft_zeile(liste: VBoxContainer, emoji: String, name_: String, v: Dictionary, nutzen: String, farbe: Color = Color(1, 1, 1, 0.07), art_text: String = "") -> void:
+func _verkauft_zeile(liste: VBoxContainer, emoji: String, name_: String, v: Dictionary, umwelt: Dictionary, mehr: String, farbe: Color = Color(1, 1, 1, 0.07), art_text: String = "", filter: bool = false) -> void:
 	var r := _zeile(liste, farbe)
 	var e := _text(emoji, 20)
 	e.custom_minimum_size.x = 34.0
@@ -468,7 +481,12 @@ func _verkauft_zeile(liste: VBoxContainer, emoji: String, name_: String, v: Dict
 	r.add_child(_fest(punkte(v["geld"]) + " €", BREITEN["wert"], 14))
 	var g: float = v["gewinn"]
 	r.add_child(_fest(("+" if g >= 0.5 else "") + punkte(g) + " €", BREITEN["geld"], 14, GRUEN if g >= 0.0 else ROT))
-	r.add_child(_links(nutzen, REST, Color(0.78, 0.86, 0.76)))
+	for k in map.klima.HAUPT:
+		var w: float = umwelt[k]
+		var gleich: bool = absf(w) < 0.05
+		# Filter halten Staub fest, aber kein CO2: das soll man hier sehen
+		r.add_child(_fest("bleibt gleich" if gleich and filter and k == "co2" else _weniger(k, w), BREITEN["umwelt"], 13, Color(0.6, 0.66, 0.6) if gleich else (GRUEN if w > 0.0 else ROT)))
+	r.add_child(_links(mehr, REST_VERKAUFT, Color(0.78, 0.86, 0.76)))
 
 # Ueberschrift eines Abschnitts mit den Namen der Geld-Spalten
 func _titel(liste: VBoxContainer, titel: String, wert: String, geld: String, rest: String = "") -> void:
@@ -514,21 +532,20 @@ func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 			sorte = s[0]
 			_fuellen.call_deferred())
 		kopf.add_child(b)
-	var max_co2 := 1.0
-	var max_freude := 0.1
+	var gross := {"co2": 1.0, "staub": 1.0, "muell": 1.0, "freude": 0.1}   # laengster Balken je Spalte
 	for z in daten:
-		max_co2 = maxf(max_co2, absf(z["co2"]))
-		max_freude = maxf(max_freude, absf(z["freude"]))
+		for s in gross:
+			gross[s] = maxf(gross[s], absf(z[s]))
 	var k := _zeile(liste, Color(0, 0, 0, 0))
 	var platz := _text("", 12)
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	k.add_child(platz)
-	for s in [["Wert", "wert"], ["Gewinn/Verlust", "geld"], ["CO2 gespart", "balken"], ["Zufriedenheit", "balken"], ["Arbeit", "arbeit"]]:
+	for s in [["Wert", "wert"], ["Gewinn/Verlust", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"], ["zufrieden", "freude"], ["Arbeit", "arbeit"]]:
 		k.add_child(_fest(s[0], BREITEN[s[1]], 12, Color(0.78, 0.86, 0.76)))
 	for z in daten:
-		_gebaeude_zeile(liste, z, max_co2, max_freude)
+		_gebaeude_zeile(liste, z, gross)
 
-func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, max_co2: float, max_freude: float) -> void:
+func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, gross: Dictionary) -> void:
 	var o: Dictionary = z["o"]
 	var r := _zeile(liste)
 	var bild := TextureRect.new()
@@ -556,10 +573,10 @@ func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, max_co2: float, max_fr
 	r.add_child(_fest("gemietet" if o["id"] == map.MAX_HOME else punkte(z["wert"]) + " €", BREITEN["wert"], 14))
 	var grau := Color(0.8, 0.8, 0.78)
 	r.add_child(_fest(("+" if z["gewinn"] >= 0.5 else "") + punkte(z["gewinn"]) + " €", BREITEN["geld"], 14, GRUEN if z["gewinn"] >= 0.5 else (ROT if z["gewinn"] <= -0.5 else grau)))
-	var c: float = z["co2"]
-	r.add_child(_balken_text(absf(c) / max_co2, GRUEN if c >= 0.0 else ROT, "%d t" % int(round(c)) if c >= 0.0 else "stößt %d t aus" % int(round(-c))))
+	for k in map.klima.HAUPT:
+		r.add_child(_balken_text(absf(z[k]) / gross[k], GRUEN if z[k] >= 0.0 else ROT, _weniger(k, z[k]), BREITEN["umwelt"]))
 	var f: float = z["freude"]
-	r.add_child(_balken_text(absf(f) / max_freude, GELB if f >= 0.0 else ROT, ("+" if f >= 0.0 else "") + ("%.1f" % f).replace(".", ",")))
+	r.add_child(_balken_text(absf(f) / gross["freude"], GELB if f >= 0.0 else ROT, ("+" if f >= 0.0 else "") + ("%.1f" % f).replace(".", ","), BREITEN["freude"]))
 	r.add_child(_fest("👷 %d" % int(z["arbeit"]), BREITEN["arbeit"], 13))
 	# Klick auf die Zeile: hinfahren und Fenster des Gebaeudes oeffnen
 	var pc: PanelContainer = r.get_parent()
@@ -691,12 +708,12 @@ func _balken(anteil: float, farbe: Color, hoehe: float) -> Control:
 	return b
 
 # Balken mit Wert darunter
-func _balken_text(anteil: float, farbe: Color, s: String) -> Control:
+func _balken_text(anteil: float, farbe: Color, s: String, breite: float) -> Control:
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 1)
-	v.custom_minimum_size.x = BREITEN["balken"]
+	v.custom_minimum_size.x = breite
 	v.add_child(_balken(anteil, farbe, 11.0))
-	v.add_child(_fest(s, BREITEN["balken"], 12))
+	v.add_child(_fest(s, breite, 12))
 	return v

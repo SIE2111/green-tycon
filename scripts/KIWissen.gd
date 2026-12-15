@@ -52,7 +52,7 @@ const THEMEN := {
 	"danke": ["danke", "super", "toll", "gut gemacht", "cool"],
 	"witz": ["witz", "lustig", "langweilig"],
 	"energie": ["erneuerbar", "energie", "strom", "sonne", "kohle", "solaranlage", "solarzelle", "windkraft"],
-	"recycl": ["recycling", "recyceln", "muell", "abfall"],
+	"recycl": ["restmuell", "recycling", "recyceln", "muell", "abfall"],
 }
 # Gebaeude ohne Umwelt-Text im BauKatalog
 const EIGENE := {
@@ -280,9 +280,9 @@ func _thema_text(t: String) -> String:
 		"dekade":
 			return map.ziel.ki_antwort()
 		"feinstaub":
-			return "In Smogville sind gerade %d Mikrogramm Feinstaub in jedem Kubikmeter Luft. " % int(map.klima.feinstaub()) + map.klima.STAUB_TEXT + " Filter, saubere Fabriken und weniger Autos helfen."
+			return "In Smogville sind gerade %s Feinstaub (Mikrogramm) in jedem Kubikmeter Luft. " % map.klima.menge_text("staub") + map.klima.HAUPT["staub"]["text"]
 		"smog":
-			return "Die Luft ist zu %d %% sauber. " % int(map.klima.wert("luft")) + "Der Dreck (Staub, Ruß, giftige Gase) kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter einbauen, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!"
+			return "In jedem Kubikmeter Luft sind gerade %s Feinstaub. " % map.klima.menge_text("staub") + "Der Dreck (Staub, Ruß, giftige Gase) kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter einbauen, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!"
 		"klima":
 			return "Beim Verbrennen von Kohle, Öl und Gas entsteht CO2. Es liegt wie eine Decke um die Erde und hält die Wärme fest. So gibt es mehr Hitze, Dürre und Starkregen. Was hilft: weniger verbrauchen, Strom aus Sonne und Wind, Wälder und Moore schützen. Schau unten auf „Klima“!"
 		"nachhaltig":
@@ -292,7 +292,7 @@ func _thema_text(t: String) -> String:
 		"regen":
 			return "Im Rauch von Kohle steckt Schwefel. Mit Wasser in den Wolken wird daraus saurer Regen, der Bäume und Seen krank macht. Nasswäscher und Entschwefelung holen ihn aus dem Rauch."
 		"werte":
-			return "Smogville hat gerade: %s. Je höher, desto besser. Unten auf „Klima“ siehst du, was hilft." % ", ".join(map.klima.WERTE.keys().map(func(k): return "%s %d %%" % [map.klima.WERTE[k]["name"], int(map.klima.wert(k))]))
+			return "Drei Dinge müssen runter: CO2 %s, Feinstaub %s und Restmüll %s je Einwohner. Zwei müssen rauf: sauberes Wasser %d %% und sauberer Strom %d %%. Unten auf „Klima“ siehst du, was hilft." % [map.klima.menge_text("co2"), map.klima.menge_text("staub"), map.klima.menge_text("muell"), int(map.klima.wert("wasser")), int(map.klima.wert("strom"))]
 		"zufrieden":
 			return "Die Leute sind zu %d %% zufrieden. Sie wollen saubere Luft, sauberes Wasser, Arbeit und Freizeit. Bau zum Beispiel: %s." % [int(map._zufrieden()), _namen(_moeglich(Bau.FREUDE.keys(), map.BUILD_YEAR, []))]
 		"einwohner":
@@ -362,7 +362,7 @@ func _thema_text(t: String) -> String:
 		"energie":
 			return "Strom aus Sonne, Wind und Wasser geht nie aus und macht keinen Dreck. Kohle macht am meisten CO2. Darum lohnen sich Solaranlagen und Windräder."
 		"recycl":
-			return "Beim Recycling werden aus Müll wieder neue Dinge. Das spart Rohstoffe und CO2. Der Recyclinghof kostet %s." % _eur(map._bau_preis("recycling"))
+			return "Jeder in Smogville macht %s Restmüll im Jahr. Beim Recycling werden aus Müll wieder neue Dinge, das spart Rohstoffe. Noch besser: reparieren und Mehrweg. Der Recyclinghof kostet %s." % [map.klima.menge_text("muell"), _eur(map._bau_preis("recycling"))]
 	return ""
 
 func _namen(ids: Array) -> String:

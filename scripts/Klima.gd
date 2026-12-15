@@ -12,6 +12,16 @@ const WERTE := {
 	"strom": {"emoji": "⚡", "name": "Sauberer Strom", "kurz": "Sauberer Strom", "start": 4.0, "text": "Strom ohne Kohle und CO2. Sonne, Wind, Wasser und Speicher helfen."},
 	"recycling": {"emoji": "♻️", "name": "Recycling", "kurz": "Recycling", "start": 10.0, "text": "So viel Müll wird wieder zu Rohstoff. Sammeln, reparieren und wiederverwenden hilft."},
 }
+# Die drei Haupt-Kennzahlen der Stadt: Alle drei muessen runter. Feinstaub kommt aus "luft", Restmuell aus "recycling".
+const HAUPT := {
+	"co2": {"emoji": "🌍", "kurz": "CO2", "einheit": "t", "text": "CO2 ist kein Schmutz: Man sieht und riecht es nicht. Aber es heizt die Erde auf. Filter halten es nicht auf. Alte Werke umbauen hilft am meisten."},
+	"staub": {"emoji": "😷", "kurz": "Feinstaub", "einheit": "µg", "text": "Winzige Körnchen aus Rauch und Abgasen. Sie kommen tief in die Lunge. Filter, saubere Fabriken und weniger Autos helfen. Die EU erlaubt seit 2005 im Jahresmittel 40, ab 2030 nur noch 20."},
+	"muell": {"emoji": "🗑️", "kurz": "Restmüll", "einheit": "kg", "text": "Was in der grauen Tonne landet, je Einwohner im Jahr. In Deutschland waren es 1985 etwa 239 kg, 2018 noch 128 kg. Recyceln, Reparieren und Mehrweg helfen."},
+}
+const ROH := {"staub": "luft", "muell": "recycling"}   # Kennzahl -> Wert, aus dem sie gerechnet wird
+const STAUB_JE_PUNKT := 90.0 / 70.0   # µg je Prozent saubere Luft
+const MUELL_START := 240.0
+const MUELL_JE_PUNKT := 200.0 / 90.0   # kg je Prozent Recycling: 10 % = 240 kg, 60 % = etwa 129 kg wie heute
 # Eigene Bauwerke: Punkte je Wert (jede Modernisierung bringt ein Viertel mehr)
 const BAUWERK := {
 	"luft": {"staubfilter": 8, "entschwefelung": 8, "abgaspruef": 4, "fernwaerme": 4, "parkride": 3, "radweg": 3, "sbahn": 5, "carsharing": 2, "bikesharing": 2, "ladepark": 2, "stadtwald": 4, "tinyforest": 2, "gruenlogistik": 2, "oepnv": 5},
@@ -122,16 +132,18 @@ func _punkte(k: String) -> float:
 			p += float(ERFINDUNG[k][e])
 	return p
 
+# So viele Punkte bringt ein Gebaeude bei einem Wert; negativ = es macht noch Dreck
+func punkte_von(o: Dictionary, k: String) -> float:
+	if SCHMUTZ.has(o["id"]):
+		if k != "luft":
+			return 0.0
+		var p: float = float(SCHMUTZ[o["id"]]) / 100.0 * SMOG
+		return p if float(o["emission"]) <= 0.0 else -p * (1.0 - map.filt.reinigung(o["id"]))
+	return float(BAUWERK[k].get(o["type"], 0.0)) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
+
 # Was ein Gebaeude ueber Luft, Wasser und Recycling zur Zufriedenheit beitraegt (Gewichte wie in BuildingMap._zufrieden)
 func freude(o: Dictionary) -> float:
-	var p := 0.0
-	if SCHMUTZ.has(o["id"]):
-		p = float(SCHMUTZ[o["id"]]) / 100.0 * SMOG * 0.4
-		return p if float(o["emission"]) <= 0.0 else -p * (1.0 - map.filt.reinigung(o["id"]))
-	var g := {"luft": 0.4, "wasser": 0.1, "recycling": 0.05}
-	for k in g:
-		p += float(BAUWERK[k].get(o["type"], 0.0)) * g[k]
-	return p * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
+	return 0.4 * punkte_von(o, "luft") + 0.1 * punkte_von(o, "wasser") + 0.05 * punkte_von(o, "recycling")
 
 func _luft_roh() -> float:
 	return 100.0 - SMOG * _schmutz() + _punkte("luft")
@@ -145,20 +157,41 @@ func smog() -> float:
 
 # Feinstaub in Mikrogramm je Kubikmeter: aus demselben Schmutz wie "Saubere Luft" gerechnet.
 # 1980 etwa 100 wie damals im Ruhrgebiet, ganz sauber etwa 10 wie heute (Quellen: docs/klimawissen.md)
-const STAUB_TEXT := "Winzige Körnchen aus Rauch und Abgasen. Sie kommen tief in die Lunge. 1980 galt der Grenzwert noch nicht: Die EU erlaubt seit 2005 im Jahresmittel 40, ab 2030 nur noch 20."
-
 func feinstaub() -> float:
 	return 10.0 + 90.0 * smog()
+
+# Restmuell in kg je Einwohner und Jahr
+func restmuell() -> float:
+	return MUELL_START - (wert("recycling") - float(WERTE["recycling"]["start"])) * MUELL_JE_PUNKT
+
+# Wert einer Haupt-Kennzahl
+func menge(k: String) -> float:
+	match k:
+		"staub":
+			return feinstaub()
+		"muell":
+			return restmuell()
+	return float(map.dash.current_co2) if map.dash != null else 500.0
+
+# Immer aufrunden, damit ein knapp verfehltes Ziel nie wie erreicht aussieht
+func menge_text(k: String) -> String:
+	return "%d %s" % [ceili(menge(k) - 0.001), HAUPT[k]["einheit"]]
 
 func staub_grenze(jahr: int) -> float:
 	return 40.0 if jahr < 2030 else 20.0
 
-# "Luft +8 %, Wasser +3 %" fuer Gebaeude (BAUWERK) und Erfindungen (ERFINDUNG)
+# "Feinstaub -10 µg, Wasser +3 %" fuer Gebaeude (BAUWERK) und Erfindungen (ERFINDUNG)
 func wirkung_text(id: String, tabelle: Dictionary) -> String:
 	var l: Array = []
 	for k in tabelle:
 		if tabelle[k].has(id):
-			l.append("%s %s +%d %%" % [WERTE[k]["emoji"], WERTE[k]["kurz"], int(tabelle[k][id])])
+			var n: float = float(tabelle[k][id])
+			if k == "luft":
+				l.append("😷 Feinstaub -%d µg" % maxi(1, roundi(n * STAUB_JE_PUNKT)))
+			elif k == "recycling":
+				l.append("🗑️ Restmüll -%d kg" % roundi(n * MUELL_JE_PUNKT))
+			else:
+				l.append("%s %s +%d %%" % [WERTE[k]["emoji"], WERTE[k]["kurz"], int(n)])
 	return ", ".join(l)
 
 # ---- Klimageschichte ----
