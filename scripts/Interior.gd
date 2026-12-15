@@ -710,7 +710,7 @@ func _study_text() -> String:
 
 func _next_step_text() -> String:
 	if lab_level == 0:
-		return "Erst das Labor einrichten (400 Euro), dann Werkzeug kaufen. Danach erfinden wir die Solar-Taschenlampe, die bringt das erste Geld."
+		return "Erst das Labor einrichten (400 Euro), dann im Laden Werkzeug und ein Material-Paket kaufen. Danach erfinden wir die Solar-Taschenlampe, die bringt das erste Geld."
 	if lab_tools.is_empty():
 		return "Wir haben ein Labor, aber keine Werkzeuge. Im Werkzeug-Laden ein Lötkolben-Set, dann können wir loslegen."
 	return "Such dir unter „Was erfinden wir?“ etwas aus. Vom Verkauf kaufen wir Grundstücke und bauen saubere Anlagen."
@@ -900,12 +900,12 @@ func _invent_menu() -> void:
 	if invent_list.is_empty():
 		_say("Im Moment fällt mir nichts ein, was wir schon erfinden könnten. Mit jedem Jahr kommen neue Möglichkeiten.")
 		return
-	_say("Woran sollen wir tüfteln? Hinter jeder Idee stehen Dauer und Preis.")
+	_say("Woran sollen wir tüfteln? Hinter jeder Idee stehen Dauer und Material. Das Material-Paket kaufen wir im Laden.")
 	var entries: Array = []
 	for it in invent_list:
 		var e: Array = it
 		var pid: String = String(e[0])
-		var lbl: String = "%s · %d h · %s" % [e[1], int(e[2]), ("nur Zeit" if float(e[3]) <= 0.0 else "Material %d EUR" % int(e[3]))]
+		var lbl: String = "%s · %d h · %s" % [e[1], int(e[2]), ("alles da" if float(e[3]) <= 0.0 else "Material %d EUR" % int(e[3]))]
 		if String(e[4]) != "":
 			lbl = "🔒 " + lbl
 		entries.append([lbl, func(): _invent_pick(pid)])

@@ -948,6 +948,8 @@ func _missing(pid: String) -> Array:
 			m.append(String(TOOLS[t][0]))
 		elif t == "windkanal" and not _halle_aktiv():
 			m.append("Forschungshalle mit Mitarbeiter")
+	if not _mat_da(pid):
+		m.append("Material-Paket (Shop)")
 	return m
 
 # Erklaert, wo man bekommt, was fuer die Erfindung fehlt (fuer Max' Antworten)
@@ -982,6 +984,8 @@ func _missing_help(pid: String) -> String:
 			lines.append("%s: gibt es erst ab %d." % [td[0], int(td[3])])
 		else:
 			lines.append("%s: im Werkzeug-Laden (Karte „Shop“), %d €." % [td[0], int(td[2])])
+	if not _mat_da(pid):
+		lines.append("Material-Paket: im Werkzeug-Laden (Karte „Shop“), %d €." % int(_inv_material(pid)))
 	return "\n".join(lines)
 
 # Kurzform fuer Karten: "Labor 2 ✘  ⚡ ✔  🔧 ✘"
@@ -993,6 +997,8 @@ func _req_chips(pid: String) -> String:
 		s += "  %s%s" % [SKILLS[sk][1], "✔" if sk in skills else "✘"]
 	for t in r[1]:
 		s += "  %s%s" % [TOOLS[t][1], "✔" if t in tools else "✘"]
+	if _inv_material(pid) > 0.0:
+		s += "  📦%s" % ("✔" if _mat_da(pid) else "✘")
 	return s
 
 # owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
@@ -1110,7 +1116,7 @@ var _plan_grab: Dictionary = {}   # {"art": "obj"|"land", "id"/"i", "g", "off": 
 const CARD_H := 150.0
 const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
 const QUESTS := [
-	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
+	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe im „Shop“ einen Lötkolben (100 €) und das Material-Paket (50 €) und erfinde die Solar-Taschenlampe.", "target": "altstadt_l", "reward": 200.0},
 	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
 	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 15.000 €).", "target": "plot_empty_field", "reward": 0.0},
 	{"id": "q4", "text": "Kaufe die Universität (25.000 €), dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
@@ -1163,7 +1169,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "filter": filt.speichern(), "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1216,6 +1222,7 @@ func _load_game() -> bool:
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
+	matpakete = d.get("matpakete", [])
 	_ki_gesagt = d.get("ki_gesagt", {})
 	res_year = d.get("res_year", {})
 	sold = d.get("sold", {})
@@ -3413,9 +3420,63 @@ func _inv_material(pid: String) -> float:
 		return 0.0
 	return float(int(round(c * 0.15 / 10.0)) * 10)
 
-func _mat_text(pid: String) -> String:
-	var m: float = _inv_material(pid)
-	return "nur Zeit" if m <= 0.0 else "Material %d EUR" % int(m)
+# Material fuer Erfindungen kauft Max vorher im Shop: ein Paket je Erfindung, der Inhalt passt zum Fach
+var matpakete: Array = []       # gekaufte Pakete, noch nicht verbraucht
+var _mat_wunsch: String = ""    # dieses Paket steht im Shop ganz vorne
+const MAT_INHALT := {
+	"elektro": "Kabel, Schalter und Lämpchen", "mechanik": "Schrauben, Zahnräder und Blech", "umwelt": "Holz, Filterstoff und Dichtungen",
+	"chemie": "Gläser, Pulver und Lösungen", "physik": "Spiegel, Linsen und Solarzellen", "informatik": "Platinen und Computerchips",
+	"werkstoff": "Platten, Fasern und Kleber", "regelung": "Sensoren und kleine Motoren",
+}
+
+func _mat_da(pid: String) -> bool:
+	return pid in matpakete or _inv_material(pid) <= 0.0
+
+func _mat_offen() -> Array:
+	var l: Array = KatalogScript.NUTZEN.keys().filter(func(p): return _prod_ok(p) and not (p in researched) and not (p in _pending) and _inv_material(p) > 0.0)
+	# Wunsch zuerst, dann was sonst schon alles hat, dann nach Jahr
+	var rang := func(p): return (0 if p == _mat_wunsch else 10000 * (1 + mini(3, _missing(p).filter(func(f): return f != "Material-Paket (Shop)").size()))) + int(PRODUCT_YEAR[p])
+	l.sort_custom(func(a, b): return rang.call(a) < rang.call(b))
+	return l
+
+func _mat_karte(pid: String) -> PanelContainer:
+	var preis: float = _inv_material(pid)
+	var inhalt: String = ". ".join(REQ.get(pid, [[], []])[0].map(func(s): return String(MAT_INHALT[s]))) + "."
+	var zeilen: Array = [["📦 " + String(KatalogScript.NUTZEN[pid][0]), 28], ["Material: " + String(PRODUCTS[pid][0]), 15], [inhalt, 12]]
+	if _mat_da(pid):
+		var fehlt: Array = _missing(pid)
+		if not fehlt.is_empty():
+			zeilen.append(["✔ Gekauft. Es fehlt noch: " + ", ".join(fehlt), 11])
+		return _katalog_karte(zeilen, "fertig", "💡 Jetzt erfinden" if fehlt.is_empty() else "✔ gekauft", fehlt.is_empty(), func():
+			_toggle_shop()
+			_card_invent(pid))
+	return _katalog_karte(zeilen, "offen", "Kaufen  %d EUR" % int(preis), _money_ok(preis), func():
+		_confirm_buy("📦 Material-Paket für: %s\n%s" % [PRODUCTS[pid][0], inhalt], "%d EUR" % int(preis), _card_material.bind(pid)))
+
+func _card_material(pid: String) -> void:
+	if _mat_da(pid):
+		return
+	if dash != null:
+		if dash.player_capital < _inv_material(pid):
+			_show_toast("Zu wenig Kapital fürs Material!")
+			return
+		dash.player_capital -= _inv_material(pid)
+		dash.update_dashboard_ui()
+	matpakete.append(pid)
+	_mat_wunsch = pid
+	_show_toast("📦 Material für %s gekauft." % PRODUCTS[pid][0])
+	_shop_spruch("Hier ist Ihr Paket. Viel Erfolg beim Tüfteln!")
+	_rebuild_hand()
+	_fill_shop()
+	_shop_zeige(1)
+
+# Von der Erfinden-Karte direkt zum passenden Paket im Shop
+func _mat_shop(pid: String) -> void:
+	_mat_wunsch = pid
+	_close_sel()
+	if _shop_panel == null:
+		_toggle_shop()
+	_shop_zeige.call_deferred(1)
 
 func _license_revenue(pid: String) -> float:
 	var preis: float = float(PRODUCTS[pid][1])
@@ -4842,6 +4903,12 @@ func _toggle_shop(raum: Node = null) -> void:
 		db.focus_mode = Control.FOCUS_NONE
 		db.pressed.connect(_shop_zeige.bind(dek))
 		spr.add_child(db)
+	var mb := Button.new()
+	mb.text = "📦 Material"
+	mb.focus_mode = Control.FOCUS_NONE
+	mb.pressed.connect(_shop_zeige.bind(1))
+	spr.add_child(mb)
+	spr.move_child(mb, 0)
 	_shop_zeige.call_deferred(clampi(_decade(_year()), 1980, 2030))
 
 # Der Verkaeufer im Shop-Fenster sagt etwas zum Kauf
@@ -4860,6 +4927,22 @@ func _fill_shop() -> void:
 
 func _shop_schritte(liste: VBoxContainer) -> Array:
 	var l: Array = []
+	var pakete: Array = _mat_offen()
+	if not pakete.is_empty():
+		var mk := Label.new()
+		mk.name = "Dek1"
+		mk.text = "📦 Material für deine Erfindungen"
+		mk.add_theme_font_size_override("font_size", 19)
+		mk.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
+		liste.add_child(mk)
+		var mg := GridContainer.new()
+		mg.columns = int(liste.get_meta("spalten"))
+		mg.add_theme_constant_override("h_separation", 8)
+		mg.add_theme_constant_override("v_separation", 8)
+		mg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		liste.add_child(mg)
+		for pid in pakete:
+			l.append(func(): mg.add_child(_mat_karte(pid)))
 	# Alle Jahrzehnte, auch die kuenftigen: was es noch nicht gibt, ist grau
 	for dek in ShopArtikelScript.DEKADEN:
 		var kopf := Label.new()
@@ -5241,7 +5324,9 @@ func _erf_karte(pid: String) -> PanelContainer:
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable())
 	zeilen.append(["Dauer %d h, Verkauf %d €" % [_inv_hours(pid), int(PRODUCTS[pid][1])], 11])
 	zeilen.append([_req_chips(pid), 11])
-	return _katalog_karte(zeilen, "offen", "Erfinden · %s" % _mat_text(pid), _missing(pid).is_empty() and _money_ok(_inv_material(pid)), func():
+	if not _mat_da(pid):
+		return _katalog_karte(zeilen, "offen", "🛒 Material kaufen · %d €" % int(_inv_material(pid)), true, _mat_shop.bind(pid))
+	return _katalog_karte(zeilen, "offen", "💡 Erfinden", _missing(pid).is_empty(), func():
 		_close_sel()
 		_card_invent(pid))
 
@@ -5445,12 +5530,7 @@ func _card_invent(pid: String) -> void:
 	if grund != "":
 		_show_toast(grund)
 		return
-	if dash != null and dash.player_capital < _inv_material(pid):
-		_show_toast("Zu wenig Kapital fürs Material!")
-		return
-	if dash != null:
-		dash.player_capital -= _inv_material(pid)
-		dash.update_dashboard_ui()
+	matpakete.erase(pid)   # das Paket wird verbraucht
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
 	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(_eigenbau(pid))]
@@ -5506,17 +5586,17 @@ func _raum_angebote(id: String) -> Array:
 		var uni_o: Dictionary = _find("uni")
 		if String(uni_o.get("owner", "")) == "player":
 			res.append({"label": "🔬 Forschen",
-				"intro": "Da die Universität Ihnen gehört, dürfen Sie hier forschen. Was soll es sein?",
+				"intro": "Da die Universität Ihnen gehört, dürfen Sie hier forschen. Das Material-Paket dafür kaufen Sie vorher im Laden. Was soll es sein?",
 				"list_cb": func():
 					var l: Array = []
 					for pid in PRODUCT_ORDER:
 						if pid in researched or pid in _pending or pid == "stahl" or not _prod_ok(pid) or not _prod_visible(pid) or not _missing(pid).is_empty():
 							continue
-						l.append([pid, "%s · %d EUR · %d h" % [PRODUCTS[pid][0], int(_inv_material(pid)), _inv_hours(pid)], _money_ok(_inv_material(pid))])
+						l.append([pid, "%s · %d h" % [PRODUCTS[pid][0], _inv_hours(pid)], true])
 					return l,
 				"buy_cb": func(pid):
 					_do_research(String(pid))
-					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else "Daraus wird nichts, das Geld reicht nicht."})
+					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else "Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas."})
 	if prod.WERKE.has(id):
 		res.append({"label": "🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)",
 			"intro": "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
@@ -6045,7 +6125,7 @@ func _open_room_now(id: String) -> void:
 		var auswahl: Array = machbar + gesperrt
 		auswahl = auswahl.slice(0, MAX_IDEEN)
 		for pid in auswahl:
-			il.append([pid, PRODUCTS[pid][0], _inv_hours(pid), _inv_material(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
+			il.append([pid, PRODUCTS[pid][0], _inv_hours(pid), 0.0 if _mat_da(pid) else _inv_material(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
 		room.invent_list = il
 		room.invent_cb = func(pid): _card_invent(pid)
 		room.zeit_cb = func(): return _zeit_grund()
@@ -6086,8 +6166,9 @@ func _do_research(pid: String) -> void:
 	if grund != "":
 		_show_popup(grund)
 		return
-	if not _pay(_inv_material(pid)):
+	if not _missing(pid).is_empty():
 		return
+	matpakete.erase(pid)
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
 	if dash != null:
