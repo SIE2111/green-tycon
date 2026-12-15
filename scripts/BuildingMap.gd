@@ -2147,7 +2147,11 @@ func _zusammenlegen(k: Vector2i, g: int) -> Dictionary:
 
 func _grundstueck_fuer_bau(t: String) -> void:
 	if not BAU_PLOT.has(t):
-		_grund_waehlen(_bau_g(t), t)
+		if _year() >= GRUND_WAHL_AB:
+			_grund_waehlen(_bau_g(t), t)
+		else:
+			_set_cat("kaufen")
+			_show_toast("Kauf ein Grundstück aus der Liste. Ist es zu klein, wird es beim Bauen vergrößert, wenn daneben Platz ist.")
 		return
 	var o: Dictionary = _find(BAU_PLOT[t])
 	if o.is_empty():
@@ -2157,6 +2161,7 @@ func _grundstueck_fuer_bau(t: String) -> void:
 	_show_toast("Dieses Grundstück passt für: %s." % String(NEW_BUILDINGS[t][0]))
 
 # ---- Grundstueck kaufen und den Platz selbst aussuchen: erst die Groesse, dann ein Klick auf die Karte ----
+const GRUND_WAHL_AB := 1990            # vorher gibt es nur die Grundstuecke aus der Kaufen-Liste
 var _grund_g: int = 2
 var _grund_typ: String = ""            # Gebaeude, fuer das gesucht wird ("" = einfach so)
 var _grund_zu: Dictionary = {}         # belegte Kacheln waehrend der Suche
@@ -4456,11 +4461,6 @@ func _rebuild_hand(force: bool = false) -> void:
 						how += "\noder Alte Fabrik: Praktikum gratis (%d Monate)" % (int(sd[4]) * 3)
 					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "fehlt", how, false, Callable()))
 		"kaufen":
-			for g in range(BAU_STANDARD, BAU_MAX + 1):
-				if g == BAU_STANDARD + 4:   # 4 Karten je Zeile
-					_neue_zeile()
-				_hand_cards.add_child(_card("📍", "Grundstück %dx%d" % [g, g], "%d EUR · Platz aussuchen" % int(_grund_preis(g)), "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], _money_ok(_grund_preis(g)), _grund_waehlen.bind(g)))
-			_neue_zeile()
 			var list: Array = []
 			for o in objs:
 				if o["owner"] != "player" and o["forsale"]:
@@ -4484,6 +4484,12 @@ func _rebuild_hand(force: bool = false) -> void:
 				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ("Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if o["type"] == "leer" else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, func(): _ansehen(oid)))
 			if list.is_empty():
 				_hand_cards.add_child(_card("🎉", "Alles gekauft", "", "Dir gehört die ganze Stadt!", true, Callable()))
+			_neue_zeile()
+			var frei: bool = _year() >= GRUND_WAHL_AB
+			for g in range(BAU_STANDARD, BAU_MAX + 1):
+				if g == BAU_STANDARD + 4:   # 4 Karten je Zeile
+					_neue_zeile()
+				_hand_cards.add_child(_card("📍" if frei else "🔒", "Grundstück %dx%d" % [g, g], "%d EUR · Platz aussuchen" % int(_grund_preis(g)) if frei else "ab %d" % GRUND_WAHL_AB, "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], frei and _money_ok(_grund_preis(g)), _grund_waehlen.bind(g)))
 		"preise":
 			var aw := [
 				["innovation", "🏆", "Innovationspreis", "50.000 EUR", "Baue die erste saubere Anlage."],
@@ -5013,7 +5019,7 @@ func _bau_karte(t: String) -> PanelContainer:
 				_close_sel()
 				_card_build(t), bild)
 		zeilen.append(["Baukosten %d €. Es fehlt: %s." % [int(_bau_preis(t)), "der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein freies Grundstück %dx%d oder mehrere nebeneinander" % [_bau_g(t), _bau_g(t)]], 11])
-		return _katalog_karte(zeilen, "offen", "📍 Grundstück aussuchen · %d €" % int(_grund_preis(_bau_g(t))) if not BAU_PLOT.has(t) else "📍 Grundstück kaufen", true, _grundstueck_fuer_bau.bind(t), bild)
+		return _katalog_karte(zeilen, "offen", "📍 Grundstück aussuchen · %d €" % int(_grund_preis(_bau_g(t))) if not BAU_PLOT.has(t) and _year() >= GRUND_WAHL_AB else "📍 Grundstück kaufen", true, _grundstueck_fuer_bau.bind(t), bild)
 	else:
 		zeilen.append(["✔ Dein Grundstück „%s“ passt." % String(_plot_fuer(t)["name"]), 11])
 	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), func():
