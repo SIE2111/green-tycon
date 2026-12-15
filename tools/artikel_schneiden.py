@@ -23,7 +23,7 @@ KI = ["ki_roboter", "ki_roboter_neu", "ki_roboter_denkt", "ki_roboter_freut"]
 GROESSE = 256
 frei.MAX_BREITE = 10 ** 6   # erst hier verkleinern, sonst bekommen breite Bilder einen anderen Massstab
 # weisse Luecken (z. B. unter Tischen) ab dieser Pixelzahl entfernen, siehe gebaeude_freistellen.py
-frei.MIN_LOCH_JE_BILD.update({"windkanal_1": 400, "pruefstand_1": 150, "messgeraet_1": 150, "mikroskop_1": 400, "reinraum_1": frei.NIE})
+frei.MIN_LOCH_JE_BILD.update({"windkanal_1": 400, "pruefstand_1": 150, "messgeraet_1": 150, "reinraum_1": frei.NIE})
 
 
 def teile(pfad, spalten, reihen, ids):
