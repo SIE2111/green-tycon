@@ -2369,13 +2369,51 @@ func _zusammenlegen(k: Vector2i, g: int) -> Dictionary:
 	_layout()
 	return neu
 
+# Guenstigstes Angebot, auf dem ein g x g grosses Gebaeude Platz findet (notfalls mit Wiese daneben):
+# {"o": Grundstueck, "wiese": Felder, die beim Bauen dazukommen} oder {}
+func _bestes_angebot(g: int) -> Dictionary:
+	var zu: Dictionary = _belegte_kacheln(true)
+	var best: Dictionary = {}
+	for o in objs:
+		if o["type"] != "leer" or o["owner"] == "player" or not o["forsale"] or String(o["id"]) in BAU_PLOT.values():
+			continue
+		var feld := Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o)))
+		var wiese := 9999
+		if mini(feld.size.x, feld.size.y) >= g:
+			wiese = 0
+		elif _stadt_angebot(o):
+			for x in range(feld.position.x - g + 1, feld.end.x):
+				for y in range(feld.position.y - g + 1, feld.end.y):
+					var n := 0
+					for i in g * g:
+						var k := Vector2i(x + i % g, y + i / g)
+						if feld.has_point(k):
+							continue
+						n += 1
+						if not _startplot_frei(k, 1, 1, zu):
+							n = 9999
+							break
+					if n <= g * g - BAU_STANDARD * BAU_STANDARD:   # mehr Wiese erlaubt _zusammen_platz nicht
+						wiese = mini(wiese, n)
+		if wiese == 9999:
+			continue
+		var kosten: float = float(o["price"]) + wiese * WIESE_PREIS
+		if best.is_empty() or kosten < float(best["kosten"]):
+			best = {"o": o, "wiese": wiese, "kosten": kosten}
+	return best
+
 func _grundstueck_fuer_bau(t: String) -> void:
 	if not BAU_PLOT.has(t):
 		if _year() >= GRUND_WAHL_AB:
 			_grund_waehlen(_bau_g(t), t)
 		else:
-			_set_cat("kaufen")
-			_show_toast("Kauf ein Grundstück aus der Liste. Ist es zu klein, wird es beim Bauen vergrößert, wenn daneben Platz ist.")
+			var a: Dictionary = _bestes_angebot(_bau_g(t))
+			if a.is_empty():
+				_set_cat("kaufen")
+				_show_toast("Gerade ist kein Grundstück groß genug. Ab %d suchst du dir die Stelle selbst aus." % GRUND_WAHL_AB)
+				return
+			_ansehen(a["o"]["id"])
+			_show_toast("📍 Hier passt: %s. Kauf dieses Grundstück, dann kannst du bauen.%s" % [NEW_BUILDINGS[t][0], "" if int(a["wiese"]) == 0 else " Die Fläche daneben kommt beim Bauen dazu (%s €)." % projekte.punkte(int(a["wiese"]) * WIESE_PREIS)])
 		return
 	var o: Dictionary = _find(BAU_PLOT[t])
 	if o.is_empty():
@@ -5428,6 +5466,25 @@ func _erf_karte(pid: String) -> PanelContainer:
 		_close_sel()
 		_card_invent(pid))
 
+# Gesperrtes Bauwerk: der Knopf sagt, was zuerst kommt, und ein Klick fuehrt dorthin
+func _sperre_knopf(t: String) -> String:
+	if t == "montagewerk" and _owned_of_type("lagerhalle").is_empty():
+		return "🏗️ Erst Lagerhalle bauen"
+	return "🤝 Erst Abnehmer finden" if BAU_BRAUCHT[t] in researched else "💡 Erst erfinden"
+
+func _sperre_hilfe(t: String) -> void:
+	if t == "montagewerk" and _owned_of_type("lagerhalle").is_empty():
+		_shop_zeige(_decade(int(BUILD_YEAR["lagerhalle"])), _katalog)
+		_show_toast("Such hier die Lagerhalle und bau sie zuerst.")
+		return
+	var pid: String = BAU_BRAUCHT[t]
+	if pid in researched:
+		_show_toast(_bau_sperre(t) + " Biete sie in der Alten Fabrik oder in der Werkstatt an.")
+		return
+	_set_cat("erfinden")
+	_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[pid])), _katalog)
+	_show_toast("💡 Erfinde zuerst: %s." % PRODUCTS[pid][0])
+
 func _bau_karte(t: String) -> PanelContainer:
 	var d: Array = NEW_BUILDINGS[t]
 	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/%s.png" % t)   # siehe tools/vorschau_bilder.py
@@ -5462,6 +5519,8 @@ func _bau_karte(t: String) -> PanelContainer:
 		kauf = []   # den einzigen Bauplatz im Fluss hat Max schon
 	if sperre != "":
 		zeilen.append(["🔒 " + sperre, 11])
+		zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
+		return _katalog_karte(zeilen, "offen", _sperre_knopf(t), true, _sperre_hilfe.bind(t), bild, kauf)
 	elif _plot_fuer(t).is_empty():
 		var z: Dictionary = {} if BAU_PLOT.has(t) else _zusammen_platz(_bau_g(t))
 		if not z.is_empty():
@@ -5471,10 +5530,13 @@ func _bau_karte(t: String) -> PanelContainer:
 				_close_sel()
 				_card_build(t), bild, kauf)
 		zeilen.append(["Es fehlt noch: %s." % ["der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein freies Grundstück %dx%d oder mehrere nebeneinander" % [_bau_g(t), _bau_g(t)]], 11])
-		return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), false, Callable(), bild, kauf)
+		zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
+		# Statt eines grauen Knopfes: sagen, was fehlt, und gleich dorthin fuehren
+		var gk: String = "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else ("📍 Erst Grundstück · %d €" % int(_grund_preis(_bau_g(t))) if wahl else "📍 Erst Grundstück kaufen")
+		return _katalog_karte(zeilen, "offen", gk, kauf[1], kauf[2], bild)
 	else:
 		zeilen.append([("✔ Auf dem markierten Grundstück „%s“." if String(_plot_fuer(t)["id"]) == _bau_wunsch else "✔ Dein Grundstück „%s“ passt.") % String(_plot_fuer(t)["name"]), 11])
-	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), Callable() if sperre != "" else func():
+	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), func():
 		_close_sel()
 		_card_build(t), bild, kauf)
 
