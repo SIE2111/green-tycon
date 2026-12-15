@@ -209,9 +209,10 @@ func _eigenbau(pid: String) -> float:
 	return _stueck(pid, SMALL_PER_YEAR)
 const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich gezahlt: 800 EUR)
 const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
+const MIETE_MONAT := 150.0 # davon Miete fuer die Studentenbude, sie gehoert der Stadt
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
-const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 2700.0, "algen": 3200.0, "geothermie": 3600.0, "co2speicher": 4000.0, "vertfarm": 2700.0, "supratrasse": 5400.0, "fusion": 9000.0, "entsalzung": 3600.0, "oepnv": 4000.0, "smartcity": 4500.0, "raumsolar": 11200.0, "energieinsel": 5000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 600.0, "fahrradfabrik": 1000.0, "solarhaus": 650.0, "holzsiedlung": 1000.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1300.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1500.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 1300.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 1900.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2300.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2200.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 900.0, "waldturm": 1500.0, "co2fabrik": 1500.0, "marktgarten": 2100.0, "hoehenwind": 1600.0, "klimaviertel": 2300.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0, "wuerstelbude": 300.0, "gasthaus": 600.0, "spielplatz": 0.0, "kino": 800.0, "freibad": 700.0, "sportplatz": 300.0, "restaurant": 900.0, "theater": 800.0, "stadtpark": 300.0, "bibliothek": 200.0, "vergnuegungspark": 3000.0, "eiscafe": 600.0, "tierpark": 1300.0, "museum": 900.0, "kletterhalle": 1000.0, "konzertbuehne": 1200.0, "dachrestaurant": 1600.0, "erlebnisbad": 1100.0}
+const INCOME := {"industrie": 800.0, "wohn": 300.0, "umgebaut": 500.0, "recycling": 500.0, "altglas": 300.0, "kompost": 300.0, "abgaspruef": 400.0, "entschwefelung": 400.0, "staubfilter": 400.0, "klaeranlage": 600.0, "fernwaerme": 700.0, "parkride": 800.0, "radweg": 300.0, "solarthermie": 400.0, "kleinwasser": 900.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "bhkw": 600.0, "muelltrennung": 600.0, "mhkw": 1400.0, "gruendach": 500.0, "wind": 400.0, "altlasten": 1200.0, "daemmung": 700.0, "biomasse": 900.0, "sbahn": 1500.0, "auwald": 700.0, "gaskombi": 2000.0, "solardach": 900.0, "biogas": 800.0, "pellet": 600.0, "erdwaerme": 1400.0, "offshore": 1200.0, "passivhaus": 900.0, "emissionsamt": 500.0, "biodiesel": 500.0, "solarthermiegross": 1000.0, "niedrigschule": 900.0, "solar": 1200.0, "carsharing": 400.0, "urbangarden": 400.0, "buergersolar": 800.0, "smartgrid": 1800.0, "pumpspeicher": 2500.0, "waermepumpe": 1000.0, "bikesharing": 500.0, "ledstrasse": 600.0, "klimazentrale": 700.0, "speicher": 1500.0, "biomethan": 1400.0, "fassadengruen": 700.0, "ladepark": 1200.0, "repowering": 1600.0, "wasserstoff": 3000.0, "h2tankstelle": 1200.0, "grosswp": 3500.0, "stadtwald": 2000.0, "tinyforest": 500.0, "waermespeicher": 3000.0, "agripv": 2500.0, "batterierecycling": 4500.0, "carport": 1500.0, "kreislauf": 4000.0, "h2stahl": 8000.0, "moor": 1800.0, "co2filter": 2700.0, "algen": 3200.0, "geothermie": 3600.0, "co2speicher": 4000.0, "vertfarm": 2700.0, "supratrasse": 5400.0, "fusion": 9000.0, "entsalzung": 3600.0, "oepnv": 4000.0, "smartcity": 4500.0, "raumsolar": 11200.0, "energieinsel": 5000.0, "bioladen": 450.0, "markthalle": 900.0, "reihenhaus": 720.0, "fahrradfabrik": 1000.0, "solarhaus": 480.0, "holzsiedlung": 1320.0, "naturkaufhaus": 1600.0, "sonnenhaus": 1800.0, "solarfabrik": 2000.0, "windpark": 1500.0, "gewerbepark": 2400.0, "windradfabrik": 2300.0, "solarsiedlung": 1560.0, "gruencenter": 3000.0, "reparaturhaus": 800.0, "solarturm": 2100.0, "kunststoffwerk": 1700.0, "plusenergiehaus": 720.0, "unverpackt": 950.0, "eautowerk": 3400.0, "holzhochhaus": 2160.0, "klimapark": 3300.0, "dachparkcenter": 3800.0, "batteriefabrik": 3500.0, "klimahaus": 2400.0, "riesenwindrad": 2200.0, "wpfabrik": 2700.0, "modulhaus": 2040.0, "nullmuell": 3300.0, "gruenlogistik": 3600.0, "hybridkraftwerk": 3400.0, "druckhaus": 1080.0, "waldturm": 3840.0, "co2fabrik": 1500.0, "marktgarten": 2100.0, "hoehenwind": 1600.0, "klimaviertel": 6000.0, "gaertnerei": 450.0, "biohof": 850.0, "trinkwasser": 1000.0, "obsthof": 900.0, "forschungszentrum": 1200.0, "gewaechshaus": 1700.0, "aquaponik": 2000.0, "wuerstelbude": 300.0, "gasthaus": 600.0, "spielplatz": 0.0, "kino": 800.0, "freibad": 700.0, "sportplatz": 300.0, "restaurant": 900.0, "theater": 800.0, "stadtpark": 300.0, "bibliothek": 200.0, "vergnuegungspark": 3000.0, "eiscafe": 600.0, "tierpark": 1300.0, "museum": 900.0, "kletterhalle": 1000.0, "konzertbuehne": 1200.0, "dachrestaurant": 1600.0, "erlebnisbad": 1100.0}
 const InteriorScript = preload("res://scripts/Interior.gd")
 const RautenKnopfScript = preload("res://scripts/RautenKnopf.gd")
 
@@ -740,7 +741,7 @@ func _ki_bauhinweise(dt: float) -> void:
 			continue
 		_ki_gesagt[t] = true
 		var gn: int = _bau_g(t)
-		var platz := "" if not _plot_fuer(t).is_empty() else ("Dafür brauchst du erst ein freies Grundstück%s (Karte „Kaufen“)." % ((" %dx%d" % [gn, gn]) if gn > 1 else ""))
+		var platz := "" if not _plot_fuer(t).is_empty() else ("Dafür brauchst du erst ein freies Grundstück%s (Bauen, dann „Kaufen“)." % ((" %dx%d" % [gn, gn]) if gn > 1 else ""))
 		_ki.sage("bau_jetzt", {"gebaeude": String(NEW_BUILDINGS[t][0]), "platz": platz})
 		return
 	if _build_ok("forschungshalle") and _halle().is_empty() and not _ki_gesagt.has("halle_bauen") and _year() >= 1990 and (("mechanik" in skills) or ("windrad" in researched)):
@@ -813,7 +814,7 @@ func _bau_katalog_betrieb() -> void:
 			_hand_cards.add_child(_card("🔒", String(d[0]), "gesperrt", _bau_sperre(t), false, Callable()))
 			continue
 		var ok: bool = _money_ok(_bau_preis(t)) and not _plot_fuer(t).is_empty()
-		_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(_bau_preis(t)), "Braucht eine eigene freie Fläche 4x4 (Gewerbegrund, Karte „Kaufen“).", ok, func(): _card_build(tt)))
+		_hand_cards.add_child(_card(BUILD_EMOJI[t], String(d[0]), "%d EUR" % int(_bau_preis(t)), "Braucht eine eigene freie Fläche 4x4 (Gewerbegrund: Bauen, dann „Kaufen“).", ok, func(): _card_build(tt)))
 	for a in prod.auftraege:
 		_hand_cards.add_child(_card("⏳", "%d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], _tage_text(float(a["rest"])), "%s bei: %s." % ["Kundenauftrag" if a["art"] == "auftrag" else "Für dein Lager", prod.werk_name(a["werk"])], true, Callable()))
 
@@ -1064,10 +1065,10 @@ var _current: Dictionary = {}
 var _bau_wunsch: String = ""   # Grundstueck, auf dem als Naechstes gebaut werden soll ("Hier bauen")
 var _scale: float = 1.0
 var _clock: Control
-var _toast: Label
+var _toast: PanelContainer     # Meldung oben in der Mitte
+var _toast_text: Label
+var _toast_tw: Tween
 var _skip: Button
-var _pop_box: PanelContainer
-var _pop_label: Label
 var _awards: Dictionary = {}
 var _ended: bool = false
 var population: float = START_POP
@@ -1109,7 +1110,7 @@ const CARD_H := 150.0
 const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe einen Lötkolben (Karte „Shop“, 100 €) und erfinde die Solar-Taschenlampe (50 € Material, 100 Stunden).", "target": "altstadt_l", "reward": 200.0},
-	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Karte „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
+	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
 	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 5.000 €).", "target": "plot_empty_field", "reward": 0.0},
 	{"id": "q4", "text": "Kaufe die Universität (7.000 €), dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
 	{"id": "q5", "text": "Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).", "target": "uni", "reward": 1000.0},
@@ -1133,17 +1134,16 @@ const NEU_SICHTBAR := 3         # so viele offene Karten je Gruppe zu Beginn, de
 var _sel_win: PanelContainer = null
 var _sel_title: Label = null
 var _sel_open: bool = false
-var _info_bar: HFlowContainer
+var _info_bar: HBoxContainer
 var _hand_tabs: HBoxContainer
 var _cat: String = "bauen"
 var _hand_sig: String = ""
 const CATEGORIES := [
 	["inventar", "📋 Übersicht"],
-	["bauen", "🏗️ Bauen"],
+	["bauen", "🏗️ Bauen & Kaufen"],
 	["erfinden", "💡 Erfinden"],
 	["labor", "🔬 Labor"],
 	["shop", "🛒 Shop"],
-	["kaufen", "🏭 Kaufen"],
 	["preise", "🏆 Preise"],
 ]
 
@@ -1320,6 +1320,8 @@ const TEST_BONUS := 4000.0 # nur zum Testen: Zusatzkapital beim Spielstart (auf 
 
 func setup(dashboard) -> void:
 	dash = dashboard
+	if dash.has_node("TopBar"):   # Geld, CO2 und Jahr stehen unten in der Leiste
+		dash.get_node("TopBar").visible = false
 	var loaded: bool = _load_game()
 	_groessen_anpassen()
 	if not loaded and dash != null and TEST_BONUS > 0.0:
@@ -1632,16 +1634,14 @@ func _layout() -> void:
 		rg.queue_redraw()
 	if _skip != null:
 		var bt: float = 64.0 if OS.get_name() == "Android" else 24.0
-		_skip.position = Vector2(16, 52.0)
+		_skip.position = Vector2(16, 10.0)
 	if _zoom_box != null:
-		_zoom_box.position = Vector2(16, 100.0)
+		_zoom_box.position = Vector2(16, 58.0)
 	if _plan_box != null:
-		_plan_box.position = Vector2(16, 148.0)
-	if _pop_box != null:
-		_pop_box.position = Vector2(16, 196.0)
+		_plan_box.position = Vector2(16, 106.0)
 	if _clock != null:
 		var cvp: Vector2 = get_viewport().get_visible_rect().size
-		_clock.position = Vector2(cvp.x - CLOCK_D - 10.0, 52.0)
+		_clock.position = Vector2(cvp.x - CLOCK_D - 10.0, 10.0)
 	if _tasks_panel != null:
 		_update_tasks_panel()
 	_place_max()
@@ -1652,15 +1652,30 @@ func _layout() -> void:
 
 func _build_hud() -> void:
 
-	_toast = Label.new()
+	_toast = PanelContainer.new()
 	_toast.visible = false
-	_toast.z_index = 60
-	_toast.add_theme_font_size_override("font_size", 20)
-	_toast.add_theme_color_override("font_color", Color(1, 0.95, 0.6))
-	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_toast.add_theme_constant_override("outline_size", 6)
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.z_index = 80   # auch ueber den grossen Fenstern
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tst := StyleBoxFlat.new()
+	tst.bg_color = Color(0.99, 0.96, 0.86, 0.98)
+	tst.border_color = Color(0.3, 0.55, 0.25)
+	tst.set_border_width_all(3)
+	tst.border_width_left = 10
+	tst.set_corner_radius_all(12)
+	tst.shadow_color = Color(0, 0, 0, 0.45)
+	tst.shadow_size = 8
+	tst.content_margin_left = 20
+	tst.content_margin_right = 16
+	tst.content_margin_top = 9
+	tst.content_margin_bottom = 9
+	_toast.add_theme_stylebox_override("panel", tst)
+	_toast_text = Label.new()
+	_toast_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_text.add_theme_font_size_override("font_size", 18)
+	_toast_text.add_theme_color_override("font_color", Color(0.16, 0.12, 0.05))
+	_toast_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.add_child(_toast_text)
 	_area.add_child(_toast)
 
 	_zoom_box = HBoxContainer.new()
@@ -1711,24 +1726,6 @@ func _build_hud() -> void:
 	_area.add_child(_tasks_panel)
 
 	_build_plan_ui()
-
-	_pop_box = PanelContainer.new()
-	_pop_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pst := StyleBoxFlat.new()
-	pst.bg_color = Color(0.07, 0.1, 0.08, 0.72)
-	pst.set_corner_radius_all(8)
-	pst.content_margin_left = 10
-	pst.content_margin_right = 10
-	pst.content_margin_top = 6
-	pst.content_margin_bottom = 6
-	_pop_box.add_theme_stylebox_override("panel", pst)
-	_pop_label = Label.new()
-	_pop_label.add_theme_font_size_override("font_size", 15)
-	_pop_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_pop_label.add_theme_constant_override("outline_size", 3)
-	_pop_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pop_box.add_child(_pop_label)
-	_area.add_child(_pop_box)
 
 	_skip = Button.new()
 	_skip.text = "Jahr überspringen ▶▶"
@@ -3060,10 +3057,12 @@ func _input(event: InputEvent) -> void:
 		var m := DisplayServer.window_get_mode()
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if m == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
-	if _popup != null and _popup.visible and _popup.get_global_rect().has_point(get_viewport().get_mouse_position()):
+	# Beim Antippen ist die gemerkte Mausposition noch die alte, darum die Stelle aus dem Ereignis nehmen
+	var zeiger: Vector2 = event.position if event is InputEventMouse else get_viewport().get_mouse_position()
+	if _popup != null and _popup.visible and _popup.get_global_rect().has_point(zeiger):
 		return
-	for fenster in [_katalog, _shop_panel, _sel_win]:
-		if fenster != null and fenster.visible and fenster.get_global_rect().has_point(get_viewport().get_mouse_position()):
+	for fenster in [_katalog, _shop_panel, _sel_win, projekte.fenster]:
+		if fenster != null and fenster.visible and fenster.get_global_rect().has_point(zeiger):
 			if event is InputEventMouseButton and not event.pressed:
 				_dragging = false
 			return
@@ -3093,14 +3092,27 @@ func _skip_year() -> void:
 
 func _show_toast(text: String) -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_toast.text = text
-	_toast.size = Vector2(minf(vp.x - 40.0, 700.0), 0)
-	_toast.position = Vector2((vp.x - _toast.size.x) / 2.0, 70.0)
-	_toast.modulate = Color(1, 1, 1, 1)
+	var schrift: Font = _toast_text.get_theme_font("font")
+	var breit: float = schrift.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	_toast_text.text = text
+	_toast_text.custom_minimum_size = Vector2(clampf(breit + 6.0, 160.0, minf(vp.x - 80.0, 480.0)), 0)
+	_toast_stelle()
+	_toast_stelle.call_deferred()   # die Hoehe stimmt erst nach dem Umbrechen
+	# Farbe des Randes: Warnung orange, sonst gruen
+	(_toast.get_theme_stylebox("panel") as StyleBoxFlat).border_color = Color(0.9, 0.5, 0.12) if text.begins_with("⚠") or text.begins_with("Achtung") or text.begins_with("Zu wenig") or text.contains("reicht dein Geld") or text.begins_with("Dir fehlt") else Color(0.3, 0.55, 0.25)
+	if _toast_tw != null:
+		_toast_tw.kill()
+	_toast.modulate = Color(1, 1, 1, 0)
 	_toast.visible = true
-	var tw := create_tween()
-	tw.tween_interval(6.0)
-	tw.tween_property(_toast, "modulate:a", 0.0, 1.0)
+	_toast_tw = create_tween()
+	_toast_tw.tween_property(_toast, "modulate:a", 1.0, 0.2)
+	_toast_tw.tween_interval(6.0)
+	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+	_toast_tw.tween_callback(_toast.hide)
+
+func _toast_stelle() -> void:
+	_toast.reset_size()
+	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, 12.0)
 
 # Mehr Einwohner = mehr Umsatz, aber nicht unbegrenzt: viermal so viele Leute bringen doppelt so viel
 func umsatz_faktor() -> float:
@@ -3110,13 +3122,26 @@ func umsatz_faktor() -> float:
 func stufen_faktor(stufe: int) -> float:
 	return 1.0 + 0.5 * maxi(0, stufe - 1)
 
+# Grundeinnahmen im Jahr; in seiner Studentenbude wohnt Max selbst, die bringt nichts
+func _einnahme_jahr(o: Dictionary) -> float:
+	if o["id"] == MAX_HOME:
+		return 0.0
+	var grund: float = float(INCOME.get(o["type"], 0.0))
+	if BEWOHNER_ANTEIL.has(o["id"]) and o["type"] in ["wohn", "umgebaut"]:   # Miete je Bewohner (Stand 1980, waechst mit umsatz_faktor)
+		grund = START_POP * float(BEWOHNER_ANTEIL[o["id"]]) / 100.0 * _miete_kopf(o) * 12.0
+	return grund * stufen_faktor(int(o["level"]))
+
+# Was im Monat je Bewohner uebrig bleibt, nach Reparaturen und Heizung: alte Haeuser verheizen viel
+func _miete_kopf(o: Dictionary) -> float:
+	return 0.5 if o["type"] == "wohn" else 1.0
+
 func _year_income() -> float:
 	# Mehr Einwohner = mehr Umsatz
 	var mult: float = umsatz_faktor()
 	var sum: float = 0.0   # Lohn und Lebenshaltung laufen monatlich (siehe _monatsabrechnung)
 	for o in objs:
-		if o["owner"] == "player" and INCOME.has(o["type"]) and not MaterialScript.FABRIKEN.has(o["type"]):   # Fabriken: siehe Material.gd
-			sum += float(INCOME[o["type"]]) * stufen_faktor(int(o["level"])) * mult
+		if o["owner"] == "player" and not MaterialScript.FABRIKEN.has(o["type"]):   # Fabriken: siehe Material.gd
+			sum += _einnahme_jahr(o) * mult
 	return sum
 
 # Beste erforschte Produkt fuer umgebaute (saubere) Betriebe
@@ -3554,7 +3579,7 @@ func _update_tasks_panel() -> void:
 		box.add_child(l4)
 	_tasks_panel.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 52.0 + CLOCK_D + 62.0)
+	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 62.0)
 
 func _next_year() -> void:
 	if _ended or dash == null:
@@ -3692,8 +3717,7 @@ func _place_quest() -> void:
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	if _ki != null:
-		_ki.set_meta("unten_frei", _hand_height())
-		_ki.platziere(_hand_height())
+		_ki.platziere(CLOCK_D + 20.0)   # links neben der Uhr
 	var w: float = minf(vp.x - 40.0, 780.0)
 	_quest_label.custom_minimum_size = Vector2(w, 0)
 	_quest_label.size = Vector2(w, 0)
@@ -3783,18 +3807,53 @@ func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
 	sb.content_margin_bottom = 5
 	return sb
 
-# Obere Zeile der Leiste: Werte der Stadt als kleine dunkle Felder
-func _stil_anzeige(b: Button, art: String) -> void:
-	var farben := {"geld": Color(1.0, 0.83, 0.35), "co2": Color(0.75, 0.9, 0.72), "arbeit": Color(0.65, 0.83, 1.0)}
-	var c: Color = farben.get(art, Color(0.93, 0.9, 0.82))
-	b.add_theme_font_size_override("font_size", 17 if art == "geld" else 15)
-	for n in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(n, c)
-	b.add_theme_stylebox_override("normal", _leisten_kasten(Color(0, 0, 0, 0.35), Color(1, 1, 1, 0.1), 1))
-	b.add_theme_stylebox_override("hover", _leisten_kasten(Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.25), 1))
-	b.add_theme_stylebox_override("pressed", _leisten_kasten(Color(1, 1, 1, 0.2), c, 1))
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.size_flags_stretch_ratio = {"geld": 1.8, "arbeit": 1.6}.get(art, 1.0)
+# Obere Zeile der Leiste: nur Kennzahlen, keine Knoepfe. [Schluessel, Ueberschrift, Antippen zeigt]
+const KENNZAHLEN := [
+	["geld", "Geld", "inventar"], ["monat", "im Monat", "inventar"], ["co2", "CO2", "co2"], ["jahr", "Jahr", ""],
+	["einwohner", "Einwohner", "leute"], ["arbeit", "arbeiten", "leute"], ["ohne", "ohne Arbeit", "leute"],
+	["kinder", "Kinder", "leute"], ["rentner", "Rentner, Studenten", "leute"], ["zufrieden", "zufrieden", "leute"], ["zuzug", "Zuzug, Wegzug", "leute"],
+]
+var _kennzahl: Dictionary = {}   # Schluessel -> Label mit dem Wert
+
+func _kennzahlen_bauen() -> void:
+	for k in KENNZAHLEN:
+		if not _kennzahl.is_empty():
+			var strich := ColorRect.new()
+			strich.color = Color(1, 1, 1, 0.14)
+			strich.custom_minimum_size = Vector2(1, 0)
+			strich.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_info_bar.add_child(strich)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -2)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for i in 2:
+			var l := Label.new()
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.add_theme_font_size_override("font_size", 12 if i == 0 else 17)
+			l.add_theme_color_override("font_color", Color(0.78, 0.72, 0.6) if i == 0 else Color(0.97, 0.94, 0.86))
+			v.add_child(l)
+			if i == 0:
+				l.text = k[1]
+			else:
+				_kennzahl[k[0]] = l
+		var detail: String = k[2]
+		if detail != "":
+			v.tooltip_text = "Antippen: genauer ansehen"
+			v.gui_input.connect(func(ev):
+				if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+					if detail == "inventar":   # Einnahmen und Ausgaben stehen in der Uebersicht
+						_set_cat("inventar")
+					else:
+						_open_detail(detail))
+		_info_bar.add_child(v)
+
+func _setze_kennzahl(k: String, wert: String, farbe: Color = Color(0.97, 0.94, 0.86)) -> void:
+	var l: Label = _kennzahl[k]
+	if l.text != wert:
+		l.text = wert
+	if l.get_theme_color("font_color") != farbe:
+		l.add_theme_color_override("font_color", farbe)
 
 # Untere Zeile: grosse helle Knoepfe, der offene Reiter ist gelb
 func _stil_reiter(b: Button) -> void:
@@ -3812,6 +3871,7 @@ func _stil_reiter(b: Button) -> void:
 func _build_hand() -> void:
 	_breite_scrollbalken()
 	_hand = PanelContainer.new()
+	_hand.minimum_size_changed.connect(_place_hand, CONNECT_DEFERRED)   # wird die Leiste hoeher, rueckt sie nach oben
 	_hand.z_index = 45
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.13, 0.1, 0.07, 0.96)
@@ -3825,18 +3885,10 @@ func _build_hand() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	_hand.add_child(vb)
-	_info_bar = HFlowContainer.new()
-	_info_bar.add_theme_constant_override("h_separation", 6)
-	_info_bar.add_theme_constant_override("v_separation", 4)
+	_info_bar = HBoxContainer.new()
+	_info_bar.add_theme_constant_override("separation", 6)
 	vb.add_child(_info_bar)
-	for ik in ["geld", "co2", "labor", "skills", "werk", "erf", "arbeit"]:
-		var ib := Button.new()
-		ib.focus_mode = Control.FOCUS_NONE
-		_stil_anzeige(ib, ik)
-		var ikk: String = ik
-		ib.pressed.connect(func(): _open_detail(ikk))
-		ib.set_meta("kind", ik)
-		_info_bar.add_child(ib)
+	_kennzahlen_bauen()
 	_hand_tabs = HBoxContainer.new()
 	_hand_tabs.add_theme_constant_override("separation", 5)
 	vb.add_child(_hand_tabs)
@@ -3926,10 +3978,18 @@ func _set_cat(cid: String) -> void:
 			projekte.auf()
 			_rebuild_hand(true)
 		return
+	if cid == "kaufen":   # gehoert zum Bauen-Fenster
+		_close_sel()
+		_bau_filter = "kauf"
+		_katalog_auf("bauen")
+		return
 	if cid in ["bauen", "erfinden"]:   # grosses Fenster nach Jahrzehnten
 		var war_offen: bool = _katalog_art == cid
 		_close_sel()
-		_bau_wunsch = ""
+		# Ist auf der Karte ein eigenes leeres Grundstueck markiert, wird darauf gebaut
+		_bau_wunsch = String(_current["id"]) if _popup.visible and not _current.is_empty() and _eigen_leer(_current) else ""
+		if _bau_filter == "kauf":
+			_bau_filter = "alle"
 		if not war_offen:
 			_katalog_auf(cid)
 		return
@@ -3997,50 +4057,26 @@ func _own_sales() -> float:
 			own += _eigenbau(sp) * float(PRODUCTS[sp][1])
 	return own
 
-func _update_pop_box() -> void:
-	if _pop_label == null:
-		return
-	var l: Dictionary = _leute()
-	var z: float = _zufrieden()
-	var smiley: String = "😀" if z >= 70.0 else ("🙂" if z >= 50.0 else ("😐" if z >= 35.0 else "😠"))
-	var t := "👥 Einwohner %d  (Ziel %d)\n" % [int(population), int(ZIEL_EINWOHNER)]
-	t += "👷 arbeiten %d   ⛔ arbeitslos %d\n" % [int(l["arbeit"]), int(l["ohne"])]
-	t += "🧒 Kinder %d   🧓 Rentner/Studenten %d\n" % [int(l["kinder"]), int(l["rentner"])]
-	var fz: int = int(round(_freizeit()))
-	t += "%s zufrieden %d %%%s\n" % [smiley, int(z), "  (🎡 Freizeit +%d)" % fz if fz > 0 else ""]
-	t += "Letztes Jahr: ⬆ %d Zuzug   ⬇ %d Wegzug" % [_zuzug, _wegzug]
-	_pop_label.text = t
-
 func _update_info_bar() -> void:
-	_update_pop_box()
 	if _info_bar == null or dash == null:
 		return
-	var lic: Array = _license_income()
-	var einn: int = int(_year_income() + mat.prognose() + float(lic[0]) + _own_sales() + WAGE - _leben_monat() * 12.0 + _aufsteller_miete_summe() * 12.0 - MA_GEHALT * mitarbeiter * 12.0)
-	var texts := {
-		"geld": "💶 %s €   %s im Monat" % [projekte.punkte(dash.player_capital), ("+" if einn >= 0 else "") + projekte.punkte(einn / 12.0)],
-		"co2": "🌫️ CO2 %s t" % str(int(dash.current_co2)),
-		"labor": "🔬 Labor %d" % lab_level,
-		"skills": "🎓 Skills %d" % skills.size(),
-		"werk": "🛠️ Werkzeug %d" % tools.size(),
-		"erf": "💡 Erfindungen %d" % maxi(0, researched.size() - 1),
-		"arbeit": "⏳ Keine Arbeit",
-	}
-	if not _pending.is_empty():
-		var p0: String = String(_pending[0])
-		texts["arbeit"] = "⏳ %s %d/%d h" % [PRODUCTS[p0][0], int(float(_inv_hours(p0)) - float(_inv_left.get(p0, float(_inv_hours(p0))))), _inv_hours(p0)]
-	elif _site_count() > 0:
-		texts["arbeit"] = "🚧 %d Baustelle" % _site_count()
-	elif not _learning.is_empty():
-		texts["arbeit"] = "📚 Lernt %d Fach" % _learning.size()
-	var changed := false
-	for b in _info_bar.get_children():
-		var t: String = String(texts[String(b.get_meta("kind"))])
-		if b.text != t:
-			b.text = t
-			changed = true
-	if changed:
-		_place_hand()
+	var einn: float = projekte.summe(projekte.einnahmen()) - projekte.summe(projekte.ausgaben())
+	var gut := Color(0.62, 0.9, 0.5)
+	var schlecht := Color(1.0, 0.6, 0.45)
+	var gold := Color(1.0, 0.83, 0.35)
+	_setze_kennzahl("geld", "💶 %s €" % projekte.punkte(dash.player_capital), gold)
+	_setze_kennzahl("monat", "%s%s €" % ["+" if einn >= 0.0 else "", projekte.punkte(einn)], gut if einn >= 0.0 else schlecht)
+	_setze_kennzahl("co2", "%d t" % int(dash.current_co2), gut if dash.current_co2 <= _plan_target() else schlecht)
+	_setze_kennzahl("jahr", str(_year()), gold)
+	var l: Dictionary = _leute()
+	_setze_kennzahl("einwohner", projekte.punkte(population))
+	_setze_kennzahl("arbeit", projekte.punkte(float(l["arbeit"])))
+	_setze_kennzahl("ohne", projekte.punkte(float(l["ohne"])))
+	_setze_kennzahl("kinder", projekte.punkte(float(l["kinder"])))
+	_setze_kennzahl("rentner", projekte.punkte(float(l["rentner"])))
+	var z: float = _zufrieden()
+	_setze_kennzahl("zufrieden", "%s %d %%" % ["😀" if z >= 70.0 else ("🙂" if z >= 50.0 else ("😐" if z >= 35.0 else "😠")), int(z)], gut if z >= 50.0 else schlecht)
+	_setze_kennzahl("zuzug", "+%d / -%d" % [_zuzug, _wegzug])
 	if _sel_open and _cat.begins_with("d_"):
 		_rebuild_hand()
 
@@ -4052,46 +4088,13 @@ func _open_detail(kind: String) -> void:
 	_cat = cid
 	_sel_open = true
 	_sel_win.visible = true
-	var titles := {"geld": "💶 Geld und Einnahmen", "co2": "🌫️ CO2 der Stadt", "labor": "🔬 Labor", "skills": "🎓 Skills", "werk": "🛠️ Werkzeug", "erf": "💡 Erfindungen", "arbeit": "⏳ Was gerade läuft"}
+	var titles := {"co2": "🌫️ CO2 der Stadt", "leute": "👥 Die Menschen in Smogville"}
 	_sel_title.text = String(titles[kind])
 	_rebuild_hand(true)
 	_place_sel()
 
 func _detail_cards(kind: String) -> void:
 	match kind:
-		"geld":
-			var lic0: Array = _license_income()
-			var own: float = _own_sales()
-			var yi: float = _year_income() + mat.prognose()
-			_hand_cards.add_child(_card("💶", "Kapital", "%d €" % int(dash.player_capital), "Einnahmen im Jahr: ca. %d EUR (ohne Lohn)" % int(yi + float(lic0[0]) + own), true, Callable()))
-			_hand_cards.add_child(_card("🧑‍🔧", "Max' Nebenjob", "+%d EUR/Monat" % int(WAGE / 12.0), "Werkstatt, wird jeden Monat gezahlt.", true, Callable()))
-			_hand_cards.add_child(_card("🏠", "Leben", "-%d EUR/Monat" % int(_leben_monat()), "Miete, Essen und Kleinkram. Das muss Max jeden Monat bezahlen.", true, Callable()))
-			var wohn_text := ""
-			for wid in BEWOHNER_ANTEIL.keys():
-				wohn_text += "%s: %d\n" % [String(_find(String(wid))["name"]), _bewohner(String(wid))]
-			var haeuser: int = maxi(1, _welt.anzahl_siedlungshaeuser())
-			var siedl: int = int(round(population * SIEDLUNG_ANTEIL / 100.0))
-			wohn_text += "%d Einfamilienhäuser am Rand: %d (je ca. %d)" % [haeuser, siedl, int(round(float(siedl) / float(haeuser)))]
-			_hand_cards.add_child(_card("👥", "Einwohner", "%d" % int(population), wohn_text, true, Callable()))
-			var jobs: int = _arbeit_summe()
-			_hand_cards.add_child(_card("🧰", "Aufsteller", "%d EUR/Monat" % int(_aufsteller_miete_summe()), "Von dir aufgestellte Erfindungen (Komposter-Boxen & Co.) bringen jeden Monat Miete.", true, Callable()))
-			_hand_cards.add_child(_card("🌳", "Natur", "%s t/Jahr" % str(snappedf(_natur_co2(), 0.1)), "Jeder Baum, Wald, See und Teich bindet CO2. Pflanze mehr Bäume im Planungsmodus!", true, Callable()))
-			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Hängt von sauberer Luft, genug Arbeit und schöner Freizeit ab (🎡 gerade +%d, höchstens +%d). Zufriedene ziehen zu, Unzufriedene ziehen weg. Ziel: %d Einwohner." % [int(round(_freizeit())), int(FREUDE_MAX), int(ZIEL_EINWOHNER)], true, Callable()))
-			var kann: int = int(round(population * ERWERB_ANTEIL))
-			var ohne: int = maxi(0, kann - jobs)
-			_hand_cards.add_child(_card("👷", "Arbeit", "%d Stellen" % jobs, "%d Einwohner können arbeiten. Ohne Arbeit: %d. Neue Anlagen schaffen neue Stellen." % [kann, ohne], true, Callable()))
-			var mult: float = umsatz_faktor()
-			for o in objs:
-				if o["owner"] == "player" and INCOME.has(o["type"]):
-					var v: float = float(INCOME[o["type"]]) * stufen_faktor(int(o["level"])) * mult
-					_hand_cards.add_child(_card("🏠", String(o["name"]), "%d EUR/Jahr" % int(v), "%s, Stufe %d" % [String(TYPE_NAMES.get(o["type"], o["type"])), int(o["level"])], true, Callable()))
-			for lp in licenses.keys():
-				_hand_cards.add_child(_card("🏭", "Lizenz: " + String(PRODUCTS[lp][0]), "%d EUR/Jahr" % int(_license_revenue(lp) * float(licenses[lp])), "Fabrik zahlt %d %% vom Umsatz." % int(float(licenses[lp]) * 100.0), true, Callable()))
-			for sp in SMALL_ORDER:
-				if sp in researched and not sold.has(sp):
-					_hand_cards.add_child(_card("🔧", "Eigenbau: " + String(PRODUCTS[sp][0]), "%d EUR/Jahr" % int(_eigenbau(sp) * float(PRODUCTS[sp][1])), "%d Stück à %d EUR, abends in der Werkstatt." % [int(_eigenbau(sp)), int(PRODUCTS[sp][1])], true, Callable()))
-			for sk in sold.keys():
-				_hand_cards.add_child(_card("🤝", "Rechte verkauft: " + String(PRODUCTS[sk][0]), "%d EUR" % int(sold[sk]), "Einmalig an die Alte Fabrik.", true, Callable()))
 		"co2":
 			_hand_cards.add_child(_card("🌫️", "Aktuell", "%d t" % int(dash.current_co2), "So viel CO2 stößt Smogville aus.", true, Callable()))
 			_hand_cards.add_child(_card("🎯", "Ziel 2040", "0 t", "Greenest City of the Century.", true, Callable()))
@@ -4104,47 +4107,14 @@ func _detail_cards(kind: String) -> void:
 				var o2: Dictionary = em[i]
 				var who: String = "dir" if o2["owner"] == "player" else _owner_text(o2)
 				_hand_cards.add_child(_card("🏭", String(o2["name"]), "%d t" % int(o2["emission"]), "Gehört: " + who, true, Callable()))
-		"labor":
-			_hand_cards.add_child(_card("🔬", "Labor Stufe %d" % lab_level, "", String(LAB_NAMES[lab_level]), lab_level > 0, Callable()))
-			if lab_level < 5:
-				_hand_cards.add_child(_card("⬆️", "Nächste Stufe", "%d €" % int(LAB_COSTS[lab_level]), String(LAB_NAMES[lab_level + 1]) + ". Tippen für Erklärung.", true, _lab_ask))
-			for tid in tools:
-				_hand_cards.add_child(_card(String(TOOLS[tid][1]), String(TOOLS[tid][0]), "", "Steht im Labor.", true, Callable()))
-		"skills":
-			for sid in SKILLS.keys():
-				var sd: Array = SKILLS[sid]
-				if sid in skills:
-					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "✔ gelernt", "Das kann Max.", true, Callable()))
-				elif _learning.has(sid):
-					_hand_cards.add_child(_card("⏳", String(sd[0]), "lernt", "Noch %d Tage, %d h pro Tag." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
-			if skills.is_empty() and _learning.is_empty():
-				_hand_cards.add_child(_card("🎓", "Noch nichts gelernt", "", "Kurse gibt es in der Uni, Praktika in der Alten Fabrik.", false, Callable()))
-		"werk":
-			for tid in tools:
-				_hand_cards.add_child(_card(String(TOOLS[tid][1]), String(TOOLS[tid][0]), "✔ vorhanden", "Steht in Max' Labor.", true, Callable()))
-			if tools.is_empty():
-				_hand_cards.add_child(_card("🛒", "Kein Werkzeug", "", "Im Werkzeug-Laden kaufen (Karte „Shop“).", false, func(): _set_cat("shop")))
-		"erf":
-			for pid in researched:
-				if pid == "stahl":
-					continue
-				var stt: Array = _inv_status(pid)
-				_hand_cards.add_child(_card("💡", String(PRODUCTS[pid][0]), String(stt[0]), String(stt[1]), true, Callable()))
-			for pid in _pending:
-				_hand_cards.add_child(_card("⏳", String(PRODUCTS[pid][0]), "in Arbeit", "%d von %d Stunden." % [int(float(_inv_hours(pid)) - float(_inv_left.get(pid, 0.0))), _inv_hours(pid)], false, Callable()))
-			if researched.size() <= 1 and _pending.is_empty():
-				_hand_cards.add_child(_card("💡", "Noch nichts erfunden", "", "Richte ein Labor ein und erfinde die Solar-Taschenlampe.", false, Callable()))
-		"arbeit":
-			for pid in _pending:
-				var tot: int = _inv_hours(pid)
-				var done: int = int(float(tot) - float(_inv_left.get(pid, float(tot))))
-				_hand_cards.add_child(_card("💡", "Erfindung: " + String(PRODUCTS[pid][0]), "%d / %d h" % [done, tot], "Forschen geht mit %.1f h pro Tag." % _research_hours(), true, Callable()))
-			for sid in _learning.keys():
-				_hand_cards.add_child(_card("📚", "Studium: " + String(SKILLS[sid][0]), "%d Tage" % int(ceil(float(_learning[sid]))), "%d h pro Tag." % int(_learn_hpd.get(sid, 0.0)), true, Callable()))
-			for o in objs:
-				if o["type"] == "baustelle":
-					_hand_cards.add_child(_card("🚧", "Baustelle: " + String(NEW_BUILDINGS[o["bau_t"]][0]), _tage_text(float(o["bau_left"])), "%s. Fertig in %s." % [String(o["name"]), _tage_text(float(o["bau_left"]))], true, Callable()))
-			_hand_cards.add_child(_card("⏱️", "Tagesplan", "%.1f h frei" % _free_hours(), "Max hat %d Stunden pro Tag." % int(DAY_HOURS), true, Callable()))
+		"leute":
+			var l: Dictionary = _leute()
+			_hand_cards.add_child(_card("👥", "Einwohner", projekte.punkte(population), "Ziel: %s bis 2040. Neue Wohnhäuser bringen neue Leute." % projekte.punkte(ZIEL_EINWOHNER), true, Callable()))
+			_hand_cards.add_child(_card("👷", "Arbeit", "%d arbeiten" % int(l["arbeit"]), "%d suchen eine Stelle. Neue Betriebe bringen Arbeitsplätze." % int(l["ohne"]), true, Callable()))
+			_hand_cards.add_child(_card("🧒", "Ohne Beruf", "%d Kinder" % int(l["kinder"]), "Dazu %d Rentner und Studenten." % int(l["rentner"]), true, Callable()))
+			_neue_zeile()
+			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Saubere Luft, Arbeit und Freizeit machen die Leute froh. Freizeit bringt gerade +%d." % int(round(_freizeit())), true, Callable()))
+			_hand_cards.add_child(_card("🚚", "Letztes Jahr", "+%d / -%d" % [_zuzug, _wegzug], "So viele sind zugezogen und weggezogen.", true, Callable()))
 
 func _hand_bottom() -> float:
 	return 64.0 if OS.get_name() == "Android" else 8.0
@@ -4448,6 +4418,8 @@ func _rebuild_hand(force: bool = false) -> void:
 				_hand_cards.add_child(_card("🔬", "%s: Stufe %d" % [lt, lab_level + 1], "%d €" % int(lc), "%s. Tippen für Erklärung: wofür, was reinkommt, welches Werkzeug." % LAB_NAMES[lab_level + 1], true, _lab_ask))
 			else:
 				_hand_cards.add_child(_card("🔬", "Spitzenlabor", "✔ voll", "Mehr geht nicht!", false, Callable()))
+			for wid in tools:
+				_hand_cards.add_child(_card(String(TOOLS[wid][1]), String(TOOLS[wid][0]), "✔ vorhanden", "Steht in Max' Labor.", true, Callable()))
 			_neue_zeile()
 			var offene_skills := 0
 			for sid in SKILLS.keys():
@@ -4467,36 +4439,6 @@ func _rebuild_hand(force: bool = false) -> void:
 					if int(sd[4]) > 0:
 						how += "\noder Alte Fabrik: Praktikum gratis (%d Monate)" % (int(sd[4]) * 3)
 					_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "fehlt", how, false, Callable()))
-		"kaufen":
-			var list: Array = []
-			for o in objs:
-				if o["owner"] != "player" and o["forsale"]:
-					list.append(o)
-			list.sort_custom(func(x, y): return float(x["price"]) < float(y["price"]))
-			var emo2 := {"industrie": "🏭", "wohn": "🏠", "leer": "🌾"}
-			var leere: Array = list.filter(func(a): return a["type"] == "leer").slice(0, GRUND_SICHTBAR)
-			var haeuser: Array = list.filter(func(a): return a["type"] != "leer").slice(0, NEU_SICHTBAR)
-			var karten: Array = []
-			for i in leere.size():
-				if i > 0 and i % 4 == 0:
-					karten.append({})
-				karten.append(leere[i])
-			for o in karten + [{}] + haeuser:
-				if o.is_empty():
-					_neue_zeile()
-					continue
-				var oid: String = o["id"]
-				var ok: bool = _money_ok(float(o["price"]))
-				var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
-				_hand_cards.add_child(_card(emo2.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ("Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if o["type"] == "leer" else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, func(): _ansehen(oid)))
-			if list.is_empty():
-				_hand_cards.add_child(_card("🎉", "Alles gekauft", "", "Dir gehört die ganze Stadt!", true, Callable()))
-			_neue_zeile()
-			var frei: bool = _year() >= GRUND_WAHL_AB
-			for g in range(BAU_STANDARD, BAU_MAX + 1):
-				if g == BAU_STANDARD + 4:   # 4 Karten je Zeile
-					_neue_zeile()
-				_hand_cards.add_child(_card("📍" if frei else "🔒", "Grundstück %dx%d" % [g, g], "%d EUR · Platz aussuchen" % int(_grund_preis(g)) if frei else "ab %d" % GRUND_WAHL_AB, "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], frei and _money_ok(_grund_preis(g)), _grund_waehlen.bind(g)))
 		"preise":
 			var aw := [
 				["innovation", "🏆", "Innovationspreis", "50.000 EUR", "Baue die erste saubere Anlage."],
@@ -4508,6 +4450,23 @@ func _rebuild_hand(force: bool = false) -> void:
 			_hand_cards.add_child(_card("🌍", "Grünste Stadt", "2040", "CO2 auf 0 bis zum Jahr 2040.", true, Callable()))
 	call_deferred("_place_hand")
 	call_deferred("_place_popup")
+
+# Bauen-Fenster, Filter "Kaufen": Angebote der Stadt und von Viktor, das Guenstigste zuerst
+func _kauf_karten(leer: bool) -> void:
+	var list: Array = objs.filter(func(o): return o["owner"] != "player" and o["forsale"] and (o["type"] == "leer") == leer)
+	list.sort_custom(func(x, y): return float(x["price"]) < float(y["price"]))
+	for o in list.slice(0, GRUND_SICHTBAR if leer else NEU_SICHTBAR):
+		var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
+		_hand_cards.add_child(_card({"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ("Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
+	if list.is_empty():
+		_hand_cards.add_child(_card("🎉", "Alles verkauft", "", "Hier gibt es gerade nichts zu kaufen.", true, Callable()))
+
+func _kauf_platzwahl() -> void:
+	var frei: bool = _year() >= GRUND_WAHL_AB
+	for g in range(BAU_STANDARD, BAU_MAX + 1):
+		_hand_cards.add_child(_card("📍" if frei else "🔒", "Grundstück %dx%d" % [g, g], "%d EUR · Platz aussuchen" % int(_grund_preis(g)) if frei else "ab %d" % GRUND_WAHL_AB, "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], frei and _money_ok(_grund_preis(g)), func():
+			_close_sel()
+			_grund_waehlen(g)))
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
@@ -4567,9 +4526,9 @@ func _card_build(t: String) -> void:
 	if plot.is_empty():
 		var gn: int = _bau_g(t)
 		if BAU_PLOT.has(t):
-			_show_toast("Dafür brauchst du den Bauplatz im Fluss (Karte „Kaufen“).")
+			_show_toast("Dafür brauchst du den Bauplatz im Fluss (Bauen, dann „Kaufen“).")
 			return
-		_show_toast("Kaufe zuerst eine freie Fläche (Karte „Kaufen“)." if gn <= 1 else "Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine." % [gn, gn])
+		_show_toast("Kaufe zuerst eine freie Fläche (Bauen, dann „Kaufen“)." if gn <= 1 else "Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine." % [gn, gn])
 		return
 	_current = plot
 	_do_new(t)
@@ -4590,11 +4549,11 @@ func _toggle_shop() -> void:
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var w: float = minf(vp.x - 20.0, 960.0)
-	var h: float = minf(vp.y - 30.0, 620.0)
+	var h: float = minf(vp.y - _hand_height() - 18.0, 620.0)
 	var root := Control.new()
 	root.z_index = 70
 	root.size = Vector2(w, h)
-	root.position = Vector2((vp.x - w) / 2.0, (vp.y - h) / 2.0)
+	root.position = Vector2((vp.x - w) / 2.0, (vp.y - _hand_height() - h) / 2.0)
 	var bg := Panel.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var st := StyleBoxFlat.new()
@@ -4789,7 +4748,8 @@ func _katalog_auf(art: String) -> void:
 	var root := PanelContainer.new()
 	root.z_index = 70
 	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
-	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(4.0, (vp.y - root.size.y) / 2.0 - 16.0))
+	root.size.y = minf(root.size.y, vp.y - _hand_height() - 18.0)   # die Leiste unten bleibt frei
+	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(8.0, (vp.y - _hand_height() - root.size.y) / 2.0))
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.1, 0.2, 0.13, 0.98) if art == "erfinden" else Color(0.2, 0.15, 0.09, 0.98)
 	st.border_color = Color(0.45, 0.7, 0.35) if art == "erfinden" else Color(0.85, 0.62, 0.25)
@@ -4803,7 +4763,7 @@ func _katalog_auf(art: String) -> void:
 	var kopf := HBoxContainer.new()
 	vb.add_child(kopf)
 	var t := Label.new()
-	t.text = "💡 Erfindungen für die Umwelt" if art == "erfinden" else "🏗️ Bauen für die Umwelt"
+	t.text = "💡 Erfindungen für die Umwelt" if art == "erfinden" else "🏗️ Bauen und Kaufen" + (" · markiert: „%s“" % String(_find(_bau_wunsch)["name"]) if _bau_wunsch != "" and not _find(_bau_wunsch).is_empty() else "")
 	t.add_theme_font_size_override("font_size", 22)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
@@ -4822,16 +4782,20 @@ func _katalog_auf(art: String) -> void:
 		var db := Button.new()
 		db.text = z[1]
 		db.focus_mode = Control.FOCUS_NONE
-		db.pressed.connect(_shop_zeige.bind(z[0], root))
+		db.pressed.connect(func():
+			if _bau_filter == "kauf" and _katalog_art == "bauen":
+				_bau_filter = "alle"
+				_katalog_auf("bauen")
+			_shop_zeige(z[0], _katalog))
 		spr.add_child(db)
 	if art == "bauen":
 		var fz := HFlowContainer.new()
 		fz.add_theme_constant_override("h_separation", 6)
 		vb.add_child(fz)
 		var gruppe := ButtonGroup.new()
-		for fa in BauKatalogScript.ARTEN:
+		for fa in ["kauf"] + BauKatalogScript.ARTEN.keys():
 			var fb := Button.new()
-			fb.text = BauKatalogScript.ARTEN[fa]
+			fb.text = "📍 Kaufen" if fa == "kauf" else BauKatalogScript.ARTEN[fa]
 			fb.toggle_mode = true
 			fb.button_group = gruppe
 			fb.button_pressed = fa == _bau_filter
@@ -4871,6 +4835,11 @@ func _katalog_stand() -> int:
 	for t in (BauKatalogScript.NUTZEN if _katalog_art == "bauen" else {}):
 		if _build_ok(t):
 			l.append([_money_ok(_bau_preis(t)), _bau_sperre(t)])
+	if _katalog_art == "bauen" and _bau_filter == "kauf":
+		l.append(objs.filter(func(o): return o["owner"] != "player" and o["forsale"]).size())
+	if _katalog_art == "bauen":
+		for g in range(BAU_STANDARD, BAU_MAX + 1):
+			l.append(_money_ok(_grund_preis(g)))
 	return hash(l)
 
 func _katalog_fuellen() -> void:
@@ -4881,6 +4850,11 @@ func _katalog_fuellen() -> void:
 		c.queue_free()
 	var erf: bool = _katalog_art == "erfinden"
 	_zusammen_merk.clear()
+	if not erf and _bau_filter == "kauf":
+		_katalog_gruppe(liste, 3, "Freie Grundstücke der Stadt", [_kauf_karten.bind(true)])
+		_katalog_gruppe(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)])
+		_katalog_gruppe(liste, 5, "Grundstück mit freier Platzwahl" + ("" if _year() >= GRUND_WAHL_AB else " (ab %d)" % GRUND_WAHL_AB), [_kauf_platzwahl])
+		return
 	if not erf and _bau_filter == "alle":
 		_katalog_gruppe(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller])
 		_katalog_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild])
@@ -4928,7 +4902,7 @@ func _katalog_gruppe(liste: VBoxContainer, nr: int, text: String, fuellen: Array
 	_hand_cards = vorher
 
 # zeilen: [Text, Schriftgroesse]; farbe: "fertig", "offen" oder "zu"
-func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb: Callable, bild: Texture2D = null) -> PanelContainer:
+func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb: Callable, bild: Texture2D = null, zweit: Array = []) -> PanelContainer:
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(150, 150)
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4970,6 +4944,14 @@ func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb
 	if aktiv:
 		bt.pressed.connect(cb)
 	v.add_child(bt)
+	if not zweit.is_empty():   # zweiter Knopf: [Text, geht, Funktion]
+		var b2 := Button.new()
+		b2.focus_mode = Control.FOCUS_NONE
+		b2.text = zweit[0]
+		b2.disabled = not zweit[1]
+		b2.add_theme_font_size_override("font_size", 14)
+		b2.pressed.connect(zweit[2])
+		v.add_child(b2)
 	return pc
 
 func _erf_karte(pid: String) -> PanelContainer:
@@ -5016,6 +4998,11 @@ func _bau_karte(t: String) -> PanelContainer:
 	if not _build_ok(t):
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(BUILD_YEAR[t]), false, Callable(), bild)
 	var sperre: String = _bau_sperre(t)
+	# Zweiter Knopf auf jeder Karte: extra ein Grundstueck dafuer kaufen
+	var wahl: bool = _year() >= GRUND_WAHL_AB and not BAU_PLOT.has(t)
+	var kauf: Array = ["📍 Grundstück kaufen" + (" · %d €" % int(_grund_preis(_bau_g(t))) if wahl else ""), not wahl or _money_ok(_grund_preis(_bau_g(t))), _grundstueck_fuer_bau.bind(t)]
+	if BAU_PLOT.has(t) and not _plot_fuer(t).is_empty():
+		kauf = []   # den einzigen Bauplatz im Fluss hat Max schon
 	if sperre != "":
 		zeilen.append(["🔒 " + sperre, 11])
 	elif _plot_fuer(t).is_empty():
@@ -5025,14 +5012,14 @@ func _bau_karte(t: String) -> PanelContainer:
 			zeilen.append([("Deine Grundstücke nebeneinander werden zusammengelegt%s." if int(z["anzahl"]) > 1 else "Dein Grundstück wird vergrößert%s.") % (" (Fläche dazu: %d €)" % int(float(z["wiese"]) * WIESE_PREIS) if int(z["wiese"]) > 0 else ""), 11])
 			return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(kosten), _money_ok(kosten), func():
 				_close_sel()
-				_card_build(t), bild)
-		zeilen.append(["Baukosten %d €. Es fehlt: %s." % [int(_bau_preis(t)), "der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein freies Grundstück %dx%d oder mehrere nebeneinander" % [_bau_g(t), _bau_g(t)]], 11])
-		return _katalog_karte(zeilen, "offen", "📍 Grundstück aussuchen · %d €" % int(_grund_preis(_bau_g(t))) if not BAU_PLOT.has(t) and _year() >= GRUND_WAHL_AB else "📍 Grundstück kaufen", true, _grundstueck_fuer_bau.bind(t), bild)
+				_card_build(t), bild, kauf)
+		zeilen.append(["Es fehlt noch: %s." % ["der Bauplatz im Fluss (Wehr)" if BAU_PLOT.has(t) else "ein freies Grundstück %dx%d oder mehrere nebeneinander" % [_bau_g(t), _bau_g(t)]], 11])
+		return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), false, Callable(), bild, kauf)
 	else:
-		zeilen.append(["✔ Dein Grundstück „%s“ passt." % String(_plot_fuer(t)["name"]), 11])
+		zeilen.append([("✔ Auf dem markierten Grundstück „%s“." if String(_plot_fuer(t)["id"]) == _bau_wunsch else "✔ Dein Grundstück „%s“ passt.") % String(_plot_fuer(t)["name"]), 11])
 	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), sperre == "" and _money_ok(_bau_preis(t)), func():
 		_close_sel()
-		_card_build(t), bild)
+		_card_build(t), bild, kauf)
 
 func _shop_zeige(dek: int, panel: Control = null) -> void:
 	var fenster = panel if panel != null else _shop_panel
@@ -5440,10 +5427,12 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	var o: Dictionary = _find(oid)
 	if o.is_empty():
 		return
+	# Gebaeude, in die Max hineinkann, haben einen zarten farbigen Umriss
+	var betretbar: bool = _raum_key(o) != "" and not _plan_mode and _angebunden(oid)
+	if not _welt.setze_rand(oid, betretbar) and betretbar:
+		ring.draw_polyline(_raute(ring, o), TileWorldScript.RAND_FARBE, 2.0, true)
 	if not _angebunden(oid):
 		_weg_warnung(ring, o)
-	elif _raum_key(o) != "" and not _plan_mode:
-		_tuer_schild(ring, o, false)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
 	var max_here: bool = oid == _max_loc
 	if not selected and not max_here:
@@ -5461,17 +5450,18 @@ func _draw_ring(ring: Control, oid: String) -> void:
 		fill = Color(1, 1, 1, 0.16)
 		border = Color(1, 1, 1, 0.95)
 		width = 3.0
-	# Raute um das Grundstueck (unterer Teil des Umrisses)
+	var pts := _raute(ring, o)
+	if fill.a > 0.0:
+		ring.draw_colored_polygon(pts, fill)
+	ring.draw_polyline(pts, border, width, true)
+
+# Raute um das Grundstueck (unterer Teil des Umrisses)
+func _raute(ring: Control, o: Dictionary) -> PackedVector2Array:
 	var w: float = ring.size.x
 	var gh: float = w / 2.0 # Grundstueck ist doppelt so breit wie hoch
 	var yb: float = ring.size.y
 	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))   # Lage der untersten Ecke (0.5 = quadratisch)
-	var pts := PackedVector2Array([Vector2(0, yb - gh * f), Vector2(w * f, yb), Vector2(w, yb - gh * (1.0 - f)), Vector2(w * (1.0 - f), yb - gh), Vector2(0, yb - gh * f)])
-	if fill.a > 0.0:
-		ring.draw_colored_polygon(pts, fill)
-	ring.draw_polyline(pts, border, width, true)
-	if _raum_key(o) != "" and not _plan_mode and _angebunden(oid):
-		_tuer_schild(ring, o, true)   # liegt ueber der Markierung
+	return PackedVector2Array([Vector2(0, yb - gh * f), Vector2(w * f, yb), Vector2(w, yb - gh * (1.0 - f)), Vector2(w * (1.0 - f), yb - gh), Vector2(0, yb - gh * f)])
 
 # Gebaeude in der Kachel-Welt anzeigen: Bild je nach Typ und Stufe, Baustelle = blass
 func _place_bau_img(o: Dictionary) -> void:
@@ -5577,6 +5567,8 @@ func _close() -> void:
 	_redraw_rings()
 
 func _owner_text(o: Dictionary) -> String:
+	if o["id"] == MAX_HOME:
+		return "Stadt (Max ist Mieter)"
 	match String(o["owner"]):
 		"player": return String(PLAYERS[_cur_player]["name"])
 		"korf": return "Viktor Brachvogel"
@@ -5601,6 +5593,8 @@ func _show_popup(message: String) -> void:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
 	if BEWOHNER_ANTEIL.has(String(o["id"])):
 		txt += "\n👥 Hier wohnen etwa %d Menschen." % _bewohner(String(o["id"]))
+		if o["type"] in ["wohn", "umgebaut"]:
+			txt += "\n💶 Miete: etwa %d € im Monat bleiben übrig.%s" % [int(_einnahme_jahr(o) * umsatz_faktor() / 12.0), " Nach dem Umbau doppelt so viel, weil das Haus weniger Heizung braucht." if o["type"] == "wohn" else ""]
 	elif String(o["id"]) == "altstadt_l":
 		txt += "\n👥 Hier wohnt Max (und seine Werkbank)."
 	if message != "":
@@ -5643,7 +5637,7 @@ func _raum_key(o: Dictionary) -> String:
 static func _betretbar(t: String) -> bool:
 	return MaterialScript.FABRIKEN.has(t) or InteriorScript.has_room(t)
 
-# Warnzeichen statt Tuer: hierher fuehrt kein Weg
+# Warnzeichen: hierher fuehrt kein Weg
 func _weg_warnung(ring: Control, o: Dictionary) -> void:
 	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))
 	var h: float = clampf(ring.size.x * 0.16, 16.0, 30.0)
@@ -5654,18 +5648,6 @@ func _weg_warnung(ring: Control, o: Dictionary) -> void:
 	ring.draw_polyline(drei, Color(0.35, 0.2, 0.05), maxf(1.5, h * 0.08), true)
 	ring.draw_line(m + Vector2(0, -h * 0.2), m + Vector2(0, h * 0.12), Color(0.35, 0.2, 0.05), h * 0.11)
 	ring.draw_circle(m + Vector2(0, h * 0.28), h * 0.065, Color(0.35, 0.2, 0.05))
-
-# Kleine, unauffaellige Tuer vorne am Grundstueck: hier kann Max hineingehen
-func _tuer_schild(ring: Control, o: Dictionary, deutlich: bool) -> void:
-	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))
-	var w: float = ring.size.x
-	var h: float = clampf(w * 0.075, 9.0, 16.0)
-	var b: float = h * 0.62
-	var a: float = 0.95 if deutlich else 0.6
-	var r := Rect2(Vector2(w * f - b / 2.0, ring.size.y - h - 2.0), Vector2(b, h))
-	ring.draw_rect(r.grow(1.5), Color(0.97, 0.93, 0.8, a))
-	ring.draw_rect(r, Color(0.42, 0.27, 0.15, a))
-	ring.draw_circle(r.position + Vector2(b * 0.76, h * 0.55), maxf(0.8, h * 0.07), Color(0.97, 0.85, 0.5, a))
 
 func _build_actions(o: Dictionary) -> void:
 	_welt._rechne_zufahrten()
@@ -5712,6 +5694,9 @@ func _build_actions(o: Dictionary) -> void:
 			_info.text += "\n\nDas Grundstück ist %dx%d groß. Du kannst das Land daneben dazukaufen, dann passen größere Gebäude darauf." % [int(o["groesse"]), _tiefe(o)]
 			var gid2: String = o["id"]
 			_add_action("➕ Nebenan dazukaufen: dann %dx%d" % [gr["g"], gr["g"]], float(gr["kosten"]), func(): _nebenan_kaufen(gid2))
+		return
+	if o["id"] == MAX_HOME:   # nur gemietet: nichts umbauen oder abreissen
+		_info.text += "\n\n🏠 Max wohnt hier zur Miete. Er zahlt der Stadt %d € im Monat." % int(MIETE_MONAT)
 		return
 	if int(o["level"]) < MAX_LEVEL:
 		_add_action("Modernisieren (Stufe %d)" % (int(o["level"]) + 1), _hauspreis(o) * 0.3, _do_extend)

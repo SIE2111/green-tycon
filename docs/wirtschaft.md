@@ -5,6 +5,8 @@
 - Erfindungen: Die Fabrik zahlt 10-15 % vom Umsatz. Sie baut 100 Stück im Jahr, von Dingen über 300 € weniger (je teurer, desto weniger, siehe `_license_revenue`). Beispiele bei 10 %: Taschenlampe (40 €) 400 €, Windrad (220 €) 2.200 €, Staubfang-Filter (4.000 €) etwa 11.000 € im Jahr.
 - Eigenbau: 10 Stück im Jahr zum Verkaufspreis, über 100 € weniger (`_eigenbau`). Werkstatt (Meister Hans): 150 Stück zu 40 % (nur Handgemachtes).
 - Eigene Gebäude: Betrag aus `INCOME` je Typ (zum Beispiel Recyclinghof 500 €), mal Wurzel aus Einwohner/5.000 (`umsatz_faktor`), jede Ausbaustufe bringt die Hälfte dazu (`stufen_faktor`).
+- Wohnhäuser bringen Miete je Bewohner und Monat (nach Reparaturen und Heizung): alte Wohnblöcke 0,50 €, umgebaute und neue 1 €. Ein Arbeiter-Wohnblock mit 350 Leuten bringt also 175 € im Monat, umgebaut 350 €.
+- Max' Studentenbude gehört der Stadt: 150 € Miete im Monat, sie steckt in den 700 € Lebenshaltung.
 - Erfindungen verkaufen sich nur **10 Jahre** (Preis unter 100 €), **12 Jahre** (unter 300 €) oder **15 Jahre** (darüber). Danach gibt es kein Geld mehr, Max muss etwas Neues erfinden. Einmal-Verkäufe der Rechte sind davon nicht betroffen.
 
 Rechenergebnis von früher, noch mit 500 Stück je Lizenz (Max erfindet alle kleinen Erfindungen so früh wie möglich, 2 h pro Tag):

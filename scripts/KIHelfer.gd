@@ -3,6 +3,7 @@ extends Control
 # Ohne Server-Verbindung benutzt er die Texte unten (siehe docs/ki_gehilfe.md).
 
 const ROBOTER_BILD := "res://assets/ki_roboter.png"
+const ROBOTER_NEU := "res://assets/ki_roboter_neu.png"   # grosse Augen: er hat eine Nachricht
 const ANZEIGE_SEKUNDEN := 14.0
 const LEERLAUF_SEKUNDEN := 90.0
 const SERVER_PAUSE_MS := 6000
@@ -26,7 +27,7 @@ const TEXTE := {
 # Die sieben Auftraege: Erklaerung, Hinweis, Lob
 const AUFTRAEGE := [
 	["Ein Erfinder braucht eine Werkstatt, Max. Das Labor ist deine, der Lötkolben dein erstes Werkzeug.", "Karte „Labor“ für 400 Euro, dann „Shop“ für den Lötkolben.", "Deine erste Erfindung leuchtet. Smogville bekommt Licht ohne Kohle!"],
-	["Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.", "Spare 8.000 Euro, dann Karte „Kaufen“.", "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen."],
+	["Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.", "Spare 8.000 Euro, dann „Bauen“ und dort „Kaufen“.", "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen."],
 	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 5.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
 	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "7.000 Euro, dann auf das rote Backsteingebäude klicken.", "Die Uni gehört dir, jetzt wird groß geforscht."],
 	["Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.", "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.", "Das erste große Produkt ist fertig!"],
@@ -53,7 +54,10 @@ signal hilfe_angefragt
 
 var kontext_cb: Callable = Callable()
 var _nachricht := ""
+const KNOPF := 78.0
 var _knopf: Button
+var _schild: Button
+var _rechts_frei := 170.0
 var _blink: Tween   # liefert das Kontext-Dictionary
 var _text: Label
 var _box: PanelContainer
@@ -65,7 +69,7 @@ var _auftrag_nr := 0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	z_index = 57
+	z_index = 67   # ueber dem Tagesplan
 	_box = PanelContainer.new()
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.96, 0.92, 0.8, 0.96)
@@ -109,21 +113,81 @@ func _ready() -> void:
 	_frage.text_submitted.connect(_on_frage)
 	v.add_child(_frage)
 	_box.visible = false
+	# Runder Knopf mit dem Roboter, darunter ein kleines Schild
 	_knopf = Button.new()
-	_knopf.text = "🤖 Frag K.I."
 	_knopf.focus_mode = Control.FOCUS_NONE
-	_knopf.add_theme_font_size_override("font_size", 18)
-	_knopf.custom_minimum_size = Vector2(150, 44)
+	_knopf.size = Vector2(KNOPF, KNOPF)
+	_knopf.pivot_offset = Vector2(KNOPF, KNOPF) / 2.0
+	if ResourceLoader.exists(ROBOTER_BILD):
+		_knopf.icon = load(ROBOTER_BILD)
+		_knopf.expand_icon = true
+		_knopf.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		_knopf.text = "🤖"
+		_knopf.add_theme_font_size_override("font_size", 40)
 	_knopf.pressed.connect(_knopf_klick)
 	add_child(_knopf)
+	_schild = Button.new()
+	_schild.focus_mode = Control.FOCUS_NONE
+	_schild.add_theme_font_size_override("font_size", 15)
+	_schild.pressed.connect(_knopf_klick)
+	add_child(_schild)
+	_aussehen(false)
 	set_process(true)
 
-func platziere(unten_frei: float) -> void:
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_knopf.reset_size()
-	_knopf.position = Vector2(16.0, maxf(8.0, vp.y - unten_frei - _knopf.size.y - 8.0))
+# Rechts oben, neben der Uhr; rechts_frei = Platz fuer die Uhr
+func platziere(rechts_frei: float = -1.0) -> void:
+	if rechts_frei >= 0.0:
+		_rechts_frei = rechts_frei
+	var rechts: float = get_viewport().get_visible_rect().size.x - _rechts_frei
+	_knopf.position = Vector2(rechts - KNOPF, 16.0)
+	_schild.reset_size()
+	_schild.position = Vector2(rechts - _schild.size.x, 16.0 + KNOPF + 6.0)
 	_box.reset_size()
-	_box.position = Vector2(16.0, maxf(8.0, _knopf.position.y - _box.size.y - 6.0))
+	_box.position = Vector2(rechts - _box.size.x, _schild.position.y + _schild.size.y + 6.0)
+
+func _kasten(farbe: Color, rand: Color, radius: int) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = farbe
+	st.border_color = rand
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(radius)
+	st.set_content_margin_all(6)
+	if radius == 10:   # Schild
+		st.content_margin_left = 12
+		st.content_margin_right = 12
+	st.shadow_color = Color(0, 0, 0, 0.4)
+	st.shadow_size = 5
+	return st
+
+# neu = K.I. hat eine Nachricht: goldener Knopf, Schild und Wackeln
+func _aussehen(neu: bool) -> void:
+	var farbe := Color(1.0, 0.78, 0.25) if neu else Color(0.96, 0.92, 0.8)
+	var rand := Color(0.8, 0.3, 0.1) if neu else Color(0.45, 0.3, 0.12)
+	for n in ["normal", "hover", "pressed"]:
+		_knopf.add_theme_stylebox_override(n, _kasten(farbe.lightened(0.2) if n == "hover" else farbe, rand, int(KNOPF / 2.0)))
+		_schild.add_theme_stylebox_override(n, _kasten(farbe.lightened(0.2) if n == "hover" else farbe, rand, 10))
+	for n in ["font_color", "font_hover_color", "font_pressed_color"]:
+		_schild.add_theme_color_override(n, Color(0.2, 0.1, 0.03))
+	_schild.text = "❗ Max, ich hab was!" if neu else "Frag K.I."
+	if ResourceLoader.exists(ROBOTER_NEU):
+		_knopf.icon = load(ROBOTER_NEU if neu else ROBOTER_BILD)
+	if _blink != null:
+		_blink.kill()
+		_blink = null
+	_knopf.scale = Vector2.ONE
+	_knopf.rotation = 0.0
+	if neu:   # zweimal huepfen und wackeln, dann kurz Pause
+		_blink = create_tween().set_loops()
+		for i in 2:
+			_blink.tween_property(_knopf, "scale", Vector2(1.18, 1.18), 0.15)
+			_blink.parallel().tween_property(_knopf, "rotation", 0.16, 0.15)
+			_blink.tween_property(_knopf, "rotation", -0.16, 0.2)
+			_blink.tween_property(_knopf, "scale", Vector2.ONE, 0.15)
+			_blink.parallel().tween_property(_knopf, "rotation", 0.0, 0.15)
+		_blink.tween_interval(1.6)
+	if is_inside_tree():
+		platziere()
 
 func aktiv() -> void:
 	_leerlauf = 0.0
@@ -188,15 +252,10 @@ func _server(prompt: String, gedrosselt: bool, direkt: bool = false) -> void:
 		else:
 			zeige(reply))
 
-# Nachricht der K.I.: wird nicht aufgedraengt, der Knopf blinkt, bis Max fragt
+# Nachricht der K.I.: wird nicht aufgedraengt, der Roboter wackelt, bis Max fragt
 func zeige(t: String) -> void:
 	_nachricht = t
-	_knopf.text = "🤖 K.I. hat was! ❗"
-	if _blink != null:
-		_blink.kill()
-	_blink = create_tween().set_loops()
-	_blink.tween_property(_knopf, "modulate", Color(1.5, 1.4, 0.8), 0.5)
-	_blink.tween_property(_knopf, "modulate", Color(1, 1, 1), 0.5)
+	_aussehen(true)
 
 func _knopf_klick() -> void:
 	if _box.visible and _nachricht == "":
@@ -209,10 +268,7 @@ func _knopf_klick() -> void:
 		t = "Dein Auftrag: " + String(c.get("auftrag", {}).get("text", "")) + "\n\n" + AUFTRAEGE[nr][0] + " Tipp: " + AUFTRAEGE[nr][1]
 		hilfe_angefragt.emit()
 	_nachricht = ""
-	if _blink != null:
-		_blink.kill()
-	_knopf.modulate = Color(1, 1, 1)
-	_knopf.text = "🤖 Frag K.I."
+	_aussehen(false)
 	_blase(t)
 	_frage.visible = true
 	_frage.grab_focus()
@@ -230,5 +286,5 @@ func _blase(t: String) -> void:
 	_tw = create_tween()
 	_tw.tween_interval(ANZEIGE_SEKUNDEN + 10.0)
 	_tw.tween_callback(_blase_zu)
-	platziere(float(get_meta("unten_frei", 0.0)))
-	call_deferred("platziere", float(get_meta("unten_frei", 0.0)))
+	platziere()
+	platziere.call_deferred()

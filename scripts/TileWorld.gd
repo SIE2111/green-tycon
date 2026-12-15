@@ -895,8 +895,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if tex != null:
 		var spr := _sprite(tex, groesse)
 		knoten.add_child(spr)
-		if not eigenes_bild:
-			spr.material = _stufen_material(stufe)
+		var farbstufe: int = 0 if eigenes_bild else stufe
+		knoten.set_meta("sprite", spr)
+		knoten.set_meta("farbstufe", farbstufe)
+		if farbstufe > 0 or mit_rand.has(oid):
+			spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
 		for p in SCHORNSTEINE.get(bild_id, []):
 			schornsteine.append(Vector2((p.x - 0.5) * groesse * KACHEL_B, -(1.0 - p.y) * tex.get_height() * groesse * KACHEL_B / float(tex.get_width())))
 	elif art == "leer":
@@ -938,10 +941,22 @@ shader_type canvas_item;
 uniform float saettigung = 1.0;
 uniform float helligkeit = 1.0;
 uniform vec3 toenung = vec3(1.0);
+uniform vec4 rand = vec4(0.0); // zarter farbiger Umriss: hier kann Max hinein
 void fragment() {
 	vec4 c = COLOR; // enthaelt in Godot 4 schon die Bildfarbe
 	float grau = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	c.rgb = mix(vec3(grau), c.rgb, saettigung) * helligkeit * toenung;
+	if (rand.a > 0.0) {
+		vec2 d = fwidth(UV) * 2.2; // immer gleich duenn, egal wie weit gezoomt
+		float m = 1.0;
+		for (int i = 0; i < 8; i++) {
+			float w = float(i) * 0.7853982;
+			vec2 n = UV + vec2(cos(w), sin(w)) * d;
+			float drin = step(0.0, n.x) * step(0.0, n.y) * step(n.x, 1.0) * step(n.y, 1.0); // ausserhalb des Bildes = leer
+			m = min(m, texture(TEXTURE, n).a * drin);
+		}
+		c.rgb = mix(c.rgb, rand.rgb, rand.a * (1.0 - smoothstep(0.1, 0.5, m)));
+	}
 	COLOR = c;
 }
 """
@@ -981,9 +996,27 @@ void fragment() {
 
 var _materialien: Dictionary = {}
 
-func _stufen_material(stufe: int) -> ShaderMaterial:
-	stufe = clampi(stufe, 1, 4)
-	if not _materialien.has(stufe):
+const RAND_FARBE := Color(1.0, 0.82, 0.35, 0.8)
+var mit_rand: Dictionary = {}   # Objekt-Ids mit Umriss
+
+# Umriss an oder aus. Gibt false zurueck, wenn es kein Bild gibt (Platzhalter-Klotz).
+func setze_rand(oid: String, an: bool) -> bool:
+	if an:
+		mit_rand[oid] = true
+	else:
+		mit_rand.erase(oid)
+	var kn = _knoten.get(oid)
+	if kn == null or not kn.has_meta("sprite"):
+		return false
+	var stufe: int = kn.get_meta("farbstufe")
+	kn.get_meta("sprite").material = _stufen_material(stufe, an) if an or stufe > 0 else null
+	return true
+
+# Stufe 0 = Bildfarben unveraendert
+func _stufen_material(stufe: int, umriss: bool = false) -> ShaderMaterial:
+	stufe = clampi(stufe, 0, 4)
+	var key: int = stufe + (10 if umriss else 0)
+	if not _materialien.has(key):
 		var sh := Shader.new()
 		sh.code = STUFEN_SHADER
 		var m := ShaderMaterial.new()
@@ -991,8 +1024,10 @@ func _stufen_material(stufe: int) -> ShaderMaterial:
 		m.set_shader_parameter("saettigung", STUFEN_WERTE[stufe][0])
 		m.set_shader_parameter("helligkeit", STUFEN_WERTE[stufe][1])
 		m.set_shader_parameter("toenung", STUFEN_WERTE[stufe][2])
-		_materialien[stufe] = m
-	return _materialien[stufe]
+		if umriss:
+			m.set_shader_parameter("rand", RAND_FARBE)
+		_materialien[key] = m
+	return _materialien[key]
 
 # Zusaetze je Stufe am Rand des Grundstuecks: Baeume (ab 2), Solarmodule (ab 3), mehr Gruen (4).
 # Positionen als Anteil des Grundstuecks: x = -1 linke Spitze, +1 rechte Spitze; y = 0 untere Spitze, 1 obere

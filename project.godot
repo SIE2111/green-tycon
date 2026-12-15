@@ -31,6 +31,7 @@ HydroPowerManager="*res://scripts/managers/HydroPowerManager.gd"
 AgricultureManager="*res://scripts/managers/AgricultureManager.gd"
 TutorialManager="*res://scripts/managers/TutorialManager.gd"
 ResetManager="*res://scripts/managers/ResetManager.gd"
+Wischen="*res://scripts/Wischen.gd"
 
 [display]
 

@@ -7,7 +7,7 @@ const GRUEN := Color(0.42, 0.78, 0.36)
 const ROT := Color(0.88, 0.38, 0.28)
 const GELB := Color(1.0, 0.78, 0.25)
 const BLAU := Color(0.42, 0.68, 0.95)
-const BREITEN := {"wert": 92.0, "gewinn": 104.0, "balken": 168.0, "arbeit": 74.0}
+const BREITEN := {"wert": 92.0, "geld": 112.0, "balken": 168.0, "arbeit": 74.0}
 
 var map
 var fenster: PanelContainer = null
@@ -27,16 +27,50 @@ static func punkte(n: float) -> String:
 		s = s.left(s.length() - 3)
 	return ("-" if round(n) < 0.0 else "") + s + t
 
-func gewinn_monat(o: Dictionary) -> float:
+# Geld im Monat: [Einnahmen, Ausgaben]. Fabriken bezahlen ihr Material, sonst kostet der Betrieb nichts.
+func geld_monat(o: Dictionary) -> Array:
+	if o["id"] == map.MAX_HOME:   # gehoert der Stadt, Max zahlt Miete
+		return [0.0, map.MIETE_MONAT]
 	var t: String = o["type"]
 	if map.mat.FABRIKEN.has(t):
 		if map.mat.steht.has(o["id"]):
-			return 0.0
+			return [0.0, 0.0]
 		var k := 0.0
 		for s in map.mat.FABRIKEN[t]:
 			k += map.mat.MENGE * maxi(1, int(o["level"])) * map.mat.preis(s)
-		return map.mat.umsatz(o) - k
-	return float(map.INCOME.get(t, 0.0)) * map.stufen_faktor(int(o["level"])) * map.umsatz_faktor() / 12.0
+		return [map.mat.umsatz(o), k]
+	return [map._einnahme_jahr(o) * map.umsatz_faktor() / 12.0, 0.0]
+
+# Alles, was im Monat hereinkommt: [Name, Euro]
+func einnahmen() -> Array:
+	var haus := 0.0
+	var werk := 0.0
+	for o in map.objs:
+		if o["owner"] == "player":
+			if map.mat.FABRIKEN.has(o["type"]):
+				werk += geld_monat(o)[0]
+			else:
+				haus += geld_monat(o)[0]
+	return _ohne_null([["🧑‍🔧 Max' Nebenjob", map.WAGE / 12.0], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
+		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
+
+# Alles, was im Monat bezahlt wird: [Name, Euro]
+func ausgaben() -> Array:
+	var material := 0.0
+	for o in map.objs:
+		if o["owner"] == "player" and o["id"] != map.MAX_HOME:
+			material += geld_monat(o)[1]
+	return _ohne_null([["🏠 Miete für die Studentenbude", map.MIETE_MONAT], ["🍞 Essen und Kleinkram", map._leben_monat() - map.MIETE_MONAT], ["📦 Material für Fabriken", material],
+		["👷 Gehalt der Mitarbeiter", map.MA_GEHALT * map.mitarbeiter], ["🏛️ Gebühren der Stadt", map.filt.gebuehr_monat()]])
+
+static func _ohne_null(l: Array) -> Array:
+	return l.filter(func(z): return z[1] > 0.0)
+
+static func summe(l: Array) -> float:
+	var n := 0.0
+	for z in l:
+		n += z[1]
+	return n
 
 # Gesparte Tonnen; negativ = das Gebaeude stoesst noch CO2 aus
 func co2_spart(o: Dictionary) -> float:
@@ -67,12 +101,15 @@ func zeilen() -> Array:
 		var lage := "✅ läuft"
 		if not map._angebunden(o["id"]):
 			lage = "⚠️ keine Straße"
+		elif o["id"] == map.MAX_HOME:
+			lage = "🏠 von der Stadt gemietet"
 		elif map.mat.steht.has(o["id"]):
 			lage = "⛔ es fehlt %s" % map.mat.name_von(map.mat.steht[o["id"]])
 		elif float(o["emission"]) > 0.0:
 			lage = "💨 noch schmutzig"
+		var g: Array = geld_monat(o)
 		l.append({"o": o, "name": map.NEW_BUILDINGS[t][0] if map.NEW_BUILDINGS.has(t) else o["name"], "lage": lage,
-			"wert": map._wert(o), "gewinn": gewinn_monat(o), "co2": co2_spart(o), "freude": freude(o), "arbeit": map._arbeitsplaetze(o)})
+			"wert": map._wert(o), "gewinn": g[0] - g[1], "co2": co2_spart(o), "freude": freude(o), "arbeit": map._arbeitsplaetze(o)})
 	l.sort_custom(func(a, b): return float(a[sorte]) > float(b[sorte]))
 	return l
 
@@ -112,8 +149,8 @@ func auf() -> void:
 	var root := PanelContainer.new()
 	root.z_index = 70
 	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
-	root.size.y = minf(root.size.y, vp.y - map._hand_height() - 54.0)   # oben bleibt die Kapital-Anzeige frei
-	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(46.0, (vp.y - map._hand_height() - root.size.y) / 2.0))
+	root.size.y = minf(root.size.y, vp.y - map._hand_height() - 18.0)   # die Leiste unten bleibt frei
+	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(8.0, (vp.y - map._hand_height() - root.size.y) / 2.0))
 	root.add_theme_stylebox_override("panel", _kasten(Color(0.13, 0.17, 0.15, 0.98), 14, Color(0.55, 0.78, 0.45), 4))
 	map._area.add_child(root)
 	fenster = root
@@ -130,7 +167,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2)]
+	var l: Array = [sorte, int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, int(summe(einnahmen())), int(summe(ausgaben()))]
 	for p in map._pending:
 		l.append([p, int(float(map._inv_left.get(p, 0.0)) / 5.0)])
 	for o in map.objs:
@@ -162,7 +199,7 @@ func _fuellen() -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.pressed.connect(map._close_sel)
 	kopf.add_child(x)
-	_summen(vb, daten, erf)
+	_summen(vb, daten)
 	var sc := ScrollContainer.new()
 	sc.name = "ProjektScroll"
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -177,26 +214,25 @@ func _fuellen() -> void:
 	_erfindungen(liste, erf)
 	sc.set_deferred("scroll_vertical", weite)
 
-# Vier Felder oben: alles zusammen
-func _summen(vb: VBoxContainer, daten: Array, erf: Array) -> void:
+# Felder oben: alles zusammen
+func _summen(vb: VBoxContainer, daten: Array) -> void:
 	var wert := 0.0
-	var gewinn := 0.0
 	var spart := 0.0
 	for z in daten:
 		wert += z["wert"]
-		gewinn += z["gewinn"]
 		spart += maxf(0.0, z["co2"])
-	for e in erf:
-		gewinn += e[1]
+	var ein: float = summe(einnahmen())
+	var aus: float = summe(ausgaben())
+	var plus: bool = ein >= aus
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 8)
 	vb.add_child(reihe)
 	var co2: float = map.dash.current_co2
 	var soll: float = map._plan_target()
 	for f in [
-		["🏷️ Wert", punkte(wert) + " €", "%d Gebäude" % daten.size(), -1.0, GELB],
-		["💶 Gewinn im Monat", "%s €" % punkte(gewinn), "Gebäude und Erfindungen", -1.0, GELB],
-		["🌍 CO2 der Stadt", "%d t" % int(co2), "Soll: %d t · du sparst %d t" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
+		["💶 Gewinn im Monat" if plus else "💶 Verlust im Monat", ("+" if plus else "") + punkte(ein - aus) + " €", "Einnahmen %s · Ausgaben %s" % [punkte(ein), punkte(aus)], -1.0, GRUEN if plus else ROT],
+		["🏷️ Wert", punkte(wert) + " €", "%d Gebäude" % daten.filter(func(z): return z["o"]["id"] != map.MAX_HOME).size(), -1.0, GELB],
+		["🌍 CO2 der Stadt", "%d t" % int(co2), "Soll %d · du sparst %d t" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
 		["😊 Zufriedenheit", "%d %%" % int(map._zufrieden()), "%s Einwohner" % punkte(map.population), map._zufrieden() / 100.0, GRUEN if map._zufrieden() >= 50.0 else ROT]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -265,7 +301,7 @@ func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 	var platz := _text("", 12)
 	platz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	k.add_child(platz)
-	for s in [["Wert", "wert"], ["Gewinn/Monat", "gewinn"], ["CO2 gespart", "balken"], ["Zufriedenheit", "balken"], ["Arbeit", "arbeit"]]:
+	for s in [["Wert", "wert"], ["Gewinn/Verlust", "geld"], ["CO2 gespart", "balken"], ["Zufriedenheit", "balken"], ["Arbeit", "arbeit"]]:
 		k.add_child(_fest(s[0], BREITEN[s[1]], 12, Color(0.78, 0.86, 0.76)))
 	for z in daten:
 		_gebaeude_zeile(liste, z, max_co2, max_freude)
@@ -292,11 +328,12 @@ func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, max_co2: float, max_fr
 	var n := _text(z["name"], 15)
 	n.clip_text = true
 	v.add_child(n)
-	var warn: bool = not String(z["lage"]).begins_with("✅")
+	var warn: bool = not String(z["lage"]).begins_with("✅") and not String(z["lage"]).begins_with("🏠")
 	v.add_child(_text("Stufe %d · %s" % [int(o["level"]), z["lage"]], 12, GELB if warn else Color(0.75, 0.82, 0.74)))
 	r.add_child(v)
-	r.add_child(_fest(punkte(z["wert"]) + " €", BREITEN["wert"], 14))
-	r.add_child(_fest(("+" if z["gewinn"] > 0.0 else "") + punkte(z["gewinn"]) + " €", BREITEN["gewinn"], 14, GRUEN if z["gewinn"] > 0.0 else Color(0.8, 0.8, 0.78)))
+	r.add_child(_fest("gemietet" if o["id"] == map.MAX_HOME else punkte(z["wert"]) + " €", BREITEN["wert"], 14))
+	var grau := Color(0.8, 0.8, 0.78)
+	r.add_child(_fest(("+" if z["gewinn"] >= 0.5 else "") + punkte(z["gewinn"]) + " €", BREITEN["geld"], 14, GRUEN if z["gewinn"] >= 0.5 else (ROT if z["gewinn"] <= -0.5 else grau)))
 	var c: float = z["co2"]
 	r.add_child(_balken_text(absf(c) / max_co2, GRUEN if c >= 0.0 else ROT, "%d t" % int(round(c)) if c >= 0.0 else "stößt %d t aus" % int(round(-c))))
 	var f: float = z["freude"]
@@ -308,7 +345,7 @@ func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, max_co2: float, max_fr
 	pc.tooltip_text = "Klick: ansehen, modernisieren, hineingehen"
 	var oid: String = o["id"]
 	pc.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
 			map._ansehen(oid))
 
 func _erfindungen(liste: VBoxContainer, erf: Array) -> void:
