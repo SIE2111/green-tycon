@@ -24,10 +24,10 @@
 |-------|----------|---------------|
 | ki_roboter | freundlich, ruhig | Normalzustand |
 | ki_roboter_neu | aufgeregt, winkt | er hat eine Nachricht für Max |
-| ki_roboter_denkt | nachdenklich | wartet auf eine Antwort (noch nicht eingebaut) |
-| ki_roboter_freut | jubelt | Auftrag geschafft (noch nicht eingebaut) |
+| ki_roboter_denkt | nachdenklich | Max hat etwas gefragt, er überlegt |
+| ki_roboter_freut | jubelt | Auftrag geschafft oder Erfindung fertig |
 
-Die ersten zwei Bilder gibt es schon als Übergang (selbst gezeichnet). Das Gemini-Bild ersetzt sie.
+Alle vier Bilder sind seit 15.12.2026 fertig (Gemini). Rohbild: `assets/bogen_roh/ki_roboter.jpeg`, zuschneiden mit `python tools/artikel_schneiden.py ki`.
 
 ## Prompt
 Als Vorlage für die Form `assets/ki_roboter.png` hochladen.
@@ -47,4 +47,4 @@ The four moods:
 4. bottom right: cheering, eyes closed into happy curved lines, big open smile, both arms raised, leaves spread wide
 ```
 
-Wenn das Bild da ist: in den Downloads lassen und Bescheid sagen. Es wird dann zerschnitten, freigestellt und unter den Dateinamen oben nach `assets/` gelegt.
+Für ein neues Bild: als `assets/bogen_roh/ki_roboter.jpeg` ablegen und das Werkzeug oben starten.

@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-137 Bauwerke, 18 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+137 Bauwerke, 6 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (27)
@@ -20,7 +20,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | markthalle | Bauernmarkt-Halle | Einkaufen | 1983 | 3x3 | 14000 | 56 | -2 | 900 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Regionale Waren statt Verpackungsmüll. |
 | spielplatz | Spielplatz | Freizeit | 1983 | 2x2 | 5000 | 20 | -1 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | fehlt | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 | abgaspruef | Abgas-Prüfstelle | Umwelt und Verkehr | 1984 | 2x2 | 10500 | 42 | -3 | 400 | 0 | 0 | 12 | kann hinein |  |  | Katalysatoren | ja | Findet Autos, die zu viel Dreck machen. |
-| reihenhaus | Energiespar-Reihenhäuser | Wohnen | 1984 | 3x3 | 12000 | 48 | -2 | 600 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn. |
+| reihenhaus | Energiespar-Reihenhäuser | Wohnen | 1984 | 3x3 | 12000 | 48 | -2 | 720 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn. |
 | kino | Kino | Freizeit | 1984 | 2x2 | 14000 | 56 | 0 | 800 | 3 | 0 | 23 | läuft allein |  |  |  | fehlt | Ein Film für viele braucht weniger Strom als viele Fernseher. |
 | entschwefelung | Rauchgas-Entschwefelung | Umwelt und Verkehr | 1985 | 2x2 | 13500 | 54 | -6 | 400 | 0 | 0 | 30 | kann hinein |  |  | Rauchgasfilter-Module | ja | Stoppt den sauren Regen aus dem Kraftwerk. |
 | fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1985 | 4x4 | 18000 | 72 | -3 | 1000 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
@@ -29,7 +29,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | freibad | Freibad | Freizeit | 1986 | 4x4 | 20000 | 80 | 0 | 700 | 5 | 0 | 33 | läuft allein |  |  |  | fehlt | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
 | fernwaerme | Fernwärmenetz | Energie | 1987 | 2x2 | 21000 | 84 | -9 | 700 | 0 | 0 | 35 | kann hinein |  |  | Wärmetauscher | ja | Abwärme heizt ganze Straßen statt den Himmel. |
 | parkride | Park-and-Ride-Bahnhof | Umwelt und Verkehr | 1987 | 3x3 | 24000 | 96 | -5 | 800 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Autos bleiben draußen, alle fahren Bahn. |
-| solarhaus | Erste Solarhäuser | Wohnen | 1987 | 2x2 | 14000 | 56 | -2 | 650 | 0 | 40 | 3 | läuft allein |  |  |  | ja | Große Südfenster und Kollektoren fangen die Sonne ein. |
+| solarhaus | Erste Solarhäuser | Wohnen | 1987 | 2x2 | 14000 | 56 | -2 | 480 | 0 | 40 | 3 | läuft allein |  |  |  | ja | Große Südfenster und Kollektoren fangen die Sonne ein. |
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1988 | 2x2 | 7500 | 30 | -4 | 300 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
 | solarthermie | Solarthermie-Feld | Energie | 1988 | 4x4 | 12000 | 48 | -2 | 400 | 0 | 0 | 20 | kann hinein |  |  | Solarkollektoren | ja | Die Sonne macht warmes Wasser für die Stadt. |
 | sportplatz | Sportplatz | Freizeit | 1988 | 4x4 | 12000 | 48 | 0 | 300 | 4 | 0 | 5 | läuft allein |  |  |  | fehlt | Bewegung und Verein halten gesund und bringen alle zusammen. |
@@ -43,25 +43,25 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 52 | -4 | 600 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 76 | -2 | 1000 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
 | muelltrennung | Mülltrennanlage | Umwelt und Verkehr | 1991 | 3x3 | 13000 | 52 | -4 | 600 | 0 | 0 | 22 | läuft allein |  |  | Kunststoff-Recycler | ja | Sortiert, was noch zu gebrauchen ist. |
-| restaurant | Bio-Restaurant | Freizeit | 1991 | 2x2 | 16000 | 64 | -1 | 900 | 3 | 0 | 27 | läuft allein |  |  |  | fehlt | Kocht mit Gemüse vom Biohof, fast ohne Abfall. |
+| restaurant | Bio-Restaurant | Freizeit | 1991 | 2x2 | 16000 | 64 | -1 | 900 | 3 | 0 | 27 | läuft allein |  |  |  | ja | Kocht mit Gemüse vom Biohof, fast ohne Abfall. |
 | mhkw | Müllheizkraftwerk | Energie | 1992 | 4x4 | 30500 | 122 | -4 | 1400 | 0 | 0 | 51 | läuft allein |  |  |  | ja | Restmüll wird zu Wärme statt zu einer Müllhalde. |
-| holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 5x5 | 20000 | 80 | -3 | 1000 | 0 | 110 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
-| theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 96 | 0 | 800 | 5 | 0 | 40 | läuft allein |  |  |  | fehlt | Große Geschichten live auf der Bühne, für Jung und Alt. |
+| holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 5x5 | 20000 | 80 | -3 | 1320 | 0 | 110 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
+| theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 96 | 0 | 800 | 5 | 0 | 40 | läuft allein |  |  |  | ja | Große Geschichten live auf der Bühne, für Jung und Alt. |
 | gruendach | Gründach-Siedlung | Wohnen | 1993 | 4x4 | 11000 | 44 | -3 | 500 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
 | obsthof | Obsthof mit Imkerei | Versorgung | 1993 | 4x4 | 15000 | 60 | -2 | 900 | 0 | 0 | 25 | läuft allein |  |  |  | ja | Bienen bestäuben Bäume und Felder, und es gibt Honig. |
 | wind | Windrad | Energie | 1994 | 4x4 | 9000 | 36 | -5 | 400 | 0 | 0 | 15 | kann hinein |  |  | Windräder | ja | Sauberer Strom, solange der Wind weht. |
 | altlasten | Altlasten-Sanierung | Umwelt und Verkehr | 1994 | 4x4 | 26500 | 106 | -4 | 1200 | 0 | 0 | 44 | läuft allein |  |  |  | ja | Reinigt vergifteten Boden aus der Industriezeit. |
 | naturkaufhaus | Natur-Kaufhaus | Einkaufen | 1994 | 3x3 | 22000 | 88 | -2 | 1600 | 0 | 0 | 37 | läuft allein |  |  |  | ja | Kleidung und Möbel ohne Gift und mit fairem Lohn. |
-| stadtpark | Stadtpark mit Café | Freizeit | 1994 | 4x4 | 15000 | 60 | -2 | 300 | 5 | 0 | 6 | läuft allein |  |  |  | fehlt | Bäume kühlen die Stadt, und alle finden einen Platz im Schatten. |
+| stadtpark | Stadtpark mit Café | Freizeit | 1994 | 4x4 | 15000 | 60 | -2 | 300 | 5 | 0 | 6 | läuft allein |  |  |  | ja | Bäume kühlen die Stadt, und alle finden einen Platz im Schatten. |
 | daemmung | Altbau-Dämmung | Wohnen | 1995 | 2x2 | 15500 | 62 | -4 | 700 | 0 | 0 | 26 | läuft allein |  |  | Wärmedämm-Platten | ja | Alte Häuser brauchen nur noch halb so viel Wärme. |
-| sonnenhaus | Sonnen-Wohnhaus | Wohnen | 1995 | 2x2 | 24000 | 96 | -3 | 1300 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Viele Wohnungen teilen sich Sonnenwärme vom Dach. |
+| sonnenhaus | Sonnen-Wohnhaus | Wohnen | 1995 | 2x2 | 24000 | 96 | -3 | 1800 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Viele Wohnungen teilen sich Sonnenwärme vom Dach. |
 | biomasse | Biomasse-Heizwerk | Energie | 1996 | 2x2 | 19500 | 78 | -5 | 900 | 0 | 0 | 33 | kann hinein | Holz |  | Pelletpressen | ja | Heizt mit Holzresten statt mit Kohle. |
 | sbahn | S-Bahn-Ausbau | Umwelt und Verkehr | 1996 | 5x5 | 33000 | 132 | -6 | 1500 | 0 | 0 | 55 | läuft allein |  |  |  | ja | Ein Zug ersetzt Hunderte Autos. |
 | solarfabrik | Solarmodul-Fabrik | Fabriken und Gewerbe | 1996 | 5x5 | 34000 | 136 | -4 | 2000 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |
-| bibliothek | Stadtbibliothek | Freizeit | 1996 | 3x3 | 17000 | 68 | -1 | 200 | 4 | 0 | 28 | läuft allein |  |  |  | fehlt | Bücher teilen statt kaufen, das spart Papier und Geld. |
+| bibliothek | Stadtbibliothek | Freizeit | 1996 | 3x3 | 17000 | 68 | -1 | 200 | 4 | 0 | 28 | läuft allein |  |  |  | ja | Bücher teilen statt kaufen, das spart Papier und Geld. |
 | auwald | Auwald-Renaturierung | Umwelt und Verkehr | 1997 | 5x5 | 15500 | 62 | -3 | 700 | 0 | 0 | 26 | läuft allein |  |  |  | ja | Schützt vor Hochwasser und gibt Tieren ein Zuhause. |
 | windpark | Windpark | Energie | 1997 | 6x6 | 32000 | 128 | -8 | 1500 | 0 | 0 | 53 | läuft allein |  |  |  | ja | Drei Windräder ersetzen viele Waggons Kohle. |
-| vergnuegungspark | Vergnügungspark | Freizeit | 1997 | 6x6 | 60000 | 240 | 0 | 3000 | 8 | 0 | 100 | läuft allein |  |  |  | fehlt | Riesenrad und Achterbahn fahren mit Ökostrom. |
+| vergnuegungspark | Vergnügungspark | Freizeit | 1997 | 6x6 | 60000 | 240 | 0 | 3000 | 8 | 0 | 100 | läuft allein |  |  |  | ja | Riesenrad und Achterbahn fahren mit Ökostrom. |
 | gaskombi | Gas-Kombikraftwerk | Energie | 1998 | 4x4 | 44000 | 176 | -7 | 2000 | 0 | 0 | 73 | läuft allein |  |  | Brennwertkessel | ja | Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom. |
 | gewerbepark | Grüner Gewerbepark | Fabriken und Gewerbe | 1998 | 6x6 | 36000 | 144 | -3 | 2400 | 0 | 0 | 60 | läuft allein |  |  |  | ja | Viele Firmen teilen sich Wärme, Strom und Parkplätze. |
 | solardach | Solardach-Programm | Energie | 1999 | 3x3 | 19500 | 78 | -4 | 900 | 0 | 0 | 33 | läuft allein |  |  | Solarmodule | ja | Viele Dächer werden zu kleinen Kraftwerken. |
@@ -74,19 +74,19 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | biogas | Biogasanlage | Energie | 2000 | 3x3 | 16500 | 66 | -7 | 800 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Macht aus Mist und Speiseresten Energie. |
 | pellet | Pelletheizwerk | Energie | 2001 | 2x2 | 12500 | 50 | -5 | 600 | 0 | 0 | 21 | kann hinein | Holz |  |  | ja | Wärme aus Sägespänen der Region. |
 | windradfabrik | Windrad-Fabrik | Fabriken und Gewerbe | 2001 | 5x5 | 38000 | 152 | -6 | 2300 | 0 | 0 | 63 | kann hinein | Stahl und Kunststoff |  |  | ja | Hier entstehen Flügel und Türme für saubere Energie. |
-| eiscafe | Eiscafé | Freizeit | 2001 | 2x2 | 8000 | 32 | 0 | 600 | 2 | 0 | 13 | läuft allein |  |  |  | fehlt | Eis mit Obst aus der Region, in der Waffel statt im Plastikbecher. |
+| eiscafe | Eiscafé | Freizeit | 2001 | 2x2 | 8000 | 32 | 0 | 600 | 2 | 0 | 13 | läuft allein |  |  |  | ja | Eis mit Obst aus der Region, in der Waffel statt im Plastikbecher. |
 | erdwaerme | Erdwärme-Heizwerk | Energie | 2002 | 2x2 | 28500 | 114 | -6 | 1400 | 0 | 0 | 48 | läuft allein |  |  |  | ja | Holt Wärme aus der Tiefe, bei jedem Wetter. |
 | gewaechshaus | Solar-Gewächshäuser | Versorgung | 2002 | 3x3 | 30000 | 120 | -5 | 1700 | 0 | 0 | 50 | läuft allein |  |  |  | ja | Tomaten im Winter, geheizt nur mit Sonne und Abwärme. |
 | offshore | Offshore-Windpark | Energie | 2003 | 4x4 | 24500 | 98 | -10 | 1200 | 0 | 0 | 41 | läuft allein |  |  |  | ja | Auf dem Meer weht der Wind fast immer. |
-| solarsiedlung | Solarsiedlung | Wohnen | 2003 | 4x4 | 28000 | 112 | -5 | 1500 | 0 | 130 | 3 | läuft allein |  |  |  | ja | Jedes Dach macht Strom, der Rest geht ins Netz. |
-| tierpark | Tierpark | Freizeit | 2003 | 5x5 | 35000 | 140 | -2 | 1300 | 6 | 0 | 58 | läuft allein |  |  |  | fehlt | Schützt bedrohte Tiere und zeigt, warum Natur wichtig ist. |
+| solarsiedlung | Solarsiedlung | Wohnen | 2003 | 4x4 | 28000 | 112 | -5 | 1560 | 0 | 130 | 3 | läuft allein |  |  |  | ja | Jedes Dach macht Strom, der Rest geht ins Netz. |
+| tierpark | Tierpark | Freizeit | 2003 | 5x5 | 35000 | 140 | -2 | 1300 | 6 | 0 | 58 | läuft allein |  |  |  | ja | Schützt bedrohte Tiere und zeigt, warum Natur wichtig ist. |
 | gruencenter | Grünes Einkaufszentrum | Einkaufen | 2004 | 6x6 | 42000 | 168 | -4 | 3000 | 0 | 0 | 70 | läuft allein |  |  |  | ja | Alles an einem Ort, geheizt mit Erdwärme. |
 | passivhaus | Passivhaus-Siedlung | Wohnen | 2005 | 4x4 | 18500 | 74 | -7 | 900 | 0 | 0 | 31 | läuft allein |  |  |  | ja | Häuser, die fast ohne Heizung warm bleiben. |
 | emissionsamt | Emissionshandel-Büro | Umwelt und Verkehr | 2005 | 2x2 | 10000 | 40 | -3 | 500 | 0 | 0 | 17 | läuft allein |  |  |  | ja | Wer CO2 macht, muss dafür bezahlen. |
 | biodiesel | Biodiesel-Tankstelle | Energie | 2006 | 2x2 | 10000 | 40 | -3 | 500 | 0 | 0 | 17 | läuft allein |  |  |  | ja | Treibstoff aus Altöl und Pflanzen. |
 | solarthermiegross | Solarthermie-Großanlage | Energie | 2006 | 3x3 | 20500 | 82 | -5 | 1000 | 0 | 0 | 34 | läuft allein |  |  |  | ja | Sonnenwärme für ein ganzes Viertel. |
 | reparaturhaus | Reparatur- und Second-Hand-Haus | Einkaufen | 2006 | 2x2 | 11000 | 44 | -2 | 800 | 0 | 0 | 18 | läuft allein |  |  |  | ja | Reparieren statt wegwerfen. |
-| museum | Mitmach-Museum | Freizeit | 2006 | 3x3 | 28000 | 112 | 0 | 900 | 4 | 0 | 47 | läuft allein |  |  |  | fehlt | Hier darf man alles anfassen und ausprobieren. |
+| museum | Mitmach-Museum | Freizeit | 2006 | 3x3 | 28000 | 112 | 0 | 900 | 4 | 0 | 47 | läuft allein |  |  |  | ja | Hier darf man alles anfassen und ausprobieren. |
 | niedrigschule | Niedrigenergie-Schule | Umwelt und Verkehr | 2007 | 3x3 | 18500 | 74 | -4 | 900 | 0 | 0 | 31 | läuft allein |  |  |  | ja | Lernen in frischer Luft mit wenig Energie. |
 | solarturm | Solarturm-Kraftwerk | Energie | 2007 | 5x5 | 44000 | 176 | -10 | 2100 | 0 | 0 | 73 | läuft allein |  |  |  | ja | Hunderte Spiegel bündeln die Sonne und machen Dampf. |
 | solar | Solarpark | Energie | 2008 | 5x5 | 24500 | 98 | -7 | 1200 | 0 | 0 | 41 | läuft allein |  |  |  | ja | Tausende Module liefern Strom ohne Abgase. |
@@ -99,9 +99,9 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Jahr | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | buergersolar | Bürger-Solardächer | Energie | 2010 | 2x2 | 17000 | 68 | -6 | 800 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Alle machen mit und verdienen am Sonnenstrom. |
-| plusenergiehaus | Plusenergie-Häuser | Wohnen | 2011 | 2x2 | 22000 | 88 | -4 | 1300 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Machen mehr Energie, als die Familien brauchen. |
+| plusenergiehaus | Plusenergie-Häuser | Wohnen | 2011 | 2x2 | 22000 | 88 | -4 | 720 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Machen mehr Energie, als die Familien brauchen. |
 | smartgrid | Smart-Grid-Quartier | Energie | 2012 | 2x2 | 38000 | 152 | -6 | 1800 | 0 | 0 | 63 | läuft allein |  |  |  | ja | Strom fließt genau dorthin, wo er gebraucht wird. |
-| kletterhalle | Kletterhalle | Freizeit | 2012 | 3x3 | 26000 | 104 | -1 | 1000 | 4 | 0 | 43 | läuft allein |  |  |  | fehlt | Eine alte Fabrikhalle wird zum Sportplatz für jedes Wetter. |
+| kletterhalle | Kletterhalle | Freizeit | 2012 | 3x3 | 26000 | 104 | -1 | 1000 | 4 | 0 | 43 | läuft allein |  |  |  | ja | Eine alte Fabrikhalle wird zum Sportplatz für jedes Wetter. |
 | pumpspeicher | Pumpspeicher-Kraftwerk | Energie | 2013 | 4x4 | 52000 | 208 | -7 | 2500 | 0 | 0 | 87 | läuft allein |  |  |  | ja | Ein See auf dem Berg speichert Ökostrom. |
 | waermepumpe | Wärmepumpen-Siedlung | Wohnen | 2013 | 4x4 | 21000 | 84 | -7 | 1000 | 0 | 0 | 35 | läuft allein |  |  |  | ja | Ein ganzes Viertel heizt mit Luft und Erde. |
 | bikesharing | Bike-Sharing-Netz | Umwelt und Verkehr | 2014 | 2x2 | 10500 | 42 | -2 | 500 | 0 | 0 | 18 | läuft allein |  |  |  | ja | An jeder Ecke steht ein Leihrad. |
@@ -109,8 +109,8 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | unverpackt | Unverpackt-Laden | Einkaufen | 2014 | 2x2 | 13000 | 52 | -3 | 950 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Einkaufen mit eigenen Gläsern, ganz ohne Plastik. |
 | eautowerk | E-Auto-Werk | Fabriken und Gewerbe | 2014 | 5x5 | 56000 | 224 | -9 | 3400 | 0 | 0 | 93 | kann hinein | Stahl und Elektronik |  |  | ja | Baut Autos ohne Auspuff, mit Strom vom eigenen Dach. |
 | klimazentrale | Klimaschutz-Zentrale | Umwelt und Verkehr | 2015 | 2x2 | 14500 | 58 | -2 | 700 | 0 | 0 | 24 | läuft allein |  |  |  | ja | Plant und prüft den Weg zu CO2 null. |
-| holzhochhaus | Holz-Hochhaus | Wohnen | 2015 | 2x2 | 32000 | 128 | -6 | 1900 | 0 | 180 | 3 | läuft allein |  |  |  | ja | Zehn Stockwerke aus Holz statt aus Beton. |
-| konzertbuehne | Konzertbühne im Park | Freizeit | 2015 | 4x4 | 30000 | 120 | 0 | 1200 | 5 | 0 | 50 | läuft allein |  |  |  | fehlt | Musik unter freiem Himmel mit Strom aus Sonnenzellen. |
+| holzhochhaus | Holz-Hochhaus | Wohnen | 2015 | 2x2 | 32000 | 128 | -6 | 2160 | 0 | 180 | 3 | läuft allein |  |  |  | ja | Zehn Stockwerke aus Holz statt aus Beton. |
+| konzertbuehne | Konzertbühne im Park | Freizeit | 2015 | 4x4 | 30000 | 120 | 0 | 1200 | 5 | 0 | 50 | läuft allein |  |  |  | ja | Musik unter freiem Himmel mit Strom aus Sonnenzellen. |
 | speicher | Batteriespeicher | Energie | 2016 | 3x3 | 31500 | 126 | -8 | 1500 | 0 | 0 | 53 | läuft allein |  |  |  | ja | Hebt Sonnenstrom für die Nacht auf. |
 | biomethan | Biomethan-Anlage | Energie | 2016 | 2x2 | 29500 | 118 | -6 | 1400 | 0 | 0 | 49 | läuft allein |  |  |  | ja | Grünes Gas für Busse und Heizungen. |
 | klimapark | Klima-Gewerbepark | Fabriken und Gewerbe | 2016 | 5x5 | 50000 | 200 | -7 | 3300 | 0 | 0 | 83 | läuft allein |  |  |  | ja | Büros und Werkstätten, die keinen Strom einkaufen müssen. |
@@ -128,15 +128,15 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | wasserstoff | Wasserstoff-Anlage | Energie | 2020 | 3x3 | 34000 | 136 | -9 | 3000 | 0 | 0 | 57 | läuft allein |  |  |  | ja | Macht aus Ökostrom einen sauberen Brennstoff. |
 | h2tankstelle | H2-Tankstelle | Umwelt und Verkehr | 2020 | 2x2 | 13500 | 54 | -3 | 1200 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Lastwagen und Busse tanken Wasserstoff. |
 | grosswp | Großwärmepumpe-Fernwärme | Energie | 2021 | 3x3 | 39500 | 158 | -8 | 3500 | 0 | 0 | 66 | läuft allein |  |  |  | ja | Holt Wärme aus dem Fluss für die ganze Stadt. |
-| klimahaus | Mehrgenerationen-Klimahaus | Wohnen | 2021 | 4x4 | 42000 | 168 | -5 | 2300 | 0 | 200 | 3 | läuft allein |  |  |  | ja | Jung und Alt teilen sich Garten, Küche und Energie. |
+| klimahaus | Mehrgenerationen-Klimahaus | Wohnen | 2021 | 4x4 | 42000 | 168 | -5 | 2400 | 0 | 200 | 3 | läuft allein |  |  |  | ja | Jung und Alt teilen sich Garten, Küche und Energie. |
 | stadtwald | Stadtwald | Umwelt und Verkehr | 2022 | 5x5 | 22500 | 90 | -7 | 2000 | 0 | 0 | 38 | läuft allein |  |  |  | ja | Bindet CO2, kühlt und ist für alle da. |
 | riesenwindrad | Riesen-Windrad | Energie | 2022 | 3x3 | 46000 | 184 | -9 | 2200 | 0 | 0 | 77 | läuft allein |  |  |  | ja | Ein einziges Windrad für 20.000 Menschen. |
-| dachrestaurant | Dachgarten-Restaurant | Freizeit | 2022 | 2x2 | 32000 | 128 | -1 | 1600 | 4 | 0 | 53 | läuft allein |  |  |  | fehlt | Das Gemüse wächst direkt neben dem Tisch. |
+| dachrestaurant | Dachgarten-Restaurant | Freizeit | 2022 | 2x2 | 32000 | 128 | -1 | 1600 | 4 | 0 | 53 | läuft allein |  |  |  | ja | Das Gemüse wächst direkt neben dem Tisch. |
 | tinyforest | Mini-Wald-Netz | Umwelt und Verkehr | 2023 | 2x2 | 5500 | 22 | -2 | 500 | 0 | 0 | 9 | läuft allein |  |  |  | ja | Kleine dichte Wälder wachsen zehnmal so schnell. |
 | waermespeicher | Wärmespeicher-Großanlage | Energie | 2023 | 2x2 | 34000 | 136 | -6 | 3000 | 0 | 0 | 57 | läuft allein |  |  |  | ja | Hebt Sommerwärme bis in den Winter auf. |
 | wpfabrik | Wärmepumpen-Fabrik | Fabriken und Gewerbe | 2023 | 3x3 | 44000 | 176 | -7 | 2700 | 0 | 0 | 73 | kann hinein | Stahl und Elektronik |  |  | ja | Für jede Heizung von hier geht ein Ölkessel in Rente. |
 | agripv | Agri-PV-Feld | Energie | 2024 | 5x5 | 28500 | 114 | -8 | 2500 | 0 | 0 | 48 | läuft allein |  |  |  | ja | Strom und Ernte vom selben Feld. |
-| modulhaus | Holz-Modulhäuser | Wohnen | 2024 | 3x3 | 40000 | 160 | -6 | 2200 | 0 | 170 | 3 | läuft allein |  |  |  | ja | In zwei Wochen aufgebaut und später wieder zerlegbar. |
+| modulhaus | Holz-Modulhäuser | Wohnen | 2024 | 3x3 | 40000 | 160 | -6 | 2040 | 0 | 170 | 3 | läuft allein |  |  |  | ja | In zwei Wochen aufgebaut und später wieder zerlegbar. |
 | batterierecycling | Batterie-Recycling-Werk | Fabriken und Gewerbe | 2025 | 3x3 | 51000 | 204 | -7 | 4500 | 0 | 0 | 85 | läuft allein |  | Elektronik |  | ja | Holt Lithium und Kobalt aus alten Akkus zurück. |
 | nullmuell | Null-Müll-Kaufhaus | Einkaufen | 2025 | 4x4 | 48000 | 192 | -6 | 3300 | 0 | 0 | 80 | läuft allein |  |  |  | ja | Alles ist gebraucht, geliehen oder voll recycelbar. |
 | carport | Solar-Carport-Park | Energie | 2026 | 3x3 | 17000 | 68 | -3 | 1500 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Parkplätze mit Solardach laden die Autos. |
@@ -152,10 +152,10 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | co2filter | CO2-Filteranlage | Umwelt und Verkehr | 2030 | 2x2 | 18500 | 74 | -8 | 2700 | 0 | 0 | 31 | läuft allein |  |  |  | ja | Saugt CO2 direkt aus der Luft. |
 | algen | Algen-Bioreaktor-Fassade | Umwelt und Verkehr | 2030 | 2x2 | 21500 | 86 | -6 | 3200 | 0 | 0 | 36 | läuft allein |  |  |  | ja | Algen in der Fassade fressen CO2. |
-| druckhaus | Häuser aus dem 3D-Drucker | Wohnen | 2030 | 2x2 | 36000 | 144 | -3 | 900 | 0 | 90 | 3 | läuft allein |  |  |  | ja | Gedruckt aus Lehm der Region, fast ohne Abfall. |
+| druckhaus | Häuser aus dem 3D-Drucker | Wohnen | 2030 | 2x2 | 36000 | 144 | -3 | 1080 | 0 | 90 | 3 | läuft allein |  |  |  | ja | Gedruckt aus Lehm der Region, fast ohne Abfall. |
 | geothermie | Geothermie-Kraftwerk | Energie | 2031 | 3x3 | 24500 | 98 | -8 | 3600 | 0 | 0 | 41 | läuft allein |  |  |  | ja | Strom und Wärme aus der heißen Tiefe. |
-| waldturm | Vertikaler Wald | Wohnen | 2031 | 4x4 | 62000 | 248 | -6 | 1500 | 0 | 320 | 3 | läuft allein |  |  |  | ja | Ein Wohnturm mit tausend Bäumen auf den Balkonen. |
-| erlebnisbad | Solar-Erlebnisbad | Freizeit | 2031 | 5x5 | 65000 | 260 | -1 | 1100 | 7 | 0 | 108 | läuft allein |  |  |  | fehlt | Rutschen und Palmen, geheizt nur mit Sonne und Erdwärme. |
+| waldturm | Vertikaler Wald | Wohnen | 2031 | 4x4 | 62000 | 248 | -6 | 3840 | 0 | 320 | 3 | läuft allein |  |  |  | ja | Ein Wohnturm mit tausend Bäumen auf den Balkonen. |
+| erlebnisbad | Solar-Erlebnisbad | Freizeit | 2031 | 5x5 | 65000 | 260 | -1 | 1100 | 7 | 0 | 108 | läuft allein |  |  |  | ja | Rutschen und Palmen, geheizt nur mit Sonne und Erdwärme. |
 | co2speicher | CO2-Untergrundspeicher | Umwelt und Verkehr | 2032 | 2x2 | 27000 | 108 | -9 | 4000 | 0 | 0 | 45 | läuft allein |  |  |  | ja | Presst CO2 tief unter die Erde, für immer. |
 | co2fabrik | CO2-Baustoff-Fabrik | Fabriken und Gewerbe | 2032 | 3x3 | 64000 | 256 | -8 | 1500 | 0 | 0 | 107 | läuft allein |  |  |  | ja | Macht aus CO2 aus der Luft feste Ziegel. |
 | vertfarm | Vertikal-Farm-Hochhaus | Versorgung | 2033 | 3x3 | 18500 | 74 | -5 | 2700 | 0 | 0 | 31 | läuft allein |  |  |  | ja | Salat auf 20 Stockwerken spart Fläche und Wasser. |
@@ -165,7 +165,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | hoehenwind | Höhenwind-Kraftwerk | Energie | 2034 | 3x3 | 70000 | 280 | -10 | 1600 | 0 | 0 | 117 | läuft allein |  |  |  | ja | Fliegende Windräder ernten den starken Wind ganz oben. |
 | entsalzung | Solar-Meerwasser-Entsalzung | Versorgung | 2035 | 4x4 | 24500 | 98 | -4 | 3600 | 0 | 0 | 41 | läuft allein |  |  |  | ja | Trinkwasser aus dem Meer, nur mit Sonnenkraft. |
 | oepnv | Autonomes ÖPNV-Zentrum | Umwelt und Verkehr | 2036 | 3x3 | 27000 | 108 | -5 | 4000 | 0 | 0 | 45 | läuft allein |  |  |  | ja | Busse und Bahnen kommen genau, wenn man sie braucht. |
-| klimaviertel | Klimaneutrales Stadtviertel | Wohnen | 2036 | 6x6 | 85000 | 340 | -10 | 2300 | 0 | 500 | 3 | läuft allein |  |  |  | ja | Wohnen, arbeiten, einkaufen: alles zu Fuß und ohne CO2. |
+| klimaviertel | Klimaneutrales Stadtviertel | Wohnen | 2036 | 6x6 | 85000 | 340 | -10 | 6000 | 0 | 500 | 3 | läuft allein |  |  |  | ja | Wohnen, arbeiten, einkaufen: alles zu Fuß und ohne CO2. |
 | smartcity | Smart-City-Zentrale | Umwelt und Verkehr | 2037 | 3x3 | 30500 | 122 | -6 | 4500 | 0 | 0 | 51 | läuft allein |  |  |  | ja | Die Stadt spart Energie ganz von allein. |
 | raumsolar | Weltraum-Solar-Empfang | Energie | 2038 | 4x4 | 76500 | 306 | -13 | 11200 | 0 | 0 | 128 | läuft allein |  |  |  | ja | Empfängt Sonnenstrom aus dem Weltall. |
 | energieinsel | Bürger-Energie-Insel | Energie | 2039 | 4x4 | 34000 | 136 | -6 | 5000 | 0 | 0 | 57 | läuft allein |  |  |  | ja | Das Viertel versorgt sich komplett selbst. |

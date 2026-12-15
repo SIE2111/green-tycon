@@ -18,7 +18,7 @@ if not (ROOT / "assets/ki_roboter_freut.png").exists():
     t = (ROOT / "docs/ki_roboter.md").read_text(encoding="utf-8")
     offen.append(("K.I., der Roboter (4 Gesichter)", "assets/ki_roboter.png", re.search(r"```\n(.*?)```", t, re.S).group(1)))
 t = (ROOT / "docs/bilderbogen.md").read_text(encoding="utf-8")
-vorlagen = sorted((ROOT / "assets/bogen_roh").glob("bogen_*.*"))
+vorlagen = sorted((ROOT / "assets/bogen_roh").glob("bogen_[0-9]*.*"))
 vorlagen = [v for v in vorlagen if v.suffix != ".import"]
 for nr, titel, prompt in re.findall(r"^## Bogen (\d+): (.*?)\n.*?```\n(.*?)```", t, re.S | re.M):
     if not any(v.stem == f"bogen_{int(nr):02d}" or v.stem == f"bogen_{int(nr)}" for v in vorlagen):

@@ -4,6 +4,8 @@ extends Control
 
 const ROBOTER_BILD := "res://assets/ki_roboter.png"
 const ROBOTER_NEU := "res://assets/ki_roboter_neu.png"   # grosse Augen: er hat eine Nachricht
+const ROBOTER_DENKT := "res://assets/ki_roboter_denkt.png"   # wartet auf die Antwort vom Server
+const ROBOTER_FREUT := "res://assets/ki_roboter_freut.png"   # Auftrag geschafft
 const ANZEIGE_SEKUNDEN := 14.0
 const LEERLAUF_SEKUNDEN := 90.0
 const SERVER_PAUSE_MS := 6000
@@ -54,6 +56,9 @@ signal hilfe_angefragt
 
 var kontext_cb: Callable = Callable()
 var _nachricht := ""
+var _gesicht := ROBOTER_BILD   # Gesicht zur wartenden Nachricht
+var _lob := ""                 # Lob fuer den letzten Auftrag, kommt vor dem neuen Auftrag
+var _blase_bild: TextureRect = null
 const KNOPF := 78.0
 var _knopf: Button
 var _schild: Button
@@ -92,10 +97,11 @@ func _ready() -> void:
 	if ResourceLoader.exists(ROBOTER_BILD):
 		var tr := TextureRect.new()
 		tr.texture = load(ROBOTER_BILD)
-		tr.custom_minimum_size = Vector2(72, 72)
+		tr.custom_minimum_size = Vector2(96, 96)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		h.add_child(tr)
+		_blase_bild = tr
 	else:
 		var ic := Label.new()
 		ic.text = "🤖"
@@ -170,8 +176,7 @@ func _aussehen(neu: bool) -> void:
 	for n in ["font_color", "font_hover_color", "font_pressed_color"]:
 		_schild.add_theme_color_override(n, Color(0.2, 0.1, 0.03))
 	_schild.text = "❗ Max, ich hab was!" if neu else "Frag K.I."
-	if ResourceLoader.exists(ROBOTER_NEU):
-		_knopf.icon = load(ROBOTER_NEU if neu else ROBOTER_BILD)
+	_knopf.icon = _kopf(_gesicht if neu else ROBOTER_BILD)
 	if _blink != null:
 		_blink.kill()
 		_blink = null
@@ -188,6 +193,22 @@ func _aussehen(neu: bool) -> void:
 		_blink.tween_interval(1.6)
 	if is_inside_tree():
 		platziere()
+
+func _bild(pfad: String) -> Texture2D:
+	for p in [pfad, ROBOTER_BILD]:
+		if ResourceLoader.exists(p):
+			return load(p)
+	return null
+
+# Nur der Kopf mit Antenne, damit das Gesicht im runden Knopf gross genug ist
+func _kopf(pfad: String) -> Texture2D:
+	var t := _bild(pfad)
+	if t == null:
+		return null
+	var a := AtlasTexture.new()
+	a.atlas = t
+	a.region = Rect2(t.get_width() * 0.14, t.get_height() * 0.02, t.get_width() * 0.72, t.get_height() * 0.72)
+	return a
 
 func aktiv() -> void:
 	_leerlauf = 0.0
@@ -221,11 +242,18 @@ func sage(anlass: String, werte: Dictionary = {}) -> void:
 	w["lob"] = AUFTRAEGE[nr][2]
 	w["hinweis"] = AUFTRAEGE[nr][1]
 	if anlass == "auftrag_neu":
-		zeige(AUFTRAEGE[nr][0] + " " + AUFTRAEGE[nr][1])
+		var neu: String = AUFTRAEGE[nr][0] + " " + AUFTRAEGE[nr][1]
+		if _lob != "":   # Auftrag gerade geschafft: erst jubeln, dann der naechste
+			zeige(_lob + "\n\nWeiter geht es: " + neu, ROBOTER_FREUT)
+			_lob = ""
+		else:
+			zeige(neu)
 	else:
 		var offline: String = _fuelle(String(TEXTE.get(anlass, "")), w)
 		if offline != "":
-			zeige(offline)
+			zeige(offline, ROBOTER_FREUT if anlass in ["auftrag_fertig", "erfindung_fertig"] else ROBOTER_NEU)
+		if anlass == "auftrag_fertig":
+			_lob = offline
 	_server(_fuelle(String(PROMPTS.get(anlass, "")), w), anlass != "start" and anlass != "auftrag_neu")
 
 func _on_frage(t: String) -> void:
@@ -236,7 +264,7 @@ func _on_frage(t: String) -> void:
 	_frage.visible = false
 	var c := _ctx()
 	var nr: int = clampi(int(c.get("auftrag", {}).get("nr", 1)) - 1, 0, AUFTRAEGE.size() - 1)
-	_blase("Hmm, ich überlege ... Tipp bis dahin: " + AUFTRAEGE[nr][1])
+	_blase("Hmm, ich überlege ... Tipp bis dahin: " + AUFTRAEGE[nr][1], ROBOTER_DENKT)
 	_server(t, true, true)
 
 func _server(prompt: String, gedrosselt: bool, direkt: bool = false) -> void:
@@ -250,11 +278,12 @@ func _server(prompt: String, gedrosselt: bool, direkt: bool = false) -> void:
 		if direkt:
 			_blase(reply)
 		else:
-			zeige(reply))
+			zeige(reply, _gesicht if _nachricht != "" else ROBOTER_NEU))
 
 # Nachricht der K.I.: wird nicht aufgedraengt, der Roboter wackelt, bis Max fragt
-func zeige(t: String) -> void:
+func zeige(t: String, gesicht: String = ROBOTER_NEU) -> void:
 	_nachricht = t
+	_gesicht = gesicht
 	_aussehen(true)
 
 func _knopf_klick() -> void:
@@ -262,6 +291,7 @@ func _knopf_klick() -> void:
 		_blase_zu()
 		return
 	var t := _nachricht
+	var gesicht: String = _gesicht if t != "" else ROBOTER_BILD
 	if t == "":
 		var c := _ctx()
 		var nr: int = clampi(int(c.get("auftrag", {}).get("nr", 1)) - 1, 0, AUFTRAEGE.size() - 1)
@@ -269,7 +299,7 @@ func _knopf_klick() -> void:
 		hilfe_angefragt.emit()
 	_nachricht = ""
 	_aussehen(false)
-	_blase(t)
+	_blase(t, gesicht)
 	_frage.visible = true
 	_frage.grab_focus()
 
@@ -277,8 +307,10 @@ func _blase_zu() -> void:
 	_box.visible = false
 	_frage.visible = false
 
-func _blase(t: String) -> void:
+func _blase(t: String, gesicht: String = ROBOTER_BILD) -> void:
 	_text.text = t
+	if _blase_bild != null:
+		_blase_bild.texture = _bild(gesicht)
 	_box.visible = true
 	_box.modulate.a = 1.0
 	if _tw != null:
