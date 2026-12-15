@@ -2,14 +2,23 @@ extends RefCounted
 # Max' Filter: erfinden, bauen (selbst in der Lagerhalle oder fremd in der Gewerbehalle) und an die Fabriken verkaufen.
 # Brachvogel will keine Filter. Er und sein Freund, Buergermeister Lindner, machen Max das Leben schwer.
 
-# Filter -> kommt in welches Werk, Baukosten in der Halle, Bauzeit in Tagen.
-# plaetze: so viele passen hinein (sonst 1), spart: t CO2 je Stueck (sonst die Haelfte vom Werk)
+# Vier Bauarten, jede passt in jedes Werk (so ist es auch in echt: oft arbeiten mehrere hintereinander).
+# Die Kuerzel stammen aus alten Spielstaenden. wirkung: Anteil von "tonnen" des Werks, material: Baukosten in der Halle
 const FILTER := {
-	"russfilter": {"werk": "giesserei", "material": 900.0, "tage": 30.0, "wofuer": "den Gießofen"},
-	"staubfang": {"werk": "zementwerk", "material": 1200.0, "tage": 45.0, "wofuer": "den Drehofen"},
-	"ofenfilter": {"werk": "glashuette", "material": 600.0, "tage": 20.0, "wofuer": "den Glasofen"},
-	"kraftfilter": {"werk": "kraftwerk", "material": 2500.0, "tage": 40.0, "wofuer": "den nächsten Kessel", "plaetze": 4, "spart": 15.0},
+	"russfilter": {"wirkung": 0.4, "material": 600.0, "tage": 20.0},    # Zyklonfilter
+	"staubfang": {"wirkung": 0.6, "material": 900.0, "tage": 30.0},     # Gewebefilter
+	"ofenfilter": {"wirkung": 0.8, "material": 1600.0, "tage": 40.0},   # Elektrofilter
+	"kraftfilter": {"wirkung": 1.0, "material": 2500.0, "tage": 45.0},  # Nasswaescher
 }
+# plaetze: so viele Filter passen hinein, tonnen: so viel CO2 spart der beste Filter auf einem Platz
+const WERKE := {
+	"giesserei": {"plaetze": 2, "tonnen": 15.0},
+	"zementwerk": {"plaetze": 2, "tonnen": 12.0},
+	"glashuette": {"plaetze": 2, "tonnen": 4.0},
+	"kraftwerk": {"plaetze": 4, "tonnen": 25.0},
+}
+const ALT_WERK := {"russfilter": "giesserei", "staubfang": "zementwerk", "ofenfilter": "glashuette", "kraftfilter": "kraftwerk"}
+const TAUSCH := 0.5   # wird ein schwaecherer Filter ersetzt, zahlt das Werk nur die Haelfte
 const SCHIMPFEN := [
 	"Filter?! Du Grünschnabel! Mein Rauch ist der Geruch von Geld. Raus aus meinem Büro!",
 	"Schon wieder du? Spinner mit Schraubenschlüssel! Ich kaufe keinen Lumpen für meinen Schornstein!",
@@ -23,7 +32,7 @@ const LINDNER := [
 ]
 
 var map                          # BuildingMap
-var eingebaut: Dictionary = {}   # Filter -> Anzahl (alte Spielstaende: true)
+var eingebaut: Dictionary = {}   # Werk -> Liste der eingebauten Filter
 var aerger: int = 0              # wie sauer Brachvogel und Lindner sind
 var _angebot_jahr: int = 0       # Brachvogel zaehlt nur einmal im Jahr neu mit
 
@@ -34,7 +43,16 @@ func speichern() -> Dictionary:
 	return {"eingebaut": eingebaut, "aerger": aerger, "angebot_jahr": _angebot_jahr}
 
 func laden(d: Dictionary) -> void:
-	eingebaut = d.get("eingebaut", {})
+	eingebaut = {}
+	var alt: Dictionary = d.get("eingebaut", {})
+	for k in alt:
+		if alt[k] is Array:
+			eingebaut[k] = alt[k].duplicate()
+		elif ALT_WERK.has(k):   # alter Stand: Filter -> Anzahl, jeder gehoerte zu genau einem Werk
+			var l: Array = []
+			for i in mini(int(alt[k]), int(WERKE[ALT_WERK[k]]["plaetze"])):
+				l.append(k)
+			eingebaut[ALT_WERK[k]] = l
 	aerger = int(d.get("aerger", 0))
 	_angebot_jahr = int(d.get("angebot_jahr", 0))
 
@@ -56,28 +74,48 @@ func _aergern() -> void:
 	if aerger <= LINDNER.size() and map._year() < 2020:
 		map._show_toast(LINDNER[aerger - 1])
 
-func plaetze(id: String) -> int:
-	return int(FILTER[id].get("plaetze", 1))
+func drin(werk: String) -> Array:
+	return eingebaut.get(werk, [])
+
+func _wirkung(id: String) -> float:
+	return float(FILTER[id]["wirkung"])
+
+func _spart(werk: String, id: String) -> float:
+	return roundf(float(WERKE[werk]["tonnen"]) * _wirkung(id))
+
+func _frei(werk: String) -> int:
+	return int(WERKE[werk]["plaetze"]) - drin(werk).size()
+
+# So viele Filter dieser Art kann das Werk brauchen: freie Plaetze und solche mit einem schwaecheren Filter
+func platz(werk: String, id: String) -> int:
+	if float(map._find(werk)["emission"]) <= 0.0:
+		return 0
+	return _frei(werk) + drin(werk).filter(func(f): return _wirkung(f) < _wirkung(id)).size()
 
 func anzahl(id: String) -> int:
-	return int(eingebaut.get(id, 0))
+	var n := 0
+	for w in eingebaut:
+		n += eingebaut[w].count(id)
+	return n
 
-func voll(id: String) -> bool:
-	return anzahl(id) >= plaetze(id)
+# In diesen Werken steckt der Filter
+func orte(id: String) -> String:
+	return ", ".join(eingebaut.keys().filter(func(w): return id in eingebaut[w]).map(func(w): return String(map._find(w)["name"])))
 
 func stand(id: String) -> String:
-	return "Eingebaut: %d von %d." % [anzahl(id), plaetze(id)] if plaetze(id) > 1 else "In der Fabrik eingebaut."
+	return "%d-mal eingebaut: %s." % [anzahl(id), orte(id)]
 
-# So viele werden noch gebraucht (eingebaute, fertige und laufende sind abgezogen)
+# So viele werden noch gebraucht (fertige und laufende sind abgezogen)
 func offen(id: String) -> int:
-	return plaetze(id) - anzahl(id) - int(map.prod.lager.get(id, 0)) - map.prod.auftraege.filter(func(a): return a["pid"] == id).size()
+	var n := 0
+	for w in WERKE:
+		n += platz(w, id)
+	return n - int(map.prod.lager.get(id, 0)) - map.prod.auftraege.filter(func(a): return a["pid"] == id).size()
 
 func _genug(id: String) -> String:
-	if voll(id):
-		return "✔ %s: %s" % [_name(id), stand(id)]
 	if int(map.prod.lager.get(id, 0)) > 0:
-		return "✔ %s ist fertig. Biete ihn hier an: %s" % [_name(id), map._find(FILTER[id]["werk"])["name"]]
-	return "⏳ %s: ist schon in Arbeit" % _name(id)
+		return "✔ %s: genug im Lager. Biete sie den Fabriken an" % _name(id)
+	return "✔ %s: mehr brauchen die Fabriken nicht" % _name(id)
 
 func _name(id: String) -> String:
 	return String(map.PRODUCTS[id][0])
@@ -145,40 +183,58 @@ func fremd_bauen(id: String) -> String:
 # ---- In der Fabrik verkaufen ----
 func verkauf_liste(werk: String) -> Array:
 	var l: Array = []
+	var namen: String = ", ".join(drin(werk).map(_name))
+	l.append(["info", "Filter eingebaut: %d von %d%s" % [drin(werk).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
+	if float(map._find(werk)["emission"]) <= 0.0:
+		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
+		return l
 	for id in FILTER.keys():
-		if FILTER[id]["werk"] != werk:
-			continue
-		var preis: int = int(map.PRODUCTS[id][1])
-		if anzahl(id) > 0:
-			l.append(["info", "✔ %s: %s" % [_name(id), stand(id)], false])
-		if voll(id):
+		if platz(werk, id) <= 0:
 			continue
 		if not (id in map.researched):
-			l.append(["info", "🔒 Wir bräuchten einen %s. Erfinde ihn (Reiter „Erfinden“)." % _name(id), false])
+			l.append(["info", "🔒 %s: erst erfinden (Reiter „Erfinden“)" % _name(id), false])
 		elif int(map.prod.lager.get(id, 0)) <= 0:
 			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle oder Gewerbehalle)" % _name(id), false])
 		else:
-			l.append([id, "🧯 %s verkaufen und einbauen · %d EUR" % [_name(id), preis], true])
+			var alt: String = _schwaechster(werk) if _frei(werk) <= 0 else ""
+			l.append([id, "🧯 %s einbauen%s · CO2 -%d t · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", int(_gewinn_co2(werk, id, alt)), int(_preis(id, alt))], true])
 	return l
 
-func verkaufen(id: String) -> String:
-	if not FILTER.has(id) or voll(id) or int(map.prod.lager.get(id, 0)) <= 0:
+func _schwaechster(werk: String) -> String:
+	var l: Array = drin(werk).duplicate()
+	l.sort_custom(func(a, b): return _wirkung(a) < _wirkung(b))
+	return l[0]
+
+func _preis(id: String, alt: String) -> float:
+	return roundf(float(map.PRODUCTS[id][1]) * (TAUSCH if alt != "" else 1.0))
+
+func _gewinn_co2(werk: String, id: String, alt: String) -> float:
+	return minf(float(map._find(werk)["emission"]), _spart(werk, id) - (_spart(werk, alt) if alt != "" else 0.0))
+
+func verkaufen(werk: String, id: String) -> String:
+	if not FILTER.has(id) or platz(werk, id) <= 0 or int(map.prod.lager.get(id, 0)) <= 0:
 		return "Gerade nicht, Max."
 	map.prod.lager[id] = int(map.prod.lager[id]) - 1
 	if int(map.prod.lager[id]) <= 0:
 		map.prod.lager.erase(id)
-	eingebaut[id] = anzahl(id) + 1
-	var werk: Dictionary = map._find(FILTER[id]["werk"])
-	var weniger: float = minf(float(werk["emission"]), float(FILTER[id].get("spart", roundf(float(werk["emission"]) * 0.5))))
-	werk["emission"] = float(werk["emission"]) - weniger
+	var alt: String = _schwaechster(werk) if _frei(werk) <= 0 else ""
+	var weniger: float = _gewinn_co2(werk, id, alt)
+	var geld: float = _preis(id, alt)
+	var erster: bool = drin(werk).is_empty()
+	var l: Array = drin(werk)
+	l.erase(alt)
+	l.append(id)
+	eingebaut[werk] = l
+	var w: Dictionary = map._find(werk)
+	w["emission"] = float(w["emission"]) - weniger
 	map._cut_co2(weniger)
 	if map.dash != null:
-		map.dash.player_capital += float(map.PRODUCTS[id][1])
+		map.dash.player_capital += geld
 		map.dash.update_dashboard_ui()
-	if anzahl(id) == 1:   # beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
+	if erster:   # beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
 		_aergern()
 	map._rebuild_hand(true)
-	return "Abgemacht! Der %s kommt an %s. Das spart %d Tonnen CO2, und du bekommst %d Euro.%s" % [_name(id), FILTER[id]["wofuer"], int(weniger), int(map.PRODUCTS[id][1]), " Noch ohne Filter: %d Kessel." % (plaetze(id) - anzahl(id)) if not voll(id) else ""]
+	return "Abgemacht! Der %s wird eingebaut%s. Das spart %d Tonnen CO2, und du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", int(weniger), int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
 
 # ---- Brachvogel ----
 func anbieten_brachvogel() -> String:

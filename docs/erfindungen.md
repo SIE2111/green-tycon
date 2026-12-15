@@ -6,20 +6,20 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 
 | Jahr | Erfindung | Nutzen für die Umwelt |
 |---|---|---|
-| 1980 | 🧯 Rußfilter | Holt den schwarzen Ruß aus dem Rauch der Gießerei. |
-| 1980 | 🧯 Staubfang-Filter | Fängt den Zementstaub, bevor er auf die Stadt fällt. |
-| 1980 | 🧯 Ofenfilter | Hält giftige Gase aus dem Glasofen zurück. |
 | 1980 | 🔦 Solar-Taschenlampen | Licht aus der Sonne statt aus Wegwerf-Batterien. |
 | 1980 | 🚲 Fahrrad-Dynamos | Fahrradlicht ganz ohne Batterie. |
+| 1980 | 🌀 Zyklonfilter | Wirbelt den Rauch im Kreis, der grobe Staub fällt heraus. Passt in jede Fabrik. |
+| 1980 | 🧵 Gewebefilter | Riesige Stoffschläuche halten auch feinen Staub fest. Passt in jede Fabrik. |
 | 1981 | 🚰 Wasserspar-Perlatoren | Mischt Luft ins Wasser und halbiert den Verbrauch. |
 | 1982 | 🍂 Komposter-Boxen | Aus Küchenabfall wird Erde statt Müll. |
-| 1982 | 🧯 Kraftwerksfilter | Reinigt den Rauch im Kohlekraftwerk. Jeder der 4 Kessel braucht einen. |
+| 1982 | ⚡ Elektrofilter | Lädt den Staub mit Strom auf, er klebt an Metallplatten. Passt in jede Fabrik. |
 | 1983 | 📄 Recyclingpapier-Sets | Schont Bäume, Wasser und Energie. |
 | 1983 | 🌀 Mini-Windräder | Sauberer Strom für Garten und Hütte. |
 | 1983 | 🚲 Fahrrad-Anhänger | Einkaufen und Kinder fahren ohne Auto. |
 | 1983 | ♨️ Wärmetauscher | Nutzt Abwärme, die sonst verloren geht. |
 | 1984 | 💨 Windpumpen | Pumpt Wasser mit Wind statt mit Diesel. |
 | 1984 | 🚗 Katalysatoren | Macht giftige Autoabgase fast unschädlich. |
+| 1984 | 🚿 Nasswäscher | Wäscht Staub und giftige Gase mit Wasser aus. Passt in jede Fabrik. |
 | 1985 | 🌬️ Windräder | Strom ohne Kohle und ohne Rauch. |
 | 1985 | 🚿 Solar-Warmwasserspeicher | Die Sonne heizt das Duschwasser. |
 | 1986 | 🍳 Solarkocher | Kochen mit Sonne spart Brennholz und Gas. |

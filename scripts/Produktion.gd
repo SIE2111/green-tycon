@@ -170,7 +170,7 @@ func vor(tage: float) -> void:
 		else:
 			lager[pid] = int(lager.get(pid, 0)) + n
 			if map.filt.FILTER.has(pid):
-				map._show_toast("%s ist fertig! Biete ihn jetzt hier an: %s." % [nm, map._find(map.filt.FILTER[pid]["werk"])["name"]])
+				map._show_toast("%s ist fertig! Biete ihn jetzt einer Fabrik an: Gießerei, Zementwerk, Glashütte oder Kohlekraftwerk." % nm)
 			else:
 				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
 		map._rebuild_hand(true)

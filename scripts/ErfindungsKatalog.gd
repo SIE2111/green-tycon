@@ -13,10 +13,10 @@ const DEKADEN := {
 
 # Erfindung -> [Bild, Nutzen fuer die Umwelt]
 const NUTZEN := {
-	"russfilter": ["🧯", "Holt den schwarzen Ruß aus dem Rauch der Gießerei."],
-	"staubfang": ["🧯", "Fängt den Zementstaub, bevor er auf die Stadt fällt."],
-	"ofenfilter": ["🧯", "Hält giftige Gase aus dem Glasofen zurück."],
-	"kraftfilter": ["🧯", "Reinigt den Rauch im Kohlekraftwerk. Jeder der 4 Kessel braucht einen."],
+	"russfilter": ["🌀", "Wirbelt den Rauch im Kreis, der grobe Staub fällt heraus. Passt in jede Fabrik."],
+	"staubfang": ["🧵", "Riesige Stoffschläuche halten auch feinen Staub fest. Passt in jede Fabrik."],
+	"ofenfilter": ["⚡", "Lädt den Staub mit Strom auf, er klebt an Metallplatten. Passt in jede Fabrik."],
+	"kraftfilter": ["🚿", "Wäscht Staub und giftige Gase mit Wasser aus. Passt in jede Fabrik."],
 	"taschenlampe": ["🔦", "Licht aus der Sonne statt aus Wegwerf-Batterien."],
 	"dynamo": ["🚲", "Fahrradlicht ganz ohne Batterie."],
 	"wasserspar": ["🚰", "Mischt Luft ins Wasser und halbiert den Verbrauch."],

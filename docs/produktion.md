@@ -47,8 +47,17 @@ Ist die Kapazitaet voll, muss Max warten oder selber bauen.
 
 ## Filter
 
-Russfilter (Giesserei), Staubfang-Filter (Zementwerk), Ofenfilter (Glashuette): ab 1980 erfindbar,
-in der Lagerhalle gebaut, einmal an das Werk verkauft. Halbiert dessen CO2.
+Vier Bauarten nach echtem Vorbild, jede passt in jedes Werk (Giesserei, Zementwerk, Glashuette je 2 Plaetze, Kraftwerk 4):
+
+| Filter | ab | Material | Verkauf | Wirkung | Vorbild |
+|---|---|---|---|---|---|
+| Zyklonfilter | 1980 | 600 | 2000 | 40 % | Fliehkraft, nur grober Staub, oft Vorabscheider |
+| Gewebefilter | 1980 | 900 | 3000 | 60 % | Stoffschlaeuche, auch feiner Staub |
+| Elektrofilter | 1982 | 1600 | 4500 | 80 % | Staub wird elektrisch aufgeladen, vertraegt heissen Rauch |
+| Nasswaescher | 1984 | 2500 | 6000 | 100 % | Wasser bindet Staub und Gase |
+
+CO2 je Platz = `WERKE[werk].tonnen` mal Wirkung. Sind alle Plaetze voll, ersetzt ein besserer Filter den schwaechsten (halber Preis).
+In echt halten diese Filter Staub und Gase zurueck, aber kein CO2. Im Spiel steht CO2 vereinfacht fuer den ganzen Dreck.
 
 Ohne eigene Lagerhalle: Fremdfertigung bei Meister Hans in der Gewerbehalle, doppelte Materialkosten
 und 1,5-fache Bauzeit (`Filter.gd`: FREMD_KOSTEN, FREMD_ZEIT).

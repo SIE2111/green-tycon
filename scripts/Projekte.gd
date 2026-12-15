@@ -136,7 +136,7 @@ func erfindungen() -> Array:
 				g += map._wk_einnahme(pid) / 12.0
 				t = "Werkstatt-Vertrag"
 			elif map.filt.FILTER.has(pid):
-				t = ("Filter: " + map.filt.stand(pid)) if map.filt.anzahl(pid) > 0 else "Filter: bauen und verkaufen"
+				t = "Filter: %d-mal eingebaut" % map.filt.anzahl(pid) if map.filt.anzahl(pid) > 0 else "Filter: bauen und verkaufen"
 			if pid in map.SMALL_ORDER:
 				g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
 				t = (t + " + " if t != "" else "") + "Eigenbau"
@@ -168,7 +168,7 @@ func produkte() -> Array:
 			continue
 		var t := ""
 		if map.filt.FILTER.has(pid):
-			t = "✔ fertig, biete ihn an: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"]
+			t = "✔ fertig, biete ihn einer Fabrik an"
 		elif not map._aktiv(pid):
 			t = "⚠️ veraltet, will keiner mehr"
 		elif not prod.hat_lager():
@@ -183,8 +183,9 @@ func produkte() -> Array:
 			l.append(_produkt(pid, n, "🏙️ in der Stadt aufgestellt, bringt Miete", -1.0))
 			l[-1]["geld"] = map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)
 	# 4. Schon verkauft
-	for pid in map.filt.eingebaut:
-		l.append(_produkt(pid, map.filt.anzahl(pid), "✔ verkauft und eingebaut: %s" % map._find(map.filt.FILTER[pid]["werk"])["name"], -1.0))
+	for pid in map.filt.FILTER:
+		if map.filt.anzahl(pid) > 0:
+			l.append(_produkt(pid, map.filt.anzahl(pid), "✔ verkauft und eingebaut: %s" % map.filt.orte(pid), -1.0))
 	for pid in prod.gefertigt:
 		if int(prod.lager.get(pid, 0)) <= 0 and not map.filt.FILTER.has(pid) and not prod.auftraege.any(func(a): return a["pid"] == pid):
 			l.append(_produkt(pid, 0, "✔ alles verkauft", -1.0))
