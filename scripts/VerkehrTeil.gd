@@ -29,6 +29,7 @@ const BILDER := {
 var bild_v: Texture2D = null
 var bild_h: Texture2D = null
 var bild_mass := 0.0
+var rollt := false   # Rollstuhl: kein Wippen
 
 var art := "mensch"
 var baujahr := 1980
@@ -90,6 +91,9 @@ func _waehle_bild() -> void:
 		return
 	var name_id: String = wahl[randi() % wahl.size()]
 	bild_mass = float(BILDER[name_id][3]) * (1.2 if art in ["auto", "bus"] else 1.0)
+	rollt = name_id == "mensch_rollstuhl"
+	if name_id == "mensch_jogger":
+		tempo = randf_range(0.5, 0.6)
 	var lack: int = randi() % int(BILDER[name_id][5])
 	if lack > 0:
 		name_id += "_f%d" % lack
@@ -123,7 +127,7 @@ func _zeichne_bild() -> void:
 		_auspuff(l)
 	else:
 		draw_circle(Vector2.ZERO, g.x * 0.36, Color(0, 0, 0, 0.28))
-	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" else 0.0
+	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" and not rollt else 0.0
 	# Fahrzeuge stehen mit der Mitte auf dem Punkt, Figuren mit den Fuessen
 	var unten: float = g.x * 0.25 if fahrzeug else 2.0
 	draw_set_transform(Vector2(0, hoehe - wippen), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
