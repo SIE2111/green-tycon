@@ -895,7 +895,7 @@ func _kantendicke(tex: Texture2D) -> float:
 	_kanten_cache[key] = dicke
 	return dicke
 
-func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
+func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
@@ -905,6 +905,16 @@ func _sprite(tex: Texture2D, groesse: int) -> Sprite2D:
 	var faktor: float = groesse * KACHEL_B / float(tex.get_width())
 	s.scale = Vector2(faktor, faktor * _hoehen_faktor(tex))
 	return s
+
+# Massstab: so viele Kacheln breit wird das Bild gezeichnet, mitten auf dem Grundstueck. Ohne Eintrag fuellt es den Platz.
+# Damit sind Tueren und Autos ueberall etwa gleich gross (eine Lagerhalle ist nicht groesser als der Dom).
+const MASSSTAB := {
+	"laden": 1.5, "lagerhalle": 2.6, "montagewerk": 2.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
+	"fahrradfabrik": 3.4, "forschungshalle": 3.5, "solarfabrik": 3.9, "klimahaus": 3.4, "bibliothek": 2.6,
+}
+
+static func massstab(bild_id: String, groesse: int) -> float:
+	return minf(groesse, float(MASSSTAB.get(bild_id, groesse)))
 
 # Gebaeude anzeigen oder austauschen.
 # art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
@@ -936,8 +946,9 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	# Gibt es fuer diese Stufe ein eigenes Bild? Sonst erzeugt der Code die Stufe.
 	var eigenes_bild: bool = tex != null and ResourceLoader.exists(GEBAEUDE_PFAD % [bild_id, stufe])
 	var schornsteine: Array = []
+	var m: float = massstab(bild_id, groesse) if tex != null else float(groesse)
 	if tex != null:
-		var spr := _sprite(tex, groesse)
+		var spr := _sprite(tex, m)
 		knoten.add_child(spr)
 		var farbstufe: int = 0 if eigenes_bild else stufe
 		knoten.set_meta("sprite", spr)
@@ -945,15 +956,15 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		if farbstufe > 0 or mit_rand.has(oid):
 			spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
 		for p in SCHORNSTEINE.get(bild_id, []):
-			schornsteine.append(Vector2((p.x - 0.5) * groesse * KACHEL_B, -(1.0 - p.y) * tex.get_height() * groesse * KACHEL_B / float(tex.get_width())))
+			schornsteine.append(Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 	elif art == "leer":
 		knoten.add_child(_bauplatz(groesse, tiefe, name_text))
 	else:
 		knoten.add_child(_klotz(groesse, art, name_text))
 		schornsteine.append(Vector2(groesse * KACHEL_B * 0.12, -groesse * KACHEL_H * 0.5 - groesse * KACHEL_B * 0.62))
 	if art != "leer" and art != "baustelle" and not eigenes_bild:
-		_stufen_zusaetze(knoten, groesse, stufe)
-	knoten.position = unten(kachel, groesse, tiefe)
+		_stufen_zusaetze(knoten, m, stufe)
+	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (groesse - m) * KACHEL_H / 2.0)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)
@@ -1075,7 +1086,7 @@ func _stufen_material(stufe: int, umriss: bool = false) -> ShaderMaterial:
 
 # Zusaetze je Stufe am Rand des Grundstuecks: Baeume (ab 2), Solarmodule (ab 3), mehr Gruen (4).
 # Positionen als Anteil des Grundstuecks: x = -1 linke Spitze, +1 rechte Spitze; y = 0 untere Spitze, 1 obere
-func _stufen_zusaetze(knoten: Node2D, groesse: int, stufe: int) -> void:
+func _stufen_zusaetze(knoten: Node2D, groesse: float, stufe: int) -> void:
 	var g := float(groesse)
 	var plaetze: Array = []
 	if stufe >= 2:

@@ -8,15 +8,15 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Jahr | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 15000 | 60 | -5 | 500 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
-| lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 4x4 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. |
-| montagewerk | Max' Montagewerk | Fabriken und Gewerbe | 1980 | 4x4 | 45000 | 180 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. |
+| lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. |
+| montagewerk | Max' Montagewerk | Fabriken und Gewerbe | 1980 | 3x3 | 45000 | 180 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. |
 | wuerstelbude | Würstelbude | Freizeit | 1980 | 2x2 | 3000 | 12 | 0 | 300 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße. |
 | gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 26 | -2 | 450 | 0 | 0 | 11 | läuft allein |  | Holz |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
 | altglas | Altglas-Sammelstelle | Umwelt und Verkehr | 1981 | 2x2 | 6000 | 24 | -2 | 300 | 0 | 0 | 6 | kann hinein |  | Glas |  | ja | Altes Glas wird eingeschmolzen und spart Energie. |
 | bioladen | Bioladen | Einkaufen | 1981 | 2x2 | 7000 | 28 | -1 | 450 | 0 | 0 | 12 | läuft allein |  |  |  | ja | Obst und Gemüse vom Bauern nebenan, ohne lange Transporte. |
 | gasthaus | Gasthaus | Freizeit | 1981 | 2x2 | 9000 | 36 | 0 | 600 | 3 | 0 | 15 | läuft allein |  |  |  | ja | Gutes Essen aus der Region und ein schattiger Gastgarten. |
 | kompost | Kompostieranlage | Umwelt und Verkehr | 1982 | 2x2 | 9000 | 36 | -4 | 300 | 0 | 0 | 25 | kann hinein |  |  | Komposter-Boxen | ja | Grünabfall wird zu Erde statt zu Deponiegas. |
-| biohof | Bio-Bauernhof | Versorgung | 1982 | 5x5 | 13000 | 52 | -3 | 850 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Frisches Essen aus der Nähe, ohne Gift auf dem Acker. |
+| biohof | Bio-Bauernhof | Versorgung | 1982 | 4x4 | 13000 | 52 | -3 | 850 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Frisches Essen aus der Nähe, ohne Gift auf dem Acker. |
 | markthalle | Bauernmarkt-Halle | Einkaufen | 1983 | 3x3 | 14000 | 56 | -2 | 900 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Regionale Waren statt Verpackungsmüll. |
 | spielplatz | Spielplatz | Freizeit | 1983 | 2x2 | 5000 | 20 | -1 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | ja | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 | abgaspruef | Abgas-Prüfstelle | Umwelt und Verkehr | 1984 | 2x2 | 10500 | 42 | -3 | 400 | 0 | 0 | 12 | kann hinein |  |  | Katalysatoren | ja | Findet Autos, die zu viel Dreck machen. |
@@ -46,9 +46,9 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | muelltrennung | Mülltrennanlage | Umwelt und Verkehr | 1991 | 3x3 | 13000 | 52 | -4 | 600 | 0 | 0 | 22 | läuft allein |  |  | Kunststoff-Recycler | ja | Sortiert, was noch zu gebrauchen ist. |
 | restaurant | Bio-Restaurant | Freizeit | 1991 | 2x2 | 16000 | 64 | -1 | 900 | 3 | 0 | 27 | läuft allein |  |  |  | ja | Kocht mit Gemüse vom Biohof, fast ohne Abfall. |
 | mhkw | Müllheizkraftwerk | Energie | 1992 | 4x4 | 30500 | 122 | -4 | 1400 | 0 | 0 | 51 | läuft allein |  |  |  | ja | Restmüll wird zu Wärme statt zu einer Müllhalde. |
-| holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 5x5 | 20000 | 80 | -3 | 1320 | 0 | 110 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
+| holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 4x4 | 20000 | 80 | -3 | 1320 | 0 | 110 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
 | theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 96 | 0 | 800 | 5 | 0 | 40 | läuft allein |  |  |  | ja | Große Geschichten live auf der Bühne, für Jung und Alt. |
-| gruendach | Gründach-Siedlung | Wohnen | 1993 | 4x4 | 11000 | 44 | -3 | 500 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
+| gruendach | Gründach-Siedlung | Wohnen | 1993 | 3x3 | 11000 | 44 | -3 | 500 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
 | obsthof | Obsthof mit Imkerei | Versorgung | 1993 | 4x4 | 15000 | 60 | -2 | 900 | 0 | 0 | 25 | läuft allein |  |  |  | ja | Bienen bestäuben Bäume und Felder, und es gibt Honig. |
 | wind | Windrad | Energie | 1994 | 4x4 | 9000 | 36 | -5 | 400 | 0 | 0 | 15 | kann hinein |  |  | Windräder | ja | Sauberer Strom, solange der Wind weht. |
 | altlasten | Altlasten-Sanierung | Umwelt und Verkehr | 1994 | 4x4 | 26500 | 106 | -4 | 1200 | 0 | 0 | 44 | läuft allein |  |  |  | ja | Reinigt vergifteten Boden aus der Industriezeit. |
@@ -58,7 +58,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | sonnenhaus | Sonnen-Wohnhaus | Wohnen | 1995 | 2x2 | 24000 | 96 | -3 | 1800 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Viele Wohnungen teilen sich Sonnenwärme vom Dach. |
 | biomasse | Biomasse-Heizwerk | Energie | 1996 | 2x2 | 19500 | 78 | -5 | 900 | 0 | 0 | 33 | kann hinein | Holz |  | Pelletpressen | ja | Heizt mit Holzresten statt mit Kohle. |
 | sbahn | S-Bahn-Ausbau | Umwelt und Verkehr | 1996 | 5x5 | 33000 | 132 | -6 | 1500 | 0 | 0 | 55 | läuft allein |  |  |  | ja | Ein Zug ersetzt Hunderte Autos. |
-| solarfabrik | Solarmodul-Fabrik | Fabriken und Gewerbe | 1996 | 5x5 | 34000 | 136 | -4 | 2000 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |
+| solarfabrik | Solarmodul-Fabrik | Fabriken und Gewerbe | 1996 | 4x4 | 34000 | 136 | -4 | 2000 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |
 | bibliothek | Stadtbibliothek | Freizeit | 1996 | 3x3 | 17000 | 68 | -1 | 200 | 4 | 0 | 28 | läuft allein |  |  |  | ja | Bücher teilen statt kaufen, das spart Papier und Geld. |
 | auwald | Auwald-Renaturierung | Umwelt und Verkehr | 1997 | 5x5 | 15500 | 62 | -3 | 700 | 0 | 0 | 26 | läuft allein |  |  |  | ja | Schützt vor Hochwasser und gibt Tieren ein Zuhause. |
 | windpark | Windpark | Energie | 1997 | 6x6 | 32000 | 128 | -8 | 1500 | 0 | 0 | 53 | läuft allein |  |  |  | ja | Drei Windräder ersetzen viele Waggons Kohle. |
