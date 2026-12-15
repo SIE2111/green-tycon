@@ -63,7 +63,7 @@ func _arbeit_summe() -> int:
 
 func _bewohner(oid: String) -> int:
 	return int(round(population * float(BEWOHNER_ANTEIL.get(oid, 0.0)) / 100.0))
-const YEAR_SECONDS := 1440.0   # 1 Spieljahr = 24 Minuten, 1 Dekade = 4 Stunden
+const YEAR_SECONDS := 360.0   # 1 Spieljahr = 6 Minuten, 1 Dekade = 1 Stunde
 const END_YEAR := 2040
 const START_POP := 5000.0
 # Produkte: Id -> [Name, Verkaufspreis pro Stueck, Forschungskosten]
@@ -898,7 +898,8 @@ func _aktiv(pid: String) -> bool:
 func _rest_jahre(pid: String) -> int:
 	return maxi(0, _res_year(pid) + _life(pid) - _year())
 
-const LICENSE_UNITS := 500.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
+const LICENSE_UNITS := 100.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
+const LICENSE_TEUER := 300.0 # ab diesem Stueckpreis verkauft sie immer weniger davon (teure Ware ist selten)
 var _home_visits: int = 0
 var _home_lab_seen: int = 0
 var _besuche: Dictionary = {}   # Raum -> {"n": Besuche, "stand": was Max beim letzten Mal hatte}
@@ -1063,7 +1064,7 @@ var population: float = START_POP
 var researched: Array = ["stahl"]
 var stock: Dictionary = {}
 var _offset: Vector2 = Vector2.ZERO
-var _zoom: float = 2.0
+var _zoom: float = 3.1
 var _pan: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _drag_moved: float = 0.0
@@ -1620,7 +1621,7 @@ func _build_hud() -> void:
 
 	_zoom_box = HBoxContainer.new()
 	_zoom_box.z_index = 55
-	for spec in [["－", -0.25], ["＋", 0.25]]:
+	for spec in [["－", -0.4], ["＋", 0.4]]:
 		var zb := Button.new()
 		zb.text = spec[0]
 		zb.focus_mode = Control.FOCUS_NONE
@@ -1811,7 +1812,7 @@ func _draw_clock() -> void:
 	_clock.draw_string(font, Vector2(28, py + 18), lbl, HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
 
 func _set_zoom(z: float) -> void:
-	var nz: float = clampf(z, 1.0, 3.0) # nie kleiner als der Bildschirm: Bild bleibt immer vollflaechig
+	var nz: float = clampf(z, 1.0, 4.7) # nie kleiner als der Bildschirm: Bild bleibt immer vollflaechig
 	if nz == _zoom:
 		return
 	_pan *= nz / _zoom
@@ -2005,7 +2006,8 @@ func _strassennahe_kacheln() -> Array:
 					if _welt.strassen.has(Vector2i(x + dx, y + dy)):
 						d = mini(d, absi(dx) + absi(dy))
 			if d <= START_WEIT:
-				felder.append([0 if d <= 1 else d, rng.randf(), Vector2i(x, y)])
+				var fern: int = 0 if _welt.im_kern(Vector2i(x, y)) else 10   # zu Beginn lieber in der Stadt als im Umland
+				felder.append([fern + (0 if d <= 1 else d), rng.randf(), Vector2i(x, y)])
 	felder.sort()
 	return felder
 
@@ -3027,9 +3029,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_set_zoom(_zoom + 0.15)
+			_set_zoom(_zoom + 0.23)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_set_zoom(_zoom - 0.15)
+			_set_zoom(_zoom - 0.23)
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = mb.pressed
 			_drag_moved = 0.0
@@ -3166,7 +3168,9 @@ func _mat_text(pid: String) -> String:
 	return "nur Zeit" if m <= 0.0 else "Material %d EUR" % int(m)
 
 func _license_revenue(pid: String) -> float:
-	return LICENSE_UNITS * float(PRODUCTS[pid][1])
+	var preis: float = float(PRODUCTS[pid][1])
+	var stueck: float = LICENSE_UNITS * (sqrt(LICENSE_TEUER / preis) if preis > LICENSE_TEUER else 1.0)
+	return round(stueck * preis / 100.0) * 100.0
 
 func _lic_einnahme(pid: String) -> float:
 	if not _aktiv(pid):
@@ -3261,7 +3265,7 @@ const FORSCHUNGSZENTRUM_FAKTOR := 0.75
 
 func _inv_hours(pid: String) -> int:
 	var c: float = float(PRODUCTS[pid][2])
-	# Mit 24 Minuten pro Jahr sind die Zeiten auf ein Viertel gekuerzt (ZEIT_FAKTOR)
+	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
 	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe / 5.0)) * 5)

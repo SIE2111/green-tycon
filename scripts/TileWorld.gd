@@ -12,7 +12,10 @@ extends Control
 const KACHEL_B := 128.0   # Breite einer Kachel in Welt-Pixeln
 const KACHEL_H := 64.0    # Hoehe einer Kachel (2:1)
 const N := 28             # Spielfeld (mit Arbeiterviertel im Osten und Sueden)
-const RAND := 4           # Wiese rundherum (nur Landschaft)
+const RAND := 14          # Bauland rundherum (bis Welt 7 waren es 4)
+const KERN_RAND := 4      # alter Stadtrand: bis hier reicht die Stadt zu Spielbeginn
+const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
+const RING_BIS := N + 7   # Ringstrasse im Umland (Osten/Sueden)
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BODEN_PFAD := "res://assets/boden/%s.png"
@@ -172,13 +175,24 @@ func _lege_karte_an() -> void:
 		if i >= 0:
 			strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse (beginnt unter dem See)
 		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
-	for x in range(-RAND, 8):
+	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (endet an der Nord-Sued-Strasse, nicht am Fluss)
-	for x in range(-RAND, 8):
+	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 16)] = true    # Suedstrasse (endet an der Nord-Sued-Strasse) (Zufahrt fuer die Suedstadt)
 	_platz_stempel()
-	for x in range(14, N + RAND):
+	for x in range(14, RING_BIS + 1):
 		strassen[Vector2i(x, 13)] = true
+	# Ringstrasse im Umland: ein Bogen im Westen, einer im Osten (ueber den Fluss fuehrt nur die Hauptbruecke)
+	for i in range(RING_VON, RING_BIS + 1):
+		strassen[Vector2i(RING_VON, i)] = true
+		strassen[Vector2i(RING_BIS, i)] = true
+		if i <= 9 or i >= 14:
+			strassen[Vector2i(i, RING_VON)] = true
+			strassen[Vector2i(i, RING_BIS)] = true
+
+# Liegt die Kachel in der Stadt von 1980 (und nicht im Umland)?
+func im_kern(k: Vector2i) -> bool:
+	return k.x >= -KERN_RAND and k.y >= -KERN_RAND and k.x < N + KERN_RAND and k.y < N + KERN_RAND
 
 # Gepflasterter Platz vor Dom und Rathaus (ersetzt dort ein Stueck der Altstadt-Strasse)
 func _platz_stempel() -> void:
@@ -243,7 +257,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 7, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots})
 		f.close()
 
 func laden() -> void:
@@ -305,6 +319,13 @@ func laden() -> void:
 				var lk: Vector2i = l[1]
 				if lk.y <= 0 and lk.x >= 24 and str(l[0]) != "berg":
 					land.append([l[0], l[1], l[2]])
+		if int(d.get("welt", 1)) < 8:   # Umland: Fluss und Strassen ins neue Land verlaengern
+			for k in neu_boden.keys():
+				if not im_kern(k) and not boden.has(k):
+					boden[k] = neu_boden[k]
+			for k in neu_strassen.keys():
+				if not im_kern(k):
+					strassen[k] = true
 		_feste_ergaenzen()
 
 # Zurueck auf die Standard-Karte
