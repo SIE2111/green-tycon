@@ -117,13 +117,16 @@ func _waehle_bild() -> void:
 	bild_v = load(BILD_PFAD % (name_id + "_v"))
 	bild_h = load(BILD_PFAD % (name_id + "_h"))
 
-# Auspuffwolke nur bei alten Verbrennern
+# Rauch nur bei alten Verbrennern. Vor 1990 ohne Katalysator ist er dicker und dunkler
 func _auspuff(l: float) -> void:
 	if elektro or baujahr >= 2000:
 		return
-	var heck: Vector2 = _iso(-richtung * (l / 2.0 + 0.04)) + Vector2(0, -5)
-	var p: float = fmod(schritt * 2.0, 1.0)
-	draw_circle(heck - _iso(richtung) * p * 0.12 + Vector2(0, -p * 7.0), 2.0 + p * 4.0, Color(0.4, 0.4, 0.4, 0.45 * (1.0 - p)))
+	var alt: bool = baujahr < 1990
+	var heck: Vector2 = _iso(-richtung * (l / 2.0 + 0.04)) + Vector2(0, hoehe - 7.0)
+	for i in 3:
+		var p: float = fmod(schritt * 1.6 + i / 3.0, 1.0)
+		var ort: Vector2 = heck - _iso(richtung) * p * 0.3 + Vector2(0, -p * 20.0)
+		draw_circle(ort, 3.0 + p * (8.0 if alt else 5.0), Color(0.32, 0.31, 0.3, (0.55 if alt else 0.32) * (1.0 - p)))
 
 func _zeichne_bild() -> void:
 	var v: Vector2 = _iso(richtung)
@@ -141,7 +144,6 @@ func _zeichne_bild() -> void:
 		for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
 			rand.append(_iso(richtung * (e[0] * l / 2.0) + quer * (e[1] * b / 2.0)))
 		draw_colored_polygon(rand, Color(0, 0, 0, 0.3))
-		_auspuff(l)
 	else:
 		draw_circle(Vector2.ZERO, g.x * 0.36, Color(0, 0, 0, 0.28))
 	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" and not rollt else 0.0
@@ -149,6 +151,9 @@ func _zeichne_bild() -> void:
 	var unten: float = g.x * 0.25 if fahrzeug else 2.0
 	draw_set_transform(Vector2(0, hoehe - wippen), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
 	draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
+	if fahrzeug:   # der Rauch kommt nach dem Bild, sonst verdeckt es ihn
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_auspuff(g.x / 64.0 * 0.68)
 
 # Kachel-Richtung -> Bildschirm
 func _iso(v: Vector2) -> Vector2:

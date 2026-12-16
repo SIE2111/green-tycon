@@ -84,10 +84,38 @@ func _neuer_zug(_jahr: int) -> void:
 		s.centered = false
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		welt._ebene.add_child(s)
+		if folge[i] == "zug_diesellok":
+			s.add_child(_rauch())
 		# der hintere Triebkopf schaut zurueck
 		_wagen.append([s, folge[i], folge[i] == "zug_elektro" and i == folge.size() - 1])
 	_ort = welt.N + welt.RAND + 1.0 if _richtung < 0 else -welt.RAND - 1.0
 	_gehalten = false
+
+# Dunkle Rauchfahne der Diesellok; sie bleibt in der Luft stehen, waehrend die Lok weiterfaehrt
+func _rauch() -> CPUParticles2D:
+	var r := CPUParticles2D.new()
+	r.name = "Rauch"
+	r.texture = welt._wolken_textur()
+	r.local_coords = false
+	r.amount = 16
+	r.lifetime = 2.4
+	r.direction = Vector2(0, -1)
+	r.spread = 14.0
+	r.gravity = Vector2(14, -10)
+	r.initial_velocity_min = 60.0
+	r.initial_velocity_max = 110.0
+	var k := Curve.new()
+	k.add_point(Vector2(0.0, 0.35))
+	k.add_point(Vector2(1.0, 1.0))
+	r.scale_amount_curve = k
+	var breite: float = r.texture.get_width()
+	r.scale_amount_min = 110.0 / breite
+	r.scale_amount_max = 170.0 / breite
+	var farben := Gradient.new()
+	farben.set_color(0, Color(0.25, 0.24, 0.23, 0.55))
+	farben.set_color(1, Color(0.45, 0.44, 0.43, 0.0))
+	r.color_ramp = farben
+	return r
 
 # Kommt gerade ein Zug an diese Kachel-Zeile? Dann warten die Fahrzeuge am Bahnuebergang
 func zug_nah(zeile: int) -> bool:
@@ -137,6 +165,9 @@ func _process(delta: float) -> void:
 		s.position = Vector2(ort.x, sortier)
 		var tex: Vector2 = s.texture.get_size()
 		s.offset = Vector2(-tex.x / 2.0, -tex.y + tex.x / 4.0 + (ort.y - sortier) / f)
+		var rauch: CPUParticles2D = s.get_node_or_null("Rauch")
+		if rauch != null:   # ueber dem Dach der Lok
+			rauch.position = s.offset + Vector2(tex.x * 0.5, tex.y * 0.28)
 	var weg: bool = _ort < -welt.RAND - ABSTAND * 5 if _richtung < 0 else _ort > welt.N + welt.RAND + ABSTAND * 5
 	if weg and not sichtbar:
 		for w in _wagen:

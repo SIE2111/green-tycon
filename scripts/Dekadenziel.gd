@@ -69,7 +69,7 @@ func anteil(z: Array) -> float:
 	if z[0] == "co2":
 		return clampf(float(z[1]) / maxf(1.0, stand("co2")), 0.0, 1.0)
 	if map.klima.HAUPT.has(z[0]):   # Weg von 1980 bis zum Ziel
-		var von: float = 100.0 if z[0] == "staub" else map.klima.MUELL_START
+		var von: float = 115.0 if z[0] == "staub" else map.klima.MUELL_START   # 1980 liegt der Feinstaub bei etwa 115
 		return clampf((von - stand(z[0])) / (von - float(z[1])), 0.0, 1.0)
 	return clampf(stand(z[0]) / float(z[1]), 0.0, 1.0)
 
