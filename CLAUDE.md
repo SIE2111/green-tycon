@@ -21,8 +21,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 ## Technik
 - Godot 4 (GDScript), Versionierung in GitHub: https://github.com/SIE2111/green-tycon (Branch main)
 - Manager-Autoloads liegen in scripts/managers/ (nicht in docs/)
-- Backend: Supabase-Projekt "green-tycoon" (ID zxvhlughktfdepnmrirj, eu-central-1, Free-Tier)
-- Tabellen (alle mit RLS): profiles, player_inventory, player_properties, game_logs; Auto-Profil-Trigger bei Registrierung
+- Backend: seit 15.12.2026 Supabase-Projekt "Homearchive" (ID yahvzxcjthiayfemmrvd), eigenes Schema "greentycoon" (vorher Projekt "green-tycoon")
+- Tabellen (alle mit RLS): profiles, player_inventory, player_properties, game_logs; das Profil legt das Spiel selbst an (NetworkManager._create_profile, in Homearchive kein Trigger)
 - Edge Function `ki-dialogue` (GPT-4o-mini, verify_jwt=true). Der OPENAI_API_KEY liegt als Supabase-Secret, NIE im Client oder Repo.
 - Im Client nur den Publishable Key (sb_publishable_...) verwenden. Nie service_role-Key oder DB-Passwort.
 
