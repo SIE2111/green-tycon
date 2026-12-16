@@ -11,14 +11,14 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 |
 |---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 680 t |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 620 t |
 | 1990er | Müll trennen, erster Windstrom | Restmüll höchstens 175 kg | Sauberer Strom 15 % | CO2 höchstens 600 t |
 | 2000er | Energie aus Sonne und Wind | Sauberer Strom 40 % | Feinstaub höchstens 68 µg | CO2 höchstens 400 t |
 | 2010er | Strom speichern, CO2 einfangen | Sauberer Strom 60 % | Feinstaub höchstens 55 µg | CO2 höchstens 230 t |
 | 2020er | Natur und Kreislauf | Wasser 70 % | Restmüll höchstens 110 kg | CO2 höchstens 110 t |
 | 2030er | Klimaneutrale Stadt | Sauberer Strom 90 % | Feinstaub höchstens 35 µg | CO2 höchstens 5 t (gilt als 0) |
 
-In den 1980ern darf das CO2 noch leicht steigen (Start 565 t). Da geht es erst um Rauch und Abwasser, so wie damals in echt.
+In den 1980ern darf das CO2 noch leicht steigen (Start 565 t), aber nicht von allein: Ohne etwas zu tun käme man 1989 auf rund 660 t. Für 620 t braucht es Container, Altglas-Stelle, Bio-Hof oder Gärtnerei (geändert 16.12.2026, vorher 680 t; noch nicht neu durchgespielt).
 
 ## So kann Max sie schaffen
 
