@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-142 Bauwerke, 4 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+143 Bauwerke, 4 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (28)
@@ -36,7 +36,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | sportplatz | Sportplatz | Freizeit | 1988 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | kleinwasser | Kleinwasserkraftwerk | Energie | 1989 | 2x2 | 27000 | 108 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (29)
+## 1990er: Sauber heizen, Altlasten wegräumen (30)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -56,6 +56,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | altlasten | Altlasten-Sanierung | Umwelt und Verkehr | 1994 | 4x4 | 26500 | 106 | -4 | 400 | 0 | 0 | 44 | läuft allein |  |  |  | ja | Reinigt vergifteten Boden aus der Industriezeit. |
 | naturkaufhaus | Natur-Kaufhaus | Einkaufen | 1994 | 3x3 | 22000 | 88 | -2 | 440 | 0 | 0 | 37 | läuft allein |  |  |  | ja | Kleidung und Möbel ohne Gift und mit fairem Lohn. |
 | stadtpark | Stadtpark mit Café | Freizeit | 1994 | 4x4 | 15000 | 60 | -2 | 100 | 5 | 0 | 6 | läuft allein |  |  |  | ja | Bäume kühlen die Stadt, und alle finden einen Platz im Schatten. |
+| gartenblock | Garten-Wohnblock | Wohnen | 1995 | 3x3 | 50000 | 200 | -4 | 375 | 0 | 120 | 3 | läuft allein |  |  |  | ja | Solarstrom vom Dach, Regentonne, Gemüsebeete und viele Fahrradplätze: So wohnt man sparsam. |
 | daemmung | Altbau-Dämmung | Wohnen | 1995 | 2x2 | 15500 | 62 | -4 | 235 | 0 | 0 | 26 | läuft allein |  |  | Wärmedämm-Platten | ja | Alte Häuser brauchen nur noch halb so viel Wärme. |
 | sonnenhaus | Sonnen-Wohnhaus | Wohnen | 1995 | 2x2 | 24000 | 96 | -3 | 480 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Viele Wohnungen teilen sich Sonnenwärme vom Dach. |
 | biomasse | Biomasse-Heizwerk | Energie | 1996 | 2x2 | 19500 | 78 | -5 | 300 | 0 | 0 | 33 | kann hinein | Holz |  | Pelletpressen | ja | Heizt mit Holzresten statt mit Kohle. |
