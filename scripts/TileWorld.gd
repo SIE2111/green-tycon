@@ -1283,7 +1283,7 @@ func dach_punkt(oid: String) -> Vector2:
 	var bilder: Array = n.get_meta("bilder", [])
 	for sp in bilder:
 		var r: Rect2 = sp.get_rect()
-		var p: Vector2 = sp.get_global_transform() * Vector2(r.get_center().x, r.position.y)
+		var p: Vector2 = sp.get_global_transform() * Vector2(r.get_center().x, r.position.y + r.size.y * 0.3)   # schon am Dach, nicht ueber den Schornsteinen
 		summe += p.x
 		oben = minf(oben, p.y)
 	return Vector2.INF if bilder.is_empty() else Vector2(summe / bilder.size(), oben)

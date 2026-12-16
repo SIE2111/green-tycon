@@ -6866,7 +6866,7 @@ func _eintritt_auffrischen() -> void:
 		if b.text != zeichen:
 			b.text = zeichen
 			b.reset_size()
-		b.position = p - Vector2(b.size.x / 2.0, b.size.y - 4.0)
+		b.position = p - b.size / 2.0 - Vector2(0, b.size.y if oid == MAX_HOME else 0.0)   # das Schild "Max" bleibt frei
 		b.visible = true
 		da[oid] = true
 	for oid in _eintritt:
