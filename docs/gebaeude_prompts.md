@@ -565,12 +565,21 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the comp
 BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
 ```
 
-## Max' eigenes Labor (assets/gebaeude/maxlabor_1.png)
+## Max' eigenes Labor (Rohbild nach assets/gebaeude_roh/maxlabor_1.png)
 
-Bis das Bild da ist, zeigt das Spiel die Forschungshalle. Rohbild nach `assets/gebaeude_roh/maxlabor_1.png`, dann `python tools/gebaeude_freistellen.py`.
+Bis das Bild da ist, zeigt das Spiel die Forschungshalle.
 
 ```
-Isometric cartoon game building (2:1 isometric view), a small private inventor's laboratory, one and a half storeys, brick walls with a big workshop window showing a workbench and glass flasks, a slanted roof with one solar panel and a small chimney-like fume extractor, a bicycle leaning at the door, a few potted plants, soft hand-painted style with thin outlines, on a square paved plot, centered, plain pure white background, no text, no people.
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 2x2 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: a small private inventor's laboratory, one and a half storeys, brick walls, a big workshop window showing a workbench and glass flasks, slanted roof with one solar panel and a small fume extractor pipe, a bicycle at the door, potted plants
 ```
 
 ## Frau Huber, Zimmerbild (assets/zimmer_altstadt_r.png, freiwillig)
@@ -579,27 +588,67 @@ Isometric cartoon game building (2:1 isometric view), a small private inventor's
 Cozy old apartment back room used as a small hobby laboratory, workbench with soldering iron, flasks and measuring devices, lace curtains, an old tiled stove, a shelf with preserving jars, a kind grey-haired landlady with round glasses, floral apron and grey cardigan standing on the right holding a wooden spoon, soft hand-painted cartoon style, lower third kept calm for text, 1600x900, no text.
 ```
 
-## Wohnblöcke (Bild je 3x3, Rohbild nach assets/gebaeude_roh/<name>.png, dann `python tools/gebaeude_freistellen.py`)
+## Wohnblöcke (Rohbilder nach assets/gebaeude_roh/<name>.png, dann `python tools/gebaeude_freistellen.py`)
 
 Bis die Bilder da sind, zeigt das Spiel die alten Wohnblöcke.
 
 ### wohnblock_industrie_4.png (Arbeiter-Wohnblock nach dem Umbau, gilt für alle Arbeiterblöcke)
-Tipp: das Bild wohnblock_industrie_1 mit hochladen und schreiben „same building, renovated“.
+Das Bild wohnblock_industrie_1 mit hochladen.
+
 ```
-The same old brick workers' apartment block after an ecological renovation: thick new insulation with warm light plaster on the upper floors, restored brick ground floor, new tight windows, solar panels on the roof, rain barrel, bicycle racks, small vegetable beds and two young trees, no smoke. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 3x3 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: the same workers' apartment block as in the uploaded picture, now ecologically renovated: thick new insulation with warm light plaster on the upper floors, restored brick ground floor, new tight windows, solar panels on the roof, rain barrel, bicycle racks, small vegetable beds and two young trees, no smoke
 ```
 
 ### niedrigblock_1.png (ab 1990)
+
 ```
-A 1990s low-energy apartment block, four storeys, thick insulated walls in pale yellow and terracotta, double glazed windows with wooden frames, a simple pitched roof with a few solar water heating panels, balconies, bicycle shed, young trees. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 3x3 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: a 1990s low-energy apartment block, four storeys, thick insulated walls in pale yellow and terracotta, double glazed windows with wooden frames, simple pitched roof with a few solar water heating panels, balconies, bicycle shed, young trees
 ```
 
 ### passivblock_1.png (ab 2000)
+
 ```
-A 2000s passive house apartment block, compact cube shape, very thick walls with deep window reveals, large windows on the sunny side with external wooden sun shutters, white and natural wood facade, flat roof with solar panels and a small ventilation unit, green front garden. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 3x3 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: a 2000s passive house apartment block, compact cube shape, very thick walls with deep window reveals, large windows on the sunny side with external wooden sun shutters, white and natural wood facade, flat roof with solar panels and a small ventilation unit, green front garden
 ```
 
 ### klimablock_1.png (ab 2010)
+
 ```
-A 2010s climate-friendly apartment block built with timber, five storeys, wooden facade, green roof with plants, many solar panels, vertical garden on one wall, large balconies with plants, cargo bikes and an electric car charging post. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 3x3 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: a 2010s climate-friendly apartment block built with timber, five storeys, wooden facade, green roof with plants, many solar panels, vertical garden on one wall, large balconies with plants, cargo bikes and an electric car charging post
 ```
