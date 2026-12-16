@@ -697,7 +697,7 @@ func _greeting_text() -> String:
 	if visits == 0:
 		return String(_room["greeting"]) + " Wenn wir wirklich etwas erfinden wollen, brauche ich zuerst ein Labor."
 	if lvl > seen and LAB_TALK.has(lvl):
-		return String(LAB_TALK[lvl])
+		return _hobby_labor_text() if lvl == 1 else String(LAB_TALK[lvl])
 	if lvl == 0:
 		return "Schön, dass du da bist. Ohne Labor kann ich nichts erfinden. Richte es unter „Labor“ ein, das kostet 400 Euro. Danach brauchen wir Werkzeug aus dem Laden."
 	var w: String = String(ctx.get("working", ""))
@@ -738,6 +738,19 @@ func _study_text() -> String:
 	else:
 		t += " Neue Fächer belege ich an der Uni, oder ich mache ein Praktikum in der Alten Fabrik."
 	return t
+
+# Nur nennen, was wirklich noch fehlt
+func _hobby_labor_text() -> String:
+	var bank: bool = lab_tools.any(func(t): return String(t[0]) == "werkbank")
+	var werkzeug: bool = lab_tools.any(func(t): return String(t[0]) != "werkbank")
+	var anfang := "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen."
+	if bank and werkzeug:
+		return anfang.replace("Ein Klapptisch", "Deine Werkbank") + " Werkbank und Werkzeug haben wir schon. Dann können wir tüfteln!"
+	if bank:
+		return anfang.replace("Ein Klapptisch", "Deine Werkbank") + " Jetzt fehlt noch Werkzeug aus dem Laden, dann können wir tüfteln."
+	if werkzeug:
+		return anfang + " Werkzeug haben wir schon. Jetzt fehlt noch eine richtige Werkbank aus dem Laden."
+	return String(LAB_TALK[1])
 
 func _next_step_text() -> String:
 	if lab_level == 0:
@@ -1065,7 +1078,8 @@ func _build_lab_corner() -> void:
 		var br := TextureRect.new()
 		br.texture = bench_tex
 		br.custom_minimum_size = Vector2(0, 235)
-		box.add_theme_constant_override("separation", -86)
+		box.add_theme_constant_override("separation", -56)
+		lab.offset_bottom += 30.0   # der Tisch steht tiefer, das Werkzeug bleibt, wo es ist
 		br.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		br.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		br.mouse_filter = Control.MOUSE_FILTER_IGNORE

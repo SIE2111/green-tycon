@@ -97,6 +97,11 @@ func antwort(frage: String) -> String:
 	if q.contains("feinstaub") and not q.contains("sensor"):
 		return _thema_text("feinstaub")
 	var ding := _finde_ding(q)
+	if ding.is_empty() and _ist_nachfrage(q):   # "Wie nutze ich es?" meint das zuletzt Besprochene
+		if _letztes.is_empty() and not map.researched.is_empty():
+			_letztes = ["erf", String(map.researched.back())]
+		if not _letztes.is_empty():
+			return _weiter(_letztes[0], _letztes[1])
 	if ding.is_empty() and _steht_in(q, "uni") and (q.contains("kost") or q.contains("kauf")):
 		ding = ["ort", "uni"]
 	if ding.is_empty() and not _letztes.is_empty() and _thema(q) in ["", "geld"]:
@@ -106,11 +111,78 @@ func antwort(frage: String) -> String:
 				break
 	if not ding.is_empty():
 		_letztes = ding
+		if _will_nutzen(q):
+			return _weiter(ding[0], ding[1])
 		return _ding_text(ding[0], ding[1])
 	var t := _thema(q)
 	if t != "":
 		return _thema_text(t)
 	return "Das weiß ich leider nicht, Max. Ich kenne mich nur mit Smogville und der Umwelt aus. Frag mich zum Beispiel: „%s“ oder „%s“" % [FRAGEN[_n * 2 % FRAGEN.size()], FRAGEN[(_n * 2 + 1) % FRAGEN.size()]]
+
+const NUTZEN_WOERTER := ["nutz", "verwend", "benutz", "anwend", "einsetz", "damit", "verkauf", "was mache ich mit", "wie geht das", "und dann", "was dann", "wie weiter"]
+
+func _will_nutzen(q: String) -> bool:
+	return NUTZEN_WOERTER.any(func(w): return q.contains(w))
+
+# Kurze Rueckfrage ohne Namen: "wie?", "wie nutze ich es", "und dann?", "wo denn?"
+func _ist_nachfrage(q: String) -> bool:
+	var s := q.strip_edges()
+	if s in ["wie", "wie denn", "wo", "wo denn", "und dann", "was dann", "und jetzt", "wozu", "wie geht das"]:
+		return true
+	if not _will_nutzen(q):
+		return false
+	return s.split(" ", false).size() <= 3 or [" es ", " das ", " ihn ", " sie ", " damit ", " den "].any(func(w): return q.contains(w))
+
+# Immer zwei Schritte voraus: was man jetzt damit macht und was danach kommt
+func _weiter(art: String, id: String) -> String:
+	if art != "erf":
+		var t: String = _ding_text(art, id)
+		if art == "bau":
+			t += "\nSo geht es: 1. Grundstück kaufen. 2. Unter „Bauen & Kaufen“ das Gebäude wählen. Danach kannst du es modernisieren, dann bringt es mehr."
+		elif art == "werkzeug":
+			t += "\nDanach: unter „Erfinden“ nachsehen, was damit jetzt möglich ist."
+		return t
+	var name_: String = String(map.PRODUCTS[id][0])
+	var s: Array = []
+	if not (id in map.researched):
+		s.append("Zuerst erfinden: Knopf „Erfinden“ unten.")
+	if map.filt.FILTER.has(id):
+		s.append("Bau den Filter in deiner Lagerhalle oder lass ihn in der Gewerbehalle bauen.")
+		s.append("Geh dann in ein Werk (Kraftwerk, Gießerei, Zementwerk, Glashütte) und wähle „Filter anbieten“. Das bringt Geld und saubere Luft.")
+		return "%s, so geht es:\n%s" % [name_, _nummern(s)]
+	s.append("Geh in die Alte Fabrik zu Herrn Brachvogel: Er zahlt dir einen Anteil vom Umsatz (jeden Monat) oder einmalig einen Preis. In deiner Bude steht das unter „Wem verkaufen wir das?“.")
+	if id in map.SMALL_ORDER:
+		s.append("Nebenbei baut Max selbst kleine Stückzahlen. Das Geld kommt jeden Monat von allein.")
+	if id in map.WERKSTATT_OK:
+		s.append("Du kannst die Sachen auch in der Stadt aufstellen und jeden Monat Miete bekommen.")
+	var werke: Array = []
+	for w in map.prod.WERKE:
+		if _baut(w, id):
+			werke.append(String(map.prod.WERKE[w]["name"]))
+	if not werke.is_empty():
+		s.append("Mehr Stück: in ein Werk gehen (%s) und „Stückzahlen bestellen“ wählen." % ", ".join(werke))
+	for b in map.BAU_BRAUCHT:
+		if map.BAU_BRAUCHT[b] == id and map.NEW_BUILDINGS.has(b):
+			s.append("Hat die Erfindung einen Abnehmer, darfst du auch bauen: %s." % map.NEW_BUILDINGS[b][0])
+			break
+	return "%s, so geht es:\n%s" % [name_, _nummern(s)]
+
+func _baut(werk: String, pid: String) -> bool:
+	if werk == "montagewerk":
+		return pid in map.prod.MONTAGE
+	for w in map.prod.SPEZIAL:
+		if pid in map.prod.SPEZIAL[w]:
+			return w == werk
+	return werk == "fabrik" and not map.FABRIK_NO.has(pid)
+
+func _nummern(s: Array) -> String:
+	var l: Array = []
+	for i in s.size():
+		l.append("%d. %s" % [i + 1, s[i]])
+	return "\n".join(l)
+
+func merke_erfindung(pid: String) -> void:
+	_letztes = ["erf", pid]
 
 func _thema(q: String) -> String:
 	var best := ""
@@ -165,6 +237,10 @@ func _finde_ding(q: String) -> Array:
 						treffer += f.length()
 						lang = maxi(lang, f.length())
 						break
+		var kompakt: String = klein(n[2]).replace(" ", "")   # "Fahrradanhaenger" meint den Fahrrad-Anhaenger
+		if kompakt.length() >= 8 and q.replace(" ", "").contains(kompakt):
+			treffer = gesamt
+			lang = maxi(lang, 8)
 		if gesamt == 0 or lang < 4 or treffer * 2 <= gesamt:
 			continue
 		var p: float = float(treffer) / gesamt * 100.0 + treffer
@@ -218,7 +294,7 @@ func _ding_text(art: String, id: String) -> String:
 		"erf":
 			var t: String = "%s: %s" % [map.PRODUCTS[id][0], Erf.NUTZEN[id][1] if Erf.NUTZEN.has(id) else "Eine Erfindung für dein Labor."]
 			if id in map.researched:
-				return t + " Das hast du schon erfunden, Max!"
+				return t + " Das hast du schon erfunden, Max!\n" + _weiter("erf", id)
 			if id in map._pending:
 				return t + " Daran arbeitest du gerade."
 			var ab := _ab(int(map.PRODUCT_YEAR.get(id, 1980)))

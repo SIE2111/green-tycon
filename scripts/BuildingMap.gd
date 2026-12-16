@@ -1909,7 +1909,7 @@ func _year_progress() -> float:
 # Ist nichts in Arbeit (Bau, Abriss, Lernen, Erfinden, Fertigung ...), vergeht die Zeit nur langsam
 const LEERLAUF := 0.1   # Zeit-Tempo, wenn nichts in Arbeit ist
 
-const BAU_TEMPO := 0.25   # beim Bauen, Abreissen und Umbauen laeuft die Zeit 4-mal langsamer
+const BAU_TEMPO := 0.25   # beim Bauen, Abreissen, Umbauen und Produzieren laeuft die Zeit 4-mal langsamer
 
 func _wird_gebaut() -> bool:
 	return _lab_left > 0.0 or objs.any(func(o): return o["type"] == "baustelle" or o["type"] == "abriss" or _im_umbau(o))
@@ -1992,7 +1992,7 @@ func _process(delta: float) -> void:
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
-		var tempo: float = BAU_TEMPO if _wird_gebaut() else (1.0 if _etwas_laeuft() else LEERLAUF)
+		var tempo: float = BAU_TEMPO if _wird_gebaut() or not prod.auftraege.is_empty() else (1.0 if _etwas_laeuft() else LEERLAUF)
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
 		if _days_done + tage >= DAYS_PER_YEAR:
 			_next_year()
@@ -4154,6 +4154,8 @@ func _advance_days(days: float) -> String:
 				msg += "Erfindung fertig: %s! Sie verkauft sich etwa %d Jahre. " % [PRODUCTS[pid][0], _life(pid)]
 				if _ki != null:
 					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
+					if _ki.wissen != null:
+						_ki.wissen.merke_erfindung(pid)
 			else:
 				_inv_left[pid] = rest
 				break
@@ -6224,7 +6226,7 @@ func _lab_explain_text() -> String:
 	var lv: int = lab_level + 1
 	var lines: Array = []
 	lines.append("Wofür? Ohne passende Labor-Stufe kann Max keine Erfindung der entsprechenden Zeit entwickeln. Stufe %d erlaubt Erfindungen ab etwa dem Jahr %d." % [lv, [0, 1980, 1990, 2000, 2010, 2020][lv]])
-	lines.append("Was kommt rein: " + String(LAB_EQUIP[lv]))
+	lines.append("Was kommt rein: " + (String(LAB_EQUIP[lv]).replace(" Die richtige Werkbank kaufst du im Laden.", "") if "werkbank" in tools else String(LAB_EQUIP[lv])))
 	var names: Array = []
 	var tl: Array = []
 	var sl: Array = []
