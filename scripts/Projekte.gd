@@ -85,7 +85,7 @@ static func punkte(n: float) -> String:
 # Geld im Monat: [Einnahmen, Ausgaben]. Fabriken bezahlen ihr Material, sonst kostet der Betrieb nichts.
 func geld_monat(o: Dictionary) -> Array:
 	if o["id"] == map.MAX_HOME:   # gehoert der Stadt, Max zahlt Miete
-		return [0.0, map._miete_monat()]
+		return [map._einnahme_jahr(o) * map.umsatz_faktor() / 12.0, map._miete_monat()]
 	var t: String = o["type"]
 	if map.mat.FABRIKEN.has(t):
 		if map.mat.steht.has(o["id"]):
@@ -153,11 +153,13 @@ func zeilen() -> Array:
 	for o in map.objs:
 		if o["owner"] != "player" or o["type"] in ["leer", "baustelle", "abriss"] or o["type"] in ["laden", "denkmal"]:
 			continue
+		if o["id"] == map.MAX_HOME and map.bude == "gekuendigt":
+			continue
 		var t: String = o["type"]
 		var lage := "✅ läuft"
 		if not map._angebunden(o["id"]):
 			lage = "⚠️ keine Straße"
-		elif o["id"] == map.MAX_HOME:
+		elif o["id"] == map.MAX_HOME and map.bude == "miete":
 			lage = "🏠 von der Stadt gemietet"
 		elif map.mat.steht.has(o["id"]):
 			lage = "⛔ es fehlt %s" % map.mat.name_von(map.mat.steht[o["id"]])
@@ -604,8 +606,41 @@ func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 	k.add_child(platz)
 	for s in [["Wert", "wert"], ["jeden Monat", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"], ["zufrieden", "freude"], ["Arbeit", "arbeit"]]:
 		k.add_child(_fest(s[0], BREITEN[s[1]], 12, Color(0.78, 0.86, 0.76)))
+	var alt: Array = daten.filter(func(z): return map.ziel.ist_alt(z["o"]))
 	for z in daten:
-		_gebaeude_zeile(liste, z, gross)
+		if not (z in alt):
+			_gebaeude_zeile(liste, z, gross)
+	if not alt.is_empty():
+		_alte_summe(liste, alt, gross)
+		if alt_offen:
+			for z in alt:
+				_gebaeude_zeile(liste, z, gross)
+
+var alt_offen := false   # Gebaeude aus frueheren Jahrzehnten aufgeklappt?
+
+# Alles aus frueheren Jahrzehnten zusammen in einer Zeile, Klick klappt auf
+func _alte_summe(liste: VBoxContainer, alt: Array, gross: Dictionary) -> void:
+	var s := {"wert": 0.0, "gewinn": 0.0, "co2": 0.0, "staub": 0.0, "muell": 0.0, "freude": 0.0, "arbeit": 0.0}
+	for z in alt:
+		for k in s:
+			s[k] += float(z[k])
+	var r := _zeile(liste, Color(1, 0.9, 0.5, 0.14))
+	var n := _text("%s Aus früheren Jahrzehnten (%d Gebäude)" % ["▼" if alt_offen else "▶", alt.size()], 15, GELB)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.custom_minimum_size.y = 36.0
+	r.add_child(n)
+	r.add_child(_fest(punkte(s["wert"]) + " €", BREITEN["wert"], 14))
+	r.add_child(_fest(("+" if s["gewinn"] >= 0.5 else "") + punkte(s["gewinn"]) + " €", BREITEN["geld"], 14, GRUEN if s["gewinn"] >= 0.0 else ROT))
+	for k in map.klima.HAUPT:
+		r.add_child(_fest(_weniger(k, s[k]), BREITEN["umwelt"], 13))
+	r.add_child(_fest(("+" if s["freude"] >= 0.0 else "") + ("%.1f" % s["freude"]).replace(".", ","), BREITEN["freude"], 13))
+	r.add_child(_fest("👷 %d" % int(s["arbeit"]), BREITEN["arbeit"], 13))
+	var pc: PanelContainer = r.get_parent()
+	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pc.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
+			alt_offen = not alt_offen
+			_fuellen.call_deferred())
 
 func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, gross: Dictionary) -> void:
 	var o: Dictionary = z["o"]
@@ -632,7 +667,7 @@ func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, gross: Dictionary) -> 
 	var warn: bool = not String(z["lage"]).begins_with("✅") and not String(z["lage"]).begins_with("🏠")
 	v.add_child(_text("Stufe %d · %s" % [int(o["level"]), z["lage"]], 12, GELB if warn else Color(0.75, 0.82, 0.74)))
 	r.add_child(v)
-	r.add_child(_fest("gemietet" if o["id"] == map.MAX_HOME else punkte(z["wert"]) + " €", BREITEN["wert"], 14))
+	r.add_child(_fest("gemietet" if o["id"] == map.MAX_HOME and map.bude == "miete" else punkte(z["wert"]) + " €", BREITEN["wert"], 14))
 	var grau := Color(0.8, 0.8, 0.78)
 	r.add_child(_fest(("+" if z["gewinn"] >= 0.5 else "") + punkte(z["gewinn"]) + " €", BREITEN["geld"], 14, GRUEN if z["gewinn"] >= 0.5 else (ROT if z["gewinn"] <= -0.5 else grau)))
 	for k in map.klima.HAUPT:

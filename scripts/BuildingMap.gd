@@ -1229,7 +1229,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1252,6 +1252,7 @@ func _load_game() -> bool:
 	dash.current_co2 = float(d["co2"])
 	population = float(d["population"])
 	_zuzug = int(d.get("zuzug", 0))
+	bude = String(d.get("bude", "miete"))
 	_wegzug = int(d.get("wegzug", 0))
 	researched = d["researched"]
 	_pending = d["pending"]
@@ -4007,7 +4008,7 @@ func stufen_faktor(stufe: int) -> float:
 # Grundeinnahmen im Jahr; in seiner Studentenbude wohnt Max selbst, die bringt nichts
 func _einnahme_jahr(o: Dictionary) -> float:
 	if o["id"] == MAX_HOME:
-		return 0.0
+		return BUDE_EINNAHME if bude == "gekauft" else 0.0
 	var grund: float = float(o["price"]) * float(WERK_ERTRAG[o["type"]]) if WERK_ERTRAG.has(o["type"]) else float(INCOME.get(o["type"], 0.0))
 	if BEWOHNER_ANTEIL.has(o["id"]) and o["type"] in ["wohn", "umgebaut"]:   # Miete je Bewohner (Stand 1980, waechst mit umsatz_faktor)
 		grund = START_POP * float(BEWOHNER_ANTEIL[o["id"]]) / 100.0 * _miete_kopf(o) * 12.0
@@ -4363,8 +4364,31 @@ func _heim_id() -> String:
 			return String(o["id"])
 	return MAX_HOME
 
+# Die alte Bude laeuft weiter, bis Max sie kuendigt oder kauft
+const BUDE_PREIS := 12000.0      # einmalig
+const BUDE_EINNAHME := 1800.0    # im Jahr von Studenten, waechst wie alle Einnahmen (umsatz_faktor)
+var bude := "miete"              # "miete", "gekuendigt" oder "gekauft"
+
 func _miete_monat() -> float:
-	return MIETE_MONAT if _heim_id() == MAX_HOME else 0.0
+	return MIETE_MONAT if bude == "miete" else 0.0
+
+func _bude_kuendigen() -> void:
+	if bude != "miete" or _heim_id() == MAX_HOME:
+		return
+	bude = "gekuendigt"
+	_show_toast("Mietvertrag gekündigt: Max spart %d € jeden Monat." % int(MIETE_MONAT))
+	_close_sel()
+	_refresh_all()
+	_save_game()
+
+func _bude_kaufen() -> void:
+	if bude == "gekauft" or _heim_id() == MAX_HOME or not _pay(BUDE_PREIS):
+		return
+	bude = "gekauft"
+	_show_toast("Gekauft! Studenten mieten die Bude jetzt von Max.")
+	_close_sel()
+	_refresh_all()
+	_save_game()
 
 func _monatsabrechnung() -> void:
 	if dash == null:
@@ -6412,7 +6436,7 @@ func _bau_karte(t: String) -> PanelContainer:
 	if float(INCOME.get(t, 0.0)) <= 0.0:
 		plus = []
 	if t in PRIVAT:
-		plus = ["🏡 Keine Miete mehr: %d € jeden Monat gespart" % int(MIETE_MONAT)]
+		plus = ["🏡 Danach kannst du die Bude kündigen oder kaufen"]
 	elif WOHNPLAETZE.has(t):
 		plus.push_front("Wohnungen für %d Menschen" % WOHNPLAETZE[t])
 	elif t != "forschungshalle":
@@ -7042,6 +7066,8 @@ func _restzeiten() -> void:
 func _refresh_all() -> void:
 	var heim: Dictionary = _find(MAX_HOME)
 	if not heim.is_empty():
+		if _heim_id() == MAX_HOME and bude == "gekuendigt":   # ohne eigenes Haus mietet Max wieder
+			bude = "miete"
 		heim["name"] = "Max' alte Wohnung" if _heim_id() != MAX_HOME else ("Max' Wohnung" if _chef() else "Max' Studentenbude")
 	if _max_sprite != null and ResourceLoader.exists(_max_bild()):
 		_max_sprite.texture = load(_max_bild())
@@ -7125,7 +7151,7 @@ func _close() -> void:
 
 func _owner_text(o: Dictionary) -> String:
 	if o["id"] == MAX_HOME:
-		return "Stadt (Max ist Mieter)"
+		return "Max" if bude == "gekauft" else ("Stadt (Max ist Mieter)" if bude == "miete" else "Stadt")
 	match String(o["owner"]):
 		"player": return String(PLAYERS[_cur_player]["name"])
 		"korf": return "Viktor Brachvogel"
@@ -7351,9 +7377,16 @@ func _build_actions(o: Dictionary) -> void:
 		return
 	if o["id"] == MAX_HOME:   # nur gemietet: nichts umbauen oder abreissen
 		if _heim_id() == MAX_HOME:
-			_info.text += "\n\n🏠 Max wohnt hier zur Miete. Er zahlt der Stadt %d € im Monat." % int(MIETE_MONAT)
+			_info.text += "\n\n🏠 Max wohnt hier%s." % (" zur Miete. Er zahlt der Stadt %d € im Monat" % int(MIETE_MONAT) if bude == "miete" else " im eigenen Haus")
+		elif bude == "gekauft":
+			_info.text += "\n\n🔑 Die Bude gehört Max. Studenten wohnen hier und zahlen ihm Miete."
 		else:
-			_info.text += "\n\n🏡 Max ist ausgezogen und wohnt jetzt in seinem grünen Haus."
+			if bude == "miete":
+				_info.text += "\n\n🏡 Max wohnt jetzt in seinem grünen Haus, zahlt hier aber noch %d € Miete jeden Monat. Kündigen oder kaufen?" % int(MIETE_MONAT)
+				_add_action("✂️ Mietvertrag kündigen: spart %d € jeden Monat" % int(MIETE_MONAT), 0.0, _bude_kuendigen)
+			else:
+				_info.text += "\n\n📄 Der Mietvertrag ist gekündigt. Die Bude gehört der Stadt."
+			_add_action("🔑 Gebäude kaufen und an Studenten vermieten", BUDE_PREIS, _bude_kaufen)
 		return
 	if _im_umbau(o):
 		_info.text += "\n\n🔧 %s Noch %s. Das Gebäude läuft solange weiter." % ["Wird auf Stufe %d modernisiert." % (int(o["level"]) + 1) if o["modern"] == "stufe" else "Wird sauber umgebaut.", _tage_text(float(o["modern_left"]))]
@@ -7711,6 +7744,9 @@ func _baustellen_vor(tage: float) -> void:
 		o["bau_t"] = ""
 		_cut_co2(float(d[2]))
 		_sync_property(o)
+		if bt in PRIVAT and bude == "miete":
+			if _ki != null:
+				_ki.zeige("🏡 Max ist umgezogen! Die alte Bude kostet noch %d € jeden Monat. Klick sie an: Du kannst den Mietvertrag kündigen oder das Haus kaufen." % int(MIETE_MONAT))
 		if bt in PRIVAT and _max_loc == MAX_HOME:   # Max zieht um
 			_max_loc = String(o["id"])
 			_place_max()

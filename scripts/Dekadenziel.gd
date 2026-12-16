@@ -33,13 +33,15 @@ var jahre := 0                 # so viele Jahre Verlaengerung in diesem Jahrzehn
 var sterne: Dictionary = {}    # "1980" -> 1 bis 3
 var anfang: Dictionary = {}    # Werte zu Beginn des Jahrzehnts, fuer das Zeugnis
 var verlauf: Dictionary = {}   # "1990" -> alle Werte zu Beginn, fuer die Uebersicht
+var alte: Array = []           # Gebaeude ("id|typ"), die vor diesem Jahrzehnt schon da waren
+var alte_dek := 0
 var offen: Dictionary = {}     # welche Gruppen in der Uebersicht aufgeklappt sind
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang, "verlauf": verlauf}
+	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang, "verlauf": verlauf, "alte": alte, "alte_dek": alte_dek}
 
 func laden(d: Dictionary) -> void:
 	aktiv = bool(d.get("aktiv", false))
@@ -47,6 +49,8 @@ func laden(d: Dictionary) -> void:
 	sterne = d.get("sterne", {})
 	anfang = d.get("anfang", {})
 	verlauf = d.get("verlauf", {})
+	alte = d.get("alte", [])
+	alte_dek = int(d.get("alte_dek", 0))
 
 func dek() -> int:
 	return clampi(int(map._year()) / 10 * 10, 1980, 2030)
@@ -62,8 +66,26 @@ func ziele() -> Array:
 func umweltziele() -> Array:
 	return ZIELE[dek()][1].map(func(z): return [z[0], _ziel_wert(z[0], float(z[1]))])
 
+# Wie bei den Umweltzielen: Ab den 1990ern zaehlt, was seit Beginn des Jahrzehnts dazukommt.
+# Wer schon weiter ist als das feste Ziel, muss noch ein Stueck zulegen (STADT_SCHRITT).
+const STADT_SCHRITT := {"einwohner": 600.0, "zufrieden": 3.0, "bauwerke": 10.0, "ideen": 10.0}
+
 func stadtziele() -> Array:
-	return STADT.keys().map(func(k): return [k, float(STADT_ZIELE[dek()][k])])
+	_merke_stadt()
+	return STADT.keys().map(func(k):
+		var ziel: float = float(STADT_ZIELE[dek()][k])
+		if dek() > 1980:
+			var hoechstens: float = 95.0 if k == "zufrieden" else float(STADT_ZIELE[2030][k])
+			ziel = maxf(ziel, minf(hoechstens, ceilf(_start(k) + float(STADT_SCHRITT[k]))))
+		return [k, ziel])
+
+# Aeltere Spielstaende kennen den Stand zu Beginn noch nicht: dann gilt der jetzige
+func _merke_stadt() -> void:
+	if dek() == 1980:
+		return
+	for k in STADT:
+		if not anfang.has(k):
+			anfang[k] = stand(k)
 
 func _start(k: String) -> float:
 	return float(anfang.get(k, -1.0))
@@ -118,7 +140,9 @@ func stand_text(z: Array) -> String:
 
 func anteil(z: Array) -> float:
 	if STADT.has(z[0]):
-		var von: float = {"einwohner": 5000.0, "zufrieden": 40.0}.get(z[0], 0.0)
+		if geschafft(z):
+			return 1.0
+		var von: float = _start(z[0]) if dek() > 1980 else float({"einwohner": 5000.0, "zufrieden": 40.0}.get(z[0], 0.0))
 		return clampf((stand(z[0]) - von) / maxf(1.0, float(z[1]) - von), 0.0, 1.0)
 	var s: float = _start(z[0])
 	if dek() > 1980 and s >= 0.0:   # Balken: vom Stand zu Beginn (0) bis zum Ziel (voll)
@@ -160,6 +184,18 @@ func quiz_voll(d: int) -> bool:
 	var l: Array = map.klima.QUIZ.keys().filter(func(j): return j / 10 * 10 == d)
 	return not l.is_empty() and l.all(map.klima.quiz_geloest)
 
+func _gebaeude_schluessel() -> Array:
+	return map.objs.filter(func(o): return o["owner"] == "player" and not (o["type"] in ["leer", "baustelle", "abriss"])).map(func(o): return "%s|%s" % [o["id"], o["type"]])
+
+# Stand das Gebaeude schon vor diesem Jahrzehnt?
+func ist_alt(o: Dictionary) -> bool:
+	if dek() == 1980:
+		return false
+	if alte_dek != dek():   # aelterer Spielstand: nach dem Jahrzehnt der Bauart schaetzen
+		alte = map.objs.filter(func(x): return x["owner"] == "player" and not (x["type"] in ["leer", "baustelle", "abriss"]) and int(map.BUILD_YEAR.get(x["type"], 1980)) < dek()).map(func(x): return "%s|%s" % [x["id"], x["type"]])
+		alte_dek = dek()
+	return "%s|%s" % [o["id"], o["type"]] in alte
+
 # ---- Jahreswechsel ----
 
 # Vor dem Wechsel gerufen. true = Verlaengerung, der Kalender bleibt stehen
@@ -193,8 +229,10 @@ func neues_jahrzehnt(alt: int) -> void:
 	aktiv = false
 	jahre = 0
 	anfang = {}
-	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys():
+	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys() + STADT.keys():
 		anfang[k] = stand(k)
+	alte = _gebaeude_schluessel()
+	alte_dek = dek()
 	if map.dash != null:
 		map.dash.player_capital += PRAEMIE
 	verlauf[str(dek())] = werte_jetzt()
