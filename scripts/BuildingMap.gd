@@ -859,7 +859,7 @@ func _wk_einnahme(pid: String) -> float:
 func _wk_liste() -> Array:
 	var l: Array = []
 	for pid in WERKSTATT_OK:
-		if not (pid in researched) or sold.has(pid):
+		if not (pid in researched) or sold.has(pid) or not (werkstatt.has(pid) or _aktiv(pid)):
 			continue
 		var nm: String = String(PRODUCTS[pid][0])
 		var gesamt: float = WERKSTATT_UNITS * float(PRODUCTS[pid][1])
@@ -5138,8 +5138,10 @@ func _bau_sperre(t: String) -> String:
 	var nm: String = String(PRODUCTS[pid][0])
 	if not (pid in researched):
 		return "Erst erfinden: %s." % nm
-	if not _hat_abnehmer(pid):
-		return "%s brauchen erst einen Abnehmer (Fabrik oder Werkstatt), der damit etwas anfängt." % nm
+	if not _hat_abnehmer(pid) and _aktiv(pid):   # veraltete Erfindung = bekannte Technik, kein Abnehmer mehr noetig
+		if FABRIK_NO.has(pid):
+			return "%s: Brachvogel nimmt das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“." % nm
+		return "%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an." % nm
 	return ""
 
 func _build_ok(t: String) -> bool:
@@ -6035,8 +6037,10 @@ func _sperre_hilfe(t: String) -> void:
 		_show_toast("Such hier die Lagerhalle und bau sie zuerst.")
 		return
 	var pid: String = BAU_BRAUCHT[t]
-	if pid in researched:
-		_show_toast(_bau_sperre(t) + " Biete sie in der Alten Fabrik oder in der Werkstatt an.")
+	if pid in researched:   # gleich zum passenden Abnehmer
+		_show_toast(_bau_sperre(t))
+		_katalog_zu()
+		_ansehen("gewerbe" if FABRIK_NO.has(pid) else "fabrik")
 		return
 	_set_cat("erfinden")
 	_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[pid])), _katalog)
