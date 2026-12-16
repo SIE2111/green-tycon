@@ -578,3 +578,28 @@ Isometric cartoon game building (2:1 isometric view), a small private inventor's
 ```
 Cozy old apartment back room used as a small hobby laboratory, workbench with soldering iron, flasks and measuring devices, lace curtains, an old tiled stove, a shelf with preserving jars, a kind grey-haired landlady with round glasses, floral apron and grey cardigan standing on the right holding a wooden spoon, soft hand-painted cartoon style, lower third kept calm for text, 1600x900, no text.
 ```
+
+## Wohnblöcke (Bild je 3x3, Rohbild nach assets/gebaeude_roh/<name>.png, dann `python tools/gebaeude_freistellen.py`)
+
+Bis die Bilder da sind, zeigt das Spiel die alten Wohnblöcke.
+
+### wohnblock_industrie_4.png (Arbeiter-Wohnblock nach dem Umbau, gilt für alle Arbeiterblöcke)
+Tipp: das Bild wohnblock_industrie_1 mit hochladen und schreiben „same building, renovated“.
+```
+The same old brick workers' apartment block after an ecological renovation: thick new insulation with warm light plaster on the upper floors, restored brick ground floor, new tight windows, solar panels on the roof, rain barrel, bicycle racks, small vegetable beds and two young trees, no smoke. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+```
+
+### niedrigblock_1.png (ab 1990)
+```
+A 1990s low-energy apartment block, four storeys, thick insulated walls in pale yellow and terracotta, double glazed windows with wooden frames, a simple pitched roof with a few solar water heating panels, balconies, bicycle shed, young trees. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+```
+
+### passivblock_1.png (ab 2000)
+```
+A 2000s passive house apartment block, compact cube shape, very thick walls with deep window reveals, large windows on the sunny side with external wooden sun shutters, white and natural wood facade, flat roof with solar panels and a small ventilation unit, green front garden. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+```
+
+### klimablock_1.png (ab 2010)
+```
+A 2010s climate-friendly apartment block built with timber, five storeys, wooden facade, green roof with plants, many solar panels, vertical garden on one wall, large balconies with plants, cargo bikes and an electric car charging post. Isometric cartoon game building (2:1 isometric view), soft hand-painted style with thin outlines, same look as a cozy city building game, on a square paved plot, centered, plain pure white background, no text, no people in the foreground.
+```

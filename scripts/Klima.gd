@@ -26,7 +26,7 @@ const MUELL_JE_PUNKT := 200.0 / 90.0   # kg je Prozent Recycling: 10 % = 240 kg,
 const BAUWERK := {
 	"luft": {"staubfilter": 8, "entschwefelung": 8, "abgaspruef": 4, "fernwaerme": 4, "parkride": 3, "radweg": 3, "sbahn": 5, "carsharing": 2, "bikesharing": 2, "ladepark": 2, "stadtwald": 4, "tinyforest": 2, "gruenlogistik": 2, "oepnv": 5},
 	"wasser": {"klaeranlage": 30, "trinkwasser": 15, "altlasten": 10, "auwald": 10, "biohof": 5, "gruendach": 3, "aquaponik": 6, "moor": 10, "vertfarm": 4, "entsalzung": 8},
-	"strom": {"kleinwasser": 5, "wind": 8, "solardach": 5, "windpark": 15, "biogas": 5, "offshore": 20, "solar": 12, "solarsiedlung": 4, "solarturm": 10, "buergersolar": 8, "smartgrid": 6, "pumpspeicher": 8, "speicher": 6, "repowering": 10, "plusenergiehaus": 3, "agripv": 8, "carport": 3, "riesenwindrad": 20, "hybridkraftwerk": 20, "geothermie": 12, "fusion": 40, "raumsolar": 15, "energieinsel": 6, "hoehenwind": 10},
+	"strom": {"klimablock": 3, "kleinwasser": 5, "wind": 8, "solardach": 5, "windpark": 15, "biogas": 5, "offshore": 20, "solar": 12, "solarsiedlung": 4, "solarturm": 10, "buergersolar": 8, "smartgrid": 6, "pumpspeicher": 8, "speicher": 6, "repowering": 10, "plusenergiehaus": 3, "agripv": 8, "carport": 3, "riesenwindrad": 20, "hybridkraftwerk": 20, "geothermie": 12, "fusion": 40, "raumsolar": 15, "energieinsel": 6, "hoehenwind": 10},
 	"recycling": {"recycling": 20, "altglas": 8, "kompost": 8, "muelltrennung": 15, "mhkw": 3, "reparaturhaus": 8, "kunststoffwerk": 10, "unverpackt": 5, "batterierecycling": 8, "kreislauf": 20, "nullmuell": 8, "modulhaus": 2},
 }
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
@@ -49,6 +49,7 @@ const GESCHICHTE := {
 	1985: ["🕳️", "Das Ozonloch", "Forscher entdecken über der Antarktis ein Loch in der Ozonschicht. Sie schützt uns vor gefährlicher Sonnenstrahlung. Schuld sind FCKW-Gase aus Kühlschränken und Spraydosen."],
 	1987: ["🤝", "Die Welt hält zusammen", "Im Montrealer Protokoll beschließen die Länder, FCKW abzuschaffen. Im selben Jahr erklärt ein UNO-Bericht „nachhaltig“: heute so leben, dass auch die Kinder von morgen gut leben können."],
 	1988: ["🔬", "Der Weltklimarat", "Die UNO gründet den IPCC. Forscher aus aller Welt sammeln dort, was man über den Klimawandel weiß."],
+	1991: ["🏘️", "Das erste Passivhaus", "In Darmstadt ziehen Familien in das erste Passivhaus. Es ist so gut gedämmt, dass es nur ganz wenig Heizung braucht."],
 	1990: ["📘", "Der erste Klimabericht", "Der Weltklimarat warnt: CO2 aus Kohle, Öl und Gas heizt die Erde auf, wenn wir so weitermachen."],
 	1992: ["🌍", "Erdgipfel in Rio", "Sehr viele Länder treffen sich und beschließen einen Vertrag zum Schutz des Klimas."],
 	1997: ["✍️", "Das Kyoto-Protokoll", "Zum ersten Mal versprechen Industrieländer verbindlich, weniger Treibhausgase auszustoßen. In Kraft tritt es erst 2005."],
@@ -73,6 +74,7 @@ const QUIZ := {
 	1987: ["Was heißt „nachhaltig“?", "Auch an die Kinder von morgen denken", "Alles möglichst billig kaufen", "Jedes Jahr etwas Neues kaufen", "Wer nachhaltig lebt, nimmt nur so viel, dass für später genug bleibt."],
 	1988: ["Was macht der Weltklimarat?", "Er sammelt das Wissen über den Klimawandel", "Er macht das Wetter", "Er verkauft Windräder", "Tausende Forscher helfen mit. So wissen alle Länder, was gesichert ist."],
 	1989: ["Was braucht ein Wasserkraftwerk auch für die Fische?", "Eine Fischtreppe", "Einen Schornstein", "Ein Kohlelager", "Fische wandern im Fluss. Über eine Fischtreppe kommen sie am Wehr vorbei. In Turbinen können sie sich schwer verletzen."],
+	1991: ["Warum braucht ein Passivhaus fast keine Heizung?", "Weil es sehr gut gedämmt und dicht ist", "Weil darin immer Sommer ist", "Weil es keine Fenster hat", "Die Wärme bleibt drinnen. Sonne, Menschen und Geräte liefern schon viel davon. Das erste Passivhaus wurde 1991 in Darmstadt bezogen."],
 	1990: ["Welches Gas aus Kohle, Öl und Gas heizt die Erde auf?", "CO2", "Sauerstoff", "Stickstoff", "CO2 hält die Wärme fest wie eine Decke. Je mehr davon, desto wärmer wird es."],
 	1992: ["Warum müssen beim Klima alle Länder mitmachen?", "CO2 verteilt sich um die ganze Erde", "Weil es überall gleich warm ist", "Weil CO2 an der Grenze stoppt", "Egal, wo CO2 entsteht: Es wirkt überall. Darum zählt jede Stadt, auch Smogville."],
 	1994: ["Was macht ein Filter mit Aktivkohle?", "Er hält Gase an seiner großen Oberfläche fest", "Er verbrennt die Luft", "Er macht aus Rauch Sauerstoff", "Aktivkohle hat unzählige winzige Poren. Daran bleiben viele Schadstoff-Gase hängen. Ist der Filter voll, muss er getauscht werden."],

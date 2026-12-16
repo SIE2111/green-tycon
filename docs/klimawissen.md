@@ -55,3 +55,4 @@ Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleic
 
 - Aktivkohle hält Gase an ihrer großen inneren Oberfläche fest (Quizfrage 1994): https://www.haustechnikdialog.de/SHKwissen/1538/Aktivkohlefilter
 - Stoßlüften spart gegenüber gekipptem Fenster Heizwärme (Frau Huber): https://www.umweltbundesamt.de/tipp/richtig-lueften
+- Erstes Passivhaus 1991 in Darmstadt-Kranichstein, sehr kleiner Heizwärmebedarf (Geschichte und Quiz 1991): https://passipedia.org/examples/residential_buildings/multi-family_buildings/central_europe/the_world_s_first_passive_house_darmstadt-kranichstein_germany
