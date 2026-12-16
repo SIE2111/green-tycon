@@ -5,12 +5,12 @@ extends RefCounted
 
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser", [["staub", 80.0], ["wasser", 30.0], ["co2", 620.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
-	1990: ["Müll trennen, erster Windstrom", [["muell", 175.0], ["strom", 15.0], ["co2", 600.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind", [["strom", 40.0], ["staub", 68.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["wasser", 30.0], ["co2", 620.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
+	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["muell", 175.0], ["strom", 15.0], ["co2", 600.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	2000: ["Energie aus Sonne und Wind, weniger CO2", [["strom", 40.0], ["staub", 68.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["strom", 60.0], ["staub", 55.0], ["co2", 230.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
-	2020: ["Natur und Kreislauf", [["wasser", 70.0], ["muell", 110.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
-	2030: ["Klimaneutrale Stadt", [["strom", 90.0], ["staub", 35.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
+	2020: ["Natur und Kreislauf, weniger CO2", [["wasser", 70.0], ["muell", 110.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
+	2030: ["Klimaneutrale Stadt ohne CO2", [["strom", 90.0], ["staub", 35.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
 }
 const START_CO2 := 565.0
 const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
@@ -36,8 +36,25 @@ func laden(d: Dictionary) -> void:
 func dek() -> int:
 	return clampi(int(map._year()) / 10 * 10, 1980, 2030)
 
+# Ab den 1990ern zaehlt der Stand zu Beginn des Jahrzehnts: Nichts ist von Anfang an geschafft.
+# Wer schon weiter ist als das feste Ziel, muss noch ein Stueck besser werden (SCHRITT), bis zur Grenze.
+const SCHRITT := {"staub": 10.0, "muell": 25.0, "wasser": 10.0, "strom": 10.0}   # CO2: 15 % weniger
+const GRENZE := {"co2": 5.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
+
 func ziele() -> Array:
-	return ZIELE[dek()][1]
+	return ZIELE[dek()][1].map(func(z): return [z[0], _ziel_wert(z[0], float(z[1]))])
+
+func _start(k: String) -> float:
+	return float(anfang.get(k, -1.0))
+
+func _ziel_wert(k: String, fest: float) -> float:
+	var s: float = _start(k)
+	if dek() == 1980 or s < 0.0:
+		return fest
+	if map.klima.HAUPT.has(k):
+		var weniger: float = s * 0.85 if k == "co2" else s - float(SCHRITT[k])
+		return minf(fest, floorf(maxf(float(GRENZE[k]), weniger)))
+	return maxf(fest, ceilf(minf(float(GRENZE[k]), s + float(SCHRITT[k]))))
 
 func stand(k: String) -> float:
 	return map.klima.menge(k) if map.klima.HAUPT.has(k) else map.klima.wert(k)
@@ -66,6 +83,11 @@ func stand_text(z: Array) -> String:
 	return "%d von %d %%" % [floori(stand(z[0])), int(z[1])]
 
 func anteil(z: Array) -> float:
+	var s: float = _start(z[0])
+	if dek() > 1980 and s >= 0.0:   # Balken: vom Stand zu Beginn (0) bis zum Ziel (voll)
+		if geschafft(z):
+			return 1.0
+		return clampf((stand(z[0]) - s) / (float(z[1]) - s), 0.0, 1.0) if absf(float(z[1]) - s) > 0.001 else 0.0
 	if z[0] == "co2":
 		return clampf(float(z[1]) / maxf(1.0, stand("co2")), 0.0, 1.0)
 	if map.klima.HAUPT.has(z[0]):   # Weg von 1980 bis zum Ziel
@@ -80,7 +102,11 @@ func fehlt_text() -> String:
 func co2_soll(jahr: int) -> float:
 	var d: int = clampi(jahr / 10 * 10, 1980, 2030)
 	var von: float = START_CO2 if d == 1980 else _co2_ziel(d - 10)
-	return lerpf(von, _co2_ziel(d), clampf((jahr - d) / 9.0, 0.0, 1.0))
+	var bis: float = _co2_ziel(d)
+	if d == dek() and d > 1980 and _start("co2") >= 0.0:   # dieselben Zahlen wie auf der Zielkarte
+		von = _start("co2")
+		bis = _ziel_wert("co2", bis)
+	return lerpf(von, bis, clampf((jahr - d) / 9.0, 0.0, 1.0))
 
 func _co2_ziel(d: int) -> float:
 	for z in ZIELE[d][1]:

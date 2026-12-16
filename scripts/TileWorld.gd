@@ -105,6 +105,7 @@ var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler an
 var objekt_groesse: Dictionary = {}  # id -> Kantenlaenge (geteilte Grundstuecke)
 var teilung: Array = []         # geteilte Grundstuecke, siehe BuildingMap._teile_grundstueck()
 var startplots: bool = false     # Grundstuecke zum Kaufen schon auf der Karte verteilt?
+var grund_bis: int = 1980       # bis zu diesem Jahrzehnt sind neue Grundstuecke dazugekommen
 var entfernt: Array = []         # ids entfernter Bauplaetze
 # Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
 const BRUECKEN := [Vector2(12, 5.5)]   # nur eine Bruecke ueber den Fluss
@@ -285,7 +286,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis})
 		f.close()
 
 func laden() -> void:
@@ -321,6 +322,7 @@ func laden() -> void:
 		objekt_groesse = d.get("objekt_groesse", {})
 		teilung = d.get("teilung", [])
 		startplots = bool(d.get("startplots", false))
+		grund_bis = int(d.get("grund_bis", 1980))
 		if int(d.get("welt", 1)) < 3:   # See (mit Bach) und Bauernhof gibt es zu Beginn nicht mehr
 			for i in range(land.size() - 1, -1, -1):
 				if str(land[i][0]) in ["see", "bauernhof_felder"]:
@@ -375,6 +377,7 @@ func zuruecksetzen() -> void:
 	objekt_groesse.clear()
 	teilung.clear()
 	startplots = false
+	grund_bis = 1980
 	for l in LANDSCHAFT:
 		land.append([l[0], l[1], l[2]])
 	if _ebene != null:

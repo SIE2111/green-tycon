@@ -1478,6 +1478,8 @@ func _ready() -> void:
 		_strassen_zu_gebaeuden()   # zuerst die Strassen, dann die Grundstuecke daneben
 		_startplots_anlegen()
 		_refresh_all()
+	elif _dekaden_grund() > 0:   # Spielstand ist schon in einem spaeteren Jahrzehnt
+		_refresh_all()
 	_layout()
 
 # Eingang: in der Mitte der Seite, an der der Weg oder die Strasse ankommt.
@@ -2882,7 +2884,34 @@ func _startplots_anlegen() -> void:
 			n += 1
 			break
 	_welt.startplots = true
+	_welt.grund_bis = 1980
+	_dekaden_grund()
 	_welt.speichern()
+
+# Jedes neue Jahrzehnt verkauft die Stadt neue Grundstuecke, auch grosse fuer die neuen Gebaeude
+const DEKADEN_GROESSEN := [3, 4, 4, 5, 6, 3]
+const DEKADEN_NAMEN := ["Neufeld", "Südhang", "Weidengrund", "Windwiese", "Sonnenfeld", "Auenweg"]
+
+func _dekaden_grund() -> int:
+	var neu := 0
+	while _welt.grund_bis < ziel.dek():
+		_welt.grund_bis += 10
+		var zu: Dictionary = _belegte_kacheln()
+		var felder: Array = _strassennahe_kacheln()
+		for i in DEKADEN_GROESSEN.size():
+			var g: int = DEKADEN_GROESSEN[i]
+			for f in felder:
+				var k: Vector2i = f[2]
+				if not _startplot_frei(k, g, g, zu):
+					continue
+				_plot_anlegen("start_d%d_%d" % [_welt.grund_bis, i], "%s %d" % [DEKADEN_NAMEN[i], _welt.grund_bis], k, g, g)
+				for x in range(-1, g + 1):   # ein Streifen Wiese bleibt rundherum frei
+					for y in range(-1, g + 1):
+						zu[k + Vector2i(x, y)] = true
+				neu += 1
+				break
+		_welt.speichern()
+	return neu
 
 func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
 	if k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND or not _welt.flaeche_frei(k, g, tiefe):
@@ -4470,6 +4499,9 @@ func _next_year(sprung: bool = false) -> void:
 	if ziel.dek() != alt or _ended:
 		_toast.visible = _ended   # das Zeugnis zeigt alles Wichtige
 		ziel.neues_jahrzehnt(alt)
+		if _dekaden_grund() > 0:
+			_refresh_all()
+			_layout()
 
 # Auszeichnungen aus dem Handbuch (einmalige Geld-Boni)
 func _check_awards() -> String:

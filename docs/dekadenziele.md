@@ -18,6 +18,8 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 | 2020er | Natur und Kreislauf | Wasser 70 % | Restmüll höchstens 110 kg | CO2 höchstens 110 t |
 | 2030er | Klimaneutrale Stadt | Sauberer Strom 90 % | Feinstaub höchstens 35 µg | CO2 höchstens 5 t (gilt als 0) |
 
+**Ab den 1990ern zählt der Stand zu Beginn des Jahrzehnts (16.12.2026):** Am Anfang ist nichts geschafft, alle Balken stehen bei 0. Die Zahl aus der Tabelle gilt, solange sie strenger ist. Ist die Stadt schon weiter, muss sie noch besser werden: CO2 15 % weniger, Feinstaub 10 µg weniger, Restmüll 25 kg weniger, Wasser und Strom 10 % mehr. Mehr als CO2 5 t, Feinstaub 35 µg, Restmüll 80 kg, Wasser 70 % und Strom 90 % wird nie verlangt. Diese Regel ist noch nicht durchgespielt.
+
 In den 1980ern darf das CO2 noch leicht steigen (Start 565 t), aber nicht von allein: Ohne etwas zu tun käme man 1989 auf rund 660 t. Für 620 t braucht es Container, Altglas-Stelle, Bio-Hof oder Gärtnerei (geändert 16.12.2026, vorher 680 t; noch nicht neu durchgespielt).
 
 ## So kann Max sie schaffen
