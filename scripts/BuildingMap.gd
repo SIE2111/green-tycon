@@ -3436,7 +3436,24 @@ const CONTAINER := {
 
 # Boxen und Container duerfen ueberall stehen, nur nicht auf Grundstuecken, Wegen, Wasser oder
 # uebereinander. Rueckgabe: "" = frei, sonst der Grund
-func _box_hindernis(k: Vector2i) -> String:
+const CONTAINER_ABSTAND := 10   # in jedem Feld von 10x10 Kacheln steht hoechstens ein Container
+
+# Steht schon ein Container im selben 10x10-Feld? (der gerade verschobene zaehlt nicht)
+func _container_nah(k: Vector2i) -> bool:
+	for i in _welt.land.size():
+		var art: String = str(_welt.land[i][0])
+		if not (art.begins_with("box_") and CONTAINER.has(art.substr(4))):
+			continue
+		if _plan_grab.get("art", "") == "land" and int(_plan_grab.get("i", -2)) == i:
+			continue
+		var d: Vector2i = (_welt.land[i][1] as Vector2i) - k
+		if maxi(absi(d.x), absi(d.y)) < CONTAINER_ABSTAND:
+			return true
+	return false
+
+func _box_hindernis(k: Vector2i, art: String = "") -> String:
+	if CONTAINER.has(art.trim_prefix("box_")) and _container_nah(k):
+		return "Hier steht schon ein Container in der Nähe. Es geht nur einer je %dx%d Kacheln." % [CONTAINER_ABSTAND, CONTAINER_ABSTAND]
 	if not _obj_bei(k).is_empty():
 		return "Auf Grundstücken geht das nicht. Nimm eine freie Stelle daneben."
 	if not _welt.kachel_gueltig(k):
@@ -3549,7 +3566,7 @@ func _plan_press(k: Vector2i) -> void:
 			_welt.land_loesche(i)
 	elif _plan_tool.begins_with("box_"):
 		var bpid: String = _plan_tool.substr(4)
-		var grund: String = _box_hindernis(k)
+		var grund: String = _box_hindernis(k, _plan_tool)
 		if grund != "":
 			_show_toast(grund)
 		elif not CONTAINER.has(bpid) and not _aufsteller_frei(bpid):
@@ -3597,7 +3614,7 @@ func _plan_release(k: Vector2i) -> void:
 	else:
 		var i: int = int(_plan_grab["i"])
 		var kiste: bool = str(_welt.land[i][0]).begins_with("box_")
-		if (_box_hindernis(ziel) == "") if kiste else _plan_platz_frei(ziel, g):
+		if (_box_hindernis(ziel, str(_welt.land[i][0])) == "") if kiste else _plan_platz_frei(ziel, g):
 			_welt.land_verschiebe(i, ziel)
 		else:
 			_show_toast("Dort ist kein Platz.")
@@ -3612,7 +3629,7 @@ func _plan_vorschau(k: Vector2i) -> void:
 	elif _plan_tool == "grund":
 		_welt.markiere_flaeche(_grund_ecke(k), _grund_g, _grund_frei(_grund_ecke(k)))
 	elif _plan_tool.begins_with("box_"):
-		_welt.markiere_flaeche(k, 1, _box_hindernis(k) == "")
+		_welt.markiere_flaeche(k, 1, _box_hindernis(k, _plan_tool) == "")
 	elif _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_"):
 		var plot: bool = _plan_tool == PLOT_TOOL
 		var g: int = _plot_breite if plot else int(PLAN_GROESSE.get(_plan_tool, 1))
@@ -5315,7 +5332,7 @@ func _bau_katalog_stadtbild() -> void:
 func _bau_katalog_aufsteller() -> void:
 	for cid in CONTAINER:
 		var cn: int = _aufsteller_anzahl(cid)
-		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
+		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d. Nur einer je 10x10 Kacheln." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
 	var zu := 0
 	for pid in WERKSTATT_OK:
 		if not PRODUCTS.has(pid):
