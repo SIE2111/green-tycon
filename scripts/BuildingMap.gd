@@ -1977,7 +1977,7 @@ func _laufende_arbeiten() -> Array:
 	if _lab_left > 0.0:
 		l.append(["🔬 %s" % LAB_NAMES[lab_level + 1], _lab_left, maxf(_lab_left, _lab_tage(lab_level))])
 	for a in prod.auftraege:
-		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), 0.0])
+		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), 0.0, " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
 	for h in handel.reisen:
 		l.append(["🚢 " + handel.name_von(h["art"], h["ware"]), float(h["rest"]), float(h["ganz"])])
 	for b in _box_bau:
@@ -4279,7 +4279,8 @@ func _update_tasks_panel() -> void:
 	var arbeiten: Array = _laufende_arbeiten()
 	for i in mini(arbeiten.size(), MAX_ZEITZEILEN):
 		var la := Label.new()
-		la.text = "%s: noch %s" % [arbeiten[i][0], _tage_text(float(arbeiten[i][1]))]
+		var wo: String = String(arbeiten[i][3]) if arbeiten[i].size() > 3 else ""   # wer baut (nur bei Auftraegen nach draussen)
+		la.text = "%s%s: noch %s" % [arbeiten[i][0], wo, _tage_text(float(arbeiten[i][1]))]
 		la.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		la.custom_minimum_size = Vector2(250, 0)
 		la.add_theme_font_size_override("font_size", 13)
@@ -4303,6 +4304,16 @@ func _update_tasks_panel() -> void:
 		lm.text = "… und %d weitere" % (arbeiten.size() - MAX_ZEITZEILEN)
 		lm.add_theme_font_size_override("font_size", 13)
 		box.add_child(lm)
+	for pid in werkstatt:   # laufende Vertraege: Meister Hans fertigt ausser Haus, ohne Ende
+		if _wk_einnahme(pid) <= 0.0 or sold.has(pid):
+			continue
+		var lw := Label.new()
+		lw.text = "🤝 Gewerbehalle fertigt %s: jeden Monat +%d €" % [PRODUCTS[pid][0], int(_wk_einnahme(pid) / 12.0)]
+		lw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lw.custom_minimum_size = Vector2(250, 0)
+		lw.add_theme_font_size_override("font_size", 13)
+		lw.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
+		box.add_child(lw)
 	if _last_done != "" and Time.get_ticks_msec() - _last_done_ms < 45000:
 		var ld := Label.new()
 		ld.text = "✔ " + _last_done
