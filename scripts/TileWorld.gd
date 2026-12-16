@@ -85,6 +85,7 @@ var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst G
 var strassen: Dictionary = {}  # Vector2i -> true
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
+var haus_einzug: Dictionary = {}   # id -> Kacheln zwischen Grundstuecksrand und Haus
 var zufahrten: Dictionary = {}   # Vector2i -> Richtungen zum Gebaeude (Wege, die sich selbst bauen)
 var netz: Dictionary = {}       # Vector2i -> true (Strassen und Wege, die mit der Stadt verbunden sind)
 var ohne_weg: Dictionary = {}   # id -> true (Gebaeude ohne Anbindung an Strasse oder Weg)
@@ -683,7 +684,7 @@ func _rechne_zufahrten() -> void:
 	ids.sort()
 	for oid in ids:
 		if not leere_plaetze.has(oid):
-			if not _zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll):
+			if not _zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll, haus_einzug.get(oid, 0.0)):
 				ohne_weg[oid] = true
 
 # Gerader Weg von der Mitte einer Grundstuecksseite bis zur naechsten Strasse oder zum naechsten Weg.
@@ -692,7 +693,7 @@ func _rechne_zufahrten() -> void:
 # gerader Weg angelegt wurde, sonst "" (dann sucht _zufahrt_fuer einen Weg mit Abbiegungen).
 const ZUFAHRT_MAX := 4
 const STICH_MAX := ZUFAHRT_MAX
-func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
+func _stich_fuer(k: Vector2i, g: int, voll: Dictionary, einzug: float = 0.0) -> String:
 	var seitlich: Array = [g / 2] if g % 2 == 1 else [g / 2 - 1, g / 2]
 	var beste: Array = []   # [Schritte, Richtung, Ende-Art]
 	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
@@ -712,7 +713,7 @@ func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
 				elif not kachel_gueltig(t) or voll.has(t) or _abgeschnitten(t) or boden.get(t, "gras") == "wasser":
 					frei = false
 			if ende != "":
-				if schritt == 0 and ende == "strasse":
+				if schritt == 0 and ende == "strasse" and einzug <= 0.0:
 					return "strasse"
 				if beste.is_empty() or schritt < beste[0]:
 					beste = [schritt, d, ende]
@@ -732,7 +733,7 @@ func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
 		ende_l += vz * ((1.0 - STRASSE_BREITE) / 2.0)   # bis an den Strassenrand
 	else:
 		ende_l += vz * 0.5                              # bis zur Mitte des Wegs
-	var start_l: float = kante - vz * 0.15             # etwas unter das Gebaeudebild
+	var start_l: float = kante - vz * (0.15 + einzug)  # bis unter das Gebaeudebild
 	var a := Vector2(start_l, mitte_q) if achse == 0 else Vector2(mitte_q, start_l)
 	var b := Vector2(ende_l, mitte_q) if achse == 0 else Vector2(mitte_q, ende_l)
 	stiche.append([a, b])
@@ -740,8 +741,8 @@ func _stich_fuer(k: Vector2i, g: int, voll: Dictionary) -> String:
 
 # Kuerzester Weg vom Grundstuecksrand zu Strasse, Platz oder einem vorhandenen Weg
 # true = angebunden. Weiter als ZUFAHRT_MAX Kacheln baut sich kein Weg von selbst, dann muss der Spieler ran.
-func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary) -> bool:
-	if _stich_fuer(k, g, voll) != "":
+func _zufahrt_fuer(k: Vector2i, g: int, voll: Dictionary, einzug: float = 0.0) -> bool:
+	if _stich_fuer(k, g, voll, einzug) != "":
 		return true
 	var rand_felder: Array = []   # [Feld, Richtung zum Haus]; vordere Seiten zuerst
 	for i in g:
@@ -930,8 +931,11 @@ static func massstab(bild_id: String, groesse: int) -> float:
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
 	if tiefe <= 0:
 		tiefe = groesse
-	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse, tiefe]:
+	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
+	var einzug: float = (groesse - massstab(bild_id, groesse)) / 2.0
+	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse, tiefe] or haus_einzug.get(oid, 0.0) != einzug:
 		haus_flaechen[oid] = [kachel, groesse, tiefe]
+		haus_einzug[oid] = einzug
 		queue_redraw()
 	if leere_plaetze.has(oid) != (art == "leer"):
 		if art == "leer":
