@@ -915,6 +915,7 @@ func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 const MASSSTAB := {
 	"laden": 1.5, "lagerhalle": 2.6, "montagewerk": 2.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
 	"fahrradfabrik": 3.4, "forschungshalle": 3.5, "solarfabrik": 3.9, "klimahaus": 3.4, "bibliothek": 2.6,
+	"giesserei": 4.0, "zementwerk": 4.0,
 }
 
 static func massstab(bild_id: String, groesse: int) -> float:
