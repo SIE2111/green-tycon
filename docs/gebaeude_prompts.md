@@ -659,3 +659,12 @@ Mit dem neuen Standbild und `assets/max_lauf_1.png` hochladen. Ich schneide die 
 ```
 The young entrepreneur from the first uploaded picture, four frames of a walk cycle side by side in one row, walking to the right like in the second uploaded picture: 1 left foot forward, 2 legs passing, 3 right foot forward, 4 legs passing. Exactly the same person, clothes, size and ground line in all four frames, full body, clearly separated by white space, plain pure white background, no shadow, no text, wide image.
 ```
+
+## Max' grünes Haus (assets/gebaeude/maxhaus_1.png, ab 1990)
+
+Als Stilvorlage ein Wohnhaus-Bild aus dem Spiel mit hochladen.
+
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, bright and friendly, style of a classic city building game. Camera: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left, soft shadow to the lower right. The building stands on its own square plot of 2x2 isometric tiles, the plot is a diamond shape with grass, paths and a low wooden fence along the edges, the plot fills the full image width. Nothing outside the plot. Plain pure white background, no text, no labels, no logo, no border, no people. Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: a modern small eco family house, two storeys, warm wooden facade and white plaster, large south windows, one roof part is a flat green roof with plants and flowers, the other slanted part is covered with solar panels, a small heat pump unit beside the wall, a rain barrel at the gutter, a bicycle shelter, a vegetable bed and a young fruit tree in the garden
+```

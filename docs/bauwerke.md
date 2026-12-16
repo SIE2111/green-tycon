@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-143 Bauwerke, 4 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+144 Bauwerke, 2 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (28)
@@ -36,12 +36,13 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | sportplatz | Sportplatz | Freizeit | 1988 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | kleinwasser | Kleinwasserkraftwerk | Energie | 1989 | 2x2 | 27000 | 108 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (30)
+## 1990er: Sauber heizen, Altlasten wegräumen (31)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | forschungshalle | Forschungshalle (Windkanal) | Fabriken und Gewerbe | 1990 | 4x4 | 25000 | 100 | -1 | 0 | 0 | 0 | Forscher nach Wahl | kann hinein |  |  |  | ja | Hier testet Max seine Windräder im Windkanal. |
-| niedrigblock | Niedrigenergie-Wohnblock | Wohnen | 1990 | 3x3 | 45000 | 180 | -3 | 350 | 0 | 150 | 3 | läuft allein |  |  |  | fehlt | Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser. |
+| maxhaus | Max' grünes Haus | Wohnen | 1990 | 2x2 | 40000 | 160 | -1 | 0 | 0 | 0 | 67 | läuft allein |  |  |  | fehlt | Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer. |
+| niedrigblock | Niedrigenergie-Wohnblock | Wohnen | 1990 | 3x3 | 45000 | 180 | -3 | 350 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser. |
 | handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 64 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 52 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 76 | -2 | 335 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
@@ -75,7 +76,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| passivblock | Passivhaus-Wohnblock | Wohnen | 2000 | 3x3 | 60000 | 240 | -5 | 450 | 0 | 180 | 3 | läuft allein |  |  |  | fehlt | Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen. |
+| passivblock | Passivhaus-Wohnblock | Wohnen | 2000 | 3x3 | 60000 | 240 | -5 | 450 | 0 | 180 | 3 | läuft allein |  |  |  | ja | Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen. |
 | biogas | Biogasanlage | Energie | 2000 | 3x3 | 16500 | 66 | -7 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Macht aus Mist und Speiseresten Energie. |
 | pellet | Pelletheizwerk | Energie | 2001 | 2x2 | 12500 | 50 | -5 | 200 | 0 | 0 | 21 | kann hinein | Holz |  |  | ja | Wärme aus Sägespänen der Region. |
 | windradfabrik | Windrad-Fabrik | Fabriken und Gewerbe | 2001 | 5x5 | 38000 | 152 | -6 | 760 | 0 | 0 | 63 | kann hinein | Stahl und Kunststoff |  |  | ja | Hier entstehen Flügel und Türme für saubere Energie. |
@@ -103,7 +104,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| klimablock | Klima-Wohnblock | Wohnen | 2010 | 3x3 | 75000 | 300 | -7 | 550 | 0 | 220 | 3 | läuft allein |  |  |  | fehlt | Sehr gut gedämmt, Solarzellen und Gründach: Das Haus braucht wenig Energie und macht selbst Strom. |
+| klimablock | Klima-Wohnblock | Wohnen | 2010 | 3x3 | 75000 | 300 | -7 | 550 | 0 | 220 | 3 | läuft allein |  |  |  | ja | Sehr gut gedämmt, Solarzellen und Gründach: Das Haus braucht wenig Energie und macht selbst Strom. |
 | buergersolar | Bürger-Solardächer | Energie | 2010 | 2x2 | 17000 | 68 | -6 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Alle machen mit und verdienen am Sonnenstrom. |
 | plusenergiehaus | Plusenergie-Häuser | Wohnen | 2011 | 2x2 | 22000 | 88 | -4 | 240 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Machen mehr Energie, als die Familien brauchen. |
 | smartgrid | Smart-Grid-Quartier | Energie | 2012 | 2x2 | 38000 | 152 | -6 | 600 | 0 | 0 | 63 | läuft allein |  |  |  | ja | Strom fließt genau dorthin, wo er gebraucht wird. |

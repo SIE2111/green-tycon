@@ -414,6 +414,8 @@ func _thema_text(t: String) -> String:
 		"umbau":
 			return "Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis und braucht etwas Zeit. Danach raucht dort nichts mehr."
 		"miete":
+			if map._heim_id() != map.MAX_HOME:
+				return "Du wohnst im eigenen grünen Haus und zahlst keine Miete mehr. Wohnhäuser, die dir gehören, bringen dir Miete."
 			return "Deine Bude gehört der Stadt, du zahlst %d € Miete im Monat. Kaufst du selbst ein Wohnhaus, zahlen die Bewohner dir Miete. Umgebaut bringt es doppelt so viel." % int(map.MIETE_MONAT)
 		"material":
 			return "Für Erfindungen bezahlst du das Material automatisch, wenn du anfängst. Fabriken brauchen auch Material: Stahl, Glas, Kunststoff, Holz oder Elektronik. Kauf es einmal oder schließ einen Liefervertrag ab, sonst steht die Fabrik still. Aus eigenen grünen Werken ist es halb so teuer!"

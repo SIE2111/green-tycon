@@ -85,7 +85,7 @@ static func punkte(n: float) -> String:
 # Geld im Monat: [Einnahmen, Ausgaben]. Fabriken bezahlen ihr Material, sonst kostet der Betrieb nichts.
 func geld_monat(o: Dictionary) -> Array:
 	if o["id"] == map.MAX_HOME:   # gehoert der Stadt, Max zahlt Miete
-		return [0.0, map.MIETE_MONAT]
+		return [0.0, map._miete_monat()]
 	var t: String = o["type"]
 	if map.mat.FABRIKEN.has(t):
 		if map.mat.steht.has(o["id"]):
@@ -116,7 +116,7 @@ func ausgaben() -> Array:
 	for o in map.objs:
 		if o["owner"] == "player" and o["id"] != map.MAX_HOME:
 			material += geld_monat(o)[1]
-	return _ohne_null([["🏠 Miete für die Wohnung" if map._chef() else "🏠 Miete für die Studentenbude", map.MIETE_MONAT], ["🍞 Essen und Kleinkram", map._leben_monat() - map.MIETE_MONAT], ["📦 Material für Fabriken", material],
+	return _ohne_null([["🏠 Miete für die Wohnung" if map._chef() else "🏠 Miete für die Studentenbude", map._miete_monat()], ["🍞 Essen und Kleinkram", map._leben_monat() - map._miete_monat()], ["📦 Material für Fabriken", material],
 		["👷 Gehalt der Mitarbeiter", map.MA_GEHALT * map.mitarbeiter], ["🏛️ Gebühren der Stadt", map.filt.gebuehr_monat()], ["🔬 Labor-Miete bei Frau Huber", map._labor_miete()]])
 
 static func _ohne_null(l: Array) -> Array:
