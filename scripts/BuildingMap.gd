@@ -1176,7 +1176,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1232,6 +1232,7 @@ func _load_game() -> bool:
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
+	_bahn_ort = d.get("bahn", [])
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
 	aicoins.auffrischen()
 	matpakete = d.get("matpakete", [])
@@ -2006,8 +2007,48 @@ func _process(delta: float) -> void:
 				_rings[wid].queue_redraw()
 		_restzeiten()
 		projekte.auffrischen()
+		if _welt.bahn == null:
+			_bahn_anlegen()
 		_welt.verkehr.setze(population, _year())
 		_welt.verkehr.fabriken = _laster_ziele()
+
+# ---- Eisenbahn: freie Spalte fuer das Gleis und 4x4 fuer den alten Bahnhof suchen ----
+var _bahn_ort: Array = []   # [x, y], steht im Spielstand, damit die Bahn nicht umzieht
+
+func _bahn_passt(k: Vector2i) -> bool:
+	for y in range(-_welt.RAND, _welt.N + _welt.RAND):
+		var t := Vector2i(int(floor(k.x + 3.12)), y)
+		if not _obj_bei(t).is_empty():
+			return false
+		var li: int = _welt.land_index_bei(t)
+		if li >= 0 and str(_welt.land[li][0]).begins_with("box_"):
+			return false
+	for x in 4:
+		for y in 4:
+			var t := k + Vector2i(x, y)
+			if not _obj_bei(t).is_empty() or _welt.strassen.has(t) or _welt.boden.get(t, "gras") in ["wasser", "sand"]:
+				return false
+			var li: int = _welt.land_index_bei(t)
+			if li >= 0 and (_welt.land_fest(li) or str(_welt.land[li][0]).begins_with("box_")):
+				return false
+	return true
+
+func _bahn_anlegen() -> void:
+	if _bahn_ort.size() == 2:
+		_welt.lege_bahn(Vector2i(int(_bahn_ort[0]), int(_bahn_ort[1])))
+		return
+	var alle: Array = []
+	for x in range(-_welt.RAND, _welt.N + _welt.RAND - 4):
+		for y in range(-_welt.RAND, _welt.N + _welt.RAND - 4):
+			alle.append(Vector2i(x, y))
+	var mitte := Vector2(_welt.N / 2.0 - 2.0, _welt.N / 2.0 - 2.0)   # moeglichst nah an der Stadtmitte
+	alle.sort_custom(func(a, b): return Vector2(a).distance_squared_to(mitte) < Vector2(b).distance_squared_to(mitte))
+	for k in alle:
+		if _bahn_passt(k):
+			_bahn_ort = [k.x, k.y]
+			_welt.lege_bahn(k)
+			_welt.speichern()
+			return
 
 # Werke, zu denen Lastwagen fahren: alle Fabriken, Max' Hallen und die Import-Export-Firma.
 # Steht eine Fabrik still, kommt auch kein Lastwagen.
@@ -3376,10 +3417,11 @@ const AUFSTELLER_MIETE := 0.4       # Miete im Monat = 40 % vom Stueckpreis
 const AUFSTELLER_PREIS := 3.0       # Aufstellen kostet 3 Stueckpreise
 const AUFSTELLER_EMOJI := {"kompostbox": "🍂", "windpumpe": "💨", "recyclingpapier": "♻️", "algenduenger": "🌿"}
 
-# Container, die man ohne Erfindung aufstellen kann: [Name, Bild, Preis, spart t CO2 im Jahr]
+# Container, die man ohne Erfindung aufstellen kann: [Name, Bild, Preis, spart t CO2 im Jahr, Recycling-Punkte]
+# Was getrennt gesammelt wird, landet nicht im Restmuell (Spielwert: 1 Punkt = gut 2 kg je Einwohner)
 const CONTAINER := {
-	"altglas": ["Altglas-Container", "🍾", 300.0, 0.3],
-	"altpapier": ["Altpapier-Container", "📰", 250.0, 0.2],
+	"altglas": ["Altglas-Container", "🍾", 300.0, 0.3, 0.5],
+	"altpapier": ["Altpapier-Container", "📰", 250.0, 0.2, 0.5],
 }
 
 # Boxen und Container duerfen ueberall stehen, nur nicht auf Grundstuecken, Wegen, Wasser oder
@@ -3510,7 +3552,7 @@ func _plan_press(k: Vector2i) -> void:
 			_fertig_stelle.call_deferred()   # Zaehler im Fenster
 			var stand: String = "%s %d von %d: Aufbau läuft (4 Stunden)." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
 			if CONTAINER.has(bpid):
-				_show_toast("%s Spart %s t CO2 im Jahr." % [stand, str(CONTAINER[bpid][3]).replace(".", ",")])
+				_show_toast("%s Spart %s t CO2 im Jahr und Restmüll." % [stand, str(CONTAINER[bpid][3]).replace(".", ",")])
 			else:
 				_show_toast("%s Danach bringt jedes Stück %d EUR Miete im Monat." % [stand, int(_aufsteller_miete(bpid))])
 	elif _plan_tool.begins_with("neu_"):
@@ -5263,7 +5305,7 @@ func _bau_katalog_stadtbild() -> void:
 func _bau_katalog_aufsteller() -> void:
 	for cid in CONTAINER:
 		var cn: int = _aufsteller_anzahl(cid)
-		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Spart %s t CO2 im Jahr pro Stück. Aufgestellt: %d von %d." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
+		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
 	var zu := 0
 	for pid in WERKSTATT_OK:
 		if not PRODUCTS.has(pid):
@@ -6768,6 +6810,7 @@ func _eintritt_knopf(oid: String) -> Button:
 		st.set_border_width_all(2)
 		st.set_corner_radius_all(17)
 		b.add_theme_stylebox_override(z[0], st)
+	b.draw.connect(_zeichne_eintritt.bind(b, oid))
 	b.pressed.connect(func():
 		var o: Dictionary = _find(oid)
 		if not o.is_empty() and not _walking:
@@ -6775,6 +6818,16 @@ func _eintritt_knopf(oid: String) -> Button:
 			_enter())
 	_eintritt_ebene.add_child(b)
 	return b
+
+# Eigenes Zeichen: weisser Pfeil, der in eine offene Tuer zeigt (beim Laden bleibt der Einkaufswagen)
+func _zeichne_eintritt(b: Button, oid: String) -> void:
+	if oid == "werkzeugladen":
+		return
+	var m: Vector2 = b.size / 2.0
+	var weiss := Color(1.0, 0.98, 0.9)
+	b.draw_polyline(PackedVector2Array([m + Vector2(0, -9), m + Vector2(8, -9), m + Vector2(8, 9), m + Vector2(0, 9)]), weiss, 2.5, true)
+	b.draw_line(m + Vector2(-10, 0), m + Vector2(1, 0), weiss, 3.0, true)
+	b.draw_colored_polygon(PackedVector2Array([m + Vector2(5, 0), m + Vector2(-2, -6), m + Vector2(-2, 6)]), weiss)
 
 func _eintritt_auffrischen() -> void:
 	if _eintritt_ebene == null:
@@ -6795,7 +6848,7 @@ func _eintritt_auffrischen() -> void:
 		if not _eintritt.has(oid):
 			_eintritt[oid] = _eintritt_knopf(oid)
 		var b: Button = _eintritt[oid]
-		var zeichen: String = "🛒" if raum == "werkzeugladen" else "🚪"
+		var zeichen: String = "🛒" if raum == "werkzeugladen" else ""
 		if b.text != zeichen:
 			b.text = zeichen
 			b.reset_size()
@@ -7216,7 +7269,7 @@ func _baustellen_vor(tage: float) -> void:
 		if float(_box_bau[i][1]) <= 0.0:
 			var bid: String = _box_bau[i][0]
 			_box_bau.remove_at(i)
-			_show_toast("%s: aufgebaut%s" % [_aufsteller_name(bid), " und spart jetzt CO2." if CONTAINER.has(bid) else " und bringt jetzt Miete."])
+			_show_toast("%s: aufgebaut%s" % [_aufsteller_name(bid), " und spart jetzt CO2 und Restmüll." if CONTAINER.has(bid) else " und bringt jetzt Miete."])
 	if fertig:
 		_teilung_pruefen()
 		for o in mat_fertig:

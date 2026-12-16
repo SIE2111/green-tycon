@@ -121,11 +121,28 @@ func _schmutz() -> float:
 			s += float(SCHMUTZ[w]) * (1.0 - map.filt.reinigung(w))
 	return s / 100.0
 
+# Recycling-Punkte aller aufgestellten Container (hoechstens 10)
+func container_punkte() -> float:
+	var p := 0.0
+	for c in map.CONTAINER:
+		p += map._aufsteller_fertig(c) * float(map.CONTAINER[c][4])
+	return minf(10.0, p)
+
+# So viele µg Feinstaub weniger durch Max: seine Filter und seine Bauwerke
+func staub_gespart() -> float:
+	var roh: float = 100.0 - SMOG * _schmutz()
+	for w in SCHMUTZ:
+		if float(map._find(w).get("emission", 0.0)) > 0.0:
+			roh -= SMOG * float(SCHMUTZ[w]) * map.filt.reinigung(w) / 100.0
+	return maxf(0.0, 10.0 + 90.0 * clampf((100.0 - roh) / SMOG, 0.0, 1.4) - feinstaub())
+
 func _punkte(k: String) -> float:
 	var p := 0.0
 	for o in map.objs:
 		if o["owner"] == "player" and BAUWERK[k].has(o["type"]):
 			p += float(BAUWERK[k][o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
+	if k == "recycling":
+		p += container_punkte()
 	# Eine groessere Stadt braucht mehr davon
 	p *= sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
 	for e in ERFINDUNG[k]:

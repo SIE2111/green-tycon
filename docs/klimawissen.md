@@ -44,3 +44,5 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 
 Allgemeinwissen, bei Gelegenheit noch mit einer Quelle belegen: Beginn des PM10-Grenzwerts 2005, Entdeckung des Ozonlochs 1985, EU-Emissionshandel 2005,
 Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleiche zu Windrad, LED und Wärmepumpe.
+
+- Container (Altglas, Altpapier): Was getrennt gesammelt wird, landet nicht im Restmüll. Die Höhe je Container (rund 1 kg je Einwohner, zusammen höchstens etwa 22 kg) ist ein Spielwert, keine Messung.

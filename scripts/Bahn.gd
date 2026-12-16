@@ -1,0 +1,127 @@
+extends Node2D
+# Die Eisenbahn: ein gerades Gleis quer ueber die ganze Karte, der alte Bahnhof und fahrende Zuege.
+# Das Gleis laeuft in y-Richtung (auf dem Bild von links unten nach rechts oben).
+
+const GLEIS := 3.12        # so weit rechts im Bahnhofsbild liegt das Gleis (in Kacheln)
+const BILD := "res://assets/verkehr/%s.png"
+const WAGEN_BREITE := 165.0
+const ABSTAND := 2.15      # Kacheln von Wagen zu Wagen
+const TEMPO := 3.0         # Kacheln pro Sekunde
+const HALT := 6.0          # Sekunden am Bahnhof
+const PAUSE := 9.0         # Sekunden bis zum naechsten Zug
+
+var welt
+var bahnhof := Vector2i.ZERO   # Ecke des 4x4-Grundstuecks
+var spalte := 0                # Kachel-Spalte, durch die das Gleis laeuft
+var _haus: Sprite2D = null
+var _wagen: Array = []         # [Sprite2D, Bildname, rueckwaerts]
+var _ort := 0.0                # y-Lage des ersten Wagens
+var _richtung := -1
+var _warten := 3.0
+var _halt := 0.0
+var _gehalten := false
+var _zug_nr := 0
+
+func starte(w, k: Vector2i) -> void:
+	welt = w
+	bahnhof = k
+	spalte = int(floor(k.x + GLEIS))
+	_haus = welt._sprite(load("res://assets/gebaeude/alterbahnhof_1.png"), 4)
+	_haus.position = welt.unten(k, 4)
+	welt._ebene.add_child(_haus)
+	queue_redraw()
+
+func _punkt(x: float, y: float) -> Vector2:
+	return welt.iso(Vector2(x, y))
+
+func _draw() -> void:
+	if welt == null:
+		return
+	var x: float = bahnhof.x + GLEIS
+	var von: float = -welt.RAND
+	var bis: float = welt.N + welt.RAND
+	draw_colored_polygon(PackedVector2Array([_punkt(x - 0.36, von), _punkt(x + 0.36, von), _punkt(x + 0.36, bis), _punkt(x - 0.36, bis)]), Color(0.56, 0.52, 0.47))
+	var y: float = von + 0.1
+	while y < bis:   # Schwellen
+		draw_line(_punkt(x - 0.28, y), _punkt(x + 0.28, y), Color(0.36, 0.25, 0.17), 5.0)
+		y += 0.27
+	for s in [-0.17, 0.17]:   # Schienen
+		draw_line(_punkt(x + s, von), _punkt(x + s, bis), Color(0.24, 0.24, 0.26), 4.0, true)
+		draw_line(_punkt(x + s, von) + Vector2(0, -1.5), _punkt(x + s, bis) + Vector2(0, -1.5), Color(0.72, 0.73, 0.76), 1.5, true)
+
+# Alte Zuege mit Diesellok, ab 2000 der E-Triebwagen
+func _neuer_zug(jahr: int) -> void:
+	for w in _wagen:
+		w[0].queue_free()
+	_wagen.clear()
+	_zug_nr += 1
+	_richtung = -1 if _zug_nr % 2 == 1 else 1
+	var folge: Array = ["zug_diesellok", "zug_wagen_alt", "zug_wagen_alt"]
+	if jahr >= 2000:
+		folge = ["zug_elektro", "zug_elektro"]
+	elif _zug_nr % 3 == 0:
+		folge = ["zug_diesellok", "zug_gueter", "zug_gueter", "zug_gueter"]
+	for i in folge.size():
+		var s := Sprite2D.new()
+		s.centered = false
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		welt._ebene.add_child(s)
+		# der hintere Triebkopf schaut zurueck
+		_wagen.append([s, folge[i], folge[i] == "zug_elektro" and i == folge.size() - 1])
+	_ort = welt.N + welt.RAND + 1.0 if _richtung < 0 else -welt.RAND - 1.0
+	_gehalten = false
+
+# Kommt gerade ein Zug an diese Kachel-Zeile? Dann warten die Fahrzeuge am Bahnuebergang
+func zug_nah(zeile: int) -> bool:
+	if _wagen.is_empty():
+		return false
+	var ende: float = _ort - _richtung * ABSTAND * (_wagen.size() - 1)
+	return zeile + 0.5 > minf(_ort, ende) - 2.5 and zeile + 0.5 < maxf(_ort, ende) + 2.5
+
+func _process(delta: float) -> void:
+	if welt == null or welt.verkehr == null:
+		return
+	if _wagen.is_empty():
+		_warten -= delta
+		if _warten <= 0.0:
+			_neuer_zug(welt.verkehr._jahr)
+		return
+	if _halt > 0.0:
+		_halt -= delta
+	else:
+		var vorher: float = _ort
+		_ort += _richtung * TEMPO * delta
+		# in der Mitte des Zugs am Bahnhof halten
+		var ziel: float = bahnhof.y + 2.0 + _richtung * ABSTAND * (_wagen.size() - 1) / 2.0
+		if not _gehalten and (vorher - ziel) * (_ort - ziel) <= 0.0:
+			_ort = ziel
+			_halt = HALT
+			_gehalten = true
+	var grenzen: Array = welt.haus_grenzen()
+	var sichtbar := false
+	for i in _wagen.size():
+		var y: float = _ort - _richtung * ABSTAND * i
+		var s: Sprite2D = _wagen[i][0]
+		s.visible = y > -welt.RAND + 0.8 and y < welt.N + welt.RAND - 0.8
+		sichtbar = sichtbar or s.visible
+		var blick: int = -_richtung if _wagen[i][2] else _richtung
+		s.texture = load(BILD % (String(_wagen[i][1]) + ("_h" if blick < 0 else "_v")))
+		s.flip_h = blick > 0
+		var f: float = WAGEN_BREITE / s.texture.get_width()
+		s.scale = Vector2(f, f)
+		var kachel := Vector2(bahnhof.x + GLEIS, y)
+		var ort: Vector2 = welt.iso(kachel)
+		var sortier: float = ort.y
+		if y > bahnhof.y - 1.5 and y < bahnhof.y + 5.5:   # vor dem Bahnhof gezeichnet
+			sortier = maxf(sortier, _haus.position.y + 1.0 + ort.y * 0.0001)
+		welt.verkehr._haeuser = grenzen
+		sortier = welt.verkehr._vor_haeusern(kachel, ort.x, sortier)
+		s.position = Vector2(ort.x, sortier)
+		var tex: Vector2 = s.texture.get_size()
+		s.offset = Vector2(-tex.x / 2.0, -tex.y + tex.x / 4.0 + (ort.y - sortier) / f)
+	var weg: bool = _ort < -welt.RAND - ABSTAND * 5 if _richtung < 0 else _ort > welt.N + welt.RAND + ABSTAND * 5
+	if weg and not sichtbar:
+		for w in _wagen:
+			w[0].queue_free()
+		_wagen.clear()
+		_warten = PAUSE

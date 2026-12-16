@@ -656,7 +656,7 @@ func _set_options(entries: Array) -> void:
 		laengste = maxi(laengste, String(e[0]).length())
 	_options.columns = 2 if laengste <= 30 else 1
 	var zeilen: int = ceili(entries.size() / float(_options.columns))
-	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(190.0, zeilen * 37.0)
+	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(270.0, zeilen * 37.0)
 
 const LAB_TALK := {
 	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir tüfteln.",

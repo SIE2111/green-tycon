@@ -302,6 +302,9 @@ func _haltelinie(t) -> float:
 
 # Faehrt t auf eine Ampel zu, die nicht gruen ist, und kann noch halten?
 func _rot(t) -> bool:
+	# Bahnuebergang: warten, wenn ein Zug kommt
+	if welt.bahn != null and t.nach.x == welt.bahn.spalte and t.von.x != t.nach.x and t.anteil <= _haltelinie(t) and welt.bahn.zug_nah(t.nach.y):
+		return true
 	if not _kreuzungen.has(t.nach) or _kreuzungen.has(t.von) or t.anteil > _haltelinie(t):
 		return false
 	return _ampel_farbe(0 if t.nach.x != t.von.x else 1) != 2

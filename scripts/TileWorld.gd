@@ -120,6 +120,7 @@ const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var verkehr: Node2D = null
+var _gleis: Node2D = null
 var _knoten: Dictionary = {}   # id -> Node2D
 var _smoke_scene: PackedScene = null
 
@@ -153,6 +154,8 @@ func _init() -> void:
 	var bsh := Shader.new()
 	bsh.code = STUFEN_SHADER
 	_baum_mat.shader = bsh
+	_gleis = Node2D.new()   # hier kommt das Gleis hinein: unter allen Gebaeuden
+	add_child(_gleis)
 	_ebene = Node2D.new()
 	_ebene.y_sort_enabled = true
 	add_child(_ebene)
@@ -1297,6 +1300,18 @@ func haus_grenzen() -> Array:
 		l.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, n.position.y])
 	return l
 
+# Gleis und Bahnhof aufbauen; Baeume auf der Strecke weichen
+func lege_bahn(k: Vector2i) -> void:
+	var b = load("res://scripts/Bahn.gd").new()
+	_gleis.add_child(b)
+	b.starte(self, k)
+	bahn = b
+	var strecke := Rect2i(b.spalte, -RAND, 1, N + 2 * RAND)
+	for i in range(land.size() - 1, -1, -1):
+		var f := Rect2i(land[i][1], Vector2i.ONE * int(land[i][2]))
+		if (f.intersects(strecke) or f.intersects(Rect2i(k, Vector2i(4, 4)))) and not land_fest(i) and not str(land[i][0]).begins_with("box_"):
+			land_loesche(i)
+
 func setze_durchsicht(oid: String) -> void:
 	for n in _durchsichtig:
 		if is_instance_valid(n):
@@ -1474,7 +1489,13 @@ func land_neu(id: String, k: Vector2i, g: int) -> void:
 	speichern()
 
 # Ist die Flaeche frei von Strasse, Wasser und Sand? (Auf Sand darf nichts stehen)
+var bahn = null   # Bahn.gd: Gleis und alter Bahnhof
+
 func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
+	if bahn != null:   # auf dem Gleis und am Bahnhof wird nicht gebaut
+		var f := Rect2i(k, Vector2i(g, tiefe if tiefe > 0 else g))
+		if f.intersects(Rect2i(bahn.bahnhof, Vector2i(4, 4))) or f.intersects(Rect2i(bahn.spalte, -RAND, 1, N + 2 * RAND)):
+			return false
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)

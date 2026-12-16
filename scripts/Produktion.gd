@@ -152,10 +152,10 @@ func gewinn(werk: String, pid: String) -> float:
 
 # Liste fuer den Dialog im Werk: [id, Text, waehlbar]
 func liste(werk: String) -> Array:
-	var l: Array = in_arbeit(werk)
+	var unten: Array = in_arbeit(werk)   # steht unter den Bestellungen
 	if voll(werk):
-		return l
-	var kopf: int = l.size()
+		return unten
+	var l: Array = []
 	var n: int = stueckzahl(werk)
 	for pid in produkte(werk):
 		var nm: String = String(map.PRODUCTS[pid][0])
@@ -168,9 +168,9 @@ func liste(werk: String) -> Array:
 		else:
 			var k: float = kosten(werk, pid)
 			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [vorrat_stueck(werk), nm, int(k)], map._money_ok(k)])
-	if l.size() == kopf:
+	if l.is_empty():
 		l.append(["info|info", "Hier gibt es gerade nichts zu bauen. Erfinde etwas Passendes!", false])
-	return l
+	return l + unten
 
 func bestellen(werk: String, code: String) -> String:
 	if code == "halle|erweitern":

@@ -156,26 +156,28 @@ func _name(id: String) -> String:
 
 # ---- In der Halle bauen ----
 func bauen_liste() -> Array:
-	var l: Array = map.prod.in_arbeit("lagerhalle")
-	for z in l:
+	# Zuerst, was man bauen kann; die Erklaerungen stehen darunter
+	var unten: Array = map.prod.in_arbeit("lagerhalle")
+	for z in unten:
 		if z[0] != "halle|erweitern":
 			z[0] = "info"
 	if map.prod.voll("lagerhalle"):
-		return l
+		return unten
 	if map.prod.lager_belegt() >= map.prod.lager_platz():
-		l.append(["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false])
-		return l
+		return [["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false]] + unten
+	var l: Array = []
+	var gesperrt: Array = []
 	for id in FILTER.keys():
 		if not (id in map.researched):
-			l.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
+			gesperrt.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
 			continue
 		if offen(id) <= 0:
-			l.append(["info", _genug(id), false])
+			gesperrt.append(["info", _genug(id), false])
 			continue
 		var m: float = FILTER[id]["material"]
 		var vorrat: int = int(map.prod.lager.get(id, 0))
 		l.append([id, "🔧 %s bauen · Material %d EUR (im Lager: %d)" % [_name(id), int(m), vorrat], map._money_ok(m)])
-	return l
+	return l + gesperrt + unten
 
 func bauen(id: String) -> String:
 	if id == "halle|erweitern":
