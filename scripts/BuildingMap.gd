@@ -3473,7 +3473,7 @@ func _plan_abreissen(o: Dictionary) -> void:
 	else:
 		var oid: String = o["id"]
 		var kosten: float = _hauspreis(o) * 0.1
-		_confirm_buy("%s wird abgerissen und ist dann weg. Das Grundstück behältst du." % String(o["name"]), "%s €" % projekte.punkte(kosten), func():
+		_confirm_buy("%s wird abgerissen und ist dann weg. Das Grundstück behältst du.%s" % [String(o["name"]), " %d Leute ziehen weg." % _wohnen_hier(o) if _wohnen_hier(o) > 0 else ""], "%s €" % projekte.punkte(kosten), func():
 			_current = _find(oid)
 			if _current.is_empty():
 				return
@@ -7472,10 +7472,18 @@ func _umbau_fertig(o: Dictionary) -> void:
 	if _popup.visible and not _current.is_empty() and _current["id"] == o["id"]:
 		_show_popup("")   # offenes Fenster: neue Stufe und Knoepfe zeigen
 
+# So viele ziehen weg, wenn dieses Haus abgerissen wird
+func _wohnen_hier(o: Dictionary) -> int:
+	if WOHNPLAETZE.has(o["type"]):
+		return int(WOHNPLAETZE[o["type"]])
+	return _bewohner(String(o["id"])) if String(o["type"]) in ["wohn", "umgebaut"] else 0
+
 func _do_demolish() -> void:
 	var cost: float = _hauspreis(_current) * 0.1
 	if not _pay(cost):
 		return
+	var leute: int = _wohnen_hier(_current)
+	population = maxf(500.0, population - leute)
 	var e: float = _current["emission"]
 	var tage: float = _bau_tage(float(_current["price"])) * 0.1
 	_current["emission"] = 0.0
@@ -7485,7 +7493,7 @@ func _do_demolish() -> void:
 	_cut_co2(e)
 	_sync_property(_current)
 	_refresh_all()
-	_show_popup("Der Abriss hat begonnen und dauert %s. Danach ist die Fläche frei für einen Neubau." % _tage_text(tage))
+	_show_popup("Der Abriss hat begonnen und dauert %s. Danach ist die Fläche frei für einen Neubau.%s" % [_tage_text(tage), " %d Leute ziehen weg." % leute if leute > 0 else ""])
 
 # Bauzeit in Spieltagen: je teurer, desto laenger. Kleine Kiste 4 Stunden, grosse Fabrik 1 Jahr.
 # Abreissen dauert nur ein Zehntel davon. (1 Tag = 10 Arbeitsstunden)
