@@ -136,7 +136,7 @@ func co2_spart(o: Dictionary) -> float:
 	if t == "umgebaut":
 		return float(map.start_emission.get(o["id"], 0.0)) + 10.0
 	if map.NEW_BUILDINGS.has(t):
-		return float(map.NEW_BUILDINGS[t][2]) + map.MODERN_CO2 * maxi(0, int(o["level"]) - 1)
+		return float(map.NEW_BUILDINGS[t][2]) + map.modern_co2(t) * maxi(0, int(o["level"]) - 1)
 	return 0.0
 
 # Anteil an der Zufriedenheit in Punkten: Freizeit, Luft, Wasser, Recycling und Arbeitsplaetze

@@ -422,6 +422,12 @@ Der Bauplatz ist genau so breit wie der Fluss. Das Bild ist die Raute selbst: Wa
 - [BUERO] = nothing extra, the turbine house is the office
 
 
+## N2. Kleinwasserkraftwerk: Ausbaustufen 2 bis 4 (freiwillig, sonst zeichnet das Spiel Stufe 1 mit Zusatz)
+Gleicher Aufbau wie in N (gleiche Raute, gleiches Wehr, gleiche Blickrichtung, gleiche Größe), nur die Anlage wird größer. Speichern als `assets/gebaeude_roh/kleinwasser_<stufe>.png`, dann `python tools/gebaeude_freistellen.py`.
+- Stufe 2: the same picture, a slightly larger turbine house with one bigger turbine visible at the outlet, a bit more white water
+- Stufe 3: the same picture, an extended turbine house with two large turbines, a new fish ladder next to the weir
+- Stufe 4: the same picture, a modern turbine house with a green roof and large windows, two modern fish-friendly turbines, a wide natural fish pass with stones and plants
+
 ## O. Windrad 4x4 (hoch), mit Person und Innenraum
 Dreierbild wie in J, `assets/dreier_roh/wind.png`. Anlage = hohes Windrad auf 4x4-Platte (Bild wird hoch, das ist gewollt). Person: Frau Böe. Raum: Steuerraum im Turmfuß.
 

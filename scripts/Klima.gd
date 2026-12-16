@@ -72,6 +72,7 @@ const QUIZ := {
 	1985: ["Wovor schützt uns die Ozonschicht?", "Vor gefährlicher Sonnenstrahlung", "Vor Regen", "Vor Lärm", "Ohne sie bekämen wir viel schneller Sonnenbrand, und auch Pflanzen würden leiden."],
 	1987: ["Was heißt „nachhaltig“?", "Auch an die Kinder von morgen denken", "Alles möglichst billig kaufen", "Jedes Jahr etwas Neues kaufen", "Wer nachhaltig lebt, nimmt nur so viel, dass für später genug bleibt."],
 	1988: ["Was macht der Weltklimarat?", "Er sammelt das Wissen über den Klimawandel", "Er macht das Wetter", "Er verkauft Windräder", "Tausende Forscher helfen mit. So wissen alle Länder, was gesichert ist."],
+	1989: ["Was braucht ein Wasserkraftwerk auch für die Fische?", "Eine Fischtreppe", "Einen Schornstein", "Ein Kohlelager", "Fische wandern im Fluss. Über eine Fischtreppe kommen sie am Wehr vorbei. In Turbinen können sie sich schwer verletzen."],
 	1990: ["Welches Gas aus Kohle, Öl und Gas heizt die Erde auf?", "CO2", "Sauerstoff", "Stickstoff", "CO2 hält die Wärme fest wie eine Decke. Je mehr davon, desto wärmer wird es."],
 	1992: ["Warum müssen beim Klima alle Länder mitmachen?", "CO2 verteilt sich um die ganze Erde", "Weil es überall gleich warm ist", "Weil CO2 an der Grenze stoppt", "Egal, wo CO2 entsteht: Es wirkt überall. Darum zählt jede Stadt, auch Smogville."],
 	1997: ["Was war neu am Kyoto-Protokoll?", "Länder haben verbindlich weniger Treibhausgas versprochen", "Autos wurden verboten", "Jedes Land bekam ein Windrad", "Verbindlich heißt: Das Versprechen gilt, man darf es nicht einfach vergessen."],
@@ -136,11 +137,15 @@ func staub_gespart() -> float:
 			roh -= SMOG * float(SCHMUTZ[w]) * map.filt.reinigung(w) / 100.0
 	return maxf(0.0, 10.0 + 90.0 * clampf((100.0 - roh) / SMOG, 0.0, 1.4) - feinstaub())
 
+# Wie stark eine Ausbaustufe wirkt: je Stufe ein Viertel mehr, beim Wasserkraftwerk mehr (groessere Turbinen)
+static func stufe_mal(typ: String, stufe: int) -> float:
+	return 1.0 + (0.4 if typ == "kleinwasser" else 0.25) * maxi(0, stufe - 1)
+
 func _punkte(k: String) -> float:
 	var p := 0.0
 	for o in map.objs:
 		if o["owner"] == "player" and BAUWERK[k].has(o["type"]):
-			p += float(BAUWERK[k][o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
+			p += float(BAUWERK[k][o["type"]]) * stufe_mal(o["type"], int(o["level"]))
 	if k == "recycling":
 		p += container_punkte()
 	# Eine groessere Stadt braucht mehr davon
@@ -157,7 +162,7 @@ func punkte_von(o: Dictionary, k: String) -> float:
 			return 0.0
 		var p: float = float(SCHMUTZ[o["id"]]) / 100.0 * SMOG
 		return p if float(o["emission"]) <= 0.0 else -p * (1.0 - map.filt.reinigung(o["id"]))
-	return float(BAUWERK[k].get(o["type"], 0.0)) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
+	return float(BAUWERK[k].get(o["type"], 0.0)) * stufe_mal(o["type"], int(o["level"])) * sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
 
 # Was ein Gebaeude ueber Luft, Wasser und Recycling zur Zufriedenheit beitraegt (Gewichte wie in BuildingMap._zufrieden)
 func freude(o: Dictionary) -> float:

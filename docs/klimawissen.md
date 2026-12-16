@@ -23,6 +23,8 @@ Erfundenes und Zukunft werden im Text so genannt. Alles steht in `scripts/Klima.
 
 ## Quellen
 
+- Wasserkraft: Neuere Turbinen holen mehr Strom aus demselben Fluss; viel mögliches Potenzial steckt im Modernisieren alter Anlagen. Fischaufstieg und Fischschutz gehören dazu, Turbinen können Fische tödlich verletzen. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/themen/wasser/fluesse/nutzung-belastungen/nutzung-von-fluessen-wasserkraft . Die Werte je Stufe im Spiel (Strom, Geld, CO2) sind Spielwerte.
+
 | Fakt | Quelle |
 |---|---|
 | CO2 in der Luft 1980 bis 2025 (ppm) | NOAA, https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.txt |

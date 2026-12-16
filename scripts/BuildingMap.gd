@@ -1041,7 +1041,7 @@ var objs: Array = [
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(18, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier passt ein Wasserkraftwerk quer hinein."},
+	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_fluss", "name": "Bauplatz am Fluss", "kachel": Vector2i(8, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(15, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 14000.0, "forsale": true, "hint": ""},
@@ -6944,6 +6944,16 @@ func _build_actions(o: Dictionary) -> void:
 	elif MaterialScript.FABRIKEN.has(o["type"]):
 		var fehlt: String = mat.steht.get(o["id"], "")
 		_info.text += "\n\n" + ("⛔ Steht still: Uns fehlt %s. %s" % [mat.name_von(fehlt), mat.wo_text(fehlt)] if fehlt != "" else "✅ Läuft. Braucht jeden Monat %s." % MaterialScript.text_fuer(o["type"]))
+	if o["type"] == "leer" and String(o["id"]) in BAU_PLOT.values():   # im Fluss: nur Wasserkraft
+		var wk: String = BAU_PLOT.find_key(String(o["id"]))
+		_info.text += "\n\n🌊 Dieser Platz liegt mitten im Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."
+		if _build_ok(wk):
+			_add_action("🏗️ %s bauen" % NEW_BUILDINGS[wk][0], _bau_preis(wk), func():
+				_bau_wunsch = o["id"]
+				_card_build(wk))
+		else:
+			_info.text += " Das gibt es ab %d." % int(BUILD_YEAR[wk])
+		return
 	if o["type"] == "leer":
 		var gt: String = _grund_fuer.get(o["id"], "")
 		var gid2: String = o["id"]
@@ -6976,8 +6986,11 @@ func _build_actions(o: Dictionary) -> void:
 		_info.text += "\n\n🔧 Hier laufen %s gleichzeitig.%s" % ["%d Aufträge" % prod.plaetze(o["type"]) if prod.plaetze(o["type"]) > 1 else "noch keine zwei Aufträge", " Platz für %d Stück." % prod.lager_platz() if o["type"] == "lagerhalle" else ""]
 		if int(o["level"]) < MAX_LEVEL:
 			_info.text += " Mit der nächsten Stufe geht ein Auftrag mehr%s." % (" und %d Stück mehr ins Lager" % prod.LAGER_PLATZ if o["type"] == "lagerhalle" else "")
+	var turbine: bool = o["type"] == "kleinwasser"
+	if turbine:
+		_info.text += "\n\n⚡ Turbinen Stufe %d von %d. Jede größere Turbine holt mehr Strom aus demselben Fluss: mehr Geld, mehr sauberer Strom, weniger CO2. Die Fischtreppe bleibt, damit die Fische vorbeikommen." % [int(o["level"]), MAX_LEVEL]
 	if int(o["level"]) < MAX_LEVEL:
-		_add_action("Modernisieren (Stufe %d), dauert %s" % [int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
+		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if turbine else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 	if o["type"] == "industrie" or o["type"] == "wohn":
 		_add_action("Umbauen (sauber machen), dauert %s" % _tage_text(_umbau_tage(o, "umbau")), float(o["price"]) * 0.5, _do_convert)
 	if o["type"] != "denkmal":
@@ -7151,6 +7164,10 @@ func _hauspreis(o: Dictionary) -> float:
 	return float(NEW_BUILDINGS[o["type"]][1]) if NEW_BUILDINGS.has(o["type"]) else float(o["price"])
 
 const MODERN_CO2 := 2.0   # t weniger je Ausbaustufe (saubere Gebaeude)
+const MODERN_CO2_WASSER := 3.0   # groessere Turbinen ersetzen mehr Kohlestrom
+
+func modern_co2(typ: String) -> float:
+	return MODERN_CO2_WASSER if typ == "kleinwasser" else MODERN_CO2
 
 # Modernisieren und Umbauen brauchen Zeit. Das Gebaeude laeuft dabei weiter, der Vorteil kommt am Ende.
 func _umbau_tage(o: Dictionary, art: String) -> float:
@@ -7209,7 +7226,7 @@ func _umbau_fertig(o: Dictionary) -> void:
 		txt = "%s ist fertig umgebaut! Hier entsteht kein Rauch mehr.%s" % [nm, "\n" + a1 if a1 != "" else ""]
 	else:
 		o["level"] = mini(MAX_LEVEL, int(o["level"]) + 1)
-		var cut: float = MODERN_CO2
+		var cut: float = modern_co2(o["type"])
 		if e > 0.0:
 			o["emission"] = maxf(0.0, e - maxf(5.0, e * 0.1))
 			cut = e - float(o["emission"])
