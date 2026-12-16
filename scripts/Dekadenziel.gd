@@ -234,9 +234,25 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	var root := PanelContainer.new()
 	root.z_index = 90
 	root.add_theme_stylebox_override("panel", p._kasten(Color(0.97, 0.94, 0.83), 20, Color(0.3, 0.55, 0.25), 5))
+	# oben das X, darunter der Text zum Scrollen, ganz unten der Knopf (immer sichtbar)
+	var aussen := VBoxContainer.new()
+	aussen.add_theme_constant_override("separation", 8)
+	root.add_child(aussen)
+	var kreuz := Button.new()
+	kreuz.text = "✖"
+	kreuz.tooltip_text = "Schließen"
+	kreuz.focus_mode = Control.FOCUS_NONE
+	kreuz.size_flags_horizontal = Control.SIZE_SHRINK_END
+	kreuz.custom_minimum_size = Vector2(40, 40)
+	kreuz.pressed.connect(root.queue_free)
+	aussen.add_child(kreuz)
+	var rollen := ScrollContainer.new()
+	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	aussen.add_child(rollen)
 	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
-	root.add_child(v)
+	rollen.add_child(v)
 	var dunkel := Color(0.15, 0.2, 0.1)
 	var zeile := func(s: String, g: int, farbe: Color = Color(0.15, 0.2, 0.1)) -> void:
 		var l: Label = p._text(s, g, farbe)
@@ -267,9 +283,14 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 18)
 	b.pressed.connect(root.queue_free)
-	v.add_child(b)
+	aussen.add_child(b)
 	map._area.add_child(root)
 	var mitte := func() -> void:
+		if not is_instance_valid(root):
+			return
+		# so hoch wie der Text, hoechstens so hoch wie der Bildschirm erlaubt
+		var frei: float = map.get_viewport().get_visible_rect().size.y - 190.0
+		rollen.custom_minimum_size = Vector2(v.get_combined_minimum_size().x + 14.0, minf(v.get_combined_minimum_size().y, frei))
 		root.reset_size()
 		root.position = ((map.get_viewport().get_visible_rect().size - root.size) / 2.0).max(Vector2(8, 8))
 	mitte.call()
