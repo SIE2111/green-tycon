@@ -5118,7 +5118,7 @@ func _prod_visible(pid: String) -> bool:
 # (Fabrik-Lizenz, Werkstatt-Vertrag oder verkaufte Rechte) und etwas damit anfaengt.
 const BAU_BRAUCHT := {
 	"kompost": "kompostbox", "abgaspruef": "katalysator", "entschwefelung": "rauchfilter", "staubfilter": "rauchfilter",
-	"klaeranlage": "abwasserfilter", "fernwaerme": "waermetauscher", "radweg": "dynamo", "solarthermie": "solarkollektor",
+	"fernwaerme": "waermetauscher", "radweg": "dynamo", "solarthermie": "solarkollektor",
 	"bhkw": "waermetauscher", "muelltrennung": "plastikrecycler", "gruendach": "daemmplatte", "wind": "windrad",
 	"daemmung": "daemmplatte", "biomasse": "pelletpresse", "solardach": "solarmodul", "gaskombi": "brennwert",
 }
