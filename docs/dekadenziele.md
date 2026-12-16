@@ -27,8 +27,8 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
-| 1980er | 5.200 | 65 % | 10 von 28 | 8 von 26 |
-| 1990er | 6.200 | 75 % | 28 von 59 | 22 von 46 |
+| 1980er | 5.200 | 65 % | 10 von 27 | 8 von 26 |
+| 1990er | 6.200 | 75 % | 28 von 59 (mit Max' Labor und Haus) | 22 von 46 |
 | 2000er | 7.000 | 80 % | 48 von 82 | 38 von 66 |
 | 2010er | 8.200 | 85 % | 70 von 105 | 55 von 87 |
 | 2020er | 9.500 | 88 % | 92 von 125 | 72 von 107 |
