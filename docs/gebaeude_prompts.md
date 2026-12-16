@@ -105,6 +105,7 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 | altlasten | 3x3 | soil cleanup site with excavators, white tents and piles of earth, warning fences |
 | daemmung | 2x2 | old brick house wrapped in scaffolding getting new insulation, workers' materials |
 | biomasse | 2x2 | biomass heating plant (siehe Vorlagebild): brick hall, silo, conveyor to wood chip shed |
+| alterbahnhof | 4x4 | old small town railway station from 1900, red brick station building with a clock and a gabled roof, wooden platform canopy, one straight railway track running along the front edge of the plot, a wooden bench, luggage cart and an old semaphore signal |
 | sbahn | 3x3 | commuter rail station with red train, platform roof and overhead wires |
 | auwald | 3x3 | restored riverside floodplain forest with ponds, reeds, ducks and a wooden walkway |
 | gaskombi | 3x3 | modern gas combined-cycle power plant, grey hall, two slim chimneys, transformer yard |

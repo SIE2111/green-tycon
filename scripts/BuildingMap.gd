@@ -4071,7 +4071,7 @@ func _advance_days(days: float) -> String:
 				skills.append(sid)
 			msg += "Skill gelernt: %s! " % SKILLS[sid][0]
 		var hours: float = free * step
-		while hours > 0.0 and not _pending.is_empty():
+		while not _pending.is_empty() and (hours > 0.0 or float(_inv_left.get(String(_pending[0]), 1.0)) <= 0.0):
 			var pid: String = String(_pending[0])
 			var rest: float = float(_inv_left.get(pid, 0.0))
 			var take: float = minf(hours, rest)
@@ -4097,10 +4097,36 @@ func _advance_days(days: float) -> String:
 		_rebuild_hand()
 	return msg
 
+# Zeile im Tagesplan mit kleinem Knopf "sofort fertig" (Preis in AI-Coins)
+func _mit_turbo(box: VBoxContainer, l: Label, titel: String) -> void:
+	var reihe := HBoxContainer.new()
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(196, 0)
+	reihe.add_child(l)
+	for a in aicoins._arbeiten():
+		if a[0] != titel:
+			continue
+		var k := Button.new()
+		k.text = "⚡%d" % aicoins.kosten(a[1])
+		k.tooltip_text = "Sofort fertig"
+		k.focus_mode = Control.FOCUS_NONE
+		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		k.add_theme_font_size_override("font_size", 13)
+		k.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.40, 0.05), Color(1.0, 0.79, 0.23), 1))
+		k.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.50, 0.08), Color(1.0, 0.9, 0.5), 1))
+		k.pressed.connect(func(): aicoins.sofort.call_deferred(titel))
+		reihe.add_child(k)
+		break
+	box.add_child(reihe)
+
 const MAX_ZEITZEILEN := 6   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
 
 func _update_tasks_panel() -> void:
 	if _tasks_panel == null:
+		return
+	# Waehrend ein Knopf darin gedrueckt ist, nicht neu aufbauen (sonst geht der Klick verloren)
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _tasks_panel.get_global_rect().has_point(get_viewport().get_mouse_position()):
 		return
 	var box: VBoxContainer = _tasks_panel.get_child(0)
 	for c in box.get_children():
@@ -4149,7 +4175,7 @@ func _update_tasks_panel() -> void:
 		l.text = "%s %s: %d h/Tag, noch %d Tage" % [sd[1], sd[0], int(_learn_hpd.get(sid, 0.0)), int(ceil(float(_learning[sid])))]
 		l.add_theme_font_size_override("font_size", 13)
 		l.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
-		box.add_child(l)
+		_mit_turbo(box, l, "🎓 " + String(sd[0]))
 	var first := true
 	for pid in _pending:
 		var tot: float = float(_inv_hours(pid))
@@ -4161,7 +4187,7 @@ func _update_tasks_panel() -> void:
 			l2.text = "⏳ %s wartet (%d h)" % [PRODUCTS[pid][0], int(tot)]
 		l2.add_theme_font_size_override("font_size", 13)
 		l2.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
-		box.add_child(l2)
+		_mit_turbo(box, l2, "💡 " + String(PRODUCTS[pid][0]))
 		if first:
 			var pb := ProgressBar.new()
 			pb.custom_minimum_size = Vector2(0, 10)
@@ -4178,7 +4204,12 @@ func _update_tasks_panel() -> void:
 		la.custom_minimum_size = Vector2(250, 0)
 		la.add_theme_font_size_override("font_size", 13)
 		la.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
-		box.add_child(la)
+		var titel: String = arbeiten[i][0]
+		if titel.begins_with("🔧 Modernisieren:") or titel.begins_with("🔧 Umbau:"):   # gleicher Name wie in AICoins
+			titel = "🔧 Umbau " + titel.get_slice(": ", 1)
+		elif titel.begins_with("🔬"):
+			titel = "🔬 Labor-Ausbau"
+		_mit_turbo(box, la, titel)
 		if float(arbeiten[i][2]) > 0.0:
 			var ab := ProgressBar.new()
 			ab.custom_minimum_size = Vector2(0, 8)

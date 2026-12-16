@@ -1285,6 +1285,18 @@ func dach_punkt(oid: String) -> Vector2:
 		oben = minf(oben, p.y)
 	return Vector2.INF if bilder.is_empty() else Vector2(summe / bilder.size(), oben)
 
+# Fuer den Verkehr: Flaeche, Breite auf dem Bild und Sortierhoehe jedes Gebaeudes
+func haus_grenzen() -> Array:
+	var l: Array = []
+	for oid in haus_flaechen:
+		var n: Node2D = _knoten.get(oid)
+		if n == null or leere_plaetze.has(oid):
+			continue
+		var a := Vector2(haus_flaechen[oid][0])
+		var e: Vector2 = a + Vector2(haus_flaechen[oid][1], haus_flaechen[oid][2])
+		l.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, n.position.y])
+	return l
+
 func setze_durchsicht(oid: String) -> void:
 	for n in _durchsichtig:
 		if is_instance_valid(n):

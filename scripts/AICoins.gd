@@ -48,8 +48,19 @@ func baue_knopf(eltern: Control, groesse: Vector2) -> void:
 	auffrischen()
 
 # Alles, was man sofort fertig machen kann: [Name, Rest-Tage, Callable zum Fertigmachen]
+# Kurse, Erfindungen, Baustellen, Umbau, Labor, Werke, Lieferungen, Aufbau, Arbeit, Anzeige
 func _arbeiten() -> Array:
 	var l: Array = []
+	for sid in m._learning.keys():
+		var kurs: String = sid
+		l.append(["🎓 " + String(m.SKILLS[kurs][0]), float(m._learning[kurs]), func(): m._learning[kurs] = 0.0005])
+	for pid in m._pending:
+		var p: String = pid
+		var stunden: float = float(m._inv_left.get(p, float(m._inv_hours(p))))
+		l.append(["💡 " + String(m.PRODUCTS[p][0]), stunden / maxf(1.0, m._research_hours()), func():
+			m._pending.erase(p)
+			m._pending.push_front(p)
+			m._inv_left[p] = 0.0])
 	for o in m.objs:
 		var obj: Dictionary = o
 		if obj["type"] == "baustelle" and m.NEW_BUILDINGS.has(obj["bau_t"]):
@@ -60,15 +71,41 @@ func _arbeiten() -> Array:
 			l.append(["🔧 Umbau " + String(obj["name"]), float(obj["modern_left"]), func(): obj["modern_left"] = 0.0005])
 	if m._lab_left > 0.0:
 		l.append(["🔬 Labor-Ausbau", float(m._lab_left), func(): m._lab_left = 0.0005])
+	for a in m.prod.auftraege:
+		var auftrag: Dictionary = a
+		l.append(["🏭 %d × %s" % [int(auftrag["n"]), m.PRODUCTS[auftrag["pid"]][0]], float(auftrag["rest"]), func(): auftrag["rest"] = 0.0005])
+	for h in m.handel.reisen:
+		var reise: Dictionary = h
+		l.append(["🚢 " + m.handel.name_von(reise["art"], reise["ware"]), float(reise["rest"]), func(): reise["rest"] = 0.0005])
+	for b in m._box_bau:
+		var kiste: Array = b
+		l.append(["📦 Aufbau " + m._aufsteller_name(String(kiste[0])), float(kiste[1]), func(): kiste[1] = 0.0005])
+	if not m._job.is_empty():
+		l.append(["👷 Fabrikarbeit", float(m._job["rest"]), func(): m._job["rest"] = 0.0005])
+	if m._anzeige_tage > 0.0:
+		l.append(["📢 Stellenanzeige", float(m._anzeige_tage), func(): m._anzeige_tage = 0.0005])
+	l.sort_custom(func(x, y): return float(x[1]) < float(y[1]))
 	return l
 
-func _fertig(tu: Callable, preis: int) -> void:
+# Die Arbeit mit diesem Namen sofort fertig machen (kleiner Knopf im Tagesplan)
+func sofort(name_: String) -> bool:
+	for a in _arbeiten():
+		if a[0] == name_:
+			return _mache(a[2], kosten(a[1]))
+	return false
+
+func _mache(tu: Callable, preis: int) -> bool:
 	if not zahle(preis):
-		return
+		return false
 	tu.call()
-	m._baustellen_vor(0.001)
+	m._advance_days(0.001)
 	m._rebuild_hand(true)
-	oeffne()
+	m._update_tasks_panel()
+	return true
+
+func _fertig(tu: Callable, preis: int) -> void:
+	if _mache(tu, preis):
+		oeffne()
 
 func schliesse() -> void:
 	if _fenster != null:
@@ -97,14 +134,21 @@ func oeffne() -> void:
 	v.add_theme_constant_override("separation", 8)
 	feld.add_child(v)
 	_text(v, "⚡ Du hast %d AI-Coins" % coins, 22)
-	_text(v, "Beim Bauen läuft die Zeit 4-mal langsamer. Mit AI-Coins wird sofort alles fertig.", 14)
+	_text(v, "Mit AI-Coins wird alles sofort fertig.", 14)
 	var liste: Array = _arbeiten()
 	if liste.is_empty():
-		_text(v, "Gerade wird nichts gebaut.", 14)
-	for a in liste.slice(0, 5):
+		_text(v, "Gerade ist nichts in Arbeit.", 14)
+	var rollen := ScrollContainer.new()
+	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rollen.custom_minimum_size = Vector2(0, mini(liste.size(), 5) * 46)
+	v.add_child(rollen)
+	var zeilen := VBoxContainer.new()
+	zeilen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rollen.add_child(zeilen)
+	for a in liste:
 		var preis: int = kosten(a[1])
 		var tu: Callable = a[2]
-		_knopf(v, "%s (noch %s) · sofort fertig: %d AI-Coins" % [a[0], m._tage_text(a[1]), preis], func(): _fertig(tu, preis))
+		_knopf(zeilen, "%s (noch %s) · ⚡ %d" % [a[0], m._tage_text(a[1]), preis], func(): _fertig(tu, preis))
 	_text(v, "Ein Jahr überspringen kostet %d AI-Coins." % SPRUNG, 14)
 	_text(v, "Neue AI-Coins (Testphase: gratis, es wird nichts bezahlt)", 16)
 	var reihe := HBoxContainer.new()

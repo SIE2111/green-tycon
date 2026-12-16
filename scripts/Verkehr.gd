@@ -170,6 +170,9 @@ func _process(delta: float) -> void:
 	if _takt <= 0.0:
 		_takt = 2.0
 		_angleichen()
+		_haeuser = welt.haus_grenzen()
+		_ampeln_setzen()
+	_ampeln_schalten(delta)
 	var ab: Dictionary = {}   # Kachel -> Fahrzeuge, die von dort losgefahren sind
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE:
@@ -183,7 +186,10 @@ func _process(delta: float) -> void:
 			if t.pause <= 0.0:
 				_laster_weiter(t)
 		elif not (fahrzeug and _zu_nah(t, ab)):
-			t.anteil += delta * t.tempo
+			var weiter: float = t.anteil + delta * t.tempo
+			if fahrzeug and _rot(t):   # vor der Kreuzung an der Haltelinie warten
+				weiter = minf(weiter, _haltelinie(t))
+			t.anteil = weiter
 		while t.anteil >= 1.0:
 			t.anteil -= 1.0
 			var vorher: Vector2i = t.von
@@ -221,6 +227,85 @@ func _zu_nah(t, ab: Dictionary) -> bool:
 				return true
 	return false
 
+var _haeuser: Array = []   # [Kachel, Ende, links, rechts, Sortierhoehe] je Gebaeude, je Bild neu
+
+# Wer vor einer Seite eines Hauses geht oder faehrt, muss davor gezeichnet werden. Sonst zaehlt nur die
+# vorderste Ecke des Grundstuecks und das Haus schneidet Autos und Menschen ab.
+func _vor_haeusern(kachel: Vector2, x: float, sortier: float) -> float:
+	var vorne := sortier
+	var hinten := INF   # Haeuser, hinter denen er wirklich ist, bleiben davor
+	for h in _haeuser:
+		if x < h[2] - 90.0 or x > h[3] + 90.0:
+			continue
+		if kachel.x >= h[1].x or kachel.y >= h[1].y:
+			vorne = maxf(vorne, h[4] + 1.0 + sortier * 0.0001)
+		elif kachel.x < h[0].x or kachel.y < h[0].y:
+			hinten = minf(hinten, h[4] - 1.0)
+	return maxf(sortier, minf(vorne, hinten))
+
+# ---- Ampeln an den Kreuzungen, ab dem zweiten Jahrzehnt ----
+const AMPEL_AB := 1990
+const AmpelScript = preload("res://scripts/Ampel.gd")
+var _kreuzungen: Dictionary = {}   # Kachel -> [Ampel Achse 0, Ampel Achse 1]
+var _ampel_uhr := 0.0
+
+func _ampeln_setzen() -> void:
+	var soll: Dictionary = {}
+	if _jahr >= AMPEL_AB:
+		for k in welt.strassen:
+			var nachbarn := 0
+			for s in SEITEN:
+				if welt.strassen.has(k + s):
+					nachbarn += 1
+			if nachbarn >= 3:
+				soll[k] = true
+	for k in _kreuzungen.keys():
+		if not soll.has(k):
+			for a in _kreuzungen[k]:
+				a.queue_free()
+			_kreuzungen.erase(k)
+	for k in soll:
+		if not _kreuzungen.has(k):
+			var paar: Array = []
+			for achse in 2:
+				var a = AmpelScript.new()
+				a.achse = achse
+				get_parent().add_child(a)
+				paar.append(a)
+			_kreuzungen[k] = paar
+		for achse in 2:
+			var a = _kreuzungen[k][achse]
+			var ecke: Vector2 = Vector2(k) + (Vector2(0.06, 0.94) if achse == 0 else Vector2(0.94, 0.06))
+			var ort: Vector2 = welt.iso(ecke)
+			var sortier: float = _vor_haeusern(ecke, ort.x, ort.y)
+			a.position = Vector2(ort.x, sortier)
+			a.hoehe = ort.y - sortier
+			a.queue_redraw()
+
+# Phase in 12 Sekunden: Achse 0 gruen, gelb, dann Achse 1 gruen, gelb
+func _ampel_farbe(achse: int) -> int:
+	var p: float = fmod(_ampel_uhr + achse * 6.0, 12.0)
+	return 2 if p < 4.5 else (1 if p < 6.0 else 0)
+
+func _ampeln_schalten(delta: float) -> void:
+	var alt: Array = [_ampel_farbe(0), _ampel_farbe(1)]
+	_ampel_uhr += delta
+	for k in _kreuzungen:
+		for a in _kreuzungen[k]:
+			var f: int = _ampel_farbe(a.achse)
+			if f != a.farbe or f != alt[a.achse]:
+				a.farbe = f
+				a.queue_redraw()
+
+func _haltelinie(t) -> float:
+	return clampf(0.45 - t.laenge() / 2.0, 0.05, 0.3)
+
+# Faehrt t auf eine Ampel zu, die nicht gruen ist, und kann noch halten?
+func _rot(t) -> bool:
+	if not _kreuzungen.has(t.nach) or _kreuzungen.has(t.von) or t.anteil > _haltelinie(t):
+		return false
+	return _ampel_farbe(0 if t.nach.x != t.von.x else 1) != 2
+
 func _setze_ort(t, delta: float) -> void:
 	var richtung := Vector2(t.nach - t.von)
 	if richtung != Vector2.ZERO:
@@ -240,6 +325,7 @@ func _setze_ort(t, delta: float) -> void:
 	for b in welt.BRUECKEN:
 		if Rect2(b.x - 0.6, b.y - 0.3, 3.2, 2.6).has_point(kachel):
 			sortier = maxf(sortier, welt.iso(b + Vector2(2, 2)).y + 1.0 + ort.y * 0.001)
+	sortier = _vor_haeusern(kachel, ort.x, sortier)
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier
 	t.schritt += delta

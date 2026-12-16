@@ -183,6 +183,31 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V8: Zuege
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Alte Diesellok | `zug_diesellok` | 1980 bis 2005 |
+| 2 | Alter Personenwagen | `zug_wagen_alt` | 1980 bis 2005 |
+| 3 | Gueterwagen | `zug_gueter` | 1980 bis 2040 |
+| 4 | Moderner E-Triebwagen | `zug_elektro` | 2000 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: old 1970s diesel locomotive on railway bogies, dark red with a cream stripe, two driver cabins
+Column 2: old 1970s railway passenger coach on railway bogies, faded dark green, row of small square windows
+Column 3: closed brown railway freight wagon on railway bogies with a sliding door and a slightly rounded roof
+Column 4: modern electric regional train car on railway bogies, white and leaf green, large windows, a pantograph on the roof
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen M1: Menschen 1980er
 
 | Spalte | Name | id | im Spiel |

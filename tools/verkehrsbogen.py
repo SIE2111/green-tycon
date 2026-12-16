@@ -55,6 +55,12 @@ BOGEN = {
         ("sattel_h30", "Wasserstoff-Sattelschlepper", 2030, 2040, "long semi-trailer truck with three trailer axles, future hydrogen tractor unit in turquoise with upright hydrogen tanks behind the cabin, smooth white trailer with rounded front"),
         ("sattel_e30", "Selbstfahrender E-Sattelschlepper", 2032, 2040, "long semi-trailer truck with three trailer axles, future self driving electric tractor unit, very low rounded white and green pod without a steering wheel, smooth trailer covered with dark blue solar cells on the roof"),
     ]),
+    "V8": ("Zuege", "auto", [
+        ("zug_diesellok", "Alte Diesellok", 1980, 2005, "old 1970s diesel locomotive on railway bogies, dark red with a cream stripe, two driver cabins"),
+        ("zug_wagen_alt", "Alter Personenwagen", 1980, 2005, "old 1970s railway passenger coach on railway bogies, faded dark green, row of small square windows"),
+        ("zug_gueter", "Gueterwagen", 1980, 2040, "closed brown railway freight wagon on railway bogies with a sliding door and a slightly rounded roof"),
+        ("zug_elektro", "Moderner E-Triebwagen", 2000, 2040, "modern electric regional train car on railway bogies, white and leaf green, large windows, a pantograph on the roof"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
