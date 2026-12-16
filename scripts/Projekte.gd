@@ -342,6 +342,7 @@ func _fuellen() -> void:
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
 	map.ziel.karte(liste)
+	map.ziel.uebersicht(liste)
 	_baustellen(liste)
 	_container(liste)   # gleich oben, damit man die Container sieht
 	_produkte(liste)

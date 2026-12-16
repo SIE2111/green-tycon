@@ -20,18 +20,21 @@ var aktiv := false             # laeuft gerade eine Verlaengerung?
 var jahre := 0                 # so viele Jahre Verlaengerung in diesem Jahrzehnt
 var sterne: Dictionary = {}    # "1980" -> 1 bis 3
 var anfang: Dictionary = {}    # Werte zu Beginn des Jahrzehnts, fuer das Zeugnis
+var verlauf: Dictionary = {}   # "1990" -> alle Werte zu Beginn, fuer die Uebersicht
+var offen: Dictionary = {}     # welche Gruppen in der Uebersicht aufgeklappt sind
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang}
+	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang, "verlauf": verlauf}
 
 func laden(d: Dictionary) -> void:
 	aktiv = bool(d.get("aktiv", false))
 	jahre = int(d.get("jahre", 0))
 	sterne = d.get("sterne", {})
 	anfang = d.get("anfang", {})
+	verlauf = d.get("verlauf", {})
 
 func dek() -> int:
 	return clampi(int(map._year()) / 10 * 10, 1980, 2030)
@@ -158,6 +161,7 @@ func neues_jahrzehnt(alt: int) -> void:
 		anfang[k] = stand(k)
 	if map.dash != null:
 		map.dash.player_capital += PRAEMIE
+	verlauf[str(dek())] = werte_jetzt()
 	_zeugnis(alt, zeugnis)
 
 # Was K.I. in diesem Jahr zum Ziel sagt ("" = nichts)
@@ -260,6 +264,74 @@ func karte(liste: VBoxContainer) -> void:
 			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
 				map._ziel_hilfe(z[0]))
 		reihe.add_child(pc)
+
+# ---- Uebersicht: alle Werte je Jahrzehnt, je Gruppe zum Aufklappen ----
+
+const GRUPPEN := [
+	["🌍 Umwelt", [["co2", "CO2", "t"], ["staub", "Feinstaub", "µg"], ["muell", "Restmüll", "kg"], ["wasser", "Sauberes Wasser", "%"], ["strom", "Sauberer Strom", "%"]]],
+	["💶 Geld", [["geld", "Geld auf dem Konto", "€"], ["ein", "Einnahmen im Monat", "€"], ["aus", "Ausgaben im Monat", "€"]]],
+	["🏙️ Stadt", [["einwohner", "Einwohner", ""], ["ohne", "Ohne Arbeit", ""], ["zufrieden", "Zufriedenheit", "%"], ["gebaeude", "Max' Gebäude", ""]]],
+]
+const START_WERTE := {"co2": START_CO2, "staub": 115.0, "muell": 240.0, "wasser": 20.0, "strom": 4.0, "geld": 5000.0, "einwohner": 5000.0}   # Anfang 1980
+
+func werte_jetzt() -> Dictionary:
+	var p = map.projekte
+	var d := {}
+	for k in ["co2", "staub", "muell", "wasser", "strom"]:
+		d[k] = stand(k)
+	d["geld"] = float(map.dash.player_capital) if map.dash != null else 0.0
+	d["ein"] = p.summe(p.einnahmen())
+	d["aus"] = p.summe(p.ausgaben())
+	d["einwohner"] = float(map.population)
+	d["ohne"] = float(map._leute()["ohne"])
+	d["zufrieden"] = float(map._zufrieden())
+	d["gebaeude"] = float(map.objs.filter(func(o): return o["owner"] == "player" and o["type"] != "leer" and o["id"] != map.MAX_HOME).size())
+	return d
+
+func _anfang_von(d: int) -> Dictionary:
+	if verlauf.has(str(d)):
+		return verlauf[str(d)]
+	if d == 1980:
+		return START_WERTE
+	return anfang if d == dek() else {}   # aeltere Spielstaende kennen nur die Umweltwerte
+
+func uebersicht(liste: VBoxContainer) -> void:
+	var p = map.projekte
+	liste.add_child(p._text("📈 Jahrzehnte im Überblick", 17, p.GELB))
+	var jahrzehnte: Array = range(1980, dek() + 1, 10)
+	var jetzt: Dictionary = werte_jetzt()
+	for g in GRUPPEN:
+		var b := Button.new()
+		b.text = "%s %s" % ["▼" if offen.has(g[0]) else "▶", g[0]]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func():
+			if not offen.erase(g[0]):
+				offen[g[0]] = true
+			p._fuellen.call_deferred())
+		liste.add_child(b)
+		if not offen.has(g[0]):
+			continue
+		var tab := GridContainer.new()
+		tab.columns = jahrzehnte.size() + 2
+		tab.add_theme_constant_override("h_separation", 18)
+		liste.add_child(tab)
+		tab.add_child(p._text("", 13))
+		for d in jahrzehnte:
+			tab.add_child(p._text("Anfang %d" % d, 13, Color(0.78, 0.86, 0.76)))
+		tab.add_child(p._text("Jetzt", 13, p.GELB))
+		for z in g[1]:
+			tab.add_child(p._text(z[1], 14))
+			for d in jahrzehnte:
+				tab.add_child(p._text(_zahl(_anfang_von(d), z), 14))
+			tab.add_child(p._text(_zahl(jetzt, z), 14, p.GELB))
+
+func _zahl(werte: Dictionary, z: Array) -> String:
+	if not werte.has(z[0]):
+		return "–"
+	var w: float = float(werte[z[0]])   # gerundet wie in der Leiste: Mengen nach oben, Prozent nach unten
+	w = ceilf(w - 0.001) if z[0] in ["co2", "staub", "muell"] else (floorf(w) if z[2] == "%" else roundf(w))
+	return ("%s %s" % [map.projekte.punkte(w), z[2]]).strip_edges()
 
 # Hilft dieses Bauwerk bei einem Wert?
 func hilft(t: String, k: String) -> bool:
