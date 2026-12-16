@@ -21,6 +21,15 @@ var _warten := 3.0
 var _halt := 0.0
 var _gehalten := false
 var _zug_nr := 0
+var elektrisch := false   # mit Oberleitung (Bahnstrom.gd)
+
+func elektrifiziert() -> void:
+	elektrisch = true
+	for w in _wagen:
+		w[0].queue_free()
+	_wagen.clear()
+	_warten = 1.0
+	queue_redraw()
 
 func starte(w, k: Vector2i) -> void:
 	welt = w
@@ -48,16 +57,25 @@ func _draw() -> void:
 	for s in [-0.17, 0.17]:   # Schienen
 		draw_line(_punkt(x + s, von), _punkt(x + s, bis), Color(0.24, 0.24, 0.26), 4.0, true)
 		draw_line(_punkt(x + s, von) + Vector2(0, -1.5), _punkt(x + s, bis) + Vector2(0, -1.5), Color(0.72, 0.73, 0.76), 1.5, true)
+	if elektrisch:   # Masten und Fahrdraht
+		var hoch := Vector2(0, -105)
+		draw_line(_punkt(x, von) + hoch, _punkt(x, bis) + hoch, Color(0.15, 0.15, 0.17), 2.0, true)
+		y = von + 1.0
+		while y < bis:
+			var fuss := _punkt(x - 0.55, y)
+			draw_line(fuss, fuss + hoch + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0, true)
+			draw_line(fuss + hoch, _punkt(x, y) + hoch, Color(0.35, 0.37, 0.4), 2.0, true)
+			y += 3.0
 
-# Alte Zuege mit Diesellok, ab 2000 der E-Triebwagen
-func _neuer_zug(jahr: int) -> void:
+# Alte Zuege mit Diesellok, mit Oberleitung der E-Triebwagen
+func _neuer_zug(_jahr: int) -> void:
 	for w in _wagen:
 		w[0].queue_free()
 	_wagen.clear()
 	_zug_nr += 1
 	_richtung = -1 if _zug_nr % 2 == 1 else 1
 	var folge: Array = ["zug_diesellok", "zug_wagen_alt", "zug_wagen_alt"]
-	if jahr >= 2000:
+	if elektrisch:
 		folge = ["zug_elektro", "zug_elektro"]
 	elif _zug_nr % 3 == 0:
 		folge = ["zug_diesellok", "zug_gueter", "zug_gueter", "zug_gueter"]

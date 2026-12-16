@@ -26,12 +26,16 @@ var klima = KlimaScript.new(self)      # Luft, Wasser, Strom, Recycling, Klimage
 var einfuehrung = preload("res://scripts/Einfuehrung.gd").new(self)   # K.I. erklaert beim ersten Start die Kennzahlen
 var ziel = preload("res://scripts/Dekadenziel.gd").new(self)   # Umweltziel je Jahrzehnt, Verlaengerung
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
+const KohleScript = preload("res://scripts/Kohle.gd")
+var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
+const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
+var bahnstrom = BahnstromScript.new(self)   # Oberleitung ab 1990
 const BETRIEBE := ["lagerhalle", "montagewerk", "handelsfirma"]   # eigene Betriebe, keine Umwelt-Anlagen
 const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk",
+	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
 	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie", "wohnblock_ind2": "wohnblock_industrie", "wohnblock_ind3": "wohnblock_industrie", "wohnblock_ind4": "wohnblock_industrie", "wohnblock_ind5": "wohnblock_industrie", "wohnblock_ind6": "wohnblock_industrie", "wohnblock_ind7": "wohnblock_industrie", "wohnblock_ind8": "wohnblock_industrie", "wohnblock_ind9": "wohnblock_industrie", "wohnblock_ind10": "wohnblock_industrie",
@@ -1176,7 +1180,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1233,6 +1237,8 @@ func _load_game() -> bool:
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
 	_bahn_ort = d.get("bahn", [])
+	kohle.laden(d.get("kohle", {}))
+	bahnstrom.elektrisch = bool(d.get("bahnstrom", false))
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
 	aicoins.auffrischen()
 	matpakete = d.get("matpakete", [])
@@ -2009,6 +2015,10 @@ func _process(delta: float) -> void:
 		projekte.auffrischen()
 		if _welt.bahn == null:
 			_bahn_anlegen()
+		kohle.anlegen()
+		bahnstrom.anlegen()
+		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
+			_welt.bahn.elektrifiziert()
 		_welt.verkehr.setze(population, _year())
 		_welt.verkehr.fabriken = _laster_ziele()
 
@@ -3489,7 +3499,7 @@ func _natur_co2() -> float:
 		sum += float(NATUR_CO2.get(str(l[0]), 0.0))
 	for cid in CONTAINER:
 		sum += _aufsteller_fertig(cid) * float(CONTAINER[cid][3])
-	return sum
+	return sum + bahnstrom.co2_spart()
 
 func _plan_oeffne(tid: String) -> void:
 	_plan_tool = tid
@@ -4075,7 +4085,7 @@ func _monatsabrechnung() -> void:
 	for pid in werkstatt:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
-	var rein: float = WAGE / 12.0 + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
+	var rein: float = WAGE / 12.0 + bahnstrom.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
 	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat()
 	if neu < 0.0:
 		neu = 0.0
@@ -6602,6 +6612,8 @@ func _raute(ring: Control, o: Dictionary) -> PackedVector2Array:
 func _place_bau_img(o: Dictionary) -> void:
 	if _welt == null:
 		return
+	if o["id"] == "bahnhof" or (o["id"] == "kohlelager" and not ResourceLoader.exists("res://assets/gebaeude/kohlelager_1.png")):   # zeichnen Bahn.gd und Kohle.gd
+		return
 	var t: String = String(o["type"])
 	var bild: String = String(BILD.get(o["id"], ""))
 	var stufe: int = 1
@@ -6620,6 +6632,8 @@ func _place_bau_img(o: Dictionary) -> void:
 		stufe = clampi(int(o["level"]), 1, 4)
 	elif t == "umgebaut":
 		stufe = 4 # sauber umgebaut: modernste Ansicht
+	elif o["id"] == "kohlelager":
+		stufe = 4 if kohle.stufe >= 2 else 1   # mit Dach ein eigenes Bild
 	else:
 		stufe = clampi(int(o["level"]), 1, 3)
 	var name_text: String = String(o["name"])
@@ -6740,7 +6754,7 @@ func _show_popup(message: String) -> void:
 		return
 	var o: Dictionary = _current
 	_title.text = String(o["name"])
-	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [TYPE_NAMES.get(o["type"], "?"), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
+	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [o.get("art_name", TYPE_NAMES.get(o["type"], "?")), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
 	var ap: int = _arbeitsplaetze(o)
 	if ap > 0:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
@@ -6878,6 +6892,12 @@ func _build_actions(o: Dictionary) -> void:
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
 		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
+	if o["id"] == bahnstrom.ID:
+		bahnstrom.aktionen()
+		return
+	if o["id"] == kohle.ID:
+		kohle.aktionen()
+		return
 	if o["owner"] != "player":
 		if o["forsale"]:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))

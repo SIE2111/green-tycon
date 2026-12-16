@@ -167,7 +167,8 @@ func _luft_roh() -> float:
 	return 100.0 - SMOG * _schmutz() + _punkte("luft")
 
 func wert(k: String) -> float:
-	return clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k), 0.0, 100.0)
+	var minus: float = map.kohle.wasser_minus() if k == "wasser" else 0.0   # Kohlelager am Fluss
+	return clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) - minus, 0.0, 100.0)
 
 # Fuer Karte, Dunst und Rauch: 0 = klar, 1 = Smog wie 1980
 func smog() -> float:

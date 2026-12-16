@@ -106,6 +106,8 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 | daemmung | 2x2 | old brick house wrapped in scaffolding getting new insulation, workers' materials |
 | biomasse | 2x2 | biomass heating plant (siehe Vorlagebild): brick hall, silo, conveyor to wood chip shed |
 | alterbahnhof | 4x4 | old small town railway station from 1900, red brick station building with a clock and a gabled roof, wooden platform canopy, one straight railway track running along the front edge of the plot, a wooden bench, luggage cart and an old semaphore signal |
+| kohlelager | 4x4 | open coal storage yard next to a river, three big black coal heaps under open sky, dark muddy ground with black puddles, a conveyor belt and a small wheel loader, dirty, save as kohlelager_1 |
+| kohlelager (sauber) | 4x4 | the same coal yard after the upgrade: coal heaps under a large open-sided roof, sealed concrete ground, a drainage channel leading into a clean water collection basin with reed plants, save as kohlelager_4 |
 | sbahn | 3x3 | commuter rail station with red train, platform roof and overhead wires |
 | auwald | 3x3 | restored riverside floodplain forest with ponds, reeds, ducks and a wooden walkway |
 | gaskombi | 3x3 | modern gas combined-cycle power plant, grey hall, two slim chimneys, transformer yard |

@@ -46,3 +46,7 @@ Allgemeinwissen, bei Gelegenheit noch mit einer Quelle belegen: Beginn des PM10-
 Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleiche zu Windrad, LED und Wärmepumpe.
 
 - Container (Altglas, Altpapier): Was getrennt gesammelt wird, landet nicht im Restmüll. Die Höhe je Container (rund 1 kg je Einwohner, zusammen höchstens etwa 22 kg) ist ein Spielwert, keine Messung.
+
+| Kohlehalden im Freien: das abfließende Regenwasser kann stark sauer sein und viel Eisen und andere Metalle enthalten (Kraftwerke in Ostkanada, je nach Kohlesorte und Wetter). Die Wasser-Prozente im Spiel sind Spielwerte. | https://publications.gc.ca/collections/collection_2024/eccc/en42/En42-1-82-4-eng.pdf |
+
+| Elektrische Bahn: kein Auspuff; wie viel CO2 sie spart, hängt vom Strommix ab. Regionalzüge mit Dieselanteil stoßen je Person mehr aus als der Fernverkehr (58 g gegen 32 g je km, 2018), ein Auto 147 g. Die t CO2 und Euro im Spiel sind Spielwerte. | https://www.duh.de/fileadmin/user_upload/download/Projektinformation/Verkehr/Elektromobilitaet/HG_Papier_Lueckenschluss_Stand_19022020_final.pdf |
