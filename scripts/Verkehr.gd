@@ -248,6 +248,8 @@ const AMPEL_AB := 1990
 const AmpelScript = preload("res://scripts/Ampel.gd")
 var _kreuzungen: Dictionary = {}   # Kachel -> [Ampel Achse 0, Ampel Achse 1]
 var _ampel_uhr := 0.0
+# Seite, von der ein Fahrzeug kommt -> Platz des Masts (rechts von ihm, in Kacheln ab der Kreuzung)
+const AMPEL_ORTE := {Vector2i(-1, 0): Vector2(-0.12, 0.95), Vector2i(1, 0): Vector2(1.12, 0.05), Vector2i(0, -1): Vector2(0.05, -0.12), Vector2i(0, 1): Vector2(0.95, 1.12)}
 
 func _ampeln_setzen() -> void:
 	var soll: Dictionary = {}
@@ -265,21 +267,28 @@ func _ampeln_setzen() -> void:
 				a.queue_free()
 			_kreuzungen.erase(k)
 	for k in soll:
+		# Jede Zufahrt hat ihre eigene Ampel, rechts neben der Spur, kurz vor der Kreuzung
+		var zufahrten: Array = AMPEL_ORTE.keys().filter(func(s): return welt.strassen.has(k + s))
+		if _kreuzungen.has(k) and _kreuzungen[k].size() != zufahrten.size():
+			for a in _kreuzungen[k]:
+				a.queue_free()
+			_kreuzungen.erase(k)
 		if not _kreuzungen.has(k):
-			var paar: Array = []
-			for achse in 2:
+			var neue: Array = []
+			for s in zufahrten:
 				var a = AmpelScript.new()
-				a.achse = achse
+				a.achse = 0 if s.x != 0 else 1
 				get_parent().add_child(a)
-				paar.append(a)
-			_kreuzungen[k] = paar
-		for achse in 2:
-			var a = _kreuzungen[k][achse]
-			var ecke: Vector2 = Vector2(k) + (Vector2(0.06, 0.94) if achse == 0 else Vector2(0.94, 0.06))
+				neue.append(a)
+			_kreuzungen[k] = neue
+		for i in zufahrten.size():
+			var a = _kreuzungen[k][i]
+			var ecke: Vector2 = Vector2(k) + AMPEL_ORTE[zufahrten[i]]
 			var ort: Vector2 = welt.iso(ecke)
 			var sortier: float = _vor_haeusern(ecke, ort.x, ort.y)
 			a.position = Vector2(ort.x, sortier)
 			a.hoehe = ort.y - sortier
+			a.farbe = _ampel_farbe(a.achse)
 			a.queue_redraw()
 
 # Phase in 12 Sekunden: Achse 0 gruen, gelb, dann Achse 1 gruen, gelb
