@@ -1270,6 +1270,21 @@ func bild_trifft(oid: String, gpunkt: Vector2) -> int:
 			return 1
 	return -1 if bilder.is_empty() else 0
 
+# Oberste Mitte des Gebaeudebilds in Bildschirm-Pixeln; Vector2.INF ohne Bild
+func dach_punkt(oid: String) -> Vector2:
+	var n: Node2D = _knoten.get(oid)
+	if n == null:
+		return Vector2.INF
+	var summe := 0.0
+	var oben := INF
+	var bilder: Array = n.get_meta("bilder", [])
+	for sp in bilder:
+		var r: Rect2 = sp.get_rect()
+		var p: Vector2 = sp.get_global_transform() * Vector2(r.get_center().x, r.position.y)
+		summe += p.x
+		oben = minf(oben, p.y)
+	return Vector2.INF if bilder.is_empty() else Vector2(summe / bilder.size(), oben)
+
 func setze_durchsicht(oid: String) -> void:
 	for n in _durchsichtig:
 		if is_instance_valid(n):

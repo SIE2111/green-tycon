@@ -1092,6 +1092,7 @@ var _pan: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _drag_moved: float = 0.0
 var _zoom_box: HBoxContainer
+var _planen_knopf: Button = null
 # Planungsmodus: Strassen, Wasser, Felder per Mausklick setzen
 var _plan_mode: bool = false
 var _plan_tool: String = "strasse"
@@ -1611,7 +1612,7 @@ func _pruefe_anbindung() -> void:
 func _walk_max_to(id: String, done: Callable) -> void:
 	_welt._rechne_zufahrten()
 	if not _angebunden(id):
-		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung (Einstellungen, „Stadt planen“)." % String(_find(id)["name"]))
+		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung (Knopf „Stadt planen“ oben links)." % String(_find(id)["name"]))
 		return
 	_walking = true
 	_popup.visible = false
@@ -1833,6 +1834,18 @@ func _build_hud() -> void:
 		c2.set_value("anzeige", "dunst", neu)
 		c2.save("user://einstellungen.cfg"))
 	_zoom_box.add_child(wb)
+	_planen_knopf = Button.new()
+	_planen_knopf.text = "🗺️ Stadt planen"
+	_planen_knopf.tooltip_text = "Gebäude verschieben und abreißen, Straßen malen"
+	_planen_knopf.focus_mode = Control.FOCUS_NONE
+	_planen_knopf.custom_minimum_size = Vector2(170, 44)
+	_planen_knopf.add_theme_font_size_override("font_size", 18)
+	_planen_knopf.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
+	_planen_knopf.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.55, 0.28), Color(1.0, 0.79, 0.23), 3))
+	_planen_knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.28, 0.68, 0.36), Color(1.0, 0.9, 0.5), 3))
+	_planen_knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(1.0, 0.79, 0.23), 3))
+	_planen_knopf.pressed.connect(_stadt_planen)
+	_zoom_box.add_child(_planen_knopf)
 	_area.add_child(_zoom_box)
 
 	_tasks_panel = PanelContainer.new()
@@ -1968,6 +1981,7 @@ func _laufende_arbeiten() -> Array:
 	return l
 
 func _process(delta: float) -> void:
+	_eintritt_auffrischen()
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
@@ -3287,6 +3301,8 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_toggle.text = "✔ Fertig"
 	_plan_toggle.visible = false   # ersetzt durch das grosse Fenster unten
 	_zeige_fertig_fenster(an)
+	if _planen_knopf != null:
+		_planen_knopf.visible = not an
 	if an:
 		_plan_box.move_to_front()   # Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index
 		_close_sel()
@@ -6472,10 +6488,6 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	var o: Dictionary = _find(oid)
 	if o.is_empty():
 		return
-	# Gebaeude, in die Max hineinkann, haben einen zarten farbigen Umriss
-	var betretbar: bool = _raum_key(o) != "" and not _plan_mode and _angebunden(oid)
-	if not _welt.setze_rand(oid, betretbar) and betretbar:
-		ring.draw_polyline(_raute(ring, o), TileWorldScript.RAND_FARBE, 2.0, true)
 	if not _angebunden(oid):
 		ring.draw_polyline(_raute(ring, o), Color(1.0, 0.2, 0.15, 1.0 if Time.get_ticks_msec() % 1000 < 500 else 0.25), 4.0, true)   # blinkt rot
 		_weg_warnung(ring, o)
@@ -6484,7 +6496,8 @@ func _draw_ring(ring: Control, oid: String) -> void:
 		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
 	var max_here: bool = oid == _max_loc
-	if not selected and not max_here:
+	# Haeuser mit Eingang haben keinen Rahmen, dafuer den Eintritt-Knopf ueber dem Dach
+	if (not selected and not max_here) or _raum_key(o) != "":
 		return
 	var hover: bool = false
 	var fill := Color(1, 1, 1, 0.0)
@@ -6706,6 +6719,61 @@ func _raum_key(o: Dictionary) -> String:
 # Kann Max in dieses Bauwerk hinein? Sonst laeuft es von allein.
 static func _betretbar(t: String) -> bool:
 	return MaterialScript.FABRIKEN.has(t) or InteriorScript.has_room(t)
+
+# ---- Eintritt-Knopf ueber dem Dach ----
+var _eintritt: Dictionary = {}   # id -> Button
+var _eintritt_ebene: Control = null
+
+func _eintritt_knopf(oid: String) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = "Hineingehen"
+	b.add_theme_font_size_override("font_size", 16)
+	b.custom_minimum_size = Vector2(34, 34)   # klein und rund, nur das Zeichen
+	for z in [["normal", Color(0.2, 0.55, 0.28)], ["hover", Color(0.3, 0.72, 0.38)], ["pressed", Color(0.14, 0.4, 0.2)]]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = z[1]
+		st.border_color = Color(1.0, 0.79, 0.23)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(17)
+		b.add_theme_stylebox_override(z[0], st)
+	b.pressed.connect(func():
+		var o: Dictionary = _find(oid)
+		if not o.is_empty() and not _walking:
+			_current = o
+			_enter())
+	_eintritt_ebene.add_child(b)
+	return b
+
+func _eintritt_auffrischen() -> void:
+	if _eintritt_ebene == null:
+		_eintritt_ebene = Control.new()
+		_eintritt_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_area.add_child(_eintritt_ebene)
+		_area.move_child(_eintritt_ebene, _karten_ebene.get_index() + 1)   # ueber der Karte, unter den Menues
+	var da: Dictionary = {}
+	for o in objs:
+		var oid: String = o["id"]
+		var raum: String = _raum_key(o)
+		if raum == "" or _plan_mode or not _angebunden(oid):
+			continue
+		var p: Vector2 = _welt.dach_punkt(oid)
+		if p == Vector2.INF:   # Haus ohne Bild: ueber der Mitte des Grundstuecks
+			var r: Rect2 = o["rect"]
+			p = _offset + (r.position + Vector2(r.size.x * 0.5, r.size.y * 0.25)) * _scale
+		if not _eintritt.has(oid):
+			_eintritt[oid] = _eintritt_knopf(oid)
+		var b: Button = _eintritt[oid]
+		var zeichen: String = "🛒" if raum == "werkzeugladen" else "🚪"
+		if b.text != zeichen:
+			b.text = zeichen
+			b.reset_size()
+		b.position = p - Vector2(b.size.x / 2.0, b.size.y - 4.0)
+		b.visible = true
+		da[oid] = true
+	for oid in _eintritt:
+		if not da.has(oid):
+			(_eintritt[oid] as Button).visible = false
 
 # Warnzeichen: hierher fuehrt kein Weg
 func _weg_warnung(ring: Control, o: Dictionary) -> void:
