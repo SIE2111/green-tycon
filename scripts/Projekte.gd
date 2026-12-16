@@ -229,13 +229,38 @@ func produkte() -> Array:
 		else:
 			t = "📦 im Lager, %d verkaufen sich im Monat" % mini(n, im_monat)
 		l.append(_produkt(pid, n, t, n * float(map.PRODUCTS[pid][1])))
-	# 3. Steht in der Stadt
-	for pid in map.WERKSTATT_OK:
-		var n: int = map._aufsteller_anzahl(pid)
-		if n > 0:
-			l.append(_produkt(pid, n, "🏙️ in der Stadt aufgestellt, bringt Miete", -1.0))
-			l[-1]["geld"] = map._aufsteller_fertig(pid) * map._aufsteller_miete(pid)
 	return l
+
+# Container und Boxen in der Stadt: je Sorte eine Zeile mit der Summe aller Stuecke
+func aufgestellt() -> Array:
+	var l: Array = []
+	for pid in map.CONTAINER.keys() + map.WERKSTATT_OK:
+		var n: int = map._aufsteller_anzahl(pid)
+		if n == 0:
+			continue
+		var fertig: int = map._aufsteller_fertig(pid)
+		var t: Array = []
+		var z := {"emoji": map.AUFSTELLER_EMOJI.get(pid, "📦"), "name": map._aufsteller_name(pid), "stueck": n, "wert": n * map._aufsteller_preis(pid), "anteil": -1.0, "co2": 0.0, "geld": 0.0}
+		if map.CONTAINER.has(pid):
+			z["emoji"] = map.CONTAINER[pid][1]
+			z["co2"] = fertig * float(map.CONTAINER[pid][3])
+			t.append("🌍 CO2 -%s t im Jahr" % String.num(z["co2"], 1).trim_suffix(".0").replace(".", ","))
+		else:
+			z["geld"] = fertig * map._aufsteller_miete(pid)
+			t.append("🏙️ bringt jeden Monat Miete" if map._aktiv(pid) else "⚠️ veraltet, bringt keine Miete mehr")
+		if fertig < n:
+			t.append("⏳ %d noch im Aufbau" % (n - fertig))
+		z["text"] = "   ".join(t)
+		l.append(z)
+	return l
+
+func _container(liste: VBoxContainer) -> void:
+	var l: Array = aufgestellt()
+	if l.is_empty():
+		return
+	_titel(liste, "♻️ Container und Boxen in der Stadt", "bezahlt", "jeden Monat", "was sie bringen")
+	for z in l:
+		_produkt_zeile(liste, z, Color(0.78, 0.86, 0.76))
 
 func _produkt(pid: String, n: int, t: String, wert: float, anteil: float = -1.0) -> Dictionary:
 	var k: Dictionary = map.KatalogScript.NUTZEN
@@ -318,6 +343,7 @@ func _fuellen() -> void:
 	_produkte(liste)
 	_verkauftes(liste)
 	_gebaeude(liste, daten)
+	_container(liste)
 	_erfindungen(liste, erf)
 	_einkaeufe(liste)
 	sc.set_deferred("scroll_vertical", weite)
@@ -330,6 +356,8 @@ func _summen(vb: VBoxContainer, daten: Array) -> void:
 		wert += z["wert"]
 		spart += maxf(0.0, z["co2"])
 	spart += map.laden_art.co2_gespart()   # Einkaeufe im Shop zaehlen mit
+	for z in aufgestellt():
+		spart += z["co2"]
 	var ein: float = summe(einnahmen())
 	var aus: float = summe(ausgaben())
 	var plus: bool = ein >= aus
@@ -392,7 +420,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 func _produkte(liste: VBoxContainer) -> void:
 	var l: Array = produkte()
 	var leise := Color(0.78, 0.86, 0.76)
-	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.LAGER_PLATZ)] if map.prod.hat_lager() else "")
+	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
 	if l.is_empty() and material.is_empty():
 		liste.add_child(_text("Noch nichts gefertigt. Erfinde etwas und lass es in einem Werk bauen!", 14))

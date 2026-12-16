@@ -156,10 +156,10 @@ func _name(id: String) -> String:
 
 # ---- In der Halle bauen ----
 func bauen_liste() -> Array:
-	var l: Array = []
-	var a: Dictionary = map.prod.laufend("lagerhalle")
-	if not a.is_empty():
-		l.append(["info", "⏳ In Arbeit: %s, noch %s" % [_name(a["pid"]), map._tage_text(float(a["rest"]))], false])
+	var l: Array = map.prod.in_arbeit("lagerhalle")
+	for z in l:
+		z[0] = "info"
+	if map.prod.voll("lagerhalle"):
 		return l
 	for id in FILTER.keys():
 		if not (id in map.researched):
@@ -174,7 +174,7 @@ func bauen_liste() -> Array:
 	return l
 
 func bauen(id: String) -> String:
-	if not FILTER.has(id) or offen(id) <= 0 or not map.prod.laufend("lagerhalle").is_empty():
+	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll("lagerhalle"):
 		return "Eins nach dem anderen, Chef."
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
@@ -191,10 +191,9 @@ func fremd_preis(id: String) -> float:
 	return roundf(float(FILTER[id]["material"]) * FREMD_KOSTEN)
 
 func fremd_liste() -> Array:
-	var l: Array = []
-	var a: Dictionary = map.prod.laufend("gewerbe")
-	if not a.is_empty():
-		l.append(["info", "⏳ In Arbeit: %s, noch %s" % [_name(a["pid"]), map._tage_text(float(a["rest"]))], false])
+	var l: Array = map.prod.in_arbeit("gewerbe")
+	if map.prod.voll("gewerbe"):
+		l[0][0] = "info"
 		return l
 	for id in FILTER.keys():
 		if not (id in map.researched):
@@ -206,7 +205,7 @@ func fremd_liste() -> Array:
 	return l
 
 func fremd_bauen(id: String) -> String:
-	if not FILTER.has(id) or offen(id) <= 0 or not map.prod.laufend("gewerbe").is_empty():
+	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll("gewerbe"):
 		return "Eins nach dem anderen, Max. Mehr Hände habe ich nicht."
 	if not map._pay(fremd_preis(id)):
 		return "Dafür reicht das Geld nicht."

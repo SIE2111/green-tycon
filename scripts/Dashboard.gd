@@ -8,7 +8,7 @@ signal co2_changed(new_co2: float)
 @onready var storage_label: Label = $StoragePanel/VBoxContainer/StorageLabel
 
 var player_capital: float = 1000.0 # Startkapital 1980 (Handbuch: 1.000 EUR Erspartes)
-var current_co2: float = 500.0      # Tonnen CO2 (Startwert unter der Smog-Glocke)
+var current_co2: float = 565.0      # Tonnen CO2 (Startwert unter der Smog-Glocke)
 
 func _ready() -> void:
 	update_dashboard_ui()

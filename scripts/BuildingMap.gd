@@ -1006,24 +1006,24 @@ func _req_chips(pid: String) -> String:
 
 # owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
 var objs: Array = [
-	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(6, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
-	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
-	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(5, 8), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
-	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 65.0, "price": 40000.0, "forsale": true, "hint": ""},
+	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(5, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
+	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 0), "groesse": 6, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
+	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(0, 12), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
+	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(15, 10), "groesse": 6, "tiefe": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 130.0, "price": 40000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbegrund_1", "name": "Gewerbegrund West", "kachel": Vector2i(2, 16), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 1000.0, "forsale": true, "hint": "Alte Wiese am Rand, billig zu haben. Gut für eine Lagerhalle."},
 	{"id": "gewerbegrund_2", "name": "Gewerbegrund Süd", "kachel": Vector2i(14, 24), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Große Fläche, zum Beispiel für ein Montagewerk."},
 	{"id": "giesserei", "name": "Gießerei Eisenhart", "kachel": Vector2i(22, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
 	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(22, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
 	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
 	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
-	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(15, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": true, "hint": ""},
+	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(-5, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
-	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(1, 12), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 18000.0, "forsale": true, "hint": ""},
-	{"id": "altstadt_r", "name": "Altstadt Ost", "kachel": Vector2i(8, 14), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 22000.0, "forsale": true, "hint": ""},
-	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 13), "groesse": 1, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
-	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(3, 1), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 20000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
-	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 16), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 24000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
-	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(16, 12), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(4, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 18000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_r", "name": "Altstadt Ost", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 22000.0, "forsale": true, "hint": ""},
+	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 12), "groesse": 2, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
+	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 20000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
+	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 17), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 24000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
+	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(15, 14), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "wohnblock_ind2", "name": "Arbeiter-Wohnblock 2", "kachel": Vector2i(22, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "wohnblock_ind3", "name": "Arbeiter-Wohnblock 3", "kachel": Vector2i(25, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "wohnblock_ind4", "name": "Arbeiter-Wohnblock 4", "kachel": Vector2i(28, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
@@ -1033,18 +1033,19 @@ var objs: Array = [
 	{"id": "wohnblock_ind8", "name": "Arbeiter-Wohnblock 8", "kachel": Vector2i(22, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "wohnblock_ind9", "name": "Arbeiter-Wohnblock 9", "kachel": Vector2i(25, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(28, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 16000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(1, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 7), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
-	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(16, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(3, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(-3, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
+	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
+	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(18, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier passt ein Wasserkraftwerk quer hinein."},
 	{"id": "bauplatz_fluss", "name": "Bauplatz am Fluss", "kachel": Vector2i(8, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(16, 16), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 15), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 14000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(15, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 14000.0, "forsale": true, "hint": ""},
 ]
 
 var dash = null
 var _welt # TileWorld: Boden, Strassen, Gebaeudebilder
+var _karten_ebene: Control   # Klickflaechen der Gebaeude, unter allen Menues
 var _haze: ColorRect
 var _area: Control
 var _buttons: Dictionary = {}
@@ -1365,6 +1366,8 @@ func setup(dashboard) -> void:
 	if dash.has_node("TopBar"):   # Geld, CO2 und Jahr stehen unten in der Leiste
 		dash.get_node("TopBar").visible = false
 	var loaded: bool = _load_game()
+	_gross_ziehen()
+	_strassen_zu_gebaeuden()
 	_groessen_anpassen()
 	if not loaded and dash != null and TEST_BONUS > 0.0:
 		dash.player_capital += TEST_BONUS
@@ -1409,6 +1412,12 @@ func _ready() -> void:
 	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_haze.color = Color(0.6, 0.58, 0.52, 0.0)
 	_area.add_child(_haze)
+	# Klickflaechen der Karte: eigene Ebene unter allen Menues. Klicks gehen nach der Reihenfolge im Baum,
+	# sonst fangen spaeter angelegte Grundstuecke die Klicks auf die Leiste ab.
+	_karten_ebene = Control.new()
+	_karten_ebene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_karten_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_area.add_child(_karten_ebene)
 
 	# Neues Spiel (keine gespeicherte Karte): Stadt zufaellig, aber schoen aufbauen
 	if not _welt.hat_karte():
@@ -1416,6 +1425,8 @@ func _ready() -> void:
 	for o in objs:
 		if _welt.objekt_groesse.has(o["id"]):
 			o["groesse"] = int(_welt.objekt_groesse[o["id"]])
+		elif GROSS_VORHER.has(o["id"]):   # alte Karte: waechst erst nach dem Laden, siehe _gross_ziehen()
+			o["groesse"] = GROSS_VORHER[o["id"]]
 	_arbeiterviertel_platzieren()
 	# Vom Spieler geplante Aenderungen anwenden (Karte planen)
 	for o in objs.duplicate():
@@ -1452,6 +1463,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_refresh_all()
 	if not _welt.startplots:
+		_strassen_zu_gebaeuden()   # zuerst die Strassen, dann die Grundstuecke daneben
 		_startplots_anlegen()
 		_refresh_all()
 	_layout()
@@ -1939,9 +1951,23 @@ func _process(delta: float) -> void:
 		_update_info_bar()
 		_ki_bauhinweise(0.25)
 		_pruefe_anbindung()
+		for wid in _welt.ohne_weg:   # roter Rand blinkt
+			if _rings.has(wid):
+				_rings[wid].queue_redraw()
 		_restzeiten()
 		projekte.auffrischen()
 		_welt.verkehr.setze(population, _year())
+		_welt.verkehr.fabriken = _laster_ziele()
+
+# Werke, zu denen Lastwagen fahren: alle Fabriken, Max' Hallen und die Import-Export-Firma.
+# Steht eine Fabrik still, kommt auch kein Lastwagen.
+func _laster_ziele() -> Array:
+	var l: Array = []
+	for o in objs:
+		var t: String = o["type"]
+		if t == "industrie" or (t == "umgebaut" and ARBEIT_ID.has(o["id"]) and prod.WERKE.has(o["id"])) or t in BETRIEBE or (MaterialScript.FABRIKEN.has(t) and not mat.steht.has(o["id"])):
+			l.append([o["kachel"], int(o["groesse"])])
+	return l
 
 # Plan: CO2 folgt den Zielen der Jahrzehnte (Dekadenziel.gd). Gruen = im Plan, Gelb = knapp dahinter, Rot = zu weit weg.
 func _plan_target() -> float:
@@ -2079,6 +2105,151 @@ func _laden_vergroessern() -> void:
 	_welt.baue_landschaft()
 	_welt.speichern()
 
+# Dom, Rathaus und Studentenbude sind jetzt doppelt so gross (Kantenlaenge), die Alte Fabrik hat eine zweite Halle (6x3).
+# Alte Karten: Sie wachsen nach dem Laden und ziehen dafuer an die naechste freie Stelle mit Strasse.
+const GROSS_VORHER := {"dom": 3, "rathaus": 2, "fabrik": 3, "altstadt_l": 1}
+
+func _gross_merken() -> void:
+	for id in GROSS_VORHER:
+		var o: Dictionary = _find(id)
+		if not o.is_empty():
+			_welt.objekt_groesse[id] = int(o["groesse"])
+
+func _gross_ziehen() -> void:
+	var umzug := false
+	for id in GROSS_VORHER:
+		var o: Dictionary = _find(id)
+		if o.is_empty() or _welt.objekt_groesse.has(id):
+			continue
+		umzug = true
+		var g: int = GROSS_VORHER[id] * 2
+		var tief: int = 3 if id == "fabrik" else g
+		var k := Vector2i(-99, -99)
+		if not o["type"] in ["leer", "baustelle", "abriss"]:
+			k = _gross_platz(o, g, tief)
+		if k.x < -90:
+			_welt.objekt_groesse[id] = int(o["groesse"])   # kein Platz: bleibt klein
+			continue
+		var feld := Rect2i(k, Vector2i(g, tief))
+		for x in objs.duplicate():
+			if _stadt_angebot(x) and feld.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), _tiefe(x)))):
+				_obj_entferne(x)
+		for i in range(_welt.land.size() - 1, -1, -1):
+			if feld.intersects(Rect2i(_welt.land[i][1], Vector2i.ONE * int(_welt.land[i][2]))):
+				_welt.land.remove_at(i)
+		_setze_lage(o, k, g, tief)
+		if id == "fabrik" and o["type"] == "industrie":   # die zweite Halle verbrennt auch Kohle
+			dash.current_co2 += float(start_emission[id]) - float(o["emission"])
+			o["emission"] = start_emission[id]
+	if not umzug:
+		return
+	_welt.baue_landschaft()
+	_welt.speichern()
+	_save_game.call_deferred()   # Karte und Spielstand muessen zusammenpassen
+	_max_pos = _door_of(_max_loc)
+	_layout()
+
+# Jedes fremde Gebaeude braucht eine richtige Strasse: entweder direkt daneben oder vorne (dort sind im
+# Bild die Tore) hoechstens 2 Felder weit weg. Sonst wird von der Vorderseite aus eine Strasse gebaut.
+func _strassen_zu_gebaeuden() -> void:
+	_welt._rechne_netz()
+	var zu: Dictionary = {}
+	for o in objs:
+		for i in int(o["groesse"]):
+			for j in _tiefe(o):
+				zu[(o["kachel"] as Vector2i) + Vector2i(i, j)] = true
+	for l in _welt.land:
+		if not (str(l[0]).begins_with("baum") or str(l[0]) == "felsen"):
+			for i in int(l[2]):
+				for j in int(l[2]):
+					zu[(l[1] as Vector2i) + Vector2i(i, j)] = true
+	var neu := false
+	for o in objs:
+		if o["owner"] == "player" or o["type"] in ["leer", "baustelle", "abriss"]:
+			continue
+		var k: Vector2i = o["kachel"]
+		var g: int = int(o["groesse"])
+		var tief: int = _tiefe(o)
+		if range(g).any(func(i): return _welt._an_strasse(k + Vector2i(i, tief)) or _welt._an_strasse(k + Vector2i(i, -1))) \
+				or range(tief).any(func(i): return _welt._an_strasse(k + Vector2i(g, i)) or _welt._an_strasse(k + Vector2i(-1, i))):
+			continue
+		var start: Array = []   # Felder vor den beiden vorderen Seiten, die Mitte zuerst
+		for i in g:
+			var m: int = g / 2 + (i + 1) / 2 * (1 if i % 2 == 1 else -1)
+			start.append_array([k + Vector2i(m, tief), k + Vector2i(g, mini(m, tief - 1))])
+		if start.slice(0, 2).any(func(t): return not zu.has(t) and not _welt.boden.get(t, "gras") in ["wasser", "sand"] and _welt._an_strasse(t + (Vector2i(0, 1) if t.y == k.y + tief else Vector2i(1, 0)))):
+			continue   # der kurze Weg nach vorne baut sich von selbst
+		for t in _strasse_suchen(start, zu):
+			_welt.strassen[t] = true
+			_welt.wege.erase(t)
+			var li: int = _welt.land_index_bei(t)
+			if li >= 0:
+				_welt.land.remove_at(li)
+			neu = true
+		_welt._rechne_netz()
+	if neu:
+		_welt.baue_landschaft()
+		_welt.queue_redraw()
+		_welt.speichern()
+
+# Kuerzester Weg ueber freie Felder bis zur naechsten Strasse: Felder fuer die neue Strasse, [] = geht nicht
+func _strasse_suchen(start: Array, zu: Dictionary) -> Array:
+	var vorher: Dictionary = {}
+	var schlange: Array = []
+	for t in start:
+		if not zu.has(t) and _welt.flaeche_frei(t, 1) and _welt.kachel_gueltig(t):
+			vorher[t] = t
+			schlange.append(t)
+	var i := 0
+	while i < schlange.size():
+		var t: Vector2i = schlange[i]
+		i += 1
+		for d in [Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1)]:
+			var u: Vector2i = t + d
+			if _welt._an_strasse(u):
+				var weg: Array = [t]
+				while vorher[t] != t:
+					t = vorher[t]
+					weg.append(t)
+				return weg
+			if not vorher.has(u) and not zu.has(u) and _welt.kachel_gueltig(u) and _welt.flaeche_frei(u, 1):
+				vorher[u] = t
+				schlange.append(u)
+	return []
+
+# Naechste Stelle fuer g x g mit Strasse vor dem Eingang. Baeume und unverkaufte Grundstuecke der Stadt weichen.
+func _gross_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
+	_welt._rechne_netz()
+	var zu: Dictionary = {}
+	for x in objs:
+		if x != o:
+			for i in int(x["groesse"]):
+				for j in _tiefe(x):
+					zu[(x["kachel"] as Vector2i) + Vector2i(i, j)] = 1 if _stadt_angebot(x) else 2
+	for l in _welt.land:
+		if not (str(l[0]).begins_with("baum") or str(l[0]) == "felsen"):
+			for i in int(l[2]):
+				for j in int(l[2]):
+					zu[(l[1] as Vector2i) + Vector2i(i, j)] = 2
+	for t in _welt.wege:
+		zu[t] = 2
+	var mitte: Vector2 = Vector2(o["kachel"]) + Vector2.ONE * float(o["groesse"]) / 2.0
+	var best := Vector2i(-99, -99)
+	var note := INF
+	for x in range(-TileWorldScript.RAND, TileWorldScript.N + TileWorldScript.RAND - g + 1):
+		for y in range(-TileWorldScript.RAND, TileWorldScript.N + TileWorldScript.RAND - tief + 1):
+			var k := Vector2i(x, y)
+			var n: float = (Vector2(k) + Vector2(g, tief) / 2.0).distance_to(mitte)
+			if n >= note or not _welt.flaeche_frei(k, g, tief) or StadtGenerator.zufahrt(_welt, k, g, String(StadtGenerator.EINGANG[o["id"]]), tief) == 0:
+				continue
+			for i in g * tief:
+				var t := k + Vector2i(i % g, i / g)
+				n += 999.0 if int(zu.get(t, 0)) == 2 or _welt.boden.get(t, "gras") == "platz" else 0.1 * int(zu.get(t, 0))
+			if n < note and n < 900.0:
+				note = n
+				best = k
+	return best
+
 func _arbeiterviertel_platzieren() -> void:
 	var neu: Array = []
 	for o in objs:
@@ -2166,11 +2337,12 @@ func _stadt_wuerfeln(vor_aufbau: bool) -> void:
 		for o in objs:
 			if _im_neuen_land(String(o["id"])):
 				continue   # diese stehen im Arbeiterviertel, siehe _arbeiterviertel_platzieren()
-			offen.append({"id": o["id"], "groesse": maxi(int(o["groesse"]), _tiefe(o)), "kachel": o.get("kachel0", o["kachel"])})
+			offen.append({"id": o["id"], "groesse": int(o["groesse"]), "tiefe": _tiefe(o), "kachel": o.get("kachel0", o["kachel"])})
 		plan = StadtGenerator.wuerfeln(_welt, offen, _welt.LANDSCHAFT, rng)
 		break
 	_welt.objekt_pos = plan["pos"]
 	_welt.land = plan["land"]
+	_gross_merken()
 	_arbeiterviertel_platzieren()
 	if not vor_aufbau:
 		for o in objs:
@@ -2344,6 +2516,8 @@ func _nebenan_kaufen(oid: String, ziel: int = 0) -> void:
 	var neu: Dictionary = _zusammenlegen(gr["k"], int(gr["g"]))
 	if _grund_fuer.has(oid):
 		_grund_fuer[neu["id"]] = _grund_fuer[oid]
+	if _bau_wunsch == oid:
+		_bau_wunsch = neu["id"]
 	_refresh_all()
 	_save_game()
 	_ansehen(neu["id"])
@@ -2422,10 +2596,22 @@ func _bestes_angebot(g: int) -> Dictionary:
 # Eigenes freies Grundstueck, das mit Land daneben gross genug wird, wenn das guenstiger ist als ein neues: {"id", "kosten"} oder {}
 var _dazu_merk: Dictionary = {}   # gilt, bis das Bauen-Fenster neu gefuellt oder ein Knopf gedrueckt wird
 
-func _vergroessern(g: int) -> Dictionary:
-	if _dazu_merk.has(g):
-		return _dazu_merk[g]
+# Das markierte oder schon fuer dieses Gebaeude gekaufte Grundstueck geht immer vor, auch wenn ein anderes billiger waere.
+var _bau_ziel: String = ""   # Gebaeude, fuer das Max gerade Grund sucht
+
+func _vergroessern(t: String) -> Dictionary:
+	var g: int = _bau_g(t)
+	if _dazu_merk.has(t):
+		return _dazu_merk[t]
 	var best: Dictionary = {}
+	for o in objs:
+		if _eigen_leer(o) and (o["id"] == _bau_wunsch or _grund_fuer.get(o["id"], "") == t):
+			var gr: Dictionary = _groesser_platz(o, g)
+			if not gr.is_empty() and (best.is_empty() or o["id"] == _bau_wunsch):
+				best = {"id": o["id"], "kosten": gr["kosten"]}
+	if not best.is_empty():
+		_dazu_merk[t] = best
+		return best
 	for o in objs:
 		var gr: Dictionary = _groesser_platz(o, g)
 		if not gr.is_empty() and (best.is_empty() or float(gr["kosten"]) < float(best["kosten"])):
@@ -2434,12 +2620,13 @@ func _vergroessern(g: int) -> Dictionary:
 		var neu: float = _grund_preis(g) if _year() >= GRUND_WAHL_AB else float(_bestes_angebot(g).get("kosten", INF))
 		if neu < float(best["kosten"]):
 			best = {}
-	_dazu_merk[g] = best
+	_dazu_merk[t] = best
 	return best
 
 func _land_dazu(t: String) -> void:
 	_dazu_merk.clear()
-	var v: Dictionary = _vergroessern(_bau_g(t))
+	_bau_ziel = t
+	var v: Dictionary = _vergroessern(t)
 	if v.is_empty():
 		return
 	_grund_fuer[v["id"]] = t
@@ -2449,7 +2636,8 @@ func _land_dazu(t: String) -> void:
 func _grundstueck_fuer_bau(t: String) -> void:
 	if not BAU_PLOT.has(t):
 		_dazu_merk.clear()
-		if not _vergroessern(_bau_g(t)).is_empty():
+		_bau_ziel = t
+		if not _vergroessern(t).is_empty():
 			_land_dazu(t)
 		elif _year() >= GRUND_WAHL_AB:
 			_grund_waehlen(_bau_g(t), t)
@@ -2613,12 +2801,12 @@ func _objekt_ui(o: Dictionary) -> void:
 	b.tooltip_text = String(o["name"])
 	var oid: String = o["id"]
 	b.pressed.connect(func(): _open(oid))
-	_area.add_child(b)
+	_karten_ebene.add_child(b)
 	_buttons[oid] = b
 	var ring := Control.new()
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(_draw_ring.bind(ring, oid))
-	_area.add_child(ring)
+	_karten_ebene.add_child(ring)
 	_rings[oid] = ring
 	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid))
 	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))))
@@ -2948,6 +3136,7 @@ func _build_plan_ui() -> void:
 	wuerfel.pressed.connect(func():
 		_startplots_weg()
 		_stadt_wuerfeln(false)
+		_strassen_zu_gebaeuden()
 		_startplots_anlegen()
 		_refresh_all()
 		_layout()
@@ -2963,6 +3152,7 @@ func _build_plan_ui() -> void:
 		_startplots_weg()
 		var geteilt: Dictionary = _teilung_merken()
 		_welt.zuruecksetzen()
+		_gross_merken()
 		for o in objs:
 			if o.has("kachel0"):
 				o["kachel"] = o["kachel0"]
@@ -2970,6 +3160,7 @@ func _build_plan_ui() -> void:
 				_place_bau_img(o)
 		_teilung_wiederherstellen(geteilt)
 		_grund_ausweichen()
+		_strassen_zu_gebaeuden()
 		_startplots_anlegen()
 		_refresh_all()
 		_layout()
@@ -3995,7 +4186,8 @@ func _check_awards() -> String:
 			if o["owner"] == "player" and _is_clean(String(o["type"])):
 				_awards["innovation"] = true
 				dash.player_capital += 50000.0
-				text += "Innovationspreis der Region: +50000 EUR Fördergeld!"
+				text += "Innovationspreis der Region: einmalig +50.000 € Fördergeld!"
+				_confirm_buy.call_deferred("Dein erstes sauberes Gebäude steht! Die Region belohnt das mit dem Innovationspreis: Du bekommst einmalig 50.000 €.", "", func(): pass, "🏆 Innovationspreis", "Super!", true)
 				break
 	if not _awards.has("umwelt"):
 		var f: Dictionary = _find("fabrik")
@@ -4004,7 +4196,8 @@ func _check_awards() -> String:
 			dash.player_capital += 40000.0
 			if text != "":
 				text += "\n"
-			text += "Deutscher Umweltpreis: +40000 EUR für die erste sanierte Fabrik!"
+			text += "Deutscher Umweltpreis: einmalig +40.000 € für die erste sanierte Fabrik!"
+			_confirm_buy.call_deferred("Die Alte Fabrik ist sauber umgebaut! Dafür bekommst du den Umweltpreis: einmalig 40.000 €.", "", func(): pass, "🏆 Umweltpreis", "Super!", true)
 	if text != "":
 		dash.update_dashboard_ui()
 	return text
@@ -4608,7 +4801,7 @@ func _card(emoji: String, title: String, cost_text: String, desc: String, enable
 # Kauf-Bestaetigung: jeder Kauf muss mit "Ja, kaufen" bestaetigt werden
 var _confirm_layer: Control = null
 
-func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Kauf bestätigen", yes_text: String = "Ja, kaufen") -> void:
+func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Kauf bestätigen", yes_text: String = "Ja, kaufen", nur_ok: bool = false) -> void:
 	if _confirm_layer != null:
 		_confirm_layer.queue_free()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -4673,6 +4866,7 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	no.focus_mode = Control.FOCUS_NONE
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.custom_minimum_size = Vector2(0, 44)
+	no.visible = not nur_ok
 	row.add_child(no)
 	layer.add_child(pan)
 	# Im betretenen Laden liegt die Frage vor dem Raum, sonst waere sie unsichtbar dahinter
@@ -5692,10 +5886,15 @@ func _bau_karte(t: String) -> PanelContainer:
 			zeilen.append(["⚠️ Dein Grund ist zu klein: %s%s." % [", ".join(namen), " …" if frei.size() > 3 else ""], 12])
 			zeilen.append(["Du brauchst %dx%d." % [g, g], 12])
 		zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
-		var dazu: Dictionary = {} if frei.is_empty() else _vergroessern(g)
+		var dazu: Dictionary = {} if frei.is_empty() else _vergroessern(t)
 		if not dazu.is_empty():
 			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(dazu["kosten"]), _money_ok(float(dazu["kosten"])), _land_dazu.bind(t), bild)
 		return _katalog_karte(zeilen, "offen", "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else ("📍 Erst Grundstück kaufen" if frei.is_empty() else "📍 Größeren Grund kaufen"), true, _grundstueck_fuer_bau.bind(t), bild)
+	if markiert and not plaetze.is_empty() and not plaetze.any(func(o): return o["id"] == _bau_wunsch):   # markierter Grund zu klein: dort vergroessern statt woanders bauen
+		var mehr_land: Dictionary = _vergroessern(t)
+		if String(mehr_land.get("id", "")) == _bau_wunsch:
+			zeilen.append(["„%s“ ist dafür zu klein. Du brauchst %dx%d." % [_find(_bau_wunsch)["name"], _bau_g(t), _bau_g(t)], 12])
+			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(mehr_land["kosten"]), _money_ok(float(mehr_land["kosten"])), _land_dazu.bind(t), bild)
 	var waehlen := false   # erst fragen, auf welchem Grundstueck
 	if plaetze.is_empty():
 		zeilen.append(["✔ Deine Grundstücke nebeneinander werden dafür zusammengelegt.", 11])
@@ -6053,7 +6252,7 @@ func _raum_angebote(id: String) -> Array:
 			"list_cb": func(): return filt.bauen_liste(),
 			"buy_cb": func(fid): return filt.bauen(String(fid))})
 		res.append({"label": "📦 Was liegt im Lager?",
-			"intro": "Belegt: %d von %d Plätzen. Jeden Monat verkauft sich ein Teil davon." % [prod.lager_summe(), prod.LAGER_PLATZ],
+			"intro": "Belegt: %d von %d Plätzen. Jeden Monat verkauft sich ein Teil davon." % [prod.lager_summe(), prod.lager_platz()],
 			"list_cb": func():
 				var l: Array = []
 				for pid in prod.lager.keys():
@@ -6091,6 +6290,7 @@ func _raum_angebote(id: String) -> Array:
 
 # ---- Kauf nur im Buero des Besitzers: Viktor (Alte Fabrik) oder Buergermeister Lindner (Rathaus) ----
 var _kauf_fokus: String = ""
+var _kauf_neu: String = ""   # gerade gekauft: wird nach dem Verlassen des Bueros gezeigt
 var _kauf_preis: Dictionary = {}   # id -> ausgehandelter Preis
 
 func _kauf_raum(o: Dictionary) -> String:
@@ -6143,6 +6343,9 @@ func _kauf_handel(id: String, mode: String) -> Dictionary:
 	if dash != null:
 		dash.player_capital -= p
 	o["owner"] = "player"
+	_kauf_neu = id
+	if o["type"] == "leer" and _bau_ziel != "" and not _grund_fuer.has(id):
+		_grund_fuer[id] = _bau_ziel
 	_sync_property(o)
 	_kauf_preis.erase(id)
 	_refresh_all()
@@ -6185,7 +6388,11 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if not _welt.setze_rand(oid, betretbar) and betretbar:
 		ring.draw_polyline(_raute(ring, o), TileWorldScript.RAND_FARBE, 2.0, true)
 	if not _angebunden(oid):
+		ring.draw_polyline(_raute(ring, o), Color(1.0, 0.2, 0.15, 1.0 if Time.get_ticks_msec() % 1000 < 500 else 0.25), 4.0, true)   # blinkt rot
 		_weg_warnung(ring, o)
+	if _eigen_leer(o):   # gekaufter freier Grund bleibt gruen markiert
+		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
+		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
 	var max_here: bool = oid == _max_loc
 	if not selected and not max_here:
@@ -6194,7 +6401,7 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	var fill := Color(1, 1, 1, 0.0)
 	var border := Color(1, 1, 1, 0.45)
 	var width := 2.0
-	if o["owner"] == "player" or oid == _max_loc:
+	if o["owner"] == "player":   # gruen heisst immer: gehoert Max. Wo er nur zu Besuch ist, reicht der helle Rand.
 		var pc: Color = PLAYERS[_cur_player]["color"]
 		fill = Color(pc.r, pc.g, pc.b, 0.18)
 		border = Color(pc.r, pc.g, pc.b, 0.95)
@@ -6481,6 +6688,10 @@ func _build_actions(o: Dictionary) -> void:
 	if _im_umbau(o):
 		_info.text += "\n\n🔧 %s Noch %s. Das Gebäude läuft solange weiter." % ["Wird auf Stufe %d modernisiert." % (int(o["level"]) + 1) if o["modern"] == "stufe" else "Wird sauber umgebaut.", _tage_text(float(o["modern_left"]))]
 		return
+	if o["type"] in prod.AUSBAU:
+		_info.text += "\n\n🔧 Hier laufen %s gleichzeitig.%s" % ["%d Aufträge" % prod.plaetze(o["type"]) if prod.plaetze(o["type"]) > 1 else "noch keine zwei Aufträge", " Platz für %d Stück." % prod.lager_platz() if o["type"] == "lagerhalle" else ""]
+		if int(o["level"]) < MAX_LEVEL:
+			_info.text += " Mit der nächsten Stufe geht ein Auftrag mehr%s." % (" und %d Stück mehr ins Lager" % prod.LAGER_PLATZ if o["type"] == "lagerhalle" else "")
 	if int(o["level"]) < MAX_LEVEL:
 		_add_action("Modernisieren (Stufe %d), dauert %s" % [int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 	if o["type"] == "industrie" or o["type"] == "wohn":
@@ -6586,6 +6797,12 @@ func _besuch_merken(id: String) -> Dictionary:
 func _on_room_closed() -> void:
 	_close()
 	_refresh_all()
+	if _kauf_neu != "":
+		var o: Dictionary = _find(_kauf_neu)
+		_kauf_neu = ""
+		if not o.is_empty():
+			_ansehen(o["id"])
+			_show_toast("✅ „%s“ gehört jetzt dir." % o["name"])
 
 func _do_research(pid: String) -> void:
 	var d: Array = PRODUCTS[pid]
@@ -6808,6 +7025,8 @@ func _do_new(t: String) -> void:
 	_current["type"] = "baustelle"
 	_current["bau_t"] = t
 	_current["bau_left"] = yrs
+	if _bau_ziel == t:
+		_bau_ziel = ""
 	_current["level"] = 0
 	_current["emission"] = 0.0
 	_sync_property(_current)

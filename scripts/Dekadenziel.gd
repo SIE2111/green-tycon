@@ -5,14 +5,14 @@ extends RefCounted
 
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser", [["staub", 80.0], ["wasser", 30.0], ["co2", 610.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
-	1990: ["Müll trennen, erster Windstrom", [["muell", 175.0], ["strom", 15.0], ["co2", 550.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	1980: ["Saubere Luft, sauberes Wasser", [["staub", 80.0], ["wasser", 30.0], ["co2", 680.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
+	1990: ["Müll trennen, erster Windstrom", [["muell", 175.0], ["strom", 15.0], ["co2", 600.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
 	2000: ["Energie aus Sonne und Wind", [["strom", 40.0], ["staub", 68.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["strom", 60.0], ["staub", 55.0], ["co2", 230.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
 	2020: ["Natur und Kreislauf", [["wasser", 70.0], ["muell", 110.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
 	2030: ["Klimaneutrale Stadt", [["strom", 90.0], ["staub", 35.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
 }
-const START_CO2 := 500.0
+const START_CO2 := 565.0
 const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
 
 var map

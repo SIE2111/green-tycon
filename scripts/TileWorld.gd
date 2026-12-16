@@ -74,7 +74,7 @@ const LANDSCHAFT := [
 	["baum_laub", Vector2i(7, 10), 1], ["baum_laub", Vector2i(8, 10), 1], ["baum_laub", Vector2i(9, 10), 1], ["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(11, 10), 1],
 	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(14, 10), 1], ["baum_laub", Vector2i(14, 12), 1],
 	# kleine Gruenflaechen
-	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(19, 12), 1], ["baum_nadel", Vector2i(20, 12), 1],
+	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(21, 11), 1], ["baum_nadel", Vector2i(21, 12), 1],
 	# Berg im Nordosten (fest), dazu Felsen und Tannen am Fuss
 	["berg", Vector2i(26, -4), 4],
 	["felsen", Vector2i(24, -2), 1], ["felsen", Vector2i(29, 0), 1],
@@ -188,6 +188,10 @@ func _lege_karte_an() -> void:
 	_platz_stempel()
 	for x in range(14, RING_BIS + 1):
 		strassen[Vector2i(x, 13)] = true
+	for i in range(13, N + 1):   # Werkstrassen: vor den Toren von Giesserei und Zementwerk
+		strassen[Vector2i(N, i)] = true
+	for x in range(14, RING_BIS + 1):
+		strassen[Vector2i(x, N)] = true
 	# Ringstrasse im Umland: ein Bogen im Westen, einer im Osten (ueber den Fluss fuehrt nur die Hauptbruecke)
 	for i in range(RING_VON, RING_BIS + 1):
 		strassen[Vector2i(RING_VON, i)] = true
@@ -946,25 +950,39 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	# Gibt es fuer diese Stufe ein eigenes Bild? Sonst erzeugt der Code die Stufe.
 	var eigenes_bild: bool = tex != null and ResourceLoader.exists(GEBAEUDE_PFAD % [bild_id, stufe])
 	var schornsteine: Array = []
-	var m: float = massstab(bild_id, groesse) if tex != null else float(groesse)
+	# Langes Grundstueck: dieselbe Halle steht mehrmals nebeneinander (Alte Fabrik: 6x3 = zwei Hallen, vier Schornsteine)
+	var hallen: int = maxi(1, groesse / tiefe) if tex != null else 1
+	var kante: int = tiefe if hallen > 1 else groesse
+	var m: float = massstab(bild_id, kante) if tex != null else float(groesse)
+	var orte: Array = []
+	for i in hallen:
+		orte.append(iso(Vector2((i + 1) * kante - groesse, 0)) - iso(Vector2.ZERO) if hallen > 1 else Vector2.ZERO)
 	if tex != null:
-		var spr := _sprite(tex, m)
-		knoten.add_child(spr)
 		var farbstufe: int = 0 if eigenes_bild else stufe
-		knoten.set_meta("sprite", spr)
+		var bilder: Array = []
+		for ort in orte:
+			var spr := _sprite(tex, m)
+			spr.position = ort
+			knoten.add_child(spr)
+			bilder.append(spr)
+			if farbstufe > 0 or mit_rand.has(oid):
+				spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
+			for p in SCHORNSTEINE.get(bild_id, []):
+				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
+		knoten.set_meta("bilder", bilder)
 		knoten.set_meta("farbstufe", farbstufe)
-		if farbstufe > 0 or mit_rand.has(oid):
-			spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
-		for p in SCHORNSTEINE.get(bild_id, []):
-			schornsteine.append(Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 	elif art == "leer":
 		knoten.add_child(_bauplatz(groesse, tiefe, name_text))
 	else:
 		knoten.add_child(_klotz(groesse, art, name_text))
 		schornsteine.append(Vector2(groesse * KACHEL_B * 0.12, -groesse * KACHEL_H * 0.5 - groesse * KACHEL_B * 0.62))
 	if art != "leer" and art != "baustelle" and not eigenes_bild:
-		_stufen_zusaetze(knoten, m, stufe)
-	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (groesse - m) * KACHEL_H / 2.0)
+		for ort in orte:
+			var zusatz := Node2D.new()
+			zusatz.position = ort
+			knoten.add_child(zusatz)
+			_stufen_zusaetze(zusatz, m, stufe)
+	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)
@@ -1061,10 +1079,11 @@ func setze_rand(oid: String, an: bool) -> bool:
 	else:
 		mit_rand.erase(oid)
 	var kn = _knoten.get(oid)
-	if kn == null or not kn.has_meta("sprite"):
+	if kn == null or not kn.has_meta("bilder"):
 		return false
 	var stufe: int = kn.get_meta("farbstufe")
-	kn.get_meta("sprite").material = _stufen_material(stufe, an) if an or stufe > 0 else null
+	for spr in kn.get_meta("bilder"):
+		spr.material = _stufen_material(stufe, an) if an or stufe > 0 else null
 	return true
 
 # Stufe 0 = Bildfarben unveraendert
@@ -1226,29 +1245,29 @@ func _als_baum(n: Node) -> void:
 var _durchsichtig: Array = []
 
 func _bild_rect(n: Node2D) -> Rect2:
-	for c in n.get_children():
+	var ganz := Rect2()
+	for c in n.get_meta("bilder", n.get_children().slice(0, 1)):
 		if c is Sprite2D:
 			var sp := c as Sprite2D
 			var t := sp.get_global_transform()
 			var r := sp.get_rect()
 			var a := t * r.position
 			var b := t * (r.position + r.size)
-			return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(absf(b.x - a.x), absf(b.y - a.y)))
-	return Rect2()
+			var eins := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(absf(b.x - a.x), absf(b.y - a.y)))
+			ganz = eins if ganz.size == Vector2.ZERO else ganz.merge(eins)
+	return ganz
 
 # Liegt der Punkt (global) auf dem sichtbaren Gebaeudebild? 1 = ja, 0 = durchsichtig, -1 = kein Bild
 func bild_trifft(oid: String, gpunkt: Vector2) -> int:
 	var n: Node2D = _knoten.get(oid)
 	if n == null:
 		return -1
-	for c in n.get_children():
-		if c is Sprite2D and (c as Sprite2D).texture != null:
-			var sp := c as Sprite2D
-			var lokal: Vector2 = sp.get_global_transform().affine_inverse() * gpunkt
-			if not sp.get_rect().has_point(lokal):
-				return 0
-			return 1 if sp.is_pixel_opaque(lokal) else 0
-	return -1
+	var bilder: Array = n.get_meta("bilder", [])
+	for sp in bilder:
+		var lokal: Vector2 = sp.get_global_transform().affine_inverse() * gpunkt
+		if sp.get_rect().has_point(lokal) and sp.is_pixel_opaque(lokal):
+			return 1
+	return -1 if bilder.is_empty() else 0
 
 func setze_durchsicht(oid: String) -> void:
 	for n in _durchsichtig:

@@ -37,6 +37,12 @@ BOGEN = {
         ("ebus", "E-Bus", 2015, 2040, "modern electric city bus, green and white paint, flat battery box on the roof"),
         ("muellwagen", "Müllwagen", 1980, 2040, "friendly orange garbage truck with a round loading body"),
     ]),
+    "V5": ("Lastwagen", "auto", [
+        ("laster_pritsche", "Alter Laster mit Kisten", 1980, 2005, "old rounded 1970s flatbed truck, dark blue driver cabin, open wooden loading bed full of wooden crates"),
+        ("laster_koffer_alt", "Alter Kofferlaster", 1980, 2005, "boxy 1980s delivery truck, dark red driver cabin, closed cream coloured cargo box"),
+        ("laster", "Laster mit Plane", 2005, 2040, "modern truck, white driver cabin, cargo area covered with a dark green tarpaulin"),
+        ("elaster", "E-Laster", 2022, 2040, "modern electric truck, smooth rounded leaf green driver cabin with a closed front without a grille, white cargo box with dark blue solar cells on the roof"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
@@ -92,7 +98,7 @@ Plain pure white background, no shadow on the ground, no street, no grid lines, 
 
 if __name__ == "__main__":
     t = ["# Menschen und Fahrzeuge für die Karte", "",
-         "Bisher zeichnet das Spiel Menschen, Räder, Autos und Busse aus einfachen Formen. Hier sind die Prompts für schöne Bilder.", "",
+         "Bisher zeichnet das Spiel Menschen, Räder, Autos, Busse und Lastwagen aus einfachen Formen. Hier sind die Prompts für schöne Bilder.", "",
          f"- **Vorlage zum Hochladen:** `{VORLAGE}` (zeigt Blickwinkel und Stil)",
          "- **Aufbau:** je Bogen 4 Figuren, oben von vorn, unten dieselbe von hinten. Links und rechts spiegelt das Spiel selbst.",
          "- **Zielnamen:** `assets/verkehr/<id>_v.png` (vorn) und `<id>_h.png` (hinten)", "",

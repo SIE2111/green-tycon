@@ -1,22 +1,23 @@
 extends RefCounted
-# Aufbau wie auf dem alten Foto (smogville_1980): Dom links oben und Rathaus am Platz, Fabrik und
-# Kraftwerk jenseits des Flusses im Norden, Universitaet im Osten, dichte Altstadt im Sueden.
+# Dom links oben an der Hauptstrasse, Altstadt und Rathaus am Platz, Fabrik und Kraftwerk jenseits
+# des Flusses, Universitaet im Westen. Der Dom braucht 6x6, die Fabrik (zwei Hallen) 6x3, das Rathaus 4x4 Kacheln.
 # Wuerfelt die Stadt zu Spielbeginn schoen zusammen: Strassen und Fluss bleiben,
 # Gebaeude/Bauplaetze werden an die Strassen gesetzt, dazu Alleen, Parks und Teiche.
 # Rueckgabe: {"pos": {id: Vector2i}, "land": [[id, Vector2i, groesse], ...]}
 
 const N := 20
+const FELD := Rect2i(-7, 0, 28, 20)   # hier duerfen Gebaeude stehen: auch westlich der alten Stadt
 
 # Bereiche (Kachel-Rechtecke), in denen ein Objekt bevorzugt landen darf
 const ZONEN := {
-	"kraftwerk": Rect2i(15, 0, 5, 10), "uni": Rect2i(15, 0, 5, 13),
-	"fabrik": Rect2i(7, 0, 5, 6), "gewerbe": Rect2i(15, 14, 5, 6),
-	"altstadt_w": Rect2i(0, 12, 9, 5), "altstadt_r": Rect2i(0, 12, 9, 5),
-	"werkzeugladen": Rect2i(0, 12, 9, 5), "altstadt_l": Rect2i(0, 12, 9, 5),
-	"wohnblock_nord": Rect2i(0, 0, 12, 10), "wohnblock_sued": Rect2i(0, 12, 12, 8), "wohnblock_industrie": Rect2i(15, 0, 5, 20),
-	"plot_old_quarry": Rect2i(0, 0, 7, 10), "bauplatz_nord": Rect2i(0, 0, 7, 10),
-	"plot_coal_yard": Rect2i(15, 0, 5, 20), "plot_empty_field": Rect2i(15, 11, 5, 9), "bauplatz_ost": Rect2i(15, 11, 5, 9),
-	"bauplatz_fluss": Rect2i(7, 10, 5, 10), "bauplatz_sued": Rect2i(0, 12, 12, 8),
+	"dom": Rect2i(0, 0, 7, 6), "rathaus": Rect2i(0, 12, 4, 4), "fabrik": Rect2i(15, 7, 6, 6),
+	"kraftwerk": Rect2i(15, 0, 5, 6), "uni": Rect2i(-7, 7, 7, 4), "gewerbe": Rect2i(7, 7, 5, 6),
+	"altstadt_w": Rect2i(0, 7, 7, 3), "altstadt_r": Rect2i(0, 7, 7, 3), "wohnblock_nord": Rect2i(7, 0, 5, 6),
+	"werkzeugladen": Rect2i(4, 12, 3, 4), "altstadt_l": Rect2i(4, 12, 3, 4),
+	"wohnblock_sued": Rect2i(0, 17, 12, 3), "wohnblock_industrie": Rect2i(15, 14, 5, 6),
+	"plot_old_quarry": Rect2i(-7, 0, 7, 6), "bauplatz_nord": Rect2i(-7, 0, 7, 6),
+	"plot_coal_yard": Rect2i(15, 0, 6, 6), "plot_empty_field": Rect2i(15, 14, 5, 6), "bauplatz_ost": Rect2i(15, 14, 5, 6),
+	"bauplatz_fluss": Rect2i(7, 10, 5, 10), "bauplatz_sued": Rect2i(0, 17, 12, 3),
 }
 # Eingangsseite im Bild: "y" = untere linke Kante, "x" = untere rechte Kante, "xy" = beide (Ecke/offen)
 const EINGANG := {
@@ -42,7 +43,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 	rest.sort_custom(func(a, b): return int(a["groesse"]) > int(b["groesse"]))
 	reihe.append_array(rest)
 	# Kleine Haeuser zuletzt setzen, damit sie vorne an der Strasse stehen und nicht verdeckt werden
-	for kid in ["werkzeugladen", "altstadt_l"]:
+	for kid in ["altstadt_l", "werkzeugladen"]:
 		for o in reihe.duplicate():
 			if o["id"] == kid:
 				reihe.erase(o)
@@ -50,6 +51,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
 		var g: int = int(o["groesse"])
+		var tief: int = int(o.get("tiefe", g))
 		var id: String = o["id"]
 		if id == "bauplatz_wehr":   # liegt fest im Fluss
 			pos[id] = o["kachel"]
@@ -57,14 +59,14 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 				for y in g:
 					belegt[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
 			continue
-		var k := _waehle(welt, belegt, id, g, rng, geschuetzt)
+		var k := _waehle(welt, belegt, id, g, rng, geschuetzt, tief)
 		if k == Vector2i(-99, -99):
 			k = o["kachel"]   # notfalls bleibt es, wo es war
 		pos[id] = k
 		if id in VORNE:
 			geschuetzt.append([k, g])
 		for x in g:
-			for y in g:
+			for y in tief:
 				belegt[k + Vector2i(x, y)] = true
 	# Landschaft: Aussenbereich und Sonderobjekte behalten, Rest neu verteilen
 	var land: Array = []
@@ -72,6 +74,8 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 		var a: Vector2i = l[1]
 		var innen: bool = a.x >= 0 and a.y >= 0 and a.x < N and a.y < N
 		if not innen or (l[0] in ["berg", "felsen", "brunnen"] or str(l[0]).begins_with("dorf_haus")):
+			if range(int(l[2]) * int(l[2])).any(func(i): return belegt.has(a + Vector2i(i % int(l[2]), i / int(l[2])))):
+				continue   # dort steht jetzt ein Gebaeude
 			land.append([l[0], a, l[2]])
 			for x in int(l[2]):
 				for y in int(l[2]):
@@ -79,11 +83,13 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 	_baeume(welt, belegt, land, rng)
 	return {"pos": pos, "land": land}
 
-static func _frei(welt, belegt: Dictionary, k: Vector2i, g: int) -> bool:
-	if k.x < 0 or k.y < 0 or k.x + g > N or k.y + g > N:
+static func _frei(welt, belegt: Dictionary, k: Vector2i, g: int, tief: int = 0) -> bool:
+	if tief <= 0:
+		tief = g
+	if not FELD.encloses(Rect2i(k, Vector2i(g, tief))):
 		return false
 	for x in g:
-		for y in g:
+		for y in tief:
 			var t := k + Vector2i(x, y)
 			if belegt.has(t) or welt.strassen.has(t) or welt.boden.get(t, "gras") in ["wasser", "platz", "sand"]:
 				return false
@@ -114,39 +120,43 @@ static func zufahrt(welt, k: Vector2i, g: int, seiten: String, tiefe: int = 0) -
 	return n
 
 # Wie gut liegt eine Flaeche? Strasse nebenan und Nachbarn sind gut (dichte Stadt)
-static func _wert(welt, belegt: Dictionary, k: Vector2i, g: int) -> float:
+static func _wert(welt, belegt: Dictionary, k: Vector2i, g: int, tief: int) -> float:
 	var w := 0.0
+	var rand: Array = []
+	for i in tief:
+		rand.append_array([Vector2i(-1, i), Vector2i(g, i)])
 	for i in g:
-		for rand in [Vector2i(-1, i), Vector2i(g, i), Vector2i(i, -1), Vector2i(i, g)]:
-			var t: Vector2i = k + rand
-			if _ist_weg(welt, t):
-				w += 1.5
-			elif belegt.has(t):
-				w += 0.6
+		rand.append_array([Vector2i(i, -1), Vector2i(i, tief)])
+	for d in rand:
+		var t: Vector2i = k + d
+		if _ist_weg(welt, t):
+			w += 1.5
+		elif belegt.has(t):
+			w += 0.6
 	return w
 
-static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNumberGenerator, geschuetzt: Array = []) -> Vector2i:
+static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNumberGenerator, geschuetzt: Array = [], tief: int = 0) -> Vector2i:
+	if tief <= 0:
+		tief = g
 	var bester := Vector2i(-99, -99)
 	var beste_note := -1.0
-	var zone: Rect2i = ZONEN.get(id, Rect2i(0, 0, N, N))
+	var zone: Rect2i = ZONEN.get(id, FELD)
 	for durchgang in 3:
-		for x in range(0, N - g + 1):
-			for y in range(0, N - g + 1):
+		for x in range(FELD.position.x, FELD.end.x - g + 1):
+			for y in range(FELD.position.y, FELD.end.y - tief + 1):
 				var k := Vector2i(x, y)
-				if durchgang == 0 and not _in_zone(k, g, zone, id):
+				if durchgang == 0 and not _in_zone(k, g, zone, tief):
 					continue
-				if durchgang == 1 and id in ["dom", "rathaus"]:
-					pass
-				if not _frei(welt, belegt, k, g):
+				if not _frei(welt, belegt, k, g, tief):
 					continue
-				var w := _wert(welt, belegt, k, g)
+				var w := _wert(welt, belegt, k, g, tief)
 				if w < 1.4:
 					continue    # muss an einer Strasse oder am Platz liegen
 				if durchgang < 2 and id in VORNE and _verdeckt(belegt, k, g):
 					continue
 				if durchgang < 2 and _verdeckt_schon(k, g, geschuetzt):
 					continue
-				var zu := zufahrt(welt, k, g, String(EINGANG.get(id, "xy")))
+				var zu := zufahrt(welt, k, g, String(EINGANG.get(id, "xy")), tief)
 				if durchgang < 2 and zu == 0:
 					continue    # Zufahrt muss dort sein, wo der Eingang im Bild zu sehen ist
 				var note := w + zu * 2.0 + rng.randf() * 3.0
@@ -184,11 +194,8 @@ static func _verdeckt_schon(k: Vector2i, g: int, geschuetzt: Array) -> bool:
 			return true
 	return false
 
-static func _in_zone(k: Vector2i, g: int, zone: Rect2i, id: String) -> bool:
-	if id == "dom" or id == "rathaus":
-		# an der Nordseite des Platzes (Platz liegt bei y 10..11, x 0..6)
-		return k.y + g == 10 and k.x <= 6 and k.x + g - 1 >= 0
-	return k.x >= zone.position.x and k.y >= zone.position.y and k.x + g <= zone.end.x and k.y + g <= zone.end.y
+static func _in_zone(k: Vector2i, g: int, zone: Rect2i, tief: int) -> bool:
+	return k.x >= zone.position.x and k.y >= zone.position.y and k.x + g <= zone.end.x and k.y + tief <= zone.end.y
 
 static func _baeume(welt, belegt: Dictionary, land: Array, rng: RandomNumberGenerator) -> void:
 	var arten := ["baum_laub", "baum_laub", "baum_nadel"]

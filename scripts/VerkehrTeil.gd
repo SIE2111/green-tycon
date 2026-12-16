@@ -1,10 +1,11 @@
 extends Node2D
-# Ein Fussgaenger, Radfahrer, Auto oder Bus. Autos sehen je nach Baujahr anders aus.
+# Ein Fussgaenger, Radfahrer, Auto, Bus oder Lastwagen. Autos sehen je nach Baujahr anders aus.
 # Bilder: assets/verkehr/<id>_v.png (faehrt nach rechts unten) und _h.png (nach rechts oben), fuer links
 # wird gespiegelt. Gibt es fuer eine Art noch kein Bild, wird sie aus einfachen Formen gezeichnet.
 
 const GROESSE := 1.5   # alles etwas groesser, damit man es gut sieht
 
+const FAHRZEUGE := ["auto", "bus", "laster"]
 const BILD_PFAD := "res://assets/verkehr/%s.png"
 # id -> [Art, Baujahr von, bis, Breite in Pixeln (Menschen und Raeder: Hoehe), Haeufigkeit, Lackfarben]
 const BILDER := {
@@ -15,6 +16,8 @@ const BILDER := {
 	"eauto_klein": ["eauto", 2012, 2100, 45.0, 4, 3], "eauto_limousine": ["eauto", 2012, 2100, 53.0, 3, 1],
 	"eauto_lieferwagen": ["eauto", 2012, 2100, 57.0, 1, 1], "eauto_solar": ["eauto", 2028, 2100, 46.0, 4, 1],
 	"muellwagen": ["auto", 1900, 2100, 72.0, 1, 1],
+	"laster_pritsche": ["laster", 1900, 2005, 80.0, 1, 1], "laster_koffer_alt": ["laster", 1900, 2005, 80.0, 1, 1],
+	"laster": ["laster", 2005, 2100, 86.0, 1, 1], "elaster": ["elaster", 2022, 2100, 86.0, 1, 1],
 	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2015, 90.0, 1, 1], "ebus": ["bus", 2015, 2100, 90.0, 1, 1],
 	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
@@ -44,6 +47,12 @@ var schritt := 0.0
 var farbe := Color.WHITE
 var haar := Color(0.3, 0.2, 0.1)
 var elektro := false
+# nur Lastwagen
+var fahrt: Array = []         # Strassenkacheln bis zum Werk, danach wieder hinaus
+var rueckfahrt: Array = []
+var pause := 0.0              # steht gerade am Werk
+var bringt := true            # true = bringt Material, false = holt fertige Ware
+var fertig := false
 
 const KLEIDUNG := [Color(0.75, 0.22, 0.2), Color(0.2, 0.4, 0.7), Color(0.25, 0.55, 0.3), Color(0.85, 0.65, 0.15), Color(0.5, 0.3, 0.55), Color(0.35, 0.35, 0.4), Color(0.9, 0.5, 0.2)]
 const HAARE := [Color(0.2, 0.13, 0.08), Color(0.45, 0.28, 0.12), Color(0.85, 0.7, 0.35), Color(0.55, 0.55, 0.55), Color(0.1, 0.08, 0.07)]
@@ -66,6 +75,10 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 			elektro = baujahr >= 2012 and randf() < clampf((baujahr - 2012) / 20.0, 0.1, 1.0)
 			var lack: Array = LACK_E if elektro else (LACK_ALT if baujahr < 1998 else LACK_NEU)
 			farbe = lack[randi() % lack.size()]
+		"laster":
+			tempo = randf_range(0.75, 0.9)
+			elektro = baujahr >= 2022 and randf() < clampf((baujahr - 2020) / 15.0, 0.15, 1.0)
+			farbe = Color(0.35, 0.7, 0.45) if elektro else [Color(0.2, 0.36, 0.55), Color(0.62, 0.22, 0.16), Color(0.3, 0.42, 0.28)][randi() % 3]
 		"bus":
 			tempo = randf_range(0.7, 0.9)
 			elektro = baujahr >= 2015
@@ -75,12 +88,12 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 
 # Laenge in Kacheln, fuer den Abstand zum Vordermann
 func laenge() -> float:
-	return bild_mass / 64.0 * 0.68 if bild_v != null else (0.96 if art == "bus" else 0.51)
+	return bild_mass / 64.0 * 0.68 if bild_v != null else (0.51 if art == "auto" else 0.96)
 
 func _waehle_bild() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	bild_v = null
-	var gruppe: String = "eauto" if art == "auto" and elektro else art
+	var gruppe: String = "e" + art if art in ["auto", "laster"] and elektro else art
 	var wahl: Array = []
 	for id in BILDER:
 		var b: Array = BILDER[id]
@@ -90,7 +103,7 @@ func _waehle_bild() -> void:
 	if wahl.is_empty():
 		return
 	var name_id: String = wahl[randi() % wahl.size()]
-	bild_mass = float(BILDER[name_id][3]) * (1.2 if art in ["auto", "bus"] else 1.0)
+	bild_mass = float(BILDER[name_id][3]) * (1.2 if art in FAHRZEUGE else 1.0)
 	rollt = name_id == "mensch_rollstuhl"
 	if name_id == "mensch_jogger":
 		tempo = randf_range(0.5, 0.6)
@@ -111,7 +124,7 @@ func _auspuff(l: float) -> void:
 func _zeichne_bild() -> void:
 	var v: Vector2 = _iso(richtung)
 	var t: Texture2D = bild_v if v.y > 0.0 else bild_h
-	var fahrzeug: bool = art in ["auto", "bus"]
+	var fahrzeug: bool = art in FAHRZEUGE
 	var faktor: float = bild_mass / float(t.get_width() if fahrzeug else t.get_height())
 	var g: Vector2 = t.get_size() * faktor
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, 0.5))
@@ -140,6 +153,7 @@ func _iso(v: Vector2) -> Vector2:
 func _draw() -> void:
 	if bild_v != null:
 		_zeichne_bild()
+		_ladezeichen()
 		return
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(GROESSE, GROESSE))
 	match art:
@@ -149,6 +163,22 @@ func _draw() -> void:
 			_rad()
 		_:
 			_fahrzeug()
+			_ladezeichen()
+
+# Ueber dem haltenden Lastwagen: Kiste mit Pfeil. Gruen nach unten = Material kommt, blau nach oben = Ware wird abgeholt.
+func _ladezeichen() -> void:
+	if pause <= 0.0:
+		return
+	draw_set_transform(Vector2(0, hoehe - 66.0 - absf(sin(schritt * 3.0)) * 4.0), 0.0, Vector2(1.3, 1.3))
+	draw_circle(Vector2.ZERO, 15.0, Color(0.2, 0.15, 0.1))
+	draw_circle(Vector2.ZERO, 13.5, Color(1.0, 0.97, 0.88))
+	draw_rect(Rect2(-9, -5, 10, 10), Color(0.72, 0.5, 0.28))
+	draw_rect(Rect2(-9, -5, 10, 10), Color(0.4, 0.25, 0.12), false, 1.2)
+	draw_line(Vector2(-4, -5), Vector2(-4, 5), Color(0.4, 0.25, 0.12), 1.2)
+	var d: float = 1.0 if bringt else -1.0
+	var col := Color(0.2, 0.6, 0.25) if bringt else Color(0.15, 0.4, 0.75)
+	draw_line(Vector2(6.5, -5 * d), Vector2(6.5, 2 * d), col, 2.6)
+	draw_colored_polygon(PackedVector2Array([Vector2(2.5, 1 * d), Vector2(10.5, 1 * d), Vector2(6.5, 6 * d)]), col)
 
 func _mensch() -> void:
 	var s: float = sin(schritt * 9.0) * 2.5
@@ -209,7 +239,7 @@ func _raeder(l: float, b: float) -> void:
 func _fahrzeug() -> void:
 	var l: float = 0.34
 	var b: float = 0.17
-	if art == "bus":
+	if art != "auto":
 		l = 0.64
 		b = 0.19
 	var schatten := PackedVector2Array()
@@ -223,6 +253,14 @@ func _fahrzeug() -> void:
 		_quader(0.0, l, b, 4.0, 12.0, farbe)
 		_quader(0.0, l * 0.96, b * 0.98, 12.0, 19.0, glas)
 		_quader(0.0, l, b, 19.0, 23.0, farbe)
+	elif art == "laster":   # hinten der Aufbau, vorne die Fahrerkabine; gezeichnet wird von hinten nach vorne
+		var teile := [[-0.09, 0.44, 24.0, Color(0.86, 0.8, 0.66)], [0.23, 0.17, 18.0, farbe]]
+		if _iso(richtung).y < 0.0:
+			teile.reverse()
+		for q in teile:
+			_quader(q[0], q[1], b, 4.0, q[2], q[3])
+		if _iso(richtung).y > 0.0:
+			_quader(0.3, 0.02, b * 0.85, 11.0, 17.0, glas)
 	elif baujahr < 1998:   # kantig: Motorhaube, Kabine, Kofferraum
 		_quader(0.0, l, b, 4.0, 11.0, farbe)
 		_quader(-0.02, l * 0.5, b * 0.92, 11.0, 17.0, glas)

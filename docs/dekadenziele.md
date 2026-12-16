@@ -11,28 +11,28 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 |
 |---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 610 t |
-| 1990er | Müll trennen, erster Windstrom | Restmüll höchstens 175 kg | Sauberer Strom 15 % | CO2 höchstens 550 t |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 680 t |
+| 1990er | Müll trennen, erster Windstrom | Restmüll höchstens 175 kg | Sauberer Strom 15 % | CO2 höchstens 600 t |
 | 2000er | Energie aus Sonne und Wind | Sauberer Strom 40 % | Feinstaub höchstens 68 µg | CO2 höchstens 400 t |
 | 2010er | Strom speichern, CO2 einfangen | Sauberer Strom 60 % | Feinstaub höchstens 55 µg | CO2 höchstens 230 t |
 | 2020er | Natur und Kreislauf | Wasser 70 % | Restmüll höchstens 110 kg | CO2 höchstens 110 t |
 | 2030er | Klimaneutrale Stadt | Sauberer Strom 90 % | Feinstaub höchstens 35 µg | CO2 höchstens 5 t (gilt als 0) |
 
-In den 1980ern darf das CO2 noch leicht steigen (Start 500 t). Da geht es erst um Rauch und Abwasser, so wie damals in echt.
+In den 1980ern darf das CO2 noch leicht steigen (Start 565 t). Da geht es erst um Rauch und Abwasser, so wie damals in echt.
 
 ## So kann Max sie schaffen
 
 | Jahrzehnt | Was hilft |
 |---|---|
 | 1980er | Filter bauen und an Kraftwerk, Gießerei und Zementwerk verkaufen: bringt saubere Luft **und** Geld. Für das Wasser reicht eine Kläranlage, oder Wasserspar-Erfindungen und ein Bio-Hof. |
-| 1990er | Recyclinghof, Altglas-Sammelstelle, Mülltrennanlage. Windrad und Windpark. Alte Fabrik kaufen und sauber umbauen (minus 75 t CO2). |
+| 1990er | Recyclinghof, Altglas-Sammelstelle, Mülltrennanlage. Windrad und Windpark. Alte Fabrik kaufen und sauber umbauen (minus 140 t CO2). |
 | 2000er | Offshore-Windpark, Solarpark. Gießerei oder Gewerbehalle kaufen und umbauen. |
 | 2010er | Bürger-Solardächer, Batteriespeicher, Windpark-Repowering. CO2-Wäscher ab 2014 ins Kraftwerk (minus 125 t). |
 | 2020er | Auwald, Moor, Altlasten-Sanierung. Kreislauf-Fabrik, Reparaturhaus, Unverpackt-Laden. Kohlekraftwerk kaufen und umbauen. |
 | 2030er | Riesen-Windrad, Geothermie, Fusion (erfunden). Die letzten alten Werke umbauen. |
 
 ### Probelauf 1980 bis 2040
-Stand 15.12.2026, mit den Zielen für Feinstaub und Restmüll und den höheren Einnahmen, die jeden Monat gebucht werden.
+Stand 16.12.2026, mit der größeren Alten Fabrik (zwei Hallen, vier Schornsteine, 130 t CO2), den Zielen für Feinstaub und Restmüll und den höheren Einnahmen, die jeden Monat gebucht werden.
 
 Ein Testspieler hat mit den echten Spielregeln gespielt, mit Filterverkauf über die Gewerbehalle und drei Monaten Fabrikarbeit im Jahr (vereinfacht: ohne Lernzeiten und Werkzeugkauf).
 
@@ -41,7 +41,7 @@ Ein Testspieler hat mit den echten Spielregeln gespielt, mit Filterverkauf über
 | 3 Erfindungen im Jahr | alle sechs Jahrzehnte ohne Verlängerung |
 | 1 Erfindung im Jahr | zusammen 6 Jahre Verlängerung, alle in den 1980ern (es fehlte das saubere Wasser) |
 
-Mit den ersten Zahlen (Wasser 40 %, CO2 550 t) hing der gemütliche Spieler über 20 Jahre in den 1980ern fest. Darum sind die ersten drei Jahrzehnte jetzt leichter. Ab 2000 ist Geld reichlich da.
+Mit den ersten Zahlen (Wasser 40 %, CO2 550 t) hing der gemütliche Spieler über 20 Jahre in den 1980ern fest. Darum sind die ersten drei Jahrzehnte jetzt leichter. Die zweite Fabrikhalle (16.12.2026) bringt 65 t mehr CO2 zum Start, die CO2-Ziele der 1980er und 1990er sind dafür 70 und 50 t höher. Ab 2000 ist Geld reichlich da.
 
 Wichtig: Je mehr Einwohner, desto weniger bringt ein einzelnes Gebäude. Wer wächst, muss mehr tun.
 

@@ -36,8 +36,9 @@ const ERFINDUNG := {
 	"strom": {"miniwind": 1, "solarmodul": 2, "heimspeicher": 2, "balkonkraft": 2, "kinetz": 3},
 	"recycling": {"kompostbox": 3, "recyclingpapier": 4, "plastikrecycler": 4, "mehrwegbecher": 3, "sortierkamera": 5, "lithiumrecycling": 3, "plastikenzym": 4, "recyclingroboter": 4},
 }
-# So viel vom Luftschmutz kommt aus den alten Werken (in %). Der Rest: Oefen und Autos.
-const SCHMUTZ := {"kraftwerk": 40.0, "zementwerk": 14.0, "fabrik": 12.0, "giesserei": 12.0, "glashuette": 4.0}
+# So viel vom Luftschmutz kommt aus den alten Werken (Punkte, zusammen gut 100). Der Rest: Oefen und Autos.
+# Die Alte Fabrik hat zwei Hallen und vier Schornsteine und keinen Filter: Brachvogel will keinen.
+const SCHMUTZ := {"kraftwerk": 40.0, "zementwerk": 14.0, "fabrik": 24.0, "giesserei": 12.0, "glashuette": 4.0}
 const SCHMUTZ_REST := 18.0
 const SMOG := 70.0   # so viele Prozent saubere Luft fehlen 1980
 

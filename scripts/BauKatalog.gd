@@ -12,8 +12,8 @@ const DEKADEN := {
 }
 
 const NUTZEN := {
-	"lagerhalle": "Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen.",
-	"montagewerk": "Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn.",
+	"lagerhalle": "Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig.",
+	"montagewerk": "Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig.",
 	"handelsfirma": "Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du.",
 	"recycling": "Aus Schrott, Papier und Holz werden neue Rohstoffe.",
 	"altglas": "Altes Glas wird eingeschmolzen und spart Energie.",

@@ -1,5 +1,5 @@
 extends Node2D
-# Menschen, Raeder, Autos und Busse auf Strassen und Wegen. Bilder aus assets/verkehr (siehe VerkehrTeil).
+# Menschen, Raeder, Autos, Busse und Lastwagen auf Strassen und Wegen. Bilder aus assets/verkehr (siehe VerkehrTeil).
 # Die Anzahl haengt von Einwohnern und Jahr ab.
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
@@ -10,6 +10,7 @@ var _teile: Array = []
 var _soll := {"mensch": 0, "rad": 0, "auto": 0, "bus": 0}
 var _jahr := 1980
 var _takt := 0.0
+var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen oder abholen lassen
 
 func _init() -> void:
 	y_sort_enabled = true
@@ -65,10 +66,83 @@ func _neu(art: String, plaetze: Array) -> void:
 	var k: Vector2i = plaetze[randi() % plaetze.size()]
 	t.richte_ein(art, _jahr)
 	t.von = k
-	t.nach = _naechste(k, k, art in ["auto", "bus"])
+	t.nach = _naechste(k, k, art in Teilnehmer.FAHRZEUGE)
 	t.anteil = randf()
 	add_child(t)
 	_teile.append(t)
+
+# ---- Lastwagen: kommen vom Kartenrand, halten an einem Werk und fahren wieder hinaus ----
+const LADEZEIT := 5.0   # Sekunden am Werk
+
+func _laster_soll() -> int:
+	return 0 if fabriken.is_empty() else clampi(ceili(fabriken.size() * 0.6), 2, 10)
+
+# Naechste Strassenkachel am Werk
+func _tor(fabrik: Array) -> Vector2i:
+	var mitte: Vector2 = Vector2(fabrik[0]) + Vector2.ONE * (int(fabrik[1]) - 1) / 2.0
+	var best := Vector2i(-99, -99)
+	var note := INF
+	for k in welt.strassen:
+		var d: float = Vector2(k).distance_to(mitte) - (0.6 if k.x >= fabrik[0].x + int(fabrik[1]) or k.y >= fabrik[0].y + int(fabrik[1]) else 0.0)   # vorne sind die Tore
+		if d < note:
+			note = d
+			best = k
+	return best if note < int(fabrik[1]) / 2.0 + 5.0 else Vector2i(-99, -99)
+
+func _kartenrand() -> Array:
+	var lo: int = -welt.RAND
+	var hi: int = welt.N + welt.RAND - 1
+	return welt.strassen.keys().filter(func(k): return k.x == lo or k.y == lo or k.x == hi or k.y == hi)
+
+# Kuerzeste Fahrt ueber Strassen, ohne die Startkachel; [] = keine Verbindung
+func _fahrt(a: Vector2i, b: Vector2i) -> Array:
+	var vorher := {a: a}
+	var schlange: Array = [a]
+	var i := 0
+	while i < schlange.size() and not vorher.has(b):
+		for s in SEITEN:
+			var u: Vector2i = schlange[i] + s
+			if welt.strassen.has(u) and not vorher.has(u):
+				vorher[u] = schlange[i]
+				schlange.append(u)
+		i += 1
+	var weg: Array = []
+	if vorher.has(b):
+		while b != a:
+			weg.push_front(b)
+			b = vorher[b]
+	return weg
+
+func _neuer_laster() -> void:
+	var rand: Array = _kartenrand()
+	if rand.is_empty():
+		return
+	var tor: Vector2i = _tor(fabriken[randi() % fabriken.size()])
+	var start: Vector2i = rand[randi() % rand.size()]
+	var hin: Array = _fahrt(start, tor)
+	var weg: Array = _fahrt(tor, rand[randi() % rand.size()])
+	if hin.is_empty() or weg.is_empty():
+		return
+	var t = Teilnehmer.new()
+	t.richte_ein("laster", _jahr)
+	t.bringt = randf() < 0.5
+	t.von = start
+	t.nach = hin.pop_front()
+	t.fahrt = hin
+	t.rueckfahrt = weg
+	add_child(t)
+	_teile.append(t)
+
+func _laster_weiter(t) -> void:
+	if t.fahrt.is_empty() and not t.rueckfahrt.is_empty():   # am Werk: laden oder abladen
+		t.fahrt = t.rueckfahrt
+		t.rueckfahrt = []
+		t.pause = LADEZEIT
+		t.nach = t.von
+	elif t.fahrt.is_empty():
+		t.fertig = true
+	else:
+		t.nach = t.fahrt.pop_front()
 
 # Anzahl langsam an das Soll angleichen
 func _angleichen() -> void:
@@ -76,15 +150,17 @@ func _angleichen() -> void:
 		var da: Array = _teile.filter(func(t): return t.art == art)
 		var fehlt: int = int(_soll[art]) - da.size()
 		if fehlt > 0:
-			var plaetze := _startplaetze(art in ["auto", "bus"])
+			var plaetze := _startplaetze(art in Teilnehmer.FAHRZEUGE)
 			for i in mini(fehlt, 20):
 				_neu(art, plaetze)
 		for i in -fehlt:
 			_teile.erase(da[i])
 			da[i].queue_free()
+	if _teile.filter(func(t): return t.art == "laster").size() < _laster_soll():
+		_neuer_laster()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
-		if t.art in ["auto", "bus"] and _jahr - int(t.baujahr) > 14:
+		if t.art in Teilnehmer.FAHRZEUGE and _jahr - int(t.baujahr) > 14:
 			t.richte_ein(t.art, _jahr)
 
 func _process(delta: float) -> void:
@@ -96,20 +172,32 @@ func _process(delta: float) -> void:
 		_angleichen()
 	var ab: Dictionary = {}   # Kachel -> Fahrzeuge, die von dort losgefahren sind
 	for t in _teile:
-		if t.art in ["auto", "bus"]:
+		if t.art in Teilnehmer.FAHRZEUGE:
 			if not ab.has(t.von):
 				ab[t.von] = []
 			ab[t.von].append(t)
 	for t in _teile:
-		var fahrzeug: bool = t.art in ["auto", "bus"]
-		if not (fahrzeug and _zu_nah(t, ab)):
+		var fahrzeug: bool = t.art in Teilnehmer.FAHRZEUGE
+		if t.pause > 0.0:
+			t.pause -= delta
+			if t.pause <= 0.0:
+				_laster_weiter(t)
+		elif not (fahrzeug and _zu_nah(t, ab)):
 			t.anteil += delta * t.tempo
 		while t.anteil >= 1.0:
 			t.anteil -= 1.0
 			var vorher: Vector2i = t.von
 			t.von = t.nach
-			t.nach = _naechste(t.von, vorher, fahrzeug)
+			if t.art == "laster":
+				_laster_weiter(t)
+				if t.pause > 0.0:
+					t.anteil = 0.0
+			else:
+				t.nach = _naechste(t.von, vorher, fahrzeug)
 		if not _ist_weg(t.nach, fahrzeug):   # Strasse wurde entfernt
+			if t.art == "laster":
+				t.fertig = true
+				continue
 			var plaetze := _startplaetze(fahrzeug)
 			if plaetze.is_empty():
 				t.visible = false
@@ -118,6 +206,9 @@ func _process(delta: float) -> void:
 			t.nach = _naechste(t.von, t.von, fahrzeug)
 		t.visible = true
 		_setze_ort(t, delta)
+	for t in _teile.filter(func(x): return x.fertig):
+		_teile.erase(t)
+		t.queue_free()
 
 # Faehrt dicht davor ein anderes Fahrzeug in meine Richtung? Dann warten.
 func _zu_nah(t, ab: Dictionary) -> bool:
@@ -135,7 +226,7 @@ func _setze_ort(t, delta: float) -> void:
 	if richtung != Vector2.ZERO:
 		t.richtung = richtung
 	var rechts := Vector2(-t.richtung.y, t.richtung.x)   # Rechtsverkehr
-	var seite: float = 0.13
+	var seite: float = 0.13 if t.pause <= 0.0 else 0.3   # zum Laden rechts an den Rand
 	if t.art == "rad":
 		seite = 0.22
 	elif t.art == "mensch":

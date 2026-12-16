@@ -30,7 +30,7 @@ Rechenergebnis von früher, noch mit 500 Stück je Lizenz (Max erfindet alle kle
 - Modernisieren 30 %, Umbauen 50 %, Abreißen 10 % vom Preis. Das steigt also mit.
 
 ## CO2
-- Start 500 t, bis 1995 wächst die Industrie. Neue Einwohner bringen 0,03 t mit, das sinkt ab 1990 und ist 2035 vorbei.
+- Start 565 t (davon Alte Fabrik 130 t), bis 1995 wächst die Industrie. Neue Einwohner bringen 0,03 t mit, das sinkt ab 1990 und ist 2035 vorbei.
 - Alle Neubauten zusammen sparen etwa 650 t, die alten Werke durch Kauf und Umbau etwa 450 t, jede Ausbaustufe eines Neubaus 2 t. Es braucht also beides. Bis 5 t Rest zählen 2040 als geschafft (`ZIEL_REST`).
 - Simulation: Wer nur neu baut, hat 2040 noch etwa 155 t. Wer auch die alten Werke umbaut, ist um 2030 bei 0, wer alles baut und modernisiert, um 2020.
 - Geld eines gemütlichen Spielers: 2000 etwa 75.000 €, 2010 etwa 135.000 €, 2020 etwa 1 Mio. €, 2040 etwa 7,5 Mio. €.
