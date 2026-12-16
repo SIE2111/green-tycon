@@ -1493,6 +1493,9 @@ func _ready() -> void:
 	for o in objs.duplicate():
 		if _welt.entfernt.has(o["id"]):
 			objs.erase(o)
+	for o in objs:   # auch die Gruende von Anfang an kosten je nach Lage
+		if o["type"] == "leer" and o["owner"] != "player":
+			o["price"] = snappedf(float(o["price"]) * _lage_faktor(o["kachel"], int(o["groesse"]), _tiefe(o)), 100.0)
 	for np in _welt.neue_plots:
 		objs.append(_plot_dict(String(np["id"]), String(np["name"]), np["kachel"], int(np["groesse"]), int(np.get("tiefe", 0))))
 		if np.has("von"):   # Rest eines eigenen Grundstuecks
@@ -2899,8 +2902,9 @@ var _grund_typ: String = ""            # Gebaeude, fuer das gesucht wird ("" = e
 var _grund_zu: Dictionary = {}         # belegte Kacheln waehrend der Suche
 var _grund_fuer: Dictionary = {}       # Grundstueck-Id -> Gebaeude, das dort hin soll
 
-func _grund_preis(g: int) -> float:
-	return float(_plot_dict("start_", "", Vector2i.ZERO, g, g)["price"])
+# Ohne Stelle: der billigste Preis ganz draussen. Mit Stelle: der Preis genau dort.
+func _grund_preis(g: int, k: Vector2i = Vector2i(999, 999)) -> float:
+	return float(_plot_dict("start_", "", k, g, g)["price"])
 
 func _grund_waehlen(g: int, t: String = "") -> void:
 	if not _money_ok(_grund_preis(g)):
@@ -2911,7 +2915,7 @@ func _grund_waehlen(g: int, t: String = "") -> void:
 	_grund_zu = _belegte_kacheln(true)
 	_plan_oeffne("grund")
 	_plan_toggle.text = "✖ Abbrechen"
-	_show_toast("Grundstück %dx%d für %d €%s: Klick auf die Stelle, die dir gefällt. Gelb = geht, Rot = kein Platz." % [g, g, int(_grund_preis(g)), " (%s)" % NEW_BUILDINGS[t][0] if t != "" else ""])
+	_show_toast("Grundstück %dx%d ab %d €%s: Klick auf die Stelle. Am Dom ist es teuer, weiter draußen billiger. Gelb = geht, Rot = kein Platz." % [g, g, int(_grund_preis(g)), " (%s)" % NEW_BUILDINGS[t][0] if t != "" else ""])
 
 # Das Grundstueck liegt mittig unter der Maus
 func _grund_ecke(k: Vector2i) -> Vector2i:
@@ -2924,7 +2928,14 @@ func _grund_kaufen(k: Vector2i) -> void:
 	if not _grund_frei(k):
 		_show_toast("Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus." % [_grund_g, _grund_g])
 		return
-	if not _pay(_grund_preis(_grund_g)):
+	var preis: float = _grund_preis(_grund_g, k)
+	if not _money_ok(preis):
+		_geld_fehlt(preis)
+		return
+	_confirm_buy("Grundstück %dx%d an dieser Stelle kaufen? Weiter weg vom Dom ist es billiger." % [_grund_g, _grund_g], "%d €" % int(preis), _grund_nehmen.bind(k, preis))
+
+func _grund_nehmen(k: Vector2i, preis: float) -> void:
+	if not _grund_frei(k) or not _pay(preis):
 		return
 	var neu: Dictionary = _zusammenlegen(k, _grund_g)
 	if _grund_typ != "":
@@ -3062,10 +3073,20 @@ func _startplots_weg() -> void:
 func _tiefe(o: Dictionary) -> int:
 	return int(o.get("tiefe", o["groesse"]))
 
+# Grund am Dom ist teuer, je weiter draussen, desto billiger (mal 1,4 bis mal 0,5)
+const DOM_MITTE := Vector2(4, 3)
+const LAGE_TEUER := 1.4
+const LAGE_BILLIG := 0.5
+
+func _lage_faktor(k: Vector2i, g: int, tiefe: int) -> float:
+	var weit: float = (Vector2(k) + Vector2(g, tiefe) / 2.0).distance_to(DOM_MITTE)
+	return clampf(LAGE_TEUER - (weit - 6.0) * 0.03, LAGE_BILLIG, LAGE_TEUER)
+
 func _plot_dict(id: String, nm: String, k: Vector2i, g: int, tiefe: int = 0) -> Dictionary:
 	if tiefe <= 0:
 		tiefe = g
 	var preis: float = 1000.0 + 500.0 * g * tiefe if id.begins_with("start_") else 4500.0 * (g + tiefe) / 2.0
+	preis = snappedf(preis * _lage_faktor(k, g, tiefe), 100.0)
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": preis, "forsale": true, "hint": ""}
 
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
@@ -5631,7 +5652,7 @@ func _kauf_karten(leer: bool) -> void:
 func _kauf_platzwahl() -> void:
 	var frei: bool = _year() >= GRUND_WAHL_AB
 	for g in range(BAU_STANDARD, BAU_MAX + 1):
-		_hand_cards.add_child(_card("📍" if frei else "🔒", "Grundstück %dx%d" % [g, g], "%d EUR · Platz aussuchen" % int(_grund_preis(g)) if frei else "ab %d" % GRUND_WAHL_AB, "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], frei and _money_ok(_grund_preis(g)), func():
+		_hand_cards.add_child(_card("📍" if frei else "🔒", "Grundstück %dx%d" % [g, g], "ab %d EUR · Platz aussuchen" % int(_grund_preis(g)) if frei else "ab %d" % GRUND_WAHL_AB, "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], frei and _money_ok(_grund_preis(g)), func():
 			_close_sel()
 			_grund_waehlen(g)))
 
