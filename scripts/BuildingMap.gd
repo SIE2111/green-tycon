@@ -1500,8 +1500,10 @@ func _ready() -> void:
 		_strassen_zu_gebaeuden()   # zuerst die Strassen, dann die Grundstuecke daneben
 		_startplots_anlegen()
 		_refresh_all()
-	elif _dekaden_grund() > 0:   # Spielstand ist schon in einem spaeteren Jahrzehnt
-		_refresh_all()
+	else:   # aelterer Spielstand: Feldblock und Grundstuecke spaeterer Jahrzehnte nachholen
+		var block: bool = not _welt.feldblock and _feldblock()
+		if _dekaden_grund() > 0 or block:
+			_refresh_all()
 	_layout()
 
 # Eingang: in der Mitte der Seite, an der der Weg oder die Strasse ankommt.
@@ -2886,9 +2888,30 @@ func _grund_kaufen(k: Vector2i) -> void:
 	_ansehen(neu["id"])
 	_show_toast("Gekauft! Das Grundstück %dx%d gehört jetzt dir." % [_grund_g, _grund_g])
 
+# Vier 3x3-Felder direkt nebeneinander (zusammen 6x6): zum Zusammenlegen fuer grosse Gebaeude
+func _feldblock() -> bool:
+	var zu: Dictionary = _belegte_kacheln()
+	for f in _strassennahe_kacheln():
+		var k: Vector2i = f[2]
+		if not _startplot_frei(k, 6, 6, zu):
+			continue
+		var stempel: int = Time.get_ticks_usec()
+		for i in 4:
+			_plot_anlegen("start_%d_feld%d" % [stempel, i], "Vierfeld %d" % (i + 1), k + Vector2i(i % 2, i / 2) * 3, 3, 3)
+		_welt.feldblock = true
+		_welt.speichern()
+		return true
+	return false
+
 func _startplots_anlegen() -> void:
+	_feldblock()   # zuerst, solange noch viel Platz ist
 	var zu: Dictionary = _belegte_kacheln()
 	var felder: Array = _strassennahe_kacheln()
+	for o in objs:   # auch rund um den Feldblock bleibt Wiese
+		if String(o["id"]).contains("_feld"):
+			for x in range(-1, int(o["groesse"]) + 1):
+				for y in range(-1, _tiefe(o) + 1):
+					zu[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
 	var n := 0
 	for gi in START_NAMEN.size() * 2:
 		if n >= START_NAMEN.size():
