@@ -4126,14 +4126,25 @@ func _wohnraum() -> float:
 func _stellen_frei() -> float:
 	return maxf(0.0, float(_arbeit_summe()) - population * ERWERB_ANTEIL) / ERWERB_ANTEIL + 100.0
 
+# Schmutzige Luft macht krank: Ueber STAUB_GUT ziehen Menschen weg und kaum jemand kommt
+const STAUB_GUT := 60.0       # µg: bis hierher stoert es niemanden
+const STAUB_SCHLIMM := 115.0  # µg wie 1980: jetzt will niemand mehr her
+const STAUB_WEGZUG := 0.025   # so viel zieht dann jedes Jahr weg
+const WEGZUG_BODEN := 3500.0  # wegen der Luft wird die Stadt nie leerer
+
+func _luft_not() -> float:
+	return clampf((klima.menge("staub") - STAUB_GUT) / (STAUB_SCHLIMM - STAUB_GUT), 0.0, 1.0)
+
 # Jedes Jahr: Zufriedene Leute ziehen zu, wenn es eine Wohnung und Arbeit gibt. Unzufriedene ziehen weg.
 # In die Zufriedenheit zaehlen Luft, Wasser, Recycling, Arbeit und Freizeit.
 func _update_population() -> int:
 	var z: float = _zufrieden()
 	var old: float = population
 	var zu: float = population * clampf((z - 40.0) / 40.0, 0.0, 1.0) * ZUZUG_MAX
+	zu *= 1.0 - _luft_not()
 	zu = minf(zu, minf(maxf(0.0, _wohnraum() - population), _stellen_frei()))
 	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
+	weg += minf(maxf(0.0, population - weg - WEGZUG_BODEN), population * _luft_not() * STAUB_WEGZUG)
 	_zuzug = int(round(zu))
 	_wegzug = int(round(weg))
 	population = maxf(500.0, population + zu - weg)
@@ -4614,6 +4625,10 @@ func _next_year(sprung: bool = false) -> void:
 	if not sprung and _co2_neue_leute() >= 0.05:
 		msg += "\n🚗 Neue Einwohner heizen und fahren: +%s t CO2." % str(snappedf(_co2_neue_leute(), 0.1))
 	msg += "\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)" % [int(population), _zuzug, _wegzug, int(_zufrieden())]
+	if _wegzug > _zuzug and _luft_not() > 0.0:
+		msg += "\n😷 Die Leute ziehen weg, weil die Luft krank macht. Bau Filter für die Werke!"
+		if _ki != null:
+			_ki.zeige("😷 Max, %d Menschen sind weggezogen: Feinstaub %d µg macht krank! Bau Filter, verkauf sie an die Werke und pflanz Bäume. Unter %d µg bleiben die Leute." % [_wegzug - _zuzug, int(klima.menge("staub")), int(STAUB_GUT)])
 	if population >= ZIEL_EINWOHNER and not _awards.has("einwohner"):
 		_awards["einwohner"] = true
 		msg += "\n🎉 %d Einwohner! Smogville ist zur Großstadt gewachsen." % int(ZIEL_EINWOHNER)

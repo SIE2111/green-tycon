@@ -34,6 +34,8 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 | 2020er | 9.500 | 88 % | 92 von 125 | 72 von 107 |
 | 2030er | 11.500 | 90 % | 115 von 144 | 95 von 127 |
 
+**Wegzug wegen der Luft:** Über 60 µg Feinstaub ziehen Menschen weg, bei 115 µg (Anfang 1980) etwa 2,5 % im Jahr, und niemand kommt dazu. Unter 3.500 Einwohner sinkt die Stadt deswegen nie.
+
 **Zuzug:** Die Stadt hat 5.100 Wohnplätze, neue Wohnhäuser bringen 100 bis 1.250 dazu. Jedes Jahr ziehen höchstens 6 % zu, ab Zufriedenheit 40, und nur wenn es Wohnung und Arbeit gibt. In der Zufriedenheit stecken Luft, Wasser, Recycling, Arbeit und Freizeit.
 
 Grob geprüft per Skript mit dem Spielstand von 1989: Die Einwohnerziele sind erreichbar, wenn die Wohnhäuser gebaut werden. Geld und Bauzeit sind dabei nicht durchgespielt.
