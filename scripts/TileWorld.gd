@@ -1329,7 +1329,7 @@ func setze_durchsicht(oid: String) -> void:
 		return
 	var kandidaten: Array = _knoten.values() + _land_knoten
 	for n in kandidaten:
-		if n == ziel or not is_instance_valid(n) or n.position.y <= ziel.position.y:
+		if n == ziel or not is_instance_valid(n) or n.position.y <= ziel.position.y or n.has_meta("klein"):
 			continue
 		if _bild_rect(n).intersects(zr):
 			n.modulate.a = 0.35
@@ -1523,11 +1523,17 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	else:
 		knoten = _natur(id, groesse)
 	knoten.position = unten(kachel, groesse)
+	if id.begins_with("box_"):   # Container und Boxen sind klein: um die Kachelmitte verkleinern
+		knoten.scale *= BOX_MASS
+		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - BOX_MASS)
+		knoten.set_meta("klein", true)
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume)
 	if id.begins_with("baum") or id in ["wald", "berg", "felsen", "teich"]:
 		_als_baum(knoten)
 	_ebene.add_child(knoten)
 	return knoten
+
+const BOX_MASS := 0.65   # Groesse der Container und Boxen im Vergleich zur Kachel
 
 const KLOTZ_FARBE := {
 	"industrie": Color(0.62, 0.38, 0.30), "wohn": Color(0.78, 0.66, 0.52), "denkmal": Color(0.66, 0.64, 0.60),
