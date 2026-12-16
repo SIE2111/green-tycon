@@ -643,3 +643,19 @@ Plain pure white background, no text, no labels, no logo, no border, no people.
 Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
 Building: a 2010s climate-friendly apartment block built with timber, five storeys, wooden facade, green roof with plants, many solar panels, vertical garden on one wall, large balconies with plants, cargo bikes and an electric car charging post
 ```
+
+## Max als junger Unternehmer (ab 1990)
+
+Ohne diese Bilder bleibt Max wie als Student. Bei beiden Prompts die alten Bilder mit hochladen.
+
+### 1. Standbild: `assets/max_unternehmer.png`
+Mit `assets/max.png` hochladen.
+```
+The same young man as in the uploaded picture, same face, same hair, same drawing style and same proportions, now a few years older and a young entrepreneur: smart dark green blazer with rolled-up sleeves over a light shirt, no tie, dark blue jeans, clean brown shoes, a leather notebook under one arm, confident friendly smile, one person, full body from head to feet, standing, same viewing direction as the uploaded picture, plain pure white background, no shadow, no text.
+```
+
+### 2. Laufbilder: ein Bild mit vier Schritten
+Mit dem neuen Standbild und `assets/max_lauf_1.png` hochladen. Ich schneide die vier Figuren dann auseinander (`max_unternehmer_lauf_1.png` bis `_4.png`).
+```
+The young entrepreneur from the first uploaded picture, four frames of a walk cycle side by side in one row, walking to the right like in the second uploaded picture: 1 left foot forward, 2 legs passing, 3 right foot forward, 4 legs passing. Exactly the same person, clothes, size and ground line in all four frames, full body, clearly separated by white space, plain pure white background, no shadow, no text, wide image.
+```

@@ -107,7 +107,7 @@ func einnahmen() -> Array:
 				werk += geld_monat(o)[0]
 			else:
 				haus += geld_monat(o)[0]
-	return _ohne_null([["🧑‍🔧 Max' Nebenjob", map.WAGE / 12.0], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
+	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
 		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
 
 # Alles, was im Monat bezahlt wird: [Name, Euro]
@@ -116,7 +116,7 @@ func ausgaben() -> Array:
 	for o in map.objs:
 		if o["owner"] == "player" and o["id"] != map.MAX_HOME:
 			material += geld_monat(o)[1]
-	return _ohne_null([["🏠 Miete für die Studentenbude", map.MIETE_MONAT], ["🍞 Essen und Kleinkram", map._leben_monat() - map.MIETE_MONAT], ["📦 Material für Fabriken", material],
+	return _ohne_null([["🏠 Miete für die Wohnung" if map._chef() else "🏠 Miete für die Studentenbude", map.MIETE_MONAT], ["🍞 Essen und Kleinkram", map._leben_monat() - map.MIETE_MONAT], ["📦 Material für Fabriken", material],
 		["👷 Gehalt der Mitarbeiter", map.MA_GEHALT * map.mitarbeiter], ["🏛️ Gebühren der Stadt", map.filt.gebuehr_monat()], ["🔬 Labor-Miete bei Frau Huber", map._labor_miete()]])
 
 static func _ohne_null(l: Array) -> Array:

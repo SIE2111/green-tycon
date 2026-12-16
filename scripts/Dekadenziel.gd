@@ -210,6 +210,8 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	for w in werte:
 		zeile.call("✔ %s: %s%s" % [name_von(w[0]), "von %s auf " % _wert_text(w[0], w[1]) if w[1] >= 0.0 else "", _wert_text(w[0], w[2])], 18)
 	zeile.call("💶 Fördergeld für die Stadt: +%s €" % p.punkte(PRAEMIE), 17)
+	if alt == 1980:
+		zeile.call("👔 Max hat sein Studium geschafft: Er ist jetzt ein junger Unternehmer mit eigener Firma. Sie bringt ihm %s € jeden Monat." % p.punkte(map.CHEF_GEHALT), 17, Color(0.1, 0.4, 0.2))
 	if quiz_voll(alt):
 		zeile.call("💡 Zusatz-Stern: alle Quizfragen der %der gelöst!" % alt, 17)
 	if map._year() < map.END_YEAR:

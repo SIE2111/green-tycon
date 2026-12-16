@@ -5,6 +5,7 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 ## Spielidee
 Öko-Wirtschaftssimulation für Kinder ab 12. Spieler = junger Student, später Bürgermeister von Smogville (fiktiv, 5.000 Einwohner, ab 1980 bis Gegenwart). Ziel: die verschmutzte Industriestadt in eine grüne Öko-Metropole verwandeln.
 - Spielfigur: der Student heißt fest "Max" (kein Namenseingabefeld nötig). K.I. spricht ihn mit "Max" an.
+- Ab 1990 ist Max junger Unternehmer (_chef, 1.600 € jeden Monat, Bilder assets/max_unternehmer.png und max_unternehmer_lauf_1..4.png falls da). Neue Wohnhäuser heben die Zufriedenheit (_wohn_freude).
 - Begleiter: Retro-Roboter "K.I." (KI-Dialoge)
 - Gegenspieler: Kohlebaron Viktor Brachvogel ("Tycoon") und korrupter Bürgermeister Thomas Lindner
 - **Leitlinie (vom Nutzer, 15.12.2026): Das Spiel soll Umwelt, Klima und Nachhaltigkeit lehren, darauf ist alles aufzubauen.** Jedes neue Gebäude, jede Erfindung und jeder Text braucht einen fachlich richtigen Umwelt-Bezug, kurz und für 12-Jährige. Technik wird je Jahrzehnt besser, so wie in der echten Forschung. Fakten vorher prüfen und die Quelle in docs/klimawissen.md eintragen; Erfundenes und Zukunft im Text als solches kennzeichnen.

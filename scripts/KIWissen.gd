@@ -432,7 +432,7 @@ func _thema_text(t: String) -> String:
 		"ki":
 			return "Ich bin K.I., dein Roboter aus den 80ern! Ich kenne Smogville, alle Gebäude und Erfindungen. Frag mich, was etwas kostet oder bringt."
 		"max":
-			return "Du bist Max, Student und Erfinder in Smogville. Und bald der Held der sauberen Luft!"
+			return "Du bist Max, %s und Erfinder in Smogville. Und bald der Held der sauberen Luft!" % ("junger Unternehmer" if map._chef() else "Student")
 		"stadt":
 			return "Smogville ist unsere Stadt: %s Einwohner, viele Schornsteine und %d t CO2. Zusammen machen wir sie grün!" % [map.projekte.punkte(map.population), co2]
 		"gruss":

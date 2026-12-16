@@ -223,6 +223,20 @@ func _eigenbau(pid: String) -> float:
 	return _stueck(pid, SMALL_PER_YEAR)
 const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich gezahlt: 800 EUR)
 const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
+# Ab 1990 hat Max sein Studium geschafft und ist junger Unternehmer mit eigener Firma
+const CHEF_AB := 1990
+const CHEF_GEHALT := 1600.0     # jeden Monat, vorher der Nebenjob mit 800
+const MAX_CHEF_TEX := "res://assets/max_unternehmer.png"
+
+func _chef() -> bool:
+	return _year() >= CHEF_AB
+
+func _lohn_monat() -> float:
+	return CHEF_GEHALT if _chef() else WAGE / 12.0
+
+func _max_bild() -> String:
+	return MAX_CHEF_TEX if _chef() and ResourceLoader.exists(MAX_CHEF_TEX) else MAX_TEX
+
 const MIETE_MONAT := 150.0 # davon Miete fuer die Studentenbude, sie gehoert der Stadt
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
@@ -1551,8 +1565,8 @@ func _build_max() -> void:
 	_max_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_max_sprite.z_index = 20
 	var tex: Texture2D = null
-	if ResourceLoader.exists(MAX_TEX):
-		tex = load(MAX_TEX)
+	if ResourceLoader.exists(_max_bild()):
+		tex = load(_max_bild())
 	_max_sprite.texture = tex
 	_max_sprite.visible = tex != null
 	_area.add_child(_max_sprite)
@@ -4048,7 +4062,22 @@ func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return minf(100.0, 0.4 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.05 * klima.wert("recycling") + 45.0 * arbeit + _freizeit())
+	return minf(100.0, 0.4 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.05 * klima.wert("recycling") + 45.0 * arbeit + _freizeit() + _wohn_freude())
+
+# Schoene neue oder umgebaute Wohnungen machen die Leute zufriedener
+const WOHN_FREUDE := 2.0        # je neuem Wohnhaus
+const WOHN_FREUDE_MAX := 10.0
+
+func _wohn_freude() -> float:
+	var sum := 0.0
+	for o in objs:
+		if o["owner"] != "player":
+			continue
+		if WOHNPLAETZE.has(o["type"]):
+			sum += WOHN_FREUDE
+		elif o["type"] == "umgebaut" and BEWOHNER_ANTEIL.has(o["id"]):
+			sum += WOHN_FREUDE / 2.0
+	return minf(WOHN_FREUDE_MAX, sum)
 
 # Jedes Jahr: Zufriedene Leute ziehen zu, Unzufriedene ziehen weg
 func _update_population() -> int:
@@ -4259,7 +4288,7 @@ func _monatsabrechnung() -> void:
 	for pid in werkstatt:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
-	var rein: float = WAGE / 12.0 + bahnstrom.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
+	var rein: float = _lohn_monat() + bahnstrom.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
 	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat() - _labor_miete()
 	if neu < 0.0:
 		neu = 0.0
@@ -6284,6 +6313,8 @@ func _bau_karte(t: String) -> PanelContainer:
 		plus.push_front("+%d Einwohner" % WOHNPLAETZE[t])
 	elif t != "forschungshalle":
 		plus.push_front("%d Arbeitsplätze" % _arbeitsplaetze({"id": "", "type": t}))
+	if WOHNPLAETZE.has(t):
+		zeilen.append(["😊 Zufriedenheit +%d" % int(WOHN_FREUDE), 13])
 	if BauKatalogScript.FREUDE.has(t):
 		zeilen.append(["😊 Zufriedenheit +%d" % int(BauKatalogScript.FREUDE[t]), 13])
 	zeilen.append([", ".join(plus), 11])
@@ -6770,7 +6801,7 @@ func _kauf_handel(id: String, mode: String) -> Dictionary:
 			_kauf_preis[id] = p
 			return {"text": ("Hmpf. Sie haben Mut, junger Mann. Na gut, %d Euro, aber nur, weil ich heute gute Laune habe." if viktor else "Nun gut, ich will nicht so sein. Sagen wir %d Euro, aber das bleibt unter uns.") % int(p), "preis": p, "fertig": false}
 		if w < 0.8:
-			return {"text": ("Keinen Cent weniger. %d Euro, oder Sie gehen." if viktor else "Die Preise sind festgelegt, Herr Student. %d Euro.") % int(p), "preis": p, "fertig": false}
+			return {"text": ("Keinen Cent weniger. %d Euro, oder Sie gehen." if viktor else ("Die Preise sind festgelegt, Herr Unternehmer. %d Euro." if _chef() else "Die Preise sind festgelegt, Herr Student. %d Euro.")) % int(p), "preis": p, "fertig": false}
 		p = float(int(round(p * 1.1 / 10.0)) * 10)
 		_kauf_preis[id] = p
 		return {"text": ("Frechheit! Jetzt kostet es %d Euro. Wer mit mir feilscht, zahlt drauf." if viktor else "Wie bitte?! Das macht dann %d Euro. Verhandeln Sie nicht mit der Stadt.") % int(p), "preis": p, "fertig": false}
@@ -6905,6 +6936,11 @@ func _restzeiten() -> void:
 			b.text = neu
 
 func _refresh_all() -> void:
+	var heim: Dictionary = _find(MAX_HOME)
+	if not heim.is_empty():
+		heim["name"] = "Max' Wohnung" if _chef() else "Max' Studentenbude"
+	if _max_sprite != null and ResourceLoader.exists(_max_bild()):
+		_max_sprite.texture = load(_max_bild())
 	_rebuild_hand()
 	if _quest_label != null:
 		var qm: String = _check_quests()
@@ -7236,6 +7272,8 @@ func _enter() -> void:
 func _open_room_now(id: String) -> void:
 	var room = InteriorScript.new()
 	room.lab_level = lab_level
+	room.chef = _chef()
+	room.max_bild = _max_bild()
 	room.lab_title = LAB_NAMES[lab_level] if lab_level > 0 else ""
 	var lt: Array = []
 	for tid in tools:

@@ -380,6 +380,8 @@ const WALK_SPEED := 240.0
 
 # Labor-Ausstattung (wird von BuildingMap vor open_room gesetzt)
 var lab_level: int = 0
+var chef := false       # ab 1990 ist Max junger Unternehmer
+var max_bild := MAX_TEX
 var lab_title: String = ""
 var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 # Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
@@ -527,7 +529,7 @@ func _build() -> void:
 	if _bid == "altstadt_l":
 		_build_lab_corner()
 
-	_max = _make_figure("🎓", MAX_TEX, Color(0.45, 0.85, 0.5))
+	_max = _make_figure("👔" if chef else "🎓", max_bild, Color(0.45, 0.85, 0.5))
 	_stage_area.add_child(_max)
 	_baue_laufbild()
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
@@ -685,7 +687,15 @@ const GRUSS_EIGEN := {
 	"fabrik": ["Der Student. Was wollen Sie?", "Sie bauen jetzt selbst? Spielen Sie bloß nicht Unternehmer.", "Grundstücke kaufen? Woher haben Sie das Geld?", "Sie haben etwas Neues? Dann zeigen Sie her, aber schnell.", "Zeit ist Geld. Reden Sie."],
 }
 
+# Wer Unternehmer ist, wird nicht mehr "Student" genannt
 func _greeting_text() -> String:
+	var s: String = _greeting_roh()
+	if chef:
+		for p in [["Ah, der Student.", "Ah, der junge Unternehmer."], ["Der Student.", "Der junge Unternehmer."], ["Ein Student in meinem Büro?", "Ein junger Unternehmer in meinem Büro?"]]:
+			s = s.replace(p[0], p[1])
+	return s
+
+func _greeting_roh() -> String:
 	if _bid != "altstadt_l":
 		var n: int = int(besuch.get("n", 0))
 		if n == 0 and not _begruesst:
@@ -1297,7 +1307,7 @@ var _lauf_zeit: float = 0.0
 func _baue_laufbild() -> void:
 	_lauf_bilder = []
 	for i in range(1, 5):
-		var t: Texture2D = _load_tex("res://assets/max_lauf_%d.png" % i)
+		var t: Texture2D = _load_tex("res://assets/max_unternehmer_lauf_%d.png" % i if chef and ResourceLoader.exists("res://assets/max_unternehmer_lauf_1.png") else "res://assets/max_lauf_%d.png" % i)
 		if t != null:
 			_lauf_bilder.append(t)
 	_lauf = TextureRect.new()
