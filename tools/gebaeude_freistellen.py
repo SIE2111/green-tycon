@@ -29,7 +29,7 @@ MIN_LOCH = 1500 # eingeschlossene reinweisse Flaechen ab dieser Pixelzahl werden
 # Nicht fuer Bilder mit weissen Teilen (Schnee, weisse Waende)!
 NIE = 10 ** 9   # weisse Flaechen gehoeren zum Gebaeude (Dach, Tank)
 MIN_LOCH_JE_BILD = {
-    "wald": 40, "wuerstelbude_1": 60, "kohlekraftwerk_4": 150, "vergnuegungspark_1": 60, "dachrestaurant_1": 120, "konzertbuehne_1": 60, "h2tankstelle_1": NIE, "h2stahl_1": NIE,
+    "wald": 40, "wuerstelbude_1": 60, "kohlekraftwerk_4": 150, "vergnuegungspark_1": 60, "dachrestaurant_1": 120, "konzertbuehne_1": 60, "h2tankstelle_1": NIE, "passivblock_1": NIE, "h2stahl_1": NIE,
     "sbahn_1": 250, "erdwaerme_1": 600, "pellet_1": 90, "reparaturhaus_1": 250, "smartgrid_1": 90,
     "speicher_1": 900, "daemmung_1": 150, "windradfabrik_1": 300, "windpark_1": 250, "hoehenwind_1": 800, "waermespeicher_1": 150,
 }
