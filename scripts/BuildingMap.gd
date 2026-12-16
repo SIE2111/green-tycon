@@ -49,8 +49,8 @@ const SIEDLUNG_ANTEIL := 1.2
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
 const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
 const ARBEIT_TYP := {"handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "lagerhalle": 6, "montagewerk": 20, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
-# Neue Wohnhaeuser: so viele Leute ziehen ein, sobald das Haus fertig ist
-const WOHNPLAETZE := {"gartenblock": 120, "niedrigblock": 150, "passivblock": 180, "klimablock": 220, "reihenhaus": 60, "solarhaus": 40, "holzsiedlung": 110, "sonnenhaus": 150, "solarsiedlung": 130, "plusenergiehaus": 60, "holzhochhaus": 180, "klimahaus": 200, "modulhaus": 170, "druckhaus": 90, "waldturm": 320, "klimaviertel": 500}
+# Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Jahr fuer Jahr zu (_update_population).
+const WOHNPLAETZE := {"gartenblock": 300, "niedrigblock": 380, "passivblock": 450, "klimablock": 550, "reihenhaus": 150, "solarhaus": 100, "holzsiedlung": 280, "sonnenhaus": 380, "solarsiedlung": 330, "plusenergiehaus": 150, "holzhochhaus": 450, "klimahaus": 500, "modulhaus": 430, "druckhaus": 230, "waldturm": 800, "klimaviertel": 1250}
 const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Rentner, Studenten ausgenommen)
 
 func _arbeitsplaetze(o: Dictionary) -> int:
@@ -4059,7 +4059,7 @@ const KINDER_ANTEIL := 0.20
 const RENTNER_ANTEIL := 0.35      # Rentner und Studenten
 
 const ZIEL_REST := 5.0            # t: so wenig CO2 nehmen 2040 die Baeume der Stadt auf, das zaehlt als 0
-const ZUZUG_MAX := 0.03           # hoechstens so viel Zuzug im Jahr
+const ZUZUG_MAX := 0.06           # hoechstens so viel Zuzug im Jahr
 const CO2_JE_NEUEM := 0.03        # t CO2 je neuem Einwohner (heizen, fahren), wird bis 2035 weniger
 
 # Ab 1990 werden Autos und Heizungen immer sauberer, ab 2035 bringen neue Leute kein CO2 mehr mit
@@ -4110,11 +4110,29 @@ func _wohn_freude() -> float:
 			sum += WOHN_FREUDE / 2.0
 	return minf(WOHN_FREUDE_MAX, sum)
 
-# Jedes Jahr: Zufriedene Leute ziehen zu, Unzufriedene ziehen weg
+# Wohnungen: die alten Haeuser der Stadt und alles, was Max dazubaut (jede Modernisierung ein Viertel mehr)
+const WOHNUNGEN_START := 5100.0
+
+func _wohnraum() -> float:
+	var platz := WOHNUNGEN_START
+	for o in objs:
+		if o["owner"] == "player" and WOHNPLAETZE.has(o["type"]):
+			platz += float(WOHNPLAETZE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
+		elif BEWOHNER_ANTEIL.has(o["id"]) and not (o["type"] in ["wohn", "umgebaut"]):   # alter Block abgerissen
+			platz -= START_POP * float(BEWOHNER_ANTEIL[o["id"]]) / 100.0
+	return platz
+
+# Freie Arbeit: so viele neue Leute koennen noch eine Stelle finden (ein paar finden immer etwas)
+func _stellen_frei() -> float:
+	return maxf(0.0, float(_arbeit_summe()) - population * ERWERB_ANTEIL) / ERWERB_ANTEIL + 100.0
+
+# Jedes Jahr: Zufriedene Leute ziehen zu, wenn es eine Wohnung und Arbeit gibt. Unzufriedene ziehen weg.
+# In die Zufriedenheit zaehlen Luft, Wasser, Recycling, Arbeit und Freizeit.
 func _update_population() -> int:
 	var z: float = _zufrieden()
 	var old: float = population
-	var zu: float = population * clampf(maxf(0.0, z - 35.0) / 65.0 * ZUZUG_MAX, 0.0, ZUZUG_MAX)
+	var zu: float = population * clampf((z - 40.0) / 40.0, 0.0, 1.0) * ZUZUG_MAX
+	zu = minf(zu, minf(maxf(0.0, _wohnraum() - population), _stellen_frei()))
 	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
 	_zuzug = int(round(zu))
 	_wegzug = int(round(weg))
@@ -4579,8 +4597,8 @@ func _next_year(sprung: bool = false) -> void:
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
 	var natur_t: float = 0.0
+	_update_population()
 	if not sprung:
-		_update_population()
 		natur_t = _natur_co2()
 		_cut_co2(natur_t)
 		_cut_co2(-_co2_neue_leute())   # mehr Leute, mehr CO2
@@ -6159,7 +6177,12 @@ func _werke_karten() -> void:
 func _ziel_hilfe(k: String) -> void:
 	_close_sel()
 	_bau_wunsch = ""
-	_bau_filter = "z_" + k
+	if k == "ideen":
+		_bau_filter = "alle"
+		_cat = "erfinden"
+		_katalog_auf("erfinden")
+		return
+	_bau_filter = "alle" if k == "bauwerke" else "z_" + k
 	_cat = "bauen"
 	_katalog_auf("bauen")
 
@@ -6353,7 +6376,7 @@ func _bau_karte(t: String) -> PanelContainer:
 	if t in PRIVAT:
 		plus = ["🏡 Keine Miete mehr: %d € jeden Monat gespart" % int(MIETE_MONAT)]
 	elif WOHNPLAETZE.has(t):
-		plus.push_front("+%d Einwohner" % WOHNPLAETZE[t])
+		plus.push_front("Wohnungen für %d Menschen" % WOHNPLAETZE[t])
 	elif t != "forschungshalle":
 		plus.push_front("%d Arbeitsplätze" % _arbeitsplaetze({"id": "", "type": t}))
 	if WOHNPLAETZE.has(t):
@@ -7650,7 +7673,6 @@ func _baustellen_vor(tage: float) -> void:
 		o["bau_t"] = ""
 		_cut_co2(float(d[2]))
 		_sync_property(o)
-		population += float(WOHNPLAETZE.get(bt, 0))
 		if bt in PRIVAT and _max_loc == MAX_HOME:   # Max zieht um
 			_max_loc = String(o["id"])
 			_place_max()
@@ -7658,7 +7680,7 @@ func _baustellen_vor(tage: float) -> void:
 		if bt == "forschungszentrum":   # auch laufende Erfindungen gehen schneller
 			for p in _inv_left:
 				_inv_left[p] = float(_inv_left[p]) * FORSCHUNGSZENTRUM_FAKTOR
-		_show_toast("%s ist fertig gebaut!%s%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else "", " %d Leute ziehen ein." % WOHNPLAETZE[bt] if WOHNPLAETZE.has(bt) else (" 😊 Die Leute freuen sich!" if BauKatalogScript.FREUDE.has(bt) else "")])
+		_show_toast("%s ist fertig gebaut!%s%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else "", " Platz für %d Menschen: Sie ziehen nach und nach ein." % WOHNPLAETZE[bt] if WOHNPLAETZE.has(bt) else (" 😊 Die Leute freuen sich!" if BauKatalogScript.FREUDE.has(bt) else "")])
 		if _ki != null:
 			_ki.sage("gebaut", {"gebaeude": d[0]})
 	# Aufsteller-Kisten: aufbauen dauert 4 Stunden

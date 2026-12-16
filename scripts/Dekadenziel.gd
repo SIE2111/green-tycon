@@ -12,6 +12,18 @@ const ZIELE := {
 	2020: ["Natur und Kreislauf, weniger CO2", [["wasser", 70.0], ["muell", 110.0], ["co2", 110.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
 	2030: ["Klimaneutrale Stadt ohne CO2", [["strom", 90.0], ["staub", 35.0], ["co2", 5.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
 }
+# Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
+# "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
+const STADT_ZIELE := {
+	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 10, "ideen": 8},
+	1990: {"einwohner": 6200, "zufrieden": 75, "bauwerke": 28, "ideen": 22},
+	2000: {"einwohner": 7000, "zufrieden": 80, "bauwerke": 48, "ideen": 38},
+	2010: {"einwohner": 8200, "zufrieden": 85, "bauwerke": 70, "ideen": 55},
+	2020: {"einwohner": 9500, "zufrieden": 88, "bauwerke": 92, "ideen": 72},
+	2030: {"einwohner": 11500, "zufrieden": 90, "bauwerke": 115, "ideen": 95},
+}
+const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Bauwerke"], "ideen": ["💡", "Erfindungen"]}
+const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."
 const START_CO2 := 565.0
 const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
 
@@ -45,7 +57,13 @@ const SCHRITT := {"staub": 10.0, "muell": 25.0, "wasser": 10.0, "strom": 10.0}  
 const GRENZE := {"co2": 5.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
 
 func ziele() -> Array:
+	return umweltziele() + stadtziele()
+
+func umweltziele() -> Array:
 	return ZIELE[dek()][1].map(func(z): return [z[0], _ziel_wert(z[0], float(z[1]))])
+
+func stadtziele() -> Array:
+	return STADT.keys().map(func(k): return [k, float(STADT_ZIELE[dek()][k])])
 
 func _start(k: String) -> float:
 	return float(anfang.get(k, -1.0))
@@ -60,6 +78,15 @@ func _ziel_wert(k: String, fest: float) -> float:
 	return maxf(fest, ceilf(minf(float(GRENZE[k]), s + float(SCHRITT[k]))))
 
 func stand(k: String) -> float:
+	match k:
+		"einwohner":
+			return float(map.population)
+		"zufrieden":
+			return float(map._zufrieden())
+		"bauwerke":
+			return float(map.NEW_BUILDINGS.keys().filter(func(t): var o: Dictionary = map._bau_objekt(t); return not o.is_empty() and o["type"] == t).size())
+		"ideen":
+			return float(map.researched.filter(func(p): return p != "stahl").size())
 	return map.klima.menge(k) if map.klima.HAUPT.has(k) else map.klima.wert(k)
 
 func geschafft(z: Array) -> bool:
@@ -69,6 +96,8 @@ func alle() -> bool:
 	return ziele().all(geschafft)
 
 func name_von(k: String) -> String:
+	if STADT.has(k):
+		return "%s %s" % STADT[k]
 	var d: Dictionary = map.klima.HAUPT[k] if map.klima.HAUPT.has(k) else map.klima.WERTE[k]
 	return "%s %s" % [d["emoji"], d["kurz"]]
 
@@ -83,9 +112,14 @@ func wert_jetzt(k: String) -> String:
 func stand_text(z: Array) -> String:
 	if map.klima.HAUPT.has(z[0]):
 		return "%s, höchstens %s" % [map.klima.menge_text(z[0]), _wert_text(z[0], z[1])]
+	if STADT.has(z[0]):
+		return "%s von %s" % [_wert_text(z[0], floorf(stand(z[0]))), _wert_text(z[0], z[1])]
 	return "%d von %d %%" % [floori(stand(z[0])), int(z[1])]
 
 func anteil(z: Array) -> float:
+	if STADT.has(z[0]):
+		var von: float = {"einwohner": 5000.0, "zufrieden": 40.0}.get(z[0], 0.0)
+		return clampf((stand(z[0]) - von) / maxf(1.0, float(z[1]) - von), 0.0, 1.0)
 	var s: float = _start(z[0])
 	if dek() > 1980 and s >= 0.0:   # Balken: vom Stand zu Beginn (0) bis zum Ziel (voll)
 		if geschafft(z):
@@ -145,7 +179,7 @@ func _altern() -> void:
 		map.res_year[pid] = map._res_year(pid) - 1
 	for pid in map._lic_blocked:
 		map._lic_blocked[pid] = int(map._lic_blocked[pid]) - 1
-	map.prod.auftrag_jahr.clear()
+	map.prod.auftrag_jahr.clear()   # Zuzug laeuft ueber _next_year auch in der Verlaengerung weiter
 	map.filt._angebot_jahr = 0
 
 # Direkt nach dem Wechsel gerufen; alt = Jahrzehnt davor
@@ -153,6 +187,8 @@ func neues_jahrzehnt(alt: int) -> void:
 	var zeugnis: Array = []
 	for z in ZIELE[alt][1]:
 		zeugnis.append([z[0], float(anfang.get(z[0], -1.0)), stand(z[0])])
+	for k in STADT:
+		zeugnis.append([k, -1.0, stand(k)])
 	sterne[str(alt)] = 3 if jahre == 0 else (2 if jahre <= 2 else 1)
 	aktiv = false
 	jahre = 0
@@ -186,6 +222,10 @@ func ki_antwort() -> String:
 # ---- Fenster ----
 
 func _wert_text(k: String, w: float) -> String:
+	if k == "einwohner":
+		return map.projekte.punkte(w)
+	if k in ["bauwerke", "ideen"]:
+		return str(int(w))
 	return "%d %s" % [ceili(w - 0.001), map.klima.HAUPT[k]["einheit"]] if map.klima.HAUPT.has(k) else "%d %%" % floori(w)
 
 # Zeugnis der Stadt am Ende eines Jahrzehnts, dazu das neue Ziel
@@ -218,8 +258,9 @@ func _zeugnis(alt: int, werte: Array) -> void:
 		v.add_child(HSeparator.new())
 		var d: int = dek()
 		zeile.call("🎯 Neues Ziel der %der: %s" % [d, ZIELE[d][0]], 20, Color(0.1, 0.4, 0.2))
-		zeile.call("   ".join(ziele().map(func(z): return "%s %s%s" % [name_von(z[0]), "höchstens " if map.klima.HAUPT.has(z[0]) else "", _wert_text(z[0], z[1])])), 17)
-		zeile.call(ZIELE[d][2], 15, dunkel.lightened(0.15))
+		zeile.call("   ".join(umweltziele().map(func(z): return "%s %s%s" % [name_von(z[0]), "höchstens " if map.klima.HAUPT.has(z[0]) else "", _wert_text(z[0], z[1])])), 17)
+		zeile.call("   ".join(stadtziele().map(func(z): return "%s mindestens %s" % [name_von(z[0]), _wert_text(z[0], z[1])])), 17)
+		zeile.call(ZIELE[d][2] + " " + STADT_TIPP, 15, dunkel.lightened(0.15))
 	var b := Button.new()
 	b.text = "Weiter geht's!"
 	b.focus_mode = Control.FOCUS_NONE
@@ -247,7 +288,13 @@ func karte(liste: VBoxContainer) -> void:
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 8)
 	liste.add_child(reihe)
+	var nr := 0
 	for z in ziele():
+		if nr == umweltziele().size():   # zweite Reihe: die Stadt
+			reihe = HBoxContainer.new()
+			reihe.add_theme_constant_override("separation", 8)
+			liste.add_child(reihe)
+		nr += 1
 		var gut: bool = geschafft(z)
 		var pc := PanelContainer.new()
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -337,12 +384,18 @@ func _zahl(werte: Dictionary, z: Array) -> String:
 
 # Hilft dieses Bauwerk bei einem Wert?
 func hilft(t: String, k: String) -> bool:
+	if k == "einwohner":
+		return map.WOHNPLAETZE.has(t)
+	if k == "zufrieden":
+		return map.WOHNPLAETZE.has(t) or map.BauKatalogScript.FREUDE.has(t)
 	if k == "co2":
 		return map.NEW_BUILDINGS.has(t) and float(map.NEW_BUILDINGS[t][2]) > 0.0
 	return map.klima.BAUWERK[map.klima.ROH.get(k, k)].has(t)
 
 # Erfindungen, die bei einem Wert helfen und schon moeglich sind
 func erfindungen(k: String) -> Array:
+	if STADT.has(k):
+		return []
 	var l: Array = ["co2waesche"] if k == "co2" else map.klima.ERFINDUNG[map.klima.ROH.get(k, k)].keys()
 	if k == "staub":
 		l = map.filt.FILTER.keys().filter(func(f): return f != "co2waesche") + l

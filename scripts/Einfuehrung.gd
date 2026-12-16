@@ -47,8 +47,8 @@ func _seiten() -> Array:
 		["Gut zu wissen", "Ein Filter im Schornstein hält den Feinstaub fest. Das CO2 geht aber hindurch! Dagegen hilft: alte Werke umbauen und Strom aus Sonne und Wind machen.\n\nUnd zwei Dinge müssen rauf:", [
 			["💧", "Sauberes Wasser", "%d %%" % int(k.wert("wasser")), "Eine Kläranlage macht das Abwasser wieder sauber."],
 			["⚡", "Sauberer Strom", "%d %%" % int(k.wert("strom")), "Strom aus Sonne, Wind und Wasser statt aus Kohle."]]],
-		["Jedes Jahrzehnt hat ein Ziel", "Das nächste Jahrzehnt beginnt erst, wenn du alle drei Ziele geschafft hast. Brauchst du länger, gibt es eine Verlängerung. Das sind deine Ziele für die %der:" % map.ziel.dek(),
-			map.ziel.ziele().map(func(z): return [map.ziel.name_von(z[0]).get_slice(" ", 0), map.ziel.name_von(z[0]).get_slice(" ", 1) if z[0] != "strom" else "Sauberer Strom", map.ziel.ziel_text(z), "✔ geschafft" if map.ziel.geschafft(z) else "Jetzt: " + map.ziel.wert_jetzt(z[0])])],
+		["Jedes Jahrzehnt hat ein Ziel", "Das nächste Jahrzehnt beginnt erst, wenn du alle Ziele geschafft hast. Die Stadt muss auch wachsen: mehr Einwohner, Zufriedenheit, Bauwerke und Erfindungen (siehe Übersicht). Brauchst du länger, gibt es eine Verlängerung. Deine Umweltziele für die %der:" % map.ziel.dek(),
+			map.ziel.umweltziele().map(func(z): return [map.ziel.name_von(z[0]).get_slice(" ", 0), map.ziel.name_von(z[0]).get_slice(" ", 1) if z[0] != "strom" else "Sauberer Strom", map.ziel.ziel_text(z), "✔ geschafft" if map.ziel.geschafft(z) else "Jetzt: " + map.ziel.wert_jetzt(z[0])])],
 		["So geht es los", "Erfinde etwas, verkauf es und bau damit die Stadt um. Ich sage dir immer, was als Nächstes dran ist.", [
 			["📋", "Übersicht", "", "Hier siehst du deine Ziele. Ein Klick darauf zeigt dir, was hilft."],
 			["💡", "Erfinden", "", "Saubere Technik entwickeln und damit Geld verdienen."],

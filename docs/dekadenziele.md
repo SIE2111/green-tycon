@@ -22,6 +22,22 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 In den 1980ern darf das CO2 noch leicht steigen (Start 565 t), aber nicht von allein: Ohne etwas zu tun käme man 1989 auf rund 660 t. Für 620 t braucht es Container, Altglas-Stelle, Bio-Hof oder Gärtnerei (geändert 16.12.2026, vorher 680 t; noch nicht neu durchgespielt).
 
+## Die Stadt muss wachsen (16.12.2026)
+Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen.
+
+| Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
+|---|---|---|---|---|
+| 1980er | 5.200 | 65 % | 10 von 28 | 8 von 26 |
+| 1990er | 6.200 | 75 % | 28 von 59 | 22 von 46 |
+| 2000er | 7.000 | 80 % | 48 von 82 | 38 von 66 |
+| 2010er | 8.200 | 85 % | 70 von 105 | 55 von 87 |
+| 2020er | 9.500 | 88 % | 92 von 125 | 72 von 107 |
+| 2030er | 11.500 | 90 % | 115 von 144 | 95 von 127 |
+
+**Zuzug:** Die Stadt hat 5.100 Wohnplätze, neue Wohnhäuser bringen 100 bis 1.250 dazu. Jedes Jahr ziehen höchstens 6 % zu, ab Zufriedenheit 40, und nur wenn es Wohnung und Arbeit gibt. In der Zufriedenheit stecken Luft, Wasser, Recycling, Arbeit und Freizeit.
+
+Grob geprüft per Skript mit dem Spielstand von 1989: Die Einwohnerziele sind erreichbar, wenn die Wohnhäuser gebaut werden. Geld und Bauzeit sind dabei nicht durchgespielt.
+
 ## So kann Max sie schaffen
 
 | Jahrzehnt | Was hilft |
