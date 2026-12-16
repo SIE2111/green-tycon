@@ -232,7 +232,7 @@ func _chef() -> bool:
 	return _year() >= CHEF_AB
 
 func _lohn_monat() -> float:
-	return CHEF_GEHALT if _chef() else WAGE / 12.0
+	return CHEF_GEHALT * gewinn_faktor() / float(DEKADE_GEWINN[CHEF_AB]) if _chef() else WAGE / 12.0
 
 func _max_bild() -> String:
 	return MAX_CHEF_TEX if _chef() and ResourceLoader.exists(MAX_CHEF_TEX) else MAX_TEX
@@ -897,7 +897,7 @@ var _wk_gehandelt: Dictionary = {}
 func _wk_einnahme(pid: String) -> float:
 	if not _aktiv(pid):
 		return 0.0
-	return WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * float(werkstatt.get(pid, 0.0))
+	return WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * float(werkstatt.get(pid, 0.0)) * gewinn_faktor()
 
 func _wk_liste() -> Array:
 	var l: Array = []
@@ -1576,6 +1576,9 @@ func _place_max() -> void:
 		return
 	var h: float = MAX_IMG_H * _scale
 	var w: float = h * 0.33
+	var t: Texture2D = _max_sprite.texture
+	if t != null:   # breitere Bilder (Laufschritt, ausgestreckte Hand) nicht kleiner zeichnen
+		w = maxf(w, h * t.get_width() / float(t.get_height()))
 	_max_sprite.size = Vector2(w, h)
 	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
 	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -_max_bob * _scale)
@@ -1716,6 +1719,7 @@ func _walk_max_to(id: String, done: Callable) -> void:
 		_max_bob = 0.0
 		_max_loc = id
 		_walking = false
+		_max_steht()
 		_place_max()
 		_redraw_rings()
 		done.call())
@@ -1726,7 +1730,23 @@ func _set_max_pos(p: Vector2) -> void:
 
 func _set_max_bob(v: float) -> void:
 	_max_bob = v
+	if _walking:
+		_max_schritt()
 	_place_max()
+
+# Beim Gehen: vier Laufbilder. Gibt es fuer den Unternehmer noch keine, watschelt sein Standbild.
+func _max_schritt() -> void:
+	var zeit: int = Time.get_ticks_msec()
+	var pfad: String = ("res://assets/max_unternehmer_lauf_%d.png" if _chef() else "res://assets/max_lauf_%d.png") % (int(zeit / 160) % 4 + 1)
+	if ResourceLoader.exists(pfad):
+		_max_sprite.texture = load(pfad)
+	else:
+		_max_sprite.rotation = sin(zeit * 0.012) * 0.09
+
+func _max_steht() -> void:
+	_max_sprite.rotation = 0.0
+	if ResourceLoader.exists(_max_bild()):
+		_max_sprite.texture = load(_max_bild())
 
 var _tuer: Button = null   # gruener Knopf "Hineingehen" im Gebaeude-Fenster
 
@@ -1980,16 +2000,16 @@ func _job_liste() -> Array:
 	var l: Array = []
 	for k in FABRIKJOB:
 		var d: Array = FABRIKJOB[k]
-		l.append([k, "👷 %s (%d Tage) · Lohn %s €" % [d[0], d[1], projekte.punkte(d[2])], true])
+		l.append([k, "👷 %s (%d Tage) · Lohn %s €" % [d[0], d[1], projekte.punkte(float(d[2]) * gewinn_faktor())], true])
 	return l
 
 func _job_start(ort: String, k: String) -> String:
 	if not FABRIKJOB.has(k) or not _job.is_empty() or _free_hours() < FABRIKJOB_STUNDEN:
 		return "Das geht gerade nicht."
 	var d: Array = FABRIKJOB[k]
-	_job = {"ort": ort, "rest": float(d[1]), "ganz": float(d[1]), "lohn": float(d[2])}
+	_job = {"ort": ort, "rest": float(d[1]), "ganz": float(d[1]), "lohn": float(d[2]) * gewinn_faktor()}
 	_rebuild_hand(true)
-	return "Abgemacht: %d Tage lang jeden Tag %d Stunden. Am Ende gibt es %s Euro Lohn." % [d[1], int(FABRIKJOB_STUNDEN), projekte.punkte(d[2])]
+	return "Abgemacht: %d Tage lang jeden Tag %d Stunden. Am Ende gibt es %s Euro Lohn." % [d[1], int(FABRIKJOB_STUNDEN), projekte.punkte(_job["lohn"])]
 
 func _job_vor(tage: float) -> void:
 	if _job.is_empty():
@@ -3635,7 +3655,7 @@ func _aufsteller_preis(pid: String) -> float:
 	return float(PRODUCTS[pid][1]) * AUFSTELLER_PREIS
 
 func _aufsteller_miete(pid: String) -> float:
-	return float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE if _aktiv(pid) else 0.0
+	return float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE * gewinn_faktor() if _aktiv(pid) else 0.0
 
 var _box_bau: Array = []   # [[pid, Tage bis fertig], ...]: Kisten, die noch aufgebaut werden
 
@@ -3945,8 +3965,14 @@ func _toast_stelle() -> void:
 	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, 12.0)
 
 # Mehr Einwohner = mehr Umsatz, aber nicht unbegrenzt: viermal so viele Leute bringen doppelt so viel
+# Jedes Jahrzehnt verdient Max deutlich mehr: gilt fuer alles, was hereinkommt
+const DEKADE_GEWINN := {1980: 1.0, 1990: 2.5, 2000: 4.0, 2010: 6.0, 2020: 8.0, 2030: 10.0}
+
+func gewinn_faktor() -> float:
+	return float(DEKADE_GEWINN[clampi(_year() / 10 * 10, 1980, 2030)])
+
 func umsatz_faktor() -> float:
-	return sqrt(population / START_POP)
+	return sqrt(population / START_POP) * gewinn_faktor()
 
 # Jede Ausbaustufe bringt die Haelfte der Grundeinnahmen dazu
 func stufen_faktor(stufe: int) -> float:
@@ -4016,7 +4042,7 @@ func _sell() -> float:
 		if have <= 0.0:
 			continue
 		var n: float = minf(have, demand)
-		var geld: float = n * float(PRODUCTS[pid][1])
+		var geld: float = n * float(PRODUCTS[pid][1]) * gewinn_faktor()
 		revenue += geld
 		projekte.buche(pid, n, geld, geld)
 		stock[pid] = have - n
@@ -4117,7 +4143,7 @@ func _mat_zahlen(pid: String) -> bool:
 func _license_revenue(pid: String) -> float:
 	var preis: float = float(PRODUCTS[pid][1])
 	var stueck: float = LICENSE_UNITS * (sqrt(LICENSE_TEUER / preis) if preis > LICENSE_TEUER else 1.0)
-	return round(stueck * preis / 100.0) * 100.0
+	return round(stueck * preis / 100.0) * 100.0 * gewinn_faktor()
 
 func _lic_einnahme(pid: String) -> float:
 	if not _aktiv(pid):
@@ -4989,11 +5015,11 @@ func _inv_status(pid: String) -> Array:
 		var rate: float = float(licenses[pid])
 		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate / 12.0), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
 	if FABRIK_NO.has(pid):
-		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) / 12.0)]]
+		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) * gewinn_faktor() / 12.0)]]
 	if filt.FILTER.has(pid):
 		return ["erfunden", "Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an eine Fabrik verkaufen."]
 	if pid in SMALL_ORDER:
-		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat.\nTipp: Der Fabrik-Chef zahlt mehr: jeden Monat eine Provision oder einmalig den Kaufpreis." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) / 12.0)]]
+		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat.\nTipp: Der Fabrik-Chef zahlt mehr: jeden Monat eine Provision oder einmalig den Kaufpreis." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) * gewinn_faktor() / 12.0)]]
 	return ["erfunden", "Im Spiel freigeschaltet."]
 
 func _site_count() -> int:
@@ -5007,7 +5033,7 @@ func _own_sales() -> float:
 	var own: float = 0.0
 	for sp in SMALL_ORDER:
 		if sp in researched and not sold.has(sp) and _aktiv(sp):
-			own += _eigenbau(sp) * float(PRODUCTS[sp][1])
+			own += _eigenbau(sp) * float(PRODUCTS[sp][1]) * gewinn_faktor()
 	return own
 
 func _update_info_bar() -> void:
@@ -5592,7 +5618,7 @@ func _bau_katalog_aufsteller() -> void:
 		var pid2: String = pid
 		var n: int = _aufsteller_anzahl(pid)
 		var ok: bool = _money_ok(_aufsteller_preis(pid)) and n < MAX_AUFSTELLER
-		_hand_cards.add_child(_card(emo, nm, "%d EUR" % int(_aufsteller_preis(pid)), "Miete %d EUR im Monat pro Stück. Aufgestellt: %d von %d.%s" % [int(float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE), n, MAX_AUFSTELLER, "" if _aktiv(pid) else " Nicht mehr gefragt, keine Miete." ], ok, func(): _aufsteller_starten(pid2)))
+		_hand_cards.add_child(_card(emo, nm, "%d EUR" % int(_aufsteller_preis(pid)), "Miete %d EUR im Monat pro Stück. Aufgestellt: %d von %d.%s" % [int(float(PRODUCTS[pid][1]) * AUFSTELLER_MIETE * gewinn_faktor()), n, MAX_AUFSTELLER, "" if _aktiv(pid) else " Nicht mehr gefragt, keine Miete." ], ok, func(): _aufsteller_starten(pid2)))
 
 func anzahl_siedlungshaeuser_oder_null() -> int:
 	return _welt.anzahl_siedlungshaeuser() if _welt != null else 0

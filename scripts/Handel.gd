@@ -64,8 +64,9 @@ func menge(pid: String) -> int:
 func verkauf(art: String, ware: String) -> float:
 	var f: float = float(preise.get("vk|" + ware, 1.0))
 	if art == "import":
-		return roundf(float(WAREN[ware]["preis"]) * AUFSCHLAG * f)
-	return roundf(menge(ware) * float(map.PRODUCTS[ware][1]) * EXPORT * f)
+		var preis: float = float(WAREN[ware]["preis"])   # der Aufschlag waechst mit den Jahrzehnten
+		return roundf(preis + (preis * AUFSCHLAG * f - preis) * map.gewinn_faktor())
+	return roundf(menge(ware) * float(map.PRODUCTS[ware][1]) * EXPORT * f * map.gewinn_faktor())
 
 func fracht(art: String, ware: String, weg: String) -> float:
 	return roundf(float(WEGE[weg]["kosten"]) * (float(WAREN[ware]["preis"]) if art == "import" else verkauf(art, ware)))

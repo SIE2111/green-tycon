@@ -260,7 +260,7 @@ func _schwaechster(werk: String) -> String:
 	return l[0]
 
 func _preis(id: String, alt: String) -> float:
-	return roundf(float(map.PRODUCTS[id][1]) * (TAUSCH if alt != "" else 1.0))
+	return roundf(float(map.PRODUCTS[id][1]) * (TAUSCH if alt != "" else 1.0) * map.gewinn_faktor())
 
 func _weniger_co2(werk: String, id: String) -> float:
 	return roundf(float(map._find(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))

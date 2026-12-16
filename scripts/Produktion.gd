@@ -148,7 +148,7 @@ func kosten(werk: String, pid: String) -> float:
 
 # Gewinn bei einem Kundenauftrag: 20 %, im eigenen Werk 40 %
 func gewinn(werk: String, pid: String) -> float:
-	return roundf(stueckzahl(werk) * _preis(pid) * (0.4 if werk == "montagewerk" else 0.2))
+	return roundf(stueckzahl(werk) * _preis(pid) * (0.4 if werk == "montagewerk" else 0.2) * map.gewinn_faktor())
 
 # Liste fuer den Dialog im Werk: [id, Text, waehlbar]
 func liste(werk: String) -> Array:
@@ -212,7 +212,7 @@ func vor(tage: float) -> void:
 		var nm: String = String(map.PRODUCTS[pid][0])
 		gefertigt[pid] = true
 		if a["art"] == "auftrag":
-			var g: float = roundf(n * _preis(pid) * (0.4 if a["werk"] == "montagewerk" else 0.2))
+			var g: float = roundf(n * _preis(pid) * (0.4 if a["werk"] == "montagewerk" else 0.2) * map.gewinn_faktor())
 			if map.dash != null:
 				map.dash.player_capital += g
 				map.dash.update_dashboard_ui()
@@ -234,7 +234,7 @@ func verkauf_monat() -> float:
 	for pid in lager:
 		if not map.filt.FILTER.has(pid) and map._aktiv(pid):
 			sum += mini(int(lager[pid]), maxi(1, int(map.population / 50.0 / 12.0))) * _preis(pid)
-	return sum
+	return sum * map.gewinn_faktor()
 
 # Jeden Monat verkauft sich ein Teil aus dem Lager (mehr Einwohner = mehr Kaeufer)
 func monat() -> void:
@@ -248,8 +248,9 @@ func monat() -> void:
 		if not map._aktiv(pid):
 			continue   # veraltet: bleibt liegen
 		var stueck: int = mini(int(lager[pid]), nachfrage)
-		erloes += stueck * _preis(pid)
-		map.projekte.buche(pid, stueck, stueck * _preis(pid), stueck * _preis(pid) - map.projekte.entnommen(pid, stueck))
+		var geld: float = stueck * _preis(pid) * map.gewinn_faktor()
+		erloes += geld
+		map.projekte.buche(pid, stueck, geld, geld - map.projekte.entnommen(pid, stueck))
 		lager[pid] = int(lager[pid]) - stueck
 		if int(lager[pid]) <= 0:
 			lager.erase(pid)

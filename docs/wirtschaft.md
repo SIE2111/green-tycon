@@ -2,7 +2,8 @@
 
 ## Einnahmen
 **Alles Laufende wird jeden Monat gebucht** (`_monatsabrechnung`), am Jahresende kommt nichts extra. Im Spiel steht überall „jeden Monat“ oder „einmalig“. Einmalig sind: Rechte, Filter, Kundenaufträge, Import und Export, Fabrikarbeit, Belohnungen.
-- Nebenjob in der Werkstatt: 800 € im Monat
+- **Jedes Jahrzehnt deutlich mehr Gewinn** (16.12.2026): Alle Einnahmen aus Verkauf, Aufträgen, Miete, Lizenzen, Werkstatt, Handel, Filtern und Fabrikarbeit mal `gewinn_faktor()`: 1980 ×1, 1990 ×2,5, 2000 ×4, 2010 ×6, 2020 ×8, ab 2030 ×10. Kosten bleiben. Die Beträge unten sind die von 1980; der Probelauf weiter unten ist von davor.
+- Nebenjob in der Werkstatt: 800 € im Monat, ab 1990 bringt Max' Firma 1.600 € (wächst mit: 2000 2.560 €, 2030 6.400 €)
 - Erfindungen: Die Fabrik zahlt 10-15 % vom Umsatz. Sie baut 200 Stück im Jahr, von Dingen über 300 € weniger (je teurer, desto weniger, siehe `_license_revenue`). Beispiel bei 10 %: Taschenlampe (40 €) etwa 67 € im Monat.
 - Eigenbau: 10 Stück im Jahr zum Verkaufspreis, über 100 € weniger (`_eigenbau`). Werkstatt (Meister Hans): 150 Stück zu 40 % (nur Handgemachtes).
 - Eigene Gebäude: `INCOME` je Typ und Jahr, davon jeden Monat ein Zwölftel (Recyclinghof 165 €, Bauernmarkt-Halle 280 € im Monat), mal Wurzel aus Einwohner/5.000 (`umsatz_faktor`), jede Ausbaustufe bringt die Hälfte dazu (`stufen_faktor`). Am 15.12.2026 auf das Vierfache angehoben, höchstens 24 % vom Baupreis im Jahr: Die meisten Neubauten haben sich nach 4 bis 8 Jahren bezahlt gemacht, vorher nach 20 bis 30.

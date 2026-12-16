@@ -95,7 +95,7 @@ func geld_monat(o: Dictionary) -> Array:
 			k += map.mat.MENGE * maxi(1, int(o["level"])) * map.mat.preis(s)
 		return [map.mat.umsatz(o), k]
 	var ware: Array = map._ware(o)   # alte und umgebaute Werke verkaufen auch, was sie herstellen
-	return [(map._einnahme_jahr(o) * map.umsatz_faktor() + (ware[1] * float(map.PRODUCTS[ware[0]][1]) if not ware.is_empty() else 0.0)) / 12.0, 0.0]
+	return [(map._einnahme_jahr(o) * map.umsatz_faktor() + (ware[1] * float(map.PRODUCTS[ware[0]][1]) * map.gewinn_faktor() if not ware.is_empty() else 0.0)) / 12.0, 0.0]
 
 # Alles, was im Monat hereinkommt: [Name, Euro]
 func einnahmen() -> Array:

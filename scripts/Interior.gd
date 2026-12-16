@@ -1307,7 +1307,7 @@ var _lauf_zeit: float = 0.0
 func _baue_laufbild() -> void:
 	_lauf_bilder = []
 	for i in range(1, 5):
-		var t: Texture2D = _load_tex("res://assets/max_unternehmer_lauf_%d.png" % i if chef and ResourceLoader.exists("res://assets/max_unternehmer_lauf_1.png") else "res://assets/max_lauf_%d.png" % i)
+		var t: Texture2D = _load_tex(("res://assets/max_unternehmer_lauf_%d.png" if chef else "res://assets/max_lauf_%d.png") % i)
 		if t != null:
 			_lauf_bilder.append(t)
 	_lauf = TextureRect.new()
@@ -1318,9 +1318,11 @@ func _baue_laufbild() -> void:
 	_max.add_child(_lauf)
 
 func _zeige_gehend(delta: float) -> void:
-	if _lauf_bilder.size() < 4:
-		return
 	_lauf_zeit += delta
+	if _lauf_bilder.size() < 4:   # noch keine Laufbilder: das Standbild watschelt
+		_max.pivot_offset = Vector2(fig_size.x / 2.0, fig_size.y)
+		_max.rotation = sin(_lauf_zeit * 12.0) * 0.06
+		return
 	var tex: Texture2D = _lauf_bilder[int(_lauf_zeit / LAUF_BILD_DAUER) % 4]
 	# so gross wie der stehende Max, Fuesse auf derselben Linie
 	var hoehe: float = fig_size.y
@@ -1340,6 +1342,8 @@ func _zeige_gehend(delta: float) -> void:
 
 func _zeige_stehend() -> void:
 	_lauf_zeit = 0.0
+	if _max != null:
+		_max.rotation = 0.0
 	if _lauf != null and _lauf.visible:
 		_lauf.visible = false
 		_max.get_child(0).visible = true
