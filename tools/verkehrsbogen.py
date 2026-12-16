@@ -43,6 +43,18 @@ BOGEN = {
         ("laster", "Laster mit Plane", 2005, 2040, "modern truck, white driver cabin, cargo area covered with a dark green tarpaulin"),
         ("elaster", "E-Laster", 2022, 2040, "modern electric truck, smooth rounded leaf green driver cabin with a closed front without a grille, white cargo box with dark blue solar cells on the roof"),
     ]),
+    "V6": ("Sattelschlepper 1980 bis 2020", "auto", [
+        ("sattel_80", "Sattelschlepper 1980er", 1980, 1990, "long semi-trailer truck with three trailer axles, 1980s flat fronted tractor unit in mustard yellow, plain cream box trailer"),
+        ("sattel_90", "Sattelschlepper 1990er", 1990, 2000, "long semi-trailer truck with three trailer axles, 1990s tractor unit in dark red with a small roof spoiler, grey box trailer with side guards"),
+        ("sattel_00", "Sattelschlepper 2000er", 2000, 2012, "long semi-trailer truck with three trailer axles, 2000s aerodynamic tractor unit in deep blue, trailer covered with a light grey tarpaulin"),
+        ("sattel_10", "Sattelschlepper 2010er", 2012, 2025, "long semi-trailer truck with three trailer axles, 2010s streamlined tractor unit in white, white box trailer with side skirts and a small rear spoiler"),
+    ]),
+    "V7": ("Sattelschlepper 2020 bis 2040 (ab 2030 ausgedacht)", "auto", [
+        ("sattel_20", "Sattelschlepper mit Fluessiggas", 2020, 2035, "long semi-trailer truck with three trailer axles, 2020s tractor unit in silver grey with a round gas tank behind the cabin, dark teal box trailer"),
+        ("sattel_e20", "E-Sattelschlepper", 2022, 2035, "long semi-trailer truck with three trailer axles, 2020s electric tractor unit in leaf green with a closed front without a grille and big battery packs on the side, white box trailer"),
+        ("sattel_h30", "Wasserstoff-Sattelschlepper", 2030, 2040, "long semi-trailer truck with three trailer axles, future hydrogen tractor unit in turquoise with upright hydrogen tanks behind the cabin, smooth white trailer with rounded front"),
+        ("sattel_e30", "Selbstfahrender E-Sattelschlepper", 2032, 2040, "long semi-trailer truck with three trailer axles, future self driving electric tractor unit, very low rounded white and green pod without a steering wheel, smooth trailer covered with dark blue solar cells on the roof"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),

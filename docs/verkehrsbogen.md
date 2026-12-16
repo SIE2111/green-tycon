@@ -133,6 +133,56 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V6: Sattelschlepper 1980 bis 2020
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Sattelschlepper 1980er | `sattel_80` | 1980 bis 1990 |
+| 2 | Sattelschlepper 1990er | `sattel_90` | 1990 bis 2000 |
+| 3 | Sattelschlepper 2000er | `sattel_00` | 2000 bis 2012 |
+| 4 | Sattelschlepper 2010er | `sattel_10` | 2012 bis 2025 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: long semi-trailer truck with three trailer axles, 1980s flat fronted tractor unit in mustard yellow, plain cream box trailer
+Column 2: long semi-trailer truck with three trailer axles, 1990s tractor unit in dark red with a small roof spoiler, grey box trailer with side guards
+Column 3: long semi-trailer truck with three trailer axles, 2000s aerodynamic tractor unit in deep blue, trailer covered with a light grey tarpaulin
+Column 4: long semi-trailer truck with three trailer axles, 2010s streamlined tractor unit in white, white box trailer with side skirts and a small rear spoiler
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V7: Sattelschlepper 2020 bis 2040 (ab 2030 ausgedacht)
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Sattelschlepper mit Fluessiggas | `sattel_20` | 2020 bis 2035 |
+| 2 | E-Sattelschlepper | `sattel_e20` | 2022 bis 2035 |
+| 3 | Wasserstoff-Sattelschlepper | `sattel_h30` | 2030 bis 2040 |
+| 4 | Selbstfahrender E-Sattelschlepper | `sattel_e30` | 2032 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: long semi-trailer truck with three trailer axles, 2020s tractor unit in silver grey with a round gas tank behind the cabin, dark teal box trailer
+Column 2: long semi-trailer truck with three trailer axles, 2020s electric tractor unit in leaf green with a closed front without a grille and big battery packs on the side, white box trailer
+Column 3: long semi-trailer truck with three trailer axles, future hydrogen tractor unit in turquoise with upright hydrogen tanks behind the cabin, smooth white trailer with rounded front
+Column 4: long semi-trailer truck with three trailer axles, future self driving electric tractor unit, very low rounded white and green pod without a steering wheel, smooth trailer covered with dark blue solar cells on the roof
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen M1: Menschen 1980er
 
 | Spalte | Name | id | im Spiel |
