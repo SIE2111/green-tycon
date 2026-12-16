@@ -3965,7 +3965,16 @@ func _license_income() -> Array:
 # Liste fuer Max' Dialog: [pid, Name, Preis, Anteil (0 = kein Vertrag), gesperrt bis Jahr]
 func _license_list() -> Array:
 	var out: Array = []
-	for pid in SMALL_ORDER:
+	# Regel: Verlangt ein Gebaeude einen Abnehmer, muss die Erfindung dort auch angeboten werden koennen.
+	# Darum stehen diese Erfindungen ganz oben, danach Max' Kleinerfindungen.
+	var ids: Array = []
+	for pid in BAU_BRAUCHT.values():
+		if not FABRIK_NO.has(pid) and not _hat_abnehmer(pid) and not (pid in ids):
+			ids.append(pid)
+	for pid in SMALL_ORDER + BAU_BRAUCHT.values():
+		if not (pid in ids):
+			ids.append(pid)
+	for pid in ids:
 		if pid in researched:
 			out.append([pid, PRODUCTS[pid][0], float(PRODUCTS[pid][1]), float(licenses.get(pid, 0.0)), int(_lic_blocked.get(pid, 0)), _license_revenue(pid), float(sold.get(pid, 0.0)), _sale_fair(pid), String(FABRIK_NO.get(pid, "")) if _aktiv(pid) else "Die Zeit für %s ist vorbei. Das will keiner mehr kaufen." % PRODUCTS[pid][0]])
 	return out
