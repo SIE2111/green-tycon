@@ -158,8 +158,12 @@ func _name(id: String) -> String:
 func bauen_liste() -> Array:
 	var l: Array = map.prod.in_arbeit("lagerhalle")
 	for z in l:
-		z[0] = "info"
+		if z[0] != "halle|erweitern":
+			z[0] = "info"
 	if map.prod.voll("lagerhalle"):
+		return l
+	if map.prod.lager_belegt() >= map.prod.lager_platz():
+		l.append(["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false])
 		return l
 	for id in FILTER.keys():
 		if not (id in map.researched):
@@ -174,8 +178,12 @@ func bauen_liste() -> Array:
 	return l
 
 func bauen(id: String) -> String:
+	if id == "halle|erweitern":
+		return map.halle_erweitern("lagerhalle")
 	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll("lagerhalle"):
 		return "Eins nach dem anderen, Chef."
+	if map.prod.lager_belegt() >= map.prod.lager_platz():
+		return "Das Lager ist voll, Chef."
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
 	map.projekte.hergestellt(id, float(FILTER[id]["material"]))

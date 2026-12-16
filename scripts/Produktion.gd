@@ -3,7 +3,7 @@ extends RefCounted
 #  "auftrag": ein Kunde hat bestellt, das Werk liefert direkt, Max bekommt seinen Gewinn bei Lieferung
 #  "vorrat":  Max zahlt die Herstellung voraus, die Ware kommt ins Lager und verkauft sich nach und nach
 
-const LAGER_PLATZ := 1000   # je Ausbaustufe der Lagerhalle
+const LAGER_PLATZ := 20   # Stueck je Ausbaustufe der Lagerhalle
 const AUSBAU := ["lagerhalle", "montagewerk"]   # jede Ausbaustufe baut einen Auftrag mehr gleichzeitig
 # frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Fremde Werke bauen nur einen Auftrag gleichzeitig.
 const WERKE := {
@@ -75,15 +75,38 @@ func plaetze(werk: String) -> int:
 func voll(werk: String) -> bool:
 	return laufende(werk).size() >= plaetze(werk)
 
+# Beschriftung fuer den Knopf in der Halle: was liegt im Lager?
+func lager_kurz() -> String:
+	var l: Array = []
+	for pid in lager:
+		if int(lager[pid]) > 0:
+			l.append("%d × %s" % [int(lager[pid]), map.PRODUCTS[pid][0]])
+	if l.is_empty():
+		return "📦 Lager: leer (%d Plätze)" % lager_platz()
+	var mehr: String = " und mehr" if l.size() > 2 else ""
+	return "📦 Lager %d/%d: %s%s" % [lager_summe(), lager_platz(), ", ".join(l.slice(0, 2)), mehr]
+
 func lager_platz() -> int:
 	return LAGER_PLATZ * _stufe("lagerhalle")
+
+func auftraege_text(n: int) -> String:
+	return "1 Auftrag" if n == 1 else "%d Aufträge" % n
 
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
 func in_arbeit(werk: String) -> Array:
 	var l: Array = laufende(werk).map(func(a): return ["info|info", "⏳ In Arbeit: %d × %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
 	if werk in AUSBAU:
-		var mehr: String = " Modernisiere die Halle, dann geht mehr." if voll(werk) and plaetze(werk) < map.MAX_LEVEL else ""
-		l.append(["info|info", "🔧 Arbeitsplätze belegt: %d von %d.%s" % [laufende(werk).size(), plaetze(werk), mehr], false])
+		l.append(["info|info", "🔧 Gleichzeitig gehen %s, gerade %s." % [auftraege_text(plaetze(werk)), "läuft keiner" if laufende(werk).is_empty() else "laufen %d" % laufende(werk).size()], false])
+		if werk == "lagerhalle":
+			l.append(["info|info", "📦 Ins Lager passen %d Stück, belegt oder bestellt sind %d." % [lager_platz(), lager_belegt()], false])
+		if voll(werk):
+			l.append(["info|info", "⛔ Mehr geht gerade nicht. Warte, bis etwas fertig ist, oder erweitere die Halle.", false])
+		var o: Dictionary = map._owned_of_type(werk)
+		if map._im_umbau(o):
+			l.append(["info|info", "🏗️ Die Halle wird gerade erweitert, noch %s." % map._tage_text(float(o["modern_left"])), false])
+		elif int(o.get("level", 1)) < map.MAX_LEVEL:
+			var mehr: String = " und %d Stück mehr Platz" % LAGER_PLATZ if werk == "lagerhalle" else ""
+			l.append(["halle|erweitern", "🏗️ Halle erweitern: 1 Auftrag mehr%s · einmalig %d EUR" % [mehr, int(map.halle_preis(werk))], true])
 	return l
 
 # Welche fertigen Erfindungen kann dieses Werk bauen?
@@ -115,9 +138,13 @@ func dauer(werk: String, n: int) -> float:
 func _preis(pid: String) -> float:
 	return float(map.PRODUCTS[pid][1])
 
+# Auf Vorrat geht nur, was noch ins Lager passt
+func vorrat_stueck(werk: String) -> int:
+	return clampi(lager_platz() - lager_belegt(), 0, stueckzahl(werk))
+
 # Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
 func kosten(werk: String, pid: String) -> float:
-	return roundf(stueckzahl(werk) * _preis(pid) * (0.3 if werk == "montagewerk" else 0.5))
+	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if werk == "montagewerk" else 0.5))
 
 # Gewinn bei einem Kundenauftrag: 20 %, im eigenen Werk 40 %
 func gewinn(werk: String, pid: String) -> float:
@@ -136,22 +163,26 @@ func liste(werk: String) -> Array:
 			l.append([pid + "|auftrag", "📋 Auftrag: %d × %s · Gewinn %d EUR" % [n, nm, int(gewinn(werk, pid))], true])
 		if not hat_lager():
 			l.append([pid + "|info", "🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle" % nm, false])
-		elif lager_belegt() + n > lager_platz():
-			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll" % nm, false])
+		elif vorrat_stueck(werk) <= 0:
+			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist." % nm, false])
 		else:
 			var k: float = kosten(werk, pid)
-			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [n, nm, int(k)], map._money_ok(k)])
+			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [vorrat_stueck(werk), nm, int(k)], map._money_ok(k)])
 	if l.size() == kopf:
 		l.append(["info|info", "Hier gibt es gerade nichts zu bauen. Erfinde etwas Passendes!", false])
 	return l
 
 func bestellen(werk: String, code: String) -> String:
+	if code == "halle|erweitern":
+		return map.halle_erweitern(werk)
 	var teile: PackedStringArray = code.split("|")
 	var pid: String = teile[0]
 	var art: String = teile[1]
 	if art == "info" or voll(werk):
 		return "Eins nach dem anderen. Mehr Platz habe ich gerade nicht."
-	var n: int = stueckzahl(werk)
+	var n: int = stueckzahl(werk) if art == "auftrag" else vorrat_stueck(werk)
+	if n <= 0:
+		return "Dein Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist."
 	var nm: String = String(map.PRODUCTS[pid][0])
 	var zeit: float = dauer(werk, n)
 	var text := ""

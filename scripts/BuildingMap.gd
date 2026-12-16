@@ -395,7 +395,7 @@ const NEW_BUILDINGS := {
 	"fernwaerme": ["Fernwärmenetz", 21000.0, 9.0],
 	"forschungshalle": ["Forschungshalle (Windkanal)", 25000.0, 1.0],
 	"lagerhalle": ["Lagerhalle", 2500.0, 0.0],
-	"montagewerk": ["Max' Montagewerk", 45000.0, 0.0],
+	"montagewerk": ["Max' Montagewerk", 30000.0, 0.0],
 	"handelsfirma": ["Import-Export-Firma", 16000.0, 0.0],
 	"parkride": ["Park-and-Ride-Bahnhof", 24000.0, 5.0],
 	"radweg": ["Fahrradweg-Netz", 7500.0, 4.0],
@@ -1080,6 +1080,7 @@ var _toast: PanelContainer     # Meldung oben in der Mitte
 var _toast_text: Label
 var _toast_tw: Tween
 var _skip: Button
+var aicoins = preload("res://scripts/AICoins.gd").new(self)   # Beschleuniger und Jahressprung
 var _awards: Dictionary = {}
 var _ended: bool = false
 var population: float = START_POP
@@ -1174,7 +1175,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1230,6 +1231,8 @@ func _load_game() -> bool:
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
+	aicoins.coins = int(d.get("ai_coins", aicoins.START))
+	aicoins.auffrischen()
 	matpakete = d.get("matpakete", [])
 	_job = d.get("fabrikjob", {})
 	_ki_gesagt = d.get("ki_gesagt", {})
@@ -1468,11 +1471,34 @@ func _ready() -> void:
 		_refresh_all()
 	_layout()
 
-func _door_of(id: String) -> Vector2:
+# Eingang: in der Mitte der Seite, an der der Weg oder die Strasse ankommt.
+# Vorne (sichtbare Seiten) hat Vorrang. aussen = am Grundstuecksrand, sonst ein Stueck drinnen.
+func _door_of(id: String, aussen: bool = false) -> Vector2:
 	var o: Dictionary = _find(id)
-	var r: Rect2 = o["rect"]
-	# Eingang: vorne am Grundstueck, etwas oberhalb der unteren Spitze
-	return Vector2(r.position.x + r.size.x * 0.5, r.end.y - TileWorldScript.KACHEL_H * 0.45)
+	var k := Vector2(o["kachel"])
+	var g: int = int(o["groesse"])
+	var tief: int = _tiefe(o)
+	var beste := Vector2i(0, 1)
+	var naechste := 999
+	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+		var lang: int = g if d.x == 0 else tief
+		for schritt in mini(naechste, TileWorldScript.ZUFAHRT_MAX):
+			var gefunden := false
+			for l in [(lang - 1) / 2, lang / 2]:
+				var t: Vector2i = o["kachel"]
+				t += Vector2i(l, tief + schritt if d.y > 0 else -1 - schritt) if d.x == 0 else Vector2i(g + schritt if d.x > 0 else -1 - schritt, l)
+				gefunden = gefunden or _ist_weg(t) or _welt.zufahrten.has(t)
+			if gefunden:
+				naechste = schritt
+				beste = d
+				break
+	var mitte: Vector2 = k + Vector2(g, tief) / 2.0
+	var rand_punkt: Vector2 = mitte + Vector2(beste) * Vector2(g, tief) / 2.0
+	if aussen:
+		return _welt.iso(rand_punkt)
+	# kleiner gezeichnete Gebaeude: weiter hinein, bis zum Bild
+	var rein: float = 0.35 + maxf(0.0, g - float(TileWorldScript.MASSSTAB.get(o["type"], TileWorldScript.MASSSTAB.get(o["id"], g)))) / 2.0
+	return _welt.iso(rand_punkt - Vector2(beste) * rein)
 
 func _build_max() -> void:
 	_max_pos = _door_of(_max_loc)
@@ -1603,8 +1629,10 @@ func _walk_max_to(id: String, done: Callable) -> void:
 		var ta: Vector2i = _weg_am_haus(start_id)
 		var tb: Vector2i = _weg_am_haus(id)
 		var weg: Array = _weg_suche(ta, tb)
+		punkte.insert(1, _door_of(start_id, true))   # durch den Eingang hinaus
 		for t in weg:
 			punkte.append(_kachel_mitte(t))
+		punkte.append(_door_of(id, true))
 	punkte.append(target)
 	var gesamt := 0.0
 	for i in range(1, punkte.size()):
@@ -1731,6 +1759,7 @@ func _layout() -> void:
 		rg.queue_redraw()
 	if _skip != null:   # unter der Uhr und der Plan-Ampel
 		_skip.position = Vector2(get_viewport().get_visible_rect().size.x - CLOCK_D - 10.0, 10.0 + CLOCK_D + 34.0)
+		aicoins.knopf.position = _skip.position + Vector2(0, SKIP_H + 4.0)
 	if _zoom_box != null:
 		_zoom_box.position = Vector2(16, 10.0)
 	if _plan_box != null:
@@ -1824,7 +1853,7 @@ func _build_hud() -> void:
 	_build_plan_ui()
 
 	_skip = Button.new()
-	_skip.text = "Nächstes Jahr  ▶▶"
+	_skip.text = "Jahr ▶▶ (%d Coins)" % aicoins.SPRUNG
 	_skip.tooltip_text = "Jahr überspringen"
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.custom_minimum_size = Vector2(CLOCK_D, SKIP_H)
@@ -1839,6 +1868,7 @@ func _build_hud() -> void:
 		_skip.add_theme_color_override(fn, Color(1.0, 0.97, 0.86))
 	_skip.pressed.connect(_skip_year)
 	_area.add_child(_skip)
+	aicoins.baue_knopf(_area, Vector2(CLOCK_D, SKIP_H))
 
 	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
 	_clock = Control.new()
@@ -1858,6 +1888,11 @@ func _year_progress() -> float:
 
 # Ist nichts in Arbeit (Bau, Abriss, Lernen, Erfinden, Fertigung ...), vergeht die Zeit nur langsam
 const LEERLAUF := 0.1   # Zeit-Tempo, wenn nichts in Arbeit ist
+
+const BAU_TEMPO := 0.25   # beim Bauen, Abreissen und Umbauen laeuft die Zeit 4-mal langsamer
+
+func _wird_gebaut() -> bool:
+	return _lab_left > 0.0 or objs.any(func(o): return o["type"] == "baustelle" or o["type"] == "abriss" or _im_umbau(o))
 
 func _etwas_laeuft() -> bool:
 	return not _ended and (not _learning.is_empty() or not _pending.is_empty() or not _laufende_arbeiten().is_empty())
@@ -1936,7 +1971,8 @@ func _process(delta: float) -> void:
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
-		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * (1.0 if _etwas_laeuft() else LEERLAUF)
+		var tempo: float = BAU_TEMPO if _wird_gebaut() else (1.0 if _etwas_laeuft() else LEERLAUF)
+		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
 		if _days_done + tage >= DAYS_PER_YEAR:
 			_next_year()
 		else:
@@ -3249,7 +3285,8 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_box.z_index = 80 if an else 45
 	_plan_toggle.set_pressed_no_signal(an)
 	_plan_toggle.text = "✔ Fertig"
-	_plan_toggle.visible = an
+	_plan_toggle.visible = false   # ersetzt durch das grosse Fenster unten
+	_zeige_fertig_fenster(an)
 	if an:
 		_plan_box.move_to_front()   # Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index
 		_close_sel()
@@ -3268,6 +3305,55 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 		_buttons[k].mouse_filter = Control.MOUSE_FILTER_IGNORE if an else Control.MOUSE_FILTER_STOP
 
 # Planungsmodus oeffnen und gleich ein Werkzeug waehlen (von den Bauen-Karten aus)
+# Grosses Fenster unten in der Mitte, solange Max etwas aufstellt oder plant
+var _fertig_fenster: PanelContainer = null
+var _fertig_text: Label = null
+
+func _zeige_fertig_fenster(an: bool) -> void:
+	if not an:
+		if _fertig_fenster != null:
+			_fertig_fenster.visible = false
+		return
+	if _fertig_fenster == null:
+		_fertig_fenster = PanelContainer.new()
+		_fertig_fenster.z_index = 90
+		_fertig_fenster.add_theme_stylebox_override("panel", _leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 4))
+		var reihe := HBoxContainer.new()
+		reihe.add_theme_constant_override("separation", 18)
+		_fertig_fenster.add_child(reihe)
+		_fertig_text = Label.new()
+		_fertig_text.add_theme_font_size_override("font_size", 17)
+		_fertig_text.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
+		_fertig_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		reihe.add_child(_fertig_text)
+		var knopf := Button.new()
+		knopf.text = "✔  Fertig"
+		knopf.focus_mode = Control.FOCUS_NONE
+		knopf.custom_minimum_size = Vector2(190, 56)
+		knopf.add_theme_font_size_override("font_size", 24)
+		knopf.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.55, 0.28), Color(0.93, 0.87, 0.70), 2))
+		knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.66, 0.35), Color(0.93, 0.87, 0.70), 2))
+		knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(0.93, 0.87, 0.70), 2))
+		knopf.pressed.connect(func(): _set_plan_mode(false))
+		reihe.add_child(knopf)
+		_area.add_child(_fertig_fenster)
+	_fertig_fenster.visible = true
+	_fertig_fenster.move_to_front()
+	_fertig_stelle()
+	_fertig_stelle.call_deferred()
+
+func _fertig_stelle() -> void:
+	if _fertig_fenster == null or not _fertig_fenster.visible:
+		return
+	if _plan_tool.begins_with("box_"):
+		var bpid: String = _plan_tool.substr(4)
+		_fertig_text.text = "%s aufstellen (%d von %d)\nKlick auf eine freie Stelle." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
+	else:
+		_fertig_text.text = "Du planst die Stadt.\nBist du fertig?"
+	_fertig_fenster.reset_size()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_fertig_fenster.position = Vector2((vp.x - _fertig_fenster.size.x) / 2.0, vp.y - _hand_height() - _fertig_fenster.size.y - 14.0)
+
 # ---- Aufsteller: fertige Werkstatt-Erfindungen, die Max in der Stadt aufstellt und vermietet ----
 const MAX_AUFSTELLER := 10          # so viele je Sorte
 const AUFSTELLER_MIETE := 0.4       # Miete im Monat = 40 % vom Stueckpreis
@@ -3337,7 +3423,7 @@ func _aufsteller_frei(pid: String) -> bool:
 
 func _aufsteller_starten(pid: String) -> void:
 	_plan_oeffne("box_" + pid)
-	_show_toast("%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Zum Beenden links auf „Fertig“." % _aufsteller_name(pid))
+	_show_toast("%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Wenn du fertig bist, drück unten „Fertig“." % _aufsteller_name(pid))
 
 func _natur_co2() -> float:
 	var sum := 0.0
@@ -3352,7 +3438,7 @@ func _plan_oeffne(tid: String) -> void:
 	_set_plan_mode(true)
 	if _plan_buttons.has(tid):
 		(_plan_buttons[tid] as Button).button_pressed = true
-	_show_toast("Male oder setze es mit der Maus auf die Karte. Zum Beenden links auf „Fertig“ klicken.")
+	_show_toast("Male oder setze es mit der Maus auf die Karte. Wenn du fertig bist, drück unten „Fertig“.")
 
 func _plan_tile_at_mouse() -> Vector2i:
 	var mp: Vector2 = get_viewport().get_mouse_position()
@@ -3405,6 +3491,7 @@ func _plan_press(k: Vector2i) -> void:
 		elif _pay(_aufsteller_preis(bpid)):
 			_welt.land_neu(_plan_tool, k, 1)
 			_box_bau.append([bpid, 0.4])
+			_fertig_stelle.call_deferred()   # Zaehler im Fenster
 			var stand: String = "%s %d von %d: Aufbau läuft (4 Stunden)." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
 			if CONTAINER.has(bpid):
 				_show_toast("%s Spart %s t CO2 im Jahr." % [stand, str(CONTAINER[bpid][3]).replace(".", ",")])
@@ -3582,6 +3669,8 @@ func _input(event: InputEvent) -> void:
 			_layout()
 
 func _skip_year() -> void:
+	if _ended or not aicoins.zahle(aicoins.SPRUNG):
+		return
 	_next_year()
 
 func _show_toast(text: String) -> void:
@@ -4108,7 +4197,7 @@ func _update_tasks_panel() -> void:
 		box.add_child(l4)
 	_tasks_panel.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 34.0 + SKIP_H + 8.0)
+	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 34.0 + SKIP_H * 2.0 + 12.0)
 
 # sprung = die Verlaengerung endet mitten im Jahr. Geld gibt es jeden Monat (_monatsabrechnung), nicht hier.
 func _next_year(sprung: bool = false) -> void:
@@ -6248,10 +6337,10 @@ func _raum_angebote(id: String) -> Array:
 			"buy_cb": func(code): return handel.handeln("export", String(code))})
 	if id == "lagerhalle":
 		res.append({"label": "🔧 Filter bauen",
-			"intro": "Die Werkbank steht bereit, Chef. Welchen Filter bauen wir?",
+			"intro": "Die Werkbank steht bereit, Chef. Gleichzeitig schaffen wir %s, ins Lager passen %d Stück. Jede Ausbaustufe bringt mehr. Welchen Filter bauen wir?" % [prod.auftraege_text(prod.plaetze("lagerhalle")), prod.lager_platz()],
 			"list_cb": func(): return filt.bauen_liste(),
 			"buy_cb": func(fid): return filt.bauen(String(fid))})
-		res.append({"label": "📦 Was liegt im Lager?",
+		res.append({"label": prod.lager_kurz(),
 			"intro": "Belegt: %d von %d Plätzen. Jeden Monat verkauft sich ein Teil davon." % [prod.lager_summe(), prod.lager_platz()],
 			"list_cb": func():
 				var l: Array = []
@@ -6885,6 +6974,26 @@ func _umbau_start(art: String, cost: float) -> void:
 	_current["modern_ganz"] = tage
 	_refresh_all()
 	_show_popup("%s Das dauert %s. Das Gebäude läuft solange normal weiter." % ["Die Handwerker sind da und modernisieren." if art == "stufe" else "Der Umbau hat begonnen.", _tage_text(tage)])
+
+# Lagerhalle oder Montagewerk erweitern, direkt vom Gespraech in der Halle aus
+func halle_preis(t: String) -> float:
+	return _hauspreis(_owned_of_type(t)) * 0.3
+
+func halle_erweitern(t: String) -> String:
+	var o: Dictionary = _owned_of_type(t)
+	if o.is_empty() or _im_umbau(o) or int(o["level"]) >= MAX_LEVEL:
+		return "Gerade lässt sich nichts erweitern, Chef."
+	var preis: float = halle_preis(t)
+	if not _money_ok(preis):
+		return "Zum Erweitern fehlen dir noch %d Euro." % int(ceil(preis - dash.player_capital))
+	if not _pay(preis):
+		return "Dafür reicht das Geld nicht."
+	var tage: float = _umbau_tage(o, "stufe")
+	o["modern"] = "stufe"
+	o["modern_left"] = tage
+	o["modern_ganz"] = tage
+	_refresh_all()
+	return "Die Handwerker kommen. In %s schaffen wir einen Auftrag mehr gleichzeitig." % _tage_text(tage)
 
 func _do_extend() -> void:
 	_umbau_start("stufe", _hauspreis(_current) * 0.3)

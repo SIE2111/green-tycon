@@ -1,0 +1,138 @@
+extends RefCounted
+# AI-Coins: beschleunigen Bauarbeiten und ueberspringen ein Jahr.
+# Die Pakete sind in der Testphase gratis, es wird nirgends bezahlt.
+
+const START := 20                 # Startguthaben
+const SPRUNG := 10                # ein Jahr ueberspringen
+const TAGE_JE_COIN := 30.0        # "sofort fertig": 1 Coin je angefangene 30 Tage Restzeit
+const PAKETE := [20, 60, 150]
+
+var m                             # die Spielkarte (BuildingMap)
+var coins := START
+var knopf: Button = null
+var _fenster: Control = null
+
+func _init(karte) -> void:
+	m = karte
+
+func kosten(rest_tage: float) -> int:
+	return maxi(1, ceili(rest_tage / TAGE_JE_COIN))
+
+func zahle(n: int) -> bool:
+	if coins < n:
+		m._show_toast("Dir fehlen %d AI-Coins. Hol dir neue beim Knopf „AI-Coins“." % (n - coins))
+		return false
+	coins -= n
+	auffrischen()
+	return true
+
+func auffrischen() -> void:
+	if knopf != null:
+		knopf.text = "⚡ %d AI-Coins" % coins
+
+# Der Knopf unter "Naechstes Jahr"
+func baue_knopf(eltern: Control, groesse: Vector2) -> void:
+	knopf = Button.new()
+	knopf.tooltip_text = "Beschleunigen und AI-Coins holen"
+	knopf.focus_mode = Control.FOCUS_NONE
+	knopf.custom_minimum_size = groesse
+	knopf.size = groesse
+	knopf.z_index = 41
+	knopf.add_theme_font_size_override("font_size", 14)
+	var rand_f := Color(0.93, 0.87, 0.70)
+	knopf.add_theme_stylebox_override("normal", m._leisten_kasten(Color(0.55, 0.40, 0.05), rand_f, 2))
+	knopf.add_theme_stylebox_override("hover", m._leisten_kasten(Color(0.68, 0.50, 0.08), rand_f, 2))
+	knopf.add_theme_stylebox_override("pressed", m._leisten_kasten(Color(0.42, 0.30, 0.04), rand_f, 2))
+	knopf.pressed.connect(oeffne)
+	eltern.add_child(knopf)
+	auffrischen()
+
+# Alles, was man sofort fertig machen kann: [Name, Rest-Tage, Callable zum Fertigmachen]
+func _arbeiten() -> Array:
+	var l: Array = []
+	for o in m.objs:
+		var obj: Dictionary = o
+		if obj["type"] == "baustelle" and m.NEW_BUILDINGS.has(obj["bau_t"]):
+			l.append(["🚧 " + String(m.NEW_BUILDINGS[obj["bau_t"]][0]), float(obj["bau_left"]), func(): obj["bau_left"] = 0.0005])
+		elif obj["type"] == "abriss":
+			l.append(["🔨 Abriss " + String(obj["name"]), float(obj["bau_left"]), func(): obj["bau_left"] = 0.0005])
+		if m._im_umbau(obj):
+			l.append(["🔧 Umbau " + String(obj["name"]), float(obj["modern_left"]), func(): obj["modern_left"] = 0.0005])
+	if m._lab_left > 0.0:
+		l.append(["🔬 Labor-Ausbau", float(m._lab_left), func(): m._lab_left = 0.0005])
+	return l
+
+func _fertig(tu: Callable, preis: int) -> void:
+	if not zahle(preis):
+		return
+	tu.call()
+	m._baustellen_vor(0.001)
+	m._rebuild_hand(true)
+	oeffne()
+
+func schliesse() -> void:
+	if _fenster != null:
+		_fenster.queue_free()
+		_fenster = null
+
+func oeffne() -> void:
+	schliesse()
+	var vp: Vector2 = m.get_viewport().get_visible_rect().size
+	_fenster = Control.new()
+	_fenster.size = vp
+	_fenster.z_index = 100
+	_fenster.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dunkel := ColorRect.new()
+	dunkel.color = Color(0, 0, 0, 0.55)
+	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fenster.add_child(dunkel)
+	var mitte := CenterContainer.new()
+	mitte.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fenster.add_child(mitte)
+	var feld := PanelContainer.new()
+	feld.add_theme_stylebox_override("panel", m._leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 3))
+	mitte.add_child(feld)
+	var v := VBoxContainer.new()
+	v.custom_minimum_size = Vector2(460, 0)
+	v.add_theme_constant_override("separation", 8)
+	feld.add_child(v)
+	_text(v, "⚡ Du hast %d AI-Coins" % coins, 22)
+	_text(v, "Beim Bauen läuft die Zeit 4-mal langsamer. Mit AI-Coins wird sofort alles fertig.", 14)
+	var liste: Array = _arbeiten()
+	if liste.is_empty():
+		_text(v, "Gerade wird nichts gebaut.", 14)
+	for a in liste.slice(0, 5):
+		var preis: int = kosten(a[1])
+		var tu: Callable = a[2]
+		_knopf(v, "%s (noch %s) · sofort fertig: %d AI-Coins" % [a[0], m._tage_text(a[1]), preis], func(): _fertig(tu, preis))
+	_text(v, "Ein Jahr überspringen kostet %d AI-Coins." % SPRUNG, 14)
+	_text(v, "Neue AI-Coins (Testphase: gratis, es wird nichts bezahlt)", 16)
+	var reihe := HBoxContainer.new()
+	v.add_child(reihe)
+	for n in PAKETE:
+		var menge: int = n
+		var b: Button = _knopf(reihe, "+%d" % menge, func():
+			coins += menge
+			auffrischen()
+			oeffne())
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_knopf(v, "Schließen", schliesse)
+	m.add_child(_fenster)
+
+func _text(eltern: Control, t: String, groesse: int) -> void:
+	var l := Label.new()
+	l.text = t
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", groesse)
+	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
+	eltern.add_child(l)
+
+func _knopf(eltern: Control, t: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 40)
+	b.pressed.connect(cb)
+	eltern.add_child(b)
+	return b

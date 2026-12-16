@@ -340,10 +340,10 @@ func _fuellen() -> void:
 	sc.add_child(liste)
 	map.ziel.karte(liste)
 	_baustellen(liste)
+	_container(liste)   # gleich oben, damit man die Container sieht
 	_produkte(liste)
 	_verkauftes(liste)
 	_gebaeude(liste, daten)
-	_container(liste)
 	_erfindungen(liste, erf)
 	_einkaeufe(liste)
 	sc.set_deferred("scroll_vertical", weite)
