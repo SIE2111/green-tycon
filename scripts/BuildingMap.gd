@@ -1113,7 +1113,8 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["gras", "🌱 Wiese"],
+	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
+	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
 	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
@@ -3707,6 +3708,9 @@ func _plan_paint(k: Vector2i) -> void:
 	if _tile_belegt(k):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz.")
 		return
+	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
+		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
+		return
 	_welt.male(k, _plan_tool)
 
 func _plan_input(event: InputEvent) -> bool:
@@ -5405,7 +5409,7 @@ func _kauf_platzwahl() -> void:
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
-	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."]]:
+	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"]]

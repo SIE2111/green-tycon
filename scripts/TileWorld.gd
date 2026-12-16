@@ -83,6 +83,8 @@ const LANDSCHAFT := [
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
 var strassen: Dictionary = {}  # Vector2i -> true
+var schienen: Dictionary = {}  # Vector2i -> 1 (ohne Strom) oder 2 (mit Oberleitung), selbst verlegt
+var _schienen_bild: Node2D = null
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
 var haus_einzug: Dictionary = {}   # id -> Kacheln zwischen Grundstuecksrand und Haus
@@ -157,6 +159,9 @@ func _init() -> void:
 	_baum_mat.shader = bsh
 	_gleis = Node2D.new()   # hier kommt das Gleis hinein: unter allen Gebaeuden
 	add_child(_gleis)
+	_schienen_bild = load("res://scripts/Schienen.gd").new()
+	_schienen_bild.welt = self
+	_gleis.add_child(_schienen_bild)
 	_ebene = Node2D.new()
 	_ebene.y_sort_enabled = true
 	add_child(_ebene)
@@ -239,6 +244,13 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 		return false
 	var geaendert := false
 	match werkzeug:
+		"gleis", "gleis_strom":
+			var art: int = 2 if werkzeug == "gleis_strom" else 1
+			if boden.get(k, "gras") != "wasser" and schienen.get(k, 0) != art:
+				schienen[k] = art
+				geaendert = true
+		"gleis_weg":
+			geaendert = schienen.erase(k)
 		"strasse":
 			if not strassen.has(k):
 				strassen[k] = true
@@ -259,9 +271,11 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 	if geaendert:
 		queue_redraw()
+		if _schienen_bild != null:
+			_schienen_bild.queue_redraw()
 		if werkzeug.begins_with("pfad"):
 			baue_landschaft()   # Zugaenge zu den Haeusern neu zeichnen
-		if werkzeug == "strasse" or werkzeug == "wasser":
+		if werkzeug in ["strasse", "wasser", "gleis", "gleis_strom"]:
 			var i := land_index_bei(k)
 			if i >= 0 and not land_fest(i):
 				land.remove_at(i)
@@ -271,7 +285,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 func speichern() -> void:
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots})
 		f.close()
 
 func laden() -> void:
@@ -295,6 +309,9 @@ func laden() -> void:
 				if k.x >= 24 or k.y >= 24:
 					strassen[k] = true
 		wege = d.get("wege", {})
+		schienen = d.get("schienen", {})
+		if _schienen_bild != null:
+			_schienen_bild.queue_redraw()
 		haus_bloecke_fertig = bool(d.get("haus_bloecke", false))
 		if d.get("land") is Array:
 			land = d["land"]
@@ -349,6 +366,7 @@ func zuruecksetzen() -> void:
 	boden.clear()
 	strassen.clear()
 	wege.clear()
+	schienen.clear()
 	haus_bloecke_fertig = false
 	land.clear()
 	objekt_pos.clear()
@@ -1310,6 +1328,7 @@ func lege_bahn(k: Vector2i) -> void:
 	_gleis.add_child(b)
 	b.starte(self, k)
 	bahn = b
+	_schienen_bild.queue_redraw()
 	var strecke := Rect2i(b.spalte, -RAND, 1, N + 2 * RAND)
 	for i in range(land.size() - 1, -1, -1):
 		var f := Rect2i(land[i][1], Vector2i.ONE * int(land[i][2]))
@@ -1503,7 +1522,7 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)
-			if strassen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+			if strassen.has(t) or schienen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 
