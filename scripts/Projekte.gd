@@ -236,7 +236,9 @@ func aufgestellt() -> Array:
 	var l: Array = []
 	for pid in map.CONTAINER.keys() + map.WERKSTATT_OK:
 		var n: int = map._aufsteller_anzahl(pid)
-		if n == 0:
+		if n == 0:   # was er aufstellen darf, steht auch hier, mit Knopf
+			if map.CONTAINER.has(pid) or map._aufsteller_frei(pid):
+				l.append({"emoji": map.CONTAINER[pid][1] if map.CONTAINER.has(pid) else map.AUFSTELLER_EMOJI.get(pid, "📦"), "name": map._aufsteller_name(pid), "stueck": 0, "wert": -1.0, "anteil": -1.0, "co2": 0.0, "geld": 0.0, "text": "", "aufstellen": pid})
 			continue
 		var fertig: int = map._aufsteller_fertig(pid)
 		var t: Array = []
@@ -452,7 +454,19 @@ func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 		r.add_child(b)
 	else:
 		_geld_spalten(r, punkte(z["wert"]) + " €" if z["wert"] >= 0.0 else "", float(z.get("geld", 0.0)))
-	r.add_child(_links(z["text"], REST, GELB if String(z["text"]).begins_with("⚠️") else leise))
+	if not z.has("aufstellen"):
+		r.add_child(_links(z["text"], REST, GELB if String(z["text"]).begins_with("⚠️") else leise))
+	else:   # noch keine aufgestellt: Knopf an der Stelle des Textes
+		var k := Button.new()
+		k.text = "➕ Aufstellen (%s € je Stück%s)" % [punkte(map._aufsteller_preis(z["aufstellen"])), ", keine Miete mehr" if map.WERKSTATT_OK.has(z["aufstellen"]) and not map._aktiv(z["aufstellen"]) else ""]
+		k.custom_minimum_size.x = REST
+		k.focus_mode = Control.FOCUS_NONE
+		var pid: String = z["aufstellen"]
+		k.pressed.connect(func():
+			map._close_sel()
+			zu()
+			map._aufsteller_starten(pid))
+		r.add_child(k)
 
 # Was Max verkauft hat: Stueck, Einnahmen, Gewinn und was es der Umwelt bringt
 func _verkauftes(liste: VBoxContainer) -> void:
