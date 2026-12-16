@@ -1,15 +1,39 @@
 """Schneidet das Laufbild (4x Max nebeneinander auf Weiss) in assets/max_lauf_1..4.png.
 
-Aufruf: python tools/laufbild_teilen.py
+Aufruf: python tools/laufbild_teilen.py [Bild] [Name]
+Ohne Angaben: der Student. Unternehmer: assets/bogen_roh/max_unternehmer_lauf.jpeg max_unternehmer_lauf
+Duenne Bodenlinien werden entfernt.
 Alle vier Bilder bekommen die gleiche Groesse, Fuesse unten, Kopf in der Mitte.
 """
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-bild = np.array(Image.open(ROOT / "assets/max_lauf_roh/lauf.jpeg").convert("RGB"))
+QUELLE = sys.argv[1] if len(sys.argv) > 1 else "assets/max_lauf_roh/lauf.jpeg"
+NAME = sys.argv[2] if len(sys.argv) > 2 else "max_lauf"
+bild = np.array(Image.open(ROOT / QUELLE).convert("RGB"))
+
+
+def ohne_bodenlinie(b, dicke=9):
+    """Macht duenne waagrechte Linien im unteren Teil weiss (Schuhe sind dicker)."""
+    dunkel = b.min(axis=2) <= 236
+    zeilen = np.flatnonzero(dunkel.mean(axis=1) > 0.35)
+    for y in zeilen[zeilen > b.shape[0] // 2]:
+        for x in np.flatnonzero(dunkel[y]):
+            oben, unten = y, y
+            while oben > 0 and dunkel[oben - 1, x] and y - oben <= dicke:
+                oben -= 1
+            while unten < b.shape[0] - 1 and dunkel[unten + 1, x] and unten - y <= dicke:
+                unten += 1
+            if unten - oben < dicke:
+                b[oben:unten + 1, x] = 255
+                dunkel[oben:unten + 1, x] = False
+
+
+ohne_bodenlinie(bild)
 
 
 
@@ -52,7 +76,7 @@ marken = inseln(bild.min(axis=2) > 236)
 rand = np.unique(np.concatenate([marken[0], marken[-1], marken[:, 0], marken[:, -1]]))
 hg = np.isin(marken, rand[rand > 0])
 for i, groesse in zip(*np.unique(marken[(marken > 0) & ~hg], return_counts=True)):
-    if groesse > 600 and bild[marken == i].mean() > 250:
+    if groesse > 150 and bild[marken == i].mean() > 251:
         hg |= marken == i
 
 teile = inseln(~hg)
@@ -77,5 +101,5 @@ for nr, (figur, mitte) in enumerate(ausschnitte, 1):
     flaeche = Image.new("RGBA", (breite, hoehe), (0, 0, 0, 0))
     flaeche.paste(figur, (int(breite / 2 - mitte), hoehe - figur.height))
     klein = flaeche.resize((round(breite * 700 / hoehe), 700), Image.LANCZOS)
-    klein.save(ROOT / f"assets/max_lauf_{nr}.png")
+    klein.save(ROOT / f"assets/{NAME}_{nr}.png")
     print(nr, klein.size)
