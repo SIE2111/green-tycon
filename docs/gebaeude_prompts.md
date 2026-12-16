@@ -564,3 +564,17 @@ TOP LEFT (about 60 percent of the width, upper 40 percent of the image): a small
 TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the company, around 40, short dark curly hair, friendly moustache, light blue shirt with rolled-up sleeves, brown waistcoat, colourful tie, a notebook and pen in one hand, one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
 BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
 ```
+
+## Max' eigenes Labor (assets/gebaeude/maxlabor_1.png)
+
+Bis das Bild da ist, zeigt das Spiel die Forschungshalle. Rohbild nach `assets/gebaeude_roh/maxlabor_1.png`, dann `python tools/gebaeude_freistellen.py`.
+
+```
+Isometric cartoon game building (2:1 isometric view), a small private inventor's laboratory, one and a half storeys, brick walls with a big workshop window showing a workbench and glass flasks, a slanted roof with one solar panel and a small chimney-like fume extractor, a bicycle leaning at the door, a few potted plants, soft hand-painted style with thin outlines, on a square paved plot, centered, plain pure white background, no text, no people.
+```
+
+## Frau Huber, Zimmerbild (assets/zimmer_altstadt_r.png, freiwillig)
+
+```
+Cozy old apartment back room used as a small hobby laboratory, workbench with soldering iron, flasks and measuring devices, lace curtains, an old tiled stove, a shelf with preserving jars, a kind grey-haired landlady with round glasses, floral apron and grey cardigan standing on the right holding a wooden spoon, soft hand-painted cartoon style, lower third kept calm for text, 1600x900, no text.
+```

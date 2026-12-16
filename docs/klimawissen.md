@@ -52,3 +52,6 @@ Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleic
 | Kohlehalden im Freien: das abfließende Regenwasser kann stark sauer sein und viel Eisen und andere Metalle enthalten (Kraftwerke in Ostkanada, je nach Kohlesorte und Wetter). Die Wasser-Prozente im Spiel sind Spielwerte. | https://publications.gc.ca/collections/collection_2024/eccc/en42/En42-1-82-4-eng.pdf |
 
 | Elektrische Bahn: kein Auspuff; wie viel CO2 sie spart, hängt vom Strommix ab. Regionalzüge mit Dieselanteil stoßen je Person mehr aus als der Fernverkehr (58 g gegen 32 g je km, 2018), ein Auto 147 g. Die t CO2 und Euro im Spiel sind Spielwerte. | https://www.duh.de/fileadmin/user_upload/download/Projektinformation/Verkehr/Elektromobilitaet/HG_Papier_Lueckenschluss_Stand_19022020_final.pdf |
+
+- Aktivkohle hält Gase an ihrer großen inneren Oberfläche fest (Quizfrage 1994): https://www.haustechnikdialog.de/SHKwissen/1538/Aktivkohlefilter
+- Stoßlüften spart gegenüber gekipptem Fenster Heizwärme (Frau Huber): https://www.umweltbundesamt.de/tipp/richtig-lueften

@@ -99,6 +99,17 @@ const ROOMS := {
 			{"label": "Lohnt sich das Geld?", "reply": "Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro."},
 		],
 	},
+	"altstadt_r": {
+		"title": "Altstadt Ost – Max' Labor zur Untermiete",
+		"wall": Color(0.55, 0.42, 0.35), "floor": Color(0.3, 0.22, 0.16),
+		"props": "🗝️  🧶  🔬  🌱",
+		"npc": "Frau Huber", "icon": "👵", "color": Color(1.0, 0.85, 0.75),
+		"greeting": "Komm rein, Max! Das hintere Zimmer ist deins. Aber lüfte ordentlich, wenn du tüftelst.",
+		"options": [
+			{"label": "Warum richtig lüften?", "reply": "Kurz alle Fenster ganz auf, das spart Heizwärme. Ein gekipptes Fenster kühlt stundenlang die Wand aus."},
+			{"label": "Darf ich hier alles bauen?", "reply": "Solange nichts raucht und stinkt. Für die ganz großen Sachen brauchst du einmal ein eigenes Haus, Bub."},
+		],
+	},
 	"altglas": {
 		"title": "Altglas-Sammelstelle", "im_bild": true,
 		"wall": Color(0.30, 0.50, 0.40), "floor": Color(0.25, 0.2, 0.16),
@@ -661,8 +672,8 @@ func _set_options(entries: Array) -> void:
 const LAB_TALK := {
 	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir tüfteln.",
 	2: "Stufe 2, das Werkstatt-Labor! Mehr Platz, mehr Strom und ein stabiler Arbeitstisch. Damit sind Erfindungen aus den Neunzigern möglich. Aber Werkzeug und Wissen brauchen wir trotzdem.",
-	3: "Ein echtes Forschungslabor! Messtechnik, Abzug, ein eigener Starkstromanschluss. Frau Huber wundert sich schon über den Lärm. Jetzt rücken die Erfindungen der 2000er in Reichweite.",
-	4: "Das Hightech-Labor! Reinluft, Spezialmessgeräte, Datenleitungen. Wer hätte gedacht, dass das mal in einer Dachwohnung stehen würde.",
+	3: "Ein echtes Forschungslabor! Messtechnik, Abzug, ein eigener Starkstromanschluss und endlich ein eigenes Haus. Jetzt rücken die Erfindungen der 2000er in Reichweite.",
+	4: "Das Hightech-Labor! Reinluft, Spezialmessgeräte, Datenleitungen. Wer hätte gedacht, dass alles mal auf einem Klapptisch angefangen hat.",
 	5: "Das Spitzenlabor, besser geht es nicht. Jetzt hängt alles nur noch von unseren Ideen ab und davon, wie viele Stunden der Tag hat.",
 }
 

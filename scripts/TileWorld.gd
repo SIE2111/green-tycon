@@ -18,6 +18,7 @@ const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
 const RING_BIS := N + 7   # Ringstrasse im Umland (Osten/Sueden)
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
+const BILD_ERSATZ := {"maxlabor": "forschungshalle"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
@@ -870,6 +871,8 @@ func _zeichne_bruecken(liste: Array) -> void:
 		_stapel_zeichnen()
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
+	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):
+		id = BILD_ERSATZ[id]
 	# Fehlt das Bild dieser Stufe, nimm die naechstniedrigere
 	for s in range(stufe, 0, -1):
 		var pfad := GEBAEUDE_PFAD % [id, s]
