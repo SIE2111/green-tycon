@@ -6376,6 +6376,11 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		l.append(_katalog_kopf.bind(liste, 6, "🎯 Das hilft bei: %s" % ziel.name_von(hilfe)))
 		if hilfe == "co2":
 			l.append(_katalog_gruppe.bind(liste, 4, "Alte Werke kaufen und sauber umbauen: Das spart am meisten", [_werke_karten]))
+		if hilfe == "co2" or hilfe == "staub":
+			var titel_f: String = "Oder Filter verkaufen und einbauen: hilft gegen Rauch (Feinstaub)"
+			if hilfe == "co2":   # ehrlich bleiben: normale Filter halten kein CO2 zurueck
+				titel_f = "Oder Filter verkaufen: gut gegen Rauch. Gegen CO2 hilft nur der CO2-Wäscher" + ("" if _year() >= 2014 else " (ab 2014)")
+			l.append(_katalog_gruppe.bind(liste, 8, titel_f, [_filter_karten]))
 		var helfer: Array = ziel.erfindungen(hilfe)
 		if not helfer.is_empty():
 			l.append(_katalog_kopf.bind(liste, 7, "💡 Erfindungen"))
@@ -6419,6 +6424,34 @@ func _werke_karten() -> void:
 	for o in l.slice(0, 4):
 		var mein: bool = o["owner"] == "player"
 		_hand_cards.add_child(_card("🏭", String(o["name"]), "👁 Ansehen", "CO2 %d t. %s" % [int(o["emission"]), "Gehört dir, du kannst es umbauen." if mein else "Kaufen: %s €, danach umbauen." % projekte.punkte(float(o["price"]))], true, _ansehen.bind(String(o["id"]))))
+
+# Werke, die einen Filter nehmen: ein Klick fuehrt zum naechsten Schritt (erfinden, bauen, anbieten)
+func _filter_karten() -> void:
+	for id in filt.WERKE:
+		var o: Dictionary = _find(id)
+		if o.is_empty() or float(o.get("emission", 0.0)) <= 0.0:
+			continue
+		var passt: Array = filt.FILTER.keys().filter(func(f): return filt.platz(id, f) > 0)
+		var text: String = "Eingebaut: %d von %d Filtern." % [filt._rauchfilter(id).size(), int(filt.WERKE[id]["plaetze"])]
+		var knopf := "👁 Ansehen"
+		var cb: Callable = _ansehen.bind(String(id))
+		if passt.is_empty():
+			text += " Hier ist schon alles Passende drin."
+		elif passt.any(func(f): return int(prod.lager.get(f, 0)) > 0):
+			text += " Du hast einen passenden Filter: geh hinein und biete ihn an."
+			knopf = "🧯 Filter anbieten"
+		elif passt.any(func(f): return f in researched):
+			text += " Bau zuerst einen Filter, zum Beispiel in der Gewerbehalle."
+			knopf = "🔧 Filter bauen lassen"
+			cb = _ansehen.bind("gewerbe")
+		else:
+			text += " Erfinde zuerst einen Filter."
+			knopf = "💡 Filter erfinden"
+			cb = func():
+				_bau_filter = "alle"
+				_cat = "erfinden"
+				_katalog_auf("erfinden")
+		_hand_cards.add_child(_card("🧯", String(o["name"]), knopf, text, true, cb))
 
 # Klick auf einen Balken in der Uebersicht: alles, was bei diesem Wert hilft
 func _ziel_hilfe(k: String) -> void:
