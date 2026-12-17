@@ -54,7 +54,6 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Reicht das Geld nicht: Betrag rot (nicht blinken), Klick sagt, wie viel fehlt.
 - Ist ein Gebäude fertig: hinschwenken und kurz grün umranden.
 - Alles, was zu einem Grenzwert beiträgt (gebaut, erfunden, umgebaut, gekauft, auch noch im Bau), steht in der Übersicht unter „Was hilft beim Ziel?“ (Projekte.beitraege). Neue Wirkungen dort immer mit eintragen.
-- Ohne Auftrag wird nichts gebaut: Erfindungen bestellt man in einem Werk (_selbst: nur was kein Werk kann, z. B. eine App). Meldungen nennen immer das Werk.
 - Nicht zu viel Text: nur was Max jetzt braucht. Keine Gesamtzahlen wie „noch 20 Ideen“, keine allgemeinen Erklärzeilen.
 - Nichts doppelt: je Zweck ein Gebäude (Max' Labor ist nur die Forschungshalle).
 - Jede Fabrik und jedes Werk zeigt, was es herstellt. Wohnungen und Arbeit müssen zusammenpassen, K.I. meldet, was fehlt.

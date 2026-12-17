@@ -145,13 +145,7 @@ func werk_ziel(werk: String) -> String:
 	var o: Dictionary = map._owned_of_type(werk)
 	return "" if o.is_empty() else String(o["id"])
 
-# Muss die Erfindung in einem Werk in Auftrag gegeben werden?
-func braucht_werk(pid: String) -> bool:
-	return pid != "stahl" and not map.filt.FILTER.has(pid) and WERKE.keys().any(func(w): return kann(w, pid))
-
 func werk_text(pid: String) -> String:
-	if werke_fuer(pid).is_empty():
-		return "Max' Montagewerk (erst bauen)" if braucht_werk(pid) else ""
 	return " oder ".join(werke_fuer(pid).map(func(w):
 		var o: Dictionary = map._find(werk_ziel(w))
 		return String(o.get("name", werk_name(w))) if w != "montagewerk" else "dein Montagewerk"))

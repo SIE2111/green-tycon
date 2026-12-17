@@ -192,7 +192,7 @@ func erfindungen() -> Array:
 				t = "Werkstatt-Vertrag"
 			elif map.filt.FILTER.has(pid):
 				t = "Filter: %d-mal eingebaut" % map.filt.anzahl(pid) if map.filt.anzahl(pid) > 0 else "Filter: bauen und verkaufen"
-			if map._selbst(pid):
+			if pid in map.SMALL_ORDER:
 				g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
 				t = (t + " + " if t != "" else "") + "Eigenbau"
 		l.append([map.PRODUCTS[pid][0], g, t])
@@ -541,7 +541,7 @@ func _laufend(pid: String) -> float:
 		g += map._lic_einnahme(pid) / 12.0
 	if map.werkstatt.has(pid):
 		g += map._wk_einnahme(pid) / 12.0
-	if map._selbst(pid) and pid in map.researched:
+	if pid in map.SMALL_ORDER and pid in map.researched:
 		g += map._eigenbau(pid) * float(map.PRODUCTS[pid][1]) / 12.0
 	for o in map.objs:
 		if o["owner"] == "player" and map._ware(o).has(pid):
