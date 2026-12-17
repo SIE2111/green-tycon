@@ -2780,7 +2780,7 @@ func _ki_kontext() -> Dictionary:
 	var c: Dictionary = {
 		"year": _year(), "era": TimelineManager.current_era_name,
 		"co2": int(dash.current_co2) if dash != null else 0, "co2_ziel": int(_plan_target()) if dash != null else 0,
-		"kapital": int(dash.player_capital) if dash != null else 0, "einwohner": int(population),
+		"kapital": int(dash.player_capital) if dash != null else 0, "einwohner": int(population), "zuzug": _zuzug_erklaerung(),
 		"labor_stufe": lab_level, "werkzeug": tools, "skills": skills, "erfindungen_fertig": researched,
 		"freie_stunden": int(_free_hours()),
 		"umweltziel": ziel.ki_antwort(), "feinstaub": klima.menge_text("staub"), "restmuell_je_einwohner": klima.menge_text("muell"), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
@@ -4388,6 +4388,26 @@ func _zuzug_rechnung() -> Array:
 	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
 	weg += minf(maxf(0.0, population - weg - WEGZUG_BODEN), population * _luft_not() * STAUB_WEGZUG)
 	return [zu, weg]
+
+# Warum kommen (nicht mehr) Leute? Fuer die K.I.: Stand in Zahlen und was gerade bremst
+func _zuzug_erklaerung() -> String:
+	var r: Array = _zuzug_rechnung()
+	var frei: int = int(maxf(0.0, _wohnraum() - population))
+	var t := "%s Einwohner, Platz für %s: %s Plätze sind frei. Jeden Monat ziehen etwa %d zu und %d weg." % [projekte.punkte(population), projekte.punkte(_wohnraum()), projekte.punkte(frei), int(round(r[0] / 12.0)), int(round(r[1] / 12.0))]
+	var bremsen: Array = []
+	if frei < 1:
+		bremsen.append("Es ist keine Wohnung frei. Bau Wohnhäuser.")
+	if _stellen_frei() <= 100.0:
+		bremsen.append("Es fehlt Arbeit. Neue Firmen und Fabriken bringen Leute.")
+	if _luft_not() > 0.05:
+		bremsen.append("Die Luft ist schmutzig: %s Feinstaub. Ab %d µg stört er nicht mehr." % [klima.menge_text("staub"), int(STAUB_GUT)])
+	if _zufrieden() < 75.0:
+		bremsen.append("Die Leute sind zu %d %% zufrieden. Ab 75 %% kommen am meisten." % int(_zufrieden()))
+	if bremsen.is_empty():
+		t += "\nAlles passt. Die Leute kommen nach und nach."
+	else:
+		t += "\nDas bremst: " + " ".join(bremsen)
+	return t + "\nTipp: Die Zeit läuft schneller, wenn du etwas baust oder produzierst."
 
 # Jeden Monat ein Zwoelftel, damit man die Einwohnerzahl wachsen sieht
 var _zu_summe := 0.0    # seit dem letzten Jahreswechsel

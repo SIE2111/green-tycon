@@ -22,7 +22,7 @@ const THEMEN := {
 	"werte": ["werte", "sauberes wasser", "sauberer strom", "sauberen strom"],
 	"smog": ["smog", "luft", "dreck", "rauch", "grau", "schmutz", "verschmutz"],
 	"zufrieden": ["zufrieden", "gluecklich", "unzufrieden", "freizeit", "spass", "stimmung"],
-	"einwohner": ["einwohner", "leute", "bewohner", "menschen", "zuzug", "wegzug", "ziehen weg", "bevoelkerung"],
+	"einwohner": ["einwohner", "leute", "bewohner", "menschen", "zuzug", "wegzug", "ziehen weg", "bevoelkerung", "zuzieh", "zieht niemand", "ziehen keine", "kommt niemand", "kommen keine", "zieht keiner"],
 	"arbeit": ["arbeitslos", "ohne arbeit", "arbeitsplaetze", "jobs", "nebenjob", "job", "arbeiten gehen", "fabrikarbeit", "in der fabrik arbeiten"],
 	"grund": ["grundstueck", "bauplatz", "land kaufen", "platz", "flaeche", "kaufen"],
 	"bauen": ["bauen", "gebaeude gibt", "bau ", "baue"],
@@ -382,7 +382,7 @@ func _thema_text(t: String) -> String:
 		"zufrieden":
 			return "Die Leute sind zu %d %% zufrieden. Sie wollen saubere Luft, sauberes Wasser, Arbeit und Freizeit. Bau zum Beispiel: %s." % [int(map._zufrieden()), _namen(_moeglich(Bau.FREUDE.keys(), map.BUILD_YEAR, []))]
 		"einwohner":
-			return "In Smogville wohnen %s Leute. Sind sie zufrieden, ziehen neue zu, sonst ziehen sie weg. Neue Wohnhäuser schaffen Platz und bringen Miete." % map.projekte.punkte(map.population)
+			return map._zuzug_erklaerung()
 		"arbeit":
 			return "Max kann in einer Fabrik arbeiten: 1 Woche für 200 €, 1 Monat für 1.000 € oder 3 Monate für 3.300 €. Geh dazu in die Alte Fabrik, die Gießerei, das Zementwerk, die Glashütte oder das Kraftwerk.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
 		"grund":
