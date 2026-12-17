@@ -4199,9 +4199,9 @@ func _produce() -> void:
 		var w: Array = _ware(o)
 		if not w.is_empty():
 			stock[w[0]] = minf(MAX_STOCK, float(stock.get(w[0], 0.0)) + w[1] / 12.0)
-	# Max baut seine Kleinerfindungen abends in der Werkstatt
+	# Was kein Werk bauen kann, macht Max selbst
 	for sp in SMALL_ORDER:
-		if sp in researched and not sold.has(sp) and _aktiv(sp):
+		if sp in researched and _selbst(sp) and not sold.has(sp) and _aktiv(sp):
 			stock[sp] = minf(MAX_STOCK, float(stock.get(sp, 0.0)) + _eigenbau(sp) / 12.0)
 
 # Ein Monat Verkauf: Nachfrage waechst mit der Einwohnerzahl. Gibt den Erloes zurueck.
@@ -4638,8 +4638,8 @@ func _advance_days(days: float) -> String:
 				researched.append(pid)
 				res_year[pid] = _year()
 				msg += "Erfindung fertig: %s! Sie verkauft sich etwa %d Jahre. " % [PRODUCTS[pid][0], _life(pid)]
-				if not prod.werke_fuer(pid).is_empty():
-					msg += "Zum Verkaufen lass sie herstellen: %s. " % prod.werk_text(pid)
+				if prod.braucht_werk(pid):
+					msg += "Gib jetzt den Bau in Auftrag: %s. " % prod.werk_text(pid)
 				if _ki != null:
 					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
 					if _ki.wissen != null:
@@ -5295,12 +5295,14 @@ func _inv_status(pid: String) -> Array:
 	if licenses.has(pid):
 		var rate: float = float(licenses[pid])
 		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate / 12.0), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
-	if FABRIK_NO.has(pid):
+	if FABRIK_NO.has(pid) and _selbst(pid):
 		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) * gewinn_faktor() / 12.0)]]
 	if filt.FILTER.has(pid):
 		return ["erfunden", "Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an eine Fabrik verkaufen."]
-	if pid in SMALL_ORDER:
-		return ["Eigenbau", "Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat.\nTipp: Der Fabrik-Chef zahlt mehr: jeden Monat eine Provision oder einmalig den Kaufpreis." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) * gewinn_faktor() / 12.0)]]
+	if _selbst(pid):
+		return ["Eigenbau", "Dafür braucht es kein Werk: %d Stück im Jahr, etwa %d € im Monat." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) * gewinn_faktor() / 12.0)]]
+	if prod.braucht_werk(pid):
+		return ["erfunden", "Gib den Bau in Auftrag: %s." % prod.werk_text(pid)]
 	return ["erfunden", "Im Spiel freigeschaltet."]
 
 func _site_count() -> int:
@@ -5310,10 +5312,14 @@ func _site_count() -> int:
 			n += 1
 	return n
 
+# Nur was kein Werk bauen kann (z. B. eine App), macht Max selbst. Alles andere braucht einen Auftrag.
+func _selbst(pid: String) -> bool:
+	return pid in SMALL_ORDER and not prod.braucht_werk(pid)
+
 func _own_sales() -> float:
 	var own: float = 0.0
 	for sp in SMALL_ORDER:
-		if sp in researched and not sold.has(sp) and _aktiv(sp):
+		if sp in researched and _selbst(sp) and not sold.has(sp) and _aktiv(sp):
 			own += _eigenbau(sp) * float(PRODUCTS[sp][1]) * gewinn_faktor()
 	return own
 
@@ -6974,7 +6980,7 @@ func _card_invent(pid: String) -> void:
 		return
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
-	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(_eigenbau(pid))]
+	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage.%s" % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), " Zum Verkaufen gibst du danach den Bau in Auftrag: %s." % prod.werk_text(pid) if prod.braucht_werk(pid) else ""]
 	var qm2: String = _check_quests()
 	if qm2 != "":
 		tmsg += "\n" + qm2
