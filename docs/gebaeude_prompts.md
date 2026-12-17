@@ -697,15 +697,12 @@ Isometrische Ansicht, gleicher Zeichenstil, Blickwinkel und helle Farben wie die
 Nahtlos kachelbare Textur von oben, gezeichneter Cartoon-Stil: glatter dunkelgrauer Asphalt mit feiner Körnung, ohne Markierungen, ohne Schatten, quadratisch 1024x1024.
 ```
 
-## Max' Verkaufsladen (verkaufsladen), 3x3, ab 1990
+## Max' Verkaufsladen: Gebäude, Verkäufer und Raum auf einem Bild
+Speichern als `assets/dreier_roh/verkaufsladen.png` (oder .jpeg), dann `python tools/dreierbild_teilen.py verkaufsladen` und `python tools/vorschau_bilder.py`.
 
-Bis die Bilder da sind, zeigt das Spiel das Naturkaufhaus und den Raum der Import-Export-Firma.
-
-**Gebäude** (assets/gebaeude_roh/verkaufsladen_1.png):
-> Isometrische, gezeichnete Spielgrafik im Cartoon-Stil, wie die anderen Gebäude: ein kleiner heller Verkaufsladen der 1990er Jahre mit großem Schaufenster, gestreifter Markise in Grün und Weiß, Kisten und Fahrradständer davor. Keine Schrift, weißer Hintergrund, ganzes Gebäude sichtbar.
-
-**Raum** (assets/zimmer_verkaufsladen.png):
-> Gezeichneter Cartoon-Innenraum eines kleinen Ladens der 1990er Jahre: Holzregale mit Kartons und technischen Geräten, eine Verkaufstheke mit Kasse, großes Fenster zur Straße. Keine Personen, keine Schrift, Querformat 16:9.
-
-**Verkäufer Toni** (assets/npc_verkaufsladen.png):
-> Freundlicher Verkäufer, etwa 40, mit Schürze in Grün, Ganzkörper von Kopf bis Fuß, gezeichnet im Cartoon-Stil wie die anderen Figuren, reinweißer Hintergrund, kein Schatten.
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1990s. Use the uploaded picture only as a reference for the drawing style.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): a small bright shop of the 1990s: one storey with a large shop window showing electronic devices and boxes, a green and white striped awning, a flat green roof with a few solar panels, wooden crates at the entrance, a bicycle stand with bicycles and a young tree, all standing on ONE shared diamond-shaped plot of 3 by 3 tiles with paving, a little grass and a low fence around the whole plot, isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, no people.
+TOP RIGHT (the other 40 percent, upper 40 percent): Toni, a friendly shop keeper around 40, short blond hair, clean-shaven with no moustache, no glasses, orange shirt with rolled-up sleeves, green apron, jeans, holding a cardboard box with a small electronic device, one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the inside of the shop, a wide 16:9 room seen from the front like a stage with back wall and floor: wooden shelves with boxes and small electric devices, a sales counter with an old cash register, a large shop window to a town street with trees, a few potted plants, no people in the room, the lower part of the room is calm floor.
+```
