@@ -170,7 +170,7 @@ func punkte_von(o: Dictionary, k: String) -> float:
 
 # Was ein Gebaeude ueber Luft, Wasser und Recycling zur Zufriedenheit beitraegt (Gewichte wie in BuildingMap._zufrieden)
 func freude(o: Dictionary) -> float:
-	return 0.4 * punkte_von(o, "luft") + 0.1 * punkte_von(o, "wasser") + 0.05 * punkte_von(o, "recycling")
+	return 0.25 * punkte_von(o, "luft") + 0.1 * punkte_von(o, "wasser") + 0.1 * punkte_von(o, "recycling") + 0.05 * punkte_von(o, "strom")
 
 func _luft_roh() -> float:
 	return 100.0 - SMOG * _schmutz() + _punkte("luft")

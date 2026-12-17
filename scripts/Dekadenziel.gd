@@ -33,15 +33,15 @@ var jahre := 0                 # so viele Jahre Verlaengerung in diesem Jahrzehn
 var sterne: Dictionary = {}    # "1980" -> 1 bis 3
 var anfang: Dictionary = {}    # Werte zu Beginn des Jahrzehnts, fuer das Zeugnis
 var verlauf: Dictionary = {}   # "1990" -> alle Werte zu Beginn, fuer die Uebersicht
-var alte: Array = []           # Gebaeude ("id|typ"), die vor diesem Jahrzehnt schon da waren
-var alte_dek := 0
+var gebaut: Dictionary = {}    # "id|typ" -> Jahrzehnt, in dem es dazukam (nur abgeschlossene)
+var gebaut_da := false
 var offen: Dictionary = {}     # welche Gruppen in der Uebersicht aufgeklappt sind
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang, "verlauf": verlauf, "alte": alte, "alte_dek": alte_dek}
+	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang, "verlauf": verlauf, "gebaut": gebaut, "gebaut_da": gebaut_da, "zskala": 2}
 
 func laden(d: Dictionary) -> void:
 	aktiv = bool(d.get("aktiv", false))
@@ -49,8 +49,10 @@ func laden(d: Dictionary) -> void:
 	sterne = d.get("sterne", {})
 	anfang = d.get("anfang", {})
 	verlauf = d.get("verlauf", {})
-	alte = d.get("alte", [])
-	alte_dek = int(d.get("alte_dek", 0))
+	gebaut = d.get("gebaut", {})
+	gebaut_da = bool(d.get("gebaut_da", false))
+	if int(d.get("zskala", 1)) < 2:   # Zufriedenheit wird seit 17.12.2026 strenger gerechnet
+		anfang.erase("zufrieden")
 
 func dek() -> int:
 	return clampi(int(map._year()) / 10 * 10, 1980, 2030)
@@ -68,7 +70,7 @@ func umweltziele() -> Array:
 
 # Wie bei den Umweltzielen: Ab den 1990ern zaehlt, was seit Beginn des Jahrzehnts dazukommt.
 # Wer schon weiter ist als das feste Ziel, muss noch ein Stueck zulegen (STADT_SCHRITT).
-const STADT_SCHRITT := {"einwohner": 600.0, "zufrieden": 3.0, "bauwerke": 10.0, "ideen": 10.0}
+const STADT_SCHRITT := {"einwohner": 600.0, "zufrieden": 8.0, "bauwerke": 10.0, "ideen": 10.0}
 
 func stadtziele() -> Array:
 	_merke_stadt()
@@ -187,14 +189,14 @@ func quiz_voll(d: int) -> bool:
 func _gebaeude_schluessel() -> Array:
 	return map.objs.filter(func(o): return o["owner"] == "player" and not (o["type"] in ["leer", "baustelle", "abriss"])).map(func(o): return "%s|%s" % [o["id"], o["type"]])
 
-# Stand das Gebaeude schon vor diesem Jahrzehnt?
-func ist_alt(o: Dictionary) -> bool:
-	if dek() == 1980:
-		return false
-	if alte_dek != dek():   # aelterer Spielstand: nach dem Jahrzehnt der Bauart schaetzen
-		alte = map.objs.filter(func(x): return x["owner"] == "player" and not (x["type"] in ["leer", "baustelle", "abriss"]) and int(map.BUILD_YEAR.get(x["type"], 1980)) < dek()).map(func(x): return "%s|%s" % [x["id"], x["type"]])
-		alte_dek = dek()
-	return "%s|%s" % [o["id"], o["type"]] in alte
+# In welchem Jahrzehnt kam das Gebaeude dazu?
+func gebaut_dek(o: Dictionary) -> int:
+	if not gebaut_da and dek() > 1980:   # aelterer Spielstand: nach dem Jahrzehnt der Bauart schaetzen
+		gebaut_da = true
+		for x in map.objs:
+			if x["owner"] == "player" and int(map.BUILD_YEAR.get(x["type"], 1980)) < dek():
+				gebaut["%s|%s" % [x["id"], x["type"]]] = 1980 if int(map.BUILD_YEAR.get(x["type"], 1980)) < 1990 else int(map.BUILD_YEAR[x["type"]]) / 10 * 10
+	return int(gebaut.get("%s|%s" % [o["id"], o["type"]], dek()))
 
 # ---- Jahreswechsel ----
 
@@ -231,8 +233,10 @@ func neues_jahrzehnt(alt: int) -> void:
 	anfang = {}
 	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys() + STADT.keys():
 		anfang[k] = stand(k)
-	alte = _gebaeude_schluessel()
-	alte_dek = dek()
+	for key in _gebaeude_schluessel():
+		if not gebaut.has(key):
+			gebaut[key] = alt
+	gebaut_da = true
 	if map.dash != null:
 		map.dash.player_capital += PRAEMIE
 	verlauf[str(dek())] = werte_jetzt()

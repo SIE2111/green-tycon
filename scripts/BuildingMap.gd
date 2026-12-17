@@ -1931,6 +1931,22 @@ func _build_hud() -> void:
 	_planen_knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(1.0, 0.79, 0.23), 3))
 	_planen_knopf.pressed.connect(_stadt_planen)
 	_zoom_box.add_child(_planen_knopf)
+	meins_an = bool(cfg.get_value("anzeige", "meins", false))
+	var mb := Button.new()
+	mb.text = "🟩 Meins"
+	mb.tooltip_text = "Alle Gründe und Gebäude von Max grün einrahmen, an oder aus"
+	mb.toggle_mode = true
+	mb.button_pressed = meins_an
+	mb.focus_mode = Control.FOCUS_NONE
+	mb.custom_minimum_size = Vector2(100, 44)
+	mb.toggled.connect(func(an: bool):
+		meins_an = an
+		_redraw_rings()
+		var c3 := ConfigFile.new()
+		c3.load("user://einstellungen.cfg")
+		c3.set_value("anzeige", "meins", an)
+		c3.save("user://einstellungen.cfg"))
+	_zoom_box.add_child(mb)
 	_area.add_child(_zoom_box)
 
 	_tasks_panel = PanelContainer.new()
@@ -4101,21 +4117,23 @@ func _leute() -> Dictionary:
 
 # Freizeit-Gebaeude (Kino, Park ...) machen die Leute gluecklicher, hoechstens um FREUDE_MAX.
 # Jede Modernisierung bringt ein Viertel mehr. Eine groessere Stadt braucht mehr davon.
-const FREUDE_MAX := 30.0
+const FREUDE_MAX := 25.0
+const FREUDE_ANTEIL := 0.5   # es braucht viele Freizeit-Angebote, nicht nur eines
 
 func _freizeit() -> float:
 	var sum := 0.0
 	for o in objs:
 		if o["owner"] == "player" and BauKatalogScript.FREUDE.has(o["type"]):
 			sum += float(BauKatalogScript.FREUDE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
-	return minf(FREUDE_MAX, sum * minf(1.0, START_POP / maxf(1.0, population)))
+	return minf(FREUDE_MAX, sum * FREUDE_ANTEIL * minf(1.0, START_POP / maxf(1.0, population)))
 
-# Zufriedenheit 0..100: Luft (40 %), Wasser (10 %), Recycling (5 %) und genug Arbeit (45 %), dazu die Freizeit-Gebaeude
+# Zufriedenheit 0..100: Arbeit (30), saubere Luft (25), Wasser (10), Recycling (10), sauberer Strom (5),
+# dazu Freizeit (bis 25) und neue Wohnungen (bis 10). Eines allein reicht nie.
 func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return minf(100.0, 0.4 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.05 * klima.wert("recycling") + 45.0 * arbeit + _freizeit() + _wohn_freude())
+	return minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude())
 
 # Schoene neue oder umgebaute Wohnungen machen die Leute zufriedener
 const WOHN_FREUDE := 2.0        # je neuem Wohnhaus
@@ -4162,7 +4180,7 @@ func _luft_not() -> float:
 func _update_population() -> int:
 	var z: float = _zufrieden()
 	var old: float = population
-	var zu: float = population * clampf((z - 40.0) / 40.0, 0.0, 1.0) * ZUZUG_MAX
+	var zu: float = population * clampf((z - 35.0) / 40.0, 0.0, 1.0) * ZUZUG_MAX
 	zu *= 1.0 - _luft_not()
 	zu = minf(zu, minf(maxf(0.0, _wohnraum() - population), _stellen_frei()))
 	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
@@ -6444,7 +6462,7 @@ func _bau_karte(t: String) -> PanelContainer:
 	if WOHNPLAETZE.has(t):
 		zeilen.append(["😊 Zufriedenheit +%d" % int(WOHN_FREUDE), 13])
 	if BauKatalogScript.FREUDE.has(t):
-		zeilen.append(["😊 Zufriedenheit +%d" % int(BauKatalogScript.FREUDE[t]), 13])
+		zeilen.append(["😊 Zufriedenheit +%d" % ceili(float(BauKatalogScript.FREUDE[t]) * FREUDE_ANTEIL), 13])
 	zeilen.append([", ".join(plus), 11])
 	zeilen.append(["🚪 Max kann hinein" if _betretbar(t) or t in PRIVAT else "⚙️ läuft von allein", 11])
 	if not _build_ok(t):
@@ -6981,7 +6999,7 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if not _angebunden(oid):
 		ring.draw_polyline(_raute(ring, o), Color(1.0, 0.2, 0.15, 1.0 if Time.get_ticks_msec() % 1000 < 500 else 0.25), 4.0, true)   # blinkt rot
 		_weg_warnung(ring, o)
-	if _eigen_leer(o):   # gekaufter freier Grund bleibt gruen markiert
+	if meins_an and o["owner"] == "player":
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
 		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
@@ -7049,6 +7067,8 @@ func _place_bau_img(o: Dictionary) -> void:
 	if o["id"] in ["altstadt_l", "werkzeugladen"]:
 		name_text = "" # haben schon ein eigenes Schild (Knopf-Text)
 	var rauch: float = _rauch_staerke if float(o["emission"]) > 0.0 else 0.0
+	if rauch <= 0.0 and AUSSTOSS.has(t):
+		rauch = -0.3   # unter null = wenig, heller Rauch
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
 
 # Restzeit an Baustellen und Umbauten laufend zeigen
@@ -7120,6 +7140,10 @@ func _refresh_all() -> void:
 		if rg != null:
 			rg.queue_redraw()
 
+# Werke mit Schornstein stossen auch sauber gebaut etwas aus (t CO2, Spielwerte)
+const AUSSTOSS := {"mhkw": 5.0, "gaskombi": 8.0, "bhkw": 3.0, "biomasse": 1.0, "pellet": 1.0}
+var meins_an := false   # Knopf "Meins": alles von Max gruen einrahmen
+
 func _redraw_rings() -> void:
 	for k in _rings:
 		_rings[k].queue_redraw()
@@ -7169,8 +7193,13 @@ func _show_popup(message: String) -> void:
 	if _current.is_empty():
 		return
 	var o: Dictionary = _current
-	_title.text = String(o["name"])
-	var txt := "Art: %s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [o.get("art_name", TYPE_NAMES.get(o["type"], "?")), _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]), 0.1))]
+	var neubau: bool = NEW_BUILDINGS.has(o["type"])
+	_title.text = String(NEW_BUILDINGS[o["type"]][0]) if neubau else String(o["name"])
+	var aus: float = float(AUSSTOSS.get(o["type"], 0.0))
+	var art_zeile: String = "Grundstück: %s" % o["name"] if neubau else "Art: %s" % o.get("art_name", TYPE_NAMES.get(o["type"], "?"))
+	var txt := "%s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [art_zeile, _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]) + aus, 0.1))]
+	if aus > 0.0:
+		txt += "\n💨 Die Abgase werden gereinigt, etwas CO2 bleibt. Es ist in der Ersparnis schon abgezogen."
 	var ap: int = _arbeitsplaetze(o)
 	if ap > 0:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap

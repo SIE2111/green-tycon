@@ -40,6 +40,8 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 
 Grob geprüft per Skript mit dem Spielstand von 1989: Die Einwohnerziele sind erreichbar, wenn die Wohnhäuser gebaut werden. Geld und Bauzeit sind dabei nicht durchgespielt.
 
+**Zufriedenheit (strenger seit 17.12.2026):** Arbeit 30, Luft 25, Wasser 10, Recycling 10, sauberer Strom 5, Freizeit bis 25 (viele Angebote nötig), neue Wohnungen bis 10. Ab den 1990ern müssen mindestens 8 Punkte dazukommen (höchstens 95). Noch nicht durchgespielt.
+
 ## So kann Max sie schaffen
 
 | Jahrzehnt | Was hilft |

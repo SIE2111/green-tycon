@@ -143,9 +143,9 @@ func co2_spart(o: Dictionary) -> float:
 func freude(o: Dictionary) -> float:
 	var p := 0.0
 	if map.BauKatalogScript.FREUDE.has(o["type"]):
-		p += float(map.BauKatalogScript.FREUDE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * minf(1.0, map.START_POP / maxf(1.0, map.population))
+		p += float(map.BauKatalogScript.FREUDE[o["type"]]) * map.FREUDE_ANTEIL * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)) * minf(1.0, map.START_POP / maxf(1.0, map.population))
 	p += map.klima.freude(o)
-	p += float(map._arbeitsplaetze(o)) / maxf(1.0, map.population * map.ERWERB_ANTEIL) * 67.5
+	p += float(map._arbeitsplaetze(o)) / maxf(1.0, map.population * map.ERWERB_ANTEIL) * 45.0
 	return p
 
 func zeilen() -> Array:
@@ -487,7 +487,21 @@ func _verkauftes(liste: VBoxContainer) -> void:
 	ids.sort_custom(func(a, b): return float(verkauft[a]["gewinn"]) > float(verkauft[b]["gewinn"]))
 	var s := {"n": 0, "geld": 0.0, "gewinn": 0.0, "co2": 0.0}
 	var alle := {"staub": 0.0, "muell": 0.0}
-	for id in ids:
+	var gruppen: Dictionary = _nach_dek(ids, _produkt_dek)
+	var reihenfolge: Array = [map.ziel.dek()] + range(1980, map.ziel.dek(), 10)
+	var sortiert: Array = []
+	for d in reihenfolge:
+		sortiert.append_array(gruppen.get(d, []))
+	var offen := true
+	var letzte: int = map.ziel.dek()
+	for id in sortiert:
+		var d: int = mini(_produkt_dek(id), map.ziel.dek())
+		if d != letzte:   # Kopfzeile des frueheren Jahrzehnts
+			letzte = d
+			var geld := 0.0
+			for x in gruppen[d]:
+				geld += 0.0 if String(x).begins_with("import|") else _laufend(String(x))
+			offen = _alt_zeile(liste, "verk%d" % d, "%der: %d Produkte" % [d, gruppen[d].size()], geld)
 		var v: Dictionary = verkauft[id]
 		for k in s:
 			s[k] += v[k]
@@ -499,6 +513,8 @@ func _verkauftes(liste: VBoxContainer) -> void:
 		var u := {"co2": float(v["co2"]), "staub": (map.filt.luft_von(id) + float(erf["luft"].get(id, 0.0))) * map.klima.STAUB_JE_PUNKT, "muell": float(erf["recycling"].get(id, 0.0)) * map.klima.MUELL_JE_PUNKT}
 		for k in alle:
 			alle[k] += u[k]
+		if not offen:
+			continue
 		var im_monat: float = 0.0 if import else _laufend(ware)
 		var mehr: Array = ["📅 jeden Monat +%s €" % punkte(im_monat) if im_monat >= 0.5 else "1️⃣ einmalig"]
 		for k in ["wasser", "strom"]:
@@ -569,6 +585,38 @@ func _geld_spalten(r: HBoxContainer, wert: String, geld: float) -> void:
 	r.add_child(_fest(wert, BREITEN["wert"], 14))
 	r.add_child(_fest("+%s €" % punkte(geld) if geld >= 0.5 else "", BREITEN["geld"], 14, GRUEN))
 
+var zugeklappt_offen: Dictionary = {}   # welche frueheren Jahrzehnte aufgeklappt sind, z. B. "bau1980"
+
+# Teilt eine Liste nach Jahrzehnten: {1980: [...], 1990: [...]}
+func _nach_dek(liste: Array, dek_von: Callable) -> Dictionary:
+	var d := {}
+	for x in liste:
+		d.get_or_add(mini(int(dek_von.call(x)), map.ziel.dek()), []).append(x)
+	return d
+
+# Zugeklappte Summenzeile eines frueheren Jahrzehnts. true = aufgeklappt
+func _alt_zeile(liste: VBoxContainer, key: String, text: String, im_monat: float) -> bool:
+	var offen: bool = zugeklappt_offen.has(key)
+	var r := _zeile(liste, Color(1, 0.9, 0.5, 0.14))
+	var n := _text("%s %s" % ["▼" if offen else "▶", text], 15, GELB)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.custom_minimum_size.y = 34.0
+	r.add_child(n)
+	r.add_child(_text("jeden Monat +%s €" % punkte(im_monat), 14, GRUEN if im_monat >= 0.5 else Color(0.8, 0.8, 0.78)))
+	var pc: PanelContainer = r.get_parent()
+	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pc.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
+			if not zugeklappt_offen.erase(key):
+				zugeklappt_offen[key] = true
+			_fuellen.call_deferred())
+	return offen
+
+func _produkt_dek(id: String) -> int:
+	var ware: String = id.trim_prefix("import|")
+	var jahr: int = int(map.handel.WAREN[ware]["ab"]) if id.begins_with("import|") and map.handel.WAREN.has(ware) else int(map.PRODUCT_YEAR.get(ware, 1980))
+	return jahr / 10 * 10
+
 func _links(s: String, breite: float, farbe: Color, groesse: int = 13) -> Label:
 	var l := _fest(s, breite, groesse, farbe)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -606,41 +654,18 @@ func _gebaeude(liste: VBoxContainer, daten: Array) -> void:
 	k.add_child(platz)
 	for s in [["Wert", "wert"], ["jeden Monat", "geld"], ["CO2", "umwelt"], ["Feinstaub", "umwelt"], ["Restmüll", "umwelt"], ["zufrieden", "freude"], ["Arbeit", "arbeit"]]:
 		k.add_child(_fest(s[0], BREITEN[s[1]], 12, Color(0.78, 0.86, 0.76)))
-	var alt: Array = daten.filter(func(z): return map.ziel.ist_alt(z["o"]))
-	for z in daten:
-		if not (z in alt):
-			_gebaeude_zeile(liste, z, gross)
-	if not alt.is_empty():
-		_alte_summe(liste, alt, gross)
-		if alt_offen:
-			for z in alt:
+	var gruppen: Dictionary = _nach_dek(daten, func(z): return map.ziel.gebaut_dek(z["o"]))
+	for z in gruppen.get(map.ziel.dek(), []):
+		_gebaeude_zeile(liste, z, gross)
+	for d in range(1980, map.ziel.dek(), 10):
+		if not gruppen.has(d):
+			continue
+		var geld := 0.0
+		for z in gruppen[d]:
+			geld += float(z["gewinn"])
+		if _alt_zeile(liste, "bau%d" % d, "%der: %d Gebäude" % [d, gruppen[d].size()], geld):
+			for z in gruppen[d]:
 				_gebaeude_zeile(liste, z, gross)
-
-var alt_offen := false   # Gebaeude aus frueheren Jahrzehnten aufgeklappt?
-
-# Alles aus frueheren Jahrzehnten zusammen in einer Zeile, Klick klappt auf
-func _alte_summe(liste: VBoxContainer, alt: Array, gross: Dictionary) -> void:
-	var s := {"wert": 0.0, "gewinn": 0.0, "co2": 0.0, "staub": 0.0, "muell": 0.0, "freude": 0.0, "arbeit": 0.0}
-	for z in alt:
-		for k in s:
-			s[k] += float(z[k])
-	var r := _zeile(liste, Color(1, 0.9, 0.5, 0.14))
-	var n := _text("%s Aus früheren Jahrzehnten (%d Gebäude)" % ["▼" if alt_offen else "▶", alt.size()], 15, GELB)
-	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	n.custom_minimum_size.y = 36.0
-	r.add_child(n)
-	r.add_child(_fest(punkte(s["wert"]) + " €", BREITEN["wert"], 14))
-	r.add_child(_fest(("+" if s["gewinn"] >= 0.5 else "") + punkte(s["gewinn"]) + " €", BREITEN["geld"], 14, GRUEN if s["gewinn"] >= 0.0 else ROT))
-	for k in map.klima.HAUPT:
-		r.add_child(_fest(_weniger(k, s[k]), BREITEN["umwelt"], 13))
-	r.add_child(_fest(("+" if s["freude"] >= 0.0 else "") + ("%.1f" % s["freude"]).replace(".", ","), BREITEN["freude"], 13))
-	r.add_child(_fest("👷 %d" % int(s["arbeit"]), BREITEN["arbeit"], 13))
-	var pc: PanelContainer = r.get_parent()
-	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	pc.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
-			alt_offen = not alt_offen
-			_fuellen.call_deferred())
 
 func _gebaeude_zeile(liste: VBoxContainer, z: Dictionary, gross: Dictionary) -> void:
 	var o: Dictionary = z["o"]
@@ -688,13 +713,32 @@ func _erfindungen(liste: VBoxContainer, erf: Array) -> void:
 	if erf.is_empty():
 		return
 	_titel(liste, "💡 Erfindungen", "", "im Monat")
-	for e in erf:
-		var r := _zeile(liste)
-		var n := _text(e[0], 15)
-		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(n)
-		_geld_spalten(r, "", e[1])
-		r.add_child(_links(e[2], REST, Color(0.78, 0.86, 0.76)))
+	var gruppen: Dictionary = _nach_dek(erf, func(e): return _dek_von_name(e[0]))
+	for e in gruppen.get(map.ziel.dek(), []):
+		_erf_zeile(liste, e)
+	for d in range(1980, map.ziel.dek(), 10):
+		if not gruppen.has(d):
+			continue
+		var geld := 0.0
+		for e in gruppen[d]:
+			geld += float(e[1])
+		if _alt_zeile(liste, "erf%d" % d, "%der: %d Erfindungen" % [d, gruppen[d].size()], geld):
+			for e in gruppen[d]:
+				_erf_zeile(liste, e)
+
+func _dek_von_name(nm: String) -> int:
+	for pid in map.researched:
+		if map.PRODUCTS[pid][0] == nm:
+			return _produkt_dek(pid)
+	return 1980
+
+func _erf_zeile(liste: VBoxContainer, e: Array) -> void:
+	var r := _zeile(liste)
+	var n := _text(e[0], 15)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_child(n)
+	_geld_spalten(r, "", e[1])
+	r.add_child(_links(e[2], REST, Color(0.78, 0.86, 0.76)))
 
 # Was Max im Shop gekauft hat und was es bringt
 func _einkaeufe(liste: VBoxContainer) -> void:
@@ -704,14 +748,18 @@ func _einkaeufe(liste: VBoxContainer) -> void:
 		return
 	ids.sort_custom(func(x, y): return float(a.ARTIKEL[x][4].get("leben", 0)) > float(a.ARTIKEL[y][4].get("leben", 0)))
 	_titel(liste, "🛒 Einkäufe, die sich lohnen", "", "spart im Monat")
-	for id in ids:
-		var d: Array = a.ARTIKEL[id]
-		var bau: Array = []
-		if d[4].has("bau"):
-			bau.append("Bauen %d %% billiger" % int(d[4]["bau"]))
-		if d[4].has("tempo"):
-			bau.append("Bauen %d %% schneller" % int(d[4]["tempo"]))
-		_einkauf_zeile(liste, id, String(d[0]), ", ".join(bau), float(d[4].get("co2", 0.0)), float(d[4].get("leben", 0.0)))
+	var gruppen: Dictionary = _nach_dek(ids, func(id): return int(a.ARTIKEL[id][3]) / 10 * 10)
+	for id in gruppen.get(map.ziel.dek(), []):
+		_artikel_zeile(liste, id)
+	for dk in range(1980, map.ziel.dek(), 10):
+		if not gruppen.has(dk):
+			continue
+		var spart := 0.0
+		for id in gruppen[dk]:
+			spart += float(a.ARTIKEL[id][4].get("leben", 0.0))
+		if _alt_zeile(liste, "shop%d" % dk, "%der: %d Einkäufe" % [dk, gruppen[dk].size()], spart):
+			for id in gruppen[dk]:
+				_artikel_zeile(liste, id)
 	var b: int = roundi((1.0 - a.preisfaktor()) * 100.0)
 	var s: int = roundi((1.0 - a.zeitfaktor()) * 100.0)
 	var zusammen: Array = []
@@ -720,6 +768,15 @@ func _einkaeufe(liste: VBoxContainer) -> void:
 	if s > 0:
 		zusammen.append("Bauen %d %% schneller" % s)
 	_einkauf_zeile(liste, "", "Zusammen", ", ".join(zusammen), a.co2_gespart(), a.ersparnis_monat())
+
+func _artikel_zeile(liste: VBoxContainer, id: String) -> void:
+	var d: Array = map.laden_art.ARTIKEL[id]
+	var bau: Array = []
+	if d[4].has("bau"):
+		bau.append("Bauen %d %% billiger" % int(d[4]["bau"]))
+	if d[4].has("tempo"):
+		bau.append("Bauen %d %% schneller" % int(d[4]["tempo"]))
+	_einkauf_zeile(liste, id, String(d[0]), ", ".join(bau), float(d[4].get("co2", 0.0)), float(d[4].get("leben", 0.0)))
 
 func _einkauf_zeile(liste: VBoxContainer, id: String, name_: String, bau: String, co2: float, geld: float) -> void:
 	var r := _zeile(liste, Color(1, 1, 1, 0.07) if id != "" else Color(0.55, 0.78, 0.45, 0.22))

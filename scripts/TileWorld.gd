@@ -51,6 +51,10 @@ const SCHORNSTEINE := {
 	"glashuette": [Vector2(0.445, 0.03), Vector2(0.81, 0.31)],
 	"giesserei": [Vector2(0.432, 0.02), Vector2(0.597, 0.04), Vector2(0.475, 0.22)],
 	"biomasse": [Vector2(0.53, 0.055)],
+	"mhkw": [Vector2(0.66, 0.01)],
+	"gaskombi": [Vector2(0.30, 0.09), Vector2(0.41, 0.02)],
+	"bhkw": [Vector2(0.325, 0.02)],
+	"pellet": [Vector2(0.70, 0.24)],
 	"kohlekraftwerk": [Vector2(0.753, 0.07), Vector2(0.345, 0.235), Vector2(0.497, 0.16)],
 }
 
@@ -970,7 +974,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		else:
 			leere_plaetze.erase(oid)
 		queue_redraw()
-	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d" % [bild_id, stufe, art, name_text, transparenz, rauch > 0.0, kachel, groesse, tiefe]
+	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d" % [bild_id, stufe, art, name_text, transparenz, signf(rauch), kachel, groesse, tiefe]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
 		return # nichts geaendert
@@ -1028,6 +1032,10 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	var faktor: float = [1.0, 1.0, 0.6, 0.25, 0.0][clampi(stufe, 0, 4)]
 	var rauch_hell: float = [0.0, 0.0, 0.4, 0.75, 1.0][clampi(stufe, 0, 4)]
 	var liste: Array = []
+	if rauch < 0.0:   # gereinigte Abgase: nur eine kleine helle Fahne
+		rauch = -rauch
+		faktor = 0.35
+		rauch_hell = 0.9
 	if rauch > 0.0 and faktor > 0.0 and _smoke_scene != null:
 		for p in schornsteine:
 			var s = _smoke_scene.instantiate()
