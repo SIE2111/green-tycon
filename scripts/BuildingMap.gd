@@ -938,7 +938,7 @@ func _bau_katalog_halle() -> void:
 	if h.is_empty():
 		return
 	var pl: int = _halle_plaetze()
-	var karte: Control = _card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder gibt dir +%d Erfinder-Stunden am Tag und kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable(), "kopf"))
+	var karte: Control = _card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder gibt dir +%d Erfinder-Stunden am Tag und kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable(), "kopf")
 	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/forschungshalle.png")
 	if bild != null:
 		var tr := TextureRect.new()
