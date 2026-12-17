@@ -696,3 +696,16 @@ Isometrische Ansicht, gleicher Zeichenstil, Blickwinkel und helle Farben wie die
 ```
 Nahtlos kachelbare Textur von oben, gezeichneter Cartoon-Stil: glatter dunkelgrauer Asphalt mit feiner Körnung, ohne Markierungen, ohne Schatten, quadratisch 1024x1024.
 ```
+
+## Max' Verkaufsladen (verkaufsladen), 3x3, ab 1990
+
+Bis die Bilder da sind, zeigt das Spiel das Naturkaufhaus und den Raum der Import-Export-Firma.
+
+**Gebäude** (assets/gebaeude_roh/verkaufsladen_1.png):
+> Isometrische, gezeichnete Spielgrafik im Cartoon-Stil, wie die anderen Gebäude: ein kleiner heller Verkaufsladen der 1990er Jahre mit großem Schaufenster, gestreifter Markise in Grün und Weiß, Kisten und Fahrradständer davor. Keine Schrift, weißer Hintergrund, ganzes Gebäude sichtbar.
+
+**Raum** (assets/zimmer_verkaufsladen.png):
+> Gezeichneter Cartoon-Innenraum eines kleinen Ladens der 1990er Jahre: Holzregale mit Kartons und technischen Geräten, eine Verkaufstheke mit Kasse, großes Fenster zur Straße. Keine Personen, keine Schrift, Querformat 16:9.
+
+**Verkäufer Toni** (assets/npc_verkaufsladen.png):
+> Freundlicher Verkäufer, etwa 40, mit Schürze in Grün, Ganzkörper von Kopf bis Fuß, gezeichnet im Cartoon-Stil wie die anderen Figuren, reinweißer Hintergrund, kein Schatten.

@@ -332,6 +332,17 @@ const ROOMS := {
 			{"label": "Was ist fairer Handel?", "reply": "Die Bauern bekommen einen guten Preis für ihre Arbeit. So können ihre Kinder zur Schule gehen, und die Felder werden geschont."},
 		],
 	},
+	"verkaufsladen": {
+		"title": "Max' Verkaufsladen", "im_bild": true, "ersatz": "handelsfirma",
+		"wall": Color(0.62, 0.56, 0.45), "floor": Color(0.42, 0.33, 0.24),
+		"props": "🏪  📦  🛒  💶",
+		"npc": "Verkäufer Toni", "icon": "👨‍💼", "color": Color(1.0, 0.88, 0.7),
+		"greeting": "Hallo Max! Der Laden läuft. Was im Lager liegt, verkaufe ich hier an die Leute aus der Stadt.",
+		"options": [
+			{"label": "Warum hier einkaufen?", "reply": "Was in der Stadt gebaut und verkauft wird, muss nicht weit gefahren werden. Kurze Wege sparen Sprit und CO2."},
+			{"label": "Wie verkaufen wir noch mehr?", "reply": "Bau den Laden aus: Jede Stufe schafft mehr Stück im Monat. Und das Lager muss voll genug sein."},
+		],
+	},
 	"forschungshalle": {
 		"title": "Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
@@ -566,7 +577,7 @@ func _build() -> void:
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
 	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bild_id()) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id())
 	if String(_room["npc"]) != "Max" and not im_bild:
-		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else _bild_id()), pc)
+		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" or (_bid == "verkaufsladen" and not ResourceLoader.exists("res://assets/npc_verkaufsladen.png")) else _bild_id()), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
 	_stage_area.resized.connect(_place_figures)

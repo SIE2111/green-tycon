@@ -226,7 +226,7 @@ func liste(werk: String) -> Array:
 		if not hat_lager():
 			l.append([pid + "|info", "🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle" % nm, false])
 		elif vorrat_stueck(werk) <= 0:
-			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist." % nm, false])
+			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle, baue einen Verkaufsladen oder warte." % nm, false])
 		else:
 			var k: float = kosten(werk, pid)
 			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [vorrat_stueck(werk), nm, int(k)], map._money_ok(k)])
@@ -303,9 +303,20 @@ func vor(tage: float) -> void:
 				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
 		map._rebuild_hand(true)
 
-# So viele Stueck je Ware verkaufen sich im Monat (bei 6.000 Einwohnern etwa 20)
+# So viele Stueck je Ware verkaufen sich im Monat (bei 6.000 Einwohnern etwa 20).
+# Mit dem Verkaufsladen dreimal so viele, jede Ausbaustufe noch einmal so viele dazu.
 func absatz() -> int:
-	return maxi(2, int(map.population / 25.0 / 12.0))
+	var n: int = maxi(2, int(map.population / 25.0 / 12.0))
+	var laden: Dictionary = map._owned_of_type("verkaufsladen")
+	return n if laden.is_empty() else n * (2 + int(laden["level"]))
+
+# Was im Lager liegt und wie es weggeht (Lagerhalle und Verkaufsladen)
+func regal() -> Array:
+	var l: Array = []
+	for pid in lager:
+		var weg: String = "Filter: biete ihn einem Werk an" if map.filt.FILTER.has(pid) else ("veraltet, will keiner mehr" if not map._aktiv(pid) else "%d verkaufen sich im Monat" % mini(int(lager[pid]), absatz()))
+		l.append([pid, "%d × %s · %s" % [int(lager[pid]), map.PRODUCTS[pid][0], weg], false])
+	return l
 
 # So viel Geld bringt das Lager in diesem Monat (fuer die Uebersicht)
 func verkauf_monat() -> float:
