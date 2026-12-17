@@ -988,6 +988,35 @@ func _kantendicke(tex: Texture2D) -> float:
 	_kanten_cache[key] = dicke
 	return dicke
 
+# Windraeder: Bild ohne Fluegel, die Fluegel drehen sich darueber (tools/windrad_fluegel.py)
+const WindradDaten = preload("res://scripts/WindradDaten.gd")
+const RotorScript = preload("res://scripts/Rotor.gd")
+
+func _raeder_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
+	var voll: Texture2D = spr.texture
+	spr.texture = load("res://assets/windrad/%s.png" % id)
+	var naben: Array = WindradDaten.NABEN[id]
+	for i in naben.size():
+		var mitte: Vector2 = spr.offset + Vector2(naben[i])
+		var rad := Node2D.new()
+		rad.set_script(RotorScript)
+		rad.position = mitte
+		rad.rotation = fmod(i * 0.7 + voll.get_width() * 0.01, TAU)   # nicht alle im Gleichschritt
+		rad.use_parent_material = faerben
+		var fluegel: Texture2D = load("res://assets/windrad/%s_%d_f.png" % [id, i])
+		for n in 3:
+			var f := Sprite2D.new()
+			f.texture = fluegel
+			f.rotation = TAU * n / 3.0
+			f.use_parent_material = faerben
+			rad.add_child(f)
+		spr.add_child(rad)
+		var kappe := Sprite2D.new()
+		kappe.texture = load("res://assets/windrad/%s_%d_n.png" % [id, i])
+		kappe.position = mitte
+		kappe.use_parent_material = faerben
+		spr.add_child(kappe)
+
 func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
@@ -1060,6 +1089,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			bilder.append(spr)
 			if farbstufe > 0 or mit_rand.has(oid):
 				spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
+			if WindradDaten.NABEN.has(bild_id):   # nach _sprite(), damit Groesse und Lage vom ganzen Bild stammen
+				_raeder_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
 			for p in SCHORNSTEINE.get(bild_id, []):
 				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 		knoten.set_meta("bilder", bilder)

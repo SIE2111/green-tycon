@@ -50,6 +50,8 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Admin-Simulation (scripts/Simulation.gd, scenes/Simulation.tscn, Knopf in den Einstellungen nur im Debug-Start): spielt die 1980er mit den echten Spielfunktionen durch, eigener Prozess, liest und schreibt keinen Spielstand (TileWorld.SIM). Bericht: user://simulation_bericht.txt. Ohne Fenster: `godot --headless --path . res://scenes/Simulation.tscn`. Nach Aenderungen an Preisen, Zeiten oder Zielen laufen lassen.
 
+- Windraeder drehen sich (scripts/Rotor.gd): Bilder ohne Fluegel und Fluegel in assets/windrad/, erzeugt mit `python tools/windrad_fluegel.py` (Naben und Spitzen dort eintragen, wenn ein Windrad-Bild neu oder ersetzt ist).
+
 ## Regeln vom Nutzer (immer einhalten)
 - Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Alle Figuren passen zu den Möbeln im Zimmerbild (74 % der Bühne, so groß wie gemalte Personen), nicht kleiner. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.
 - Immer sagen, was als Nächstes geht: wo man etwas kauft, herstellt und verkauft, was fehlt, mit Knopf dorthin. Nie nur „gesperrt“.
