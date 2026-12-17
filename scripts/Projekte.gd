@@ -760,7 +760,6 @@ func _einwohner(liste: VBoxContainer) -> void:
 	zeilen.append(["🚚", "Zum nächsten Jahreswechsel: etwa +%s ziehen zu, %s ziehen weg" % [punkte(r[0]), punkte(r[1])], GRUEN if r[0] > r[1] else ROT])
 	if map._luft_not() > 0.05:
 		zeilen.append(["😷", "Feinstaub bremst den Zuzug. Sauberere Luft bringt mehr Leute.", ROT])
-	zeilen.append(["😊", "Zufriedene Leute ziehen eher zu (jetzt %d %%)." % int(map._zufrieden()), GRUEN])
 	for o in map.objs:   # alle neuen Wohnhaeuser
 		if o["owner"] == "player" and map.WOHNPLAETZE.has(o["type"]):
 			zeilen.append(["🏢", "%s: +%s Plätze" % [map.NEW_BUILDINGS[o["type"]][0], punkte(float(map.WOHNPLAETZE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)))], GRUEN])

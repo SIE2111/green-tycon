@@ -118,7 +118,7 @@ func liste(ort: String) -> Array:
 	elif _offen(ort).is_empty():
 		l.append(["info", "✔ Alle Ideen sind umgesetzt!", false])
 	else:
-		l.append(["denk", "💭 Nachdenken (noch %d Ideen)" % _offen(ort).size(), true])
+		l.append(["denk", "💭 Nachdenken", true])
 	return l
 
 func _offen(ort: String) -> Array:

@@ -6563,7 +6563,7 @@ func _erf_karte(pid: String) -> PanelContainer:
 			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
 		var werke: Array = prod.werke_fuer(pid)
 		if _aktiv(pid) and not sold.has(pid) and not werke.is_empty():
-			zeilen.append(["So verkaufst du: erst herstellen lassen (%s). Ein Kundenauftrag bringt gleich Gewinn, aus der Lagerhalle wird jeden Monat verkauft." % prod.werk_text(pid), 11])
+			zeilen.append(["Herstellen und verkaufen: %s." % prod.werk_text(pid), 11])
 			var wo: String = prod.werk_ziel(werke[0])
 			var hin := func() -> void:
 				_katalog_zu()
