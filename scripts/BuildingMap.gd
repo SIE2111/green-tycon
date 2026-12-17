@@ -4631,6 +4631,8 @@ func _advance_days(days: float) -> String:
 				researched.append(pid)
 				res_year[pid] = _year()
 				msg += "Erfindung fertig: %s! Sie verkauft sich etwa %d Jahre. " % [PRODUCTS[pid][0], _life(pid)]
+				if not prod.werke_fuer(pid).is_empty():
+					msg += "Zum Verkaufen lass sie herstellen: %s. " % prod.werk_text(pid)
 				if _ki != null:
 					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
 					if _ki.wissen != null:
@@ -6552,6 +6554,14 @@ func _erf_karte(pid: String) -> PanelContainer:
 			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
 		else:
 			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
+		var werke: Array = prod.werke_fuer(pid)
+		if _aktiv(pid) and not sold.has(pid) and not werke.is_empty():
+			zeilen.append(["So verkaufst du: erst herstellen lassen (%s). Ein Kundenauftrag bringt gleich Gewinn, aus der Lagerhalle wird jeden Monat verkauft." % prod.werk_text(pid), 11])
+			var wo: String = prod.werk_ziel(werke[0])
+			var hin := func() -> void:
+				_katalog_zu()
+				_ansehen(wo)
+			return _katalog_karte(zeilen, "fertig", "🏭 Jetzt herstellen lassen", true, hin, bild)
 		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable(), bild)
 	if pid in _pending:
 		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable(), bild)

@@ -115,19 +115,40 @@ func produkte(werk: String) -> Array:
 	for pid in map.researched:
 		if pid == "stahl" or map.filt.FILTER.has(pid) or map.sold.has(pid) or not map._aktiv(pid):
 			continue
-		var passt := false
-		if werk == "montagewerk":
-			passt = pid in MONTAGE
-		elif werk == "fabrik":
-			passt = not map.FABRIK_NO.has(pid)
-			for w in SPEZIAL.keys():
-				if pid in SPEZIAL[w]:
-					passt = false
-		else:
-			passt = pid in SPEZIAL.get(werk, [])
-		if passt:
+		if kann(werk, pid):
 			res.append(pid)
 	return res
+
+func kann(werk: String, pid: String) -> bool:
+	if werk == "montagewerk":
+		return pid in MONTAGE
+	if werk != "fabrik":
+		return pid in SPEZIAL.get(werk, [])
+	if map.FABRIK_NO.has(pid):
+		return false
+	return not SPEZIAL.values().any(func(l): return pid in l)
+
+# Wo kann Max die Erfindung herstellen lassen? Das eigene Werk zuerst (mehr Gewinn)
+func werke_fuer(pid: String) -> Array:
+	if pid == "stahl" or map.filt.FILTER.has(pid):
+		return []
+	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and (w != "montagewerk" or not map._owned_of_type(w).is_empty()))
+	if "montagewerk" in l:
+		l.erase("montagewerk")
+		l.push_front("montagewerk")
+	return l
+
+# Ort als Text und die Id zum Hinfahren
+func werk_ziel(werk: String) -> String:
+	if werk != "montagewerk":
+		return werk
+	var o: Dictionary = map._owned_of_type(werk)
+	return "" if o.is_empty() else String(o["id"])
+
+func werk_text(pid: String) -> String:
+	return " oder ".join(werke_fuer(pid).map(func(w):
+		var o: Dictionary = map._find(werk_ziel(w))
+		return String(o.get("name", werk_name(w))) if w != "montagewerk" else "dein Montagewerk"))
 
 func stueckzahl(werk: String) -> int:
 	return int(WERKE[werk]["frei"]) / 2

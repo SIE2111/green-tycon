@@ -231,6 +231,13 @@ func produkte() -> Array:
 		else:
 			t = "📦 im Lager, %d verkaufen sich im Monat" % mini(n, im_monat)
 		l.append(_produkt(pid, n, t, n * float(map.PRODUCTS[pid][1])))
+	# 3. Erfunden, aber noch nie hergestellt: sagen, wo das geht
+	for pid in map.researched:
+		if prod.gefertigt.has(pid) or prod.lager.has(pid) or map.sold.has(pid) or not map._aktiv(pid) or prod.werke_fuer(pid).is_empty():
+			continue
+		if prod.auftraege.any(func(a): return a["pid"] == pid):
+			continue
+		l.append(_produkt(pid, 0, "🏭 noch herstellen: %s" % prod.werk_text(pid), -1.0))
 	return l
 
 # Container und Boxen in der Stadt: je Sorte eine Zeile mit der Summe aller Stuecke
