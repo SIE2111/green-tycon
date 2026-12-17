@@ -3,7 +3,7 @@ extends RefCounted
 # und im Bauen-Fenster. Gefunden wird ueber den Namen und ueber andere Woerter dafuer.
 
 const WOERTER := {
-	"forschungshalle": "labor forschung windkanal erfinden mitarbeiter",
+	"forschungshalle": "labor forschung windkanal erfinden mitarbeiter", "maxlabor": "labor forschung erfinden",
 	"altstadt_r": "labor frau huber", "uni": "studium universität kurse lernen",
 	"maxhaus": "haus wohnzimmer zuhause", "maxvilla": "haus villa geheimlabor zuhause", "bude": "haus zimmer zuhause",
 	"gewerbe": "werkstatt meister hans", "fabrik": "brachvogel produzieren", "rathaus": "bürgermeister lindner",

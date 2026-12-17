@@ -36,6 +36,7 @@ const NUTZEN := {
 	"gaertnerei": "Zieht junge Bäume und Gemüse für die ganze Stadt.",
 
 	"forschungshalle": "Max' eigenes Labor mit Windkanal: erst im Kleinen testen, dann bauen. So wird weniger verschwendet.",
+	"maxlabor": "Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet.",
 	"gartenblock": "Solarstrom vom Dach, Regentonne, Gemüsebeete und viele Fahrradplätze: So wohnt man sparsam.",
 	"niedrigblock": "Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser.",
 	"passivblock": "Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen.",

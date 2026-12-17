@@ -344,6 +344,17 @@ const ROOMS := {
 			{"label": "Wie hilft das dem CO2?", "reply": "Bessere Windräder bringen mehr saubere Energie. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
 		],
 	},
+	"maxlabor": {
+		"title": "Max' Labor", "im_bild": true,
+		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
+		"props": "🔬  💻  ⚗️  🔧",
+		"npc": "Forscherin Lena", "icon": "👩‍🔬", "color": Color(0.8, 0.9, 1.0),
+		"greeting": "Hallo Max! Schön, dass du da bist. Was erfinden wir heute?",
+		"options": [
+			{"label": "Wie geht es nach dem Erfinden weiter?", "reply": "Erst das Material besorgen, dann in deinem Montagewerk oder in einer Fabrik produzieren lassen, dann verkaufen."},
+			{"label": "Warum erst im Labor testen?", "reply": "Fehler findet man am kleinen Modell. So landet weniger Material im Müll, und man braucht weniger Energie."},
+		],
+	},
 	"werkhalle": {
 		"title": "Werkhalle", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.58), "floor": Color(0.36, 0.36, 0.36),

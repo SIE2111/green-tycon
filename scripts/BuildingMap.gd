@@ -5746,7 +5746,7 @@ func _zu_teuer(b: Button, kosten: float, cb: Callable) -> void:
 # Jedes Bauwerk hat eine feste Groesse (Kantenlaenge in Kacheln), egal wie gross das Grundstueck ist.
 # Was hier nicht steht, ist 2x2. Bleibt Platz uebrig, kann dort ein weiteres Gebaeude stehen.
 const BAU_GROESSE := {
-	"gartenblock": 3, "niedrigblock": 3, "passivblock": 3, "klimablock": 3, "handelsfirma": 3, "klaeranlage": 3, "parkride": 4, "muelltrennung": 3, "solarthermiegross": 3, "niedrigschule": 3, "repowering": 3, "wasserstoff": 3, "grosswp": 3, "batterierecycling": 3, "carport": 3, "moor": 3, "geothermie": 3, "oepnv": 3, "markthalle": 3, "kunststoffwerk": 3, "riesenwindrad": 3, "wpfabrik": 3, "modulhaus": 3, "co2fabrik": 3, "hoehenwind": 3, "aquaponik": 3, "speicher": 3, "ladepark": 3, "smartcity": 3, "vertfarm": 3, "naturkaufhaus": 3, "gewaechshaus": 3, "gaertnerei": 3, "reihenhaus": 3, "solardach": 3, "biogas": 3,
+	"maxlabor": 3, "gartenblock": 3, "niedrigblock": 3, "passivblock": 3, "klimablock": 3, "handelsfirma": 3, "klaeranlage": 3, "parkride": 4, "muelltrennung": 3, "solarthermiegross": 3, "niedrigschule": 3, "repowering": 3, "wasserstoff": 3, "grosswp": 3, "batterierecycling": 3, "carport": 3, "moor": 3, "geothermie": 3, "oepnv": 3, "markthalle": 3, "kunststoffwerk": 3, "riesenwindrad": 3, "wpfabrik": 3, "modulhaus": 3, "co2fabrik": 3, "hoehenwind": 3, "aquaponik": 3, "speicher": 3, "ladepark": 3, "smartcity": 3, "vertfarm": 3, "naturkaufhaus": 3, "gewaechshaus": 3, "gaertnerei": 3, "reihenhaus": 3, "solardach": 3, "biogas": 3,
 	"altlasten": 4, "fahrradfabrik": 4, "obsthof": 4, "mhkw": 4, "gaskombi": 4, "offshore": 4, "passivhaus": 4, "waermepumpe": 4, "kreislauf": 4, "entsalzung": 4, "energieinsel": 4, "forschungshalle": 4, "maxvilla": 4, "lagerhalle": 3, "montagewerk": 3, "solarthermie": 4, "wind": 4, "pumpspeicher": 4, "raumsolar": 4, "solarsiedlung": 4, "klimahaus": 4, "nullmuell": 4, "waldturm": 4, "forschungszentrum": 4, "gruendach": 3,
 	"auwald": 5, "sbahn": 5, "holzsiedlung": 4, "biohof": 4, "solar": 5, "stadtwald": 5, "agripv": 5, "h2stahl": 5, "fusion": 5, "solarfabrik": 4, "windradfabrik": 5, "solarturm": 5, "eautowerk": 5, "klimapark": 5, "batteriefabrik": 5, "hybridkraftwerk": 5, "marktgarten": 5,
 	"windpark": 6, "gewerbepark": 6, "gruencenter": 6, "dachparkcenter": 6, "gruenlogistik": 6, "klimaviertel": 6,
@@ -7122,6 +7122,34 @@ func _raum_wechseln(raum, ziel_raum: String) -> void:
 	raum._leave()
 	_open_room_now.call_deferred(ziel_raum)
 
+# Im Labor: alle Erfindungen, die gerade zur Auswahl stehen; zuerst die, die gleich gehen
+func _labor_ideen() -> Array:
+	var geht: Array = []
+	var fehlt: Array = []
+	var ids: Array = PRODUCTS.keys().filter(func(p): return p != "stahl" and _prod_ok(p) and _prod_visible(p) and not (p in researched) and not (p in _pending))
+	ids.sort_custom(func(a, b): return int(PRODUCT_YEAR.get(a, 1980)) > int(PRODUCT_YEAR.get(b, 1980)))
+	for pid in ids:
+		var miss: Array = _missing(pid)
+		var mk: float = _mat_preis(pid)
+		if miss.is_empty():
+			geht.append([pid, "💡 %s · %d h%s" % [PRODUCTS[pid][0], _inv_hours(pid), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
+		else:
+			fehlt.append([pid, "🔒 %s · fehlt: %s" % [PRODUCTS[pid][0], ", ".join(miss)], true])
+	var l: Array = geht + fehlt.slice(0, 4)
+	if l.is_empty():
+		l.append(["info", "Gerade gibt es nichts Neues zu erfinden.", false])
+	return l
+
+func _labor_start(pid: String) -> String:
+	if not PRODUCTS.has(pid):
+		return ""
+	if not _missing(pid).is_empty():
+		return "Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop." % ", ".join(_missing(pid))
+	if _zeit_grund() != "":
+		return _zeit_grund()
+	_card_invent(pid)
+	return "Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0] if pid in _pending else "Das geht gerade nicht."
+
 # ---- Angebote im Raum: Laden, Uni-Kurse, Praktikum, Forschung (erst reden, dann auswaehlen) ----
 func _raum_angebote(id: String) -> Array:
 	var res: Array = []
@@ -7131,6 +7159,12 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
 			"list_cb": func(): return _personal_liste(),
 			"buy_cb": func(code): return _personal_tat(String(code))})
+	var ort: Dictionary = _find(id)
+	if (id == "altstadt_r" and lab_untermiete) or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:
+		res.append({"label": "💡 Was erfinden wir?",
+			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
+			"list_cb": func(): return _labor_ideen(),
+			"buy_cb": func(pid): return _labor_start(String(pid))})
 	if id in ["wohnzimmer", "geheimlabor"]:
 		res.append({"label": "💡 Über eine neue Idee nachdenken" if id == "wohnzimmer" else "🧪 Am Geheimprojekt arbeiten",
 			"intro": "Ruhe, ein Block und ein Stift. Was fällt mir ein?" if id == "wohnzimmer" else "Hier unten probiere ich ganz neue Dinge aus.",
