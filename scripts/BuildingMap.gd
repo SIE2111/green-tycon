@@ -7555,7 +7555,7 @@ func _show_popup(message: String) -> void:
 	var ap: int = _arbeitsplaetze(o)
 	if ap > 0:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
-	if BEWOHNER_ANTEIL.has(String(o["id"])):
+	if BEWOHNER_ANTEIL.has(String(o["id"])) and not WOHNPLAETZE.has(o["type"]):
 		txt += "\n👥 Hier wohnen etwa %d Menschen." % _bewohner(String(o["id"]))
 		if o["type"] in ["wohn", "umgebaut"]:
 			txt += "\n💶 Miete: etwa %d € im Monat bleiben übrig.%s" % [int(_einnahme_jahr(o) * umsatz_faktor() / 12.0), " Nach dem Umbau doppelt so viel, weil das Haus weniger Heizung braucht." if o["type"] == "wohn" else ""]
