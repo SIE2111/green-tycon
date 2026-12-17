@@ -1304,7 +1304,7 @@ func _save_game() -> void:
 		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0)}
 	var d: Dictionary = {
 		"v": 1, "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
-		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "researched": researched, "pending": _pending, "inv_left": _inv_left,
+		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
@@ -1330,6 +1330,8 @@ func _load_game() -> bool:
 	dash.current_co2 = float(d["co2"])
 	population = float(d["population"])
 	_zuzug = int(d.get("zuzug", 0))
+	_zu_summe = float(d.get("zu_summe", 0.0))
+	_weg_summe = float(d.get("weg_summe", 0.0))
 	ideen.laden(d.get("ideen_ecke", {}))
 	bude = String(d.get("bude", "miete"))
 	_wegzug = int(d.get("wegzug", 0))
@@ -4345,15 +4347,17 @@ func _zuzug_rechnung() -> Array:
 	weg += minf(maxf(0.0, population - weg - WEGZUG_BODEN), population * _luft_not() * STAUB_WEGZUG)
 	return [zu, weg]
 
-func _update_population() -> int:
-	var old: float = population
+# Jeden Monat ein Zwoelftel, damit man die Einwohnerzahl wachsen sieht
+var _zu_summe := 0.0    # seit dem letzten Jahreswechsel
+var _weg_summe := 0.0
+
+func _zuzug_monat() -> void:
 	var r: Array = _zuzug_rechnung()
-	var zu: float = r[0]
-	var weg: float = r[1]
-	_zuzug = int(round(zu))
-	_wegzug = int(round(weg))
+	var zu: float = minf(float(r[0]) / 12.0, maxf(0.0, _wohnraum() - population))
+	var weg: float = float(r[1]) / 12.0
+	_zu_summe += zu
+	_weg_summe += weg
 	population = maxf(500.0, population + zu - weg)
-	return int(round(population - old))
 
 # Forschung kostet vor allem Zeit; Material nur bei teuren Erfindungen
 func _inv_material(pid: String) -> float:
@@ -4578,6 +4582,7 @@ func _monatsabrechnung() -> void:
 	if dash == null:
 		return
 	prod.monat()
+	_zuzug_monat()
 	_co2_wachstum()
 	# Erfindungen: Provision und Werkstatt-Vertraege
 	for pid in licenses:
@@ -4840,7 +4845,10 @@ func _next_year(sprung: bool = false) -> void:
 		if dash != null and float(dash.player_capital) < 500.0:
 			_ki.sage("geld_knapp")
 	var natur_t: float = 0.0
-	_update_population()
+	_zuzug = int(round(_zu_summe))   # was im Jahr Monat fuer Monat kam
+	_wegzug = int(round(_weg_summe))
+	_zu_summe = 0.0
+	_weg_summe = 0.0
 	_wohn_arbeit_melden()
 	if not sprung:
 		natur_t = _natur_co2()

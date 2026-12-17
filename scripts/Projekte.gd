@@ -757,7 +757,7 @@ func _einwohner(liste: VBoxContainer) -> void:
 	if ziel > platz:
 		zeilen.append(["⛔", "Es fehlen Wohnungen für mindestens %s Menschen. Bau Wohnblöcke, sonst ist das Ziel nicht zu schaffen." % punkte(ziel - platz), ROT])
 	zeilen.append(["🏠", "Freie Plätze zum Wohnen: %s" % punkte(frei), GRUEN if frei > 0 else ROT])
-	zeilen.append(["🚚", "Zum nächsten Jahreswechsel: etwa +%s ziehen zu, %s ziehen weg" % [punkte(r[0]), punkte(r[1])], GRUEN if r[0] > r[1] else ROT])
+	zeilen.append(["🚚", "Jeden Monat: etwa +%s ziehen zu, %s ziehen weg" % [punkte(float(r[0]) / 12.0), punkte(float(r[1]) / 12.0)], GRUEN if r[0] > r[1] else ROT])
 	if map._luft_not() > 0.05:
 		zeilen.append(["😷", "Feinstaub bremst den Zuzug. Sauberere Luft bringt mehr Leute.", ROT])
 	for o in map.objs:   # alle neuen Wohnhaeuser
