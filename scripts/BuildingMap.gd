@@ -3278,7 +3278,6 @@ func _objekt_ui(o: Dictionary) -> void:
 	b.klein = o["id"] in KLEINE_HAEUSER
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = false
-	b.tooltip_text = String(o["name"])
 	var oid: String = o["id"]
 	b.pressed.connect(func(): _open(oid))
 	_karten_ebene.add_child(b)
@@ -3288,8 +3287,46 @@ func _objekt_ui(o: Dictionary) -> void:
 	ring.draw.connect(_draw_ring.bind(ring, oid))
 	_karten_ebene.add_child(ring)
 	_rings[oid] = ring
-	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid))
-	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))))
+	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid); _schild_zeigen(oid))
+	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))); _schild_weg(oid))
+
+# Namensschild am Mauszeiger (Wunsch des Nutzers)
+var _schild: PanelContainer = null
+var _schild_id := ""
+
+func _schild_name(o: Dictionary) -> String:
+	var t: String = String(o["type"])
+	if t == "baustelle" and NEW_BUILDINGS.has(String(o.get("bau_t", ""))):
+		return "🚧 " + String(NEW_BUILDINGS[o["bau_t"]][0])
+	return String(NEW_BUILDINGS[t][0]) if NEW_BUILDINGS.has(t) else String(o["name"])
+
+func _schild_zeigen(oid: String) -> void:
+	var o: Dictionary = _find(oid)
+	if o.is_empty():
+		return
+	if _schild == null:
+		_schild = PanelContainer.new()
+		_schild.z_index = 60
+		_schild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_schild.add_theme_stylebox_override("panel", projekte._kasten(Color(0.13, 0.17, 0.15, 0.95), 8, Color(0.55, 0.78, 0.45), 2))
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 17)
+		_schild.add_child(l)
+		_area.add_child(_schild)
+	_schild_id = oid
+	(_schild.get_child(0) as Label).text = _schild_name(o)
+	_schild.visible = true
+	_schild.reset_size()
+	_schild_setzen(get_viewport().get_mouse_position())
+
+func _schild_setzen(maus: Vector2) -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var p := maus + Vector2(-_schild.size.x / 2.0, -_schild.size.y - 14.0)   # ueber dem Zeiger
+	_schild.global_position = Vector2(clampf(p.x, 4.0, maxf(4.0, vp.x - _schild.size.x - 4.0)), maxf(4.0, p.y))
+
+func _schild_weg(oid: String) -> void:
+	if _schild != null and _schild_id == oid:
+		_schild.visible = false
 
 # Trifft der Punkt dieses Gebaeude? Bodenraute immer; darueber nur dort, wo das Bild etwas zeigt
 # (sonst verdecken hohe, grosse Fabriken mit ihrer unsichtbaren Flaeche Gebaeude dahinter).
@@ -4101,6 +4138,10 @@ func _touch_input(event: InputEvent) -> bool:
 func _input(event: InputEvent) -> void:
 	if _ki != null and (event is InputEventMouseButton or event is InputEventKey):
 		_ki.aktiv()
+	if event is InputEventMouseMotion and _schild != null and _schild.visible:
+		_schild_setzen(event.position)
+	elif event is InputEventMouseButton and _schild != null:
+		_schild.visible = false
 	if _touch_input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
