@@ -565,32 +565,14 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the comp
 BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
 ```
 
-## Max' eigenes Labor, 1990er (Gebäude nach assets/gebaeude_roh/maxlabor_1.png)
-
-Bis das Bild da ist, zeigt das Spiel die Forschungshalle.
-
-```
-Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
-gouache shading, slightly weathered, detailed but readable, style of a classic city
-building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
-light from the upper left, soft shadow to the lower right.
-The building stands on its own square plot of 3x3 isometric tiles, the plot is a
-diamond shape with grass, paths and a low fence along the edges, the plot fills the
-full image width. Nothing outside the plot.
-Plain pure white background, no text, no labels, no logo, no border, no people.
-Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
-Building: a modern small research laboratory of the 1990s, two storeys, light brick and
-large windows showing lab benches and glass flasks, a flat green roof with solar panels
-and a small test wind turbine, a fume extractor pipe, a side workshop with an open gate
-and a half-built prototype inside, bicycles and young trees at the entrance
-```
-
-## Max' Labor von innen (assets/zimmer_maxlabor.png)
+## Max' Labor, 1990er: Gebäude, Forscherin und Raum auf einem Bild
+Dreierbild wie in J. Speichern als `assets/dreier_roh/maxlabor.png` (oder .jpeg), dann `python tools/dreierbild_teilen.py maxlabor` und `python tools/vorschau_bilder.py`.
 
 ```
-Interior scene illustration for a family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, detailed but readable. Wide 16:9 image 1600x900.
-The room is shown from the front like a stage, the back wall and floor are visible. No people. Keep the lower third of the image calm (floor only, no important details), because a text box covers it. No text, no letters, no logo, no border.
-Scene: a bright private research laboratory of the 1990s, a long lab bench with a microscope, glass flasks with green algae, a soldering station and measuring devices, a beige computer with a tube monitor, a drawing board with simple sketches of a wind turbine, a small solar panel test stand, a half-built electric motor prototype on a workbench, shelves with material boxes (glass panes, metal parts, plastic granulate, electronic parts), large windows with a view to a town with trees
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1990s. Use the uploaded picture only as a reference for the drawing style.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): a modern small research laboratory: two storeys, light brick and large windows showing lab benches and glass flasks, a flat green roof with solar panels and a small test wind turbine, a fume extractor pipe, a side workshop with an open gate and a half-built prototype inside, bicycles and young trees at the entrance, all standing on ONE shared diamond-shaped plot of 3 by 3 tiles with paving, a little grass and a low fence around the whole plot, isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, no people, no smoke.
+TOP RIGHT (the other 40 percent, upper 40 percent): Lena, a young researcher around 28, brown hair in a ponytail, round glasses, open white lab coat over a green sweater, jeans and sneakers, holding a notebook and a small solar cell, one friendly cartoon person, full body from head to feet, standing, welcoming smile, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the inside of the laboratory, a wide 16:9 room seen from the front like a stage with back wall and floor: a long lab bench with a microscope and glass flasks with green algae, a soldering station and measuring devices, a beige computer with a tube monitor, a drawing board with simple sketches of a wind turbine, a small solar panel test stand, a half-built electric motor prototype on a workbench, shelves with material boxes (glass panes, metal parts, plastic granulate, electronic parts), large windows with a view to a town with trees, no people in the room, the lower part of the room is calm floor.
 ```
 
 ## Frau Huber, Zimmerbild (assets/zimmer_altstadt_r.png, freiwillig)
