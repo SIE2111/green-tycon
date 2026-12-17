@@ -929,6 +929,9 @@ func _kuendigen() -> void:
 		_rebuild_hand(true)
 
 # Lagerhalle und eigenes Montagewerk, dazu die laufenden Bestellungen
+func _owned_anzahl(t: String) -> int:
+	return objs.filter(func(o): return String(o["owner"]) == "player" and String(o["type"]) == t).size()
+
 # Gebaeude der Art t, das Max gehoert (steht oder wird gerade gebaut)
 func _bau_objekt(t: String) -> Dictionary:
 	for o in objs:
@@ -936,11 +939,18 @@ func _bau_objekt(t: String) -> Dictionary:
 			return o
 	return {}
 
+# Wohnhaeuser darf man mehrmals bauen: Dann steht neben "steht" eine zweite Karte zum Neubauen
+func _bau_karten(t: String) -> Array:
+	var l: Array = [_bau_karte(t)]
+	if WOHNPLAETZE.has(t) and not _bau_objekt(t).is_empty():
+		l.append(_bau_karte(t, true))
+	return l
+
 func _bau_katalog_betrieb() -> void:
 	for t in BETRIEBE:   # dieselben Karten wie bei den 1980ern
-		var k: PanelContainer = _bau_karte(t)
-		k.custom_minimum_size.x = 240
-		_hand_cards.add_child(k)
+		for k in _bau_karten(t):
+			k.custom_minimum_size.x = 240
+			_hand_cards.add_child(k)
 	for a in prod.auftraege:
 		_hand_cards.add_child(_card("⏳", "%d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], _tage_text(float(a["rest"])), "%s bei: %s." % ["Kundenauftrag" if a["art"] == "auftrag" else "Für dein Lager", prod.werk_name(a["werk"])], true, Callable()))
 
@@ -6444,7 +6454,9 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		grid.add_theme_constant_override("v_separation", 8)
 		l.append(func(): liste.add_child(grid))
 		for id in ids:
-			l.append(func(): grid.add_child(_erf_karte(id) if erf else _bau_karte(id)))
+			l.append(func():
+				for k in ([_erf_karte(id)] if erf else _bau_karten(id)):
+					grid.add_child(k))
 	return l
 
 # Das naechste Jahrzehnt kommt erst, wenn das Umweltziel geschafft ist
@@ -6678,7 +6690,7 @@ func _sperre_hilfe(t: String) -> void:
 	_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[pid])), _katalog)
 	_show_toast("💡 Erfinde zuerst: %s." % PRODUCTS[pid][0])
 
-func _bau_karte(t: String) -> PanelContainer:
+func _bau_karte(t: String, nochmal: bool = false) -> PanelContainer:
 	var d: Array = NEW_BUILDINGS[t]
 	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/%s.png" % t)   # siehe tools/vorschau_bilder.py
 	if bild == null:
@@ -6689,9 +6701,11 @@ func _bau_karte(t: String) -> PanelContainer:
 	if bild == null:
 		zeilen.push_front([String(BUILD_EMOJI[t]), 32])
 	var da: Dictionary = _bau_objekt(t)
-	if not da.is_empty() and not (BAU_PLOT.has(t) and not _wehr_platz().is_empty()):
+	if nochmal:
+		zeilen.push_front(["➕ Noch eines bauen", 13])
+	elif not da.is_empty() and not (BAU_PLOT.has(t) and not _wehr_platz().is_empty()):
 		var oid: String = da["id"]
-		return _katalog_karte(zeilen, "fertig", "✔ steht · ansehen" if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
+		return _katalog_karte(zeilen, "fertig", ("✔ %s · ansehen" % ("steht" if _owned_anzahl(t) == 1 else "%d× gebaut" % _owned_anzahl(t))) if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
 	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())], 11])
 	var mehr: String = klima.wirkung_text(t, klima.BAUWERK)
 	if mehr != "":
