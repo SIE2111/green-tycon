@@ -248,7 +248,14 @@ func _verkaufen() -> void:
 	for w in c.prod.WERKE.keys():
 		if c.prod.voll(w):
 			continue
-		for pid in c.prod.produkte(w):
+		var liste: Array = c.prod.produkte(w)
+		# zuerst, was ein Bauwerk noch braucht
+		var noetig := func(p): return p in c.BAU_BRAUCHT.values() and not c._hat_abnehmer(p)
+		liste.sort_custom(func(x, y): return noetig.call(x) and not noetig.call(y))
+		for pid in liste:
+			var f: Dictionary = c.prod.fehlt_stoff(pid, c.prod.stueckzahl(w))
+			if not f.is_empty() and pid in c.researched and int(c.prod.auftrag_jahr.get(pid, 0)) != c._year() and _leisten(c.prod.stoff_kosten(f)):
+				c.prod.bestellen(w, String(pid) + "|material")
 			if not c.prod.voll(w) and pid in c.researched and int(c.prod.auftrag_jahr.get(pid, 0)) != c._year():
 				c.prod.bestellen(w, String(pid) + "|auftrag")
 

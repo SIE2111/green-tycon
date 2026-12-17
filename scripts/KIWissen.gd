@@ -152,6 +152,8 @@ func _weiter(art: String, id: String) -> String:
 		return "%s, so geht es:\n%s" % [name_, _nummern(s)]
 	if id in map.researched and not map._aktiv(id):
 		s.append("Damit verdienst du nichts mehr, die Zeit dafür ist vorbei. Erfinde etwas Neueres.")
+	elif map._nur_produktion(id):
+		s.append("Geh in ein Werk (%s): erst Material besorgen, dann „Stückzahlen bestellen“. Verkaufen tust du selbst." % map.prod.werk_text(id))
 	elif not map.FABRIK_NO.has(id):
 		s.append("Geh in die Alte Fabrik zu Herrn Brachvogel: Er zahlt dir einen Anteil vom Umsatz (jeden Monat) oder einmalig einen Preis. In deiner Bude steht das unter „Wem verkaufen wir das?“.")
 	elif id in map.WERKSTATT_OK:
@@ -159,7 +161,7 @@ func _weiter(art: String, id: String) -> String:
 	else:
 		s.append("Brachvogel baut das nicht.")
 	var alt: bool = id in map.researched and not map._aktiv(id)
-	if id in map.SMALL_ORDER and not alt:
+	if id in map.SMALL_ORDER and not alt and not map._nur_produktion(id):
 		s.append("Nebenbei baut Max selbst kleine Stückzahlen. Das Geld kommt jeden Monat von allein.")
 	if id in map.WERKSTATT_OK:
 		s.append("Du kannst die Sachen auch in der Stadt aufstellen und jeden Monat Miete bekommen.")
@@ -167,11 +169,11 @@ func _weiter(art: String, id: String) -> String:
 	for w in map.prod.WERKE:
 		if _baut(w, id):
 			werke.append("Gewerbehalle" if w == "gewerbe" else String(map.prod.WERKE[w]["name"]))
-	if not werke.is_empty() and not alt:
+	if not werke.is_empty() and not alt and not map._nur_produktion(id):
 		s.append("Mehr Stück: in ein Werk gehen (%s) und „Stückzahlen bestellen“ wählen." % ", ".join(werke))
 	for b in map.BAU_BRAUCHT:
 		if map.BAU_BRAUCHT[b] == id and map.NEW_BUILDINGS.has(b):
-			s.append(("Bauen darfst du jetzt auch so: %s." if alt else "Hat die Erfindung einen Abnehmer, darfst du auch bauen: %s.") % map.NEW_BUILDINGS[b][0])
+			s.append(("Bauen darfst du jetzt auch so: %s." if alt else "Danach darfst du auch bauen: %s.") % map.NEW_BUILDINGS[b][0])
 			break
 	return "%s, so geht es:\n%s" % [name_, _nummern(s)]
 

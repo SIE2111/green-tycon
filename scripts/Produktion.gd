@@ -22,6 +22,16 @@ const SPEZIAL := {
 	"zementwerk": ["daemmplatte", "betonspeicher", "hanfbeton", "gruenzement", "heilbeton"],
 }
 const MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
+# Ab den 1990ern braucht jede Produktion Material, je Stueck eines (halb von jeder Sorte).
+# Was hier nicht steht, braucht Kunststoff und Elektronik.
+const STOFF := {
+	"solarmodul": ["glas", "elektronik"], "duennschicht": ["glas", "elektronik"], "perowskit": ["glas", "elektronik"],
+	"solarkollektor": ["glas", "stahl"], "solarwasser": ["glas", "stahl"], "vakuumroehre": ["glas", "stahl"], "dreifachglas": ["glas", "holz"],
+	"brennwert": ["stahl", "elektronik"], "pelletpresse": ["stahl", "holz"], "niedrigenergiehaus": ["holz", "glas"],
+	"gearless": ["stahl", "elektronik"], "rotorblatt": ["kunststoff", "glas"], "waermerueck": ["stahl", "kunststoff"],
+	"partikelfilter": ["stahl", "kunststoff"], "mehrwegbecher": ["stahl", "kunststoff"], "sparlampe": ["glas", "elektronik"],
+	"waermetauscher": ["stahl"], "daemmplatte": ["holz"], "hanfbeton": ["holz"],
+}
 const KUNDEN := ["die Stadtwerke", "das Rathaus", "ein Händler aus der Nachbarstadt", "eine Baugenossenschaft"]
 
 var map                               # BuildingMap
@@ -119,7 +129,33 @@ func produkte(werk: String) -> Array:
 			res.append(pid)
 	return res
 
+func stoffe(pid: String) -> Array:
+	return STOFF.get(pid, ["kunststoff", "elektronik"])
+
+# Was fuer n Stueck noch fehlt: {Sorte: Menge}; vor 1990 nichts
+func fehlt_stoff(pid: String, n: int) -> Dictionary:
+	var f: Dictionary = {}
+	if not map._nur_produktion(pid):
+		return f
+	var je: int = int(ceil(float(n) / stoffe(pid).size()))
+	for s in stoffe(pid):
+		var rest: int = je - int(map.mat.bestand.get(s, 0))
+		if rest > 0:
+			f[s] = rest
+	return f
+
+func stoff_kosten(f: Dictionary) -> float:
+	var k := 0.0
+	for s in f:
+		k += f[s] * map.mat.preis(s)
+	return roundf(k)
+
+func stoff_text(f: Dictionary) -> String:
+	return " und ".join(f.keys().map(func(s): return "%d %s%s" % [f[s], map.mat.name_von(s), " (aus deinem Werk, halb so teuer)" if map.mat.hat_gruen(s) else ""]))
+
 func kann(werk: String, pid: String) -> bool:
+	if werk == "gewerbe" and map.FABRIK_NO.has(pid) and map._nur_produktion(pid):
+		return true   # nimmt Brachvogel nicht, die Werkstatt schon
 	if werk == "montagewerk":
 		return pid in MONTAGE
 	if werk != "fabrik":
@@ -180,6 +216,11 @@ func liste(werk: String) -> Array:
 	var n: int = stueckzahl(werk)
 	for pid in produkte(werk):
 		var nm: String = String(map.PRODUCTS[pid][0])
+		var f: Dictionary = fehlt_stoff(pid, n)
+		if not f.is_empty():   # erst das Material, dann die Produktion
+			var sk: float = stoff_kosten(f)
+			l.append([pid + "|material", "🧱 %s: erst Material. Es fehlen %s · zukaufen für %d EUR" % [nm, stoff_text(f), int(sk)], map._money_ok(sk)])
+			continue
 		if int(auftrag_jahr.get(pid, 0)) != map._year():
 			l.append([pid + "|auftrag", "📋 Auftrag: %d × %s · Gewinn %d EUR" % [n, nm, int(gewinn(werk, pid))], true])
 		if not hat_lager():
@@ -201,9 +242,19 @@ func bestellen(werk: String, code: String) -> String:
 	var art: String = teile[1]
 	if art == "info" or voll(werk):
 		return "Eins nach dem anderen. Mehr Platz habe ich gerade nicht."
+	if art == "material":
+		var f: Dictionary = fehlt_stoff(pid, stueckzahl(werk))
+		if not map._pay(stoff_kosten(f)):
+			return "Dafür reicht das Geld nicht."
+		for s in f:
+			map.mat._liefern(s, int(f[s]))
+		map._rebuild_hand(true)
+		return "Das Material ist da. Jetzt können wir %s bauen." % map.PRODUCTS[pid][0]
 	var n: int = stueckzahl(werk) if art == "auftrag" else vorrat_stueck(werk)
 	if n <= 0:
 		return "Dein Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist."
+	if not fehlt_stoff(pid, n).is_empty():
+		return "Erst das Material: %s." % stoff_text(fehlt_stoff(pid, n))
 	var nm: String = String(map.PRODUCTS[pid][0])
 	var zeit: float = dauer(werk, n)
 	var text := ""
@@ -217,6 +268,9 @@ func bestellen(werk: String, code: String) -> String:
 			return "Dafür reicht das Geld nicht."
 		map.projekte.hergestellt(pid, k)
 		text = "Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro." % [n, nm, map._tage_text(zeit), int(k)]
+	if map._nur_produktion(pid):   # das Material wird verbaut
+		for s in stoffe(pid):
+			map.mat.bestand[s] = maxi(0, int(map.mat.bestand.get(s, 0)) - int(ceil(float(n) / stoffe(pid).size())))
 	auftraege.append({"werk": werk, "pid": pid, "n": n, "art": art, "rest": zeit})
 	map._rebuild_hand(true)
 	return text

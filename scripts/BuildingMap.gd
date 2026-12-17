@@ -128,13 +128,13 @@ const PRODUCTS := {
 	"solarmodul": ["Solarmodule", 250.0, 3000.0],
 	"waermerueck": ["Wärmerückgewinnungs-Geräte", 260.0, 5000.0],
 	"plastikrecycler": ["Kunststoff-Recycler", 280.0, 6000.0],
-	"sparlampe": ["Energiesparlampen", 60.0, 800.0],
+	"sparlampe": ["Sparlampen-Straßenlicht", 400.0, 800.0],
 	"biodieselmotor": ["Biodiesel-Motoren", 330.0, 8000.0],
 	"brennwert": ["Brennwertkessel", 300.0, 6500.0],
 	"dreifachglas": ["Dreifach-Verglasung", 350.0, 9000.0],
-	"ebike": ["E-Bikes", 120.0, 1500.0],
+	"ebike": ["Elektro-Lieferwagen", 500.0, 1500.0],
 	"pelletpresse": ["Pelletpressen", 340.0, 8500.0],
-	"mehrwegbecher": ["Mehrweg-Becher", 40.0, 800.0],
+	"mehrwegbecher": ["Mehrweg-Spülanlagen", 450.0, 800.0],
 	"akku": ["Akkus", 300.0, 9000.0],
 	"wechselrichter": ["PV-Wechselrichter", 400.0, 10000.0],
 	"gearless": ["Getriebelose Windturbinen", 400.0, 12000.0],
@@ -237,8 +237,13 @@ func _stueck(pid: String, n: float) -> float:
 	var preis: float = float(PRODUCTS[pid][1])
 	return maxf(1.0, floorf(n * sqrt(TEUER_AB / preis))) if preis > TEUER_AB else n
 
+# Ab den 1990ern (Wunsch des Nutzers) bringt eine Erfindung nur noch Geld, wenn Max sie selbst
+# produzieren laesst und verkauft: keine Lizenz, kein Werkstatt-Vertrag, kein Eigenbau nebenbei
+func _nur_produktion(pid: String) -> bool:
+	return int(PRODUCT_YEAR.get(pid, 1980)) >= CHEF_AB and not filt.FILTER.has(pid)
+
 func _eigenbau(pid: String) -> float:
-	return _stueck(pid, SMALL_PER_YEAR)
+	return 0.0 if _nur_produktion(pid) else _stueck(pid, SMALL_PER_YEAR)
 const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich gezahlt: 800 EUR)
 const LEBEN_MONAT := 700.0 # Miete, Essen und Kleinkram pro Monat
 # Ab 1990 hat Max sein Studium geschafft und ist junger Unternehmer mit eigener Firma
@@ -998,7 +1003,7 @@ func _wk_einnahme(pid: String) -> float:
 func _wk_liste() -> Array:
 	var l: Array = []
 	for pid in WERKSTATT_OK:
-		if not (pid in researched) or sold.has(pid) or not (werkstatt.has(pid) or _aktiv(pid)):
+		if _nur_produktion(pid) or not (pid in researched) or sold.has(pid) or not (werkstatt.has(pid) or _aktiv(pid)):
 			continue
 		var nm: String = String(PRODUCTS[pid][0])
 		var gesamt: float = WERKSTATT_UNITS * float(PRODUCTS[pid][1])
@@ -4419,7 +4424,7 @@ func _license_revenue(pid: String) -> float:
 	return round(stueck * preis / 100.0) * 100.0 * gewinn_faktor()
 
 func _lic_einnahme(pid: String) -> float:
-	if not _aktiv(pid):
+	if not _aktiv(pid) or _nur_produktion(pid):
 		return 0.0
 	return _license_revenue(pid) * float(licenses.get(pid, 0.0))
 
@@ -4451,7 +4456,7 @@ func _license_list() -> Array:
 		if not (pid in ids):
 			ids.append(pid)
 	for pid in ids:
-		if pid in researched:
+		if pid in researched and not _nur_produktion(pid):
 			out.append([pid, PRODUCTS[pid][0], float(PRODUCTS[pid][1]), float(licenses.get(pid, 0.0)), int(_lic_blocked.get(pid, 0)), _license_revenue(pid), float(sold.get(pid, 0.0)), _sale_fair(pid), String(FABRIK_NO.get(pid, "")) if _aktiv(pid) else "Die Zeit für %s ist vorbei. Das will keiner mehr kaufen." % PRODUCTS[pid][0]])
 	return out
 
@@ -4481,6 +4486,8 @@ func _sale_done(pid: String, price: float) -> String:
 func _license_deal(pid: String, mode: String) -> String:
 	if FABRIK_NO.has(pid):
 		return String(FABRIK_NO[pid])
+	if _nur_produktion(pid):
+		return "%s? Das verkaufen Sie selbst, Herr Unternehmer. Lassen Sie es produzieren: Material besorgen, bauen, verkaufen." % PRODUCTS[pid][0]
 	if not _aktiv(pid):
 		return "%s? Das will keiner mehr kaufen, die Zeit dafür ist vorbei. Bringen Sie etwas Neues." % PRODUCTS[pid][0]
 	if sold.has(pid):
@@ -5330,6 +5337,8 @@ func _inv_status(pid: String) -> Array:
 	var pd: Array = PRODUCTS[pid]
 	if sold.has(pid):
 		return ["verkauft", "Einmalig verkauft (%d) für %d EUR.\nKeine laufenden Einnahmen mehr." % [int(deal_year.get(pid, 0)), int(sold[pid])]]
+	if _nur_produktion(pid):
+		return ["produzieren", "Jetzt selbst produzieren: %s. Erst Material besorgen, dann bauen, dann verkaufen." % prod.werk_text(pid)]
 	if licenses.has(pid):
 		var rate: float = float(licenses[pid])
 		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate / 12.0), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
@@ -5684,6 +5693,8 @@ func _bau_sperre(t: String) -> String:
 	if not (pid in researched):
 		return "Erst erfinden: %s." % nm
 	if not _hat_abnehmer(pid) and _aktiv(pid):   # veraltete Erfindung = bekannte Technik, kein Abnehmer mehr noetig
+		if _nur_produktion(pid):
+			return "%s: Lass es zuerst einmal produzieren: %s." % [nm, prod.werk_text(pid)]
 		if FABRIK_NO.has(pid):
 			return "%s: Brachvogel nimmt das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“." % nm
 		return "%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an." % nm
@@ -6699,7 +6710,9 @@ var _tool_wunsch: String = ""   # dieses Werkzeug steht im Shop in seinem Jahrze
 func _sperre_knopf(t: String) -> String:
 	if t == "montagewerk" and _owned_of_type("lagerhalle").is_empty():
 		return "🏗️ Erst Lagerhalle bauen"
-	return "🤝 Erst Abnehmer finden" if BAU_BRAUCHT[t] in researched else "💡 Erst erfinden"
+	if not (BAU_BRAUCHT[t] in researched):
+		return "💡 Erst erfinden"
+	return "🏭 Erst produzieren" if _nur_produktion(BAU_BRAUCHT[t]) else "🤝 Erst Abnehmer finden"
 
 func _sperre_hilfe(t: String) -> void:
 	if t == "montagewerk" and _owned_of_type("lagerhalle").is_empty():
@@ -6710,7 +6723,10 @@ func _sperre_hilfe(t: String) -> void:
 	if pid in researched:   # gleich zum passenden Abnehmer
 		_show_toast(_bau_sperre(t))
 		_katalog_zu()
-		_ansehen("gewerbe" if FABRIK_NO.has(pid) else "fabrik")
+		if _nur_produktion(pid) and not prod.werke_fuer(pid).is_empty():
+			_ansehen(prod.werk_ziel(prod.werke_fuer(pid)[0]))
+		else:
+			_ansehen("gewerbe" if FABRIK_NO.has(pid) else "fabrik")
 		return
 	_set_cat("erfinden")
 	_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[pid])), _katalog)
@@ -7034,6 +7050,8 @@ func _card_invent(pid: String) -> void:
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
 	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(_eigenbau(pid))]
+	if _nur_produktion(pid):
+		tmsg = tmsg.get_slice(" Danach baut er", 0) + " Danach: Material, Produktion, Verkauf."
 	var qm2: String = _check_quests()
 	if qm2 != "":
 		tmsg += "\n" + qm2

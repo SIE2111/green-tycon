@@ -316,7 +316,7 @@ const ROOMS := {
 		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
 		"greeting": "Chef, die Werkbänke sind bereit. Was bauen wir?",
 		"options": [
-			{"label": "Was können wir bauen?", "reply": "Kleine Elektrogeräte: Sparlampen, LEDs, Solarrechner, Solarlader, Thermostate, E-Bikes, Wechselrichter und Stromzähler."},
+			{"label": "Was können wir bauen?", "reply": "Kleine Elektrogeräte: Sparlampen-Straßenlicht, LEDs, Solarrechner, Solarlader, Thermostate, Elektro-Lieferwagen, Wechselrichter und Stromzähler."},
 		],
 	},
 	"handelsfirma": {
