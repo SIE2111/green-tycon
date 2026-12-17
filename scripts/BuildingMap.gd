@@ -33,7 +33,7 @@ var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
 var bahnstrom = BahnstromScript.new(self)   # Oberleitung ab 1990
 const PRIVAT := ["maxvilla", "maxhaus"]   # Max' eigenes Zuhause: keine Arbeitsplaetze, kein Stadt-Projekt
-const BETRIEBE := ["maxlabor", "lagerhalle", "montagewerk", "handelsfirma"]   # eigene Betriebe, keine Umwelt-Anlagen
+const BETRIEBE := ["lagerhalle", "montagewerk", "handelsfirma"]   # eigene Betriebe, keine Umwelt-Anlagen
 const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
@@ -738,8 +738,8 @@ var lab_untermiete := false      # Stufe 2 steht zur Untermiete bei Frau Huber (
 const UNTERMIETE_MONAT := 150.0
 
 # Eigenes Labor-Gebaeude: ohne das gibt es hoechstens Stufe 2
-func _eigenlabor() -> bool:
-	return not _owned_of_type("maxlabor").is_empty()
+func _eigenlabor() -> bool:   # die Forschungshalle ist Max' Labor (maxlabor: nur noch in alten Staenden)
+	return not _owned_of_type("forschungshalle").is_empty() or not _owned_of_type("maxlabor").is_empty()
 
 func _labor_miete() -> float:
 	return UNTERMIETE_MONAT if lab_untermiete else 0.0
@@ -2160,6 +2160,7 @@ func _laufende_arbeiten() -> Array:
 
 func _process(delta: float) -> void:
 	_eintritt_auffrischen()
+	_fertig_vor()
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
@@ -2714,7 +2715,7 @@ func _ki_plan() -> String:
 		return t + " Neue Erfindungen kommen mit den nächsten Jahren."
 	var wahl := ""
 	for b in NEW_BUILDINGS:
-		if int(BUILD_YEAR.get(b, 1980)) > _year() or b in PRIVAT or b == "maxlabor" or not _bau_objekt(b).is_empty():
+		if int(BUILD_YEAR.get(b, 1980)) > _year() or b in PRIVAT or not _bau_objekt(b).is_empty():
 			continue
 		if (k == "bauwerke" or ziel.hilft(b, k)) and _bau_sperre(b) == "" and (wahl == "" or _bau_preis(b) < _bau_preis(wahl)):
 			wahl = b
@@ -5805,11 +5806,11 @@ func _labor_zeilen() -> void:
 			_hand_cards.add_child(_card("🔬", titel, "%d €" % int(LAB_COSTS[0]), "In Max' Dachwohnung. Tippen für die Erklärung.", true, _lab_ask))
 		elif stufe == 2:
 			_hand_cards.add_child(_card("🛏️", "Stufe 2 zur Untermiete", "%d € einmalig" % int(LAB_COSTS[1]), "Billiger: bei Frau Huber, Altstadt Ost. Dazu jeden Monat %d € Miete." % int(UNTERMIETE_MONAT), true, _lab_ask))
-			var frei: bool = _build_ok("maxlabor")
-			_hand_cards.add_child(_card("🏠" if frei else "🔒", "Stufe 2 im eigenen Labor", "%d € einmalig" % int(NEW_BUILDINGS["maxlabor"][1]) if frei else "ab %d" % int(BUILD_YEAR["maxlabor"]), "Teurer: eigenes Gebäude auf eigenem Grund, ohne Miete.", frei, _labor_bauen))
+			var frei: bool = _build_ok("forschungshalle")
+			_hand_cards.add_child(_card("🏠" if frei else "🔒", "Stufe 2 im eigenen Labor", "%d € einmalig" % int(_bau_preis("forschungshalle")) if frei else "ab %d" % int(BUILD_YEAR["forschungshalle"]), "Teurer: deine Forschungshalle auf eigenem Grund (4x4), ohne Miete.", frei, _labor_bauen))
 		elif not _eigenlabor():
-			var frei3: bool = _build_ok("maxlabor")
-			_hand_cards.add_child(_card("🏠" if frei3 else "🔒", titel, "erst eigenes Labor bauen" if frei3 else "eigenes Labor ab %d" % int(BUILD_YEAR["maxlabor"]), "Ab Stufe 3 braucht Max ein eigenes Gebäude.", frei3, _labor_bauen))
+			var frei3: bool = _build_ok("forschungshalle")
+			_hand_cards.add_child(_card("🏠" if frei3 else "🔒", titel, "erst Forschungshalle bauen" if frei3 else "Forschungshalle ab %d" % int(BUILD_YEAR["forschungshalle"]), "Ab Stufe 3 braucht Max sein eigenes Gebäude: die Forschungshalle.", frei3, _labor_bauen))
 		else:
 			_hand_cards.add_child(_card("🔬", titel, "%d €" % int(LAB_COSTS[lab_level]), "Tippen für die Erklärung: wofür, was reinkommt, welches Werkzeug.", true, _lab_ask))
 		for tid in TOOLS:
@@ -5833,13 +5834,14 @@ func _labor_zeilen() -> void:
 
 func _labor_bauen() -> void:
 	_close_sel()
-	var o: Dictionary = _bau_objekt("maxlabor")
+	var o: Dictionary = _bau_objekt("forschungshalle")
 	if not o.is_empty():
 		_ansehen(String(o["id"]))
 		_show_toast("Dein Labor wird gerade gebaut.")
 		return
 	_katalog_auf("bauen")
-	_show_toast("🔬 „Max' eigenes Labor“ steht ganz oben bei den eigenen Betrieben.")
+	_shop_zeige.call_deferred(_decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
+	_show_toast("🔬 Die „Forschungshalle“ findest du bei den 1990ern.")
 
 func _zum_werkzeug(tid: String) -> void:
 	_tool_wunsch = tid
@@ -6876,7 +6878,7 @@ func _lab_ask() -> void:
 	if lab_level >= 5 or _lab_left > 0.0:
 		return
 	var lv: int = lab_level + 1
-	var miete: String = "\n\n🛏️ Untermiete: Frau Huber vermietet dir ein Zimmer im Wohnblock Altstadt Ost. Einmalig %d € Einrichtung, dazu jeden Monat %d € Miete. Für Stufe 3 brauchst du dann ein eigenes Labor." % [int(LAB_COSTS[1]), int(UNTERMIETE_MONAT)] if lv == 2 else ""
+	var miete: String = "\n\n🛏️ Untermiete: Frau Huber vermietet dir ein Zimmer im Wohnblock Altstadt Ost. Einmalig %d € Einrichtung, dazu jeden Monat %d € Miete. Für Stufe 3 brauchst du dann die Forschungshalle." % [int(LAB_COSTS[1]), int(UNTERMIETE_MONAT)] if lv == 2 else ""
 	_confirm_buy(_lab_explain_text() + miete + "\n\nDas Einrichten dauert %s." % _tage_text(_lab_tage(lab_level)), "%d EUR" % int(LAB_COSTS[lab_level]), _card_lab, "%s: Stufe %d" % ["Labor einrichten" if lab_level == 0 else "Labor ausbauen", lv], "Ja, einrichten" if lab_level == 0 else "Ja, ausbauen")
 
 var _lab_left := 0.0   # Tage, bis die naechste Laborstufe fertig ist
@@ -7228,6 +7230,11 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if meins_an and o["owner"] == "player":
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
 		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
+	if oid == _fertig_id:   # gerade fertig geworden: pulsierender gruener Rahmen
+		var puls: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 130.0)
+		ring.draw_colored_polygon(_raute(ring, o), Color(0.3, 1.0, 0.35, 0.12 + 0.18 * puls))
+		var rand_pts := _raute(ring, o)
+		ring.draw_polyline(rand_pts, Color(0.25, 1.0, 0.3), 4.0 + 3.0 * puls, true)
 	var selected: bool = not _current.is_empty() and String(_current["id"]) == oid
 	var max_here: bool = oid == _max_loc
 	# Haeuser mit Eingang haben keinen Rahmen, dafuer den Eintritt-Knopf ueber dem Dach
@@ -7373,6 +7380,44 @@ var meins_an := false   # Knopf "Meins": alles von Max gruen einrahmen
 func _redraw_rings() -> void:
 	for k in _rings:
 		_rings[k].queue_redraw()
+
+# Fertig geworden: hinfahren und das Gebaeude kurz gruen umranden
+const FERTIG_MS := 4000
+var _fertig_warte: Array = []   # Ids, die noch gezeigt werden
+var _fertig_id := ""
+var _fertig_bis := 0
+
+func _zeige_fertig(oid: String) -> void:
+	if not oid in _fertig_warte:
+		_fertig_warte.append(oid)
+
+# Erst zeigen, wenn kein Fenster die Karte verdeckt
+func _karte_frei() -> bool:
+	return _katalog == null and projekte.fenster == null and not _popup.visible and not _plan_mode and not _walking and not einfuehrung.offen() and not get_children().any(func(k): return k.get_script() == InteriorScript and not k.is_queued_for_deletion())
+
+func _fertig_vor() -> void:
+	if _fertig_id != "":
+		if _rings.has(_fertig_id):
+			_rings[_fertig_id].queue_redraw()
+		if Time.get_ticks_msec() >= _fertig_bis:
+			_fertig_id = ""
+		return
+	if _fertig_warte.is_empty() or not _karte_frei():
+		return
+	var oid: String = _fertig_warte.pop_front()
+	var o: Dictionary = _find(oid)
+	if o.is_empty():
+		return
+	_fertig_id = oid
+	_fertig_bis = Time.get_ticks_msec() + FERTIG_MS
+	var alt: Vector2 = _pan
+	_center_on((o["rect"] as Rect2).get_center())
+	var ziel_pan: Vector2 = _pan
+	_pan = alt
+	_layout()
+	create_tween().tween_method(func(v: Vector2):
+		_pan = v
+		_layout(), alt, ziel_pan, 0.6).set_trans(Tween.TRANS_SINE)
 
 var _aus_liste := false   # Objekt-Fenster wurde aus der Kaufen-Liste geoeffnet
 
@@ -7922,6 +7967,7 @@ func _umbau_fertig(o: Dictionary) -> void:
 	o["modern"] = ""
 	o["modern_left"] = 0.0
 	_show_toast(txt)
+	_zeige_fertig(String(o["id"]))
 	if _popup.visible and not _current.is_empty() and _current["id"] == o["id"]:
 		_show_popup("")   # offenes Fenster: neue Stufe und Knoepfe zeigen
 
@@ -8021,6 +8067,7 @@ func _baustellen_vor(tage: float) -> void:
 			_max_loc = String(o["id"])
 			_place_max()
 		mat_fertig.append(o)
+		_zeige_fertig(String(o["id"]))
 		_wohn_arbeit_melden.call_deferred()
 		if bt == "forschungszentrum":   # auch laufende Erfindungen gehen schneller
 			for p in _inv_left:
