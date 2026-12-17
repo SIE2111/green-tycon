@@ -812,6 +812,10 @@ func _ki_bauhinweise(dt: float) -> void:
 	if _ki_takt < 3.0:
 		return
 	_ki_takt = 0.0
+	if _year() >= 1990 and not _ki_gesagt.has("asphalt"):   # einmal: die neuen Strassen erklaeren
+		_ki_gesagt["asphalt"] = true
+		_ki.zeige("🛣️ Max, gute Nachricht: Der Bürgermeister hat die Straßen erneuern lassen, weil die Stadt aufblüht! Jetzt liegt dort glatter Asphalt, die kleinen Wege zu den Häusern bleiben aus Pflastersteinen.")
+		return
 	for t in BAU_BRAUCHT.keys():
 		if _ki_gesagt.has(t) or not _build_ok(t) or _bau_sperre(t) != "" or not NEW_BUILDINGS.has(t):
 			continue
