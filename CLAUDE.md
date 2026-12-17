@@ -49,10 +49,11 @@ Maßstab: zu groß wirkende Gebäude zeichnet TileWorld.MASSSTAB kleiner, mitten
 Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 20-fach; Berge/Bergbau oben rechts, Felder/Wald links, Dörfer unten, Fluss diagonal, Stadt in der Mitte). Wartet auf Kenney.nl-Assets (Nature Kit, Tiny Town, beide CC0).
 
 ## Regeln vom Nutzer (immer einhalten)
-- Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.
+- Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Alle Figuren passen zu den Möbeln im Zimmerbild (74 % der Bühne, so groß wie gemalte Personen), nicht kleiner. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.
 - Immer sagen, was als Nächstes geht: wo man etwas kauft, herstellt und verkauft, was fehlt, mit Knopf dorthin. Nie nur „gesperrt“.
 - Reicht das Geld nicht: Betrag rot (nicht blinken), Klick sagt, wie viel fehlt.
 - Ist ein Gebäude fertig: hinschwenken und kurz grün umranden.
+- Alles, was zu einem Grenzwert beiträgt (gebaut, erfunden, umgebaut, gekauft, auch noch im Bau), steht in der Übersicht unter „Was hilft beim Ziel?“ (Projekte.beitraege). Neue Wirkungen dort immer mit eintragen.
 - Nichts doppelt: je Zweck ein Gebäude (Max' Labor ist nur die Forschungshalle).
 - Jede Fabrik und jedes Werk zeigt, was es herstellt. Wohnungen und Arbeit müssen zusammenpassen, K.I. meldet, was fehlt.
 - Neue Bilder nötig: Gemini-Prompt in docs/ mitliefern.

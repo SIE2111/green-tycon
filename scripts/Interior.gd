@@ -1229,7 +1229,7 @@ func _npc_y() -> float:
 	return _fuss_y() - _npc.size.y
 
 func _resize_figures() -> void:
-	var h: float = clampf(_stage_area.size.y * 0.62, 170.0, 620.0)   # grosse Figuren
+	var h: float = clampf(_stage_area.size.y * 0.74, 170.0, 1100.0)   # passend zu Tisch und Tuer im Zimmerbild
 	fig_size = Vector2(h * 0.56, h)   # breit genug fuer jedes Max-Bild, sonst wird er verkleinert (nie schmaler!)
 	for f in [_max, _npc]:
 		if f == null:

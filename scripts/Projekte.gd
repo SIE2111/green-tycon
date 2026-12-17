@@ -304,7 +304,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben()))]
+	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch]
 	for h in map.handel.reisen:
 		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
@@ -351,6 +351,7 @@ func _fuellen() -> void:
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
 	map.ziel.karte(liste)
+	_hilft(liste)
 	map.ziel.uebersicht(liste)
 	_baustellen(liste)
 	_container(liste)   # gleich oben, damit man die Container sieht
@@ -618,6 +619,147 @@ func _alt_zeile(liste: VBoxContainer, key: String, text: String, im_monat: float
 				zugeklappt_offen[key] = true
 			_fuellen.call_deferred())
 	return offen
+
+# ---- Was hilft beim Ziel? Alles Gebaute, Erfundene, Umgebaute und Gekaufte, je Wert ----
+const HILFT := [["co2", "🌍", "CO2", "t"], ["staub", "😷", "Feinstaub", "µg"], ["muell", "🗑️", "Restmüll", "kg"], ["wasser", "💧", "Sauberes Wasser", "%"], ["strom", "⚡", "Sauberer Strom", "%"], ["zufrieden", "😊", "Zufriedenheit", "%"]]
+var hilft_zu: Dictionary = {}   # vom Nutzer umgeklappte Gruppen (Ziele sind sonst offen)
+
+func _dazu(l: Dictionary, emoji: String, name_: String, wert: float, bald: bool = false) -> void:
+	if wert < 0.05:
+		return
+	var e: Dictionary = l.get_or_add("%s|%s|%s" % [emoji, name_, bald], {"emoji": emoji, "name": name_, "wert": 0.0, "n": 0, "bald": bald})
+	e["wert"] += wert
+	e["n"] += 1
+
+# Punkte eines Bauwerks-Typs in Feinstaub-, Muell- oder Prozent-Werte umrechnen
+func _umrechnen(k: String, punkte_: float) -> float:
+	if k == "staub":
+		return punkte_ * map.klima.STAUB_JE_PUNKT
+	if k == "muell":
+		return punkte_ * map.klima.MUELL_JE_PUNKT
+	return punkte_
+
+func beitraege(k: String) -> Array:
+	var l: Dictionary = {}
+	var roh: String = String(map.klima.ROH.get(k, k))   # Feinstaub kommt aus "luft", Restmuell aus "recycling"
+	var stadt: float = sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
+	for o in map.objs:
+		var t: String = o["type"]
+		var mein: bool = o["owner"] == "player"
+		var nm: String = String(map.NEW_BUILDINGS[t][0]) if map.NEW_BUILDINGS.has(t) else String(o["name"])
+		if t == "baustelle":   # kommt erst noch
+			var bt: String = String(o.get("bau_t", ""))
+			if map.NEW_BUILDINGS.has(bt):
+				var w := 0.0
+				if k == "co2":
+					w = float(map.NEW_BUILDINGS[bt][2])
+				elif k == "zufrieden":
+					w = float(map.BauKatalogScript.FREUDE.get(bt, 0.0)) * map.FREUDE_ANTEIL
+				else:
+					w = _umrechnen(k, float(map.klima.BAUWERK[roh].get(bt, 0.0)) * stadt)
+				_dazu(l, "🚧", "Baustelle: %s" % map.NEW_BUILDINGS[bt][0], w, true)
+			continue
+		if mein and map._im_umbau(o):
+			var w := 0.0
+			var umbau: bool = String(o.get("modern", "")) == "umbau"
+			if k == "co2":
+				w = float(o["emission"]) + 10.0 if umbau else map.modern_co2(t)
+			elif not umbau and k != "zufrieden":
+				w = _umrechnen(k, float(map.klima.BAUWERK[roh].get(t, 0.0)) * 0.25 * stadt)
+			_dazu(l, "🏗️", "%s: %s" % ["Umbau" if umbau else "Modernisieren", nm], w, true)
+		var umgebaut: bool = t == "umgebaut"
+		var zeichen: String = "♻️" if umgebaut else "🏗️"
+		if umgebaut:
+			nm = "Umgebaut: %s" % o["name"]
+		elif int(o.get("level", 1)) > 1:
+			nm += " (Stufe %d)" % int(o["level"])
+		if k == "co2":
+			if mein and float(o["emission"]) <= 0.0:
+				_dazu(l, zeichen, nm, co2_spart(o))
+		elif k == "zufrieden":
+			if mein and not t in ["leer", "abriss"]:
+				_dazu(l, zeichen, nm, freude(o))
+		elif map.klima.SCHMUTZ.has(o["id"]):
+			if k == "staub" and float(o["emission"]) <= 0.0:
+				_dazu(l, "♻️", "Sauberes Werk: %s" % o["name"], _umrechnen(k, map.klima.punkte_von(o, "luft")))
+			elif k == "staub":
+				_dazu(l, "🧯", "Filter in: %s" % o["name"], _umrechnen(k, float(map.klima.SCHMUTZ[o["id"]]) / 100.0 * map.klima.SMOG * map.filt.reinigung(o["id"])))
+		elif mein:
+			_dazu(l, zeichen, nm, _umrechnen(k, map.klima.punkte_von(o, roh)))
+	# Erfindungen wirken von selbst, sobald sie fertig sind
+	if map.klima.ERFINDUNG.has(roh):
+		for pid in map.klima.ERFINDUNG[roh]:
+			var w: float = _umrechnen(k, float(map.klima.ERFINDUNG[roh][pid]))
+			if pid in map.researched:
+				_dazu(l, "💡", "Erfindung: %s" % map.PRODUCTS[pid][0], w)
+			elif pid in map._pending:
+				_dazu(l, "⏳", "Wird erfunden: %s" % map.PRODUCTS[pid][0], w, true)
+	var ideen: Dictionary = map.ideen.alle()
+	for id in map.ideen.fertig:
+		_dazu(l, "💭", "Max' Idee: %s" % ideen[id][0], _umrechnen(k, float(ideen[id][5].get(roh, 0.0))))
+	# Container und Boxen in der Stadt
+	for cid in map.CONTAINER:
+		var n: int = map._aufsteller_fertig(cid)
+		if n > 0 and k == "co2":
+			_dazu(l, map.CONTAINER[cid][1], "%d × %s (jedes Jahr)" % [n, map._aufsteller_name(cid)], n * float(map.CONTAINER[cid][3]))
+		elif n > 0 and k == "muell":
+			_dazu(l, map.CONTAINER[cid][1], "%d × %s" % [n, map._aufsteller_name(cid)], _umrechnen(k, n * float(map.CONTAINER[cid][4]) * stadt))
+	if k == "co2":
+		_dazu(l, "⚡", "E-Zug statt Diesellok (jedes Jahr)", map.bahnstrom.co2_spart())
+		_dazu(l, "🌳", "Bäume und Natur (jedes Jahr)", map._natur_co2() - map.bahnstrom.co2_spart() - _container_co2())
+		_dazu(l, "🛒", "Einkäufe aus dem Shop", map.laden_art.co2_gespart())
+		for id in verkauft:
+			var ware: String = String(id).trim_prefix("import|")
+			_dazu(l, "💰", "Verkauft: %s" % map.handel.name_von("import" if String(id).begins_with("import|") else "export", ware), float(verkauft[id]["co2"]))
+	var res: Array = l.values()
+	res.sort_custom(func(a, b): return a["wert"] > b["wert"] if a["bald"] == b["bald"] else not a["bald"])
+	return res
+
+func _container_co2() -> float:
+	var sum := 0.0
+	for cid in map.CONTAINER:
+		sum += map._aufsteller_fertig(cid) * float(map.CONTAINER[cid][3])
+	return sum
+
+func _zahl(n: float) -> String:
+	return String.num(n, 1 if n < 10.0 else 0).trim_suffix(".0").replace(".", ",")
+
+func _hilft(liste: VBoxContainer) -> void:
+	var t := _text("🧾 Was hilft beim Ziel? Alles Gebaute, Erfundene und Umgebaute", 17, GELB)
+	liste.add_child(t)
+	var ziele: Array = map.ziel.umweltziele().map(func(z): return z[0]) if map.ziel.aktiv else []
+	for h in HILFT:
+		var k: String = h[0]
+		var l: Array = beitraege(k)
+		var weniger: bool = k in ["co2", "staub", "muell"]
+		var vz: String = "-" if weniger else "+"
+		var offen: bool = (k in ziele) != hilft_zu.has(k)
+		var r := _zeile(liste, Color(0.55, 0.78, 0.45, 0.22) if k in ziele else Color(1, 1, 1, 0.1))
+		var n := _text("%s %s %s: %d Dinge helfen%s" % ["▼" if offen else "▶", h[1], h[2], l.filter(func(e): return not e["bald"]).size(), "   🎯 Ziel" if k in ziele else ""], 15, GELB)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		n.custom_minimum_size.y = 30.0
+		r.add_child(n)
+		var pc: PanelContainer = r.get_parent()
+		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pc.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
+				if not hilft_zu.erase(k):
+					hilft_zu[k] = true
+				_fuellen.call_deferred())
+		if not offen:
+			continue
+		if l.is_empty():
+			liste.add_child(_text("      Noch nichts. Tipp oben auf den Balken: Da siehst du, was hilft.", 13))
+		for e in l:
+			var z := _zeile(liste)
+			var em := _text(e["emoji"], 16)
+			em.custom_minimum_size.x = 34.0
+			z.add_child(em)
+			var name_ := _text(("%d × %s" % [e["n"], e["name"]]) if e["n"] > 1 else e["name"], 14)
+			name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			name_.clip_text = true
+			z.add_child(name_)
+			z.add_child(_fest("%s%s%s %s" % ["bald " if e["bald"] else "", vz, _zahl(e["wert"]), h[3]], 130.0, 14, BLAU if e["bald"] else GRUEN))
 
 func _produkt_dek(id: String) -> int:
 	var ware: String = id.trim_prefix("import|")
