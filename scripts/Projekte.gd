@@ -304,7 +304,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch, map.handel.fair.size()]
+	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch, map.handel.fair.size(), int(map.population)]
 	for h in map.handel.reisen:
 		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
@@ -727,10 +727,60 @@ func _container_co2() -> float:
 func _zahl(n: float) -> String:
 	return String.num(n, 1 if n < 10.0 else 0).trim_suffix(".0").replace(".", ",")
 
+# Einwohner: wie viele Plaetze es gibt, was zum Ziel fehlt und was den Zuzug bremst
+func _einwohner(liste: VBoxContainer) -> void:
+	var ziel := 0
+	if map.ziel.aktiv:
+		for z in map.ziel.stadtziele():
+			if z[0] == "einwohner":
+				ziel = int(z[1])
+	var da: int = int(map.population)
+	var platz: int = int(map._wohnraum())
+	var frei: int = maxi(0, platz - da)
+	var r: Array = map._zuzug_rechnung()
+	var offen: bool = (ziel > da) != hilft_zu.has("einwohner")
+	var kopf := _zeile(liste, Color(0.55, 0.78, 0.45, 0.22) if ziel > 0 else Color(1, 1, 1, 0.1))
+	var n := _text("%s 👥 Einwohner: %s%s · Platz für %s" % ["▼" if offen else "▶", punkte(da), " von %s 🎯" % punkte(ziel) if ziel > 0 else "", punkte(platz)], 15, GELB)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n.custom_minimum_size.y = 30.0
+	kopf.add_child(n)
+	var pc: PanelContainer = kopf.get_parent()
+	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pc.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
+			if not hilft_zu.erase("einwohner"):
+				hilft_zu["einwohner"] = true
+			_fuellen.call_deferred())
+	if not offen:
+		return
+	var zeilen: Array = []
+	if ziel > platz:
+		zeilen.append(["⛔", "Es fehlen Wohnungen für mindestens %s Menschen. Bau Wohnblöcke, sonst ist das Ziel nicht zu schaffen." % punkte(ziel - platz), ROT])
+	zeilen.append(["🏠", "Freie Plätze zum Wohnen: %s" % punkte(frei), GRUEN if frei > 0 else ROT])
+	zeilen.append(["🚚", "Zum nächsten Jahreswechsel: etwa +%s ziehen zu, %s ziehen weg" % [punkte(r[0]), punkte(r[1])], GRUEN if r[0] > r[1] else ROT])
+	if map._luft_not() > 0.05:
+		zeilen.append(["😷", "Feinstaub bremst den Zuzug. Sauberere Luft bringt mehr Leute.", ROT])
+	zeilen.append(["😊", "Zufriedene Leute ziehen eher zu (jetzt %d %%)." % int(map._zufrieden()), GRUEN])
+	for o in map.objs:   # alle neuen Wohnhaeuser
+		if o["owner"] == "player" and map.WOHNPLAETZE.has(o["type"]):
+			zeilen.append(["🏢", "%s: +%s Plätze" % [map.NEW_BUILDINGS[o["type"]][0], punkte(float(map.WOHNPLAETZE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)))], GRUEN])
+		elif o["type"] == "baustelle" and map.WOHNPLAETZE.has(String(o.get("bau_t", ""))):
+			zeilen.append(["🚧", "%s: bald +%s Plätze" % [map.NEW_BUILDINGS[o["bau_t"]][0], punkte(float(map.WOHNPLAETZE[o["bau_t"]]))], BLAU])
+	for e in zeilen:
+		var z := _zeile(liste)
+		var em := _text(e[0], 16)
+		em.custom_minimum_size.x = 34.0
+		z.add_child(em)
+		var t := _text(e[1], 14, e[2])
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		z.add_child(t)
+
 func _hilft(liste: VBoxContainer) -> void:
 	var t := _text("🧾 Was hilft beim Ziel? Alles Gebaute, Erfundene und Umgebaute", 17, GELB)
 	liste.add_child(t)
 	var ziele: Array = map.ziel.umweltziele().map(func(z): return z[0]) if map.ziel.aktiv else []
+	_einwohner(liste)
 	for h in HILFT:
 		var k: String = h[0]
 		var l: Array = beitraege(k)

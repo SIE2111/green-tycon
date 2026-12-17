@@ -4335,14 +4335,21 @@ func _wohn_arbeit_melden() -> void:
 
 # Jedes Jahr: Zufriedene Leute ziehen zu, wenn es eine Wohnung und Arbeit gibt. Unzufriedene ziehen weg.
 # In die Zufriedenheit zaehlen Luft, Wasser, Recycling, Arbeit und Freizeit.
-func _update_population() -> int:
+# Wie viele ziehen beim naechsten Jahreswechsel zu und weg? (rechnet nur)
+func _zuzug_rechnung() -> Array:
 	var z: float = _zufrieden()
-	var old: float = population
 	var zu: float = population * clampf((z - 35.0) / 40.0, 0.0, 1.0) * ZUZUG_MAX
 	zu *= 1.0 - _luft_not()
 	zu = minf(zu, minf(maxf(0.0, _wohnraum() - population), _stellen_frei()))
 	var weg: float = population * clampf(maxf(0.0, 35.0 - z) / 35.0 * 0.05, 0.0, 0.05)
 	weg += minf(maxf(0.0, population - weg - WEGZUG_BODEN), population * _luft_not() * STAUB_WEGZUG)
+	return [zu, weg]
+
+func _update_population() -> int:
+	var old: float = population
+	var r: Array = _zuzug_rechnung()
+	var zu: float = r[0]
+	var weg: float = r[1]
 	_zuzug = int(round(zu))
 	_wegzug = int(round(weg))
 	population = maxf(500.0, population + zu - weg)
