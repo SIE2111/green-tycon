@@ -1,5 +1,6 @@
 extends Node
-# Admin-Simulation: Ein Roboter-Spieler spielt das 1. Jahrzehnt mit den echten Spielfunktionen durch
+# Admin-Simulation: Ein Roboter-Spieler spielt die Jahrzehnte mit den echten Spielfunktionen durch
+# (1980er, mit "-- dek=1990" danach auch die 1990er)
 # und schreibt einen Bericht (Zeit, Ziele, Geld). Laeuft als eigenes Fenster mit eigenem, leerem Speicher:
 # Der echte Spielstand wird weder gelesen noch geschrieben (TileWorld.SIM).
 
@@ -28,6 +29,11 @@ var _geldnot := false
 var _sparen := 0.0                # soviel legt der Spieler fuer den naechsten Umbau zurueck
 var umgebaut: Array = []
 var start_erfuellt: Array = []    # Ziele, die man ohne etwas zu tun schon hat
+var letzte := 1980                # bis zu diesem Jahrzehnt wird gespielt
+var dek := 1980                   # das laufende
+var soll: Array = []              # seine Umweltziele, so wie sie wirklich gelten
+var minuten_davor := 0.0          # Spielzeit bis zum Beginn des Jahrzehnts
+var berichte: Array = []          # fertige Berichte frueherer Jahrzehnte
 
 func _ready() -> void:
 	seed(7)   # gleiche Stadt bei jedem Lauf, damit man Aenderungen vergleichen kann
@@ -37,6 +43,9 @@ func _ready() -> void:
 	for k in spiel.get_children():
 		if k.has_method("_raum_key"):
 			c = k
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("dek="):
+			letzte = clampi(int(a.substr(4)), 1980, 2030)
 	c._ki_gesagt["einfuehrung"] = true
 	c.set_process(false)          # die Zeit treibt nur die Simulation
 	_zeigen = DisplayServer.get_name() != "headless"
@@ -78,12 +87,35 @@ func _fenster() -> void:
 	v.add_child(stand)
 
 func _spielen() -> void:
+	while true:
+		await _jahrzehnt()
+		if dek >= letzte or c.ziel.dek() <= dek:
+			return
+		berichte.append(_bericht())
+		# neues Jahrzehnt: neu zaehlen (Geld, Haeuser und Erfindungen bleiben)
+		dek = c.ziel.dek()
+		minuten_davor = minuten
+		for k in min_modus:
+			min_modus[k] = 0.0
+		zeilen = []
+		erreicht = {}
+		min_geld = INF
+		monate = 0
+		monate_geldnot = 0
+		gebaut = []
+		erfunden_am = {}
+		umgebaut = []
+		start_erfuellt = []
+
+func _jahrzehnt() -> void:
 	var tage_monat := 0.0
+	var zeigen: bool = _zeigen and dek == letzte   # fruehere Jahrzehnte laufen ohne Zuschauen durch
+	soll = c.ziel.ziele().duplicate(true)
 	for z in c.ziel.ziele():
 		if c.ziel.geschafft(z):
 			start_erfuellt.append(z[0])
 	_zug()
-	while c.ziel.dek() == 1980 and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250:
+	while c.ziel.dek() == dek and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250:
 		var bauen: bool = c._wird_gebaut() or not c.prod.auftraege.is_empty()
 		var tempo: float = c.BAU_TEMPO if bauen else (1.0 if c._etwas_laeuft() else c.LEERLAUF)
 		var m: float = SCHRITT * c.YEAR_SECONDS / c.DAYS_PER_YEAR / tempo / 60.0
@@ -100,7 +132,7 @@ func _spielen() -> void:
 		if tage_monat >= c.TAGE_MONAT:
 			tage_monat -= c.TAGE_MONAT
 			monate += 1
-			if c.ziel.dek() > 1980:
+			if c.ziel.dek() > dek:
 				break
 			_zug()
 			min_geld = minf(min_geld, float(c.dash.player_capital))
@@ -140,17 +172,29 @@ func _zug() -> void:
 	if _geld() < 1500.0 and c._job.is_empty():
 		c._job_start("fabrik", "monat")
 	_sparen = 0.0
+	_personal()
 	_umbauen()
 	_erfinden()
 	_verkaufen()
 	_bauen()
+	if dek >= 1990 and c.bahnstrom.geld_monat() >= 0.0 and _geld() > 120000.0:
+		c.bahnstrom._bauen()
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")
 
+# Forschungshalle: Stelle ausschreiben und einstellen (der Windkanal braucht Mitarbeiter)
+func _personal() -> void:
+	if c._halle().is_empty() or c.mitarbeiter >= 2:
+		return
+	if c._bewerber != "":
+		c._einstellen()
+	elif _leisten(c.MA_ANZEIGE):
+		c._stelle_ausschreiben()
+
 func _wunschliste() -> Array:
 	var noetig: Array = c.BAU_BRAUCHT.values()
-	var l: Array = c.PRODUCTS.keys().filter(func(p): return int(c.PRODUCT_YEAR.get(p, 1980)) < 1990 and p != "stahl" and not (p in c.researched) and not (p in c._pending) and c._prod_ok(p))
+	var l: Array = c.PRODUCTS.keys().filter(func(p): return int(c.PRODUCT_YEAR.get(p, 1980)) < dek + 10 and p != "stahl" and not (p in c.researched) and not (p in c._pending) and c._prod_ok(p))
 	var rang := func(p): return (0 if c.filt.FILTER.has(p) else (1 if p in noetig else 2)) * 10000 + int(c.PRODUCT_YEAR.get(p, 1980))
 	l.sort_custom(func(a, b): return rang.call(a) < rang.call(b))
 	return l
@@ -160,7 +204,7 @@ func _erfinden() -> void:
 		return
 	for pid in _wunschliste():
 		if c.lab_level < c._lab_need(pid):
-			if c._lab_left <= 0.0 and _leisten(c.LAB_COSTS[c.lab_level]):
+			if c._lab_left <= 0.0 and (c.lab_level < 2 or c._eigenlabor()) and _leisten(c.LAB_COSTS[c.lab_level]):
 				c._card_lab()
 			return
 		var r: Array = c.REQ.get(pid, [[], []])
@@ -205,13 +249,27 @@ func _verkaufen() -> void:
 func _anzahl(t: String) -> int:
 	return c.objs.filter(func(o): return o["owner"] == "player" and (o["type"] == t or (o["type"] == "baustelle" and o.get("bau_t", "") == t))).size()
 
+# Offene Ziele zuerst: Gebaeude, die beim Muell, Strom, Wasser oder Feinstaub helfen
+func _hilft(t: String) -> bool:
+	for z in c.ziel.ziele():
+		var art: String = {"muell": "recycling", "staub": "luft"}.get(z[0], z[0])
+		if not c.ziel.geschafft(z) and c.klima.BAUWERK.get(art, {}).has(t):
+			return true
+	return false
+
 func _bauen() -> void:
 	var los := 0
-	var typen: Array = c.NEW_BUILDINGS.keys().filter(func(t): return c._build_ok(t) and int(c.BUILD_YEAR.get(t, 1980)) < 1990 and not (t in c.PRIVAT) and t != "maxlabor" and _anzahl(t) == 0)
-	typen.sort_custom(func(a, b): return float(c.NEW_BUILDINGS[a][1]) < float(c.NEW_BUILDINGS[b][1]))
-	# Zu wenig Wohnungen: zuerst noch ein Wohnhaus
-	if c._wohnraum() - c.population < 150.0 and c._build_ok("reihenhaus") and not c.objs.any(func(o): return o["type"] == "baustelle" and c.WOHNPLAETZE.has(String(o.get("bau_t", "")))):
-		typen.push_front("reihenhaus")
+	var typen: Array = c.NEW_BUILDINGS.keys().filter(func(t): return c._build_ok(t) and int(c.BUILD_YEAR.get(t, 1980)) < dek + 10 and not (t in c.PRIVAT) and t != "maxlabor" and _anzahl(t) == 0)
+	typen.sort_custom(func(a, b): return float(c.NEW_BUILDINGS[a][1]) - (1000000.0 if _hilft(a) else 0.0) < float(c.NEW_BUILDINGS[b][1]) - (1000000.0 if _hilft(b) else 0.0))
+	if dek >= 1990 and _anzahl("forschungshalle") == 0:   # ohne eigenes Labor keine neuen Erfindungen
+		typen.erase("forschungshalle")
+		typen.push_front("forschungshalle")
+	# Zu wenig Wohnungen: zuerst noch ein Wohnhaus, das mit den meisten Plaetzen je Euro
+	if c._wohnraum() - c.population < 150.0 and not c.objs.any(func(o): return o["type"] == "baustelle" and c.WOHNPLAETZE.has(String(o.get("bau_t", "")))):
+		var wohnen: Array = c.WOHNPLAETZE.keys().filter(func(t): return c._build_ok(t) and c._bau_sperre(t) == "")
+		wohnen.sort_custom(func(a, b): return c._bau_preis(a) / float(c.WOHNPLAETZE[a]) < c._bau_preis(b) / float(c.WOHNPLAETZE[b]))
+		if not wohnen.is_empty():
+			typen.push_front(wohnen[0])
 	for t in typen:
 		if los >= 2:
 			return
@@ -241,6 +299,8 @@ func _platz_holen(t: String) -> bool:
 	if not c._zusammen_platz(g).is_empty():
 		return true
 	var a: Dictionary = c._bestes_angebot(g)
+	if a.is_empty() and c._year() >= c.GRUND_WAHL_AB:
+		return _grund_suchen(t, g)
 	if a.is_empty() or not _leisten(float(a["kosten"]) + c._bau_preis(t)):
 		return false
 	var oid: String = String(a["o"]["id"])
@@ -248,6 +308,24 @@ func _platz_holen(t: String) -> bool:
 	if int(a["wiese"]) > 0:
 		c._nebenan_kaufen(oid, g)
 	return not c._plot_fuer(t).is_empty() or not c._zusammen_platz(g).is_empty()
+
+# Ab 1990: die billigste freie Stelle auf der Karte kaufen
+func _grund_suchen(t: String, g: int) -> bool:
+	c._grund_g = g
+	c._grund_typ = ""
+	c._grund_zu = c._belegte_kacheln(true)
+	var ort := Vector2i(999, 999)
+	var preis := INF
+	for x in range(-12, 52):
+		for y in range(-12, 52):
+			var k := Vector2i(x, y)
+			if c._grund_frei(k) and c._grund_preis(g, k) < preis:
+				preis = c._grund_preis(g, k)
+				ort = k
+	if preis == INF or not _leisten(preis + c._bau_preis(t)):
+		return false
+	c._grund_nehmen(ort, preis)
+	return not c._plot_fuer(t).is_empty()
 
 # Ist das CO2-Ziel noch offen: den Umbau nehmen, der je Tonne am wenigsten kostet, und dafuer sparen
 func _umbauen() -> void:
@@ -268,7 +346,7 @@ func _umbauen() -> void:
 	if best.is_empty():
 		return
 	if _geld() < best_kosten + RESERVE:
-		if c._year() >= 1986:   # erst verdienen lassen, dann sparen
+		if c._year() >= dek + 6:   # erst verdienen lassen, dann sparen
 			_sparen = best_kosten
 		return
 	if best["owner"] != "player":
@@ -293,21 +371,22 @@ func _dauer(m: float) -> String:
 	return "%d h %02d min" % [int(m) / 60, int(m) % 60]
 
 func _bericht() -> String:
-	var geschafft: bool = c.ziel.dek() > 1980
+	var geschafft: bool = c.ziel.dek() > dek
 	var t: Array = []
-	t.append("SIMULATION 1. JAHRZEHNT (1980er)")
+	t.append("SIMULATION %d. JAHRZEHNT (%der)" % [(dek - 1970) / 10, dek])
 	t.append("")
 	t.append("Ergebnis: %s" % ("GESCHAFFT, weiter ins Jahr %d" % c._year() if geschafft else "NICHT geschafft, auch nach %d Jahren Verlängerung" % c.ziel.jahre))
-	t.append("Jahre Verlängerung: %d" % (c._year() - 1990 if geschafft else c.ziel.jahre))
+	t.append("Jahre Verlängerung: %d" % (c._year() - (dek + 10) if geschafft else c.ziel.jahre))
 	t.append("")
 	t.append("ZEIT (ohne Lesen und Klicken)")
-	t.append("Gesamt: %s" % _dauer(minuten))
+	t.append("Gesamt: %s" % _dauer(minuten - minuten_davor))
 	for k in min_modus:
 		t.append("  %s: %s" % [k, _dauer(min_modus[k])])
 	t.append("")
 	t.append("ZIELE (erstes Jahr, in dem sie erfüllt waren)")
-	for k in ["staub", "wasser", "co2", "einwohner", "zufrieden", "bauwerke", "ideen"]:
-		var ziel: Array = [k, c.ziel.ZIELE[1980][1].filter(func(z): return z[0] == k)[0][1] if k in ["staub", "wasser", "co2"] else c.ziel.STADT_ZIELE[1980][k]]
+	var umwelt: Array = soll.map(func(z): return z[0]).filter(func(k): return c.ziel.ZIELE[dek][1].any(func(z): return z[0] == k))
+	for k in umwelt + ["einwohner", "zufrieden", "bauwerke", "ideen"]:
+		var ziel: Array = [k, soll.filter(func(z): return z[0] == k)[0][1] if k in umwelt else c.ziel.STADT_ZIELE[dek][k]]
 		t.append("  %s (Ziel %d): %s" % [c.ziel.name_von(k), int(ziel[1]), str(erreicht[k]) if erreicht.has(k) else "nie"])
 	t.append("")
 	t.append("GELD")
@@ -327,7 +406,7 @@ func _bericht() -> String:
 	t.append("ERFUNDEN (%d): %s" % [erfunden_am.size(), ", ".join(erfunden_am.keys().map(func(p): return "%d %s" % [erfunden_am[p], c.PRODUCTS[p][0]]))])
 	var rest: Array = []
 	for typ in c.NEW_BUILDINGS:
-		if int(c.BUILD_YEAR.get(typ, 1980)) < 1990 and _anzahl(typ) == 0 and not (typ in c.PRIVAT):
+		if int(c.BUILD_YEAR.get(typ, 1980)) < dek + 10 and _anzahl(typ) == 0 and not (typ in c.PRIVAT) and typ != "maxlabor":
 			var warum: String = c._bau_sperre(typ)
 			rest.append("%s (%s)" % [c.NEW_BUILDINGS[typ][0], warum if warum != "" else "Geld oder Grund"])
 	t.append("")
@@ -338,7 +417,8 @@ func _bericht() -> String:
 	return "\n".join(t)
 
 func _fertig() -> void:
-	var text: String = _bericht()
+	berichte.append(_bericht())
+	var text: String = "\n\n\n".join(berichte)
 	var f := FileAccess.open(BERICHT, FileAccess.WRITE)
 	f.store_string(text)
 	f.close()

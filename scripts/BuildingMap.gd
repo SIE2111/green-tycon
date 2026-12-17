@@ -1484,16 +1484,17 @@ func _einstellungen() -> void:
 		einfuehrung.zeige())
 	v.add_child(erklaeren)
 	if OS.is_debug_build():   # nur fuer den Admin, im fertigen Spiel nicht zu sehen
-		var sim := Button.new()
-		sim.text = "🧪 Admin: 1. Jahrzehnt simulieren"
-		sim.focus_mode = Control.FOCUS_NONE
-		sim.custom_minimum_size = Vector2(0, 52)
-		sim.pressed.connect(func():
-			layer.queue_free()
-			_einst_layer = null
-			OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), "res://scenes/Simulation.tscn"])
-			_show_toast("Die Simulation läuft in einem eigenen Fenster. Dein Spielstand bleibt, wie er ist."))
-		v.add_child(sim)
+		for d in [1980, 1990]:
+			var sim := Button.new()
+			sim.text = "🧪 Admin: %d. Jahrzehnt simulieren" % ((d - 1970) / 10)
+			sim.focus_mode = Control.FOCUS_NONE
+			sim.custom_minimum_size = Vector2(0, 52)
+			sim.pressed.connect(func():
+				layer.queue_free()
+				_einst_layer = null
+				OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), "res://scenes/Simulation.tscn", "--", "dek=%d" % d])
+				_show_toast("Die Simulation läuft in einem eigenen Fenster. Dein Spielstand bleibt, wie er ist."))
+			v.add_child(sim)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE
