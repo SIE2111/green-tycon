@@ -124,8 +124,9 @@ var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
 var _dunst_stufe: int = -1
 var _marker: Polygon2D
 const KARTE_SPEICHER := "user://karte.save"
+static var SIM := false   # Admin-Simulation: eigene neue Stadt, nichts lesen oder speichern
 func hat_karte() -> bool:
-	return FileAccess.file_exists(KARTE_SPEICHER)
+	return not SIM and FileAccess.file_exists(KARTE_SPEICHER)
 
 const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
@@ -291,13 +292,15 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 	return geaendert
 
 func speichern() -> void:
+	if SIM:
+		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
 		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock})
 		f.close()
 
 func laden() -> void:
-	if not FileAccess.file_exists(KARTE_SPEICHER):
+	if SIM or not FileAccess.file_exists(KARTE_SPEICHER):
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.READ)
 	if f == null:
@@ -371,7 +374,7 @@ func laden() -> void:
 
 # Zurueck auf die Standard-Karte
 func zuruecksetzen() -> void:
-	if FileAccess.file_exists(KARTE_SPEICHER):
+	if not SIM and FileAccess.file_exists(KARTE_SPEICHER):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(KARTE_SPEICHER))
 	boden.clear()
 	strassen.clear()

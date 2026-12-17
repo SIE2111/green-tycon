@@ -1297,7 +1297,7 @@ const SAVE_PATH := "user://spielstand.save"
 var _no_save: bool = false
 
 func _save_game() -> void:
-	if _no_save or dash == null:
+	if _no_save or dash == null or TileWorldScript.SIM:
 		return
 	var od: Dictionary = {}
 	for o in objs:
@@ -1316,7 +1316,7 @@ func _save_game() -> void:
 		f.close()
 
 func _load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if TileWorldScript.SIM or not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if f == null:
@@ -1467,6 +1467,17 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		einfuehrung.zeige())
 	v.add_child(erklaeren)
+	if OS.is_debug_build():   # nur fuer den Admin, im fertigen Spiel nicht zu sehen
+		var sim := Button.new()
+		sim.text = "🧪 Admin: 1. Jahrzehnt simulieren"
+		sim.focus_mode = Control.FOCUS_NONE
+		sim.custom_minimum_size = Vector2(0, 52)
+		sim.pressed.connect(func():
+			layer.queue_free()
+			_einst_layer = null
+			OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), "res://scenes/Simulation.tscn"])
+			_show_toast("Die Simulation läuft in einem eigenen Fenster. Dein Spielstand bleibt, wie er ist."))
+		v.add_child(sim)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE
@@ -1485,7 +1496,7 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null)
 	v.add_child(zu)
-	pc.position = (vp - Vector2(460, 330)) / 2.0
+	pc.position = (vp - Vector2(460, 390)) / 2.0
 	_einst_layer = layer
 	add_child(layer)
 

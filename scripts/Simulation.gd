@@ -1,0 +1,319 @@
+extends Node
+# Admin-Simulation: Ein Roboter-Spieler spielt das 1. Jahrzehnt mit den echten Spielfunktionen durch
+# und schreibt einen Bericht (Zeit, Ziele, Geld). Laeuft als eigenes Fenster mit eigenem, leerem Speicher:
+# Der echte Spielstand wird weder gelesen noch geschrieben (TileWorld.SIM).
+
+const TileWorldScript = preload("res://scripts/TileWorld.gd")
+const BERICHT := "user://simulation_bericht.txt"
+const SCHRITT := 5.0              # Spieltage je Schritt
+const RESERVE := 2000.0           # so viel Geld behaelt der Spieler fuer Miete und Essen
+const MAX_VERLAENGERUNG := 6      # Jahre, dann bricht die Simulation ab
+
+var c                             # BuildingMap
+var kopf: Label
+var minuten := 0.0                # echte Spielzeit am Bildschirm
+var min_modus := {"Leerlauf": 0.0, "Bauen/Produzieren": 0.0, "Lernen/Erfinden": 0.0}
+var zeilen: Array = []            # eine Zeile je Jahr
+var erreicht: Dictionary = {}     # Ziel -> Jahr, in dem es zum ersten Mal geschafft war
+var min_geld := INF
+var monate := 0
+var monate_geldnot := 0           # Monate, in denen etwas am Geld scheiterte
+var gebaut: Array = []
+var erfunden_am: Dictionary = {}
+var _geldnot := false
+var start_erfuellt: Array = []    # Ziele, die man ohne etwas zu tun schon hat
+
+func _ready() -> void:
+	seed(7)   # gleiche Stadt bei jedem Lauf, damit man Aenderungen vergleichen kann
+	TileWorldScript.SIM = true
+	var spiel = load("res://scenes/MainMap.tscn").instantiate()
+	add_child(spiel)
+	for k in spiel.get_children():
+		if k.has_method("_raum_key"):
+			c = k
+	c._ki_gesagt["einfuehrung"] = true
+	c.set_process(false)          # die Zeit treibt nur die Simulation
+	c.visible = false
+	_fenster()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# was im Spiel sonst nebenbei passiert: Bahn, Kohlelager, Gruende am Gleis
+	if c._welt.bahn == null:
+		c._bahn_anlegen()
+	c.kohle.anlegen()
+	c._gleis_gruende()
+	c.bahnstrom.anlegen()
+	await _spielen()
+	_fertig()
+
+func _fenster() -> void:
+	var ebene := CanvasLayer.new()
+	ebene.layer = 100
+	add_child(ebene)
+	var bg := ColorRect.new()
+	bg.color = Color(0.12, 0.09, 0.06)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ebene.add_child(bg)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 24
+	v.offset_top = 16
+	v.offset_right = -24
+	v.offset_bottom = -16
+	ebene.add_child(v)
+	kopf = Label.new()
+	kopf.text = "🧪 Simulation läuft ..."
+	kopf.add_theme_font_size_override("font_size", 24)
+	v.add_child(kopf)
+
+func _spielen() -> void:
+	var tage_monat := 0.0
+	for z in c.ziel.ziele():
+		if c.ziel.geschafft(z):
+			start_erfuellt.append(z[0])
+	_zug()
+	while c.ziel.dek() == 1980 and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250:
+		var bauen: bool = c._wird_gebaut() or not c.prod.auftraege.is_empty()
+		var tempo: float = c.BAU_TEMPO if bauen else (1.0 if c._etwas_laeuft() else c.LEERLAUF)
+		var m: float = SCHRITT * c.YEAR_SECONDS / c.DAYS_PER_YEAR / tempo / 60.0
+		minuten += m
+		min_modus["Bauen/Produzieren" if bauen else ("Lernen/Erfinden" if tempo == 1.0 else "Leerlauf")] += m
+		if c._days_done + SCHRITT >= c.DAYS_PER_YEAR:
+			_merke_jahr()
+			c._next_year()
+		else:
+			c._days_done += SCHRITT
+			c._advance_days(SCHRITT)
+		tage_monat += SCHRITT
+		_merke_ziele()
+		if tage_monat >= c.TAGE_MONAT:
+			tage_monat -= c.TAGE_MONAT
+			monate += 1
+			if c.ziel.dek() > 1980:
+				break
+			_zug()
+			min_geld = minf(min_geld, float(c.dash.player_capital))
+			if _geldnot and not c._wird_gebaut() and c._pending.is_empty():   # nichts geht, weil Geld fehlt
+				monate_geldnot += 1
+			kopf.text = "🧪 Simulation läuft ... Jahr %d, %d €" % [c._year(), int(c.dash.player_capital)]
+			await get_tree().process_frame
+
+# ---- Was der Spieler in einem Monat tut ----
+func _geld() -> float:
+	return float(c.dash.player_capital)
+
+func _leisten(preis: float, reserve: float = RESERVE) -> bool:
+	if _geld() >= preis + reserve:
+		return true
+	_geldnot = true
+	return false
+
+func _zug() -> void:
+	_geldnot = false
+	if _geld() < 1500.0 and c._job.is_empty():
+		c._job_start("fabrik", "monat")
+	_erfinden()
+	_verkaufen()
+	_bauen()
+	_umbauen()
+	for s in c.mat.gebraucht():
+		if not c.mat.vertrag.has(s):
+			c.mat.handeln(String(s) + "|vertrag")
+
+func _wunschliste() -> Array:
+	var noetig: Array = c.BAU_BRAUCHT.values()
+	var l: Array = c.PRODUCTS.keys().filter(func(p): return int(c.PRODUCT_YEAR.get(p, 1980)) < 1990 and p != "stahl" and not (p in c.researched) and not (p in c._pending) and c._prod_ok(p))
+	var rang := func(p): return (0 if c.filt.FILTER.has(p) else (1 if p in noetig else 2)) * 10000 + int(c.PRODUCT_YEAR.get(p, 1980))
+	l.sort_custom(func(a, b): return rang.call(a) < rang.call(b))
+	return l
+
+func _erfinden() -> void:
+	if not c._pending.is_empty():
+		return
+	for pid in _wunschliste():
+		if c.lab_level < c._lab_need(pid):
+			if c._lab_left <= 0.0 and _leisten(c.LAB_COSTS[c.lab_level]):
+				c._card_lab()
+			return
+		var r: Array = c.REQ.get(pid, [[], []])
+		for s in r[0]:
+			if not (s in c.skills):
+				if not c._learning.has(s) and int(c.SKILLS[s][2]) <= c._year() and _leisten(float(c.SKILLS[s][3])):
+					c._learn_skill(String(s), 1, float(c.SKILLS[s][3]), 4.0)
+		for t in r[1]:
+			if not (t in c.tools) and _leisten(float(c.TOOLS[t][2])):
+				c._card_tool(String(t))
+		if c._missing(pid).is_empty():
+			c._card_invent(pid)
+			if pid in c._pending:
+				erfunden_am[pid] = c._year()
+				return
+			_geldnot = true
+
+func _verkaufen() -> void:
+	for id in c.filt.FILTER.keys():
+		if not (id in c.researched):
+			continue
+		if int(c.prod.lager.get(id, 0)) > 0:
+			for w in c.filt.WERKE.keys():
+				if int(c.prod.lager.get(id, 0)) > 0 and c.filt.platz(w, id) > 0:
+					c.filt.verkaufen(w, id)
+		elif c.filt.offen(id) > 0 and not c.prod.auftraege.any(func(a): return a["pid"] == id):
+			if c.prod.hat_lager():
+				if _leisten(float(c.filt.FILTER[id]["material"])):
+					c.filt.bauen(id)
+			elif _leisten(c.filt.fremd_preis(id)):
+				c.filt.fremd_bauen(id)
+	for pid in c.researched:
+		if not c.filt.FILTER.has(pid) and pid != "stahl" and not c.FABRIK_NO.has(pid) and not c.licenses.has(pid) and c._aktiv(pid):
+			c._license_deal(pid, "annehmen")
+	for w in c.prod.WERKE.keys():
+		if c.prod.voll(w):
+			continue
+		for pid in c.prod.produkte(w):
+			if not c.prod.voll(w) and pid in c.researched and int(c.prod.auftrag_jahr.get(pid, 0)) != c._year():
+				c.prod.bestellen(w, String(pid) + "|auftrag")
+
+func _anzahl(t: String) -> int:
+	return c.objs.filter(func(o): return o["owner"] == "player" and (o["type"] == t or (o["type"] == "baustelle" and o.get("bau_t", "") == t))).size()
+
+func _bauen() -> void:
+	var los := 0
+	var typen: Array = c.NEW_BUILDINGS.keys().filter(func(t): return c._build_ok(t) and int(c.BUILD_YEAR.get(t, 1980)) < 1990 and not (t in c.PRIVAT) and t != "maxlabor" and _anzahl(t) == 0)
+	typen.sort_custom(func(a, b): return float(c.NEW_BUILDINGS[a][1]) < float(c.NEW_BUILDINGS[b][1]))
+	# Zu wenig Wohnungen: zuerst noch ein Wohnhaus
+	if c._wohnraum() - c.population < 150.0 and c._build_ok("reihenhaus") and not c.objs.any(func(o): return o["type"] == "baustelle" and c.WOHNPLAETZE.has(String(o.get("bau_t", "")))):
+		typen.push_front("reihenhaus")
+	for t in typen:
+		if los >= 2:
+			return
+		if c._bau_sperre(t) != "" or not _leisten(c._bau_preis(t)):
+			continue
+		if not _platz_holen(t):
+			continue
+		var vorher: int = _anzahl(t)
+		c._card_build(t)
+		if _anzahl(t) > vorher:
+			los += 1
+			gebaut.append("%d %s" % [c._year(), c.NEW_BUILDINGS[t][0]])
+
+# Passenden Grund haben oder kaufen
+func _platz_holen(t: String) -> bool:
+	var g: int = c._bau_g(t)
+	if not c._plot_fuer(t).is_empty():
+		return true
+	if c.BAU_PLOT.has(t) or t in c.BAU_GLEIS:
+		for o in c.objs:
+			var id: String = String(o["id"])
+			if o["type"] == "leer" and o["owner"] != "player" and o["forsale"] and (c._ist_wehr(id) if c.BAU_PLOT.has(t) else id.begins_with("gleis_")):
+				if _leisten(float(o["price"]) + c._bau_preis(t)):
+					c._kauf_handel(id, "kaufen")
+				break
+		return not c._plot_fuer(t).is_empty()
+	if not c._zusammen_platz(g).is_empty():
+		return true
+	var a: Dictionary = c._bestes_angebot(g)
+	if a.is_empty() or not _leisten(float(a["kosten"]) + c._bau_preis(t)):
+		return false
+	var oid: String = String(a["o"]["id"])
+	c._kauf_handel(oid, "kaufen")
+	if int(a["wiese"]) > 0:
+		c._nebenan_kaufen(oid, g)
+	return not c._plot_fuer(t).is_empty() or not c._zusammen_platz(g).is_empty()
+
+# Alte Werke und Wohnbloecke kaufen und sauber umbauen, wenn Geld uebrig ist
+func _umbauen() -> void:
+	if c.objs.any(func(o): return c._im_umbau(o)):
+		return
+	for o in c.objs:
+		if o["type"] != "industrie" and o["type"] != "wohn":
+			continue
+		if o["owner"] != "player":
+			if o["price"] <= 0.0 or not _leisten(float(o["price"]) + c._altpreis(o) * 0.5, 8000.0):
+				continue
+			c._kauf_handel(String(o["id"]), "kaufen")
+		if o["owner"] == "player" and _leisten(c._altpreis(o) * 0.5, 8000.0):
+			c._current = o
+			c._do_convert()
+			return
+
+# ---- Bericht ----
+func _merke_ziele() -> void:
+	for z in c.ziel.ziele():
+		if not erreicht.has(z[0]) and c.ziel.geschafft(z):
+			erreicht[z[0]] = c._year()
+
+func _merke_jahr() -> void:
+	var plus: float = c.projekte.summe(c.projekte.einnahmen()) - c.projekte.summe(c.projekte.ausgaben())
+	var werte: Array = c.ziel.ziele().map(func(z): return "%s %s%s" % [c.ziel.name_von(z[0]), c.ziel.wert_jetzt(z[0]), " ✔" if c.ziel.geschafft(z) else ""])
+	zeilen.append("%d%s | Geld %s € | Monat %+d € | %s | nach %s Spielzeit" % [c._year(), " (Verlängerung)" if c.ziel.aktiv else "", c.projekte.punkte(_geld()), int(plus), " | ".join(werte), _dauer(minuten)])
+
+func _dauer(m: float) -> String:
+	return "%d h %02d min" % [int(m) / 60, int(m) % 60]
+
+func _bericht() -> String:
+	var geschafft: bool = c.ziel.dek() > 1980
+	var t: Array = []
+	t.append("SIMULATION 1. JAHRZEHNT (1980er)")
+	t.append("")
+	t.append("Ergebnis: %s" % ("GESCHAFFT, weiter ins Jahr %d" % c._year() if geschafft else "NICHT geschafft, auch nach %d Jahren Verlängerung" % c.ziel.jahre))
+	t.append("Jahre Verlängerung: %d" % (c._year() - 1990 if geschafft else c.ziel.jahre))
+	t.append("")
+	t.append("ZEIT (ohne Lesen und Klicken)")
+	t.append("Gesamt: %s" % _dauer(minuten))
+	for k in min_modus:
+		t.append("  %s: %s" % [k, _dauer(min_modus[k])])
+	t.append("")
+	t.append("ZIELE (erstes Jahr, in dem sie erfüllt waren)")
+	for k in ["staub", "wasser", "co2", "einwohner", "zufrieden", "bauwerke", "ideen"]:
+		var ziel: Array = [k, c.ziel.ZIELE[1980][1].filter(func(z): return z[0] == k)[0][1] if k in ["staub", "wasser", "co2"] else c.ziel.STADT_ZIELE[1980][k]]
+		t.append("  %s (Ziel %d): %s" % [c.ziel.name_von(k), int(ziel[1]), str(erreicht[k]) if erreicht.has(k) else "nie"])
+	t.append("")
+	t.append("GELD")
+	t.append("Am Ende: %s €, am knappsten: %s €" % [c.projekte.punkte(_geld()), c.projekte.punkte(min_geld)])
+	t.append("Monate, in denen wegen Geld gar nichts voranging: %d von %d" % [monate_geldnot, monate])
+	t.append("")
+	var sofort: Array = start_erfuellt.map(func(k): return c.ziel.name_von(k))
+	t.append("SCHON ZU BEGINN ERFÜLLT: %s" % (", ".join(sofort) if not sofort.is_empty() else "nichts"))
+	t.append("")
+	t.append("JAHR FÜR JAHR")
+	t.append_array(zeilen)
+	t.append("")
+	t.append("GEBAUT (%d): %s" % [gebaut.size(), ", ".join(gebaut)])
+	t.append("")
+	t.append("ERFUNDEN (%d): %s" % [erfunden_am.size(), ", ".join(erfunden_am.keys().map(func(p): return "%d %s" % [erfunden_am[p], c.PRODUCTS[p][0]]))])
+	var rest: Array = []
+	for typ in c.NEW_BUILDINGS:
+		if int(c.BUILD_YEAR.get(typ, 1980)) < 1990 and _anzahl(typ) == 0 and not (typ in c.PRIVAT):
+			var warum: String = c._bau_sperre(typ)
+			rest.append("%s (%s)" % [c.NEW_BUILDINGS[typ][0], warum if warum != "" else "Geld oder Grund"])
+	t.append("")
+	t.append("NIE GEBAUT (%d): %s" % [rest.size(), ", ".join(rest)])
+	var offen: Array = _wunschliste().map(func(p): return "%s (%s)" % [c.PRODUCTS[p][0], ", ".join(c._missing(p))])
+	t.append("")
+	t.append("NIE ERFUNDEN (%d): %s" % [offen.size(), ", ".join(offen)])
+	return "\n".join(t)
+
+func _fertig() -> void:
+	var text: String = _bericht()
+	var f := FileAccess.open(BERICHT, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	print(text)
+	if DisplayServer.get_name() == "headless":
+		get_tree().quit()
+		return
+	kopf.text = "🧪 Simulation fertig"
+	var v: VBoxContainer = kopf.get_parent()
+	var feld := TextEdit.new()
+	feld.text = text
+	feld.editable = false
+	feld.add_theme_color_override("font_readonly_color", Color(0.96, 0.92, 0.82))
+	feld.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	feld.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(feld)
+	var zu := Button.new()
+	zu.text = "Schließen"
+	zu.custom_minimum_size = Vector2(0, 44)
+	zu.pressed.connect(func(): get_tree().quit())
+	v.add_child(zu)

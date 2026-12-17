@@ -1,0 +1,45 @@
+SIMULATION 1. JAHRZEHNT (1980er)
+
+Ergebnis: GESCHAFFT, weiter ins Jahr 1990
+Jahre Verlängerung: 0
+
+ZEIT (ohne Lesen und Klicken)
+Gesamt: 4 h 02 min
+  Leerlauf: 0 h 07 min
+  Bauen/Produzieren: 3 h 55 min
+  Lernen/Erfinden: 0 h 00 min
+
+ZIELE (erstes Jahr, in dem sie erfüllt waren)
+  😷 Feinstaub (Ziel 80): 1983
+  💧 Wasser (Ziel 30): 1987
+  🌍 CO2 (Ziel 620): 1980
+  👥 Einwohner (Ziel 5200): 1987
+  😊 Zufriedenheit (Ziel 65): 1986
+  🏗️ Bauwerke (Ziel 20): 1988
+  💡 Erfindungen (Ziel 18): 1986
+
+GELD
+Am Ende: 42.757 €, am knappsten: 2.354 €
+Monate, in denen wegen Geld gar nichts voranging: 29 von 120
+
+SCHON ZU BEGINN ERFÜLLT: 🌍 CO2
+
+JAHR FÜR JAHR
+1980 | Geld 6.377 € | Monat +335 € | 😷 Feinstaub 107 µg | 💧 Wasser 14 % | 🌍 CO2 575 t ✔ | 👥 Einwohner 4.882 | 😊 Zufriedenheit 35 % | 🏗️ Bauwerke 1 | 💡 Erfindungen 4 | nach 0 h 26 min Spielzeit
+1981 | Geld 9.349 € | Monat +975 € | 😷 Feinstaub 87 µg | 💧 Wasser 17 % | 🌍 CO2 570 t ✔ | 👥 Einwohner 4.807 | 😊 Zufriedenheit 44 % | 🏗️ Bauwerke 6 | 💡 Erfindungen 5 | nach 0 h 50 min Spielzeit
+1982 | Geld 12.692 € | Monat +1264 € | 😷 Feinstaub 81 µg | 💧 Wasser 17 % | 🌍 CO2 571 t ✔ | 👥 Einwohner 4.810 | 😊 Zufriedenheit 49 % | 🏗️ Bauwerke 8 | 💡 Erfindungen 7 | nach 1 h 14 min Spielzeit
+1983 | Geld 7.310 € | Monat +2037 € | 😷 Feinstaub 79 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 581 t ✔ | 👥 Einwohner 4.844 | 😊 Zufriedenheit 51 % | 🏗️ Bauwerke 9 | 💡 Erfindungen 11 | nach 1 h 38 min Spielzeit
+1984 | Geld 8.690 € | Monat +2843 € | 😷 Feinstaub 63 µg ✔ | 💧 Wasser 22 % | 🌍 CO2 587 t ✔ | 👥 Einwohner 4.914 | 😊 Zufriedenheit 55 % | 🏗️ Bauwerke 11 | 💡 Erfindungen 14 | nach 2 h 02 min Spielzeit
+1985 | Geld 12.478 € | Monat +4075 € | 😷 Feinstaub 61 µg ✔ | 💧 Wasser 21 % | 🌍 CO2 596 t ✔ | 👥 Einwohner 5.010 | 😊 Zufriedenheit 58 % | 🏗️ Bauwerke 13 | 💡 Erfindungen 16 | nach 2 h 26 min Spielzeit
+1986 | Geld 19.177 € | Monat +5655 € | 😷 Feinstaub 36 µg ✔ | 💧 Wasser 26 % | 🌍 CO2 599 t ✔ | 👥 Einwohner 5.116 | 😊 Zufriedenheit 65 % ✔ | 🏗️ Bauwerke 16 | 💡 Erfindungen 19 ✔ | nach 2 h 50 min Spielzeit
+1987 | Geld 5.404 € | Monat +6775 € | 😷 Feinstaub 36 µg ✔ | 💧 Wasser 56 % ✔ | 🌍 CO2 601 t ✔ | 👥 Einwohner 5.245 ✔ | 😊 Zufriedenheit 72 % ✔ | 🏗️ Bauwerke 19 | 💡 Erfindungen 21 ✔ | nach 3 h 14 min Spielzeit
+1988 | Geld 32.966 € | Monat +8530 € | 😷 Feinstaub 30 µg ✔ | 💧 Wasser 55 % ✔ | 🌍 CO2 607 t ✔ | 👥 Einwohner 5.445 ✔ | 😊 Zufriedenheit 79 % ✔ | 🏗️ Bauwerke 23 ✔ | 💡 Erfindungen 23 ✔ | nach 3 h 38 min Spielzeit
+1989 | Geld 22.575 € | Monat +10176 € | 😷 Feinstaub 19 µg ✔ | 💧 Wasser 54 % ✔ | 🌍 CO2 607 t ✔ | 👥 Einwohner 5.639 ✔ | 😊 Zufriedenheit 83 % ✔ | 🏗️ Bauwerke 25 ✔ | 💡 Erfindungen 25 ✔ | nach 4 h 02 min Spielzeit
+
+GEBAUT (29): 1980 Lagerhalle, 1981 Würstelbude, 1981 Altglas-Sammelstelle, 1981 Gärtnerei, 1981 Bioladen, 1981 Gasthaus, 1981 Recyclinghof, 1982 Kompostieranlage, 1983 Spielplatz, 1983 Bio-Bauernhof, 1984 Abgas-Prüfstelle, 1984 Energiespar-Reihenhäuser, 1985 Bauernmarkt-Halle, 1985 Kino, 1986 Staubfilter-Anlage, 1986 Rauchgas-Entschwefelung, 1986 Kläranlage, 1987 Energiespar-Reihenhäuser, 1987 Erste Solarhäuser, 1987 Fahrradfabrik, 1987 Freibad, 1988 Fahrradweg-Netz, 1988 Solarthermie-Feld, 1988 Energiespar-Reihenhäuser, 1988 Sportplatz, 1989 Fernwärmenetz, 1989 Energiespar-Reihenhäuser, 1989 Park-and-Ride-Bahnhof, 1989 Kleinwasserkraftwerk
+
+ERFUNDEN (25): 1980 Solar-Taschenlampen, 1980 Zyklonfilter, 1980 Gewebefilter, 1980 Fahrrad-Dynamos, 1981 Wasserspar-Perlatoren, 1982 Elektrofilter, 1982 Komposter-Boxen, 1983 Wärmetauscher, 1983 Recyclingpapier-Sets, 1983 Mini-Windräder, 1983 Fahrrad-Anhänger, 1984 Windpumpen, 1984 Nasswäscher, 1984 Katalysatoren, 1985 Windräder, 1985 Solar-Warmwasserspeicher, 1986 Rauchgasfilter-Module, 1986 Solarkocher, 1986 Abwasser-Filter, 1987 Solarkollektoren, 1987 Solar-Taschenrechner, 1988 Stickoxid-Katalysator, 1988 Biogas-Fermenter, 1989 Wärmedämm-Platten, 1989 FCKW-freie Kühlschränke
+
+NIE GEBAUT (1): Max' Montagewerk (Geld oder Grund)
+
+NIE ERFUNDEN (0): 
