@@ -353,7 +353,7 @@ const ROOMS := {
 		"options": [
 			{"label": "Woher kommt das Material?", "reply": "Das kaufst du bei anderen Werken in der Stadt: Stahl in der Gießerei, Glas in der Glashütte, Kunststoff in der Alten Fabrik, Holz und Elektronik in der Gewerbehalle."},
 			{"label": "Was ist ein Liefervertrag?", "reply": "Du sagst einmal Ja, und jeden Monat kommt genau so viel, wie wir brauchen. Dann stehen die Maschinen nie still."},
-			{"label": "Geht das auch grüner?", "reply": "Klar! Gehört dir zum Beispiel eine Altglas-Sammelstelle, bekommen wir unser Glas von dort: halb so teuer und ohne CO2. Für Holz hilft eine Gärtnerei."},
+			{"label": "Geht das auch grüner?", "reply": "Klar! Mit einer Altglas-Sammelstelle bekommt die Glashütte Scherben: Das Glas kostet nur die Hälfte und macht weniger CO2. Für Holz hilft eine Gärtnerei."},
 		],
 	},
 	"forschungszentrum": {

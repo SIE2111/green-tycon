@@ -6623,6 +6623,8 @@ func _bau_karte(t: String) -> PanelContainer:
 		zeilen.append([mehr, 11])
 	if MaterialScript.FABRIKEN.has(t):
 		zeilen.append(["Braucht Material: %s" % MaterialScript.text_fuer(t), 11])
+	if MaterialScript.HERSTELLT.has(t):
+		zeilen.append(["Stellt her: %s" % MaterialScript.HERSTELLT[t], 11])
 	var plus: Array = ["💶 jeden Monat +%d €" % int(float(INCOME.get(t, 0.0)) * (MaterialScript.BONUS if MaterialScript.FABRIKEN.has(t) else 1.0) / 12.0)]
 	if float(INCOME.get(t, 0.0)) <= 0.0:
 		plus = []
@@ -7023,7 +7025,7 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Was willst du schon wieder?",
 			"list_cb": func(): return [["angebot", "„Ein Filter würde die Luft sauber machen …“", true]],
 			"buy_cb": func(_x): return filt.anbieten_brachvogel()})
-	var sorten: Array = mat.gebraucht().filter(func(s): return MaterialScript.SORTEN[s]["quelle"] == id and not mat.hat_gruen(s))
+	var sorten: Array = mat.gebraucht().filter(func(s): return MaterialScript.SORTEN[s]["quelle"] == id and mat.beim_werk(s))
 	if not sorten.is_empty():
 		res.append({"label": "📦 Material für deine Fabriken kaufen",
 			"intro": "Material für deine Fabrik? Gern. Einmal oder jeden Monat?",
@@ -7034,10 +7036,10 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Hier ist der Stand der Dinge, Chef.",
 			"list_cb": func(): return mat.uebersicht(),
 			"buy_cb": func(_x): return ""})
-		var eigen: Array = mat.gebraucht().filter(func(s): return mat.hat_gruen(s))
+		var eigen: Array = mat.gebraucht().filter(func(s): return not mat.beim_werk(s))
 		if not eigen.is_empty():
-			res.append({"label": "♻️ Material aus deinen eigenen Werken holen",
-				"intro": "Das machen wir selbst: halb so teuer und ohne CO2.",
+			res.append({"label": "📦 Material bestellen",
+				"intro": "Ich bestelle es. Aus deinen eigenen Werken ist es halb so teuer und ohne CO2.",
 				"list_cb": func(): return mat.kauf_liste(eigen),
 				"buy_cb": func(code): return mat.handeln(String(code))})
 	if id == "handelsfirma":
@@ -7542,6 +7544,11 @@ func _build_actions(o: Dictionary) -> void:
 	if o["id"] == kohle.ID:
 		kohle.aktionen()
 		return
+	var werk_t: String = String(o["type"]) if MaterialScript.HERSTELLT.has(o["type"]) else String(o["id"])
+	if MaterialScript.HERSTELLT.has(werk_t) and not o["type"] in ["leer", "baustelle", "abriss"]:
+		_info.text += "\n\n🏭 Stellt her: %s." % MaterialScript.HERSTELLT[werk_t]
+		if prod.WERKE.has(werk_t):
+			_info.text += " Hier kannst du auch deine Erfindungen bauen lassen."
 	if o["owner"] != "player":
 		if o["forsale"]:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
@@ -7565,6 +7572,11 @@ func _build_actions(o: Dictionary) -> void:
 	elif MaterialScript.FABRIKEN.has(o["type"]):
 		var fehlt: String = mat.steht.get(o["id"], "")
 		_info.text += "\n\n" + ("⛔ Steht still: Uns fehlt %s. %s" % [mat.name_von(fehlt), mat.wo_text(fehlt)] if fehlt != "" else "✅ Läuft. Braucht jeden Monat %s." % MaterialScript.text_fuer(o["type"]))
+		if fehlt != "" and mat.beim_werk(fehlt):   # gleich hinfuehren
+			var quelle: Dictionary = _find(String(MaterialScript.SORTEN[fehlt]["quelle"]))
+			_add_action("🛒 %s holen: zu %s" % [mat.name_von(fehlt), quelle["name"]], 0.0, func():
+				_current = quelle
+				_ansehen(quelle["id"]))
 	if o["type"] == "leer" and _ist_wehr(String(o["id"])):   # im Fluss: nur Wasserkraft
 		var wk := "kleinwasser"
 		_info.text += "\n\n🌊 Dieser Platz liegt mitten im Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."

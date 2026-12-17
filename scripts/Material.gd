@@ -21,6 +21,18 @@ const FABRIKEN := {
 	"batteriefabrik": ["kunststoff", "elektronik"],
 	"wpfabrik": ["stahl", "elektronik"],
 }
+# Was jedes Unternehmen herstellt (steht im Gebaeude-Fenster und auf der Bauen-Karte)
+const HERSTELLT := {
+	"giesserei": "Stahl und Gussteile", "glashuette": "Glas (Flaschen, Scheiben, Glas für Solarmodule)", "zementwerk": "Zement und Beton",
+	"fabrik": "Kunststoff", "gewerbe": "Holz- und Elektronik-Teile", "kraftwerk": "Strom aus Kohle",
+	"altglas": "Scherben für die Glashütte", "kompost": "Komposterde", "biogas": "Biogas aus Abfällen", "biodiesel": "Biodiesel", "biomethan": "Biomethan",
+	"kunststoffwerk": "Kunststoff aus alten Verpackungen", "h2stahl": "Stahl mit Wasserstoff", "gaertnerei": "Holz und Pflanzen",
+	"batterierecycling": "Elektronik-Teile aus alten Akkus", "fahrradfabrik": "Fahrräder", "solarfabrik": "Solarmodule",
+	"windradfabrik": "Windräder", "eautowerk": "E-Autos", "batteriefabrik": "Batterien", "wpfabrik": "Wärmepumpen",
+	"co2fabrik": "Ziegel aus CO2", "kreislauf": "neue Waren aus alten Sachen", "montagewerk": "Max' Erfindungen (Zusammenbau)",
+	"pellet": "Wärme aus Holzpellets", "biomasse": "Strom und Wärme aus Holz",
+}
+const IMMER_IM_WERK := ["glas"]   # auch mit Sammelstelle macht das Glas die Glashuette
 const MENGE := 10
 const PAKET := 60                # einmaliger Kauf
 const PLATZ_HOF := 60            # ohne Lagerhalle liegt das Material im Hof
@@ -58,6 +70,13 @@ func eigene() -> Array:
 
 func hat_gruen(sorte: String) -> bool:
 	return not map._owned_of_type(String(SORTEN[sorte]["gruen"])).is_empty()
+
+# Wo bestellt Max die Sorte? Beim Hersteller in der Stadt, sonst (eigenes Werk oder keiner da) in der Werkhalle
+func beim_werk(sorte: String) -> bool:
+	if hat_gruen(sorte) and not sorte in IMMER_IM_WERK:
+		return false
+	var o: Dictionary = map._find(String(SORTEN[sorte]["quelle"]))
+	return not o.is_empty() and map._raum_key(o) != ""
 
 func preis(sorte: String) -> float:
 	return float(SORTEN[sorte]["preis"]) * (0.5 if hat_gruen(sorte) else 1.0)
@@ -99,6 +118,8 @@ func _liefern(sorte: String, n: int) -> void:
 	bestand[sorte] = int(bestand.get(sorte, 0)) + n
 	if not hat_gruen(sorte):
 		map._cut_co2(-n * CO2_STUECK)
+	elif sorte in IMMER_IM_WERK:   # Scherben einschmelzen spart Energie, macht aber noch etwas CO2
+		map._cut_co2(-n * CO2_STUECK * 0.5)
 
 # Jeden Monat: Vertraege liefern, Fabriken verarbeiten Material und verdienen
 func monat() -> void:
@@ -137,8 +158,10 @@ func meldung(typ: String, sorte: String) -> String:
 	return "%s: Uns fehlt %s! %s" % [map.NEW_BUILDINGS[typ][0], name_von(sorte), wo_text(sorte)]
 
 func wo_text(sorte: String) -> String:
+	if not beim_werk(sorte):
+		return "Bestell es in der Werkhalle%s." % (" (aus deinem eigenen Werk)" if hat_gruen(sorte) else "")
 	if hat_gruen(sorte):
-		return "Du stellst es selbst her: bestell es in der Werkhalle."
+		return "Bestell es %s. Mit deinem Altglas kostet es nur die Hälfte." % SORTEN[sorte]["wo"]
 	return "Kauf es %s, am besten mit Liefervertrag." % SORTEN[sorte]["wo"]
 
 # Neue Fabrik: gleich melden, was sie braucht
