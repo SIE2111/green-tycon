@@ -363,6 +363,13 @@ func _fuellen() -> void:
 	sc.set_deferred("scroll_vertical", weite)
 
 # Felder oben: alles zusammen
+# Was in diesem Jahrzehnt hoechstens erlaubt ist
+func _soll(k: String) -> float:
+	for z in map.ziel.umweltziele():
+		if z[0] == k:
+			return float(z[1])
+	return 0.0
+
 func _summen(vb: VBoxContainer, daten: Array) -> void:
 	var wert := 0.0
 	var spart := 0.0
@@ -384,8 +391,8 @@ func _summen(vb: VBoxContainer, daten: Array) -> void:
 		["💶 Plus im Monat" if plus else "💶 Minus im Monat", ("+" if plus else "") + punkte(ein - aus) + " €", "Ein %s · Aus %s" % [punkte(ein), punkte(aus)], -1.0, GRUEN if plus else ROT],
 		["🏷️ Wert", punkte(wert) + " €", "%d Gebäude" % daten.filter(func(z): return z["o"]["id"] != map.MAX_HOME).size(), -1.0, GELB],
 		["🌍 CO2", map.klima.menge_text("co2"), "Soll %d · du sparst %d" % [int(soll), int(spart)], clampf(co2 / 600.0, 0.0, 1.0), GRUEN if co2 <= soll else ROT],
-		["😷 Feinstaub", map.klima.menge_text("staub"), "Grenze %d · du sparst %d" % [int(map.klima.staub_grenze(map._year())), int(round(map.klima.staub_gespart()))], clampf(map.klima.feinstaub() / 100.0, 0.0, 1.0), GRUEN if map.klima.feinstaub() <= map.klima.staub_grenze(map._year()) else ROT],
-		["🗑️ Restmüll", map.klima.menge_text("muell"), "je Kopf · du sparst %d" % maxi(0, int(round(map.klima.MUELL_START - map.klima.restmuell()))), clampf(map.klima.restmuell() / 240.0, 0.0, 1.0), GRUEN if map.klima.restmuell() <= 130.0 else ROT],
+		["😷 Feinstaub", map.klima.menge_text("staub"), "Soll %d · du sparst %d" % [int(_soll("staub")), int(round(map.klima.staub_gespart()))], clampf(map.klima.feinstaub() / 100.0, 0.0, 1.0), GRUEN if map.klima.menge("staub") <= _soll("staub") else ROT],
+		["🗑️ Restmüll", map.klima.menge_text("muell"), "Soll %d · du sparst %d" % [int(_soll("muell")), maxi(0, int(round(map.klima.MUELL_START - map.klima.restmuell())))], clampf(map.klima.restmuell() / 240.0, 0.0, 1.0), GRUEN if map.klima.menge("muell") <= _soll("muell") else ROT],
 		["😊 Zufriedenheit", "%d %%" % int(map._zufrieden()), "%s Einwohner" % punkte(map.population), map._zufrieden() / 100.0, GRUEN if map._zufrieden() >= 50.0 else ROT]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -9,14 +9,14 @@ Jedes Jahrzehnt hat drei Umweltziele. Erst wenn alle drei geschafft sind, beginn
 
 Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. Es braucht keine neuen Bilder.
 
-| Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 |
-|---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 560 t |
-| 1990er | Müll trennen, erster Windstrom | Restmüll höchstens 175 kg | Sauberer Strom 15 % | CO2 höchstens 600 t |
-| 2000er | Energie aus Sonne und Wind | Sauberer Strom 40 % | Feinstaub höchstens 68 µg | CO2 höchstens 400 t |
-| 2010er | Strom speichern, CO2 einfangen | Sauberer Strom 60 % | Feinstaub höchstens 55 µg | CO2 höchstens 230 t |
-| 2020er | Natur und Kreislauf | Wasser 70 % | Restmüll höchstens 110 kg | CO2 höchstens 110 t |
-| 2030er | Klimaneutrale Stadt | Sauberer Strom 90 % | Feinstaub höchstens 35 µg | CO2 höchstens 5 t (gilt als 0) |
+| Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 | Ziel 4 |
+|---|---|---|---|---|---|
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Restmüll höchstens 200 kg | CO2 höchstens 560 t | Wasser 30 % |
+| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 70 µg | Restmüll höchstens 175 kg | CO2 höchstens 600 t | Sauberer Strom 15 % |
+| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 68 µg | Restmüll höchstens 150 kg | CO2 höchstens 400 t | Sauberer Strom 40 % |
+| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 55 µg | Restmüll höchstens 130 kg | CO2 höchstens 230 t | Sauberer Strom 60 % |
+| 2020er | Natur und Kreislauf | Feinstaub höchstens 45 µg | Restmüll höchstens 110 kg | CO2 höchstens 110 t | Wasser 70 % |
+| 2030er | Klimaneutrale Stadt | Feinstaub höchstens 35 µg | Restmüll höchstens 100 kg | CO2 höchstens 5 t (gilt als 0) | Sauberer Strom 90 % |
 
 **Ab den 1990ern zählt der Stand zu Beginn des Jahrzehnts (16.12.2026):** Am Anfang ist nichts geschafft, alle Balken stehen bei 0. Die Zahl aus der Tabelle gilt, solange sie strenger ist. Ist die Stadt schon weiter, muss sie noch besser werden: CO2 15 % weniger, Feinstaub 10 µg weniger, Restmüll 25 kg weniger, Wasser und Strom 10 % mehr. Mehr als CO2 5 t, Feinstaub 35 µg, Restmüll 80 kg, Wasser 70 % und Strom 90 % wird nie verlangt. Diese Regel ist noch nicht durchgespielt.
 
