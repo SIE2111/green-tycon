@@ -5,7 +5,7 @@ extends RefCounted
 
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["wasser", 30.0], ["co2", 620.0]], "Filter für die Fabriken machen die Luft sauber und bringen Geld. Das Wasser wird durch eine Kläranlage sauber, oder durch Wasserspar-Erfindungen und einen Bio-Hof."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["wasser", 30.0], ["co2", 560.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["muell", 175.0], ["strom", 15.0], ["co2", 600.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
 	2000: ["Energie aus Sonne und Wind, weniger CO2", [["strom", 40.0], ["staub", 68.0], ["co2", 400.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["strom", 60.0], ["staub", 55.0], ["co2", 230.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],

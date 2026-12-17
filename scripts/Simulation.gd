@@ -8,8 +8,12 @@ const BERICHT := "user://simulation_bericht.txt"
 const SCHRITT := 5.0              # Spieltage je Schritt
 const RESERVE := 2000.0           # so viel Geld behaelt der Spieler fuer Miete und Essen
 const MAX_VERLAENGERUNG := 6      # Jahre, dann bricht die Simulation ab
+const ZEITRAFFER_SEK := 110.0     # so lange dauert das Zuschauen (120 Monate)
 
 var c                             # BuildingMap
+var bg: ColorRect
+var stand: Label                  # Ziele unter der Ueberschrift
+var _zeigen := false              # mit Fenster: Karte im Zeitraffer zeigen
 var kopf: Label
 var minuten := 0.0                # echte Spielzeit am Bildschirm
 var min_modus := {"Leerlauf": 0.0, "Bauen/Produzieren": 0.0, "Lernen/Erfinden": 0.0}
@@ -21,6 +25,8 @@ var monate_geldnot := 0           # Monate, in denen etwas am Geld scheiterte
 var gebaut: Array = []
 var erfunden_am: Dictionary = {}
 var _geldnot := false
+var _sparen := 0.0                # soviel legt der Spieler fuer den naechsten Umbau zurueck
+var umgebaut: Array = []
 var start_erfuellt: Array = []    # Ziele, die man ohne etwas zu tun schon hat
 
 func _ready() -> void:
@@ -33,7 +39,8 @@ func _ready() -> void:
 			c = k
 	c._ki_gesagt["einfuehrung"] = true
 	c.set_process(false)          # die Zeit treibt nur die Simulation
-	c.visible = false
+	_zeigen = DisplayServer.get_name() != "headless"
+	c.visible = _zeigen
 	_fenster()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -50,9 +57,10 @@ func _fenster() -> void:
 	var ebene := CanvasLayer.new()
 	ebene.layer = 100
 	add_child(ebene)
-	var bg := ColorRect.new()
+	bg = ColorRect.new()
 	bg.color = Color(0.12, 0.09, 0.06)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_preset(Control.PRESET_TOP_WIDE if _zeigen else Control.PRESET_FULL_RECT)
+	bg.offset_bottom = 96.0 if _zeigen else 0.0
 	ebene.add_child(bg)
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -65,6 +73,9 @@ func _fenster() -> void:
 	kopf.text = "🧪 Simulation läuft ..."
 	kopf.add_theme_font_size_override("font_size", 24)
 	v.add_child(kopf)
+	stand = Label.new()
+	stand.add_theme_font_size_override("font_size", 16)
+	v.add_child(stand)
 
 func _spielen() -> void:
 	var tage_monat := 0.0
@@ -95,15 +106,31 @@ func _spielen() -> void:
 			min_geld = minf(min_geld, float(c.dash.player_capital))
 			if _geldnot and not c._wird_gebaut() and c._pending.is_empty():   # nichts geht, weil Geld fehlt
 				monate_geldnot += 1
-			kopf.text = "🧪 Simulation läuft ... Jahr %d, %d €" % [c._year(), int(c.dash.player_capital)]
-			await get_tree().process_frame
+			kopf.text = "⏩ Jahr %d · %s € · Spielzeit %s" % [c._year(), c.projekte.punkte(_geld()), _dauer(minuten)]
+			if _zeigen:
+				_auffrischen()
+				await get_tree().create_timer(ZEITRAFFER_SEK / 120.0).timeout
+			else:
+				await get_tree().process_frame
+
+# Karte und Leiste nachziehen, Fenster wegraeumen, die sonst auf einen Klick warten
+func _auffrischen() -> void:
+	c._popup.visible = false
+	if c._confirm_layer != null:   # Preise und Zeugnisse warten sonst auf "Super!"
+		c._confirm_layer.queue_free()
+		c._confirm_layer = null
+	c._update_info_bar()
+	c._update_tasks_panel()
+	if c._clock != null:
+		c._clock.queue_redraw()
+	stand.text = "   ".join(c.ziel.ziele().map(func(z): return "%s %s%s" % [c.ziel.name_von(z[0]), c.ziel.wert_jetzt(z[0]), " ✔" if c.ziel.geschafft(z) else ""]))
 
 # ---- Was der Spieler in einem Monat tut ----
 func _geld() -> float:
 	return float(c.dash.player_capital)
 
 func _leisten(preis: float, reserve: float = RESERVE) -> bool:
-	if _geld() >= preis + reserve:
+	if _geld() >= preis + reserve + _sparen:
 		return true
 	_geldnot = true
 	return false
@@ -112,10 +139,11 @@ func _zug() -> void:
 	_geldnot = false
 	if _geld() < 1500.0 and c._job.is_empty():
 		c._job_start("fabrik", "monat")
+	_sparen = 0.0
+	_umbauen()
 	_erfinden()
 	_verkaufen()
 	_bauen()
-	_umbauen()
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")
@@ -221,21 +249,34 @@ func _platz_holen(t: String) -> bool:
 		c._nebenan_kaufen(oid, g)
 	return not c._plot_fuer(t).is_empty() or not c._zusammen_platz(g).is_empty()
 
-# Alte Werke und Wohnbloecke kaufen und sauber umbauen, wenn Geld uebrig ist
+# Ist das CO2-Ziel noch offen: den Umbau nehmen, der je Tonne am wenigsten kostet, und dafuer sparen
 func _umbauen() -> void:
 	if c.objs.any(func(o): return c._im_umbau(o)):
 		return
-	for o in c.objs:
-		if o["type"] != "industrie" and o["type"] != "wohn":
-			continue
-		if o["owner"] != "player":
-			if o["price"] <= 0.0 or not _leisten(float(o["price"]) + c._altpreis(o) * 0.5, 8000.0):
-				continue
-			c._kauf_handel(String(o["id"]), "kaufen")
-		if o["owner"] == "player" and _leisten(c._altpreis(o) * 0.5, 8000.0):
-			c._current = o
-			c._do_convert()
+	for z in c.ziel.ziele():
+		if z[0] == "co2" and c.ziel.geschafft(z):
 			return
+	var best: Dictionary = {}
+	var best_kosten := 0.0
+	for o in c.objs:
+		if (o["type"] != "industrie" and o["type"] != "wohn") or float(o["emission"]) <= 0.0 or c._unverkaeuflich(o):
+			continue
+		var kosten: float = c._altpreis(o) * 0.5 + (float(o["price"]) if o["owner"] != "player" else 0.0)
+		if best.is_empty() or kosten / (float(o["emission"]) + 10.0) < best_kosten / (float(best["emission"]) + 10.0):
+			best = o
+			best_kosten = kosten
+	if best.is_empty():
+		return
+	if _geld() < best_kosten + RESERVE:
+		if c._year() >= 1986:   # erst verdienen lassen, dann sparen
+			_sparen = best_kosten
+		return
+	if best["owner"] != "player":
+		c._kauf_handel(String(best["id"]), "kaufen")
+	if best["owner"] == "player":
+		c._current = best
+		c._do_convert()
+		umgebaut.append("%d %s" % [c._year(), best["name"]])
 
 # ---- Bericht ----
 func _merke_ziele() -> void:
@@ -279,6 +320,8 @@ func _bericht() -> String:
 	t.append("JAHR FÜR JAHR")
 	t.append_array(zeilen)
 	t.append("")
+	t.append("UMGEBAUT (%d): %s" % [umgebaut.size(), ", ".join(umgebaut)])
+	t.append("")
 	t.append("GEBAUT (%d): %s" % [gebaut.size(), ", ".join(gebaut)])
 	t.append("")
 	t.append("ERFUNDEN (%d): %s" % [erfunden_am.size(), ", ".join(erfunden_am.keys().map(func(p): return "%d %s" % [erfunden_am[p], c.PRODUCTS[p][0]]))])
@@ -304,6 +347,10 @@ func _fertig() -> void:
 		get_tree().quit()
 		return
 	kopf.text = "🧪 Simulation fertig"
+	stand.text = ""
+	c.visible = false
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.offset_bottom = 0.0
 	var v: VBoxContainer = kopf.get_parent()
 	var feld := TextEdit.new()
 	feld.text = text

@@ -42,7 +42,7 @@ Simulation (Monat für Monat, immer das Gebäude, das sich am schnellsten lohnt,
 - Geld eines gemütlichen Spielers: 2000 etwa 75.000 €, 2010 etwa 135.000 €, 2020 etwa 1 Mio. €, 2040 etwa 7,5 Mio. €.
 
 ## Spielzeit
-1 Spieljahr = 6 Minuten echte Zeit (YEAR_SECONDS 360), 1 Dekade = 1 Stunde, 1980 bis 2040 = 6 Stunden. Die Wirtschaft rechnet pro Spieljahr, sie bleibt gleich. „Jahr überspringen“ spult ein Jahr vor.
+1 Spieljahr = 12 Minuten bei vollem Tempo (YEAR_SECONDS 720, geändert 17.12.2026). Beim Bauen läuft die Zeit mit 1/4, darum dauern die 1980er etwa 8 Stunden (Admin-Simulation). Die Wirtschaft rechnet pro Spieljahr, sie bleibt gleich. „Jahr überspringen“ spult ein Jahr vor.
 
 Zeiten (ZEIT_FAKTOR 0.25): Uni-Kurs 3 Monate, Praktikum 3 Monate je altes Jahr, Erfindungen ein Viertel der Stunden, Bauzeit 1-2 Jahre.
 

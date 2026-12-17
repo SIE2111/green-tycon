@@ -87,7 +87,7 @@ func _arbeit_summe() -> int:
 
 func _bewohner(oid: String) -> int:
 	return int(round(population * float(BEWOHNER_ANTEIL.get(oid, 0.0)) / 100.0))
-const YEAR_SECONDS := 360.0   # 1 Spieljahr = 6 Minuten, 1 Dekade = 1 Stunde
+const YEAR_SECONDS := 720.0   # 1 Spieljahr = 12 Minuten bei vollem Tempo, die 1980er dauern so etwa 8 Stunden
 const END_YEAR := 2040
 const START_POP := 5000.0
 # Produkte: Id -> [Name, Verkaufspreis pro Stueck, Forschungskosten]
@@ -5884,7 +5884,7 @@ func _zum_werkzeug(tid: String) -> void:
 
 # Bauen-Fenster, Filter "Kaufen": Angebote der Stadt und von Viktor, das Guenstigste zuerst
 func _kauf_karten(leer: bool) -> void:
-	var list: Array = objs.filter(func(o): return o["owner"] != "player" and o["forsale"] and (o["type"] == "leer") == leer)
+	var list: Array = objs.filter(func(o): return o["owner"] != "player" and o["forsale"] and not _unverkaeuflich(o) and (o["type"] == "leer") == leer)
 	list.sort_custom(func(x, y): return float(x["price"]) < float(y["price"]))
 	for o in list.slice(0, GRUND_SICHTBAR if leer else NEU_SICHTBAR):
 		var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
@@ -7196,16 +7196,24 @@ func _kauf_liste(raum: String) -> Array:
 	var wer: String = "korf" if raum == "fabrik" else "city"
 	var res: Array = []
 	for o in objs:
-		if String(o["owner"]) == wer and o["forsale"]:
+		if String(o["owner"]) == wer and o["forsale"] and not _unverkaeuflich(o):
 			res.append([String(o["id"]), String(o["name"]), float(_kauf_preis.get(o["id"], o["price"])), float(o["price"])])
 	res.sort_custom(func(x, y): return float(x[3]) < float(y[3]))
 	return res
+
+# Brachvogels liebstes Werk gibt er nicht her, solange er mit Lindner die Stadt in der Hand hat
+const FABRIK_AB := 1990
+
+func _unverkaeuflich(o: Dictionary) -> bool:
+	return String(o["id"]) == "fabrik" and String(o["owner"]) == "korf" and _year() < FABRIK_AB
 
 # mode: "kaufen" oder "verhandeln". Antwort: {text, preis, fertig}
 func _kauf_handel(id: String, mode: String) -> Dictionary:
 	var o: Dictionary = _find(id)
 	if o.is_empty() or String(o["owner"]) == "player":
 		return {"text": "Das gehört Ihnen doch schon.", "preis": 0.0, "fertig": true}
+	if _unverkaeuflich(o):
+		return {"text": "Meine Alte Fabrik? Niemals! Und Ihren Filterkram können Sie behalten.", "preis": 0.0, "fertig": true}
 	var p: float = float(_kauf_preis.get(id, o["price"]))
 	var viktor: bool = String(o["owner"]) == "korf"
 	if mode == "verhandeln":
@@ -7668,7 +7676,9 @@ func _build_actions(o: Dictionary) -> void:
 		if prod.WERKE.has(werk_t):
 			_info.text += " Hier kannst du auch deine Erfindungen bauen lassen."
 	if o["owner"] != "player":
-		if o["forsale"]:
+		if _unverkaeuflich(o):
+			_info.text += "\n\n🚫 Brachvogel verkauft die Alte Fabrik erst ab %d. Für weniger CO2 kauf jetzt die Gewerbehalle oder ein altes Wohnhaus." % FABRIK_AB
+		elif o["forsale"]:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])

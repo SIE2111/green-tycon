@@ -716,6 +716,12 @@ func _greeting_text() -> String:
 	return s
 
 func _greeting_roh() -> String:
+	if _bid != "altstadt_l" and String(_room["npc"]) == "Max":   # allein zu Hause gruesst man sich nicht selbst
+		if int(besuch.get("n", 0)) == 0 and not _begruesst:
+			_begruesst = true
+			return String(_room["greeting"])
+		_begruesst = true
+		return "Was mache ich als Nächstes?"
 	if _bid != "altstadt_l":
 		var n: int = int(besuch.get("n", 0))
 		if n == 0 and not _begruesst:

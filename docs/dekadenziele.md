@@ -11,7 +11,7 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 |
 |---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 620 t |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Wasser 30 % | CO2 höchstens 560 t |
 | 1990er | Müll trennen, erster Windstrom | Restmüll höchstens 175 kg | Sauberer Strom 15 % | CO2 höchstens 600 t |
 | 2000er | Energie aus Sonne und Wind | Sauberer Strom 40 % | Feinstaub höchstens 68 µg | CO2 höchstens 400 t |
 | 2010er | Strom speichern, CO2 einfangen | Sauberer Strom 60 % | Feinstaub höchstens 55 µg | CO2 höchstens 230 t |
@@ -20,7 +20,7 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 **Ab den 1990ern zählt der Stand zu Beginn des Jahrzehnts (16.12.2026):** Am Anfang ist nichts geschafft, alle Balken stehen bei 0. Die Zahl aus der Tabelle gilt, solange sie strenger ist. Ist die Stadt schon weiter, muss sie noch besser werden: CO2 15 % weniger, Feinstaub 10 µg weniger, Restmüll 25 kg weniger, Wasser und Strom 10 % mehr. Mehr als CO2 5 t, Feinstaub 35 µg, Restmüll 80 kg, Wasser 70 % und Strom 90 % wird nie verlangt. Diese Regel ist noch nicht durchgespielt.
 
-In den 1980ern darf das CO2 noch leicht steigen (Start 565 t), aber nicht von allein: Ohne etwas zu tun käme man 1989 auf rund 660 t. Für 620 t braucht es Container, Altglas-Stelle, Bio-Hof oder Gärtnerei (geändert 16.12.2026, vorher 680 t; noch nicht neu durchgespielt).
+In den 1980ern muss das CO2 unter den Startwert (565 t) sinken: höchstens 560 t (geändert 17.12.2026, vorher 620 t, das war schon beim Start erfüllt). Ohne etwas zu tun käme man 1989 auf rund 660 t, mit allen Neubauten auf rund 600 t. Es braucht mindestens einen Umbau, zum Beispiel die Gewerbehalle (45.000 € mit Kauf, spart 60 t) oder ein altes Wohnhaus. Die Alte Fabrik verkauft Brachvogel erst ab 1990 (FABRIK_AB). Geprüft mit der Admin-Simulation.
 
 ## Die Stadt muss wachsen (16.12.2026)
 Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen.
