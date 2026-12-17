@@ -26,7 +26,7 @@ const MUELL_JE_PUNKT := 200.0 / 90.0   # kg je Prozent Recycling: 10 % = 240 kg,
 const BAUWERK := {
 	"luft": {"staubfilter": 8, "entschwefelung": 8, "abgaspruef": 4, "fernwaerme": 4, "parkride": 3, "radweg": 3, "sbahn": 5, "carsharing": 2, "bikesharing": 2, "ladepark": 2, "stadtwald": 4, "tinyforest": 2, "gruenlogistik": 2, "oepnv": 5},
 	"wasser": {"klaeranlage": 30, "trinkwasser": 15, "altlasten": 10, "auwald": 10, "biohof": 5, "gruendach": 3, "aquaponik": 6, "moor": 10, "vertfarm": 4, "entsalzung": 8},
-	"strom": {"maxhaus": 1, "gartenblock": 2, "klimablock": 3, "kleinwasser": 5, "wind": 8, "solardach": 5, "windpark": 15, "biogas": 5, "offshore": 20, "solar": 12, "solarsiedlung": 4, "solarturm": 10, "buergersolar": 8, "smartgrid": 6, "pumpspeicher": 8, "speicher": 6, "repowering": 10, "plusenergiehaus": 3, "agripv": 8, "carport": 3, "riesenwindrad": 20, "hybridkraftwerk": 20, "geothermie": 12, "fusion": 40, "raumsolar": 15, "energieinsel": 6, "hoehenwind": 10},
+	"strom": {"maxhaus": 1, "maxvilla": 2, "gartenblock": 2, "klimablock": 3, "kleinwasser": 5, "wind": 8, "solardach": 5, "windpark": 15, "biogas": 5, "offshore": 20, "solar": 12, "solarsiedlung": 4, "solarturm": 10, "buergersolar": 8, "smartgrid": 6, "pumpspeicher": 8, "speicher": 6, "repowering": 10, "plusenergiehaus": 3, "agripv": 8, "carport": 3, "riesenwindrad": 20, "hybridkraftwerk": 20, "geothermie": 12, "fusion": 40, "raumsolar": 15, "energieinsel": 6, "hoehenwind": 10},
 	"recycling": {"recycling": 20, "altglas": 8, "kompost": 8, "muelltrennung": 15, "mhkw": 3, "reparaturhaus": 8, "kunststoffwerk": 10, "unverpackt": 5, "batterierecycling": 8, "kreislauf": 20, "nullmuell": 8, "modulhaus": 2},
 }
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
@@ -157,7 +157,7 @@ func _punkte(k: String) -> float:
 	for e in ERFINDUNG[k]:
 		if e in map.researched:
 			p += float(ERFINDUNG[k][e])
-	return p
+	return p + map.ideen.punkte(k)
 
 # So viele Punkte bringt ein Gebaeude bei einem Wert; negativ = es macht noch Dreck
 func punkte_von(o: Dictionary, k: String) -> float:

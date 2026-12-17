@@ -107,7 +107,7 @@ func einnahmen() -> Array:
 				werk += geld_monat(o)[0]
 			else:
 				haus += geld_monat(o)[0]
-	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
+	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["💭 Max' Ideen", map.ideen.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
 		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
 
 # Alles, was im Monat bezahlt wird: [Name, Euro]

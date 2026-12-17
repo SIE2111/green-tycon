@@ -18,11 +18,11 @@ const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
 const RING_BIS := N + 7   # Ringstrasse im Umland (Osten/Sueden)
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
-const BILD_ERSATZ := {"maxhaus": "solarhaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
+const BILD_ERSATZ := {"maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
-const TEXTUR_GROESSE := {"strasse": 1.6, "platz": 1.8}
+const TEXTUR_GROESSE := {"strasse": 1.6, "asphalt": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
 const TEXTUR_VON := {"platz": "strasse"}
 const STRASSE_BREITE := 0.56
@@ -36,6 +36,7 @@ const BODEN_FARBE := {
 	"sand": Color(0.78, 0.72, 0.55),
 	"wasser": Color(0.31, 0.46, 0.50),
 	"strasse": Color(0.52, 0.50, 0.48),
+	"asphalt": Color(0.27, 0.28, 0.30),   # ab den 1990ern; Bild assets/boden/asphalt.png ersetzt die Farbe
 	"erde": Color(0.55, 0.45, 0.33),
 	"bordstein": Color(0.36, 0.34, 0.32),
 	"platz": Color(0.64, 0.60, 0.54),
@@ -428,9 +429,37 @@ func _zeichne_ufer() -> void:
 		for n in seiten:
 			var nachbar: String = boden.get(k + n, "gras")
 			if art == "wasser" and nachbar != "wasser":
+				if nachbar == "gras" and not strassen.has(k + n):   # Sandstrand auch am Wiesenufer
+					var v := Vector2(n)
+					var mitte := Vector2(k + n) + Vector2(0.5, 0.5) - v * 0.25
+					var halb := Vector2(0.25, 0.5) if n.x != 0 else Vector2(0.5, 0.25)
+					_fuelle(mitte - halb, mitte + halb, "sand")
+					_strand_rand(k + n, -n)
 				_ufer_kante(k, n, false)   # Sand ragt ins Wasser
 			elif art == "sand" and nachbar == "gras" and not strassen.has(k + n) and not strassen.has(k):
 				_ufer_kante(k + n, -n, true)   # Sand franst in die Wiese aus
+
+# Unregelmaessiger Uebergang vom Strand in die Wiese (mitten in der Kachel k; n zeigt zum Wasser)
+func _strand_rand(k: Vector2i, n: Vector2i) -> void:
+	var v := Vector2(n)
+	var laengs := Vector2(absf(v.y), absf(v.x))
+	var start := Vector2(k) + Vector2(0.5, 0.5) - laengs * 0.5
+	var tex: Texture2D = _texturen.get("sand")
+	for i in 8:
+		var a: Vector2 = start + laengs * (i / 8.0)
+		var b: Vector2 = start + laengs * ((i + 1) / 8.0)
+		var ta: float = a.y if n.x != 0 else a.x
+		var tb: float = b.y if n.x != 0 else b.x
+		var ecken := [a, b, b - v * _welle(tb, 0.5) * 0.8, a - v * _welle(ta, 0.5) * 0.8]
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for e in ecken:
+			pts.append(iso(e))
+			uvs.append(e / TEXTUR_KACHELN)
+		if tex != null:
+			_form(pts, Color.WHITE, uvs, tex)
+		else:
+			_form(pts, BODEN_FARBE["sand"])
 
 # Kante der Kachel k auf der Seite n; der Sand waechst von dort in die Kachel k hinein
 func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
@@ -474,6 +503,25 @@ func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
 			var r := 2.0 + float((z + i * 5) % 4)
 			_kreis(pos, r, Color(0.45, 0.43, 0.39))
 			_kreis(pos + Vector2(-1, -1), r * 0.6, Color(0.62, 0.60, 0.55))
+
+var asphalt := false
+
+func setze_asphalt(an: bool) -> void:
+	if an != asphalt:
+		asphalt = an
+		queue_redraw()
+
+# Weisse Striche in der Mitte; an Kreuzungen bleibt die Flaeche frei
+func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
+	var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
+	if arme.size() > 2:
+		return
+	for n in arme:
+		var nv := Vector2(n)
+		var quer := Vector2(absf(nv.y), absf(nv.x)) * 0.018
+		var a := m + nv * 0.14 - quer
+		var b := m + nv * 0.36 + quer
+		_form(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.9, 0.9, 0.85))
 
 func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var punkte := _flaeche(a, b)
@@ -569,6 +617,7 @@ func _draw() -> void:
 	_stapel_zeichnen()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
+	var belag := "asphalt" if asphalt else "strasse"
 	var bruecken: Array = []
 	for k in strassen.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
@@ -578,7 +627,7 @@ func _draw() -> void:
 				bruecken.append(k)
 			continue
 		_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
-		_fuelle(m - Vector2(r, r), m + Vector2(r, r), "strasse")
+		_fuelle(m - Vector2(r, r), m + Vector2(r, r), belag)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not strassen.has(k + n):
 				continue
@@ -589,7 +638,9 @@ func _draw() -> void:
 			var lo := Vector2(minf(a.x, b.x), minf(a.y, b.y))
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
-			_fuelle(lo, hi, "strasse")
+			_fuelle(lo, hi, belag)
+		if asphalt:
+			_mittelstreifen(k, m)
 	_stapel_zeichnen()
 	_zeichne_bruecken(bruecken)
 	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
@@ -1103,8 +1154,8 @@ void fragment() {
 	if (ist_wasser > 0.5) {
 		vec2 uv = UV;
 		uv += vec2(sin(uv.y * 9.0 + TIME * 1.3), cos(uv.x * 7.0 + TIME * 1.1)) * wabern;
-		vec4 a = texture(TEXTURE, uv + vec2(0.0, TIME * tempo));
-		vec4 b = texture(TEXTURE, uv * 1.37 + vec2(0.31, TIME * tempo * 0.6));
+		vec4 a = texture(TEXTURE, uv - vec2(0.0, TIME * tempo));
+		vec4 b = texture(TEXTURE, uv * 1.37 + vec2(0.31, -TIME * tempo * 0.6));
 		COLOR = vec4(mix(a.rgb, b.rgb, 0.3) * toenung.rgb, toenung.a);
 	}
 }

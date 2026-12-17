@@ -19,6 +19,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Stadtziele je Jahrzehnt (Dekadenziel.STADT_ZIELE): Einwohner, Zufriedenheit, Bauwerke, Erfindungen. Zuzug nur mit freier Wohnung und Arbeit (_wohnraum, _update_population). Neue Gebäude oder Erfindungen: Zielzahlen prüfen.
 - Grundstückspreise nach Lage: am Dom mal 1,4, weit draußen mal 0,5 (_lage_faktor).
 - Zufriedenheit: Arbeit 30, Luft 25, Wasser 10, Recycling 10, Strom 5, Freizeit bis 25, Wohnen bis 10. Werke in AUSSTOSS zeigen etwas CO2 und wenig Rauch. Knopf „Meins“ rahmt Max' Besitz grün ein. Übersicht zeigt nur das laufende Jahrzehnt offen, frühere je Jahrzehnt zugeklappt.
+- Max' Häuser (PRIVAT): maxhaus ab 1990 mit Wohnzimmer, maxvilla ab 2000 (groß, sehr modern und grün) mit Geheimlabor im Keller. Ideen in scripts/Ideen.gd (20 Wohnzimmer, 6 Keller, je mit Quiz), immer nur eine zur Zeit.
+- Ab 1990 Asphaltstraßen (Zufahrten bleiben Pflaster), Ampeln nur an großen Kreuzungen (AMPEL_ABSTAND). Fluss mit Sandstreifen, vier Wehr-Plätze (bauplatz_wehr*), Wasserkraft darf mehrmals gebaut werden.
 - Stil: Cartoon, kindgerecht, hell. Smogville anfangs grau/verraucht, später grün.
 
 - Quelle der Geschichte: Projekt-Dokument green_tycoon_masterhandbuch.md (Max Student 1980, 2020 Bürgermeister mit 60, 2034 Fusionsdurchbruch mit Dr. Anna Weber, Ziel 2040 CO2 = 0, "Greenest City of the Century"). Startkapital im Spiel 5.000 € (mit Lohn 800 €/Monat und Lebenshaltung 700 €/Monat) (Handbuch nennt 1.000 €, aber Grundstücke kosten 3.000–12.000 €).

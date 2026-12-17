@@ -6,6 +6,26 @@ extends CanvasLayer
 signal closed
 
 const ROOMS := {
+	"wohnzimmer": {
+		"title": "Max' Wohnzimmer",
+		"wall": Color(0.55, 0.45, 0.33), "floor": Color(0.36, 0.27, 0.18),
+		"props": "🛋️  📚  🪴  🫖",
+		"npc": "Max", "icon": "🎓", "color": Color(0.45, 0.85, 0.5),
+		"greeting": "Endlich ein eigenes Wohnzimmer! Hier kommen mir die besten Ideen.",
+		"options": [
+			{"label": "Was macht mein Haus grün?", "reply": "Gute Dämmung hält die Wärme drinnen, und die Solarmodule liefern Strom. So brauche ich wenig Heizstoff."},
+		],
+	},
+	"geheimlabor": {
+		"title": "Geheimlabor im Keller",
+		"wall": Color(0.2, 0.26, 0.3), "floor": Color(0.16, 0.18, 0.2),
+		"props": "🧪  🔬  💻  ⚗️",
+		"npc": "Max", "icon": "🎓", "color": Color(0.45, 0.85, 0.5),
+		"greeting": "Pssst! Hier unten forsche ich an Dingen, die es noch fast nirgends gibt.",
+		"options": [
+			{"label": "Warum geheim?", "reply": "Brachvogel soll nichts abschauen, bevor es fertig ist. Danach darf es jeder wissen, damit die ganze Stadt etwas davon hat."},
+		],
+	},
 	"altstadt_l": {
 		"title": "Max' Dachgeschosswohnung",
 		"wall": Color(0.45, 0.33, 0.25), "floor": Color(0.28, 0.2, 0.15),

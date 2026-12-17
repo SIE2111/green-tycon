@@ -58,3 +58,12 @@ Energiewende 2011, Kohlekraftwerk Boundary Dam 2014, Klimastreiks 2019, Vergleic
 - Erstes Passivhaus 1991 in Darmstadt-Kranichstein, sehr kleiner Heizwärmebedarf (Geschichte und Quiz 1991): https://passipedia.org/examples/residential_buildings/multi-family_buildings/central_europe/the_world_s_first_passive_house_darmstadt-kranichstein_germany
 - Gründach (Max' grünes Haus): hält Regenwasser zurück und kühlt Gebäude und Umgebung. Quelle: Hessisches Landesamt für Naturschutz, Umwelt und Geologie, https://www.hlnug.de/fileadmin/dokumente/klima/Handlungshilfen/Factsheet2-Dachbegruenung_final.pdf . CO2- und Stromwert im Spiel sind Spielwerte.
 - Müllverbrennung und Heizwerke: Abgase werden gereinigt, es bleibt CO2. Beim Müll zählt der Anteil aus fossilen Stoffen (z. B. Kunststoff), der Anteil aus Pflanzenresten gilt als klimaneutral. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/themen/abfall-ressourcen/entsorgung/thermische-behandlung . Die Tonnen im Spiel sind Spielwerte.
+
+## Ideen aus Wohnzimmer und Geheimlabor (scripts/Ideen.gd)
+Die Ideen, ihre Kosten, Tonnen, Prozente und Euro sind Spielwerte. Geprüfte Fakten:
+- Verschwendetes Essen: 8 bis 10 % der Treibhausgase. Quelle: UNEP, https://www.unep.org/news-and-stories/story/rotting-food-supercharging-climate-crisis-heres-what-do-about
+- Erstes Repair Café 2009 in Amsterdam. Quelle: https://en.wikipedia.org/wiki/Repair_Caf%C3%A9
+- PET zersetzendes Bakterium, Japan 2016. Quelle: Yoshida u. a., Science, https://pubmed.ncbi.nlm.nih.gov/26965627/
+- Sand-Wärmespeicher in Finnland 2022. Quelle: https://unric.org/en/sand-warms-up-the-finnish-polar-night/
+- Energiesparen im Haushalt (Heizen, Standby, Warmwasser): Umweltbundesamt, https://www.umweltbundesamt.de/themen/klima-energie/energiesparen/energiesparen-im-haushalt
+- Die übrigen Erklärungen sind allgemeines Umweltwissen ohne Zahlen und nicht einzeln nachgeschlagen.

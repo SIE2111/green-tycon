@@ -245,6 +245,7 @@ func _vor_haeusern(kachel: Vector2, x: float, sortier: float) -> float:
 
 # ---- Ampeln an den Kreuzungen, ab dem zweiten Jahrzehnt ----
 const AMPEL_AB := 1990
+const AMPEL_ABSTAND := 12   # Kacheln zwischen zwei Ampel-Kreuzungen
 const AmpelScript = preload("res://scripts/Ampel.gd")
 var _kreuzungen: Dictionary = {}   # Kachel -> [Ampel Achse 0, Ampel Achse 1]
 var _ampel_uhr := 0.0
@@ -260,6 +261,13 @@ func _ampeln_setzen() -> void:
 				if welt.strassen.has(k + s):
 					nachbarn += 1
 			if nachbarn >= 3:
+				soll[k] = nachbarn
+		# Nicht jede Kreuzung bekommt eine Ampel: erst die grossen, mit Abstand dazwischen
+		var alle: Array = soll.keys()
+		alle.sort_custom(func(x, y): return soll[x] > soll[y] or (soll[x] == soll[y] and (x.x < y.x or (x.x == y.x and x.y < y.y))))
+		soll = {}
+		for k in alle:
+			if not soll.keys().any(func(o): return absi(o.x - k.x) + absi(o.y - k.y) < AMPEL_ABSTAND):
 				soll[k] = true
 	for k in _kreuzungen.keys():
 		if not soll.has(k):
