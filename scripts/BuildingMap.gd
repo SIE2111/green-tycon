@@ -827,6 +827,23 @@ func _ki_bauhinweise(dt: float) -> void:
 		_ki_gesagt["halle_personal"] = true
 		_ki.sage("halle_personal")
 
+# Mitarbeiter direkt an der Forschungshalle suchen (dieselben Karten stehen auch im Bauen-Fenster)
+func _personal_aktionen() -> void:
+	var pl: int = _halle_plaetze()
+	_info.text += "\n\n🧑‍🔬 Mitarbeiter: %d von %d. Der Windkanal braucht mindestens einen, jeder kostet %d € jeden Monat." % [mitarbeiter, pl, int(MA_GEHALT)]
+	var dann := func(tat: Callable):
+		tat.call()
+		_show_popup.call_deferred("")
+	if _bewerber != "":
+		_add_action("✔ %s einstellen" % _bewerber, 0.0, dann.bind(_einstellen))
+		_add_action("🙅 Ablehnen", 0.0, dann.bind(_ablehnen))
+	elif _anzeige_tage >= 0.0:
+		_info.text += "\n⏳ Die Stellenanzeige läuft noch %d Tage." % int(ceil(_anzeige_tage))
+	elif mitarbeiter < pl:
+		_add_action("📢 Stellenanzeige aufgeben", MA_ANZEIGE, dann.bind(_stelle_ausschreiben))
+	if mitarbeiter > 0:
+		_add_action("👋 Einen Mitarbeiter entlassen", 0.0, dann.bind(_kuendigen))
+
 func _stelle_ausschreiben() -> void:
 	if _halle().is_empty() or mitarbeiter >= _halle_plaetze() or _anzeige_tage >= 0.0 or _bewerber != "":
 		return
@@ -843,7 +860,7 @@ func _anzeige_vor(tage: float) -> void:
 	if _anzeige_tage <= 0.0:
 		_anzeige_tage = -1.0
 		_bewerber = MA_NAMEN[randi() % MA_NAMEN.size()]
-		_show_toast("%s hat sich auf deine Stelle beworben. Bauen-Reiter: einstellen." % _bewerber)
+		_show_toast("%s hat sich auf deine Stelle beworben. Klick auf die Forschungshalle: einstellen." % _bewerber)
 		_rebuild_hand(true)
 
 func _einstellen() -> void:
@@ -7343,6 +7360,8 @@ func _build_actions(o: Dictionary) -> void:
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
 		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
+	if o["type"] == "forschungshalle" and o["owner"] == "player":
+		_personal_aktionen()
 	if o["id"] == bahnstrom.ID:
 		bahnstrom.aktionen()
 		return

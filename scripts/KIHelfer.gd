@@ -22,7 +22,7 @@ const TEXTE := {
 	"bau_jetzt": "Jetzt ist es Zeit, Max: {gebaeude} kannst du bauen! Die Erfindung hat einen Abnehmer. Karte „Bauen“. {platz}",
 	"handel_bauen": "Tipp für die 90er, Max: Bau eine Import-Export-Firma! Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise kannst du verhandeln. Sie kostet {preis} Euro und braucht ein Grundstück 3x3 (Bauen, dann „Fabriken und Gewerbe“).",
 	"halle_bauen": "Max, für den Windkanal brauchst du mehr Platz als im Labor. Bau die Forschungshalle (Karte „Bauen“, Grundstück 4x4). Danach stellst du Mitarbeiter ein.",
-	"halle_personal": "Die Forschungshalle steht! Der Windkanal läuft aber nur mit mindestens einem Mitarbeiter. Karte „Bauen“, dann Stellenanzeige.",
+	"halle_personal": "Die Forschungshalle steht! Der Windkanal läuft aber nur mit mindestens einem Mitarbeiter. Klick auf die Halle, dann Stellenanzeige.",
 	"smog_hoch": "Puh, die Luft in Smogville ist richtig schlecht. Saubere Anlagen und Modernisieren helfen dagegen.",
 	"jahr_neu": "",
 	"leerlauf": "Tipp: {hinweis}",
