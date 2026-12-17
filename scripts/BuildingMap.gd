@@ -4261,7 +4261,7 @@ func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude())
+	return minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude())
 
 # Schoene neue oder umgebaute Wohnungen machen die Leute zufriedener
 const WOHN_FREUDE := 2.0        # je neuem Wohnhaus

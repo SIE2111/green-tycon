@@ -304,7 +304,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch]
+	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch, map.handel.fair.size()]
 	for h in map.handel.reisen:
 		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
@@ -704,6 +704,9 @@ func beitraege(k: String) -> Array:
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s (jedes Jahr)" % [n, map._aufsteller_name(cid)], n * float(map.CONTAINER[cid][3]))
 		elif n > 0 and k == "muell":
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s" % [n, map._aufsteller_name(cid)], _umrechnen(k, n * float(map.CONTAINER[cid][4]) * stadt))
+	if k == "zufrieden":
+		for w in map.handel.fair:
+			_dazu(l, map.handel.emoji_von("import", w), "%s (noch %s)" % [map.handel.name_von("import", w), map._tage_text(float(map.handel.fair[w]))], map.handel.FAIR_FREUDE)
 	if k == "co2":
 		_dazu(l, "⚡", "E-Zug statt Diesellok (jedes Jahr)", map.bahnstrom.co2_spart())
 		_dazu(l, "🌳", "Bäume und Natur (jedes Jahr)", map._natur_co2() - map.bahnstrom.co2_spart() - _container_co2())

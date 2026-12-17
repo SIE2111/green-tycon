@@ -24,18 +24,27 @@ var map
 var reisen: Array = []           # {art, ware, n, rest, ganz, erloes, gewinn}
 var preise: Dictionary = {}      # ausgehandelt: "ek|kaffee" -> Faktor, gilt bis zum naechsten Geschaeft mit dieser Ware
 var immer := ""                  # Dauerauftrag: diese Ware kauft Marco von selbst nach
+# Faire und Bio-Ware in den Laeden macht die Leute zufriedener, ein Jahr lang nach jeder Lieferung
+const FAIR := ["kaffee", "baumwolle", "olivenoel"]
+const FAIR_TAGE := 365.0
+const FAIR_FREUDE := 1.0         # Prozent Zufriedenheit je Sorte
+var fair: Dictionary = {}        # Ware -> Tage, die sie noch zaehlt
 var wahl := {"import": "", "export": ""}   # ueber diese Ware wird gerade gesprochen
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"reisen": reisen, "preise": preise, "immer": immer}
+	return {"reisen": reisen, "preise": preise, "immer": immer, "fair": fair}
 
 func laden(d: Dictionary) -> void:
 	reisen = d.get("reisen", [])
 	preise = d.get("preise", {})
 	immer = d.get("immer", "")
+	fair = d.get("fair", {})
+
+func freude() -> float:
+	return FAIR_FREUDE * fair.size()
 
 func laufend(art: String) -> Dictionary:
 	for r in reisen:
@@ -95,7 +104,7 @@ func liste(art: String) -> Array:
 		var l: Array = []
 		for x in waren(art):
 			if art == "import":
-				l.append(["w|" + x, "%s %s · Einkauf %s, Verkauf %s" % [emoji_von(art, x), name_von(art, x), _eur(einkauf(x)), _eur(verkauf(art, x))], true])
+				l.append(["w|" + x, "%s %s · Einkauf %s, Verkauf %s%s" % [emoji_von(art, x), name_von(art, x), _eur(einkauf(x)), _eur(verkauf(art, x)), " · 😊 +%d %%" % int(FAIR_FREUDE) if x in FAIR else ""], true])
 			else:
 				l.append(["w|" + x, "%s %d × %s · für %s" % [emoji_von(art, x), menge(x), name_von(art, x), _eur(verkauf(art, x))], true])
 		if l.is_empty():
@@ -174,6 +183,10 @@ func _los(art: String, w: String, weg: String) -> String:
 
 # Zeit vergeht: Ware verkauft, Geld da
 func vor(tage: float) -> void:
+	for w in fair.keys():
+		fair[w] = float(fair[w]) - tage
+		if float(fair[w]) <= 0.0:
+			fair.erase(w)
 	for r in reisen.duplicate():
 		r["rest"] = float(r["rest"]) - tage
 		if float(r["rest"]) > 0.0:
@@ -184,6 +197,9 @@ func vor(tage: float) -> void:
 			map.dash.update_dashboard_ui()
 		map.projekte.buche(("import|" if r["art"] == "import" else "") + r["ware"], maxi(1, int(r["n"])), float(r["erloes"]), float(r["erloes"]) - float(r.get("kosten", float(r["erloes"]) - float(r["gewinn"]))), -float(r.get("co2", 0.0)))
 		var text: String = "🚢 Marco hat verkauft: %s. Du bekommst %s." % [name_von(r["art"], r["ware"]), _eur(r["erloes"])]
+		if r["art"] == "import" and r["ware"] in FAIR:
+			fair[r["ware"]] = FAIR_TAGE
+			text += " Die Leute freuen sich über faire Bio-Ware: +%d %% Zufriedenheit für ein Jahr." % int(FAIR_FREUDE)
 		if r["art"] == "import" and immer != "":
 			if map._owned_of_type("handelsfirma").is_empty():
 				immer = ""

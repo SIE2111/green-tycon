@@ -67,3 +67,8 @@ Die Ideen, ihre Kosten, Tonnen, Prozente und Euro sind Spielwerte. Geprüfte Fak
 - Sand-Wärmespeicher in Finnland 2022. Quelle: https://unric.org/en/sand-warms-up-the-finnish-polar-night/
 - Energiesparen im Haushalt (Heizen, Standby, Warmwasser): Umweltbundesamt, https://www.umweltbundesamt.de/themen/klima-energie/energiesparen/energiesparen-im-haushalt
 - Die übrigen Erklärungen sind allgemeines Umweltwissen ohne Zahlen und nicht einzeln nachgeschlagen.
+
+## Faire und Bio-Ware (Import, gibt Zufriedenheit)
+- Fairtrade sichert Kleinbauern Mindestpreise und eine Prämie für Gemeinschaftsprojekte: https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/wohnen/fairer-handel-einkauf-mit-gutem-gewissen-7067
+- Im Ökolandbau sind chemisch-synthetische Pflanzenschutzmittel verboten, gut für Wasser, Boden und Artenvielfalt: https://www.umweltbundesamt.de/themen/landwirtschaft/landwirtschaft-umweltfreundlich-gestalten/oekolandbau
+- Der Zuwachs an Zufriedenheit (+1 % je Sorte) ist eine Spielregel, kein Messwert.
