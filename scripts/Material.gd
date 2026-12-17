@@ -234,7 +234,8 @@ func uebersicht() -> Array:
 	var l: Array = []
 	for o in eigene():
 		var s: String = steht.get(o["id"], "")
-		l.append(["x|info", "%s %s: %s" % ["⛔" if s != "" else "✅", map.NEW_BUILDINGS[o["type"]][0], "steht still, es fehlt " + name_von(s) if s != "" else "läuft"], false])
+		var was: String = String(HERSTELLT.get(String(o["type"]), ""))
+		l.append(["x|info", "%s %s: %s" % ["⛔" if s != "" else "✅", map.NEW_BUILDINGS[o["type"]][0], "steht still, es fehlt " + name_von(s) if s != "" else "läuft" + (" und baut " + was if was != "" else "")], false])
 	for sorte in gebraucht():
 		var sd: Dictionary = SORTEN[sorte]
 		l.append(["x|info", "%s %s: %d da, %d im Monat nötig. %s" % [sd["emoji"], sd["name"], int(bestand.get(sorte, 0)), bedarf(sorte), "Liefervertrag läuft." if vertrag.has(sorte) else wo_text(sorte)], false])
