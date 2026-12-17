@@ -5482,6 +5482,13 @@ func _detail_cards(kind: String) -> void:
 				var karte: Control = _card(hd["emoji"], hd["kurz"], "%s, %s" % [klima.menge_text(hk), dazu[hk]], hd["text"], true, Callable())
 				karte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				_hand_cards.add_child(karte)
+			_klima_zeile("🏭 Die größten Verschmutzer (antippen zum Ansehen)", "")
+			_neue_zeile()
+			for v in _verschmutzer().slice(0, 6):
+				var oid: String = v["id"]
+				var vk: Control = _card("🏭", v["name"], v["werte"], v["hilft"], true, func(): _ansehen(oid))
+				vk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_hand_cards.add_child(vk)
 			_klima_zeile("⬆️ Diese zwei müssen rauf", "")
 			_neue_zeile()
 			var welt: Array = klima.welt_text(_year())
@@ -5493,17 +5500,6 @@ func _detail_cards(kind: String) -> void:
 			for wk in unten:
 				wk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				_hand_cards.add_child(wk)
-			_klima_zeile("🏭 Wer macht in Smogville das meiste CO2?", "")
-			_neue_zeile()
-			var em: Array = []
-			for o in objs:
-				if float(o.get("emission", 0.0)) > 0.0:
-					em.append(o)
-			em.sort_custom(func(x, y): return float(x["emission"]) > float(y["emission"]))
-			for i in mini(4, em.size()):
-				var o2: Dictionary = em[i]
-				var who: String = "dir" if o2["owner"] == "player" else _owner_text(o2)
-				_hand_cards.add_child(_card("🏭", String(o2["name"]), "%d t" % int(o2["emission"]), "Gehört: " + who, true, Callable()))
 			_klima_zeile("🔬 Forschung wird immer besser", "Jede Technik baut auf der davor auf. Hast du die Schritte davor erfunden, forschst du schneller.")
 			for k in klima.LINIEN:
 				_klima_zeile("%s %s" % [klima.LINIEN[k][0], klima.LINIEN[k][1]], "%s\n%s" % [klima.LINIEN[k][2], klima.linie_verlauf(k)], false)
@@ -5528,6 +5524,49 @@ func _detail_cards(kind: String) -> void:
 			_neue_zeile()
 			_hand_cards.add_child(_card("😊", "Zufriedenheit", "%d %%" % int(_zufrieden()), "Saubere Luft, Arbeit und Freizeit machen die Leute froh. Freizeit bringt gerade +%d." % int(round(_freizeit())), true, Callable()))
 			_hand_cards.add_child(_card("🚚", "Letztes Jahr", "+%d / -%d" % [_zuzug, _wegzug], "So viele sind zugezogen und weggezogen.", true, Callable()))
+
+# Wer verschmutzt am meisten? CO2 und Feinstaub zusammen gewertet, die Schlimmsten zuerst
+func _verschmutzer() -> Array:
+	var l: Array = []
+	var co2_alle := 0.0
+	var staub_alle := 0.0
+	for o in objs:
+		var co2: float = float(o.get("emission", 0.0)) + float(AUSSTOSS.get(o["type"], 0.0))
+		var staub := 0.0
+		if klima.SCHMUTZ.has(o["id"]) and float(o.get("emission", 0.0)) > 0.0:
+			staub = -klima.punkte_von(o, "luft") * klima.STAUB_JE_PUNKT
+		if co2 <= 0.0 and staub <= 0.0:
+			continue
+		co2_alle += co2
+		staub_alle += staub
+		var hilft: String = "💡 " + _verschmutzer_tipp(o)
+		var nm: String = String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])
+		l.append({"id": String(o["id"]), "name": nm, "co2": co2, "staub": staub, "hilft": hilft,
+			"werte": "%d t CO2%s" % [int(round(co2)), " · %d µg Feinstaub" % int(round(staub)) if staub >= 0.5 else ""]})
+	var rang := func(v): return v["co2"] / maxf(1.0, co2_alle) + v["staub"] / maxf(1.0, staub_alle)
+	l.sort_custom(func(a, b): return rang.call(a) > rang.call(b))
+	return l
+
+# Was man bei diesem Verschmutzer jetzt wirklich tun kann
+func _verschmutzer_tipp(o: Dictionary) -> String:
+	var id: String = String(o["id"])
+	if AUSSTOSS.has(o["type"]):
+		return "Später durch Sonne, Wind und Wasser ersetzen und abreißen."
+	if _im_umbau(o):
+		return "Wird gerade umgebaut."
+	var filter_platz: bool = filt.WERKE.has(id) and filt.FILTER.keys().any(func(f): return not filt._ist_co2(f) and filt.platz(id, f) > 0)
+	var t: Array = []
+	if o["owner"] == "player":
+		t.append("Sauber umbauen: dann 0 t CO2.")
+	elif _unverkaeuflich(o) and o["forsale"]:
+		t.append("Ab %d kaufen und sauber umbauen: dann 0 t CO2." % FABRIK_AB)
+	elif o["forsale"]:
+		t.append("Kaufen und sauber umbauen: dann 0 t CO2.")
+	if filter_platz and o["owner"] != "player" and id != "fabrik":
+		t.append("Sofort gegen Staub: Filter anbieten.")
+	if id in filt.FILTER["co2waesche"]["nur"] and _year() >= int(PRODUCT_YEAR["co2waesche"]) and not ("co2waesche" in filt.drin(id)):
+		t.append("CO2-Wäscher halbiert das CO2.")
+	return " ".join(t) if not t.is_empty() else "Mehr geht hier gerade nicht."
 
 # Breite Zeile im Klima-Fenster: gruene Ueberschrift oder heller Kasten mit Text
 func _klima_zeile(titel: String, text: String, kopf: bool = true) -> Control:
