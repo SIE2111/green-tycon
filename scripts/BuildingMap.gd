@@ -844,6 +844,37 @@ func _personal_aktionen() -> void:
 	if mitarbeiter > 0:
 		_add_action("👋 Einen Mitarbeiter entlassen", 0.0, dann.bind(_kuendigen))
 
+# Dasselbe im Raum der Halle
+func _personal_liste() -> Array:
+	var l: Array = []
+	var pl: int = _halle_plaetze()
+	if _bewerber != "":
+		l.append(["ja", "✔ %s einstellen" % _bewerber, mitarbeiter < pl])
+		l.append(["nein", "🙅 Ablehnen", true])
+	elif _anzeige_tage >= 0.0:
+		l.append(["info", "⏳ Die Anzeige läuft noch %d Tage" % int(ceil(_anzeige_tage)), false])
+	elif mitarbeiter < pl:
+		l.append(["anzeige", "📢 Stellenanzeige aufgeben, %d € einmalig" % int(MA_ANZEIGE), _money_ok(MA_ANZEIGE)])
+	if mitarbeiter > 0:
+		l.append(["weg", "👋 Einen Mitarbeiter entlassen (%d von %d)" % [mitarbeiter, pl], true])
+	return l
+
+func _personal_tat(code: String) -> String:
+	match code:
+		"ja":
+			_einstellen()
+			return "Willkommen im Team! Jetzt sind es %d." % mitarbeiter
+		"nein":
+			_ablehnen()
+			return "Die Stelle bleibt frei."
+		"anzeige":
+			_stelle_ausschreiben()
+			return "Es hat sich sofort jemand gemeldet." if _bewerber != "" else "Die Anzeige läuft."
+		"weg":
+			_kuendigen()
+			return "Ein Mitarbeiter wurde entlassen."
+	return ""
+
 func _stelle_ausschreiben() -> void:
 	if _halle().is_empty() or mitarbeiter >= _halle_plaetze() or _anzeige_tage >= 0.0 or _bewerber != "":
 		return
@@ -851,6 +882,7 @@ func _stelle_ausschreiben() -> void:
 		return
 	_anzeige_tage = 0.0 if skills.size() >= 2 else 45.0
 	_show_toast("Stellenanzeige geschaltet." if _anzeige_tage > 0.0 else "Ein Uni-Absolvent hat sich sofort gemeldet!")
+	_anzeige_vor(0.0)   # sofort gemeldet: der Bewerber ist gleich da
 	_rebuild_hand(true)
 
 func _anzeige_vor(tage: float) -> void:
@@ -2632,6 +2664,37 @@ func _ki_start() -> void:
 		_ki.sage("start")
 		_ki.call_deferred("sage", "auftrag_neu")
 
+# Was ist laut Spielplan als Naechstes dran? Nimmt reihum die offenen Jahrzehnt-Ziele.
+var _plan_runde := 0
+
+func _ki_plan() -> String:
+	var offen: Array = ziel.ziele().filter(func(z): return not ziel.geschafft(z))
+	if offen.is_empty():
+		return "Alle Ziele der %der sind geschafft, super, Max! Spare schon für das nächste Jahrzehnt." % ziel.dek()
+	var z: Array = offen[_plan_runde % offen.size()]
+	_plan_runde += 1
+	var k: String = z[0]
+	var t := "Ziel der %der: %s %s." % [ziel.dek(), ziel.name_von(k), ziel.stand_text(z)]
+	if k == "ideen":
+		for pid in PRODUCT_ORDER:
+			if pid != "stahl" and not (pid in researched) and not (pid in _pending) and _prod_ok(pid) and _prod_visible(pid):
+				return t + " Erfinde als Nächstes: %s (Karte „Erfinden“)." % PRODUCTS[pid][0]
+		return t + " Neue Erfindungen kommen mit den nächsten Jahren."
+	var wahl := ""
+	for b in NEW_BUILDINGS:
+		if int(BUILD_YEAR.get(b, 1980)) > _year() or b in PRIVAT or b == "maxlabor" or not _bau_objekt(b).is_empty():
+			continue
+		if (k == "bauwerke" or ziel.hilft(b, k)) and _bau_sperre(b) == "" and (wahl == "" or _bau_preis(b) < _bau_preis(wahl)):
+			wahl = b
+	if wahl == "":
+		return t + " Modernisiere deine Gebäude oder erfinde etwas Neues, dann kannst du wieder bauen."
+	t += " Bau als Nächstes: %s (%s €)." % [NEW_BUILDINGS[wahl][0], projekte.punkte(_bau_preis(wahl))]
+	var fehlt: float = _bau_preis(wahl) - (float(dash.player_capital) if dash != null else 0.0)
+	if fehlt > 0.0:
+		return t + " Dir fehlen noch %s €, die kommen mit den Monaten." % projekte.punkte(fehlt)
+	var g: int = int(BAU_GROESSE.get(wahl, 2))
+	return t + (" Du hast schon Platz dafür." if not _plot_fuer(wahl).is_empty() else " Kauf zuerst ein Grundstück %dx%d (Bauen, dann „Kaufen“)." % [g, g])
+
 func _ki_kontext() -> Dictionary:
 	var fehlt: Array = []
 	var q: Dictionary = QUESTS[mini(_quest_i, QUESTS.size() - 1)]
@@ -2644,6 +2707,8 @@ func _ki_kontext() -> Dictionary:
 		"umweltziel": ziel.ki_antwort(), "feinstaub": klima.menge_text("staub"), "restmuell_je_einwohner": klima.menge_text("muell"), "wasser_prozent": int(klima.wert("wasser")), "sauberer_strom_prozent": int(klima.wert("strom")), "recycling_prozent": int(klima.wert("recycling")),
 		"auftrag": {"nr": _quest_i + 1, "von": QUESTS.size(), "text": String(q["text"])},
 		"auftrag_fehlt": fehlt, "ort": "stadt",
+		# Ganz am Anfang fuehren die Auftraege, danach die Jahrzehnt-Ziele
+		"plan": "" if _year() < 1990 and _quest_i <= 2 else _ki_plan(),
 	}
 	if not _pending.is_empty():
 		c["erfindung_laeuft"] = String(PRODUCTS[String(_pending[0])][0])
@@ -4026,7 +4091,14 @@ func _toast_stelle() -> void:
 
 # Mehr Einwohner = mehr Umsatz, aber nicht unbegrenzt: viermal so viele Leute bringen doppelt so viel
 # Jedes Jahrzehnt verdient Max deutlich mehr: gilt fuer alles, was hereinkommt
-const DEKADE_GEWINN := {1980: 1.0, 1990: 2.5, 2000: 4.0, 2010: 6.0, 2020: 8.0, 2030: 10.0}
+const DEKADE_GEWINN := {1980: 1.0, 1990: 1.3, 2000: 1.3, 2010: 1.3, 2020: 1.3, 2030: 1.3}
+# Neubauten kosten mehr, je spaeter sie erfunden wurden. So bleibt das Geld knapp,
+# obwohl mit jedem Gebaeude jeden Monat mehr hereinkommt (Rechnung: docs/wirtschaft.md)
+const DEKADE_PREIS := {1980: 1.0, 1990: 1.0, 2000: 6.0, 2010: 6.5, 2020: 9.0, 2030: 10.5}
+
+func _grund_bauwert(t: String) -> float:
+	var f: float = 1.0 if t == "maxlabor" else float(DEKADE_PREIS[clampi(int(BUILD_YEAR.get(t, 1980)) / 10 * 10, 1980, 2030)])
+	return float(NEW_BUILDINGS[t][1]) * f
 
 func gewinn_faktor() -> float:
 	return float(DEKADE_GEWINN[clampi(_year() / 10 * 10, 1980, 2030)])
@@ -4851,9 +4923,9 @@ func _place_arrow() -> void:
 func _quest_done(i: int) -> bool:
 	match String(QUESTS[i]["id"]):
 		"q1": return "taschenlampe" in researched or "taschenlampe" in _pending
-		"q2":
+		"q2":   # irgendein eigenes Grundstueck zaehlt
 			var feld: Dictionary = _find("plot_empty_field")   # leer = schon mit dem Nachbarn zusammengelegt
-			return feld.is_empty() or feld["owner"] == "player"
+			return feld.is_empty() or feld["owner"] == "player" or objs.any(func(o): return o["owner"] == "player" and (NEW_BUILDINGS.has(o["type"]) or o["type"] == "leer"))
 		"q3":
 			for o in objs:
 				if o["owner"] == "player" and _is_clean(String(o["type"])):
@@ -6412,9 +6484,13 @@ func _erf_schritt(pid: String) -> Array:
 		if tid == "windkanal" and not _halle_aktiv():
 			var steht: bool = not _halle().is_empty()
 			return ["🧑‍🔬 Erst Mitarbeiter finden" if steht else "🏗️ Erst Forschungshalle", func():
+				if steht:   # direkt zur Halle, dort gibt es die Stellenanzeige
+					_close_sel()
+					_ansehen(_halle()["id"])
+					return
 				_bau_filter = "alle"
 				_set_cat("bauen")
-				_shop_zeige.call_deferred(2 if steht else _decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
+				_shop_zeige.call_deferred(_decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
 				_show_toast("Für den Windkanal brauchst du die Forschungshalle und mindestens einen Mitarbeiter.")]
 		if not (tid in tools):
 			return ["🔧 Erst Werkzeug kaufen", func():
@@ -6794,6 +6870,11 @@ func _card_buy(oid: String) -> void:
 func _raum_angebote(id: String) -> Array:
 	var res: Array = []
 	var geld: float = dash.player_capital if dash != null else 0.0
+	if id == String(_halle().get("id", "-")):
+		res.append({"label": "📢 Mitarbeiter suchen oder einstellen",
+			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
+			"list_cb": func(): return _personal_liste(),
+			"buy_cb": func(code): return _personal_tat(String(code))})
 	if id == "werkzeugladen":
 		res.append({"label": "🛒 Waren ansehen und kaufen", "fenster": _toggle_shop})   # dasselbe Fenster wie beim Reiter "Shop"
 	if id in FABRIKJOB_ORTE and String(_find(id)["owner"]) != "player":
@@ -7735,7 +7816,7 @@ func _do_demolish() -> void:
 # Abreissen dauert nur ein Zehntel davon. (1 Tag = 10 Arbeitsstunden)
 # Baupreis samt Lindners Aufschlag
 func _bau_preis(t: String) -> float:
-	return roundf(float(NEW_BUILDINGS[t][1]) * filt.preisfaktor() * laden_art.preisfaktor())
+	return roundf(_grund_bauwert(t) * filt.preisfaktor() * laden_art.preisfaktor())
 
 func _bau_tage(preis: float) -> float:
 	return clampf(preis / 250.0, 0.4, 365.0)

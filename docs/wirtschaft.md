@@ -24,6 +24,11 @@ Rechenergebnis von früher, noch mit 500 Stück je Lizenz (Max erfindet alle kle
 | 2020 | 7 | ca. 58.000 € |
 | 2030 | 2 | ca. 32.000 € |
 
+## Knapp gerechnet (17.12.2026)
+Ersetzt die Faktoren oben: Einnahmen 1980 ×1, ab 1990 ×1,3. Dafür kosten Neubauten je nach Jahrzehnt ihrer Erfindung mehr (`DEKADE_PREIS`): 1980 und 1990 ×1, 2000 ×6, 2010 ×6,5, 2020 ×9, 2030 ×10,5.
+
+Simulation (Monat für Monat, immer das Gebäude, das sich am schnellsten lohnt, bis das Bauwerke-Ziel erreicht ist): Jedes Jahrzehnt ab 1990 ist kurz vor Schluss geschafft (Monat 104 bis 108 von 120). Gewinn im Monat am Ende: etwa 21.000 € (1990er), 30.000, 44.000, 62.000, 81.000 € (2030er). Vereinfacht: pauschale Grundstücks-, Erfindungs- und Werkzeugkosten, kein Verkauf, keine Verlängerung. Die 1980er sind unverändert und nicht belastbar simuliert. Nicht von Hand durchgespielt.
+
 ## Preise (neu)
 - Startgeld: 15.000 € (1.000 € Grundkapital plus 14.000 € Startbonus).
 - Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 250.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).

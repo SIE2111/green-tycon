@@ -320,7 +320,7 @@ const ROOMS := {
 		"greeting": "Willkommen im Windkanal, Max! Hier testen wir, wie der Wind um Flügel und Windräder strömt, bevor etwas gebaut wird.",
 		"options": [
 			{"label": "Wozu ist ein Windkanal gut?", "reply": "Ein starker Ventilator bläst Luft über das Modell. Rauch macht die Strömung sichtbar. So bauen wir Flügel, die viel Strom machen und leise sind."},
-			{"label": "Wie bekomme ich Mitarbeiter?", "reply": "Im Bauen-Reiter schaltest du eine Stellenanzeige. Nach etwa anderthalb Monaten meldet sich jemand. Wer einen Uni-Kurs gemacht hat, findet sofort Leute."},
+			{"label": "Wie bekomme ich Mitarbeiter?", "reply": "Wähle hier „Mitarbeiter suchen“, dann gibst du eine Stellenanzeige auf. Nach etwa anderthalb Monaten meldet sich jemand. Wer einen Uni-Kurs gemacht hat, findet sofort Leute."},
 			{"label": "Wie hilft das dem CO2?", "reply": "Bessere Windräder bringen mehr saubere Energie. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft."},
 		],
 	},

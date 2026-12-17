@@ -18,7 +18,7 @@ const TEXTE := {
 	"gebaut": "{gebaeude} steht! Saubere Anlagen sparen CO2, die Luft wird besser.",
 	"modernisiert": "{gebaeude} ist jetzt auf Stufe {n}. Bessere Technik, weniger Dreck, gut gemacht!",
 	"erfindung_fertig": "Du hast {produkt} erfunden, Max! Jetzt kannst du es nutzen oder verkaufen.",
-	"geld_knapp": "Das Geld wird knapp, Max. Warte auf das Jahreseinkommen und gib bis dahin nichts aus.",
+	"geld_knapp": "Das Geld wird knapp, Max. Jeden Monat kommt neues Geld, warte kurz mit dem Ausgeben.",
 	"bau_jetzt": "Jetzt ist es Zeit, Max: {gebaeude} kannst du bauen! Die Erfindung hat einen Abnehmer. Karte „Bauen“. {platz}",
 	"handel_bauen": "Tipp für die 90er, Max: Bau eine Import-Export-Firma! Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise kannst du verhandeln. Sie kostet {preis} Euro und braucht ein Grundstück 3x3 (Bauen, dann „Fabriken und Gewerbe“).",
 	"halle_bauen": "Max, für den Windkanal brauchst du mehr Platz als im Labor. Bau die Forschungshalle (Karte „Bauen“, Grundstück 4x4). Danach stellst du Mitarbeiter ein.",
@@ -251,9 +251,11 @@ func sage(anlass: String, werte: Dictionary = {}) -> void:
 		nr = clampi(int(werte.get("nr", nr + 1)) - 1, 0, AUFTRAEGE.size() - 1)
 	var w := werte.duplicate()
 	w["lob"] = AUFTRAEGE[nr][2]
-	w["hinweis"] = AUFTRAEGE[nr][1]
+	w["hinweis"] = String(c.get("plan", "")) if String(c.get("plan", "")) != "" else AUFTRAEGE[nr][1]
 	if anlass == "auftrag_neu":
 		var neu: String = AUFTRAEGE[nr][0] + " " + AUFTRAEGE[nr][1]
+		if String(c.get("plan", "")) != "":   # spaeter fuehrt der Spielplan, nicht der alte Auftrag
+			neu = String(c["plan"])
 		if _lob != "":   # Auftrag gerade geschafft: erst jubeln, dann der naechste
 			zeige(_lob + "\n\nWeiter geht es: " + neu, ROBOTER_FREUT)
 			_lob = ""
@@ -316,6 +318,8 @@ func _knopf_klick() -> void:
 		var c := _ctx()
 		var nr: int = clampi(int(c.get("auftrag", {}).get("nr", 1)) - 1, 0, AUFTRAEGE.size() - 1)
 		t = "Dein Auftrag: " + String(c.get("auftrag", {}).get("text", "")) + "\n\n" + AUFTRAEGE[nr][0] + " Tipp: " + AUFTRAEGE[nr][1]
+		if String(c.get("plan", "")) != "":
+			t = String(c["plan"])
 		hilfe_angefragt.emit()
 	_nachricht = ""
 	_aussehen(false)
