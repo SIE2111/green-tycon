@@ -9,6 +9,7 @@ const WOERTER := {
 	"gewerbe": "werkstatt meister hans", "fabrik": "brachvogel produzieren", "rathaus": "bürgermeister lindner",
 	"giesserei": "stahl metall", "glashuette": "glas", "zementwerk": "zement beton",
 	"handelsfirma": "marco import export handel", "montagewerk": "produzieren montage", "lagerhalle": "lager vorrat",
+	"kleinwasser": "fluss wasserkraft turbine strom", "flusskraft": "fluss wasserkraft turbine strom",
 	"laden": "shop einkaufen", "bahnhof": "zug bahn strom",
 }
 const MAX_TREFFER := 8

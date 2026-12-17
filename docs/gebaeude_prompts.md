@@ -565,6 +565,14 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the comp
 BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
 ```
 
+## Großes Flusskraftwerk, 1990er (Rohbild nach assets/gebaeude_roh/flusskraft_1.png)
+
+Bis das Bild da ist, zeigt das Spiel das Kleinwasserkraftwerk.
+
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and gouache shading, slightly weathered, detailed but readable, style of a classic city building game. Camera: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left. The building stands on its own diamond-shaped plot of 2 by 2 isometric tiles that is completely river water, the plot fills the full image width, nothing outside the plot. Plain pure white background, no text, no labels, no logo, no people. Square image 1024x1024. Building: a modern run-of-river hydroelectric power station of the 1990s: a concrete weir with three gates and white foaming water, a long light-brick turbine house with large windows showing two big blue turbine generators, a walkway with a railing on top, a stepped fish ladder along one side, a small power transformer with cables
+```
+
 ## Marco neu (assets/npc_handelsfirma.png), er sah wie Max aus
 
 ```
