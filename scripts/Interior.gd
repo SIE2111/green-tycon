@@ -1230,7 +1230,7 @@ func _npc_y() -> float:
 
 func _resize_figures() -> void:
 	var h: float = clampf(_stage_area.size.y * 0.62, 170.0, 620.0)   # grosse Figuren
-	fig_size = Vector2(h * 0.33, h)
+	fig_size = Vector2(h * 0.56, h)   # breit genug fuer jedes Max-Bild, sonst wird er verkleinert (nie schmaler!)
 	for f in [_max, _npc]:
 		if f == null:
 			continue
