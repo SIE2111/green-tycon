@@ -5947,6 +5947,23 @@ func _bau_katalog_aufsteller() -> void:
 func anzahl_siedlungshaeuser_oder_null() -> int:
 	return _welt.anzahl_siedlungshaeuser() if _welt != null else 0
 
+# Vor jedem Bau noch einmal fragen, auch wenn Max schon auf einem Grundstueck steht
+func _bau_fragen(t: String) -> void:
+	var plot: Dictionary = _plot_fuer(t)
+	var zusammen: bool = plot.is_empty() and not BAU_PLOT.has(t) and not (t in BAU_GLEIS) and not _zusammen_platz(_bau_g(t)).is_empty()
+	if not _build_ok(t) or _bau_sperre(t) != "" or (plot.is_empty() and not zusammen):
+		_card_build(t)   # sagt, was noch fehlt
+		return
+	if not _money_ok(_bau_preis(t)):
+		_geld_fehlt(_bau_preis(t))
+		return
+	var wunsch: String = _bau_wunsch
+	var wo: String = "deinen Grundstücken nebeneinander" if zusammen else "„%s“" % plot["name"]
+	var tage: float = _bau_tage(float(NEW_BUILDINGS[t][1])) * filt.zeitfaktor() * laden_art.zeitfaktor()
+	_confirm_buy("%s auf %s bauen?\nBauzeit: %s." % [NEW_BUILDINGS[t][0], wo, _tage_text(tage)], "%d €" % int(_bau_preis(t)), func():
+		_bau_wunsch = wunsch
+		_card_build(t), "🏗️ Bauen?", "Ja, bauen")
+
 func _card_build(t: String) -> void:
 	if not _build_ok(t):
 		return
@@ -6782,7 +6799,7 @@ func _bau_karte(t: String, nochmal: bool = false) -> PanelContainer:
 		if waehlen:
 			_platz_waehlen(t)
 		else:
-			_card_build(t), bild)
+			_bau_fragen(t), bild)
 
 # Eigene freie Grundstuecke, auf die das Gebaeude passt; das kleinste zuerst
 func _plaetze_fuer(t: String) -> Array:
@@ -7725,20 +7742,20 @@ func _build_actions(o: Dictionary) -> void:
 		if _build_ok(wk):
 			_add_action("🏗️ %s bauen" % NEW_BUILDINGS[wk][0], _bau_preis(wk), func():
 				_bau_wunsch = o["id"]
-				_card_build(wk))
+				_bau_fragen(wk))
 		else:
 			_info.text += " Das gibt es ab %d." % int(BUILD_YEAR[wk])
 		return
 	if o["type"] == "leer":
 		var gt: String = _grund_fuer.get(o["id"], "")
 		var gid2: String = o["id"]
-		if gt != "" and (not _build_ok(gt) or not _bau_objekt(gt).is_empty() or _bau_sperre(gt) != ""):
+		if gt != "" and (not _build_ok(gt) or (not WOHNPLAETZE.has(gt) and not _bau_objekt(gt).is_empty()) or _bau_sperre(gt) != ""):
 			gt = ""
 		var passt: bool = gt != "" and _plaetze_fuer(gt).any(func(x): return x["id"] == gid2)
 		if passt:
 			_add_action("🏗️ %s bauen" % NEW_BUILDINGS[gt][0], _bau_preis(gt), func():
 				_bau_wunsch = o["id"]
-				_card_build(gt))
+				_bau_fragen(gt))
 			if _plaetze_fuer(gt).size() > 1:
 				_add_action("📍 Anderen Platz wählen", 0.0, _platz_waehlen.bind(gt))
 		_add_action("🏗️ Hier bauen" if gt == "" else "🏗️ Etwas anderes bauen", 0.0, _start_new)
