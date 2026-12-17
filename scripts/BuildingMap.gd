@@ -2061,6 +2061,13 @@ func _build_hud() -> void:
 		c3.set_value("anzeige", "meins", an)
 		c3.save("user://einstellungen.cfg"))
 	_zoom_box.add_child(mb)
+	var sb := Button.new()
+	sb.text = "🔍 Suchen"
+	sb.tooltip_text = "Gebäude suchen"
+	sb.focus_mode = Control.FOCUS_NONE
+	sb.custom_minimum_size = Vector2(100, 44)
+	sb.pressed.connect(suche.auf)
+	_zoom_box.add_child(sb)
 	_area.add_child(_zoom_box)
 
 	_tasks_panel = PanelContainer.new()
@@ -6331,8 +6338,13 @@ func _katalog_zu() -> void:
 		_katalog = null
 	_katalog_art = ""
 
-func _katalog_auf(art: String) -> void:
+var suche = load("res://scripts/Suche.gd").new(self)   # Gebaeude suchen
+var _suchwort := ""            # Suche im Bauen-Fenster
+
+func _katalog_auf(art: String, wort: String = "") -> void:
 	_katalog_zu()
+	suche.zu()
+	_suchwort = wort
 	_katalog_art = art
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var root := PanelContainer.new()
@@ -6395,6 +6407,16 @@ func _katalog_auf(art: String) -> void:
 				_katalog_fuellen()
 				_shop_zeige(clampi(_decade(_year()), 1980, 2030), root))
 			fz.add_child(fb)
+	if art == "bauen":
+		var feld := LineEdit.new()
+		feld.placeholder_text = "🔍 Gebäude suchen, z. B. Labor"
+		feld.text = wort
+		feld.clear_button_enabled = true
+		feld.custom_minimum_size = Vector2(0, 40)
+		feld.text_changed.connect(func(w: String):
+			_suchwort = w
+			_katalog_fuellen())
+		vb.add_child(feld)
 	var sc := ScrollContainer.new()
 	sc.name = "ShopScroll"
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -6443,6 +6465,21 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	var erf: bool = _katalog_art == "erfinden"
 	_zusammen_merk.clear()
 	_dazu_merk.clear()
+	if not erf and _suchwort.strip_edges() != "":
+		var gefunden: Array = suche.typen(_suchwort)
+		if gefunden.is_empty():
+			l.append(_katalog_kopf.bind(liste, 0, "Nichts gefunden."))
+			return l
+		var sg := GridContainer.new()
+		sg.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
+		sg.add_theme_constant_override("h_separation", 8)
+		sg.add_theme_constant_override("v_separation", 8)
+		l.append(func(): liste.add_child(sg))
+		for t in gefunden:
+			l.append(func():
+				for k in _bau_karten(t):
+					sg.add_child(k))
+		return l
 	if not erf and _bau_filter == "kauf":
 		l.append(_katalog_gruppe.bind(liste, 3, "Freie Grundstücke der Stadt", [_kauf_karten.bind(true)]))
 		l.append(_katalog_gruppe.bind(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)]))
@@ -7531,6 +7568,7 @@ var _aus_liste := false   # Objekt-Fenster wurde aus der Kaufen-Liste geoeffnet
 func _ansehen(oid: String) -> void:
 	if _walking:
 		return
+	suche.zu()
 	_close_sel()
 	_center_on(_door_of(oid))
 	_open(oid, true)

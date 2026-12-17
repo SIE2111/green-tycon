@@ -52,6 +52,8 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Admin-Simulation (scripts/Simulation.gd, scenes/Simulation.tscn, Knopf in den Einstellungen nur im Debug-Start): spielt die 1980er mit den echten Spielfunktionen durch, eigener Prozess, liest und schreibt keinen Spielstand (TileWorld.SIM). Bericht: user://simulation_bericht.txt. Ohne Fenster: `godot --headless --path . res://scenes/Simulation.tscn` (1990er dazu: `-- dek=1990` anhängen, zweiter Admin-Knopf; der Roboter baut um, erfindet, baut Wohnhäuser und kauft Grund). Nach Aenderungen an Preisen, Zeiten oder Zielen laufen lassen.
 
+- Gebäude-Suche (scripts/Suche.gd): Knopf „Suchen“ oben links (zeigt das Gebäude oder führt zur Baukarte) und Suchfeld im Bauen-Fenster. Andere Wörter für Gebäude („Labor“ = Forschungshalle) stehen in Suche.WOERTER; neue Gebäude dort mit eintragen.
+
 - Windraeder drehen sich (scripts/Rotor.gd): Bilder ohne Fluegel und Fluegel in assets/windrad/, erzeugt mit `python tools/windrad_fluegel.py` (Naben und Spitzen dort eintragen, wenn ein Windrad-Bild neu oder ersetzt ist).
 
 ## Regeln vom Nutzer (immer einhalten)

@@ -565,7 +565,7 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the comp
 BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
 ```
 
-## Max' eigenes Labor (Rohbild nach assets/gebaeude_roh/maxlabor_1.png)
+## Max' eigenes Labor, 1990er (Gebäude nach assets/gebaeude_roh/maxlabor_1.png)
 
 Bis das Bild da ist, zeigt das Spiel die Forschungshalle.
 
@@ -574,12 +574,23 @@ Isometric game building illustration, hand-drawn ink outlines with soft watercol
 gouache shading, slightly weathered, detailed but readable, style of a classic city
 building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
 light from the upper left, soft shadow to the lower right.
-The building stands on its own square plot of 2x2 isometric tiles, the plot is a
+The building stands on its own square plot of 3x3 isometric tiles, the plot is a
 diamond shape with grass, paths and a low fence along the edges, the plot fills the
 full image width. Nothing outside the plot.
 Plain pure white background, no text, no labels, no logo, no border, no people.
 Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
-Building: a small private inventor's laboratory, one and a half storeys, brick walls, a big workshop window showing a workbench and glass flasks, slanted roof with one solar panel and a small fume extractor pipe, a bicycle at the door, potted plants
+Building: a modern small research laboratory of the 1990s, two storeys, light brick and
+large windows showing lab benches and glass flasks, a flat green roof with solar panels
+and a small test wind turbine, a fume extractor pipe, a side workshop with an open gate
+and a half-built prototype inside, bicycles and young trees at the entrance
+```
+
+## Max' Labor von innen (assets/zimmer_maxlabor.png)
+
+```
+Interior scene illustration for a family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, detailed but readable. Wide 16:9 image 1600x900.
+The room is shown from the front like a stage, the back wall and floor are visible. No people. Keep the lower third of the image calm (floor only, no important details), because a text box covers it. No text, no letters, no logo, no border.
+Scene: a bright private research laboratory of the 1990s, a long lab bench with a microscope, glass flasks with green algae, a soldering station and measuring devices, a beige computer with a tube monitor, a drawing board with simple sketches of a wind turbine, a small solar panel test stand, a half-built electric motor prototype on a workbench, shelves with material boxes (glass panes, metal parts, plastic granulate, electronic parts), large windows with a view to a town with trees
 ```
 
 ## Frau Huber, Zimmerbild (assets/zimmer_altstadt_r.png, freiwillig)
