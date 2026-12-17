@@ -7217,12 +7217,15 @@ func _labor_start(pid: String) -> String:
 func _raum_angebote(id: String) -> Array:
 	var res: Array = []
 	var geld: float = dash.player_capital if dash != null else 0.0
-	if id == String(_halle().get("id", "-")):
+	# Beim Hineingehen ist id der Raum (= Gebaeude-Art), das Gebaeude selbst steht in _current
+	var ort: Dictionary = _find(id)
+	if ort.is_empty():
+		ort = _current
+	if id == "forschungshalle" or id == String(_halle().get("id", "-")):
 		res.append({"label": "📢 Mitarbeiter suchen oder einstellen",
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
 			"list_cb": func(): return _personal_liste(),
 			"buy_cb": func(code): return _personal_tat(String(code))})
-	var ort: Dictionary = _find(id)
 	if (id == "altstadt_r" and lab_untermiete) or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:
 		res.append({"label": "💡 Was erfinden wir?",
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
