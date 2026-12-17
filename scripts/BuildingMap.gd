@@ -52,7 +52,13 @@ const SIEDLUNG_ANTEIL := 1.2
 const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
 const ARBEIT_TYP := {"handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "lagerhalle": 6, "montagewerk": 20, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
 # Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Monat fuer Monat zu (_zuzug_monat).
-const WOHNPLAETZE := {"gartenblock": 300, "niedrigblock": 380, "passivblock": 450, "klimablock": 550, "reihenhaus": 150, "solarhaus": 100, "holzsiedlung": 280, "sonnenhaus": 380, "solarsiedlung": 330, "plusenergiehaus": 150, "holzhochhaus": 450, "klimahaus": 500, "modulhaus": 430, "druckhaus": 230, "waldturm": 800, "klimaviertel": 1250}
+# Ein Block: 5 Stockwerke, je Stock 5 bis 10 Wohnungen mit etwa 4 Leuten, also 150 bis 200 (Wunsch des Nutzers).
+# Nur das Klima-Viertel ist ein ganzes Quartier. Jede Ausbaustufe 10 % mehr (WOHN_STUFE).
+const WOHNPLAETZE := {"gartenblock": 120, "niedrigblock": 150, "passivblock": 160, "klimablock": 180, "reihenhaus": 60, "solarhaus": 40, "holzsiedlung": 100, "sonnenhaus": 150, "solarsiedlung": 120, "plusenergiehaus": 60, "holzhochhaus": 180, "klimahaus": 160, "modulhaus": 150, "druckhaus": 80, "waldturm": 200, "klimaviertel": 500}
+const WOHN_STUFE := 0.1
+
+func _plaetze_in(o: Dictionary) -> float:
+	return float(WOHNPLAETZE[o["type"]]) * (1.0 + WOHN_STUFE * maxf(0.0, float(o["level"]) - 1.0))
 # Arbeitsplaetze in Firmen und Fabriken nach Groesse des Grundstuecks (Kacheln je Seite)
 const ARBEIT_NACH_GROESSE := {2: 40, 3: 110, 4: 200, 5: 320, 6: 450}
 const ARBEIT_GROSS := {"handelsfirma": 40, "lagerhalle": 15, "montagewerk": 45, "forschungshalle": 0, "maxlabor": 25, "vergnuegungspark": 250, "tierpark": 120, "erlebnisbad": 160, "gruencenter": 260, "dachparkcenter": 320, "nullmuell": 180, "naturkaufhaus": 90, "markthalle": 60}
@@ -4308,7 +4314,7 @@ func _wohnraum() -> float:
 	var platz := WOHNUNGEN_START
 	for o in objs:
 		if o["owner"] == "player" and WOHNPLAETZE.has(o["type"]):
-			platz += float(WOHNPLAETZE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0))
+			platz += _plaetze_in(o)
 		elif BEWOHNER_ANTEIL.has(o["id"]) and not (o["type"] in ["wohn", "umgebaut"]):   # alter Block abgerissen
 			platz -= START_POP * float(BEWOHNER_ANTEIL[o["id"]]) / 100.0
 	return platz
@@ -7551,7 +7557,7 @@ func _show_popup(message: String) -> void:
 	if aus > 0.0:
 		txt += "\n💨 Die Abgase werden gereinigt, etwas CO2 bleibt. Es ist in der Ersparnis schon abgezogen."
 	if WOHNPLAETZE.has(o["type"]):
-		txt += "\n👥 Hier wohnen etwa %d Menschen." % int(float(WOHNPLAETZE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)))
+		txt += "\n👥 Hier wohnen etwa %d Menschen." % int(_plaetze_in(o))
 	var ap: int = _arbeitsplaetze(o)
 	if ap > 0:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
@@ -8057,7 +8063,7 @@ func _umbau_fertig(o: Dictionary) -> void:
 # So viele ziehen weg, wenn dieses Haus abgerissen wird
 func _wohnen_hier(o: Dictionary) -> int:
 	if WOHNPLAETZE.has(o["type"]):
-		return int(WOHNPLAETZE[o["type"]])
+		return int(_plaetze_in(o))
 	return _bewohner(String(o["id"])) if String(o["type"]) in ["wohn", "umgebaut"] else 0
 
 func _do_demolish() -> void:

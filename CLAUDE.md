@@ -59,6 +59,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Ist ein Gebäude fertig: hinschwenken und kurz grün umranden.
 - Alles, was zu einem Grenzwert beiträgt (gebaut, erfunden, umgebaut, gekauft, auch noch im Bau), steht in der Übersicht unter „Was hilft beim Ziel?“ (Projekte.beitraege). Neue Wirkungen dort immer mit eintragen.
 - Nicht zu viel Text: nur was Max jetzt braucht. Keine Gesamtzahlen wie „noch 20 Ideen“, keine allgemeinen Erklärzeilen.
+- Wohnzahlen realistisch: ein Wohnblock 150, höchstens 200 Menschen (5 Stockwerke, 5 bis 10 Wohnungen je Stock). Einwohnerziele: 5.200, 5.800, 6.500, 7.200, 8.000, 9.000.
 - Nichts doppelt: je Zweck ein Gebäude (Max' Labor ist nur die Forschungshalle). Ausnahme: Wohnhäuser (WOHNPLAETZE) baut man beliebig oft, neben „steht“ gibt es dann eine zweite Baukarte (_bau_karten).
 - Jede Fabrik und jedes Werk zeigt, was es herstellt. Wohnungen und Arbeit müssen zusammenpassen, K.I. meldet, was fehlt.
 - Neue Bilder nötig: Gemini-Prompt in docs/ mitliefern.

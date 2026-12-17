@@ -16,11 +16,11 @@ const ZIELE := {
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
 const STADT_ZIELE := {
 	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 20, "ideen": 18},
-	1990: {"einwohner": 6200, "zufrieden": 75, "bauwerke": 50, "ideen": 38},
-	2000: {"einwohner": 7000, "zufrieden": 80, "bauwerke": 74, "ideen": 58},
-	2010: {"einwohner": 8200, "zufrieden": 85, "bauwerke": 96, "ideen": 78},
-	2020: {"einwohner": 9500, "zufrieden": 88, "bauwerke": 116, "ideen": 98},
-	2030: {"einwohner": 11500, "zufrieden": 90, "bauwerke": 135, "ideen": 118},
+	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 50, "ideen": 38},
+	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 74, "ideen": 58},
+	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 96, "ideen": 78},
+	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 116, "ideen": 98},
+	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 135, "ideen": 118},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."
