@@ -216,7 +216,7 @@ func produkte() -> Array:
 		l.append({"emoji": map.handel.emoji_von(h["art"], h["ware"]), "name": map.handel.name_von(h["art"], h["ware"]), "stueck": int(h["n"]), "wert": -1.0,
 			"text": "🚢 Marco verkauft es, noch %s, dann +%s €" % [map._tage_text(float(h["rest"])), punkte(h["erloes"])], "anteil": clampf(1.0 - float(h["rest"]) / float(h["ganz"]), 0.0, 1.0)})
 	# 2. Liegt fertig da
-	var im_monat: int = maxi(1, int(map.population / 50.0 / 12.0))
+	var im_monat: int = prod.absatz()
 	for pid in prod.lager:
 		var n: int = int(prod.lager[pid])
 		if n <= 0:

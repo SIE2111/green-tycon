@@ -303,6 +303,10 @@ func vor(tage: float) -> void:
 				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
 		map._rebuild_hand(true)
 
+# So viele Stueck je Ware verkaufen sich im Monat (bei 6.000 Einwohnern etwa 20)
+func absatz() -> int:
+	return maxi(2, int(map.population / 25.0 / 12.0))
+
 # So viel Geld bringt das Lager in diesem Monat (fuer die Uebersicht)
 func verkauf_monat() -> float:
 	if not hat_lager():
@@ -310,14 +314,14 @@ func verkauf_monat() -> float:
 	var sum := 0.0
 	for pid in lager:
 		if not map.filt.FILTER.has(pid) and map._aktiv(pid):
-			sum += mini(int(lager[pid]), maxi(1, int(map.population / 50.0 / 12.0))) * _preis(pid)
+			sum += mini(int(lager[pid]), absatz()) * _preis(pid)
 	return sum * map.gewinn_faktor()
 
 # Jeden Monat verkauft sich ein Teil aus dem Lager (mehr Einwohner = mehr Kaeufer)
 func monat() -> void:
 	if not hat_lager():
 		return
-	var nachfrage: int = maxi(1, int(map.population / 50.0 / 12.0))
+	var nachfrage: int = absatz()
 	var erloes := 0.0
 	for pid in lager.keys():
 		if map.filt.FILTER.has(pid):

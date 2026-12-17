@@ -7367,11 +7367,12 @@ func _raum_angebote(id: String) -> Array:
 			"list_cb": func(): return filt.bauen_liste(),
 			"buy_cb": func(fid): return filt.bauen(String(fid))})
 		res.append({"label": prod.lager_kurz(),
-			"intro": "Belegt: %d von %d Plätzen. Jeden Monat verkauft sich ein Teil davon." % [prod.lager_summe(), prod.lager_platz()],
+			"intro": "Belegt: %d von %d Plätzen. Jeden Monat verkaufen sich bis zu %d Stück je Ware." % [prod.lager_summe(), prod.lager_platz(), prod.absatz()],
 			"list_cb": func():
 				var l: Array = []
 				for pid in prod.lager.keys():
-					l.append([pid, "%d × %s · Wert %d Euro" % [int(prod.lager[pid]), PRODUCTS[pid][0], int(prod.lager[pid]) * int(PRODUCTS[pid][1])], false])
+					var weg: String = "Filter: biete ihn einem Werk an" if filt.FILTER.has(pid) else ("veraltet, will keiner mehr" if not _aktiv(pid) else "%d verkaufen sich im Monat" % mini(int(prod.lager[pid]), prod.absatz()))
+					l.append([pid, "%d × %s · %s" % [int(prod.lager[pid]), PRODUCTS[pid][0], weg], false])
 				for a in prod.auftraege:
 					l.append(["a", "⏳ %d × %s aus: %s, noch %s" % [int(a["n"]), PRODUCTS[a["pid"]][0], prod.werk_name(a["werk"]), _tage_text(float(a["rest"]))], false])
 				if l.is_empty():
