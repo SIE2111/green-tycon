@@ -29,6 +29,8 @@ Ersetzt die Faktoren oben: Einnahmen 1980 ×1, ab 1990 ×1,3. Dafür kosten Neub
 
 Simulation (Monat für Monat, immer das Gebäude, das sich am schnellsten lohnt, bis das Bauwerke-Ziel erreicht ist): Jedes Jahrzehnt ab 1990 ist kurz vor Schluss geschafft (Monat 104 bis 108 von 120). Gewinn im Monat am Ende: etwa 21.000 € (1990er), 30.000, 44.000, 62.000, 81.000 € (2030er). Vereinfacht: pauschale Grundstücks-, Erfindungs- und Werkzeugkosten, kein Verkauf, keine Verlängerung. Die 1980er sind unverändert und nicht belastbar simuliert. Nicht von Hand durchgespielt.
 
+**Nachtrag (17.12.2026):** Die Admin-Simulation der 1990er hatte am Ende 2,2 Millionen € übrig. Darum kosten Neubauten aus den 1990ern jetzt **5-mal** so viel (`DEKADE_PREIS`). Wohnhäuser sind davon ausgenommen (sie haben schon `WOHN_AUFSCHLAG`). Neuer Lauf: am Ende etwa 150.000 €, am knappsten 2.000 €, 2 von 120 Monaten ging wegen Geld nichts voran, alle Ziele ohne Verlängerung geschafft. Die Jahrzehnte ab 2000 sind noch nicht so geprüft. Bericht: `docs/simulation_dekade2.txt`.
+
 ## Preise (neu)
 - Startgeld: 15.000 € (1.000 € Grundkapital plus 14.000 € Startbonus).
 - Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 250.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).

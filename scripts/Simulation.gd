@@ -29,10 +29,12 @@ var _geldnot := false
 var _sparen := 0.0                # soviel legt der Spieler fuer den naechsten Umbau zurueck
 var umgebaut: Array = []
 var start_erfuellt: Array = []    # Ziele, die man ohne etwas zu tun schon hat
+var _stellen: Dictionary = {}     # Groesse -> Stellen nach Preis
 var letzte := 1980                # bis zu diesem Jahrzehnt wird gespielt
 var dek := 1980                   # das laufende
 var soll: Array = []              # seine Umweltziele, so wie sie wirklich gelten
 var minuten_davor := 0.0          # Spielzeit bis zum Beginn des Jahrzehnts
+var verlaengert := 0               # Jahre Verlaengerung im laufenden Jahrzehnt
 var berichte: Array = []          # fertige Berichte frueherer Jahrzehnte
 
 func _ready() -> void:
@@ -98,6 +100,7 @@ func _spielen() -> void:
 		for k in min_modus:
 			min_modus[k] = 0.0
 		zeilen = []
+		verlaengert = 0
 		erreicht = {}
 		min_geld = INF
 		monate = 0
@@ -124,11 +127,14 @@ func _jahrzehnt() -> void:
 		if c._days_done + SCHRITT >= c.DAYS_PER_YEAR:
 			_merke_jahr()
 			c._next_year()
+			print("Jahr ", c._year())
 		else:
 			c._days_done += SCHRITT
 			c._advance_days(SCHRITT)
 		tage_monat += SCHRITT
 		_merke_ziele()
+		if c.ziel.dek() == dek:
+			verlaengert = maxi(verlaengert, int(c.ziel.jahre))
 		if tage_monat >= c.TAGE_MONAT:
 			tage_monat -= c.TAGE_MONAT
 			monate += 1
@@ -314,14 +320,23 @@ func _grund_suchen(t: String, g: int) -> bool:
 	c._grund_g = g
 	c._grund_typ = ""
 	c._grund_zu = c._belegte_kacheln(true)
+	if not _stellen.has(g):   # einmal nach Preis sortieren, der Preis haengt nur vom Ort ab
+		var alle: Array = []
+		for x in range(-12, 52):
+			for y in range(-12, 52):
+				alle.append([c._grund_preis(g, Vector2i(x, y)), Vector2i(x, y)])
+		alle.sort_custom(func(a, b): return a[0] < b[0])
+		_stellen[g] = alle
 	var ort := Vector2i(999, 999)
 	var preis := INF
-	for x in range(-12, 52):
-		for y in range(-12, 52):
-			var k := Vector2i(x, y)
-			if c._grund_frei(k) and c._grund_preis(g, k) < preis:
-				preis = c._grund_preis(g, k)
-				ort = k
+	for e in _stellen[g]:
+		if float(e[0]) + c._bau_preis(t) + RESERVE + _sparen > _geld():
+			_geldnot = true
+			break
+		if c._grund_frei(e[1]):
+			preis = e[0]
+			ort = e[1]
+			break
 	if preis == INF or not _leisten(preis + c._bau_preis(t)):
 		return false
 	c._grund_nehmen(ort, preis)
@@ -375,8 +390,8 @@ func _bericht() -> String:
 	var t: Array = []
 	t.append("SIMULATION %d. JAHRZEHNT (%der)" % [(dek - 1970) / 10, dek])
 	t.append("")
-	t.append("Ergebnis: %s" % ("GESCHAFFT, weiter ins Jahr %d" % c._year() if geschafft else "NICHT geschafft, auch nach %d Jahren Verlängerung" % c.ziel.jahre))
-	t.append("Jahre Verlängerung: %d" % (c._year() - (dek + 10) if geschafft else c.ziel.jahre))
+	t.append("Ergebnis: %s" % ("GESCHAFFT, weiter ins Jahr %d" % c._year() if geschafft else "NICHT geschafft, auch nach %d Jahren Verlängerung" % verlaengert))
+	t.append("Jahre Verlängerung: %d" % verlaengert)
 	t.append("")
 	t.append("ZEIT (ohne Lesen und Klicken)")
 	t.append("Gesamt: %s" % _dauer(minuten - minuten_davor))
@@ -392,6 +407,10 @@ func _bericht() -> String:
 	t.append("GELD")
 	t.append("Am Ende: %s €, am knappsten: %s €" % [c.projekte.punkte(_geld()), c.projekte.punkte(min_geld)])
 	t.append("Monate, in denen wegen Geld gar nichts voranging: %d von %d" % [monate_geldnot, monate])
+	for art in [["Einnahmen", c.projekte.einnahmen()], ["Ausgaben", c.projekte.ausgaben()]]:
+		var teile: Array = art[1].duplicate()
+		teile.sort_custom(func(x, y): return x[1] > y[1])
+		t.append("%s je Monat am Ende: %s" % [art[0], ", ".join(teile.map(func(z): return "%s %s €" % [z[0], c.projekte.punkte(float(z[1]))]))])
 	t.append("")
 	var sofort: Array = start_erfuellt.map(func(k): return c.ziel.name_von(k))
 	t.append("SCHON ZU BEGINN ERFÜLLT: %s" % (", ".join(sofort) if not sofort.is_empty() else "nichts"))

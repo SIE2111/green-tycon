@@ -4,41 +4,43 @@ Ergebnis: GESCHAFFT, weiter ins Jahr 1990
 Jahre Verlängerung: 0
 
 ZEIT (ohne Lesen und Klicken)
-Gesamt: 8 h 10 min
-  Leerlauf: 0 h 23 min
-  Bauen/Produzieren: 7 h 46 min
+Gesamt: 8 h 07 min
+  Leerlauf: 0 h 18 min
+  Bauen/Produzieren: 7 h 48 min
   Lernen/Erfinden: 0 h 00 min
 
 ZIELE (erstes Jahr, in dem sie erfüllt waren)
   😷 Feinstaub (Ziel 80): 1982
-  💧 Wasser (Ziel 30): 1987
+  💧 Wasser (Ziel 30): 1988
   🌍 CO2 (Ziel 560): 1982
   👥 Einwohner (Ziel 5200): 1988
   😊 Zufriedenheit (Ziel 65): 1987
-  🏗️ Bauwerke (Ziel 20): 1988
+  🏗️ Bauwerke (Ziel 20): 1989
   💡 Erfindungen (Ziel 18): 1986
 
 GELD
-Am Ende: 42.093 €, am knappsten: 2.002 €
-Monate, in denen wegen Geld gar nichts voranging: 31 von 120
+Am Ende: 32.633 €, am knappsten: 462 €
+Monate, in denen wegen Geld gar nichts voranging: 32 von 120
+Einnahmen je Monat am Ende: 🏠 Gebäude 6.212 €, 💡 Lizenzen und Werkstatt 5.503 €, 👔 Aus Max' Firma 1.600 €, 🏭 Fabriken 605 €, 🔧 Eigenbau 560 €
+Ausgaben je Monat am Ende: 🍞 Essen und Kleinkram 550 €, 🏠 Miete für die Wohnung 150 €, 🏛️ Gebühren der Stadt 60 €, 📦 Material für Fabriken 40 €
 
 SCHON ZU BEGINN ERFÜLLT: nichts
 
 JAHR FÜR JAHR
 1980 | Geld 6.377 € | Monat +335 € | 😷 Feinstaub 107 µg | 💧 Wasser 14 % | 🌍 CO2 575 t | 👥 Einwohner 4.882 | 😊 Zufriedenheit 35 % | 🏗️ Bauwerke 1 | 💡 Erfindungen 4 | nach 0 h 53 min Spielzeit
-1981 | Geld 11.065 € | Monat +534 € | 😷 Feinstaub 89 µg | 💧 Wasser 17 % | 🌍 CO2 583 t | 👥 Einwohner 4.800 | 😊 Zufriedenheit 41 % | 🏗️ Bauwerke 3 | 💡 Erfindungen 5 | nach 1 h 41 min Spielzeit
-1982 | Geld 10.541 € | Monat +1160 € | 😷 Feinstaub 80 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 529 t ✔ | 👥 Einwohner 4.783 | 😊 Zufriedenheit 44 % | 🏗️ Bauwerke 5 | 💡 Erfindungen 7 | nach 2 h 34 min Spielzeit
-1983 | Geld 15.981 € | Monat +2068 € | 😷 Feinstaub 77 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 534 t ✔ | 👥 Einwohner 4.798 | 😊 Zufriedenheit 47 % | 🏗️ Bauwerke 7 | 💡 Erfindungen 11 | nach 3 h 22 min Spielzeit
-1984 | Geld 17.880 € | Monat +2796 € | 😷 Feinstaub 62 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 541 t ✔ | 👥 Einwohner 4.860 | 😊 Zufriedenheit 52 % | 🏗️ Bauwerke 9 | 💡 Erfindungen 14 | nach 4 h 10 min Spielzeit
-1985 | Geld 22.013 € | Monat +4005 € | 😷 Feinstaub 60 µg ✔ | 💧 Wasser 22 % | 🌍 CO2 548 t ✔ | 👥 Einwohner 4.959 | 😊 Zufriedenheit 54 % | 🏗️ Bauwerke 11 | 💡 Erfindungen 16 | nach 4 h 58 min Spielzeit
-1986 | Geld 8.870 € | Monat +5705 € | 😷 Feinstaub 45 µg ✔ | 💧 Wasser 26 % | 🌍 CO2 551 t ✔ | 👥 Einwohner 5.059 | 😊 Zufriedenheit 61 % | 🏗️ Bauwerke 13 | 💡 Erfindungen 19 ✔ | nach 5 h 46 min Spielzeit
-1987 | Geld 13.583 € | Monat +7018 € | 😷 Feinstaub 35 µg ✔ | 💧 Wasser 56 % ✔ | 🌍 CO2 549 t ✔ | 👥 Einwohner 5.159 | 😊 Zufriedenheit 70 % ✔ | 🏗️ Bauwerke 15 | 💡 Erfindungen 21 ✔ | nach 6 h 34 min Spielzeit
-1988 | Geld 16.808 € | Monat +8520 € | 😷 Feinstaub 28 µg ✔ | 💧 Wasser 56 % ✔ | 🌍 CO2 551 t ✔ | 👥 Einwohner 5.259 ✔ | 😊 Zufriedenheit 77 % ✔ | 🏗️ Bauwerke 20 ✔ | 💡 Erfindungen 23 ✔ | nach 7 h 22 min Spielzeit
-1989 | Geld 22.094 € | Monat +9994 € | 😷 Feinstaub 19 µg ✔ | 💧 Wasser 55 % ✔ | 🌍 CO2 547 t ✔ | 👥 Einwohner 5.365 ✔ | 😊 Zufriedenheit 81 % ✔ | 🏗️ Bauwerke 22 ✔ | 💡 Erfindungen 25 ✔ | nach 8 h 10 min Spielzeit
+1981 | Geld 12.844 € | Monat +534 € | 😷 Feinstaub 87 µg | 💧 Wasser 17 % | 🌍 CO2 583 t | 👥 Einwohner 4.804 | 😊 Zufriedenheit 41 % | 🏗️ Bauwerke 3 | 💡 Erfindungen 5 | nach 1 h 43 min Spielzeit
+1982 | Geld 11.024 € | Monat +1161 € | 😷 Feinstaub 80 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 530 t ✔ | 👥 Einwohner 4.789 | 😊 Zufriedenheit 44 % | 🏗️ Bauwerke 5 | 💡 Erfindungen 7 | nach 2 h 31 min Spielzeit
+1983 | Geld 13.769 € | Monat +2068 € | 😷 Feinstaub 77 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 535 t ✔ | 👥 Einwohner 4.805 | 😊 Zufriedenheit 47 % | 🏗️ Bauwerke 7 | 💡 Erfindungen 11 | nach 3 h 19 min Spielzeit
+1984 | Geld 18.245 € | Monat +2797 € | 😷 Feinstaub 62 µg ✔ | 💧 Wasser 17 % | 🌍 CO2 542 t ✔ | 👥 Einwohner 4.867 | 😊 Zufriedenheit 52 % | 🏗️ Bauwerke 9 | 💡 Erfindungen 14 | nach 4 h 07 min Spielzeit
+1985 | Geld 21.512 € | Monat +4006 € | 😷 Feinstaub 60 µg ✔ | 💧 Wasser 22 % | 🌍 CO2 549 t ✔ | 👥 Einwohner 4.966 | 😊 Zufriedenheit 54 % | 🏗️ Bauwerke 11 | 💡 Erfindungen 16 | nach 4 h 55 min Spielzeit
+1986 | Geld 13.805 € | Monat +5560 € | 😷 Feinstaub 34 µg ✔ | 💧 Wasser 26 % | 🌍 CO2 549 t ✔ | 👥 Einwohner 5.066 | 😊 Zufriedenheit 62 % | 🏗️ Bauwerke 13 | 💡 Erfindungen 19 ✔ | nach 5 h 43 min Spielzeit
+1987 | Geld 8.085 € | Monat +7005 € | 😷 Feinstaub 35 µg ✔ | 💧 Wasser 26 % | 🌍 CO2 555 t ✔ | 👥 Einwohner 5.166 | 😊 Zufriedenheit 68 % ✔ | 🏗️ Bauwerke 16 | 💡 Erfindungen 21 ✔ | nach 6 h 31 min Spielzeit
+1988 | Geld 12.284 € | Monat +8420 € | 😷 Feinstaub 28 µg ✔ | 💧 Wasser 56 % ✔ | 🌍 CO2 553 t ✔ | 👥 Einwohner 5.266 ✔ | 😊 Zufriedenheit 75 % ✔ | 🏗️ Bauwerke 19 | 💡 Erfindungen 23 ✔ | nach 7 h 19 min Spielzeit
+1989 | Geld 12.441 € | Monat +10187 € | 😷 Feinstaub 25 µg ✔ | 💧 Wasser 55 % ✔ | 🌍 CO2 555 t ✔ | 👥 Einwohner 5.369 ✔ | 😊 Zufriedenheit 80 % ✔ | 🏗️ Bauwerke 22 ✔ | 💡 Erfindungen 25 ✔ | nach 8 h 07 min Spielzeit
 
 UMGEBAUT (1): 1982 Gewerbehalle
 
-GEBAUT (29): 1980 Lagerhalle, 1981 Würstelbude, 1981 Altglas-Sammelstelle, 1982 Gärtnerei, 1982 Bioladen, 1983 Spielplatz, 1983 Kompostieranlage, 1984 Gasthaus, 1984 Abgas-Prüfstelle, 1985 Bio-Bauernhof, 1985 Energiespar-Reihenhäuser, 1986 Bauernmarkt-Halle, 1986 Staubfilter-Anlage, 1986 Energiespar-Reihenhäuser, 1986 Kläranlage, 1987 Energiespar-Reihenhäuser, 1987 Rauchgas-Entschwefelung, 1987 Energiespar-Reihenhäuser, 1987 Erste Solarhäuser, 1988 Fahrradweg-Netz, 1988 Solarthermie-Feld, 1988 Sportplatz, 1988 Kino, 1988 Energiespar-Reihenhäuser, 1989 Recyclinghof, 1989 Energiespar-Reihenhäuser, 1989 Fernwärmenetz, 1989 Fahrradfabrik, 1989 Energiespar-Reihenhäuser
+GEBAUT (29): 1980 Lagerhalle, 1981 Würstelbude, 1981 Altglas-Sammelstelle, 1982 Gärtnerei, 1982 Bioladen, 1983 Spielplatz, 1983 Kompostieranlage, 1984 Gasthaus, 1984 Abgas-Prüfstelle, 1985 Energiespar-Reihenhäuser, 1985 Bio-Bauernhof, 1986 Staubfilter-Anlage, 1986 Rauchgas-Entschwefelung, 1986 Energiespar-Reihenhäuser, 1986 Bauernmarkt-Halle, 1987 Energiespar-Reihenhäuser, 1987 Erste Solarhäuser, 1987 Kino, 1987 Kläranlage, 1988 Fahrradweg-Netz, 1988 Energiespar-Reihenhäuser, 1988 Solarthermie-Feld, 1988 Energiespar-Reihenhäuser, 1988 Sportplatz, 1989 Recyclinghof, 1989 Energiespar-Reihenhäuser, 1989 Fahrradfabrik, 1989 Fernwärmenetz, 1989 Energiespar-Reihenhäuser
 
 ERFUNDEN (25): 1980 Solar-Taschenlampen, 1980 Zyklonfilter, 1980 Gewebefilter, 1980 Fahrrad-Dynamos, 1981 Wasserspar-Perlatoren, 1982 Elektrofilter, 1982 Komposter-Boxen, 1983 Wärmetauscher, 1983 Recyclingpapier-Sets, 1983 Mini-Windräder, 1983 Fahrrad-Anhänger, 1984 Windpumpen, 1984 Nasswäscher, 1984 Katalysatoren, 1985 Windräder, 1985 Solar-Warmwasserspeicher, 1986 Rauchgasfilter-Module, 1986 Solarkocher, 1986 Abwasser-Filter, 1987 Solarkollektoren, 1987 Solar-Taschenrechner, 1988 Stickoxid-Katalysator, 1988 Biogas-Fermenter, 1989 Wärmedämm-Platten, 1989 FCKW-freie Kühlschränke
 
@@ -59,38 +61,40 @@ Gesamt: 7 h 59 min
   Lernen/Erfinden: 0 h 00 min
 
 ZIELE (erstes Jahr, in dem sie erfüllt waren)
-  🗑️ Restmüll (Ziel 122): 1991
+  🗑️ Restmüll (Ziel 122): 1992
   ⚡ Sauberer Strom (Ziel 15): 1994
-  🌍 CO2 (Ziel 467): 1992
+  🌍 CO2 (Ziel 474): 1992
   👥 Einwohner (Ziel 5800): 1993
-  😊 Zufriedenheit (Ziel 75): 1992
-  🏗️ Bauwerke (Ziel 50): 1997
+  😊 Zufriedenheit (Ziel 75): 1994
+  🏗️ Bauwerke (Ziel 50): 1999
   💡 Erfindungen (Ziel 38): 1996
 
 GELD
-Am Ende: 2.209.925 €, am knappsten: 3.371 €
-Monate, in denen wegen Geld gar nichts voranging: 0 von 120
+Am Ende: 147.717 €, am knappsten: 2.052 €
+Monate, in denen wegen Geld gar nichts voranging: 2 von 120
+Einnahmen je Monat am Ende: 🏠 Gebäude 25.795 €, 💡 Lizenzen und Werkstatt 13.598 €, 👔 Aus Max' Firma 1.600 €, 🏭 Fabriken 1.284 €, 🚆 Strom für die Bahn 400 €, 🔧 Eigenbau 225 €
+Ausgaben je Monat am Ende: 👷 Gehalt der Mitarbeiter 1.400 €, 🍞 Essen und Kleinkram 550 €, 🏠 Miete für die Wohnung 150 €, 🏛️ Gebühren der Stadt 60 €, 📦 Material für Fabriken 50 €
 
 SCHON ZU BEGINN ERFÜLLT: nichts
 
 JAHR FÜR JAHR
-1990 | Geld 35.895 € | Monat +14956 € | 🗑️ Restmüll 149 kg | ⚡ Sauberer Strom 7 % | 🌍 CO2 543 t | 👥 Einwohner 5.513 | 😊 Zufriedenheit 83 % | 🏗️ Bauwerke 27 | 💡 Erfindungen 26 | nach 8 h 58 min Spielzeit
-1991 | Geld 32.800 € | Monat +18263 € | 🗑️ Restmüll 110 kg ✔ | ⚡ Sauberer Strom 7 % | 🌍 CO2 547 t | 👥 Einwohner 5.662 | 😊 Zufriedenheit 88 % | 🏗️ Bauwerke 30 | 💡 Erfindungen 28 | nach 9 h 46 min Spielzeit
-1992 | Geld 117.567 € | Monat +21896 € | 🗑️ Restmüll 105 kg ✔ | ⚡ Sauberer Strom 11 % | 🌍 CO2 401 t ✔ | 👥 Einwohner 5.832 | 😊 Zufriedenheit 91 % ✔ | 🏗️ Bauwerke 35 | 💡 Erfindungen 30 | nach 10 h 34 min Spielzeit
-1993 | Geld 327.868 € | Monat +24789 € | 🗑️ Restmüll 106 kg ✔ | ⚡ Sauberer Strom 11 % | 🌍 CO2 404 t ✔ | 👥 Einwohner 5.983 ✔ | 😊 Zufriedenheit 91 % ✔ | 🏗️ Bauwerke 38 | 💡 Erfindungen 32 | nach 11 h 22 min Spielzeit
-1994 | Geld 536.374 € | Monat +28532 € | 🗑️ Restmüll 108 kg ✔ | ⚡ Sauberer Strom 18 % ✔ | 🌍 CO2 388 t ✔ | 👥 Einwohner 6.139 ✔ | 😊 Zufriedenheit 94 % ✔ | 🏗️ Bauwerke 42 | 💡 Erfindungen 34 | nach 12 h 10 min Spielzeit
-1995 | Geld 809.164 € | Monat +30597 € | 🗑️ Restmüll 102 kg ✔ | ⚡ Sauberer Strom 18 % ✔ | 🌍 CO2 383 t ✔ | 👥 Einwohner 6.298 ✔ | 😊 Zufriedenheit 94 % ✔ | 🏗️ Bauwerke 44 | 💡 Erfindungen 37 | nach 12 h 58 min Spielzeit
-1996 | Geld 1.038.120 € | Monat +36468 € | 🗑️ Restmüll 104 kg ✔ | ⚡ Sauberer Strom 20 % ✔ | 🌍 CO2 356 t ✔ | 👥 Einwohner 6.464 ✔ | 😊 Zufriedenheit 95 % ✔ | 🏗️ Bauwerke 49 | 💡 Erfindungen 40 ✔ | nach 13 h 46 min Spielzeit
-1997 | Geld 1.322.102 € | Monat +39040 € | 🗑️ Restmüll 105 kg ✔ | ⚡ Sauberer Strom 33 % ✔ | 🌍 CO2 337 t ✔ | 👥 Einwohner 6.636 ✔ | 😊 Zufriedenheit 96 % ✔ | 🏗️ Bauwerke 51 ✔ | 💡 Erfindungen 42 ✔ | nach 14 h 34 min Spielzeit
-1998 | Geld 1.684.646 € | Monat +44018 € | 🗑️ Restmüll 107 kg ✔ | ⚡ Sauberer Strom 32 % ✔ | 🌍 CO2 318 t ✔ | 👥 Einwohner 6.805 ✔ | 😊 Zufriedenheit 98 % ✔ | 🏗️ Bauwerke 54 ✔ | 💡 Erfindungen 44 ✔ | nach 15 h 22 min Spielzeit
-1999 | Geld 2.153.212 € | Monat +46677 € | 🗑️ Restmüll 108 kg ✔ | ⚡ Sauberer Strom 36 % ✔ | 🌍 CO2 302 t ✔ | 👥 Einwohner 6.972 ✔ | 😊 Zufriedenheit 98 % ✔ | 🏗️ Bauwerke 56 ✔ | 💡 Erfindungen 45 ✔ | nach 16 h 10 min Spielzeit
+1990 | Geld 24.079 € | Monat +16162 € | 🗑️ Restmüll 149 kg | ⚡ Sauberer Strom 7 % | 🌍 CO2 547 t | 👥 Einwohner 5.518 | 😊 Zufriedenheit 84 % | 🏗️ Bauwerke 25 | 💡 Erfindungen 26 | nach 8 h 55 min Spielzeit
+1991 | Geld 54.974 € | Monat +19150 € | 🗑️ Restmüll 141 kg | ⚡ Sauberer Strom 11 % | 🌍 CO2 545 t | 👥 Einwohner 5.673 | 😊 Zufriedenheit 85 % | 🏗️ Bauwerke 28 | 💡 Erfindungen 28 | nach 9 h 43 min Spielzeit
+1992 | Geld 33.018 € | Monat +22095 € | 🗑️ Restmüll 111 kg ✔ | ⚡ Sauberer Strom 11 % | 🌍 CO2 404 t ✔ | 👥 Einwohner 5.834 | 😊 Zufriedenheit 86 % | 🏗️ Bauwerke 31 | 💡 Erfindungen 30 | nach 10 h 31 min Spielzeit
+1993 | Geld 29.246 € | Monat +24461 € | 🗑️ Restmüll 113 kg ✔ | ⚡ Sauberer Strom 11 % | 🌍 CO2 408 t ✔ | 👥 Einwohner 6.022 ✔ | 😊 Zufriedenheit 86 % | 🏗️ Bauwerke 34 | 💡 Erfindungen 32 | nach 11 h 19 min Spielzeit
+1994 | Geld 50.938 € | Monat +27409 € | 🗑️ Restmüll 114 kg ✔ | ⚡ Sauberer Strom 18 % ✔ | 🌍 CO2 406 t ✔ | 👥 Einwohner 6.174 ✔ | 😊 Zufriedenheit 89 % ✔ | 🏗️ Bauwerke 37 | 💡 Erfindungen 34 | nach 12 h 07 min Spielzeit
+1995 | Geld 12.311 € | Monat +30364 € | 🗑️ Restmüll 109 kg ✔ | ⚡ Sauberer Strom 18 % ✔ | 🌍 CO2 407 t ✔ | 👥 Einwohner 6.349 ✔ | 😊 Zufriedenheit 90 % ✔ | 🏗️ Bauwerke 40 | 💡 Erfindungen 37 | nach 12 h 55 min Spielzeit
+1996 | Geld 132.042 € | Monat +31717 € | 🗑️ Restmüll 110 kg ✔ | ⚡ Sauberer Strom 20 % ✔ | 🌍 CO2 398 t ✔ | 👥 Einwohner 6.521 ✔ | 😊 Zufriedenheit 91 % ✔ | 🏗️ Bauwerke 43 | 💡 Erfindungen 40 ✔ | nach 13 h 43 min Spielzeit
+1997 | Geld 127.829 € | Monat +35414 € | 🗑️ Restmüll 111 kg ✔ | ⚡ Sauberer Strom 19 % ✔ | 🌍 CO2 377 t ✔ | 👥 Einwohner 6.677 ✔ | 😊 Zufriedenheit 92 % ✔ | 🏗️ Bauwerke 46 | 💡 Erfindungen 42 ✔ | nach 14 h 31 min Spielzeit
+1998 | Geld 178.597 € | Monat +37742 € | 🗑️ Restmüll 113 kg ✔ | ⚡ Sauberer Strom 19 % ✔ | 🌍 CO2 365 t ✔ | 👥 Einwohner 6.847 ✔ | 😊 Zufriedenheit 94 % ✔ | 🏗️ Bauwerke 48 | 💡 Erfindungen 44 ✔ | nach 15 h 19 min Spielzeit
+1999 | Geld 96.483 € | Monat +41201 € | 🗑️ Restmüll 108 kg ✔ | ⚡ Sauberer Strom 36 % ✔ | 🌍 CO2 341 t ✔ | 👥 Einwohner 7.016 ✔ | 😊 Zufriedenheit 95 % ✔ | 🏗️ Bauwerke 51 ✔ | 💡 Erfindungen 45 ✔ | nach 16 h 07 min Spielzeit
 
 UMGEBAUT (1): 1991 Alte Fabrik
 
-GEBAUT (45): 1990 Forschungshalle (Windkanal), 1990 Blockheizkraftwerk, 1990 Energiespar-Reihenhäuser, 1990 Import-Export-Firma, 1990 Trinkwasserwerk, 1990 Freibad, 1990 Energiespar-Reihenhäuser, 1991 Bio-Restaurant, 1991 Energiespar-Reihenhäuser, 1991 Energiespar-Reihenhäuser, 1991 Mülltrennanlage, 1991 Kleinwasserkraftwerk, 1991 Energiespar-Reihenhäuser, 1992 Holzhaus-Siedlung, 1992 Theater, 1992 Max' Montagewerk, 1992 Müllheizkraftwerk, 1992 Niedrigenergie-Wohnblock, 1993 Gründach-Siedlung, 1993 Obsthof mit Imkerei, 1993 Energiespar-Reihenhäuser, 1994 Windrad, 1994 Stadtpark mit Café, 1994 Natur-Kaufhaus, 1994 Altlasten-Sanierung, 1994 Energiespar-Reihenhäuser, 1994 Energiespar-Reihenhäuser, 1995 Sonnen-Wohnhaus, 1995 Altbau-Dämmung, 1995 Garten-Wohnblock, 1996 Stadtbibliothek, 1996 Biomasse-Heizwerk, 1996 S-Bahn-Ausbau, 1996 Solarmodul-Fabrik, 1996 Sonnen-Wohnhaus, 1997 Auwald-Renaturierung, 1997 Windpark, 1997 Vergnügungspark, 1997 Sonnen-Wohnhaus, 1998 Grüner Gewerbepark, 1998 Gas-Kombikraftwerk, 1998 Sonnen-Wohnhaus, 1999 Solardach-Programm, 1999 Forschungszentrum, 1999 Sonnen-Wohnhaus
+GEBAUT (42): 1990 Freibad, 1990 Energiespar-Reihenhäuser, 1990 Park-and-Ride-Bahnhof, 1990 Kleinwasserkraftwerk, 1990 Energiespar-Reihenhäuser, 1990 Max' Montagewerk, 1991 Energiespar-Reihenhäuser, 1991 Energiespar-Reihenhäuser, 1991 Blockheizkraftwerk, 1992 Energiespar-Reihenhäuser, 1992 Holzhaus-Siedlung, 1992 Niedrigenergie-Wohnblock, 1992 Mülltrennanlage, 1992 Import-Export-Firma, 1993 Gründach-Siedlung, 1993 Obsthof mit Imkerei, 1993 Energiespar-Reihenhäuser, 1993 Bio-Restaurant, 1993 Energiespar-Reihenhäuser, 1994 Windrad, 1994 Energiespar-Reihenhäuser, 1994 Stadtpark mit Café, 1994 Energiespar-Reihenhäuser, 1994 Trinkwasserwerk, 1995 Sonnen-Wohnhaus, 1995 Garten-Wohnblock, 1995 Altbau-Dämmung, 1995 Forschungshalle (Windkanal), 1996 Stadtbibliothek, 1996 Sonnen-Wohnhaus, 1996 Biomasse-Heizwerk, 1997 Auwald-Renaturierung, 1997 Natur-Kaufhaus, 1997 Sonnen-Wohnhaus, 1997 Theater, 1998 Altlasten-Sanierung, 1998 Sonnen-Wohnhaus, 1998 Müllheizkraftwerk, 1999 Solardach-Programm, 1999 Windpark, 1999 Sonnen-Wohnhaus, 1999 S-Bahn-Ausbau
 
-ERFUNDEN (20): 1990 Solarmodule, 1991 Wärmerückgewinnungs-Geräte, 1991 Kunststoff-Recycler, 1992 Energiesparlampen, 1992 Biodiesel-Motoren, 1993 Brennwertkessel, 1993 Dreifach-Verglasung, 1994 Pelletpressen, 1994 E-Bikes, 1995 Mehrweg-Becher, 1995 Akkus, 1995 PV-Wechselrichter, 1996 Getriebelose Windturbinen, 1996 Partikelfilter, 1996 Niedrigenergiehaus-Bausätze, 1997 Hybrid-Autos, 1997 A+-Kühlschränke, 1998 Hybrid-Busse, 1998 GFK-Rotorblätter, 1999 Drei-Liter-Autos
+ERFUNDEN (20): 1990 Solarmodule, 1991 Wärmerückgewinnungs-Geräte, 1991 Kunststoff-Recycler, 1992 Energiesparlampen, 1992 Biodiesel-Motoren, 1993 Brennwertkessel, 1993 Dreifach-Verglasung, 1994 Pelletpressen, 1994 E-Bikes, 1995 Mehrweg-Becher, 1995 Akkus, 1995 PV-Wechselrichter, 1996 Partikelfilter, 1996 Niedrigenergiehaus-Bausätze, 1996 Getriebelose Windturbinen, 1997 Hybrid-Autos, 1997 A+-Kühlschränke, 1998 Hybrid-Busse, 1998 GFK-Rotorblätter, 1999 Drei-Liter-Autos
 
-NIE GEBAUT (1): Park-and-Ride-Bahnhof (Geld oder Grund)
+NIE GEBAUT (5): Gas-Kombikraftwerk (Geld oder Grund), Solarmodul-Fabrik (Geld oder Grund), Grüner Gewerbepark (Geld oder Grund), Vergnügungspark (Geld oder Grund), Forschungszentrum (Geld oder Grund)
 
 NIE ERFUNDEN (0): 
