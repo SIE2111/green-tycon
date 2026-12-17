@@ -53,6 +53,9 @@ const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashue
 const ARBEIT_TYP := {"handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "lagerhalle": 6, "montagewerk": 20, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
 # Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Jahr fuer Jahr zu (_update_population).
 const WOHNPLAETZE := {"gartenblock": 300, "niedrigblock": 380, "passivblock": 450, "klimablock": 550, "reihenhaus": 150, "solarhaus": 100, "holzsiedlung": 280, "sonnenhaus": 380, "solarsiedlung": 330, "plusenergiehaus": 150, "holzhochhaus": 450, "klimahaus": 500, "modulhaus": 430, "druckhaus": 230, "waldturm": 800, "klimaviertel": 1250}
+# Arbeitsplaetze in Firmen und Fabriken nach Groesse des Grundstuecks (Kacheln je Seite)
+const ARBEIT_NACH_GROESSE := {2: 40, 3: 110, 4: 200, 5: 320, 6: 450}
+const ARBEIT_GROSS := {"handelsfirma": 40, "lagerhalle": 15, "montagewerk": 45, "forschungshalle": 0, "maxlabor": 25, "vergnuegungspark": 250, "tierpark": 120, "erlebnisbad": 160, "gruencenter": 260, "dachparkcenter": 320, "nullmuell": 180, "naturkaufhaus": 90, "markthalle": 60}
 const ERWERB_ANTEIL := 0.45   # so viele Einwohner koennen arbeiten (Kinder, Rentner, Studenten ausgenommen)
 
 func _arbeitsplaetze(o: Dictionary) -> int:
@@ -66,6 +69,10 @@ func _arbeitsplaetze(o: Dictionary) -> int:
 	var t: String = String(o["type"])
 	if WOHNPLAETZE.has(t):
 		return 3   # Hausmeister und Gaertnerei
+	if ARBEIT_GROSS.has(t):
+		return int(ARBEIT_GROSS[t])
+	if NEW_BUILDINGS.has(t) and BauKatalogScript.art(t) == "arbeit":   # Firmen und Fabriken: nach Flaeche
+		return int(ARBEIT_NACH_GROESSE.get(_bau_g(t), 40))
 	if ARBEIT_TYP.has(t):
 		return int(ARBEIT_TYP[t])
 	if NEW_BUILDINGS.has(t):
@@ -2690,6 +2697,9 @@ func _ki_start() -> void:
 var _plan_runde := 0
 
 func _ki_plan() -> String:
+	if _plan_runde % 2 == 0 and _wohn_arbeit_art() != "":   # jedes zweite Mal: Wohnen und Arbeit
+		_plan_runde += 1
+		return _wohn_arbeit_rat()
 	var offen: Array = ziel.ziele().filter(func(z): return not ziel.geschafft(z))
 	if offen.is_empty():
 		return "Alle Ziele der %der sind geschafft, super, Max! Spare schon für das nächste Jahrzehnt." % ziel.dek()
@@ -4288,6 +4298,36 @@ const WEGZUG_BODEN := 3500.0  # wegen der Luft wird die Stadt nie leerer
 func _luft_not() -> float:
 	return clampf((klima.menge("staub") - STAUB_GUT) / (STAUB_SCHLIMM - STAUB_GUT), 0.0, 1.0)
 
+# Passen Wohnungen und Arbeit zusammen? "" = ja, sonst sagt K.I., was fehlt
+const RAT_AB := 150.0   # Menschen Unterschied
+var _rat_art := ""
+
+func _wohn_arbeit_art() -> String:
+	var wohnen: float = maxf(0.0, _wohnraum() - population)          # so viele haetten noch eine Wohnung
+	var arbeiten: float = float(_arbeit_summe()) / ERWERB_ANTEIL - population   # so viele faenden noch Arbeit
+	if arbeiten - wohnen > RAT_AB:
+		return "wohnungen"
+	if wohnen - arbeiten > RAT_AB:
+		return "arbeit"
+	return ""
+
+func _wohn_arbeit_rat() -> String:
+	var frei: int = int(maxf(0.0, _wohnraum() - population))
+	var jobs: int = int(maxf(0.0, float(_arbeit_summe()) - population * ERWERB_ANTEIL))
+	match _wohn_arbeit_art():
+		"wohnungen":
+			return "🏘️ Max, wir haben mehr Arbeit als Wohnungen: %d Stellen sind frei, aber nur %d Menschen finden noch eine Wohnung, und viele bringen ihre Familie mit. Bau Wohnungen, dann ziehen neue Leute zu." % [jobs, frei]
+		"arbeit":
+			return "🏭 Max, wir haben mehr Wohnungen als Arbeit: %d Plätze zum Wohnen, aber nur %d freie Stellen. Schaff Arbeitsplätze, zum Beispiel mit einer Firma oder Fabrik." % [frei, jobs]
+	return ""
+
+func _wohn_arbeit_melden() -> void:
+	var art: String = _wohn_arbeit_art()
+	if art != _rat_art and _ki != null:
+		_rat_art = art
+		if art != "":
+			_ki.zeige(_wohn_arbeit_rat())
+
 # Jedes Jahr: Zufriedene Leute ziehen zu, wenn es eine Wohnung und Arbeit gibt. Unzufriedene ziehen weg.
 # In die Zufriedenheit zaehlen Luft, Wasser, Recycling, Arbeit und Freizeit.
 func _update_population() -> int:
@@ -4787,6 +4827,7 @@ func _next_year(sprung: bool = false) -> void:
 			_ki.sage("geld_knapp")
 	var natur_t: float = 0.0
 	_update_population()
+	_wohn_arbeit_melden()
 	if not sprung:
 		natur_t = _natur_co2()
 		_cut_co2(natur_t)
@@ -7935,6 +7976,7 @@ func _baustellen_vor(tage: float) -> void:
 			_max_loc = String(o["id"])
 			_place_max()
 		mat_fertig.append(o)
+		_wohn_arbeit_melden.call_deferred()
 		if bt == "forschungszentrum":   # auch laufende Erfindungen gehen schneller
 			for p in _inv_left:
 				_inv_left[p] = float(_inv_left[p]) * FORSCHUNGSZENTRUM_FAKTOR
