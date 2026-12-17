@@ -51,7 +51,7 @@ const SIEDLUNG_ANTEIL := 1.2
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
 const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
 const ARBEIT_TYP := {"handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "lagerhalle": 6, "montagewerk": 20, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
-# Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Jahr fuer Jahr zu (_update_population).
+# Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Monat fuer Monat zu (_zuzug_monat).
 const WOHNPLAETZE := {"gartenblock": 300, "niedrigblock": 380, "passivblock": 450, "klimablock": 550, "reihenhaus": 150, "solarhaus": 100, "holzsiedlung": 280, "sonnenhaus": 380, "solarsiedlung": 330, "plusenergiehaus": 150, "holzhochhaus": 450, "klimahaus": 500, "modulhaus": 430, "druckhaus": 230, "waldturm": 800, "klimaviertel": 1250}
 # Arbeitsplaetze in Firmen und Fabriken nach Groesse des Grundstuecks (Kacheln je Seite)
 const ARBEIT_NACH_GROESSE := {2: 40, 3: 110, 4: 200, 5: 320, 6: 450}
