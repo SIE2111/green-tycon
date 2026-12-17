@@ -565,6 +565,12 @@ TOP RIGHT (the other 40 percent, upper 40 percent): Marco, the buyer of the comp
 BOTTOM (the whole width, lower 55 percent): the interior of the trading office, a wide 16:9 room seen from the front like a stage with back wall and floor: a big world map without any letters with coloured pins and threads on the back wall, a wooden desk with a telephone, a fax machine, a globe and a 1990s computer, shelves with product samples (coffee sacks, wooden toys, rolls of cotton, olive oil bottles), open crates, a window with a view to the loading yard with containers, no people in the room, the lower part of the room is calm floor.
 ```
 
+## Marco neu (assets/npc_handelsfirma.png), er sah wie Max aus
+
+```
+One friendly cartoon person for a family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading. Marco, a buyer of a trading company around 55: completely bald head, clean-shaven with no moustache, round red glasses, big friendly smile, round belly, bright yellow knitted sweater over a white shirt, dark grey trousers, a telephone receiver in one hand and a small globe under the other arm. Full body from head to feet, standing, facing the viewer, plain pure white background, no shadow on the floor, no text, no other people. Portrait format.
+```
+
 ## Max' Labor, 1990er: Gebäude, Forscherin und Raum auf einem Bild
 Dreierbild wie in J. Speichern als `assets/dreier_roh/maxlabor.png` (oder .jpeg), dann `python tools/dreierbild_teilen.py maxlabor` und `python tools/vorschau_bilder.py`.
 

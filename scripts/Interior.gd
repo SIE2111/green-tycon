@@ -1219,8 +1219,8 @@ func _make_figure(icon: String, tex_path: String, color: Color) -> Control:
 		f.add_child(l)
 	return f
 
-# Fussboden-Linie: alle stehen etwa 2 cm ueber dem unteren Bildrand
-const BODEN_ABSTAND := 72.0
+# Fussboden-Linie: alle stehen fest unten, knapp ueber dem Bildrand (Wunsch des Nutzers)
+const BODEN_ABSTAND := 16.0
 
 func _fuss_y() -> float:
 	return _stage_area.size.y - BODEN_ABSTAND

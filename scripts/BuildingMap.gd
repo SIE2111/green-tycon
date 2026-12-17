@@ -7407,6 +7407,8 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if meins_an and o["owner"] == "player":
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
 		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
+	if _popup.visible and not _current.is_empty() and String(_current["id"]) == oid:   # wird gerade angesehen
+		ring.draw_polyline(_raute(ring, o), Color(0.25, 1.0, 0.3), 5.0, true)
 	if oid == _fertig_id:   # gerade fertig geworden: pulsierender gruener Rahmen
 		var puls: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 130.0)
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.3, 1.0, 0.35, 0.12 + 0.18 * puls))
@@ -7604,8 +7606,25 @@ func _ansehen(oid: String) -> void:
 		return
 	suche.zu()
 	_close_sel()
-	_center_on(_door_of(oid))
 	_open(oid, true)
+	_neben_fenster.call_deferred(oid)   # erst wenn das Info-Fenster seinen Platz hat
+
+# Das angesehene Gebaeude in den freien Teil der Karte schieben, damit das Fenster es nicht verdeckt
+func _neben_fenster(oid: String) -> void:
+	var o: Dictionary = _find(oid)
+	if o.is_empty():
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var frei := Vector2(vp.x, vp.y - _hand_height())
+	if _popup.visible:
+		if _popup.position.x > 280.0:
+			frei.x = _popup.position.x   # links neben dem Fenster
+		else:
+			frei.y = _popup.position.y   # schmaler Schirm: darueber
+	_center_on((o["rect"] as Rect2).get_center())
+	_pan += frei / 2.0 - vp / 2.0
+	_layout()
+	_redraw_rings()
 
 func _open(oid: String, aus_liste: bool = false) -> void:
 	if _walking:
