@@ -180,6 +180,8 @@ func _weiter(art: String, id: String) -> String:
 func _baut(werk: String, pid: String) -> bool:
 	if werk == "montagewerk":
 		return pid in map.prod.MONTAGE
+	if werk == "solarfabrik":
+		return pid in map.prod.SOLAR
 	for w in map.prod.SPEZIAL:
 		if pid in map.prod.SPEZIAL[w]:
 			return w == werk

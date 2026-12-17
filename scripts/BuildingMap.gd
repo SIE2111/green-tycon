@@ -7321,6 +7321,12 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
 			"list_cb": func(): return prod.liste(id),
 			"buy_cb": func(code): return prod.bestellen(id, String(code))})
+	if id == "werkhalle" and prod.WERKE.has(String(_current.get("type", ""))):   # eigene Fabrik, die auch Erfindungen baut
+		var wk: String = _current["type"]
+		res.append({"label": "🏗️ Solar-Erfindungen bauen (Auftrag oder Vorrat)",
+			"intro": "Hier baust du deine Solar-Erfindungen und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager.",
+			"list_cb": func(): return prod.liste(wk),
+			"buy_cb": func(code): return prod.bestellen(wk, String(code))})
 	if id == "gewerbe":
 		res.append({"label": "🔧 Filter bauen lassen (Fremdfertigung)",
 			"intro": "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",
@@ -8064,7 +8070,7 @@ func _open_room_now(id: String) -> void:
 		var typ: String = _current["type"]
 		room.werk_titel = "%s: %s" % [NEW_BUILDINGS[typ][0], mat.HERSTELLT[typ]]
 		var braucht: String = " und ".join(mat.FABRIKEN[typ].map(func(x): return mat.name_von(x)))
-		room.werk_satz = "\nHier entstehen %s, sie verkaufen sich von allein. Wir brauchen %s. Deine Erfindungen bestellst du in der Werkstatt, in den Werken oder im Montagewerk." % [mat.HERSTELLT[typ], braucht]
+		room.werk_satz = "\nHier entstehen %s, sie verkaufen sich von allein. Wir brauchen %s. %s" % [mat.HERSTELLT[typ], braucht, "Deine Solar-Erfindungen kannst du hier bestellen." if prod.WERKE.has(typ) else "Deine Erfindungen bestellst du in der Werkstatt, in den Werken oder im Montagewerk."]
 	if id == "fabrik" or id == "rathaus":
 		room.kauf_liste_cb = func(): return _kauf_liste(id)
 		room.kauf_cb = func(pid, mode): return _kauf_handel(pid, mode)

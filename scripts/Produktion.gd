@@ -13,6 +13,7 @@ const WERKE := {
 	"zementwerk": {"name": "Zementwerk", "frei": 100},
 	"fabrik": {"name": "Alte Fabrik", "frei": 200},
 	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
+	"solarfabrik": {"name": "Solarmodul-Fabrik", "frei": 200},
 }
 # Wer baut was? Alles, was hier nicht steht, baut die Alte Fabrik.
 var SPEZIAL := {
@@ -22,6 +23,12 @@ var SPEZIAL := {
 	"zementwerk": ["daemmplatte", "betonspeicher", "hanfbeton", "gruenzement", "heilbeton"],
 }
 var MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
+# Eigene Werke (nur wenn gebaut): Max behaelt mehr vom Gewinn
+const EIGENE := ["montagewerk", "solarfabrik"]
+# Die Solarmodul-Fabrik baut zusaetzlich alles mit Solarzellen (die anderen Werke duerfen es weiterhin)
+const SOLAR := ["taschenlampe", "solarrechner", "solarlader", "solartasche", "solarmodul", "duennschicht", "perowskit",
+	"wechselrichter", "fairlampe", "balkonkraft", "solarradweg", "schwimmpv", "solarziegel", "agritracker", "solarroboter", "nanosolar", "raumsolarantenne",
+	"parkautomat", "solarhalte", "solarpumpe", "muellpresse", "carport", "solarzaun", "paketbox", "solarladen", "schattenfolie"]
 # Ab den 1990ern braucht jede Produktion Material, je Stueck eines (halb von jeder Sorte).
 # Was hier nicht steht, braucht Kunststoff und Elektronik.
 var STOFF := {
@@ -158,6 +165,8 @@ func kann(werk: String, pid: String) -> bool:
 		return true   # nimmt Brachvogel nicht, die Werkstatt schon
 	if werk == "montagewerk":
 		return pid in MONTAGE
+	if werk == "solarfabrik":
+		return pid in SOLAR
 	if werk != "fabrik":
 		return pid in SPEZIAL.get(werk, [])
 	if map.FABRIK_NO.has(pid):
@@ -168,15 +177,16 @@ func kann(werk: String, pid: String) -> bool:
 func werke_fuer(pid: String) -> Array:
 	if pid == "stahl" or map.filt.FILTER.has(pid):
 		return []
-	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and (w != "montagewerk" or not map._owned_of_type(w).is_empty()))
-	if "montagewerk" in l:
-		l.erase("montagewerk")
-		l.push_front("montagewerk")
+	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and (not (w in EIGENE) or not map._owned_of_type(w).is_empty()))
+	for w in EIGENE:   # eigene Werke zuerst
+		if w in l:
+			l.erase(w)
+			l.push_front(w)
 	return l
 
 # Ort als Text und die Id zum Hinfahren
 func werk_ziel(werk: String) -> String:
-	if werk != "montagewerk":
+	if not (werk in EIGENE):
 		return werk
 	var o: Dictionary = map._owned_of_type(werk)
 	return "" if o.is_empty() else String(o["id"])
@@ -184,7 +194,7 @@ func werk_ziel(werk: String) -> String:
 func werk_text(pid: String) -> String:
 	return " oder ".join(werke_fuer(pid).map(func(w):
 		var o: Dictionary = map._find(werk_ziel(w))
-		return String(o.get("name", werk_name(w))) if w != "montagewerk" else "dein Montagewerk"))
+		return String(o.get("name", werk_name(w))) if not (w in EIGENE) else ("dein Montagewerk" if w == "montagewerk" else "deine Solarmodul-Fabrik")))
 
 func stueckzahl(werk: String) -> int:
 	return int(WERKE[werk]["frei"]) / 2
@@ -201,11 +211,11 @@ func vorrat_stueck(werk: String) -> int:
 
 # Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
 func kosten(werk: String, pid: String) -> float:
-	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if werk == "montagewerk" else 0.5))
+	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if werk in EIGENE else 0.5))
 
 # Gewinn bei einem Kundenauftrag: 20 %, im eigenen Werk 40 %
 func gewinn(werk: String, pid: String) -> float:
-	return roundf(stueckzahl(werk) * _preis(pid) * (0.4 if werk == "montagewerk" else 0.2) * map.gewinn_faktor())
+	return roundf(stueckzahl(werk) * _preis(pid) * (0.4 if werk in EIGENE else 0.2) * map.gewinn_faktor())
 
 # Liste fuer den Dialog im Werk: [id, Text, waehlbar]
 func liste(werk: String) -> Array:
@@ -289,7 +299,7 @@ func vor(tage: float) -> void:
 		var nm: String = String(map.PRODUCTS[pid][0])
 		gefertigt[pid] = true
 		if a["art"] == "auftrag":
-			var g: float = roundf(n * _preis(pid) * (0.4 if a["werk"] == "montagewerk" else 0.2) * map.gewinn_faktor())
+			var g: float = roundf(n * _preis(pid) * (0.4 if a["werk"] in EIGENE else 0.2) * map.gewinn_faktor())
 			if map.dash != null:
 				map.dash.player_capital += g
 				map.dash.update_dashboard_ui()

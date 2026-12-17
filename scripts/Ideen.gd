@@ -82,6 +82,8 @@ func weg_text(pid: String) -> String:
 	var wo: String = {"glashuette": "in der Glashütte", "giesserei": "in der Gießerei", "gewerbe": "in der Werkstatt"}[_werk(d[2])]
 	if "elektronik" in d[2]:
 		wo += " oder in deinem Montagewerk"
+	if pid in map.prod.SOLAR:
+		wo += " oder in deiner Solarmodul-Fabrik"
 	var stoffe: String = " und ".join(d[2].map(func(s): return map.mat.name_von(s)))
 	return "Gebaut %s aus %s. Käufer: %s (Auftrag), oder auf Vorrat in die Lagerhalle." % [wo, stoffe, d[3]]
 
