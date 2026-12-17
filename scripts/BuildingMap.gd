@@ -68,7 +68,7 @@ func _arbeitsplaetze(o: Dictionary) -> int:
 		return int(ARBEIT_ID[oid])
 	var t: String = String(o["type"])
 	if WOHNPLAETZE.has(t):
-		return 3   # Hausmeister und Gaertnerei
+		return 0   # hier wird gewohnt, nicht gearbeitet
 	if ARBEIT_GROSS.has(t):
 		return int(ARBEIT_GROSS[t])
 	if NEW_BUILDINGS.has(t) and BauKatalogScript.art(t) == "arbeit":   # Firmen und Fabriken: nach Flaeche
@@ -7550,6 +7550,8 @@ func _show_popup(message: String) -> void:
 	var txt := "%s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [art_zeile, _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]) + aus, 0.1))]
 	if aus > 0.0:
 		txt += "\n💨 Die Abgase werden gereinigt, etwas CO2 bleibt. Es ist in der Ersparnis schon abgezogen."
+	if WOHNPLAETZE.has(o["type"]):
+		txt += "\n👥 Hier wohnen etwa %d Menschen." % int(float(WOHNPLAETZE[o["type"]]) * (1.0 + 0.25 * maxf(0.0, float(o["level"]) - 1.0)))
 	var ap: int = _arbeitsplaetze(o)
 	if ap > 0:
 		txt += "\n👷 Hier arbeiten etwa %d Menschen." % ap
