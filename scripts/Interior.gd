@@ -438,6 +438,8 @@ var kauf_liste_cb: Callable = Callable()   # liefert [id, Name, Preis, Listenpre
 var kauf_cb: Callable = Callable()         # (id, "kaufen"|"verhandeln") -> {text, preis, fertig}
 var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhandeln will
 var _gehandelt: Dictionary = {}
+var werk_titel: String = ""   # Werkhalle: welches Werk und was dort entsteht
+var werk_satz: String = ""
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
 var _begruesst: bool = false
 var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text} oder {label, fenster(raum)}
@@ -456,10 +458,13 @@ func open_room(building_id: String, dashboard) -> void:
 	dash = dashboard
 	_bid = building_id
 	_room = ROOMS[building_id]
+	if werk_titel != "":
+		_room = _room.duplicate()
+		_room["title"] = werk_titel
 	layer = 40
 	_load_voice_setting()
 	_build()
-	_say(_greeting_text())
+	_say(_greeting_text() + werk_satz)
 	if kauf_fokus != "":
 		call_deferred("_kauf_pick", kauf_fokus)
 

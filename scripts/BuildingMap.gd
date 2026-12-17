@@ -8060,6 +8060,10 @@ func _open_room_now(id: String) -> void:
 			lt.append([tid, TOOLS[tid][0], TOOLS[tid][1]])
 	room.lab_tools = lt
 	room.angebote = _raum_angebote(id)
+	if id == "werkhalle" and mat.HERSTELLT.has(_current.get("type", "")):   # jedes Werk zeigt, was es herstellt
+		var typ: String = _current["type"]
+		room.werk_titel = "%s: %s" % [NEW_BUILDINGS[typ][0], mat.HERSTELLT[typ]]
+		room.werk_satz = "\nHier entstehen: %s. Verkauft wird von allein, das Geld kommt jeden Monat." % mat.HERSTELLT[typ]
 	if id == "fabrik" or id == "rathaus":
 		room.kauf_liste_cb = func(): return _kauf_liste(id)
 		room.kauf_cb = func(pid, mode): return _kauf_handel(pid, mode)
