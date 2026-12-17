@@ -30,7 +30,7 @@ const BAUWERK := {
 	"recycling": {"recycling": 20, "altglas": 8, "kompost": 8, "muelltrennung": 15, "mhkw": 3, "reparaturhaus": 8, "kunststoffwerk": 10, "unverpackt": 5, "batterierecycling": 8, "kreislauf": 20, "nullmuell": 8, "modulhaus": 2},
 }
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
-const ERFINDUNG := {
+var ERFINDUNG := {
 	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1},
 	"wasser": {"wasserspar": 3, "abwasserfilter": 5, "wasserrecycler": 6, "algenduenger": 5, "meeresplastik": 5},
 	"strom": {"miniwind": 1, "solarmodul": 2, "heimspeicher": 2, "balkonkraft": 2, "kinetz": 3},

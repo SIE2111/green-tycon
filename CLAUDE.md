@@ -19,7 +19,7 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Stadtziele je Jahrzehnt (Dekadenziel.STADT_ZIELE): Einwohner, Zufriedenheit, Bauwerke, Erfindungen. Zuzug nur mit freier Wohnung und Arbeit (_wohnraum, _update_population). Neue Gebäude oder Erfindungen: Zielzahlen prüfen.
 - Grundstückspreise nach Lage: am Dom mal 1,4, weit draußen mal 0,5 (_lage_faktor).
 - Zufriedenheit: Arbeit 30, Luft 25, Wasser 10, Recycling 10, Strom 5, Freizeit bis 25, Wohnen bis 10. Werke in AUSSTOSS zeigen etwas CO2 und wenig Rauch. Knopf „Meins“ rahmt Max' Besitz grün ein. Übersicht zeigt nur das laufende Jahrzehnt offen, frühere je Jahrzehnt zugeklappt.
-- Max' Häuser (PRIVAT): maxhaus ab 1990 mit Wohnzimmer, maxvilla ab 2000 (groß, sehr modern und grün) mit Geheimlabor im Keller. Ideen in scripts/Ideen.gd (20 Wohnzimmer, 6 Keller, je mit Quiz), immer nur eine zur Zeit.
+- Max' Häuser (PRIVAT): maxhaus ab 1990 mit Wohnzimmer, maxvilla ab 2000 (groß, sehr modern und grün) mit Geheimlabor im Keller. Ideen in scripts/Ideen.gd, immer nur eine zur Zeit: Wohnzimmer zieht per Zufall aus scripts/Ideenliste.gd (je Jahrzehnt 10 kleine mit Quiz und 10 große, die zur Erfindung werden, mit festem Werk, Material und Käufer), dazu 6 Keller.
 - Ab 1990 Asphaltstraßen (Zufahrten bleiben Pflaster), Ampeln nur an großen Kreuzungen (AMPEL_ABSTAND). Fluss mit Sandstreifen, vier Wehr-Plätze (bauplatz_wehr*), Wasserkraft darf mehrmals gebaut werden.
 - Arbeitsplätze: Firmen und Fabriken nach Grundstücksgröße (ARBEIT_NACH_GROESSE). K.I. meldet, wenn Wohnungen oder Arbeit fehlen (_wohn_arbeit_rat).
 - Stil: Cartoon, kindgerecht, hell. Smogville anfangs grau/verraucht, später grün.

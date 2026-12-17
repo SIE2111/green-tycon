@@ -15,16 +15,16 @@ const WERKE := {
 	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
 }
 # Wer baut was? Alles, was hier nicht steht, baut die Alte Fabrik.
-const SPEZIAL := {
+var SPEZIAL := {
 	"gewerbe": ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"],
 	"giesserei": ["waermetauscher", "windrad", "turbine5", "turbine8", "gearless", "kwk", "h2tank", "fusionsmagnet"],
 	"glashuette": ["sparlampe", "solarwasser", "solarkollektor", "dreifachglas", "vakuumroehre", "solarmodul", "duennschicht", "perowskit"],
 	"zementwerk": ["daemmplatte", "betonspeicher", "hanfbeton", "gruenzement", "heilbeton"],
 }
-const MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
+var MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
 # Ab den 1990ern braucht jede Produktion Material, je Stueck eines (halb von jeder Sorte).
 # Was hier nicht steht, braucht Kunststoff und Elektronik.
-const STOFF := {
+var STOFF := {
 	"solarmodul": ["glas", "elektronik"], "duennschicht": ["glas", "elektronik"], "perowskit": ["glas", "elektronik"],
 	"solarkollektor": ["glas", "stahl"], "solarwasser": ["glas", "stahl"], "vakuumroehre": ["glas", "stahl"], "dreifachglas": ["glas", "holz"],
 	"brennwert": ["stahl", "elektronik"], "pelletpresse": ["stahl", "holz"], "niedrigenergiehaus": ["holz", "glas"],
@@ -260,7 +260,9 @@ func bestellen(werk: String, code: String) -> String:
 	var text := ""
 	if art == "auftrag":
 		auftrag_jahr[pid] = map._year()
-		var kunde: String = KUNDEN[randi() % KUNDEN.size()]
+		var kunde: String = map.ideen.kunde(pid)
+		if kunde == "":
+			kunde = KUNDEN[randi() % KUNDEN.size()]
 		text = "Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro Gewinn." % [kunde, n, nm, map._tage_text(zeit), int(gewinn(werk, pid))]
 	else:
 		var k: float = kosten(werk, pid)

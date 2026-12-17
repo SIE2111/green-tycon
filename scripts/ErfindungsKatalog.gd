@@ -12,7 +12,7 @@ const DEKADEN := {
 }
 
 # Erfindung -> [Bild, Nutzen fuer die Umwelt]
-const NUTZEN := {
+static var NUTZEN := {
 	"russfilter": ["🌀", "Wirbelt den Rauch im Kreis, der grobe Staub fällt heraus. Passt in jede Fabrik."],
 	"staubfang": ["🧵", "Riesige Stoffschläuche halten auch feinen Staub fest. Passt in jede Fabrik."],
 	"ofenfilter": ["⚡", "Lädt den Staub mit Strom auf, er klebt an Metallplatten. Passt in jede Fabrik."],

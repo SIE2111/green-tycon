@@ -2,7 +2,16 @@ extends RefCounted
 # Ideen-Ecke: Im Wohnzimmer seines Hauses denkt Max nach, im Geheimlabor im Keller des neuen
 # Hauses (maxvilla, ab 2000) auch.
 # Jedes Mal faellt ihm zufaellig eine Idee ein. Erst wenn sie umgesetzt ist, kommt die naechste.
-# Feste, geprüfte Ideen statt freier KI: die Umwelt-Fakten muessen stimmen (docs/klimawissen.md).
+# Feste Ideen statt freier KI: die Umwelt-Fakten muessen stimmen (docs/klimawissen.md).
+# Im Wohnzimmer kommt per Zufall eine Idee aus dem laufenden Jahrzehnt (Ideenliste.gd): eine kleine,
+# die Max selbst umsetzt, oder eine grosse, die zur Erfindung wird und in einem Werk gebaut werden muss.
+# WOHNZIMMER unten sind die frueheren Ideen: sie zaehlen in alten Spielstaenden weiter.
+
+const Liste := preload("res://scripts/Ideenliste.gd")
+const Katalog := preload("res://scripts/ErfindungsKatalog.gd")
+# grosse Ideen: Forschungsaufwand und Gewinn eines Auftrags (mit Zuschlag ab 1990) je Jahrzehnt
+const AUFWAND := {1990: 3000.0, 2000: 8000.0, 2010: 20000.0, 2020: 40000.0, 2030: 60000.0}
+const AUFTRAG_GEWINN := {1990: 8000.0, 2000: 14000.0, 2010: 22000.0, 2020: 32000.0, 2030: 45000.0}
 
 # id: [Name, Emoji, Kosten einmalig, Tage, Euro im Monat, Wirkung, Erklaerung, Frage, richtig, falsch]
 const WOHNZIMMER := {
@@ -40,6 +49,7 @@ var map
 var aktuell := {"wohnzimmer": "", "geheimlabor": ""}   # gerade eingefallen oder in Arbeit
 var rest := {"wohnzimmer": -1.0, "geheimlabor": -1.0}  # >= 0: wird umgesetzt, noch so viele Tage
 var fertig: Array = []
+var gross: Array = []      # grosse Ideen, die Max schon hatte (sind damit Erfindungen)
 var gefragt: Array = []    # Quizfrage schon richtig beantwortet
 var _falsch: Array = []    # beim ersten Versuch daneben: kein Geld mehr
 
@@ -48,11 +58,57 @@ func _init(m = null) -> void:
 
 func alle() -> Dictionary:
 	var d: Dictionary = WOHNZIMMER.duplicate()
+	d.merge(Liste.KLEIN, true)
 	d.merge(KELLER)
 	return d
 
 func _liste(ort: String) -> Dictionary:
-	return WOHNZIMMER if ort == "wohnzimmer" else KELLER
+	if ort != "wohnzimmer":
+		return KELLER
+	var d: Dictionary = WOHNZIMMER.duplicate()
+	d.merge(Liste.KLEIN, true)
+	return d
+
+# ---- Grosse Ideen ----
+func _werk(stoffe: Array) -> String:
+	return "glashuette" if stoffe[0] == "glas" else ("giesserei" if stoffe[0] == "stahl" else "gewerbe")
+
+func kunde(pid: String) -> String:
+	return String(Liste.GROSS[pid][3]) if Liste.GROSS.has(pid) else ""
+
+# Wo gebaut, woraus, wie verkauft
+func weg_text(pid: String) -> String:
+	var d: Array = Liste.GROSS[pid]
+	var wo: String = {"glashuette": "in der Glashütte", "giesserei": "in der Gießerei", "gewerbe": "in der Werkstatt"}[_werk(d[2])]
+	if "elektronik" in d[2]:
+		wo += " oder in deinem Montagewerk"
+	var stoffe: String = " und ".join(d[2].map(func(s): return map.mat.name_von(s)))
+	return "Gebaut %s aus %s. Käufer: %s (Auftrag), oder auf Vorrat in die Lagerhalle." % [wo, stoffe, d[3]]
+
+# Die Idee als Erfindung eintragen, mit festem Werk, Material und Wirkung
+func _eintragen(pid: String) -> void:
+	if map.PRODUCTS.has(pid) or not Liste.GROSS.has(pid):
+		return
+	var d: Array = Liste.GROSS[pid]
+	var jz: int = int(d[6])
+	var werk: String = _werk(d[2])
+	var stueck: int = int(map.prod.WERKE[werk]["frei"]) / 2
+	var preis: float = snappedf(float(AUFTRAG_GEWINN[jz]) / (stueck * 0.2 * 1.3), 10.0)
+	map.PRODUCTS[pid] = [d[0], preis, float(AUFWAND[jz])]
+	map.PRODUCT_ORDER.append(pid)
+	map.PRODUCT_YEAR[pid] = jz
+	map.prod.SPEZIAL[werk].append(pid)
+	map.prod.STOFF[pid] = d[2]
+	if "elektronik" in d[2]:
+		map.prod.MONTAGE.append(pid)
+	for k in d[5]:
+		map.klima.ERFINDUNG[k][pid] = d[5][k]
+	Katalog.NUTZEN[pid] = [d[1], "%s %s" % [d[4], weg_text(pid)]]
+
+# Ist die grosse Idee erfunden, kann Max die naechste haben
+func _aufraeumen() -> void:
+	if Liste.GROSS.has(aktuell["wohnzimmer"]) and aktuell["wohnzimmer"] in map.researched:
+		aktuell["wohnzimmer"] = ""
 
 func geld_monat() -> float:
 	var g := 0.0
@@ -100,6 +156,7 @@ func vor(tage: float) -> void:
 
 # ---- Gespraech im Raum: [[code, Text, moeglich]] ----
 func liste(ort: String) -> Array:
+	_aufraeumen()
 	var l: Array = []
 	for id in fertig:   # offene Quizfrage zuerst
 		if _liste(ort).has(id) and not (id in gefragt):
@@ -110,7 +167,9 @@ func liste(ort: String) -> Array:
 			l.append_array(antworten)
 			break
 	var cur: String = aktuell[ort]
-	if rest[ort] >= 0.0:
+	if Liste.GROSS.has(cur):
+		l.append(["info", "💡 %s: jetzt im Labor erfinden („Was erfinden wir?“)" % Liste.GROSS[cur][0], false])
+	elif rest[ort] >= 0.0:
 		l.append(["info", "⏳ %s: noch %d Tage" % [_liste(ort)[cur][0], int(ceil(rest[ort]))], false])
 	elif cur != "":
 		var d: Array = _liste(ort)[cur]
@@ -122,20 +181,31 @@ func liste(ort: String) -> Array:
 	return l
 
 func _offen(ort: String) -> Array:
-	return _liste(ort).keys().filter(func(id): return not (id in fertig))
+	if ort != "wohnzimmer":
+		return KELLER.keys().filter(func(id): return not (id in fertig))
+	var jz: int = map._decade(map._year())
+	var l: Array = Liste.KLEIN.keys().filter(func(id): return int(Liste.KLEIN[id][10]) == jz and not (id in fertig))
+	return l + Liste.GROSS.keys().filter(func(id): return int(Liste.GROSS[id][6]) == jz and not (id in gross))
 
 func tat(ort: String, code: String) -> String:
 	if code.begins_with("q|"):
 		var t: PackedStringArray = code.split("|")
 		return _quiz(t[1], t[2] == "1")
+	_aufraeumen()
 	if code == "denk" and aktuell[ort] == "":
 		var offen: Array = _offen(ort)
 		if offen.is_empty():
 			return ""
 		aktuell[ort] = offen[randi() % offen.size()]
-		var d: Array = _liste(ort)[aktuell[ort]]
-		return "Heureka! %s %s: %s\nDas bringt %d € jeden Monat." % [d[1], d[0], d[6], int(float(d[4]) * map.gewinn_faktor())]
-	if code == "bau" and aktuell[ort] != "" and rest[ort] < 0.0:
+		var id: String = aktuell[ort]
+		if Liste.GROSS.has(id):
+			gross.append(id)
+			_eintragen(id)
+			map._rebuild_hand(true)
+			return "Heureka! %s %s: %s\n%s\nZuerst im Labor erfinden." % [Liste.GROSS[id][1], Liste.GROSS[id][0], Liste.GROSS[id][4], weg_text(id)]
+		var d: Array = _liste(ort)[id]
+		return "Heureka! %s %s: %s\nDas setzt du selbst in der Stadt um und bekommst %d € jeden Monat." % [d[1], d[0], d[6], int(float(d[4]) * map.gewinn_faktor())]
+	if code == "bau" and aktuell[ort] != "" and not Liste.GROSS.has(aktuell[ort]) and rest[ort] < 0.0:
 		var d: Array = _liste(ort)[aktuell[ort]]
 		if not map._pay(d[2]):
 			return "Dafür reicht das Geld noch nicht."
@@ -159,12 +229,15 @@ func _quiz(id: String, richtig: bool) -> String:
 	return "Richtig!%s" % geld
 
 func speichern() -> Dictionary:
-	return {"aktuell": aktuell, "rest": rest, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
+	return {"aktuell": aktuell, "rest": rest, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
 
 func laden(d: Dictionary) -> void:
 	for k in d.get("aktuell", {}):
 		aktuell[k] = String(d["aktuell"][k])
 		rest[k] = float(d.get("rest", {}).get(k, -1.0))
 	fertig = d.get("fertig", [])
+	gross = d.get("gross", [])
+	for pid in gross:
+		_eintragen(String(pid))
 	gefragt = d.get("gefragt", [])
 	_falsch = d.get("falsch", [])

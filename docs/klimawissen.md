@@ -72,3 +72,6 @@ Die Ideen, ihre Kosten, Tonnen, Prozente und Euro sind Spielwerte. Geprüfte Fak
 - Fairtrade sichert Kleinbauern Mindestpreise und eine Prämie für Gemeinschaftsprojekte: https://www.verbraucherzentrale.de/wissen/umwelt-haushalt/wohnen/fairer-handel-einkauf-mit-gutem-gewissen-7067
 - Im Ökolandbau sind chemisch-synthetische Pflanzenschutzmittel verboten, gut für Wasser, Boden und Artenvielfalt: https://www.umweltbundesamt.de/themen/landwirtschaft/landwirtschaft-umweltfreundlich-gestalten/oekolandbau
 - Der Zuwachs an Zufriedenheit (+1 % je Sorte) ist eine Spielregel, kein Messwert.
+
+## Ideen aus dem Wohnzimmer (17.12.2026)
+Die 100 Ideen in scripts/Ideenliste.gd enthalten allgemeine Aussagen ohne Zahlen; sie sind noch nicht einzeln mit Quelle belegt. Die 2030er sind als Zukunft gekennzeichnet. Preise und Punkte sind Spielwerte.
