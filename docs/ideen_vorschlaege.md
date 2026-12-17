@@ -63,3 +63,70 @@ docs/klimawissen.md mit Quelle eingetragen.
 8. **Wärmenetz für die Straße**: Eine große Wärmepumpe für viele Häuser.
 9. **Stadt-Luftmessung**: Sensoren zeigen, wo die Luft schlecht ist.
 10. **Alles-zurück-Laden**: Jede Verpackung geht zurück.
+
+---
+
+# Große Ideen: das muss eine Fabrik bauen
+
+Stand: Vorschläge, noch nicht eingebaut. Weg wie bei den Erfindungen ab 1990: Idee, Labor, Material kaufen,
+in einer Fabrik bauen, verkaufen. Keine Doppelung mit den vorhandenen Erfindungen.
+
+## 1990er
+1. **Glas-Sammelcontainer**: drei Farben getrennt, das Glas wird wieder neu. Stahl.
+2. **Regenwasser-Tank**: Wasser vom Dach für Klo und Garten. Kunststoff.
+3. **Lärmschutzwand aus Altholz**: Ruhe an der Straße. Holz, Stahl.
+4. **Müllwagen mit Kammern**: holt getrennten Müll in einer Fahrt. Stahl, Elektronik.
+5. **Solar-Parkscheinautomat**: braucht kein Stromkabel. Glas, Elektronik.
+6. **Fahrrad-Überdachung**: trockene Räder, mehr Leute radeln. Stahl, Glas.
+7. **Sparspülkasten**: halb so viel Wasser beim Spülen. Kunststoff.
+8. **Dämmfenster zum Nachrüsten**: weniger Wärme geht verloren. Glas, Holz.
+9. **Kompost-Tonne für jedes Haus**: Küchenabfälle werden Erde. Kunststoff.
+10. **Fischtreppe aus Fertigteilen**: Fische kommen am Wehr vorbei. Stahl, Holz.
+
+## 2000er
+1. **Solar-Buswartehaus**: Licht und Anzeige vom eigenen Dach. Glas, Elektronik.
+2. **Pfand-Rückgabeautomat**: nimmt Flaschen zurück. Stahl, Elektronik.
+3. **Fahrrad-Leihstation**: Rad holen, woanders zurückgeben. Stahl, Elektronik.
+4. **Holz-Fertighaus**: warm und aus nachwachsendem Stoff. Holz, Glas.
+5. **Gründach-Matten**: Pflanzen auf dem Dach, kühl im Sommer. Kunststoff.
+6. **Kleine Kläranlage fürs Haus**: reinigt Abwasser auf dem Land. Kunststoff, Stahl.
+7. **Solar-Wasserpumpe**: fördert Wasser ohne Diesel. Glas, Elektronik.
+8. **Müllpresse mit Sonnenstrom**: seltener leeren, weniger Fahrten. Stahl, Elektronik.
+9. **Trinkwasser-Säule**: Flasche selbst auffüllen. Stahl, Kunststoff.
+10. **Erdwärme-Sonden**: Heizwärme aus dem Boden. Stahl, Kunststoff.
+
+## 2010er
+1. **Lade-Laterne**: Straßenlampe lädt E-Autos. Stahl, Elektronik.
+2. **Solar-Carport**: Parkplatzdach macht Strom. Stahl, Glas.
+3. **Fahrrad-Parkturm**: viele Räder auf kleinem Platz. Stahl, Elektronik.
+4. **Modul-Holzhaus zum Stapeln**: Wohnungen schnell aufgebaut. Holz, Glas.
+5. **Vertikalgarten-Wand**: Pflanzen an der Hauswand. Stahl, Kunststoff.
+6. **Kleiner Windbaum**: viele Mini-Windräder für Plätze. Stahl, Elektronik.
+7. **Wärme-Duschwanne**: holt Wärme aus dem Duschwasser zurück. Stahl, Kunststoff.
+8. **Möbel aus Altplastik**: Parkbänke aus Verpackungen. Kunststoff.
+9. **Smarte Mülltonne**: meldet, wenn sie voll ist. Kunststoff, Elektronik.
+10. **Luftmess-Säule**: zeigt die Luft an jeder Ecke. Stahl, Elektronik.
+
+## 2020er
+1. **Schwammstadt-Baumgrube**: Kasten speichert Regen unter dem Baum. Kunststoff, Stahl.
+2. **Solar-Zaun**: senkrechte Module am Feldrand. Stahl, Glas.
+3. **Kühle Haltestelle**: Gründach und Sprühnebel. Holz, Stahl.
+4. **Holz-Windradturm**: Turm aus Holz statt Stahl. Holz.
+5. **Stecker-Speicher für die Wohnung**: Sonnenstrom für den Abend. Kunststoff, Elektronik.
+6. **Akku-Tauschstation**: leeren Akku gegen vollen. Stahl, Elektronik.
+7. **Paketstation mit Solar**: eine Fahrt statt vieler. Stahl, Elektronik.
+8. **Wasserlose Stadt-Toilette**: spart Wasser, macht Dünger. Kunststoff, Holz.
+9. **Wärmepumpen-Paket für Reihenhäuser**: eine Anlage für mehrere. Stahl, Elektronik.
+10. **Begrünte Lärmwand**: schluckt Lärm und Staub. Holz, Stahl.
+
+## 2030er (Zukunft, im Spiel so gekennzeichnet)
+1. **Solar-Fensterläden**: Schatten und Strom. Glas, Elektronik.
+2. **Reparatur-Roboter**: macht alte Geräte wieder ganz. Stahl, Elektronik.
+3. **Haus-Bausteine zum Wiederverwenden**: stecken statt kleben. Holz, Kunststoff.
+4. **Algen-Fassade**: Algen wachsen in Glasplatten. Glas, Stahl.
+5. **Lieferkapsel**: kleine Elektro-Bahn für Pakete. Stahl, Elektronik.
+6. **Nebel-Sammelnetze**: Trinkwasser aus Nebel. Kunststoff, Stahl.
+7. **Schattendach mit Solarfolie**: kühle Plätze mit Strom. Stahl, Glas.
+8. **Verpackungs-Spülroboter**: Mehrweg wird sauber. Stahl, Elektronik.
+9. **Baumpflanz-Drohne**: sät an steilen Hängen. Kunststoff, Elektronik.
+10. **Wärme-Speicherturm**: Sommerwärme für den Winter. Stahl, Glas.
