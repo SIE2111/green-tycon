@@ -1264,7 +1264,7 @@ var _plan_scroll: ScrollContainer
 var _plan_painting: bool = false
 var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
-	["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
+	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
 	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
@@ -3779,6 +3779,7 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	if _planen_knopf != null:
 		_planen_knopf.visible = not an
 	if an:
+		_welt.plan_merken()
 		_plan_box.move_to_front()   # Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index
 		_close_sel()
 	_plan_box.reset_size()
@@ -3826,6 +3827,20 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.66, 0.35), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(0.93, 0.87, 0.70), 2))
 		knopf.pressed.connect(func(): _set_plan_mode(false))
+		var weg := Button.new()
+		weg.text = "↩  Verwerfen"
+		weg.focus_mode = Control.FOCUS_NONE
+		weg.custom_minimum_size = Vector2(170, 56)
+		weg.add_theme_font_size_override("font_size", 20)
+		weg.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.25, 0.2), Color(0.93, 0.87, 0.70), 2))
+		weg.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.32, 0.26), Color(0.93, 0.87, 0.70), 2))
+		weg.pressed.connect(func():
+			if _welt.plan_geaendert():
+				_welt.plan_zurueck()
+				_show_toast("Alles Gemalte ist wieder weg.")
+			else:
+				_show_toast("Du hast noch nichts gemalt."))
+		reihe.add_child(weg)
 		reihe.add_child(knopf)
 		_area.add_child(_fertig_fenster)
 	_fertig_fenster.visible = true
@@ -4101,6 +4116,9 @@ func _plan_input(event: InputEvent) -> bool:
 	var mp: Vector2 = get_viewport().get_mouse_position()
 	if _plan_box != null and _plan_box.get_global_rect().has_point(mp):
 		return false
+	if _plan_tool == "hand":
+		_welt.markiere(Vector2i(-9999, -9999))
+		return false   # linke Maustaste schiebt die Karte wie sonst
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:

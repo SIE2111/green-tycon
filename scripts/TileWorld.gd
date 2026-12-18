@@ -299,6 +299,29 @@ func speichern() -> void:
 		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock})
 		f.close()
 
+# Stand vor dem Malen merken, damit "Verwerfen" alles Gemalte zuruecknehmen kann
+var _plan_stand: Dictionary = {}
+
+func plan_merken() -> void:
+	_plan_stand = {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true)}
+
+func plan_geaendert() -> bool:
+	return not _plan_stand.is_empty() and (boden != _plan_stand["boden"] or strassen != _plan_stand["strassen"] or wege != _plan_stand["wege"] or schienen != _plan_stand["schienen"] or land != _plan_stand["land"])
+
+func plan_zurueck() -> void:
+	if _plan_stand.is_empty():
+		return
+	boden = _plan_stand["boden"].duplicate(true)
+	strassen = _plan_stand["strassen"].duplicate(true)
+	wege = _plan_stand["wege"].duplicate(true)
+	schienen = _plan_stand["schienen"].duplicate(true)
+	land = _plan_stand["land"].duplicate(true)
+	queue_redraw()
+	if _schienen_bild != null:
+		_schienen_bild.queue_redraw()
+	baue_landschaft()
+	speichern()
+
 func laden() -> void:
 	if SIM or not FileAccess.file_exists(KARTE_SPEICHER):
 		return
