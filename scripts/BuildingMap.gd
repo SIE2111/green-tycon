@@ -1510,6 +1510,16 @@ func _einstellungen() -> void:
 				OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), "res://scenes/Simulation.tscn", "--", "dek=%d" % d])
 				_show_toast("Die Simulation läuft in einem eigenen Fenster. Dein Spielstand bleibt, wie er ist."))
 			v.add_child(sim)
+		var geld := Button.new()
+		geld.text = "💰 Admin: 500.000 € aufs Konto"
+		geld.focus_mode = Control.FOCUS_NONE
+		geld.custom_minimum_size = Vector2(0, 52)
+		geld.pressed.connect(func():
+			dash.player_capital += 500000.0
+			dash.update_dashboard_ui()
+			_save_game()
+			_show_toast("500.000 € sind auf deinem Konto."))
+		v.add_child(geld)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE
