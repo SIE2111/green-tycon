@@ -2215,6 +2215,7 @@ func _laufende_arbeiten() -> Array:
 	return l
 
 func _process(delta: float) -> void:
+	_rand_schieben(delta)
 	_eintritt_auffrischen()
 	_fertig_vor()
 	if _clock != null:
@@ -4143,6 +4144,7 @@ func _plan_release(k: Vector2i) -> void:
 	var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
 	var g: int = int(_plan_grab["g"])
 	if _plan_grab["art"] == "obj":
+		_welt.geist_weg(String(_plan_grab["id"]))
 		var o := _find(String(_plan_grab["id"]))
 		if not o.is_empty():
 			if _gleis_art(o) != "" and not _am_gleis(ziel, g):
@@ -4166,6 +4168,8 @@ func _plan_vorschau(k: Vector2i) -> void:
 		var ausser: String = String(_plan_grab["id"]) if _plan_grab["art"] == "obj" else ""
 		var gt: int = int(_plan_grab.get("t", _plan_grab["g"]))
 		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser, gt), gt)
+		if _plan_grab["art"] == "obj":
+			_welt.geist(ausser, ziel, int(_plan_grab["g"]), gt)
 	elif _plan_tool == "grund":
 		_welt.markiere_flaeche(_grund_ecke(k), _grund_g, _grund_frei(_grund_ecke(k)))
 	elif _plan_tool.begins_with("box_"):
@@ -4177,6 +4181,36 @@ func _plan_vorschau(k: Vector2i) -> void:
 		_welt.markiere_flaeche(k, g, _plan_platz_frei(k, g, "", gt2), gt2)
 	else:
 		_welt.markiere(k)
+
+# Beim Ziehen oder Malen an den Rand: die Karte rollt mit
+const RAND_SCHIEBEN := 48.0
+const RAND_TEMPO := 700.0
+
+func _rand_schieben(delta: float) -> void:
+	if not _plan_mode or (_plan_grab.is_empty() and not _plan_painting):
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var mp: Vector2 = get_viewport().get_mouse_position()
+	var unten: float = vp.y - _hand_height()
+	var d := Vector2.ZERO
+	if mp.x < RAND_SCHIEBEN:
+		d.x = 1.0 - mp.x / RAND_SCHIEBEN
+	elif mp.x > vp.x - RAND_SCHIEBEN:
+		d.x = -(1.0 - (vp.x - mp.x) / RAND_SCHIEBEN)
+	if mp.y < RAND_SCHIEBEN:
+		d.y = 1.0 - mp.y / RAND_SCHIEBEN
+	elif mp.y > unten - RAND_SCHIEBEN and mp.y < unten + RAND_SCHIEBEN:
+		d.y = -clampf(1.0 - (unten - mp.y) / RAND_SCHIEBEN, 0.0, 1.0)
+	if d == Vector2.ZERO:
+		return
+	var alt := _pan
+	_pan += d.clampf(-1.0, 1.0) * RAND_TEMPO * delta
+	_layout()
+	if _pan != alt:
+		var k := _plan_tile_at_mouse()
+		_plan_vorschau(k)
+		if _plan_painting:
+			_plan_paint(k)
 
 # Eigener freier Grund: Straßen und Wege darf Max darüber ziehen
 func _eigener_freier_grund(k: Vector2i) -> bool:

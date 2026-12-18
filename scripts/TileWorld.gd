@@ -1651,6 +1651,25 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
 				return false
 	return true
 
+# Beim Verschieben folgt das Gebaeude (halb durchsichtig) dem Rahmen
+func geist(oid: String, ziel: Vector2i, g: int, tiefe: int) -> void:
+	var n = _knoten.get(oid)
+	if n == null or not haus_flaechen.has(oid):
+		return
+	if not n.has_meta("pos0"):
+		n.set_meta("pos0", n.position)
+	var k0: Vector2i = haus_flaechen[oid][0]
+	n.position = (n.get_meta("pos0") as Vector2) + unten(ziel, g, tiefe) - unten(k0, g, tiefe)
+	n.modulate.a = 0.65
+
+func geist_weg(oid: String) -> void:
+	var n = _knoten.get(oid)
+	if n == null or not n.has_meta("pos0"):
+		return
+	n.position = n.get_meta("pos0")
+	n.remove_meta("pos0")
+	n.modulate.a = 1.0
+
 # Gelber Rahmen ueber mehrere Kacheln (Planungsmodus)
 func markiere_flaeche(k: Vector2i, g: int, ok: bool = true, tiefe: int = 0) -> void:
 	if _marker == null:
