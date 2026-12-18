@@ -259,8 +259,45 @@ func _chef() -> bool:
 func _lohn_monat() -> float:
 	return CHEF_GEHALT * gewinn_faktor() / float(DEKADE_GEWINN[CHEF_AB]) if _chef() else WAGE / 12.0
 
+# Max wird mit jedem Jahrzehnt aelter und reifer: je Rolle ein Standbild und vier Laufbilder
+# (assets/max_<rolle>.png und max_<rolle>_lauf_1..4.png). Fehlt ein Bild, gilt das der Rolle davor.
+const MAX_ROLLEN := [
+	[1980, "student", "Student"], [1990, "erfinder", "Erfinder"], [2000, "unternehmer", "Unternehmer"],
+	[2010, "direktor", "Direktor"], [2020, "buergermeister", "Bürgermeister"], [2030, "tycoon", "Tycoon"]]
+const MAX_DATEI := {
+	"student": ["res://assets/max.png", "res://assets/max_lauf_%d.png"],
+	"erfinder": ["res://assets/max_erfinder.png", "res://assets/max_erfinder_lauf_%d.png"],
+	"unternehmer": ["res://assets/max_unternehmer.png", "res://assets/max_unternehmer_lauf_%d.png"],
+	"direktor": ["res://assets/max_direktor.png", "res://assets/max_direktor_lauf_%d.png"],
+	"buergermeister": ["res://assets/max_buergermeister.png", "res://assets/max_buergermeister_lauf_%d.png"],
+	"tycoon": ["res://assets/max_tycoon.png", "res://assets/max_tycoon_lauf_%d.png"]}
+
+func _max_rolle_nr() -> int:
+	var nr: int = 0
+	for i in MAX_ROLLEN.size():
+		if _year() >= int(MAX_ROLLEN[i][0]):
+			nr = i
+	return nr
+
+func _max_rolle_name() -> String:
+	return String(MAX_ROLLEN[_max_rolle_nr()][2])
+
+# Die Rolle, deren Bild gerade gilt: die aktuelle, sonst die davor (ab 1990 zuletzt der Unternehmer, sonst der Student)
+func _max_genutzt() -> String:
+	var nr: int = _max_rolle_nr()
+	for i in range(nr, -1, -1):
+		var id: String = String(MAX_ROLLEN[i][1])
+		if ResourceLoader.exists(String(MAX_DATEI[id][0])):
+			return id
+		if i == 1 and ResourceLoader.exists(String(MAX_DATEI["unternehmer"][0])):
+			return "unternehmer"
+	return "student"
+
 func _max_bild() -> String:
-	return MAX_CHEF_TEX if _chef() and ResourceLoader.exists(MAX_CHEF_TEX) else MAX_TEX
+	return String(MAX_DATEI[_max_genutzt()][0])
+
+func _max_lauf_muster() -> String:
+	return String(MAX_DATEI[_max_genutzt()][1])
 
 const MIETE_MONAT := 150.0 # davon Miete fuer die Studentenbude, sie gehoert der Stadt
 const TAGE_MONAT := 30.4
@@ -1881,7 +1918,7 @@ func _set_max_bob(v: float) -> void:
 # Beim Gehen: vier Laufbilder. Gibt es fuer den Unternehmer noch keine, watschelt sein Standbild.
 func _max_schritt() -> void:
 	var zeit: int = Time.get_ticks_msec()
-	var pfad: String = ("res://assets/max_unternehmer_lauf_%d.png" if _chef() else "res://assets/max_lauf_%d.png") % (int(zeit / 160) % 4 + 1)
+	var pfad: String = _max_lauf_muster() % (int(zeit / 160) % 4 + 1)
 	if ResourceLoader.exists(pfad):
 		_max_sprite.texture = load(pfad)
 	else:
@@ -5206,6 +5243,8 @@ func _next_year(sprung: bool = false) -> void:
 	var qmsg: String = _check_quests()
 	if qmsg != "":
 		msg += "\n" + qmsg
+	if not bleibt and _year() % 10 == 0 and _year() >= 1990:
+		msg += "\n🧑 Max ist älter geworden: Jetzt ist er %s." % _max_rolle_name()
 	if TimelineManager.current_year >= END_YEAR:
 		_ended = true
 		if dash.current_co2 <= ZIEL_REST or not bleibt:
@@ -8336,6 +8375,7 @@ func _open_room_now(id: String) -> void:
 	room.lab_level = lab_level
 	room.chef = _chef()
 	room.max_bild = _max_bild()
+	room.max_lauf = _max_lauf_muster()
 	room.lab_title = LAB_NAMES[lab_level] if lab_level > 0 else ""
 	var lt: Array = []
 	for tid in tools:

@@ -651,7 +651,41 @@ Square image 1024x1024, plot centered, bottom tip of the diamond close to the lo
 Building: a 2010s climate-friendly apartment block built with timber, five storeys, wooden facade, green roof with plants, many solar panels, vertical garden on one wall, large balconies with plants, cargo bikes and an electric car charging post
 ```
 
-## Max als junger Unternehmer (ab 1990)
+## Max wird mit jedem Jahrzehnt älter (Stand 18.12.2026)
+
+Rollen: 1980 Student (`max.png`), 1990 Erfinder, 2000 Unternehmer (`max_unternehmer.png`, gibt es schon), 2010 Direktor, 2020 Bürgermeister, 2030 Tycoon. Fehlt ein Bild, gilt das der Rolle davor, bis dahin bleibt alles wie bisher. Jede neue Rolle braucht ein Standbild und ein Laufbild (vier Schritte).
+
+Ablauf je Rolle: Standbild nach `assets/bogen_roh/max_<rolle>.png`, Laufbild nach `assets/bogen_roh/max_<rolle>_lauf.jpeg` legen und mir Bescheid sagen. Ich stelle frei und schneide: `python tools/laufbild_teilen.py assets/bogen_roh/max_<rolle>_lauf.jpeg max_<rolle>_lauf`. Rollen-Namen: erfinder, direktor, buergermeister, tycoon.
+
+Immer das Standbild von `assets/max.png` zum Hochladen dazunehmen, damit Gesicht und Stil gleich bleiben. Max wird mit jedem Jahrzehnt etwa zehn Jahre älter (Handbuch: 2020 ist er 60).
+
+### Erfinder (1990er, etwa 30)
+```
+The same young man as in the uploaded picture, same face, same drawing style and same proportions, now about 30 years old and an inventor: a white lab coat open over a green shirt, rolled-up sleeves, safety goggles pushed up on his forehead, dark blue jeans, sturdy brown boots, a small screwdriver in one hand and a rolled-up blueprint under the other arm, curious friendly smile, one person, full body from head to feet, standing, same viewing direction as the uploaded picture, plain pure white background, no shadow, no text.
+```
+
+### Direktor (2010er, etwa 50)
+```
+The same man as in the uploaded picture, same face and drawing style, now about 50 years old, a few gray hairs at the temples and a few small smile lines, a company director of a green company: dark green suit jacket, white shirt, a subtle green tie, dark trousers, polished brown shoes, a tablet in one hand, calm self-assured smile, one person, full body from head to feet, standing, same viewing direction, plain pure white background, no shadow, no text.
+```
+
+### Bürgermeister (2020er, etwa 60)
+```
+The same man as in the uploaded picture, same face and drawing style, now about 60 years old with gray hair and a short gray beard, the mayor of a town: dignified dark green coat over a suit, white shirt, a golden mayor's chain around his neck, a rolled document in one hand, warm and wise smile, one person, full body from head to feet, standing, same viewing direction, plain pure white background, no shadow, no text.
+```
+
+### Tycoon (2030er, etwa 70)
+```
+The same man as in the uploaded picture, same face and drawing style, now about 70 years old with white hair, a well-kept white beard and a relaxed upright posture, a respected green tycoon: elegant dark green long jacket, a small green leaf pin on the lapel, light trousers, a wooden walking stick with a golden top, proud and kind smile, one person, full body from head to feet, standing, same viewing direction, plain pure white background, no shadow, no text.
+```
+
+### Laufbilder für jede Rolle (vier Schritte in einem Bild)
+Mit dem neuen Standbild und `assets/max_lauf_1.png` hochladen. Ersetze `<Rolle>` durch Erfinder, Direktor, Bürgermeister oder Tycoon.
+```
+The <Rolle> from the first uploaded picture, four frames of a walk cycle side by side in one row, walking to the right like in the second uploaded picture: 1 left foot forward, 2 legs passing, 3 right foot forward, 4 legs passing. Exactly the same person, clothes, size and ground line in all four frames, full body, clearly separated by white space, plain pure white background, no shadow, no text, wide image.
+```
+
+## Max als junger Unternehmer (jetzt ab 2000)
 
 Ohne diese Bilder bleibt Max wie als Student. Bei beiden Prompts die alten Bilder mit hochladen.
 

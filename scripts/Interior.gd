@@ -435,6 +435,7 @@ const WALK_SPEED := 240.0
 var lab_level: int = 0
 var chef := false       # ab 1990 ist Max junger Unternehmer
 var max_bild := MAX_TEX
+var max_lauf: String = ""   # Muster der Laufbilder, z. B. res://assets/max_lauf_%d.png
 var lab_title: String = ""
 var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 # Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
@@ -1388,7 +1389,7 @@ var _lauf_zeit: float = 0.0
 func _baue_laufbild() -> void:
 	_lauf_bilder = []
 	for i in range(1, 5):
-		var t: Texture2D = _load_tex(("res://assets/max_unternehmer_lauf_%d.png" if chef else "res://assets/max_lauf_%d.png") % i)
+		var t: Texture2D = _load_tex((max_lauf if max_lauf != "" else ("res://assets/max_unternehmer_lauf_%d.png" if chef else "res://assets/max_lauf_%d.png")) % i)
 		if t != null:
 			_lauf_bilder.append(t)
 	_lauf = TextureRect.new()

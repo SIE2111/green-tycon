@@ -5,6 +5,7 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 ## Spielidee
 Öko-Wirtschaftssimulation für Kinder ab 12. Spieler = junger Student, später Bürgermeister von Smogville (fiktiv, 5.000 Einwohner, ab 1980 bis Gegenwart). Ziel: die verschmutzte Industriestadt in eine grüne Öko-Metropole verwandeln.
 - Spielfigur: der Student heißt fest "Max" (kein Namenseingabefeld nötig). K.I. spricht ihn mit "Max" an.
+- Max wird je Jahrzehnt älter (BuildingMap.MAX_ROLLEN, MAX_DATEI): 1980 Student, 1990 Erfinder, 2000 Unternehmer, 2010 Direktor, 2020 Bürgermeister, 2030 Tycoon; Bilder assets/max_<rolle>.png und _lauf_1..4, fehlt eins, gilt das der Rolle davor (Prompts in docs/gebaeude_prompts.md). Das ist nur das Aussehen, Lohn und Regeln hängen weiter an _chef() (ab 1990).
 - Ab 1990 ist Max junger Unternehmer (_chef, 1.600 € jeden Monat, Bilder assets/max_unternehmer.png und max_unternehmer_lauf_1..4.png falls da). Neue Wohnhäuser heben die Zufriedenheit (_wohn_freude).
 - Ab 1990 kann Max sein grünes Haus bauen (maxhaus, 40.000 €, PRIVAT): er zieht ein, danach Bude kündigen oder kaufen (bude, BUDE_PREIS), sein Zimmer öffnet sich dort (_heim_id, _miete_monat).
 - Begleiter: Retro-Roboter "K.I." (KI-Dialoge)
