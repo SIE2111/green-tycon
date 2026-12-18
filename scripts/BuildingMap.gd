@@ -6511,10 +6511,11 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 		db.text = z[1]
 		db.focus_mode = Control.FOCUS_NONE
 		db.pressed.connect(func():
-			if _bau_filter == "kauf" and _katalog_art == "bauen":
+			# Aufstellen, Stadtbild und Betrieb gibt es nur in der Ansicht "Alle"
+			if _katalog_art == "bauen" and (_bau_filter == "kauf" or (int(z[0]) <= 2 and _bau_filter != "alle")):
 				_bau_filter = "alle"
 				_katalog_auf("bauen")
-			_shop_zeige(z[0], _katalog))
+			_shop_zeige.call_deferred(z[0], _katalog))   # nach dem Sprung, den das Oeffnen selbst macht
 		spr.add_child(db)
 	if art == "bauen":
 		var fz := HFlowContainer.new()
