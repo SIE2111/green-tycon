@@ -4500,7 +4500,7 @@ func _toast_stelle() -> void:
 const DEKADE_GEWINN := {1980: 1.0, 1990: 1.3, 2000: 1.3, 2010: 1.3, 2020: 1.3, 2030: 1.3}
 # Neubauten kosten mehr, je spaeter sie erfunden wurden. So bleibt das Geld knapp,
 # obwohl mit jedem Gebaeude jeden Monat mehr hereinkommt (Rechnung: docs/wirtschaft.md)
-const DEKADE_PREIS := {1980: 1.0, 1990: 5.0, 2000: 6.0, 2010: 6.5, 2020: 9.0, 2030: 10.5}
+const DEKADE_PREIS := {1980: 1.0, 1990: 5.0, 2000: 13.0, 2010: 6.5, 2020: 9.0, 2030: 10.5}
 
 func _grund_bauwert(t: String) -> float:
 	var f: float = 1.0 if t == "maxlabor" else float(DEKADE_PREIS[clampi(int(BUILD_YEAR.get(t, 1980)) / 10 * 10, 1980, 2030)])
