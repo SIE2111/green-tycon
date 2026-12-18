@@ -3921,27 +3921,27 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		_fertig_fenster.z_index = 90
 		_fertig_fenster.add_theme_stylebox_override("panel", _leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 4))
 		var reihe := HBoxContainer.new()
-		reihe.add_theme_constant_override("separation", 18)
+		reihe.add_theme_constant_override("separation", 5)
 		_fertig_fenster.add_child(reihe)
 		_fertig_text = Label.new()
-		_fertig_text.add_theme_font_size_override("font_size", 17)
+		_fertig_text.add_theme_font_size_override("font_size", 13)
 		_fertig_text.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
 		_fertig_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		reihe.add_child(_fertig_text)
 		var knopf := Button.new()
-		knopf.text = "✔  Fertig"
+		knopf.text = "✔ Fertig"
 		knopf.focus_mode = Control.FOCUS_NONE
-		knopf.custom_minimum_size = Vector2(190, 56)
-		knopf.add_theme_font_size_override("font_size", 24)
+		knopf.custom_minimum_size = Vector2(72, 32)
+		knopf.add_theme_font_size_override("font_size", 14)
 		knopf.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.55, 0.28), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.66, 0.35), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(0.93, 0.87, 0.70), 2))
 		knopf.pressed.connect(func(): _set_plan_mode(false))
 		var weg := Button.new()
-		weg.text = "↩  Verwerfen"
+		weg.text = "↩ Zurück"
 		weg.focus_mode = Control.FOCUS_NONE
-		weg.custom_minimum_size = Vector2(170, 56)
-		weg.add_theme_font_size_override("font_size", 20)
+		weg.custom_minimum_size = Vector2(84, 32)
+		weg.add_theme_font_size_override("font_size", 12)
 		weg.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.25, 0.2), Color(0.93, 0.87, 0.70), 2))
 		weg.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.32, 0.26), Color(0.93, 0.87, 0.70), 2))
 		weg.pressed.connect(func():
@@ -3970,10 +3970,10 @@ func _fertig_stelle() -> void:
 		var bpid: String = _plan_tool.substr(4)
 		_fertig_text.text = "%s aufstellen (%d von %d)\nKlick auf eine freie Stelle." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
 	else:
-		_fertig_text.text = "Du planst die Stadt.\nBist du fertig?"
+		_fertig_text.text = "Planen:\nfertig?"
 	_fertig_fenster.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_fertig_fenster.position = Vector2((vp.x - _fertig_fenster.size.x) / 2.0, vp.y - _hand_height() - _fertig_fenster.size.y - 14.0)
+	_fertig_fenster.position = Vector2(vp.x - _fertig_fenster.size.x - 12.0, vp.y - _hand_height() - _fertig_fenster.size.y - 8.0)   # klein, rechts unten: deckt Fenster nicht zu
 
 # ---- Aufsteller: fertige Werkstatt-Erfindungen, die Max in der Stadt aufstellt und vermietet ----
 const MAX_AUFSTELLER := 10          # so viele je Sorte
