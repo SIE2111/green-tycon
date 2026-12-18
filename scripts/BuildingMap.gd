@@ -1326,7 +1326,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Straße"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
+	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -4541,10 +4541,29 @@ func _plan_paint(k: Vector2i) -> void:
 	_plan_last = k
 	_plan_paint_eins(k)
 
+const AUTOBAHN_PREIS := 800.0
+var _autobahn_hinweis: bool = false
+
 func _plan_paint_eins(k: Vector2i) -> void:
-	var weg_art: bool = _plan_tool in ["strasse", "strasse_weg", "pfad", "pfad_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "autobahn", "strasse_weg", "pfad", "pfad_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
+		return
+	if _plan_tool == "autobahn":
+		if _year() < 2000:
+			_show_toast("Autobahnen gibt es erst ab dem Jahr 2000.")
+			return
+		if not _welt.kachel_gueltig(k) or _welt.boden.get(k, "gras") == "wasser":
+			return
+		if not _welt._ist_autobahn(k):
+			if not _pay(AUTOBAHN_PREIS):
+				_geld_fehlt(AUTOBAHN_PREIS)
+				_plan_painting = false
+				return
+			if not _autobahn_hinweis:
+				_autobahn_hinweis = true
+				_show_toast("Autobahn: %d € je Kachel, einmalig. Schnell für Autos, aber mehr Verkehr heißt mehr CO2. Elektroautos und Bahn sind besser fürs Klima." % int(AUTOBAHN_PREIS))
+		_welt.male(k, "autobahn")
 		return
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")

@@ -265,6 +265,10 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			if not strassen.has(k):
 				strassen[k] = true
 				geaendert = true
+		"autobahn":
+			if boden.get(k, "gras") != "wasser" and not _ist_autobahn(k):
+				strassen[k] = "autobahn"
+				geaendert = true
 		"strasse_weg":
 			geaendert = strassen.erase(k)
 		"pfad":
@@ -550,6 +554,67 @@ func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
 		var b := m + nv * 0.36 + quer
 		_form(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.9, 0.9, 0.85))
 
+# Autobahn (ab 2000, Max malt sie): ganze Kachel Asphalt mit Randlinien und gelber Mittellinie.
+# Zwei Strassen nebeneinander (2x2 Kacheln voll) werden ausgefuellt und zum Parkplatz mit Linien und Autos.
+const PARK_FARBEN := [Color(0.85, 0.25, 0.22), Color(0.2, 0.45, 0.8), Color(0.9, 0.85, 0.75), Color(0.25, 0.25, 0.28), Color(0.3, 0.65, 0.35), Color(0.95, 0.75, 0.2)]
+
+func _ist_autobahn(k: Vector2i) -> bool:
+	var v = strassen.get(k, false)
+	return typeof(v) == TYPE_STRING and String(v) == "autobahn"
+
+func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
+	var park: Dictionary = {}
+	var voll_strasse := func(t: Vector2i) -> bool:
+		return strassen.has(t) and boden.get(t, "gras") != "wasser" and not _ist_autobahn(t)
+	for k in strassen.keys():
+		if not voll_strasse.call(k):
+			continue
+		if voll_strasse.call(k + Vector2i(1, 0)) and voll_strasse.call(k + Vector2i(0, 1)) and voll_strasse.call(k + Vector2i(1, 1)):
+			var m := Vector2(k) + Vector2(0.5 - r, 0.5 - r)
+			_fuelle(m, m + Vector2(1.0 + 2.0 * r, 1.0 + 2.0 * r), belag)
+			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				park[k + d] = true
+	var autobahnen: Array = []
+	for k in strassen.keys():
+		if _ist_autobahn(k) and boden.get(k, "gras") != "wasser":
+			autobahnen.append(k)
+			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, belag)
+	_stapel_zeichnen()
+	for k in autobahnen:
+		var kv := Vector2(k)
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if strassen.has(k + n):
+				continue
+			var nv := Vector2(n)   # Randlinie auf der Seite ohne Strasse
+			var quer := Vector2(absf(nv.y), absf(nv.x))
+			var mitte := kv + Vector2(0.5, 0.5) + nv * 0.44
+			var a := mitte - quer * 0.5 - nv * 0.03
+			var b := mitte + quer * 0.5 + nv * 0.03
+			draw_colored_polygon(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.92, 0.92, 0.9))
+		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
+		for n in arme:
+			var nv2 := Vector2(n)
+			var q2 := Vector2(absf(nv2.y), absf(nv2.x)) * 0.025
+			var m2 := kv + Vector2(0.5, 0.5)
+			for teil in [Vector2(0.08, 0.26), Vector2(0.36, 0.5)]:
+				var a2: Vector2 = m2 + nv2 * teil.x - q2
+				var b2: Vector2 = m2 + nv2 * teil.y + q2
+				draw_colored_polygon(_flaeche(Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y)), Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))), Color(0.98, 0.85, 0.25))
+	for k in park.keys():   # Parkbuchten: weisse Linie und ein Auto in vielen Buchten
+		var kv2 := Vector2(k)
+		var linie := _flaeche(kv2 + Vector2(0.02, 0.04), kv2 + Vector2(0.06, 0.96))
+		draw_colored_polygon(linie, Color(0.9, 0.9, 0.88, 0.85))
+		var h: int = posmod(k.x * 73 + k.y * 41 + k.x * k.y * 5, 100)
+		if h < 70:
+			var a3: Vector2 = kv2 + Vector2(0.2, 0.2 if h % 2 == 0 else 0.54)
+			var b3: Vector2 = kv2 + Vector2(0.84, 0.46 if h % 2 == 0 else 0.8)
+			var farbe: Color = PARK_FARBEN[h % PARK_FARBEN.size()]
+			draw_colored_polygon(_flaeche(a3, b3), farbe.darkened(0.25))
+			var dach := _flaeche(a3 + Vector2(0.16, 0.05), b3 - Vector2(0.16, 0.05))
+			for i in dach.size():
+				dach[i] += Vector2(0, -7)
+			draw_colored_polygon(dach, farbe)
+
 func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var punkte := _flaeche(a, b)
 	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
@@ -673,6 +738,7 @@ func _draw() -> void:
 		if asphalt:
 			_mittelstreifen(k, m)
 	_stapel_zeichnen()
+	_zeichne_autobahn_parkplatz(r, belag)
 	_zeichne_bruecken(bruecken)
 	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
 	var belegt: Dictionary = {}
