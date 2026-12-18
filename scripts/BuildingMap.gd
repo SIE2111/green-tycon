@@ -4424,6 +4424,8 @@ func _plan_input(event: InputEvent) -> bool:
 	var mp: Vector2 = get_viewport().get_mouse_position()
 	if _plan_box != null and _plan_box.get_global_rect().has_point(mp):
 		return false
+	if _fertig_fenster != null and _fertig_fenster.visible and _plan_grab.is_empty() and _fertig_fenster.get_global_rect().has_point(mp):
+		return false   # Klick auf "Fertig" oder "Zurueck" greift kein Gebaeude
 	if _plan_tool == "hand":
 		_welt.markiere(Vector2i(-9999, -9999))
 		return false   # linke Maustaste schiebt die Karte wie sonst
