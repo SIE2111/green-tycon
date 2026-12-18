@@ -32,6 +32,7 @@ AgricultureManager="*res://scripts/managers/AgricultureManager.gd"
 TutorialManager="*res://scripts/managers/TutorialManager.gd"
 ResetManager="*res://scripts/managers/ResetManager.gd"
 Wischen="*res://scripts/Wischen.gd"
+Schriften="*res://scripts/Schriften.gd"
 
 [display]
 

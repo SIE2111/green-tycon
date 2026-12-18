@@ -1609,7 +1609,8 @@ func _new_game() -> void:
 	get_tree().reload_current_scene()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+	# Schliessen, Tab oder App verlassen, Handy in den Hintergrund: sofort speichern
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_save_game()
 
 const TEST_BONUS := 4000.0 # nur zum Testen: Zusatzkapital beim Spielstart (auf 0 setzen zum Abschalten)
