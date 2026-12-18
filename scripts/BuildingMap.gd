@@ -1702,6 +1702,8 @@ func _ready() -> void:
 		if _welt.objekt_pos.has(o["id"]):
 			o["kachel0"] = o["kachel"]
 			o["kachel"] = _welt.objekt_pos[o["id"]]
+	_plaetze_reparieren()
+	for o in objs:
 		_objekt_ui(o)
 
 	_haus_wege()
@@ -3491,6 +3493,8 @@ func _obj_bei(k: Vector2i, ausser: String = "") -> Dictionary:
 func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "", tiefe: int = 0) -> bool:
 	if tiefe <= 0:
 		tiefe = g
+	if not _welt.kachel_gueltig(k) or not _welt.kachel_gueltig(k + Vector2i(g - 1, tiefe - 1)):
+		return false   # nicht ueber den Kartenrand hinaus
 	if not _welt.flaeche_frei(k, g, tiefe):
 		return false
 	for x in g:
@@ -3502,6 +3506,53 @@ func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "", tiefe: int = 0) 
 			if li >= 0 and not (not _plan_grab.is_empty() and _plan_grab.get("art", "") == "land" and int(_plan_grab.get("i", -2)) == li):
 				return false
 	return true
+
+# Gebaeude, die ausserhalb der Karte oder uebereinander stehen (alter Fehler beim Verschieben), kommen an ihren alten
+# oder den naechsten freien Platz zurueck.
+func _plaetze_reparieren() -> void:
+	var belegt: Dictionary = {}   # Kachel -> Objekt-Id
+	var schlecht: Array = []
+	var ordnung: Array = objs.filter(func(o): return not o.has("kachel0") or o["kachel0"] == o["kachel"]) + objs.filter(func(o): return o.has("kachel0") and o["kachel0"] != o["kachel"])
+	for o in ordnung:
+		var ok := true
+		var feld: Array = []
+		for x in int(o["groesse"]):
+			for y in _tiefe(o):
+				var t: Vector2i = (o["kachel"] as Vector2i) + Vector2i(x, y)
+				feld.append(t)
+				if not _welt.kachel_gueltig(t) or belegt.has(t):
+					ok = false
+		if ok:
+			for t in feld:
+				belegt[t] = o["id"]
+		else:
+			schlecht.append(o)
+	for o in schlecht:
+		var g: int = int(o["groesse"])
+		var td: int = _tiefe(o)
+		var start: Vector2i = o.get("kachel0", o["kachel"])
+		var ziel := Vector2i(-9999, -9999)
+		for r in range(0, 14):
+			for dx in range(-r, r + 1):
+				for dy in range(-r, r + 1):
+					if maxi(absi(dx), absi(dy)) != r or ziel.x > -9999:
+						continue
+					var k: Vector2i = start + Vector2i(dx, dy)
+					var frei: bool = _welt.flaeche_frei(k, g, td)
+					for x in g:
+						for y in td:
+							var t: Vector2i = k + Vector2i(x, y)
+							if not _welt.kachel_gueltig(t) or belegt.has(t):
+								frei = false
+					if frei:
+						ziel = k
+		if ziel.x > -9999:
+			o["kachel"] = ziel
+			_welt.objekt_pos[o["id"]] = ziel
+			for x in g:
+				for y in td:
+					belegt[ziel + Vector2i(x, y)] = o["id"]
+			print("Platz repariert: %s -> %s" % [o["id"], str(ziel)])
 
 func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 	o["kachel"] = k
@@ -4355,8 +4406,8 @@ func _plan_vorschau(k: Vector2i) -> void:
 		_welt.markiere(k)
 
 # Beim Ziehen oder Malen an den Rand: die Karte rollt mit
-const RAND_SCHIEBEN := 48.0
-const RAND_TEMPO := 700.0
+const RAND_SCHIEBEN := 26.0
+const RAND_TEMPO := 380.0
 
 func _rand_schieben(delta: float) -> void:
 	if _plan_mode and not _plan_grab.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _finger.is_empty():
