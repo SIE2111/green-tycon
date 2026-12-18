@@ -1315,6 +1315,7 @@ const CATEGORIES := [
 	["inventar", "📋 Übersicht"],
 	["bauen", "🏗️ Bauen & Kaufen"],
 	["erfinden", "💡 Erfinden"],
+	["lager", "📦 Lager"],
 	["labor", "🔬 Labor"],
 	["d_co2", "🌍 Klima"],
 	["shop", "🛒 Shop"],
@@ -5496,11 +5497,12 @@ func _set_cat(cid: String) -> void:
 			_toggle_shop()
 		_place_hand.call_deferred()
 		return
-	if cid == "inventar":   # Uebersicht: Max' Projekte
-		var ueb_offen: bool = projekte.fenster != null
+	if cid == "inventar" or cid == "lager":   # Uebersicht: Max' Projekte, Lager: nur Vorrat
+		var ueb_offen: bool = projekte.fenster != null and projekte.lager_modus == (cid == "lager")
 		_close_sel()
 		if not ueb_offen:
 			_cat = cid
+			projekte.lager_modus = cid == "lager"
 			projekte.auf()
 			_rebuild_hand(true)
 		return
@@ -6071,7 +6073,7 @@ func _rebuild_hand(force: bool = false) -> void:
 	if _katalog != null and (force or _katalog_stand() != _katalog_sig):
 		_katalog_fuellen()
 	for t in _hand_tabs.get_children():
-		t.button_pressed = t.has_meta("cat") and ((_sel_open and String(t.get_meta("cat")) == _cat) or String(t.get_meta("cat")) == _katalog_art or (String(t.get_meta("cat")) == "inventar" and projekte.fenster != null))
+		t.button_pressed = t.has_meta("cat") and ((_sel_open and String(t.get_meta("cat")) == _cat) or String(t.get_meta("cat")) == _katalog_art or (String(t.get_meta("cat")) == "inventar" and projekte.fenster != null and not projekte.lager_modus) or (String(t.get_meta("cat")) == "lager" and projekte.fenster != null and projekte.lager_modus))
 	for c in _hand_rows.get_children():
 		_hand_rows.remove_child(c)
 		c.queue_free()

@@ -280,6 +280,8 @@ func _produkt(pid: String, n: int, t: String, wert: float, anteil: float = -1.0)
 
 # ---- Fenster ----
 
+var lager_modus: bool = false   # true: Reiter "Lager" zeigt nur Vorrat und Verkäufe
+
 func auf() -> void:
 	zu()
 	var vp: Vector2 = map.get_viewport().get_visible_rect().size
@@ -332,7 +334,7 @@ func _fuellen() -> void:
 	var erf: Array = erfindungen()
 	var kopf := HBoxContainer.new()
 	vb.add_child(kopf)
-	var t := _text("📋 Max' Projekte", 22)
+	var t := _text("📦 Mein Lager" if lager_modus else "📋 Max' Projekte", 22)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
 	var x := Button.new()
@@ -340,7 +342,8 @@ func _fuellen() -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.pressed.connect(map._close_sel)
 	kopf.add_child(x)
-	_summen(vb, daten)
+	if not lager_modus:
+		_summen(vb, daten)
 	var sc := ScrollContainer.new()
 	sc.name = "ProjektScroll"
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -350,6 +353,11 @@ func _fuellen() -> void:
 	liste.add_theme_constant_override("separation", 5)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(liste)
+	if lager_modus:
+		_produkte(liste)
+		_verkauftes(liste)
+		sc.set_deferred("scroll_vertical", weite)
+		return
 	map.ziel.karte(liste)
 	_hilft(liste)
 	map.ziel.uebersicht(liste)
