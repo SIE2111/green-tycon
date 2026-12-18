@@ -188,8 +188,10 @@ func _offen(ort: String) -> Array:
 	if ort != "wohnzimmer":
 		return KELLER.keys().filter(func(id): return not (id in fertig))
 	var jz: int = map._decade(map._year())
-	var l: Array = Liste.KLEIN.keys().filter(func(id): return int(Liste.KLEIN[id][10]) == jz and not (id in fertig))
-	return l + Liste.GROSS.keys().filter(func(id): return int(Liste.GROSS[id][6]) == jz and not (id in gross))
+	var gross_offen: Array = Liste.GROSS.keys().filter(func(id): return int(Liste.GROSS[id][6]) == jz and not (id in gross))
+	if not gross_offen.is_empty():
+		return gross_offen   # erst die grossen Ideen des Jahrzehnts, die kleinen danach
+	return Liste.KLEIN.keys().filter(func(id): return int(Liste.KLEIN[id][10]) == jz and not (id in fertig))
 
 func tat(ort: String, code: String) -> String:
 	if code.begins_with("q|"):

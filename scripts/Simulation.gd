@@ -286,7 +286,10 @@ func _bauen() -> void:
 	for t in typen:
 		if los >= 2:
 			return
-		if c._bau_sperre(t) != "" or not _leisten(c._bau_preis(t)):
+		if not _leisten(c._bau_preis(t)):
+			continue
+		c.mat.bau_einkaufen(t)   # Material zum Bauen zuerst besorgen
+		if c._bau_sperre(t) != "":
 			continue
 		if not _platz_holen(t):
 			continue

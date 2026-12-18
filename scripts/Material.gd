@@ -40,6 +40,89 @@ const PLATZ_LAGER := 600
 const CO2_STUECK := 0.002        # t je Stueck aus einem alten Werk
 const BONUS := 1.25              # Fabriken mit Material verdienen mehr als Gebaeude ohne
 
+# ---- Material zum BAUEN (ab 1990): jedes technische Bauwerk braucht Stoffe, die Max kauft oder selbst herstellt ----
+# Wie viele Sorten: 1990er 1, 2000er 2, 2010er 2 bis 3, 2020er 2 bis 4, 2030er 4. Die 1980er brauchen noch nichts.
+const BauKatalogScript = preload("res://scripts/BauKatalog.gd")
+const BAU_PRAEFERENZ := {
+	"energie": ["stahl", "elektronik", "kunststoff", "glas", "holz"],
+	"versorgung": ["stahl", "kunststoff", "glas", "elektronik", "holz"],
+	"umwelt": ["stahl", "glas", "elektronik", "kunststoff", "holz"],
+	"arbeit": ["stahl", "holz", "elektronik", "glas", "kunststoff"],
+}
+# Kein technisches Bauwerk: Wald, Moor, Angebote, Aemter und alles mit eigener Regel
+const BAU_OHNE := ["auwald", "stadtwald", "tinyforest", "moor", "algen", "carsharing", "bikesharing", "radweg", "emissionsamt", "niedrigschule", "altlasten", "muelltrennung", "recycling", "altglas", "kompost", "abgaspruef", "fassadengruen", "gruendach", "urbangarden", "oepnv", "smartcity", "forschungshalle", "forschungszentrum", "lagerhalle", "montagewerk", "technikwerk", "maxlabor", "handelsfirma", "sbahn", "co2speicher", "gewaechshaus", "aquaponik", "vertfarm", "marktgarten", "obsthof", "biohof", "gaertnerei"]
+
+static func bau_sorten(typ: String, bauj: int) -> Array:
+	var art: String = BauKatalogScript.art(typ)
+	if not BAU_PRAEFERENZ.has(art) or bauj < 1990 or typ in BAU_OHNE:
+		return []
+	var h: int = absi(typ.hash())
+	var n: int = 1
+	match (bauj / 10) * 10:
+		1990:
+			n = 1
+		2000:
+			n = 2
+		2010:
+			n = 2 + h % 2
+		2020:
+			n = 2 + h % 3
+		_:
+			n = 4
+	var pref: Array = BAU_PRAEFERENZ[art]
+	var rest: Array = pref.slice(1)
+	var dreh: int = (h / 7) % rest.size()
+	var l: Array = [pref[0]]
+	for i in rest.size():
+		l.append(rest[(i + dreh) % rest.size()])
+	return l.slice(0, n)
+
+func bau_stueck(typ: String) -> int:
+	return clampi(int(map._bau_preis(typ) / 2000.0), 10, PLATZ_HOF)
+
+func bau_liste(typ: String) -> Array:
+	return bau_sorten(typ, int(map.BUILD_YEAR.get(typ, 1980)))
+
+# Erste Sorte, die zum Bauen noch fehlt ("" = alles da)
+func bau_fehlt(typ: String) -> String:
+	var n: int = bau_stueck(typ)
+	for sorte in bau_liste(typ):
+		if int(bestand.get(sorte, 0)) < n:
+			return sorte
+	return ""
+
+func bau_meldung(typ: String, sorte: String) -> String:
+	return "Zum Bauen fehlt Material: %s %d Stück (im Lager: %d). %s" % [name_von(sorte), bau_stueck(typ), int(bestand.get(sorte, 0)), wo_text(sorte)]
+
+func bau_text(typ: String) -> String:
+	var l: Array = []
+	for sorte in bau_liste(typ):
+		l.append("%s %d %s" % [SORTEN[sorte]["emoji"], bau_stueck(typ), name_von(sorte)])
+	return ", ".join(l)
+
+func bau_verbrauchen(typ: String) -> void:
+	var n: int = bau_stueck(typ)
+	for sorte in bau_liste(typ):
+		bestand[sorte] = maxi(0, int(bestand.get(sorte, 0)) - n)
+
+# Direkt kaufen, was zum Bauen fehlt (Admin-Simulation)
+func bau_einkaufen(typ: String) -> void:
+	var n: int = bau_stueck(typ)
+	for sorte in bau_liste(typ):
+		var fehlt: int = n - int(bestand.get(sorte, 0))
+		if fehlt > 0 and map._pay(fehlt * preis(sorte)):
+			_liefern(sorte, fehlt)
+
+# Sorten, die in den Werken zu kaufen sind: was die Fabriken brauchen und was fuer Neubauten gefragt ist
+func kaufbar() -> Array:
+	var l: Array = gebraucht()
+	for t in map.NEW_BUILDINGS.keys():
+		if map._build_ok(t):
+			for sorte in bau_liste(t):
+				if not sorte in l:
+					l.append(sorte)
+	return l
+
 var map                          # BuildingMap
 var bestand: Dictionary = {}     # Sorte -> Stueck
 var vertrag: Dictionary = {}     # Sorte -> true
@@ -179,11 +262,12 @@ func kauf_liste(sorten: Array) -> Array:
 		var sorte: String = s
 		var sd: Dictionary = SORTEN[sorte]
 		var da: int = int(bestand.get(sorte, 0))
-		var k: float = PAKET * preis(sorte)
-		if da + PAKET > platz():
+		var menge: int = mini(PAKET, platz() - da)   # so viel passt noch ins Lager
+		var k: float = menge * preis(sorte)
+		if menge <= 0:
 			l.append([sorte + "|voll", "%s %s: %d da, mehr Platz ist nicht%s" % [sd["emoji"], sd["name"], da, "" if platz() == PLATZ_LAGER else " (bau eine Lagerhalle)"], false])
 		else:
-			l.append([sorte + "|kauf", "%s %d %s kaufen · %d EUR (im Lager: %d)" % [sd["emoji"], PAKET, sd["name"], int(k), da], map._money_ok(k)])
+			l.append([sorte + "|kauf", "%s %d %s kaufen · %d EUR (im Lager: %d)" % [sd["emoji"], menge, sd["name"], int(k), da], map._money_ok(k)])
 		if vertrag.has(sorte):
 			l.append([sorte + "|ende", "❌ %s: Liefervertrag kündigen" % sd["name"], true])
 		else:
@@ -198,10 +282,13 @@ func handeln(code: String) -> String:
 	var text := ""
 	match teile[1]:
 		"kauf":
-			if not map._pay(PAKET * preis(sorte)):
+			var menge: int = mini(PAKET, platz() - int(bestand.get(sorte, 0)))
+			if menge <= 0:
+				return "Dafür ist kein Platz mehr im Lager."
+			if not map._pay(menge * preis(sorte)):
 				return "Dafür reicht das Geld nicht."
-			_liefern(sorte, PAKET)
-			text = "Abgemacht: %d Stück %s sind unterwegs zu deinen Fabriken." % [PAKET, name_von(sorte)]
+			_liefern(sorte, menge)
+			text = "Abgemacht: %d Stück %s sind im Lager." % [menge, name_von(sorte)]
 		"vertrag":
 			vertrag[sorte] = true
 			text = "Der Vertrag steht. Ab jetzt kommt jeden Monat so viel %s, wie deine Fabriken brauchen." % name_von(sorte)
