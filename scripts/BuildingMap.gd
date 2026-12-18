@@ -797,7 +797,7 @@ const UNTERMIETE_MONAT := 150.0
 
 # Eigenes Labor-Gebaeude: ohne das gibt es hoechstens Stufe 2
 func _eigenlabor() -> bool:   # die Forschungshalle ist Max' Labor (maxlabor: nur noch in alten Staenden)
-	return not _owned_of_type("forschungshalle").is_empty() or not _owned_of_type("maxlabor").is_empty()
+	return not _owned_of_type("forschungshalle").is_empty() or not _owned_of_type("maxlabor").is_empty() or String(_find(_heim_id()).get("type", "")) == "maxvilla"
 
 func _labor_miete() -> float:
 	return UNTERMIETE_MONAT if lab_untermiete else 0.0
@@ -7839,7 +7839,7 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
 			"list_cb": func(): return _personal_liste(),
 			"buy_cb": func(code): return _personal_tat(String(code))})
-	if (id == "altstadt_r" and lab_untermiete) or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:
+	if (id == "altstadt_r" and lab_untermiete) or id == "geheimlabor" or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:   # auch das Geheimlabor in Max' Villa ist ein richtiges Labor
 		res.append({"label": "💡 Was erfinden wir?",
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
 			"list_cb": func(): return _labor_ideen(),
