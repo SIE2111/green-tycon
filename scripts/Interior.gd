@@ -517,7 +517,7 @@ func _fill(text: String) -> String:
 # Manche Raeume nutzen das Bild eines anderen
 func _bild_id() -> String:
 	var id: String = String(_room.get("bild", _bid))
-	if villa and (id == "wohnzimmer" or (id == "geheimlabor" and jahr >= 2010)) and ResourceLoader.exists("res://assets/zimmer_%s_villa.png" % id):
+	if villa and (id == "wohnzimmer" or id == "geheimlabor") and ResourceLoader.exists("res://assets/zimmer_%s_villa.png" % id):
 		return id + "_villa"
 	return id
 
