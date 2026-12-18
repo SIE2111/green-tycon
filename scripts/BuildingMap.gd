@@ -1254,7 +1254,26 @@ var _rings: Dictionary = {}
 const MAX_HOME := "altstadt_l" # Max' Zuhause
 const MAX_TEX := "res://assets/max.png"
 const MAX_IMG_H := 44.0 # Hoehe von Max im Stadtbild (Bildpunkte)
-const MAX_SPEED := 230.0 # Bildpunkte pro Sekunde
+const MAX_SPEED := 230.0 # Bildpunkte pro Sekunde (zu Fuss)
+# Max wird je Jahrzehnt schneller: [ab Jahr, Fahrzeug, Symbol, Tempo mal zu Fuss, Satz fuer die Jahresmeldung]. Alles ohne Abgase.
+# Ab 2020 ist es Zukunft und erfunden (Robo-Shuttle gibt es als Versuch, die Magnetkapsel nicht).
+const MAX_FAHRT := [
+	[1980, "zu Fuß", "🚶", 1.0, ""],
+	[1990, "Fahrrad", "🚲", 1.5, "Max fährt jetzt Fahrrad: schneller als zu Fuß und ganz ohne Abgase."],
+	[2000, "E-Bike", "🚲", 2.0, "Max fährt jetzt E-Bike: Der Motor hilft beim Treten, und der Strom kann aus Sonne und Wind kommen."],
+	[2010, "Elektroauto", "🚗", 3.0, "Max fährt jetzt Elektroauto: schnell, leise und ohne Auspuff. Wie sauber es ist, hängt vom Strom ab."],
+	[2020, "Elektro-Shuttle", "🚐", 4.0, "Max nimmt jetzt ein selbstfahrendes Elektro-Shuttle. Solche Versuchs-Busse gibt es schon in echten Städten."],
+	[2030, "Magnet-Kapsel", "🚄", 5.0, "Max reist jetzt in einer Magnet-Kapsel. Das ist erfunden: Die Schwebebahn fährt ohne Reibung und nur mit Ökostrom."]]
+
+func _fahrt_nr() -> int:
+	var nr: int = 0
+	for i in MAX_FAHRT.size():
+		if _year() >= int(MAX_FAHRT[i][0]):
+			nr = i
+	return nr
+
+func _max_tempo() -> float:
+	return MAX_SPEED * float(MAX_FAHRT[_fahrt_nr()][3])
 var _max_loc: String = "altstadt_l" # Gebaeude, in/bei dem Max gerade ist
 var _max_pos: Vector2 = Vector2.ZERO # Position (Bildpunkte)
 var _max_sprite: TextureRect
@@ -1763,6 +1782,28 @@ func _place_max() -> void:
 	_max_sprite.size = Vector2(w, h)
 	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
 	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -_max_bob * _scale)
+	_fahrzeug_zeichen()
+
+# Kleines Symbol ueber Max zeigt sein Fahrzeug (zu Fuss: keins)
+func _fahrzeug_zeichen() -> void:
+	if _max_sprite == null:
+		return
+	var l: Label = _max_sprite.get_node_or_null("Fahrzeug")
+	if l == null:
+		l = Label.new()
+		l.name = "Fahrzeug"
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_max_sprite.add_child(l)
+	var f: Array = MAX_FAHRT[_fahrt_nr()]
+	l.text = String(f[2]) if _fahrt_nr() > 0 else ""
+	var sz: Vector2 = _max_sprite.size
+	var fs: int = clampi(int(sz.y * 0.2), 12, 40)
+	l.add_theme_font_size_override("font_size", fs)
+	l.size = Vector2(sz.x, fs * 1.4)
+	l.pivot_offset = l.size / 2.0
+	l.position = Vector2(0, -fs * 1.3)
+	l.scale.x = _max_sprite.scale.x   # Spiegeln des Bildes ausgleichen, das Symbol bleibt aufrecht
 
 # Ist hier ein Weg? (Strasse, Bruecke oder Platz)
 func _ist_weg(t: Vector2i) -> bool:
@@ -1878,7 +1919,8 @@ func _walk_max_to(id: String, done: Callable) -> void:
 	var gesamt := 0.0
 	for i in range(1, punkte.size()):
 		gesamt += (punkte[i - 1] as Vector2).distance_to(punkte[i])
-	var dur_ges: float = gesamt / MAX_SPEED
+	var tempo: float = _max_tempo()
+	var dur_ges: float = gesamt / tempo
 	_max_walk = create_tween()
 	for i in range(1, punkte.size()):
 		var von: Vector2 = punkte[i - 1]
@@ -1888,8 +1930,9 @@ func _walk_max_to(id: String, done: Callable) -> void:
 			continue
 		_max_walk.tween_callback(func():
 			if _max_sprite != null:
-				_max_sprite.scale.x = 1.0 if nach.x >= von.x else -1.0)
-		_max_walk.tween_method(_set_max_pos, von, nach, seg / MAX_SPEED)
+				_max_sprite.scale.x = 1.0 if nach.x >= von.x else -1.0
+				_fahrzeug_zeichen())
+		_max_walk.tween_method(_set_max_pos, von, nach, seg / tempo)
 	# Wippen beim Gehen
 	var steps: int = maxi(1, int(dur_ges / 0.3))
 	var bob := create_tween()
@@ -5243,6 +5286,8 @@ func _next_year(sprung: bool = false) -> void:
 	var qmsg: String = _check_quests()
 	if qmsg != "":
 		msg += "\n" + qmsg
+	if not bleibt and _year() % 10 == 0 and _year() >= 1990 and String(MAX_FAHRT[_fahrt_nr()][4]) != "":
+		msg += "\n" + String(MAX_FAHRT[_fahrt_nr()][4])
 	if not bleibt and _year() % 10 == 0 and _year() >= 1990:
 		msg += "\n🧑 Max ist älter geworden: Jetzt ist er %s." % _max_rolle_name()
 	if TimelineManager.current_year >= END_YEAR:
