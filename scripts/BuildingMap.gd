@@ -870,6 +870,10 @@ func _ki_bauhinweise(dt: float) -> void:
 	if _ki_takt < 3.0:
 		return
 	_ki_takt = 0.0
+	if not _ki_gesagt.has("demo") and not _demo_werke().is_empty():
+		_ki_gesagt["demo"] = true
+		_ki.zeige("📢 Max, vor Brachvogels Werken marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk ohne Filter etwas). Kaufe die Werke oder bring Brachvogel dazu, Filter einzubauen.")
+		return
 	if _year() >= 1990 and not _ki_gesagt.has("asphalt"):   # einmal: die neuen Strassen erklaeren
 		_ki_gesagt["asphalt"] = true
 		_ki.zeige("🛣️ Max, gute Nachricht: Der Bürgermeister hat die Straßen erneuern lassen, weil die Stadt aufblüht! Jetzt liegt dort glatter Asphalt, die kleinen Wege zu den Häusern bleiben aus Pflastersteinen.")
@@ -4861,7 +4865,24 @@ func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude())
+	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude()) - _demo_abzug())
+
+# Ab 2000 ziehen Demonstranten vor Brachvogels Werke, die noch ohne Filter qualmen: Das druckt die Stimmung.
+const DEMO_AB := 2000
+const DEMO_JE_WERK := 4.0
+const DEMO_MAX := 12.0
+
+func _demo_werke() -> Array:
+	var liste: Array = []
+	if _year() < DEMO_AB:
+		return liste
+	for o in objs:
+		if String(o["owner"]) == "korf" and String(o["type"]) == "industrie" and float(o.get("emission", 0.0)) > 0.0 and filt.drin(String(o["id"])).is_empty():
+			liste.append(o)
+	return liste
+
+func _demo_abzug() -> float:
+	return minf(DEMO_MAX, DEMO_JE_WERK * float(_demo_werke().size()))
 
 # Schoene neue oder umgebaute Wohnungen machen die Leute zufriedener
 const WOHN_FREUDE := 2.0        # je neuem Wohnhaus
