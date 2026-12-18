@@ -3561,8 +3561,78 @@ func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 	_place_bau_img(o)
 	_layout()
 	_welt.speichern()
-	if StadtGenerator.zufahrt(_welt, k, int(o["groesse"]), String(StadtGenerator.EINGANG.get(o["id"], "xy")), _tiefe(o)) == 0:
-		_show_toast("Achtung: %s hat keine Zufahrt. Der Eingang (siehe Bild) braucht eine Straße davor." % String(o["name"]))
+	_welt._rechne_zufahrten()
+	if _welt.ohne_weg.has(o["id"]):   # kein Weg dort: ein kleiner Weg zur naechsten Strasse wird gleich mitgebaut
+		var n: int = _weg_automatisch(o, 0.0)
+		if n < 0:
+			_show_toast("%s steht ohne Straße. Zieh es näher an eine Straße, dann baut sich der Weg von selbst." % String(o["name"]))
+		elif n > 0:
+			_show_toast("%s: ein kleiner Weg (%d Kacheln) zur Straße wurde gleich mitgebaut." % [String(o["name"]), n])
+
+# Baut einen kleinen Weg vom Gebaeude zur naechsten Strasse oder zum naechsten Weg der Stadt.
+# Gibt die Zahl der Kacheln zurueck, -1 wenn keiner moeglich ist (zu weit, Wasser oder Gebaeude im Weg).
+func _weg_automatisch(o: Dictionary, preis_je_kachel: float) -> int:
+	var k0: Vector2i = o["kachel"]
+	var g: int = int(o["groesse"])
+	var td: int = _tiefe(o)
+	var vorher: Dictionary = {}
+	var schlange: Array = []
+	var voll: Dictionary = {}
+	for x in g:
+		for y in td:
+			voll[k0 + Vector2i(x, y)] = true
+	var rand: Array = []
+	for i in g:
+		rand.append(k0 + Vector2i(i, -1)); rand.append(k0 + Vector2i(i, td))
+	for j in td:
+		rand.append(k0 + Vector2i(-1, j)); rand.append(k0 + Vector2i(g, j))
+	var mitte: Vector2i = k0 + Vector2i(g / 2, td / 2)
+	rand.sort_custom(func(a, b): return (a - mitte).length_squared() < (b - mitte).length_squared())
+	for t in rand:
+		if _weg_tauglich(t, voll):
+			vorher[t] = t
+			schlange.append(t)
+	var ende := Vector2i(-9999, -9999)
+	var i := 0
+	while i < schlange.size() and ende.x == -9999:
+		var t: Vector2i = schlange[i]
+		i += 1
+		if _welt.netz.has(t):
+			ende = t
+			break
+		for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			var u: Vector2i = t + n
+			if _welt.netz.has(u) and not voll.has(u):
+				if not vorher.has(u):
+					vorher[u] = t
+				ende = u
+				break
+			if not vorher.has(u) and _weg_tauglich(u, voll) and schlange.size() < 4000:
+				vorher[u] = t
+				schlange.append(u)
+	if ende.x == -9999:
+		return -1
+	var kette: Array = []
+	var c: Vector2i = ende
+	while true:
+		if not _welt.netz.has(c):
+			kette.append(c)
+		if vorher[c] == c:
+			break
+		c = vorher[c]
+	if kette.size() > 40:
+		return -1
+	if preis_je_kachel > 0.0 and not _pay(preis_je_kachel * kette.size()):
+		_geld_fehlt(preis_je_kachel * kette.size())
+		return 0
+	for t in kette:
+		_welt.male(t, "pfad")
+	_welt.speichern()
+	_welt._rechne_zufahrten()
+	return kette.size()
+
+func _weg_tauglich(t: Vector2i, voll: Dictionary) -> bool:
+	return _welt.kachel_gueltig(t) and not voll.has(t) and _welt.boden.get(t, "gras") != "wasser" and not _welt.strassen.has(t) and not _tile_belegt(t) and _welt.land_index_bei(t) < 0 and not _welt._abgeschnitten(t)
 
 func _obj_entferne(o: Dictionary) -> void:
 	var oid: String = o["id"]
@@ -8373,7 +8443,14 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if not _angebunden(String(o["id"])):
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
-		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
+		_add_action("🥾 Weg zur Straße bauen (40 € je Kachel)", 0.0, func():
+			var n: int = _weg_automatisch(o, 40.0)
+			if n < 0:
+				_show_toast("Zur nächsten Straße ist es zu weit oder etwas ist im Weg. Verschieb das Gebäude näher an eine Straße.")
+			elif n > 0:
+				_show_toast("Ein kleiner Weg (%d Kacheln) führt jetzt zur Straße." % n)
+				_refresh_all())
+		_add_action("🥾 Kleinen Weg selbst malen", 0.0, _plan_oeffne.bind("pfad"))
 	if o["type"] == "forschungshalle" and o["owner"] == "player":
 		_personal_aktionen()
 	if o["id"] == bahnstrom.ID:
