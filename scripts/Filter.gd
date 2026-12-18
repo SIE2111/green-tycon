@@ -20,6 +20,8 @@ const WERKE := {
 	"zementwerk": {"plaetze": 2},
 	"glashuette": {"plaetze": 2},
 	"kraftwerk": {"plaetze": 4},
+	"grosskraftwerk": {"plaetze": 4},
+	"chemiewerk": {"plaetze": 2},
 }
 const ALT_WERK := {"russfilter": "giesserei", "staubfang": "zementwerk", "ofenfilter": "glashuette", "kraftfilter": "kraftwerk"}
 const REST := 0.95    # ganz ohne Schmutz geht es nie: 5 % kommen immer durch
