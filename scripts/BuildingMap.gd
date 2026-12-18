@@ -2356,6 +2356,7 @@ func _process(delta: float) -> void:
 		_welt.verkehr.setze(population, _year())
 		_welt.setze_asphalt(_year() >= 1990)
 		_welt.verkehr.fabriken = _laster_ziele()
+		_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
 
 # ---- Grundstuecke am Gleis: Park-and-ride geht nur direkt am Schienennetz ----
 const BAU_GLEIS := ["parkride"]

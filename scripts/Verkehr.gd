@@ -11,6 +11,7 @@ var _soll := {"mensch": 0, "rad": 0, "auto": 0, "bus": 0}
 var _jahr := 1980
 var _takt := 0.0
 var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen oder abholen lassen
+var demo_orte: Array = []     # [Kachel, Groesse] der Werke, vor denen Demonstranten marschieren (ab 2000)
 
 func _init() -> void:
 	y_sort_enabled = true
@@ -58,6 +59,42 @@ func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool) -> Vector2i:
 	if gerade in wahl and randf() < 0.7:
 		return gerade
 	return wahl[randi() % wahl.size()]
+
+# Demonstranten gehen vor dem Werk auf und ab, nie weiter als 3 Kacheln vom Tor weg
+func _naechste_demo(k: Vector2i, vorher: Vector2i, tor: Vector2i) -> Vector2i:
+	var wahl: Array = []
+	for s in SEITEN:
+		var u: Vector2i = k + s
+		if _ist_weg(u, false) and u != vorher and maxi(absi(u.x - tor.x), absi(u.y - tor.y)) <= 3:
+			wahl.append(u)
+	if wahl.is_empty():
+		return vorher if _ist_weg(vorher, false) else k
+	return wahl[randi() % wahl.size()]
+
+func _demo_zahl(werk: Array) -> int:
+	var tor: Vector2i = _tor(werk)
+	return _teile.filter(func(t): return t.art == "demo" and t.tor == tor).size()
+
+func _demo_angleichen() -> void:
+	var da: Array = _teile.filter(func(t): return t.art == "demo")
+	var soll: int = mini(9, demo_orte.size() * 3)
+	for i in maxi(0, da.size() - soll):
+		_teile.erase(da[i])
+		da[i].queue_free()
+	for i in maxi(0, soll - da.size()):
+		var reihe: Array = demo_orte.duplicate()   # das Werk mit den wenigsten Demonstranten zuerst
+		reihe.sort_custom(func(a, b): return _demo_zahl(a) < _demo_zahl(b))
+		var tor: Vector2i = _tor(reihe[0])
+		if tor.x < -90:
+			continue
+		var t = Teilnehmer.new()
+		t.richte_ein("demo", _jahr)
+		t.tor = tor
+		t.von = tor
+		t.nach = _naechste_demo(tor, tor, tor)
+		t.anteil = randf()
+		add_child(t)
+		_teile.append(t)
 
 func _neu(art: String, plaetze: Array) -> void:
 	if plaetze.is_empty():
@@ -158,6 +195,7 @@ func _angleichen() -> void:
 			da[i].queue_free()
 	if _teile.filter(func(t): return t.art == "laster").size() < _laster_soll():
 		_neuer_laster()
+	_demo_angleichen()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE and _jahr - int(t.baujahr) > 14:
@@ -198,9 +236,14 @@ func _process(delta: float) -> void:
 				_laster_weiter(t)
 				if t.pause > 0.0:
 					t.anteil = 0.0
+			elif t.art == "demo":
+				t.nach = _naechste_demo(t.von, vorher, t.tor)
 			else:
 				t.nach = _naechste(t.von, vorher, fahrzeug)
 		if not _ist_weg(t.nach, fahrzeug):   # Strasse wurde entfernt
+			if t.art == "demo":
+				t.fertig = true
+				continue
 			if t.art == "laster":
 				t.fertig = true
 				continue

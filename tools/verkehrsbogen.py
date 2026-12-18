@@ -79,6 +79,12 @@ BOGEN = {
         ("mensch_rollstuhl", "Frau im Rollstuhl", 2000, 2040, "smiling woman in a light modern wheelchair, purple jacket"),
         ("mensch_gaertner", "Gärtnerin", 2000, 2040, "woman gardener with a straw hat, green apron, small potted plant in both hands"),
     ]),
+    "M10": ("Demonstranten", "mensch", [
+        ("demo_1", "Demonstrantin mit Blattschild", 2000, 2040, "young woman with a green knitted hat holding a leaf sign on a stick above her head"),
+        ("demo_2", "Alter Mann mit Sonnenschild", 2000, 2040, "old man with a flat cap holding a smiling sun sign on a stick above his head"),
+        ("demo_3", "Junge mit Himmel-Schild", 2000, 2040, "boy with a backpack holding a clean blue sky sign on a stick above his head"),
+        ("demo_4", "Mutter mit Baby und Gasmaske-Schild", 2000, 2040, "mother with a baby in a carrier holding a gas mask sign on a stick above her head"),
+    ]),
     "R1": ("Radfahrer", "rad", [
         ("rad_mann", "Radfahrer", 1980, 2040, "man in a brown jacket riding a simple black city bicycle"),
         ("rad_frau", "Radfahrerin mit Korb", 1980, 2040, "woman in an orange dress riding a green bicycle with a flower basket in front"),

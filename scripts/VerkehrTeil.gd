@@ -29,6 +29,8 @@ const BILDER := {
 	"mensch_kinderwagen": ["mensch", 1900, 2100, 35.0, 1, 1], "mensch_hund": ["mensch", 1900, 2100, 36.0, 1, 1],
 	"mensch_jogger": ["mensch", 2000, 2100, 35.0, 2, 1], "mensch_jute": ["mensch", 2000, 2100, 36.0, 2, 1],
 	"mensch_rollstuhl": ["mensch", 2000, 2100, 30.0, 1, 1], "mensch_gaertner": ["mensch", 2000, 2100, 35.0, 1, 1],
+	"demo_1": ["demo", 1900, 2100, 52.0, 1, 1], "demo_2": ["demo", 1900, 2100, 52.0, 1, 1],
+	"demo_3": ["demo", 1900, 2100, 52.0, 1, 1], "demo_4": ["demo", 1900, 2100, 52.0, 1, 1],
 	"rad_mann": ["rad", 1900, 2100, 40.0, 2, 1], "rad_frau": ["rad", 1900, 2100, 40.0, 2, 1],
 	"rad_kind": ["rad", 1990, 2100, 33.0, 1, 1], "rad_lasten": ["rad", 2010, 2100, 40.0, 1, 1],
 }
@@ -52,6 +54,7 @@ var farbe := Color.WHITE
 var haar := Color(0.3, 0.2, 0.1)
 var elektro := false
 # nur Lastwagen
+var tor := Vector2i.ZERO      # nur Demonstranten: hier vor dem Werk gehen sie auf und ab
 var fahrt: Array = []         # Strassenkacheln bis zum Werk, danach wieder hinaus
 var rueckfahrt: Array = []
 var pause := 0.0              # steht gerade am Werk
@@ -72,6 +75,8 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 	match art:
 		"mensch":
 			tempo = randf_range(0.22, 0.36)
+		"demo":
+			tempo = randf_range(0.14, 0.2)
 		"rad":
 			tempo = randf_range(0.6, 0.8)
 		"auto":
