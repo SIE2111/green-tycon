@@ -4064,12 +4064,32 @@ func _plan_vorschau(k: Vector2i) -> void:
 	else:
 		_welt.markiere(k)
 
+# Eigener freier Grund: Straßen und Wege darf Max darüber ziehen
+func _eigener_freier_grund(k: Vector2i) -> bool:
+	for o in objs:
+		if o["owner"] == "player" and o["type"] == "leer":
+			var a: Vector2i = o["kachel"]
+			if k.x >= a.x and k.y >= a.y and k.x < a.x + int(o["groesse"]) and k.y < a.y + _tiefe(o):
+				return true
+	return false
+
+# Beim Ziehen mit der Maus fehlen oft Kacheln dazwischen: die Luecke wird als Linie gefuellt
 func _plan_paint(k: Vector2i) -> void:
 	if k == _plan_last:
 		return
+	var von: Vector2i = _plan_last
+	if von.x > -9000 and absi(k.x - von.x) + absi(k.y - von.y) <= 16:
+		var n: int = maxi(absi(k.x - von.x), absi(k.y - von.y))
+		for i in range(1, n):
+			var t: float = float(i) / float(n)
+			_plan_paint_eins(Vector2i(roundi(lerpf(von.x, k.x, t)), roundi(lerpf(von.y, k.y, t))))
 	_plan_last = k
-	if _tile_belegt(k):
-		_show_toast("Hier steht ein Gebäude oder Bauplatz.")
+	_plan_paint_eins(k)
+
+func _plan_paint_eins(k: Vector2i) -> void:
+	var weg_art: bool = _plan_tool in ["strasse", "strasse_weg", "pfad", "pfad_weg"]
+	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
+		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
