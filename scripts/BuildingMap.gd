@@ -5127,6 +5127,13 @@ func _update_tasks_panel() -> void:
 		seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		seg.size_flags_stretch_ratio = float(_learn_hpd.get(sid, 1.0))
 		bar.add_child(seg)
+	if lehre.laeuft != "":   # Lehrauftrag: 2 Stunden am Tag
+		var ls := ColorRect.new()
+		ls.color = Color(0.65, 0.5, 0.95)
+		ls.custom_minimum_size = Vector2(0, 12)
+		ls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ls.size_flags_stretch_ratio = lehre.stunden()
+		bar.add_child(ls)
 	if not _job.is_empty():
 		var js := ColorRect.new()
 		js.color = Color(0.95, 0.65, 0.3)
