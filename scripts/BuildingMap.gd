@@ -4240,6 +4240,7 @@ func _plan_press(k: Vector2i) -> void:
 					break
 		if not o.is_empty():
 			_plan_grab = {"art": "obj", "id": o["id"], "g": int(o["groesse"]), "t": _tiefe(o), "off": k - (o["kachel"] as Vector2i)}
+			_show_toast("Du ziehst: %s. Lass los, wo der Rahmen grün ist." % String(o["name"]))
 			return
 		var i: int = _welt.land_index_nah(k)
 		if i >= 0 and _welt.land_fest(i):
@@ -4306,6 +4307,7 @@ func _plan_release(k: Vector2i) -> void:
 				_show_toast("Das muss direkt am Gleis bleiben.")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
+				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
 			else:
 				var nah := Vector2i(-9999, -9999)   # daneben: naechsten freien Platz in 5 Kacheln nehmen
 				var beste_d := 99
