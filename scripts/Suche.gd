@@ -7,7 +7,7 @@ const WOERTER := {
 	"altstadt_r": "labor frau huber", "uni": "studium universität kurse lernen",
 	"maxhaus": "haus wohnzimmer zuhause", "maxvilla": "haus villa geheimlabor zuhause", "bude": "haus zimmer zuhause",
 	"gewerbe": "werkstatt meister hans", "fabrik": "brachvogel produzieren", "rathaus": "bürgermeister lindner",
-	"giesserei": "stahl metall", "glashuette": "glas", "zementwerk": "zement beton",
+	"saegewerk": "holz säge brett holzplatz sepp", "giesserei": "stahl metall", "glashuette": "glas", "zementwerk": "zement beton",
 	"verkaufsladen": "laden geschäft verkaufen lager", "handelsfirma": "marco import export handel", "montagewerk": "produzieren montage elektro", "technikwerk": "produzieren mechanik kunststoff motor", "lagerhalle": "lager vorrat",
 	"kleinwasser": "fluss wasserkraft turbine strom", "flusskraft": "fluss wasserkraft turbine strom",
 	"laden": "shop einkaufen", "bahnhof": "zug bahn strom",

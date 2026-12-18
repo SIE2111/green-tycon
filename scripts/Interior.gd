@@ -309,6 +309,18 @@ const ROOMS := {
 			{"label": "Was, wenn etwas liegen bleibt?", "reply": "Alte Erfindungen will irgendwann keiner mehr. Bestell lieber nicht zu viel davon."},
 		],
 	},
+	"saegewerk": {
+		"title": "Sägewerk mit Holzplatz", "im_bild": true,
+		"wall": Color(0.5, 0.4, 0.3), "floor": Color(0.45, 0.35, 0.25),
+		"props": "🪵  🪚  🌲  🔥",
+		"npc": "Sägemeister Sepp", "icon": "👨‍🌾", "color": Color(1.0, 0.9, 0.75),
+		"greeting": "Servus Max! Bei uns kommt nur Holz aus dem Wald vor der Haustür auf den Holzplatz.",
+		"options": [
+			{"label": "Woher kommt das Holz?", "reply": "Aus nachhaltiger Forstwirtschaft: Für jeden gefällten Baum pflanzen die Förster einen neuen. Der Wald wächst so nach und speichert weiter CO2."},
+			{"label": "Was passiert mit den Sägespänen?", "reply": "Die pressen wir zu Pellets. Damit heizen viele Häuser, und das Heizöl bleibt im Boden."},
+			{"label": "Warum Holz statt Beton?", "reply": "Ein Baum nimmt beim Wachsen CO2 auf, das bleibt im Holz gespeichert, solange das Haus steht. Zement dagegen setzt beim Brennen viel CO2 frei."},
+		],
+	},
 	"technikwerk": {
 		"title": "Max' Technikwerk", "im_bild": true, "ersatz": "montagewerk", "npc_ersatz": "montagewerk",
 		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),

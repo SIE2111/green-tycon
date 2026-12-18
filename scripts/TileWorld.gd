@@ -1642,6 +1642,14 @@ func land_index_bei(k: Vector2i) -> int:
 			return i
 	return -1
 
+# Wie land_index_bei, aber auch ein Klick auf das Bild oberhalb der Grundflaeche trifft (Container, Baeume sind hoch)
+func land_index_nah(k: Vector2i) -> int:
+	for d in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(2, 2)]:
+		var i := land_index_bei(k + d)
+		if i >= 0:
+			return i
+	return -1
+
 func land_verschiebe(i: int, k: Vector2i) -> void:
 	land[i][1] = k
 	baue_landschaft()
