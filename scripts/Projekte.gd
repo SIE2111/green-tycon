@@ -134,7 +134,7 @@ func co2_spart(o: Dictionary) -> float:
 		return -float(o["emission"])
 	var t: String = o["type"]
 	if t == "umgebaut":
-		return float(map.start_emission.get(o["id"], 0.0)) + 10.0
+		return float(map.start_emission.get(o["id"], 0.0)) * (1.0 - map.UMBAU_REST)
 	if map.NEW_BUILDINGS.has(t):
 		return float(map.NEW_BUILDINGS[t][2]) + map.modern_co2(t) * maxi(0, int(o["level"]) - 1)
 	return 0.0
@@ -165,6 +165,9 @@ func zeilen() -> Array:
 			lage = "⛔ es fehlt %s" % map.mat.name_von(map.mat.steht[o["id"]])
 		elif float(o["emission"]) > 0.0:
 			lage = "💨 noch schmutzig"
+		var drin: Array = map.filt.drin(String(o["id"]))
+		if not drin.is_empty():   # eingebaute Filter zeigen, was schon gemacht ist
+			lage += " · 🧯 " + ", ".join(drin.map(func(f): return map.filt._name(f)))
 		var g: Array = geld_monat(o)
 		l.append({"o": o, "name": map.NEW_BUILDINGS[t][0] if map.NEW_BUILDINGS.has(t) else o["name"], "lage": lage,
 			"wert": map._wert(o), "gewinn": g[0] - g[1], "co2": co2_spart(o), "staub": map.klima.punkte_von(o, "luft") * map.klima.STAUB_JE_PUNKT, "muell": map.klima.punkte_von(o, "recycling") * map.klima.MUELL_JE_PUNKT, "freude": freude(o), "arbeit": map._arbeitsplaetze(o)})

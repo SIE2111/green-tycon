@@ -69,14 +69,15 @@ func hat_lager() -> bool:
 func lager_summe() -> int:
 	var n := 0
 	for pid in lager.keys():
-		n += int(lager[pid])
+		if not map.filt.FILTER.has(pid):   # Filter sind Werkzeug fuers Werk und brauchen keinen Lagerplatz
+			n += int(lager[pid])
 	return n
 
 # Im Lager und schon dorthin unterwegs
 func lager_belegt() -> int:
 	var n := lager_summe()
 	for a in auftraege:
-		if a["art"] == "vorrat":
+		if a["art"] == "vorrat" and not map.filt.FILTER.has(a["pid"]):
 			n += int(a["n"])
 	return n
 

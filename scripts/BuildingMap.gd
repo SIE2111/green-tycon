@@ -8454,6 +8454,8 @@ func _open_room_now(id: String) -> void:
 	room.chef = _chef()
 	room.max_bild = _max_bild()
 	room.max_lauf = _max_lauf_muster()
+	room.jahr = _year()
+	room.villa = String(_find(_heim_id()).get("type", "")) == "maxvilla"
 	room.lab_title = LAB_NAMES[lab_level] if lab_level > 0 else ""
 	var lt: Array = []
 	for tid in tools:
@@ -8587,8 +8589,19 @@ func _pay(cost: float) -> bool:
 func _cut_co2(amount: float) -> void:
 	if dash == null:
 		return
-	dash.current_co2 = maxf(0.0, dash.current_co2 - amount)
+	dash.current_co2 = maxf(_co2_boden(), dash.current_co2 - amount)   # ganz null geht nicht: Industrie stoesst immer etwas aus
 	dash.update_dashboard_ui()
+
+# Weniger als das geht nicht: was Werke noch ausstossen, auch umgebaute (UMBAU_REST)
+func _co2_boden() -> float:
+	if ziel != null and ziel.aktiv:
+		return 0.0
+	var n := 0.0
+	for o in objs:
+		n += float(o["emission"])
+		if o["type"] == "umgebaut":
+			n += float(start_emission.get(o["id"], 0.0)) * UMBAU_REST
+	return n
 
 func _sync_property(o: Dictionary) -> void:
 	if PropertyManager.properties.has(o["id"]):
@@ -8670,6 +8683,8 @@ func _do_extend() -> void:
 func _do_convert() -> void:
 	_umbau_start("umbau", _altpreis(_current) * 0.5)
 
+const UMBAU_REST := 0.08   # so viel vom alten CO2 bleibt nach dem Umbau (Bau, Transport, Rest)
+
 func _umbau_fertig(o: Dictionary) -> void:
 	var nm: String = String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])
 	var e: float = o["emission"]
@@ -8677,7 +8692,7 @@ func _umbau_fertig(o: Dictionary) -> void:
 	if String(o.get("modern", "stufe")) == "umbau":
 		o["emission"] = 0.0
 		o["type"] = "umgebaut"
-		_cut_co2(e + 10.0)
+		_cut_co2(e * (1.0 - UMBAU_REST))   # auch ein sauberes Werk stoesst noch etwas CO2 aus
 		_sync_property(o)
 		var a1: String = _check_awards()
 		txt = "%s ist fertig umgebaut! Hier entsteht kein Rauch mehr.%s" % [nm, "\n" + a1 if a1 != "" else ""]

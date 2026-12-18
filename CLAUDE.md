@@ -56,6 +56,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Gebäude-Suche (scripts/Suche.gd): Knopf „Suchen“ oben links (zeigt das Gebäude oder führt zur Baukarte) und Suchfeld im Bauen-Fenster. Andere Wörter für Gebäude („Labor“ = Forschungshalle) stehen in Suche.WOERTER; neue Gebäude dort mit eintragen.
 
+- CO2 strenger (18.12.2026): ab 2000 verlangt das Ziel 25 % weniger als zum Jahrzehntanfang (Dekadenziel._ziel_wert), umgebaute Werke stossen noch 8 % aus (UMBAU_REST), CO2 sinkt nie unter _co2_boden(); Ziel 2030 und GRENZE co2 = 60 t. Filter im Gebaeude-Fenster zeigt Projekte als "🧯 <Filter>". Filter brauchen keinen Lagerplatz. Max-Villa: Wohnzimmer-Bild _villa, Geheimlabor-Bild _villa ab 2010 (Interior.villa, .jahr).
 - Schoene Wiese (ab 2000, TileWorld.setze_gruen, BuildingMap._gruen_anteil): 30 % der freien Wiese sind satt gruen (2000er), je Jahrzehnt +20 %, Baeume etwas gruener; verdorrtes Gras bei Smog geht vor.
 
 - Windraeder drehen sich (scripts/Rotor.gd): Bilder ohne Fluegel und Fluegel in assets/windrad/, erzeugt mit `python tools/windrad_fluegel.py` (Naben und Spitzen dort eintragen, wenn ein Windrad-Bild neu oder ersetzt ist).

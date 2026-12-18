@@ -435,6 +435,8 @@ const WALK_SPEED := 240.0
 var lab_level: int = 0
 var chef := false       # ab 1990 ist Max junger Unternehmer
 var max_bild := MAX_TEX
+var jahr: int = 1980
+var villa: bool = false   # Max wohnt im Zukunftshaus: Wohnzimmer und Geheimlabor in modernerer Fassung (zimmer_<id>_villa.png)
 var max_lauf: String = ""   # Muster der Laufbilder, z. B. res://assets/max_lauf_%d.png
 var lab_title: String = ""
 var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
@@ -502,7 +504,10 @@ func _fill(text: String) -> String:
 
 # Manche Raeume nutzen das Bild eines anderen
 func _bild_id() -> String:
-	return String(_room.get("bild", _bid))
+	var id: String = String(_room.get("bild", _bid))
+	if villa and (id == "wohnzimmer" or (id == "geheimlabor" and jahr >= 2010)) and ResourceLoader.exists("res://assets/zimmer_%s_villa.png" % id):
+		return id + "_villa"
+	return id
 
 func _build() -> void:
 	var root := Control.new()

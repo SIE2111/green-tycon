@@ -11,7 +11,7 @@ const ZIELE := {
 	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 68.0], ["muell", 150.0], ["co2", 400.0], ["strom", 40.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 55.0], ["muell", 130.0], ["co2", 230.0], ["strom", 60.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
 	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 45.0], ["muell", 110.0], ["co2", 110.0], ["wasser", 70.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
-	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 35.0], ["muell", 100.0], ["co2", 5.0], ["strom", 90.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
+	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 35.0], ["muell", 100.0], ["co2", 60.0], ["strom", 90.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
 }
 # Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
@@ -61,7 +61,7 @@ func dek() -> int:
 # Ab den 1990ern zaehlt der Stand zu Beginn des Jahrzehnts: Nichts ist von Anfang an geschafft.
 # Wer schon weiter ist als das feste Ziel, muss noch ein Stueck besser werden (SCHRITT), bis zur Grenze.
 const SCHRITT := {"staub": 10.0, "muell": 25.0, "wasser": 10.0, "strom": 10.0}   # CO2: 15 % weniger
-const GRENZE := {"co2": 5.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
+const GRENZE := {"co2": 60.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
 
 func ziele() -> Array:
 	return umweltziele() + stadtziele()
@@ -98,7 +98,7 @@ func _ziel_wert(k: String, fest: float) -> float:
 	if dek() == 1980 or s < 0.0:
 		return fest
 	if map.klima.HAUPT.has(k):
-		var weniger: float = s * 0.85 if k == "co2" else s - float(SCHRITT[k])
+		var weniger: float = s * (0.85 if dek() < 2000 else 0.75) if k == "co2" else s - float(SCHRITT[k])   # ab 2000 ein Viertel weniger CO2 je Jahrzehnt
 		return minf(fest, floorf(maxf(float(GRENZE[k]), weniger)))
 	return maxf(fest, ceilf(minf(float(GRENZE[k]), s + float(SCHRITT[k]))))
 

@@ -1203,6 +1203,7 @@ const WASSER_SHADER := """
 shader_type canvas_item;
 uniform float tempo = 0.035;   // Fliessgeschwindigkeit (Texturen pro Sekunde)
 uniform float wabern = 0.012;  // Staerke der Wellenbewegung
+uniform float klar = 0.0;      // 0 bis 1: das Wasser wird klarer und blauer (ab 2000)
 varying float ist_wasser;
 varying vec4 toenung;
 void vertex() {
@@ -1218,7 +1219,9 @@ void fragment() {
 		uv += vec2(sin(uv.y * 9.0 + TIME * 1.3), cos(uv.x * 7.0 + TIME * 1.1)) * wabern;
 		vec4 a = texture(TEXTURE, uv - vec2(0.0, TIME * tempo));
 		vec4 b = texture(TEXTURE, uv * 1.37 + vec2(0.31, -TIME * tempo * 0.6));
-		COLOR = vec4(mix(a.rgb, b.rgb, 0.3) * toenung.rgb, toenung.a);
+		vec3 w = mix(a.rgb, b.rgb, 0.3);
+		w = mix(w, w * vec3(0.82, 1.05, 1.3), klar);
+		COLOR = vec4(w * toenung.rgb, toenung.a);
 	}
 }
 """
@@ -1380,6 +1383,8 @@ func setze_gruen(a: float) -> void:
 	if is_equal_approx(a, gruen):
 		return
 	gruen = a
+	if material is ShaderMaterial:
+		(material as ShaderMaterial).set_shader_parameter("klar", a)   # Wasser wird mit der Wiese klarer
 	_dunst_stufe = -1   # Boden neu zeichnen
 	setze_luft(_belastung)
 

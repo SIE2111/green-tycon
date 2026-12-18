@@ -750,3 +750,54 @@ TOP LEFT (about 60 percent of the width, upper 40 percent of the image): a mediu
 TOP RIGHT (the other 40 percent, upper 40 percent): Mara, a master mechanic around 45, short dark hair under a cap, blue work jacket with the sleeves rolled up, work trousers, safety boots, holding a large wrench and a small electric motor, one friendly cartoon person, full body from head to feet, standing, confident smile, on white background, no shadow on the floor.
 BOTTOM (the whole width, lower 55 percent): the inside of the machine workshop, a wide 16:9 room seen from the front like a stage with back wall and floor: a big workbench with an engine block, a lathe and a drill press, a boiler on a stand, shelves with steel pipes, plastic parts and gears, a hanging chain hoist, large windows, no people in the room, the lower part of the room is calm floor.
 ```
+
+## I. Sägewerk mit Holzplatz (4x4, 3 Ausbaustufen)
+
+Ziel: `assets/gebaeude/saegewerk_1.png`, `saegewerk_2.png`, `saegewerk_3.png` (Rohbilder nach `assets/bogen_roh/`, dann freistellen). Immer das Biomasse-Bild als Stil-Vorlage mit hochladen. Grund-Prompt von oben benutzen, `[GRÖSSE]` = 4x4.
+Umwelt-Bezug (für den Spieltext): Holz aus nachhaltiger Forstwirtschaft, für jeden gefällten Baum wird einer nachgepflanzt; Sägespäne werden zu Pellets.
+
+**Stufe 1: altes Sägewerk (1980er)**
+```
+[GRÖSSE]=4x4. Building: an old family sawmill with a long weathered wooden shed with a corrugated metal roof, a tall saw blade house, a small rusty chimney with a bit of smoke, a big open timber yard (Holzplatz) filling the front half of the plot with stacks of raw logs, piles of sawn boards on wooden racks, a log crane on rails, a tractor with a trailer, sawdust heaps, a muddy dirt yard, wooden fence.
+```
+**Stufe 2: modernisiert (1990er)**
+```
+[GRÖSSE]=4x4. Same sawmill, same position and same size as stage 1, but renovated: the shed has new fresh wood cladding and a green metal roof, a sawdust filter silo next to the chimney (no smoke), the timber yard is tidy with neat log stacks sorted by size, a modern yellow log loader, a few young trees planted along the fence, a small sign with a green leaf, gravel instead of mud.
+```
+**Stufe 3: grünes Holzwerk (2000er)**
+```
+[GRÖSSE]=4x4. Same sawmill, same position and same size, now a modern green timber works: solar panels on the roof, a pellet press building with bagged wood pellets on pallets, covered board storage, an electric log loader, rows of young trees in a nursery strip at the edge of the plot (replanting), flower strip along the fence, a small charging station, clean tidy yard, no smoke at all.
+```
+
+## J. Max' Zukunftshaus: Wohnzimmer und Geheimlabor, viel moderner (ab 2000)
+Gelten nur, wenn Max in der Villa wohnt. Bilder 1600x900 (16:9), gleicher Stil wie die anderen Zimmerbilder. Dateinamen:
+`assets/zimmer_wohnzimmer_villa.png` und `assets/zimmer_geheimlabor_villa.png`. Fehlt ein Bild, nimmt das Spiel das alte Zimmerbild.
+
+### Wohnzimmer (Villa)
+```
+Gezeichneter Cartoon-Innenraum im Querformat 16:9, gleicher Stil wie die anderen Zimmerbilder, aber viel moderner und größer wirkend. Ein riesiges, helles Wohnzimmer in einem hochmodernen Zukunftshaus: raumhohe Glasfront mit Blick auf eine grüne Stadt mit Windrädern und Solardächern, offener Raum mit hoher Decke, helles Holz und weißer Sichtbeton, tiefes modulares Sofa, ein schwebender Kamin ohne Rauch, Wandbildschirm mit Klimadaten, Zimmerpflanzen-Wand (Vertikalgarten), kleiner Schreibtisch mit Hologramm-Skizze, Ladestation für ein E-Bike, Solar-Stehlampe, sanftes warmes Licht. Keine Personen, kein Labor, kein Text. Möbel in den oberen zwei Dritteln, unten ruhiger Boden.
+```
+
+### Geheimlabor (Villa), kommt erst ab 2010 (bis dahin bleibt das alte Bild)
+```
+Gezeichneter Cartoon-Innenraum im Querformat 16:9, gleicher Stil wie die anderen Zimmerbilder, aber viel moderner und größer wirkend. Ein geheimes Hightech-Forschungslabor im Keller eines Zukunftshauses: glatte weiße und graphitfarbene Wände mit LED-Streifen, große Flachbildschirme mit Diagrammen, ein Algen-Bioreaktor aus Glasröhren mit grün leuchtender Flüssigkeit, ein 3D-Drucker, ein kleiner Windkanal hinter Glas, Regale mit Pilzblöcken und Pflanzen unter Pflanzenlampen, eine halb offene Geheimtür im Bücherregal, blaue und grüne Anzeigen, saubere Arbeitstische. Keine Personen, kein Text. Möbel in den oberen zwei Dritteln, unten ruhiger Boden.
+```
+
+### Gebäude Zukunftshaus (4x4), falls auch das Haus moderner und größer werden soll
+Stil-Vorlage Biomasse-Bild hochladen. Datei: `assets/gebaeude/maxvilla_1.png`.
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and gouache shading, style of a classic city building game, camera true isometric 2:1 from the south, 30 degrees from above, light from the upper left. The building stands on its own square plot of 4x4 isometric tiles with a low fence, plot fills the full image width, plain pure white background, no text, no people, square image 1024x1024.
+Building: a large, very modern futuristic green villa: flowing curved white concrete and light wood shapes, huge glass walls, three levels with terraces full of plants, a green roof garden with a small wind turbine, solar panels on every roof, a glass dome over the basement lab with a soft blue glow, a pond, an electric car at a charging station, fruit trees, entrance door in the middle of the front side.
+```
+
+## Sägewerk: Gebäude, Sägemeister und Raum auf einem Bild (ersetzt das Stufe-1-Bild aus Abschnitt I)
+Speichern als `assets/dreier_roh/saegewerk.png`, dann `python tools/dreierbild_teilen.py saegewerk` und `python tools/vorschau_bilder.py`. Stufe 2 und 3 bleiben einzelne Bilder aus Abschnitt I.
+
+```
+One square image 1:1 with THREE separate illustrations on a plain pure white background, clearly separated by white space, no frames, no text, no labels, no logo. Family-friendly city building game, hand-drawn ink outlines with soft watercolor and gouache shading, warm slightly weathered look, Germany in the 1980s. Use the uploaded picture only as a reference for the drawing style.
+TOP LEFT (about 60 percent of the width, upper 40 percent of the image): an old family sawmill: a long weathered wooden shed with a corrugated metal roof, a tall saw house, a small rusty chimney with a little smoke, and in front a big open timber yard (Holzplatz) with stacks of raw logs, boards drying on wooden racks, a log crane on rails, a tractor with a trailer, sawdust heaps, all standing on ONE shared diamond-shaped plot of 4 by 4 tiles with a muddy yard, a little grass and a low wooden fence around the whole plot, isometric 2:1 view from the south, 30 degrees from above, light from the upper left, the plot fills the whole width of this part, no people.
+TOP RIGHT (the other 40 percent, upper 40 percent): Sepp, the sawmill master, a sturdy friendly man around 55, grey moustache, red checked wool shirt, brown work trousers, leather apron, ear protection hanging around his neck, wood-chip dusted boots, holding a fresh wooden board under one arm, one friendly cartoon person, full body from head to feet, standing, proud smile, on white background, no shadow on the floor.
+BOTTOM (the whole width, lower 55 percent): the inside of the sawmill, a wide 16:9 room seen from the front like a stage with back wall and floor: a big circular saw and a band saw on a long work bench with a log being cut, stacks of fresh boards, a workbench with tools, sawdust on the floor, a big sliding door to the timber yard with logs outside, a chalkboard with simple drawings, warm light from high windows, no people in the room, the lower part of the room is calm floor.
+```
+
+Für den Spieltext (Umwelt): Holz nur aus nachhaltiger Forstwirtschaft (für jeden gefällten Baum wird einer nachgepflanzt), Sägespäne werden zu Pellets und ersetzen Heizöl.
