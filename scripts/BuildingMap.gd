@@ -3964,6 +3964,101 @@ func _plan_oeffne(tid: String) -> void:
 		(_plan_buttons[tid] as Button).button_pressed = true
 	_show_toast("Male oder setze es mit der Maus auf die Karte. Wenn du fertig bist, drück unten „Fertig“.")
 
+# ---- Doppelklick auf Container, Baum, Straße ...: zeigt, was es ist, und erlaubt Verschieben und Entfernen ----
+var _info_box: PanelContainer = null
+
+const LAND_NAMEN := {
+	"baum_laub": ["Laubbaum", "🌳", "Bäume binden CO2 und machen Schatten."],
+	"baum_nadel": ["Tanne", "🌲", "Bäume binden CO2 und filtern Staub aus der Luft."],
+	"wald": ["Wald", "🌲", "Ein Wald bindet viel CO2 und ist Heimat für Tiere."],
+	"felsen": ["Felsen", "🪨", "Ein Felsen. Er steht nur zur Zierde da."],
+	"teich": ["Teich", "💧", "Ein Teich bindet etwas CO2 und gibt Tieren Wasser."],
+	"brunnen": ["Brunnenplatz", "⛲", "Ein Brunnen kühlt die Luft im Sommer."],
+}
+
+func _objekt_info(k: Vector2i, pos: Vector2) -> void:
+	if not _welt.kachel_gueltig(k) or not _obj_bei(k).is_empty():
+		return   # Gebaeude haben ihr eigenes Fenster
+	var titel: String = ""
+	var text: String = ""
+	var knoepfe: Array = []   # [Text, Callable]
+	var i: int = _welt.land_index_bei(k)
+	if i >= 0:
+		var lid: String = str(_welt.land[i][0])
+		var pid: String = lid.trim_prefix("box_")
+		if lid.begins_with("box_"):
+			titel = "%s %s" % ["🍾" if not CONTAINER.has(pid) else String(CONTAINER[pid][1]), _aufsteller_name(pid)]
+			text = ("Spart %s t CO2 im Jahr und Restmüll." % str(CONTAINER[pid][3]).replace(".", ",")) if CONTAINER.has(pid) else "Bringt jeden Monat Miete."
+		elif LAND_NAMEN.has(lid):
+			var d: Array = LAND_NAMEN[lid]
+			titel = "%s %s" % [d[1], d[0]]
+			text = String(d[2])
+		else:
+			titel = lid.capitalize()
+		if _welt.land_fest(i):
+			text = "Das gehört fest zur Landschaft und bleibt."
+		else:
+			knoepfe.append(["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh es mit der Maus an die neue Stelle. Wenn du fertig bist, drück „Fertig“.")])
+			knoepfe.append(["🗑️ Entfernen", func():
+				_info_zu()
+				var j: int = _welt.land_index_bei(k)
+				if j < 0:
+					return
+				if lid.begins_with("box_"):
+					_confirm_buy("%s wird entfernt. Das Geld dafür ist weg." % titel, "", func():
+						var j2: int = _welt.land_index_bei(k)
+						if j2 >= 0:
+							_welt.land_loesche(j2), "Wirklich entfernen?", "Ja, entfernen")
+				else:
+					_welt.land_loesche(j)])
+	elif _welt.strassen.has(k):
+		titel = "🛣️ Straße"
+		text = "Fahrzeuge und Leute nutzen sie, um zu den Häusern zu kommen."
+		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
+	elif _welt.wege.has(k):
+		titel = "🥾 Kleiner Weg"
+		text = "Ein Fußweg zu den Häusern."
+		knoepfe.append(["🗑️ Weg hier entfernen", func(): _info_zu(); _welt.male(k, "pfad_weg"); _welt.speichern()])
+	else:
+		return
+	_info_zu()
+	_info_box = PanelContainer.new()
+	_info_box.z_index = 70
+	_info_box.add_theme_stylebox_override("panel", _leisten_kasten(Color(0.2, 0.15, 0.09), Color(0.85, 0.62, 0.25), 3))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	_info_box.add_child(v)
+	var l0 := Label.new()
+	l0.text = titel
+	l0.add_theme_font_size_override("font_size", 20)
+	v.add_child(l0)
+	var l1 := Label.new()
+	l1.text = text
+	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l1.custom_minimum_size = Vector2(250, 0)
+	l1.add_theme_font_size_override("font_size", 15)
+	v.add_child(l1)
+	for kn in knoepfe:
+		var b := Button.new()
+		b.text = kn[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(kn[1])
+		v.add_child(b)
+	var zu := Button.new()
+	zu.text = "Schließen"
+	zu.focus_mode = Control.FOCUS_NONE
+	zu.pressed.connect(_info_zu)
+	v.add_child(zu)
+	_area.add_child(_info_box)
+	_info_box.reset_size()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, 8.0, vp.y - _hand_height() - _info_box.size.y - 8.0))
+
+func _info_zu() -> void:
+	if _info_box != null and is_instance_valid(_info_box):
+		_info_box.queue_free()
+	_info_box = null
+
 func _plan_tile_at_mouse() -> Vector2i:
 	var mp: Vector2 = get_viewport().get_mouse_position()
 	return _welt.kachel_bei((mp - _offset) / _scale)
@@ -4203,6 +4298,10 @@ func _input(event: InputEvent) -> void:
 			return
 	if _confirm_layer != null or _einst_layer != null or einfuehrung.offen():   # Fenster offen: Klicks gehoeren nicht der Karte
 		return
+	if _info_box != null and event is InputEventMouseButton and event.pressed and not event.double_click and not _info_box.get_global_rect().has_point(zeiger):
+		_info_zu()
+	if not _plan_mode and event is InputEventMouseButton and event.pressed and event.double_click and event.button_index == MOUSE_BUTTON_LEFT and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height():
+		_objekt_info(_welt.kachel_bei((zeiger - _offset) / _scale), zeiger)
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
 			return
