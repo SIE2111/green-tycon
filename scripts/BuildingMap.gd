@@ -3912,6 +3912,8 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 # Grosses Fenster unten in der Mitte, solange Max etwas aufstellt oder plant
 var _fertig_fenster: PanelContainer = null
 var _fertig_text: Label = null
+var _fertig_versatz: Vector2 = Vector2.ZERO
+var _fertig_zieht: bool = false
 
 func _zeige_fertig_fenster(an: bool) -> void:
 	if not an:
@@ -3921,6 +3923,13 @@ func _zeige_fertig_fenster(an: bool) -> void:
 	if _fertig_fenster == null:
 		_fertig_fenster = PanelContainer.new()
 		_fertig_fenster.z_index = 90
+		_fertig_fenster.mouse_default_cursor_shape = Control.CURSOR_MOVE
+		_fertig_fenster.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+				_fertig_zieht = ev.pressed
+			elif ev is InputEventMouseMotion and _fertig_zieht:
+				_fertig_fenster.position += ev.relative
+				_fertig_versatz += ev.relative)
 		_fertig_fenster.add_theme_stylebox_override("panel", _leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 4))
 		var reihe := HBoxContainer.new()
 		reihe.add_theme_constant_override("separation", 5)
@@ -3975,7 +3984,8 @@ func _fertig_stelle() -> void:
 		_fertig_text.text = "Planen:\nfertig?"
 	_fertig_fenster.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_fertig_fenster.position = Vector2(vp.x - _fertig_fenster.size.x - 12.0, vp.y - _hand_height() - _fertig_fenster.size.y - 8.0)   # klein, rechts unten: deckt Fenster nicht zu
+	# mittig unten, aber mit der Maus verschiebbar (die Lage bleibt, bis das Spiel neu startet)
+	_fertig_fenster.position = Vector2((vp.x - _fertig_fenster.size.x) / 2.0, vp.y - _hand_height() - _fertig_fenster.size.y - 8.0) + _fertig_versatz
 
 # ---- Aufsteller: fertige Werkstatt-Erfindungen, die Max in der Stadt aufstellt und vermietet ----
 const MAX_AUFSTELLER := 10          # so viele je Sorte
@@ -4320,6 +4330,9 @@ const RAND_SCHIEBEN := 48.0
 const RAND_TEMPO := 700.0
 
 func _rand_schieben(delta: float) -> void:
+	if _plan_mode and not _plan_grab.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _finger.is_empty():
+		_plan_release(_plan_tile_at_mouse())   # Loslassen ging verloren: trotzdem absetzen
+		return
 	if not _plan_mode or (_plan_grab.is_empty() and not _plan_painting):
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -4453,6 +4466,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and _schild != null:
 		_schild.visible = false
 	if _touch_input(event):
+		return
+	# Loslassen beim Verschieben zaehlt immer, auch ueber Fenstern und Leisten (sonst bleibt das Gebaeude haengen und springt zurueck)
+	if _plan_mode and not _plan_grab.is_empty() and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_plan_release(_plan_tile_at_mouse())
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		var m := DisplayServer.window_get_mode()
