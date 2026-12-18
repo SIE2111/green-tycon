@@ -12,7 +12,7 @@ extends Control
 const KACHEL_B := 128.0   # Breite einer Kachel in Welt-Pixeln
 const KACHEL_H := 64.0    # Hoehe einer Kachel (2:1)
 const N := 28             # Spielfeld (mit Arbeiterviertel im Osten und Sueden)
-const RAND := 14          # Bauland rundherum (bis Welt 7 waren es 4)
+const RAND := 22          # Bauland rundherum (bis Welt 7 waren es 4)
 const KERN_RAND := 4      # alter Stadtrand: bis hier reicht die Stadt zu Spielbeginn
 const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
 const RING_BIS := N + 7   # Ringstrasse im Umland (Osten/Sueden)
