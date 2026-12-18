@@ -43,6 +43,9 @@ func _on_auth_error(message: String) -> void:
 	status_label.text = "Fehler: " + message
 
 func _on_profile_loaded(profile: Dictionary) -> void:
+	if not profile.get("test_modus", false):
+		status_label.text = "Spielstand wird geladen..."
+		await CloudSpeicher.herunterladen()   # neuerer Stand aus der Cloud, falls vorhanden
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state and game_state.has_method("set_player_profile"):
 		game_state.set_player_profile(profile)

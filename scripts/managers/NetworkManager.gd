@@ -14,6 +14,43 @@ signal auth_success(user_id: String)
 signal auth_error(message: String)
 signal profile_loaded(profile: Dictionary)
 
+var refresh_token: String = ""
+var token_ablauf: float = 0.0       # Unix-Zeit, ab der der Zugangsschluessel nicht mehr gilt (meist nach 1 Stunde)
+var _erneuert_gerade: bool = false
+signal _token_erneuert
+
+func _token_merken(json: Dictionary) -> void:
+	access_token = String(json["access_token"])
+	refresh_token = String(json.get("refresh_token", refresh_token))
+	token_ablauf = Time.get_unix_time_from_system() + float(json.get("expires_in", 3600))
+
+# true, wenn ein gueltiger Zugangsschluessel da ist (erneuert ihn bei Bedarf selbst)
+func token_pruefen() -> bool:
+	if access_token == "":
+		return false
+	if Time.get_unix_time_from_system() < token_ablauf - 60.0:
+		return true
+	if refresh_token == "":
+		return false
+	if _erneuert_gerade:   # nur eine Erneuerung zur Zeit, der Schluessel wird dabei ausgetauscht
+		await _token_erneuert
+		return Time.get_unix_time_from_system() < token_ablauf - 60.0
+	_erneuert_gerade = true
+	var http := HTTPRequest.new()
+	http.timeout = 20.0
+	add_child(http)
+	var headers = ["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"]
+	http.request(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", headers, HTTPClient.METHOD_POST, JSON.stringify({"refresh_token": refresh_token}))
+	var antwort: Array = await http.request_completed
+	http.queue_free()
+	var json = JSON.parse_string((antwort[3] as PackedByteArray).get_string_from_utf8())
+	var ok: bool = antwort[1] == 200 and json is Dictionary and json.has("access_token")
+	if ok:
+		_token_merken(json)
+	_erneuert_gerade = false
+	_token_erneuert.emit()
+	return ok
+
 func sign_up(email: String, password: String) -> void:
 	_auth_request("/auth/v1/signup", email, password)
 
@@ -33,7 +70,7 @@ func _on_auth_response(result, response_code, headers, body, http_node: HTTPRequ
 	http_node.queue_free()
 	var json = JSON.parse_string(body.get_string_from_utf8())
 	if response_code == 200 and json is Dictionary and json.has("access_token"):
-		access_token = json["access_token"]
+		_token_merken(json)
 		user_id = json["user"]["id"]
 		emit_signal("auth_success", user_id)
 		fetch_profile()

@@ -24,7 +24,7 @@ const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
 const TEXTUR_GROESSE := {"strasse": 1.6, "asphalt": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
-const TEXTUR_VON := {"platz": "strasse"}
+const TEXTUR_VON := {"platz": "strasse", "gras_schoen": "gras"}
 const STRASSE_BREITE := 0.56
 const PFAD_BREITE := 0.5     # halbe Kachel, der Rest bleibt Wiese   # kleine Wege zu den Haeusern
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
@@ -32,6 +32,7 @@ const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
 	"gras_duerr": Color(0.52, 0.46, 0.35),   # verdorrtes, schmutziges Gras (freie Flaechen)
+	"gras_schoen": Color(0.38, 0.70, 0.30),   # ab 2000: satte, schoene Wiese
 	"feld": Color(0.66, 0.55, 0.32),
 	"sand": Color(0.78, 0.72, 0.55),
 	"wasser": Color(0.31, 0.46, 0.50),
@@ -559,6 +560,8 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	for e in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
 		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
 	var farbe := WASSER_MARKE if art == "wasser" else Color(hell, hell, hell)
+	if art == "gras_schoen":
+		farbe = Color(0.82 * hell, 1.18 * hell, 0.78 * hell)   # dieselbe Wiese, satter und gruener
 	_form(punkte, farbe, uvs, tex)
 
 # Der Boden besteht aus tausenden Flaechen. Einzeln gezeichnet bremsen sie das ganze Spiel, deshalb
@@ -632,6 +635,8 @@ func _draw() -> void:
 			# Freie Wiese: bei schmutziger Luft verdorrt, wird Kachel fuer Kachel wieder gruen
 			if art == "gras" and float(posmod(x * 37 + y * 91 + x * y * 7, 100)) / 100.0 < luft:
 				art = "gras_duerr"
+			elif art == "gras" and float(posmod(x * 53 + y * 29 + x * y * 11, 100)) / 100.0 < gruen:
+				art = "gras_schoen"   # ab 2000 wird ein Teil der freien Wiese richtig schoen gruen
 			if art.begins_with("gras") and not _texturen.has(art):
 				hell = 1.0 if (x + y) % 2 == 0 else 0.95
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
@@ -1367,13 +1372,24 @@ func setze_dunst(an: bool) -> void:
 	setze_luft(_belastung)
 
 # Luftverschmutzung setzen: 0 = sauber, 1 = voller Smog (Klima.smog)
+# Anteil der freien Wiese, die schoen gruen ist (0 bis 1), und Baeume dazu etwas gruener
+var gruen: float = 0.0
+
+func setze_gruen(a: float) -> void:
+	a = clampf(a, 0.0, 1.0)
+	if is_equal_approx(a, gruen):
+		return
+	gruen = a
+	_dunst_stufe = -1   # Boden neu zeichnen
+	setze_luft(_belastung)
+
 func setze_luft(k: float) -> void:
 	_belastung = clampf(k, 0.0, 1.4)   # ueber 1 = mehr als zu Spielbeginn: noch mehr Wolken
 	luft = clampf(k, 0.0, 1.0)
-	# Baeume: bei Smog grau und matt statt gruen
-	_baum_mat.set_shader_parameter("saettigung", lerpf(1.0, 0.1, luft))
+	# Baeume: bei Smog grau und matt statt gruen, mit der Zeit satter gruen
+	_baum_mat.set_shader_parameter("saettigung", lerpf(1.0 + 0.35 * gruen, 0.1, luft))
 	_baum_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.78, luft))
-	_baum_mat.set_shader_parameter("toenung", Vector3(1.0, 1.0, 1.0).lerp(Vector3(1.0, 0.97, 0.88), luft))
+	_baum_mat.set_shader_parameter("toenung", Vector3(1.0 - 0.1 * gruen, 1.0 + 0.06 * gruen, 1.0 - 0.12 * gruen).lerp(Vector3(1.0, 0.97, 0.88), luft))
 	# Boden: gelblich-grauer Schleier
 	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft) if dunst_an else Color(1, 1, 1)
 	# Dunstwolken: nur neu starten, wenn sich die Stufe aendert

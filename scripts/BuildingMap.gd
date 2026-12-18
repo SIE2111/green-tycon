@@ -1390,7 +1390,7 @@ func _save_game() -> void:
 	for o in objs:
 		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0)}
 	var d: Dictionary = {
-		"v": 1, "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
+		"v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
@@ -1601,6 +1601,7 @@ func _einstellungen() -> void:
 
 func _new_game() -> void:
 	_no_save = true
+	CloudSpeicher.loeschen()   # sonst kaeme der alte Stand aus der Cloud zurueck
 	ResetManager.reset_alles()   # Jahr, Lager, Besitz, Tutorial ... auf Anfang
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
@@ -8816,11 +8817,16 @@ func _do_new(t: String) -> void:
 func _advance_construction() -> String:
 	return ""   # Baustellen laufen jetzt in _baustellen_vor()
 
+# Ab 2000 wird die Wiese schoener: 30 % ab den 2000ern, dann 50, 70 und 90 %. Wirklich kommt es erst bei sauberer Luft (Dunst und verdorrtes Gras gehen vor).
+func _gruen_anteil() -> float:
+	return clampf(0.3 + 0.2 * float((_year() - 2000) / 10), 0.0, 0.9) if _year() >= 2000 else 0.0
+
 func _on_co2_changed(_co2: float) -> void:
 	var smog: float = klima.smog()   # Dunst kommt vom Schmutz in der Luft, nicht vom unsichtbaren CO2
 	var k: float = clampf(smog, 0.0, 1.0)
 	_rauch_staerke = k
 	_welt.setze_luft(smog)
+	_welt.setze_gruen(_gruen_anteil())
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:
