@@ -1278,6 +1278,7 @@ const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
 # Natur bindet CO2: Tonnen pro Jahr je Objekt (Baeume, Wald, See ...)
 const NATUR_CO2 := {"baum_laub": 0.03, "baum_nadel": 0.03, "wald": 0.15, "huegel_wald": 0.5, "see": 0.4, "teich": 0.1, "bauernhof_felder": 0.3, "brunnen": 0.02}
+var _plan_pos: Dictionary = {}   # Platz aller Gebaeude beim Start des Planens (fuer Verwerfen)
 var _plan_grab: Dictionary = {}   # {"art": "obj"|"land", "id"/"i", "g", "off": Vector2i}
 const CARD_H := 150.0
 const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
@@ -3308,7 +3309,11 @@ func _objekt_ui(o: Dictionary) -> void:
 	ring.draw.connect(_draw_ring.bind(ring, oid))
 	_karten_ebene.add_child(ring)
 	_rings[oid] = ring
-	b.mouse_entered.connect(func(): ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid); _schild_zeigen(oid))
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE if _plan_mode else Control.MOUSE_FILTER_STOP
+	b.mouse_entered.connect(func():
+		if _plan_mode:
+			return
+		ring.set_meta("hover", true); ring.queue_redraw(); _welt.plot_hover(oid, true); _welt.setze_durchsicht(oid); _schild_zeigen(oid))
 	b.mouse_exited.connect(func(): ring.set_meta("hover", false); ring.queue_redraw(); _welt.plot_hover(oid, false); _welt.setze_durchsicht(String(_current.get("id", ""))); _schild_weg(oid))
 
 # Namensschild am Mauszeiger (Wunsch des Nutzers)
@@ -3795,6 +3800,11 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 		_planen_knopf.visible = not an
 	if an:
 		_welt.plan_merken()
+		_plan_pos = {}
+		for o in objs:
+			_plan_pos[o["id"]] = o["kachel"]
+		_close()
+		_redraw_rings()
 		_plan_box.move_to_front()   # Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index
 		_close_sel()
 	_plan_box.reset_size()
@@ -3850,11 +3860,16 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		weg.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.25, 0.2), Color(0.93, 0.87, 0.70), 2))
 		weg.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.32, 0.26), Color(0.93, 0.87, 0.70), 2))
 		weg.pressed.connect(func():
+			var weg_n: int = 0
+			for o in objs:   # verschobene Gebaeude zurueck an ihren Platz
+				if _plan_pos.has(o["id"]) and _plan_pos[o["id"]] != o["kachel"]:
+					_obj_verschiebe(o, _plan_pos[o["id"]])
+					weg_n += 1
 			if _welt.plan_geaendert():
 				_welt.plan_zurueck()
-				_show_toast("Alles Gemalte ist wieder weg.")
-			else:
-				_show_toast("Du hast noch nichts gemalt."))
+				weg_n += 1
+			_show_toast("Alles ist wieder wie vorher." if weg_n > 0 else "Du hast noch nichts geändert.")
+			_set_plan_mode(false))
 		reihe.add_child(weg)
 		reihe.add_child(knopf)
 		_area.add_child(_fertig_fenster)
@@ -7945,7 +7960,7 @@ func _neben_fenster(oid: String) -> void:
 	_redraw_rings()
 
 func _open(oid: String, aus_liste: bool = false) -> void:
-	if _walking:
+	if _walking or _plan_mode:   # beim Planen und Verschieben wird nichts markiert
 		return
 	_aus_liste = aus_liste
 	_current = _find(oid)
