@@ -4307,18 +4307,19 @@ func _plan_release(k: Vector2i) -> void:
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
 			else:
-				var nah := Vector2i(-9999, -9999)   # knapp daneben: naechsten freien Platz in 2 Kacheln nehmen
+				var nah := Vector2i(-9999, -9999)   # daneben: naechsten freien Platz in 5 Kacheln nehmen
 				var beste_d := 99
-				for dx in range(-2, 3):
-					for dy in range(-2, 3):
+				for dx in range(-5, 6):
+					for dy in range(-5, 6):
 						var z2: Vector2i = ziel + Vector2i(dx, dy)
 						if absi(dx) + absi(dy) < beste_d and (_gleis_art(o) == "" or _am_gleis(z2, g)) and _plan_platz_frei(z2, g, String(o["id"]), _tiefe(o)):
 							beste_d = absi(dx) + absi(dy)
 							nah = z2
 				if nah.x > -9999:
 					_obj_verschiebe(o, nah)
+					_show_toast("Dort war es zu eng. %s steht jetzt am nächsten freien Platz." % String(o["name"]))
 				else:
-					_show_toast("Dort ist kein Platz. Such dir eine freie Stelle (der Rahmen ist dann grün).")
+					_show_toast("Hier ist kein Platz für %s (Straße, Wasser oder Gebäude im Weg). Zieh es an eine Stelle, wo der Rahmen grün ist." % String(o["name"]))
 	else:
 		var i: int = int(_plan_grab["i"])
 		var kiste: bool = str(_welt.land[i][0]).begins_with("box_")
