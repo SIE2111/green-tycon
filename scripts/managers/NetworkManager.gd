@@ -68,6 +68,9 @@ func _auth_request(endpoint: String, email: String, password: String) -> void:
 
 func _on_auth_response(result, response_code, headers, body, http_node: HTTPRequest) -> void:
 	http_node.queue_free()
+	if result != HTTPRequest.RESULT_SUCCESS:
+		emit_signal("auth_error", "Keine Verbindung zum Server. Prüfe dein Internet und versuche es noch einmal.")
+		return
 	var json = JSON.parse_string(body.get_string_from_utf8())
 	if response_code == 200 and json is Dictionary and json.has("access_token"):
 		_token_merken(json)
@@ -75,12 +78,32 @@ func _on_auth_response(result, response_code, headers, body, http_node: HTTPRequ
 		emit_signal("auth_success", user_id)
 		fetch_profile()
 	elif response_code == 200 and json is Dictionary and not json.has("access_token"):
-		emit_signal("auth_error", "Bitte zuerst die E-Mail bestaetigen, dann anmelden.")
+		# Registrieren ohne Anmeldeschluessel: die Adresse hat schon ein Konto, oder die Mail muss erst bestaetigt werden
+		emit_signal("auth_error", "Mit dieser E-Mail gibt es schon ein Konto, oder sie muss noch bestätigt werden. Versuche „Login“. Sonst schau in dein Postfach, auch im Spam-Ordner.")
 	else:
-		var msg = "Unbekannter Fehler"
+		var msg: String = "Unbekannter Fehler"
 		if json is Dictionary:
-			msg = json.get("msg", json.get("error_description", msg))
-		emit_signal("auth_error", msg)
+			msg = str(json.get("msg", json.get("error_description", json.get("message", msg))))
+		emit_signal("auth_error", _deutsch(msg))
+
+# Meldungen von Supabase fuer Kinder verstaendlich auf Deutsch
+func _deutsch(msg: String) -> String:
+	var m := msg.to_lower()
+	if m.contains("invalid login credentials"):
+		return "E-Mail oder Passwort stimmt nicht. Schau auch, ob in der Adresse ein Punkt statt eines Kommas steht."
+	if m.contains("invalid format") or m.contains("unable to validate email"):
+		return "Die E-Mail-Adresse sieht nicht richtig aus. Steht vor „com“ oder „de“ ein Punkt?"
+	if m.contains("email not confirmed"):
+		return "Die E-Mail ist noch nicht bestätigt. Klicke auf den Link in der Mail, die wir dir geschickt haben."
+	if m.contains("already registered"):
+		return "Mit dieser E-Mail gibt es schon ein Konto. Versuche „Login“."
+	if m.contains("at least") and m.contains("character"):
+		return "Das Passwort ist zu kurz. Nimm mindestens 6 Zeichen."
+	if m.contains("rate limit") or m.contains("too many"):
+		return "Zu viele Versuche. Warte ein paar Minuten und versuche es noch einmal."
+	if m.contains("password") and m.contains("weak") or m.contains("pwned") or m.contains("easy to guess"):
+		return "Dieses Passwort ist zu leicht zu erraten. Nimm ein anderes."
+	return "Das hat nicht geklappt (%s)." % msg
 
 func fetch_profile() -> void:
 	var http := HTTPRequest.new()
@@ -101,6 +124,9 @@ func _on_profile_response(result, response_code, headers, body, http_node: HTTPR
 	elif response_code == 200 and json is Array:
 		# Noch kein Profil (neuer Spieler): wird hier angelegt, in Homearchive gibt es dafuer keinen Trigger
 		_create_profile()
+	else:
+		# sonst bliebe der Login-Schirm ewig bei "Anmeldung laeuft"
+		emit_signal("auth_error", "Dein Spielerprofil konnte nicht geladen werden (%s). Versuche es noch einmal." % str(response_code))
 
 func _create_profile() -> void:
 	var http := HTTPRequest.new()

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Green Tycoon</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: #f3efd9;
+	background-color: #123d1f;
+	overflow: hidden;
+	touch-action: none;
+	font-family: 'Noto Sans', 'Droid Sans', 'Segoe UI', Arial, sans-serif;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+/* Ladeseite im Spielstil: K.I., Name, gruener Balken */
+#status {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background: radial-gradient(ellipse at 50% 35%, #25683a 0%, #123d1f 70%);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+	text-align: center;
+}
+
+#status-splash {
+	width: min(34vmin, 220px);
+	height: auto;
+	animation: wippen 2.4s ease-in-out infinite;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+@keyframes wippen {
+	0%, 100% { transform: translateY(0) rotate(-2deg); }
+	50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+#titel {
+	margin: 18px 0 4px;
+	font-size: clamp(28px, 6vmin, 46px);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+#untertitel {
+	margin: 0 0 26px;
+	font-size: clamp(15px, 2.6vmin, 20px);
+	opacity: 0.85;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	width: min(60vw, 380px);
+	height: 14px;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 0;
+	border-radius: 8px;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.18);
+}
+
+#status-progress::-webkit-progress-bar {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+#status-progress::-webkit-progress-value {
+	background: #7fd37f;
+	border-radius: 8px;
+}
+
+#status-progress::-moz-progress-bar {
+	background: #7fd37f;
+	border-radius: 8px;
+}
+
+#prozent {
+	margin-top: 10px;
+	font-size: 15px;
+	opacity: 0.8;
+	min-height: 1.4em;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Dein Browser unterstützt das Spiel nicht.
+		</canvas>
+
+		<noscript>
+			Für das Spiel muss JavaScript eingeschaltet sein.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+			<div id="titel">Green Tycoon</div>
+			<div id="untertitel">Smogville wird geladen ...</div>
+			<progress id="status-progress"></progress>
+			<div id="prozent"></div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+	const prozent = document.getElementById('prozent');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('Es ist ein unbekannter Fehler aufgetreten.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		const missingMsg = 'Dein Browser kann das Spiel leider nicht starten. Es fehlt:\n';
+		displayFailureNotice(missingMsg + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+					prozent.textContent = Math.round(current / total * 100) + ' %';
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>

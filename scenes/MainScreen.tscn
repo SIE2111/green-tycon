@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/LoginScreen.gd" id="1_login"]
+[ext_resource type="Texture2D" path="res://assets/smogville_1980.jpg" id="2_stadt"]
 
 [node name="MainScreen" type="Control"]
 layout_mode = 3
@@ -11,66 +12,109 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_login")
 
-[node name="LoginPanel" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -140.0
-offset_right = 160.0
-offset_bottom = 140.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="LoginPanel"]
+[node name="Hintergrund" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 8
+mouse_filter = 2
+texture = ExtResource("2_stadt")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Label" type="Label" parent="LoginPanel/VBoxContainer"]
+[node name="Schleier" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.06, 0.1, 0.06, 0.55)
+
+[node name="Mitte" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LoginPanel" type="PanelContainer" parent="Mitte"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+
+[node name="Rand" type="MarginContainer" parent="Mitte/LoginPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Mitte/LoginPanel/Rand"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Kopf" type="HBoxContainer" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Roboter" type="TextureRect" parent="Mitte/LoginPanel/Rand/VBoxContainer/Kopf"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Titel" type="VBoxContainer" parent="Mitte/LoginPanel/Rand/VBoxContainer/Kopf"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Label" type="Label" parent="Mitte/LoginPanel/Rand/VBoxContainer/Kopf/Titel"]
 layout_mode = 2
 text = "Green Tycoon"
-horizontal_alignment = 1
 
-[node name="email_input" type="LineEdit" parent="LoginPanel/VBoxContainer"]
+[node name="Untertitel" type="Label" parent="Mitte/LoginPanel/Rand/VBoxContainer/Kopf/Titel"]
+layout_mode = 2
+text = "Mach Smogville wieder grün!"
+autowrap_mode = 2
+
+[node name="email_input" type="LineEdit" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
 layout_mode = 2
 placeholder_text = "E-Mail"
 
-[node name="password_input" type="LineEdit" parent="LoginPanel/VBoxContainer"]
+[node name="password_input" type="LineEdit" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
 layout_mode = 2
 placeholder_text = "Passwort"
 secret = true
 
-[node name="city_input" type="LineEdit" parent="LoginPanel/VBoxContainer"]
+[node name="zeigen" type="CheckBox" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
 layout_mode = 2
-placeholder_text = "Stadtname (nur bei Registrierung)"
+text = "Passwort zeigen"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="LoginPanel/VBoxContainer"]
+[node name="city_input" type="LineEdit" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 8
+placeholder_text = "Stadtname (beim Registrieren)"
 
-[node name="login_button" type="Button" parent="LoginPanel/VBoxContainer/HBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="login_button" type="Button" parent="Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Login"
 
-[node name="signup_button" type="Button" parent="LoginPanel/VBoxContainer/HBoxContainer"]
+[node name="signup_button" type="Button" parent="Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Registrieren"
 
-[node name="status_label" type="Label" parent="LoginPanel/VBoxContainer"]
+[node name="status_label" type="Label" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-text = ""
-autowrap_mode = 2
+autowrap_mode = 3
