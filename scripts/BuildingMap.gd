@@ -4996,7 +4996,7 @@ func _mit_turbo(box: VBoxContainer, l: Label, titel: String) -> void:
 		break
 	box.add_child(reihe)
 
-const MAX_ZEITZEILEN := 6   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
+const MAX_ZEITZEILEN := 9   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
 
 func _update_tasks_panel() -> void:
 	if _tasks_panel == null:
@@ -5103,7 +5103,12 @@ func _update_tasks_panel() -> void:
 			box.add_child(ab)
 	if arbeiten.size() > MAX_ZEITZEILEN:
 		var lm := Label.new()
-		lm.text = "… und %d weitere" % (arbeiten.size() - MAX_ZEITZEILEN)
+		var rest_namen: Array = []
+		for i in range(MAX_ZEITZEILEN, arbeiten.size()):   # auch die langen Arbeiten nennen, sonst fehlen sie
+			rest_namen.append(String(arbeiten[i][0]).strip_edges())
+		lm.text = "… und %d weitere: %s" % [arbeiten.size() - MAX_ZEITZEILEN, ", ".join(rest_namen)]
+		lm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lm.custom_minimum_size = Vector2(250, 0)
 		lm.add_theme_font_size_override("font_size", 13)
 		box.add_child(lm)
 	for pid in werkstatt:   # laufende Vertraege: Meister Hans fertigt ausser Haus, ohne Ende
