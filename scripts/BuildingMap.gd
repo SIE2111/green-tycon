@@ -4385,6 +4385,12 @@ func _plan_press(k: Vector2i) -> void:
 			_show_toast("Der See und der Hügel sind fest und lassen sich nicht entfernen.")
 		elif i >= 0:
 			_welt.land_loesche(i)
+		elif _welt.strassen.has(k) or _welt.wege.has(k):   # Strassenstueck wegnehmen
+			_welt.male(k, "strasse_weg" if _welt.strassen.has(k) else "pfad_weg")
+			_welt.speichern()
+			_show_toast("Straßenstück entfernt.")
+		else:
+			_show_toast("Hier ist nichts zum Abreißen.")
 	elif _plan_tool.begins_with("box_"):
 		var bpid: String = _plan_tool.substr(4)
 		var grund: String = _box_hindernis(k, _plan_tool)
