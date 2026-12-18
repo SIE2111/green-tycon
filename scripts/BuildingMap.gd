@@ -8146,13 +8146,16 @@ func _weg_warnung(ring: Control, o: Dictionary) -> void:
 	ring.draw_circle(m + Vector2(0, h * 0.28), h * 0.065, Color(0.35, 0.2, 0.05))
 
 func _build_actions(o: Dictionary) -> void:
+	_build_actions_roh(o)
+	_aktion_verschieben()   # ganz unten: zuerst kommt das Bauen
+
+func _build_actions_roh(o: Dictionary) -> void:
 	_welt._rechne_zufahrten()
 	_zeige_tuer(o)
 	if not _angebunden(String(o["id"])):
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
 		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
-	_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
 	if o["type"] == "forschungshalle" and o["owner"] == "player":
 		_personal_aktionen()
 	if o["id"] == bahnstrom.ID:
@@ -8258,6 +8261,9 @@ func _build_actions(o: Dictionary) -> void:
 		_add_action("Umbauen (sauber machen), dauert %s" % _tage_text(_umbau_tage(o, "umbau")), _altpreis(o) * 0.5, _do_convert)
 	if o["type"] != "denkmal":
 		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
+
+func _aktion_verschieben() -> void:
+	_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
 
 # Aus dem Lager-Reiter: gleich ins Werk gehen; bei mehreren darf Max waehlen
 func _hinein(ids: Array) -> void:
