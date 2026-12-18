@@ -4189,10 +4189,28 @@ func _tile_belegt(k: Vector2i) -> bool:
 func _plan_objekt_werkzeug() -> bool:
 	return _plan_tool in ["bewegen", "weg", "grund"] or _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_") or _plan_tool.begins_with("box_")
 
+# Gebaeude, dessen Bild (auch das hohe Dach) unter der Maus liegt; das vorderste gewinnt
+func _obj_unter_maus() -> Dictionary:
+	var gp: Vector2 = get_viewport().get_mouse_position()
+	var beste := {}
+	var tiefe := -1.0
+	for o in objs:
+		var b: Button = _buttons.get(o["id"])
+		if b == null or not b.visible or not _knopf_trifft(o, b, gp):
+			continue
+		var kk: Vector2i = o["kachel"]
+		var t: float = float(kk.x + kk.y + int(o["groesse"])) + float(b.get_index()) * 0.001
+		if t > tiefe:
+			tiefe = t
+			beste = o
+	return beste
+
 func _plan_press(k: Vector2i) -> void:
 	_plan_grab = {}
 	if _plan_tool == "bewegen":
-		var o := _obj_bei(k)
+		var o := _obj_unter_maus()
+		if o.is_empty():
+			o = _obj_bei(k)
 		if not o.is_empty():
 			_plan_grab = {"art": "obj", "id": o["id"], "g": int(o["groesse"]), "t": _tiefe(o), "off": k - (o["kachel"] as Vector2i)}
 			return
@@ -4280,6 +4298,9 @@ func _plan_vorschau(k: Vector2i) -> void:
 		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser, gt), gt)
 		if _plan_grab["art"] == "obj":
 			_welt.geist(ausser, ziel, int(_plan_grab["g"]), gt)
+	elif _plan_tool == "bewegen" and not _obj_unter_maus().is_empty():
+		var ob: Dictionary = _obj_unter_maus()   # zeigt, welches Gebaeude man greift
+		_welt.markiere_flaeche(ob["kachel"], int(ob["groesse"]), true, _tiefe(ob))
 	elif _plan_tool == "grund":
 		_welt.markiere_flaeche(_grund_ecke(k), _grund_g, _grund_frei(_grund_ecke(k)))
 	elif _plan_tool.begins_with("box_"):
