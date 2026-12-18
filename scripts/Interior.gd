@@ -638,6 +638,7 @@ func _build() -> void:
 	leave.custom_minimum_size = Vector2(AUSWAHL_BREITE, 0)
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leave.pressed.connect(_leave)
+	_knopf_lesbar(leave)
 	vbox.add_child(leave)
 	var unten := Control.new()
 	unten.custom_minimum_size = Vector2(0, 10)
@@ -706,6 +707,23 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 func _zu_teuer(kosten: float) -> bool:
 	return dash != null and kosten > 0.0 and float(dash.player_capital) < kosten
 
+# Dunkler, fast undurchsichtiger Grund und helle Schrift: lesbar vor jedem Raumbild
+func _knopf_lesbar(b: Button) -> void:
+	for n in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = {"normal": Color(0.11, 0.09, 0.07, 0.93), "hover": Color(0.24, 0.17, 0.08, 0.96), "pressed": Color(0.34, 0.23, 0.08, 0.97), "disabled": Color(0.11, 0.09, 0.07, 0.9), "focus": Color(0.11, 0.09, 0.07, 0.93)}[n]
+		st.border_color = Color(0.85, 0.62, 0.25, 0.9) if n != "disabled" else Color(0.5, 0.42, 0.3, 0.8)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(6)
+		st.content_margin_left = 10
+		st.content_margin_right = 10
+		st.content_margin_top = 5
+		st.content_margin_bottom = 5
+		b.add_theme_stylebox_override(n, st)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, Color(1, 1, 1))
+	b.add_theme_color_override("font_disabled_color", Color(0.93, 0.9, 0.82))
+
 # Auswahl-Knoepfe neu aufbauen; "Zurueck zur Stadt" steht immer am Ende
 const AUSWAHL_BREITE := 600.0
 
@@ -719,6 +737,7 @@ func _set_options(entries: Array) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
+		_knopf_lesbar(b)
 		_options.add_child(b)
 		if e.size() > 2 and _zu_teuer(float(e[2])):   # dritter Wert = Preis
 			GeldFehlt.faerbe(b)
