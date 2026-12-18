@@ -8088,6 +8088,7 @@ func _build_actions(o: Dictionary) -> void:
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
 		_add_action("🥾 Kleinen Weg bauen", 0.0, _plan_oeffne.bind("pfad"))
+	_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
 	if o["type"] == "forschungshalle" and o["owner"] == "player":
 		_personal_aktionen()
 	if o["id"] == bahnstrom.ID:
