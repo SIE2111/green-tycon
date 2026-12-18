@@ -212,6 +212,8 @@ func produkte() -> Array:
 		var wo: String = "in deiner Lagerhalle" if a["werk"] == "lagerhalle" else ("in der Gewerbehalle" if a["werk"] == "gewerbe" else "Werk: " + prod.werk_name(a["werk"]))
 		l.append(_produkt(pid, int(a["n"]), "⏳ %s, noch %s%s" % [wo, map._tage_text(float(a["rest"])), " (für einen Kunden)" if a["art"] == "auftrag" else ""],
 			-1.0, clampf(1.0 - float(a["rest"]) / maxf(0.1, ganz), 0.0, 1.0)))
+		if prod.WERKE.has(a["werk"]) and prod.werk_ziel(a["werk"]) != "":
+			l[l.size() - 1]["ziele"] = [prod.werk_ziel(a["werk"])]
 	for h in map.handel.reisen:
 		l.append({"emoji": map.handel.emoji_von(h["art"], h["ware"]), "name": map.handel.name_von(h["art"], h["ware"]), "stueck": int(h["n"]), "wert": -1.0,
 			"text": "🚢 Marco verkauft es, noch %s, dann +%s €" % [map._tage_text(float(h["rest"])), punkte(h["erloes"])], "anteil": clampf(1.0 - float(h["rest"]) / float(h["ganz"]), 0.0, 1.0)})
@@ -237,7 +239,9 @@ func produkte() -> Array:
 			continue
 		if prod.auftraege.any(func(a): return a["pid"] == pid):
 			continue
-		l.append(_produkt(pid, 0, "🏭 noch herstellen: %s" % prod.werk_text(pid), -1.0))
+		var z := _produkt(pid, 0, "🏭 noch herstellen: %s" % prod.werk_text(pid), -1.0)
+		z["ziele"] = prod.werke_fuer(pid).map(func(w): return prod.werk_ziel(w)).filter(func(i): return i != "")
+		l.append(z)
 	return l
 
 # Container und Boxen in der Stadt: je Sorte eine Zeile mit der Summe aller Stuecke
@@ -450,6 +454,8 @@ func _produkte(liste: VBoxContainer) -> void:
 	var l: Array = produkte()
 	var leise := Color(0.78, 0.86, 0.76)
 	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
+	if lager_modus:
+		liste.add_child(_text("👆 Doppelklick auf eine Zeile mit Werk geht gleich hinein.", 13, Color(0.78, 0.86, 0.76)))
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
 	if l.is_empty() and material.is_empty():
 		liste.add_child(_text("Noch nichts gefertigt. Erfinde etwas und lass es in einem Werk bauen!", 14))
@@ -465,6 +471,13 @@ func _produkte(liste: VBoxContainer) -> void:
 
 func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 	var r := _zeile(liste)
+	if z.has("ziele") and not (z["ziele"] as Array).is_empty():   # Doppelklick: ins Werk gehen
+		var pc: PanelContainer = r.get_parent()
+		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		var ziele: Array = z["ziele"]
+		pc.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and ev.double_click:
+				map._hinein.call_deferred(ziele))
 	var e := _text(z["emoji"], 20)
 	e.custom_minimum_size.x = 34.0
 	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

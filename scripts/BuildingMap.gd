@@ -8195,6 +8195,60 @@ func _build_actions(o: Dictionary) -> void:
 	if o["type"] != "denkmal":
 		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
 
+# Aus dem Lager-Reiter: gleich ins Werk gehen; bei mehreren darf Max waehlen
+func _hinein(ids: Array) -> void:
+	var gut: Array = ids.filter(func(i): return not _find(String(i)).is_empty())
+	if gut.is_empty() or _walking:
+		return
+	if gut.size() == 1:
+		_hinein_eins(String(gut[0]))
+		return
+	var fenster := PanelContainer.new()
+	fenster.z_index = 90
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.12, 0.09, 0.06, 0.98)
+	st.border_color = Color(0.85, 0.62, 0.25)
+	st.set_border_width_all(3)
+	st.set_corner_radius_all(10)
+	st.set_content_margin_all(12)
+	fenster.add_theme_stylebox_override("panel", st)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	fenster.add_child(vb)
+	var t := Label.new()
+	t.text = "Wohin geht Max?"
+	t.add_theme_font_size_override("font_size", 18)
+	vb.add_child(t)
+	for i in gut:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		var ob: Dictionary = _find(String(i))
+		b.text = String(NEW_BUILDINGS[ob["type"]][0]) if NEW_BUILDINGS.has(ob["type"]) else String(ob["name"])
+		var id: String = String(i)
+		b.pressed.connect(func():
+			fenster.queue_free()
+			_hinein_eins(id))
+		vb.add_child(b)
+	var x := Button.new()
+	x.text = "Abbrechen"
+	x.focus_mode = Control.FOCUS_NONE
+	x.pressed.connect(fenster.queue_free)
+	vb.add_child(x)
+	_area.add_child(fenster)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	fenster.position = Vector2(vp.x / 2.0 - 160.0, maxf(20.0, vp.y / 2.0 - 120.0))
+	fenster.custom_minimum_size.x = 320.0
+
+func _hinein_eins(id: String) -> void:
+	_close_sel()
+	_current = _find(id)
+	if _current.is_empty():
+		return
+	if _raum_key(_current) == "":   # kein Raum: nur hinschauen
+		_ansehen(id)
+		return
+	_enter()
+
 func _enter() -> void:
 	if _current.is_empty() or _walking:
 		return
