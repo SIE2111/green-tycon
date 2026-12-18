@@ -23,7 +23,7 @@ const STADT_ZIELE := {
 	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 116, "ideen": 98},
 	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 135, "ideen": 118},
 }
-const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Bauwerke"], "ideen": ["💡", "Erfindungen"]}
+const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."
 const START_CO2 := 565.0
 const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
