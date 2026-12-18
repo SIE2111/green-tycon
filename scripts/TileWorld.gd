@@ -64,17 +64,18 @@ const SCHORNSTEINE := {
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
 const FESTE_OBJEKTE := ["berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
-const HAUS_WEGE := [Vector2i(15, 21), Vector2i(16, 21), Vector2i(17, 21), Vector2i(18, 21),
-	Vector2i(-4, 14), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(-1, 14), Vector2i(-1, 13), Vector2i(-1, 12)]
+const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
+	Vector2i(36, 11), Vector2i(37, 11), Vector2i(38, 11), Vector2i(39, 11), Vector2i(40, 11), Vector2i(41, 11), Vector2i(42, 11), Vector2i(43, 11), Vector2i(44, 11)]
 # Baumgruppen der alten Startkarte, die es nicht mehr gibt
 const ALTE_WAELDER := [Vector2i(-3, 1), Vector2i(-2, 1), Vector2i(-3, 2), Vector2i(-2, 2), Vector2i(-3, 8), Vector2i(-2, 8), Vector2i(-3, 9), Vector2i(-2, 9), Vector2i(-2, 4), Vector2i(-1, 4), Vector2i(-2, 5), Vector2i(-1, 5), Vector2i(2, -1), Vector2i(3, -1), Vector2i(2, 0), Vector2i(3, 0), Vector2i(6, -1), Vector2i(7, -1), Vector2i(6, 0), Vector2i(7, 0), Vector2i(-3, 13), Vector2i(-2, 13), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(10, -2), Vector2i(11, -2), Vector2i(10, -1), Vector2i(11, -1), Vector2i(0, 17), Vector2i(12, -3), Vector2i(3, 19)]
 
 const LANDSCHAFT := [
 	# Einfamilienhaeuser in zwei Bloecken zu je 6 Haeusern, dazwischen ein Sandweg (siehe HAUS_WEGE)
-	["dorf_haus", Vector2i(16, 20), 1], ["dorf_haus2", Vector2i(17, 20), 1], ["dorf_haus3", Vector2i(18, 20), 1],
-	["dorf_haus3", Vector2i(16, 22), 1], ["dorf_haus", Vector2i(17, 22), 1], ["dorf_haus2", Vector2i(18, 22), 1],
-	["dorf_haus2", Vector2i(-4, 13), 1], ["dorf_haus3", Vector2i(-3, 13), 1], ["dorf_haus", Vector2i(-2, 13), 1],
-	["dorf_haus", Vector2i(-4, 15), 1], ["dorf_haus2", Vector2i(-3, 15), 1], ["dorf_haus3", Vector2i(-2, 15), 1],
+	# Die Haeuser stehen weit draussen vor der Ringstrasse und sind je etwa 2x1 Kacheln gross (siehe DORFHAUS_MASS)
+	["dorf_haus", Vector2i(-17, 2), 1], ["dorf_haus2", Vector2i(-14, 2), 1], ["dorf_haus3", Vector2i(-11, 2), 1],
+	["dorf_haus3", Vector2i(-17, 5), 1], ["dorf_haus", Vector2i(-14, 5), 1], ["dorf_haus2", Vector2i(-11, 5), 1],
+	["dorf_haus2", Vector2i(37, 9), 1], ["dorf_haus3", Vector2i(40, 9), 1], ["dorf_haus", Vector2i(43, 9), 1],
+	["dorf_haus", Vector2i(37, 12), 1], ["dorf_haus2", Vector2i(40, 12), 1], ["dorf_haus3", Vector2i(43, 12), 1],
 	# Brunnen-Platz
 	["brunnen", Vector2i(3, 10), 2],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
@@ -301,7 +302,7 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock})
 		f.close()
 
 # Stand vor dem Malen merken, damit "Verwerfen" alles Gemalte zuruecknehmen kann
@@ -351,7 +352,7 @@ func laden() -> void:
 		schienen = d.get("schienen", {})
 		if _schienen_bild != null:
 			_schienen_bild.queue_redraw()
-		haus_bloecke_fertig = bool(d.get("haus_bloecke", false))
+		haus_bloecke_fertig = bool(d.get("haus_bloecke", false)) and int(d.get("haus_v", 1)) >= 2   # alte Siedlungen ziehen nach draussen um
 		if d.get("land") is Array:
 			land = d["land"]
 		objekt_pos = d.get("objekt_pos", {})
@@ -1781,6 +1782,8 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	else:
 		knoten = _natur(id, groesse)
 	knoten.position = unten(kachel, groesse)
+	if id.begins_with("dorf_haus"):   # Einfamilienhaeuser sind etwa 2x1 Kacheln gross
+		knoten.scale *= DORFHAUS_MASS
 	if id.begins_with("box_"):   # Container und Boxen sind klein: um die Kachelmitte verkleinern
 		knoten.scale *= BOX_MASS
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - BOX_MASS)
@@ -1791,6 +1794,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	_ebene.add_child(knoten)
 	return knoten
 
+const DORFHAUS_MASS := 1.8   # Einfamilienhaus im Vergleich zu einer Kachel
 const BOX_MASS := 0.65   # Groesse der Container und Boxen im Vergleich zur Kachel
 
 const KLOTZ_FARBE := {
