@@ -37,7 +37,7 @@ const ROOMS := {
 			{"label": "Was ist unser Plan?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Wir kaufen die alten Fabriken, wenn sie billig werden, bauen sie um und setzen auf Sonne, Wind und Recycling."},
 			{"label": "Wie viel Geld haben wir?", "reply": "Im Moment {geld} Euro. Gib es klug aus. Umbauen ist meistens besser als Abreißen."},
 			{"label": "Wie verdienen wir Geld?", "reply": "Drei Wege: Erstens mein Werkstatt-Job, das bringt 800 Euro im Monat. Wenn es knapp wird, kann ich zusätzlich in einer Fabrik arbeiten. Zweitens kaufen wir Gebäude, die gehören uns dann und bringen jeden Monat Geld. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir."},
-			{"label": "Was sollen wir als Erstes tun?", "reply": "Spare auf die Uni oder die Gewerbehalle, dort kannst du forschen und produzieren. Die erste Erfindung bringt Geld, davon kaufen wir die nächste Fabrik. Und gewinnen wir einen Umweltpreis, gibt es Preisgeld obendrauf!"},
+			{"label": "Was sollen wir als Erstes tun?", "reply": "Geh in die Uni oder spare auf die Gewerbehalle, dort kannst du forschen und produzieren. Die erste Erfindung bringt Geld, davon kaufen wir die nächste Fabrik. Und gewinnen wir einen Umweltpreis, gibt es Preisgeld obendrauf!"},
 		],
 	},
 	"uni": {
@@ -48,7 +48,7 @@ const ROOMS := {
 		"greeting": "Guten Tag, Max! Schön, dass Sie sich für Wissenschaft interessieren. Setzen Sie sich. Sagen Sie mir, was Sie lernen oder erforschen möchten.",
 		"options": [
 			{"label": "Was lernt man hier?", "reply": "Photovoltaik, Wärmepumpen, später sogar Kernfusion. Aber alles der Reihe nach, das dauert Jahre."},
-			{"label": "Kann uns die Uni helfen?", "reply": "Gehört Ihnen die Uni, können Sie hier forschen. Das schaltet neue Technik frei."},
+			{"label": "Kann uns die Uni helfen?", "reply": "Hier dürfen Sie forschen. Das schaltet neue Technik frei. Ab 2000 können Sie sogar selbst unterrichten, als Umwelt-Experte."},
 			{"label": "Wie steht es um die Stadt?", "reply": "Der CO2-Wert liegt bei {co2} Tonnen. Jede saubere Anlage hilft."},
 		],
 	},

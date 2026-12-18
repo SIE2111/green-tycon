@@ -31,6 +31,8 @@ var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const KohleScript = preload("res://scripts/Kohle.gd")
 var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
+const LehreScript = preload("res://scripts/Lehre.gd")
+var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var bahnstrom = BahnstromScript.new(self)   # Oberleitung ab 1990
 const PRIVAT := ["maxvilla", "maxhaus"]   # Max' eigenes Zuhause: keine Arbeitsplaetze, kein Stadt-Projekt
 const BETRIEBE := ["lagerhalle", "montagewerk", "technikwerk", "handelsfirma", "verkaufsladen"]   # eigene Betriebe, keine Umwelt-Anlagen
@@ -1170,7 +1172,7 @@ var objs: Array = [
 	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(22, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
 	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
 	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
-	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(-5, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": true, "hint": ""},
+	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(-5, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": false, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(4, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 54000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_r", "name": "Altstadt Ost", "kachel": Vector2i(1, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 66000.0, "forsale": true, "hint": ""},
@@ -1283,7 +1285,7 @@ const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe im „Shop“ einen Lötkolben (100 €) und erfinde die Solar-Taschenlampe (Material 50 €).", "target": "altstadt_l", "reward": 200.0},
 	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
 	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 15.000 €).", "target": "plot_empty_field", "reward": 0.0},
-	{"id": "q4", "text": "Kaufe die Universität (25.000 €), dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
+	{"id": "q4", "text": "Belege in der Universität deinen ersten Kurs, dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
 	{"id": "q5", "text": "Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).", "target": "uni", "reward": 1000.0},
 	{"id": "q6", "text": "Kaufe die Alte Fabrik und baue sie sauber um.", "target": "fabrik", "reward": 0.0},
 	{"id": "q7", "text": "Bringe den CO2-Wert auf 0 bis 2040. Du schaffst das, Max!", "target": "", "reward": 0.0},
@@ -1332,7 +1334,7 @@ func _save_game() -> void:
 	var d: Dictionary = {
 		"v": 1, "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
-		"artikel": laden_art.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
+		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
@@ -1398,6 +1400,7 @@ func _load_game() -> bool:
 	_bahn_ort = d.get("bahn", [])
 	kohle.laden(d.get("kohle", {}))
 	bahnstrom.elektrisch = bool(d.get("bahnstrom", false))
+	lehre.laden(d.get("lehre", {}))
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
 	aicoins.auffrischen()
 	matpakete = d.get("matpakete", [])
@@ -1417,7 +1420,7 @@ func _load_game() -> bool:
 			o["type"] = s["type"]
 			o["level"] = s["level"]
 			o["emission"] = s["emission"]
-			o["forsale"] = s["forsale"]
+			o["forsale"] = s["forsale"] and o["id"] != "uni"   # die Uni gehoert der Stadt und ist nie zu kaufen
 			o["bau_t"] = s.get("bau_t", "")
 			o["bau_left"] = float(s.get("bau_left", 0))
 			o["modern"] = s.get("modern", "")
@@ -4742,7 +4745,7 @@ func _inv_hours(pid: String) -> int:
 	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
-	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * klima.vorwissen(pid) / 5.0)) * 5)
+	return maxi(10, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * klima.vorwissen(pid) / 5.0)) * 5)
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
@@ -4762,7 +4765,7 @@ func _research_hours() -> float:
 	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE + bonus)
 
 func _free_hours() -> float:
-	var used := 0.0
+	var used: float = lehre.stunden()
 	for sid in _learning.keys():
 		used += float(_learn_hpd.get(sid, 0.0))
 	if not _job.is_empty():
@@ -4840,7 +4843,7 @@ func _monatsabrechnung() -> void:
 	for pid in werkstatt:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
-	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
+	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + lehre.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
 	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat() - _labor_miete()
 	if neu < 0.0:
 		neu = 0.0
@@ -4878,6 +4881,7 @@ func _advance_days(days: float) -> String:
 			if not (sid in skills):
 				skills.append(sid)
 			msg += "Skill gelernt: %s! " % SKILLS[sid][0]
+		msg += lehre.vor(step)
 		var hours: float = free * step
 		while not _pending.is_empty() and (hours > 0.0 or float(_inv_left.get(String(_pending[0]), 1.0)) <= 0.0):
 			var pid: String = String(_pending[0])
@@ -4988,6 +4992,12 @@ func _update_tasks_panel() -> void:
 		l.add_theme_font_size_override("font_size", 13)
 		l.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
 		_mit_turbo(box, l, "🎓 " + String(sd[0]))
+	if lehre.laeuft != "":
+		var ll := Label.new()
+		ll.text = lehre.zeile()
+		ll.add_theme_font_size_override("font_size", 13)
+		ll.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
+		box.add_child(ll)
 	var first := true
 	for pid in _pending:
 		var tot: float = float(_inv_hours(pid))
@@ -5268,7 +5278,7 @@ func _quest_done(i: int) -> bool:
 				if o["owner"] == "player" and _is_clean(String(o["type"])):
 					return true
 			return false
-		"q4": return _find("uni")["owner"] == "player"
+		"q4": return not skills.is_empty() or not _learning.is_empty()
 		"q5": return researched.any(func(p): return PRODUCT_ORDER.has(p) and p != "stahl")
 		"q6": return _find("fabrik")["owner"] == "player" and _find("fabrik")["type"] == "umgebaut"
 	return false
@@ -7346,15 +7356,11 @@ func _card_research(pid: String) -> void:
 	if not miss.is_empty():
 		_show_toast("Dir fehlt noch: " + ", ".join(miss))
 		return
-	var uni: Dictionary = _find("uni")
-	if uni["owner"] != "player":
-		_show_toast("Zum Erfinden brauchst du die Universität. Kaufe sie zuerst!")
-		return
 	var grund2: String = _zeit_grund()
 	if grund2 != "":
 		_show_toast(grund2)
 		return
-	_current = uni
+	_current = _find("uni")
 	_do_research(pid)
 	_rebuild_hand()
 
@@ -7441,10 +7447,14 @@ func _raum_angebote(id: String) -> Array:
 			"buy_cb": func(sid):
 				_learn_skill(String(sid), 1, float(SKILLS[sid][3]), 4.0)
 				return "Eingeschrieben! Sie lernen jetzt %s. Das kostet Sie täglich 4 Stunden, ein Jahr lang." % SKILLS[sid][0] if _learning.has(sid) else "Das geht leider nicht. Entweder fehlen Geld oder freie Stunden am Tag."})
-		var uni_o: Dictionary = _find("uni")
-		if String(uni_o.get("owner", "")) == "player":
+		if lehre.offen():
+			res.append({"label": "🎓 Lehrauftrag: als Umwelt-Experte unterrichten",
+				"intro": lehre.intro(),
+				"list_cb": lehre.liste,
+				"buy_cb": func(f): return lehre.start(String(f))})
+		if true:
 			res.append({"label": "🔬 Forschen",
-				"intro": "Da die Universität Ihnen gehört, dürfen Sie hier forschen. Das Material besorgen wir, Sie bezahlen es beim Start. Was soll es sein?",
+				"intro": "Die Universität ist für Sie da, hier dürfen Sie forschen. Das Material besorgen wir, Sie bezahlen es beim Start. Was soll es sein?",
 				"list_cb": func():
 					var l: Array = []
 					for pid in PRODUCT_ORDER:
