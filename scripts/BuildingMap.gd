@@ -4215,6 +4215,18 @@ func _obj_unter_maus() -> Dictionary:
 		if t > tiefe:
 			tiefe = t
 			beste = o
+	if beste.is_empty():   # nicht genau aufs Bild getroffen: das ganze Bildrechteck zaehlt
+		for o in objs:
+			var kn = _welt._knoten.get(o["id"])
+			if kn == null or not (kn is Node2D):
+				continue
+			var r: Rect2 = _welt._bild_rect(kn)
+			if r.size != Vector2.ZERO and r.grow(8.0).has_point(gp):
+				var kk2: Vector2i = o["kachel"]
+				var t2: float = float(kk2.x + kk2.y + int(o["groesse"]))
+				if t2 > tiefe:
+					tiefe = t2
+					beste = o
 	return beste
 
 func _plan_press(k: Vector2i) -> void:
@@ -4222,7 +4234,10 @@ func _plan_press(k: Vector2i) -> void:
 	if _plan_tool == "bewegen":
 		var o := _obj_unter_maus()
 		if o.is_empty():
-			o = _obj_bei(k)
+			for d in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(2, 2)]:
+				o = _obj_bei(k + d)
+				if not o.is_empty():
+					break
 		if not o.is_empty():
 			_plan_grab = {"art": "obj", "id": o["id"], "g": int(o["groesse"]), "t": _tiefe(o), "off": k - (o["kachel"] as Vector2i)}
 			return
@@ -4292,7 +4307,18 @@ func _plan_release(k: Vector2i) -> void:
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
 			else:
-				_show_toast("Dort ist kein Platz.")
+				var nah := Vector2i(-9999, -9999)   # knapp daneben: naechsten freien Platz in 2 Kacheln nehmen
+				var beste_d := 99
+				for dx in range(-2, 3):
+					for dy in range(-2, 3):
+						var z2: Vector2i = ziel + Vector2i(dx, dy)
+						if absi(dx) + absi(dy) < beste_d and (_gleis_art(o) == "" or _am_gleis(z2, g)) and _plan_platz_frei(z2, g, String(o["id"]), _tiefe(o)):
+							beste_d = absi(dx) + absi(dy)
+							nah = z2
+				if nah.x > -9999:
+					_obj_verschiebe(o, nah)
+				else:
+					_show_toast("Dort ist kein Platz. Such dir eine freie Stelle (der Rahmen ist dann grün).")
 	else:
 		var i: int = int(_plan_grab["i"])
 		var kiste: bool = str(_welt.land[i][0]).begins_with("box_")
