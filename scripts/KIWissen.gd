@@ -57,7 +57,7 @@ const THEMEN := {
 # Gebaeude ohne Umwelt-Text im BauKatalog
 const EIGENE := {
 	"lagerhalle": "Hier baust du Filter billiger und lagerst deine Waren, bis Kunden sie holen.",
-	"montagewerk": "Dein eigenes Werk: Hier baust du kleine Elektrogeräte selbst und behältst mehr vom Gewinn.",
+	"montagewerk": "Dein eigenes Werk: Hier baust du deine Erfindungen selbst und behältst mehr vom Gewinn.",
 }
 const WITZE := [
 	"Warum hat das Windrad so viele Freunde? Weil es sich immer um andere dreht!",
@@ -178,14 +178,7 @@ func _weiter(art: String, id: String) -> String:
 	return "%s, so geht es:\n%s" % [name_, _nummern(s)]
 
 func _baut(werk: String, pid: String) -> bool:
-	if werk == "montagewerk":
-		return pid in map.prod.MONTAGE
-	if werk == "solarfabrik":
-		return pid in map.prod.SOLAR
-	for w in map.prod.SPEZIAL:
-		if pid in map.prod.SPEZIAL[w]:
-			return w == werk
-	return werk == "fabrik" and not map.FABRIK_NO.has(pid)
+	return map.prod.kann(werk, pid)
 
 func _nummern(s: Array) -> String:
 	var l: Array = []

@@ -7316,7 +7316,7 @@ func _raum_angebote(id: String) -> Array:
 				"buy_cb": func(pid):
 					_do_research(String(pid))
 					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else "Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas."})
-	if prod.WERKE.has(id):
+	if prod.WERKE.has(id) and (id != "fabrik" or not prod.laufende(id).is_empty()):   # alte Auftraege noch zeigen
 		res.append({"label": "🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)",
 			"intro": "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
 			"list_cb": func(): return prod.liste(id),
@@ -7947,7 +7947,7 @@ func _build_actions(o: Dictionary) -> void:
 	var werk_t: String = String(o["type"]) if MaterialScript.HERSTELLT.has(o["type"]) else String(o["id"])
 	if MaterialScript.HERSTELLT.has(werk_t) and not o["type"] in ["leer", "baustelle", "abriss"]:
 		_info.text += "\n\n🏭 Stellt her: %s." % MaterialScript.HERSTELLT[werk_t]
-		if prod.WERKE.has(werk_t):
+		if prod.WERKE.has(werk_t) and werk_t != "fabrik":
 			_info.text += " Hier kannst du auch deine Erfindungen bauen lassen."
 	if o["owner"] != "player":
 		if _unverkaeuflich(o):

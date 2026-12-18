@@ -15,7 +15,7 @@ const WERKE := {
 	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
 	"solarfabrik": {"name": "Solarmodul-Fabrik", "frei": 200},
 }
-# Wer baut was? Alles, was hier nicht steht, baut die Alte Fabrik.
+# Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
 var SPEZIAL := {
 	"gewerbe": ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"],
 	"giesserei": ["waermetauscher", "windrad", "turbine5", "turbine8", "gearless", "kwk", "h2tank", "fusionsmagnet"],
@@ -160,18 +160,21 @@ func stoff_kosten(f: Dictionary) -> float:
 func stoff_text(f: Dictionary) -> String:
 	return " und ".join(f.keys().map(func(s): return "%d %s%s" % [f[s], map.mat.name_von(s), " (aus deinem Werk, halb so teuer)" if map.mat.hat_gruen(s) else ""]))
 
+# Die Alte Fabrik macht nur Material (Kunststoff), sie baut keine Erfindungen (Wunsch des Nutzers).
+# Was kein Spezialwerk hat, baut das eigene Montagewerk oder extern die Werkstatt.
+func allgemein(pid: String) -> bool:
+	return not SPEZIAL.values().any(func(l): return pid in l)
+
 func kann(werk: String, pid: String) -> bool:
-	if werk == "gewerbe" and map.FABRIK_NO.has(pid) and map._nur_produktion(pid):
-		return true   # nimmt Brachvogel nicht, die Werkstatt schon
+	if werk == "fabrik":
+		return false
 	if werk == "montagewerk":
-		return pid in MONTAGE
+		return pid in MONTAGE or allgemein(pid)
 	if werk == "solarfabrik":
 		return pid in SOLAR
-	if werk != "fabrik":
-		return pid in SPEZIAL.get(werk, [])
-	if map.FABRIK_NO.has(pid):
-		return false
-	return not SPEZIAL.values().any(func(l): return pid in l)
+	if werk == "gewerbe":
+		return pid in SPEZIAL["gewerbe"] or allgemein(pid)
+	return pid in SPEZIAL.get(werk, [])
 
 # Wo kann Max die Erfindung herstellen lassen? Das eigene Werk zuerst (mehr Gewinn)
 func werke_fuer(pid: String) -> Array:
