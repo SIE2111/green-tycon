@@ -4307,8 +4307,13 @@ func _info_zu() -> void:
 		_info_box.queue_free()
 	_info_box = null
 
+# Letzte Zeigerstelle aus den Ereignissen (Maus und Finger); beim Antippen ist get_mouse_position() noch die alte
+var _zeiger_letzt: Vector2 = Vector2.INF
+func _zeiger_pos() -> Vector2:
+	return _zeiger_letzt if _zeiger_letzt != Vector2.INF else get_viewport().get_mouse_position()
+
 func _plan_tile_at_mouse() -> Vector2i:
-	var mp: Vector2 = get_viewport().get_mouse_position()
+	var mp: Vector2 = _zeiger_pos()
 	return _welt.kachel_bei((mp - _offset) / _scale)
 
 func _tile_belegt(k: Vector2i) -> bool:
@@ -4324,7 +4329,7 @@ func _plan_objekt_werkzeug() -> bool:
 
 # Gebaeude, dessen Bild (auch das hohe Dach) unter der Maus liegt; das vorderste gewinnt
 func _obj_unter_maus() -> Dictionary:
-	var gp: Vector2 = get_viewport().get_mouse_position()
+	var gp: Vector2 = _zeiger_pos()
 	var beste := {}
 	var tiefe := -1.0
 	for o in objs:
@@ -4480,13 +4485,13 @@ const RAND_SCHIEBEN := 26.0
 const RAND_TEMPO := 380.0
 
 func _rand_schieben(delta: float) -> void:
-	if _plan_mode and not _plan_grab.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _finger.is_empty():
+	if _plan_mode and not _plan_grab.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _finger.is_empty() and DisplayServer.get_name() != "Android" and not DisplayServer.is_touchscreen_available():
 		_plan_release(_plan_tile_at_mouse())   # Loslassen ging verloren: trotzdem absetzen
 		return
 	if not _plan_mode or (_plan_grab.is_empty() and not _plan_painting):
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var mp: Vector2 = get_viewport().get_mouse_position()
+	var mp: Vector2 = _zeiger_pos()
 	var unten: float = vp.y - _hand_height()
 	var d := Vector2.ZERO
 	if mp.x < RAND_SCHIEBEN:
@@ -4542,7 +4547,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 
 func _plan_input(event: InputEvent) -> bool:
 	# true = Ereignis wurde vom Planungsmodus verarbeitet
-	var mp: Vector2 = get_viewport().get_mouse_position()
+	var mp: Vector2 = _zeiger_pos()
 	if _plan_box != null and _plan_box.get_global_rect().has_point(mp):
 		return false
 	if _fertig_fenster != null and _fertig_fenster.visible and _plan_grab.is_empty() and _fertig_fenster.get_global_rect().has_point(mp):
@@ -4611,6 +4616,8 @@ func _touch_input(event: InputEvent) -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouse or event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_zeiger_letzt = event.position
 	if _ki != null and (event is InputEventMouseButton or event is InputEventKey):
 		_ki.aktiv()
 	if event is InputEventMouseMotion and _schild != null and _schild.visible:
