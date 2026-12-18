@@ -2293,7 +2293,10 @@ func _laufende_arbeiten() -> Array:
 	if _lab_left > 0.0:
 		l.append(["🔬 %s" % LAB_NAMES[lab_level + 1], _lab_left, maxf(_lab_left, _lab_tage(lab_level))])
 	for a in prod.auftraege:
-		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), 0.0, " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
+		var ganz_a: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) else float(a["rest"])
+		if filt.FILTER.has(a["pid"]):
+			ganz_a = float(filt.FILTER[a["pid"]]["tage"]) * (filt.FREMD_ZEIT if a["werk"] == "gewerbe" else 1.0)
+		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), maxf(float(a["rest"]), ganz_a), " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
 	for h in handel.reisen:
 		l.append(["🚢 " + handel.name_von(h["art"], h["ware"]), float(h["rest"]), float(h["ganz"])])
 	for b in _box_bau:
@@ -5144,9 +5147,9 @@ func _update_tasks_panel() -> void:
 		var rest: float = float(_inv_left.get(pid, tot))
 		var l2 := Label.new()
 		if first:
-			l2.text = "🔧 %s: %d / %d h (%s h/Tag)" % [PRODUCTS[pid][0], int(tot - rest), int(tot), str(snappedf(fr, 0.1))]
+			l2.text = "🔧 %s: noch %s" % [PRODUCTS[pid][0], _tage_lang(rest / maxf(fr, 0.1)) if fr > 0.0 else "– keine freie Zeit"]
 		else:
-			l2.text = "⏳ %s wartet (%d h)" % [PRODUCTS[pid][0], int(tot)]
+			l2.text = "⏳ %s wartet (dann etwa %s)" % [PRODUCTS[pid][0], _tage_lang(tot / maxf(fr, 0.1)) if fr > 0.0 else "–"]
 		l2.add_theme_font_size_override("font_size", 13)
 		l2.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
 		_mit_turbo(box, l2, "💡 " + String(PRODUCTS[pid][0]))
@@ -5162,7 +5165,7 @@ func _update_tasks_panel() -> void:
 	for i in mini(arbeiten.size(), MAX_ZEITZEILEN):
 		var la := Label.new()
 		var wo: String = String(arbeiten[i][3]) if arbeiten[i].size() > 3 else ""   # wer baut (nur bei Auftraegen nach draussen)
-		la.text = "%s%s: noch %s" % [arbeiten[i][0], wo, _tage_text(float(arbeiten[i][1]))]
+		la.text = "%s%s: noch %s" % [arbeiten[i][0], wo, _tage_lang(float(arbeiten[i][1]))]
 		la.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		la.custom_minimum_size = Vector2(250, 0)
 		la.add_theme_font_size_override("font_size", 13)
@@ -8701,6 +8704,12 @@ func _bau_preis(t: String) -> float:
 
 func _bau_tage(preis: float) -> float:
 	return clampf(preis / 250.0, 0.4, 365.0)
+
+# Wie _tage_text, bei Monaten steht die Zahl der Tage dabei (fuer den Tagesplan)
+func _tage_lang(d: float) -> String:
+	if d >= 60.0 and d < 330.0:
+		return "%s (%d Tage)" % [_tage_text(d), int(ceil(d))]
+	return _tage_text(d)
 
 func _tage_text(d: float) -> String:
 	if d < 1.0:
