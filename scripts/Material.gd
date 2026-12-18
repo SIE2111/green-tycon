@@ -29,7 +29,7 @@ const HERSTELLT := {
 	"kunststoffwerk": "Kunststoff aus alten Verpackungen", "h2stahl": "Stahl mit Wasserstoff", "gaertnerei": "Holz und Pflanzen",
 	"batterierecycling": "Elektronik-Teile aus alten Akkus", "fahrradfabrik": "Fahrräder", "solarfabrik": "Solarmodule",
 	"windradfabrik": "Windräder", "eautowerk": "E-Autos", "batteriefabrik": "Batterien", "wpfabrik": "Wärmepumpen",
-	"co2fabrik": "Ziegel aus CO2", "kreislauf": "neue Waren aus alten Sachen", "montagewerk": "Max' Erfindungen (Zusammenbau)",
+	"co2fabrik": "Ziegel aus CO2", "kreislauf": "neue Waren aus alten Sachen", "montagewerk": "Max' Elektrogeräte (Zusammenbau)", "technikwerk": "Max' Motoren, Kessel und Recycler",
 	"pellet": "Wärme aus Holzpellets", "biomasse": "Strom und Wärme aus Holz",
 }
 const IMMER_IM_WERK := ["glas"]   # auch mit Sammelstelle macht das Glas die Glashuette

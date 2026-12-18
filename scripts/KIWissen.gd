@@ -57,7 +57,8 @@ const THEMEN := {
 # Gebaeude ohne Umwelt-Text im BauKatalog
 const EIGENE := {
 	"lagerhalle": "Hier baust du Filter billiger und lagerst deine Waren, bis Kunden sie holen.",
-	"montagewerk": "Dein eigenes Werk: Hier baust du deine Erfindungen selbst und behältst mehr vom Gewinn.",
+	"montagewerk": "Dein eigenes Werk: Hier baust du Elektrogeräte selbst und behältst mehr vom Gewinn.",
+	"technikwerk": "Dein eigenes Werk: Hier baust du Motoren, Kessel, Recycler und Fahrzeuge selbst und behältst mehr vom Gewinn.",
 }
 const WITZE := [
 	"Warum hat das Windrad so viele Freunde? Weil es sich immer um andere dreht!",

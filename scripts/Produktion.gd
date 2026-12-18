@@ -4,7 +4,7 @@ extends RefCounted
 #  "vorrat":  Max zahlt die Herstellung voraus, die Ware kommt ins Lager und verkauft sich nach und nach
 
 const LAGER_PLATZ := 20   # Stueck je Ausbaustufe der Lagerhalle
-const AUSBAU := ["lagerhalle", "montagewerk"]   # jede Ausbaustufe baut einen Auftrag mehr gleichzeitig
+const AUSBAU := ["lagerhalle", "montagewerk", "technikwerk"]   # jede Ausbaustufe baut einen Auftrag mehr gleichzeitig
 # frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Fremde Werke bauen nur einen Auftrag gleichzeitig.
 const WERKE := {
 	"gewerbe": {"name": "Werkstatt", "frei": 150},
@@ -14,6 +14,7 @@ const WERKE := {
 	"fabrik": {"name": "Alte Fabrik", "frei": 200},
 	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
 	"solarfabrik": {"name": "Solarmodul-Fabrik", "frei": 200},
+	"technikwerk": {"name": "Max' Technikwerk", "frei": 400},
 }
 # Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
 var SPEZIAL := {
@@ -24,7 +25,7 @@ var SPEZIAL := {
 }
 var MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
 # Eigene Werke (nur wenn gebaut): Max behaelt mehr vom Gewinn
-const EIGENE := ["montagewerk", "solarfabrik"]
+const EIGENE := ["montagewerk", "technikwerk", "solarfabrik"]
 # Die Solarmodul-Fabrik baut zusaetzlich alles mit Solarzellen (die anderen Werke duerfen es weiterhin)
 const SOLAR := ["taschenlampe", "solarrechner", "solarlader", "solartasche", "solarmodul", "duennschicht", "perowskit",
 	"wechselrichter", "fairlampe", "balkonkraft", "solarradweg", "schwimmpv", "solarziegel", "agritracker", "solarroboter", "nanosolar", "raumsolarantenne",
@@ -161,15 +162,17 @@ func stoff_text(f: Dictionary) -> String:
 	return " und ".join(f.keys().map(func(s): return "%d %s%s" % [f[s], map.mat.name_von(s), " (aus deinem Werk, halb so teuer)" if map.mat.hat_gruen(s) else ""]))
 
 # Die Alte Fabrik macht nur Material (Kunststoff), sie baut keine Erfindungen (Wunsch des Nutzers).
-# Was kein Spezialwerk hat, baut das eigene Montagewerk oder extern die Werkstatt.
+# Was kein Spezialwerk hat: Elektrogeraete (MONTAGE) baut das Montagewerk, den Rest das Technikwerk; extern die Werkstatt.
 func allgemein(pid: String) -> bool:
 	return not SPEZIAL.values().any(func(l): return pid in l)
 
 func kann(werk: String, pid: String) -> bool:
 	if werk == "fabrik":
 		return false
-	if werk == "montagewerk":
-		return pid in MONTAGE or allgemein(pid)
+	if werk == "montagewerk":   # Elektrogeraete
+		return pid in MONTAGE
+	if werk == "technikwerk":   # Mechanik und Kunststoff: Motoren, Kessel, Recycler, Fahrzeuge
+		return (allgemein(pid) and not (pid in MONTAGE)) or pid in SPEZIAL["gewerbe"]
 	if werk == "solarfabrik":
 		return pid in SOLAR
 	if werk == "gewerbe":
@@ -197,7 +200,7 @@ func werk_ziel(werk: String) -> String:
 func werk_text(pid: String) -> String:
 	return " oder ".join(werke_fuer(pid).map(func(w):
 		var o: Dictionary = map._find(werk_ziel(w))
-		return String(o.get("name", werk_name(w))) if not (w in EIGENE) else ("dein Montagewerk" if w == "montagewerk" else "deine Solarmodul-Fabrik")))
+		return String(o.get("name", werk_name(w))) if not (w in EIGENE) else ("dein Montagewerk" if w == "montagewerk" else ("dein Technikwerk" if w == "technikwerk" else "deine Solarmodul-Fabrik"))))
 
 func stueckzahl(werk: String) -> int:
 	return int(WERKE[werk]["frei"]) / 2

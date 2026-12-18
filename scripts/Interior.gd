@@ -309,6 +309,17 @@ const ROOMS := {
 			{"label": "Was, wenn etwas liegen bleibt?", "reply": "Alte Erfindungen will irgendwann keiner mehr. Bestell lieber nicht zu viel davon."},
 		],
 	},
+	"technikwerk": {
+		"title": "Max' Technikwerk", "im_bild": true, "ersatz": "montagewerk", "npc_ersatz": "montagewerk",
+		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
+		"props": "⚙️  🔩  🔧  🚜",
+		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
+		"greeting": "Chef, hier bauen wir Motoren, Kessel und Recycler. Was kommt zuerst?",
+		"options": [
+			{"label": "Was können wir bauen?", "reply": "Alles aus Stahl und Kunststoff: Heizkessel, Wärmetauscher, Biogas-Fermenter, Motoren, Recycler und Fahrzeuge. Elektrogeräte baut das Montagewerk, Glas, Zement und Gussteile die Spezialwerke."},
+			{"label": "Warum selbst bauen?", "reply": "Im eigenen Werk bleibt dir mehr Gewinn, und du entscheidest, woher das Material kommt. Mit grünem Material ist es sauberer und billiger."},
+		],
+	},
 	"montagewerk": {
 		"title": "Max' Montagewerk", "im_bild": true,
 		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
@@ -316,7 +327,7 @@ const ROOMS := {
 		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
 		"greeting": "Chef, die Werkbänke sind bereit. Was bauen wir?",
 		"options": [
-			{"label": "Was können wir bauen?", "reply": "Deine Erfindungen: Elektrogeräte, Motoren, Kessel, Recycler und mehr. Nur was eine Gießerei, Glashütte oder ein Zementwerk braucht, bauen wir dort."},
+			{"label": "Was können wir bauen?", "reply": "Elektrogeräte: Straßenlicht, LEDs, Solarrechner, Thermostate, Elektro-Lieferwagen, Wechselrichter und Stromzähler. Motoren, Kessel und Recycler baut dein Technikwerk."},
 		],
 	},
 	"handelsfirma": {
@@ -333,7 +344,7 @@ const ROOMS := {
 		],
 	},
 	"verkaufsladen": {
-		"title": "Max' Verkaufsladen", "im_bild": true, "ersatz": "handelsfirma",
+		"title": "Max' Verkaufsladen", "im_bild": true, "ersatz": "handelsfirma", "npc_ersatz": "laden",
 		"wall": Color(0.62, 0.56, 0.45), "floor": Color(0.42, 0.33, 0.24),
 		"props": "🏪  📦  🛒  💶",
 		"npc": "Verkäufer Toni", "icon": "👨‍💼", "color": Color(1.0, 0.88, 0.7),
@@ -582,7 +593,7 @@ func _build() -> void:
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
 	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bild_id()) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id())
 	if String(_room["npc"]) != "Max" and not im_bild:
-		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" or (_bid == "verkaufsladen" and not ResourceLoader.exists("res://assets/npc_verkaufsladen.png")) else _bild_id()), pc)
+		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else (String(_room["npc_ersatz"]) if _room.has("npc_ersatz") and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id()) else _bild_id())), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
 	_stage_area.resized.connect(_place_figures)

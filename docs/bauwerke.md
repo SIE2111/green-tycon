@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-147 Bauwerke, 4 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+148 Bauwerke, 5 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (27)
@@ -35,7 +35,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | sportplatz | Sportplatz | Freizeit | 1988 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | kleinwasser | Kleinwasserkraftwerk | Energie | 1989 | 2x2 | 27000 | 108 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (34)
+## 1990er: Sauber heizen, Altlasten wegräumen (35)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -43,6 +43,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | maxlabor | Max' eigenes Labor | Fabriken und Gewerbe | 1990 | 3x3 | 15000 | 60 | 0 | 0 | 0 | 0 | 25 | kann hinein |  |  |  | ja | Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet. |
 | maxhaus | Max' grünes Haus | Wohnen | 1990 | 2x2 | 40000 | 160 | -1 | 0 | 0 | 0 | 67 | läuft allein |  |  |  | fehlt | Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer. |
 | niedrigblock | Niedrigenergie-Wohnblock | Wohnen | 1990 | 3x3 | 45000 | 180 | -3 | 350 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser. |
+| technikwerk | Max' Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 144 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | fehlt | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
 | handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 64 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
 | verkaufsladen | Max' Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 48 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | fehlt | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
 | flusskraft | Großes Flusskraftwerk | Energie | 1990 | 2x2 | 24000 | 96 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | fehlt | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
