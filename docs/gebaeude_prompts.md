@@ -826,3 +826,14 @@ Plain pure white background, no text, no labels, no logo, no border, no people.
 Für den sauberen Umbau zusätzlich `fabrikwerk_4.png` (gleiches Gelände, gleiche Blickrichtung): am Ende statt der
 letzten Zeile zum Schmutz anhängen: `the same site converted into a modern recycling and innovation center, green
 roofs, solar panels, glass extensions, trees, chimneys kept as monuments without smoke`.
+
+## Chemiewerk Brachvogel (`chemiewerk`, 4×4, ab 2000)
+Gespeichert als `assets/gebaeude_roh/chemiewerk_1.png`, dann `python tools/gebaeude_freistellen.py`.
+Grund-Prompt von oben, `[GRÖSSE]` = `4x4`, `[BESCHREIBUNG]` =
+```
+an old, dirty chemical plant owned by a greedy coal baron: tall silver distillation columns,
+large round storage tanks and spherical gas tanks, a tangle of pipes on steel bridges,
+two red-and-white striped chimneys with grey-yellow smoke, a flare stack with a small flame,
+rusty metal sheds, barrels and a loading bay with a tank truck, grey stained concrete,
+hardly any green. No signs, no lettering.
+```
