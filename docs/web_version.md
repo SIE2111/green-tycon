@@ -8,6 +8,10 @@ Stand 18.12.2026. Godot 4.7.2, Export-Vorgabe „Web“ (export_presets.cfg), oh
 - Ansehen: Vorschau „web“ (`.claude/launch.json`), Adresse http://localhost:8060/web/index.html. Nach jedem neuen Export in einen neuen Ordner exportieren oder den Browser-Cache leeren, sonst lädt der Browser die alte Spieldatei.
 - Größe: ca. 157 MB Spieldaten (index.pck) und 38 MB Engine (index.wasm). Rohbilder sind ausgeschlossen (exclude_filter, .gdignore).
 
+## GitHub Pages (seit 19.12.2026)
+`.github/workflows/web.yml` baut nach jedem Push auf main und veröffentlicht unter https://sie2111.github.io/green-tycon/.
+Einmalig im Browser einstellen: Repository öffentlich (im kostenlosen Tarif nötig) und unter Settings → Pages → Source „GitHub Actions“.
+
 ## Emojis
 Browser haben keine System-Emojis. `scripts/Schriften.gd` (Autoload) hängt `assets/fonts/NotoColorEmoji-Auswahl.ttf` als Ersatzschrift an. Die Schrift enthält nur die im Spiel vorkommenden Emojis (ca. 2,4 MB). Kommen neue Emojis dazu: `python tools/emoji_schrift.py <NotoColorEmoji-Regular.ttf>` (siehe dort). Noto Color Emoji steht unter der SIL Open Font License.
 

@@ -1,0 +1,57 @@
+# Baut nach jedem Push auf main die Web-Version und stellt sie auf GitHub Pages.
+name: Web-Version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT: "4.7.2"
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot und Web-Vorlage holen
+        run: |
+          basis="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
+          curl -sSfL -o godot.zip "$basis/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          curl -sSfL -o "$RUNNER_TEMP/vorlagen.tpz" "$basis/Godot_v${GODOT}-stable_export_templates.tpz"
+          ziel="$HOME/.local/share/godot/export_templates/${GODOT}.stable"
+          mkdir -p "$ziel"
+          unzip -q -j "$RUNNER_TEMP/vorlagen.tpz" templates/web_nothreads_release.zip templates/version.txt -d "$ziel"
+          rm godot.zip "$RUNNER_TEMP/vorlagen.tpz"
+      - name: Spiel bauen
+        run: |
+          g="$RUNNER_TEMP/godot/Godot_v${GODOT}-stable_linux.x86_64"
+          mkdir -p build/web
+          "$g" --headless --path . --import
+          "$g" --headless --path . --export-release Web build/web/index.html
+          test -s build/web/index.pck
+          test -s build/web/index.wasm
+          ls -lh build/web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
