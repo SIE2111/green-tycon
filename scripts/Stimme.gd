@@ -20,6 +20,7 @@ static func stopp() -> void:
 	DisplayServer.tts_stop()
 
 static func sprich(text: String, wer: String = "K.I.") -> void:
+	text = load("res://scripts/Stadt.gd").t(text)
 	stopp()
 	if not an():
 		return

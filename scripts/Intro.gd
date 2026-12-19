@@ -1,4 +1,5 @@
 extends Control
+const Stadt = preload("res://scripts/Stadt.gd")
 # Einfuehrung: Max, Student in Smogville 1980. Wird nach dem ersten Login gezeigt.
 # Zum Ansehen jederzeit: scenes/Intro.tscn oeffnen und "Aktuelle Szene starten".
 
@@ -147,7 +148,7 @@ func _next_slide() -> void:
 		_bg.color = Color(0.16, 0.16, 0.18)
 
 	var text: String = slide["text"]
-	_text_label.text = text
+	_text_label.text = Stadt.t(text)
 	_text_label.visible_ratio = 0.0
 	Stimme.sprich(text, who)
 	if _tween != null:

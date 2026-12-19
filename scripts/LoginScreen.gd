@@ -1,5 +1,6 @@
 extends Control
 
+const Stadt = preload("res://scripts/Stadt.gd")
 @onready var email_input = $Mitte/LoginPanel/Rand/VBoxContainer/email_input
 @onready var password_input = $Mitte/LoginPanel/Rand/VBoxContainer/password_input
 @onready var city_input = $Mitte/LoginPanel/Rand/VBoxContainer/city_input
@@ -26,6 +27,8 @@ func _box(bg: Color, rand: Color = Color(0, 0, 0, 0), rand_breite: int = 0, radi
 	return s
 
 func _stil() -> void:
+	city_input.text = Stadt.name_der_stadt()   # vorausgefuellt, zum Ueberschreiben
+	city_input.focus_entered.connect(city_input.select_all, CONNECT_DEFERRED)
 	var karte: PanelContainer = $Mitte/LoginPanel
 	var k := _box(CREME, Color(0.18, 0.5, 0.28), 4, 20, 0)
 	k.shadow_color = Color(0, 0, 0, 0.45)
@@ -138,6 +141,13 @@ func _on_profile_loaded(profile: Dictionary) -> void:
 	if not profile.get("test_modus", false):
 		_meldung("Spielstand wird geladen ...")
 		await CloudSpeicher.herunterladen()   # neuerer Stand aus der Cloud, falls vorhanden
+	var getippt: String = city_input.text.strip_edges()
+	if getippt != "" and getippt != Stadt.STANDARD:
+		Stadt.setze(getippt)
+		if not profile.get("test_modus", false):
+			NetworkManager.update_city_name(getippt)
+	elif String(profile.get("city_name", "")) not in ["", Stadt.STANDARD]:
+		Stadt.setze(String(profile["city_name"]))
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state and game_state.has_method("set_player_profile"):
 		game_state.set_player_profile(profile)

@@ -1,4 +1,5 @@
 extends Control
+const Stadt = preload("res://scripts/Stadt.gd")
 # K.I.-Gehilfe: Sprechblase mit Roboter, spricht bei Anlaessen von selbst und beantwortet Fragen.
 # Ohne Server-Verbindung benutzt er die Texte unten (siehe docs/ki_gehilfe.md).
 
@@ -279,7 +280,7 @@ func _on_frage(t: String) -> void:
 	_frage_nr += 1
 	_leerlauf = 0.0
 	# Antwort aus dem Spielwissen kommt sofort; die vom Server ersetzt sie, wenn sie da ist
-	var offline: String = wissen.antwort(t) if wissen != null else "Das weiß ich leider nicht, Max."
+	var offline: String = Stadt.t(wissen.antwort(t)) if wissen != null else "Das weiß ich leider nicht, Max."
 	_blase("„%s“\n\n%s" % [t, offline], ROBOTER_DENKT if NetworkManager.access_token != "" else ROBOTER_BILD)
 	_server(t, true, true, offline)
 	_frage.grab_focus.call_deferred()   # gleich weiterfragen
@@ -304,7 +305,7 @@ func _server(prompt: String, gedrosselt: bool, direkt: bool = false, spielwissen
 
 # Nachricht der K.I.: wird nicht aufgedraengt, der Roboter wackelt, bis Max fragt
 func zeige(t: String, gesicht: String = ROBOTER_NEU, quiz: Array = []) -> void:
-	_nachricht = t
+	_nachricht = Stadt.t(t)
 	_quiz = quiz
 	_gesicht = gesicht
 	_aussehen(true)

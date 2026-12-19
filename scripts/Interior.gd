@@ -1,4 +1,5 @@
 extends CanvasLayer
+const Stadt = preload("res://scripts/Stadt.gd")
 # Innenraum eines Gebaeudes: Raum, eine Person und ein Gespraech mit Auswahl-Antworten.
 # Platzhalter in Texten: {co2} = aktueller CO2-Wert, {geld} = Kapital.
 # Neue Raeume: einfach in ROOMS einen Eintrag mit der Gebaeude-ID ergaenzen.
@@ -1535,6 +1536,7 @@ func _stimmen(voices: PackedStringArray, namen: Array) -> Array:
 	return res
 
 func _say(text: String) -> void:
+	text = Stadt.t(text)
 	_speak(_fill(text))
 	_speech.text = _fill(text)
 	_speech.visible_ratio = 0.0

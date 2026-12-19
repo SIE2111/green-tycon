@@ -1,5 +1,6 @@
 extends RefCounted
-# K.I. erklaert beim ersten Start, worum es geht: die drei Kennzahlen, Wasser und Strom, die Jahrzehnt-Ziele, der erste Schritt.
+
+const Stadt = preload("res://scripts/Stadt.gd")# K.I. erklaert beim ersten Start, worum es geht: die drei Kennzahlen, Wasser und Strom, die Jahrzehnt-Ziele, der erste Schritt.
 # Solange das Fenster offen ist, steht die Zeit. Spaeter wieder zu sehen ueber die Einstellungen.
 
 const Stimme = preload("res://scripts/Stimme.gd")
@@ -98,6 +99,16 @@ func _bauen() -> void:
 	oben.add_child(tx)
 	tx.add_child(_absatz(s[0], 26, GRUEN))
 	tx.add_child(_absatz(s[1], 21 if seite == 0 else 18, DUNKEL))
+	if seite == 0:
+		tx.add_child(_absatz("Wie soll deine Stadt heißen?", 18, GRUEN))
+		var feld := LineEdit.new()
+		feld.text = Stadt.name_der_stadt()
+		feld.max_length = 20
+		feld.custom_minimum_size = Vector2(0, 44)
+		feld.add_theme_font_size_override("font_size", 20)
+		feld.focus_entered.connect(feld.select_all, CONNECT_DEFERRED)
+		feld.text_changed.connect(Stadt.setze)
+		tx.add_child(feld)
 
 	if not s[2].is_empty():
 		var reihe := HBoxContainer.new()
@@ -130,6 +141,7 @@ func _blaettern(n: int) -> void:
 	_bauen()
 
 func _absatz(text: String, groesse: int, farbe: Color) -> Label:
+	text = Stadt.t(text)
 	var l: Label = map.projekte._text(text, groesse, farbe)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL

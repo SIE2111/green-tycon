@@ -32,6 +32,7 @@ const KohleScript = preload("res://scripts/Kohle.gd")
 const BrachvogelScript = preload("res://scripts/Brachvogel.gd")
 var buerger = preload("res://scripts/Buergermeister.gd").new(self)   # ab 2020: Max als Buergermeister
 var netz = preload("res://scripts/Netz.gd").new(self)   # Strassen und Schienen wachsen Jahr fuer Jahr
+const Stadt = preload("res://scripts/Stadt.gd")
 var brach = BrachvogelScript.new(self)      # Brachvogels Story ab 2000: mehr CO2, neue Werke, Lindner
 var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
@@ -4917,6 +4918,7 @@ func _skip_year() -> void:
 	_next_year()
 
 func _show_toast(text: String) -> void:
+	text = Stadt.t(text)
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var schrift: Font = _toast_text.get_theme_font("font")
 	var breit: float = schrift.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
@@ -6253,7 +6255,7 @@ func _open_detail(kind: String) -> void:
 	_cat = cid
 	_sel_open = true
 	_sel_win.visible = true
-	var titles := {"co2": "🌍 Umwelt und Klima", "leute": "👥 Die Menschen in Smogville"}
+	var titles := {"co2": "🌍 Umwelt und Klima", "leute": Stadt.t("👥 Die Menschen in Smogville")}
 	_sel_title.text = String(titles[kind])
 	_rebuild_hand(true)
 	_place_sel()
@@ -6488,7 +6490,7 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	l0.add_theme_color_override("font_color", dark)
 	v.add_child(l0)
 	var l1 := Label.new()
-	l1.text = what
+	l1.text = Stadt.t(what)
 	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pw: float = clampf(vp.x - 40.0, 300.0, 640.0)
 	var long_text: bool = what.length() > 160

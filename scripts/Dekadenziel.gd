@@ -344,7 +344,7 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	rollen.add_child(v)
 	var dunkel := Color(0.15, 0.2, 0.1)
 	var zeile := func(s: String, g: int, farbe: Color = Color(0.15, 0.2, 0.1)) -> void:
-		var l: Label = p._text(s, g, farbe)
+		var l: Label = p._text(map.Stadt.t(s), g, farbe)
 		l.custom_minimum_size.x = 520.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
