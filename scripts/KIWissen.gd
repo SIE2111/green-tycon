@@ -93,11 +93,21 @@ func _eur(n: float) -> String:
 func antwort(frage: String) -> String:
 	_n += 1
 	var q := klein(frage)
-	if q.contains("filter ") and (q.contains(" bau") or q.contains("halle") or q.contains("fertig")):
+	if q.contains("filter ") and (q.contains(" bau") or q.contains("halle") or q.contains("fertig")) and not _fragt_wo(q):
 		return _thema_text("filter")
 	if q.contains("feinstaub") and not q.contains("sensor"):
 		return _thema_text("feinstaub")
 	var ding := _finde_ding(q)
+	if _fragt_wo(q):   # "Wo kann ich den Zyklonfilter bauen?", "wo denn", "an wem"
+		if ding.is_empty() and not _letztes.is_empty() and q.strip_edges() in ["wo", "wo denn", "an wem", "wo genau", "wohin", "wo geht das", "wo geht es", "wo kann ich das bauen", "wo kann ich es bauen", "wo kann ich das machen", "wo kann ich das herstellen", "wo gibt es das", "wo kann ich das kaufen"]:
+			ding = _letztes
+		if not ding.is_empty():
+			_letztes = ding
+			return _wo_text(ding[0], ding[1])
+		if q.contains("werkzeug") or q.contains("shop") or q.contains("kaufe") or q.contains("artikel"):
+			return "Werkzeug und Artikel kaufst du im Reiter „Shop“ (unten). Grundstücke kaufst du im Fenster „Bauen & Kaufen“ mit dem Filter „Kaufen“."
+		if q.contains("bau") or q.contains("herstell") or q.contains("fertig"):
+			return "Gebäude baust du im Fenster „Bauen & Kaufen“ unten: erst ein Grundstück kaufen, dann das Gebäude wählen. Was jetzt geht, steht dort ganz oben. Sag mir ein Gebäude oder eine Erfindung, dann sage ich dir genau, wo es geht."
 	if ding.is_empty() and _ist_nachfrage(q):   # "Wie nutze ich es?" meint das zuletzt Besprochene
 		if _letztes.is_empty() and not map.researched.is_empty():
 			_letztes = ["erf", String(map.researched.back())]
@@ -120,6 +130,49 @@ func antwort(frage: String) -> String:
 		return _thema_text(t)
 	return "Das weiß ich leider nicht, Max. Ich kenne mich nur mit Smogville und der Umwelt aus. Frag mich zum Beispiel: „%s“ oder „%s“" % [FRAGEN[_n * 2 % FRAGEN.size()], FRAGEN[(_n * 2 + 1) % FRAGEN.size()]]
 
+# "wo", "wohin" oder "an wem" (Nachfrage) in der Frage
+func _fragt_wo(q: String) -> bool:
+	return q.contains(" wo ") or q.contains(" wohin ") or q.contains(" an wem ") or q.contains(" wo kann") or q.contains(" wo geht") or q.contains(" wo gibt")
+
+func _hat(t: String) -> bool:
+	return not map._owned_of_type(t).is_empty()
+
+# Wo geht das? Mit dem Ort, dem naechsten Schritt und dem, was jetzt noch fehlt
+func _wo_text(art: String, id: String) -> String:
+	match art:
+		"bau":
+			var d: Array = map.NEW_BUILDINGS[id]
+			var g: int = map._bau_g(id)
+			var t: String = "%s baust du im Fenster „Bauen & Kaufen“ (Knopf unten). Du brauchst ein freies Grundstück, mindestens %d x %d Kacheln." % [d[0], g, g]
+			var ab := _ab(int(map.BUILD_YEAR.get(id, 1980)))
+			if ab != "":
+				return t + ab
+			var sperre: String = map._bau_sperre(id)
+			return t + (" Jetzt geht es noch nicht: %s" % sperre if sperre != "" else " Jetzt geht es, wenn das Geld reicht: %s." % _eur(map._bau_preis(id)))
+		"erf":
+			var name_: String = String(map.PRODUCTS[id][0])
+			var s: Array = []
+			if not (id in map.researched):
+				s.append("Erst erfinden, im Labor oder mit dem Knopf „Erfinden“ unten.%s" % _ab(int(map.PRODUCT_YEAR.get(id, 1980))))
+			if map.filt.FILTER.has(id):
+				if _hat("lagerhalle"):
+					s.append("Bauen: in deiner Lagerhalle, dort „🔧 Filter bauen“.")
+				else:
+					s.append("Bauen: dafür brauchst du die Lagerhalle (unter „Bauen & Kaufen“, 2.500 €). Oder lass ihn in der Gewerbehalle bauen: „Filter bauen lassen“. Das kostet mehr.")
+				s.append("Einbauen und Geld verdienen: in einem Werk mit Rauch (Kraftwerk, Gießerei, Zementwerk, Glashütte, Gewerbehalle) „Filter anbieten“.")
+			elif map._nur_produktion(id) or map.prod.werke_fuer(id).size() > 0:
+				s.append("Bauen lassen: in %s, dort „Stückzahlen bestellen“." % map.prod.werk_text(id))
+			else:
+				s.append("Das baut Herr Brachvogel in der Alten Fabrik, oder du verkaufst die Idee dort.")
+			return "%s, so geht es:\n%s" % [name_, _nummern(s)]
+		"werkzeug", "artikel":
+			return "Das kaufst du im Reiter „Shop“ (Knopf unten).%s" % ("\n" + _ding_text(art, id))
+		"kurs":
+			return _ding_text(art, id)
+		"ort":
+			return _ding_text(art, id) + " Auf der Karte findest du es mit dem Knopf „Suchen“ oben links."
+	return _ding_text(art, id)
+
 const NUTZEN_WOERTER := ["nutz", "verwend", "benutz", "anwend", "einsetz", "damit", "verkauf", "was mache ich mit", "wie geht das", "und dann", "was dann", "wie weiter"]
 
 func _will_nutzen(q: String) -> bool:
@@ -128,7 +181,7 @@ func _will_nutzen(q: String) -> bool:
 # Kurze Rueckfrage ohne Namen: "wie?", "wie nutze ich es", "und dann?", "wo denn?"
 func _ist_nachfrage(q: String) -> bool:
 	var s := q.strip_edges()
-	if s in ["wie", "wie denn", "wo", "wo denn", "und dann", "was dann", "und jetzt", "wozu", "wie geht das"]:
+	if s in ["wie", "wie denn", "wo", "wo denn", "an wem", "wo genau", "wohin", "und dann", "was dann", "und jetzt", "wozu", "wie geht das"]:
 		return true
 	if not _will_nutzen(q):
 		return false

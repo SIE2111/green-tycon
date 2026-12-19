@@ -36,15 +36,10 @@ func token_pruefen() -> bool:
 		await _token_erneuert
 		return Time.get_unix_time_from_system() < token_ablauf - 60.0
 	_erneuert_gerade = true
-	var http := HTTPRequest.new()
-	http.timeout = 20.0
-	add_child(http)
-	var headers = ["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"]
-	http.request(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", headers, HTTPClient.METHOD_POST, JSON.stringify({"refresh_token": refresh_token}))
-	var antwort: Array = await http.request_completed
-	http.queue_free()
-	var json = JSON.parse_string((antwort[3] as PackedByteArray).get_string_from_utf8())
-	var ok: bool = antwort[1] == 200 and json is Dictionary and json.has("access_token")
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", headers, JSON.stringify({"refresh_token": refresh_token}), 20.0)
+	var json = JSON.parse_string(antwort["text"])
+	var ok: bool = antwort["code"] == 200 and json is Dictionary and json.has("access_token")
 	if ok:
 		_token_merken(json)
 	_erneuert_gerade = false
@@ -59,19 +54,16 @@ func sign_in(email: String, password: String) -> void:
 
 func _auth_request(endpoint: String, email: String, password: String) -> void:
 	user_email = email
-	var http := HTTPRequest.new()
-	add_child(http)
-	http.request_completed.connect(_on_auth_response.bind(http))
-	var headers = ["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"]
-	var body = JSON.stringify({"email": email, "password": password})
-	http.request(SUPABASE_URL + endpoint, headers, HTTPClient.METHOD_POST, body)
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + endpoint, headers, JSON.stringify({"email": email, "password": password}))
+	_on_auth_response(antwort)
 
-func _on_auth_response(result, response_code, headers, body, http_node: HTTPRequest) -> void:
-	http_node.queue_free()
-	if result != HTTPRequest.RESULT_SUCCESS:
+func _on_auth_response(antwort: Dictionary) -> void:
+	if not antwort["ok"]:
 		emit_signal("auth_error", "Keine Verbindung zum Server. Prüfe dein Internet und versuche es noch einmal.")
 		return
-	var json = JSON.parse_string(body.get_string_from_utf8())
+	var response_code: int = antwort["code"]
+	var json = JSON.parse_string(antwort["text"])
 	if response_code == 200 and json is Dictionary and json.has("access_token"):
 		_token_merken(json)
 		user_id = json["user"]["id"]
@@ -106,62 +98,46 @@ func _deutsch(msg: String) -> String:
 	return "Das hat nicht geklappt (%s)." % msg
 
 func fetch_profile() -> void:
-	var http := HTTPRequest.new()
-	add_child(http)
-	http.request_completed.connect(_on_profile_response.bind(http))
-	var headers = [
+	var headers := PackedStringArray([
 		"apikey: " + SUPABASE_ANON_KEY,
 		"Authorization: Bearer " + access_token,
 		"Accept-Profile: " + DB_SCHEMA
-	]
-	http.request(SUPABASE_URL + "/rest/v1/profiles?id=eq." + user_id, headers, HTTPClient.METHOD_GET)
-
-func _on_profile_response(result, response_code, headers, body, http_node: HTTPRequest) -> void:
-	http_node.queue_free()
-	var json = JSON.parse_string(body.get_string_from_utf8())
-	if response_code == 200 and json is Array and json.size() > 0:
+	])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_GET, SUPABASE_URL + "/rest/v1/profiles?id=eq." + user_id, headers)
+	var json = JSON.parse_string(antwort["text"])
+	if antwort["code"] == 200 and json is Array and json.size() > 0:
 		emit_signal("profile_loaded", json[0])
-	elif response_code == 200 and json is Array:
+	elif antwort["code"] == 200 and json is Array:
 		# Noch kein Profil (neuer Spieler): wird hier angelegt, in Homearchive gibt es dafuer keinen Trigger
 		_create_profile()
 	else:
 		# sonst bliebe der Login-Schirm ewig bei "Anmeldung laeuft"
-		emit_signal("auth_error", "Dein Spielerprofil konnte nicht geladen werden (%s). Versuche es noch einmal." % str(response_code))
+		emit_signal("auth_error", "Dein Spielerprofil konnte nicht geladen werden (%s). Versuche es noch einmal." % str(antwort["code"]))
 
 func _create_profile() -> void:
-	var http := HTTPRequest.new()
-	add_child(http)
-	http.request_completed.connect(_on_profile_created.bind(http))
-	var headers = [
+	var headers := PackedStringArray([
 		"apikey: " + SUPABASE_ANON_KEY,
 		"Authorization: Bearer " + access_token,
 		"Content-Type: application/json",
 		"Content-Profile: " + DB_SCHEMA,
 		"Prefer: return=representation"
-	]
+	])
 	var daten = {"id": user_id, "username": user_email}
 	if _pending_city != "":
 		daten["city_name"] = _pending_city
-	var body = JSON.stringify(daten)
-	http.request(SUPABASE_URL + "/rest/v1/profiles", headers, HTTPClient.METHOD_POST, body)
-
-func _on_profile_created(result, response_code, headers, body, http_node: HTTPRequest) -> void:
-	http_node.queue_free()
-	var json = JSON.parse_string(body.get_string_from_utf8())
-	if (response_code == 200 or response_code == 201) and json is Array and json.size() > 0:
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/rest/v1/profiles", headers, JSON.stringify(daten))
+	var json = JSON.parse_string(antwort["text"])
+	if (antwort["code"] == 200 or antwort["code"] == 201) and json is Array and json.size() > 0:
 		emit_signal("profile_loaded", json[0])
 	else:
-		emit_signal("auth_error", "Spielerprofil konnte nicht angelegt werden.")
+		emit_signal("auth_error", "Spielerprofil konnte nicht angelegt werden (%s)." % str(antwort["code"]))
 
 func update_city_name(city_name: String) -> void:
 	_pending_city = city_name   # wird beim Anlegen des Profils (neuer Spieler) mitgegeben
-	var http := HTTPRequest.new()
-	add_child(http)
-	var headers = [
+	var headers := PackedStringArray([
 		"apikey: " + SUPABASE_ANON_KEY,
 		"Authorization: Bearer " + access_token,
 		"Content-Type: application/json",
 		"Content-Profile: " + DB_SCHEMA
-	]
-	var body = JSON.stringify({"city_name": city_name})
-	http.request(SUPABASE_URL + "/rest/v1/profiles?id=eq." + user_id, headers, HTTPClient.METHOD_PATCH, body)
+	])
+	await Netz.anfrage(HTTPClient.METHOD_PATCH, SUPABASE_URL + "/rest/v1/profiles?id=eq." + user_id, headers, JSON.stringify({"city_name": city_name}))

@@ -47,17 +47,11 @@ func _kopf(extra: Array = []) -> PackedStringArray:
 func _anfrage(methode: int, pfad: String, body: String = "", extra: Array = []) -> Dictionary:
 	if not await NetworkManager.token_pruefen():
 		return {"code": 401, "daten": null}
-	var http := HTTPRequest.new()
-	http.timeout = 30.0
-	add_child(http)
-	var fehler := http.request(NetworkManager.SUPABASE_URL + "/rest/v1/savegames" + pfad, _kopf(extra), methode, body)
-	if fehler != OK:
-		http.queue_free()
+	var a: Dictionary = await Netz.anfrage(methode, NetworkManager.SUPABASE_URL + "/rest/v1/savegames" + pfad, _kopf(extra), body)
+	if not a["ok"]:
 		return {"code": 0, "daten": null}
-	var antwort: Array = await http.request_completed
-	http.queue_free()
-	var text: String = (antwort[3] as PackedByteArray).get_string_from_utf8()
-	return {"code": int(antwort[1]), "daten": JSON.parse_string(text) if text != "" else null}
+	var text: String = a["text"]
+	return {"code": int(a["code"]), "daten": JSON.parse_string(text) if text != "" else null}
 
 func _lokal_lesen(pfad: String) -> PackedByteArray:
 	if not FileAccess.file_exists(pfad):

@@ -1315,7 +1315,6 @@ var _pan: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _drag_moved: float = 0.0
 var _zoom_box: HBoxContainer
-var _planen_knopf: Button = null
 # Planungsmodus: Strassen, Wasser, Felder per Mausklick setzen
 var _plan_mode: bool = false
 var _plan_tool: String = "strasse"
@@ -1565,16 +1564,15 @@ func _einstellungen() -> void:
 		einfuehrung.zeige())
 	v.add_child(erklaeren)
 	if OS.is_debug_build():   # nur fuer den Admin, im fertigen Spiel nicht zu sehen
-		for d in [1980, 1990]:
+		for bis in [0, 2030]:
 			var sim := Button.new()
-			sim.text = "🧪 Admin: %d. Jahrzehnt simulieren" % ((d - 1970) / 10)
+			sim.text = "🧪 Admin: laufendes Jahrzehnt im Spiel durchspielen" if bis == 0 else "🧪 Admin: im Spiel bis 2040 durchspielen"
 			sim.focus_mode = Control.FOCUS_NONE
 			sim.custom_minimum_size = Vector2(0, 52)
 			sim.pressed.connect(func():
 				layer.queue_free()
 				_einst_layer = null
-				OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), "res://scenes/Simulation.tscn", "--", "dek=%d" % d])
-				_show_toast("Die Simulation läuft in einem eigenen Fenster. Dein Spielstand bleibt, wie er ist."))
+				_simulation_im_spiel(bis))
 			v.add_child(sim)
 		var geld := Button.new()
 		geld.text = "💰 Admin: 500.000 € aufs Konto"
@@ -1618,12 +1616,20 @@ func _new_game() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://karte.save"))
 	get_tree().reload_current_scene()
 
+# Der Roboter spielt auf dem echten Stand (scripts/Simulation.gd, im_spiel); der Stand davor wird gesichert
+func _simulation_im_spiel(bis: int) -> void:
+	var sim = load("res://scripts/Simulation.gd").new()
+	sim.im_spiel = true
+	sim.c = self
+	sim.letzte = bis if bis > 0 else int(ziel.dek())
+	add_child(sim)
+
 func _notification(what: int) -> void:
 	# Schliessen, Tab oder App verlassen, Handy in den Hintergrund: sofort speichern
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_save_game()
 
-const TEST_BONUS := 4000.0 # nur zum Testen: Zusatzkapital beim Spielstart (auf 0 setzen zum Abschalten)
+const TEST_BONUS := 0.0 # frueher 4000 (ist jetzt im Startkapital 5.000 enthalten); nur zum Testen: Zusatzkapital beim Spielstart (auf 0 setzen zum Abschalten)
 
 func setup(dashboard) -> void:
 	dash = dashboard
@@ -1906,7 +1912,7 @@ func _pruefe_anbindung() -> void:
 func _walk_max_to(id: String, done: Callable) -> void:
 	_welt._rechne_zufahrten()
 	if not _angebunden(id):
-		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung (Knopf „Stadt planen“ oben links)." % String(_find(id)["name"]))
+		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung („Einstellungen“, dann „Stadt planen“)." % String(_find(id)["name"]))
 		return
 	_walking = true
 	_popup.visible = false
@@ -2147,18 +2153,6 @@ func _build_hud() -> void:
 		c2.set_value("anzeige", "dunst", neu)
 		c2.save("user://einstellungen.cfg"))
 	_zoom_box.add_child(wb)
-	_planen_knopf = Button.new()
-	_planen_knopf.text = "🗺️ Stadt planen"
-	_planen_knopf.tooltip_text = "Gebäude verschieben und abreißen, Straßen malen"
-	_planen_knopf.focus_mode = Control.FOCUS_NONE
-	_planen_knopf.custom_minimum_size = Vector2(170, 44)
-	_planen_knopf.add_theme_font_size_override("font_size", 18)
-	_planen_knopf.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
-	_planen_knopf.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.55, 0.28), Color(1.0, 0.79, 0.23), 3))
-	_planen_knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.28, 0.68, 0.36), Color(1.0, 0.9, 0.5), 3))
-	_planen_knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(1.0, 0.79, 0.23), 3))
-	_planen_knopf.pressed.connect(_stadt_planen)
-	_zoom_box.add_child(_planen_knopf)
 	meins_an = bool(cfg.get_value("anzeige", "meins", false))
 	var mb := Button.new()
 	mb.text = "🟩 Meins"
@@ -4013,8 +4007,6 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_toggle.text = "✔ Fertig"
 	_plan_toggle.visible = false   # ersetzt durch das grosse Fenster unten
 	_zeige_fertig_fenster(an)
-	if _planen_knopf != null:
-		_planen_knopf.visible = not an
 	if an:
 		_welt.plan_merken()
 		_plan_pos = {}
@@ -7923,17 +7915,20 @@ func _raum_angebote(id: String) -> Array:
 	if prod.WERKE.has(id) and (id != "fabrik" or not prod.laufende(id).is_empty()):   # alte Auftraege noch zeigen
 		res.append({"label": "🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)",
 			"intro": "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
+			"intro_cb": func(): return prod.voll_satz(id) if prod.voll(id) else "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
 			"list_cb": func(): return prod.liste(id),
 			"buy_cb": func(code): return prod.bestellen(id, String(code))})
 	if id == "werkhalle" and prod.WERKE.has(String(_current.get("type", ""))):   # eigene Fabrik, die auch Erfindungen baut
 		var wk: String = _current["type"]
 		res.append({"label": "🏗️ Solar-Erfindungen bauen (Auftrag oder Vorrat)",
 			"intro": "Hier baust du deine Solar-Erfindungen und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager.",
+			"intro_cb": func(): return prod.voll_satz(wk) if prod.voll(wk) else "Hier baust du deine Solar-Erfindungen und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager.",
 			"list_cb": func(): return prod.liste(wk),
 			"buy_cb": func(code): return prod.bestellen(wk, String(code))})
 	if id == "gewerbe":
 		res.append({"label": "🔧 Filter bauen lassen (Fremdfertigung)",
 			"intro": "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",
+			"intro_cb": func(): return prod.voll_satz("gewerbe") if prod.voll("gewerbe") else "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",
 			"list_cb": func(): return filt.fremd_liste(),
 			"buy_cb": func(fid): return filt.fremd_bauen(String(fid))})
 	if filt.WERKE.has(id):
@@ -7976,6 +7971,7 @@ func _raum_angebote(id: String) -> Array:
 	if id == "lagerhalle":
 		res.append({"label": "🔧 Filter bauen",
 			"intro": "Die Werkbank steht bereit, Chef. Gleichzeitig schaffen wir %s, ins Lager passen %d Stück. Jede Ausbaustufe bringt mehr. Welchen Filter bauen wir?" % [prod.auftraege_text(prod.plaetze("lagerhalle")), prod.lager_platz()],
+			"intro_cb": func(): return prod.voll_satz("lagerhalle") if prod.voll("lagerhalle") else "Die Werkbank steht bereit, Chef. Gleichzeitig schaffen wir %s, ins Lager passen %d Stück. Jede Ausbaustufe bringt mehr. Welchen Filter bauen wir?" % [prod.auftraege_text(prod.plaetze("lagerhalle")), prod.lager_platz()],
 			"list_cb": func(): return filt.bauen_liste(),
 			"buy_cb": func(fid): return filt.bauen(String(fid))})
 		res.append({"label": prod.lager_kurz(),
@@ -8875,10 +8871,15 @@ func _co2_boden() -> float:
 	if ziel != null and ziel.aktiv:
 		return 0.0
 	var n := 0.0
+	var senken := 0
 	for o in objs:
 		n += float(o["emission"])
 		if o["type"] == "umgebaut":
 			n += float(start_emission.get(o["id"], 0.0)) * UMBAU_REST
+		if o["owner"] == "player" and o["type"] in ["co2filter", "co2speicher", "co2fabrik"]:
+			senken += 1
+	if _year() >= 2030:   # CO2-Anlagen holen den Rest aus der Luft: so kommt die Stadt auf null
+		n = maxf(0.0, n - CO2_SENKE * senken)
 	return n
 
 func _sync_property(o: Dictionary) -> void:
@@ -8961,6 +8962,7 @@ func _do_extend() -> void:
 func _do_convert() -> void:
 	_umbau_start("umbau", _altpreis(_current) * 0.5)
 
+const CO2_SENKE := 25.0   # t Rest, die eine CO2-Anlage ab 2030 ausgleicht (Filter, Speicher, Baustoff-Fabrik)
 const UMBAU_REST := 0.08   # so viel vom alten CO2 bleibt nach dem Umbau (Bau, Transport, Rest)
 
 func _umbau_fertig(o: Dictionary) -> void:

@@ -111,6 +111,16 @@ func lager_platz() -> int:
 func auftraege_text(n: int) -> String:
 	return "1 Auftrag" if n == 1 else "%d Aufträge" % n
 
+# Satz, wenn alle Plaetze belegt sind: ausgebucht, und wann der naechste frei wird
+func voll_satz(werk: String) -> String:
+	var l: Array = laufende(werk)
+	var frueh: float = INF
+	for a in l:
+		frueh = minf(frueh, float(a["rest"]))
+	return "Wir sind ausgebucht! %s laufen schon, mehr schaffen wir gerade nicht. %s" % [
+		auftraege_text(l.size()),
+		("Der erste ist in %s fertig, dann ist wieder Platz." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if werk in AUSBAU else "")
+
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
 func in_arbeit(werk: String) -> Array:
 	var l: Array = laufende(werk).map(func(a): return ["info|info", "⏳ In Arbeit: %d × %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
@@ -228,7 +238,7 @@ func gewinn(werk: String, pid: String) -> float:
 func liste(werk: String) -> Array:
 	var unten: Array = in_arbeit(werk)   # steht unter den Bestellungen
 	if voll(werk):
-		return unten
+		return [["info|info", "⛔ Ausgebucht: " + voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + unten
 	var l: Array = []
 	var n: int = stueckzahl(werk)
 	for pid in produkte(werk):

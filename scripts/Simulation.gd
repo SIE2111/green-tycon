@@ -1,8 +1,10 @@
 extends Node
 # Admin-Simulation: Ein Roboter-Spieler spielt die Jahrzehnte mit den echten Spielfunktionen durch
 # (1980er, mit "-- dek=1990" danach auch die 1990er)
-# und schreibt einen Bericht (Zeit, Ziele, Geld). Laeuft als eigenes Fenster mit eigenem, leerem Speicher:
-# Der echte Spielstand wird weder gelesen noch geschrieben (TileWorld.SIM).
+# und schreibt einen Bericht (Zeit, Ziele, Geld).
+# Zwei Arten: (1) im laufenden Spiel (im_spiel = true, Knopf in den Einstellungen): der Roboter spielt auf dem
+# echten Stand weiter, vorher wird der Stand gesichert, danach spielt Max von dort aus weiter.
+# (2) Eigener Prozess mit leerer Stadt (Szene Simulation.tscn, auch ohne Fenster): liest und schreibt keinen Spielstand (TileWorld.SIM).
 
 const TileWorldScript = preload("res://scripts/TileWorld.gd")
 const BERICHT := "user://simulation_bericht.txt"
@@ -36,8 +38,13 @@ var soll: Array = []              # seine Umweltziele, so wie sie wirklich gelte
 var minuten_davor := 0.0          # Spielzeit bis zum Beginn des Jahrzehnts
 var verlaengert := 0               # Jahre Verlaengerung im laufenden Jahrzehnt
 var berichte: Array = []          # fertige Berichte frueherer Jahrzehnte
+var im_spiel := false             # laeuft im echten Spiel (c ist dann schon gesetzt)
+var _abbruch := false
 
 func _ready() -> void:
+	if im_spiel:
+		_start_im_spiel()
+		return
 	seed(7)   # gleiche Stadt bei jedem Lauf, damit man Aenderungen vergleichen kann
 	TileWorldScript.SIM = true
 	var spiel = load("res://scenes/MainMap.tscn").instantiate()
@@ -64,6 +71,22 @@ func _ready() -> void:
 	await _spielen()
 	_fertig()
 
+# Im laufenden Spiel: auf dem echten Stand weiterspielen. Vorher Kopie von Spielstand und Karte.
+func _start_im_spiel() -> void:
+	_zeigen = true
+	dek = c.ziel.dek()
+	letzte = maxi(letzte, dek)
+	c._save_game()
+	for pfad in [c.SAVE_PATH, TileWorldScript.KARTE_SPEICHER]:
+		if FileAccess.file_exists(pfad):
+			DirAccess.copy_absolute(pfad, String(pfad) + ".vor_simulation")
+	c.set_process(false)          # die Zeit treibt nur die Simulation
+	_fenster()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await _spielen()
+	_fertig()
+
 func _fenster() -> void:
 	var ebene := CanvasLayer.new()
 	ebene.layer = 100
@@ -87,10 +110,23 @@ func _fenster() -> void:
 	stand = Label.new()
 	stand.add_theme_font_size_override("font_size", 16)
 	v.add_child(stand)
+	if im_spiel:
+		var stopp := Button.new()
+		stopp.text = "⏹ Abbrechen und weiterspielen"
+		stopp.focus_mode = Control.FOCUS_NONE
+		stopp.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		stopp.offset_left = -300.0
+		stopp.offset_right = -24.0
+		stopp.offset_top = 12.0
+		stopp.offset_bottom = 56.0
+		stopp.pressed.connect(func(): _abbruch = true)
+		ebene.add_child(stopp)
 
 func _spielen() -> void:
 	while true:
 		await _jahrzehnt()
+		if _abbruch:
+			return
 		if dek >= letzte or c.ziel.dek() <= dek:
 			return
 		berichte.append(_bericht())
@@ -118,7 +154,7 @@ func _jahrzehnt() -> void:
 		if c.ziel.geschafft(z):
 			start_erfuellt.append(z[0])
 	_zug()
-	while c.ziel.dek() == dek and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250:
+	while c.ziel.dek() == dek and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250 and not _abbruch:
 		var bauen: bool = c._wird_gebaut() or not c.prod.auftraege.is_empty()
 		var tempo: float = c.BAU_TEMPO if bauen else (1.0 if c._etwas_laeuft() else c.LEERLAUF)
 		var m: float = SCHRITT * c.YEAR_SECONDS / c.DAYS_PER_YEAR / tempo / 60.0
@@ -452,12 +488,13 @@ func _fertig() -> void:
 	f.store_string(text)
 	f.close()
 	print(text)
-	if DisplayServer.get_name() == "headless":
+	if not im_spiel and DisplayServer.get_name() == "headless":
 		get_tree().quit()
 		return
-	kopf.text = "🧪 Simulation fertig"
+	kopf.text = "🧪 Simulation abgebrochen" if _abbruch else "🧪 Simulation fertig"
 	stand.text = ""
-	c.visible = false
+	if not im_spiel:
+		c.visible = false
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.offset_bottom = 0.0
 	var v: VBoxContainer = kopf.get_parent()
@@ -469,7 +506,16 @@ func _fertig() -> void:
 	feld.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(feld)
 	var zu := Button.new()
-	zu.text = "Schließen"
+	zu.text = "Weiterspielen" if im_spiel else "Schließen"
 	zu.custom_minimum_size = Vector2(0, 44)
-	zu.pressed.connect(func(): get_tree().quit())
+	zu.pressed.connect(_weiterspielen if im_spiel else func(): get_tree().quit())
 	v.add_child(zu)
+
+# Zurueck zum Spiel: Zeit laeuft wieder, der Stand aus der Simulation ist jetzt Max' Stand
+func _weiterspielen() -> void:
+	c.set_process(true)
+	c._popup.visible = false
+	c._save_game()
+	c._refresh_all()
+	c._show_toast("Weiter geht's! Der Stand vorher liegt als spielstand.save.vor_simulation im Ordner user://.")
+	queue_free()

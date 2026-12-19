@@ -7,7 +7,7 @@ signal co2_changed(new_co2: float)
 @onready var year_label: Label = $TopBar/HBoxContainer/YearLabel
 @onready var storage_label: Label = $StoragePanel/VBoxContainer/StorageLabel
 
-var player_capital: float = 1000.0 # Startkapital 1980 (Handbuch: 1.000 EUR Erspartes)
+var player_capital: float = 5000.0 # Startkapital 1980 (Handbuch nennt 1.000 EUR, Grundstuecke kosten aber 3.000 bis 12.000)
 var current_co2: float = 565.0      # Tonnen CO2 (Startwert unter der Smog-Glocke)
 
 func _ready() -> void:

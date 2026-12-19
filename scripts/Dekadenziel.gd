@@ -6,12 +6,12 @@ extends RefCounted
 # Feinstaub, Restmuell und CO2 zaehlen in jedem Jahrzehnt, dazu Wasser oder Strom (Wunsch des Nutzers).
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["muell", 200.0], ["co2", 560.0], ["wasser", 30.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
-	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 70.0], ["muell", 175.0], ["co2", 600.0], ["strom", 15.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 68.0], ["muell", 150.0], ["co2", 400.0], ["strom", 40.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
-	2010: ["Strom speichern, CO2 einfangen", [["staub", 55.0], ["muell", 130.0], ["co2", 230.0], ["strom", 60.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
-	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 45.0], ["muell", 110.0], ["co2", 110.0], ["wasser", 70.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
-	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 35.0], ["muell", 100.0], ["co2", 60.0], ["strom", 90.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["muell", 200.0], ["co2", 500.0], ["wasser", 30.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
+	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 70.0], ["muell", 175.0], ["co2", 400.0], ["strom", 15.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 68.0], ["muell", 150.0], ["co2", 300.0], ["strom", 40.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2010: ["Strom speichern, CO2 einfangen", [["staub", 55.0], ["muell", 130.0], ["co2", 200.0], ["strom", 60.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
+	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 45.0], ["muell", 110.0], ["co2", 100.0], ["wasser", 70.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
+	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 35.0], ["muell", 100.0], ["co2", 0.0], ["strom", 90.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus."],
 }
 # Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
@@ -61,7 +61,7 @@ func dek() -> int:
 # Ab den 1990ern zaehlt der Stand zu Beginn des Jahrzehnts: Nichts ist von Anfang an geschafft.
 # Wer schon weiter ist als das feste Ziel, muss noch ein Stueck besser werden (SCHRITT), bis zur Grenze.
 const SCHRITT := {"staub": 10.0, "muell": 25.0, "wasser": 10.0, "strom": 10.0}   # CO2: 15 % weniger
-const GRENZE := {"co2": 60.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
+const GRENZE := {"co2": 0.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
 
 func ziele() -> Array:
 	return umweltziele() + stadtziele()

@@ -11,16 +11,21 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 | Ziel 4 |
 |---|---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Restmüll höchstens 200 kg | CO2 höchstens 560 t | Wasser 30 % |
-| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 70 µg | Restmüll höchstens 175 kg | CO2 höchstens 600 t | Sauberer Strom 15 % |
-| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 68 µg | Restmüll höchstens 150 kg | CO2 höchstens 400 t | Sauberer Strom 40 % |
-| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 55 µg | Restmüll höchstens 130 kg | CO2 höchstens 230 t | Sauberer Strom 60 % |
-| 2020er | Natur und Kreislauf | Feinstaub höchstens 45 µg | Restmüll höchstens 110 kg | CO2 höchstens 110 t | Wasser 70 % |
-| 2030er | Klimaneutrale Stadt | Feinstaub höchstens 35 µg | Restmüll höchstens 100 kg | CO2 höchstens 5 t (gilt als 0) | Sauberer Strom 90 % |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Restmüll höchstens 200 kg | CO2 höchstens 500 t | Wasser 30 % |
+| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 70 µg | Restmüll höchstens 175 kg | CO2 höchstens 400 t | Sauberer Strom 15 % |
+| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 68 µg | Restmüll höchstens 150 kg | CO2 höchstens 300 t | Sauberer Strom 40 % |
+| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 55 µg | Restmüll höchstens 130 kg | CO2 höchstens 200 t | Sauberer Strom 60 % |
+| 2020er | Natur und Kreislauf | Feinstaub höchstens 45 µg | Restmüll höchstens 110 kg | CO2 höchstens 100 t | Wasser 70 % |
+| 2030er | Klimaneutrale Stadt | Feinstaub höchstens 35 µg | Restmüll höchstens 100 kg | CO2 höchstens 0 t | Sauberer Strom 90 % |
 
 **Ab den 1990ern zählt der Stand zu Beginn des Jahrzehnts (16.12.2026):** Am Anfang ist nichts geschafft, alle Balken stehen bei 0. Die Zahl aus der Tabelle gilt, solange sie strenger ist. Ist die Stadt schon weiter, muss sie noch besser werden: CO2 15 % weniger, Feinstaub 10 µg weniger, Restmüll 25 kg weniger, Wasser und Strom 10 % mehr. Mehr als CO2 5 t, Feinstaub 35 µg, Restmüll 80 kg, Wasser 70 % und Strom 90 % wird nie verlangt. Diese Regel ist noch nicht durchgespielt.
 
 In den 1980ern muss das CO2 unter den Startwert (565 t) sinken: höchstens 560 t (geändert 17.12.2026, vorher 620 t, das war schon beim Start erfüllt). Ohne etwas zu tun käme man 1989 auf rund 660 t, mit allen Neubauten auf rund 600 t. Es braucht mindestens einen Umbau, zum Beispiel die Gewerbehalle (45.000 € mit Kauf, spart 60 t) oder ein altes Wohnhaus. Die Alte Fabrik verkauft Brachvogel erst ab 1990 (FABRIK_AB). Geprüft mit der Admin-Simulation.
+
+## CO2-Weg bis null (18.12.2026, Wunsch des Nutzers)
+Das 1980er-Ziel (560 t bei 565 t Start) war schon nach dem ersten Umbau geschafft. Neuer Weg: **jedes Jahrzehnt 100 t weniger**, am Ende null (Zielzahl der Stadt: 500, 400, 300, 200, 100, 0 t). Ab 1990 gilt weiter die Regel „Stand zu Beginn minus 15 % (ab 2000 minus 25 %)“, wenn sie strenger ist; die Grenze ist jetzt 0 t statt 60 t.
+Ganz null ging vorher nie, weil umgebaute Werke 8 % ausstoßen (UMBAU_REST). Ab 2030 gleicht **jede CO2-Anlage** (CO2-Filteranlage, CO2-Untergrundspeicher, CO2-Baustoff-Fabrik) 25 t Rest aus (`CO2_SENKE`, `_co2_boden`). Ohne diese Anlagen bleibt ein Rest stehen.
+Quellen im Spiel: Umbau von Werken (Kraftwerk 250 t, Alte Fabrik 130 t, Gewerbehalle 50 t, Gießerei 40 t, Zementwerk 35 t, Altstadt je 25 t, Wohnblöcke je 20 t, Arbeiterblöcke je 3,5 t, Brachvogels Großkraftwerk 90 t und Chemiewerk 70 t), dazu Bauwerke mit CO2-Wert (1980er zusammen -72 t, 1990er -119, 2000er -108, 2010er -121, 2020er -137, 2030er -137), CO2-Wäscher (halbiert Kraftwerk und Zementwerk) und die Oberleitung der Bahn.
 
 ## Die Stadt muss wachsen (16.12.2026)
 Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen.

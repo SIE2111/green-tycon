@@ -39,6 +39,7 @@ ResetManager="*res://scripts/managers/ResetManager.gd"
 Wischen="*res://scripts/Wischen.gd"
 Schriften="*res://scripts/Schriften.gd"
 CloudSpeicher="*res://scripts/managers/CloudSpeicher.gd"
+Netz="*res://scripts/managers/Netz.gd"
 
 [display]
 

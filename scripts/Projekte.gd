@@ -365,17 +365,55 @@ func _fuellen() -> void:
 		_verkauftes(liste)
 		sc.set_deferred("scroll_vertical", weite)
 		return
-	map.ziel.karte(liste)
-	_hilft(liste)
-	map.ziel.uebersicht(liste)
-	_baustellen(liste)
-	_container(liste)   # gleich oben, damit man die Container sieht
-	_produkte(liste)
-	_verkauftes(liste)
-	_gebaeude(liste, daten)
-	_erfindungen(liste, erf)
-	_einkaeufe(liste)
+	_reiter_leiste(vb, sc)
+	match reiter:
+		"ziel":
+			map.ziel.karte(liste)
+			_hilft(liste)
+		"jahr":
+			map.ziel.uebersicht(liste)
+		"waren":
+			_baustellen(liste)
+			_container(liste)
+			_produkte(liste)
+			_verkauftes(liste)
+		"haus":
+			_gebaeude(liste, daten)
+		"erf":
+			_erfindungen(liste, erf)
+		"shop":
+			_einkaeufe(liste)
+	if liste.get_child_count() == 0:
+		liste.add_child(_text("Hier ist noch nichts.", 14))
 	sc.set_deferred("scroll_vertical", weite)
+
+# Ein Reiter je Gruppe, ueber der Liste
+const REITER := [["ziel", "🎯 Ziele"], ["jahr", "📊 Jahrzehnte"], ["waren", "📦 Waren"], ["haus", "🏠 Gebäude"], ["erf", "💡 Erfindungen"], ["shop", "🛒 Einkäufe"]]
+var reiter: String = "ziel"
+
+func _reiter_leiste(vb: VBoxContainer, sc: ScrollContainer) -> void:
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 6)
+	for x in REITER:
+		var b := Button.new()
+		b.text = x[1]
+		b.toggle_mode = true
+		b.button_pressed = reiter == x[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 40)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_color_override("font_pressed_color", GELB)
+		b.add_theme_stylebox_override("normal", _kasten(Color(0.2, 0.26, 0.22), 8))
+		b.add_theme_stylebox_override("pressed", _kasten(Color(0.25, 0.42, 0.27), 8, GELB, 2))
+		var id: String = x[0]
+		b.pressed.connect(func():
+			reiter = id
+			sc.scroll_vertical = 0   # der neue Reiter faengt oben an
+			_fuellen.call_deferred())
+		r.add_child(b)
+	vb.add_child(r)
+	vb.move_child(r, sc.get_index())
 
 # Felder oben: alles zusammen
 # Was in diesem Jahrzehnt hoechstens erlaubt ist

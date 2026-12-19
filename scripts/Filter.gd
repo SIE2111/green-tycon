@@ -122,7 +122,7 @@ func luft_von(id: String) -> float:
 
 # So viele Filter dieser Art kann das Werk brauchen: freie Plaetze und solche mit einem schwaecheren Filter
 func platz(werk: String, id: String) -> int:
-	if float(map._find(werk)["emission"]) <= 0.0:
+	if map._find(werk).is_empty() or float(map._find(werk)["emission"]) <= 0.0:
 		return 0
 	if _ist_co2(id):
 		return 1 if werk in FILTER[id]["nur"] and not (id in drin(werk)) and not _rauchfilter(werk).is_empty() else 0
@@ -164,7 +164,7 @@ func bauen_liste() -> Array:
 		if z[0] != "halle|erweitern":
 			z[0] = "info"
 	if map.prod.voll("lagerhalle"):
-		return unten
+		return [["info", "⛔ Ausgebucht: " + map.prod.voll_satz("lagerhalle").replace("Wir sind ausgebucht! ", ""), false]] + unten
 	if map.prod.lager_belegt() >= map.prod.lager_platz():
 		return [["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false]] + unten
 	var l: Array = []
@@ -206,7 +206,7 @@ func fremd_liste() -> Array:
 	var l: Array = map.prod.in_arbeit("gewerbe")
 	if map.prod.voll("gewerbe"):
 		l[0][0] = "info"
-		return l
+		return [["info", "⛔ Ausgebucht: " + map.prod.voll_satz("gewerbe").replace("Wir sind ausgebucht! ", ""), false]] + l
 	for id in FILTER.keys():
 		if not (id in map.researched):
 			l.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
@@ -232,7 +232,7 @@ func verkauf_liste(werk: String) -> Array:
 	var l: Array = []
 	var namen: String = ", ".join(drin(werk).map(_name))
 	l.append(["info", "Filter eingebaut: %d von %d%s" % [_rauchfilter(werk).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
-	if float(map._find(werk)["emission"]) <= 0.0:
+	if map._find(werk).is_empty() or float(map._find(werk)["emission"]) <= 0.0:
 		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
 		return l
 	for id in FILTER.keys():

@@ -692,7 +692,7 @@ func _angebot_entries() -> Array:
 
 func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 	var lst: Array = ad["list_cb"].call()
-	_say(text if text != "" else String(ad["intro"]))
+	_say(text if text != "" else (String(ad["intro_cb"].call()) if ad.has("intro_cb") else String(ad["intro"])))
 	var entries: Array = []
 	for it in lst:
 		var iid: String = String(it[0])

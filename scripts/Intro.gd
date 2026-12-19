@@ -19,8 +19,8 @@ const SLIDES := [
 	{"who": "Max", "text": "Ich habe gelesen, was die Wissenschaft sagt: Der CO2-Wert steigt, es gibt sauren Regen und die Wälder sterben. Jemand muss gegensteuern. Warum nicht ich?"},
 	{"who": "Erzähler", "text": "Die Stadt gehört Bürgermeister Thomas Lindner und dem Kohlebaron Viktor Brachvogel. Beide verdienen ein Vermögen am Rauch und blockieren alles, was grün ist."},
 	{"who": "Viktor Brachvogel", "text": "Ein Student will MEINE Stadt verändern? Ha! Ohne meine Kohle und meine Stahlwerke gäbe es hier gar nichts. Smogville gehört mir!"},
-	{"who": "K.I.", "text": "System-Boot erfolgreich. Hallo Max! Ich bin K.I., dein Berater. Ich kenne jede Zahl dieser Stadt. Die schlechte Nachricht: Der CO2-Wert liegt bei 500 Tonnen."},
-	{"who": "K.I.", "text": "Die gute Nachricht: Du hast 1.000 Euro Erspartes und verdienst in der Werkstatt dazu. Spare klug! In den 90ern gehen die alten Fabriken pleite, dann kannst du sie billig aufkaufen."},
+	{"who": "K.I.", "text": "System-Boot erfolgreich. Hallo Max! Ich bin K.I., dein Berater. Ich kenne jede Zahl dieser Stadt. Die schlechte Nachricht: Der CO2-Wert liegt bei 565 Tonnen."},
+	{"who": "K.I.", "text": "Die gute Nachricht: Du hast 5.000 Euro Erspartes und verdienst in der Werkstatt dazu. Spare klug und kaufe erst ein Grundstück, dann baue Schritt für Schritt etwas Grünes!"},
 	{"who": "Max", "text": "Dann legen wir los! In 60 Jahren soll Smogville die grünste Stadt des Jahrhunderts sein."},
 ]
 
