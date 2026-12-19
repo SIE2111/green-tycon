@@ -32,6 +32,8 @@ const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
 	"gras_duerr": Color(0.52, 0.46, 0.35),   # verdorrtes, schmutziges Gras (freie Flaechen)
+	"radweg": Color(0.66, 0.29, 0.24),
+	"gehweg": Color(0.76, 0.74, 0.70),
 	"gras_schoen": Color(0.38, 0.70, 0.30),   # ab 2000: satte, schoene Wiese
 	"feld": Color(0.66, 0.55, 0.32),
 	"sand": Color(0.78, 0.72, 0.55),
@@ -750,6 +752,7 @@ func _draw() -> void:
 			_mittelstreifen(k, m)
 	_stapel_zeichnen()
 	_zeichne_autobahn_parkplatz(r, belag)
+	_zeichne_radwege()
 	_zeichne_bruecken(bruecken)
 	_zeichne_moderne_bruecken(neue_bruecken)
 	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
@@ -1710,6 +1713,37 @@ func setze_randbaeume(jahr: int) -> void:
 			if bahn != null and absi(k.x - bahn.spalte) <= 1:
 				continue
 			_rand_knoten.append(_zeige_landschaft("baum_nadel" if posmod(x * 7 + y * 3, 3) == 0 else "baum_laub", k, 1))
+
+# Ab 1990: Radweg (rot) und Gehsteig (hell) an den Strassen, jedes Jahr ein Stueck weiter von der Mitte aus
+var radweg_weite := 0.0
+
+func setze_radwege(jahr: int) -> void:
+	var weite: float = 0.0 if jahr < 1990 else 6.0 + 1.8 * float(jahr - 1990)
+	if not is_equal_approx(weite, radweg_weite):
+		radweg_weite = weite
+		queue_redraw()
+
+func _zeichne_radwege() -> void:
+	if radweg_weite <= 0.0:
+		return
+	var r := STRASSE_BREITE / 2.0
+	var mitte := Vector2(N, N) / 2.0
+	for k in strassen.keys():
+		var m := Vector2(k) + Vector2(0.5, 0.5)
+		if boden.get(k, "gras") == "wasser" or _ist_autobahn(k) or m.distance_to(mitte) > radweg_weite:
+			continue
+		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
+		var gerade: bool = arme.size() == 2 and (arme[0] as Vector2i) == -(arme[1] as Vector2i)
+		for n in arme:
+			var nv := Vector2(n)
+			var quer := Vector2(absf(nv.y), absf(nv.x))
+			var a: Vector2 = m if gerade else m + nv * r   # an Kreuzungen bleibt die Mitte frei
+			var b: Vector2 = m + nv * 0.5
+			for streifen in [[r - 0.11, r - 0.02, "radweg"], [-r + 0.02, -r + 0.11, "gehweg"]]:
+				var p: Vector2 = a + quer * float(streifen[0])
+				var q: Vector2 = b + quer * float(streifen[1])
+				_fuelle(Vector2(minf(p.x, q.x), minf(p.y, q.y)), Vector2(maxf(p.x, q.x), maxf(p.y, q.y)), streifen[2])
+	_stapel_zeichnen()
 
 func baue_landschaft() -> void:
 	land_bereinigen()

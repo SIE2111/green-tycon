@@ -31,6 +31,7 @@ var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const KohleScript = preload("res://scripts/Kohle.gd")
 const BrachvogelScript = preload("res://scripts/Brachvogel.gd")
 var buerger = preload("res://scripts/Buergermeister.gd").new(self)   # ab 2020: Max als Buergermeister
+var netz = preload("res://scripts/Netz.gd").new(self)   # Strassen und Schienen wachsen Jahr fuer Jahr
 var brach = BrachvogelScript.new(self)      # Brachvogels Story ab 2000: mehr CO2, neue Werke, Lindner
 var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
@@ -5435,7 +5436,12 @@ func _monatsabrechnung() -> void:
 		return
 	buerger.tick()
 	_welt.setze_gruen(_gruen_anteil())
+	netz.wachsen()
 	_welt.setze_randbaeume(_year())
+	_welt.setze_radwege(_year())
+	if _year() >= 1990 and _ki != null and not _awards.has("radweg_tipp"):
+		_awards["radweg_tipp"] = true
+		_ki.zeige("🚲 Die Stadt baut jetzt Radwege und Gehsteige. Wer radelt oder zu Fuß geht, macht kein CO2.")
 	if _year() >= 2000 and _ki != null and not _awards.has("bruecke_tipp"):
 		_awards["bruecke_tipp"] = true
 		_ki.zeige("🌉 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
@@ -9374,6 +9380,7 @@ func _on_co2_changed(_co2: float) -> void:
 	_welt.setze_luft(smog)
 	_welt.setze_gruen(_gruen_anteil())
 	_welt.setze_randbaeume(_year())
+	_welt.setze_radwege(_year())
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:
