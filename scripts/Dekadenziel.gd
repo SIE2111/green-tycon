@@ -141,23 +141,21 @@ func stand_text(z: Array) -> String:
 		return "%s von %s" % [_wert_text(z[0], floorf(stand(z[0]))), _wert_text(z[0], z[1])]
 	return "%d von %d %%" % [floori(stand(z[0])), int(z[1])]
 
+const BALKEN_1980 := {"co2": START_CO2, "staub": 113.0, "muell": 240.0, "wasser": 14.0, "strom": 4.0}   # so beginnt das Spiel
+
 func anteil(z: Array) -> float:
 	if STADT.has(z[0]):
 		if geschafft(z):
 			return 1.0
 		var von: float = _start(z[0]) if dek() > 1980 else float({"einwohner": 5000.0, "zufrieden": 40.0}.get(z[0], 0.0))
 		return clampf((stand(z[0]) - von) / maxf(1.0, float(z[1]) - von), 0.0, 1.0)
-	var s: float = _start(z[0])
-	if dek() > 1980 and s >= 0.0:   # Balken: vom Stand zu Beginn (0) bis zum Ziel (voll)
-		if geschafft(z):
-			return 1.0
-		return clampf((stand(z[0]) - s) / (float(z[1]) - s), 0.0, 1.0) if absf(float(z[1]) - s) > 0.001 else 0.0
-	if z[0] == "co2":
-		return clampf(float(z[1]) / maxf(1.0, stand("co2")), 0.0, 1.0)
-	if map.klima.HAUPT.has(z[0]):   # Weg von 1980 bis zum Ziel
-		var von: float = 115.0 if z[0] == "staub" else map.klima.MUELL_START   # 1980 liegt der Feinstaub bei etwa 115
-		return clampf((von - stand(z[0])) / (von - float(z[1])), 0.0, 1.0)
-	return clampf(stand(z[0]) / float(z[1]), 0.0, 1.0)
+	# Balken immer vom Stand zu Beginn des Jahrzehnts (leer) bis zum Ziel (voll)
+	var s: float = _start(z[0]) if dek() > 1980 else float(BALKEN_1980.get(z[0], 0.0))
+	if geschafft(z):
+		return 1.0
+	if s < 0.0 or absf(float(z[1]) - s) < 0.001:
+		return 0.0
+	return clampf((stand(z[0]) - s) / (float(z[1]) - s), 0.0, 1.0)
 
 func fehlt_text() -> String:
 	return ", ".join(ziele().filter(func(z): return not geschafft(z)).map(func(z): return "%s %s" % [name_von(z[0]), stand_text(z)]))
