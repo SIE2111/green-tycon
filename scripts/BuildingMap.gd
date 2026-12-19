@@ -3053,7 +3053,7 @@ func _ki_filter_schritt() -> String:
 	var erloes: int = int(float(PRODUCTS["russfilter"][1]) * gewinn_faktor())
 	var t := "Filter bringen Geld: Für einen Zyklonfilter zahlt eine Fabrik %d €, und aus dem Schornstein kommt weniger Staub. Nächster Schritt: " % erloes
 	if int(prod.lager.get("russfilter", 0)) > 0:
-		return t + "in die Gießerei gehen und „Filter einbauen“."
+		return t + "in die Gießerei gehen und „Filter anbieten“ wählen."
 	if prod.auftraege.any(func(a): return String(a["pid"]) == "russfilter"):
 		return ""
 	if "russfilter" in _pending:
