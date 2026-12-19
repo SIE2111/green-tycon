@@ -148,16 +148,16 @@ func handeln(art: String, code: String) -> String:
 			return _los(art, w, t[1]) if w != "" else ""
 	return ""
 
-# Einmal je Geschaeft und Preis: meistens klappt es, sonst wird es etwas schlechter
+# Einmal je Geschaeft und Preis: meistens klappt es, sonst bleibt der Preis (nie schlechter, Wunsch des Nutzers)
 func _verhandeln(art: String, w: String, was: String) -> String:
 	if preise.has(was + "|" + w):
 		return "Darüber haben wir schon verhandelt. Mehr geht nicht."
 	var gut: bool = randf() < 0.6
 	if was == "ek":
-		preise["ek|" + w] = 0.92 if gut else 1.03
-		return ("Geschafft! Der Händler gibt nach. Der Einkauf kostet jetzt %s." if gut else "Oh nein, der Händler ist beleidigt. Der Einkauf kostet jetzt %s.") % _eur(einkauf(w))
-	preise["vk|" + w] = 1.08 if gut else 0.97
-	return ("Geschafft! Der Kunde zahlt mehr: %s." if gut else "Schade, der Kunde hat ein anderes Angebot. Er zahlt nur noch %s.") % _eur(verkauf(art, w))
+		preise["ek|" + w] = 0.92 if gut else 1.0
+		return ("Geschafft! Der Händler gibt nach. Der Einkauf kostet jetzt %s." if gut else "Der Händler bleibt hart. Der Einkauf kostet weiter %s.") % _eur(einkauf(w))
+	preise["vk|" + w] = 1.08 if gut else 1.0
+	return ("Geschafft! Der Kunde zahlt mehr: %s." if gut else "Der Kunde bleibt dabei. Er zahlt weiter %s.") % _eur(verkauf(art, w))
 
 func _los(art: String, w: String, weg: String) -> String:
 	if not laufend(art).is_empty() or not (w in waren(art)):

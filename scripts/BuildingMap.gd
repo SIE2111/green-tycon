@@ -1074,7 +1074,7 @@ func _wk_liste() -> Array:
 		else:
 			l.append([pid + "|ok", "%s fertigen lassen · 40 %% von %d € = %d € im Monat" % [nm, int(gesamt / 12.0), int(gesamt * 0.4 / 12.0)], true])
 			if not _wk_gehandelt.has(pid):
-				l.append([pid + "|verhandeln", "%s: verhandeln (Chance auf 55 %%, Risiko 30 %%)" % nm, true])
+				l.append([pid + "|verhandeln", "%s: verhandeln (Chance auf 55 %%)" % nm, true])
 	return l
 
 func _wk_abschluss(code: String) -> String:
@@ -1094,12 +1094,9 @@ func _wk_abschluss(code: String) -> String:
 		if w < 0.35:
 			rate = 0.55
 			text = "Hm. Du hast einen guten Draht zu mir, Junge. Fünfundfünfzig Prozent für dich, aber sag es keinem."
-		elif w < 0.8:
+		else:
 			text = "Vierzig Prozent, wie gesagt. Material, Arbeit und die Halle kosten Geld."
 			return text + " Möchtest du trotzdem abschließen?"
-		else:
-			rate = 0.3
-			text = "Du feilschst mir zu viel. Dann eben dreißig Prozent, Handschlag drauf."
 	else:
 		text = "Abgemacht. Handschlag!"
 	werkstatt[pid] = rate
@@ -5320,7 +5317,7 @@ func _license_list() -> Array:
 			out.append([pid, PRODUCTS[pid][0], float(PRODUCTS[pid][1]), float(licenses.get(pid, 0.0)), int(_lic_blocked.get(pid, 0)), _license_revenue(pid), float(sold.get(pid, 0.0)), _sale_fair(pid), String(FABRIK_NO.get(pid, "")) if _aktiv(pid) else "Die Zeit für %s ist vorbei. Das will keiner mehr kaufen." % PRODUCTS[pid][0]])
 	return out
 
-# mode: "annehmen" (10 %) oder "verhandeln" (Chance auf mehr, Risiko des Abbruchs)
+# mode: "annehmen" (10 %) oder "verhandeln" (Chance auf mehr; schlechter wird es nie)
 # Fairer Preis fuer den kompletten Rechte-Verkauf: 10 % Umsatzanteil ueber 5 Jahre
 func _sale_fair(pid: String) -> float:
 	return float(int(round(_license_revenue(pid) * 0.10 * 5.0 / 10.0)) * 10)
@@ -5368,12 +5365,9 @@ func _license_deal(pid: String, mode: String) -> String:
 		licenses[pid] = 0.12
 		deal_year[pid] = _year()
 		return "Ein Kompromiss: 12 %% vom Umsatz bei %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.12 / 12.0)]
-	if r < 0.90:
-		licenses[pid] = 0.10
-		deal_year[pid] = _year()
-		return "Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.10 / 12.0)]
-	_lic_blocked[pid] = _year() + 1
-	return "Zu viel verlangt, Herr Brachvogel hat das Gespräch abgebrochen. Vor dem nächsten Jahr will er nichts mehr von %s hören." % nm
+	licenses[pid] = 0.10
+	deal_year[pid] = _year()
+	return "Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.10 / 12.0)]
 
 # Spaetere Dekaden: weniger Stunden je Erfindung, damit man alle 20 einer Dekade schafft
 func _zeit_faktor(pid: String) -> float:
@@ -8333,11 +8327,7 @@ func _kauf_handel(id: String, mode: String) -> Dictionary:
 			p = float(int(round(p * 0.85 / 10.0)) * 10)
 			_kauf_preis[id] = p
 			return {"text": ("Hmpf. Sie haben Mut, junger Mann. Na gut, %d Euro, aber nur, weil ich heute gute Laune habe." if viktor else "Nun gut, ich will nicht so sein. Sagen wir %d Euro, aber das bleibt unter uns.") % int(p), "preis": p, "fertig": false}
-		if w < 0.8:
-			return {"text": ("Keinen Cent weniger. %d Euro, oder Sie gehen." if viktor else ("Die Preise sind festgelegt, Herr Unternehmer. %d Euro." if _chef() else "Die Preise sind festgelegt, Herr Student. %d Euro.")) % int(p), "preis": p, "fertig": false}
-		p = float(int(round(p * 1.1 / 10.0)) * 10)
-		_kauf_preis[id] = p
-		return {"text": ("Frechheit! Jetzt kostet es %d Euro. Wer mit mir feilscht, zahlt drauf." if viktor else "Wie bitte?! Das macht dann %d Euro. Verhandeln Sie nicht mit der Stadt.") % int(p), "preis": p, "fertig": false}
+		return {"text": ("Keinen Cent weniger. %d Euro, oder Sie gehen." if viktor else ("Die Preise sind festgelegt, Herr Unternehmer. %d Euro." if _chef() else "Die Preise sind festgelegt, Herr Student. %d Euro.")) % int(p), "preis": p, "fertig": false}
 	if dash != null and dash.player_capital < p:
 		return {"text": ("Sie haben ja nicht einmal %d Euro. Kommen Sie wieder, wenn Sie Geld haben." if viktor else "Dafür brauchen Sie %d Euro. Kommen Sie wieder, wenn Sie das Geld haben.") % int(p), "preis": p, "fertig": false}
 	if dash != null:

@@ -84,6 +84,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 ## Regeln vom Nutzer (immer einhalten)
 - Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Alle Figuren passen zu den Möbeln im Zimmerbild (74 % der Bühne, so groß wie gemalte Personen), nicht kleiner. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.
+- Verhandeln macht es für Max nie schlechter: Ein Preis wird nur billiger (beim Verkaufen nur höher) oder bleibt gleich.
 - Immer sagen, was als Nächstes geht: wo man etwas kauft, herstellt und verkauft, was fehlt, mit Knopf dorthin. Nie nur „gesperrt“.
 - Reicht das Geld nicht: Betrag rot (nicht blinken), Klick sagt, wie viel fehlt.
 - Ist ein Gebäude fertig: hinschwenken und kurz grün umranden.

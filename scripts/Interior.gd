@@ -942,7 +942,7 @@ func _kauf_pick(kid: String) -> void:
 	var entries: Array = []
 	entries.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen"), preis])
 	if not _gehandelt.has(kid):
-		entries.append(["Verhandeln (Rabatt möglich, Risiko)", func(): _kauf_go(kid, "verhandeln")])
+		entries.append(["Verhandeln (Rabatt möglich)", func(): _kauf_go(kid, "verhandeln")])
 	entries.append(["« Andere Liste", _kauf_menu])
 	_set_options(entries)
 
@@ -962,7 +962,7 @@ func _kauf_go(kid: String, mode: String) -> void:
 	var entries2: Array = []
 	entries2.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen"), preis])
 	if not _gehandelt.has(kid):
-		entries2.append(["Verhandeln (Rabatt möglich, Risiko)", func(): _kauf_go(kid, "verhandeln")])
+		entries2.append(["Verhandeln (Rabatt möglich)", func(): _kauf_go(kid, "verhandeln")])
 	entries2.append(["« Andere Liste", _kauf_menu])
 	_set_options(entries2)
 
@@ -1009,10 +1009,10 @@ func _license_pick(pid: String) -> void:
 	if int(e[4]) > int(ctx.get("year", 0)):
 		_say("Ich habe mich über %s bereits geärgert. Kommen Sie im Jahr %d wieder." % [e[1], int(e[4])])
 		return
-	_say("%s, ja, das kann ich bauen: für je %d Euro. Das sind %d Euro Umsatz im Jahr. Ich biete Ihnen zehn Prozent davon, also %d Euro jeden Monat. Wollen Sie mehr, verhandeln wir, aber überspannen Sie den Bogen nicht. Oder Sie nennen mir einen Preis für die kompletten Rechte, den zahle ich einmalig." % [e[1], int(e[2]), int(e[5]), int(float(e[5]) * 0.1 / 12.0)])
+	_say("%s, ja, das kann ich bauen: für je %d Euro. Das sind %d Euro Umsatz im Jahr. Ich biete Ihnen zehn Prozent davon, also %d Euro jeden Monat. Wollen Sie mehr, verhandeln wir, Oder Sie nennen mir einen Preis für die kompletten Rechte, den zahle ich einmalig." % [e[1], int(e[2]), int(e[5]), int(float(e[5]) * 0.1 / 12.0)])
 	_set_options([
 		["Angebot annehmen (10 %)", func(): _license_go(pid, "annehmen")],
-		["Verhandeln (Chance auf mehr, Risiko)", func(): _license_go(pid, "verhandeln")],
+		["Verhandeln (Chance auf mehr)", func(): _license_go(pid, "verhandeln")],
 		["Rechte verkaufen: Preis selbst nennen", func(): _price_menu(pid)],
 		["« Zurück", _license_menu],
 	])
