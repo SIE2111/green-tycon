@@ -140,6 +140,25 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+		<script>
+// Sprachausgabe: Stimmen frueh laden und beim ersten Antippen freischalten (noetig am iPhone und iPad)
+(function () {
+	if (!('speechSynthesis' in window)) { return; }
+	window.speechSynthesis.getVoices();
+	const frei = function () {
+		const stumm = new SpeechSynthesisUtterance(' ');
+		stumm.volume = 0;
+		window.speechSynthesis.speak(stumm);
+		window.speechSynthesis.resume();
+		['pointerdown', 'touchend', 'keydown'].forEach((e) => window.removeEventListener(e, frei, true));
+	};
+	['pointerdown', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, frei, true));
+	// Manche Browser bleiben beim Vorlesen haengen: regelmaessig weiterlaufen lassen
+	setInterval(function () {
+		if (window.speechSynthesis.speaking || window.speechSynthesis.paused) { window.speechSynthesis.resume(); }
+	}, 5000);
+}());
+		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;

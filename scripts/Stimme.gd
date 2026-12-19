@@ -26,7 +26,9 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 		return
 	var stimmen: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
 	if stimmen.is_empty():
-		return
+		if not OS.has_feature("web"):
+			return
+		stimmen = PackedStringArray([""])   # Browser laedt die Stimmen erst nach: dann spricht seine Standardstimme (Seite ist "de")
 	var s: Array = SPRECHER.get(wer, SPRECHER["Erzähler"])
 	var wahl: String = stimmen[0]
 	for name in s[0]:

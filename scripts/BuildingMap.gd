@@ -2230,6 +2230,8 @@ func _build_hud() -> void:
 		c4.save("user://einstellungen.cfg")
 		if not an:
 			stimme.stopp()
+		else:
+			stimme.sprich("Die Stimme ist an, Max.")   # gleich zu hoeren, ob der Ton geht
 		st_b.text = "🔊 Stimme" if an else "🔇 Stimme")
 	_zoom_box.add_child(st_b)
 	var heim_b := Button.new()

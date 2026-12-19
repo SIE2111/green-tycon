@@ -1497,7 +1497,9 @@ func _speak(text: String) -> void:
 	var clean: String = _emoji_re.sub(text, "", true).replace("CO2", "C O 2")   # sonst liest die Stimme "Ko zwei"
 	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
 	if voices.is_empty():
-		return
+		if not OS.has_feature("web"):
+			return
+		voices = PackedStringArray([""])   # Browser laedt die Stimmen erst nach: Standardstimme
 	# Jede Figur bekommt eine passende Stimme: Frauen weiblich, Maenner maennlich
 	var who: String = String(_room["npc"])
 	var frau: bool = String(_room.get("icon", "")).contains("👩") or who.begins_with("Frau") or who.begins_with("Vorarbeiterin")
