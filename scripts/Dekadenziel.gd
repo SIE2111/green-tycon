@@ -431,7 +431,7 @@ const GRUPPEN := [
 	["💶 Geld", [["geld", "Geld auf dem Konto", "€"], ["ein", "Einnahmen im Monat", "€"], ["aus", "Ausgaben im Monat", "€"]]],
 	["🏙️ Stadt", [["einwohner", "Einwohner", ""], ["ohne", "Ohne Arbeit", ""], ["zufrieden", "Zufriedenheit", "%"], ["gebaeude", "Max' Gebäude", ""]]],
 ]
-const START_WERTE := {"co2": START_CO2, "staub": 115.0, "muell": 240.0, "wasser": 20.0, "strom": 4.0, "geld": 5000.0, "einwohner": 5000.0}   # Anfang 1980
+const START_WERTE := {"co2": START_CO2, "staub": 115.0, "muell": 240.0, "wasser": 20.0, "strom": 4.0, "geld": 10000.0, "einwohner": 5000.0}   # Anfang 1980
 
 func werte_jetzt() -> Dictionary:
 	var p = map.projekte

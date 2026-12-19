@@ -3023,10 +3023,58 @@ func _ki_start() -> void:
 		_ki.sage("start")
 		_ki.call_deferred("sage", "auftrag_neu")
 
+# Am Anfang ist das Geld knapp (Wunsch des Nutzers): zuerst billige Container und der erste Filter.
+const ANFANG_CONTAINER := 6
+
+func _ki_anfang() -> String:
+	if _year() >= 1990:
+		return ""
+	var tipps: Array = []
+	var da := 0
+	for c in CONTAINER:
+		da += _aufsteller_anzahl(c)
+	if da < ANFANG_CONTAINER:
+		tipps.append("Stell Container auf, Max! Altglas %d €, Altpapier %d € einmalig. Was getrennt gesammelt wird, wird wieder zu neuem Glas und Papier. Fenster „Bauen & Kaufen“, dann „Aufstellen“." % [int(CONTAINER["altglas"][2]), int(CONTAINER["altpapier"][2])])
+	var filter: String = _ki_filter_schritt()
+	if filter != "":
+		tipps.append(filter)
+	if tipps.is_empty():
+		return ""
+	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
+		tipps.append(String(QUESTS[0]["text"]))
+	var t: String = tipps[_plan_runde % tipps.size()]
+	_plan_runde += 1
+	return t
+
+# Der naechste Schritt bis zum ersten verkauften Filter ("" = schon einer eingebaut)
+func _ki_filter_schritt() -> String:
+	if not filt.eingebaut.is_empty():
+		return ""
+	var erloes: int = int(float(PRODUCTS["russfilter"][1]) * gewinn_faktor())
+	var t := "Filter bringen Geld: Für einen Zyklonfilter zahlt eine Fabrik %d €, und aus dem Schornstein kommt weniger Staub. Nächster Schritt: " % erloes
+	if int(prod.lager.get("russfilter", 0)) > 0:
+		return t + "in die Gießerei gehen und „Filter einbauen“."
+	if prod.auftraege.any(func(a): return String(a["pid"]) == "russfilter"):
+		return ""
+	if "russfilter" in _pending:
+		return ""
+	if "russfilter" in researched:
+		return t + "Filter bauen lassen, bei Meister Hans in der Gewerbehalle (%d €)." % int(filt.fremd_preis("russfilter"))
+	if not ("umwelt" in skills):
+		return "" if "umwelt" in _learning else t + "in der Universität den Kurs Umwelttechnik belegen (%d €)." % int(SKILLS["umwelt"][3])
+	if not ("werkbank" in tools):
+		return t + "im „Shop“ eine Werkbank kaufen (%d €)." % int(TOOLS["werkbank"][2])
+	if lab_level < 1:
+		return t + "das Labor einrichten (Reiter „Labor“, %d €)." % int(LAB_COSTS[0])
+	return t + "den Zyklonfilter erfinden (Reiter „Erfinden“)."
+
 # Was ist laut Spielplan als Naechstes dran? Nimmt reihum die offenen Jahrzehnt-Ziele.
 var _plan_runde := 0
 
 func _ki_plan() -> String:
+	var anfang: String = _ki_anfang()
+	if anfang != "":
+		return anfang
 	if _plan_runde % 2 == 0 and _wohn_arbeit_art() != "":   # jedes zweite Mal: Wohnen und Arbeit
 		_plan_runde += 1
 		return _wohn_arbeit_rat()
@@ -3070,7 +3118,7 @@ func _ki_kontext() -> Dictionary:
 		"auftrag": {"nr": _quest_i + 1, "von": QUESTS.size(), "text": String(q["text"])},
 		"auftrag_fehlt": fehlt, "ort": "stadt",
 		# Ganz am Anfang fuehren die Auftraege, danach die Jahrzehnt-Ziele
-		"plan": "" if _year() < 1990 and _quest_i <= 2 else _ki_plan(),
+		"plan": "" if _year() < 1990 and _quest_i <= 2 and _ki_anfang() == "" else _ki_plan(),
 	}
 	if not _pending.is_empty():
 		c["erfindung_laeuft"] = String(PRODUCTS[String(_pending[0])][0])

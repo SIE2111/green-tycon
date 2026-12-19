@@ -407,6 +407,9 @@ func _thema_text(t: String) -> String:
 		"naechstes":
 			return "Dein Auftrag: " + String(map.QUESTS[mini(map._quest_i, map.QUESTS.size() - 1)]["text"])
 		"geld":
+			var anfang: String = map._ki_anfang()
+			if anfang != "":
+				return "Du hast %s. " % _eur(map.dash.player_capital) + anfang
 			return "Du hast %s, im Monat kommen %s dazu. Mehr verdienst du mit Erfindungen (verkaufen oder selbst bauen), mit eigenen Betrieben und mit Miete aus Wohnhäusern. Brauchst du schnell Geld, geh in einer Fabrik arbeiten." % [_eur(map.dash.player_capital), _eur(_monat())] if _monat() >= 0.0 else _thema_text("verlust")
 		"verlust":
 			return "Im Monat bleiben dir %s. Öffne „Übersicht“: Dort siehst du alle Einnahmen und Ausgaben. Neue Erfindungen und eigene Betriebe bringen Plus." % _eur(_monat())

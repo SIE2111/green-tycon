@@ -32,7 +32,7 @@ Simulation (Monat für Monat, immer das Gebäude, das sich am schnellsten lohnt,
 **Nachtrag (17.12.2026):** Die Admin-Simulation der 1990er hatte am Ende 2,2 Millionen € übrig. Darum kosten Neubauten aus den 1990ern jetzt **5-mal** so viel (`DEKADE_PREIS`). Wohnhäuser sind davon ausgenommen (sie haben schon `WOHN_AUFSCHLAG`). Neuer Lauf: am Ende etwa 150.000 €, am knappsten 2.000 €, 2 von 120 Monaten ging wegen Geld nichts voran, alle Ziele ohne Verlängerung geschafft. Die Jahrzehnte ab 2000 sind noch nicht so geprüft. Bericht: `docs/simulation_dekade2.txt`.
 
 ## Preise (neu)
-- Startgeld: 15.000 € (1.000 € Grundkapital plus 14.000 € Startbonus).
+- Startgeld: 10.000 € (seit 19.12.2026, vorher 5.000 €).
 - Grundstücke und Gebäude: Uni 25.000, Gewerbehalle 30.000, Alte Fabrik 40.000, Kohlekraftwerk 250.000, Altstadt West 18.000, Altstadt Ost 22.000, Brachland 8.000, übrige Bauplätze 12.000-15.000, Kohle-Lagerplatz 35.000. Neue Bauplätze im Planungsmodus: 4.500 € je Kachel-Reihe (1x1 = 4.500, 2x2 = 9.000 ...).
 - Neubauten (CO2-Anlagen): Preis wie bisher mal 3 (bis 1999), mal 2,5 (2000-2019), mal 1,8 (ab 2020), gerundet. Ein Neubau kostet damit etwa ein Jahreseinkommen der jeweiligen Zeit.
 - Modernisieren 30 %, Umbauen 50 %, Abreißen 10 % vom Preis. Das steigt also mit.
