@@ -7,7 +7,7 @@ const SORTEN := {
 	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 4.0, "quelle": "giesserei", "wo": "in der Gießerei", "gruen": "h2stahl"},
 	"glas": {"name": "Glas", "emoji": "🍾", "preis": 3.0, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
 	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 3.0, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
-	"holz": {"name": "Holz", "emoji": "🌲", "preis": 2.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "gaertnerei"},
+	"holz": {"name": "Holz", "emoji": "🌲", "preis": 2.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "saegewerk"},   # auch die Gaertnerei (AUCH_GRUEN)
 	"elektronik": {"name": "Elektronik", "emoji": "🔌", "preis": 6.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "batterierecycling"},
 }
 # Was jede Fabrik im Monat braucht (je Sorte MENGE Stueck, mal Ausbaustufe)
@@ -26,12 +26,13 @@ const HERSTELLT := {
 	"giesserei": "Stahl und Gussteile", "glashuette": "Glas (Flaschen, Scheiben, Glas für Solarmodule)", "zementwerk": "Zement und Beton",
 	"fabrik": "Kunststoff", "gewerbe": "Holz- und Elektronik-Teile", "kraftwerk": "Strom aus Kohle",
 	"altglas": "Scherben für die Glashütte", "kompost": "Komposterde", "biogas": "Biogas aus Abfällen", "biodiesel": "Biodiesel", "biomethan": "Biomethan",
-	"kunststoffwerk": "Kunststoff aus alten Verpackungen", "h2stahl": "Stahl mit Wasserstoff", "gaertnerei": "Holz und Pflanzen",
+	"kunststoffwerk": "Kunststoff aus alten Verpackungen", "h2stahl": "Stahl mit Wasserstoff", "gaertnerei": "Holz und Pflanzen", "saegewerk": "Holz aus nachhaltigem Wald",
 	"batterierecycling": "Elektronik-Teile aus alten Akkus", "fahrradfabrik": "Fahrräder", "solarfabrik": "Solarmodule",
 	"windradfabrik": "Windräder", "eautowerk": "E-Autos", "batteriefabrik": "Batterien", "wpfabrik": "Wärmepumpen",
 	"co2fabrik": "Ziegel aus CO2", "kreislauf": "neue Waren aus alten Sachen", "montagewerk": "Max' Elektrogeräte (Zusammenbau)", "technikwerk": "Max' Motoren, Kessel und Recycler",
 	"pellet": "Wärme aus Holzpellets", "biomasse": "Strom und Wärme aus Holz",
 }
+const AUCH_GRUEN := {"holz": "gaertnerei"}   # zweite eigene Quelle
 const IMMER_IM_WERK := ["glas"]   # auch mit Sammelstelle macht das Glas die Glashuette
 const MENGE := 10
 const PAKET := 60                # einmaliger Kauf
@@ -152,7 +153,9 @@ func eigene() -> Array:
 	return map.objs.filter(func(o): return o["owner"] == "player" and FABRIKEN.has(String(o["type"])))
 
 func hat_gruen(sorte: String) -> bool:
-	return not map._owned_of_type(String(SORTEN[sorte]["gruen"])).is_empty()
+	if not map._owned_of_type(String(SORTEN[sorte]["gruen"])).is_empty():
+		return true
+	return AUCH_GRUEN.has(sorte) and not map._owned_of_type(String(AUCH_GRUEN[sorte])).is_empty()
 
 # Wo bestellt Max die Sorte? Beim Hersteller in der Stadt, sonst (eigenes Werk oder keiner da) in der Werkhalle
 func beim_werk(sorte: String) -> bool:
