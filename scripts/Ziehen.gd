@@ -1,0 +1,36 @@
+extends RefCounted
+# Ein Textfenster mit dem Finger (oder der Maus) verschieben (Wunsch des Nutzers). Der Versatz wird
+# je Name gemerkt, bis das Spiel beendet wird.
+
+static var gemerkt := {}
+var ziel: Control
+var name := ""
+var _zieht := false
+
+func _init(fenster: Control, wie: String) -> void:
+	ziel = fenster
+	name = wie
+	fenster.mouse_filter = Control.MOUSE_FILTER_STOP
+	fenster.gui_input.connect(_eingabe)
+
+func weg() -> Vector2:
+	return gemerkt.get(name, Vector2.ZERO)
+
+# nach jedem neuen Platzieren: vom gewohnten Platz aus wieder dorthin schieben
+func anwenden() -> void:
+	_schiebe(weg())
+
+func _schiebe(d: Vector2) -> Vector2:
+	if not ziel.is_inside_tree():
+		return Vector2.ZERO
+	var max_p: Vector2 = (ziel.get_viewport_rect().size - ziel.size).max(Vector2.ZERO)
+	var neu: Vector2 = (ziel.global_position + d).clamp(Vector2.ZERO, max_p)
+	var echt: Vector2 = neu - ziel.global_position
+	ziel.global_position = neu
+	return echt
+
+func _eingabe(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		_zieht = ev.pressed
+	elif ev is InputEventMouseMotion and _zieht:
+		gemerkt[name] = weg() + _schiebe(ev.relative)

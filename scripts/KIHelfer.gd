@@ -82,6 +82,7 @@ var _tw: Tween
 var _auftrag_nr := 0
 
 const Stimme = preload("res://scripts/Stimme.gd")
+var _zieh   # Fenster verschieben (Ziehen.gd)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -99,6 +100,7 @@ func _ready() -> void:
 	_box.add_theme_stylebox_override("panel", st)
 	_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_box)
+	_zieh = preload("res://scripts/Ziehen.gd").new(_box, "ki")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	_box.add_child(v)
@@ -111,6 +113,7 @@ func _ready() -> void:
 		tr.custom_minimum_size = Vector2(96, 96)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_PASS
 		h.add_child(tr)
 		_blase_bild = tr
 	else:
@@ -165,6 +168,7 @@ func platziere(rechts_frei: float = -1.0) -> void:
 	_schild.position = Vector2(rechts - _schild.size.x, 16.0 + KNOPF + 6.0)
 	_box.reset_size()
 	_box.position = Vector2(rechts - _box.size.x, _schild.position.y + _schild.size.y + 6.0)
+	_zieh.anwenden()
 
 func _kasten(farbe: Color, rand: Color, radius: int) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()

@@ -431,6 +431,7 @@ var dash = null
 const GeldFehlt = preload("res://scripts/GeldFehlt.gd")
 var _room: Dictionary = {}
 var _speech: Label
+var _zieh_blase   # Sprechfeld verschieben (Ziehen.gd)
 var _options: GridContainer
 var _tween: Tween = null
 var _stage_area: Control
@@ -635,6 +636,9 @@ func _build() -> void:
 	var bubble := PanelContainer.new()
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(bubble)
+	bubble.z_index = 1
+	_zieh_blase = preload("res://scripts/Ziehen.gd").new(bubble, "zimmer")
+	vbox.sort_children.connect(_zieh_blase.anwenden)
 	# Luecke bis unten: hier sieht man das Zimmer
 	var luecke := Control.new()
 	luecke.size_flags_vertical = Control.SIZE_EXPAND_FILL

@@ -1304,6 +1304,7 @@ var _scale: float = 1.0
 var _clock: Control
 var _toast: PanelContainer     # Meldung oben in der Mitte
 var _toast_text: Label
+var _zieh_toast   # Meldung verschieben (Ziehen.gd)
 var _toast_tw: Tween
 var _skip: Button
 var aicoins = preload("res://scripts/AICoins.gd").new(self)   # Beschleuniger und Jahressprung
@@ -2161,6 +2162,7 @@ func _build_hud() -> void:
 	_toast_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast.add_child(_toast_text)
 	_area.add_child(_toast)
+	_zieh_toast = preload("res://scripts/Ziehen.gd").new(_toast, "meldung")
 
 	_zoom_box = HBoxContainer.new()
 	_zoom_box.z_index = 55
@@ -4955,7 +4957,11 @@ func _show_toast(text: String) -> void:
 
 func _toast_stelle() -> void:
 	_toast.reset_size()
-	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, 12.0)
+	var oben: float = 12.0
+	if _zoom_box != null and _zoom_box.visible:   # unter die Knoepfe, nicht darueber
+		oben = _zoom_box.get_global_rect().end.y + 8.0
+	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, oben)
+	_zieh_toast.anwenden()
 
 # Mehr Einwohner = mehr Umsatz, aber nicht unbegrenzt: viermal so viele Leute bringen doppelt so viel
 # Jedes Jahrzehnt verdient Max deutlich mehr: gilt fuer alles, was hereinkommt
@@ -8696,13 +8702,7 @@ func _eintritt_knopf(oid: String) -> Button:
 	b.tooltip_text = "Hineingehen"
 	b.add_theme_font_size_override("font_size", 16)
 	b.custom_minimum_size = Vector2(34, 34)   # klein und rund, nur das Zeichen
-	for z in [["normal", Color(0.2, 0.55, 0.28)], ["hover", Color(0.3, 0.72, 0.38)], ["pressed", Color(0.14, 0.4, 0.2)]]:
-		var st := StyleBoxFlat.new()
-		st.bg_color = z[1]
-		st.border_color = Color(1.0, 0.79, 0.23)
-		st.set_border_width_all(2)
-		st.set_corner_radius_all(17)
-		b.add_theme_stylebox_override(z[0], st)
+	_eintritt_farbe(b, false)
 	b.draw.connect(_zeichne_eintritt.bind(b, oid))
 	b.pressed.connect(func():
 		var o: Dictionary = _find(oid)
@@ -8711,6 +8711,18 @@ func _eintritt_knopf(oid: String) -> Button:
 			_enter())
 	_eintritt_ebene.add_child(b)
 	return b
+
+# Max' aktuelles Zuhause hat einen roten Knopf, alle anderen gruen
+func _eintritt_farbe(b: Button, daheim: bool) -> void:
+	var farben: Array = [Color(0.78, 0.16, 0.12), Color(0.92, 0.28, 0.2), Color(0.58, 0.1, 0.08)] if daheim else [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)]
+	for i in 3:
+		var st := StyleBoxFlat.new()
+		st.bg_color = farben[i]
+		st.border_color = Color(1.0, 0.79, 0.23)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(17)
+		b.add_theme_stylebox_override(["normal", "hover", "pressed"][i], st)
+	b.set_meta("daheim", daheim)
 
 # Eigenes Zeichen: weisser Pfeil, der in eine offene Tuer zeigt (beim Laden bleibt der Einkaufswagen)
 func _zeichne_eintritt(b: Button, oid: String) -> void:
@@ -8741,6 +8753,8 @@ func _eintritt_auffrischen() -> void:
 		if not _eintritt.has(oid):
 			_eintritt[oid] = _eintritt_knopf(oid)
 		var b: Button = _eintritt[oid]
+		if b.get_meta("daheim") != (oid == _heim_id()):
+			_eintritt_farbe(b, oid == _heim_id())
 		var zeichen: String = "🛒" if raum == "werkzeugladen" else ""
 		if b.text != zeichen:
 			b.text = zeichen
