@@ -4419,13 +4419,13 @@ const CONTAINER := {
 
 # Boxen und Container duerfen ueberall stehen, nur nicht auf Grundstuecken, Wegen, Wasser oder
 # uebereinander. Rueckgabe: "" = frei, sonst der Grund
-const CONTAINER_ABSTAND := 10   # in jedem Feld von 10x10 Kacheln steht hoechstens ein Container
+const CONTAINER_ABSTAND := 5   # in jedem Feld von 5x5 Kacheln steht hoechstens ein Container der gleichen Sorte
 
-# Steht schon ein Container im selben 10x10-Feld? (der gerade verschobene zaehlt nicht)
-func _container_nah(k: Vector2i) -> bool:
+# Steht schon ein Container der gleichen Sorte im selben 5x5-Feld? Andere Sorten duerfen direkt daneben.
+# (der gerade verschobene zaehlt nicht)
+func _container_nah(k: Vector2i, sorte: String) -> bool:
 	for i in _welt.land.size():
-		var art: String = str(_welt.land[i][0])
-		if not (art.begins_with("box_") and CONTAINER.has(art.substr(4))):
+		if str(_welt.land[i][0]) != "box_" + sorte:
 			continue
 		if _plan_grab.get("art", "") == "land" and int(_plan_grab.get("i", -2)) == i:
 			continue
@@ -4435,8 +4435,8 @@ func _container_nah(k: Vector2i) -> bool:
 	return false
 
 func _box_hindernis(k: Vector2i, art: String = "") -> String:
-	if CONTAINER.has(art.trim_prefix("box_")) and _container_nah(k):
-		return "Hier steht schon ein Container in der Nähe. Es geht nur einer je %dx%d Kacheln." % [CONTAINER_ABSTAND, CONTAINER_ABSTAND]
+	if CONTAINER.has(art.trim_prefix("box_")) and _container_nah(k, art.trim_prefix("box_")):
+		return "%s steht schon in der Nähe. Von jeder Sorte geht nur einer je %dx%d Kacheln, eine andere Sorte darf daneben." % [_aufsteller_name(art.trim_prefix("box_")), CONTAINER_ABSTAND, CONTAINER_ABSTAND]
 	if not _obj_bei(k).is_empty():
 		return "Auf Grundstücken geht das nicht. Nimm eine freie Stelle daneben."
 	if not _welt.kachel_gueltig(k):
@@ -7037,7 +7037,7 @@ func _bau_katalog_stadtbild() -> void:
 func _bau_katalog_aufsteller() -> void:
 	for cid in CONTAINER:
 		var cn: int = _aufsteller_anzahl(cid)
-		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d. Nur einer je 10x10 Kacheln." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
+		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d. Je 5x5 Kacheln nur einer dieser Sorte." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
 	var zu := 0
 	for pid in WERKSTATT_OK:
 		if not PRODUCTS.has(pid):
