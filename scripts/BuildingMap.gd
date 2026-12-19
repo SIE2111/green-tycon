@@ -2243,7 +2243,10 @@ func _build_hud() -> void:
 	tbox.add_theme_constant_override("separation", 3)
 	tbox.custom_minimum_size = Vector2(250, 0)
 	tbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tasks_panel.add_child(tbox)
+	var rolle := ScrollContainer.new()   # zu lang: scrollen statt ueber die Menueleiste
+	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolle.add_child(tbox)
+	_tasks_panel.add_child(rolle)
 	_area.add_child(_tasks_panel)
 
 	_build_plan_ui()
@@ -5563,7 +5566,8 @@ func _update_tasks_panel() -> void:
 	# Waehrend ein Knopf darin gedrueckt ist, nicht neu aufbauen (sonst geht der Klick verloren)
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _tasks_panel.get_global_rect().has_point(get_viewport().get_mouse_position()):
 		return
-	var box: VBoxContainer = _tasks_panel.get_child(0)
+	var rolle: ScrollContainer = _tasks_panel.get_child(0)
+	var box: VBoxContainer = rolle.get_child(0)
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
@@ -5706,9 +5710,12 @@ func _update_tasks_panel() -> void:
 		l4.add_theme_font_size_override("font_size", 13)
 		l4.add_theme_color_override("font_color", Color(1, 0.6, 0.5))
 		box.add_child(l4)
-	_tasks_panel.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, 10.0 + CLOCK_D + 34.0 + SKIP_H * 2.0 + 12.0)
+	var oben: float = 10.0 + CLOCK_D + 34.0 + SKIP_H * 2.0 + 12.0
+	var platz: float = vp.y - oben - _hand_height() - 24.0   # endet immer ueber der Menueleiste
+	rolle.custom_minimum_size.y = clampf(box.get_combined_minimum_size().y, 0.0, maxf(40.0, platz))
+	_tasks_panel.reset_size()
+	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, oben)
 
 # sprung = die Verlaengerung endet mitten im Jahr. Geld gibt es jeden Monat (_monatsabrechnung), nicht hier.
 func _next_year(sprung: bool = false) -> void:
