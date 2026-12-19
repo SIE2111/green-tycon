@@ -1401,7 +1401,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1464,6 +1464,7 @@ func _load_game() -> bool:
 	lab_untermiete = bool(d.get("lab_untermiete", false))
 	_bahn_ort = d.get("bahn", [])
 	kohle.laden(d.get("kohle", {}))
+	_lage_v = int(d.get("lage_v", 0))
 	brach.laden(d.get("brach", {}))
 	bahnstrom.elektrisch = bool(d.get("bahnstrom", false))
 	lehre.laden(d.get("lehre", {}))
@@ -2349,6 +2350,7 @@ func _process(delta: float) -> void:
 		brach.tick()
 		_gleis_gruende()
 		bahnstrom.anlegen()
+		_werk_lage()
 		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
 			_welt.bahn.elektrifiziert()
 		_welt.verkehr.setze(population, _year())
@@ -2641,6 +2643,85 @@ func _gross_ziehen() -> void:
 	_max_pos = _door_of(_max_loc)
 	_layout()
 
+# Fabrikgelaende, Kohlelager und Saegewerk an ihren Platz (auch in alten Spielstaenden)
+const SAEGE_ORT := Vector2i(40, 19)   # weit draussen im Osten, mitten in 10 x 10 Kacheln Wald
+var _lage_v: int = 0
+
+func _werk_lage() -> void:
+	_fabrik_vergroessern()
+	if _lage_v >= 1:
+		return
+	_lage_v = 1
+	_saege_nach_draussen()
+	var k: Dictionary = _find(kohle.ID)
+	var f: Dictionary = _find("fabrik")
+	if not k.is_empty() and not f.is_empty() and Vector2(k["kachel"]).distance_to(Vector2(f["kachel"])) > 12.0:
+		var neu: Array = kohle.suche()
+		if neu.size() == 2:
+			kohle.ort = neu
+			var ziel_k := Vector2i(int(neu[0]), int(neu[1]))
+			_land_raeumen(Rect2i(ziel_k, Vector2i(4, 4)))
+			_setze_lage(k, ziel_k, 4)
+			kohle.auffrischen()
+	if not k.is_empty():
+		_weg_automatisch(k, 0.0)   # Sandweg zur naechsten Strasse
+	_welt.baue_landschaft()
+	_welt.speichern()
+	_refresh_all()
+	_layout()
+	_save_game.call_deferred()
+
+func _land_raeumen(feld: Rect2i) -> void:
+	for i in range(_welt.land.size() - 1, -1, -1):
+		if feld.intersects(Rect2i(_welt.land[i][1], Vector2i.ONE * int(_welt.land[i][2]))) and not _welt.land_fest(i):
+			_welt.land.remove_at(i)
+
+# Alte Fabrik mit Bueroturm, Portal und Versand: 6 x 4. Leere Grundstuecke der Stadt weichen ihr.
+func _fabrik_vergroessern() -> void:
+	var o: Dictionary = _find("fabrik")
+	if o.is_empty() or _tiefe(o) >= 4 or int(o["groesse"]) != 6:
+		return
+	var alt: Vector2i = o["kachel"]
+	for k in [alt, alt - Vector2i(0, 1)]:
+		if not _welt.flaeche_frei(k, 6, 4):
+			continue
+		var feld := Rect2i(k, Vector2i(6, 4))
+		var im_weg: Array = objs.filter(func(x): return x["id"] != "fabrik" and feld.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), _tiefe(x)))))
+		if not im_weg.all(_stadt_angebot):
+			continue
+		for x in im_weg:
+			_obj_entferne(x)
+		_land_raeumen(feld)
+		_setze_lage(o, k, 6, 4)
+		_welt.baue_landschaft()
+		_welt.speichern()
+		_refresh_all()
+		_layout()
+		_save_game.call_deferred()
+		return
+
+# Das Saegewerk steht draussen im Wald, ein Sandweg fuehrt zur Ringstrasse
+func _saege_nach_draussen() -> void:
+	var o: Dictionary = _find("gewerbegrund_1")
+	if o.is_empty() or String(o["type"]) != "saegewerk":
+		return
+	var wald := Rect2i(SAEGE_ORT - Vector2i(3, 3), Vector2i(10, 10))
+	for x in objs:
+		if x != o and wald.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), _tiefe(x)))):
+			return   # dort steht schon etwas: das Saegewerk bleibt, wo es ist
+	_land_raeumen(wald)
+	_setze_lage(o, SAEGE_ORT, 4)
+	var weg_y: int = SAEGE_ORT.y + 2
+	for x in range(_welt.RING_BIS + 1, SAEGE_ORT.x):
+		_welt.male(Vector2i(x, weg_y), "pfad")
+	for x in range(wald.position.x, wald.end.x):
+		for y in range(wald.position.y, wald.end.y):
+			var t := Vector2i(x, y)
+			if Rect2i(SAEGE_ORT, Vector2i(4, 4)).has_point(t) or (y == weg_y and x < SAEGE_ORT.x):
+				continue
+			if _welt.kachel_gueltig(t) and not _welt.strassen.has(t) and not _welt.wege.has(t) and _welt.boden.get(t, "gras") == "gras":
+				_welt.land.append(["baum_nadel" if (x * 7 + y * 3) % 5 < 3 else "baum_laub", t, 1])
+
 # Jedes fremde Gebaeude braucht eine richtige Strasse: entweder direkt daneben oder vorne (dort sind im
 # Bild die Tore) hoechstens 2 Felder weit weg. Sonst wird von der Vorderseite aus eine Strasse gebaut.
 func _strassen_zu_gebaeuden() -> void:
@@ -2657,8 +2738,8 @@ func _strassen_zu_gebaeuden() -> void:
 					zu[(l[1] as Vector2i) + Vector2i(i, j)] = true
 	var neu := false
 	for o in objs:
-		if o["owner"] == "player" or o["type"] in ["leer", "baustelle", "abriss"]:
-			continue
+		if o["owner"] == "player" or o["type"] in ["leer", "baustelle", "abriss", "saegewerk"] or o["id"] == kohle.ID:
+			continue   # Saegewerk und Kohlelager haben Sandwege
 		var k: Vector2i = o["kachel"]
 		var g: int = int(o["groesse"])
 		var tief: int = _tiefe(o)

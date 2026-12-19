@@ -801,3 +801,28 @@ BOTTOM (the whole width, lower 55 percent): the inside of the sawmill, a wide 16
 ```
 
 Für den Spieltext (Umwelt): Holz nur aus nachhaltiger Forstwirtschaft (für jeden gefällten Baum wird einer nachgepflanzt), Sägespäne werden zu Pellets und ersetzen Heizöl.
+
+## R) Brachvogels Werksgelände (Alte Fabrik, Grundstück 6 x 4)
+Datei: `assets/gebaeude_roh/fabrikwerk_1.png`, danach `python tools/gebaeude_freistellen.py`. Das Spiel nimmt das Bild
+von selbst; bis dahin stehen zwei alte Hallen auf dem Gelände. Querformat, mindestens 2048 x 1400.
+
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+One large industrial works site on a single RECTANGULAR plot of 6 x 4 isometric tiles:
+the long side (6 tiles) runs from the upper left to the lower right, the short side
+(4 tiles) from the lower left to the upper right. The plot fills the full image width,
+with cobblestones and an old brick wall with iron fence along the edges. Nothing outside
+the plot. On the plot: a large old red-brick factory with sawtooth roof and four tall
+smoking brick chimneys; an old office tower of dark red brick, five floors, with a clock
+and a company flag; a big arched entrance portal with iron gate in the front wall; a
+shipping station with loading ramp, roll-up doors, stacked crates and two old trucks.
+Dirty, grey soot, smoggy, 1980s industrial town.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+```
+
+Für den sauberen Umbau zusätzlich `fabrikwerk_4.png` (gleiches Gelände, gleiche Blickrichtung): am Ende statt der
+letzten Zeile zum Schmutz anhängen: `the same site converted into a modern recycling and innovation center, green
+roofs, solar panels, glass extensions, trees, chimneys kept as monuments without smoke`.

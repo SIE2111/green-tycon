@@ -1140,6 +1140,10 @@ static func massstab(bild_id: String, groesse: int) -> float:
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
 	if tiefe <= 0:
 		tiefe = groesse
+	# Alte Fabrik (6 x 4): das grosse Werksbild, solange es fehlt stehen zwei Hallen nebeneinander
+	var werk: bool = bild_id == "alte_fabrik" and groesse > tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1])
+	if werk:
+		bild_id = "fabrikwerk"
 	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
 	var einzug: float = (groesse - massstab(bild_id, groesse)) / 2.0
 	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse, tiefe] or haus_einzug.get(oid, 0.0) != einzug:
@@ -1169,8 +1173,12 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	var schornsteine: Array = []
 	# Langes Grundstueck: dieselbe Halle steht mehrmals nebeneinander (Alte Fabrik: 6x3 = zwei Hallen, vier Schornsteine)
 	var hallen: int = maxi(1, groesse / tiefe) if tex != null else 1
-	var kante: int = tiefe if hallen > 1 else groesse
+	if tex != null and bild_id == "alte_fabrik" and groesse > tiefe:
+		hallen = 2
+	var kante: int = groesse / hallen
 	var m: float = massstab(bild_id, kante) if tex != null else float(groesse)
+	if werk:
+		m = (groesse + tiefe) / 2.0
 	var orte: Array = []
 	for i in hallen:
 		orte.append(iso(Vector2((i + 1) * kante - groesse, 0)) - iso(Vector2.ZERO) if hallen > 1 else Vector2.ZERO)
@@ -1202,6 +1210,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
 	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	if werk:   # rechteckiger Grund: Bild mittig zwischen linker und rechter Ecke
+		knoten.position = unten(kachel, groesse, tiefe) - Vector2((groesse - tiefe) * KACHEL_B / 4.0, 0)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)

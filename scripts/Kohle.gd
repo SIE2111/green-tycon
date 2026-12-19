@@ -1,5 +1,5 @@
 extends RefCounted
-# Brachvogels Kohlelagerplatz am Fluss. Die Kohle liegt unter freiem Himmel: Regen spuelt saure Bruehe mit
+# Brachvogels Kohlelagerplatz nahe der Alten Fabrik, mit Sandweg zur Strasse. Die Kohle liegt unter freiem Himmel: Regen spuelt saure Bruehe mit
 # Metallen ins Wasser (Quelle: docs/klimawissen.md). Max kann das in zwei Schritten stoppen.
 
 const ID := "kohlelager"
@@ -33,8 +33,8 @@ func in_betrieb() -> bool:
 func wasser_minus() -> float:
 	return float(MINUS[stufe]) if in_betrieb() and not map._find(ID).is_empty() else 0.0
 
-# ---- Platz suchen: frei, am Wasser und moeglichst nah beim Kraftwerk ----
-func _passt(k: Vector2i, abstand: int) -> bool:
+# ---- Platz suchen: frei und moeglichst nah bei Brachvogels Alter Fabrik ----
+func _passt(k: Vector2i) -> bool:
 	var w = map._welt
 	if not w.flaeche_frei(k, 4):
 		return false
@@ -46,31 +46,29 @@ func _passt(k: Vector2i, abstand: int) -> bool:
 			var li: int = w.land_index_bei(t)
 			if li >= 0 and (w.land_fest(li) or str(w.land[li][0]).begins_with("box_")):
 				return false
-	for x in range(-abstand, 4 + abstand):
-		for y in range(-abstand, 4 + abstand):
-			if w.boden.get(k + Vector2i(x, y), "gras") == "wasser":
-				return true
-	return false
+	return true
 
-func _suche() -> Array:
+func suche() -> Array:
 	var w = map._welt
 	var alle: Array = []
 	for x in range(-w.RAND, w.N + w.RAND - 4):
 		for y in range(-w.RAND, w.N + w.RAND - 4):
 			alle.append(Vector2i(x, y))
-	var werk := Vector2(map._find("kraftwerk")["kachel"])
+	var werk := Vector2(map._find("fabrik")["kachel"]) + Vector2(1, 0)
 	alle.sort_custom(func(a, b): return Vector2(a).distance_squared_to(werk) < Vector2(b).distance_squared_to(werk))
-	for abstand in [1, 3, 8]:
-		for k in alle:
-			if _passt(k, abstand):
-				return [k.x, k.y]
+	for k in alle:
+		if _passt(k):
+			return [k.x, k.y]
 	return []
+
+func auffrischen() -> void:
+	_zeichne()
 
 func anlegen() -> void:
 	if not map._find(ID).is_empty():
 		return
 	if ort.size() != 2:
-		ort = _suche()
+		ort = suche()
 	if ort.size() != 2:
 		return
 	var k := Vector2i(int(ort[0]), int(ort[1]))
