@@ -20,6 +20,10 @@ boot_splash/image="res://assets/ki_roboter.png"
 boot_splash/fullsize=false
 boot_splash/use_filter=true
 
+[audio]
+
+general/text_to_speech=true
+
 [autoload]
 
 NetworkManager="*res://scripts/managers/NetworkManager.gd"
@@ -56,3 +60,4 @@ window/stretch/aspect="expand"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

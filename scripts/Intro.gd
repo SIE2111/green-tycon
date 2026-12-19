@@ -13,6 +13,8 @@ const SPEAKERS := {
 	"Viktor Brachvogel": {"icon": "🏢", "color": Color(0.95, 0.42, 0.42)},
 }
 
+const Stimme = preload("res://scripts/Stimme.gd")
+
 const SLIDES := [
 	{"who": "Erzähler", "text": "Smogville, November 1980. Ein dicker, gelb-schwarzer Smogteppich aus Ruß und Abgasen schluckt jedes Sonnenlicht. Die Kohlekraftwerke im Tal rauchen ununterbrochen."},
 	{"who": "Erzähler", "text": "Auf dem Balkon einer kleinen Dachgeschosswohnung steht Max, ein junger Student. Vormittags hört er Vorlesungen in Physik und Energietechnik, nachmittags arbeitet er in einer Werkstatt."},
@@ -147,6 +149,7 @@ func _next_slide() -> void:
 	var text: String = slide["text"]
 	_text_label.text = text
 	_text_label.visible_ratio = 0.0
+	Stimme.sprich(text, who)
 	if _tween != null:
 		_tween.kill()
 	var duration: float = maxf(0.4, float(text.length()) / CHARS_PER_SECOND)
@@ -176,6 +179,7 @@ func _on_bg_input(event: InputEvent) -> void:
 		_advance()
 
 func _finish() -> void:
+	Stimme.stopp()
 	if _tween != null:
 		_tween.kill()
 	var cfg := ConfigFile.new()

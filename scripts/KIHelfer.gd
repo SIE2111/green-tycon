@@ -80,6 +80,8 @@ var _letzte_anfrage_ms := -100000
 var _tw: Tween
 var _auftrag_nr := 0
 
+const Stimme = preload("res://scripts/Stimme.gd")
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 67   # ueber dem Tagesplan
@@ -309,6 +311,7 @@ func zeige(t: String, gesicht: String = ROBOTER_NEU, quiz: Array = []) -> void:
 
 func _knopf_klick() -> void:
 	if _box.visible and _nachricht == "":
+		Stimme.stopp()
 		_frage.text = ""
 		_blase_zu()
 		return
@@ -360,6 +363,7 @@ func _quiz_klick(q: Array, a: Array, b: Button) -> void:
 	else:
 		b.disabled = true
 		_text.text = "%s\n\n❓ %s" % [t, q[1]]
+		Stimme.sprich(t)
 		platziere.call_deferred()
 
 func _blase_zu() -> void:
@@ -375,6 +379,7 @@ func _blase(t: String, gesicht: String = ROBOTER_BILD) -> void:
 		c.queue_free()
 	_antworten.visible = false
 	_text.text = t
+	Stimme.sprich(t)
 	if _blase_bild != null:
 		_blase_bild.texture = _bild(gesicht)
 	_box.visible = true

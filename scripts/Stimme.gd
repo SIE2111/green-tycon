@@ -1,0 +1,41 @@
+extends RefCounted
+# Vorlesen ausserhalb der Raeume: Vorgeschichte, Einfuehrung und die Sprechblase von K.I.
+# Die Figuren in den Raeumen spricht Interior.gd. Der Schalter "sprache_an" gilt fuer beide.
+
+# Name -> [maennliche Stimme zuerst, Tonhoehe, Tempo]
+const SPRECHER := {
+	"K.I.": [["Stefan", "Michael"], 1.45, 1.08],
+	"Max": [["Michael", "Stefan"], 1.7, 1.12],
+	"Viktor Brachvogel": [["Stefan", "Michael"], 0.5, 0.95],
+	"Erzähler": [["Stefan", "Michael"], 0.95, 1.0],
+}
+
+static func an() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://einstellungen.cfg") == OK:
+		return bool(cfg.get_value("spiel", "sprache_an", true))
+	return true
+
+static func stopp() -> void:
+	DisplayServer.tts_stop()
+
+static func sprich(text: String, wer: String = "K.I.") -> void:
+	stopp()
+	if not an():
+		return
+	var stimmen: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
+	if stimmen.is_empty():
+		return
+	var s: Array = SPRECHER.get(wer, SPRECHER["Erzähler"])
+	var wahl: String = stimmen[0]
+	for name in s[0]:
+		for v in stimmen:
+			if v.to_lower().contains(String(name).to_lower()):
+				wahl = v
+				break
+		if wahl.to_lower().contains(String(name).to_lower()):
+			break
+	var emoji := RegEx.new()
+	emoji.compile("[\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}]")
+	var klar: String = emoji.sub(text, "", true).replace("K.I.", "K I").replace("[b]", "").replace("[/b]", "")
+	DisplayServer.tts_speak(klar, wahl, 85, float(s[1]), float(s[2]))

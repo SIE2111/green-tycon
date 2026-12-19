@@ -2,6 +2,7 @@ extends RefCounted
 # K.I. erklaert beim ersten Start, worum es geht: die drei Kennzahlen, Wasser und Strom, die Jahrzehnt-Ziele, der erste Schritt.
 # Solange das Fenster offen ist, steht die Zeit. Spaeter wieder zu sehen ueber die Einstellungen.
 
+const Stimme = preload("res://scripts/Stimme.gd")
 const DUNKEL := Color(0.15, 0.2, 0.1)
 const GRUEN := Color(0.1, 0.4, 0.2)
 const BREIT := 700.0
@@ -30,6 +31,7 @@ func zeige(danach: Callable = Callable()) -> void:
 func zu() -> void:
 	if not offen():
 		return
+	Stimme.stopp()
 	ebene.queue_free()
 	ebene = null
 	map._ki_gesagt["einfuehrung"] = true
@@ -61,6 +63,10 @@ func _bauen() -> void:
 	var p = map.projekte
 	var alle: Array = _seiten()
 	var s: Array = alle[seite]
+	var vorlesen: String = "%s. %s" % [s[0], s[1]]
+	for k in s[2]:   # die Kaertchen mit ihrer Erklaerung
+		vorlesen += " %s: %s" % [k[1], k[3]]
+	Stimme.sprich(vorlesen)
 	var dunkler := ColorRect.new()   # faengt auch alle Klicks auf die Karte ab
 	dunkler.color = Color(0, 0, 0, 0.55)
 	dunkler.set_anchors_preset(Control.PRESET_FULL_RECT)
