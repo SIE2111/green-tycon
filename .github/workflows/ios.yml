@@ -1,0 +1,78 @@
+# Baut die iPhone-App auf einem Mac in der Cloud und laedt sie zu TestFlight hoch.
+# Start: ein Tag "ios-..." pushen oder auf GitHub unter Actions "Run workflow".
+name: iPhone-App
+
+on:
+  push:
+    tags: ["ios-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: "4.7.2"
+
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot und iOS-Vorlage holen
+        run: |
+          basis="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
+          curl -sSfL -o godot.zip "$basis/Godot_v${GODOT}-stable_macos.universal.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          curl -sSfL -o "$RUNNER_TEMP/vorlagen.tpz" "$basis/Godot_v${GODOT}-stable_export_templates.tpz"
+          ziel="$HOME/Library/Application Support/Godot/export_templates/${GODOT}.stable"
+          mkdir -p "$ziel"
+          unzip -q -j "$RUNNER_TEMP/vorlagen.tpz" templates/ios.zip templates/version.txt -d "$ziel"
+          rm godot.zip "$RUNNER_TEMP/vorlagen.tpz"
+      - name: Xcode-Projekt erzeugen
+        run: |
+          sed -i '' "s/app_store_team_id=\"TEAMID\"/app_store_team_id=\"$TEAM\"/; s/application\/version=\"1\"/application\/version=\"$GITHUB_RUN_NUMBER\"/" export_presets.cfg
+          g="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          mkdir -p build/ios
+          touch build/.gdignore
+          "$g" --headless --path . --import
+          "$g" --headless --path . --export-release iOS build/ios/greentycoon.ipa 2>&1 | tee export.log
+          test -d build/ios/greentycoon.xcodeproj || { grep -iE "error|fehl" export.log | tail -8 | while read -r z; do echo "::error::$z"; done; exit 1; }
+      - name: Schluessel ablegen
+        env:
+          KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$HOME/private_keys"
+          printf '%s\n' "$KEY" > "$HOME/private_keys/key.p8"
+      - name: App bauen
+        run: |
+          set -o pipefail
+          xcodebuild -project build/ios/greentycoon.xcodeproj -scheme greentycoon -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO archive > bau.log 2>&1 \
+            || { grep -E "error:|ARCHIVE FAILED" bau.log | sort -u | head -8 | while read -r z; do echo "::error::$z"; done; exit 1; }
+      - name: Signieren und zu TestFlight hochladen
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportPath "$RUNNER_TEMP/ipa" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/key.p8" -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER" > hoch.log 2>&1 \
+            || { grep -iE "error|denied|permission" hoch.log | sort -u | head -8 | while read -r z; do echo "::error::$z"; done; exit 1; }
+          echo "::notice::Hochgeladen zu TestFlight, Build $GITHUB_RUN_NUMBER"
+      - name: Schluessel loeschen
+        if: always()
+        run: rm -rf "$HOME/private_keys"
