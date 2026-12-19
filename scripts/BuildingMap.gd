@@ -8944,7 +8944,14 @@ func _pay(cost: float) -> bool:
 func _cut_co2(amount: float) -> void:
 	if dash == null:
 		return
-	dash.current_co2 = maxf(_co2_boden(), dash.current_co2 - amount)   # ganz null geht nicht: Industrie stoesst immer etwas aus
+	var cur: float = dash.current_co2
+	if amount >= 0.0:   # Sparen: nie unter den Boden, aber der Boden hebt das CO2 auch nie an
+		cur = minf(cur, maxf(_co2_boden(), cur - amount))
+	else:
+		cur -= amount
+	if _year() >= 2030 and cur < CO2_REST_WEG:   # den allerletzten Rest gleichen die CO2-Anlagen aus
+		cur = 0.0
+	dash.current_co2 = cur
 	dash.update_dashboard_ui()
 
 # Weniger als das geht nicht: was Werke noch ausstossen, auch umgebaute (UMBAU_REST)
@@ -8960,8 +8967,9 @@ func _co2_boden() -> float:
 		if o["owner"] == "player" and o["type"] in ["co2filter", "co2speicher", "co2fabrik"]:
 			senken += 1
 	if _year() >= 2030:   # CO2-Anlagen holen den Rest aus der Luft: so kommt die Stadt auf null
-		n = maxf(0.0, n - CO2_SENKE * senken)
-	return n
+		n = maxf(0.0, n * CO2_BODEN_ANTEIL - CO2_SENKE * senken)
+		return n
+	return n * CO2_BODEN_ANTEIL
 
 func _sync_property(o: Dictionary) -> void:
 	if PropertyManager.properties.has(o["id"]):
@@ -9044,6 +9052,8 @@ func _do_convert() -> void:
 	_umbau_start("umbau", _altpreis(_current) * 0.5)
 
 const CO2_SENKE := 25.0   # t Rest, die eine CO2-Anlage ab 2030 ausgleicht (Filter, Speicher, Baustoff-Fabrik)
+const CO2_BODEN_ANTEIL := 0.75   # die Werke zaehlen 640 t, die Stadt startet bei 565: der Boden muss darunter liegen
+const CO2_REST_WEG := 5.0       # ab 2030: unter 5 t gilt als null
 const UMBAU_REST := 0.08   # so viel vom alten CO2 bleibt nach dem Umbau (Bau, Transport, Rest)
 
 func _umbau_fertig(o: Dictionary) -> void:

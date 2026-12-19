@@ -27,6 +27,8 @@ Das 1980er-Ziel (560 t bei 565 t Start) war schon nach dem ersten Umbau geschaff
 Ganz null ging vorher nie, weil umgebaute Werke 8 % ausstoßen (UMBAU_REST). Ab 2030 gleicht **jede CO2-Anlage** (CO2-Filteranlage, CO2-Untergrundspeicher, CO2-Baustoff-Fabrik) 25 t Rest aus (`CO2_SENKE`, `_co2_boden`). Ohne diese Anlagen bleibt ein Rest stehen.
 Quellen im Spiel: Umbau von Werken (Kraftwerk 250 t, Alte Fabrik 130 t, Gewerbehalle 50 t, Gießerei 40 t, Zementwerk 35 t, Altstadt je 25 t, Wohnblöcke je 20 t, Arbeiterblöcke je 3,5 t, Brachvogels Großkraftwerk 90 t und Chemiewerk 70 t), dazu Bauwerke mit CO2-Wert (1980er zusammen -72 t, 1990er -119, 2000er -108, 2010er -121, 2020er -137, 2030er -137), CO2-Wäscher (halbiert Kraftwerk und Zementwerk) und die Oberleitung der Bahn.
 
+**Fehler behoben (19.12.2026):** Die Untergrenze (`_co2_boden`) lag mit 640 t über dem Startwert 565 t, dadurch sprang das CO2 beim ersten grünen Bau nach oben. Jetzt ist die Untergrenze 75 % der Werks-Emissionen (`CO2_BODEN_ANTEIL`) und hebt das CO2 nie an. Ab 2030 gilt ein Rest unter 5 t als null (`CO2_REST_WEG`).
+
 ## Die Stadt muss wachsen (16.12.2026)
 Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen.
 
