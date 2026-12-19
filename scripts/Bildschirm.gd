@@ -23,3 +23,12 @@ func anpassen() -> void:
 	var f: float = clampf(breite / BREITE, 1.0, HOECHSTENS)
 	if not is_equal_approx(w.content_scale_factor, f):
 		w.content_scale_factor = f
+
+# Ein Tipp neben das Eingabefeld schliesst die Bildschirm-Tastatur wieder (Wunsch des Nutzers)
+func _input(ev: InputEvent) -> void:
+	if not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var feld: Control = get_viewport().gui_get_focus_owner()
+	if (feld is LineEdit or feld is TextEdit) and not feld.get_global_rect().has_point(ev.position):
+		feld.release_focus()
+		DisplayServer.virtual_keyboard_hide()
