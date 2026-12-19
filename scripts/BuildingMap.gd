@@ -249,6 +249,12 @@ func _stueck(pid: String, n: float) -> float:
 func _nur_produktion(pid: String) -> bool:
 	return int(PRODUCT_YEAR.get(pid, 1980)) >= CHEF_AB and not filt.FILTER.has(pid)
 
+# Vor 1990 kann auch die Alte Fabrik eine Erfindung bauen: Max bekommt Provision oder verkauft die Rechte
+func _fabrik_satz(pid: String) -> String:
+	if _nur_produktion(pid) or filt.FILTER.has(pid) or pid == "stahl" or FABRIK_NO.has(pid) or sold.has(pid) or licenses.has(pid) or not _aktiv(pid):
+		return ""
+	return "Auch die Alte Fabrik kann sie bauen: Verhandle dort, dann bekommst du Geld für jedes verkaufte Stück."
+
 func _eigenbau(pid: String) -> float:
 	return 0.0 if _nur_produktion(pid) else _stueck(pid, SMALL_PER_YEAR)
 const WAGE := 9600.0 # Max' Nebenjob in der Werkstatt pro Jahr (wird monatlich gezahlt: 800 EUR)
@@ -5552,6 +5558,8 @@ func _advance_days(days: float) -> String:
 				msg += "Erfindung fertig: %s! Sie verkauft sich etwa %d Jahre. " % [PRODUCTS[pid][0], _life(pid)]
 				if not prod.werke_fuer(pid).is_empty():
 					msg += "Zum Verkaufen lass sie herstellen: %s. " % prod.werk_text(pid)
+				if _fabrik_satz(pid) != "":
+					msg += _fabrik_satz(pid) + " "
 				if _ki != null:
 					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
 					if _ki.wissen != null:
@@ -7601,6 +7609,8 @@ func _erf_karte(pid: String) -> PanelContainer:
 			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
 		else:
 			zeilen.append([("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _aktiv(pid) else "Verkauft sich nicht mehr.", 11])
+		if _fabrik_satz(pid) != "":
+			zeilen.append([_fabrik_satz(pid), 11])
 		var werke: Array = prod.werke_fuer(pid)
 		if _aktiv(pid) and not sold.has(pid) and not werke.is_empty():
 			zeilen.append(["Herstellen und verkaufen: %s." % prod.werk_text(pid), 11])
