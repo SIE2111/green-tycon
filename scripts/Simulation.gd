@@ -130,6 +130,8 @@ func _spielen() -> void:
 		if dek >= letzte or c.ziel.dek() <= dek:
 			return
 		berichte.append(_bericht())
+		_speichern("\n\n\n".join(berichte))   # Zwischenstand, falls der Lauf abbricht
+		print(berichte.back())
 		# neues Jahrzehnt: neu zaehlen (Geld, Haeuser und Erfindungen bleiben)
 		dek = c.ziel.dek()
 		minuten_davor = minuten
@@ -184,7 +186,7 @@ func _jahrzehnt() -> void:
 			if _zeigen:
 				_auffrischen()
 				await get_tree().create_timer(ZEITRAFFER_SEK / 120.0).timeout
-			else:
+			elif monate % 12 == 0:   # ohne Fenster: nur einmal im Jahr auf ein Bild warten, das geht viel schneller
 				await get_tree().process_frame
 
 # Karte und Leiste nachziehen, Fenster wegraeumen, die sonst auf einen Klick warten
@@ -481,12 +483,15 @@ func _bericht() -> String:
 	t.append("NIE ERFUNDEN (%d): %s" % [offen.size(), ", ".join(offen)])
 	return "\n".join(t)
 
-func _fertig() -> void:
-	berichte.append(_bericht())
-	var text: String = "\n\n\n".join(berichte)
+func _speichern(text: String) -> void:
 	var f := FileAccess.open(BERICHT, FileAccess.WRITE)
 	f.store_string(text)
 	f.close()
+
+func _fertig() -> void:
+	berichte.append(_bericht())
+	var text: String = "\n\n\n".join(berichte)
+	_speichern(text)
 	print(text)
 	if not im_spiel and DisplayServer.get_name() == "headless":
 		get_tree().quit()
