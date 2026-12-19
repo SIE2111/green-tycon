@@ -29,6 +29,8 @@ Quellen im Spiel: Umbau von Werken (Kraftwerk 250 t, Alte Fabrik 130 t, Gewerbeh
 
 **Fehler behoben (19.12.2026):** Die Untergrenze (`_co2_boden`) lag mit 640 t über dem Startwert 565 t, dadurch sprang das CO2 beim ersten grünen Bau nach oben. Jetzt ist die Untergrenze 75 % der Werks-Emissionen (`CO2_BODEN_ANTEIL`) und hebt das CO2 nie an. Ab 2030 gilt ein Rest unter 5 t als null (`CO2_REST_WEG`).
 
+**Probelauf 19.12.2026 (nach der Korrektur):** Alle CO2-Ziele sind erreichbar, 2040 steht die Stadt bei 0 t. Die Ziele, die wirklich galten: 500, 279, 140, 87, 58, 0 t; CO2 am Jahrzehntende: 329, 185, 115, 78, 54, 0 t. Nur die 1980er brauchten 3 Jahre Verlängerung: Das CO2 wächst dort um etwa 10 t im Jahr (604 t Ende 1989), der Testspieler schaffte 500 t erst mit dem Umbau des Kohlekraftwerks.
+
 ## Die Stadt muss wachsen (16.12.2026)
 Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen.
 
