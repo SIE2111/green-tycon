@@ -50,6 +50,8 @@ const BODEN_FARBE := {
 const SCHORNSTEINE := {
 	"alte_fabrik": [Vector2(0.168, 0.17), Vector2(0.42, 0.06)],
 	"fabrikwerk": [Vector2(0.230, 0.098), Vector2(0.345, 0.044), Vector2(0.403, 0.006), Vector2(0.541, 0.035), Vector2(0.590, 0.073)],
+	"grosskraftwerk": [Vector2(0.396, 0.01), Vector2(0.517, 0.11), Vector2(0.656, 0.19)],
+	"chemiewerk": [Vector2(0.598, 0.01), Vector2(0.651, 0.04)],
 	"zementwerk": [Vector2(0.607, 0.01)],
 	"glashuette": [Vector2(0.445, 0.03), Vector2(0.81, 0.31)],
 	"giesserei": [Vector2(0.432, 0.02), Vector2(0.597, 0.04), Vector2(0.475, 0.22)],
