@@ -29,7 +29,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | solarthermie | Solarthermie-Feld | Energie | 1988 | 4x4 | 12000 | 48 | -2 | 135 | 0 | 0 | 20 | kann hinein |  |  | Solarkollektoren | ja | Die Sonne macht warmes Wasser für die Stadt. |
 | sportplatz | Sportplatz | Freizeit | 1988 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (39)
+## 1990er: Sauber heizen, Altlasten wegräumen (37)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -69,18 +69,18 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | bibliothek | Stadtbibliothek | Freizeit | 1996 | 3x3 | 17000 | 68 | -1 | 65 | 4 | 0 | 28 | läuft allein |  |  |  | ja | Bücher teilen statt kaufen, das spart Papier und Geld. |
 | auwald | Auwald-Renaturierung | Umwelt und Verkehr | 1997 | 5x5 | 15500 | 62 | -3 | 235 | 0 | 0 | 26 | läuft allein |  |  |  | ja | Schützt vor Hochwasser und gibt Tieren ein Zuhause. |
 | windpark | Windpark | Energie | 1997 | 6x6 | 32000 | 128 | -8 | 500 | 0 | 0 | 53 | läuft allein |  |  |  | ja | Drei Windräder ersetzen viele Waggons Kohle. |
-| vergnuegungspark | Vergnügungspark | Freizeit | 1997 | 6x6 | 60000 | 240 | 0 | 1000 | 8 | 0 | 100 | läuft allein |  |  |  | ja | Riesenrad und Achterbahn fahren mit Ökostrom. |
-| gaskombi | Gas-Kombikraftwerk | Energie | 1998 | 4x4 | 44000 | 176 | -7 | 665 | 0 | 0 | 73 | läuft allein |  |  | Brennwertkessel | ja | Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom. |
 | solardach | Solardach-Programm | Energie | 1999 | 3x3 | 19500 | 78 | -4 | 300 | 0 | 0 | 33 | läuft allein |  |  | Solarmodule | ja | Viele Dächer werden zu kleinen Kraftwerken. |
 
-## 2000er: Sonne, Wind und Erdwärme (27)
+## 2000er: Sonne, Wind und Erdwärme (29)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | maxvilla | Max' Zukunftshaus mit Geheimlabor | Wohnen | 2000 | 4x4 | 25000 | 100 | -2 | 0 | 0 | 0 | 42 | läuft allein |  |  |  | ja | Sehr modern und grün: Solardach, Holz, Wärmepumpe. Im Keller liegt Max' Geheimlabor. |
 | passivblock | Passivhaus-Wohnblock | Wohnen | 2000 | 3x3 | 60000 | 240 | -5 | 450 | 0 | 160 | 3 | läuft allein |  |  |  | ja | Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen. |
+| gaskombi | Gas-Kombikraftwerk | Energie | 2000 | 4x4 | 44000 | 176 | -7 | 665 | 0 | 0 | 73 | läuft allein |  |  | Brennwertkessel | ja | Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom. |
 | biogas | Biogasanlage | Energie | 2000 | 3x3 | 16500 | 66 | -7 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Macht aus Mist und Speiseresten Energie. |
 | solarfabrik | Solarmodul-Fabrik | Fabriken und Gewerbe | 2000 | 4x4 | 34000 | 136 | -4 | 665 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |
+| vergnuegungspark | Vergnügungspark | Freizeit | 2000 | 6x6 | 60000 | 240 | 0 | 1000 | 8 | 0 | 100 | läuft allein |  |  |  | ja | Riesenrad und Achterbahn fahren mit Ökostrom. |
 | pellet | Pelletheizwerk | Energie | 2001 | 2x2 | 12500 | 50 | -5 | 200 | 0 | 0 | 21 | kann hinein | Holz |  |  | ja | Wärme aus Sägespänen der Region. |
 | gewerbepark | Grüner Gewerbepark | Fabriken und Gewerbe | 2001 | 6x6 | 36000 | 144 | -3 | 720 | 0 | 0 | 60 | läuft allein |  |  |  | ja | Viele Firmen teilen sich Wärme, Strom und Parkplätze. |
 | windradfabrik | Windrad-Fabrik | Fabriken und Gewerbe | 2001 | 5x5 | 38000 | 152 | -6 | 760 | 0 | 0 | 63 | kann hinein | Stahl und Kunststoff |  |  | ja | Hier entstehen Flügel und Türme für saubere Energie. |
