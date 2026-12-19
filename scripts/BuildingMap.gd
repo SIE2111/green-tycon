@@ -5274,7 +5274,7 @@ func _co2_wachstum() -> void:
 	for o in objs:
 		if o["type"] == "industrie":
 			industrie += float(o["emission"])
-	dash.current_co2 += industrie / 50.0 / 12.0   # etwa 9 t im Jahr zu Beginn
+	dash.current_co2 += industrie / (100.0 if _year() < 1990 else 50.0) / 12.0   # 1980er halb so viel (etwa 5 t im Jahr), sonst wird das Ziel zu schwer
 
 # Dunstschleier ueber der ganzen Stadt: je schmutziger die Luft, desto dichter
 func _dunstschleier() -> void:
