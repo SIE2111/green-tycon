@@ -49,6 +49,7 @@ const BODEN_FARBE := {
 # Schornstein-Spitzen im Bild (Anteil von Breite/Hoehe), fuer den Rauch
 const SCHORNSTEINE := {
 	"alte_fabrik": [Vector2(0.168, 0.17), Vector2(0.42, 0.06)],
+	"fabrikwerk": [Vector2(0.230, 0.098), Vector2(0.345, 0.044), Vector2(0.403, 0.006), Vector2(0.541, 0.035), Vector2(0.590, 0.073)],
 	"zementwerk": [Vector2(0.607, 0.01)],
 	"glashuette": [Vector2(0.445, 0.03), Vector2(0.81, 0.31)],
 	"giesserei": [Vector2(0.432, 0.02), Vector2(0.597, 0.04), Vector2(0.475, 0.22)],
@@ -1140,9 +1141,8 @@ static func massstab(bild_id: String, groesse: int) -> float:
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
 	if tiefe <= 0:
 		tiefe = groesse
-	# Alte Fabrik (6 x 4): das grosse Werksbild, solange es fehlt stehen zwei Hallen nebeneinander
-	var werk: bool = bild_id == "alte_fabrik" and groesse > tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1])
-	if werk:
+	# Alte Fabrik (5 x 5): das grosse Werksgelaende mit Bueroturm, Portal und Versand
+	if bild_id == "alte_fabrik" and groesse >= 5 and groesse == tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1]):
 		bild_id = "fabrikwerk"
 	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
 	var einzug: float = (groesse - massstab(bild_id, groesse)) / 2.0
@@ -1177,8 +1177,6 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		hallen = 2
 	var kante: int = groesse / hallen
 	var m: float = massstab(bild_id, kante) if tex != null else float(groesse)
-	if werk:
-		m = (groesse + tiefe) / 2.0
 	var orte: Array = []
 	for i in hallen:
 		orte.append(iso(Vector2((i + 1) * kante - groesse, 0)) - iso(Vector2.ZERO) if hallen > 1 else Vector2.ZERO)
@@ -1210,8 +1208,6 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
 	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
-	if werk:   # rechteckiger Grund: Bild mittig zwischen linker und rechter Ecke
-		knoten.position = unten(kachel, groesse, tiefe) - Vector2((groesse - tiefe) * KACHEL_B / 4.0, 0)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)

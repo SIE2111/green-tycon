@@ -802,7 +802,7 @@ BOTTOM (the whole width, lower 55 percent): the inside of the sawmill, a wide 16
 
 Für den Spieltext (Umwelt): Holz nur aus nachhaltiger Forstwirtschaft (für jeden gefällten Baum wird einer nachgepflanzt), Sägespäne werden zu Pellets und ersetzen Heizöl.
 
-## R) Brachvogels Werksgelände (Alte Fabrik, Grundstück 6 x 4)
+## R) Brachvogels Werksgelände (Alte Fabrik, Grundstück 5 x 5; Stufe 1 ist fertig, gemalter Rauch wurde entfernt)
 Datei: `assets/gebaeude_roh/fabrikwerk_1.png`, danach `python tools/gebaeude_freistellen.py`. Das Spiel nimmt das Bild
 von selbst; bis dahin stehen zwei alte Hallen auf dem Gelände. Querformat, mindestens 2048 x 1400.
 

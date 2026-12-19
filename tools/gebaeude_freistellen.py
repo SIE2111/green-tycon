@@ -22,6 +22,8 @@ SRC = ROOT / "assets" / "gebaeude_roh"
 DST = ROOT / "assets" / "gebaeude"
 MAX_BREITE = 768  # Zielbreite nach dem Zuschneiden (reicht fuer das Spiel)
 
+BREITE_JE_BILD = {"fabrikwerk_1": 1280, "fabrikwerk_4": 1280}   # sehr grosse Gelaende
+
 HELL = 232      # ab dieser Helligkeit zaehlt ein Pixel als Hintergrund
 WEICH = 200     # zwischen WEICH und HELL: halb durchsichtiger Rand
 MIN_LOCH = 1500 # eingeschlossene reinweisse Flaechen ab dieser Pixelzahl werden entfernt
@@ -105,8 +107,8 @@ def freistellen(pfad: Path) -> Image.Image:
     box = res.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
     if box:
         res = res.crop(box)
-    if res.width > MAX_BREITE:
-        res = res.resize((MAX_BREITE, round(res.height * MAX_BREITE / res.width)), Image.LANCZOS)
+    if res.width > BREITE_JE_BILD.get(pfad.stem, MAX_BREITE):
+        res = res.resize((BREITE_JE_BILD.get(pfad.stem, MAX_BREITE), round(res.height * BREITE_JE_BILD.get(pfad.stem, MAX_BREITE) / res.width)), Image.LANCZOS)
     return res
 
 

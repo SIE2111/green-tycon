@@ -2676,23 +2676,23 @@ func _land_raeumen(feld: Rect2i) -> void:
 		if feld.intersects(Rect2i(_welt.land[i][1], Vector2i.ONE * int(_welt.land[i][2]))) and not _welt.land_fest(i):
 			_welt.land.remove_at(i)
 
-# Alte Fabrik mit Bueroturm, Portal und Versand: 6 x 4. Leere Grundstuecke der Stadt weichen ihr.
+# Alte Fabrik mit Bueroturm, Portal und Versand: 5 x 5 (so ist das Bild). Leere Grundstuecke der Stadt weichen ihr.
 func _fabrik_vergroessern() -> void:
 	var o: Dictionary = _find("fabrik")
-	if o.is_empty() or _tiefe(o) >= 4 or int(o["groesse"]) != 6:
+	if o.is_empty() or _tiefe(o) >= 5:
 		return
 	var alt: Vector2i = o["kachel"]
-	for k in [alt, alt - Vector2i(0, 1)]:
-		if not _welt.flaeche_frei(k, 6, 4):
+	for k in [alt - Vector2i(0, 2), alt - Vector2i(0, 1), alt]:
+		if not _welt.flaeche_frei(k, 5, 5):
 			continue
-		var feld := Rect2i(k, Vector2i(6, 4))
+		var feld := Rect2i(k, Vector2i(5, 5))
 		var im_weg: Array = objs.filter(func(x): return x["id"] != "fabrik" and feld.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), _tiefe(x)))))
 		if not im_weg.all(_stadt_angebot):
 			continue
 		for x in im_weg:
 			_obj_entferne(x)
 		_land_raeumen(feld)
-		_setze_lage(o, k, 6, 4)
+		_setze_lage(o, k, 5, 5)
 		_welt.baue_landschaft()
 		_welt.speichern()
 		_refresh_all()
