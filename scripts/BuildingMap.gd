@@ -1294,6 +1294,8 @@ var _max_sprite: TextureRect
 var _max_walk: Tween = null
 var _max_bob: float = 0.0
 var _walking: bool = false
+var _geht_zu := ""        # dorthin ist Max unterwegs: um den Tuerknopf dreht sich ein Kreis
+var _kreis_an := false
 var _pending: Array = [] # Erfindungen, die bis zum Jahreswechsel fertig werden
 const RING_SCALE := 0.26
 var _rauch_staerke: float = 1.0 # 0..1 aus dem CO2-Wert
@@ -1948,6 +1950,7 @@ func _walk_max_to(id: String, done: Callable) -> void:
 		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung („Einstellungen“, dann „Stadt planen“)." % String(_find(id)["name"]))
 		return
 	_walking = true
+	_geht_zu = id
 	_popup.visible = false
 	var target: Vector2 = _door_of(id)
 	if _max_walk != null:
@@ -2404,6 +2407,7 @@ func _laufende_arbeiten() -> Array:
 	return l
 
 func _process(delta: float) -> void:
+	_kreis_auffrischen()
 	_rand_schieben(delta)
 	_eintritt_auffrischen()
 	_fertig_vor()
@@ -8789,6 +8793,8 @@ func _eintritt_farbe(b: Button, daheim: bool) -> void:
 
 # Eigenes Zeichen: weisser Pfeil, der in eine offene Tuer zeigt (beim Laden bleibt der Einkaufswagen)
 func _zeichne_eintritt(b: Button, oid: String) -> void:
+	if _walking and oid == _geht_zu:
+		_zeichne_kreis(b)
 	if oid == "werkzeugladen":
 		return
 	var m: Vector2 = b.size / 2.0
@@ -8796,6 +8802,23 @@ func _zeichne_eintritt(b: Button, oid: String) -> void:
 	b.draw_polyline(PackedVector2Array([m + Vector2(0, -9), m + Vector2(8, -9), m + Vector2(8, 9), m + Vector2(0, 9)]), weiss, 2.5, true)
 	b.draw_line(m + Vector2(-10, 0), m + Vector2(1, 0), weiss, 3.0, true)
 	b.draw_colored_polygon(PackedVector2Array([m + Vector2(5, 0), m + Vector2(-2, -6), m + Vector2(-2, 6)]), weiss)
+
+# Laufender Kreis: drei Boegen drehen sich um den Knopf, solange Max kommt
+func _zeichne_kreis(b: Button) -> void:
+	var m: Vector2 = b.size / 2.0
+	var zeit: float = Time.get_ticks_msec() / 1000.0
+	var r: float = 25.0 + 2.0 * sin(zeit * 6.0)
+	for i in 3:
+		var von: float = zeit * 4.0 + i * TAU / 3.0
+		b.draw_arc(m, r, von, von + 1.4, 16, Color(0.2, 0.13, 0.02), 7.0, true)
+		b.draw_arc(m, r, von, von + 1.4, 16, Color(1.0, 0.85, 0.2), 4.0, true)
+
+func _kreis_auffrischen() -> void:
+	if not (_walking or _kreis_an):
+		return
+	_kreis_an = _walking   # nach der Ankunft noch einmal zeichnen, dann ist der Kreis weg
+	if _eintritt.has(_geht_zu):
+		(_eintritt[_geht_zu] as Button).queue_redraw()
 
 func _eintritt_auffrischen() -> void:
 	if _eintritt_ebene == null:
