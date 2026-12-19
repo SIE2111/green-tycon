@@ -3,8 +3,8 @@ extends Node
 # Nutzers). Die logische Breite bleibt mindestens BREITE, damit die Leiste unten hineinpasst,
 # Tablets werden deshalb kaum vergroessert.
 
-const BREITE := 1200.0
-const HOECHSTENS := 1.3
+const BREITE := 1100.0
+const HOECHSTENS := 1.45
 var erzwingen := false   # nur zum Testen am PC
 
 func _ready() -> void:

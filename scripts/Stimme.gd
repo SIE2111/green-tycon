@@ -16,6 +16,14 @@ static func an() -> bool:
 		return bool(cfg.get_value("spiel", "sprache_an", true))
 	return true
 
+# iPhone und Android haben andere Stimmen als der PC (dort Stefan/Michael/Katja/Hedda)
+const HANDY_MANN := ["Markus", "Yannick", "Martin", "Reed", "Eddy"]
+const HANDY_FRAU := ["Anna", "Helena", "Petra"]
+const MAX_TON_HANDY := 1.05   # am Handy klingt 1.7 viel zu hell (Wunsch des Nutzers)
+
+static func am_handy() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
+
 static func stopp() -> void:
 	DisplayServer.tts_stop()
 
@@ -31,7 +39,7 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 		stimmen = PackedStringArray([""])   # Browser laedt die Stimmen erst nach: dann spricht seine Standardstimme (Seite ist "de")
 	var s: Array = SPRECHER.get(wer, SPRECHER["Erzähler"])
 	var wahl: String = stimmen[0]
-	for name in s[0]:
+	for name in s[0] + HANDY_MANN:
 		for v in stimmen:
 			if v.to_lower().contains(String(name).to_lower()):
 				wahl = v
@@ -41,4 +49,5 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 	var emoji := RegEx.new()
 	emoji.compile("[\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}]")
 	var klar: String = emoji.sub(text, "", true).replace("K.I.", "K I").replace("CO2", "C O 2").replace("[b]", "").replace("[/b]", "")
-	DisplayServer.tts_speak(klar, wahl, 85, float(s[1]), float(s[2]))
+	var ton: float = MAX_TON_HANDY if wer == "Max" and am_handy() else float(s[1])
+	DisplayServer.tts_speak(klar, wahl, 85, ton, float(s[2]))

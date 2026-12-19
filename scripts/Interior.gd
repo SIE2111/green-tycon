@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Stadt = preload("res://scripts/Stadt.gd")
+const Stimme = preload("res://scripts/Stimme.gd")
 # Innenraum eines Gebaeudes: Raum, eine Person und ein Gespraech mit Auswahl-Antworten.
 # Platzhalter in Texten: {co2} = aktueller CO2-Wert, {geld} = Kapital.
 # Neue Raeume: einfach in ROOMS einen Eintrag mit der Gebaeude-ID ergaenzen.
@@ -1507,14 +1508,14 @@ func _speak(text: String) -> void:
 	# Jede Figur bekommt eine passende Stimme: Frauen weiblich, Maenner maennlich
 	var who: String = String(_room["npc"])
 	var frau: bool = String(_room.get("icon", "")).contains("👩") or who.begins_with("Frau") or who.begins_with("Vorarbeiterin")
-	var liste: Array = _stimmen(voices, ["Katja", "Hedda"] if frau else ["Stefan", "Michael"])
+	var liste: Array = _stimmen(voices, ["Katja", "Hedda"] + Stimme.HANDY_FRAU if frau else ["Stefan", "Michael"] + Stimme.HANDY_MANN)
 	var h: int = abs(who.hash())
 	var vid: String = liste[h % liste.size()]
 	var pitch: float = (0.95 + float(h % 30) / 100.0) if frau else (0.75 + float(h % 30) / 100.0)
 	var tempo: float = 1.05
 	if who == "Max":
-		vid = _stimmen(voices, ["Michael", "Stefan"])[0]
-		pitch = 1.7      # hell, jung und freundlich
+		vid = _stimmen(voices, ["Michael", "Stefan"] + Stimme.HANDY_MANN)[0]
+		pitch = Stimme.MAX_TON_HANDY if Stimme.am_handy() else 1.7      # am PC hell, jung und freundlich
 		tempo = 1.12
 	elif STIMMEN.has(who):
 		pitch = float(STIMMEN[who][0])

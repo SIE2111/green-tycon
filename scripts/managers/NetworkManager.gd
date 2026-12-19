@@ -23,6 +23,52 @@ func _token_merken(json: Dictionary) -> void:
 	access_token = String(json["access_token"])
 	refresh_token = String(json.get("refresh_token", refresh_token))
 	token_ablauf = Time.get_unix_time_from_system() + float(json.get("expires_in", 3600))
+	if merken:
+		_anmeldung_speichern()
+
+# --- "Angemeldet bleiben": gemerkt werden E-Mail und Erneuerungsschluessel, nie das Passwort ---
+const ANMELDUNG := "user://anmeldung.cfg"
+var merken := true
+
+func gemerkt() -> Dictionary:
+	var c := ConfigFile.new()
+	c.load(ANMELDUNG)
+	return {"email": String(c.get_value("anmeldung", "email", "")), "token": String(c.get_value("anmeldung", "token", ""))}
+
+func _anmeldung_speichern() -> void:
+	var c := ConfigFile.new()
+	c.set_value("anmeldung", "email", user_email)
+	c.set_value("anmeldung", "token", refresh_token)
+	c.save(ANMELDUNG)
+
+func anmeldung_vergessen() -> void:
+	if FileAccess.file_exists(ANMELDUNG):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ANMELDUNG))
+
+func abmelden() -> void:
+	anmeldung_vergessen()
+	access_token = ""
+	refresh_token = ""
+	user_id = ""
+	user_email = ""
+
+func anmeldung_fortsetzen() -> void:
+	var g := gemerkt()
+	user_email = g["email"]
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", headers, JSON.stringify({"refresh_token": g["token"]}), 20.0)
+	if not antwort["ok"]:
+		emit_signal("auth_error", "Keine Verbindung zum Server. Prüfe dein Internet und versuche es noch einmal.")
+		return
+	var json = JSON.parse_string(antwort["text"])
+	if antwort["code"] != 200 or not (json is Dictionary and json.has("access_token")):
+		anmeldung_vergessen()
+		emit_signal("auth_error", "Bitte melde dich neu an.")
+		return
+	_token_merken(json)
+	user_id = json["user"]["id"]
+	emit_signal("auth_success", user_id)
+	fetch_profile()
 
 # true, wenn ein gueltiger Zugangsschluessel da ist (erneuert ihn bei Bedarf selbst)
 func token_pruefen() -> bool:
@@ -56,10 +102,7 @@ func konto_loeschen() -> String:
 	if not antwort["ok"] or int(antwort["code"]) != 200:
 		return ""
 	var ergebnis := String(JSON.parse_string(antwort["text"]))
-	access_token = ""   # danach nichts mehr in die Cloud schreiben
-	refresh_token = ""
-	user_id = ""
-	user_email = ""
+	abmelden()   # danach nichts mehr in die Cloud schreiben
 	return ergebnis
 
 func sign_up(email: String, password: String) -> void:
@@ -90,7 +133,12 @@ func _on_auth_response(antwort: Dictionary) -> void:
 		fetch_profile()
 	elif response_code == 200 and json is Dictionary and not json.has("access_token"):
 		# Registrieren ohne Anmeldeschluessel: die Adresse hat schon ein Konto, oder die Mail muss erst bestaetigt werden
-		emit_signal("auth_error", "Mit dieser E-Mail gibt es schon ein Konto, oder sie muss noch bestätigt werden. Versuche „Login“. Sonst schau in dein Postfach, auch im Spam-Ordner.")
+		# Neues Konto: die Antwort hat eine Kennung ("identities"), bei schon vorhandener Adresse ist sie leer
+		var wer: Dictionary = json.get("user", json)
+		if (wer.get("identities", []) as Array).is_empty():
+			emit_signal("auth_error", "Mit dieser E-Mail gibt es schon ein Konto. Versuche „Login“.")
+		else:
+			emit_signal("auth_error", "Fast fertig! Wir haben dir eine E-Mail geschickt (schau auch in den Spam-Ordner). Klicke auf den Link darin und dann hier auf „Login“.")
 	else:
 		var msg: String = "Unbekannter Fehler"
 		if json is Dictionary:

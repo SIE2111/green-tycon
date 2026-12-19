@@ -1590,7 +1590,22 @@ func _einstellungen() -> void:
 			_show_toast("500.000 € sind auf deinem Konto."))
 		v.add_child(geld)
 	if CloudSpeicher.aktiv():   # nur mit Anmeldung
+		var reihe := HBoxContainer.new()
+		reihe.add_theme_constant_override("separation", 8)
+		v.add_child(reihe)
+		var ab := Button.new()
+		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ab.text = "🚪 Abmelden"
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.custom_minimum_size = Vector2(0, 52)
+		ab.pressed.connect(func():
+			_save_game()
+			await CloudSpeicher.hochladen()
+			NetworkManager.abmelden()
+			get_tree().change_scene_to_file("res://scenes/MainScreen.tscn"))
+		reihe.add_child(ab)
 		var konto := Button.new()
+		konto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		konto.text = "👤 Konto löschen"
 		konto.focus_mode = Control.FOCUS_NONE
 		konto.custom_minimum_size = Vector2(0, 52)
@@ -1598,7 +1613,7 @@ func _einstellungen() -> void:
 			layer.queue_free()
 			_einst_layer = null
 			_confirm_buy("Dein Spielstand in der Cloud und dein Spielerprofil werden gelöscht. Das kann niemand zurückholen. Das Spiel auf diesem Gerät bleibt.", "", _konto_loeschen, "Konto wirklich löschen?", "Ja, Konto löschen"))
-		v.add_child(konto)
+		reihe.add_child(konto)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE

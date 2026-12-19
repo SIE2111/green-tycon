@@ -90,8 +90,15 @@ func _email_sauber() -> String:
 		email_input.text = e
 	return e
 
+var _bleiben: CheckBox
+
 func _ready() -> void:
 	_stil()
+	$Mitte.sort_children.connect(_karte_einpassen)   # am Handy ist wenig Hoehe: Karte verkleinern statt abschneiden
+	_bleiben = $Mitte/LoginPanel/Rand/VBoxContainer/zeigen.duplicate(0)
+	_bleiben.text = "Angemeldet bleiben"
+	_bleiben.button_pressed = true
+	$Mitte/LoginPanel/Rand/VBoxContainer/zeigen.add_sibling(_bleiben)
 	password_input.text_submitted.connect(func(_t): _on_login_pressed())
 	email_input.text_submitted.connect(func(_t): password_input.grab_focus())
 	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer/login_button.pressed.connect(_on_login_pressed)
@@ -99,6 +106,12 @@ func _ready() -> void:
 	NetworkManager.auth_success.connect(_on_auth_success)
 	NetworkManager.auth_error.connect(_on_auth_error)
 	NetworkManager.profile_loaded.connect(_on_profile_loaded)
+	var g: Dictionary = NetworkManager.gemerkt()
+	email_input.text = g["email"]
+	if g["token"] != "":
+		_meldung("Anmeldung läuft ...")
+		NetworkManager.merken = true
+		NetworkManager.anmeldung_fortsetzen()
 	# Entwickler-Abkuerzung: nur im Godot-Editor, nie in einem exportierten Spiel
 	if OS.has_feature("editor"):
 		var skip := Button.new()
@@ -106,7 +119,7 @@ func _ready() -> void:
 		skip.pressed.connect(_start_without_login)
 		$Mitte/LoginPanel/Rand/VBoxContainer.add_child(skip)
 		# Automatisch ueberspringen; Umschalt-Taste (Shift) gedrueckt halten zeigt den Login
-		if not Input.is_key_pressed(KEY_SHIFT):
+		if not Input.is_key_pressed(KEY_SHIFT) and g["token"] == "":
 			call_deferred("_start_without_login")
 
 func _start_without_login() -> void:
@@ -117,6 +130,7 @@ func _on_login_pressed() -> void:
 	if e == "" or password_input.text == "":
 		_meldung("Bitte E-Mail und Passwort eingeben.", true)
 		return
+	_merken_wie_gewaehlt()
 	_pending_city_name = ""   # beim Login nie den Stadtnamen eines bestehenden Kontos ueberschreiben
 	_meldung("Anmeldung läuft ...")
 	NetworkManager.sign_in(e, password_input.text)
@@ -126,9 +140,21 @@ func _on_signup_pressed() -> void:
 	if e == "" or password_input.text == "":
 		_meldung("Bitte E-Mail und Passwort eingeben.", true)
 		return
+	_merken_wie_gewaehlt()
 	_meldung("Registrierung läuft ...")
 	_pending_city_name = city_input.text.strip_edges()
 	NetworkManager.sign_up(e, password_input.text)
+
+func _karte_einpassen() -> void:
+	var karte: Control = $Mitte/LoginPanel
+	var f: float = minf(1.0, (get_viewport_rect().size.y - 12.0) / maxf(1.0, karte.size.y))
+	karte.pivot_offset = karte.size / 2.0
+	karte.scale = Vector2(f, f)
+
+func _merken_wie_gewaehlt() -> void:
+	NetworkManager.merken = _bleiben.button_pressed
+	if not _bleiben.button_pressed:
+		NetworkManager.anmeldung_vergessen()
 
 func _on_auth_success(user_id: String) -> void:
 	if _pending_city_name != "":

@@ -35,7 +35,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Tabellen (alle mit RLS): profiles, player_inventory, player_properties, game_logs; das Profil legt das Spiel selbst an (NetworkManager._create_profile, in Homearchive kein Trigger)
 - Konto löschen (Einstellungen, nur angemeldet; RPC greentycoon.konto_loeschen): löscht Spielstand und Profil; das Anmeldekonto nur, wenn im Spiel registriert (user_metadata app=greentycoon), weil Homearchive von anderen Apps mitbenutzt wird.
 - iPhone-App: .github/workflows/ios.yml baut auf einem Cloud-Mac und lädt zu TestFlight (Start: Tag ios-<n> pushen); Secrets APPSTORE_ISSUER_ID, APPSTORE_KEY_ID, APPSTORE_PRIVATE_KEY, APPLE_TEAM_ID in GitHub.
-- Handy (scripts/Bildschirm.gd): Oberfläche bis 1,3-fach größer, logische Breite mindestens 1200; neue Fenster auch bei 1200x554 prüfen. iOS-Ton: audio/general/ios/session_category=3 (Playback), sonst stumm bei Stummschalter.
+- Handy (scripts/Bildschirm.gd): Oberfläche bis 1,45-fach größer, logische Breite mindestens 1100; neue Fenster auch bei 1100x508 prüfen. Querformat dreht mit (handheld/orientation=4). Max spricht am Handy tiefer (Stimme.MAX_TON_HANDY).
+- „Angemeldet bleiben“: user://anmeldung.cfg merkt E-Mail und Erneuerungsschlüssel (nie das Passwort); „Abmelden“ in den Einstellungen. iOS-Ton: audio/general/ios/session_category=3 (Playback), sonst stumm bei Stummschalter.
 - Meldungen stehen unter den oberen Knöpfen; Meldung, K.I.-Fenster und Sprechfeld im Zimmer sind verschiebbar (scripts/Ziehen.gd). Der Türknopf von Max' aktuellem Zuhause ist rot.
 - Edge Function `ki-dialogue` (GPT-4o-mini, verify_jwt=true). Der OPENAI_API_KEY liegt als Supabase-Secret, NIE im Client oder Repo.
 - Im Client nur den Publishable Key (sb_publishable_...) verwenden. Nie service_role-Key oder DB-Passwort.
