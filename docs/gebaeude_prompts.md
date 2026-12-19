@@ -837,3 +837,14 @@ two red-and-white striped chimneys with grey-yellow smoke, a flare stack with a 
 rusty metal sheds, barrels and a loading bay with a tank truck, grey stained concrete,
 hardly any green. No signs, no lettering.
 ```
+
+## Großkraftwerk Brachvogel (`grosskraftwerk`, 4×4, ab 2000)
+Gespeichert als `assets/gebaeude_roh/grosskraftwerk_1.png`, dann `python tools/gebaeude_freistellen.py`.
+Grund-Prompt von oben, `[GRÖSSE]` = `4x4`, `[BESCHREIBUNG]` =
+```
+a huge dirty coal power plant owned by a greedy coal baron: two wide concrete cooling towers
+with white steam, one very tall red-and-white striped chimney with dark grey smoke, a big
+grey boiler house, long covered conveyor belts, a large black coal pile with an excavator,
+transformers and high-voltage lines, grey stained concrete, hardly any green. No signs,
+no lettering.
+```
