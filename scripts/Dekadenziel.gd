@@ -7,7 +7,7 @@ extends RefCounted
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
 	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["muell", 200.0], ["co2", 540.0], ["wasser", 30.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
-	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 70.0], ["muell", 175.0], ["co2", 400.0], ["strom", 15.0]], "Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 70.0], ["muell", 175.0], ["co2", 400.0], ["strom", 15.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
 	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 68.0], ["muell", 150.0], ["co2", 300.0], ["strom", 40.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 55.0], ["muell", 130.0], ["co2", 200.0], ["strom", 60.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
 	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 45.0], ["muell", 110.0], ["co2", 100.0], ["wasser", 70.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
@@ -60,8 +60,31 @@ func dek() -> int:
 
 # Ab den 1990ern zaehlt der Stand zu Beginn des Jahrzehnts: Nichts ist von Anfang an geschafft.
 # Wer schon weiter ist als das feste Ziel, muss noch ein Stueck besser werden (SCHRITT), bis zur Grenze.
-const SCHRITT := {"staub": 10.0, "muell": 25.0, "wasser": 10.0, "strom": 10.0}   # CO2: 15 % weniger
-const GRENZE := {"co2": 0.0, "staub": 35.0, "muell": 80.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
+const SCHRITT := {"staub": 10.0, "muell": 10.0, "wasser": 10.0, "strom": 10.0}   # CO2: 15 % weniger
+const GRENZE := {"co2": 0.0, "staub": 10.0, "muell": 40.0, "wasser": 70.0, "strom": 90.0}   # mehr wird nie verlangt
+
+# Jedes neue Jahrzehnt bringt neue Probleme (Wunsch des Nutzers: am Anfang ist kein Ziel schon erfuellt):
+# mehr Verkehr, Verpackungen und Stromverbrauch, neue Schadstoffe im Wasser, hoehere Erwartungen.
+# Jedes neue Bauwerk und jede neue Erfindung baut einen Teil ab, nach PROBLEM_WEG Stueck ist alles geloest.
+const PROBLEME := {"staub": 12.0, "muell": 30.0, "wasser": 10.0, "strom": 10.0, "zufrieden": 10.0}
+const PROBLEM_WEG := 10.0
+
+func problem(k: String) -> float:
+	if not PROBLEME.has(k) or not anfang.has("probleme"):
+		return 0.0
+	return float(PROBLEME[k]) * problem_rest()
+
+func problem_rest() -> float:
+	var neu: float = stand("bauwerke") - float(anfang.get("bauwerke", 0.0)) + stand("ideen") - float(anfang.get("ideen", 0.0))
+	return clampf(1.0 - neu / PROBLEM_WEG, 0.0, 1.0)
+
+# Ein Jahrzehnt, das ohne die neuen Probleme begonnen hat, behaelt seine alten Untergrenzen: Ziele nie mitten drin verschaerfen
+const GRENZE_ALT := {"staub": 35.0, "muell": 80.0}
+
+func _grenze(k: String) -> float:
+	if not anfang.has("probleme") and GRENZE_ALT.has(k):
+		return float(GRENZE_ALT[k])
+	return float(GRENZE[k])
 
 func ziele() -> Array:
 	return umweltziele() + stadtziele()
@@ -79,6 +102,8 @@ func stadtziele() -> Array:
 		var ziel: float = float(STADT_ZIELE[dek()][k])
 		if dek() > 1980:
 			var hoechstens: float = 95.0 if k == "zufrieden" else float(STADT_ZIELE[2030][k])
+			if k == "einwohner":
+				hoechstens = INF   # immer mehr als zu Beginn
 			ziel = maxf(ziel, minf(hoechstens, ceilf(_start(k) + float(STADT_SCHRITT[k]))))
 		return [k, ziel])
 
@@ -97,10 +122,15 @@ func _ziel_wert(k: String, fest: float) -> float:
 	var s: float = _start(k)
 	if dek() == 1980 or s < 0.0:
 		return fest
+	var p: float = float(PROBLEME.get(k, 0.0)) if anfang.has("probleme") else 0.0
 	if map.klima.HAUPT.has(k):
-		var weniger: float = s * (0.85 if dek() < 2000 else 0.75) if k == "co2" else s - float(SCHRITT[k])   # ab 2000 ein Viertel weniger CO2 je Jahrzehnt
-		return minf(fest, floorf(maxf(float(GRENZE[k]), weniger)))
-	return maxf(fest, ceilf(minf(float(GRENZE[k]), s + float(SCHRITT[k]))))
+		var weniger: float = s * (0.85 if dek() < 2000 else 0.75) if k == "co2" else s - p - float(SCHRITT[k])   # ab 2000 ein Viertel weniger CO2 je Jahrzehnt
+		return minf(fest, floorf(maxf(_grenze(k), weniger)))
+	# immer ueber dem Stand zu Beginn, aber nicht mehr als ohne die neuen Probleme moeglich ist
+	var mehr: float = maxf(fest, ceilf(minf(float(GRENZE[k]), s + p + float(SCHRITT[k]))))
+	if p > 0.0:
+		mehr = maxf(minf(mehr, floorf(s + p)), floorf(s) + 1.0)
+	return mehr
 
 func stand(k: String) -> float:
 	match k:
@@ -229,9 +259,15 @@ func neues_jahrzehnt(alt: int) -> void:
 	sterne[str(alt)] = 3 if jahre == 0 else (2 if jahre <= 2 else 1)
 	aktiv = false
 	jahre = 0
+	map.brach.tick()   # Brachvogels neue Werke (ab 2000) zuerst, sonst fehlt ihr CO2 im Startwert und das Ziel ist zu streng
 	anfang = {}
+	anfang["bauwerke"] = stand("bauwerke")
+	anfang["ideen"] = stand("ideen")
+	anfang["probleme"] = 1.0
 	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys() + STADT.keys():
 		anfang[k] = stand(k)
+	if map._ki != null:
+		map._ki.zeige("🆕 Max, neues Jahrzehnt, neue Probleme: mehr Autos, mehr Verpackungen, mehr Stromverbrauch und höhere Erwartungen. Jedes neue Bauwerk und jede neue Erfindung hilft. Nach %d Stück ist es geschafft." % int(PROBLEM_WEG))
 	for key in _gebaeude_schluessel():
 		if not gebaut.has(key):
 			gebaut[key] = alt

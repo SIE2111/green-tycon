@@ -175,6 +175,8 @@ def main() -> None:
     bearbeite(SRC, DST, freistellen)
     bearbeite(assets / "landschaft_roh", assets / "landschaft", freistellen)
     bearbeite(assets / "boden_roh", assets / "boden", textur)
+    import rote_tuer
+    rote_tuer.main()
     import vorschau_bilder
     vorschau_bilder.main()
     print("Fertig.")

@@ -83,6 +83,8 @@ func _preise(j: int) -> void:
 			p = maxf(p, PREIS_BODEN)
 		if id == "grosskraftwerk" or id == "chemiewerk":
 			p = float(preis0[id])   # die neuen Werke haben schon den Preis von heute
+		if id == "fabrik" and map.buerger.aktiv():   # pleite: billig zu haben
+			p = map.buerger.FABRIK_PREIS
 		o["price"] = p
 
 # ---- einmal im Jahr (aus _next_year) ----
@@ -91,6 +93,8 @@ func jahr() -> void:
 	if j < AB or j == _letztes_jahr:
 		return
 	_letztes_jahr = j
+	if map.buerger.aktiv():   # keine Auftraege mehr: die Fabrik qualmt nicht noch mehr
+		return
 	var o: Dictionary = map._find("fabrik")
 	if o.is_empty() or String(o["owner"]) == "player" or String(o["type"]) != "industrie":
 		return

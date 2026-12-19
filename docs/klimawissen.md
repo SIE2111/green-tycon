@@ -75,3 +75,16 @@ Die Ideen, ihre Kosten, Tonnen, Prozente und Euro sind Spielwerte. Geprüfte Fak
 
 ## Ideen aus dem Wohnzimmer (17.12.2026)
 Die 100 Ideen in scripts/Ideenliste.gd enthalten allgemeine Aussagen ohne Zahlen; sie sind noch nicht einzeln mit Quelle belegt. Die 2030er sind als Zukunft gekennzeichnet. Preise und Punkte sind Spielwerte.
+
+## Mehr Autos ab 1990 (19.12.2026)
+
+Pkw in Deutschland: 1991 etwa 32 Millionen, 2000 etwa 44 Millionen. Im Spiel gehört er zu den neuen Problemen je Jahrzehnt (`Dekadenziel.PROBLEME`); die Höhe ist eine Spielregel, kein Messwert.
+
+- https://de.statista.com/infografik/28842/pkw-bestand-in-deutschland
+- https://umweltbundesamt.de/sites/default/files/medien/384/bilder/dateien/2_tab_entwicklung_motorisierungsgrad_2024-06-05.pdf
+
+## Stahl aus Schrott (19.12.2026)
+
+Stahl aus Erz und Koks im Hochofen: etwa 1,7 t CO2 je Tonne; aus Schrott im Elektrolichtbogenofen: etwa 0,4 t (Fraunhofer UMSICHT 2016), abhängig vom Strom.
+
+- https://www.umsicht.fraunhofer.de/content/dam/umsicht/de/dokumente/publikationen/2016/stahlrecycling-sichert-stahlproduktion.pdf

@@ -3,7 +3,7 @@ extends RefCounted
 # Metallen ins Wasser (Quelle: docs/klimawissen.md). Max kann das in zwei Schritten stoppen.
 
 const ID := "kohlelager"
-const MINUS := [6, 2, 0]   # so viele Prozent sauberes Wasser kostet der Platz: offen / mit Becken / mit Dach
+const MINUS := [6, 2, 0, 0]   # so viele Prozent sauberes Wasser kostet der Platz: offen / mit Becken / mit Dach
 # Stufe -> [Knopf, Preis, was passiert]
 const SCHRITTE := [
 	["🧱 Dichten Boden und Auffangbecken bauen", 4000.0, "Das Regenwasser läuft nicht mehr in den Boden. Es sammelt sich im Becken und wird gereinigt."],

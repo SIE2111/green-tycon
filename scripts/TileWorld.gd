@@ -269,6 +269,10 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			if not strassen.has(k):
 				strassen[k] = true
 				geaendert = true
+		"bruecke":   # moderne Bruecke ab 2000: Strasse ueber Wasser
+			if boden.get(k, "gras") == "wasser" and not strassen.has(k):
+				strassen[k] = "bruecke"
+				geaendert = true
 		"autobahn":
 			if boden.get(k, "gras") != "wasser" and not _ist_autobahn(k):
 				strassen[k] = "autobahn"
@@ -293,7 +297,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			_schienen_bild.queue_redraw()
 		if werkzeug.begins_with("pfad"):
 			baue_landschaft()   # Zugaenge zu den Haeusern neu zeichnen
-		if werkzeug in ["strasse", "wasser", "gleis", "gleis_strom"]:
+		if werkzeug in ["strasse", "bruecke", "wasser", "gleis", "gleis_strom"]:
 			var i := land_index_bei(k)
 			if i >= 0 and not land_fest(i):
 				land.remove_at(i)
@@ -719,11 +723,14 @@ func _draw() -> void:
 	var r := STRASSE_BREITE / 2.0
 	var belag := "asphalt" if asphalt else "strasse"
 	var bruecken: Array = []
+	var neue_bruecken: Array = []
 	for k in strassen.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var bruecke: bool = boden.get(k, "gras") == "wasser"
 		if bruecke:
-			if not ResourceLoader.exists(BRUECKE_PFAD):
+			if _ist_moderne_bruecke(k):
+				neue_bruecken.append(k)
+			elif not ResourceLoader.exists(BRUECKE_PFAD):
 				bruecken.append(k)
 			continue
 		_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
@@ -744,6 +751,7 @@ func _draw() -> void:
 	_stapel_zeichnen()
 	_zeichne_autobahn_parkplatz(r, belag)
 	_zeichne_bruecken(bruecken)
+	_zeichne_moderne_bruecken(neue_bruecken)
 	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
 	var belegt: Dictionary = {}
 	for hid in haus_flaechen.keys():
@@ -1028,6 +1036,70 @@ func _zeichne_bruecken(liste: Array) -> void:
 				else:
 					_mauer(m + quer * wand, m + quer * wand + nv * 0.5, Color(0.58, 0.55, 0.5))   # vordere Mauer
 		_stapel_zeichnen()
+
+func _ist_moderne_bruecke(k: Vector2i) -> bool:
+	var v = strassen.get(k, false)
+	return typeof(v) == TYPE_STRING and String(v) == "bruecke"
+
+# Moderne Bruecke: heller Beton, Radweg, Stahlgelaender, weisser Bogen mit Seilen.
+# Jede gerade Reihe von Brueckenfeldern bekommt einen gemeinsamen Bogen.
+func _zeichne_moderne_bruecken(liste: Array) -> void:
+	var frei: Dictionary = {}
+	for k in liste:
+		frei[k] = true
+	var reihen: Array = []
+	for k in liste:
+		if not frei.has(k):
+			continue
+		var quer_x: bool = frei.has(k + Vector2i(1, 0)) or frei.has(k - Vector2i(1, 0))
+		if not quer_x and not (frei.has(k + Vector2i(0, 1)) or frei.has(k - Vector2i(0, 1))):
+			quer_x = strassen.has(k + Vector2i(1, 0)) or strassen.has(k - Vector2i(1, 0))
+		var d := Vector2i(1, 0) if quer_x else Vector2i(0, 1)
+		var a: Vector2i = k
+		while frei.has(a - d):
+			a -= d
+		var n := 0
+		while frei.has(a + d * n):
+			frei.erase(a + d * n)
+			n += 1
+		reihen.append([a, d, n])
+	var r := STRASSE_BREITE / 2.0 + 0.08
+	for reihe in reihen:
+		var d := Vector2(reihe[1])
+		var q := Vector2(d.y, d.x)
+		var anfang: Vector2 = Vector2(reihe[0]) + Vector2(0.5, 0.5) - d * 0.5
+		var ende: Vector2 = anfang + d * float(reihe[2])
+		var von := anfang - q * r
+		var bis := ende + q * r
+		var deck := PackedVector2Array([iso(anfang - q * r), iso(ende - q * r), iso(ende + q * r), iso(anfang + q * r)])
+		var dicke := Vector2(0, 7)
+		draw_colored_polygon(PackedVector2Array([iso(anfang + q * r), iso(ende + q * r), iso(ende + q * r) + dicke, iso(anfang + q * r) + dicke]), Color(0.62, 0.66, 0.7))
+		draw_colored_polygon(deck, Color(0.86, 0.87, 0.86))
+		for streifen in [[-0.72, 0.42, Color(0.3, 0.32, 0.35)], [0.42, 0.78, Color(0.3, 0.62, 0.38)]]:   # Fahrbahn, Radweg
+			var l: float = r * float(streifen[0])
+			var h: float = r * float(streifen[1])
+			draw_colored_polygon(PackedVector2Array([iso(anfang + q * l), iso(ende + q * l), iso(ende + q * h), iso(anfang + q * h)]), streifen[2])
+		draw_dashed_line(iso(anfang - q * r * 0.15), iso(ende - q * r * 0.15), Color(0.96, 0.96, 0.9), 1.6, 8.0)
+		var hoehe: float = 34.0 + 10.0 * float(reihe[2])
+		for seite in [-1.0, 1.0]:
+			var f: Vector2 = anfang + q * r * seite
+			var t: Vector2 = ende + q * r * seite
+			var bogen := PackedVector2Array()
+			for i in 25:
+				var x := float(i) / 24.0
+				bogen.append(iso(f.lerp(t, x)) + Vector2(0, -sin(PI * x) * hoehe))
+			var seile: int = 4 * int(reihe[2])
+			for i in range(1, seile):
+				var x := float(i) / float(seile)
+				var fuss := iso(f.lerp(t, x))
+				draw_line(fuss, fuss + Vector2(0, -sin(PI * x) * hoehe), Color(0.75, 0.8, 0.85, 0.9), 1.0, true)
+			draw_polyline(bogen, Color(0.35, 0.45, 0.55), 6.0, true)
+			draw_polyline(bogen, Color(0.97, 0.98, 1.0), 3.6, true)
+			var oben := Vector2(0, -8)
+			draw_line(iso(f) + oben, iso(t) + oben, Color(0.45, 0.52, 0.6), 2.0, true)
+			for i in range(0, 4 * int(reihe[2]) + 1):
+				var p := iso(f.lerp(t, float(i) / float(4 * int(reihe[2]))))
+				draw_line(p, p + oben, Color(0.45, 0.52, 0.6), 1.2)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):

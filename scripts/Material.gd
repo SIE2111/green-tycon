@@ -153,6 +153,8 @@ func eigene() -> Array:
 	return map.objs.filter(func(o): return o["owner"] == "player" and FABRIKEN.has(String(o["type"])))
 
 func hat_gruen(sorte: String) -> bool:
+	if sorte == "stahl" and map.buerger.stahl_gruen():
+		return true
 	if not map._owned_of_type(String(SORTEN[sorte]["gruen"])).is_empty():
 		return true
 	return AUCH_GRUEN.has(sorte) and not map._owned_of_type(String(AUCH_GRUEN[sorte])).is_empty()

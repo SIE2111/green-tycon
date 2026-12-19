@@ -466,6 +466,8 @@ var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhande
 var _gehandelt: Dictionary = {}
 var werk_titel: String = ""   # Werkhalle: welches Werk und was dort entsteht
 var werk_satz: String = ""
+var buergermeister := false   # ab 2020: Max ist Buergermeister (Buergermeister.gd)
+var pleite := false
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
 var _begruesst: bool = false
 var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text} oder {label, fenster(raum)}
@@ -484,6 +486,19 @@ func open_room(building_id: String, dashboard) -> void:
 	dash = dashboard
 	_bid = building_id
 	_room = ROOMS[building_id]
+	if buergermeister and building_id == "rathaus":
+		_room = _room.duplicate()
+		_room["title"] = "Rathaus – Dein Büro"
+		_room["npc"] = "Frau Sommer"
+		_room["icon"] = "👩‍💼"
+		_room["npc_bild"] = "sommer"
+		if ResourceLoader.exists("res://assets/zimmer_rathaus_max.png"):
+			_room["bild"] = "rathaus_max"
+		_room["greeting"] = "Guten Morgen, Herr Bürgermeister! Ihr Schreibtisch ist aufgeräumt. Was nehmen wir uns vor?"
+		_room["options"] = [{"label": "Wie geht es der Stadt?", "reply": "Die Luft ist viel besser als früher. Jetzt müssen CO2 und Müll weiter runter."}, {"label": "Wo ist Herr Lindner?", "reply": "Abgewählt. Er hat seine Sachen gepackt."}]
+	if pleite and building_id == "fabrik":
+		_room = _room.duplicate()
+		_room["greeting"] = "Alle Kunden sind weg. Ich bin pleite. Kaufen Sie das Ding halt."
 	if werk_titel != "":
 		_room = _room.duplicate()
 		_room["title"] = werk_titel
@@ -611,7 +626,7 @@ func _build() -> void:
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
 	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bild_id()) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id())
 	if String(_room["npc"]) != "Max" and not im_bild:
-		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % ("laden" if _bid == "werkzeugladen" else (String(_room["npc_ersatz"]) if _room.has("npc_ersatz") and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id()) else _bild_id())), pc)
+		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % (String(_room["npc_bild"]) if _room.has("npc_bild") else "laden" if _bid == "werkzeugladen" else (String(_room["npc_ersatz"]) if _room.has("npc_ersatz") and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id()) else _bild_id())), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
 	_stage_area.resized.connect(_place_figures)
@@ -803,7 +818,7 @@ func _greeting_roh() -> String:
 			_begruesst = true
 			return String(_room["greeting"])   # die ganze Vorstellung nur beim ersten Mal
 		var satz: Array = GRUSS_SIE if String(_room["greeting"]).contains(" Sie") else GRUSS_DU
-		if GRUSS_EIGEN.has(_bid):
+		if GRUSS_EIGEN.has(_bid) and not (buergermeister and _bid == "rathaus") and not (pleite and _bid == "fabrik"):
 			satz = GRUSS_EIGEN[_bid]
 		var welcher: int = (n + (1 if _begruesst else 0)) % satz.size()
 		_begruesst = true
@@ -856,7 +871,7 @@ func _study_text() -> String:
 	if not ln.is_empty():
 		t += " Gerade lerne ich: " + ", ".join(ln) + ". Das kostet mich täglich Stunden."
 	else:
-		t += " Neue Fächer belege ich an der Uni, oder ich mache ein Praktikum in der Alten Fabrik."
+		t += " Neue Fächer belege ich an der Uni" + (", oder ich mache ein Praktikum in der Alten Fabrik." if jahr < 1990 else ".")
 	return t
 
 # Nur nennen, was wirklich noch fehlt

@@ -31,6 +31,8 @@ Quellen im Spiel: Umbau von Werken (Kraftwerk 250 t, Alte Fabrik 130 t, Gewerbeh
 
 **Probelauf 19.12.2026 (nach der Korrektur):** Alle CO2-Ziele sind erreichbar, 2040 steht die Stadt bei 0 t. Die Ziele, die wirklich galten: 500, 279, 140, 87, 58, 0 t; CO2 am Jahrzehntende: 329, 185, 115, 78, 54, 0 t. Nur die 1980er brauchten 3 Jahre Verlängerung: Das CO2 wächst dort um etwa 10 t im Jahr (604 t Ende 1989), der Testspieler schaffte 500 t erst mit dem Umbau des Kohlekraftwerks.
 
+**Neue Probleme je Jahrzehnt (19.12.2026, Wunsch des Nutzers: kein Ziel ist am Anfang schon erfüllt):** Beim Wechsel kommen Feinstaub +12 µg, Restmüll +30 kg, Wasser −10, Strom −10, Zufriedenheit −10 dazu (`Dekadenziel.PROBLEME`). Jedes neue Bauwerk und jede neue Erfindung baut ein Zehntel davon ab. Untergrenzen: Feinstaub 10 µg, Restmüll 40 kg (schon laufende Jahrzehnte behalten 35 und 80). Restmüll muss nach den Problemen noch 10 kg unter den alten Stand, weil eine wachsende Stadt die Wirkung verdünnt. Das Einwohnerziel liegt immer mindestens 600 über dem Stand. Die Höhe ist eine Spielregel, kein Messwert.
+
 ## Die Stadt muss wachsen (16.12.2026)
 Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen.
 

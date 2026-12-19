@@ -52,6 +52,7 @@ const GESCHICHTE := {
 	1991: ["🏘️", "Das erste Passivhaus", "In Darmstadt ziehen Familien in das erste Passivhaus. Es ist so gut gedämmt, dass es nur ganz wenig Heizung braucht."],
 	1990: ["📘", "Der erste Klimabericht", "Der Weltklimarat warnt: CO2 aus Kohle, Öl und Gas heizt die Erde auf, wenn wir so weitermachen."],
 	1992: ["🌍", "Erdgipfel in Rio", "Sehr viele Länder treffen sich und beschließen einen Vertrag zum Schutz des Klimas."],
+	1995: ["🚗", "Immer mehr Autos", "Seit 1990 kaufen die Menschen viel mehr Autos. Von 1991 bis 2000 wuchs die Zahl in Deutschland von etwa 32 auf 44 Millionen. Das bringt mehr Feinstaub. Bahn, Rad und Park-and-ride helfen."],
 	1997: ["✍️", "Das Kyoto-Protokoll", "Zum ersten Mal versprechen Industrieländer verbindlich, weniger Treibhausgase auszustoßen. In Kraft tritt es erst 2005."],
 	2000: ["☀️", "Vorfahrt für Ökostrom", "Ein neues Gesetz in Deutschland fördert Sonne und Wind. Damals kommen gut 6 % des Stroms aus erneuerbaren Quellen, 2025 sind es 55 %."],
 	2005: ["🏭", "CO2 bekommt einen Preis", "In Europa brauchen Kraftwerke und große Fabriken jetzt für jede Tonne CO2 eine Erlaubnis, mit der man handeln kann. Wer CO2 spart, hat einen Vorteil."],
@@ -68,6 +69,7 @@ const GESCHICHTE := {
 
 # Quiz zu jedem Ereignis: [Frage, richtige Antwort, falsch, falsch, Erklaerung]. K.I. mischt die Antworten.
 const QUIZ := {
+	1995: ["Was hilft gegen Feinstaub von Autos?", "Öfter Bahn und Rad fahren", "Breitere Straßen bauen", "Den Motor laufen lassen", "Jede Autofahrt, die wegfällt, spart Abgase und den Abrieb von Reifen und Bremsen."],
 	1993: ["Wozu braucht ein Flusskraftwerk eine Fischtreppe?", "Damit Fische am Wehr vorbeischwimmen können", "Damit Fische Strom machen", "Damit das Wasser wärmer wird", "Ein Wehr versperrt den Weg. Über die Fischtreppe kommen Fische trotzdem flussauf zu ihren Laichplätzen."],
 	1996: ["Was bringt ein Dach, auf dem Pflanzen wachsen?", "Es hält Regen zurück und kühlt", "Es macht das Haus lauter", "Es zieht den Regen an", "Die Pflanzen und die Erde saugen Regen auf. Wenn das Wasser verdunstet, kühlt es das Haus und die Umgebung."],
 	1981: ["Was macht den Regen sauer?", "Schwefel aus Kohlerauch", "Salz aus dem Meer", "Zu viel Sonne", "Schwefel und Wasser werden in den Wolken zu Säure. Saubere Schornsteine stoppen das."],
@@ -178,7 +180,11 @@ func _luft_roh() -> float:
 
 func wert(k: String) -> float:
 	var minus: float = map.kohle.wasser_minus() if k == "wasser" else 0.0   # Kohlelager am Fluss
-	return clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) - minus, 0.0, 100.0)
+	var v: float = clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) - minus, 0.0, 100.0)
+	return maxf(0.0, v - _problem(k))   # neue Probleme des Jahrzehnts (Dekadenziel.PROBLEME)
+
+func _problem(k: String) -> float:
+	return map.ziel.problem(k) if map.ziel != null else 0.0
 
 # Fuer Karte, Dunst und Rauch: 0 = klar, 1 = Smog wie 1980
 func smog() -> float:
@@ -187,11 +193,11 @@ func smog() -> float:
 # Feinstaub in Mikrogramm je Kubikmeter: aus demselben Schmutz wie "Saubere Luft" gerechnet.
 # 1980 etwa 100 wie damals im Ruhrgebiet, ganz sauber etwa 10 wie heute (Quellen: docs/klimawissen.md)
 func feinstaub() -> float:
-	return 10.0 + 90.0 * smog()
+	return 10.0 + 90.0 * smog() + _problem("staub")
 
 # Restmuell in kg je Einwohner und Jahr
 func restmuell() -> float:
-	return MUELL_START - (wert("recycling") - float(WERTE["recycling"]["start"])) * MUELL_JE_PUNKT
+	return MUELL_START - (wert("recycling") - float(WERTE["recycling"]["start"])) * MUELL_JE_PUNKT + _problem("muell")
 
 # Wert einer Haupt-Kennzahl
 func menge(k: String) -> float:

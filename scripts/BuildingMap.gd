@@ -30,6 +30,7 @@ var ziel = preload("res://scripts/Dekadenziel.gd").new(self)   # Umweltziel je J
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const KohleScript = preload("res://scripts/Kohle.gd")
 const BrachvogelScript = preload("res://scripts/Brachvogel.gd")
+var buerger = preload("res://scripts/Buergermeister.gd").new(self)   # ab 2020: Max als Buergermeister
 var brach = BrachvogelScript.new(self)      # Brachvogels Story ab 2000: mehr CO2, neue Werke, Lindner
 var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
@@ -1178,7 +1179,7 @@ func _missing_help(pid: String) -> String:
 			lines.append("Skill %s: den lernst du gerade, noch %d Tage." % [sd[0], int(ceil(float(_learning[sid])))])
 			continue
 		var t: String = "Skill %s: Klicke auf der Karte die Universität an und wähle „Uni-Kurs“ (%d €, 4 h pro Tag, 3 Monate)" % [sd[0], int(sd[3])]
-		if int(sd[4]) > 0:
+		if int(sd[4]) > 0 and _year() < 1990:
 			t += " oder die Alte Fabrik und „Praktikum“ (gratis, 6 h pro Tag, %d Monate)" % (int(sd[4]) * 3)
 		t += "."
 		if int(sd[2]) > _year():
@@ -1956,6 +1957,7 @@ func _walk_max_to(id: String, done: Callable) -> void:
 	# Wippen beim Gehen
 	var steps: int = maxi(1, int(dur_ges / 0.3))
 	var bob := create_tween()
+	_max_bob_lauf = bob
 	bob.set_loops(steps)
 	bob.tween_method(_set_max_bob, 0.0, 6.0, 0.15)
 	bob.tween_method(_set_max_bob, 6.0, 0.0, 0.15)
@@ -1967,6 +1969,30 @@ func _walk_max_to(id: String, done: Callable) -> void:
 		_place_max()
 		_redraw_rings()
 		done.call())
+
+var _max_bob_lauf: Tween = null
+
+# Knopf „Heim“: Max ist sofort zu Hause und das Zimmer geht auf, egal wo er gerade ist
+func _heim_sofort() -> void:
+	if _raum_offen != null and is_instance_valid(_raum_offen):
+		return
+	var o: Dictionary = _find(_heim_id())
+	var rk: String = _raum_key(o) if not o.is_empty() else ""
+	if rk == "":
+		return
+	for tw in [_max_walk, _max_bob_lauf]:
+		if tw != null:
+			tw.kill()
+	_walking = false
+	_max_bob = 0.0
+	_popup.visible = false
+	_current = o
+	_max_loc = String(o["id"])
+	_set_max_pos(_door_of(_max_loc))
+	_max_steht()
+	_place_max()
+	_redraw_rings()
+	_open_room_now(rk)
 
 func _set_max_pos(p: Vector2) -> void:
 	_max_pos = p
@@ -2156,7 +2182,7 @@ func _build_hud() -> void:
 	_zoom_box.add_child(wb)
 	meins_an = bool(cfg.get_value("anzeige", "meins", false))
 	var mb := Button.new()
-	mb.text = "🟩 Meins"
+	mb.text = "🟩 Meine Objekte"
 	mb.tooltip_text = "Alle Gründe und Gebäude von Max grün einrahmen, an oder aus"
 	mb.toggle_mode = true
 	mb.button_pressed = meins_an
@@ -2177,6 +2203,30 @@ func _build_hud() -> void:
 	sb.custom_minimum_size = Vector2(100, 44)
 	sb.pressed.connect(suche.auf)
 	_zoom_box.add_child(sb)
+	var stimme = load("res://scripts/Stimme.gd")   # Stimmen ein/aus, gilt fuer Raeume, Einfuehrung und K.I.
+	var st_b := Button.new()
+	st_b.text = "🔊 Stimme" if stimme.an() else "🔇 Stimme"
+	st_b.tooltip_text = "Stimmen ein- oder ausschalten"
+	st_b.focus_mode = Control.FOCUS_NONE
+	st_b.custom_minimum_size = Vector2(100, 44)
+	st_b.add_to_group("stimm_knopf")   # der Schalter im Raum beschriftet ihn mit
+	st_b.pressed.connect(func():
+		var an: bool = not stimme.an()
+		var c4 := ConfigFile.new()
+		c4.load("user://einstellungen.cfg")
+		c4.set_value("spiel", "sprache_an", an)
+		c4.save("user://einstellungen.cfg")
+		if not an:
+			stimme.stopp()
+		st_b.text = "🔊 Stimme" if an else "🔇 Stimme")
+	_zoom_box.add_child(st_b)
+	var heim_b := Button.new()
+	heim_b.text = "🏠 Heim"
+	heim_b.tooltip_text = "Sofort nach Hause, ohne Fußweg"
+	heim_b.focus_mode = Control.FOCUS_NONE
+	heim_b.custom_minimum_size = Vector2(90, 44)
+	heim_b.pressed.connect(_heim_sofort)
+	_zoom_box.add_child(heim_b)
 	_area.add_child(_zoom_box)
 
 	_tasks_panel = PanelContainer.new()
@@ -2348,6 +2398,7 @@ func _process(delta: float) -> void:
 			_bahn_anlegen()
 		kohle.anlegen()
 		brach.tick()
+		buerger.tick()
 		_gleis_gruende()
 		bahnstrom.anlegen()
 		_werk_lage()
@@ -4624,6 +4675,7 @@ func _plan_paint(k: Vector2i) -> void:
 	_plan_paint_eins(k)
 
 const AUTOBAHN_PREIS := 800.0
+const BRUECKE_PREIS := 20000.0   # einmalig je Wasserfeld, moderne Bruecke ab 2000
 var _autobahn_hinweis: bool = false
 
 func _plan_paint_eins(k: Vector2i) -> void:
@@ -4646,6 +4698,15 @@ func _plan_paint_eins(k: Vector2i) -> void:
 				_autobahn_hinweis = true
 				_show_toast("Autobahn: %d € je Kachel, einmalig. Schnell für Autos, aber mehr Verkehr heißt mehr CO2. Elektroautos und Bahn sind besser fürs Klima." % int(AUTOBAHN_PREIS))
 		_welt.male(k, "autobahn")
+		return
+	if _plan_tool == "strasse" and _welt.kachel_gueltig(k) and _welt.boden.get(k, "gras") == "wasser" and not _welt.strassen.has(k):
+		if _year() < 2000:
+			_show_toast("Neue Brücken gibt es erst ab dem Jahr 2000.")
+		elif not _money_ok(BRUECKE_PREIS) or not _pay(BRUECKE_PREIS):
+			_geld_fehlt(BRUECKE_PREIS)
+		else:
+			_welt.male(k, "bruecke")
+			_show_toast("Brücke: %d € je Feld, einmalig. Kürzere Wege sparen Sprit und CO2, und auf dem Radweg fährt man ganz ohne." % int(BRUECKE_PREIS))
 		return
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
@@ -4965,7 +5026,7 @@ func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude()) - _demo_abzug())
+	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude()) - _demo_abzug()) - ziel.problem("zufrieden")
 
 # Ab 2000 ziehen Demonstranten vor Brachvogels Werke, die noch ohne Filter qualmen: Das druckt die Stimmung.
 const DEMO_AB := 2000
@@ -5322,6 +5383,7 @@ func _bude_kaufen() -> void:
 func _monatsabrechnung() -> void:
 	if dash == null:
 		return
+	buerger.tick()
 	prod.monat()
 	_zuzug_monat()
 	_co2_wachstum()
@@ -6662,7 +6724,7 @@ func _labor_zeilen() -> void:
 				_hand_cards.add_child(_card("⏳", String(sd[0]), "lernt noch", "Noch %d Tage (%d h/Tag)." % [int(ceil(float(_learning[sid]))), int(_learn_hpd.get(sid, 0.0))], false, Callable()))
 			else:
 				var how: String = "Universität: Kurs %d € (3 Monate)" % int(sd[3])
-				if int(sd[4]) > 0:
+				if int(sd[4]) > 0 and _year() < 1990:
 					how += "\noder Alte Fabrik: Praktikum gratis (%d Monate)" % (int(sd[4]) * 3)
 				_hand_cards.add_child(_card(String(sd[1]), String(sd[0]), "fehlt", how, false, Callable()))
 
@@ -7785,7 +7847,7 @@ func _lab_explain_text() -> String:
 		var st: Array = []
 		for sk in sl:
 			st.append(String(SKILLS[sk][0]))
-		lines.append("Skills dafür: " + ", ".join(st) + " (Uni oder Praktikum).")
+		lines.append("Skills dafür: " + ", ".join(st) + (" (Uni oder Praktikum)." if _year() < 1990 else " (Uni)."))
 	return "\n\n".join(lines)
 
 func _lab_ask() -> void:
@@ -8085,7 +8147,7 @@ func _raum_angebote(id: String) -> Array:
 					l.append(["leer|info", "Noch nichts, was ich bauen kann. Erfinde etwas Handfestes!", false])
 				return l,
 			"buy_cb": func(code): return _wk_abschluss(String(code))})
-	if id == "fabrik":
+	if id == "fabrik" and _year() < 1990:   # ab 1990 ist Max Unternehmer, kein Praktikant
 		res.append({"label": "🛠️ Praktikum machen",
 			"intro": "Ein Praktikum bei mir kostet Sie nichts, nur Zeit. Sie arbeiten, ich bringe Ihnen was bei.",
 			"list_cb": func():
@@ -8110,7 +8172,7 @@ func _kauf_raum(o: Dictionary) -> String:
 	return "fabrik" if String(o["owner"]) == "korf" else "rathaus"
 
 func _kauf_buero_name(o: Dictionary) -> String:
-	return "Viktor Brachvogel" if String(o["owner"]) == "korf" else "Bürgermeister Lindner"
+	return "Viktor Brachvogel" if String(o["owner"]) == "korf" else ("Frau Sommer" if buerger.aktiv() else "Bürgermeister Lindner")
 
 func _kauf_im_buero(oid: String) -> void:
 	var o: Dictionary = _find(oid)
@@ -8256,6 +8318,7 @@ func _place_bau_img(o: Dictionary) -> void:
 		return
 	var t: String = String(o["type"])
 	var bild: String = String(BILD.get(o["id"], ""))
+	var wiese: bool = o["id"] == "kohlelager" and kohle.stufe >= 3 and ResourceLoader.exists("res://assets/gebaeude/kohlelager_neu_1.png")
 	var stufe: int = 1
 	var transparenz: float = 1.0
 	var art: String = t
@@ -8272,10 +8335,15 @@ func _place_bau_img(o: Dictionary) -> void:
 		stufe = clampi(int(o["level"]), 1, 4)
 	elif t == "umgebaut":
 		stufe = 4 # sauber umgebaut: modernste Ansicht
+	elif wiese:
+		bild = "kohlelager_neu"
+		stufe = 1
 	elif o["id"] == "kohlelager":
 		stufe = 4 if kohle.stufe >= 2 else 1   # mit Dach ein eigenes Bild
 	else:
 		stufe = clampi(int(o["level"]), 1, 3)
+	if o["id"] == MAX_HOME and bild == "studentenbude" and _heim_id() == MAX_HOME:
+		bild = "studentenbude_rot"   # Max wohnt hier: rote Tuer
 	var name_text: String = String(o["name"])
 	if t == "baustelle" or t == "abriss":
 		name_text = "Baustelle" if t == "baustelle" else "Abriss"
@@ -8357,7 +8425,7 @@ func _refresh_all() -> void:
 
 # Werke mit Schornstein stossen auch sauber gebaut etwas aus (t CO2, Spielwerte)
 const AUSSTOSS := {"mhkw": 5.0, "gaskombi": 8.0, "bhkw": 3.0, "biomasse": 1.0, "pellet": 1.0}
-var meins_an := false   # Knopf "Meins": alles von Max gruen einrahmen
+var meins_an := false   # Knopf "Meine Objekte": alles von Max gruen einrahmen
 
 func _redraw_rings() -> void:
 	for k in _rings:
@@ -8818,6 +8886,8 @@ func _open_room_now(id: String) -> void:
 			lt.append([tid, TOOLS[tid][0], TOOLS[tid][1]])
 	room.lab_tools = lt
 	room.angebote = _raum_angebote(id)
+	room.buergermeister = buerger.aktiv()
+	room.pleite = buerger.aktiv() and String(_find("fabrik")["owner"]) == "korf"
 	if id == "werkhalle" and mat.HERSTELLT.has(_current.get("type", "")):   # jedes Werk zeigt, was es herstellt
 		var typ: String = _current["type"]
 		room.werk_titel = "%s: %s" % [NEW_BUILDINGS[typ][0], mat.HERSTELLT[typ]]
@@ -9079,6 +9149,7 @@ func _umbau_fertig(o: Dictionary) -> void:
 			_ki.sage("modernisiert", {"gebaeude": nm, "n": int(o["level"])})
 	o["modern"] = ""
 	o["modern_left"] = 0.0
+	buerger.tick()
 	_show_toast(txt)
 	_zeige_fertig(String(o["id"]))
 	if _popup.visible and not _current.is_empty() and _current["id"] == o["id"]:

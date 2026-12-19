@@ -377,7 +377,7 @@ func _ding_text(art: String, id: String) -> String:
 			if map._learning.has(id):
 				return "%s lernst du gerade, noch %d Tage." % [d[0], int(ceil(float(map._learning[id])))]
 			var t: String = "%s lernst du an der Universität: anklicken, dann „Uni-Kurs“ (%s, 3 Monate)." % [d[0], _eur(d[3])]
-			if int(d[4]) > 0:
+			if int(d[4]) > 0 and map._year() < 1990:
 				t += " Oder gratis als Praktikum in der Alten Fabrik (%d Monate)." % (int(d[4]) * 3)
 			return t + _ab(int(d[2]))
 		"artikel":
@@ -457,7 +457,7 @@ func _thema_text(t: String) -> String:
 			return s + (" Die nächste Stufe kostet %s, Knopf „Labor“ unten." % _eur(map.LAB_COSTS[map.lab_level]) if map.lab_level < map.LAB_COSTS.size() else " Das ist schon das beste!")
 		"lernen":
 			var offen: Array = map.SKILLS.keys().filter(func(i): return not (i in map.skills) and int(map.SKILLS[i][2]) <= map._year())
-			return "Skills lernst du in der Universität mit „Uni-Kurs“, manche auch gratis als Praktikum in der Alten Fabrik." + (" Noch offen: %s." % ", ".join(offen.map(func(i): return String(map.SKILLS[i][0]))) if not offen.is_empty() else " Du kannst schon alles, was es gerade gibt!")
+			return "Skills lernst du in der Universität mit „Uni-Kurs“, " + ("manche auch gratis als Praktikum in der Alten Fabrik." if map._year() < 1990 else "dort gibt es alles.") + (" Noch offen: %s." % ", ".join(offen.map(func(i): return String(map.SKILLS[i][0]))) if not offen.is_empty() else " Du kannst schon alles, was es gerade gibt!")
 		"shop":
 			return "Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
 		"modern":

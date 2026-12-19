@@ -823,9 +823,7 @@ Dirty, grey soot, smoggy, 1980s industrial town.
 Plain pure white background, no text, no labels, no logo, no border, no people.
 ```
 
-Für den sauberen Umbau zusätzlich `fabrikwerk_4.png` (gleiches Gelände, gleiche Blickrichtung): am Ende statt der
-letzten Zeile zum Schmutz anhängen: `the same site converted into a modern recycling and innovation center, green
-roofs, solar panels, glass extensions, trees, chimneys kept as monuments without smoke`.
+Für den sauberen Umbau `fabrikwerk_4.png`: siehe Abschnitt S.
 
 ## Chemiewerk Brachvogel (`chemiewerk`, 4×4, ab 2000)
 Gespeichert als `assets/gebaeude_roh/chemiewerk_1.png`, dann `python tools/gebaeude_freistellen.py`.
@@ -847,4 +845,43 @@ with white steam, one very tall red-and-white striped chimney with dark grey smo
 grey boiler house, long covered conveyor belts, a large black coal pile with an excavator,
 transformers and high-voltage lines, grey stained concrete, hardly any green. No signs,
 no lettering.
+```
+
+## S) Geschichte 2020: Max wird Bürgermeister (4 Bilder)
+
+### 1. Grünes Stahlwerk `fabrikwerk_4` (in `assets/gebaeude_roh/`)
+Das Bild des alten Fabrikgeländes (`fabrikwerk_1`) als Vorlage hochladen. Querformat, mindestens 2048 x 1400.
+```
+Use the uploaded image as reference for camera angle, plot shape and drawing style. Same isometric view,
+same plot, plain pure white background, no text, no people. The same site rebuilt as a modern green steel
+works of the year 2025: a bright modern melting hall with an electric arc furnace glowing softly behind a
+large glass front, neat stacks of sorted scrap metal, new shiny steel coils and beams ready for delivery,
+solar panels on every roof, green roofs, the old brick office tower renovated with its clock, the old
+chimneys gone except one kept as a monument without smoke, electric trucks, trees and flower strips,
+a low green fence. No smoke, no coal, bright friendly colors.
+```
+
+### 2. Neuer Kohleplatz `kohlelager_neu_1` (in `assets/gebaeude_roh/`, Grundstück 4x4)
+Grund-Prompt von oben, `[GRÖSSE]` = `4x4`, `[BESCHREIBUNG]` =
+```
+a former coal yard turned into an energy meadow by the river: rows of solar panels standing high above a
+colourful flower meadow, sheep grazing between them, a small battery container, a clear rain water pond
+with reeds, a wooden footpath and a bench, young trees. No coal, no smoke, no signs.
+```
+
+### 3. Max' Büro im Rathaus `zimmer_rathaus_max` (16:9)
+```
+Wide 16:9 room of a family-friendly cartoon game, hand-drawn ink outlines with soft watercolor and gouache
+shading, seen from the front like a stage with back wall and floor: a bright mayor's office in a German town
+hall around 2020, a big wooden desk with a laptop, a city map with green areas on the wall, tall windows with
+a view over a clean green town with wind turbines and a church, plants, a model of a solar roof, a town flag
+with a green leaf. No people, no text, the lower part of the room is calm floor.
+```
+
+### 4. Sekretärin `npc_sommer` (Ganzkörper, weißer Hintergrund)
+```
+Frau Sommer, a friendly young town hall secretary around 25, auburn hair in a ponytail, round green glasses,
+mustard yellow cardigan, dark blue trousers, holding a tablet, one friendly cartoon person, full body from head to
+feet, standing, warm smile, hand-drawn ink outlines with soft watercolor and gouache shading, plain pure
+white background, no shadow, no text.
 ```
