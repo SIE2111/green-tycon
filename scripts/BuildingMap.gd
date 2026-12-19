@@ -1032,7 +1032,7 @@ func _bau_katalog_halle() -> void:
 	if h.is_empty():
 		return
 	var pl: int = _halle_plaetze()
-	var karte: Control = _card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder gibt dir +%d Erfinder-Stunden am Tag und kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable(), "kopf")
+	var karte: Control = _card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder bringt +%d Erfinder-Stunden am Tag und eine Erfindung mehr gleichzeitig, er kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable(), "kopf")
 	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/forschungshalle.png")
 	if bild != null:
 		var tr := TextureRect.new()
@@ -5442,14 +5442,18 @@ func _inv_hours(pid: String) -> int:
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
 const ZEIT_FAKTOR := 0.25   # Kurse, Praktika und Erfindungen dauern nur so viel von der alten Zeit
-const MAX_ERFINDUNGEN := 3   # so viele Erfindungen koennen gleichzeitig laufen
+# Max allein schafft eine Erfindung zur Zeit, jeder Mitarbeiter in der Forschungshalle eine mehr (Wunsch des Nutzers)
+func _erf_plaetze() -> int:
+	return 1 + (mitarbeiter if not _halle().is_empty() else 0)
 
 # Hat Max Zeit fuer eine neue Erfindung? Leer = ja, sonst der Grund.
 func _zeit_grund() -> String:
 	if _free_hours() < 2.0:
 		return "Dein Tag ist voll: Kurse und Arbeit brauchen deine Zeit (frei: %d h). Warte, bis etwas davon fertig ist." % int(_free_hours())
-	if _pending.size() >= MAX_ERFINDUNGEN:
-		return "Max hat schon %d Erfindungen in Arbeit. Erst muss eine fertig werden, bevor er die nächste anfängt." % _pending.size()
+	if _pending.size() >= _erf_plaetze():
+		if _erf_plaetze() == 1:
+			return "Max arbeitet schon an %s. Allein schafft er nur eine Erfindung zur Zeit, mit Mitarbeitern in der Forschungshalle mehr." % PRODUCTS[String(_pending[0])][0]
+		return "Ihr arbeitet schon an %d Erfindungen. Erst muss eine fertig werden, oder stell noch jemanden ein." % _pending.size()
 	return ""
 
 func _research_hours() -> float:
@@ -5590,14 +5594,22 @@ func _advance_days(days: float) -> String:
 			msg += "Skill gelernt: %s! " % SKILLS[sid][0]
 		msg += lehre.vor(step)
 		var hours: float = free * step
-		while not _pending.is_empty() and (hours > 0.0 or float(_inv_left.get(String(_pending[0]), 1.0)) <= 0.0):
-			var pid: String = String(_pending[0])
-			var rest: float = float(_inv_left.get(pid, 0.0))
-			var take: float = minf(hours, rest)
-			rest -= take
-			hours -= take
-			if rest <= 0.0:
-				_pending.pop_front()
+		# Alle belegten Plaetze arbeiten gleichzeitig und teilen sich die Stunden
+		while not _pending.is_empty():
+			var dran: Array = _pending.slice(0, _erf_plaetze())
+			var teil: float = hours / dran.size()
+			var fertig: Array = []
+			for pid in dran:
+				var rest: float = float(_inv_left.get(pid, 0.0))
+				var take: float = minf(teil, rest)
+				hours -= take
+				_inv_left[pid] = rest - take
+				if rest - take <= 0.0001:
+					fertig.append(pid)
+			if fertig.is_empty():
+				break
+			for pid in fertig:
+				_pending.erase(pid)
 				_inv_left.erase(pid)
 				researched.append(pid)
 				res_year[pid] = _year()
@@ -5610,8 +5622,6 @@ func _advance_days(days: float) -> String:
 					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
 					if _ki.wissen != null:
 						_ki.wissen.merke_erfindung(pid)
-			else:
-				_inv_left[pid] = rest
 				break
 	if msg != "":
 		_last_done = msg.strip_edges()
@@ -5715,26 +5725,28 @@ func _update_tasks_panel() -> void:
 		ll.add_theme_font_size_override("font_size", 13)
 		ll.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
 		box.add_child(ll)
-	var first := true
+	var nr := 0
+	var je: float = fr / maxf(1.0, float(mini(_pending.size(), _erf_plaetze())))   # Stunden je Erfindung am Tag
 	for pid in _pending:
 		var tot: float = float(_inv_hours(pid))
 		var rest: float = float(_inv_left.get(pid, tot))
+		var dran: bool = nr < _erf_plaetze()
 		var l2 := Label.new()
-		if first:
-			l2.text = "🔧 %s: noch %s" % [PRODUCTS[pid][0], _tage_lang(rest / maxf(fr, 0.1)) if fr > 0.0 else "– keine freie Zeit"]
+		if dran:
+			l2.text = "🔧 %s: noch %s" % [PRODUCTS[pid][0], _tage_lang(rest / maxf(je, 0.1)) if fr > 0.0 else "– keine freie Zeit"]
 		else:
-			l2.text = "⏳ %s wartet (dann etwa %s)" % [PRODUCTS[pid][0], _tage_lang(tot / maxf(fr, 0.1)) if fr > 0.0 else "–"]
+			l2.text = "⏳ %s wartet (dann etwa %s)" % [PRODUCTS[pid][0], _tage_lang(tot / maxf(je, 0.1)) if fr > 0.0 else "–"]
 		l2.add_theme_font_size_override("font_size", 13)
 		l2.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
 		_mit_turbo(box, l2, "💡 " + String(PRODUCTS[pid][0]))
-		if first:
+		if dran:
 			var pb := ProgressBar.new()
 			pb.custom_minimum_size = Vector2(0, 10)
 			pb.show_percentage = false
 			pb.max_value = tot
 			pb.value = tot - rest
 			box.add_child(pb)
-		first = false
+		nr += 1
 	var arbeiten: Array = _laufende_arbeiten()
 	for i in mini(arbeiten.size(), MAX_ZEITZEILEN):
 		var la := Label.new()
