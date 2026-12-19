@@ -6900,12 +6900,18 @@ func _labor_bauen() -> void:
 	_shop_zeige.call_deferred(_decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
 	_show_toast("🔬 Die „Forschungshalle“ findest du bei den 1990ern.")
 
+# Max geht in den Laden: Fritz begruesst ihn, dann waehlt er aus (Wunsch des Nutzers)
 func _zum_werkzeug(tid: String) -> void:
 	_tool_wunsch = tid
 	_close_sel()
-	if _shop_panel == null:
+	if _shop_panel != null:
 		_toggle_shop()
-	_shop_zeige.call_deferred(_decade(int(TOOLS[tid][3])))
+	_walk_max_to("werkzeugladen", func(): _open_room_now("werkzeugladen"))
+
+func _werkzeug_waehlen(raum: Node) -> void:
+	if _shop_panel == null:
+		_toggle_shop(raum)
+	_shop_zeige.call_deferred(_decade(int(TOOLS[_tool_wunsch][3])))
 
 # Bauen-Fenster, Filter "Kaufen": Angebote der Stadt und von Viktor, das Guenstigste zuerst
 func _kauf_karten(leer: bool) -> void:
@@ -7723,13 +7729,7 @@ func _erf_schritt(pid: String) -> Array:
 				_shop_zeige.call_deferred(_decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
 				_show_toast("Für den Windkanal brauchst du die Forschungshalle und mindestens einen Mitarbeiter.")]
 		if not (tid in tools):
-			return ["🔧 Erst Werkzeug kaufen", func():
-				_tool_wunsch = tid
-				_close_sel()
-				if _shop_panel == null:
-					_toggle_shop()
-				_shop_zeige.call_deferred(_decade(int(TOOLS[tid][3])))
-				_show_toast("🔧 Dafür brauchst du: %s." % TOOLS[tid][0])]
+			return ["🔧 Erst Werkzeug kaufen", _zum_werkzeug.bind(tid)]
 	return warten
 
 var _tool_wunsch: String = ""   # dieses Werkzeug steht im Shop in seinem Jahrzehnt ganz vorne
@@ -8180,6 +8180,8 @@ func _raum_angebote(id: String) -> Array:
 	if id == "geheimlabor":
 		res.append({"label": "⬆️ Zurück ins Wohnzimmer", "fenster": func(raum): _raum_wechseln(raum, "wohnzimmer")})
 	if id == "werkzeugladen":
+		if TOOLS.has(_tool_wunsch) and not (_tool_wunsch in tools):   # deswegen ist Max hier: ganz oben
+			res.append({"label": "%s %s · %d €" % [TOOLS[_tool_wunsch][1], TOOLS[_tool_wunsch][0], int(TOOLS[_tool_wunsch][2])], "fenster": _werkzeug_waehlen})
 		res.append({"label": "🛒 Waren ansehen und kaufen", "fenster": _toggle_shop})   # dasselbe Fenster wie beim Reiter "Shop"
 	if id in FABRIKJOB_ORTE and String(_find(id)["owner"]) != "player":
 		res.append({"label": "👷 Hier arbeiten und Geld verdienen",
