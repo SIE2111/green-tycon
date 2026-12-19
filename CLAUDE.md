@@ -33,6 +33,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Manager-Autoloads liegen in scripts/managers/ (nicht in docs/)
 - Backend: seit 15.12.2026 Supabase-Projekt "Homearchive" (ID yahvzxcjthiayfemmrvd), eigenes Schema "greentycoon" (vorher Projekt "green-tycoon")
 - Tabellen (alle mit RLS): profiles, player_inventory, player_properties, game_logs; das Profil legt das Spiel selbst an (NetworkManager._create_profile, in Homearchive kein Trigger)
+- Konto löschen (Einstellungen, nur angemeldet; RPC greentycoon.konto_loeschen): löscht Spielstand und Profil; das Anmeldekonto nur, wenn im Spiel registriert (user_metadata app=greentycoon), weil Homearchive von anderen Apps mitbenutzt wird.
+- iPhone-App: .github/workflows/ios.yml baut auf einem Cloud-Mac und lädt zu TestFlight (Start: Tag ios-<n> pushen); Secrets APPSTORE_ISSUER_ID, APPSTORE_KEY_ID, APPSTORE_PRIVATE_KEY, APPLE_TEAM_ID in GitHub.
 - Edge Function `ki-dialogue` (GPT-4o-mini, verify_jwt=true). Der OPENAI_API_KEY liegt als Supabase-Secret, NIE im Client oder Repo.
 - Im Client nur den Publishable Key (sb_publishable_...) verwenden. Nie service_role-Key oder DB-Passwort.
 

@@ -1588,6 +1588,16 @@ func _einstellungen() -> void:
 			_save_game()
 			_show_toast("500.000 € sind auf deinem Konto."))
 		v.add_child(geld)
+	if CloudSpeicher.aktiv():   # nur mit Anmeldung
+		var konto := Button.new()
+		konto.text = "👤 Konto löschen"
+		konto.focus_mode = Control.FOCUS_NONE
+		konto.custom_minimum_size = Vector2(0, 52)
+		konto.pressed.connect(func():
+			layer.queue_free()
+			_einst_layer = null
+			_confirm_buy("Dein Spielstand in der Cloud und dein Spielerprofil werden gelöscht. Das kann niemand zurückholen. Das Spiel auf diesem Gerät bleibt.", "", _konto_loeschen, "Konto wirklich löschen?", "Ja, Konto löschen"))
+		v.add_child(konto)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
 	reset.focus_mode = Control.FOCUS_NONE
@@ -9403,3 +9413,14 @@ func _on_co2_changed(_co2: float) -> void:
 			_ki_smog_gemeldet = false
 	for s in _welt.rauch_nodes:
 		s.intensity = k * float(s.get_meta("faktor", 1.0))
+
+func _konto_loeschen() -> void:
+	var ergebnis: String = await NetworkManager.konto_loeschen()
+	if ergebnis == "":
+		_show_toast("Löschen hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal.")
+		return
+	_save_game()   # der Stand auf dem Geraet gehoert jetzt keinem Konto mehr
+	if ergebnis == "konto":
+		_show_toast("Dein Konto und deine Daten sind gelöscht.")
+	else:
+		_show_toast("Deine Spieldaten sind gelöscht. Die Anmeldung bleibt, weil sie auch zu anderen Apps gehört.")

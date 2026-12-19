@@ -46,6 +46,22 @@ func token_pruefen() -> bool:
 	_token_erneuert.emit()
 	return ok
 
+# Konto loeschen (greentycoon.konto_loeschen): "konto" = alles weg, "daten" = nur die Spieldaten
+# (das Konto gehoert auch zu anderen Apps), "" = hat nicht geklappt
+func konto_loeschen() -> String:
+	if not await token_pruefen():
+		return ""
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Authorization: Bearer " + access_token, "Content-Profile: " + DB_SCHEMA, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/rest/v1/rpc/konto_loeschen", headers, "{}", 20.0)
+	if not antwort["ok"] or int(antwort["code"]) != 200:
+		return ""
+	var ergebnis := String(JSON.parse_string(antwort["text"]))
+	access_token = ""   # danach nichts mehr in die Cloud schreiben
+	refresh_token = ""
+	user_id = ""
+	user_email = ""
+	return ergebnis
+
 func sign_up(email: String, password: String) -> void:
 	_auth_request("/auth/v1/signup", email, password)
 
@@ -55,7 +71,10 @@ func sign_in(email: String, password: String) -> void:
 func _auth_request(endpoint: String, email: String, password: String) -> void:
 	user_email = email
 	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
-	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + endpoint, headers, JSON.stringify({"email": email, "password": password}))
+	var daten := {"email": email, "password": password}
+	if endpoint.ends_with("/signup"):
+		daten["data"] = {"app": "greentycoon"}   # im Spiel registriert: darf beim Loeschen ganz weg
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + endpoint, headers, JSON.stringify(daten))
 	_on_auth_response(antwort)
 
 func _on_auth_response(antwort: Dictionary) -> void:
