@@ -91,6 +91,8 @@ func _schiene(w, jahr: int) -> void:
 
 # Schienen duerfen Strassen kreuzen (Bahnuebergang), sonst nur freies Land
 func _darf_gleis(w, k: Vector2i) -> bool:
+	if ARME.any(func(d): return map._tile_belegt(k + d)):   # nie direkt an einem Gebaeude vorbei
+		return false
 	return _frei(w, k) or (w.strassen.has(k) and w.boden.get(k, "gras") == "gras" and not w.schienen.has(k))
 
 # Ab 2000 eine Autobahn von Rand zu Rand, laengs zum Fluss, jedes Jahr ein paar Felder

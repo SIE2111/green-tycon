@@ -1891,7 +1891,24 @@ func land_neu(id: String, k: Vector2i, g: int) -> void:
 # Ist die Flaeche frei von Strasse, Wasser und Sand? (Auf Sand darf nichts stehen)
 var bahn = null   # Bahn.gd: Gleis und alter Bahnhof
 
+# Steht die Flaeche direkt neben einem Gleis? Zwischen Haus und Gleis bleibt immer ein Feld frei, nur der Bahnhof darf heran
+func neben_gleis(k: Vector2i, g: int, tiefe: int = 0) -> bool:
+	var t: int = tiefe if tiefe > 0 else g
+	if bahn != null and bahn.spalte >= k.x - 1 and bahn.spalte <= k.x + g:
+		return true
+	if schienen.is_empty():
+		return false
+	for x in g:
+		if schienen.has(k + Vector2i(x, -1)) or schienen.has(k + Vector2i(x, t)):
+			return true
+	for y in t:
+		if schienen.has(k + Vector2i(-1, y)) or schienen.has(k + Vector2i(g, y)):
+			return true
+	return false
+
 func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
+	if (g > 1 or tiefe > 1) and neben_gleis(k, g, tiefe):   # einzelne Felder (Wege, Kisten, Baeume) duerfen heran
+		return false
 	if bahn != null:   # auf dem Gleis und am Bahnhof wird nicht gebaut
 		var f := Rect2i(k, Vector2i(g, tiefe if tiefe > 0 else g))
 		if f.intersects(Rect2i(bahn.bahnhof, Vector2i(4, 4))) or f.intersects(Rect2i(bahn.spalte, -RAND, 1, N + 2 * RAND)):

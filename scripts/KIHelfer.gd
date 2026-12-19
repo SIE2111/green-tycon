@@ -32,7 +32,7 @@ const TEXTE := {
 const AUFTRAEGE := [
 	["Ein Erfinder braucht eine Werkstatt, Max. Das Labor ist deine, der Lötkolben dein erstes Werkzeug.", "Karte „Labor“ für 400 Euro, dann „Shop“ für den Lötkolben.", "Deine erste Erfindung leuchtet. Smogville bekommt Licht ohne Kohle!"],
 	["Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.", "Spare 8.000 Euro, dann „Bauen“ und dort „Kaufen“.", "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen."],
-	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 15.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
+	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 10.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
 	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "Klick auf das rote Backsteingebäude und belege einen Kurs.", "Dort darfst du forschen, jetzt wird groß geforscht."],
 	["Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.", "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.", "Das erste große Produkt ist fertig!"],
 	["Die Alte Fabrik hat vier Schornsteine und keinen einzigen Filter. Wir bauen sie um.", "Erst kaufen, dann „Umbauen (sauber machen)“.", "Aus Schornsteinen werden Solardächer. Smogville atmet auf!"],

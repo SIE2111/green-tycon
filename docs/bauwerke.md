@@ -7,10 +7,10 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 15000 | 60 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
+| recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 10000 | 40 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
 | lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig. |
 | wuerstelbude | Würstelbude | Freizeit | 1980 | 2x2 | 3000 | 12 | 0 | 60 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße. |
-| gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 26 | -2 | 130 | 0 | 0 | 11 | läuft allein |  | Holz |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
+| gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 26 | -2 | 130 | 0 | 0 | 11 | läuft allein |  |  |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
 | altglas | Altglas-Sammelstelle | Umwelt und Verkehr | 1981 | 2x2 | 6000 | 24 | -2 | 100 | 0 | 0 | 6 | kann hinein |  | Glas |  | ja | Altes Glas wird eingeschmolzen und spart Energie. |
 | bioladen | Bioladen | Einkaufen | 1981 | 2x2 | 7000 | 28 | -1 | 140 | 0 | 0 | 12 | läuft allein |  |  |  | ja | Obst und Gemüse vom Bauern nebenan, ohne lange Transporte. |
 | gasthaus | Gasthaus | Freizeit | 1981 | 2x2 | 9000 | 36 | 0 | 180 | 3 | 0 | 15 | läuft allein |  |  |  | ja | Gutes Essen aus der Region und ein schattiger Gastgarten. |
@@ -45,7 +45,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | flusskraft | Großes Flusskraftwerk | Energie | 1990 | 2x2 | 24000 | 96 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 52 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
 | fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 72 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
-| saegewerk | Sägewerk mit Holzplatz | Fabriken und Gewerbe | 1990 | 4x4 | 24000 | 96 | -2 | 250 | 0 | 0 | 25 | kann hinein |  |  |  | ja | Holz nur aus nachhaltigem Wald: für jeden gefällten Baum wächst einer nach. Aus den Sägespänen werden Pellets statt Heizöl. |
+| saegewerk | Sägewerk mit Holzplatz | Fabriken und Gewerbe | 1990 | 4x4 | 24000 | 96 | -2 | 250 | 0 | 0 | 25 | kann hinein |  | Holz |  | ja | Holz nur aus nachhaltigem Wald: für jeden gefällten Baum wächst einer nach. Aus den Sägespänen werden Pellets statt Heizöl. |
 | freibad | Freibad | Freizeit | 1990 | 4x4 | 20000 | 80 | 0 | 235 | 5 | 0 | 33 | läuft allein |  |  |  | ja | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 76 | -2 | 335 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
 | parkride | Park-and-Ride-Bahnhof | Umwelt und Verkehr | 1991 | 4x4 | 24000 | 96 | -5 | 265 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Autos bleiben draußen, alle fahren Bahn. |

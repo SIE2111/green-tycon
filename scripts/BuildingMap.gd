@@ -487,7 +487,7 @@ const BUILD_EMOJI := {"saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘�
 var PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "denox": 1988, "co2waesche": 2014, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1991, "plastikrecycler": 1991, "sparlampe": 1992, "biodieselmotor": 1992, "brennwert": 1993, "dreifachglas": 1993, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
-	"recycling": ["Recyclinghof", 15000.0, 5.0],
+	"recycling": ["Recyclinghof", 10000.0, 5.0],
 	"altglas": ["Altglas-Sammelstelle", 6000.0, 2.0],
 	"kompost": ["Kompostieranlage", 9000.0, 4.0],
 	"abgaspruef": ["Abgas-Prüfstelle", 10500.0, 3.0],
@@ -1357,7 +1357,7 @@ const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe im „Shop“ einen Lötkolben (100 €) und erfinde die Solar-Taschenlampe (Material 50 €).", "target": "altstadt_l", "reward": 200.0},
 	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
-	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 15.000 €).", "target": "plot_empty_field", "reward": 0.0},
+	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 10.000 €).", "target": "plot_empty_field", "reward": 0.0},
 	{"id": "q4", "text": "Belege in der Universität deinen ersten Kurs, dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
 	{"id": "q5", "text": "Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).", "target": "uni", "reward": 1000.0},
 	{"id": "q6", "text": "Kaufe die Alte Fabrik und baue sie sauber um.", "target": "fabrik", "reward": 0.0},
@@ -1410,7 +1410,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1474,6 +1474,7 @@ func _load_game() -> bool:
 	_bahn_ort = d.get("bahn", [])
 	kohle.laden(d.get("kohle", {}))
 	_lage_v = int(d.get("lage_v", 0))
+	_gleis_v = int(d.get("gleis_v", 0))
 	brach.laden(d.get("brach", {}))
 	bahnstrom.elektrisch = bool(d.get("bahnstrom", false))
 	lehre.laden(d.get("lehre", {}))
@@ -2441,6 +2442,7 @@ func _process(delta: float) -> void:
 		brach.tick()
 		buerger.tick()
 		_gleis_gruende()
+		_gleis_abstand()
 		bahnstrom.anlegen()
 		_werk_lage()
 		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
@@ -2450,13 +2452,13 @@ func _process(delta: float) -> void:
 		_welt.verkehr.fabriken = _laster_ziele()
 		_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
 
-# ---- Grundstuecke am Gleis: Park-and-ride geht nur direkt am Schienennetz ----
+# ---- Grundstuecke am Gleis: Park-and-ride geht nur am grossen Gleis, ein Feld bleibt dazwischen frei ----
 const BAU_GLEIS := ["parkride"]
 const GLEIS_PLOTS := 3
 const GLEIS_PREIS := 9000.0
 
 func _am_gleis(k: Vector2i, g: int) -> bool:
-	return _welt.bahn != null and (k.x + g == _welt.bahn.spalte or k.x == _welt.bahn.spalte + 1)
+	return _welt.bahn != null and (k.x + g == _welt.bahn.spalte - 1 or k.x == _welt.bahn.spalte + 2)
 
 # Welches Gleis-Gebaeude steht oder entsteht hier? "" = keines
 func _gleis_art(o: Dictionary) -> String:
@@ -2495,12 +2497,76 @@ func _gleis_gruende() -> void:
 			_welt.speichern()
 			_refresh_all()
 
-# Freie Flaechen direkt am Gleis: mit Strasse daneben zuerst, dann moeglichst nah am Bahnhof
+# Nur der Bahnhof steht direkt am Gleis. Was auf aelteren Karten zu nah steht, rueckt einmal weg.
+var _gleis_v: int = 0
+
+func _gleis_abstand() -> void:
+	if _welt.bahn == null or _gleis_v >= 1:
+		return
+	_gleis_v = 1
+	_welt._rechne_netz()
+	var umzug := false
+	for o in objs.duplicate():
+		var g: int = int(o["groesse"])
+		var tief: int = _tiefe(o)
+		if o["id"] == "bahnhof" or _ist_wehr(String(o["id"])) or not _welt.neben_gleis(o["kachel"], g, tief):
+			continue
+		var k: Vector2i = _abstand_platz(o, g, tief)
+		if k.x < -90:
+			if _stadt_angebot(o):
+				_obj_entferne(o)   # unverkauftes Grundstueck ohne Platz: weg damit
+				umzug = true
+			continue
+		_land_raeumen(Rect2i(k, Vector2i(g, tief)))
+		_setze_lage(o, k, g, tief)
+		if o["id"] == kohle.ID:
+			kohle.ort = [k.x, k.y]
+			kohle.auffrischen()
+		_welt._rechne_zufahrten()
+		if o["type"] != "leer" and _welt.ohne_weg.has(o["id"]):
+			_weg_automatisch(o, 0.0)
+		umzug = true
+	if umzug:
+		_strassen_zu_gebaeuden()
+		_welt.baue_landschaft()
+		_welt.speichern()
+		_max_pos = _door_of(_max_loc)
+		_refresh_all()
+		_layout()
+	_save_game.call_deferred()
+
+# Naechste freie Stelle mit Abstand zum Gleis, am liebsten mit Strasse. Baeume duerfen weichen.
+func _abstand_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
+	var best := Vector2i(-99, -99)
+	var note := INF
+	for dx in range(-14, 15):
+		for dy in range(-14, 15):
+			var k: Vector2i = (o["kachel"] as Vector2i) + Vector2i(dx, dy)
+			var n: float = Vector2(dx, dy).length()
+			if n >= note or not _startplot_frei(k, g, tief, {}) or not _welt.kachel_gueltig(k):
+				continue
+			if StadtGenerator.zufahrt(_welt, k, g, "alle", tief) == 0:
+				n += 20.0
+				if n >= note:
+					continue
+			var frei := true
+			for i in g * tief:
+				var t := k + Vector2i(i % g, i / g)
+				var li: int = _welt.land_index_bei(t)
+				if not _obj_bei(t, String(o["id"])).is_empty() or _welt.wege.has(t) or (li >= 0 and (_welt.land_fest(li) or str(_welt.land[li][0]).begins_with("box_"))):
+					frei = false
+					break
+			if frei:
+				note = n
+				best = k
+	return best
+
+# Freie Flaechen am Gleis (ein Feld Abstand): mit Strasse daneben zuerst, dann moeglichst nah am Bahnhof
 func _gleis_orte(g: int, ausser: String = "") -> Array:
 	var mitte: float = _welt.bahn.bahnhof.y + 2.0
 	var orte: Array = []
 	for y in range(-_welt.RAND, _welt.N + _welt.RAND - g):
-		for x in [_welt.bahn.spalte - g, _welt.bahn.spalte + 1]:
+		for x in [_welt.bahn.spalte - 1 - g, _welt.bahn.spalte + 2]:
 			var k := Vector2i(x, y)
 			if x >= -_welt.RAND and _plan_platz_frei(k, g, ausser):
 				orte.append([k, absf(y + g / 2.0 - mitte) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0)])
@@ -2538,12 +2604,17 @@ func _bahn_anlegen() -> void:
 			alle.append(Vector2i(x, y))
 	var mitte := Vector2(_welt.N / 2.0 - 2.0, _welt.N / 2.0 - 2.0)   # moeglichst nah an der Stadtmitte
 	alle.sort_custom(func(a, b): return Vector2(a).distance_squared_to(mitte) < Vector2(b).distance_squared_to(mitte))
-	for k in alle:
-		if _bahn_passt(k):
-			_bahn_ort = [k.x, k.y]
-			_welt.lege_bahn(k)
-			_welt.speichern()
-			return
+	var eng: Dictionary = {}   # Spalten, an denen ein Gebaeude direkt neben dem Gleis stuende
+	for o in objs:
+		for x in range(-1, int(o["groesse"]) + 1):
+			eng[(o["kachel"] as Vector2i).x + x] = true
+	for abstand in [true, false]:   # geht es nur dicht an Haeusern vorbei, ruecken die danach weg (_gleis_abstand)
+		for k in alle:
+			if not (abstand and eng.has(k.x + 3)) and _bahn_passt(k):
+				_bahn_ort = [k.x, k.y]
+				_welt.lege_bahn(k)
+				_welt.speichern()
+				return
 
 # Werke, zu denen Lastwagen fahren: alle Fabriken, Max' Hallen und die Import-Export-Firma.
 # Steht eine Fabrik still, kommt auch kein Lastwagen.
@@ -3438,6 +3509,9 @@ func _grund_frei(k: Vector2i) -> bool:
 	return _welt.kachel_gueltig(k) and _startplot_frei(k, _grund_g, _grund_g, _grund_zu)
 
 func _grund_kaufen(k: Vector2i) -> void:
+	if _welt.neben_gleis(k, _grund_g):
+		_show_toast("Zu nah am Gleis. Ein Feld dazwischen bleibt frei, nur der Bahnhof steht direkt daran.")
+		return
 	if not _grund_frei(k):
 		_show_toast("Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus." % [_grund_g, _grund_g])
 		return
@@ -3530,7 +3604,7 @@ func _dekaden_grund() -> int:
 	return neu
 
 func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
-	if k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND or not _welt.flaeche_frei(k, g, tiefe):
+	if k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
 		return false
 	for x in g:
 		for y in tiefe:
@@ -3719,7 +3793,7 @@ func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "", tiefe: int = 0) 
 		tiefe = g
 	if not _welt.kachel_gueltig(k) or not _welt.kachel_gueltig(k + Vector2i(g - 1, tiefe - 1)):
 		return false   # nicht ueber den Kartenrand hinaus
-	if not _welt.flaeche_frei(k, g, tiefe):
+	if not _welt.flaeche_frei(k, g, tiefe) or (ausser != "" and _welt.neben_gleis(k, g, tiefe)):
 		return false
 	for x in g:
 		for y in tiefe:
@@ -4696,7 +4770,9 @@ func _plan_press(k: Vector2i) -> void:
 	elif _plan_tool == "grund":
 		_grund_kaufen(_grund_ecke(k))
 	elif _plan_tool.begins_with("plot_"):
-		if _plan_platz_frei(k, _plot_breite, "", _plot_tiefe):
+		if _welt.neben_gleis(k, _plot_breite, _plot_tiefe):
+			_show_toast("Zu nah am Gleis. Ein Feld dazwischen bleibt frei.")
+		elif _plan_platz_frei(k, _plot_breite, "", _plot_tiefe):
 			_plot_neu(k, _plot_breite, _plot_tiefe)
 		else:
 			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
@@ -4711,7 +4787,7 @@ func _plan_release(k: Vector2i) -> void:
 		var o := _find(String(_plan_grab["id"]))
 		if not o.is_empty():
 			if _gleis_art(o) != "" and not _am_gleis(ziel, g):
-				_show_toast("Das muss direkt am Gleis bleiben.")
+				_show_toast("Das muss am Gleis bleiben, mit einem Feld Abstand.")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
 				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
@@ -4849,6 +4925,9 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		return
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
+		return
+	if _plan_tool in ["gleis", "gleis_strom"] and [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _tile_belegt(k + d)):
+		_show_toast("Zu nah am Gebäude. Zwischen Haus und Schienen bleibt immer ein Feld frei.")
 		return
 	_welt.male(k, _plan_tool)
 
@@ -7830,7 +7909,7 @@ func _bau_karte(t: String, nochmal: bool = false) -> PanelContainer:
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(BUILD_YEAR[t]), false, Callable(), bild)
 	var sperre: String = _bau_sperre(t)
 	if t in BAU_GLEIS:
-		zeilen.append(["🚆 Geht nur direkt am Gleis", 11])
+		zeilen.append(["🚆 Geht nur am Gleis", 11])
 		if sperre == "" and _plaetze_fuer(t).is_empty():
 			var frei: Array = objs.filter(func(o): return o["type"] == "leer" and o["forsale"] and o["owner"] != "player" and _am_gleis(o["kachel"], int(o["groesse"])))
 			zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
@@ -9387,7 +9466,8 @@ func _do_demolish() -> void:
 # Abreissen dauert nur ein Zehntel davon. (1 Tag = 10 Arbeitsstunden)
 # Baupreis samt Lindners Aufschlag
 func _bau_preis(t: String) -> float:
-	return roundf(_grund_bauwert(t) * filt.preisfaktor() * laden_art.preisfaktor())
+	var aerger: float = 1.0 if t == "recycling" else filt.preisfaktor()   # der Recyclinghof kostet immer 10.000 (Wunsch des Nutzers), ohne Lindners Aufschlag
+	return roundf(_grund_bauwert(t) * aerger * laden_art.preisfaktor())
 
 func _bau_tage(preis: float) -> float:
 	return clampf(preis / 250.0, 0.4, 365.0)

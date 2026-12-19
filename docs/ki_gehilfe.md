@@ -75,7 +75,7 @@ Alle Felder sind optional. Fehlt eines, sagt die K.I. nichts dazu.
 |---|---|---|---|---|
 | 1 | Labor einrichten, Lötkolben kaufen, Solar-Taschenlampe erfinden | "Ein Erfinder braucht eine Werkstatt, Max. Das Labor ist deine, der Lötkolben ist dein erstes Werkzeug." | "Karte „Labor“ für 400 Euro, dann „Shop“ für den Lötkolben." | "Deine erste Erfindung leuchtet. Smogville bekommt Licht ohne Kohle!" |
 | 2 | Brachland am Fluss kaufen | "Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig." | "Spare 3.000 Euro, dann Karte „Kaufen“." | "Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen." |
-| 3 | Recyclinghof bauen | "Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2." | "Karte „Bauen“, dann Recyclinghof, kostet 5.000 Euro." | "Der erste saubere Betrieb steht, Max!" |
+| 3 | Recyclinghof bauen | "Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2." | "Karte „Bauen“, dann Recyclinghof, kostet 10.000 Euro." | "Der erste saubere Betrieb steht, Max!" |
 | 4 | Universität kaufen | "In der Uni erfindest du große Dinge, nicht nur Kleinkram." | "7.000 Euro, dann auf das rote Backsteingebäude klicken." | "Die Uni gehört dir, jetzt wird groß geforscht." |
 | 5 | Erstes großes Produkt erfinden | "Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills." | "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad." | "Das erste große Produkt ist fertig!" |
 | 6 | Alte Fabrik kaufen und sauber umbauen | "Die Fabrik pustet am meisten Dreck in die Luft. Wir bauen sie um." | "Erst kaufen, dann „Umbauen (sauber machen)“." | "Aus Schornsteinen werden Solardächer. Smogville atmet auf!" |
