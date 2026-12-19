@@ -1,12 +1,10 @@
 extends Control
 
 const Stadt = preload("res://scripts/Stadt.gd")
-@onready var email_input = $Mitte/LoginPanel/Rand/VBoxContainer/email_input
+@onready var name_input = $Mitte/LoginPanel/Rand/VBoxContainer/email_input
 @onready var password_input = $Mitte/LoginPanel/Rand/VBoxContainer/password_input
 @onready var city_input = $Mitte/LoginPanel/Rand/VBoxContainer/city_input
 @onready var status_label = $Mitte/LoginPanel/Rand/VBoxContainer/status_label
-
-var _pending_city_name: String = ""
 
 const GRUEN := Color(0.1, 0.4, 0.2)
 const DUNKEL := Color(0.15, 0.2, 0.1)
@@ -42,7 +40,7 @@ func _stil() -> void:
 	var unter: Label = kopf.get_node("Titel/Untertitel")
 	unter.add_theme_font_size_override("font_size", 18)
 	unter.add_theme_color_override("font_color", DUNKEL)
-	for le in [email_input, password_input, city_input]:
+	for le in [name_input, password_input, city_input]:
 		var e: LineEdit = le
 		e.custom_minimum_size = Vector2(0, 48)
 		e.add_theme_font_size_override("font_size", 20)
@@ -80,35 +78,27 @@ func _meldung(text: String, fehler: bool = false) -> void:
 	status_label.text = text
 	status_label.add_theme_color_override("font_color", FEHLER if fehler else DUNKEL)
 
-# Tippfehler abfangen: Leerzeichen weg, bei "name@mail,com" wird das Komma zum Punkt
-func _email_sauber() -> String:
-	var e: String = email_input.text.strip_edges().replace(" ", "")
-	var at := e.find("@")
-	if at >= 0 and not e.substr(at).contains(".") and e.substr(at).contains(","):
-		e = e.substr(0, at) + e.substr(at).replace(",", ".")
-	if e != email_input.text:
-		email_input.text = e
-	return e
-
 var _bleiben: CheckBox
 
 func _ready() -> void:
 	_stil()
+	name_input.placeholder_text = "Spielername"
+	name_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	name_input.max_length = 20
 	$Mitte.sort_children.connect(_karte_einpassen)   # am Handy ist wenig Hoehe: Karte verkleinern statt abschneiden
 	_bleiben = $Mitte/LoginPanel/Rand/VBoxContainer/zeigen.duplicate(0)
 	_bleiben.text = "Angemeldet bleiben"
 	_bleiben.button_pressed = true
 	$Mitte/LoginPanel/Rand/VBoxContainer/zeigen.add_sibling(_bleiben)
 	password_input.text_submitted.connect(func(_t): _on_login_pressed())
-	email_input.text_submitted.connect(func(_t): password_input.grab_focus())
+	name_input.text_submitted.connect(func(_t): password_input.grab_focus())
 	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer/login_button.pressed.connect(_on_login_pressed)
 	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer/signup_button.pressed.connect(_on_signup_pressed)
-	NetworkManager.auth_success.connect(_on_auth_success)
 	NetworkManager.auth_error.connect(_on_auth_error)
 	NetworkManager.profile_loaded.connect(_on_profile_loaded)
 	var g: Dictionary = NetworkManager.gemerkt()
-	email_input.text = g["email"]
-	if g["token"] != "":
+	name_input.text = g["name"]
+	if g["sitzung"] != "":
 		_meldung("Anmeldung läuft ...")
 		NetworkManager.merken = true
 		NetworkManager.anmeldung_fortsetzen()
@@ -119,31 +109,29 @@ func _ready() -> void:
 		skip.pressed.connect(_start_without_login)
 		$Mitte/LoginPanel/Rand/VBoxContainer.add_child(skip)
 		# Automatisch ueberspringen; Umschalt-Taste (Shift) gedrueckt halten zeigt den Login
-		if not Input.is_key_pressed(KEY_SHIFT) and g["token"] == "":
+		if not Input.is_key_pressed(KEY_SHIFT) and g["sitzung"] == "":
 			call_deferred("_start_without_login")
 
 func _start_without_login() -> void:
 	_on_profile_loaded({"city_name": "Smogville", "test_modus": true})
 
 func _on_login_pressed() -> void:
-	var e := _email_sauber()
-	if e == "" or password_input.text == "":
-		_meldung("Bitte E-Mail und Passwort eingeben.", true)
+	var wer: String = name_input.text.strip_edges()
+	if wer == "" or password_input.text == "":
+		_meldung("Bitte Spielername und Passwort eingeben.", true)
 		return
 	_merken_wie_gewaehlt()
-	_pending_city_name = ""   # beim Login nie den Stadtnamen eines bestehenden Kontos ueberschreiben
 	_meldung("Anmeldung läuft ...")
-	NetworkManager.sign_in(e, password_input.text)
+	NetworkManager.sign_in(wer, password_input.text)
 
 func _on_signup_pressed() -> void:
-	var e := _email_sauber()
-	if e == "" or password_input.text == "":
-		_meldung("Bitte E-Mail und Passwort eingeben.", true)
+	var wer: String = name_input.text.strip_edges()
+	if wer == "" or password_input.text == "":
+		_meldung("Denk dir einen Spielernamen und ein Passwort aus.", true)
 		return
 	_merken_wie_gewaehlt()
 	_meldung("Registrierung läuft ...")
-	_pending_city_name = city_input.text.strip_edges()
-	NetworkManager.sign_up(e, password_input.text)
+	NetworkManager.sign_up(wer, password_input.text, city_input.text.strip_edges())
 
 func _karte_einpassen() -> void:
 	var karte: Control = $Mitte/LoginPanel
@@ -155,10 +143,6 @@ func _merken_wie_gewaehlt() -> void:
 	NetworkManager.merken = _bleiben.button_pressed
 	if not _bleiben.button_pressed:
 		NetworkManager.anmeldung_vergessen()
-
-func _on_auth_success(user_id: String) -> void:
-	if _pending_city_name != "":
-		NetworkManager.update_city_name(_pending_city_name)
 
 func _on_auth_error(message: String) -> void:
 	_meldung(message, true)

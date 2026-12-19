@@ -9517,12 +9517,8 @@ func _on_co2_changed(_co2: float) -> void:
 		s.intensity = k * float(s.get_meta("faktor", 1.0))
 
 func _konto_loeschen() -> void:
-	var ergebnis: String = await NetworkManager.konto_loeschen()
-	if ergebnis == "":
+	if not await NetworkManager.konto_loeschen():
 		_show_toast("Löschen hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal.")
 		return
 	_save_game()   # der Stand auf dem Geraet gehoert jetzt keinem Konto mehr
-	if ergebnis == "konto":
-		_show_toast("Dein Konto und deine Daten sind gelöscht.")
-	else:
-		_show_toast("Deine Spieldaten sind gelöscht. Die Anmeldung bleibt, weil sie auch zu anderen Apps gehört.")
+	_show_toast("Dein Konto und dein Spielstand in der Cloud sind gelöscht.")

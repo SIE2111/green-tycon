@@ -22,10 +22,9 @@ func ask_ki(context: Dictionary, event_prompt: String, callback: Callable = Call
 
 	var headers = [
 		"Content-Type: application/json",
-		"apikey: " + NetworkManager.SUPABASE_ANON_KEY,
-		"Authorization: Bearer " + NetworkManager.access_token
+		"apikey: " + NetworkManager.SUPABASE_ANON_KEY
 	]
-	var body = JSON.stringify({"context": context, "prompt": event_prompt})
+	var body = JSON.stringify({"context": context, "prompt": event_prompt, "sitzung": NetworkManager.access_token})
 	http.request(EDGE_FUNCTION_URL, headers, HTTPClient.METHOD_POST, body)
 
 func _on_response(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http_node: HTTPRequest, callback: Callable) -> void:
