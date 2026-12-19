@@ -44,7 +44,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager",
+	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
 	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie", "wohnblock_ind2": "wohnblock_industrie", "wohnblock_ind3": "wohnblock_industrie", "wohnblock_ind4": "wohnblock_industrie", "wohnblock_ind5": "wohnblock_industrie", "wohnblock_ind6": "wohnblock_industrie", "wohnblock_ind7": "wohnblock_industrie", "wohnblock_ind8": "wohnblock_industrie", "wohnblock_ind9": "wohnblock_industrie", "wohnblock_ind10": "wohnblock_industrie",
@@ -5437,6 +5437,7 @@ func _monatsabrechnung() -> void:
 	buerger.tick()
 	_welt.setze_gruen(_gruen_anteil())
 	netz.wachsen()
+	_welt.rand_belegt = _tile_belegt
 	_welt.setze_randbaeume(_year())
 	_welt.setze_radwege(_year())
 	if _year() >= 1990 and _ki != null and not _awards.has("radweg_tipp"):

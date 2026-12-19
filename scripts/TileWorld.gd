@@ -1684,35 +1684,45 @@ func land_bereinigen() -> void:
 		if weg:
 			land.remove_at(i)
 
-# Baeume am Kartenrand: jedes Jahr kommen ein paar dazu, bis 2030 ist die Stadt eingerahmt.
+# Wald am Kartenrand, 1 bis 7 Felder tief: jedes Jahr kommen Baeume dazu, bis 2030.
 # Nur Schmuck (nicht im Spielstand, nicht verschiebbar).
 var _rand_knoten: Array = []
-var _rand_jahr := 0
+var _rand_stand := []
+var rand_belegt := Callable()   # BuildingMap: steht hier ein Gebaeude oder Grundstueck?
 
 func setze_randbaeume(jahr: int) -> void:
-	if jahr == _rand_jahr:
+	var frei := {}   # neu gesetzt nur, wenn sich Jahr oder Bebauung am Rand geaendert haben
+	var von := -RAND
+	var bis := N + RAND - 1
+	var anteil: float = clampf(float(jahr - 1979) / 51.0, 0.0, 1.0)
+	for x in range(von, bis + 1):
+		for y in range(von, bis + 1):
+			var dx: int = mini(x - von, bis - x)
+			var dy: int = mini(y - von, bis - y)
+			var tiefe: int = mini(dx, dy)
+			if tiefe >= 7:
+				continue
+			# Waldstuecke von 4 Feldern Laenge, jedes zwischen 1 und 7 Felder tief
+			var stueck: int = ((y - von) / 4) + 100 * int(x - von > bis - x) if dx < dy else ((x - von) / 4) + 200 + 100 * int(y - von > bis - y)
+			if tiefe >= 1 + posmod(stueck * stueck * 31 + stueck * 17, 7):
+				continue
+			if float(posmod(x * 61 + y * 17 + x * y * 13, 100)) / 100.0 >= anteil * 0.75:
+				continue
+			var k := Vector2i(x, y)
+			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
+				continue
+			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
+				continue
+			frei[k] = true
+	if frei.keys() == _rand_stand:
 		return
-	_rand_jahr = jahr
+	_rand_stand = frei.keys()
 	for n in _rand_knoten:
 		if is_instance_valid(n):
 			n.queue_free()
 	_rand_knoten.clear()
-	var anteil: float = clampf(float(jahr - 1979) / 51.0, 0.0, 1.0)
-	var von := -RAND
-	var bis := N + RAND - 1
-	for x in range(von, bis + 1):
-		for y in range(von, bis + 1):
-			var tiefe: int = mini(mini(x - von, bis - x), mini(y - von, bis - y))
-			if tiefe > 1 or (tiefe == 1 and posmod(x + y, 2) == 1):   # aussen dicht, dahinter jeder zweite
-				continue
-			if float(posmod(x * 61 + y * 17 + x * y * 13, 100)) / 100.0 >= anteil:
-				continue
-			var k := Vector2i(x, y)
-			if boden.get(k, "gras") == "wasser" or strassen.has(k) or wege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
-				continue
-			if bahn != null and absi(k.x - bahn.spalte) <= 1:
-				continue
-			_rand_knoten.append(_zeige_landschaft("baum_nadel" if posmod(x * 7 + y * 3, 3) == 0 else "baum_laub", k, 1))
+	for k in _rand_stand:
+		_rand_knoten.append(_zeige_landschaft("baum_nadel" if posmod(k.x * 7 + k.y * 3, 3) == 0 else "baum_laub", k, 1))
 
 # Ab 1990: Radweg (rot) und Gehsteig (hell) an den Strassen, jedes Jahr ein Stueck weiter von der Mitte aus
 var radweg_weite := 0.0

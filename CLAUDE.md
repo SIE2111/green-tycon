@@ -71,7 +71,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Ab 2000 moderne Brücken: doppelt auf den Fluss tippen oder im Planmodus "Brücke" (ganze Breite auf einmal, 20.000 € je Feld, strassen[k]="bruecke", _bruecke_bauen).
 - Knöpfe oben: "Meine Objekte" (grüner Rahmen), "Heim" (Max sofort zu Hause). Das Haus, in dem Max wohnt, hat eine rote Tür (tools/rote_tuer.py, läuft beim Freistellen mit).
 
-- Ab 2020 sind alle Wiesen grün und der Fluss blau. Am Kartenrand kommen jedes Jahr Bäume dazu (TileWorld.setze_randbaeume, nur Schmuck). Filter in Brachvogels neuen Werken stoppen nur die Demonstranten (kein Wert in Klima.SCHMUTZ).
+- Ab 2020 sind alle Wiesen grün und der Fluss blau. Am Kartenrand wächst jedes Jahr Wald, 1 bis 7 Felder tief (TileWorld.setze_randbaeume, nur Schmuck). Filter in Brachvogels neuen Werken stoppen nur die Demonstranten (kein Wert in Klima.SCHMUTZ).
 
 - Die Stadt wächst (scripts/Netz.gd): je Jahr 3 Straßenfelder und 1 Feld Nebenbahn (ab 2000 mit Fahrdraht, ohne Züge); ab 1990 Radwege und Gehsteige von der Mitte nach außen (TileWorld.setze_radwege, nur Schmuck).
 

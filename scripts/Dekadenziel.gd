@@ -49,6 +49,7 @@ func laden(d: Dictionary) -> void:
 	jahre = int(d.get("jahre", 0))
 	sterne = d.get("sterne", {})
 	anfang = d.get("anfang", {})
+	_co2_problem()
 	verlauf = d.get("verlauf", {})
 	gebaut = d.get("gebaut", {})
 	gebaut_da = bool(d.get("gebaut_da", false))
@@ -69,7 +70,17 @@ const GRENZE := {"co2": 0.0, "staub": 10.0, "muell": 40.0, "wasser": 70.0, "stro
 const PROBLEME := {"staub": 12.0, "muell": 30.0, "wasser": 10.0, "strom": 10.0, "zufrieden": 10.0}
 const PROBLEM_WEG := 10.0
 
+const PROBLEM_CO2 := 60.0
+
+# War die Stadt zu Beginn schon bei null, kommt auch beim CO2 ein neues Problem dazu
+func _co2_problem() -> void:
+	if anfang.has("probleme") and not anfang.has("co2_neu") and float(anfang.get("co2", 999.0)) <= 5.0:
+		anfang["co2_neu"] = PROBLEM_CO2
+		anfang["co2"] = float(anfang["co2"]) + PROBLEM_CO2
+
 func problem(k: String) -> float:
+	if k == "co2":
+		return float(anfang.get("co2_neu", 0.0)) * problem_rest() if anfang.has("co2_neu") else 0.0
 	if not PROBLEME.has(k) or not anfang.has("probleme"):
 		return 0.0
 	return float(PROBLEME[k]) * problem_rest()
@@ -266,6 +277,7 @@ func neues_jahrzehnt(alt: int) -> void:
 	anfang["probleme"] = 1.0
 	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys() + STADT.keys():
 		anfang[k] = stand(k)
+	_co2_problem()
 	if map._ki != null:
 		map._ki.zeige("🆕 Max, neues Jahrzehnt, neue Probleme: mehr Autos, mehr Verpackungen, mehr Stromverbrauch und höhere Erwartungen. Jedes neue Bauwerk und jede neue Erfindung hilft. Nach %d Stück ist es geschafft." % int(PROBLEM_WEG))
 	for key in _gebaeude_schluessel():

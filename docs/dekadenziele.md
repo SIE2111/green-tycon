@@ -130,3 +130,5 @@ Damit sich Warten nicht lohnt, altern Erfindungen in der Verlängerung weiter: I
 1. Das Jahr bleibt in der Verlängerung stehen. Neue Einwohner und die alte Industrie bringen dann kein zusätzliches CO2, damit niemand festhängt.
 2. Das Klima-Quiz ist freiwillig und gibt einen Zusatz-Stern (💡).
 3. Endet die Verlängerung mitten im Jahr, geht kein Geld verloren: Gebucht wird jeden Monat.
+
+CO2 (19.12.2026): Beginnt ein Jahrzehnt schon bei 0 t, kommen 60 t als neues Problem dazu (mehr Strom, mehr Verkehr); neue Bauwerke und Erfindungen bauen sie ab wie die anderen Probleme.

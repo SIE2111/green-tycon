@@ -206,7 +206,7 @@ func menge(k: String) -> float:
 			return feinstaub()
 		"muell":
 			return restmuell()
-	return float(map.dash.current_co2) if map.dash != null else 500.0
+	return (float(map.dash.current_co2) if map.dash != null else 500.0) + _problem("co2")
 
 # Immer aufrunden, damit ein knapp verfehltes Ziel nie wie erreicht aussieht
 func menge_text(k: String) -> String:
