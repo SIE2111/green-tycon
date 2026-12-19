@@ -697,7 +697,7 @@ func _draw() -> void:
 	var echter_boden: Dictionary = boden
 	boden = _boden_mit_rand()
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
-	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"].lerp(BODEN_FARBE["gras_duerr"], luft) * Color(0.92, 0.92, 0.92))
+	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"].lerp(BODEN_FARBE["gras_duerr"], 0.0 if gruen >= 1.0 else luft) * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
 	var bis := N + RAND + 2
 	for x in range(von, bis):
@@ -706,7 +706,7 @@ func _draw() -> void:
 			var art: String = boden.get(k, "gras")
 			var hell := 1.0
 			# Freie Wiese: bei schmutziger Luft verdorrt, wird Kachel fuer Kachel wieder gruen
-			if art == "gras" and float(posmod(x * 37 + y * 91 + x * y * 7, 100)) / 100.0 < luft:
+			if art == "gras" and gruen < 1.0 and float(posmod(x * 37 + y * 91 + x * y * 7, 100)) / 100.0 < luft:
 				art = "gras_duerr"
 			elif art == "gras" and float(posmod(x * 53 + y * 29 + x * y * 11, 100)) / 100.0 < gruen:
 				art = "gras_schoen"   # ab 2000 wird ein Teil der freien Wiese richtig schoen gruen
@@ -1368,6 +1368,8 @@ void fragment() {
 		vec4 b = texture(TEXTURE, uv * 1.37 + vec2(0.31, -TIME * tempo * 0.6));
 		vec3 w = mix(a.rgb, b.rgb, 0.3);
 		w = mix(w, w * vec3(0.82, 1.05, 1.3), klar);
+		float hell = dot(w, vec3(0.299, 0.587, 0.114));
+		w = mix(w, vec3(0.18, 0.52, 0.88) * (0.55 + 0.9 * hell), 0.8 * step(0.99, klar)); // ab 2020 richtig blau
 		COLOR = vec4(w * toenung.rgb, toenung.a);
 	}
 }

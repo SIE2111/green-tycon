@@ -68,7 +68,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Windraeder drehen sich (scripts/Rotor.gd): Bilder ohne Fluegel und Fluegel in assets/windrad/, erzeugt mit `python tools/windrad_fluegel.py` (Naben und Spitzen dort eintragen, wenn ein Windrad-Bild neu oder ersetzt ist).
 
 - Ab 2020 (scripts/Buergermeister.gd): Max wird gewählt, Lindner ist weg, Frau Sommer im Rathaus, Brachvogel pleite (Alte Fabrik 150.000 €); umgebaut wird sie "Max' grünes Stahlwerk" (liefert Stahl grün), der Kohleplatz eine Energiewiese. Bilder: docs/gebaeude_prompts.md Abschnitt S (fabrikwerk_4, kohlelager_neu_1, zimmer_rathaus_max, npc_sommer).
-- Ab 2000 moderne Brücken: im Planmodus die Straße übers Wasser ziehen (20.000 € je Feld, strassen[k]="bruecke").
+- Ab 2000 moderne Brücken: doppelt auf den Fluss tippen oder im Planmodus "Brücke" (ganze Breite auf einmal, 20.000 € je Feld, strassen[k]="bruecke", _bruecke_bauen).
 - Knöpfe oben: "Meine Objekte" (grüner Rahmen), "Heim" (Max sofort zu Hause). Das Haus, in dem Max wohnt, hat eine rote Tür (tools/rote_tuer.py, läuft beim Freistellen mit).
 
 ## Regeln vom Nutzer (immer einhalten)

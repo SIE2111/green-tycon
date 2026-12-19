@@ -1332,7 +1332,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
+	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 2000)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -4338,6 +4338,55 @@ func _natur_co2() -> float:
 		sum += _aufsteller_fertig(cid) * float(CONTAINER[cid][3])
 	return sum + bahnstrom.co2_spart()
 
+# Wasserfelder von Ufer zu Ufer quer durch k, beide Ufer frei; die kuerzeste Richtung ([] = geht nicht)
+func _bruecke_reihe(k: Vector2i) -> Array:
+	var beste: Array = []
+	if not _welt.kachel_gueltig(k) or _welt.boden.get(k, "gras") != "wasser" or _welt.strassen.has(k):
+		return beste
+	for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+		var reihe: Array = [k]
+		var gut := true
+		for richtung in [d, -d]:
+			var t: Vector2i = k + richtung
+			while _welt.kachel_gueltig(t) and _welt.boden.get(t, "gras") == "wasser" and reihe.size() <= 6:
+				reihe.append(t)
+				t += richtung
+			if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or (_tile_belegt(t) and not _eigener_freier_grund(t)):
+				gut = false
+		if gut and (beste.is_empty() or reihe.size() < beste.size()):
+			beste = reihe
+	return beste
+
+# Eine ganze moderne Bruecke mit einem Antippen (ab 2000)
+func _bruecke_bauen(k: Vector2i) -> void:
+	_plan_painting = false
+	if _year() < 2000:
+		_show_toast("Neue Brücken gibt es erst ab dem Jahr 2000.")
+		return
+	var reihe: Array = _bruecke_reihe(k)
+	if reihe.is_empty():
+		_show_toast("Hier geht es nicht. Tippe auf den Fluss, wo beide Ufer frei sind.")
+		return
+	var preis: float = BRUECKE_PREIS * reihe.size()
+	if not _money_ok(preis):
+		_geld_fehlt(preis)
+		return
+	_confirm_buy("Eine moderne Brücke über den Fluss, mit Radweg. Kürzere Wege sparen Sprit und CO2.", "%d € einmalig" % int(preis), func():
+		if not _pay(preis):
+			return
+		var d: Vector2i = Vector2i(1, 0) if reihe.size() < 2 or (reihe[0] as Vector2i).y == (reihe[1] as Vector2i).y else Vector2i(0, 1)
+		var lo: Vector2i = reihe[0]
+		var hi: Vector2i = reihe[0]
+		for t in reihe:
+			_welt.male(t, "bruecke")
+			lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
+			hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
+		for ufer in [lo - d, hi + d]:
+			_welt.male(ufer, "strasse")
+		_welt.speichern()
+		_welt._rechne_zufahrten()
+		_show_toast("Die Brücke steht! Zieh an beiden Ufern die Straße bis zum nächsten Weg."), "🌉 Brücke bauen", "Ja, bauen")
+
 func _plan_oeffne(tid: String) -> void:
 	_plan_tool = tid
 	_set_plan_mode(true)
@@ -4396,6 +4445,10 @@ func _objekt_info(k: Vector2i, pos: Vector2) -> void:
 		titel = "🛣️ Straße"
 		text = "Fahrzeuge und Leute nutzen sie, um zu den Häusern zu kommen."
 		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
+	elif _welt.boden.get(k, "gras") == "wasser" and _year() >= 2000:
+		titel = "🌊 Der Fluss"
+		text = "Hier kannst du eine moderne Brücke bauen."
+		knoepfe.append(["🌉 Brücke hier bauen", func(): _info_zu(); _bruecke_bauen(k)])
 	elif _welt.wege.has(k):
 		titel = "🥾 Kleiner Weg"
 		text = "Ein Fußweg zu den Häusern."
@@ -4699,14 +4752,11 @@ func _plan_paint_eins(k: Vector2i) -> void:
 				_show_toast("Autobahn: %d € je Kachel, einmalig. Schnell für Autos, aber mehr Verkehr heißt mehr CO2. Elektroautos und Bahn sind besser fürs Klima." % int(AUTOBAHN_PREIS))
 		_welt.male(k, "autobahn")
 		return
-	if _plan_tool == "strasse" and _welt.kachel_gueltig(k) and _welt.boden.get(k, "gras") == "wasser" and not _welt.strassen.has(k):
-		if _year() < 2000:
-			_show_toast("Neue Brücken gibt es erst ab dem Jahr 2000.")
-		elif not _money_ok(BRUECKE_PREIS) or not _pay(BRUECKE_PREIS):
-			_geld_fehlt(BRUECKE_PREIS)
-		else:
-			_welt.male(k, "bruecke")
-			_show_toast("Brücke: %d € je Feld, einmalig. Kürzere Wege sparen Sprit und CO2, und auf dem Radweg fährt man ganz ohne." % int(BRUECKE_PREIS))
+	if _plan_tool in ["bruecke", "strasse"] and _welt.boden.get(k, "gras") == "wasser" and not _welt.strassen.has(k):
+		_bruecke_bauen(k)
+		return
+	if _plan_tool == "bruecke":
+		_show_toast("Tippe auf den Fluss.")
 		return
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
@@ -5384,6 +5434,10 @@ func _monatsabrechnung() -> void:
 	if dash == null:
 		return
 	buerger.tick()
+	_welt.setze_gruen(_gruen_anteil())
+	if _year() >= 2000 and _ki != null and not _awards.has("bruecke_tipp"):
+		_awards["bruecke_tipp"] = true
+		_ki.zeige("🌉 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
 	prod.monat()
 	_zuzug_monat()
 	_co2_wachstum()
@@ -8706,7 +8760,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 		return
 	var werk_t: String = String(o["type"]) if MaterialScript.HERSTELLT.has(o["type"]) else String(o["id"])
 	if MaterialScript.HERSTELLT.has(werk_t) and not o["type"] in ["leer", "baustelle", "abriss"]:
-		_info.text += "\n\n🏭 Stellt her: %s." % MaterialScript.HERSTELLT[werk_t]
+		_info.text += "\n\n🏭 Stellt her: %s." % ("Stahl aus Schrott und Kunststoff" if _current.get("name", "") == buerger.WERK_NAME else MaterialScript.HERSTELLT[werk_t])
 		if prod.WERKE.has(werk_t) and werk_t != "fabrik":
 			_info.text += " Hier kannst du auch deine Erfindungen bauen lassen."
 	if o["owner"] != "player":
@@ -9308,6 +9362,8 @@ func _advance_construction() -> String:
 
 # Ab 2000 wird die Wiese schoener: 30 % ab den 2000ern, dann 50, 70 und 90 %. Wirklich kommt es erst bei sauberer Luft (Dunst und verdorrtes Gras gehen vor).
 func _gruen_anteil() -> float:
+	if _year() >= 2020:   # alle Wiesen gruen, der Fluss blau (Wunsch des Nutzers)
+		return 1.0
 	return clampf(0.3 + 0.2 * float((_year() - 2000) / 10), 0.0, 0.9) if _year() >= 2000 else 0.0
 
 func _on_co2_changed(_co2: float) -> void:
