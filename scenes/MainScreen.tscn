@@ -83,7 +83,7 @@ autowrap_mode = 2
 
 [node name="email_input" type="LineEdit" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
 layout_mode = 2
-placeholder_text = "E-Mail"
+placeholder_text = "Spielername"
 
 [node name="password_input" type="LineEdit" parent="Mitte/LoginPanel/Rand/VBoxContainer"]
 layout_mode = 2
