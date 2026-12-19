@@ -37,5 +37,5 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 			break
 	var emoji := RegEx.new()
 	emoji.compile("[\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}]")
-	var klar: String = emoji.sub(text, "", true).replace("K.I.", "K I").replace("[b]", "").replace("[/b]", "")
+	var klar: String = emoji.sub(text, "", true).replace("K.I.", "K I").replace("CO2", "C O 2").replace("[b]", "").replace("[/b]", "")
 	DisplayServer.tts_speak(klar, wahl, 85, float(s[1]), float(s[2]))

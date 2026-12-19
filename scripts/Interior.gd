@@ -1462,6 +1462,7 @@ func _save_voice_setting() -> void:
 	cfg.load(SETTINGS_FILE)
 	cfg.set_value("spiel", "sprache_an", _voice_on)
 	cfg.save(SETTINGS_FILE)
+	get_tree().call_group("stimm_knopf", "set_text", "🔊 Stimme" if _voice_on else "🔇 Stimme")
 
 func _toggle_voice() -> void:
 	_voice_on = not _voice_on
@@ -1477,7 +1478,7 @@ func _speak(text: String) -> void:
 	if _emoji_re == null:
 		_emoji_re = RegEx.new()
 		_emoji_re.compile("[\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}]")
-	var clean: String = _emoji_re.sub(text, "", true)
+	var clean: String = _emoji_re.sub(text, "", true).replace("CO2", "C O 2")   # sonst liest die Stimme "Ko zwei"
 	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
 	if voices.is_empty():
 		return
