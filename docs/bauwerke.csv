@@ -1,7 +1,6 @@
 ﻿id;Name;Art;ab Jahr;Größe;Preis €;Bautage;CO2 t;Einnahmen €/Monat;Zufriedenheit;Einwohner;Arbeitsplätze;Max;braucht Material;liefert Material;braucht Erfindung;Bild;Nutzen
 recycling;Recyclinghof;Umwelt und Verkehr;1980;2x2;15000;60;-5;165;0;0;40;kann hinein;;;;ja;Aus Schrott, Papier und Holz werden neue Rohstoffe.
 lagerhalle;Lagerhalle;Fabriken und Gewerbe;1980;3x3;2500;10;0;0;0;0;6;kann hinein;;;;ja;Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig.
-montagewerk;Max' Montagewerk;Fabriken und Gewerbe;1980;3x3;30000;120;0;0;0;0;20;kann hinein;;;;ja;Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig.
 wuerstelbude;Würstelbude;Freizeit;1980;2x2;3000;12;0;60;2;0;3;läuft allein;;;;ja;Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße.
 gaertnerei;Gärtnerei;Versorgung;1980;3x3;6500;26;-2;130;0;0;11;läuft allein;;Holz;;ja;Zieht junge Bäume und Gemüse für die ganze Stadt.
 altglas;Altglas-Sammelstelle;Umwelt und Verkehr;1981;2x2;6000;24;-2;100;0;0;6;kann hinein;;Glas;;ja;Altes Glas wird eingeschmolzen und spart Energie.
@@ -15,29 +14,31 @@ abgaspruef;Abgas-Prüfstelle;Umwelt und Verkehr;1984;2x2;10500;42;-3;135;0;0;12;
 reihenhaus;Energiespar-Reihenhäuser;Wohnen;1984;3x3;12000;48;-2;240;0;60;3;läuft allein;;;;ja;Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn.
 kino;Kino;Freizeit;1984;2x2;14000;56;0;265;3;0;23;läuft allein;;;;ja;Ein Film für viele braucht weniger Strom als viele Fernseher.
 entschwefelung;Rauchgas-Entschwefelung;Umwelt und Verkehr;1985;2x2;13500;54;-6;135;0;0;30;kann hinein;;;Rauchgasfilter-Module;ja;Stoppt den sauren Regen aus dem Kraftwerk.
-fahrradfabrik;Fahrradfabrik;Fabriken und Gewerbe;1985;4x4;18000;72;-3;335;0;0;30;kann hinein;Stahl;;;ja;Jedes Rad von hier ersetzt viele Autofahrten.
 staubfilter;Staubfilter-Anlage;Umwelt und Verkehr;1986;2x2;12000;48;-4;135;0;0;25;kann hinein;;;Rauchgasfilter-Module;ja;Holt Staub und Ruß aus der Stadtluft.
 klaeranlage;Kläranlage;Versorgung;1986;3x3;18000;72;-4;200;0;0;45;kann hinein;;;;ja;Nur noch sauberes Wasser fließt in den Fluss.
-freibad;Freibad;Freizeit;1986;4x4;20000;80;0;235;5;0;33;läuft allein;;;;ja;Abkühlung im Sommer, das Wasser wärmt die Sonne.
-fernwaerme;Fernwärmenetz;Energie;1987;2x2;21000;84;-9;235;0;0;35;kann hinein;;;Wärmetauscher;ja;Abwärme heizt ganze Straßen statt den Himmel.
-parkride;Park-and-Ride-Bahnhof;Umwelt und Verkehr;1987;4x4;24000;96;-5;265;0;0;20;kann hinein;;;;ja;Autos bleiben draußen, alle fahren Bahn.
 solarhaus;Erste Solarhäuser;Wohnen;1987;2x2;14000;56;-2;160;0;40;3;läuft allein;;;;ja;Große Südfenster und Kollektoren fangen die Sonne ein.
 radweg;Fahrradweg-Netz;Umwelt und Verkehr;1988;2x2;7500;30;-4;100;0;0;15;kann hinein;;;Fahrrad-Dynamos;ja;Sichere Wege machen das Auto überflüssig.
 solarthermie;Solarthermie-Feld;Energie;1988;4x4;12000;48;-2;135;0;0;20;kann hinein;;;Solarkollektoren;ja;Die Sonne macht warmes Wasser für die Stadt.
 sportplatz;Sportplatz;Freizeit;1988;4x4;12000;48;0;100;4;0;5;läuft allein;;;;ja;Bewegung und Verein halten gesund und bringen alle zusammen.
-kleinwasser;Kleinwasserkraftwerk;Energie;1989;2x2;27000;108;-8;300;0;0;18;kann hinein;;;;ja;Der Fluss macht Strom, Tag und Nacht.
+fernwaerme;Fernwärmenetz;Energie;1990;2x2;21000;84;-9;235;0;0;35;kann hinein;;;Wärmetauscher;ja;Abwärme heizt ganze Straßen statt den Himmel.
 forschungshalle;Forschungshalle (Windkanal);Fabriken und Gewerbe;1990;4x4;25000;100;-1;0;0;0;Forscher nach Wahl;kann hinein;;;;ja;Max' eigenes Labor mit Windkanal: erst im Kleinen testen, dann bauen. So wird weniger verschwendet.
 maxlabor;Max' eigenes Labor;Fabriken und Gewerbe;1990;3x3;15000;60;0;0;0;0;25;kann hinein;;;;ja;Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet.
-maxhaus;Max' grünes Haus;Wohnen;1990;2x2;40000;160;-1;0;0;0;67;läuft allein;;;;fehlt;Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer.
+maxhaus;Max' grünes Haus;Wohnen;1990;2x2;40000;160;-1;0;0;0;67;läuft allein;;;;ja;Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer.
 niedrigblock;Niedrigenergie-Wohnblock;Wohnen;1990;3x3;45000;180;-3;350;0;150;3;läuft allein;;;;ja;Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser.
-technikwerk;Max' Technikwerk;Fabriken und Gewerbe;1990;3x3;36000;144;0;0;0;0;20;kann hinein;;;;fehlt;Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig.
+montagewerk;Max' Montagewerk;Fabriken und Gewerbe;1990;3x3;30000;120;0;0;0;0;20;kann hinein;;;;ja;Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig.
+technikwerk;Max' Technikwerk;Fabriken und Gewerbe;1990;3x3;36000;144;0;0;0;0;20;kann hinein;;;;ja;Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig.
 handelsfirma;Import-Export-Firma;Fabriken und Gewerbe;1990;3x3;16000;64;0;0;0;0;8;kann hinein;;;;ja;Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du.
 verkaufsladen;Max' Verkaufsladen;Einkaufen;1990;3x3;12000;48;0;0;0;0;8;kann hinein;;;;fehlt;Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung.
-flusskraft;Großes Flusskraftwerk;Energie;1990;2x2;24000;96;-24;1000;0;0;30;läuft allein;;;;fehlt;Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen.
+flusskraft;Großes Flusskraftwerk;Energie;1990;2x2;24000;96;-24;1000;0;0;30;läuft allein;;;;ja;Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen.
 bhkw;Blockheizkraftwerk;Energie;1990;2x2;13000;52;-4;200;0;0;22;läuft allein;;;Wärmetauscher;ja;Macht Strom und Wärme aus demselben Brennstoff.
+fahrradfabrik;Fahrradfabrik;Fabriken und Gewerbe;1990;4x4;18000;72;-3;335;0;0;30;kann hinein;Stahl;;;ja;Jedes Rad von hier ersetzt viele Autofahrten.
+saegewerk;Sägewerk mit Holzplatz;Fabriken und Gewerbe;1990;4x4;24000;96;-2;250;0;0;25;kann hinein;;;;ja;Holz nur aus nachhaltigem Wald: für jeden gefällten Baum wächst einer nach. Aus den Sägespänen werden Pellets statt Heizöl.
+freibad;Freibad;Freizeit;1990;4x4;20000;80;0;235;5;0;33;läuft allein;;;;ja;Abkühlung im Sommer, das Wasser wärmt die Sonne.
 trinkwasser;Trinkwasserwerk;Versorgung;1990;2x2;19000;76;-2;335;0;0;32;läuft allein;;;;ja;Sauberes Wasser aus dem Hahn statt aus Plastikflaschen.
+parkride;Park-and-Ride-Bahnhof;Umwelt und Verkehr;1991;4x4;24000;96;-5;265;0;0;20;kann hinein;;;;ja;Autos bleiben draußen, alle fahren Bahn.
 muelltrennung;Mülltrennanlage;Umwelt und Verkehr;1991;3x3;13000;52;-4;200;0;0;22;läuft allein;;;Kunststoff-Recycler;ja;Sortiert, was noch zu gebrauchen ist.
 restaurant;Bio-Restaurant;Freizeit;1991;2x2;16000;64;-1;300;3;0;27;läuft allein;;;;ja;Kocht mit Gemüse vom Biohof, fast ohne Abfall.
+kleinwasser;Kleinwasserkraftwerk;Energie;1992;2x2;27000;108;-8;300;0;0;18;kann hinein;;;;ja;Der Fluss macht Strom, Tag und Nacht.
 mhkw;Müllheizkraftwerk;Energie;1992;4x4;30500;122;-4;465;0;0;51;läuft allein;;;;ja;Restmüll wird zu Wärme statt zu einer Müllhalde.
 holzsiedlung;Holzhaus-Siedlung;Wohnen;1992;4x4;20000;80;-3;400;0;100;3;läuft allein;;;;ja;Holz speichert CO2 in jeder Wand.
 theater;Theater;Freizeit;1992;3x3;24000;96;0;265;5;0;40;läuft allein;;;;ja;Große Geschichten live auf der Bühne, für Jung und Alt.
@@ -52,22 +53,22 @@ daemmung;Altbau-Dämmung;Wohnen;1995;2x2;15500;62;-4;235;0;0;26;läuft allein;;;
 sonnenhaus;Sonnen-Wohnhaus;Wohnen;1995;2x2;24000;96;-3;480;0;150;3;läuft allein;;;;ja;Viele Wohnungen teilen sich Sonnenwärme vom Dach.
 biomasse;Biomasse-Heizwerk;Energie;1996;2x2;19500;78;-5;300;0;0;33;kann hinein;Holz;;Pelletpressen;ja;Heizt mit Holzresten statt mit Kohle.
 sbahn;S-Bahn-Ausbau;Umwelt und Verkehr;1996;5x5;33000;132;-6;500;0;0;55;läuft allein;;;;ja;Ein Zug ersetzt Hunderte Autos.
-solarfabrik;Solarmodul-Fabrik;Fabriken und Gewerbe;1996;4x4;34000;136;-4;665;0;0;57;kann hinein;Glas und Elektronik;;;ja;Baut die Module für tausend Dächer.
 bibliothek;Stadtbibliothek;Freizeit;1996;3x3;17000;68;-1;65;4;0;28;läuft allein;;;;ja;Bücher teilen statt kaufen, das spart Papier und Geld.
 auwald;Auwald-Renaturierung;Umwelt und Verkehr;1997;5x5;15500;62;-3;235;0;0;26;läuft allein;;;;ja;Schützt vor Hochwasser und gibt Tieren ein Zuhause.
 windpark;Windpark;Energie;1997;6x6;32000;128;-8;500;0;0;53;läuft allein;;;;ja;Drei Windräder ersetzen viele Waggons Kohle.
 vergnuegungspark;Vergnügungspark;Freizeit;1997;6x6;60000;240;0;1000;8;0;100;läuft allein;;;;ja;Riesenrad und Achterbahn fahren mit Ökostrom.
 gaskombi;Gas-Kombikraftwerk;Energie;1998;4x4;44000;176;-7;665;0;0;73;läuft allein;;;Brennwertkessel;ja;Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom.
-gewerbepark;Grüner Gewerbepark;Fabriken und Gewerbe;1998;6x6;36000;144;-3;720;0;0;60;läuft allein;;;;ja;Viele Firmen teilen sich Wärme, Strom und Parkplätze.
 solardach;Solardach-Programm;Energie;1999;3x3;19500;78;-4;300;0;0;33;läuft allein;;;Solarmodule;ja;Viele Dächer werden zu kleinen Kraftwerken.
-forschungszentrum;Forschungszentrum;Fabriken und Gewerbe;1999;4x4;40000;160;-2;400;0;0;67;kann hinein;;;;ja;Viele kluge Köpfe: Alle Erfindungen sind 25 % schneller fertig.
-maxvilla;Max' Zukunftshaus mit Geheimlabor;Wohnen;2000;4x4;25000;100;-2;0;0;0;42;läuft allein;;;;fehlt;Sehr modern und grün: Solardach, Holz, Wärmepumpe. Im Keller liegt Max' Geheimlabor.
+maxvilla;Max' Zukunftshaus mit Geheimlabor;Wohnen;2000;4x4;25000;100;-2;0;0;0;42;läuft allein;;;;ja;Sehr modern und grün: Solardach, Holz, Wärmepumpe. Im Keller liegt Max' Geheimlabor.
 passivblock;Passivhaus-Wohnblock;Wohnen;2000;3x3;60000;240;-5;450;0;160;3;läuft allein;;;;ja;Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen.
 biogas;Biogasanlage;Energie;2000;3x3;16500;66;-7;265;0;0;28;läuft allein;;;;ja;Macht aus Mist und Speiseresten Energie.
+solarfabrik;Solarmodul-Fabrik;Fabriken und Gewerbe;2000;4x4;34000;136;-4;665;0;0;57;kann hinein;Glas und Elektronik;;;ja;Baut die Module für tausend Dächer.
 pellet;Pelletheizwerk;Energie;2001;2x2;12500;50;-5;200;0;0;21;kann hinein;Holz;;;ja;Wärme aus Sägespänen der Region.
+gewerbepark;Grüner Gewerbepark;Fabriken und Gewerbe;2001;6x6;36000;144;-3;720;0;0;60;läuft allein;;;;ja;Viele Firmen teilen sich Wärme, Strom und Parkplätze.
 windradfabrik;Windrad-Fabrik;Fabriken und Gewerbe;2001;5x5;38000;152;-6;760;0;0;63;kann hinein;Stahl und Kunststoff;;;ja;Hier entstehen Flügel und Türme für saubere Energie.
 eiscafe;Eiscafé;Freizeit;2001;2x2;8000;32;0;160;2;0;13;läuft allein;;;;ja;Eis mit Obst aus der Region, in der Waffel statt im Plastikbecher.
 erdwaerme;Erdwärme-Heizwerk;Energie;2002;2x2;28500;114;-6;465;0;0;48;läuft allein;;;;ja;Holt Wärme aus der Tiefe, bei jedem Wetter.
+forschungszentrum;Forschungszentrum;Fabriken und Gewerbe;2002;4x4;40000;160;-2;400;0;0;67;kann hinein;;;;ja;Viele kluge Köpfe: Alle Erfindungen sind 25 % schneller fertig.
 gewaechshaus;Solar-Gewächshäuser;Versorgung;2002;3x3;30000;120;-5;565;0;0;50;läuft allein;;;;ja;Tomaten im Winter, geheizt nur mit Sonne und Abwärme.
 offshore;Offshore-Windpark;Energie;2003;4x4;24500;98;-10;400;0;0;41;läuft allein;;;;ja;Auf dem Meer weht der Wind fast immer.
 solarsiedlung;Solarsiedlung;Wohnen;2003;4x4;28000;112;-5;520;0;120;3;läuft allein;;;;ja;Jedes Dach macht Strom, der Rest geht ins Netz.
