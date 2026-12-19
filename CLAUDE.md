@@ -73,7 +73,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Ab 2020 sind alle Wiesen grün und der Fluss blau. Am Kartenrand wächst jedes Jahr Wald, 1 bis 7 Felder tief (TileWorld.setze_randbaeume, nur Schmuck). Filter in Brachvogels neuen Werken stoppen nur die Demonstranten (kein Wert in Klima.SCHMUTZ).
 
-- Die Stadt wächst (scripts/Netz.gd): je Jahr 3 Straßenfelder und 1 Feld Nebenbahn (ab 2000 mit Fahrdraht, ohne Züge); ab 1990 Radwege und Gehsteige von der Mitte nach außen (TileWorld.setze_radwege, nur Schmuck).
+- Die Stadt wächst (scripts/Netz.gd): je Jahr 3 Straßenfelder und 1 Feld Nebenbahn (ab 2000 mit Fahrdraht, ohne Züge) und ab 2000 eine Autobahn (4 Felder je Jahr, nur Schmuck); ab 1990 Radwege und Gehsteige von der Mitte nach außen (TileWorld.setze_radwege, nur Schmuck).
 
 ## Regeln vom Nutzer (immer einhalten)
 - Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Alle Figuren passen zu den Möbeln im Zimmerbild (74 % der Bühne, so groß wie gemalte Personen), nicht kleiner. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.

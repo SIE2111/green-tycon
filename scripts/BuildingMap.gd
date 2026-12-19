@@ -5440,6 +5440,9 @@ func _monatsabrechnung() -> void:
 	_welt.rand_belegt = _tile_belegt
 	_welt.setze_randbaeume(_year())
 	_welt.setze_radwege(_year())
+	if _year() >= 2000 and _ki != null and _awards.has("autobahn") and not _awards.has("autobahn_tipp"):
+		_awards["autobahn_tipp"] = true
+		_ki.zeige("🛣️ Die Stadt baut eine Autobahn. Aber Achtung: Mehr Autos heißt mehr CO2. Bahn, Rad und zu Fuß sind besser fürs Klima.")
 	if _year() >= 1990 and _ki != null and not _awards.has("radweg_tipp"):
 		_awards["radweg_tipp"] = true
 		_ki.zeige("🚲 Die Stadt baut jetzt Radwege und Gehsteige. Wer radelt oder zu Fuß geht, macht kein CO2.")

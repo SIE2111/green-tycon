@@ -4,6 +4,8 @@ extends RefCounted
 
 const STRASSE_JE_JAHR := 3
 const SCHIENE_JE_JAHR := 1
+const AUTOBAHN_AB := 2000
+const AUTOBAHN_JE_JAHR := 4
 const ARME := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var map   # BuildingMap
@@ -18,6 +20,7 @@ func wachsen() -> void:
 		return
 	var bis: int = int(map._awards.get("netz_bis", 1980))
 	var jahr: int = map._year()
+	_autobahn(w, jahr)
 	if jahr <= bis:
 		return
 	for j in range(bis + 1, jahr + 1):
@@ -89,3 +92,44 @@ func _schiene(w, jahr: int) -> void:
 # Schienen duerfen Strassen kreuzen (Bahnuebergang), sonst nur freies Land
 func _darf_gleis(w, k: Vector2i) -> bool:
 	return _frei(w, k) or (w.strassen.has(k) and w.boden.get(k, "gras") == "gras" and not w.schienen.has(k))
+
+# Ab 2000 eine Autobahn von Rand zu Rand, laengs zum Fluss, jedes Jahr ein paar Felder
+func _autobahn(w, jahr: int) -> void:
+	var bis: int = int(map._awards.get("autobahn_bis", AUTOBAHN_AB - 1))
+	if jahr <= bis:
+		return
+	if not map._awards.has("autobahn"):
+		var beste: Array = []
+		for x in range(-w.RAND + 2, w.N + w.RAND - 2):
+			var lauf: Array = []
+			for y in range(-w.RAND, w.N + w.RAND):
+				if _darf_autobahn(w, Vector2i(x, y)):
+					lauf.append(y)
+					if beste.is_empty() or lauf.size() > int(beste[2]):
+						beste = [x, lauf[0], lauf.size()]
+				else:
+					lauf.clear()
+		if beste.is_empty() or int(beste[2]) < 8:
+			return
+		map._awards["autobahn"] = [beste[0], beste[1], beste[2], 0]
+	var a: Array = map._awards["autobahn"]
+	var mehr: int = mini((jahr - bis) * AUTOBAHN_JE_JAHR, int(a[2]) - int(a[3]))
+	for i in mehr:
+		var k := Vector2i(int(a[0]), int(a[1]) + int(a[3]))
+		if _darf_autobahn(w, k):   # inzwischen Bebautes bleibt stehen
+			w.male(k, "autobahn")
+		a[3] = int(a[3]) + 1
+	map._awards["autobahn_bis"] = jahr
+	if mehr > 0:
+		w._rechne_zufahrten()
+		w.queue_redraw()
+		w.speichern()
+
+# Freies Land oder eine querende Strasse; nie neben einer laengs laufenden (sonst wird es ein Parkplatz)
+func _darf_autobahn(w, k: Vector2i) -> bool:
+	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k):
+		return false
+	for seite in [Vector2i(1, 0), Vector2i(-1, 0)]:
+		if w.strassen.has(k + seite) and (w.strassen.has(k + seite + Vector2i(0, 1)) or w.strassen.has(k + seite - Vector2i(0, 1))):
+			return false
+	return true
