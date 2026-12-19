@@ -108,7 +108,7 @@ func reinigung(werk: String) -> float:
 # So viel Prozent sauberer wird die Luft in der Stadt
 func _luft_plus(werk: String, id: String, alt: String) -> float:
 	var mehr: float = _wirkung(id) - (_wirkung(alt) if alt != "" else 0.0)
-	return mehr * REST / float(WERKE[werk]["plaetze"]) * float(map.klima.SCHMUTZ[werk]) / 100.0 * map.klima.SMOG
+	return mehr * REST / float(WERKE[werk]["plaetze"]) * float(map.klima.SCHMUTZ.get(werk, 0.0)) / 100.0 * map.klima.SMOG
 
 # So viel Prozent sauberer ist die Luft durch alle eingebauten Filter dieser Art
 func luft_von(id: String) -> float:
@@ -250,6 +250,8 @@ func verkauf_liste(werk: String) -> Array:
 func _nutzen(werk: String, id: String, alt: String) -> String:
 	if _ist_co2(id):
 		return "CO2 -%d t" % int(_weniger_co2(werk, id))
+	if not map.klima.SCHMUTZ.has(werk):
+		return "keine Demonstranten mehr"
 	return "Feinstaub -%s µg" % String.num(_luft_plus(werk, id, alt) * map.klima.STAUB_JE_PUNKT, 1).replace(".", ",")
 
 # Sind alle Plaetze voll, wird der schwaechste Filter getauscht

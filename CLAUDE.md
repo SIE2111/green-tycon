@@ -71,6 +71,8 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Ab 2000 moderne Brücken: doppelt auf den Fluss tippen oder im Planmodus "Brücke" (ganze Breite auf einmal, 20.000 € je Feld, strassen[k]="bruecke", _bruecke_bauen).
 - Knöpfe oben: "Meine Objekte" (grüner Rahmen), "Heim" (Max sofort zu Hause). Das Haus, in dem Max wohnt, hat eine rote Tür (tools/rote_tuer.py, läuft beim Freistellen mit).
 
+- Ab 2020 sind alle Wiesen grün und der Fluss blau. Am Kartenrand kommen jedes Jahr Bäume dazu (TileWorld.setze_randbaeume, nur Schmuck). Filter in Brachvogels neuen Werken stoppen nur die Demonstranten (kein Wert in Klima.SCHMUTZ).
+
 ## Regeln vom Nutzer (immer einhalten)
 - Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Alle Figuren passen zu den Möbeln im Zimmerbild (74 % der Bühne, so groß wie gemalte Personen), nicht kleiner. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.
 - Immer sagen, was als Nächstes geht: wo man etwas kauft, herstellt und verkauft, was fehlt, mit Knopf dorthin. Nie nur „gesperrt“.

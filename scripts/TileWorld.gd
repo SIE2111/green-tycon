@@ -1681,6 +1681,36 @@ func land_bereinigen() -> void:
 		if weg:
 			land.remove_at(i)
 
+# Baeume am Kartenrand: jedes Jahr kommen ein paar dazu, bis 2030 ist die Stadt eingerahmt.
+# Nur Schmuck (nicht im Spielstand, nicht verschiebbar).
+var _rand_knoten: Array = []
+var _rand_jahr := 0
+
+func setze_randbaeume(jahr: int) -> void:
+	if jahr == _rand_jahr:
+		return
+	_rand_jahr = jahr
+	for n in _rand_knoten:
+		if is_instance_valid(n):
+			n.queue_free()
+	_rand_knoten.clear()
+	var anteil: float = clampf(float(jahr - 1979) / 51.0, 0.0, 1.0)
+	var von := -RAND
+	var bis := N + RAND - 1
+	for x in range(von, bis + 1):
+		for y in range(von, bis + 1):
+			var tiefe: int = mini(mini(x - von, bis - x), mini(y - von, bis - y))
+			if tiefe > 1 or (tiefe == 1 and posmod(x + y, 2) == 1):   # aussen dicht, dahinter jeder zweite
+				continue
+			if float(posmod(x * 61 + y * 17 + x * y * 13, 100)) / 100.0 >= anteil:
+				continue
+			var k := Vector2i(x, y)
+			if boden.get(k, "gras") == "wasser" or strassen.has(k) or wege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
+				continue
+			if bahn != null and absi(k.x - bahn.spalte) <= 1:
+				continue
+			_rand_knoten.append(_zeige_landschaft("baum_nadel" if posmod(x * 7 + y * 3, 3) == 0 else "baum_laub", k, 1))
+
 func baue_landschaft() -> void:
 	land_bereinigen()
 	for n in _land_knoten:

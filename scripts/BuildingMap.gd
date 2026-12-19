@@ -5435,6 +5435,7 @@ func _monatsabrechnung() -> void:
 		return
 	buerger.tick()
 	_welt.setze_gruen(_gruen_anteil())
+	_welt.setze_randbaeume(_year())
 	if _year() >= 2000 and _ki != null and not _awards.has("bruecke_tipp"):
 		_awards["bruecke_tipp"] = true
 		_ki.zeige("🌉 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
@@ -9372,6 +9373,7 @@ func _on_co2_changed(_co2: float) -> void:
 	_rauch_staerke = k
 	_welt.setze_luft(smog)
 	_welt.setze_gruen(_gruen_anteil())
+	_welt.setze_randbaeume(_year())
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:
