@@ -23,6 +23,27 @@ jobs:
       ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Schluessel ablegen
+        env:
+          KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$HOME/private_keys"
+          # Beim Einfuegen gehen oft Zeilenumbrueche oder die BEGIN/END-Zeilen verloren: neu zusammensetzen.
+          # Ausgegeben wird nur die Laenge, nie der Inhalt.
+          python3 - <<'PY'
+          import os, re, sys
+          roh = os.environ.get("KEY", "").replace("\\n", "\n")
+          kern = re.sub(r"-----[^-]*-----", "", roh)
+          kern = re.sub(r"\s", "", kern)
+          if not re.fullmatch(r"[A-Za-z0-9+/]+=*", kern) or not 150 <= len(kern) <= 300:
+              print(f"::error::APPSTORE_PRIVATE_KEY ist nicht der Inhalt der .p8-Datei ({len(kern)} Zeichen, erwartet etwa 200). Bitte die Datei mit dem Editor oeffnen, alles kopieren und das Secret neu speichern.")
+              sys.exit(1)
+          zeilen = [kern[i:i + 64] for i in range(0, len(kern), 64)]
+          pem = "\n".join(["-----BEGIN PRIVATE KEY-----", *zeilen, "-----END PRIVATE KEY-----", ""])
+          open(os.path.expanduser("~/private_keys/key.p8"), "w").write(pem)
+          PY
+          openssl pkey -in "$HOME/private_keys/key.p8" -noout 2>/dev/null \
+            || { echo "::error::APPSTORE_PRIVATE_KEY ist beschaedigt. Bitte den ganzen Inhalt der .p8-Datei neu einfuegen."; exit 1; }
       - name: Godot und iOS-Vorlage holen
         run: |
           basis="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
@@ -42,12 +63,6 @@ jobs:
           "$g" --headless --path . --import
           "$g" --headless --path . --export-release iOS build/ios/greentycoon.ipa 2>&1 | tee export.log
           test -d build/ios/greentycoon.xcodeproj || { grep -iE "error|fehl" export.log | tail -8 | while read -r z; do echo "::error::$z"; done; exit 1; }
-      - name: Schluessel ablegen
-        env:
-          KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
-        run: |
-          mkdir -p "$HOME/private_keys"
-          printf '%s\n' "$KEY" > "$HOME/private_keys/key.p8"
       - name: App bauen
         run: |
           set -o pipefail
