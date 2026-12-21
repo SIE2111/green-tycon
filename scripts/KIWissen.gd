@@ -159,7 +159,7 @@ func _wo_text(art: String, id: String) -> String:
 					s.append("Bauen: in deiner Lagerhalle, dort „🔧 Filter bauen“.")
 				else:
 					s.append("Bauen: dafür brauchst du die Lagerhalle (unter „Bauen & Kaufen“, 2.500 €). Oder lass ihn in der Gewerbehalle bauen: „Filter bauen lassen“. Das kostet mehr.")
-				s.append("Einbauen und Geld verdienen: in einem Werk mit Rauch (Kraftwerk, Gießerei, Zementwerk, Glashütte, Gewerbehalle) „Filter anbieten“.")
+				s.append("Einbauen und Geld verdienen: in einem Werk mit Rauch (Kraftwerk, Stahlwerk, Zementwerk, Glashütte, Gewerbehalle) „Filter anbieten“.")
 			elif map._nur_produktion(id) or map.prod.werke_fuer(id).size() > 0:
 				s.append("Bauen lassen: in %s, dort „Stückzahlen bestellen“." % map.prod.werk_text(id))
 			else:
@@ -202,7 +202,7 @@ func _weiter(art: String, id: String) -> String:
 		s.append("Zuerst erfinden: Knopf „Erfinden“ unten.")
 	if map.filt.FILTER.has(id):
 		s.append("Bau den Filter in deiner Lagerhalle oder lass ihn in der Gewerbehalle bauen.")
-		s.append("Geh dann in ein Werk (Kraftwerk, Gießerei, Zementwerk, Glashütte) und wähle „Filter anbieten“. Das bringt Geld und saubere Luft.")
+		s.append("Geh dann in ein Werk (Kraftwerk, Stahlwerk, Zementwerk, Glashütte) und wähle „Filter anbieten“. Das bringt Geld und saubere Luft.")
 		return "%s, so geht es:\n%s" % [name_, _nummern(s)]
 	if id in map.researched and not map._aktiv(id):
 		s.append("Damit verdienst du nichts mehr, die Zeit dafür ist vorbei. Erfinde etwas Neueres.")
@@ -436,7 +436,7 @@ func _thema_text(t: String) -> String:
 		"einwohner":
 			return map._zuzug_erklaerung()
 		"arbeit":
-			return "Max kann in einer Fabrik arbeiten: 1 Woche für 200 €, 1 Monat für 1.000 € oder 3 Monate für 3.300 €. Geh dazu in die Alte Fabrik, die Gießerei, das Zementwerk, die Glashütte oder das Kraftwerk.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
+			return "Max kann in einer Fabrik arbeiten: 1 Woche für 200 €, 1 Monat für 1.000 € oder 3 Monate für 3.300 €. Geh dazu in die Alte Fabrik, das Stahlwerk, das Zementwerk, die Glashütte oder das Kraftwerk.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
 		"grund":
 			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.")
 		"bauen", "neu":
@@ -449,7 +449,7 @@ func _thema_text(t: String) -> String:
 		"weg":
 			return "Jedes Gebäude braucht einen Weg zur Stadt. Bis 4 Kacheln baut er sich von selbst. Ist es weiter weg, siehst du ein Warnzeichen: Öffne „Einstellungen“, dann „Stadt planen“, und male eine Straße."
 		"filter":
-			return "Filter holen Staub und giftige Gase aus dem Rauch, aber kein CO2. Jeder passt in jede Fabrik: Der Zyklonfilter holt groben Staub heraus, der Gewebefilter auch feinen, der Elektrofilter fängt Staub mit Strom, der Nasswäscher wäscht auch giftige Gase aus, der Katalysator (ab 1988) zerlegt Stickoxide. Erst der CO2-Wäscher (ab 2014) fängt CO2 ein. Erfinde sie zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Zyklonfilter zum Beispiel %s. Danach bietest du sie den Werken an: Gießerei, Zementwerk, Glashütte oder Kohlekraftwerk. Ins Kraftwerk passen 4 Stück, in die anderen je 2. Sind alle Plätze voll, tauschst du schwache Filter gegen bessere." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
+			return "Filter holen Staub und giftige Gase aus dem Rauch, aber kein CO2. Jeder passt in jede Fabrik: Der Zyklonfilter holt groben Staub heraus, der Gewebefilter auch feinen, der Elektrofilter fängt Staub mit Strom, der Nasswäscher wäscht auch giftige Gase aus, der Katalysator (ab 1988) zerlegt Stickoxide. Erst der CO2-Wäscher (ab 2014) fängt CO2 ein. Erfinde sie zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Zyklonfilter zum Beispiel %s. Danach bietest du sie den Werken an: Stahlwerk, Zementwerk, Glashütte oder Kohlekraftwerk. Ins Kraftwerk passen 4 Stück, in die anderen je 2. Sind alle Plätze voll, tauschst du schwache Filter gegen bessere." % [_eur(map._bau_preis("lagerhalle")), _eur(map.filt.fremd_preis("russfilter"))]
 		"planen":
 			return "Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“."
 		"erfinden":

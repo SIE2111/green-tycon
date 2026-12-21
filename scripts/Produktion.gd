@@ -5,16 +5,33 @@ extends RefCounted
 
 const LAGER_PLATZ := 20   # Stueck je Ausbaustufe der Lagerhalle
 const AUSBAU := ["lagerhalle", "montagewerk", "technikwerk"]   # jede Ausbaustufe baut einen Auftrag mehr gleichzeitig
-# frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Fremde Werke bauen nur einen Auftrag gleichzeitig.
+# frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Jedes Werk schafft 3 Auftraege gleichzeitig (Wunsch des Nutzers),
+# Max' Hallen mit Ausbaustufen eine mehr je Stufe.
 const WERKE := {
 	"gewerbe": {"name": "Werkstatt", "frei": 150},
-	"giesserei": {"name": "Gießerei", "frei": 60},
+	"giesserei": {"name": "Stahlwerk", "frei": 60},
 	"glashuette": {"name": "Glashütte", "frei": 120},
 	"zementwerk": {"name": "Zementwerk", "frei": 100},
 	"fabrik": {"name": "Alte Fabrik", "frei": 200},
 	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
-	"solarfabrik": {"name": "Solarmodul-Fabrik", "frei": 200},
+	"solarfabrik": {"name": "Max' Solarmodul-Fabrik", "frei": 200},
 	"technikwerk": {"name": "Max' Technikwerk", "frei": 400},
+	"saegewerk": {"name": "Sägewerk", "frei": 120},
+	"fahrradfabrik": {"name": "Max' Fahrradfabrik", "frei": 300},
+	"windradfabrik": {"name": "Max' Windrad-Fabrik", "frei": 80},
+	"eautowerk": {"name": "Max' E-Auto-Werk", "frei": 150},
+}
+const GLEICHZEITIG := 3
+# Grosse Dinge (Autos, Busse, Zuege, Flugzeuge) passen nicht in die kleine Werkstatt der Gewerbehalle:
+# die baut Max' Technikwerk oder sein E-Auto-Werk (Wunsch des Nutzers)
+const GROSS := ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "autobus", "wasserstoffzug", "eflug"]
+# Werke, die alles bauen, was aus ihrem Material besteht (zusaetzlich zu SPEZIAL): Stahl, Glas, Holz
+const AUS_STOFF := {"giesserei": "stahl", "glashuette": "glas", "saegewerk": "holz"}
+# Max' eigene Fachfabriken (nur wenn gebaut): bauen Erfindungen aus ihrem Fach
+const FACH := {
+	"fahrradfabrik": ["fahrradanhaenger", "ebike", "lastenrad", "eroller"],
+	"windradfabrik": ["miniwind", "windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "dachwindrad", "windpumpe"],
+	"eautowerk": ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
 # Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
 var SPEZIAL := {
@@ -25,7 +42,7 @@ var SPEZIAL := {
 }
 var MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
 # Eigene Werke (nur wenn gebaut): Max behaelt mehr vom Gewinn
-const EIGENE := ["montagewerk", "technikwerk", "solarfabrik"]
+const EIGENE := ["montagewerk", "technikwerk", "solarfabrik", "fahrradfabrik", "windradfabrik", "eautowerk"]
 # Die Solarmodul-Fabrik baut zusaetzlich alles mit Solarzellen (die anderen Werke duerfen es weiterhin)
 const SOLAR := ["taschenlampe", "solarrechner", "solarlader", "solartasche", "solarmodul", "duennschicht", "perowskit",
 	"wechselrichter", "fairlampe", "balkonkraft", "solarradweg", "schwimmpv", "solarziegel", "agritracker", "solarroboter", "nanosolar", "raumsolarantenne",
@@ -39,6 +56,7 @@ var STOFF := {
 	"gearless": ["stahl", "elektronik"], "rotorblatt": ["kunststoff", "glas"], "waermerueck": ["stahl", "kunststoff"],
 	"partikelfilter": ["stahl", "kunststoff"], "mehrwegbecher": ["stahl", "kunststoff"], "sparlampe": ["glas", "elektronik"],
 	"waermetauscher": ["stahl"], "daemmplatte": ["holz"], "hanfbeton": ["holz"],
+	"pelletkessel": ["stahl", "holz"], "hanfdaemm": ["holz"], "lastenrad": ["holz", "stahl"], "fahrradanhaenger": ["holz", "stahl"],
 }
 const KUNDEN := ["die Stadtwerke", "das Rathaus", "ein Händler aus der Nachbarstadt", "eine Baugenossenschaft"]
 
@@ -89,7 +107,7 @@ func _stufe(t: String) -> int:
 
 # So viele Auftraege schafft das Werk gleichzeitig
 func plaetze(werk: String) -> int:
-	return _stufe(werk) if werk in AUSBAU else 1
+	return GLEICHZEITIG - 1 + _stufe(werk) if werk in AUSBAU else GLEICHZEITIG
 
 func voll(werk: String) -> bool:
 	return laufende(werk).size() >= plaetze(werk)
@@ -180,6 +198,10 @@ func allgemein(pid: String) -> bool:
 func kann(werk: String, pid: String) -> bool:
 	if werk == "fabrik":
 		return false
+	if FACH.has(werk):
+		return pid in FACH[werk]
+	if AUS_STOFF.has(werk) and STOFF.has(pid) and AUS_STOFF[werk] in STOFF[pid]:
+		return true
 	if werk == "montagewerk":   # Elektrogeraete
 		return pid in MONTAGE
 	if werk == "technikwerk":   # Mechanik und Kunststoff: Motoren, Kessel, Recycler, Fahrzeuge
@@ -187,7 +209,7 @@ func kann(werk: String, pid: String) -> bool:
 	if werk == "solarfabrik":
 		return pid in SOLAR
 	if werk == "gewerbe":
-		return pid in SPEZIAL["gewerbe"] or allgemein(pid)
+		return pid in SPEZIAL["gewerbe"] or (allgemein(pid) and not (pid in GROSS))
 	return pid in SPEZIAL.get(werk, [])
 
 # Wo kann Max die Erfindung herstellen lassen? Das eigene Werk zuerst (mehr Gewinn)
@@ -204,14 +226,21 @@ func werke_fuer(pid: String) -> Array:
 # Ort als Text und die Id zum Hinfahren
 func werk_ziel(werk: String) -> String:
 	if not (werk in EIGENE):
+		if not map._find(werk).is_empty():
+			return werk
+		for o in map.objs:   # z. B. das Saegewerk hat eine andere Id als seine Art
+			if String(o["type"]) == werk:
+				return String(o["id"])
 		return werk
 	var o: Dictionary = map._owned_of_type(werk)
 	return "" if o.is_empty() else String(o["id"])
 
 func werk_text(pid: String) -> String:
+	if werke_fuer(pid).is_empty() and pid in GROSS:
+		return "dein Technikwerk (erst bauen: Bauen, ab 1990)"
 	return " oder ".join(werke_fuer(pid).map(func(w):
 		var o: Dictionary = map._find(werk_ziel(w))
-		return String(o.get("name", werk_name(w))) if not (w in EIGENE) else ("dein Montagewerk" if w == "montagewerk" else ("dein Technikwerk" if w == "technikwerk" else "deine Solarmodul-Fabrik"))))
+		return String(o.get("name", werk_name(w))) if not (w in EIGENE) else werk_name(w)))
 
 func stueckzahl(werk: String) -> int:
 	return int(WERKE[werk]["frei"]) / 2
@@ -325,9 +354,17 @@ func vor(tage: float) -> void:
 		else:
 			lager[pid] = int(lager.get(pid, 0)) + n
 			if map.filt.FILTER.has(pid):
-				map._show_toast("%s ist fertig! Biete ihn jetzt einer Fabrik an: %s." % [nm, "Kohlekraftwerk oder Zementwerk" if pid == "co2waesche" else "Gießerei, Zementwerk, Glashütte oder Kohlekraftwerk"])
+				map._show_toast("%s ist fertig! Biete ihn jetzt einer Fabrik an: %s." % [nm, "Kohlekraftwerk oder Zementwerk" if pid == "co2waesche" else "Stahlwerk, Zementwerk, Glashütte oder Kohlekraftwerk"])
 			else:
 				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
+				# K.I. sagt gleich alles: was jetzt passiert und wo es sich verkauft (Wunsch des Nutzers)
+				if map._ki != null:
+					var wege: Array = ["In der Stadt verkaufen sich etwa %d im Monat von selbst aus deinem Lager." % absatz()]
+					if map._owned_of_type("verkaufsladen").is_empty():
+						wege.append("Mit einem Verkaufsladen (Bauen) gehen dreimal so viele weg.")
+					if not map._owned_of_type("handelsfirma").is_empty():
+						wege.append("Alles auf einmal verkauft Marco in deiner Import-Export-Firma ins Ausland.")
+					map._ki.zeige("📦 Max, %d × %s liegen jetzt in deinem Lager. %s" % [n, nm, " ".join(wege)])
 		map._rebuild_hand(true)
 
 # So viele Stueck je Ware verkaufen sich im Monat (bei 6.000 Einwohnern etwa 20).

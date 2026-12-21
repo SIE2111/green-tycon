@@ -16,7 +16,7 @@ const ZIELE := {
 # Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
 const STADT_ZIELE := {
-	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 20, "ideen": 18},
+	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 15, "ideen": 18},
 	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 50, "ideen": 38},
 	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 74, "ideen": 58},
 	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 96, "ideen": 78},

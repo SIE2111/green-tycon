@@ -885,3 +885,18 @@ mustard yellow cardigan, dark blue trousers, holding a tablet, one friendly cart
 feet, standing, warm smile, hand-drawn ink outlines with soft watercolor and gouache shading, plain pure
 white background, no shadow, no text.
 ```
+
+## H) Labor 2 bei Frau Huber (`assets/zimmer_altstadt_r.png`, 20.12.2026)
+
+Frau Huber selbst gibt es schon (`assets/npc_altstadt_r.png`). Es fehlt nur ihr Hinterzimmer im Wohnblock der Altstadt, das Max als Labor mietet. Frau Huber steht NICHT im Bild (sie ist eigene Figur und geht nach der Begrüßung weg). Speichern als `assets/zimmer_altstadt_r.png` (1600x900).
+
+```
+Wide 16:9 room of a family-friendly cartoon game, hand-drawn ink outlines with soft watercolor and gouache
+shading, seen from the front like a stage with back wall and floor, around 1990: the cosy back room of an old
+lady's flat in an old town apartment building, flowered wallpaper, a crocheted doily and a pot plant on the
+windowsill, an old wooden wardrobe, a framed family photo, a radiator under the window. A young inventor has
+turned half of the room into a small workshop lab: a sturdy wooden workbench with a vise, a soldering station,
+a desk lamp, test tubes in a rack, a small solar panel and a tiny wind wheel model, a shelf with labelled boxes
+and tools on a pegboard, cables neatly tied. Window with a view of grey rooftops and some green trees. No
+people, no text, no logo, the lower third of the image is calm floor (wooden floorboards with a rug).
+```

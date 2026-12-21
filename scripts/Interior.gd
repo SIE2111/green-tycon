@@ -126,7 +126,7 @@ const ROOMS := {
 		"wall": Color(0.55, 0.42, 0.35), "floor": Color(0.3, 0.22, 0.16),
 		"props": "🗝️  🧶  🔬  🌱",
 		"npc": "Frau Huber", "icon": "👵", "color": Color(1.0, 0.85, 0.75),
-		"greeting": "Komm rein, Max! Das hintere Zimmer ist deins. Aber lüfte ordentlich, wenn du tüftelst.",
+		"greeting": "Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört dir, für 1.500 Euro im Monat. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du tüftelst!",
 		"options": [
 			{"label": "Warum richtig lüften?", "reply": "Kurz alle Fenster ganz auf, das spart Heizwärme. Ein gekipptes Fenster kühlt stundenlang die Wand aus."},
 			{"label": "Darf ich hier alles bauen?", "reply": "Solange nichts raucht und stinkt. Für die ganz großen Sachen brauchst du einmal ein eigenes Haus, Bub."},
@@ -265,7 +265,7 @@ const ROOMS := {
 		],
 	},
 	"giesserei": {
-		"title": "Gießerei – Büro und Halle", "im_bild": true,
+		"title": "Stahlwerk – Büro und Halle", "im_bild": true,
 		"wall": Color(0.45, 0.32, 0.26), "floor": Color(0.3, 0.27, 0.25),
 		"props": "🔥  ⚒️  🏗️  🧱",
 		"npc": "Herr Eisenhart", "icon": "👨‍🏭", "color": Color(1.0, 0.8, 0.6),
@@ -301,7 +301,7 @@ const ROOMS := {
 		],
 	},
 	"lagerhalle": {
-		"title": "Lagerhalle", "im_bild": true,
+		"title": "Max' Lagerhalle", "im_bild": true,
 		"wall": Color(0.55, 0.45, 0.35), "floor": Color(0.35, 0.33, 0.3),
 		"props": "📦  📦  🛢️  🚚",
 		"npc": "Paul", "icon": "👷", "color": Color(0.75, 0.85, 1.0),
@@ -345,7 +345,7 @@ const ROOMS := {
 		],
 	},
 	"handelsfirma": {
-		"title": "Import-Export-Firma", "im_bild": true, "ersatz": "lagerhalle",
+		"title": "Max' Import-Export-Firma", "im_bild": true, "ersatz": "lagerhalle",
 		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.4, 0.33, 0.26),
 		"props": "🌍  📦  🚢  ☎️",
 		"npc": "Einkäufer Marco", "icon": "👨‍💼", "color": Color(1.0, 0.88, 0.6),
@@ -369,7 +369,7 @@ const ROOMS := {
 		],
 	},
 	"forschungshalle": {
-		"title": "Forschungshalle – Windkanal", "im_bild": true,
+		"title": "Max' Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),
 		"props": "🌬️  🔬  💻  ✈️",
 		"npc": "Dr. Luft", "icon": "👩‍🔬", "color": Color(0.8, 0.9, 1.0),
@@ -398,7 +398,7 @@ const ROOMS := {
 		"npc": "Meisterin Petra", "icon": "👩‍🏭", "color": Color(0.85, 1.0, 0.8),
 		"greeting": "Moin Chef! Hier wird gebaut, was die Stadt sauberer macht. Solange genug Material da ist, läuft alles von allein.",
 		"options": [
-			{"label": "Woher kommt das Material?", "reply": "Das kaufst du bei anderen Werken in der Stadt: Stahl in der Gießerei, Glas in der Glashütte, Kunststoff in der Alten Fabrik, Holz und Elektronik in der Gewerbehalle."},
+			{"label": "Woher kommt das Material?", "reply": "Das kaufst du bei anderen Werken in der Stadt: Stahl im Stahlwerk, Glas in der Glashütte, Kunststoff in der Alten Fabrik, Holz und Elektronik in der Gewerbehalle."},
 			{"label": "Was ist ein Liefervertrag?", "reply": "Du sagst einmal Ja, und jeden Monat kommt genau so viel, wie wir brauchen. Dann stehen die Maschinen nie still."},
 			{"label": "Geht das auch grüner?", "reply": "Klar! Mit einer Altglas-Sammelstelle bekommt die Glashütte Scherben: Das Glas kostet nur die Hälfte und macht weniger CO2. Für Holz hilft eine Gärtnerei."},
 		],
@@ -489,6 +489,12 @@ func open_room(building_id: String, dashboard) -> void:
 	dash = dashboard
 	_bid = building_id
 	_room = ROOMS[building_id]
+	if building_id == "altstadt_r" and int(besuch.get("n", 0)) > 0:   # Frau Huber hat Max das Zimmer ueberlassen: jetzt ist es sein Labor
+		_room = _room.duplicate()
+		_room["title"] = "Max' Labor in der Altstadt"
+		_room["npc"] = "Max"
+		_room["greeting"] = "Mein Labor bei Frau Huber. Klein, aber hier entstehen meine Erfindungen."
+		_room["options"] = []   # sie ist ja weg
 	if buergermeister and building_id == "rathaus":
 		_room = _room.duplicate()
 		_room["title"] = "Rathaus – Dein Büro"
@@ -632,6 +638,11 @@ func _build() -> void:
 		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % (String(_room["npc_bild"]) if _room.has("npc_bild") else "laden" if _bid == "werkzeugladen" else (String(_room["npc_ersatz"]) if _room.has("npc_ersatz") and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id()) else _bild_id())), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
+		if _bid == "altstadt_r":   # Frau Huber begruesst Max einmal und geht dann zu ihrer Schwester
+			var weg := create_tween()
+			weg.tween_interval(9.0)
+			weg.tween_property(_npc, "modulate:a", 0.0, 1.5)
+			weg.tween_callback(func(): if is_instance_valid(_npc): _npc.visible = false)
 	_stage_area.resized.connect(_place_figures)
 
 	var bubble := PanelContainer.new()
@@ -1032,8 +1043,32 @@ func _price_menu(pid: String) -> void:
 	le.custom_minimum_size = Vector2(0, 44)
 	le.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	le.add_theme_font_size_override("font_size", 20)
-	_options.add_child(le)
-	_options.move_child(le, 0)
+	# gut lesbar: dunkle Schrift auf hellem Feld (vorher war die Eingabe kaum zu sehen)
+	var feld := StyleBoxFlat.new()
+	feld.bg_color = Color(1, 1, 0.96)
+	feld.border_color = Color(0.85, 0.62, 0.25)
+	feld.set_border_width_all(2)
+	feld.set_corner_radius_all(8)
+	feld.set_content_margin_all(8)
+	le.add_theme_stylebox_override("normal", feld)
+	le.add_theme_stylebox_override("focus", feld)
+	le.add_theme_color_override("font_color", Color(0.15, 0.12, 0.08))
+	le.add_theme_color_override("caret_color", Color(0.15, 0.12, 0.08))
+	le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Ohne Tastatur (Handy, Tablet): Preis mit Knoepfen aendern
+	var zeile := HBoxContainer.new()
+	zeile.add_theme_constant_override("separation", 6)
+	for schritt in [-1000, -100, 100, 1000]:
+		var sb := Button.new()
+		sb.text = ("%+d" % schritt).replace("000", ".000")
+		sb.focus_mode = Control.FOCUS_NONE
+		sb.custom_minimum_size = Vector2(70, 44)
+		sb.pressed.connect(func(): le.text = str(maxi(0, le.text.to_int() + schritt)))
+		zeile.add_child(sb)
+		if schritt == -100:
+			zeile.add_child(le)
+	_options.add_child(zeile)
+	_options.move_child(zeile, 0)
 	var ok := Button.new()
 	ok.text = "Anbieten"
 	ok.focus_mode = Control.FOCUS_NONE
@@ -1041,6 +1076,8 @@ func _price_menu(pid: String) -> void:
 	ok.pressed.connect(func(): _price_offer(pid, float(le.text.to_int())))
 	_options.add_child(ok)
 	_options.move_child(ok, 1)
+	_options.columns = 1
+	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = 110.0   # sonst ist die Rolle leer und 0 hoch: kein Eingabefeld zu sehen
 
 func _price_offer(pid: String, price: float) -> void:
 	if price <= 0.0:

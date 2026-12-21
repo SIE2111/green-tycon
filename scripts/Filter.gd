@@ -25,6 +25,7 @@ const WERKE := {
 }
 const ALT_WERK := {"russfilter": "giesserei", "staubfang": "zementwerk", "ofenfilter": "glashuette", "kraftfilter": "kraftwerk"}
 const REST := 0.95    # ganz ohne Schmutz geht es nie: 5 % kommen immer durch
+const VERKAUF_FAKTOR := 2.0   # ein verkaufter Filter bringt das Doppelte (Wunsch des Nutzers, 20.12.2026)
 const TAUSCH := 0.5   # wird ein schwaecherer Filter ersetzt, zahlt das Werk nur die Haelfte
 const SCHIMPFEN := [
 	"Filter?! Du Grünschnabel! Mein Rauch ist der Geruch von Geld. Raus aus meinem Büro!",
@@ -264,7 +265,7 @@ func _schwaechster(werk: String) -> String:
 	return l[0]
 
 func _preis(id: String, alt: String) -> float:
-	return roundf(float(map.PRODUCTS[id][1]) * (TAUSCH if alt != "" else 1.0) * map.gewinn_faktor())
+	return roundf(float(map.PRODUCTS[id][1]) * VERKAUF_FAKTOR * (TAUSCH if alt != "" else 1.0) * map.gewinn_faktor())
 
 func _weniger_co2(werk: String, id: String) -> float:
 	return roundf(float(map._find(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))

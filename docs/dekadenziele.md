@@ -38,7 +38,7 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
-| 1980er | 5.200 | 65 % | 20 von 27 | 18 von 26 |
+| 1980er | 5.200 | 65 % | 15 von 22 (20.12.2026: Kino, Sportplatz, Radnetz und zwei Filteranlagen in die 1990er) | 18 von 26 |
 | 1990er | 5.800 | 75 % | 50 von 59 | 38 von 46 |
 | 2000er | 6.500 | 80 % | 74 von 82 | 58 von 66 |
 | 2010er | 7.200 | 85 % | 96 von 105 | 78 von 87 |
@@ -58,10 +58,10 @@ Grob geprüft per Skript mit dem Spielstand von 1989: Die Einwohnerziele sind er
 | Jahrzehnt | Was hilft |
 |---|---|
 | 1980er | Filter bauen und an Kraftwerk, Gießerei und Zementwerk verkaufen: bringt saubere Luft **und** Geld. Für das Wasser reicht eine Kläranlage, oder Wasserspar-Erfindungen und ein Bio-Hof. |
-| 1990er | Recyclinghof, Altglas-Sammelstelle, Mülltrennanlage. Windrad und Windpark. Alte Fabrik kaufen und sauber umbauen (minus 140 t CO2). |
+| 1990er | Recyclinghof, Altglas-Sammelstelle, Mülltrennanlage. Windrad und Windpark. Gewerbehalle kaufen und umbauen. Die Alte Fabrik ist unverkäuflich, bis Brachvogel 2020 pleite ist. |
 | 2000er | Offshore-Windpark, Solarpark. Gießerei oder Gewerbehalle kaufen und umbauen. |
 | 2010er | Bürger-Solardächer, Batteriespeicher, Windpark-Repowering. CO2-Wäscher ab 2014 ins Kraftwerk (minus 125 t). |
-| 2020er | Auwald, Moor, Altlasten-Sanierung. Kreislauf-Fabrik, Reparaturhaus, Unverpackt-Laden. Kohlekraftwerk kaufen und umbauen. |
+| 2020er | Auwald, Moor, Altlasten-Sanierung. Kreislauf-Fabrik, Reparaturhaus, Unverpackt-Laden. Kohlekraftwerk kaufen und umbauen, die Alte Fabrik (jetzt zu kaufen) zum grünen Stahlwerk machen. |
 | 2030er | Riesen-Windrad, Geothermie, Fusion (erfunden). Die letzten alten Werke umbauen. |
 
 ### Probelauf 1980 bis 2040

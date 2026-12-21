@@ -35,7 +35,7 @@ const AUFTRAEGE := [
 	["Ein Recyclinghof macht aus Müll neue Rohstoffe und spart CO2.", "Karte „Bauen“, dann Recyclinghof, er kostet 10.000 Euro.", "Der erste saubere Betrieb steht, Max!"],
 	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "Klick auf das rote Backsteingebäude und belege einen Kurs.", "Dort darfst du forschen, jetzt wird groß geforscht."],
 	["Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.", "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.", "Das erste große Produkt ist fertig!"],
-	["Die Alte Fabrik hat vier Schornsteine und keinen einzigen Filter. Wir bauen sie um.", "Erst kaufen, dann „Umbauen (sauber machen)“.", "Aus Schornsteinen werden Solardächer. Smogville atmet auf!"],
+	["Die Alte Fabrik hat vier Schornsteine und keinen einzigen Filter. Wir bauen sie um.", "Brachvogel verkauft sie nicht. Erst wenn er pleite ist (ab 2020), kaufen und „Umbauen (sauber machen)“.", "Aus Schornsteinen werden Solardächer. Smogville atmet auf!"],
 	["Das ist unser großes Ziel: eine Stadt ohne Klimagas.", "Bau saubere Anlagen und modernisiere alte Gebäude.", "Null CO2. Greenest City of the Century!"],
 ]
 const PROMPTS := {
@@ -321,6 +321,7 @@ func _knopf_klick() -> void:
 		_blase_zu()
 		return
 	var t := _nachricht
+	var hatte_nachricht: bool = t != ""   # gelbe Meldung: nur lesen; fragen geht, wenn keine Meldung wartet (Wunsch des Nutzers)
 	var gesicht: String = _gesicht if t != "" else ROBOTER_BILD
 	if t == "":
 		var c := _ctx()
@@ -337,8 +338,9 @@ func _knopf_klick() -> void:
 		frag_quiz(q, t, gesicht)
 		return
 	_blase(t, gesicht)
-	_frage.visible = true
-	_frage.grab_focus()
+	_frage.visible = not hatte_nachricht
+	if _frage.visible:
+		_frage.grab_focus()
 
 # Quizfrage mit Antwort-Knoepfen. Die Blase bleibt offen, bis Max antwortet oder sie schliesst.
 func frag_quiz(q: Array, davor: String = "", gesicht: String = ROBOTER_NEU) -> void:

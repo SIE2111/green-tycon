@@ -185,7 +185,7 @@ func erfindungen() -> Array:
 		if map.sold.has(pid):
 			t = "einmalig verkauft für %s €" % punkte(float(map.sold[pid]))
 		elif not map._aktiv(pid):
-			t = "Zeit vorbei, verkauft sich nicht mehr"
+			t = "verkauft sich nicht mehr: " + map._veraltet_grund(pid)
 		else:
 			if map.licenses.has(pid):
 				g += map._lic_einnahme(pid) / 12.0
@@ -325,7 +325,18 @@ func _hash() -> int:
 			l.append([o["id"], o["type"], o["level"], int(float(o.get("bau_left", 0.0)) / 5.0), ceilf(float(o.get("modern_left", 0.0))), map._angebunden(o["id"])])
 	return hash(l)
 
+# Nie ueber den Rand (Wunsch des Nutzers): ist der Inhalt breiter als der Bildschirm, wird das Fenster kleiner gezeichnet
+func _passen() -> void:
+	if fenster == null or not is_instance_valid(fenster):
+		return
+	var vp: Vector2 = map.get_viewport().get_visible_rect().size
+	var breit: float = maxf(fenster.size.x, fenster.get_combined_minimum_size().x)
+	var f: float = minf(1.0, (vp.x - 20.0) / maxf(1.0, breit))
+	fenster.scale = Vector2(f, f)
+	fenster.position.x = (vp.x - breit * f) / 2.0
+
 func _fuellen() -> void:
+	_passen.call_deferred()
 	_stand = _hash()
 	var weite := 0
 	var alt = fenster.find_child("ProjektScroll", true, false)

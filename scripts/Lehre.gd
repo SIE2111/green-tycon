@@ -6,7 +6,7 @@ extends RefCounted
 
 const AB := 2000
 const STUNDEN := 2.0        # je Tag
-const HONORAR := 900.0      # jeden Monat, mal gewinn_faktor
+const HONORAR := 2500.0     # jeden Monat, mal gewinn_faktor; deutlich mehr als Fabrikarbeit (Wunsch des Nutzers, vorher 900)
 const FAKTOR := 0.8         # Erfindungszeit nach dem Semester
 const FACH := {
 	"luft": ["Saubere Luft", "😷", "Wie Staub und Abgase entstehen und wie Filter und E-Antriebe sie verringern."],

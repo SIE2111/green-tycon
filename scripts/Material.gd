@@ -4,7 +4,7 @@ extends RefCounted
 # Fehlt einer Fabrik Material, steht sie still und verdient nichts; mehr passiert nicht.
 
 const SORTEN := {
-	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 4.0, "quelle": "giesserei", "wo": "in der Gießerei", "gruen": "h2stahl"},
+	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 4.0, "quelle": "giesserei", "wo": "im Stahlwerk", "gruen": "h2stahl"},
 	"glas": {"name": "Glas", "emoji": "🍾", "preis": 3.0, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
 	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 3.0, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
 	"holz": {"name": "Holz", "emoji": "🌲", "preis": 2.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "saegewerk"},   # auch die Gaertnerei (AUCH_GRUEN)

@@ -455,6 +455,12 @@ func _bericht() -> String:
 	t.append("GELD")
 	t.append("Am Ende: %s €, am knappsten: %s €" % [c.projekte.punkte(_geld()), c.projekte.punkte(min_geld)])
 	t.append("Monate, in denen wegen Geld gar nichts voranging: %d von %d" % [monate_geldnot, monate])
+	var quellen: Array = []   # die groessten Einnahmen einzelner Gebaeude, damit man sieht, woher das Geld kommt
+	for o in c.objs:
+		if o["owner"] == "player":
+			quellen.append([String(o["name"]) + " (" + String(o["type"]) + ", Stufe " + str(o["level"]) + ")", c._einnahme_jahr(o) * c.umsatz_faktor() / 12.0])
+	quellen.sort_custom(func(x, y): return x[1] > y[1])
+	t.append("Größte Einnahmen je Monat: " + ", ".join(quellen.slice(0, 10).map(func(q): return "%s %s €" % [q[0], c.projekte.punkte(q[1])])))
 	for art in [["Einnahmen", c.projekte.einnahmen()], ["Ausgaben", c.projekte.ausgaben()]]:
 		var teile: Array = art[1].duplicate()
 		teile.sort_custom(func(x, y): return x[1] > y[1])

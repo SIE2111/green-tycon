@@ -87,7 +87,8 @@ func kosten(art: String, ware: String, weg: String) -> float:
 func waren(art: String) -> Array:
 	if art == "import":
 		return WAREN.keys().filter(func(w): return int(WAREN[w]["ab"]) <= map._year())
-	return map.prod.lager.keys().filter(func(p): return int(map.prod.lager[p]) > 0 and not map.filt.FILTER.has(p) and map._aktiv(p))
+	# alles aus dem Lager, auch Filter und Erfindungen, die zu Hause keiner mehr will: im Ausland sind sie noch gefragt
+	return map.prod.lager.keys().filter(func(p): return int(map.prod.lager[p]) > 0 and map.PRODUCTS.has(p))
 
 # ---- Gespraech mit Marco: [id, Text, waehlbar] ----
 

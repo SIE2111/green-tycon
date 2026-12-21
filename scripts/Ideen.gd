@@ -79,7 +79,7 @@ func kunde(pid: String) -> String:
 # Wo gebaut, woraus, wie verkauft
 func weg_text(pid: String) -> String:
 	var d: Array = Liste.GROSS[pid]
-	var wo: String = {"glashuette": "in der Glashütte", "giesserei": "in der Gießerei", "gewerbe": "in der Werkstatt"}[_werk(d[2])]
+	var wo: String = {"glashuette": "in der Glashütte", "giesserei": "im Stahlwerk", "gewerbe": "in der Werkstatt"}[_werk(d[2])]
 	if "elektronik" in d[2]:
 		wo += " oder in deinem Montagewerk"
 	if not ("elektronik" in d[2]) and _werk(d[2]) == "gewerbe":

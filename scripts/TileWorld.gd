@@ -778,6 +778,7 @@ func _draw() -> void:
 	_stapel_zeichnen()
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
+	var fransen: Array = []   # unregelmaessiger Rand, nach allen Wegen gezeichnet
 	_rechne_zufahrten()
 	var alle: Dictionary = wege.duplicate()
 	for k in zufahrten.keys():
@@ -791,6 +792,9 @@ func _draw() -> void:
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
 			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus):
+				var nv0 := Vector2(n)   # offene Seite: hier ist echter Rand
+				var q0 := Vector2(absf(nv0.y), absf(nv0.x))
+				fransen.append([pm + nv0 * rp - q0 * rp, pm + nv0 * rp + q0 * rp, nv0])
 				continue
 			var nv2 := Vector2(n)
 			var quer2 := Vector2(abs(nv2.y), abs(nv2.x))
@@ -804,7 +808,12 @@ func _draw() -> void:
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
 			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
 			_fuelle(lo2, hi2, "pfad")
+			var von2: Vector2 = pm + nv2 * rp
+			var bis2: Vector2 = pm + nv2 * minf(weit, 0.5)
+			fransen.append([von2 + quer2 * rp, bis2 + quer2 * rp, quer2])
+			fransen.append([von2 - quer2 * rp, bis2 - quer2 * rp, -quer2])
 	_stapel_zeichnen()
+	_fransen_zeichnen(fransen)
 	# Gerade Wege von der Seitenmitte der Grundstuecke
 	for st in stiche:
 		var sa: Vector2 = st[0]
@@ -818,6 +827,36 @@ func _draw() -> void:
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
 	_stapel_zeichnen()
 	boden = echter_boden
+
+# Wege wirken natuerlicher (Wunsch des Nutzers): am Rand kleine Ausbuchtungen und Graszungen statt einer geraden Linie.
+# kante: [von, bis, nach aussen]; Zufall fest je Stelle, damit nichts flackert.
+func _fransen_zeichnen(kanten: Array) -> void:
+	for kante in kanten:
+		var a: Vector2 = kante[0]
+		var b: Vector2 = kante[1]
+		var aus: Vector2 = kante[2]
+		var laenge: float = a.distance_to(b)
+		var entlang: Vector2 = (b - a) / maxf(laenge, 0.001)
+		var stuecke: int = maxi(1, int(round(laenge / 0.17)))
+		for i in stuecke:
+			var mitte: Vector2 = a + entlang * (laenge * (float(i) + 0.5) / float(stuecke))
+			var h: int = absi(hash(Vector2i(roundi(mitte.x * 97.0), roundi(mitte.y * 97.0))))
+			var lang: float = 0.05 + float(h % 7) * 0.012
+			var tief: float = 0.02 + float((h / 7) % 4) * 0.012
+			var p: Vector2 = mitte - entlang * lang / 2.0
+			var q: Vector2 = mitte + entlang * lang / 2.0
+			if (h / 31) % 3 == 0:   # Graszunge in den Weg hinein
+				_fuelle(_min2(p + aus * 0.035, q - aus * tief), _max2(p + aus * 0.035, q - aus * tief), "gras")
+			else:                   # Kies quillt etwas auf die Wiese
+				_fuelle(_min2(p, q + aus * (tief + 0.03)), _max2(p, q + aus * (tief + 0.03)), "pfad_rand")
+				_fuelle(_min2(p, q + aus * tief), _max2(p, q + aus * tief), "pfad")
+	_stapel_zeichnen()
+
+func _min2(a: Vector2, b: Vector2) -> Vector2:
+	return Vector2(minf(a.x, b.x), minf(a.y, b.y))
+
+func _max2(a: Vector2, b: Vector2) -> Vector2:
+	return Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 
 func _an_strasse(t: Vector2i) -> bool:
 	return netz.has(t) and (strassen.has(t) or boden.get(t, "gras") == "platz")
@@ -1204,7 +1243,7 @@ func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 # Massstab: so viele Kacheln breit wird das Bild gezeichnet, mitten auf dem Grundstueck. Ohne Eintrag fuellt es den Platz.
 # Damit sind Tueren und Autos ueberall etwa gleich gross (eine Lagerhalle ist nicht groesser als der Dom).
 const MASSSTAB := {
-	"laden": 1.5, "lagerhalle": 2.6, "montagewerk": 2.8, "technikwerk": 2.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
+	"laden": 1.5, "einfamilienhaus": 1.8, "lagerhalle": 2.6, "montagewerk": 2.8, "technikwerk": 2.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
 	"fahrradfabrik": 3.4, "forschungshalle": 3.5, "solarfabrik": 3.9, "klimahaus": 3.4, "bibliothek": 2.6,
 	"giesserei": 4.0, "zementwerk": 4.0,
 }
@@ -1727,20 +1766,24 @@ func setze_randbaeume(jahr: int) -> void:
 # Ab 1990: Radweg (rot) und Gehsteig (hell) an den Strassen, jedes Jahr ein Stueck weiter von der Mitte aus
 var radweg_weite := 0.0
 
-func setze_radwege(jahr: int) -> void:
+var radweg_orte: Array = []   # Fahrradweg-Netze: rundherum gibt es gleich Radwege
+const RADWEG_UM := 7.0
+
+func setze_radwege(jahr: int, orte: Array = []) -> void:
 	var weite: float = 0.0 if jahr < 1990 else 6.0 + 1.8 * float(jahr - 1990)
-	if not is_equal_approx(weite, radweg_weite):
+	if not is_equal_approx(weite, radweg_weite) or orte != radweg_orte:
 		radweg_weite = weite
+		radweg_orte = orte
 		queue_redraw()
 
 func _zeichne_radwege() -> void:
-	if radweg_weite <= 0.0:
+	if radweg_weite <= 0.0 and radweg_orte.is_empty():
 		return
 	var r := STRASSE_BREITE / 2.0
 	var mitte := Vector2(N, N) / 2.0
 	for k in strassen.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
-		if boden.get(k, "gras") == "wasser" or _ist_autobahn(k) or m.distance_to(mitte) > radweg_weite:
+		if boden.get(k, "gras") == "wasser" or _ist_autobahn(k) or (m.distance_to(mitte) > radweg_weite and not radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)):
 			continue
 		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
 		var gerade: bool = arme.size() == 2 and (arme[0] as Vector2i) == -(arme[1] as Vector2i)

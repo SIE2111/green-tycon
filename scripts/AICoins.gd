@@ -6,6 +6,8 @@ const START := 20                 # Startguthaben
 const SPRUNG := 10                # ein Jahr ueberspringen
 const TAGE_JE_COIN := 30.0        # "sofort fertig": 1 Coin je angefangene 30 Tage Restzeit
 const PAKETE := [20, 60, 150]
+# AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird
+const TAUSCH := [[5, 1500], [20, 7000], [50, 20000]]
 
 var m                             # die Spielkarte (BuildingMap)
 var coins := START
@@ -150,6 +152,17 @@ func oeffne() -> void:
 		var tu: Callable = a[2]
 		_knopf(zeilen, "%s (noch %s) · ⚡ %d" % [a[0], m._tage_text(a[1]), preis], func(): _fertig(tu, preis))
 	_text(v, "Ein Jahr überspringen kostet %d AI-Coins." % SPRUNG, 14)
+	_text(v, "💶 AI-Coins in Geld tauschen", 16)
+	var tausch := HBoxContainer.new()
+	v.add_child(tausch)
+	for t in TAUSCH:
+		var c: int = t[0]
+		var euro: int = geld_fuer(c)
+		var tb: Button = _knopf(tausch, "⚡ %d → %s €" % [c, m.projekte.punkte(euro)], func(): tauschen(c))
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.disabled = coins < c or not tausch_frei()
+	if not tausch_frei():
+		_text(v, "Tauschen geht einmal im Monat, wieder in %s." % m._tage_text(30.0 - (m._days_done - float(m._ki_gesagt["coin_tausch"]))), 13)
 	_text(v, "Neue AI-Coins (Testphase: gratis, es wird nichts bezahlt)", 16)
 	var reihe := HBoxContainer.new()
 	v.add_child(reihe)
@@ -162,6 +175,31 @@ func oeffne() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_knopf(v, "Schließen", schliesse)
 	m.add_child(_fenster)
+
+# So viel Geld gibt es fuer c Coins: in jedem Jahrzehnt mehr (wie die Neubaupreise)
+func geld_fuer(c: int) -> int:
+	var euro: float = 0.0
+	for t in TAUSCH:
+		if int(t[0]) == c:
+			euro = float(t[1])
+	var dek: int = clampi(m._year() / 10 * 10, 1980, 2030)
+	return int(roundf(euro * float(m.DEKADE_PREIS.get(dek, 1.0)) / 100.0) * 100.0)
+
+# Einmal im Spielmonat (die Coins sind in der Testphase gratis, sonst waere Geld nie mehr knapp)
+func tausch_frei() -> bool:
+	return not m._ki_gesagt.has("coin_tausch") or m._days_done - float(m._ki_gesagt["coin_tausch"]) >= 30.0
+
+func tauschen(c: int) -> void:
+	if coins < c or m.dash == null or not tausch_frei():
+		return
+	m._ki_gesagt["coin_tausch"] = m._days_done
+	var euro: int = geld_fuer(c)
+	coins -= c
+	m.dash.player_capital += euro
+	m.dash.update_dashboard_ui()
+	auffrischen()
+	m._show_toast("💶 %d AI-Coins getauscht: %s € sind auf deinem Konto." % [c, m.projekte.punkte(euro)])
+	oeffne()
 
 func _text(eltern: Control, t: String, groesse: int) -> void:
 	var l := Label.new()
