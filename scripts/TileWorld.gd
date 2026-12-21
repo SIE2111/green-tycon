@@ -1873,6 +1873,29 @@ func land_index_nah(k: Vector2i) -> int:
 			return i
 	return -1
 
+# Container, Box, Brunnen oder Teich, deren Bild unter dieser Bildschirmstelle liegt; das vorderste gewinnt (-1 = keins)
+func box_unter(stelle: Vector2, kachel: Vector2i) -> int:
+	var beste := -1
+	var tiefe := -INF
+	for i in mini(land.size(), _land_knoten.size()):
+		if not (str(land[i][0]).begins_with("box_") or str(land[i][0]) in ["brunnen", "teich"]) or not is_instance_valid(_land_knoten[i]):
+			continue
+		var k: Vector2i = land[i][1]
+		var n: Node2D = _land_knoten[i]
+		var r: Rect2 = _bild_rect(n)
+		if n is Sprite2D:   # das Bild selbst (ohne Kinder)
+			var t: Transform2D = n.get_global_transform()
+			var sr: Rect2 = (n as Sprite2D).get_rect()
+			var a: Vector2 = t * sr.position
+			var b: Vector2 = t * sr.end
+			r = Rect2(a.min(b), (b - a).abs())
+		var g: int = int(land[i][2])
+		var drauf: bool = Rect2i(k, Vector2i(g, g)).has_point(kachel) or (r.size != Vector2.ZERO and r.grow(6.0).has_point(stelle))
+		if drauf and k.x + k.y + g > tiefe:
+			tiefe = k.x + k.y + g
+			beste = i
+	return beste
+
 func land_verschiebe(i: int, k: Vector2i) -> void:
 	land[i][1] = k
 	baue_landschaft()

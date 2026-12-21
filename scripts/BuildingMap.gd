@@ -1754,6 +1754,7 @@ func _ready() -> void:
 	_plaetze_reparieren()
 	for o in objs:
 		_objekt_ui(o)
+	_wehr_zurueck()
 
 	_haus_wege()
 	_build_max()
@@ -2408,6 +2409,7 @@ func _laufende_arbeiten() -> Array:
 	return l
 
 func _process(delta: float) -> void:
+	_lang_pruefen()
 	_kreis_auffrischen()
 	_rand_schieben(delta)
 	_eintritt_auffrischen()
@@ -4569,13 +4571,30 @@ const LAND_NAMEN := {
 	"brunnen": ["Brunnenplatz", "⛲", "Ein Brunnen kühlt die Luft im Sommer."],
 }
 
-func _objekt_info(k: Vector2i, pos: Vector2) -> void:
+# Container oder Box unter dem Zeiger; steht ein Gebaeude davor, gilt das Gebaeude (-1 = keine)
+func _box_unter_maus() -> int:
+	var i: int = _welt.box_unter(_zeiger_pos(), _plan_tile_at_mouse())
+	if i < 0:
+		return -1
+	var o: Dictionary = _obj_unter_maus()
+	if not o.is_empty() and o["type"] != "leer" and _knopf_trifft(o, _buttons[o["id"]], _zeiger_pos()):   # leere Plaetze liegen flach
+		var a: Vector2i = o["kachel"]
+		var b: Vector2i = _welt.land[i][1]
+		if b.x < a.x + int(o["groesse"]) and b.y < a.y + _tiefe(o):   # die Box steht dahinter
+			return -1
+	return i
+
+func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
+	if box >= 0:
+		k = _welt.land[box][1]
 	if not _welt.kachel_gueltig(k) or not _obj_bei(k).is_empty():
 		return   # Gebaeude haben ihr eigenes Fenster
 	var titel: String = ""
 	var text: String = ""
 	var knoepfe: Array = []   # [Text, Callable]
-	var i: int = _welt.land_index_bei(k)
+	var i: int = box if box >= 0 else _welt.land_index_bei(k)
+	if i < 0 and not _welt.strassen.has(k) and not _welt.wege.has(k):
+		i = _welt.land_index_nah(k)   # Baeume sind hoch: auch ein Klick auf die Krone trifft
 	if i >= 0:
 		var lid: String = str(_welt.land[i][0])
 		var pid: String = lid.trim_prefix("box_")
@@ -4647,6 +4666,8 @@ func _objekt_info(k: Vector2i, pos: Vector2) -> void:
 	zu.pressed.connect(_info_zu)
 	v.add_child(zu)
 	_area.add_child(_info_box)
+	if i >= 0:   # gelb markieren, solange das Fenster offen ist
+		_welt.markiere_flaeche(_welt.land[i][1], int(_welt.land[i][2]))
 	_info_box.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, 8.0, vp.y - _hand_height() - _info_box.size.y - 8.0))
@@ -4654,6 +4675,8 @@ func _objekt_info(k: Vector2i, pos: Vector2) -> void:
 func _info_zu() -> void:
 	if _info_box != null and is_instance_valid(_info_box):
 		_info_box.queue_free()
+		if not _plan_mode:
+			_welt.markiere(Vector2i(-9999, -9999))
 	_info_box = null
 
 # Letzte Zeigerstelle aus den Ereignissen (Maus und Finger); beim Antippen ist get_mouse_position() noch die alte
@@ -4707,6 +4730,10 @@ func _obj_unter_maus() -> Dictionary:
 func _plan_press(k: Vector2i) -> void:
 	_plan_grab = {}
 	if _plan_tool == "bewegen":
+		var vorne: int = _box_unter_maus()   # Container, Boxen und der Brunnen gehen vor dem Haus dahinter
+		if vorne >= 0:
+			_plan_grab = {"art": "land", "i": vorne, "g": int(_welt.land[vorne][2]), "off": k - (_welt.land[vorne][1] as Vector2i)}
+			return
 		var o := _obj_unter_maus()
 		if o.is_empty():
 			for d in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(2, 2)]:
@@ -4786,7 +4813,9 @@ func _plan_release(k: Vector2i) -> void:
 		_welt.geist_weg(String(_plan_grab["id"]))
 		var o := _find(String(_plan_grab["id"]))
 		if not o.is_empty():
-			if _gleis_art(o) != "" and not _am_gleis(ziel, g):
+			if _ist_wehr(String(o["id"])):
+				_show_toast("Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.")
+			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
 				_show_toast("Das muss am Gleis bleiben, mit einem Feld Abstand.")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
@@ -5004,9 +5033,36 @@ func _touch_input(event: InputEvent) -> bool:
 # Mit dem Finger oeffnet erst das zweite Antippen das Gebaeude-Fenster (sonst oeffnet jedes Wischen eines)
 var _touch_letzt: bool = false
 var _tipp_id: String = ""
+var _klick_zeit: int = -9999
+var _druck: Dictionary = {}   # gedrueckt halten: {"zeit", "ort"}
+const LANG_DRUECKEN := 550    # Millisekunden: so lange halten wirkt wie ein Doppelklick
+
+# Langes Druecken (am Handy viel leichter als ein Doppeltipp): oeffnet Container, Baeume und Gebaeude
+func _lang_pruefen() -> void:
+	if _druck.is_empty() or Time.get_ticks_msec() - int(_druck["zeit"]) < LANG_DRUECKEN:
+		return
+	var ort: Vector2 = _druck["ort"]
+	_druck = {}
+	if _plan_mode or _confirm_layer != null or _einst_layer != null or (_info_box != null and _info_box.get_global_rect().has_point(ort)):
+		return
+	_dragging = false
+	_zeiger_letzt = ort
+	var box: int = _box_unter_maus()
+	var haus: Dictionary = {} if box >= 0 else _obj_unter_maus()
+	if not haus.is_empty() and _knopf_trifft(haus, _buttons[haus["id"]], ort):
+		_lang_offen = String(haus["id"])
+		_open(_lang_offen)
+	else:
+		_objekt_info(_welt.kachel_bei((ort - _offset) / _scale), ort, box)
+var _lang_offen: String = ""   # nach dem langen Druecken oeffnet das Loslassen das Haus nicht noch einmal
+var _klick_ort := Vector2.ZERO
 var _tipp_zeit: int = 0
 
 func _antippen(oid: String) -> void:
+	if _lang_offen == oid:   # schon durch langes Druecken geoeffnet
+		_lang_offen = ""
+		return
+	_lang_offen = ""
 	if _touch_letzt:
 		var jetzt: int = Time.get_ticks_msec()
 		if _tipp_id != oid or jetzt - _tipp_zeit > 600:
@@ -5053,10 +5109,26 @@ func _input(event: InputEvent) -> void:
 			return
 	if _confirm_layer != null or _einst_layer != null or einfuehrung.offen():   # Fenster offen: Klicks gehoeren nicht der Karte
 		return
-	if _info_box != null and event is InputEventMouseButton and event.pressed and not event.double_click and not _info_box.get_global_rect().has_point(zeiger):
+	var links: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	var doppelt := false
+	if links:   # selbst gezaehlt: nicht jedes Geraet meldet den Doppeltipp
+		doppelt = event.double_click or (Time.get_ticks_msec() - _klick_zeit < 500 and zeiger.distance_to(_klick_ort) < 24.0)
+		_klick_zeit = -9999 if doppelt else Time.get_ticks_msec()
+		_klick_ort = zeiger
+		_druck = {"zeit": Time.get_ticks_msec(), "ort": zeiger} if not _plan_mode and not doppelt else {}
+	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_druck = {}
+	elif not _druck.is_empty() and (event is InputEventMouseMotion or event is InputEventScreenDrag) and event.position.distance_to(_druck["ort"]) > 12.0:
+		_druck = {}   # wer wischt, will die Karte schieben
+	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
-	if not _plan_mode and event is InputEventMouseButton and event.pressed and event.double_click and event.button_index == MOUSE_BUTTON_LEFT and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height():
-		_objekt_info(_welt.kachel_bei((zeiger - _offset) / _scale), zeiger)
+	if not _plan_mode and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
+		var box: int = _box_unter_maus()
+		if box >= 0:
+			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
+		var haus: Dictionary = {} if box >= 0 else _obj_unter_maus()
+		if doppelt and (haus.is_empty() or not _knopf_trifft(haus, _buttons[haus["id"]], zeiger)):   # ein Haus davor hat Vorrang
+			_objekt_info(_welt.kachel_bei((zeiger - _offset) / _scale), zeiger, box)
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
 			return
@@ -6842,6 +6914,32 @@ const BAU_PLOT := {"kleinwasser": "bauplatz_wehr", "flusskraft": "bauplatz_wehr"
 
 func _ist_wehr(id: String) -> bool:
 	return id.begins_with("bauplatz_wehr")
+
+# Ein Fehler beim Wuerfeln der Stadt hat Bauplaetze im Fluss an Land gesetzt: zurueck ins Wasser
+func _wehr_zurueck() -> void:
+	var neu := false
+	for o in objs:
+		if not _ist_wehr(String(o["id"])) or o["type"] != "leer" or _wehr_im_wasser(o["kachel"], int(o["groesse"])):
+			continue
+		var ziel := Vector2i(-99, -99)
+		var start: Vector2i = o.get("kachel0", o["kachel"])
+		for r in range(0, 30):
+			for dx in range(-r, r + 1):
+				for dy in range(-r, r + 1):
+					var k: Vector2i = start + Vector2i(dx, dy)
+					if ziel.x < -90 and maxi(absi(dx), absi(dy)) == r and _wehr_im_wasser(k, int(o["groesse"])) and range(int(o["groesse"]) * int(o["groesse"])).all(func(i): return _obj_bei(k + Vector2i(i % int(o["groesse"]), i / int(o["groesse"])), String(o["id"])).is_empty()):
+						ziel = k
+		if ziel.x > -90:
+			_setze_lage(o, ziel, int(o["groesse"]))
+			neu = true
+	if neu:
+		_welt.speichern()
+
+func _wehr_im_wasser(k: Vector2i, g: int) -> bool:
+	for i in g * g:
+		if _welt.boden.get(k + Vector2i(i % g, i / g), "gras") != "wasser":
+			return false
+	return true
 
 # Naechster freier Platz im Fluss: eigene zuerst
 func _wehr_platz() -> Dictionary:
