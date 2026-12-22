@@ -1854,6 +1854,7 @@ func _einstellungen() -> void:
 		ab.pressed.connect(func():
 			_save_game()
 			await CloudSpeicher.hochladen()
+			CloudSpeicher.nach_abmeldung_aufraeumen()
 			NetworkManager.abmelden()
 			get_tree().change_scene_to_file("res://scenes/MainScreen.tscn"))
 		reihe.add_child(ab)

@@ -56,6 +56,19 @@ func _lokal_info() -> Dictionary:
 		return {"da": false, "uid": "", "saved_at": 0.0}
 	return {"da": true, "uid": String(d.get("uid", "")), "saved_at": float(d.get("saved_at", 0.0))}
 
+# Traegt die Kennung des angemeldeten Spielers in den lokalen Stand ein (Wunsch des Nutzers 22.12.2026: jeder Spieler nur seine Daten)
+func _stand_beanspruchen() -> void:
+	var d = bytes_to_var(_lokal_lesen(SPIELSTAND))
+	if d is Dictionary:
+		d["uid"] = NetworkManager.user_id
+		_lokal_schreiben(SPIELSTAND, var_to_bytes(d))
+
+# Beim Abmelden: ist alles gesichert, bleibt auf dem Geraet nichts vom Spieler zurueck
+func nach_abmeldung_aufraeumen() -> void:
+	if letzter_fehler == "":
+		_lokal_loeschen(SPIELSTAND)
+		_lokal_loeschen(KARTE)
+
 # --- Anmeldung: Abgleich, danach wird die Karte geladen ---
 
 func herunterladen() -> void:
@@ -66,6 +79,8 @@ func herunterladen() -> void:
 	var lok := _lokal_info()
 	# Staende ohne "gt:" stammen aus der Zeit vor der eigenen Anmeldung: sie gehoeren zum Geraet und bleiben
 	var meins: bool = not String(lok["uid"]).begins_with("gt:") or lok["uid"] == NetworkManager.user_id
+	if lok["da"] and meins and lok["uid"] != NetworkManager.user_id:
+		_stand_beanspruchen()   # alter Stand ohne Kennung: gehoert ab jetzt diesem Spieler, kein zweiter bekommt ihn mehr
 	var a: Dictionary = await NetworkManager.rufe("spiel_laden", {"p_sitzung": NetworkManager.access_token})
 	if not a.get("ok", false):
 		# Cloud nicht erreichbar: nie einen fremden lokalen Stand uebernehmen, sonst weiterspielen wie bisher

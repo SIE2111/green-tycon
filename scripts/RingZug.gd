@@ -57,8 +57,8 @@ func _punkt(s: float) -> Vector2:
 func _process(delta: float) -> void:
 	if _wagen.is_empty():
 		return
-	for n in _wagen:
-		n.visible = not pause
+	for i in _wagen.size():   # elektrisch faehrt nur der kleine Triebwagen (ein Wagen), die anderen bleiben unsichtbar
+		_wagen[i].visible = not pause and i < _anzahl()
 	if pause:
 		return
 	if _halt > 0.0:
@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 				_ort = ziel
 			elif not drin:
 				_gehalten = false
-	for i in WAGEN:
+	for i in _anzahl():
 		var vorn: float = _ort - i * (LAENGE + LUECKE)
 		var mitte: Vector2 = (_punkt(vorn) + _punkt(vorn - LAENGE)) / 2.0
 		var n: Node2D = _wagen[i]
@@ -85,12 +85,42 @@ func _process(delta: float) -> void:
 		n.set_meta("hinten", _punkt(vorn - LAENGE))
 		n.queue_redraw()
 
-# Elektrischer Zug: die gezeichneten Triebwagen-Bilder (Bogen V9), je nach Fahrtrichtung auf dem Bildschirm
-const TW_BREITE := 92.0
+func _anzahl() -> int:
+	return 1 if elektrisch and ResourceLoader.exists("res://assets/verkehr/tw_klein_v.png") else _wagen.size()
+
+# Elektrischer Zug: die gezeichneten Triebwagen-Bilder (Bogen V9 und V10), je nach Fahrtrichtung auf dem Bildschirm.
+# Ein einzelner Wagen ist der kleine Triebwagen mit acht Ansichten, mehrere sind Kopf-, Mittel- und Endwagen mit vier.
+const TW_LANG := 104.0
 func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
-	var tw: String = "tw_kopf" if nr == 0 else ("tw_ende" if nr == _wagen.size() - 1 else "tw_mitte")
 	var d: Vector2 = welt.iso(a) - welt.iso(b)
-	var pfad := "res://assets/verkehr/%s_%s.png" % [tw, "v" if d.y > 0.0 else "h"]
+	var pfad: String
+	var spiegeln := false
+	var lang := TW_LANG
+	if _anzahl() == 1:
+		var w: int = posmod(roundi(d.angle() / (PI / 4.0)), 8)   # 0 = rechts, 1 = rechts unten, 2 = unten ...
+		match w:
+			0: pfad = "tw_klein_o_v"
+			4: pfad = "tw_klein_o_h"
+			2:
+				pfad = "tw_klein_s_v"
+				lang = TW_LANG * 0.55
+			6:
+				pfad = "tw_klein_s_h"
+				lang = TW_LANG * 0.55
+			1: pfad = "tw_klein_v"
+			3:
+				pfad = "tw_klein_v"
+				spiegeln = true
+			7: pfad = "tw_klein_h"
+			_:
+				pfad = "tw_klein_h"
+				spiegeln = true
+	else:
+		var tw: String = "tw_kopf" if nr == 0 else ("tw_ende" if nr == _wagen.size() - 1 else "tw_mitte")
+		pfad = "%s_%s" % [tw, "v" if d.y > 0.0 else "h"]
+		spiegeln = d.x < 0.0
+		lang = 92.0
+	pfad = "res://assets/verkehr/%s.png" % pfad
 	if not ResourceLoader.exists(pfad):
 		return false
 	var sp: Sprite2D = n.get_node_or_null("bild")
@@ -100,9 +130,9 @@ func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		n.add_child(sp)
 	sp.texture = load(pfad)
-	var f: float = TW_BREITE / sp.texture.get_width()
+	var f: float = lang / maxf(sp.texture.get_width(), sp.texture.get_height() * 0.5)
 	sp.scale = Vector2(f, f)
-	sp.flip_h = d.x < 0.0
+	sp.flip_h = spiegeln
 	sp.position = Vector2(0, -sp.texture.get_height() * f * 0.18)
 	return true
 
