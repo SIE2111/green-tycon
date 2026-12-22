@@ -279,7 +279,7 @@ func _ring_planen(w, jahr: int) -> Dictionary:
 	var mitte := Vector2(w.N, w.N) / 2.0
 	var beste: Dictionary = {}
 	var beste_wert := 1e9
-	for quer in [false, true]:
+	for quer in [false]:   # quer gaebe einen Kreis ohne Anschluss: Schienen haengen immer am Netz (Wunsch des Nutzers)
 		for seite in [1, -1]:
 			for gr in RING_GROESSEN:
 				var breit: int = gr[0]   # quer zur Bahnhofsseite
@@ -300,7 +300,7 @@ func _ring_planen(w, jahr: int) -> Dictionary:
 					var u1: int = l[0]
 					var v1: int = l[1]
 					var u2: int = u1 + breit - 1
-					if u1 - 4 < lo or u2 + 4 > hi:
+					if u1 - 1 < lo or u2 + 1 > hi:
 						continue
 					var abzweige: Array = range(v1 + 3, v1 + lang - 3, 2) if not quer else [-1]
 					for vb in abzweige:   # Abzweig irgendwo an der Innenseite

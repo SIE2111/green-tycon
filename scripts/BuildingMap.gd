@@ -4294,6 +4294,8 @@ func _setze_lage(o: Dictionary, k: Vector2i, g: int, tiefe: int = 0) -> void:
 	o["rect"] = _welt.flaeche_rect(k, g, tiefe)
 	_welt.objekt_pos[oid] = k
 	_welt.objekt_groesse[oid] = g
+	if brach.ort.has(oid):   # Brachvogels neue Werke legt das Spiel beim Laden an dieser Stelle wieder an
+		brach.ort[oid] = [k.x, k.y]
 	for np in _welt.neue_plots:
 		if np["id"] == oid:
 			np["groesse"] = g
@@ -5432,7 +5434,17 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool in ["gleis", "gleis_strom"] and [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _tile_belegt(k + d)):
 		_show_toast("Zu nah am Gebäude. Zwischen Haus und Schienen bleibt immer ein Feld frei.")
 		return
+	# Schienen haengen immer am Netz (Wunsch des Nutzers 22.12.2026): neben dem grossen Gleis oder an einem eigenen
+	if _plan_tool in ["gleis", "gleis_strom"] and not _welt.schienen.has(k) and not _gleis_anschluss(k):
+		_show_toast("Schienen müssen ans Netz: Fang neben dem großen Gleis oder an deinen Schienen an. Eine Weiche legst du mit langem Drücken aufs Gleis (🧩 Stück anbauen).")
+		_plan_painting = false
+		return
 	_welt.male(k, _plan_tool)
+
+func _gleis_anschluss(k: Vector2i) -> bool:
+	if _welt.bahn != null and absi(k.x - _welt.bahn.spalte) == 1:
+		return true
+	return [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _welt.schienen.has(k + d)) or not _welt.schraeg_von("gleis", k).is_empty()
 
 var _grund_druck := Vector2(-999, -999)   # wo der Finger beim Grundstueck-Waehlen aufgesetzt hat
 
@@ -9001,7 +9013,7 @@ func _card_invent(pid: String) -> void:
 		return
 	# Aus dem Menue: Max geht erst in sein Labor, dort steht die Erfindung ganz oben (Wunsch des Nutzers)
 	var ort: Dictionary = _find(_erfind_ort())
-	if not ort.is_empty() and not _ohne_umweg() and not _im_raum(_raum_key(ort)):
+	if not ort.is_empty() and not _ohne_umweg() and not _labor_hier and not _im_raum(_raum_key(ort)):
 		if not _money_ok(_mat_preis(pid)):
 			_geld_fehlt(_mat_preis(pid))
 			return
@@ -9098,6 +9110,8 @@ func _labor_ideen() -> Array:
 		l.append(["info", "Gerade gibt es nichts Neues zu erfinden.", false])
 	return l
 
+var _labor_hier := false
+
 func _labor_start(pid: String) -> String:
 	if not PRODUCTS.has(pid):
 		return ""
@@ -9105,8 +9119,16 @@ func _labor_start(pid: String) -> String:
 		return "Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop." % ", ".join(_missing(pid))
 	if _zeit_grund() != "":
 		return _zeit_grund()
+	if not _prod_ok(pid):
+		return "%s gibt es erst ab %d." % [PRODUCTS[pid][0], int(PRODUCT_YEAR.get(pid, 1980))]
+	var mk: float = _mat_preis(pid)
+	if not _money_ok(mk):   # immer sagen, warum es nicht geht (Wunsch des Nutzers)
+		_geld_fehlt(mk)
+		return "Das Material kostet %s € einmalig. %s" % [projekte.punkte(mk), GeldFehltScript.satz(mk, dash.player_capital)]
+	_labor_hier = true   # Max steht schon in einem Labor: nicht erst hinlaufen
 	_card_invent(pid)
-	return "Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0] if pid in _pending else "Das geht gerade nicht."
+	_labor_hier = false
+	return "Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0] if pid in _pending else "Das geht gerade nicht. Schau in den Tagesplan, ob Max schon etwas erfindet."
 
 # ---- Angebote im Raum: Laden, Uni-Kurse, Praktikum, Forschung (erst reden, dann auswaehlen) ----
 func _raum_angebote(id: String) -> Array:
