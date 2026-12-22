@@ -3167,8 +3167,37 @@ func _baeume_vom_weg() -> void:
 		_welt.baue_landschaft()
 		_welt.speichern()
 
+# Rund um Fabriken und Werke liegt Sand statt Wiese (Wunsch des Nutzers 22.12.2026): ein Feld breit, nur auf freier Wiese.
+# Jedes Werk einmal, danach darf der Spieler es im Planen wieder umfaerben.
+func _werk_sand() -> void:
+	var fertig: Array = _awards.get("werk_sand", [])
+	var neu := false
+	for o in objs:
+		if not (String(o["type"]) == "industrie" or String(o["id"]) == kohle.ID):
+			continue
+		var schluessel := "%s@%d,%d" % [o["id"], (o["kachel"] as Vector2i).x, (o["kachel"] as Vector2i).y]
+		if schluessel in fertig:
+			continue
+		fertig.append(schluessel)
+		var a: Vector2i = o["kachel"]
+		for x in range(-1, int(o["groesse"]) + 1):
+			for y in range(-1, _tiefe(o) + 1):
+				var k: Vector2i = a + Vector2i(x, y)
+				if not _welt.kachel_gueltig(k) or _tile_belegt(k):
+					continue
+				if _welt.boden.get(k, "gras") != "gras" or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k):
+					continue
+				if _welt.bahn != null and k.x == _welt.bahn.spalte:
+					continue
+				_welt.male(k, "sand")
+				neu = true
+	_awards["werk_sand"] = fertig
+	if neu:
+		_welt.speichern()
+
 func _werk_lage() -> void:
 	_fabrik_vergroessern()
+	_werk_sand()
 	_baeume_vom_weg()
 	if _lage_v >= 1:
 		return
