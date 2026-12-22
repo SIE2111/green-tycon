@@ -9754,6 +9754,8 @@ func _labor_ideen() -> Array:
 		else:
 			fehlt.append([pid, "🔒 %s · fehlt: %s" % [PRODUCTS[pid][0], ", ".join(miss)], true])
 	var l: Array = geht + fehlt.slice(0, 4)
+	if "minirecycling" in ideen.offene():
+		l.append(["info", "♻️ Mini-Recycling-Station: nicht erfinden, bauen („Bauen & Kaufen“, %d € einmalig)" % int(_bau_preis("minirecycling")), false])
 	if l.is_empty():
 		l.append(["info", "Gerade gibt es nichts Neues zu erfinden.", false])
 	return l
@@ -10863,6 +10865,9 @@ func _open_room_now(id: String) -> void:
 		for pid in auswahl:
 			il.append([pid, PRODUCTS[pid][0], _inv_tage(pid), _mat_preis(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
 		room.invent_list = il
+		room.invent_extra = []
+		if "minirecycling" in ideen.offene():
+			room.invent_extra.append(["♻️ Mini-Recycling-Station · bauen, %d € einmalig" % int(_bau_preis("minirecycling")), "Die Mini-Recycling-Station erfindet man nicht, man baut sie: Kaufe ein Grundstück und wähle unter „Bauen & Kaufen“ die Mini-Recycling-Station. Danach lohnen sich Container für Altglas und Altpapier."])
 		room.invent_cb = func(pid): _card_invent(pid)
 		room.zeit_cb = func(): return _zeit_grund()
 		room.lic_list_cb = func(): return _license_list()

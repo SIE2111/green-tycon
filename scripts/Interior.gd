@@ -459,6 +459,7 @@ var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 # Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
 var ctx: Dictionary = {}          # visits, lab_seen, working, learning, skills, missing_tools
 var invent_list: Array = []       # [pid, Name, Stunden, Kosten, fehlt-Text, Jahr]
+var invent_extra: Array = []      # [Knopf, Text] fuer eingefallene Ideen, die man baut statt erfindet (Mini-Recycling-Station)
 var invent_cb: Callable = Callable()
 var zeit_cb: Callable = Callable()        # liefert "" oder den Grund, warum Max keine Zeit fuer Neues hat
 var lic_list_cb: Callable = Callable()   # liefert [pid, Name, Preis, Anteil, gesperrt-bis, Jahresumsatz]
@@ -1120,7 +1121,7 @@ func _invent_menu() -> void:
 	if lab_level == 0:
 		_say("Ohne Labor können wir nichts erfinden. Richte zuerst eins ein, Karte „Labor“.")
 		return
-	if invent_list.is_empty():
+	if invent_list.is_empty() and invent_extra.is_empty():
 		_say("Im Moment fällt mir nichts ein, was wir schon erfinden könnten. Mit jedem Jahr kommen neue Möglichkeiten.")
 		return
 	_say("Was sollen wir erfinden? Hinter jeder Idee stehen Dauer und Material. Das Material bezahlen wir, wenn wir anfangen.")
@@ -1132,6 +1133,9 @@ func _invent_menu() -> void:
 		if String(e[4]) != "":
 			lbl = "🔒 " + lbl
 		entries.append([lbl, func(): _invent_pick(pid)])
+	for ex in invent_extra:
+		var text: String = String(ex[1])
+		entries.append([String(ex[0]), func(): _say(text)])
 	entries.append(["« Zurück", _home_menu_back])
 	_set_options(entries)
 
