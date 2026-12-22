@@ -341,7 +341,11 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	kreuz.focus_mode = Control.FOCUS_NONE
 	kreuz.size_flags_horizontal = Control.SIZE_SHRINK_END
 	kreuz.custom_minimum_size = Vector2(40, 40)
-	kreuz.pressed.connect(root.queue_free)
+	var finale: bool = map._year() >= map.END_YEAR
+	kreuz.pressed.connect(func():
+		root.queue_free()
+		if finale:
+			_finale())
 	aussen.add_child(kreuz)
 	var rollen := ScrollContainer.new()
 	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -375,11 +379,14 @@ func _zeugnis(alt: int, werte: Array) -> void:
 		zeile.call("   ".join(stadtziele().map(func(z): return "%s mindestens %s" % [name_von(z[0]), _wert_text(z[0], z[1])])), 17)
 		zeile.call(ZIELE[d][2] + " " + STADT_TIPP, 15, dunkel.lightened(0.15))
 	var b := Button.new()
-	b.text = "Weiter geht's!"
+	b.text = "✨ Zum großen Finale!" if finale else "Weiter geht's!"
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 18)
-	b.pressed.connect(root.queue_free)
+	b.pressed.connect(func():
+		root.queue_free()
+		if finale:
+			_finale())
 	aussen.add_child(b)
 	map._area.add_child(root)
 	var mitte := func() -> void:
@@ -392,6 +399,12 @@ func _zeugnis(alt: int, werte: Array) -> void:
 		root.position = ((map.get_viewport().get_visible_rect().size - root.size) / 2.0).max(Vector2(8, 8))
 	mitte.call()
 	map.get_tree().process_frame.connect(mitte, CONNECT_ONE_SHOT)
+
+# Feuerwerk und Siegerbild zum Spielende 2040
+func _finale() -> void:
+	var f: Control = load("res://scripts/Finale.gd").new()
+	map._area.add_child(f)
+	f.start(map)
 
 # Karte oben in der Uebersicht: drei Balken, ein Klick zeigt, was hilft
 func karte(liste: VBoxContainer) -> void:
