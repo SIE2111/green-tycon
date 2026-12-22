@@ -590,6 +590,28 @@ func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
 
 # Autobahn (ab 2000, Max malt sie): ganze Kachel Asphalt mit Randlinien und gelber Mittellinie.
 # Zwei Strassen nebeneinander (2x2 Kacheln voll) werden ausgefuellt und zum Parkplatz mit Linien und Autos.
+# Geparkte Autos: Bilder aus assets/verkehr passend zum Jahr ([Textur, Breite]), einmal je Jahrzehnt geladen
+var _park_cache: Array = []
+var _park_dek := -1
+func _park_autos() -> Array:
+	var tm = get_node_or_null("/root/TimelineManager")
+	var jahr: int = int(tm.current_year) if tm != null else 1980
+	var dek: int = jahr / 10 * 10
+	if dek == _park_dek:
+		return _park_cache
+	_park_dek = dek
+	_park_cache = []
+	var Teil = load("res://scripts/VerkehrTeil.gd")
+	for id in Teil.BILDER:
+		var b: Array = Teil.BILDER[id]
+		if not (String(b[0]) in ["auto", "eauto"]) or id.begins_with("lieferwagen") or id.begins_with("eauto_lieferwagen") or jahr < int(b[1]) or jahr >= int(b[2]):
+			continue
+		for f in ["", "_f1", "_f2"]:
+			var pfad: String = "res://assets/verkehr/%s%s_v.png" % [id, f]
+			if ResourceLoader.exists(pfad):
+				_park_cache.append([load(pfad), float(b[3]) * 1.2])
+	return _park_cache
+
 const PARK_FARBEN := [Color(0.85, 0.25, 0.22), Color(0.2, 0.45, 0.8), Color(0.9, 0.85, 0.75), Color(0.25, 0.25, 0.28), Color(0.3, 0.65, 0.35), Color(0.95, 0.75, 0.2)]
 
 # 45-Grad-Stuecke (Rechtsklick auf Strasse, Weg oder Gleis, Wunsch des Nutzers 22.12.2026):
@@ -684,6 +706,14 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 		if h < 70:
 			var a3: Vector2 = kv2 + Vector2(0.2, 0.2 if h % 2 == 0 else 0.54)
 			var b3: Vector2 = kv2 + Vector2(0.84, 0.46 if h % 2 == 0 else 0.8)
+			var autos: Array = _park_autos()
+			if not autos.is_empty():   # echte Autobilder wie im Verkehr (Wunsch des Nutzers 22.12.2026)
+				var tex: Texture2D = autos[h % autos.size()][0]
+				var breite: float = float(autos[h % autos.size()][1])
+				var gr := Vector2(breite, breite * tex.get_height() / float(tex.get_width()))
+				var mitte: Vector2 = iso((a3 + b3) / 2.0)
+				draw_texture_rect(tex, Rect2(mitte - Vector2(gr.x / 2.0, gr.y * 0.62), gr), false)
+				continue
 			var farbe: Color = PARK_FARBEN[h % PARK_FARBEN.size()]
 			draw_colored_polygon(_flaeche(a3, b3), farbe.darkened(0.25))
 			var dach := _flaeche(a3 + Vector2(0.16, 0.05), b3 - Vector2(0.16, 0.05))
