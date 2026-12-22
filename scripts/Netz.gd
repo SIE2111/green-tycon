@@ -36,7 +36,7 @@ func wachsen() -> void:
 func _frei(w, k: Vector2i) -> bool:
 	var rand: int = mini(mini(k.x + w.RAND, w.N + w.RAND - 1 - k.x), mini(k.y + w.RAND, w.N + w.RAND - 1 - k.y))
 	return rand >= 2 and w.boden.get(k, "gras") == "gras" and not w.strassen.has(k) and not w.schienen.has(k) \
-		and not w.wege.has(k) and w.land_index_bei(k) < 0 and not map._tile_belegt(k)
+		and not w.wege.has(k) and not w.radwege.has(k) and w.land_index_bei(k) < 0 and not map._tile_belegt(k)
 
 # Erst Sackgassen weiterfuehren, sonst von einer geraden Strasse abzweigen; nie zwei Strassen nebeneinander
 func _strasse(w) -> void:

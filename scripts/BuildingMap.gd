@@ -1419,7 +1419,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 2000)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"],
+	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 2000)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -2662,7 +2662,7 @@ func _abstand_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
 			for i in g * tief:
 				var t := k + Vector2i(i % g, i / g)
 				var li: int = _welt.land_index_bei(t)
-				if not _obj_bei(t, String(o["id"])).is_empty() or _welt.wege.has(t) or (li >= 0 and (_welt.land_fest(li) or str(_welt.land[li][0]).begins_with("box_"))):
+				if not _obj_bei(t, String(o["id"])).is_empty() or _welt.wege.has(t) or _welt.radwege.has(t) or (li >= 0 and (_welt.land_fest(li) or str(_welt.land[li][0]).begins_with("box_"))):
 					frei = false
 					break
 			if frei:
@@ -4791,7 +4791,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	var text: String = ""
 	var knoepfe: Array = []   # [Text, Callable]
 	var i: int = box if box >= 0 else _welt.land_index_bei(k)
-	if i < 0 and not _welt.strassen.has(k) and not _welt.wege.has(k):
+	if i < 0 and not _welt.strassen.has(k) and not _welt.wege.has(k) and not _welt.radwege.has(k):
 		i = _welt.land_index_nah(k)   # Baeume sind hoch: auch ein Klick auf die Krone trifft
 	if i >= 0:
 		var lid: String = str(_welt.land[i][0])
@@ -4838,6 +4838,11 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🌊 Der Fluss"
 		text = "Hier kannst du eine moderne Brücke bauen."
 		knoepfe.append(["🌉 Brücke hier bauen", func(): _info_zu(); _bruecke_bauen(k)])
+	elif _welt.radwege.has(k):
+		titel = "🚲 Radweg"
+		text = "Wer Rad fährt, macht kein CO2 und keinen Feinstaub. Neben einer Straße wird daraus Radweg und Gehsteig."
+		knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "radweg", Vector2i.ZERO, pos)])
+		knoepfe.append(["🗑️ Radweg hier entfernen", func(): _info_zu(); _welt.male(k, "radweg_weg"); _welt.speichern()])
 	elif _welt.wege.has(k):
 		titel = "🥾 Kleiner Weg"
 		text = "Ein Fußweg zu den Häusern."
@@ -4939,7 +4944,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 		return
 	if not richtungen.has(f):
 		f = richtungen[0]
-	var name: String = {"strasse": "Straße", "pfad": "Weg", "gleis": "Gleis"}[art]
+	var name: String = {"strasse": "Straße", "pfad": "Weg", "gleis": "Gleis", "radweg": "Radweg"}[art]
 	var knoepfe: Array = []
 	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
 	for st in STUECKE + (GLEIS_STUECKE if art == "gleis" else []):
@@ -4990,7 +4995,7 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 		return false
 	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)):
 		return false
-	for andere in ["strasse", "pfad", "gleis"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
+	for andere in ["strasse", "pfad", "gleis", "radweg"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
 		if andere != art and _welt.menge(andere).has(t):
 			return false
 	if art == "gleis":
@@ -5088,8 +5093,8 @@ func _plan_press(k: Vector2i) -> void:
 			_show_toast("Der See und der Hügel sind fest und lassen sich nicht entfernen.")
 		elif i >= 0:
 			_welt.land_loesche(i)
-		elif _welt.strassen.has(k) or _welt.wege.has(k):   # Strassenstueck wegnehmen
-			_welt.male(k, "strasse_weg" if _welt.strassen.has(k) else "pfad_weg")
+		elif _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k):   # Strassenstueck wegnehmen
+			_welt.male(k, "strasse_weg" if _welt.strassen.has(k) else ("pfad_weg" if _welt.wege.has(k) else "radweg_weg"))
 			_welt.speichern()
 			_show_toast("Straßenstück entfernt.")
 		else:
@@ -5253,7 +5258,7 @@ const BRUECKE_PREIS := 20000.0   # einmalig je Wasserfeld, moderne Bruecke ab 20
 var _autobahn_hinweis: bool = false
 
 func _plan_paint_eins(k: Vector2i) -> void:
-	var weg_art: bool = _plan_tool in ["strasse", "autobahn", "strasse_weg", "pfad", "pfad_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "autobahn", "strasse_weg", "pfad", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
@@ -5462,7 +5467,7 @@ func _input(event: InputEvent) -> void:
 			_rechts_ort = zeiger
 		elif zeiger.distance_to(_rechts_ort) < 8.0 and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height():
 			var kr: Vector2i = _welt.kachel_bei((zeiger - _offset) / _scale)
-			if _welt.strassen.has(kr) or _welt.wege.has(kr) or _welt.schienen.has(kr):
+			if _welt.strassen.has(kr) or _welt.wege.has(kr) or _welt.radwege.has(kr) or _welt.schienen.has(kr):
 				_objekt_info(kr, zeiger)
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
@@ -7534,7 +7539,7 @@ func _kauf_platzwahl() -> void:
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
-	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
+	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"]]
