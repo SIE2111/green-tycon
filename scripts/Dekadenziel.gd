@@ -150,7 +150,15 @@ func stand(k: String) -> float:
 		"zufrieden":
 			return float(map._zufrieden())
 		"bauwerke":
-			return float(map.NEW_BUILDINGS.keys().filter(func(t): var o: Dictionary = map._bau_objekt(t); return not o.is_empty() and o["type"] == t).size())
+			var eigene := {}   # einmal durch alle Objekte, nicht je Gebaeude (war sehr langsam)
+			for o in map.objs:
+				if o["owner"] == "player":
+					eigene[o["type"]] = true
+			var anzahl := 0
+			for t in map.NEW_BUILDINGS:
+				if eigene.has(t):
+					anzahl += 1
+			return float(anzahl)
 		"ideen":
 			return float(map.researched.filter(func(p): return p != "stahl").size())
 	return map.klima.menge(k) if map.klima.HAUPT.has(k) else map.klima.wert(k)
