@@ -1840,7 +1840,7 @@ func setze_randbaeume(jahr: int) -> void:
 			if float(posmod(x * 61 + y * 17 + x * y * 13, 100)) / 100.0 >= anteil * 0.75:
 				continue
 			var k := Vector2i(x, y)
-			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
+			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or _baender.has(k) or radwege.has(k) or land_index_bei(k) >= 0:
 				continue
 			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
 				continue
@@ -1881,61 +1881,187 @@ func _streifen_frei(t: Vector2i, belegt: Dictionary) -> bool:
 	return kachel_gueltig(t) and String(boden.get(t, "gras")).begins_with("gras") and not strassen.has(t) and not wege.has(t) \
 		and not schienen.has(t) and not radwege.has(t) and not belegt.has(t) and not zufahrten.has(t) and land_index_bei(t) < 0
 
+func _band_dazu(t: Vector2i, n: Vector2i) -> void:
+	var l: Array = _baender.get(t, [])
+	if not l.has(n):
+		l.append(n)
+	_baender[t] = l
+
+func _band1(t: Vector2i) -> Vector2i:
+	var l: Array = _baender.get(t, [])
+	return l[0] if not l.is_empty() else Vector2i.ZERO
+
+func _gerade(k: Vector2i, d: Vector2i) -> bool:
+	return _normale_strasse(k) and strassen.has(k + d) and strassen.has(k - d) \
+		and not strassen.has(k + Vector2i(d.y, d.x)) and not strassen.has(k - Vector2i(d.y, d.x))
+
+# Strasse mit Radweg und Gehsteig auf BEIDEN Seiten (drei Felder breit: Weg, Fahrbahn, Weg), aber nur,
+# wo das ganze gerade Stueck von Kreuzung zu Kreuzung frei ist, nicht mit Haeusern verbaut (Wunsch des Nutzers).
+# An Kreuzungen laufen Radweg und Gehsteig ueber Eckfelder um die Ecke weiter.
 func _rechne_baender(belegt: Dictionary) -> void:
 	_baender.clear()
 	for k in radwege.keys():
 		for n in VIER:
 			if _normale_strasse(k + n):
-				_baender[k] = n
+				_band_dazu(k, n)
 				break
 	if radweg_weite <= 0.0 and radweg_orte.is_empty():
 		return
 	var mitte := Vector2(N, N) / 2.0
-	for k in strassen.keys():
-		if not _normale_strasse(k):
-			continue
+	var im_gebiet := func(k: Vector2i) -> bool:
 		var m := Vector2(k) + Vector2(0.5, 0.5)
-		if not (m.distance_to(mitte) <= radweg_weite or radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)):
+		return m.distance_to(mitte) <= radweg_weite or radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)
+	var gesehen: Dictionary = {}
+	for k in strassen.keys():
+		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+			if gesehen.has([k, d]) or not _gerade(k, d) or not im_gebiet.call(k):
+				continue
+			var a: Vector2i = k
+			while _gerade(a - d, d) and im_gebiet.call(a - d):
+				a -= d
+			var stueck: Array = []
+			while _gerade(a, d) and im_gebiet.call(a):
+				stueck.append(a)
+				gesehen[[a, d]] = true
+				a += d
+			if stueck.size() < 2:
+				continue
+			var quer := Vector2i(d.y, d.x)
+			var ok := true
+			for t in stueck:
+				for seite in [quer, -quer]:
+					var f: Vector2i = t + seite
+					if _baender.has(f):
+						if (_baender[f] as Array).any(func(n): return n == seite):   # gegenueber liegt schon ein Streifen
+							ok = false
+					elif not _streifen_frei(f, belegt):
+						ok = false
+			if not ok:
+				continue
+			for t in stueck:
+				for seite in [quer, -quer]:
+					_band_dazu(t + seite, -seite)
+	# Kreuzungen: Luecke neben der durchgehenden Strasse schliessen (T-Kreuzung)
+	for k in strassen.keys():
+		if not _normale_strasse(k) or VIER.filter(func(n): return strassen.has(k + n)).size() < 3:
 			continue
-		var arme: Array = VIER.filter(func(n): return strassen.has(k + n))
-		if arme.size() != 2 or (arme[0] as Vector2i) != -(arme[1] as Vector2i):
-			continue   # nur an geraden Stuecken, Kreuzungen bleiben frei
-		var quer := Vector2i(absi((arme[0] as Vector2i).y), absi((arme[0] as Vector2i).x))
-		for seite in [quer, -quer]:   # immer zuerst dieselbe Seite, dann laeuft der Streifen durch
-			if _baender.has(k + seite) and _baender[k + seite] == -seite:
-				break
-			if _streifen_frei(k + seite, belegt):
-				_baender[k + seite] = -seite
-				break
+		for sv in VIER:
+			var f: Vector2i = k + sv
+			if strassen.has(f) or _baender.has(f) or not _streifen_frei(f, belegt):
+				continue
+			var p := Vector2i(sv.y, sv.x)
+			if (_baender.get(f + p, []) as Array).has(-sv) and (_baender.get(f - p, []) as Array).has(-sv):
+				_band_dazu(f, -sv)
+
+# Eckfeld an einer Kreuzung: zwei Streifen quer zueinander, die Kreuzung liegt schraeg gegenueber
+func _ecke(t: Vector2i) -> Vector2i:
+	var l: Array = _baender.get(t, [])
+	if l.size() < 2:
+		return Vector2i(-9999, -9999)
+	for x in l:
+		for y in l:
+			if (x as Vector2i).x * (y as Vector2i).x + (x as Vector2i).y * (y as Vector2i).y == 0 and x != y and strassen.has(t + x + y):
+				return t + x + y
+	return Vector2i(-9999, -9999)
 
 # Hat diese Strasse Gehsteig und Radweg daneben?
 func radweg_hier(k: Vector2i) -> bool:
-	return VIER.any(func(n): return _baender.get(k + n, Vector2i.ZERO) == -n)
+	return VIER.any(func(n): return (_baender.get(k + n, []) as Array).has(-n))
+
+# Breite Strasse (drei Felder): Fahrbahn bis BREIT_R von der Mitte, dann schmaler Radweg und Gehsteig (Wunsch des Nutzers)
+const BREIT_R := 0.80
+const STREIFEN_TEILE := [[1.10, "radweg"], [1.13, "bordstein"], [1.40, "gehweg"], [1.45, "bordstein"], [1.5, "hecke_rand"]]
 
 func _zeichne_radwege(belegt: Dictionary) -> void:
 	_rechne_baender(belegt)
 	var r := STRASSE_BREITE / 2.0
-	# Streifen: gemessen von der Strassenmitte aus, quer zur Strasse
+	var r0 := BREIT_R + 0.04
+	var belag := "asphalt" if asphalt else "strasse"
+	var breit: Dictionary = {}   # Strassen mit Streifen: bekommen eine weisse Mittellinie
 	for t in _baender.keys():
-		var n: Vector2i = _baender[t]
+		var x: Vector2i = _ecke(t)
+		if x.x != -9999:
+			# Ecke: Radweg und Gehsteig biegen als L um die Kreuzung herum (Quadrate ab der Kreuzungsmitte)
+			var c0: Vector2 = Vector2(x) + Vector2(0.5, 0.5)
+			var ux := Vector2(signf(float(t.x - x.x)), 0.0)
+			var uy := Vector2(0.0, signf(float(t.y - x.y)))
+			# Fahrbahn der beiden Arme und der Kreuzung breiter, dazu der Bordstein als L
+			for re in [[Vector2.ZERO, ux * 1.5 + uy * BREIT_R, belag], [Vector2.ZERO, ux * BREIT_R + uy * 1.5, belag],
+					[ux * BREIT_R + uy * BREIT_R, ux * 1.5 + uy * r0, "bordstein"], [ux * BREIT_R + uy * r0, ux * r0 + uy * 1.5, "bordstein"]]:
+				var p0: Vector2 = c0 + (re[0] as Vector2)
+				var q0: Vector2 = c0 + (re[1] as Vector2)
+				_fuelle(_min2(p0, q0), _max2(p0, q0), re[2])
+			var innen := r0
+			for teil in STREIFEN_TEILE:
+				var aussen: float = teil[0]
+				# Ring zwischen innen und aussen als zwei Rechtecke
+				for re in [[ux * innen + uy * r0, ux * aussen + uy * aussen], [ux * r0 + uy * innen, ux * innen + uy * aussen]]:
+					var p: Vector2 = c0 + (re[0] as Vector2)
+					var q: Vector2 = c0 + (re[1] as Vector2)
+					if absf(p.x - q.x) > 0.001 and absf(p.y - q.y) > 0.001:
+						_fuelle(_min2(p, q), _max2(p, q), teil[1])
+				innen = aussen
+			continue
+		var n: Vector2i = _band1(t)
+		breit[t + n] = true
 		var c: Vector2 = Vector2(t + n) + Vector2(0.5, 0.5)   # Mitte der Strasse
 		var nach := -Vector2(n)   # von der Strasse zum Streifen
 		var laengs := Vector2(absf(nach.y), absf(nach.x))
-		# Fahrbahnrand, Radweg, Trennstein, Gehsteig, Rand zur Wiese (Bordstein und dunkler Rasenstreifen)
-		for teil in [[r + 0.04, 0.84, "radweg"], [0.80, 0.84, "bordstein"], [0.84, 1.40, "gehweg"], [1.40, 1.45, "bordstein"], [1.45, 1.5, "hecke_rand"]]:
-			var p: Vector2 = c + nach * float(teil[0]) - laengs * 0.5
-			var q: Vector2 = c + nach * float(teil[1]) + laengs * 0.5
-			_fuelle(_min2(p, q), _max2(p, q), teil[2])
+		var von := r0
+		for brt in [[r - 0.01, BREIT_R, belag], [BREIT_R, r0, "bordstein"]]:
+			var pb: Vector2 = c + nach * float(brt[0]) - laengs * 0.5
+			var qb: Vector2 = c + nach * float(brt[1]) + laengs * 0.5
+			_fuelle(_min2(pb, qb), _max2(pb, qb), brt[2])
+		for teil in STREIFEN_TEILE:
+			var p: Vector2 = c + nach * von - laengs * 0.5
+			var q: Vector2 = c + nach * float(teil[0]) + laengs * 0.5
+			_fuelle(_min2(p, q), _max2(p, q), teil[1])
+			von = float(teil[0])
+	_stapel_zeichnen()
+	# Furt: an der Kreuzung laeuft der Radweg rot ueber die Seitenstrasse, daneben ein Zebrastreifen
+	var weiss := Color(0.93, 0.93, 0.9)
+	var zebra: Array = []
+	for x in strassen.keys():
+		if not _normale_strasse(x):
+			continue
+		for d in VIER:
+			var q := Vector2i(d.y, d.x)
+			if _ecke(x + d + q) != x or _ecke(x + d - q) != x:
+				continue
+			var c0: Vector2 = Vector2(x) + Vector2(0.5, 0.5)
+			var dv := Vector2(d)
+			var qv := Vector2(q)
+			var p1: Vector2 = c0 + dv * r0 - qv * r0
+			var p2: Vector2 = c0 + dv * 1.10 + qv * r0
+			_fuelle(_min2(p1, p2), _max2(p1, p2), "radweg")
+			for i in 9:
+				var w: float = -BREIT_R + 0.05 + float(i) * (2.0 * BREIT_R - 0.1) / 8.6
+				zebra.append([c0 + dv * 1.16 + qv * w, c0 + dv * 1.37 + qv * (w + 0.1)])
+	_stapel_zeichnen()
+	for z in zebra:
+		_form(_flaeche(_min2(z[0], z[1]), _max2(z[0], z[1])), weiss)
+	# Weisse Mittellinie auf den breiten Strassen (Wunsch des Nutzers)
+	for k in breit.keys():
+		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+			if not _gerade(k, d):
+				continue
+			var m: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
+			var dv := Vector2(d)
+			var qv := Vector2(d.y, d.x) * 0.028
+			for st in [[-0.42, -0.08], [0.08, 0.42]]:
+				var a: Vector2 = m + dv * float(st[0]) - qv
+				var b: Vector2 = m + dv * float(st[1]) + qv
+				_form(_flaeche(_min2(a, b), _max2(a, b)), weiss)
 	_stapel_zeichnen()
 	# Strassenlaternen am Gehsteig, jedes zweite Feld (Wunsch des Nutzers)
 	var hoch := Vector2(0, -KACHEL_H * 0.95)
 	for t in _baender.keys():
-		if posmod(t.x + t.y, 2) != 0:
+		if posmod(t.x + t.y, 2) != 0 or _ecke(t).x != -9999:
 			continue
-		var n2: Vector2i = _baender[t]
+		var n2: Vector2i = _band1(t)
 		var c2: Vector2 = Vector2(t + n2) + Vector2(0.5, 0.5)
-		var fuss: Vector2 = iso(c2 - Vector2(n2) * 1.34)
-		var kopf: Vector2 = iso(c2 - Vector2(n2) * 1.08) + hoch
+		var fuss: Vector2 = iso(c2 - Vector2(n2) * 1.36)
+		var kopf: Vector2 = iso(c2 - Vector2(n2) * 1.12) + hoch
 		draw_line(fuss, fuss + hoch, Color(0.22, 0.23, 0.25), 2.6)
 		draw_line(fuss + hoch, kopf, Color(0.22, 0.23, 0.25), 2.2)
 		draw_circle(kopf + Vector2(0, 1.8), 3.4, Color(0.2, 0.2, 0.22))
@@ -1944,7 +2070,7 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 	var rr := 0.18
 	for k in radwege.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
-		var nach_aussen: Array = VIER.filter(func(n): return radwege.has(k + n) and not (_baender.has(k) and _baender.has(k + n) and _baender[k] == _baender[k + n]))
+		var nach_aussen: Array = VIER.filter(func(n): return radwege.has(k + n) and not (_baender.has(k) and _baender.has(k + n) and _band1(k) == _band1(k + n)))
 		if _baender.has(k) and nach_aussen.is_empty() and schraeg_von("radweg", k).is_empty():
 			continue
 		for teil in [[rr + 0.04, "gehweg"], [rr, "radweg"]]:

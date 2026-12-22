@@ -4598,20 +4598,32 @@ func _zeige_fertig_fenster(an: bool) -> void:
 			elif ev is InputEventMouseMotion and _fertig_zieht:
 				_fertig_fenster.position += ev.relative
 				_fertig_versatz += ev.relative)
-		_fertig_fenster.add_theme_stylebox_override("panel", _leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 4))
+		var pk: StyleBoxFlat = _leisten_kasten(Color(0.11, 0.2, 0.17, 0.96), Color(1.0, 0.79, 0.23), 4)
+		pk.set_corner_radius_all(16)
+		pk.content_margin_left = 16
+		pk.content_margin_right = 12
+		pk.content_margin_top = 8
+		pk.content_margin_bottom = 8
+		pk.shadow_color = Color(0, 0, 0, 0.35)
+		pk.shadow_size = 8
+		pk.shadow_offset = Vector2(0, 3)
+		_fertig_fenster.add_theme_stylebox_override("panel", pk)
 		var reihe := HBoxContainer.new()
-		reihe.add_theme_constant_override("separation", 5)
+		reihe.add_theme_constant_override("separation", 14)   # lang und luftig (Wunsch des Nutzers)
 		_fertig_fenster.add_child(reihe)
 		_fertig_text = Label.new()
-		_fertig_text.add_theme_font_size_override("font_size", 13)
+		_fertig_text.custom_minimum_size = Vector2(190, 0)
+		_fertig_text.add_theme_font_size_override("font_size", 16)
+		_fertig_text.add_theme_constant_override("outline_size", 3)
+		_fertig_text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.5))
 		_fertig_text.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
 		_fertig_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		reihe.add_child(_fertig_text)
 		var knopf := Button.new()
 		knopf.text = "✔ Fertig"
 		knopf.focus_mode = Control.FOCUS_NONE
-		knopf.custom_minimum_size = Vector2(72, 32)
-		knopf.add_theme_font_size_override("font_size", 14)
+		knopf.custom_minimum_size = Vector2(150, 40)
+		knopf.add_theme_font_size_override("font_size", 17)
 		knopf.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.55, 0.28), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.66, 0.35), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(0.93, 0.87, 0.70), 2))
@@ -4619,8 +4631,8 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		var weg := Button.new()
 		weg.text = "↩ Zurück"
 		weg.focus_mode = Control.FOCUS_NONE
-		weg.custom_minimum_size = Vector2(84, 32)
-		weg.add_theme_font_size_override("font_size", 12)
+		weg.custom_minimum_size = Vector2(150, 40)
+		weg.add_theme_font_size_override("font_size", 17)
 		weg.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.25, 0.2), Color(0.93, 0.87, 0.70), 2))
 		weg.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.32, 0.26), Color(0.93, 0.87, 0.70), 2))
 		weg.pressed.connect(func():
@@ -4649,7 +4661,7 @@ func _fertig_stelle() -> void:
 		var bpid: String = _plan_tool.substr(4)
 		_fertig_text.text = "%s aufstellen (%d von %d)\nKlick auf eine freie Stelle." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
 	else:
-		_fertig_text.text = "Planen:\nfertig?"
+		_fertig_text.text = "  🗺️ Stadt planen: fertig?"
 	_fertig_fenster.reset_size()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	# mittig unten, aber mit der Maus verschiebbar (die Lage bleibt, bis das Spiel neu startet)
@@ -5355,6 +5367,8 @@ func _plan_input(event: InputEvent) -> bool:
 	var mp: Vector2 = _zeiger_pos()
 	if _plan_box != null and _plan_box.get_global_rect().has_point(mp):
 		return false
+	if _info_box != null and _info_box.visible and _info_box.get_global_rect().has_point(mp):
+		return false   # Klick im Stueck-Fenster malt nichts darunter
 	if _fertig_fenster != null and _fertig_fenster.visible and _plan_grab.is_empty() and _fertig_fenster.get_global_rect().has_point(mp):
 		return false   # Klick auf "Fertig" oder "Zurueck" greift kein Gebaeude
 	if _plan_tool == "hand":
@@ -5445,7 +5459,14 @@ func _lang_pruefen() -> void:
 		return
 	var ort: Vector2 = _druck["ort"]
 	_druck = {}
-	if _plan_mode or _confirm_layer != null or _einst_layer != null or (_info_box != null and _info_box.get_global_rect().has_point(ort)):
+	if _plan_mode:   # im Planmodus: lange auf Strasse, Weg oder Gleis druecken waehlt das Stueck (Kurve, Weiche ...)
+		var art: String = _plan_stueck_art(ort)
+		if art != "" and _confirm_layer == null:
+			_plan_painting = false
+			_dragging = false
+			_stueck_fenster(_welt.kachel_bei((ort - _offset) / _scale), art, Vector2i.ZERO, ort)
+		return
+	if _confirm_layer != null or _einst_layer != null or (_info_box != null and _info_box.get_global_rect().has_point(ort)):
 		return
 	_dragging = false
 	_zeiger_letzt = ort
@@ -5456,6 +5477,24 @@ func _lang_pruefen() -> void:
 		_open(_lang_offen)
 	else:
 		_objekt_info(_welt.kachel_bei((ort - _offset) / _scale), ort, box)
+# Welches Stueck liegt unter dem Finger, und darf langes Druecken im Planmodus dort das Stueck-Fenster oeffnen?
+# Nur mit Werkzeugen, die beim Druecken nichts kaputt machen (Wunsch des Nutzers 22.12.2026)
+const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "pfad", "radweg", "gleis", "gleis_strom"]
+
+func _plan_stueck_art(ort: Vector2) -> String:
+	if not _plan_tool in PLAN_LANG_WERKZEUG:
+		return ""
+	var k: Vector2i = _welt.kachel_bei((ort - _offset) / _scale)
+	if _welt.schienen.has(k):
+		return "gleis"
+	if _welt.strassen.has(k) and not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
+		return "strasse"
+	if _welt.radwege.has(k):
+		return "radweg"
+	if _welt.wege.has(k):
+		return "pfad"
+	return ""
+
 var _lang_offen: String = ""   # nach dem langen Druecken oeffnet das Loslassen das Haus nicht noch einmal
 var _klick_ort := Vector2.ZERO
 var _tipp_zeit: int = 0
@@ -5517,7 +5556,7 @@ func _input(event: InputEvent) -> void:
 		doppelt = event.double_click or (Time.get_ticks_msec() - _klick_zeit < 500 and zeiger.distance_to(_klick_ort) < 24.0)
 		_klick_zeit = -9999 if doppelt else Time.get_ticks_msec()
 		_klick_ort = zeiger
-		_druck = {"zeit": Time.get_ticks_msec(), "ort": zeiger} if not _plan_mode and not doppelt else {}
+		_druck = {"zeit": Time.get_ticks_msec(), "ort": zeiger} if (not _plan_mode or _plan_stueck_art(zeiger) != "") and not doppelt else {}
 	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_druck = {}
 	elif not _druck.is_empty() and (event is InputEventMouseMotion or event is InputEventScreenDrag) and event.position.distance_to(_druck["ort"]) > 12.0:
@@ -9751,6 +9790,14 @@ func _build_actions_roh(o: Dictionary) -> void:
 		if _unverkaeuflich(o):
 			_info.text += "\n\n🚫 Unverkäuflich: Brachvogel gibt die Alte Fabrik nicht her. Für weniger CO2 kauf die Gewerbehalle oder andere Werke und bau sie sauber um."
 		elif o["forsale"]:
+			# Gleich kaufen zum Preis, ohne Weg ins Buero (Wunsch des Nutzers 22.12.2026)
+			var kid: String = String(o["id"])
+			_add_action("💶 Gleich kaufen", float(_kauf_preis.get(kid, o["price"])), func():
+				var r: Dictionary = _kauf_handel(kid, "kaufen")
+				if bool(r["fertig"]):
+					_show_popup("Gekauft! %s gehört jetzt dir." % String(_find(kid).get("name", "")))
+				else:
+					_show_toast(String(r["text"])))
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])
