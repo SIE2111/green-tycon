@@ -116,6 +116,8 @@ func _draw() -> void:
 		var rand_a := _versetzt(linie, 0.36)
 		var rand_b := _versetzt(linie, -0.36)
 		for i in linie.size() - 1:
+			if (linie[i] as Vector2).distance_to(linie[i + 1]) < 0.001:
+				continue   # gleiche Punkte geben kein Viereck
 			var ecken := PackedVector2Array([rand_a[i], rand_a[i + 1], rand_b[i + 1], rand_b[i]])
 			if _schotter == null:
 				draw_colored_polygon(ecken, Color(0.56, 0.52, 0.47))

@@ -1,0 +1,112 @@
+extends Node
+# Zug auf dem Schienenkreis (Netz.gd, Wunsch des Nutzers 22.12.2026): faehrt immer im Kreis
+# und haelt kurz im Bahnhof. Drei Wagen, vom Code gezeichnet; jeder Wagen ist ein eigener Knoten,
+# damit er richtig vor und hinter Haeusern steht.
+
+const TEMPO := 1.4        # Kacheln pro Sekunde
+const HALT := 5.0         # Sekunden im Bahnhof
+const WAGEN := 3
+const LAENGE := 0.95      # Kacheln je Wagen
+const LUECKE := 0.08
+const BREITE := 0.36
+const HOEHE := 26.0
+
+var welt
+var weg: Array = []        # Punkte der Schleife (Kachel-Koordinaten, Kachelmitte), geschlossen
+var halt_bei: int = -1     # Index des Bahnhofsfelds im Weg
+var elektrisch := false
+var bahnhof := Rect2()      # Grund des Bahnhofs: steht dort das Bahnhofsbild, faehrt der Zug sichtbar auf dem hinteren Gleis
+var bahnhof_id := ""
+var _laenge := 0.0
+var _abschnitte: Array = []   # Laenge bis zum Punkt i
+var _ort := 0.0
+var _halt := 0.0
+var _gehalten := false
+var _wagen: Array = []
+
+func _ready() -> void:
+	if weg.size() < 3:
+		queue_free()
+		return
+	_abschnitte = [0.0]
+	for i in weg.size():
+		_laenge += (weg[i] as Vector2).distance_to(weg[(i + 1) % weg.size()])
+		_abschnitte.append(_laenge)
+	for i in WAGEN:
+		var n := Node2D.new()
+		n.draw.connect(_zeichne.bind(n, i))
+		welt._ebene.add_child(n)
+		_wagen.append(n)
+
+func _exit_tree() -> void:
+	for n in _wagen:
+		if is_instance_valid(n):
+			n.queue_free()
+
+func _punkt(s: float) -> Vector2:
+	s = fposmod(s, _laenge)
+	var i := 0
+	while i < weg.size() - 1 and _abschnitte[i + 1] < s:
+		i += 1
+	var a: Vector2 = weg[i]
+	var b: Vector2 = weg[(i + 1) % weg.size()]
+	var t: float = (s - float(_abschnitte[i])) / maxf(0.001, a.distance_to(b))
+	return a.lerp(b, t)
+
+func _process(delta: float) -> void:
+	if _wagen.is_empty():
+		return
+	if _halt > 0.0:
+		_halt -= delta
+	else:
+		var vorher := _ort
+		_ort = fposmod(_ort + TEMPO * delta, _laenge)
+		if halt_bei >= 0:
+			var ziel: float = float(_abschnitte[halt_bei])
+			var drin: bool = (vorher < ziel and _ort >= ziel) or (vorher > _ort and (vorher < ziel or _ort >= ziel))
+			if drin and not _gehalten:
+				_halt = HALT
+				_gehalten = true
+				_ort = ziel
+			elif not drin:
+				_gehalten = false
+	for i in WAGEN:
+		var vorn: float = _ort - i * (LAENGE + LUECKE)
+		var mitte: Vector2 = (_punkt(vorn) + _punkt(vorn - LAENGE)) / 2.0
+		var n: Node2D = _wagen[i]
+		n.position = welt.iso(mitte)
+		n.z_index = 1 if bahnhof.has_point(mitte) and welt.haus_flaechen.has(bahnhof_id) and not welt.leere_plaetze.has(bahnhof_id) else 0
+		n.set_meta("vorn", _punkt(vorn))
+		n.set_meta("hinten", _punkt(vorn - LAENGE))
+		n.queue_redraw()
+
+func _zeichne(n: Node2D, nr: int) -> void:
+	if not n.has_meta("vorn"):
+		return
+	var a: Vector2 = n.get_meta("vorn")
+	var b: Vector2 = n.get_meta("hinten")
+	var r: Vector2 = (a - b).normalized()
+	var q := Vector2(-r.y, r.x) * BREITE / 2.0
+	var boden: Array = [a + q, a - q, b - q, b + q]
+	var unten: Array = []
+	for p in boden:
+		unten.append(welt.iso(p) - n.position)
+	var hoch := Vector2(0, -HOEHE)
+	var farbe := Color(0.82, 0.16, 0.14) if elektrisch else Color(0.22, 0.46, 0.3)
+	n.draw_colored_polygon(PackedVector2Array(unten.map(func(p): return p + Vector2(3, 4))), Color(0, 0, 0, 0.2))   # Schatten
+	for i in 4:   # Seiten, die zum Betrachter zeigen
+		var p0: Vector2 = unten[i]
+		var p1: Vector2 = unten[(i + 1) % 4]
+		var aussen: Vector2 = ((p0 + p1) / 2.0) - (unten[0] + unten[2]) / 2.0
+		if aussen.y <= 0.0:
+			continue
+		n.draw_colored_polygon(PackedVector2Array([p0, p1, p1 + hoch, p0 + hoch]), farbe.darkened(0.15))
+		var f0: Vector2 = p0.lerp(p1, 0.1) + hoch * 0.45
+		var f1: Vector2 = p0.lerp(p1, 0.9) + hoch * 0.45
+		n.draw_colored_polygon(PackedVector2Array([f0, f1, f1 + hoch * 0.32, f0 + hoch * 0.32]), Color(0.75, 0.86, 0.95))   # Fensterband
+		n.draw_line(p0 + hoch * 0.12, p1 + hoch * 0.12, Color(0.95, 0.95, 0.92), 1.5)
+	n.draw_colored_polygon(PackedVector2Array(unten.map(func(p): return p + hoch)), Color(0.78, 0.79, 0.82))   # Dach
+	if elektrisch and nr == 0:   # Stromabnehmer
+		var m: Vector2 = ((unten[0] + unten[2]) / 2.0) + hoch
+		n.draw_line(m, m + Vector2(0, -12), Color(0.2, 0.2, 0.22), 1.6)
+		n.draw_line(m + Vector2(-6, -12), m + Vector2(6, -12), Color(0.2, 0.2, 0.22), 1.6)

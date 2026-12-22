@@ -2579,6 +2579,7 @@ func _process(delta: float) -> void:
 		buerger.tick()
 		_gleis_gruende()
 		_gleis_abstand()
+		netz.ring_auffrischen(_welt)
 		bahnstrom.anlegen()
 		_werk_lage()
 		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
@@ -2609,6 +2610,9 @@ const GLEIS_PLOTS := 3
 const GLEIS_PREIS := 9000.0
 
 func _am_gleis(k: Vector2i, g: int) -> bool:
+	var ring: Dictionary = _awards.get("ring", {})
+	if ring.has("platz") and Vector2i(int(ring["platz"][0]), int(ring["platz"][1])) == k:
+		return true   # Bahnhofsgrund am Schienenkreis: die Gleise laufen hindurch
 	if _welt.bahn != null and (k.x + g == _welt.bahn.spalte - 1 or k.x == _welt.bahn.spalte + 2):
 		return true
 	for i in g:   # eigene Schienen mit einem Feld Abstand rundherum
@@ -2684,7 +2688,7 @@ func _gleis_abstand() -> void:
 	for o in objs.duplicate():
 		var g: int = int(o["groesse"])
 		var tief: int = _tiefe(o)
-		if o["id"] == "bahnhof" or _ist_wehr(String(o["id"])) or not _welt.neben_gleis(o["kachel"], g, tief):
+		if o["id"] == "bahnhof" or o["id"] == "ring_bahnhof" or _ist_wehr(String(o["id"])) or not _welt.neben_gleis(o["kachel"], g, tief):
 			continue
 		var k: Vector2i = _abstand_platz(o, g, tief)
 		if k.x < -90:
@@ -3675,7 +3679,7 @@ func _blaetter_liste(t: String) -> Array:
 			continue
 		if not (o["owner"] == "player" or (o["forsale"] and not _unverkaeuflich(o))):
 			continue
-		if t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"])):
+		if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_bahn(o, t):
 			continue
 		l.append(o)
 	# eigene zuerst, dann die billigsten
@@ -4265,11 +4269,15 @@ func _plot_neu(k: Vector2i, g: int, tiefe: int) -> void:
 	if mini(g, tiefe) < BAU_STANDARD:
 		_show_toast("Bauplatz %dx%d angelegt. Für ein Gebäude braucht es mindestens %dx%d." % [g, tiefe, BAU_STANDARD, BAU_STANDARD])
 
+# Der Bahnhofsgrund am Schienenkreis (Netz.gd) ist nur fuer Bahnhof und Park-and-ride: dort laufen die Gleise hindurch
+func _nur_bahn(o: Dictionary, t: String) -> bool:
+	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS)
+
 # ---- Feste Gebaeudegroessen: Grundstueck teilen, wenn das Gebaeude kleiner ist ----
 func _passt_auf(t: String, o: Dictionary) -> bool:
 	if BAU_PLOT.has(t) or _ist_wehr(String(o["id"])):
 		return BAU_PLOT.has(t) and _ist_wehr(String(o["id"]))
-	if t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"])):
+	if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_bahn(o, t):
 		return false
 	return mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t)
 
@@ -7565,7 +7573,7 @@ func _plot_fuer(t: String) -> Dictionary:
 			if _ist_wehr(String(o["id"])) and o["owner"] == "player" and o["type"] == "leer":
 				return o
 			continue
-		if _ist_wehr(String(o["id"])) or (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))):
+		if _ist_wehr(String(o["id"])) or (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_bahn(o, t):
 			continue
 		if o["owner"] == "player" and o["type"] == "leer" and mini(int(o["groesse"]), _tiefe(o)) >= need:
 			# Grund am Gleis heben sich andere Gebaeude bis zuletzt auf
@@ -8772,6 +8780,7 @@ func _plaetze_fuer(t: String) -> Array:
 	var l: Array = objs.filter(func(o): return o["owner"] == "player" and o["type"] == "leer" and (_ist_wehr(String(o["id"])) if BAU_PLOT.has(t) else (not _ist_wehr(String(o["id"])) and mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t))))
 	if t in BAU_GLEIS:
 		l = l.filter(func(o): return _am_gleis(o["kachel"], int(o["groesse"])))
+	l = l.filter(func(o): return not _nur_bahn(o, t))
 	l.sort_custom(func(a, b): return int(a["groesse"]) * _tiefe(a) < int(b["groesse"]) * _tiefe(b))
 	return l
 

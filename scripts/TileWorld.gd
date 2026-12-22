@@ -116,6 +116,9 @@ var _texturen: Dictionary = {}
 var land: Array = []             # bearbeitbare Landschaft: [id, Vector2i, groesse]
 var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
+var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
+var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
+var ring_zug = null               # Zug auf dem Schienenkreis (RingZug.gd)
 var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
 var objekt_groesse: Dictionary = {}  # id -> Kantenlaenge (geteilte Grundstuecke)
 var teilung: Array = []         # geteilte Grundstuecke, siehe BuildingMap._teile_grundstueck()
@@ -1397,7 +1400,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		else:
 			leere_plaetze.erase(oid)
 		queue_redraw()
-	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d" % [bild_id, stufe, art, name_text, transparenz, signf(rauch), kachel, groesse, tiefe]
+	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d|%s" % [bild_id, stufe, art, name_text, transparenz, signf(rauch), kachel, groesse, tiefe, spiegeln.has(oid)]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
 		# nur die Rauchstaerke hat sich geaendert (Luft, Filter): Fahnen anpassen statt neu bauen
@@ -1431,6 +1434,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		for ort in orte:
 			var spr := _sprite(tex, m)
 			spr.position = ort
+			spr.flip_h = spiegeln.has(oid)   # Gleise im Bild laufen dann in x-Richtung
 			knoten.add_child(spr)
 			bilder.append(spr)
 			if farbstufe > 0 or mit_rand.has(oid):
@@ -2493,7 +2497,7 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)
-			if strassen.has(t) or schienen.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+			if strassen.has(t) or schienen.has(t) or reserviert.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 
