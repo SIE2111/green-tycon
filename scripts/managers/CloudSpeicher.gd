@@ -65,7 +65,8 @@ func _fremden_stand_weglegen() -> void:
 
 # Beim Abmelden: ist alles gesichert, bleibt auf dem Geraet nichts vom Spieler zurueck
 func nach_abmeldung_aufraeumen() -> void:
-	if letzter_fehler == "":
+	var lok := _lokal_info()   # nur wegraeumen, was sicher in der Cloud liegt
+	if letzter_fehler == "" and lok["da"] and lok["uid"] == NetworkManager.user_id and float(lok["saved_at"]) <= _hoch_stand:
 		_lokal_loeschen(SPIELSTAND)
 		_lokal_loeschen(KARTE)
 

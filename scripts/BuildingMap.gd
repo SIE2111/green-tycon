@@ -1932,7 +1932,11 @@ func _new_game() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	if FileAccess.file_exists("user://karte.save"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://karte.save"))
-	get_tree().reload_current_scene()
+	var cfg := ConfigFile.new()   # nach dem Zuruecksetzen kommt die Geschichte wieder (Wunsch des Nutzers 22.12.2026)
+	if cfg.load("user://einstellungen.cfg") == OK:
+		cfg.erase_section_key("spiel", "intro_gesehen_" + NetworkManager.user_id)
+		cfg.save("user://einstellungen.cfg")
+	get_tree().change_scene_to_file("res://scenes/Intro.tscn")
 
 # Der Roboter spielt auf dem echten Stand (scripts/Simulation.gd, im_spiel); der Stand davor wird gesichert
 func _simulation_im_spiel(bis: int) -> void:

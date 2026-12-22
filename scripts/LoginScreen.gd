@@ -187,4 +187,4 @@ func _intro_seen() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load("user://einstellungen.cfg") != OK:
 		return false
-	return bool(cfg.get_value("spiel", "intro_gesehen", false))
+	return bool(cfg.get_value("spiel", "intro_gesehen_" + NetworkManager.user_id, false))   # je Konto, nur beim ersten Anmelden

@@ -196,6 +196,6 @@ func _finish() -> void:
 		_tween.kill()
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_FILE)
-	cfg.set_value("spiel", "intro_gesehen", true)
+	cfg.set_value("spiel", "intro_gesehen_" + NetworkManager.user_id, true)   # je Konto, einmal
 	cfg.save(SETTINGS_FILE)
 	get_tree().change_scene_to_file(NEXT_SCENE)
