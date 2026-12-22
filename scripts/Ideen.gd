@@ -84,7 +84,7 @@ func reihe() -> Array:
 	var rest: Array = []
 	var i: int = 0
 	for p in map.PRODUCTS.keys():
-		if p != "stahl" and not (p in l) and int(map.PRODUCT_YEAR.get(p, 1980)) < 1990:
+		if p != "stahl" and not (p in l) and int(map.PRODUCT_YEAR.get(p, 1980)) < 1990 and map._prod_ok(p):   # nichts, was es noch gar nicht gibt
 			rest.append([int(map.PRODUCT_YEAR.get(p, 1980)), i, p])
 		i += 1
 	rest.sort()
@@ -129,6 +129,8 @@ func _bude_liste() -> Array:
 		var d: Array = _daten(cur)
 		if cur == "minirecycling":
 			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
+		elif map.PRODUCTS.has(cur) and not map._prod_ok(cur):   # alter Stand: Idee gewaehlt, die es noch nicht gibt
+			l.append(["info", "%s %s: geht erst ab %d" % [d[1], d[0], int(map.PRODUCT_YEAR.get(cur, 1980))], false])
 		else:
 			l.append(["erfinden", "%s %s: jetzt erfinden" % [d[1], d[0]], true])   # Max ist schon in seinem Labor (der Bude)
 	elif not (auswahl["bude"] as Array).is_empty():
