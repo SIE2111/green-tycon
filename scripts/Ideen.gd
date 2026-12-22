@@ -130,7 +130,7 @@ func _bude_liste() -> Array:
 		if cur == "minirecycling":
 			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
 		else:
-			l.append(["info", "%s %s: jetzt im Labor erfinden" % [d[1], d[0]], false])
+			l.append(["erfinden", "%s %s: jetzt erfinden" % [d[1], d[0]], true])   # Max ist schon in seinem Labor (der Bude)
 	elif not (auswahl["bude"] as Array).is_empty():
 		for id in auswahl["bude"]:
 			l.append(["wahl|" + String(id), "%s %s" % [_daten(id)[1], _daten(id)[0]], true])
@@ -141,6 +141,10 @@ func _bude_liste() -> Array:
 	return l
 
 func _bude_tat(code: String) -> String:
+	if code == "erfinden":
+		if map._raum_offen != null and map._raum_offen.has_method("_invent_menu"):
+			map._raum_offen._invent_menu.call_deferred()
+		return ""
 	if code == "denk" and aktuell["bude"] == "":
 		var offen: Array = bude_offen()
 		if offen.is_empty():
