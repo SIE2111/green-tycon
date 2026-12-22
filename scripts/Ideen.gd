@@ -72,9 +72,32 @@ func _init(m = null) -> void:
 # ---- Bude: die ersten Ideen ----
 # Alte Staende, die schon erfinden, und ab 1990 gilt alles als eingefallen
 func _bude_alles() -> bool:
-	if "taschenlampe" in map.researched or "taschenlampe" in map._pending or map._year() >= 1990 or map._ohne_umweg() or map._admin_zukunft:
+	# ganz alte Staende (vor der Bude) haben schon erfunden, ohne nachzudenken
+	if bude_frei.is_empty() and ("taschenlampe" in map.researched or "taschenlampe" in map._pending):
 		return true
-	return false
+	return map._year() >= 1990 or map._ohne_umweg() or map._admin_zukunft
+
+# Alle Ideen der 1980er der Reihe nach: erst die drei ersten, dann die Erfindungen nach Jahr (Wunsch des Nutzers 22.12.2026:
+# beim Nachdenken fallen Max immer hoechstens drei ein, der Reihe nach)
+func reihe() -> Array:
+	var l: Array = BUDE.keys()
+	var rest: Array = []
+	var i: int = 0
+	for p in map.PRODUCTS.keys():
+		if p != "stahl" and not (p in l) and int(map.PRODUCT_YEAR.get(p, 1980)) < 1990:
+			rest.append([int(map.PRODUCT_YEAR.get(p, 1980)), i, p])
+		i += 1
+	rest.sort()
+	for r in rest:
+		l.append(r[2])
+	return l
+
+# Name, Bild, ... Text einer Idee: die ersten drei stehen in BUDE, die anderen kommen aus den Erfindungen
+func _daten(id: String) -> Array:
+	if BUDE.has(id):
+		return BUDE[id]
+	var nutzen: Array = map.KatalogScript.NUTZEN.get(id, ["💡", "Das hilft der Umwelt in Smogville."])
+	return [map.PRODUCTS[id][0], nutzen[0], 0.0, 0, 0.0, {}, nutzen[1]]
 
 func frei(id: String) -> bool:
 	return _bude_alles() or id in bude_frei
@@ -84,7 +107,7 @@ func gedacht() -> bool:
 
 # Erfindung, die erst nach dem Nachdenken in der Bude erscheint
 func gesperrt_erf(pid: String) -> bool:
-	return pid in BUDE_ERFINDUNGEN and not frei(pid) and not (pid in map.researched)
+	return pid in reihe() and not frei(pid) and not (pid in map.researched)
 
 func _bude_erledigt(id: String) -> bool:
 	if id == "minirecycling":
@@ -94,7 +117,7 @@ func _bude_erledigt(id: String) -> bool:
 func bude_offen() -> Array:
 	if _bude_alles() and bude_frei.is_empty():
 		return []
-	return BUDE.keys().filter(func(id): return not (id in bude_frei))
+	return reihe().filter(func(id): return not (id in bude_frei))
 
 func _bude_liste() -> Array:
 	var l: Array = []
@@ -103,14 +126,14 @@ func _bude_liste() -> Array:
 		aktuell["bude"] = ""
 		cur = ""
 	if cur != "":
-		var d: Array = BUDE[cur]
+		var d: Array = _daten(cur)
 		if cur == "minirecycling":
 			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
 		else:
 			l.append(["info", "%s %s: jetzt im Labor erfinden" % [d[1], d[0]], false])
 	elif not (auswahl["bude"] as Array).is_empty():
 		for id in auswahl["bude"]:
-			l.append(["wahl|" + String(id), "%s %s" % [BUDE[id][1], BUDE[id][0]], true])
+			l.append(["wahl|" + String(id), "%s %s" % [_daten(id)[1], _daten(id)[0]], true])
 	elif not bude_offen().is_empty():
 		l.append(["denk", "💭 Nachdenken", true])
 	else:
@@ -124,7 +147,7 @@ func _bude_tat(code: String) -> String:
 			return ""
 		auswahl["bude"] = offen.slice(0, WAHL)
 		map._rebuild_hand(true)
-		return "Heureka! Mir fallen gleich %s ein. Welche nehme ich zuerst?" % ("drei Ideen" if offen.size() >= 3 else ("zwei Ideen" if offen.size() == 2 else "eine Idee"))
+		return "Mir fallen gleich %s ein. Welche nehme ich zuerst?" % ("drei Erfindungen" if offen.size() >= 3 else ("zwei Erfindungen" if offen.size() == 2 else "eine Erfindung"))
 	if code.begins_with("wahl|") and aktuell["bude"] == "":
 		var id: String = code.trim_prefix("wahl|")
 		if not (id in auswahl["bude"]):
@@ -133,7 +156,7 @@ func _bude_tat(code: String) -> String:
 		aktuell["bude"] = id
 		bude_frei.append(id)
 		map._rebuild_hand(true)
-		var d: Array = BUDE[id]
+		var d: Array = _daten(id)
 		if id == "minirecycling":
 			return "%s %s: %s\nBauen: „Bauen & Kaufen“, dort die Mini-Recycling-Station (%d € einmalig)." % [d[1], d[0], d[6], int(map._bau_preis("minirecycling"))]
 		return "%s %s: %s\nErfinden: in deinem Labor („Was erfinden wir?“)." % [d[1], d[0], d[6]]
@@ -303,7 +326,7 @@ func tat(ort: String, code: String) -> String:
 			wahl.append_array(klein.slice(0, WAHL - wahl.size()))
 		auswahl[ort] = wahl
 		map._rebuild_hand(true)
-		return "Heureka! Mir fallen gleich %s ein. Welche nehme ich?" % ("drei Ideen" if wahl.size() == 3 else ("zwei Ideen" if wahl.size() == 2 else "eine Idee"))
+		return "Mir fallen gleich %s ein. Welche nehme ich?" % ("drei Ideen" if wahl.size() == 3 else ("zwei Ideen" if wahl.size() == 2 else "eine Idee"))
 	if code.begins_with("wahl|") and aktuell[ort] == "":
 		var id: String = code.trim_prefix("wahl|")
 		if not (id in auswahl[ort]):

@@ -3599,9 +3599,10 @@ func _pfeil_ziel() -> Array:
 		return ["obj", MAX_HOME] if not _find(MAX_HOME).is_empty() else []
 	if lab_level < 1:
 		return [] if _lab_left > 0.0 else ["tab", "labor"]
-	if not ("loetkolben" in tools):
-		return ["karte", "loetkolben"] if _shop_panel != null else ["tab", "shop"]
-	if researched.is_empty() and _pending.is_empty() and not _find(MAX_HOME).is_empty():
+	var fw: String = _fuehrung_werkzeug()
+	if fw != "":
+		return ["karte", fw] if _shop_panel != null else ["tab", "shop"]
+	if researched.size() <= 1 and _pending.is_empty() and not _find(MAX_HOME).is_empty():
 		return ["obj", MAX_HOME]   # gekauft, Laden zu: zurueck in die Bude und erfinden
 	return []
 
@@ -3611,12 +3612,13 @@ func _fuehrung_text() -> String:
 		return "Willkommen, Max! Geh zuerst in deine Bude und denk nach: Dort fallen dir die ersten Ideen ein."
 	if lab_level < 1 and _lab_left <= 0.0:
 		return "Gut, Max! Jetzt richtest du dein Labor ein: Reiter „Labor“ (%d € einmalig)." % int(LAB_COSTS[0])
-	if lab_level >= 1 and not ("loetkolben" in tools) and _shop_panel != null:
-		return "Hier ist der Lötkolben (%d € einmalig). Tipp ihn an und kauf ihn." % int(TOOLS["loetkolben"][2])
-	if lab_level >= 1 and not ("loetkolben" in tools):
-		return "Das Labor steht! Kauf im „Shop“ einen Lötkolben (%d € einmalig), dann kannst du erfinden." % int(TOOLS["loetkolben"][2])
-	if lab_level >= 1 and researched.is_empty() and _pending.is_empty():
-		return "Lötkolben gekauft! Geh zurück in deine Bude und erfinde dort deine erste Sache."
+	var fw: String = _fuehrung_werkzeug()
+	if fw != "" and _shop_panel != null:
+		return "Hier ist %s (%d € einmalig). Tipp es an und kauf es." % ["der Lötkolben" if fw == "loetkolben" else "die Werkbank", int(TOOLS[fw][2])]
+	if fw != "":
+		return "Das Labor steht! Kauf im „Shop“ einen Lötkolben und eine Werkbank (%d € einmalig), dann kannst du erfinden." % int(TOOLS["loetkolben"][2] + TOOLS["werkbank"][2])
+	if lab_level >= 1 and researched.size() <= 1 and _pending.is_empty():
+		return "Lötkolben und Werkbank gekauft! Geh zurück in deine Bude und erfinde dort deine erste Sache."
 	return ""
 
 # Wo steht das Ziel auf dem Schirm? (Mitte oben; null = gerade nicht sichtbar)
@@ -3676,6 +3678,11 @@ func _pfeil_auffrischen() -> void:
 		innen.color = Color(1.0, 0.84, 0.1)
 		_leitpfeil.add_child(innen)
 		_sel_win.get_parent().add_child(_leitpfeil)
+	# Im Raum (eigene Ebene darueber) wandert der Pfeil mit hinein, sonst waere er verdeckt
+	var pfeil_ebene: Node = _raum_offen if _raum_offen != null and is_instance_valid(_raum_offen) else _sel_win.get_parent()
+	if _leitpfeil.get_parent() != pfeil_ebene:
+		_leitpfeil.get_parent().remove_child(_leitpfeil)
+		pfeil_ebene.add_child(_leitpfeil)
 	_leitpfeil.visible = true
 	var hupf: float = absf(sin(Time.get_ticks_msec() / 220.0)) * 12.0   # huepft auf und ab
 	_leitpfeil.global_position = (p as Vector2) - Vector2(0.0, 4.0 + hupf)   # Spitze zeigt auf das Ziel
@@ -7504,9 +7511,11 @@ func _set_cat(cid: String) -> void:
 		if not klima_offen:
 			_open_detail("co2")
 		return
-	if cid == "shop":   # oeffnet gleich den Laden
+	if cid == "shop":   # Max geht in den Laden (erst dort das Fenster, Wunsch des Nutzers 22.12.2026)
 		_close_sel()
-		if not laden_offen:
+		if not laden_offen and not _ohne_umweg() and not _find("werkzeugladen").is_empty() and not _im_raum("werkzeugladen"):
+			_zum_werkzeug(_fuehrung_werkzeug())
+		elif not laden_offen:
 			_toggle_shop()
 		_place_hand.call_deferred()
 		return
@@ -8240,7 +8249,21 @@ func _zum_werkzeug(tid: String) -> void:
 	_close_sel()
 	if _shop_panel != null:
 		_toggle_shop()
-	_walk_max_to("werkzeugladen", func(): _open_room_now("werkzeugladen"))
+	_walk_max_to("werkzeugladen", func():
+		_open_room_now("werkzeugladen")
+		if _fuehrung_werkzeug() != "":   # Fuehrung: nach der Begruessung steht der Loetkolben im Fenster, der Pfeil zeigt darauf
+			get_tree().create_timer(1.4).timeout.connect(func():
+				if _im_raum("werkzeugladen") and _shop_panel == null:
+					_werkzeug_waehlen(_raum_offen)))
+
+# Ist Max gerade beim Schritt „Loetkolben kaufen“ der Fuehrung?
+func _fuehrung_werkzeug() -> String:
+	if _year() >= 1990 or lab_level < 1 or _ohne_umweg():
+		return ""
+	for w in ["loetkolben", "werkbank"]:
+		if not (w in tools):
+			return w
+	return ""
 
 func _werkzeug_waehlen(raum: Node) -> void:
 	if _shop_panel == null:
@@ -8566,13 +8589,14 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		liste.add_child(grid)
 		var werkzeug: Array = ShopArtikelScript.ids_der_dekade(TOOLS, dek)
-		var vorn: String = _tool_wunsch
-		if vorn == "" and _year() < 1990 and lab_level >= 1 and not ("loetkolben" in tools):
-			vorn = "loetkolben"   # die Fuehrung schickt Max zum Loetkolben: er steht ganz oben
-		if vorn in werkzeug and not (vorn in tools):
-			var w: String = vorn
-			werkzeug.erase(w)
-			l.append(func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w))))
+		var vornliste: Array = [_tool_wunsch]
+		if _fuehrung_werkzeug() != "":
+			vornliste += ["loetkolben", "werkbank"]   # die Fuehrung schickt Max zu diesen zwei: sie stehen ganz oben
+		for vorn in vornliste:
+			if vorn in werkzeug and not (vorn in tools):
+				var w: String = vorn
+				werkzeug.erase(w)
+				l.append(func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w))))
 		var artikel: Array = ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek)
 		if _tool_wunsch in artikel and not (_tool_wunsch in laden_art.gekauft):   # deswegen ist Max hier: ganz vorne
 			artikel.erase(_tool_wunsch)
@@ -9540,7 +9564,7 @@ func _card_tool(tid: String) -> void:
 	# Verkaeufer sagt Produkt, Preis und wofuer Max es braucht (Wunsch des Nutzers 22.12.2026)
 	_shop_spruch("%s %s für %d €, gute Wahl! %s Es steht jetzt in Ihrem Labor." % [td[1], td[0], int(td[2]), _tool_wofuer(tid)])
 	_rebuild_hand()
-	if tid == "loetkolben" and researched.is_empty() and _shop_panel != null:
+	if tid in ["loetkolben", "werkbank"] and _fuehrung_werkzeug() == "" and researched.size() <= 1 and _shop_panel != null and _year() < 1990:
 		_shop_panel.queue_free()   # die Fuehrung geht weiter: raus aus dem Laden, zurueck in die Bude
 		_shop_panel = null
 		if _im_raum("werkzeugladen"):
