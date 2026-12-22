@@ -2246,9 +2246,8 @@ func _layout() -> void:
 		rg.position = b.position
 		rg.size = b.size
 		rg.queue_redraw()
-	if _skip != null:   # links oben unter der Knopfreihe; rechts bleibt mehr Platz fuer den Tagesplan (Wunsch des Nutzers)
-		_skip.position = Vector2(16, 10.0 + 48.0)
-		aicoins.knopf.position = _skip.position + Vector2(RUND_D + 8.0, 0)
+	if _skip != null:   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
+		_rund_platz.call_deferred()
 		_skip.visible = not _plan_mode
 		aicoins.knopf.visible = not _plan_mode
 	if _zoom_box != null:
@@ -2403,7 +2402,7 @@ func _build_hud() -> void:
 	_skip.custom_minimum_size = Vector2(RUND_D, RUND_D)
 	_skip.size = _skip.custom_minimum_size
 	_skip.z_index = 41
-	_skip.add_theme_font_size_override("font_size", 13)
+	_skip.add_theme_font_size_override("font_size", 11)
 	_skip.add_theme_constant_override("line_spacing", -4)
 	var rand_f := Color(0.93, 0.87, 0.70)
 	_skip.add_theme_stylebox_override("normal", _rund_kasten(Color(0.2, 0.45, 0.28), rand_f))
@@ -2412,8 +2411,12 @@ func _build_hud() -> void:
 	for fn in ["font_color", "font_hover_color", "font_pressed_color"]:
 		_skip.add_theme_color_override(fn, Color(1.0, 0.97, 0.86))
 	_skip.pressed.connect(_skip_year)
-	_area.add_child(_skip)
-	aicoins.baue_knopf(_area, Vector2(RUND_D, RUND_D))
+	_rund_box = HBoxContainer.new()   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
+	_rund_box.z_index = 55
+	_rund_box.add_theme_constant_override("separation", 6)
+	_area.add_child(_rund_box)
+	_rund_box.add_child(_skip)
+	aicoins.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))
 
 	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
 	_clock = Control.new()
@@ -2426,7 +2429,17 @@ func _build_hud() -> void:
 
 const CLOCK_D := 150.0
 const SKIP_H := 40.0   # Knopf "Naechstes Jahr" unter der Uhr
-const RUND_D := 54.0   # runde Knoepfe Jahr und AI-Coins links oben (Wunsch des Nutzers)
+const RUND_D := 44.0
+var _rund_box: HBoxContainer = null
+
+func _rund_platz() -> void:
+	if _rund_box == null:
+		return
+	var rechts: float = get_viewport().get_visible_rect().size.x - CLOCK_D - 20.0
+	if _ki != null and _ki.get("_knopf") != null:
+		rechts = _ki._knopf.position.x
+	_rund_box.reset_size()
+	_rund_box.position = Vector2(rechts - _rund_box.size.x - 10.0, 10.0)   # runde Knoepfe Jahr und AI-Coins links oben (Wunsch des Nutzers)
 const MONTHS := ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
 func _year_progress() -> float:

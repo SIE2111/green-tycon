@@ -40,7 +40,8 @@ func baue_knopf(eltern: Control, groesse: Vector2) -> void:
 	knopf.custom_minimum_size = groesse
 	knopf.size = groesse
 	knopf.z_index = 41
-	knopf.add_theme_font_size_override("font_size", 13)
+	knopf.add_theme_font_size_override("font_size", 11)
+	knopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	knopf.add_theme_constant_override("line_spacing", -4)
 	var rand_f := Color(0.93, 0.87, 0.70)
 	knopf.add_theme_stylebox_override("normal", m._rund_kasten(Color(0.55, 0.40, 0.05), rand_f))
