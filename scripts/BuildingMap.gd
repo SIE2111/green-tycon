@@ -5134,6 +5134,20 @@ func _pfeil(d: Vector2i) -> String:
 	return ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][w]
 
 func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> void:
+	# Mitten in einem Gleis (Wunsch des Nutzers 22.12.2026): hier eine Weiche einsetzen, die in einer grossen Kurve abzweigt
+	if art == "gleis":
+		var durch: Array = _gleis_durch(k)
+		if durch.size() == 2:
+			if not durch.has(f):
+				f = durch[0]
+			var g: Vector2i = f
+			var kn: Array = [["🔄 Fahrtrichtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, durch[(durch.find(g) + 1) % 2], pos)]]
+			kn.append(["🔀 Hier Weiche einsetzen, Abzweig rechts", _stueck_bauen.bind(k, art, f, ["🔀 Weiche", [[0, 0.5, 1, 1]]])])
+			kn.append(["🔀 Hier Weiche einsetzen, Abzweig links", _stueck_bauen.bind(k, art, f, ["🔀 Weiche", [[0, -0.5, -1, -1]]])])
+			kn.append(["◀ Zurück", func(): _objekt_info(k, pos)])
+			_info_zeigen("🧩 Gleis ändern", "Mitten im Gleis kannst du eine Weiche einsetzen. Der Abzweig geht in einer großen Kurve in Fahrtrichtung %s ab. An seinem Ende baust du weiter." % _pfeil(f), kn, pos)
+			_welt.markiere(k)
+			return
 	var richtungen: Array = _stueck_richtungen(k, art)
 	if richtungen.is_empty():
 		_show_toast("Hier ist rundherum schon alles belegt.")
@@ -5148,6 +5162,15 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	knoepfe.append(["◀ Zurück", func(): _objekt_info(k, pos)])
 	_info_zeigen("🧩 %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
+
+# Richtungen, in die das Gleis von k aus weiterlaeuft (gerade und schraeg verbunden)
+func _gleis_durch(k: Vector2i) -> Array:
+	var m: Dictionary = _welt.menge("gleis")
+	var l: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return m.has(k + d))
+	for d in _welt.schraeg_von("gleis", k):
+		if not l.has(d):
+			l.append(d)
+	return l
 
 func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	var werkzeug: String = art
