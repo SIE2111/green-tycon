@@ -812,7 +812,7 @@ const UNTERMIETE_MONAT := 1500.0   # Frau Huber, jeden Monat (Wunsch des Nutzers
 func _eigenlabor() -> bool:   # die Forschungshalle ist Max' Labor (maxlabor: nur noch in alten Staenden)
 	return not _owned_of_type("forschungshalle").is_empty() or not _owned_of_type("maxlabor").is_empty() or String(_find(_heim_id()).get("type", "")) == "maxvilla"
 
-# Wo Max forscht (blauer Tuerknopf): bei Frau Huber oder in der Forschungshalle; das Geheimlabor ist zu Hause (rot)
+# Wo Max forscht (roter Tuerknopf): bei Frau Huber oder in der Forschungshalle; das Geheimlabor ist zu Hause
 func _forsch_id() -> String:
 	if lab_untermiete:
 		return "altstadt_r"
@@ -9732,7 +9732,7 @@ func _eintritt_knopf(oid: String) -> Button:
 	b.tooltip_text = "Hineingehen"
 	b.add_theme_font_size_override("font_size", 16)
 	b.custom_minimum_size = Vector2(34, 34)   # klein und rund, nur das Zeichen
-	_eintritt_farbe(b, false)
+	_eintritt_farbe(b, "grau")
 	b.draw.connect(_zeichne_eintritt.bind(b, oid))
 	b.pressed.connect(func():
 		var o: Dictionary = _find(oid)
@@ -9742,11 +9742,14 @@ func _eintritt_knopf(oid: String) -> Button:
 	_eintritt_ebene.add_child(b)
 	return b
 
-const MAX_ORTE := ["handelsfirma", "maxhaus", "maxvilla", "forschungshalle", "maxlabor"]   # blauer Tuerknopf
+const MAX_ORTE := ["handelsfirma", "maxhaus", "maxvilla", "forschungshalle", "maxlabor"]   # roter Tuerknopf
 
 # Max' aktuelles Zuhause hat einen roten Knopf, wo er forscht einen blauen, alle anderen gruen
-func _eintritt_farbe(b: Button, daheim: bool, labor: bool = false) -> void:
-	var farben: Array = [Color(0.78, 0.16, 0.12), Color(0.92, 0.28, 0.2), Color(0.58, 0.1, 0.08)] if daheim else ([Color(0.16, 0.36, 0.78), Color(0.26, 0.5, 0.92), Color(0.1, 0.24, 0.56)] if labor else [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)])
+# art: "rot" (Max tut dort selbst etwas), "gruen" (gehoert Max), "grau" (gehoert anderen)
+func _eintritt_farbe(b: Button, art: String) -> void:
+	var farben: Array = {"rot": [Color(0.78, 0.16, 0.12), Color(0.92, 0.28, 0.2), Color(0.58, 0.1, 0.08)],
+		"gruen": [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)],
+		"grau": [Color(0.42, 0.44, 0.46), Color(0.55, 0.57, 0.6), Color(0.3, 0.31, 0.33)]}[art]
 	for i in 3:
 		var st := StyleBoxFlat.new()
 		st.bg_color = farben[i]
@@ -9754,8 +9757,7 @@ func _eintritt_farbe(b: Button, daheim: bool, labor: bool = false) -> void:
 		st.set_border_width_all(2)
 		st.set_corner_radius_all(17)
 		b.add_theme_stylebox_override(["normal", "hover", "pressed"][i], st)
-	b.set_meta("daheim", daheim)
-	b.set_meta("labor", labor)
+	b.set_meta("farbe", art)
 
 # Eigenes Zeichen: weisser Pfeil, der in eine offene Tuer zeigt (beim Laden bleibt der Einkaufswagen)
 func _zeichne_eintritt(b: Button, oid: String) -> void:
@@ -9805,12 +9807,15 @@ func _eintritt_auffrischen() -> void:
 		if not _eintritt.has(oid):
 			_eintritt[oid] = _eintritt_knopf(oid)
 		var b: Button = _eintritt[oid]
-		# Wunsch des Nutzers: wo Max gerade ist, rot; blau nur Max' eigene Orte (Zuhause, Labor, Import-Export,
-		# 22.12.2026), Werke und Firmen, die ihm gehoeren, sind gruen wie der Rest
-		var rot: bool = oid == _max_loc
-		var blau: bool = not rot and (oid == _heim_id() or oid == _forsch_id() or (o["owner"] == "player" and String(o["type"]) in MAX_ORTE))
-		if b.get_meta("daheim") != rot or b.get_meta("labor") != blau:
-			_eintritt_farbe(b, rot, blau)
+		# Wunsch des Nutzers (22.12.2026): rot, wo Max selbst etwas tut (Zuhause, Labor, Import-Export),
+		# gruen alles andere, was Max gehoert, grau alles, was anderen gehoert
+		var art: String = "grau"
+		if oid == _heim_id() or oid == _forsch_id() or (o["owner"] == "player" and String(o["type"]) in MAX_ORTE):
+			art = "rot"
+		elif o["owner"] == "player":
+			art = "gruen"
+		if b.get_meta("farbe", "") != art:
+			_eintritt_farbe(b, art)
 		var zeichen: String = "🛒" if raum == "werkzeugladen" else ""
 		if b.text != zeichen:
 			b.text = zeichen
