@@ -33,6 +33,8 @@ Sprache: Kommunikation, UI-Texte und Kommentare auf Deutsch.
 - Manager-Autoloads liegen in scripts/managers/ (nicht in docs/)
 - Backend: seit 15.12.2026 Supabase-Projekt "Homearchive" (ID yahvzxcjthiayfemmrvd), eigenes Schema "greentycoon" (vorher Projekt "green-tycoon")
 - **Eigene Anmeldung seit 19.12.2026** (Wunsch des Nutzers: getrennt von seinen anderen Apps): Spielername + Passwort, ohne E-Mail, nicht über Supabase Auth. Tabellen greentycoon.spieler, sitzungen, staende sind von außen gesperrt, alles läuft über die Funktionen spiel_* (Quelltext supabase/anmeldung.sql). user_id im Spiel und im Spielstand ist "gt:<Kennung>"; Stände ohne "gt:" werden bei der ersten Anmeldung übernommen. Die alten Tabellen (profiles, savegames, …) nutzen nur noch alte Builds.
+- „Link schicken“ (Einstellungen): öffnet das E-Mail-Programm mit dem Link zur Web-Version (BuildingMap.SPIEL_LINK) und kopiert ihn; das Spiel selbst verschickt nichts.
+- Bahnschranken ab 1990 an jedem Bahnübergang (Schranke.gd, Verkehr._schranken): zu, wenn ein Zug kommt; Fahrzeuge warten, bis der Arm oben ist.
 - Konto löschen (Einstellungen, nur angemeldet; spiel_konto_loeschen): löscht Konto und Cloud-Spielstand.
 - iPhone-App: .github/workflows/ios.yml baut auf einem Cloud-Mac und lädt zu TestFlight (Start: Tag ios-<n> pushen); Secrets APPSTORE_ISSUER_ID, APPSTORE_KEY_ID, APPSTORE_PRIVATE_KEY, APPLE_TEAM_ID in GitHub.
 - Handy (scripts/Bildschirm.gd): Oberfläche bis 1,45-fach größer, logische Breite mindestens 1100; neue Fenster auch bei 1100x508 prüfen. Querformat dreht mit (handheld/orientation=4). Max spricht am Handy tiefer (Stimme.MAX_TON_HANDY).

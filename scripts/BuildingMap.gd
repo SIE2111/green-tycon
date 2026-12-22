@@ -1752,6 +1752,33 @@ func _einstellungen() -> void:
 	name_ok.pressed.connect(name_setzen)
 	name_feld.text_submitted.connect(name_setzen)
 	name_reihe.add_child(name_ok)
+	# Link zum Spiel per E-Mail weitergeben: oeffnet das E-Mail-Programm mit fertigem Text, Max drueckt dort auf Senden
+	var mail_reihe := HBoxContainer.new()
+	mail_reihe.add_theme_constant_override("separation", 8)
+	v.add_child(mail_reihe)
+	var mail_feld := LineEdit.new()
+	mail_feld.placeholder_text = "E-Mail-Adresse"
+	mail_feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mail_feld.custom_minimum_size = Vector2(0, 44)
+	mail_feld.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	mail_reihe.add_child(mail_feld)
+	var mail_ok := Button.new()
+	mail_ok.text = "✉️ Link schicken"
+	mail_ok.focus_mode = Control.FOCUS_NONE
+	mail_ok.custom_minimum_size = Vector2(0, 44)
+	var mail_senden := func(_x = null):
+		var an: String = mail_feld.text.strip_edges()
+		if not (an.contains("@") and an.get_slice("@", 1).contains(".")) or an.contains(" "):
+			_show_toast("Bitte eine richtige E-Mail-Adresse eintippen, zum Beispiel name@beispiel.de.")
+			return
+		mail_feld.release_focus()
+		DisplayServer.clipboard_set(SPIEL_LINK)
+		OS.shell_open("mailto:%s?subject=%s&body=%s" % [an.uri_encode(), "Spiel mit: Green Tycoon".uri_encode(),
+			("Hallo!\n\nMach mit bei Green Tycoon: Wir machen aus %s eine grüne Stadt.\nHier geht es zum Spiel: %s\n" % [Stadt.name_der_stadt(), SPIEL_LINK]).uri_encode()])
+		_show_toast("Dein E-Mail-Programm öffnet sich mit dem Link. Dort nur noch auf Senden drücken. Der Link ist auch kopiert.")
+	mail_ok.pressed.connect(mail_senden)
+	mail_feld.text_submitted.connect(mail_senden)
+	mail_reihe.add_child(mail_ok)
 	if _ist_admin():   # nur fuer den Admin: im Debug-Start oder angemeldet als "admin"
 		for bis in [0, 2030]:
 			var sim := Button.new()
@@ -7468,6 +7495,8 @@ func _card(emoji: String, title: String, cost_text: String, desc: String, enable
 
 # Kauf-Bestaetigung: jeder Kauf muss mit "Ja, kaufen" bestaetigt werden
 var _confirm_layer: Control = null
+
+const SPIEL_LINK := "https://sie2111.github.io/green-tycon/"   # Web-Version (GitHub Pages)
 
 func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Kauf bestätigen", yes_text: String = "Ja, kaufen", nur_ok: bool = false) -> void:
 	if _confirm_layer != null:
