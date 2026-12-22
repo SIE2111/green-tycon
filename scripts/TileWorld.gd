@@ -1935,8 +1935,9 @@ var radweg_weite := 0.0
 var radweg_orte: Array = []   # Fahrradweg-Netze: rundherum gibt es gleich Radwege
 const RADWEG_UM := 7.0
 
-func setze_radwege(jahr: int, orte: Array = []) -> void:
-	var weite: float = 0.0 if jahr < 1990 else 6.0 + 1.8 * float(jahr - 1990)
+# rad_ab: Jahr, in dem Max' Fahrradfabrik fertig wurde (0 = noch keine): erst dann Radwege, von der Mitte nach aussen
+func setze_radwege(jahr: int, orte: Array = [], rad_ab: int = 0) -> void:
+	var weite: float = 0.0 if jahr < 1990 or rad_ab <= 0 else 4.0 + 2.5 * float(jahr - rad_ab)
 	if not is_equal_approx(weite, radweg_weite) or orte != radweg_orte:
 		radweg_weite = weite
 		radweg_orte = orte
@@ -2062,6 +2063,11 @@ func _pflaster(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
 	return v is String and v == "pflaster"
 
+# Hat die moderne Strasse hier schon einen Radweg? (Mitte nach aussen, oder um ein Fahrradweg-Netz)
+func _rad_hier(k: Vector2i) -> bool:
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	return m.distance_to(Vector2(N, N) / 2.0) <= radweg_weite or radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)
+
 func _modern(k: Vector2i) -> bool:
 	return asphalt and strassen_stil == 1 and _normale_strasse(k) and not _pflaster(k) \
 		and VIER.any(func(n): return strassen.has(k + n))
@@ -2073,16 +2079,23 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 		return
 	var schichten: Array = MODERN_SCHICHTEN.duplicate()
 	schichten.append([MODERN_FAHRBAHN, belag])
+	var mit_rad: Dictionary = {}
+	for k in liste:
+		if _rad_hier(k):
+			mit_rad[k] = true
 	for sch in schichten:
 		var h: float = sch[0]
 		for k in liste:
 			var m := Vector2(k) + Vector2(0.5, 0.5)
-			_fuelle(m - Vector2(h, h), m + Vector2(h, h), sch[1])
+			var art: String = sch[1]
+			if not mit_rad.has(k) and h > MODERN_FAHRBAHN + 0.03 and h < 0.4:
+				art = "gehweg"   # noch kein Radweg: breiterer Gehsteig
+			_fuelle(m - Vector2(h, h), m + Vector2(h, h), art)
 			for n in VIER:
 				if strassen.has(k + n):
 					var nv := Vector2(n)
 					var q := Vector2(absf(nv.y), absf(nv.x))
-					_fuelle(_min2(m - q * h, m + nv * 0.5 + q * h), _max2(m - q * h, m + nv * 0.5 + q * h), sch[1])
+					_fuelle(_min2(m - q * h, m + nv * 0.5 + q * h), _max2(m - q * h, m + nv * 0.5 + q * h), art)
 		_stapel_zeichnen()
 	var weiss := Color(0.95, 0.95, 0.92)
 	var laternen: Array = []
@@ -2094,7 +2107,8 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 			for n in arme:
 				var nv := Vector2(n)
 				var q := Vector2(absf(nv.y), absf(nv.x))
-				_fuelle(_min2(m + nv * 0.26 - q * 0.26, m + nv * 0.34 + q * 0.26), _max2(m + nv * 0.26 - q * 0.26, m + nv * 0.34 + q * 0.26), "radweg")
+				if mit_rad.has(k):
+					_fuelle(_min2(m + nv * 0.26 - q * 0.26, m + nv * 0.34 + q * 0.26), _max2(m + nv * 0.26 - q * 0.26, m + nv * 0.34 + q * 0.26), "radweg")
 				for i in 6:
 					var x: float = -0.2 + i * 0.08
 					var a: Vector2 = m + nv * 0.37 + q * (x - 0.022)
@@ -2167,7 +2181,7 @@ func _ecke(t: Vector2i) -> Vector2i:
 # Hat diese Strasse Gehsteig und Radweg daneben?
 func radweg_hier(k: Vector2i) -> bool:
 	if _modern(k):
-		return true
+		return _rad_hier(k)
 	return VIER.any(func(n): return (_baender.get(k + n, []) as Array).has(-n))
 
 # Breite Strasse (drei Felder): Fahrbahn bis BREIT_R von der Mitte, dann schmaler Radweg und Gehsteig (Wunsch des Nutzers)

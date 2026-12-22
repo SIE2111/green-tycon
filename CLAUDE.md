@@ -80,7 +80,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Ab 2020 sind alle Wiesen grün und der Fluss blau. Am Kartenrand wächst jedes Jahr Wald, 1 bis 7 Felder tief (TileWorld.setze_randbaeume, nur Schmuck). Filter in Brachvogels neuen Werken stoppen nur die Demonstranten (kein Wert in Klima.SCHMUTZ).
 
-- Die Stadt wächst (scripts/Netz.gd): je Jahr 3 Straßenfelder und 1 Feld Nebenbahn (ab 2000 mit Fahrdraht, ohne Züge) und ab 2000 eine Autobahn (4 Felder je Jahr, nur Schmuck); ab 1990 Radwege und Gehsteige von der Mitte nach außen (TileWorld.setze_radwege, nur Schmuck).
+- Die Stadt wächst (scripts/Netz.gd): je Jahr 3 Straßenfelder und 1 Feld Nebenbahn (ab 2000 mit Fahrdraht, ohne Züge) und ab 2000 eine Autobahn (4 Felder je Jahr, nur Schmuck); Radwege an den Straßen erst, wenn Max' Fahrradfabrik steht (BuildingMap._rad_ab, gemerkt in _ki_gesagt["radfabrik_jahr"]), dann von der Mitte nach außen, jedes Jahr 2,5 Felder weiter (TileWorld.setze_radwege, _rad_hier, nur Schmuck); vorher hat die moderne Straße nur einen breiteren Gehsteig.
 
 - Stadtname (scripts/Stadt.gd): Eingabe in der Anmeldung und auf Seite 1 der Einführung, vorausgefüllt "Smogville". Texte weiter mit "Smogville" schreiben; neue Anzeige-Stellen durch Stadt.t() schicken.
 

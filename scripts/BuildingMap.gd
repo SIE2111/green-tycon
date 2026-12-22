@@ -2585,10 +2585,18 @@ func _process(delta: float) -> void:
 			_welt.bahn.elektrifiziert()
 		_welt.verkehr.setze(population, _year())
 		_welt.setze_asphalt(_year() >= 1990)
-		_welt.setze_radwege(_year(), _radweg_orte())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
+		_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
 		_welt.verkehr.fabriken = _laster_ziele()
 		_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
 		_welt.verkehr.saege_orte = objs.filter(func(o): return o["type"] == "saegewerk").map(func(o): return [o["kachel"], int(o["groesse"])])
+
+# Radwege an den Strassen erst, wenn Max' Fahrradfabrik steht, dann jedes Jahr ein Stueck weiter (Wunsch des Nutzers 22.12.2026)
+func _rad_ab() -> int:
+	if not _ki_gesagt.has("radfabrik_jahr"):
+		if not objs.any(func(o): return o["type"] == "fahrradfabrik" and o["owner"] == "player"):
+			return 0
+		_ki_gesagt["radfabrik_jahr"] = _year()
+	return int(_ki_gesagt["radfabrik_jahr"])
 
 # Jedes Fahrradweg-Netz bekommt gleich Radwege an den Strassen rundherum (Wunsch des Nutzers)
 func _radweg_orte() -> Array:
@@ -6212,7 +6220,7 @@ func _monatsabrechnung() -> void:
 	netz.wachsen()
 	_welt.rand_belegt = _tile_belegt
 	_welt.setze_randbaeume(_year())
-	_welt.setze_radwege(_year(), _radweg_orte())
+	_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())
 	if _year() >= 2000 and _ki != null and _awards.has("autobahn") and not _awards.has("autobahn_tipp"):
 		_awards["autobahn_tipp"] = true
 		_ki.zeige("🛣️ Die Stadt baut eine Autobahn. Aber Achtung: Mehr Autos heißt mehr CO2. Bahn, Rad und zu Fuß sind besser fürs Klima.")
@@ -10504,7 +10512,7 @@ func _on_co2_changed(_co2: float) -> void:
 	_welt.setze_luft(smog)
 	_welt.setze_gruen(_gruen_anteil())
 	_welt.setze_randbaeume(_year())
-	_welt.setze_radwege(_year(), _radweg_orte())
+	_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:
