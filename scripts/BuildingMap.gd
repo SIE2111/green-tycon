@@ -57,7 +57,7 @@ const SIEDLUNG_ANTEIL := 1.2
 
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
 const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
-const ARBEIT_TYP := {"saegewerk": 25, "technikwerk": 20, "verkaufsladen": 8, "handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "flusskraft": 30, "lagerhalle": 6, "montagewerk": 20, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
+const ARBEIT_TYP := {"minirecycling": 3, "saegewerk": 25, "technikwerk": 20, "verkaufsladen": 8, "handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "flusskraft": 30, "lagerhalle": 6, "montagewerk": 20, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
 # Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Monat fuer Monat zu (_zuzug_monat).
 # Ein Block: 5 Stockwerke, je Stock 5 bis 10 Wohnungen mit etwa 4 Leuten, also 150 bis 200 (Wunsch des Nutzers).
 # Nur das Klima-Viertel ist ein ganzes Quartier. Jede Ausbaustufe 10 % mehr (WOHN_STUFE).
@@ -338,6 +338,7 @@ const TYPE_NAMES := {
 	"abriss": "Abriss",
 	"umgebaut": "Umgebaut (sauber)",
 	"recycling": "Recyclinghof",
+	"minirecycling": "Mini-Recycling-Station",
 	"altglas": "Altglas-Sammelstelle",
 	"kompost": "Kompostieranlage",
 	"abgaspruef": "Abgas-Prüfstelle",
@@ -490,12 +491,13 @@ const TYPE_NAMES := {
 }
 
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
-const BUILD_YEAR := {"einfamilienhaus": 1980, "saegewerk": 9999, "maxhaus": 1990, "maxvilla": 2000, "gartenblock": 1995, "niedrigblock": 1990, "passivblock": 2000, "klimablock": 2010, "maxlabor": 1990, "handelsfirma": 1990, "verkaufsladen": 1990, "technikwerk": 1990, "recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1990, "staubfilter": 1991, "klaeranlage": 1986, "fernwaerme": 1990, "parkride": 1991, "radweg": 1990, "solarthermie": 1988, "kleinwasser": 1990, "flusskraft": 1993, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1996, "lagerhalle": 1980, "montagewerk": 1990, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 2000, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1983, "reihenhaus": 1984, "fahrradfabrik": 1990, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 2000, "windpark": 1997, "gewerbepark": 2001, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1982, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 2002, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1983, "kino": 1991, "freibad": 1990, "sportplatz": 1992, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 2000, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
-const BUILD_EMOJI := {"einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
+const BUILD_YEAR := {"minirecycling": 1980, "einfamilienhaus": 1980, "saegewerk": 9999, "maxhaus": 1990, "maxvilla": 2000, "gartenblock": 1995, "niedrigblock": 1990, "passivblock": 2000, "klimablock": 2010, "maxlabor": 1990, "handelsfirma": 1990, "verkaufsladen": 1990, "technikwerk": 1990, "recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1990, "staubfilter": 1991, "klaeranlage": 1986, "fernwaerme": 1990, "parkride": 1991, "radweg": 1990, "solarthermie": 1988, "kleinwasser": 1990, "flusskraft": 1993, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1996, "lagerhalle": 1980, "montagewerk": 1990, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 2000, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1983, "reihenhaus": 1984, "fahrradfabrik": 1990, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 2000, "windpark": 1997, "gewerbepark": 2001, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1982, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 2002, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1983, "kino": 1991, "freibad": 1990, "sportplatz": 1992, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 2000, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
+const BUILD_EMOJI := {"minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
 var PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "denox": 1988, "co2waesche": 2014, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1990, "plastikrecycler": 1990, "sparlampe": 1990, "biodieselmotor": 1990, "brennwert": 1990, "dreifachglas": 1990, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
 	"recycling": ["Recyclinghof", 10000.0, 5.0],
+	"minirecycling": ["Mini-Recycling-Station", 2500.0, 1.0],
 	"altglas": ["Altglas-Sammelstelle", 6000.0, 2.0],
 	"kompost": ["Kompostieranlage", 9000.0, 4.0],
 	"abgaspruef": ["Abgas-Prüfstelle", 10500.0, 0.0],   # Filter und Pruefstellen senken Schadstoffe, nicht CO2
@@ -3455,20 +3457,24 @@ const ANFANG_CONTAINER := 6
 func _ki_anfang() -> String:
 	if _year() >= 1990:
 		return ""
-	if _home_visits < 1 and lab_level < 1 and not ("taschenlampe" in researched or "taschenlampe" in _pending):
-		return "Willkommen, Max! Geh zuerst in deine Bude. Dort richtest du dein Labor ein, dann geht es Schritt für Schritt weiter."   # erster Schritt (Wunsch des Nutzers 22.12.2026)
+	# Drei Schritte mit Pfeil und Text gleichzeitig (Wunsch des Nutzers 22.12.2026), danach nur noch Tipps
+	var f: String = _fuehrung_text()
+	if f != "":
+		return f
 	var tipps: Array = []
 	var da := 0
 	for c in CONTAINER:
 		da += _aufsteller_anzahl(c)
 	if da < ANFANG_CONTAINER and not _recyclinghof_fertig():
-		if _owned_of_type("recycling").is_empty():
-			tipps.append("Bau den Recyclinghof, Max (%d € einmalig)! Erst wenn er läuft, lohnen sich Container für Altglas und Altpapier: Der Hof holt sie ab, und daraus wird neues Glas und Papier." % int(_bau_preis("recycling")))
+		if ideen.frei("minirecycling") and _owned_of_type("recycling").is_empty() and _owned_of_type("minirecycling").is_empty():
+			tipps.append("Bau die Mini-Recycling-Station, Max (%d € einmalig)! Erst wenn sie steht, lohnen sich Container für Altglas und Altpapier: Sie holt sie ab, und daraus wird neues Glas und Papier." % int(_bau_preis("minirecycling")))
 	elif da < ANFANG_CONTAINER:
 		tipps.append("Stell Container auf, Max! Altglas %d €, Altpapier %d € einmalig. Was getrennt gesammelt wird, wird wieder zu neuem Glas und Papier. Fenster „Bauen & Kaufen“, dann „Aufstellen“." % [int(CONTAINER["altglas"][2]), int(CONTAINER["altpapier"][2])])
 	var filter: String = _ki_filter_schritt()
 	if filter != "":
 		tipps.append(filter)
+	if lab_level >= 1 and ideen.aktuell["bude"] == "" and not ideen.bude_offen().is_empty():
+		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.")
 	if tipps.is_empty():
 		return ""
 	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
@@ -3484,29 +3490,24 @@ var _leitpfeil: Control = null
 func _pfeil_ziel() -> Array:
 	if _year() >= 1990 or _ohne_umweg():
 		return []
-	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
-		if lab_level < 1:
-			if _home_visits < 1 and _lab_left <= 0.0 and _find(MAX_HOME).size() > 0:
-				return ["obj", MAX_HOME]   # 1. Pfeil: auf die Bude
-			return [] if _lab_left > 0.0 else ["tab", "labor"]
-		if not ("loetkolben" in tools):
-			return ["tab", "shop"]
-		return ["tab", "erfinden"]
-	if not filt.eingebaut.is_empty():
-		return []
-	if int(prod.lager.get("russfilter", 0)) > 0:
-		return ["obj", "giesserei"]
-	if prod.auftraege.any(func(a): return String(a["pid"]) == "russfilter") or "russfilter" in _pending:
-		return []
-	if "russfilter" in researched:
-		return ["obj", "gewerbe"] if _owned_of_type("lagerhalle").is_empty() else ["obj", String(_owned_of_type("lagerhalle")["id"])]
-	if not ("umwelt" in skills):
-		return [] if "umwelt" in _learning else ["obj", "uni"]
-	if not ("werkbank" in tools):
-		return ["tab", "shop"]
+	# Nur drei Schritte mit Pfeil, danach kommt Max allein weiter und K.I. sagt, was als Nächstes geht
+	if not ideen.gedacht():
+		return ["obj", MAX_HOME] if not _find(MAX_HOME).is_empty() else []
 	if lab_level < 1:
 		return [] if _lab_left > 0.0 else ["tab", "labor"]
-	return ["tab", "erfinden"]
+	if not ("loetkolben" in tools):
+		return ["tab", "shop"]
+	return []
+
+# Der Text zum Pfeil: gleicher Schritt, gleiche Reihenfolge
+func _fuehrung_text() -> String:
+	if not ideen.gedacht():
+		return "Willkommen, Max! Geh zuerst in deine Bude und denk nach: Dort fallen dir die ersten Ideen ein."
+	if lab_level < 1 and _lab_left <= 0.0:
+		return "Gut, Max! Jetzt richtest du dein Labor ein: Reiter „Labor“ (%d € einmalig)." % int(LAB_COSTS[0])
+	if lab_level >= 1 and not ("loetkolben" in tools):
+		return "Das Labor steht! Kauf im „Shop“ einen Lötkolben (%d € einmalig), dann kannst du erfinden." % int(TOOLS["loetkolben"][2])
+	return ""
 
 # Wo steht das Ziel auf dem Schirm? (Mitte oben; null = gerade nicht sichtbar)
 func _pfeil_punkt(z: Array):
@@ -5109,7 +5110,7 @@ func _aufsteller_frei(pid: String) -> bool:
 # sonst landet das Glas und Papier doch im Muell
 func _recyclinghof_fertig() -> bool:
 	for o in objs:
-		if o["owner"] == "player" and o["type"] == "recycling" and float(o.get("bau_left", 0.0)) <= 0.0:
+		if o["owner"] == "player" and (o["type"] == "recycling" or o["type"] == "minirecycling") and float(o.get("bau_left", 0.0)) <= 0.0:
 			return true
 	return false
 
@@ -5117,19 +5118,29 @@ func _container_sperre() -> String:
 	if _recyclinghof_fertig():
 		return ""
 	var hof: Dictionary = _owned_of_type("recycling")
+	if hof.is_empty():
+		hof = _owned_of_type("minirecycling")
 	if not hof.is_empty():
-		return "Der Recyclinghof wird noch gebaut. Sobald er fertig ist, kannst du Container aufstellen."
-	return "Erst den Recyclinghof bauen (%d € einmalig). Ohne ihn holt niemand Glas und Papier ab, und alles landet doch im Restmüll." % int(_bau_preis("recycling"))
+		return "Die Recycling-Station wird noch gebaut. Sobald sie fertig ist, kannst du Container aufstellen."
+	if ideen.frei("minirecycling"):
+		return "Erst die Mini-Recycling-Station bauen (%d € einmalig). Ohne sie holt niemand Glas und Papier ab, und alles landet doch im Restmüll." % int(_bau_preis("minirecycling"))
+	return "Erst in deiner Bude nachdenken: Dort fällt dir eine kleine Recycling-Station ein. Ohne Sammelstelle holt niemand Glas und Papier ab."
 
 # Klick auf einen gesperrten Container: zum Recyclinghof fuehren
 func _container_hilfe() -> void:
 	_show_toast(_container_sperre())
 	var hof: Dictionary = _owned_of_type("recycling")
+	if hof.is_empty():
+		hof = _owned_of_type("minirecycling")
 	if not hof.is_empty():
 		_katalog_zu()
 		_ansehen(hof["id"])
 		return
-	_katalog_auf("bauen", String(NEW_BUILDINGS["recycling"][0]))   # gleich die Baukarte zeigen
+	if not ideen.frei("minirecycling"):
+		_katalog_zu()
+		_ansehen(MAX_HOME)   # erst in der Bude nachdenken
+		return
+	_katalog_auf("bauen", String(NEW_BUILDINGS["minirecycling"][0]))   # gleich die Baukarte zeigen
 
 func _aufsteller_starten(pid: String) -> void:
 	if CONTAINER.has(pid) and not _recyclinghof_fertig():
@@ -7798,6 +7809,8 @@ func _build_visible(t: String) -> bool:
 
 # Erfindungen: aktuelles Jahrzehnt, nicht Erledigtes aus frueheren Jahrzehnten bleibt verfuegbar
 func _prod_visible(pid: String) -> bool:
+	if ideen.gesperrt_erf(pid):
+		return false   # fällt Max erst in der Bude ein
 	var dy: int = _decade(int(PRODUCT_YEAR.get(pid, 1980)))
 	var dc: int = _decade(_year())
 	return dy == dc or (dy < dc and not (pid in researched) and not (pid in _pending))
@@ -7820,6 +7833,11 @@ func _bau_sperre(t: String) -> String:
 		return ""
 	if (t == "montagewerk" or t == "technikwerk") and _owned_of_type("lagerhalle").is_empty():
 		return "Erst eine Lagerhalle bauen."
+	if t == "minirecycling":
+		if not ideen.frei("minirecycling"):
+			return "Erst in deiner Bude nachdenken: Dort fällt dir die Recycling-Station ein."
+		if not _owned_of_type("recycling").is_empty():
+			return "Du hast schon einen Recyclinghof."
 	var mat_fehlt: String = mat.bau_fehlt(t)
 	if mat_fehlt != "":
 		return mat.bau_meldung(t, mat_fehlt)
@@ -9565,6 +9583,11 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
 			"list_cb": func(): return _labor_ideen(),
 			"buy_cb": func(pid): return _labor_start(String(pid))})
+	if id == "altstadt_l":
+		res.append({"label": "💭 Nachdenken: Was fällt mir ein?",
+			"intro": "Ruhe, ein Block und ein Stift. Was könnte ich für Smogville tun?",
+			"list_cb": func(): return ideen.liste("bude"),
+			"buy_cb": func(code): return ideen.tat("bude", String(code))})
 	if id in ["wohnzimmer", "geheimlabor"]:
 		res.append({"label": "💡 Über eine neue Idee nachdenken" if id == "wohnzimmer" else "🧪 Am Geheimprojekt arbeiten",
 			"intro": "Ruhe, ein Block und ein Stift. Was fällt mir ein?" if id == "wohnzimmer" else "Hier unten probiere ich ganz neue Dinge aus.",
@@ -10596,7 +10619,7 @@ func _open_room_now(id: String) -> void:
 		var il: Array = []
 		var ids: Array = []
 		for pid in filt.FILTER.keys() + SMALL_ORDER:
-			if not (pid in researched) and not (pid in _pending) and (filt.FILTER.has(pid) or _prod_visible(pid)) and _prod_ok(pid):
+			if not (pid in researched) and not (pid in _pending) and not ideen.gesperrt_erf(pid) and (filt.FILTER.has(pid) or _prod_visible(pid)) and _prod_ok(pid):
 				ids.append(pid)
 		ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
 		# Nicht zu viel auf einmal: hoechstens 10 Ideen, machbare zuerst, dann die naechsten gesperrten

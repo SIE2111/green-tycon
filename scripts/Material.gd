@@ -51,7 +51,7 @@ const BAU_PRAEFERENZ := {
 	"arbeit": ["stahl", "holz", "elektronik", "glas", "kunststoff"],
 }
 # Kein technisches Bauwerk: Wald, Moor, Angebote, Aemter und alles mit eigener Regel
-const BAU_OHNE := ["auwald", "stadtwald", "tinyforest", "moor", "algen", "carsharing", "bikesharing", "radweg", "emissionsamt", "niedrigschule", "altlasten", "muelltrennung", "recycling", "altglas", "kompost", "abgaspruef", "fassadengruen", "gruendach", "urbangarden", "oepnv", "smartcity", "forschungshalle", "forschungszentrum", "lagerhalle", "montagewerk", "technikwerk", "maxlabor", "handelsfirma", "sbahn", "co2speicher", "gewaechshaus", "aquaponik", "vertfarm", "marktgarten", "obsthof", "biohof", "gaertnerei"]
+const BAU_OHNE := ["auwald", "stadtwald", "tinyforest", "moor", "algen", "carsharing", "bikesharing", "radweg", "emissionsamt", "niedrigschule", "altlasten", "muelltrennung", "recycling", "minirecycling", "altglas", "kompost", "abgaspruef", "fassadengruen", "gruendach", "urbangarden", "oepnv", "smartcity", "forschungshalle", "forschungszentrum", "lagerhalle", "montagewerk", "technikwerk", "maxlabor", "handelsfirma", "sbahn", "co2speicher", "gewaechshaus", "aquaponik", "vertfarm", "marktgarten", "obsthof", "biohof", "gaertnerei"]
 
 static func bau_sorten(typ: String, bauj: int) -> Array:
 	var art: String = BauKatalogScript.art(typ)

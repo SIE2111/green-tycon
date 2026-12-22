@@ -981,3 +981,7 @@ a small curved roof, a short hanging bar with a ring on top, big windows, two ha
 passengers waving inside. Colours: 1 red, 2 yellow, 3 blue, 4 green, each with white trim.
 No wheel, no text. Plain white background with clear gaps, PNG, 1024x256.
 ```
+
+## Mini-Recycling-Station (minirecycling.png, 2 x 2, Stufe 1)
+
+Isometrische Cartoon-Ansicht, hell und kindgerecht, freigestellt auf einfarbigem Hintergrund, wie die anderen Gebäude: eine kleine Recycling-Sammelstelle auf einem 2 x 2 Grundstück. Ein kleiner Holzschuppen mit Wellblechdach, davor drei bunte Sammelbehälter für Glas, Papier und Plastik, ein Handwagen mit Flaschenkisten, ein kleines Schild mit Recycling-Zeichen (drei Pfeile im Kreis). Ein freundlicher Helfer in grüner Weste sortiert Flaschen. Zeit: 1980er, einfach und etwas gebraucht, nichts Modernes. Im Spiel steht bis zum eigenen Bild das Bild der Altglas-Sammelstelle (BILD_ERSATZ).

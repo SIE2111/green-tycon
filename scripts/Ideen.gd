@@ -46,10 +46,20 @@ const KELLER := {
 	"flussfaenger": ["Schwimmender Müllfänger", "⚓", 26000.0, 120, 500.0, {"wasser": 3, "recycling": 2}, "Eine schräge Barriere lenkt Treibgut zum Ufer, ehe es ins Meer schwimmt. Fische tauchen darunter durch.", "Wo fängt man Plastik am besten?", "Schon im Fluss", "Erst am Meeresgrund"],
 }
 
+# Die ersten drei Ideen fallen Max in seiner Bude ein (Wunsch des Nutzers 22.12.2026): erst nachdenken, dann erfinden.
+# id: [Name, Emoji, 0, 0, 0, {}, Erklaerung]
+const BUDE := {
+	"taschenlampe": ["Solar-Taschenlampe", "🔦", 0.0, 0, 0.0, {}, "Eine Lampe, die ihren Strom aus Sonnenlicht macht. Keine Batterien, weniger Müll."],
+	"russfilter": ["Filter für den Schornstein", "🌫️", 0.0, 0, 0.0, {}, "Ein Filter fängt den Ruß im Rauch. Die Luft wird sauberer, und Fabriken zahlen für gute Filter."],
+	"minirecycling": ["Mini-Recycling-Station", "♻️", 0.0, 0, 0.0, {}, "Eine kleine Sammelstelle für Glas und Papier. Erst wenn es sie gibt, lohnen sich Container in der Stadt."],
+}
+const BUDE_ERFINDUNGEN := ["taschenlampe", "russfilter"]
+
 var map
-var aktuell := {"wohnzimmer": "", "geheimlabor": ""}   # gerade eingefallen oder in Arbeit
-var rest := {"wohnzimmer": -1.0, "geheimlabor": -1.0}  # >= 0: wird umgesetzt, noch so viele Tage
-var auswahl := {"wohnzimmer": [], "geheimlabor": []}    # drei Ideen zur Wahl
+var aktuell := {"wohnzimmer": "", "geheimlabor": "", "bude": ""}   # gerade eingefallen oder in Arbeit
+var rest := {"wohnzimmer": -1.0, "geheimlabor": -1.0, "bude": -1.0}  # >= 0: wird umgesetzt, noch so viele Tage
+var auswahl := {"wohnzimmer": [], "geheimlabor": [], "bude": []}    # drei Ideen zur Wahl
+var bude_frei: Array = []   # in der Bude eingefallen
 const WAHL := 3
 var fertig: Array = []
 var gross: Array = []      # grosse Ideen, die Max schon hatte (sind damit Erfindungen)
@@ -58,6 +68,76 @@ var _falsch: Array = []    # beim ersten Versuch daneben: kein Geld mehr
 
 func _init(m = null) -> void:
 	map = m
+
+# ---- Bude: die ersten Ideen ----
+# Alte Staende, die schon erfinden, und ab 1990 gilt alles als eingefallen
+func _bude_alles() -> bool:
+	if "taschenlampe" in map.researched or "taschenlampe" in map._pending or map._year() >= 1990 or map._ohne_umweg() or map._admin_zukunft:
+		return true
+	return false
+
+func frei(id: String) -> bool:
+	return _bude_alles() or id in bude_frei
+
+func gedacht() -> bool:
+	return _bude_alles() or not bude_frei.is_empty()
+
+# Erfindung, die erst nach dem Nachdenken in der Bude erscheint
+func gesperrt_erf(pid: String) -> bool:
+	return pid in BUDE_ERFINDUNGEN and not frei(pid) and not (pid in map.researched)
+
+func _bude_erledigt(id: String) -> bool:
+	if id == "minirecycling":
+		return not map._owned_of_type("minirecycling").is_empty()
+	return id in map.researched
+
+func bude_offen() -> Array:
+	if _bude_alles() and bude_frei.is_empty():
+		return []
+	return BUDE.keys().filter(func(id): return not (id in bude_frei))
+
+func _bude_liste() -> Array:
+	var l: Array = []
+	var cur: String = aktuell["bude"]
+	if cur != "" and _bude_erledigt(cur):
+		aktuell["bude"] = ""
+		cur = ""
+	if cur != "":
+		var d: Array = BUDE[cur]
+		if cur == "minirecycling":
+			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
+		else:
+			l.append(["info", "%s %s: jetzt im Labor erfinden" % [d[1], d[0]], false])
+	elif not (auswahl["bude"] as Array).is_empty():
+		for id in auswahl["bude"]:
+			l.append(["wahl|" + String(id), "%s %s" % [BUDE[id][1], BUDE[id][0]], true])
+	elif not bude_offen().is_empty():
+		l.append(["denk", "💭 Nachdenken", true])
+	else:
+		l.append(["info", "✔ Die ersten Ideen sind umgesetzt!", false])
+	return l
+
+func _bude_tat(code: String) -> String:
+	if code == "denk" and aktuell["bude"] == "":
+		var offen: Array = bude_offen()
+		if offen.is_empty():
+			return ""
+		auswahl["bude"] = offen.slice(0, WAHL)
+		map._rebuild_hand(true)
+		return "Heureka! Mir fallen gleich %s ein. Welche nehme ich zuerst?" % ("drei Ideen" if offen.size() >= 3 else ("zwei Ideen" if offen.size() == 2 else "eine Idee"))
+	if code.begins_with("wahl|") and aktuell["bude"] == "":
+		var id: String = code.trim_prefix("wahl|")
+		if not (id in auswahl["bude"]):
+			return ""
+		auswahl["bude"] = []
+		aktuell["bude"] = id
+		bude_frei.append(id)
+		map._rebuild_hand(true)
+		var d: Array = BUDE[id]
+		if id == "minirecycling":
+			return "%s %s: %s\nBauen: „Bauen & Kaufen“, dort die Mini-Recycling-Station (%d € einmalig)." % [d[1], d[0], d[6], int(map._bau_preis("minirecycling"))]
+		return "%s %s: %s\nErfinden: in deinem Labor („Was erfinden wir?“)." % [d[1], d[0], d[6]]
+	return ""
 
 func alle() -> Dictionary:
 	var d: Dictionary = WOHNZIMMER.duplicate()
@@ -163,6 +243,8 @@ func vor(tage: float) -> void:
 
 # ---- Gespraech im Raum: [[code, Text, moeglich]] ----
 func liste(ort: String) -> Array:
+	if ort == "bude":
+		return _bude_liste()
 	_aufraeumen()
 	var l: Array = []
 	for id in fertig:   # offene Quizfrage zuerst
@@ -203,6 +285,8 @@ func _offen(ort: String) -> Array:
 	return Liste.KLEIN.keys().filter(func(id): return int(Liste.KLEIN[id][10]) == jz and not (id in fertig))
 
 func tat(ort: String, code: String) -> String:
+	if ort == "bude":
+		return _bude_tat(code)
 	if code.begins_with("q|"):
 		var t: PackedStringArray = code.split("|")
 		return _quiz(t[1], t[2] == "1")
@@ -257,7 +341,7 @@ func _quiz(id: String, richtig: bool) -> String:
 	return "Richtig!%s" % geld
 
 func speichern() -> Dictionary:
-	return {"aktuell": aktuell, "rest": rest, "auswahl": auswahl, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
+	return {"bude_frei": bude_frei, "aktuell": aktuell, "rest": rest, "auswahl": auswahl, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
 
 func laden(d: Dictionary) -> void:
 	for k in d.get("aktuell", {}):
@@ -265,6 +349,7 @@ func laden(d: Dictionary) -> void:
 		rest[k] = float(d.get("rest", {}).get(k, -1.0))
 	for k in d.get("auswahl", {}):
 		auswahl[k] = d["auswahl"][k]
+	bude_frei = d.get("bude_frei", [])
 	fertig = d.get("fertig", [])
 	gross = d.get("gross", [])
 	for pid in gross:

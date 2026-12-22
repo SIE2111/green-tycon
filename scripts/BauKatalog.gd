@@ -18,6 +18,7 @@ const NUTZEN := {
 	"verkaufsladen": "Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung.",
 	"handelsfirma": "Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du.",
 	"recycling": "Aus Schrott, Papier und Holz werden neue Rohstoffe.",
+	"minirecycling": "Eine kleine Sammelstelle: Glas und Papier werden abgeholt und nicht mit dem Restmüll verbrannt.",
 	"altglas": "Altes Glas wird eingeschmolzen und spart Energie.",
 	"kompost": "Grünabfall wird zu Erde statt zu Deponiegas.",
 	"abgaspruef": "Findet Autos, die zu viel Dreck machen.",
