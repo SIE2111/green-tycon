@@ -3603,9 +3603,30 @@ func _pfeil_ziel() -> Array:
 	var fw: String = _fuehrung_werkzeug()
 	if fw != "":
 		return ["karte", fw] if _shop_panel != null else ["tab", "shop"]
+	var erste: String = String(ideen.aktuell["bude"])
+	if researched.size() <= 1 and _pending.is_empty() and PRODUCTS.has(erste):
+		# gekauft, Laden zu: Reiter "Erfinden", dann die Karte der gewaehlten Erfindung (Wunsch des Nutzers 22.12.2026)
+		return ["karte", erste] if _katalog != null and _katalog_art == "erfinden" else ["tab", "erfinden"]
 	if researched.size() <= 1 and _pending.is_empty() and not _find(MAX_HOME).is_empty():
 		return ["obj", MAX_HOME]   # gekauft, Laden zu: zurueck in die Bude und erfinden
+	var ziel_fabrik: String = _erste_erfindung_ziel()
+	if ziel_fabrik != "" and Time.get_ticks_msec() >= _pfeil_fabrik_ab and not _find(ziel_fabrik).is_empty():
+		return ["obj", ziel_fabrik]   # die erste Erfindung ist fertig, K.I. hat es erklaert: jetzt verkaufen
 	return []
+
+var _pfeil_fabrik_ab: int = 0   # erst nach der Erklaerung von K.I. zeigt der Pfeil zur Fabrik
+
+# Wohin mit der ersten fertigen Erfindung? "" = schon verkauft oder noch nichts erfunden
+func _erste_erfindung_ziel() -> String:
+	for pid in researched:
+		if pid == "stahl" or filt.FILTER.has(pid) or _nur_produktion(pid):
+			continue
+		if sold.has(pid) or licenses.has(pid) or werkstatt.has(pid):
+			return ""
+		if not FABRIK_NO.has(pid):
+			return "fabrik"
+		return "gewerbe" if pid in WERKSTATT_OK else ""
+	return ""
 
 # Der Text zum Pfeil: gleicher Schritt, gleiche Reihenfolge
 func _fuehrung_text() -> String:
@@ -3618,19 +3639,26 @@ func _fuehrung_text() -> String:
 		return "Hier ist %s (%d € einmalig). Tipp es an und kauf es." % ["der Lötkolben" if fw == "loetkolben" else "die Werkbank", int(TOOLS[fw][2])]
 	if fw != "":
 		return "Das Labor steht! Kauf im „Shop“ einen Lötkolben und eine Werkbank (%d € einmalig), dann kannst du erfinden." % int(TOOLS["loetkolben"][2] + TOOLS["werkbank"][2])
+	var zf: String = _erste_erfindung_ziel()
+	if zf != "" and Time.get_ticks_msec() >= _pfeil_fabrik_ab:
+		return "Deine erste Erfindung ist fertig! Geh jetzt in die %s und verhandle, damit sie gebaut und verkauft wird." % ("Alte Fabrik zu Herrn Brachvogel" if zf == "fabrik" else "Gewerbehalle")
 	if lab_level >= 1 and researched.size() <= 1 and _pending.is_empty():
+		var e1: String = String(ideen.aktuell["bude"])
+		if PRODUCTS.has(e1):
+			return "Werkzeug gekauft! Öffne „Erfinden“ und wähle: %s." % PRODUCTS[e1][0]
 		return "Lötkolben und Werkbank gekauft! Geh zurück in deine Bude und erfinde dort deine erste Sache."
 	return ""
 
 # Wo steht das Ziel auf dem Schirm? (Mitte oben; null = gerade nicht sichtbar)
 func _pfeil_punkt(z: Array):
-	if z[0] == "karte":   # Karte im offenen Shop-Fenster
-		if _shop_panel == null:
+	if z[0] == "karte":   # Karte im offenen Shop- oder Erfinden-Fenster
+		var fenster: Control = _shop_panel if _shop_panel != null else (_katalog if _katalog_art == "erfinden" else null)
+		if fenster == null or not is_instance_valid(fenster):
 			return null
-		for k in _shop_panel.find_children("*", "PanelContainer", true, false):
+		for k in fenster.find_children("*", "PanelContainer", true, false):
 			if k.has_meta("karte_id") and String(k.get_meta("karte_id")) == String(z[1]) and k.is_visible_in_tree():
 				var r: Rect2 = k.get_global_rect()
-				if not _shop_panel.get_global_rect().grow(-8).encloses(r):
+				if not fenster.get_global_rect().grow(-8).encloses(r):
 					return null
 				return Vector2(r.get_center().x, r.position.y + 2.0)
 		return null
@@ -6842,6 +6870,7 @@ func _advance_days(days: float) -> String:
 				_inv_left.erase(pid)
 				researched.append(pid)
 				res_year[pid] = _year()
+				_pfeil_fabrik_ab = Time.get_ticks_msec() + 12000   # K.I. spricht erst
 				msg += ("Erfindung fertig: %s! Sie verkauft sich etwa %d Jahre. " % [PRODUCTS[pid][0], _life(pid)]) if _life(pid) < 100 else "Erfindung fertig: %s! " % PRODUCTS[pid][0]
 				if not prod.werke_fuer(pid).is_empty():
 					msg += "Zum Verkaufen lass sie herstellen: %s. " % prod.werk_text(pid)
@@ -9086,6 +9115,11 @@ func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb
 	return pc
 
 func _erf_karte(pid: String) -> PanelContainer:
+	var k: PanelContainer = _erf_karte_roh(pid)
+	k.set_meta("karte_id", pid)   # damit der Leitpfeil die Karte findet
+	return k
+
+func _erf_karte_roh(pid: String) -> PanelContainer:
 	var pfad: String = "res://assets/items/%s.png" % pid   # ohne Bild: Emoji
 	var bild: Texture2D = _karten_bild(pfad) if ResourceLoader.exists(pfad) else null
 	var zeilen: Array = ([] if bild != null else [[String(KatalogScript.NUTZEN[pid][0]), 32]]) + [[String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
