@@ -56,12 +56,12 @@ func _lokal_info() -> Dictionary:
 		return {"da": false, "uid": "", "saved_at": 0.0}
 	return {"da": true, "uid": String(d.get("uid", "")), "saved_at": float(d.get("saved_at", 0.0))}
 
-# Traegt die Kennung des angemeldeten Spielers in den lokalen Stand ein (Wunsch des Nutzers 22.12.2026: jeder Spieler nur seine Daten)
-func _stand_beanspruchen() -> void:
-	var d = bytes_to_var(_lokal_lesen(SPIELSTAND))
-	if d is Dictionary:
-		d["uid"] = NetworkManager.user_id
-		_lokal_schreiben(SPIELSTAND, var_to_bytes(d))
+# Legt einen fremden lokalen Stand zur Seite (nicht loeschen: er kann dem Nutzer noch gehoeren), weg vom Spiel
+func _fremden_stand_weglegen() -> void:
+	var z: String = str(int(Time.get_unix_time_from_system()))
+	for pfad in [SPIELSTAND, KARTE]:
+		if FileAccess.file_exists(pfad):
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(pfad), ProjectSettings.globalize_path(pfad.get_basename() + "_fremd_" + z + ".sicherung"))
 
 # Beim Abmelden: ist alles gesichert, bleibt auf dem Geraet nichts vom Spieler zurueck
 func nach_abmeldung_aufraeumen() -> void:
@@ -77,10 +77,12 @@ func herunterladen() -> void:
 		_bereit = true
 		return
 	var lok := _lokal_info()
-	# Staende ohne "gt:" stammen aus der Zeit vor der eigenen Anmeldung: sie gehoeren zum Geraet und bleiben
-	var meins: bool = not String(lok["uid"]).begins_with("gt:") or lok["uid"] == NetworkManager.user_id
-	if lok["da"] and meins and lok["uid"] != NetworkManager.user_id:
-		_stand_beanspruchen()   # alter Stand ohne Kennung: gehoert ab jetzt diesem Spieler, kein zweiter bekommt ihn mehr
+	# Ein Stand gehoert nur dem Spieler mit seiner Kennung (Wunsch des Nutzers 22.12.2026). Auch Staende ohne Kennung
+	# bekommt kein neues Konto: sie werden zur Seite gelegt (user://sicherung_*.save) statt uebernommen.
+	if lok["da"] and lok["uid"] != NetworkManager.user_id:
+		_fremden_stand_weglegen()
+		lok = _lokal_info()
+	var meins: bool = lok["uid"] == NetworkManager.user_id
 	var a: Dictionary = await NetworkManager.rufe("spiel_laden", {"p_sitzung": NetworkManager.access_token})
 	if not a.get("ok", false):
 		# Cloud nicht erreichbar: nie einen fremden lokalen Stand uebernehmen, sonst weiterspielen wie bisher
