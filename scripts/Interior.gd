@@ -858,7 +858,7 @@ func _greeting_roh() -> String:
 	return "Das Labor ist Stufe %d (%s). Es läuft gerade nichts. Was erfinden wir als Nächstes?" % [lvl, lab_title]
 
 func _home_menu() -> void:
-	var entries: Array = []
+	var entries: Array = _angebot_entries()   # z. B. die Erfindung, wegen der Max hergekommen ist
 	entries.append(["💡 Was erfinden wir?", _invent_menu])
 	entries.append(["💰 Wem verkaufen wir das?", func(): _say("Das besprichst du persönlich mit Herrn Brachvogel, dem Chef der Alten Fabrik, in seinem Büro. Er baut aber nur, was in seine Hallen passt: Dinge aus Metall, Motor, Akku oder Solarzelle. Keine Software, kein Gartenzeug. Und er zahlt entweder einen Anteil vom Umsatz oder einmalig einen Preis, den du nennst.")])
 	entries.append(["Wie sieht es im Labor aus?", func(): _say(_lab_status())])

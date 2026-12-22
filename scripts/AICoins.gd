@@ -3,7 +3,7 @@ extends RefCounted
 # Die Pakete sind in der Testphase gratis, es wird nirgends bezahlt.
 
 const START := 20                 # Startguthaben
-const SPRUNG := 10                # ein Jahr ueberspringen
+const SPRUNG := 20                # ein Jahr ueberspringen (Wunsch des Nutzers 22.12.2026)
 const TAGE_JE_COIN := 30.0        # "sofort fertig": 1 Coin je angefangene 30 Tage Restzeit
 const PAKETE := [20, 60, 150]
 # AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird

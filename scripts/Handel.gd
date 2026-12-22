@@ -75,7 +75,8 @@ func verkauf(art: String, ware: String) -> float:
 	if art == "import":
 		var preis: float = float(WAREN[ware]["preis"])   # der Aufschlag waechst mit den Jahrzehnten
 		return roundf(preis + (preis * AUFSCHLAG * f - preis) * map.gewinn_faktor())
-	return roundf(menge(ware) * float(map.PRODUCTS[ware][1]) * EXPORT * f * map.gewinn_faktor())
+	var filter_f: float = map.filt.VERKAUF_FAKTOR if map.filt.FILTER.has(ware) else 1.0   # Filter bringen auch im Ausland das Doppelte
+	return roundf(menge(ware) * float(map.PRODUCTS[ware][1]) * filter_f * EXPORT * f * map.gewinn_faktor())
 
 func fracht(art: String, ware: String, weg: String) -> float:
 	return roundf(float(WEGE[weg]["kosten"]) * (float(WAREN[ware]["preis"]) if art == "import" else verkauf(art, ware)))
@@ -91,6 +92,12 @@ func waren(art: String) -> Array:
 	return map.prod.lager.keys().filter(func(p): return int(map.prod.lager[p]) > 0 and map.PRODUCTS.has(p))
 
 # ---- Gespraech mit Marco: [id, Text, waehlbar] ----
+
+func _werk_name(w: String) -> String:
+	var o: Dictionary = map._find(w)
+	if o.is_empty():
+		o = map._owned_of_type(w)
+	return String(o.get("name", w))
 
 func liste(art: String) -> Array:
 	var r: Dictionary = laufend(art)
@@ -108,6 +115,10 @@ func liste(art: String) -> Array:
 				l.append(["w|" + x, "%s %s · Einkauf %s, Verkauf %s%s" % [emoji_von(art, x), name_von(art, x), _eur(einkauf(x)), _eur(verkauf(art, x)), " · 😊 +%d %%" % int(FAIR_FREUDE) if x in FAIR else ""], true])
 			else:
 				l.append(["w|" + x, "%s %d × %s · für %s" % [emoji_von(art, x), menge(x), name_von(art, x), _eur(verkauf(art, x))], true])
+		if art == "export":   # bestellt, aber noch im Werk: zaehlt beim Lagerplatz schon mit (Wunsch des Nutzers: sonst wirkt das Lager voll und leer zugleich)
+			for a in map.prod.auftraege:
+				if a["art"] == "vorrat" and map.PRODUCTS.has(a["pid"]):
+					l.append(["info", "⏳ %d × %s kommt noch ins Lager, in %s (%s)" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"])), _werk_name(String(a["werk"]))], false])
 		if l.is_empty():
 			l.append(["info", "Du hast nichts im Lager. Bestell in einem Werk etwas auf Vorrat, dann verkaufe ich es im Ausland.", false])
 		return l

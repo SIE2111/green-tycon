@@ -887,9 +887,10 @@ var _bewerber: String = ""
 var _ki_gesagt: Dictionary = {}   # Bauhinweise, die K.I. schon gegeben hat
 
 func _halle() -> Dictionary:
-	for o in objs:
-		if o["owner"] == "player" and o["type"] == "forschungshalle":
-			return o
+	for t in ["forschungshalle", "maxlabor"]:   # das alte eigene Labor (aeltere Staende) zaehlt wie die Forschungshalle
+		for o in objs:
+			if o["owner"] == "player" and o["type"] == t:
+				return o
 	return {}
 
 func _halle_plaetze() -> int:
@@ -1423,7 +1424,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 2000)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -4770,11 +4771,12 @@ func _bruecke_reihe(k: Vector2i) -> Array:
 			beste = reihe
 	return beste
 
-# Eine ganze moderne Bruecke mit einem Antippen (ab 2000)
+# Eine ganze moderne Bruecke mit einem Antippen (ab 1990, Wunsch des Nutzers: Max hat lange Wege)
+const BRUECKE_AB := 1990
 func _bruecke_bauen(k: Vector2i) -> void:
 	_plan_painting = false
-	if _year() < 2000:
-		_show_toast("Neue Brücken gibt es erst ab dem Jahr 2000.")
+	if _year() < BRUECKE_AB:
+		_show_toast("Neue Brücken gibt es erst ab dem Jahr %d." % BRUECKE_AB)
 		return
 	var reihe: Array = _bruecke_reihe(k)
 	if reihe.is_empty():
@@ -4888,7 +4890,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		if not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
 			knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
-	elif _welt.boden.get(k, "gras") == "wasser" and _year() >= 2000:
+	elif _welt.boden.get(k, "gras") == "wasser" and _year() >= BRUECKE_AB:
 		titel = "🌊 Der Fluss"
 		text = "Hier kannst du eine moderne Brücke bauen."
 		knoepfe.append(["🌉 Brücke hier bauen", func(): _info_zu(); _bruecke_bauen(k)])
@@ -5346,6 +5348,8 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		return
 	_welt.male(k, _plan_tool)
 
+var _grund_druck := Vector2(-999, -999)   # wo der Finger beim Grundstueck-Waehlen aufgesetzt hat
+
 func _plan_input(event: InputEvent) -> bool:
 	# true = Ereignis wurde vom Planungsmodus verarbeitet
 	var mp: Vector2 = _zeiger_pos()
@@ -5356,6 +5360,18 @@ func _plan_input(event: InputEvent) -> bool:
 	if _plan_tool == "hand":
 		_welt.markiere(Vector2i(-9999, -9999))
 		return false   # linke Maustaste schiebt die Karte wie sonst
+	if _plan_tool == "grund":   # Ziehen schiebt die Karte, kurzes Antippen waehlt die Stelle (Wunsch des Nutzers)
+		if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			var gb := event as InputEventMouseButton
+			if gb.pressed:
+				_grund_druck = gb.position
+			elif _grund_druck.distance_to(gb.position) < 14.0:
+				_dragging = false
+				_grund_kaufen(_grund_ecke(_plan_tile_at_mouse()))
+				return true
+		elif event is InputEventMouseMotion:
+			_plan_vorschau(_plan_tile_at_mouse())
+		return false
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -6109,7 +6125,7 @@ func _monatsabrechnung() -> void:
 	if _year() >= 2000 and _ki != null and _awards.has("bruecke_tipp") and not _awards.has("wartung_tipp"):
 		_awards["wartung_tipp"] = true
 		_ki.zeige("🔧 Max, deine Gebäude werden älter. Dächer, Leitungen und Windräder brauchen Pflege: Ab jetzt kostet das jeden Monat %s €. Was gut gepflegt wird, hält viel länger und spart Rohstoffe." % projekte.punkte(_wartung_monat()))
-	if _year() >= 2000 and _ki != null and not _awards.has("bruecke_tipp"):
+	if _year() >= BRUECKE_AB and _ki != null and not _awards.has("bruecke_tipp"):
 		_awards["bruecke_tipp"] = true
 		_ki.zeige("🌉 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
 	prod.monat()
@@ -7585,7 +7601,28 @@ func _zum_werkzeug(tid: String) -> void:
 func _werkzeug_waehlen(raum: Node) -> void:
 	if _shop_panel == null:
 		_toggle_shop(raum)
-	_shop_zeige.call_deferred(_decade(int(TOOLS[_tool_wunsch][3])))
+	var wd: Array = _laden_wunsch()
+	if not wd.is_empty():
+		_shop_zeige.call_deferred(_decade(int(wd[3])))
+
+# Werkzeug oder Artikel, den Max im Laden kaufen wollte (noch nicht gekauft), sonst []
+func _laden_wunsch() -> Array:
+	if TOOLS.has(_tool_wunsch) and not (_tool_wunsch in tools):
+		return TOOLS[_tool_wunsch]
+	if laden_art.ARTIKEL.has(_tool_wunsch) and not (_tool_wunsch in laden_art.gekauft):
+		return laden_art.ARTIKEL[_tool_wunsch]
+	return []
+
+# Aus dem Shop-Fenster draussen: Max geht erst in den Laden (Wunsch des Nutzers)
+func _erst_in_laden(id: String, preis: float) -> bool:
+	if _ohne_umweg() or _im_raum("werkzeugladen") or _find("werkzeugladen").is_empty():
+		return false
+	if not _money_ok(preis):
+		_geld_fehlt(preis)
+		return true
+	_show_toast("🛒 Max geht in den Laden. Dort steht es ganz oben.")
+	_zum_werkzeug(id)
+	return true
 
 # Bauen-Fenster, Filter "Kaufen": Angebote der Stadt und von Viktor, das Guenstigste zuerst
 func _kauf_karten(leer: bool) -> void:
@@ -7865,7 +7902,11 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 			var w: String = _tool_wunsch
 			werkzeug.erase(w)
 			l.append(func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w))))
-		for aid in ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek):
+		var artikel: Array = ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek)
+		if _tool_wunsch in artikel and not (_tool_wunsch in laden_art.gekauft):   # deswegen ist Max hier: ganz vorne
+			artikel.erase(_tool_wunsch)
+			artikel.push_front(_tool_wunsch)
+		for aid in artikel:
 			l.append(func(): grid.add_child(_shop_karte(aid, laden_art.ARTIKEL[aid], aid in laden_art.gekauft, laden_art.wirkung_text(aid), _card_artikel.bind(aid))))
 		for tid in werkzeug:
 			l.append(func(): grid.add_child(_shop_karte(tid, TOOLS[tid], tid in tools, "Labor-Werkzeug für Erfindungen", _card_tool.bind(tid))))
@@ -8695,6 +8736,8 @@ func _card_artikel(aid: String) -> void:
 	var d: Array = laden_art.ARTIKEL[aid]
 	if aid in laden_art.gekauft or int(d[3]) > _year():
 		return
+	if _erst_in_laden(aid, float(d[2])):
+		return
 	if not _money_ok(float(d[2])):
 		_geld_fehlt(float(d[2]))
 		return
@@ -8791,6 +8834,8 @@ func _card_tool(tid: String) -> void:
 	if tid == "windkanal" and _halle().is_empty():
 		_show_toast("Der Windkanal braucht ein eigenes Gebäude: Bau zuerst die Forschungshalle (Bauen-Reiter).")
 		return
+	if _erst_in_laden(tid, float(td[2])):
+		return
 	if dash != null and dash.player_capital < float(td[2]):
 		_geld_fehlt(float(td[2]))
 		return
@@ -8818,15 +8863,6 @@ func _learn_skill(sid: String, years: int, cost: float, hpd: float = 4.0) -> voi
 	_show_popup("Du lernst %s: %d h pro Tag, %d Jahr(e). Siehe Tagesplan rechts." % [SKILLS[sid][0], int(hpd), years])
 
 func _card_invent(pid: String) -> void:
-	# Mit dem Labor bei Frau Huber wird nur noch dort erfunden (Wunsch des Nutzers): Max geht hin
-	if lab_untermiete and (_raum_offen == null or not is_instance_valid(_raum_offen) or String(_raum_offen._bid) != "altstadt_r"):
-		var lab: Dictionary = _find("altstadt_r")
-		if not lab.is_empty():
-			_show_toast("🔬 Erfinden geht jetzt in deinem Labor bei Frau Huber. Max geht hin, dort wählst du „Was erfinden wir?“.")
-			_close_sel()
-			_current = lab
-			_enter()
-			return
 	var miss: Array = _missing(pid)
 	if not miss.is_empty():
 		_show_toast("Dir fehlt noch: " + ", ".join(miss))
@@ -8840,8 +8876,21 @@ func _card_invent(pid: String) -> void:
 	if grund != "":
 		_show_toast(grund)
 		return
+	# Aus dem Menue: Max geht erst in sein Labor, dort steht die Erfindung ganz oben (Wunsch des Nutzers)
+	var ort: Dictionary = _find(_erfind_ort())
+	if not ort.is_empty() and not _ohne_umweg() and not _im_raum(_raum_key(ort)):
+		if not _money_ok(_mat_preis(pid)):
+			_geld_fehlt(_mat_preis(pid))
+			return
+		_erf_wunsch = pid
+		_close_sel()
+		_show_toast("🔬 Max geht in sein Labor (%s). Dort steht „%s“ ganz oben." % [String(ort["name"]), PRODUCTS[pid][0]])
+		_current = ort
+		_enter()
+		return
 	if not _mat_zahlen(pid):
 		return
+	_erf_wunsch = ""
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
 	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(_eigenbau(pid))]
@@ -8877,6 +8926,38 @@ func _raum_wechseln(raum, ziel_raum: String) -> void:
 	_open_room_now.call_deferred(ziel_raum)
 
 # Im Labor: alle Erfindungen, die gerade zur Auswahl stehen; zuerst die, die gleich gehen
+# ---- Erst ins Gebaeude, dann handeln (Wunsch des Nutzers 22.12.2026) ----
+var _erf_wunsch: String = ""   # diese Erfindung steht im Labor ganz oben
+
+func _im_raum(rk: String) -> bool:
+	return rk != "" and _raum_offen != null and is_instance_valid(_raum_offen) and String(_raum_offen._bid) == rk
+
+# Wo Max gerade erfindet: Labor bei Frau Huber, Forschungshalle, sonst seine Bude ("" = nirgends)
+func _erfind_ort() -> String:
+	var f: String = _forsch_id()
+	if f != "":
+		return f
+	return MAX_HOME if _heim_id() == MAX_HOME else ""
+
+# Die Simulation kauft und erfindet ohne Laufwege
+func _ohne_umweg() -> bool:
+	return TileWorldScript.SIM or get_children().any(func(k): return k.get("im_spiel") == true)
+
+# Eintrag ganz oben im Raum: deswegen ist Max hier
+func _wunsch_eintraege(rk: String) -> Array:
+	var res: Array = []
+	var ort: Dictionary = _find(_erfind_ort())
+	if PRODUCTS.has(_erf_wunsch) and not ort.is_empty() and _raum_key(ort) == rk and not (_erf_wunsch in researched) and not (_erf_wunsch in _pending):
+		var w: String = _erf_wunsch
+		var mk: float = _mat_preis(w)
+		res.append({"wunsch": true, "label": "💡 %s erfinden · %d h%s" % [PRODUCTS[w][0], _inv_hours(w), " · Material %d €" % int(mk) if mk > 0.0 else ""],
+			"fenster": func(raum):
+				var t: String = _labor_start(w)
+				raum.angebote = raum.angebote.filter(func(a): return not a.get("wunsch", false))
+				raum._main_menu()
+				raum._say(t)})
+	return res
+
 func _labor_ideen() -> Array:
 	var geht: Array = []
 	var fehlt: Array = []
@@ -8912,7 +8993,8 @@ func _raum_angebote(id: String) -> Array:
 	var ort: Dictionary = _find(id)
 	if ort.is_empty():
 		ort = _current
-	if id == "forschungshalle" or id == String(_halle().get("id", "-")):
+	res.append_array(_wunsch_eintraege(id))   # deswegen ist Max hier: ganz oben
+	if id in ["forschungshalle", "maxlabor"] or id == String(_halle().get("id", "-")):
 		res.append({"label": "📢 Mitarbeiter suchen oder einstellen",
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
 			"list_cb": func(): return _personal_liste(),
@@ -8932,8 +9014,9 @@ func _raum_angebote(id: String) -> Array:
 	if id == "geheimlabor":
 		res.append({"label": "⬆️ Zurück ins Wohnzimmer", "fenster": func(raum): _raum_wechseln(raum, "wohnzimmer")})
 	if id == "werkzeugladen":
-		if TOOLS.has(_tool_wunsch) and not (_tool_wunsch in tools):   # deswegen ist Max hier: ganz oben
-			res.append({"label": "%s %s · %d €" % [TOOLS[_tool_wunsch][1], TOOLS[_tool_wunsch][0], int(TOOLS[_tool_wunsch][2])], "fenster": _werkzeug_waehlen})
+		var wd: Array = _laden_wunsch()
+		if not wd.is_empty():   # deswegen ist Max hier: ganz oben
+			res.append({"label": "🛒 %s %s · %d €" % [wd[1], wd[0], int(wd[2])], "fenster": _werkzeug_waehlen})
 		res.append({"label": "🛒 Waren ansehen und kaufen", "fenster": _toggle_shop})   # dasselbe Fenster wie beim Reiter "Shop"
 	if id in FABRIKJOB_ORTE and String(_find(id)["owner"]) != "player":
 		res.append({"label": "👷 Hier arbeiten und Geld verdienen",
@@ -9026,7 +9109,8 @@ func _raum_angebote(id: String) -> Array:
 			"list_cb": func(): return handel.liste("import"),
 			"buy_cb": func(code): return handel.handeln("import", String(code))})
 		res.append({"label": "📤 Export: deine Produkte im Ausland verkaufen",
-			"intro": "Dein Lager ist voll? Im Ausland verkaufe ich bis zu %d Stück auf einmal, dafür etwas billiger als zu Hause." % handel.EXPORT_MENGE,
+			"intro": "Im Ausland verkaufe ich bis zu %d Stück auf einmal, dafür etwas billiger als zu Hause." % handel.EXPORT_MENGE,
+			"intro_cb": func(): return "Im Lager liegen %d Stück, bestellt sind %d. Im Ausland verkaufe ich bis zu %d Stück auf einmal, etwas billiger als zu Hause. Verkaufen kann ich nur, was schon im Lager liegt." % [prod.lager_summe(), prod.lager_belegt() - prod.lager_summe(), handel.EXPORT_MENGE],
 			"list_cb": func(): return handel.liste("export"),
 			"buy_cb": func(code): return handel.handeln("export", String(code))})
 	if id == "lagerhalle":
@@ -9748,6 +9832,14 @@ func _build_actions_roh(o: Dictionary) -> void:
 	var turbine: bool = o["type"] in ["kleinwasser", "flusskraft"]
 	if turbine:
 		_info.text += "\n\n⚡ Turbinen Stufe %d von %d. Jede größere Turbine holt mehr Strom aus demselben Fluss: mehr Geld, mehr sauberer Strom, weniger CO2. Die Fischtreppe bleibt, damit die Fische vorbeikommen." % [int(o["level"]), MAX_LEVEL]
+	if o["type"] in ["forschungshalle", "maxlabor"] and o["owner"] == "player":   # Labor-Stufe und Mitarbeiter gleich hier (Wunsch des Nutzers)
+		if _lab_left > 0.0:
+			_info.text += "\n\n🔬 Labor Stufe %d wird eingerichtet, noch %s." % [lab_level + 1, _tage_text(_lab_left)]
+		elif lab_level < 5:
+			_add_action("🔬 Labor Stufe %d einrichten · %d €" % [lab_level + 1, int(LAB_COSTS[lab_level])], 0.0, _lab_ask)
+		_add_action("📢 Mitarbeiter einstellen (%d von %d)" % [mitarbeiter, _halle_plaetze()], 0.0, func():
+			_current = o
+			_enter())
 	var nur_umbau: bool = o["type"] == "wohn" and String(o["id"]).begins_with("wohnblock_ind")   # Arbeiterbloecke: gleich umbauen
 	if int(o["level"]) < MAX_LEVEL and not nur_umbau:
 		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if turbine else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
