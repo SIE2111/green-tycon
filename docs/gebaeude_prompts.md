@@ -901,7 +901,7 @@ and tools on a pegboard, cables neatly tied. Window with a view of grey rooftops
 people, no text, no logo, the lower third of the image is calm floor (wooden floorboards with a rug).
 ```
 
-## T) Moderner Umbau: Stahlwerk und Glashütte ohne Schornstein (22.12.2026)
+## T) Moderner Umbau: Stahlwerk, Glashütte und Zementwerk ohne Schornstein (22.12.2026; fertige Prompts mit Grund-Prompt in docs/prompts_jetzt.md, auch zementwerk_4)
 
 Nach dem Umbauen zeigt das Spiel von selbst `<id>_4.png`, sobald es da ist. Mit dem Grund-Prompt von oben verwenden, speichern in `assets/gebaeude_roh/`, dann `python tools/gebaeude_freistellen.py`. Gleicher Grundriss wie das alte Bild, damit der Umbau wiedererkennbar bleibt.
 
