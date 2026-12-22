@@ -141,6 +141,8 @@ func _bude_liste() -> Array:
 			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
 		elif map.PRODUCTS.has(id) and not map._prod_ok(String(id)):   # alter Stand: Idee, die es noch nicht gibt
 			l.append(["info", "%s %s: geht erst ab %d" % [d[1], d[0], int(map.PRODUCT_YEAR.get(id, 1980))], false])
+		elif map.PRODUCTS.has(id) and not map._missing(String(id)).is_empty():   # z. B. Skill fehlt: gleich sagen, was
+			l.append(["erfinden", "🔒 %s %s: erst %s" % [d[1], d[0], ", ".join(map._missing(String(id)))], true])
 		else:
 			l.append(["erfinden", "%s %s: jetzt erfinden" % [d[1], d[0]], true])   # Max ist schon in seinem Labor (der Bude)
 	if darf_denken():
@@ -152,6 +154,7 @@ func _bude_liste() -> Array:
 func _bude_tat(code: String) -> String:
 	if code == "erfinden":
 		if map._raum_offen != null and map._raum_offen.has_method("_invent_menu"):
+			map._erfind_liste_setzen(map._raum_offen)   # eben eingefallene Ideen mit hinein
 			map._raum_offen._invent_menu.call_deferred()
 		return ""
 	if code == "denk" and darf_denken():

@@ -2686,7 +2686,7 @@ func _year_progress() -> float:
 	return clampf(_days_done / DAYS_PER_YEAR, 0.0, 0.999)
 
 # Ist nichts in Arbeit (Bau, Abriss, Lernen, Erfinden, Fertigung ...), vergeht die Zeit nur langsam
-const LEERLAUF := 0.2   # Zeit-Tempo, wenn nichts in Arbeit ist
+const LEERLAUF := 1.0   # Zeit-Tempo, wenn nichts in Arbeit ist (22.12.2026: 5-mal schneller als vorher, Wunsch des Nutzers)
 
 const BAU_TEMPO := 0.25   # beim Bauen, Abreissen, Umbauen und Produzieren laeuft die Zeit 4-mal langsamer
 
@@ -3097,7 +3097,7 @@ func _draw_clock() -> void:
 	var st2: String = "Soll %d t" % int(_plan_target())
 	var w2: float = font.get_string_size(st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	_clock.draw_string(font, c + Vector2(-w2 / 2.0, 26.0), st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.85, 0.85, 0.8))
-	if not _etwas_laeuft():
+	if not _etwas_laeuft() and LEERLAUF < 1.0:
 		var pw: float = font.get_string_size("langsam", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		_clock.draw_string(font, c + Vector2(-pw / 2.0, -14.0), "langsam", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.75, 0.35))
 	# Plan-Ampel unter der Uhr
@@ -6147,12 +6147,15 @@ func _antippen(oid: String) -> void:
 	_lang_offen = ""
 	if _touch_letzt:
 		var jetzt: int = Time.get_ticks_msec()
-		if _tipp_id != oid or jetzt - _tipp_zeit > 600:
+		if _tipp_id != oid or jetzt - _tipp_zeit > 8000:   # Zeit zum Lesen lassen (vorher 0,6 s: wer erst las, kam nie hinein)
 			_tipp_id = oid
 			_tipp_zeit = jetzt
 			var o: Dictionary = _find(oid)
 			if not o.is_empty():
-				_show_toast("%s: Tippe noch einmal, dann öffnet sich das Fenster." % String(o["name"]))
+				var nm: String = String(o["name"])
+				if NEW_BUILDINGS.has(String(o["type"])) and nm.begins_with("Vierfeld"):   # gebaut auf einem Startfeld: Name des Gebaeudes
+					nm = String(NEW_BUILDINGS[o["type"]][0])
+				_show_toast("%s: Tippe noch einmal, dann öffnet sich das Fenster." % nm)
 			return
 		_tipp_id = ""
 	_open(oid)
@@ -7075,7 +7078,7 @@ func _update_tasks_panel() -> void:
 		ld.add_theme_font_size_override("font_size", 13)
 		ld.add_theme_color_override("font_color", Color(1, 0.9, 0.4))
 		box.add_child(ld)
-	if not _etwas_laeuft() and not _ended:
+	if not _etwas_laeuft() and not _ended and LEERLAUF < 1.0:
 		var l3 := Label.new()
 		l3.text = "🐌 Nichts in Arbeit: Die Zeit läuft langsam.\nSie wird schneller, sobald du etwas baust,\nlernst, erfindest oder bestellst."
 		l3.add_theme_font_size_override("font_size", 13)
@@ -10797,6 +10800,31 @@ func _enter() -> void:
 
 var _raum_offen = null   # der Raum, in dem Max gerade ist
 
+# Liste fuer 'Was erfinden wir?' in der Bude (auch nach dem Nachdenken neu, sonst fehlen die neuen Ideen)
+func _erfind_liste_setzen(room) -> void:
+	var il: Array = []
+	var ids: Array = []
+	for pid in filt.FILTER.keys() + SMALL_ORDER:
+		if not (pid in researched) and not (pid in _pending) and not ideen.gesperrt_erf(pid) and (filt.FILTER.has(pid) or _prod_visible(pid)) and _prod_ok(pid):
+			ids.append(pid)
+	ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+	# Nicht zu viel auf einmal: hoechstens 10 Ideen, machbare zuerst, dann die naechsten gesperrten
+	var machbar: Array = []
+	var gesperrt: Array = []
+	for pid in ids:
+		if _missing(pid).is_empty():
+			machbar.append(pid)
+		else:
+			gesperrt.append(pid)
+	var auswahl: Array = machbar + gesperrt
+	auswahl = auswahl.slice(0, MAX_IDEEN)
+	for pid in auswahl:
+		il.append([pid, PRODUCTS[pid][0], _inv_tage(pid), _mat_preis(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
+	room.invent_list = il
+	room.invent_extra = []
+	if "minirecycling" in ideen.offene():
+		room.invent_extra.append(["♻️ Mini-Recycling-Station · bauen, %d € einmalig" % int(_bau_preis("minirecycling")), "Die Mini-Recycling-Station erfindet man nicht, man baut sie: Kaufe ein Grundstück und wähle unter „Bauen & Kaufen“ die Mini-Recycling-Station. Danach lohnen sich Container für Altglas und Altpapier."])
+
 func _open_room_now(id: String) -> void:
 	var room = InteriorScript.new()
 	_raum_offen = room
@@ -10846,28 +10874,7 @@ func _open_room_now(id: String) -> void:
 		room.ctx = {"year": _year(), "visits": _home_visits, "lab_seen": _home_lab_seen, "working": work, "skills": names_sk, "learning": names_ln}
 		_home_visits += 1
 		_home_lab_seen = lab_level
-		var il: Array = []
-		var ids: Array = []
-		for pid in filt.FILTER.keys() + SMALL_ORDER:
-			if not (pid in researched) and not (pid in _pending) and not ideen.gesperrt_erf(pid) and (filt.FILTER.has(pid) or _prod_visible(pid)) and _prod_ok(pid):
-				ids.append(pid)
-		ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
-		# Nicht zu viel auf einmal: hoechstens 10 Ideen, machbare zuerst, dann die naechsten gesperrten
-		var machbar: Array = []
-		var gesperrt: Array = []
-		for pid in ids:
-			if _missing(pid).is_empty():
-				machbar.append(pid)
-			else:
-				gesperrt.append(pid)
-		var auswahl: Array = machbar + gesperrt
-		auswahl = auswahl.slice(0, MAX_IDEEN)
-		for pid in auswahl:
-			il.append([pid, PRODUCTS[pid][0], _inv_tage(pid), _mat_preis(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
-		room.invent_list = il
-		room.invent_extra = []
-		if "minirecycling" in ideen.offene():
-			room.invent_extra.append(["♻️ Mini-Recycling-Station · bauen, %d € einmalig" % int(_bau_preis("minirecycling")), "Die Mini-Recycling-Station erfindet man nicht, man baut sie: Kaufe ein Grundstück und wähle unter „Bauen & Kaufen“ die Mini-Recycling-Station. Danach lohnen sich Container für Altglas und Altpapier."])
+		_erfind_liste_setzen(room)
 		room.invent_cb = func(pid): _card_invent(pid)
 		room.zeit_cb = func(): return _zeit_grund()
 		room.lic_list_cb = func(): return _license_list()
