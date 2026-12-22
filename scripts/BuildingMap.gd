@@ -822,6 +822,22 @@ func _forsch_id() -> String:
 			return String(o["id"])
 	return ""
 
+# Wartung (Wunsch des Nutzers 22.12.2026: Geld ab 2000 knapper): Daecher, Leitungen, Windraeder und Filter
+# brauchen Pflege. Ab 2000 kostet jedes eigene Bauwerk jeden Monat einen Teil seines Baupreises.
+const WARTUNG := {2000: 0.06, 2010: 0.08, 2020: 0.10, 2030: 0.10}   # Anteil am Baupreis im Jahr
+
+func _wartung_monat() -> float:
+	var anteil: float = float(WARTUNG.get(clampi(_year() / 10 * 10, 1980, 2030), 0.0))
+	if anteil <= 0.0:
+		return 0.0
+	var summe := 0.0
+	for o in objs:
+		if o["owner"] == "player" and NEW_BUILDINGS.has(o["type"]) and not (o["type"] in PRIVAT) and float(o.get("bau_left", 0.0)) <= 0.0:
+			summe += _grund_bauwert(o["type"]) * stufen_faktor(int(o["level"]))
+		elif o["owner"] == "player" and WERK_ERTRAG.has(o["type"]):   # gekaufte Werke: nach ihrem Preis
+			summe += float(o["price"])
+	return summe * anteil / 12.0
+
 func _labor_miete() -> float:
 	return UNTERMIETE_MONAT if lab_untermiete else 0.0
 
@@ -4805,9 +4821,18 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 							_welt.land_loesche(j2), "Wirklich entfernen?", "Ja, entfernen")
 				else:
 					_welt.land_loesche(j)])
+	elif _welt.schienen.has(k):
+		titel = "🛤️ Gleis"
+		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel."
+		knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _info_zu(); _welt.male(k, "gleis_weg"); _welt.speichern()])
 	elif _welt.strassen.has(k):
 		titel = "🛣️ Straße"
 		text = "Fahrzeuge und Leute nutzen sie, um zu den Häusern zu kommen."
+		if _welt.radweg_hier(k):
+			text += " Mit Gehsteig und Radweg: Wer radelt oder zu Fuß geht, macht kein CO2."
+		if not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
+			knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
 	elif _welt.boden.get(k, "gras") == "wasser" and _year() >= 2000:
 		titel = "🌊 Der Fluss"
@@ -4816,9 +4841,14 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	elif _welt.wege.has(k):
 		titel = "🥾 Kleiner Weg"
 		text = "Ein Fußweg zu den Häusern."
+		knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "pfad", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Weg hier entfernen", func(): _info_zu(); _welt.male(k, "pfad_weg"); _welt.speichern()])
 	else:
 		return
+	_info_zeigen(titel, text, knoepfe, pos, i)
+
+# Kleines Fenster auf der Karte: Titel, Text, Knoepfe; rollt und laesst sich verschieben
+func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: int = -1) -> void:
 	_info_zu()
 	_info_box = PanelContainer.new()
 	_info_box.z_index = 70
@@ -4863,6 +4893,111 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	_zieh_info = preload("res://scripts/Ziehen.gd").new(_info_box, "objekt_info")   # am Rand oder Titel greifen und verschieben
 
 var _zieh_info = null
+var _rechts_ort := Vector2(-9999, -9999)
+
+# --- Stuecke anbauen (Rechtsklick auf Strasse, Weg oder Gleis, Wunsch des Nutzers 22.12.2026) ---
+# Die acht Richtungen im Uhrzeigersinn (auf dem Bildschirm): ein Schritt weiter = 45 Grad nach rechts
+const RICHTUNG8 := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
+# [Name, Straenge]; ein Strang = [ab welcher Kachel des ersten Strangs (0 = Anfang), Drehung je Feld in 45-Grad-Schritten ...]
+# Auf den Kacheln passen nur 45-Grad-Schritte, darum gibt es statt 75 Grad die weite Kurve.
+const STUECKE := [
+	["➖ Gerade", [[0, 0, 0, 0]]],
+	["↪️ Kurve 90° rechts", [[0, 0, 0, 2, 2]]],
+	["↩️ Kurve 90° links", [[0, 0, 0, -2, -2]]],
+	["↘️ Kurve 45° rechts", [[0, 0, 1, 1]]],
+	["↙️ Kurve 45° links", [[0, 0, -1, -1]]],
+]
+const GLEIS_STUECKE := [
+	["🔀 Weiche rechts", [[0, 0, 0, 0], [1, 1, 1]]],
+	["🔀 Weiche links", [[0, 0, 0, 0], [1, -1, -1]]],
+	["〰️ Weite Kurve rechts", [[0, 0, 1, 1, 2, 2]]],
+	["〰️ Weite Kurve links", [[0, 0, -1, -1, -2, -2]]],
+]
+
+func _dreh(d: Vector2i, schritte: int) -> Vector2i:
+	return RICHTUNG8[posmod(RICHTUNG8.find(d) + schritte, 8)]
+
+# Wohin geht das neue Stueck? Am Ende weiter geradeaus, sonst zur ersten freien Seite
+func _stueck_richtungen(k: Vector2i, art: String) -> Array:
+	var m: Dictionary = _welt.menge(art)
+	var nachbarn: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return m.has(k + d)) + _welt.schraeg_von(art, k)
+	var frei: Array = RICHTUNG8.filter(func(d): return not m.has(k + d))
+	if nachbarn.size() == 1 and frei.has(-(nachbarn[0] as Vector2i)):
+		frei.erase(-(nachbarn[0] as Vector2i))
+		frei.push_front(-(nachbarn[0] as Vector2i))
+	return frei
+
+func _pfeil(d: Vector2i) -> String:
+	var v: Vector2 = _welt.iso(Vector2(d)) - _welt.iso(Vector2.ZERO)
+	var w: int = posmod(roundi(v.angle() / (PI / 4.0)), 8)
+	return ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][w]
+
+func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> void:
+	var richtungen: Array = _stueck_richtungen(k, art)
+	if richtungen.is_empty():
+		_show_toast("Hier ist rundherum schon alles belegt.")
+		return
+	if not richtungen.has(f):
+		f = richtungen[0]
+	var name: String = {"strasse": "Straße", "pfad": "Weg", "gleis": "Gleis"}[art]
+	var knoepfe: Array = []
+	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
+	for st in STUECKE + (GLEIS_STUECKE if art == "gleis" else []):
+		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
+	knoepfe.append(["◀ Zurück", func(): _objekt_info(k, pos)])
+	_info_zeigen("🧩 %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
+	_welt.markiere(k + f)
+
+func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
+	var werkzeug: String = art
+	if art == "gleis" and int(_welt.schienen.get(k, 1)) == 2:
+		werkzeug = "gleis_strom"
+	var erster: Array = []   # Kacheln des ersten Strangs
+	var gebaut := 0
+	var zu_wenig := false
+	for strang in st[1]:
+		var ab: int = int(strang[0])
+		var t: Vector2i = k if ab == 0 or erster.size() < ab else erster[ab - 1]
+		if ab > 0 and erster.size() < ab:
+			continue
+		for i in range(1, strang.size()):
+			var d: Vector2i = _dreh(f, int(strang[i]))
+			var neu: Vector2i = t + d
+			if not _stueck_passt(neu, art):
+				zu_wenig = true
+				break
+			if not _welt.menge(art).has(neu):
+				_welt.male(neu, werkzeug)
+				gebaut += 1
+			if d.x != 0 and d.y != 0:
+				_welt.schraeg_verbinden(art, t, neu)
+			t = neu
+			if strang == st[1][0]:
+				erster.append(neu)
+	_info_zu()
+	_welt.speichern()
+	_welt._rechne_zufahrten()
+	_welt.queue_redraw()
+	if _welt._schienen_bild != null:
+		_welt._schienen_bild.queue_redraw()
+	if zu_wenig:
+		_show_toast("%s: %d Felder angebaut. Weiter ging es nicht, dort ist etwas im Weg." % [st[0], gebaut])
+	else:
+		_show_toast("%s angebaut." % st[0])
+
+func _stueck_passt(t: Vector2i, art: String) -> bool:
+	if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):
+		return false
+	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)):
+		return false
+	for andere in ["strasse", "pfad", "gleis"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
+		if andere != art and _welt.menge(andere).has(t):
+			return false
+	if art == "gleis":
+		if _welt.bahn != null and t.x == _welt.bahn.spalte:
+			return false
+		return not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _tile_belegt(t + d))
+	return true
 
 func _info_zu() -> void:
 	if _info_box != null and is_instance_valid(_info_box):
@@ -5321,6 +5456,14 @@ func _input(event: InputEvent) -> void:
 		var haus: Dictionary = {} if box >= 0 else _obj_unter_maus()
 		if doppelt and (haus.is_empty() or not _knopf_trifft(haus, _buttons[haus["id"]], zeiger)):   # ein Haus davor hat Vorrang
 			_objekt_info(_welt.kachel_bei((zeiger - _offset) / _scale), zeiger, box)
+	# Rechtsklick (ohne zu schieben) auf Strasse, Weg oder Gleis: Fenster mit den Stuecken
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			_rechts_ort = zeiger
+		elif zeiger.distance_to(_rechts_ort) < 8.0 and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height():
+			var kr: Vector2i = _welt.kachel_bei((zeiger - _offset) / _scale)
+			if _welt.strassen.has(kr) or _welt.wege.has(kr) or _welt.schienen.has(kr):
+				_objekt_info(kr, zeiger)
 	if _plan_mode and _plan_input(event):
 		if event is InputEventMouseButton:
 			return
@@ -5904,6 +6047,9 @@ func _monatsabrechnung() -> void:
 	if _year() >= 1990 and _ki != null and not _awards.has("radweg_tipp"):
 		_awards["radweg_tipp"] = true
 		_ki.zeige("🚲 Die Stadt baut jetzt Radwege und Gehsteige. Wer radelt oder zu Fuß geht, macht kein CO2.")
+	if _year() >= 2000 and _ki != null and _awards.has("bruecke_tipp") and not _awards.has("wartung_tipp"):
+		_awards["wartung_tipp"] = true
+		_ki.zeige("🔧 Max, deine Gebäude werden älter. Dächer, Leitungen und Windräder brauchen Pflege: Ab jetzt kostet das jeden Monat %s €. Was gut gepflegt wird, hält viel länger und spart Rohstoffe." % projekte.punkte(_wartung_monat()))
 	if _year() >= 2000 and _ki != null and not _awards.has("bruecke_tipp"):
 		_awards["bruecke_tipp"] = true
 		_ki.zeige("🌉 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
@@ -5919,7 +6065,7 @@ func _monatsabrechnung() -> void:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
 	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + lehre.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
-	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat() - _labor_miete()
+	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat() - _labor_miete() - _wartung_monat()
 	if neu < 0.0:
 		neu = 0.0
 		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Verdiene mehr mit Erfindungen oder geh in einer Fabrik arbeiten.")

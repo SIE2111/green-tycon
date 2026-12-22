@@ -311,14 +311,14 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg})
 		f.close()
 
 # Stand vor dem Malen merken, damit "Verwerfen" alles Gemalte zuruecknehmen kann
 var _plan_stand: Dictionary = {}
 
 func plan_merken() -> void:
-	_plan_stand = {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true)}
+	_plan_stand = {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true)}
 
 func plan_geaendert() -> bool:
 	return not _plan_stand.is_empty() and (boden != _plan_stand["boden"] or strassen != _plan_stand["strassen"] or wege != _plan_stand["wege"] or schienen != _plan_stand["schienen"] or land != _plan_stand["land"])
@@ -331,6 +331,7 @@ func plan_zurueck() -> void:
 	wege = _plan_stand["wege"].duplicate(true)
 	schienen = _plan_stand["schienen"].duplicate(true)
 	land = _plan_stand["land"].duplicate(true)
+	schraeg = _plan_stand.get("schraeg", schraeg).duplicate(true)
 	queue_redraw()
 	if _schienen_bild != null:
 		_schienen_bild.queue_redraw()
@@ -359,6 +360,11 @@ func laden() -> void:
 					strassen[k] = true
 		wege = d.get("wege", {})
 		schienen = d.get("schienen", {})
+		var sg = d.get("schraeg", {})
+		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}}
+		if sg is Dictionary:
+			for art in schraeg:
+				schraeg[art] = sg.get(art, {})
 		if _schienen_bild != null:
 			_schienen_bild.queue_redraw()
 		haus_bloecke_fertig = bool(d.get("haus_bloecke", false)) and int(d.get("haus_v", 1)) >= 2   # alte Siedlungen ziehen nach draussen um
@@ -568,6 +574,44 @@ func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
 # Zwei Strassen nebeneinander (2x2 Kacheln voll) werden ausgefuellt und zum Parkplatz mit Linien und Autos.
 const PARK_FARBEN := [Color(0.85, 0.25, 0.22), Color(0.2, 0.45, 0.8), Color(0.9, 0.85, 0.75), Color(0.25, 0.25, 0.28), Color(0.3, 0.65, 0.35), Color(0.95, 0.75, 0.2)]
 
+# 45-Grad-Stuecke (Rechtsklick auf Strasse, Weg oder Gleis, Wunsch des Nutzers 22.12.2026):
+# schraege Verbindungen werden eigens gemerkt, damit gemalte Treppen nicht von selbst schraeg werden.
+# Je Art: Kachel -> [Richtungen zur schraegen Nachbarkachel]
+var schraeg := {"strasse": {}, "pfad": {}, "gleis": {}}
+
+func menge(art: String) -> Dictionary:
+	return strassen if art == "strasse" else (wege if art == "pfad" else schienen)
+
+func schraeg_von(art: String, k: Vector2i) -> Array:
+	var m: Dictionary = menge(art)
+	if not m.has(k) or not schraeg[art].has(k):
+		return []
+	return (schraeg[art][k] as Array).filter(func(d): return m.has(k + d))
+
+func schraeg_verbinden(art: String, a: Vector2i, b: Vector2i) -> void:
+	for p in [[a, b - a], [b, a - b]]:
+		var l: Array = schraeg[art].get(p[0], [])
+		if not l.has(p[1]):
+			l.append(p[1])
+		schraeg[art][p[0]] = l
+
+# Ein schraeges Stueck von der Kachelmitte bis zur Ecke, halb = halbe Breite
+func _fuelle_schraeg(m: Vector2, d: Vector2i, halb: float, art: String) -> void:
+	var dv := Vector2(d) * 0.5
+	var q := Vector2(-d.y, d.x).normalized() * halb
+	var ecken: Array = [m + q, m + dv + q, m + dv - q, m - q]
+	var punkte := PackedVector2Array()
+	for e in ecken:
+		punkte.append(iso(e))
+	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
+	if tex == null:
+		_form(punkte, BODEN_FARBE[art])
+		return
+	var uvs := PackedVector2Array()
+	for e in ecken:
+		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
+	_form(punkte, Color.WHITE, uvs, tex)
+
 func _ist_autobahn(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
 	return typeof(v) == TYPE_STRING and String(v) == "autobahn"
@@ -726,6 +770,25 @@ func _draw() -> void:
 	var belag := "asphalt" if asphalt else "strasse"
 	var bruecken: Array = []
 	var neue_bruecken: Array = []
+	# Strassen mit Gehsteig und Radweg sind doppelt so breit, mit Rand (Wunsch des Nutzers)
+	var w := r + BREIT_DAZU
+	for k in strassen.keys():
+		if not radweg_hier(k):
+			continue
+		var mb := Vector2(k) + Vector2(0.5, 0.5)
+		for teil in [[w + 0.03, "bordstein"], [w, "gehweg"]]:
+			var h: float = teil[0]
+			_fuelle(mb - Vector2(h, h), mb + Vector2(h, h), teil[1])
+			for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if strassen.has(k + n) and boden.get(k + n, "gras") != "wasser":
+					var nb := Vector2(n)
+					var qb := Vector2(absf(nb.y), absf(nb.x))
+					var pa: Vector2 = mb - qb * h
+					var pb: Vector2 = mb + nb * 0.5 + qb * h
+					_fuelle(Vector2(minf(pa.x, pb.x), minf(pa.y, pb.y)), Vector2(maxf(pa.x, pb.x), maxf(pa.y, pb.y)), teil[1])
+			for d in schraeg_von("strasse", k):
+				_fuelle_schraeg(mb, d, h, teil[1])
+	_stapel_zeichnen()
 	for k in strassen.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var bruecke: bool = boden.get(k, "gras") == "wasser"
@@ -735,8 +798,10 @@ func _draw() -> void:
 			elif not ResourceLoader.exists(BRUECKE_PFAD):
 				bruecken.append(k)
 			continue
-		_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
-		_fuelle(m - Vector2(r, r), m + Vector2(r, r), belag)
+		var nur_schraeg: bool = not schraeg_von("strasse", k).is_empty() and not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(n): return strassen.has(k + n))
+		if not nur_schraeg:   # schraege Stuecke brauchen kein eckiges Mittelstueck, sonst stehen Zacken heraus
+			_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
+			_fuelle(m - Vector2(r, r), m + Vector2(r, r), belag)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not strassen.has(k + n):
 				continue
@@ -748,11 +813,14 @@ func _draw() -> void:
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
 			_fuelle(lo, hi, belag)
+		for d in schraeg_von("strasse", k):
+			if boden.get(k + d, "gras") != "wasser":
+				_fuelle_schraeg(m, d, r + 0.04, "bordstein")
+				_fuelle_schraeg(m, d, r, belag)
 		if asphalt:
 			_mittelstreifen(k, m)
 	_stapel_zeichnen()
 	_zeichne_autobahn_parkplatz(r, belag)
-	_zeichne_radwege()
 	_zeichne_bruecken(bruecken)
 	_zeichne_moderne_bruecken(neue_bruecken)
 	# Gehweg: Zwischen Strasse und Grundstueck kein Wiesenstreifen, sondern Pflaster bis zur Kachelkante
@@ -776,6 +844,7 @@ func _draw() -> void:
 			var p2 := hm + hv * 0.5 + hq * 0.5
 			_fuelle(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(maxf(p1.x, p2.x), maxf(p1.y, p2.y)), "platz")
 	_stapel_zeichnen()
+	_zeichne_radwege()   # nach dem Pflaster vor den Haeusern, sonst waere der Radweg darunter
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
 	var fransen: Array = []   # unregelmaessiger Rand, nach allen Wegen gezeichnet
@@ -789,6 +858,9 @@ func _draw() -> void:
 		var pm := Vector2(k) + Vector2(0.5, 0.5)
 		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), "pfad_rand")
 		_fuelle(pm - Vector2(rp, rp), pm + Vector2(rp, rp), "pfad")
+		for d in schraeg_von("pfad", k):
+			_fuelle_schraeg(pm, d, rp + 0.03, "pfad_rand")
+			_fuelle_schraeg(pm, d, rp, "pfad")
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
 			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus):
@@ -887,7 +959,7 @@ func _rechne_netz() -> void:
 		var schlange: Array = [start]
 		while not schlange.is_empty():
 			var t: Vector2i = schlange.pop_back()
-			for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)] + schraeg_von("strasse", t) + schraeg_von("pfad", t):
 				if alle.has(t + n) and not stueck.has(t + n):
 					stueck[t + n] = true
 					schlange.append(t + n)
@@ -1776,23 +1848,33 @@ func setze_radwege(jahr: int, orte: Array = []) -> void:
 		radweg_orte = orte
 		queue_redraw()
 
+const BREIT_DAZU := 0.18   # so viel breiter ist eine Strasse mit Gehsteig und Radweg auf jeder Seite
+
+# Hat diese Strasse Gehsteig und Radweg? (ab 1990 von der Mitte nach aussen und rund um Fahrradweg-Netze)
+func radweg_hier(k: Vector2i) -> bool:
+	if radweg_weite <= 0.0 and radweg_orte.is_empty():
+		return false
+	if not strassen.has(k) or boden.get(k, "gras") == "wasser" or _ist_autobahn(k):
+		return false
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	return m.distance_to(Vector2(N, N) / 2.0) <= radweg_weite or radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)
+
 func _zeichne_radwege() -> void:
 	if radweg_weite <= 0.0 and radweg_orte.is_empty():
 		return
 	var r := STRASSE_BREITE / 2.0
-	var mitte := Vector2(N, N) / 2.0
 	for k in strassen.keys():
 		var m := Vector2(k) + Vector2(0.5, 0.5)
-		if boden.get(k, "gras") == "wasser" or _ist_autobahn(k) or (m.distance_to(mitte) > radweg_weite and not radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)):
+		if not radweg_hier(k):
 			continue
 		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
 		var gerade: bool = arme.size() == 2 and (arme[0] as Vector2i) == -(arme[1] as Vector2i)
 		for n in arme:
 			var nv := Vector2(n)
 			var quer := Vector2(absf(nv.y), absf(nv.x))
-			var a: Vector2 = m if gerade else m + nv * r   # an Kreuzungen bleibt die Mitte frei
+			var a: Vector2 = m if gerade else m + nv * (r + BREIT_DAZU)   # an Kreuzungen bleibt die Mitte frei
 			var b: Vector2 = m + nv * 0.5
-			for streifen in [[r - 0.11, r - 0.02, "radweg"], [-r + 0.02, -r + 0.11, "gehweg"]]:
+			for streifen in [[r + 0.05, r + BREIT_DAZU - 0.03, "radweg"]]:   # neben dem Bordstein, auf der einen Seite
 				var p: Vector2 = a + quer * float(streifen[0])
 				var q: Vector2 = b + quer * float(streifen[1])
 				_fuelle(Vector2(minf(p.x, q.x), minf(p.y, q.y)), Vector2(maxf(p.x, q.x), maxf(p.y, q.y)), streifen[2])

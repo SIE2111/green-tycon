@@ -49,7 +49,8 @@ func _startplaetze(fahrzeug: bool) -> Array:
 
 func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool) -> Vector2i:
 	var wahl: Array = []
-	for s in SEITEN:
+	var schraeg: Array = welt.schraeg_von("strasse", k) + ([] if fahrzeug else welt.schraeg_von("pfad", k))
+	for s in SEITEN + schraeg:
 		if _ist_weg(k + s, fahrzeug) and k + s != vorher:
 			wahl.append(k + s)
 	if wahl.is_empty():
@@ -137,7 +138,7 @@ func _fahrt(a: Vector2i, b: Vector2i) -> Array:
 	var schlange: Array = [a]
 	var i := 0
 	while i < schlange.size() and not vorher.has(b):
-		for s in SEITEN:
+		for s in SEITEN + welt.schraeg_von("strasse", schlange[i]):   # auch schraege 45-Grad-Stuecke
 			var u: Vector2i = schlange[i] + s
 			if welt.strassen.has(u) and not vorher.has(u):
 				vorher[u] = schlange[i]

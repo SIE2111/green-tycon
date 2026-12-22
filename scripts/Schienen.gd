@@ -25,7 +25,7 @@ func _verbunden(k: Vector2i) -> bool:
 # Die Gleisstuecke einer Kachel: Linien in Kachel-Koordinaten
 func _linien(k: Vector2i) -> Array:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
-	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d))
+	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d)) + welt.schraeg_von("gleis", k)
 	var l: Array = []
 	if n.is_empty():
 		l.append([m + Vector2(0, -0.5), m + Vector2(0, 0.5)])
