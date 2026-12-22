@@ -1788,6 +1788,7 @@ func _einstellungen() -> void:
 	v.add_child(mail_reihe)
 	var mail_feld := LineEdit.new()
 	mail_feld.placeholder_text = "E-Mail-Adresse"
+	mail_feld.text = NetworkManager.user_email   # mit Konto: gleich die eigene Adresse, sonst eintippen
 	mail_feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mail_feld.custom_minimum_size = Vector2(0, 44)
 	mail_feld.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS

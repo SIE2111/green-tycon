@@ -12,6 +12,7 @@ const DB_SCHEMA = "greentycoon"
 var access_token: String = ""   # Sitzungsschluessel
 var user_id: String = ""        # "gt:<Kennung>", steht auch im lokalen Spielstand
 var user_name: String = ""
+var user_email: String = ""   # E-Mail des Kontos (nur zum Anzeigen, z. B. fuer „Link schicken“)
 
 signal auth_success(user_id: String)
 signal auth_error(message: String)
@@ -65,6 +66,7 @@ func _angemeldet(a: Dictionary) -> void:
 	access_token = String(a["sitzung"])
 	user_id = "gt:" + String(a["id"])
 	user_name = String(a["name"])
+	user_email = String(a.get("email", ""))
 	if merken:
 		_anmeldung_speichern()
 	emit_signal("auth_success", user_id)
@@ -95,6 +97,7 @@ func abmelden() -> void:
 	access_token = ""
 	user_id = ""
 	user_name = ""
+	user_email = ""
 	if alt != "":
 		rufe("spiel_abmelden", {"p_sitzung": alt})
 

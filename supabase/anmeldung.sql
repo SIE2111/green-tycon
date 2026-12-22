@@ -49,7 +49,7 @@ begin
   delete from greentycoon.sitzungen where spieler_id = p_id and gueltig_bis < now();
   insert into greentycoon.sitzungen (schluessel_hash, spieler_id) values (encode(extensions.digest(v_schluessel, 'sha256'), 'hex'), p_id);
   select * into s from greentycoon.spieler where id = p_id;
-  return jsonb_build_object('ok', true, 'sitzung', v_schluessel, 'id', s.id, 'name', s.name, 'stadt', s.stadt);
+  return jsonb_build_object('ok', true, 'sitzung', v_schluessel, 'id', s.id, 'name', s.name, 'stadt', s.stadt, 'email', coalesce(s.email, ''));
 end $$;
 
 create function greentycoon.spiel_registrieren(p_name text, p_passwort text, p_stadt text default '') returns jsonb
