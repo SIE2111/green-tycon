@@ -6702,7 +6702,7 @@ func _inv_hours(pid: String) -> int:
 	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ERFIND_TEMPO)))
 
 # Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): nur 2-mal schneller als frueher, nicht ARBEIT_TEMPO-mal
-const ERFIND_TEMPO := 2.0
+const ERFIND_TEMPO := 3.0
 
 # Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
 func _inv_tage(pid: String) -> int:
