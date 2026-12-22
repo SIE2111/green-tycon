@@ -1879,7 +1879,25 @@ func _normale_strasse(t: Vector2i) -> bool:
 # Freie Wiese fuer einen Radweg-Streifen, der nur Schmuck ist
 func _streifen_frei(t: Vector2i, belegt: Dictionary) -> bool:
 	return kachel_gueltig(t) and String(boden.get(t, "gras")).begins_with("gras") and not strassen.has(t) and not wege.has(t) \
-		and not schienen.has(t) and not radwege.has(t) and not belegt.has(t) and not zufahrten.has(t) and land_index_bei(t) < 0
+		and not schienen.has(t) and not radwege.has(t) and not belegt.has(t) and not zufahrten.has(t) and (land_index_bei(t) < 0 or _baum_bei(t))
+
+# Ein einzelner Baum steht einer breiten Strasse nicht im Weg: er wird gefaellt (Wunsch des Nutzers 22.12.2026)
+const BAUM_IM_WEG := ["baum_laub", "baum_nadel"]
+
+func _baum_bei(t: Vector2i) -> bool:
+	var i: int = land_index_bei(t)
+	return i >= 0 and str(land[i][0]) in BAUM_IM_WEG and int(land[i][2]) == 1
+
+func _baeume_faellen(kacheln: Array) -> void:
+	var weg := false
+	for k in kacheln:
+		if _baum_bei(k):
+			land.remove_at(land_index_bei(k))
+			weg = true
+	if weg:
+		baue_landschaft()
+		speichern()
+		queue_redraw()
 
 func _band_dazu(t: Vector2i, n: Vector2i) -> void:
 	var l: Array = _baender.get(t, [])
@@ -1974,6 +1992,9 @@ const STREIFEN_TEILE := [[1.10, "radweg"], [1.13, "bordstein"], [1.40, "gehweg"]
 
 func _zeichne_radwege(belegt: Dictionary) -> void:
 	_rechne_baender(belegt)
+	var faellen: Array = _baender.keys().filter(func(t): return _baum_bei(t))
+	if not faellen.is_empty():
+		_baeume_faellen.call_deferred(faellen)   # nicht mitten im Zeichnen
 	var r := STRASSE_BREITE / 2.0
 	var r0 := BREIT_R + 0.04
 	var belag := "asphalt" if asphalt else "strasse"
