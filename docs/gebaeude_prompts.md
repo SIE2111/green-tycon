@@ -900,3 +900,29 @@ a desk lamp, test tubes in a rack, a small solar panel and a tiny wind wheel mod
 and tools on a pegboard, cables neatly tied. Window with a view of grey rooftops and some green trees. No
 people, no text, no logo, the lower third of the image is calm floor (wooden floorboards with a rug).
 ```
+
+## T) Moderner Umbau: Stahlwerk und Glashütte ohne Schornstein (22.12.2026)
+
+Nach dem Umbauen zeigt das Spiel von selbst `<id>_4.png`, sobald es da ist. Mit dem Grund-Prompt von oben verwenden, speichern in `assets/gebaeude_roh/`, dann `python tools/gebaeude_freistellen.py`. Gleicher Grundriss wie das alte Bild, damit der Umbau wiedererkennbar bleibt.
+
+### 1. Stahlwerk modern `giesserei_4` (`[GRÖSSE]` = `6x6`)
+```
+the same steel works rebuilt as a modern clean factory, about the year 2010: the long hall with
+the same shape, but bright light grey and green metal walls, large glass windows, the whole roof
+covered with solar panels, NO chimneys at all, instead a modern electric arc furnace building with
+a silver box and thick power cables to a small green transformer, an overhead crane over neat
+stacks of new steel beams, a clean concrete yard, a short rail siding with a modern flat wagon,
+scrap metal sorted in tidy bays for recycling, trees and hedges along the fence, a few bicycles.
+No smoke, no signs, no lettering.
+```
+
+### 2. Glashütte modern `glashuette_4` (`[GRÖSSE]` = `4x4`)
+```
+the same glassworks rebuilt as a modern clean factory, about the year 2010: the brick hall with
+the same shape, but cleaned bricks, large new glass windows and a bright green roof with solar
+panels, NO chimney at all, instead a small modern electric melting furnace annex with a silver
+heat exchanger and pipes, glass recycling containers in green, brown and white next to a sorting
+belt with piles of clean glass shards, pallets with new bottles and window panes, the little
+office house with solar roof, flower beds, trees and a hedge along the fence.
+No smoke, no signs, no lettering.
+```

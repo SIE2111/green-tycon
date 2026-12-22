@@ -2575,13 +2575,27 @@ func _process(delta: float) -> void:
 func _radweg_orte() -> Array:
 	return objs.filter(func(o): return o["type"] == "radweg").map(func(o): return Vector2(o["kachel"]) + Vector2.ONE * float(o["groesse"]) / 2.0)
 
-# ---- Grundstuecke am Gleis: Park-and-ride geht nur am grossen Gleis, ein Feld bleibt dazwischen frei ----
-const BAU_GLEIS := ["parkride"]
+# ---- Grundstuecke am Gleis: Park-and-ride und S-Bahnhof gehen nur am Gleis, ein Feld bleibt dazwischen frei ----
+# Am grossen Gleis oder an eigenen Schienen, die Max in "Stadt planen" bis an den Grund legt (Wunsch des Nutzers)
+const BAU_GLEIS := ["parkride", "sbahn"]
 const GLEIS_PLOTS := 3
 const GLEIS_PREIS := 9000.0
 
 func _am_gleis(k: Vector2i, g: int) -> bool:
-	return _welt.bahn != null and (k.x + g == _welt.bahn.spalte - 1 or k.x == _welt.bahn.spalte + 2)
+	if _welt.bahn != null and (k.x + g == _welt.bahn.spalte - 1 or k.x == _welt.bahn.spalte + 2):
+		return true
+	for i in g:   # eigene Schienen mit einem Feld Abstand rundherum
+		for t in [k + Vector2i(i, -2), k + Vector2i(i, g + 1), k + Vector2i(-2, i), k + Vector2i(g + 1, i)]:
+			if _welt.schienen.has(t):
+				return true
+	return false
+
+# Groesster Gleis-Bau: so gross werden die Gruende am Gleis
+func _gleis_g() -> int:
+	var g := 1
+	for t in BAU_GLEIS:
+		g = maxi(g, _bau_g(t))
+	return g
 
 # Welches Gleis-Gebaeude steht oder entsteht hier? "" = keines
 func _gleis_art(o: Dictionary) -> String:
@@ -2591,11 +2605,15 @@ func _gleis_art(o: Dictionary) -> String:
 func _gleis_gruende() -> void:
 	if _welt.bahn == null:
 		return
-	var g: int = _bau_g("parkride")
+	var g: int = _gleis_g()
 	# Was am falschen Ort oder zu klein ist (Bauten und unverkaufter Gleis-Grund), bekommt einen Platz am Gleis
 	for o in objs.duplicate():
 		var art: String = _gleis_art(o)
 		var grund: bool = String(o["id"]).begins_with("gleis_") and o["type"] == "leer"
+		if art != "":
+			g = int(o["groesse"])   # ein Bau behaelt seine Groesse
+		else:
+			g = _gleis_g()
 		if not (art != "" or grund) or (_am_gleis(o["kachel"], int(o["groesse"])) and int(o["groesse"]) >= g):
 			continue
 		var orte: Array = _gleis_orte(g, String(o["id"]))
@@ -2606,19 +2624,26 @@ func _gleis_gruende() -> void:
 		_refresh_all()
 		if art != "":
 			_show_toast("🚆 %s gehört ans Gleis und steht jetzt dort." % NEW_BUILDINGS[art][0])
-	# Immer ein paar Gruende am Gleis anbieten (einmal angelegt)
-	if not objs.any(func(o): return String(o["id"]).begins_with("gleis_")):
-		var nr := 0
-		while nr < GLEIS_PLOTS:
-			var orte: Array = _gleis_orte(g)
-			if orte.is_empty():
-				break
-			nr += 1
-			_plot_anlegen("gleis_%d" % nr, "Grund am Gleis %d" % nr, orte[0], g, g)
-			objs.back()["price"] = GLEIS_PREIS
-		if nr > 0:
-			_welt.speichern()
-			_refresh_all()
+	# Immer ein paar Gruende am Gleis anbieten; sind alle verkauft, kommt einer dazu (fuer den S-Bahnhof)
+	var alle: Array = objs.filter(func(o): return String(o["id"]).begins_with("gleis_"))
+	var frei: int = alle.filter(func(o): return o["type"] == "leer" and o["owner"] == "city" and o["forsale"]).size()
+	var soll: int = GLEIS_PLOTS if alle.is_empty() else (1 if frei == 0 else 0)
+	var nr: int = 0
+	for o in alle:
+		nr = maxi(nr, int(String(o["id"]).trim_prefix("gleis_")))
+	g = _gleis_g()
+	var neu := 0
+	while neu < soll:
+		var orte: Array = _gleis_orte(g)
+		if orte.is_empty():
+			break
+		nr += 1
+		neu += 1
+		_plot_anlegen("gleis_%d" % nr, "Grund am Gleis %d" % nr, orte[0], g, g)
+		objs.back()["price"] = GLEIS_PREIS
+	if neu > 0:
+		_welt.speichern()
+		_refresh_all()
 
 # Nur der Bahnhof steht direkt am Gleis. Was auf aelteren Karten zu nah steht, rueckt einmal weg.
 var _gleis_v: int = 0
@@ -7631,7 +7656,7 @@ func _card_build(t: String) -> void:
 			_show_toast("Dafür brauchst du den Bauplatz im Fluss (Bauen, dann „Kaufen“).")
 			return
 		if t in BAU_GLEIS:
-			_show_toast("Dafür brauchst du einen „Grund am Gleis“ (Bauen, dann „Kaufen“).")
+			_show_toast("Dafür brauchst du einen „Grund am Gleis“ (Bauen, dann „Kaufen“). Oder leg in „Stadt planen“ eigene Schienen bis auf ein Feld an deinen Grund.")
 			return
 		_show_toast("Kaufe zuerst eine freie Fläche (Bauen, dann „Kaufen“)." if gn <= 1 else "Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine." % [gn, gn])
 		return
@@ -8511,7 +8536,7 @@ func _bau_karte(t: String, nochmal: bool = false) -> PanelContainer:
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(BUILD_YEAR[t]), false, Callable(), bild)
 	var sperre: String = _bau_sperre(t)
 	if t in BAU_GLEIS:
-		zeilen.append(["🚆 Geht nur am Gleis", 11])
+		zeilen.append(["🚆 Geht nur am Gleis (oder an eigenen Schienen)", 11])
 		if sperre == "" and _plaetze_fuer(t).is_empty():
 			var frei: Array = objs.filter(func(o): return o["type"] == "leer" and o["forsale"] and o["owner"] != "player" and _am_gleis(o["kachel"], int(o["groesse"])))
 			zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
