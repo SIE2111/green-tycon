@@ -3455,6 +3455,8 @@ const ANFANG_CONTAINER := 6
 func _ki_anfang() -> String:
 	if _year() >= 1990:
 		return ""
+	if _home_visits < 1 and lab_level < 1 and not ("taschenlampe" in researched or "taschenlampe" in _pending):
+		return "Willkommen, Max! Geh zuerst in deine Bude. Dort richtest du dein Labor ein, dann geht es Schritt für Schritt weiter."   # erster Schritt (Wunsch des Nutzers 22.12.2026)
 	var tipps: Array = []
 	var da := 0
 	for c in CONTAINER:
@@ -3484,6 +3486,8 @@ func _pfeil_ziel() -> Array:
 		return []
 	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
 		if lab_level < 1:
+			if _home_visits < 1 and _lab_left <= 0.0 and _find(MAX_HOME).size() > 0:
+				return ["obj", MAX_HOME]   # 1. Pfeil: auf die Bude
 			return [] if _lab_left > 0.0 else ["tab", "labor"]
 		if not ("loetkolben" in tools):
 			return ["tab", "shop"]
