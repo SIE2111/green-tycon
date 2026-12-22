@@ -1424,7 +1424,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Straße"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -5384,7 +5384,7 @@ const BRUECKE_PREIS := 20000.0   # einmalig je Wasserfeld, moderne Bruecke ab 20
 var _autobahn_hinweis: bool = false
 
 func _plan_paint_eins(k: Vector2i) -> void:
-	var weg_art: bool = _plan_tool in ["strasse", "autobahn", "strasse_weg", "pfad", "pfad_weg", "radweg", "radweg_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "autobahn", "strasse_weg", "pfad", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
@@ -5537,7 +5537,7 @@ func _lang_pruefen() -> void:
 		_objekt_info(_welt.kachel_bei((ort - _offset) / _scale), ort, box)
 # Welches Stueck liegt unter dem Finger, und darf langes Druecken im Planmodus dort das Stueck-Fenster oeffnen?
 # Nur mit Werkzeugen, die beim Druecken nichts kaputt machen (Wunsch des Nutzers 22.12.2026)
-const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "pfad", "radweg", "gleis", "gleis_strom"]
+const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "strasse_alt", "pfad", "radweg", "gleis", "gleis_strom"]
 
 func _plan_stueck_art(ort: Vector2) -> String:
 	if not _plan_tool in PLAN_LANG_WERKZEUG:
@@ -7741,7 +7741,8 @@ func _kauf_platzwahl() -> void:
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
-	for spec in [["strasse", "🛣️", "Straße", "Breite Straße für Autos."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
+	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]] if _year() >= 1990 else [["strasse", "🛣️", "Straße", "Pflasterstraße für Autos."]]
+	for spec in strassen_karten + [["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"]]
@@ -7830,6 +7831,13 @@ func _enter_shop() -> void:
 		if _shop_panel == null:
 			_toggle_shop())
 
+# Gemeinsame Groesse der grossen Fenster (Uebersicht, Bauen, Erfinden, Shop), Wunsch des Nutzers 22.12.2026:
+# kleiner als der Bildschirm, alle gleich, mittig ueber der Leiste unten
+func fenster_rahmen(unten: float) -> Rect2:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var groesse := Vector2(minf(vp.x * 0.86, 1000.0), minf((vp.y - unten) * 0.9, 600.0))
+	return Rect2(Vector2((vp.x - groesse.x) / 2.0, maxf(6.0, (vp.y - unten - groesse.y) / 2.0)), groesse)
+
 # raum = der betretene Laden: dann liegt das Fenster dort statt ueber der Karte
 func _toggle_shop(raum: Node = null) -> void:
 	if _shop_panel != null:
@@ -7837,9 +7845,9 @@ func _toggle_shop(raum: Node = null) -> void:
 		_shop_panel = null
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var w: float = minf(vp.x - 20.0, 1200.0)
 	var unten: float = _hand_height() if raum == null else 0.0
-	var h: float = minf(vp.y - unten - 18.0, 760.0)
+	var w: float = fenster_rahmen(unten).size.x
+	var h: float = fenster_rahmen(unten).size.y
 	var root := Control.new()
 	root.z_index = 70
 	root.size = Vector2(w, h)
@@ -8168,9 +8176,9 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var root := PanelContainer.new()
 	root.z_index = 70
-	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
-	root.size.y = minf(root.size.y, vp.y - _hand_height() - 18.0)   # die Leiste unten bleibt frei
-	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(8.0, (vp.y - _hand_height() - root.size.y) / 2.0))
+	var fr: Rect2 = fenster_rahmen(_hand_height())
+	root.size = fr.size
+	root.position = fr.position
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.1, 0.2, 0.13, 0.98) if art == "erfinden" else Color(0.2, 0.15, 0.09, 0.98)
 	st.border_color = Color(0.45, 0.7, 0.35) if art == "erfinden" else Color(0.85, 0.62, 0.25)

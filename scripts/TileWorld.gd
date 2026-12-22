@@ -269,9 +269,13 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 		"gleis_weg":
 			geaendert = schienen.erase(k)
-		"strasse":
-			if not strassen.has(k):
+		"strasse":   # neue Strasse (ab 1990 Asphalt mit Radweg und Gehsteig); macht auch alte Pflasterstrassen neu
+			if not strassen.has(k) or strassen[k] is String and strassen[k] == "pflaster":
 				strassen[k] = true
+				geaendert = true
+		"strasse_alt":   # alte Pflasterstrasse, bleibt auch nach 1990 Pflaster
+			if boden.get(k, "gras") != "wasser" and (not strassen.has(k) or typeof(strassen[k]) == TYPE_BOOL):
+				strassen[k] = "pflaster"
 				geaendert = true
 		"bruecke":   # moderne Bruecke ab 2000: Strasse ueber Wasser
 			if boden.get(k, "gras") == "wasser" and not strassen.has(k):
@@ -798,6 +802,7 @@ func _draw() -> void:
 				bruecken.append(k)
 			continue
 		var nur_schraeg: bool = not schraeg_von("strasse", k).is_empty() and not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(n): return strassen.has(k + n))
+		var bel: String = "strasse" if _pflaster(k) else belag
 		if _modern(k):
 			modern.append(k)   # wird unten in Schichten gezeichnet
 			for d in schraeg_von("strasse", k):
@@ -807,7 +812,7 @@ func _draw() -> void:
 			continue
 		if not nur_schraeg:   # schraege Stuecke brauchen kein eckiges Mittelstueck, sonst stehen Zacken heraus
 			_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
-			_fuelle(m - Vector2(r, r), m + Vector2(r, r), belag)
+			_fuelle(m - Vector2(r, r), m + Vector2(r, r), bel)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not strassen.has(k + n):
 				continue
@@ -818,12 +823,12 @@ func _draw() -> void:
 			var lo := Vector2(minf(a.x, b.x), minf(a.y, b.y))
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
-			_fuelle(lo, hi, belag)
+			_fuelle(lo, hi, bel)
 		for d in schraeg_von("strasse", k):
 			if boden.get(k + d, "gras") != "wasser":
 				_fuelle_schraeg(m, d, r + 0.04, "bordstein")
-				_fuelle_schraeg(m, d, r, belag)
-		if asphalt:
+				_fuelle_schraeg(m, d, r, bel)
+		if asphalt and bel != "strasse":
 			_mittelstreifen(k, m)
 	_stapel_zeichnen()
 	_zeichne_modern(modern, belag)
@@ -2053,8 +2058,12 @@ var strassen_stil := 1
 const MODERN_SCHICHTEN := [[0.5, "hecke_rand"], [0.485, "bordstein"], [0.47, "gehweg"], [0.355, "bordstein"], [0.34, "radweg"], [0.26, "bordstein"]]
 const MODERN_FAHRBAHN := 0.24
 
+func _pflaster(k: Vector2i) -> bool:
+	var v = strassen.get(k, false)
+	return v is String and v == "pflaster"
+
 func _modern(k: Vector2i) -> bool:
-	return asphalt and strassen_stil == 1 and _normale_strasse(k) \
+	return asphalt and strassen_stil == 1 and _normale_strasse(k) and not _pflaster(k) \
 		and VIER.any(func(n): return strassen.has(k + n))
 
 # Variante A: jede Schicht als Plus aus Mittelquadrat und Armen zu den Nachbarn, von aussen nach innen.

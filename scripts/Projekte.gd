@@ -294,9 +294,9 @@ func auf() -> void:
 	var vp: Vector2 = map.get_viewport().get_visible_rect().size
 	var root := PanelContainer.new()
 	root.z_index = 70
-	root.size = Vector2(minf(vp.x - 20.0, 1060.0), minf(vp.y - 30.0, 640.0))
-	root.size.y = minf(root.size.y, vp.y - map._hand_height() - 18.0)   # die Leiste unten bleibt frei
-	root.position = Vector2((vp.x - root.size.x) / 2.0, maxf(8.0, (vp.y - map._hand_height() - root.size.y) / 2.0))
+	var fr: Rect2 = map.fenster_rahmen(map._hand_height())   # gleiche Groesse wie Bauen und Shop
+	root.size = fr.size
+	root.position = fr.position
 	root.add_theme_stylebox_override("panel", _kasten(Color(0.13, 0.17, 0.15, 0.98), 14, Color(0.55, 0.78, 0.45), 4))
 	map._area.add_child(root)
 	fenster = root
