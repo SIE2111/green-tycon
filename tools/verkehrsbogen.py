@@ -66,6 +66,11 @@ BOGEN = {
         ("tw_mitte", "Triebwagen Mittelwagen", 2000, 2040, "middle car of a modern electric multiple-unit train, white with a leaf green stripe, no driver cabin, bellows gangway at both ends"),
         ("tw_ende", "Triebwagen Endwagen", 2000, 2040, "tail car of a modern electric multiple-unit train, white with a leaf green stripe, streamlined driver cabin at the back, pantograph, small bicycle symbol"),
     ]),
+    "V10": ("Kleiner Triebwagen in sechs Ansichten", "auto", [
+        ("tw_klein", "Kleiner Triebwagen nach rechts unten (oben) und rechts oben (unten)", 2000, 2040, "small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof"),
+        ("tw_klein_o", "Kleiner Triebwagen nach rechts (oben) und nach links (unten)", 2000, 2040, "small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof"),
+        ("tw_klein_s", "Kleiner Triebwagen auf uns zu (oben) und von uns weg (unten)", 2000, 2040, "small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
