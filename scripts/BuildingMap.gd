@@ -11117,7 +11117,7 @@ func _bau_preis(t: String) -> float:
 
 # Bauen, Umbauen, Lernen und Erfinden gehen ARBEIT_TEMPO-mal schneller als frueher (Wunsch des Nutzers, 20.12.2026).
 # Der Kalender laeuft gleich schnell weiter; Herstellen, Handel und Fabrikarbeit bleiben, wie sie sind.
-const ARBEIT_TEMPO := 10.0
+const ARBEIT_TEMPO := 20.0
 
 func _bau_tage(preis: float) -> float:
 	return clampf(preis / 250.0, 0.4, 365.0) / ARBEIT_TEMPO
