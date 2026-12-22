@@ -2693,6 +2693,7 @@ func _laufende_arbeiten() -> Array:
 
 func _process(delta: float) -> void:
 	_lang_pruefen()
+	_pfeil_auffrischen()
 	_kreis_auffrischen()
 	_rand_schieben(delta)
 	_eintritt_auffrischen()
@@ -3472,6 +3473,86 @@ func _ki_anfang() -> String:
 	var t: String = tipps[_plan_runde % tipps.size()]
 	_plan_runde += 1
 	return t
+
+# Gelber Pfeil am Anfang (Wunsch des Nutzers 22.12.2026): zeigt, wo Max den naechsten Schritt macht,
+# bis die Solar-Taschenlampe erfunden und der erste Filter verkauft ist. ["tab", Reiter] oder ["obj", Gebaeude-Id]
+var _leitpfeil: Control = null
+
+func _pfeil_ziel() -> Array:
+	if _year() >= 1990 or _ohne_umweg():
+		return []
+	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
+		if lab_level < 1:
+			return [] if _lab_left > 0.0 else ["tab", "labor"]
+		if not ("loetkolben" in tools):
+			return ["tab", "shop"]
+		return ["tab", "erfinden"]
+	if not filt.eingebaut.is_empty():
+		return []
+	if int(prod.lager.get("russfilter", 0)) > 0:
+		return ["obj", "giesserei"]
+	if prod.auftraege.any(func(a): return String(a["pid"]) == "russfilter") or "russfilter" in _pending:
+		return []
+	if "russfilter" in researched:
+		return ["obj", "gewerbe"] if _owned_of_type("lagerhalle").is_empty() else ["obj", String(_owned_of_type("lagerhalle")["id"])]
+	if not ("umwelt" in skills):
+		return [] if "umwelt" in _learning else ["obj", "uni"]
+	if not ("werkbank" in tools):
+		return ["tab", "shop"]
+	if lab_level < 1:
+		return [] if _lab_left > 0.0 else ["tab", "labor"]
+	return ["tab", "erfinden"]
+
+# Wo steht das Ziel auf dem Schirm? (Mitte oben; null = gerade nicht sichtbar)
+func _pfeil_punkt(z: Array):
+	if z[0] == "tab":
+		for t in _hand_tabs.get_children():
+			if t is Button and t.has_meta("cat") and String(t.get_meta("cat")) == String(z[1]) and t.is_visible_in_tree():
+				var r: Rect2 = t.get_global_rect()
+				return Vector2(r.get_center().x, r.position.y)
+		return null
+	if not _karte_frei() or _sel_open or _shop_panel != null or not _buttons.has(z[1]):
+		return null
+	var b: Control = _buttons[z[1]]
+	if not is_instance_valid(b) or not b.is_visible_in_tree():
+		return null
+	var tr: Transform2D = b.get_global_transform_with_canvas()
+	var oben: Vector2 = tr * (b.size / 2.0) + Vector2(0.0, 18.0)   # knapp ueber dem Tuerknopf
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if oben.x < 0.0 or oben.x > vp.x or oben.y < 40.0 or oben.y > vp.y - _hand_height():
+		return null   # Gebaeude gerade nicht im Bild
+	return oben
+
+func _pfeil_auffrischen() -> void:
+	if _hand_tabs == null or _sel_win == null:
+		return
+	var z: Array = _pfeil_ziel()
+	var p = _pfeil_punkt(z) if not z.is_empty() else null
+	if p == null:
+		if _leitpfeil != null:
+			_leitpfeil.visible = false
+		return
+	if _leitpfeil == null:
+		# selbst gezeichnet, damit er ueberall gelb ist (Emoji-Pfeile sind blau)
+		_leitpfeil = Control.new()
+		_leitpfeil.z_index = 95
+		_leitpfeil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var form := PackedVector2Array([Vector2(-9, -44), Vector2(9, -44), Vector2(9, -20), Vector2(22, -20), Vector2(0, 0), Vector2(-22, -20), Vector2(-9, -20)])
+		var rand := Polygon2D.new()
+		var dick := PackedVector2Array()
+		for q in form:
+			dick.append(q * 1.18 + Vector2(0, 2))
+		rand.polygon = dick
+		rand.color = Color(0.4, 0.2, 0.0)
+		_leitpfeil.add_child(rand)
+		var innen := Polygon2D.new()
+		innen.polygon = form
+		innen.color = Color(1.0, 0.84, 0.1)
+		_leitpfeil.add_child(innen)
+		_sel_win.get_parent().add_child(_leitpfeil)
+	_leitpfeil.visible = true
+	var hupf: float = absf(sin(Time.get_ticks_msec() / 220.0)) * 12.0   # huepft auf und ab
+	_leitpfeil.global_position = (p as Vector2) - Vector2(0.0, 4.0 + hupf)   # Spitze zeigt auf das Ziel
 
 # Der naechste Schritt bis zum ersten verkauften Filter ("" = schon einer eingebaut)
 func _ki_filter_schritt() -> String:
