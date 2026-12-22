@@ -1701,12 +1701,15 @@ func _einstellungen() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	v.custom_minimum_size = Vector2(420, 0)
-	pc.add_child(v)
+	var aussen := VBoxContainer.new()   # Kopfzeile bleibt stehen, nur v rollt (Wunsch des Nutzers)
+	aussen.add_theme_constant_override("separation", 10)
+	pc.add_child(aussen)
 	var t := Label.new()
 	t.text = "⚙️ Einstellungen"
 	t.add_theme_font_size_override("font_size", 26)
 	var kopf := HBoxContainer.new()   # Schliessen auch oben, nicht nur ganz unten
-	v.add_child(kopf)
+	aussen.add_child(kopf)
+	aussen.add_child(v)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
 	var x_oben := Button.new()
@@ -1717,10 +1720,6 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null)
 	kopf.add_child(x_oben)
-	var info := Label.new()
-	info.text = "Aktuell: Jahr %d, %d EUR." % [_year(), int(dash.player_capital) if dash != null else 0]
-	info.add_theme_font_size_override("font_size", 16)
-	v.add_child(info)
 	var planen := Button.new()
 	planen.text = "🗺️ Stadt planen: Gebäude verschieben und abreißen, Straßen malen"
 	planen.focus_mode = Control.FOCUS_NONE
@@ -1794,6 +1793,7 @@ func _einstellungen() -> void:
 	mail_ok.pressed.connect(mail_senden)
 	mail_feld.text_submitted.connect(mail_senden)
 	mail_reihe.add_child(mail_ok)
+	var vor_admin: int = v.get_child_count()
 	if _ist_admin():   # nur fuer den Admin: im Debug-Start oder angemeldet als "admin"
 		for bis in [0, 2030]:
 			var sim := Button.new()
@@ -1825,6 +1825,7 @@ func _einstellungen() -> void:
 			_save_game()
 			_show_toast("500.000 € sind auf deinem Konto."))
 		v.add_child(geld)
+	var admin_knoepfe: Array = v.get_children().slice(vor_admin)   # kommen ganz nach unten
 	if CloudSpeicher.aktiv():   # nur mit Anmeldung
 		var reihe := HBoxContainer.new()
 		reihe.add_theme_constant_override("separation", 8)
@@ -1868,31 +1869,38 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null)
 	v.add_child(zu)
+	for n in admin_knoepfe:
+		v.move_child(n, -1)
 	pc.position = (vp - Vector2(460, 390)) / 2.0
 	_einst_layer = layer
 	add_child(layer)
 	pc.reset_size()
 	pc.position = ((vp - pc.get_combined_minimum_size()) / 2.0).max(Vector2(8, 8))
-	fenster_rollbar(pc)
+	fenster_rollbar(pc, true, v)
 
 # Zu hohe Fenster rollen (Wunsch des Nutzers 22.12.2026, vor allem am Handy): ist das Fenster hoeher als der
 # Bildschirm, kommt sein Inhalt in einen ScrollContainer; mit dem Finger wischen geht ueber Wischen.gd.
-func fenster_rollbar(pc: Control, mitte: bool = true) -> void:
+# inhalt: nur dieser Teil rollt (z. B. ohne Kopfzeile); sonst das ganze Fenster.
+func fenster_rollbar(pc: Control, mitte: bool = true, inhalt: Control = null) -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(pc) or pc.get_child_count() == 0:
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var inhalt: Control = pc.get_child(0)
-	if inhalt is ScrollContainer or pc.get_combined_minimum_size().y <= vp.y - 16.0:
+	if inhalt == null:
+		inhalt = pc.get_child(0)
+	var eltern: Node = inhalt.get_parent()
+	if inhalt is ScrollContainer or eltern is ScrollContainer or pc.get_combined_minimum_size().y <= vp.y - 16.0:
 		return
 	var rand: float = pc.get_combined_minimum_size().y - inhalt.get_combined_minimum_size().y
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(inhalt.get_combined_minimum_size().x + 12.0, vp.y - 16.0 - rand)
-	pc.remove_child(inhalt)
+	var stelle: int = inhalt.get_index()
+	eltern.remove_child(inhalt)
 	sc.add_child(inhalt)
 	inhalt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pc.add_child(sc)
+	eltern.add_child(sc)
+	eltern.move_child(sc, stelle)
 	pc.reset_size()
 	if mitte:
 		pc.position.y = 8.0
