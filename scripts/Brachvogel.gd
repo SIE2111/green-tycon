@@ -1,19 +1,20 @@
 extends RefCounted
 # Brachvogels Gegenspiel ab 2000: seine alte Fabrik qualmt jaehrlich mehr, zwei neue Werke kommen dazu,
 # und Buergermeister Lindner bringt ihn 2005 dazu, seine Werke teilweise zu filtern (nie ganz sauber).
-# Werke ab 2000 kosten mindestens eine Million. Die Demonstranten (BuildingMap._demo_werke) ziehen vor alle ungefilterten.
+# Werke ab 2000 kosten mindestens eine halbe Million. Die Demonstranten (BuildingMap._demo_werke) ziehen vor alle ungefilterten.
 
 const AB := 2000
 const WACHSTUM := 0.05          # so viel mehr CO2 stoesst die Alte Fabrik jedes Jahr aus ...
 const WACHS_MAX := 1.6          # ... bis zu diesem Vielfachen
 const LINDNER_JAHR := 2005
 const LINDNER_MINUS := 0.4      # so viel weniger CO2 durch Lindners Filter-Initiative
-const PREIS_BODEN := 1000000.0  # ab 2000 kostet ein Werk mindestens so viel
+const PREIS_BODEN := 500000.0   # ab 2000 kostet ein Werk mindestens so viel (vorher 1 Mio., Nutzer: zu teuer)
+const PREIS_DECKE := 800000.0   # ... und hoechstens so viel, damit Max es sich leisten kann
 const PREIS_IDS := ["fabrik", "giesserei", "zementwerk", "glashuette", "kraftwerk", "gewerbe", "grosskraftwerk", "chemiewerk"]
 const FILTER_IDS := ["giesserei", "zementwerk", "glashuette", "kraftwerk", "gewerbe", "grosskraftwerk", "chemiewerk"]   # die Alte Fabrik nimmt keinen Filter
 const NEUE := [
-	{"id": "grosskraftwerk", "name": "Großkraftwerk Brachvogel", "emission": 90.0, "preis": 1800000.0, "hint": "Brachvogels neues Kohle-Großkraftwerk. Es macht viel Strom und noch mehr CO2. Kohle ist der klimaschädlichste Brennstoff."},
-	{"id": "chemiewerk", "name": "Chemiewerk Brachvogel", "emission": 70.0, "preis": 1400000.0, "hint": "Brachvogels Chemiewerk. Es verbraucht viel Energie, und aus den Schornsteinen kommen Abgase."},
+	{"id": "grosskraftwerk", "name": "Großkraftwerk Brachvogel", "emission": 90.0, "preis": 750000.0, "hint": "Brachvogels neues Kohle-Großkraftwerk. Es macht viel Strom und noch mehr CO2. Kohle ist der klimaschädlichste Brennstoff."},
+	{"id": "chemiewerk", "name": "Chemiewerk Brachvogel", "emission": 70.0, "preis": 600000.0, "hint": "Brachvogels Chemiewerk. Es verbraucht viel Energie, und aus den Schornsteinen kommen Abgase."},
 ]
 
 var map                      # BuildingMap
@@ -80,9 +81,10 @@ func _preise(j: int) -> void:
 		var f: float = float(map.DEKADE_PREIS[clampi((j / 10) * 10, 1980, 2030)])
 		var p: float = float(preis0[id]) * f
 		if j >= AB:
-			p = maxf(p, PREIS_BODEN)
-		if id == "grosskraftwerk" or id == "chemiewerk":
-			p = float(preis0[id])   # die neuen Werke haben schon den Preis von heute
+			p = clampf(p, PREIS_BODEN, PREIS_DECKE)
+		for n in NEUE:
+			if id == n["id"]:
+				p = float(n["preis"])   # fester Preis, auch wenn ein alter Spielstand noch den alten hat
 		if id == "fabrik" and map.buerger.aktiv():   # pleite: billig zu haben
 			p = map.buerger.FABRIK_PREIS
 		o["price"] = p
