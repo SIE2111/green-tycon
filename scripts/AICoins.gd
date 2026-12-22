@@ -30,21 +30,22 @@ func zahle(n: int) -> bool:
 
 func auffrischen() -> void:
 	if knopf != null:
-		knopf.text = "⚡ %d AI-Coins" % coins
+		knopf.text = "⚡\n%d" % coins
 
 # Der Knopf unter "Naechstes Jahr"
 func baue_knopf(eltern: Control, groesse: Vector2) -> void:
 	knopf = Button.new()
-	knopf.tooltip_text = "Beschleunigen und AI-Coins holen"
+	knopf.tooltip_text = "AI-Coins: beschleunigen und neue holen"
 	knopf.focus_mode = Control.FOCUS_NONE
 	knopf.custom_minimum_size = groesse
 	knopf.size = groesse
 	knopf.z_index = 41
-	knopf.add_theme_font_size_override("font_size", 14)
+	knopf.add_theme_font_size_override("font_size", 13)
+	knopf.add_theme_constant_override("line_spacing", -4)
 	var rand_f := Color(0.93, 0.87, 0.70)
-	knopf.add_theme_stylebox_override("normal", m._leisten_kasten(Color(0.55, 0.40, 0.05), rand_f, 2))
-	knopf.add_theme_stylebox_override("hover", m._leisten_kasten(Color(0.68, 0.50, 0.08), rand_f, 2))
-	knopf.add_theme_stylebox_override("pressed", m._leisten_kasten(Color(0.42, 0.30, 0.04), rand_f, 2))
+	knopf.add_theme_stylebox_override("normal", m._rund_kasten(Color(0.55, 0.40, 0.05), rand_f))
+	knopf.add_theme_stylebox_override("hover", m._rund_kasten(Color(0.68, 0.50, 0.08), rand_f))
+	knopf.add_theme_stylebox_override("pressed", m._rund_kasten(Color(0.42, 0.30, 0.04), rand_f))
 	knopf.pressed.connect(oeffne)
 	eltern.add_child(knopf)
 	auffrischen()

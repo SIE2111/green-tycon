@@ -2248,7 +2248,7 @@ func _layout() -> void:
 		rg.queue_redraw()
 	if _skip != null:   # links oben unter der Knopfreihe; rechts bleibt mehr Platz fuer den Tagesplan (Wunsch des Nutzers)
 		_skip.position = Vector2(16, 10.0 + 48.0)
-		aicoins.knopf.position = _skip.position + Vector2(CLOCK_D + 6.0, 0)
+		aicoins.knopf.position = _skip.position + Vector2(RUND_D + 8.0, 0)
 		_skip.visible = not _plan_mode
 		aicoins.knopf.visible = not _plan_mode
 	if _zoom_box != null:
@@ -2397,22 +2397,23 @@ func _build_hud() -> void:
 	_build_plan_ui()
 
 	_skip = Button.new()
-	_skip.text = "Jahr ▶▶ (%d Coins)" % aicoins.SPRUNG
-	_skip.tooltip_text = "Jahr überspringen"
+	_skip.text = "⏩\nJahr"
+	_skip.tooltip_text = "Jahr überspringen (%d AI-Coins)" % aicoins.SPRUNG
 	_skip.focus_mode = Control.FOCUS_NONE
-	_skip.custom_minimum_size = Vector2(CLOCK_D, SKIP_H)
+	_skip.custom_minimum_size = Vector2(RUND_D, RUND_D)
 	_skip.size = _skip.custom_minimum_size
 	_skip.z_index = 41
-	_skip.add_theme_font_size_override("font_size", 14)
+	_skip.add_theme_font_size_override("font_size", 13)
+	_skip.add_theme_constant_override("line_spacing", -4)
 	var rand_f := Color(0.93, 0.87, 0.70)
-	_skip.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.45, 0.28), rand_f, 2))
-	_skip.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.56, 0.35), rand_f, 2))
-	_skip.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.34, 0.2), rand_f, 2))
+	_skip.add_theme_stylebox_override("normal", _rund_kasten(Color(0.2, 0.45, 0.28), rand_f))
+	_skip.add_theme_stylebox_override("hover", _rund_kasten(Color(0.27, 0.56, 0.35), rand_f))
+	_skip.add_theme_stylebox_override("pressed", _rund_kasten(Color(0.14, 0.34, 0.2), rand_f))
 	for fn in ["font_color", "font_hover_color", "font_pressed_color"]:
 		_skip.add_theme_color_override(fn, Color(1.0, 0.97, 0.86))
 	_skip.pressed.connect(_skip_year)
 	_area.add_child(_skip)
-	aicoins.baue_knopf(_area, Vector2(CLOCK_D, SKIP_H))
+	aicoins.baue_knopf(_area, Vector2(RUND_D, RUND_D))
 
 	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
 	_clock = Control.new()
@@ -2425,6 +2426,7 @@ func _build_hud() -> void:
 
 const CLOCK_D := 150.0
 const SKIP_H := 40.0   # Knopf "Naechstes Jahr" unter der Uhr
+const RUND_D := 54.0   # runde Knoepfe Jahr und AI-Coins links oben (Wunsch des Nutzers)
 const MONTHS := ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
 func _year_progress() -> float:
@@ -6652,6 +6654,14 @@ func _breite_scrollbalken() -> void:
 			sb.set_corner_radius_all(8)
 			sb.set_content_margin_all(11)   # 22 Pixel breit
 			th.set_stylebox(name, typ, sb)
+
+# Runder Knopf: Ecken so gross wie der halbe Knopf
+func _rund_kasten(farbe: Color, rand: Color) -> StyleBoxFlat:
+	var sb := _leisten_kasten(farbe, rand, 2)
+	sb.set_corner_radius_all(int(RUND_D / 2.0))
+	sb.corner_detail = 16
+	sb.set_content_margin_all(2)
+	return sb
 
 func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
