@@ -79,7 +79,7 @@ func _neuer_zug(_jahr: int) -> void:
 	_richtung = -1 if _zug_nr % 2 == 1 else 1
 	var folge: Array = ["zug_diesellok", "zug_wagen_alt", "zug_wagen_alt"]
 	if elektrisch:
-		folge = ["zug_elektro", "zug_elektro"]
+		folge = ["tw_kopf", "tw_ende"]   # kleine Triebwagen-Garnitur (Bogen V9): vorne und hinten ein Fuehrerstand, tw_mitte nur fuer spaeter
 	elif _zug_nr % 3 == 0:
 		folge = ["zug_diesellok", "zug_gueter", "zug_gueter", "zug_gueter"]
 	for i in folge.size():

@@ -54,7 +54,7 @@ if __name__ == "__main__":
         for i in ids:   # Fahrzeuge haben keine Durchblicke, Raeder und Menschen schon
             frei.MIN_LOCH_JE_BILD[i + "_1"] = frei.NIE if art == "auto" else 150
         with tempfile.TemporaryDirectory() as t:
-            schneide_raster(quelle[0], 4, 2, ids, Path(t))
+            schneide_raster(quelle[0], len(fig), 2, ids, Path(t))
             for i in ids:
                 bild = frei.freistellen(Path(t) / f"{i}_1.jpg")
                 bild = bild.crop(bild.getbbox())

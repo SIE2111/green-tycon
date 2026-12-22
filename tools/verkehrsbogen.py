@@ -61,6 +61,11 @@ BOGEN = {
         ("zug_gueter", "Gueterwagen", 1980, 2040, "closed brown railway freight wagon on railway bogies with a sliding door and a slightly rounded roof"),
         ("zug_elektro", "Moderner E-Triebwagen", 2000, 2040, "modern electric regional train car on railway bogies, white and leaf green, large windows, a pantograph on the roof"),
     ]),
+    "V9": ("Triebwagen-Garnitur", "auto", [
+        ("tw_kopf", "Triebwagen Kopfwagen", 2000, 2040, "head car of a modern electric multiple-unit train, white with a leaf green stripe, streamlined driver cabin at the front, pantograph on the roof"),
+        ("tw_mitte", "Triebwagen Mittelwagen", 2000, 2040, "middle car of a modern electric multiple-unit train, white with a leaf green stripe, no driver cabin, bellows gangway at both ends"),
+        ("tw_ende", "Triebwagen Endwagen", 2000, 2040, "tail car of a modern electric multiple-unit train, white with a leaf green stripe, streamlined driver cabin at the back, pantograph, small bicycle symbol"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
