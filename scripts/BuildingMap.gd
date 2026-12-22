@@ -891,6 +891,39 @@ const MA_ANZEIGE := 300.0         # Stellenanzeige
 const MA_BONUS_STUNDEN := 3.0     # mehr Erfinder-Stunden pro Tag und Mitarbeiter
 const MA_NAMEN := ["Anna Berg", "Tim Falk", "Lea Sommer", "Jonas Roth", "Mia Wendt", "Paul Kern", "Nora Heck", "Ben Auer"]
 var mitarbeiter: int = 0
+# Arbeiter in Max' eigenen Werken ab 1990 (Wunsch des Nutzers 22.12.2026): je Werk bis WERK_MA_MAX, jeder baut einen Auftrag mehr
+# gleichzeitig und kostet MA_GEHALT jeden Monat
+const WERK_MA_MAX := 3
+var werk_ma: Dictionary = {}   # Werk-Art -> Anzahl
+
+func _werk_ma_summe() -> int:
+	var n := 0
+	for k in werk_ma:
+		n += int(werk_ma[k])
+	return n
+
+func _werk_ma_liste(t: String) -> Array:
+	var n: int = int(werk_ma.get(t, 0))
+	var l: Array = []
+	if n < WERK_MA_MAX:
+		l.append(["ein", "✔ Arbeiter einstellen (%d von %d) · %d € jeden Monat" % [n, WERK_MA_MAX, int(MA_GEHALT)], true])
+	else:
+		l.append(["info", "Mehr als %d Arbeiter passen nicht in die Halle." % WERK_MA_MAX, false])
+	if n > 0:
+		l.append(["weg", "👋 Einen Arbeiter entlassen (%d von %d)" % [n, WERK_MA_MAX], true])
+	return l
+
+func _werk_ma_tat(t: String, code: String) -> String:
+	var n: int = int(werk_ma.get(t, 0))
+	if code == "ein" and n < WERK_MA_MAX:
+		werk_ma[t] = n + 1
+		_rebuild_hand(true)
+		return "Willkommen im Werk! Jetzt arbeiten hier %d. Ein Auftrag mehr läuft gleichzeitig, das Gehalt von %d € geht jeden Monat ab." % [n + 1, int(MA_GEHALT)]
+	if code == "weg" and n > 0:
+		werk_ma[t] = n - 1
+		_rebuild_hand(true)
+		return "Ein Arbeiter ist gegangen. Das spart %d € jeden Monat." % int(MA_GEHALT)
+	return ""
 var _anzeige_tage: float = -1.0   # >= 0: Stellenanzeige laeuft, noch so viele Tage
 var _bewerber: String = ""
 var _bewerber_fach: String = ""
@@ -1539,7 +1572,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1595,6 +1628,7 @@ func _load_game() -> bool:
 	klima.quiz = d.get("quiz", {})
 	ziel.laden(d.get("ziel", {}))
 	mitarbeiter = int(d.get("mitarbeiter", 0))
+	werk_ma = d.get("werk_ma", {})
 	_bewerber = String(d.get("bewerber", ""))
 	_bewerber_fach = String(d.get("bewerber_fach", ""))
 	team = d.get("team", [])
@@ -5228,18 +5262,22 @@ func _bruecke_bauen(k: Vector2i) -> void:
 	_confirm_buy("Eine moderne Brücke über den Fluss, mit Radweg. Kürzere Wege sparen Sprit und CO2.", "%d € einmalig" % int(preis), func():
 		if not _pay(preis):
 			return
-		var d: Vector2i = Vector2i(1, 0) if reihe.size() < 2 or (reihe[0] as Vector2i).y == (reihe[1] as Vector2i).y else Vector2i(0, 1)
-		var lo: Vector2i = reihe[0]
-		var hi: Vector2i = reihe[0]
-		for t in reihe:
-			_welt.male(t, "bruecke")
-			lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
-			hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
-		for ufer in [lo - d, hi + d]:
-			_welt.male(ufer, "strasse")
-		_welt.speichern()
-		_welt._rechne_zufahrten()
+		_bruecke_setzen(reihe)
 		_show_toast("Die Brücke steht! Zieh an beiden Ufern die Straße bis zum nächsten Weg."), "🌉 Brücke bauen", "Ja, bauen")
+
+# Die Brücke steht (bezahlt ist schon): Felder und die Strasse an beiden Ufern
+func _bruecke_setzen(reihe: Array) -> void:
+	var d: Vector2i = Vector2i(1, 0) if reihe.size() < 2 or (reihe[0] as Vector2i).y == (reihe[1] as Vector2i).y else Vector2i(0, 1)
+	var lo: Vector2i = reihe[0]
+	var hi: Vector2i = reihe[0]
+	for t in reihe:
+		_welt.male(t, "bruecke")
+		lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
+		hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
+	for ufer in [lo - d, hi + d]:
+		_welt.male(ufer, "strasse")
+	_welt.speichern()
+	_welt._rechne_zufahrten()
 
 func _plan_oeffne(tid: String) -> void:
 	_plan_tool = tid
@@ -6684,7 +6722,7 @@ func _monatsabrechnung() -> void:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
 	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + lehre.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
-	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * mitarbeiter - filt.gebuehr_monat() - _labor_miete() - _wartung_monat()
+	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * (mitarbeiter + _werk_ma_summe()) - filt.gebuehr_monat() - _labor_miete() - _wartung_monat()
 	if neu < 0.0:
 		neu = 0.0
 		_show_toast("Achtung: Das Geld reicht nicht für Miete und Essen! Verdiene mehr mit Erfindungen oder geh in einer Fabrik arbeiten.")
@@ -9620,6 +9658,12 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
 			"list_cb": func(): return _labor_ideen(),
 			"buy_cb": func(pid): return _labor_start(String(pid))})
+	var wart: String = String(ort.get("id", "")) if prod.WERKE.has(String(ort.get("id", ""))) else String(ort.get("type", ""))
+	if _year() >= 1990 and String(ort.get("owner", "")) == "player" and (prod.WERKE.has(wart) or wart == "lagerhalle"):   # alles, was Max gehoert und herstellt
+		res.append({"label": "👷 Arbeiter einstellen oder entlassen",
+			"intro": "Jeder Arbeiter kostet %d € jeden Monat. Dafür läuft hier ein Auftrag mehr gleichzeitig." % int(MA_GEHALT),
+			"list_cb": func(): return _werk_ma_liste(wart),
+			"buy_cb": func(code): return _werk_ma_tat(wart, String(code))})
 	if id == "altstadt_l":
 		res.append({"label": "💭 Nachdenken: Was fällt mir ein?",
 			"intro": "Ruhe, ein Block und ein Stift. Was könnte ich für Smogville tun?",

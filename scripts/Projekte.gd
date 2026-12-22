@@ -117,7 +117,7 @@ func ausgaben() -> Array:
 		if o["owner"] == "player" and o["id"] != map.MAX_HOME:
 			material += geld_monat(o)[1]
 	return _ohne_null([["🏠 Miete für die Wohnung" if map._chef() else "🏠 Miete für die Studentenbude", map._miete_monat()], ["🍞 Essen und Kleinkram", map._leben_monat() - map._miete_monat()], ["📦 Material für Fabriken", material],
-		["👷 Gehalt der Mitarbeiter", map.MA_GEHALT * map.mitarbeiter], ["🏛️ Gebühren der Stadt", map.filt.gebuehr_monat()], ["🔬 Labor-Miete bei Frau Huber", map._labor_miete()], ["🔧 Wartung der Gebäude", map._wartung_monat()]])
+		["👷 Gehalt der Mitarbeiter", map.MA_GEHALT * (map.mitarbeiter + map._werk_ma_summe())], ["🏛️ Gebühren der Stadt", map.filt.gebuehr_monat()], ["🔬 Labor-Miete bei Frau Huber", map._labor_miete()], ["🔧 Wartung der Gebäude", map._wartung_monat()]])
 
 static func _ohne_null(l: Array) -> Array:
 	return l.filter(func(z): return z[1] > 0.0)

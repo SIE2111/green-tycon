@@ -107,7 +107,7 @@ func _stufe(t: String) -> int:
 
 # So viele Auftraege schafft das Werk gleichzeitig
 func plaetze(werk: String) -> int:
-	return GLEICHZEITIG - 1 + _stufe(werk) if werk in AUSBAU else GLEICHZEITIG
+	return (GLEICHZEITIG - 1 + _stufe(werk) if werk in AUSBAU else GLEICHZEITIG) + int(map.werk_ma.get(werk, 0))   # dazu die Arbeiter im Werk
 
 func voll(werk: String) -> bool:
 	return laufende(werk).size() >= plaetze(werk)

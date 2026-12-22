@@ -223,9 +223,44 @@ func _zug() -> void:
 	_bauen()
 	if dek >= 1990 and c.bahnstrom.geld_monat() >= 0.0 and _geld() > 120000.0:
 		c.bahnstrom._bauen()
+	_bruecke()
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")
+
+# Ab 1990 baut der Roboter wie ein Spieler Bruecken ueber den Fluss: hoechstens eine je Jahr, nie zwei dicht beieinander
+const BRUECKEN_MAX := 4
+var _bruecke_jahr := 0
+var bruecken := 0
+
+func _bruecke() -> void:
+	if c._year() < c.BRUECKE_AB or bruecken >= BRUECKEN_MAX or _bruecke_jahr == c._year():
+		return
+	var beste: Array = []
+	for k in c._welt.boden:
+		if c._welt.boden[k] != "wasser":
+			continue
+		var nah := false
+		for t in c._welt.strassen:   # schon eine Bruecke in der Naehe?
+			if typeof(c._welt.strassen[t]) == TYPE_STRING and c._welt.strassen[t] == "bruecke" and Vector2(t).distance_to(Vector2(k)) < 8.0:
+				nah = true
+				break
+		if nah:
+			continue
+		var reihe: Array = c._bruecke_reihe(k)
+		if reihe.is_empty():
+			continue
+		if beste.is_empty() or reihe.size() < beste.size() or (reihe.size() == beste.size() and Vector2(k).distance_to(Vector2(c._welt.N, c._welt.N) / 2.0) < Vector2(beste[0]).distance_to(Vector2(c._welt.N, c._welt.N) / 2.0)):
+			beste = reihe
+	if beste.is_empty():
+		return
+	var preis: float = c.BRUECKE_PREIS * beste.size()
+	if not _leisten(preis, RESERVE + 100000.0) or not c._pay(preis):
+		return
+	c._bruecke_setzen(beste)
+	bruecken += 1
+	_bruecke_jahr = c._year()
+	gebaut.append("%d Brücke (%d Felder)" % [c._year(), beste.size()])
 
 # Forschungshalle: Stelle ausschreiben und einstellen (der Windkanal braucht Mitarbeiter)
 func _personal() -> void:
