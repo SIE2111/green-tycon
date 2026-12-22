@@ -1545,7 +1545,7 @@ func _stufen_material(stufe: int, umriss: bool = false) -> ShaderMaterial:
 		_materialien[key] = m
 	return _materialien[key]
 
-# Zusaetze je Stufe am Rand des Grundstuecks: Baeume (ab 2), Solarmodule (ab 3), mehr Gruen (4).
+# Zusaetze je Stufe am Rand des Grundstuecks: Baeume (ab 2), Solarmodule (ab 3), mehr Baeume (4).
 # Positionen als Anteil des Grundstuecks: x = -1 linke Spitze, +1 rechte Spitze; y = 0 untere Spitze, 1 obere
 func _stufen_zusaetze(knoten: Node2D, groesse: float, stufe: int) -> void:
 	var g := float(groesse)
@@ -1555,7 +1555,7 @@ func _stufen_zusaetze(knoten: Node2D, groesse: float, stufe: int) -> void:
 	if stufe >= 3:
 		plaetze += [["anbau_solar", Vector2(-0.45, 0.24)], ["baum_nadel", Vector2(0.55, 0.3)]]
 	if stufe >= 4:
-		plaetze += [["anbau_solar", Vector2(0.4, 0.2)], ["baum_laub", Vector2(-0.6, 0.62)], ["baum_laub", Vector2(0.62, 0.66)], ["hecke", Vector2(0.0, 0.06)]]
+		plaetze += [["anbau_solar", Vector2(0.4, 0.2)], ["baum_laub", Vector2(-0.6, 0.62)], ["baum_laub", Vector2(0.62, 0.66)]]   # Hecke weggelassen (Wunsch des Nutzers)
 	for pl in plaetze:
 		var pos := Vector2(pl[1].x * g * KACHEL_B / 2.0, -pl[1].y * g * KACHEL_H)
 		var d := _deko(pl[0], minf(g, 2.0))
