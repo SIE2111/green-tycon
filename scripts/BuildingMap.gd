@@ -2586,6 +2586,7 @@ func _process(delta: float) -> void:
 		_welt.setze_radwege(_year(), _radweg_orte())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
 		_welt.verkehr.fabriken = _laster_ziele()
 		_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
+		_welt.verkehr.saege_orte = objs.filter(func(o): return o["type"] == "saegewerk").map(func(o): return [o["kachel"], int(o["groesse"])])
 
 # Jedes Fahrradweg-Netz bekommt gleich Radwege an den Strassen rundherum (Wunsch des Nutzers)
 func _radweg_orte() -> Array:
@@ -4980,11 +4981,17 @@ const STUECKE := [
 	["↘️ Kurve 45° rechts", [[0, 0, 1, 1]]],
 	["↙️ Kurve 45° links", [[0, 0, -1, -1]]],
 ]
+# Gleise (Wunsch des Nutzers 22.12.2026): keine Kreuzungen und keine 90°-Kurven, nur Weichen.
+# Kleine Kurve 45°, grosse Kurve zweimal 22,5°, die Weiche zweigt auf eine grosse Kurve ab.
+# Schritt x.5 = halber Schritt (22,5°, auf den Kacheln ein Rösselsprung wie 2 vor, 1 zur Seite).
 const GLEIS_STUECKE := [
-	["🔀 Weiche rechts", [[0, 0, 0, 0], [1, 1, 1]]],
-	["🔀 Weiche links", [[0, 0, 0, 0], [1, -1, -1]]],
-	["〰️ Weite Kurve rechts", [[0, 0, 1, 1, 2, 2]]],
-	["〰️ Weite Kurve links", [[0, 0, -1, -1, -2, -2]]],
+	["➖ Gerade", [[0, 0, 0, 0]]],
+	["↘️ Kleine Kurve 45° rechts", [[0, 0, 1, 1]]],
+	["↙️ Kleine Kurve 45° links", [[0, 0, -1, -1]]],
+	["〰️ Große Kurve rechts (2 × 22,5°)", [[0, 0, 0.5, 1, 1]]],
+	["〰️ Große Kurve links (2 × 22,5°)", [[0, 0, -0.5, -1, -1]]],
+	["🔀 Weiche rechts", [[0, 0, 0, 0, 0], [0, 0.5, 1, 1]]],
+	["🔀 Weiche links", [[0, 0, 0, 0, 0], [0, -0.5, -1, -1]]],
 ]
 
 func _dreh(d: Vector2i, schritte: int) -> Vector2i:
@@ -5015,7 +5022,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	var name: String = {"strasse": "Straße", "pfad": "Weg", "gleis": "Gleis", "radweg": "Radweg"}[art]
 	var knoepfe: Array = []
 	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
-	for st in STUECKE + (GLEIS_STUECKE if art == "gleis" else []):
+	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
 	knoepfe.append(["◀ Zurück", func(): _objekt_info(k, pos)])
 	_info_zeigen("🧩 %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
@@ -5034,9 +5041,10 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 		if ab > 0 and erster.size() < ab:
 			continue
 		for i in range(1, strang.size()):
-			var d: Vector2i = _dreh(f, int(strang[i]))
+			var w: float = float(strang[i])
+			var d: Vector2i = _dreh(f, int(w)) if is_equal_approx(w, roundf(w)) else _dreh(f, floori(w)) + _dreh(f, ceili(w))
 			var neu: Vector2i = t + d
-			if not _stueck_passt(neu, art):
+			if not _stueck_passt(neu, art) or (art == "gleis" and _welt.schienen.has(neu)):   # Gleise kreuzen sich nicht
 				zu_wenig = true
 				break
 			if not _welt.menge(art).has(neu):

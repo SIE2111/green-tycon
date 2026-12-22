@@ -12,6 +12,30 @@ var _jahr := 1980
 var _takt := 0.0
 var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen oder abholen lassen
 var demo_orte: Array = []     # [Kachel, Groesse] der Werke, vor denen Demonstranten marschieren (ab 2000)
+var saege_orte: Array = []    # [Kachel, Groesse] der Saegewerke: dort arbeiten zwei Holzfaeller (Holzfaeller.gd)
+var _holz: Array = []
+var _holz_stand: Array = []
+
+func _holz_angleichen() -> void:
+	if saege_orte == _holz_stand:
+		return
+	_holz_stand = saege_orte.duplicate()
+	for h in _holz:
+		for st in h.stuempfe:
+			if is_instance_valid(st[2]):
+				st[2].queue_free()
+			if st[0] < welt._land_knoten.size() and is_instance_valid(welt._land_knoten[st[0]]):
+				welt._land_knoten[st[0]].visible = true
+		h.queue_free()
+	_holz.clear()
+	for o in saege_orte:
+		for i in 2:
+			var h = load("res://scripts/Holzfaeller.gd").new()
+			h.welt = welt
+			h.saege = o
+			h.nummer = i
+			add_child(h)
+			_holz.append(h)
 
 func _init() -> void:
 	y_sort_enabled = true
@@ -197,6 +221,7 @@ func _angleichen() -> void:
 	if _teile.filter(func(t): return t.art == "laster").size() < _laster_soll():
 		_neuer_laster()
 	_demo_angleichen()
+	_holz_angleichen()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE and _jahr - int(t.baujahr) > 14:

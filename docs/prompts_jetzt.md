@@ -12,6 +12,7 @@ Danach so speichern, wie es darüber steht.
 | 4 | verkaufsladen | Verkaufsladen: Gebäude, Verkäufer Toni, Raum | Naturkaufhaus und Raum der Import-Export-Firma |
 | 5 | zimmer_altstadt_r | Max' Labor bei Frau Huber | einfaches Zimmer |
 | 6 | zimmer_rathaus_max | Max' Büro im Rathaus ab 2020 | altes Rathaus-Büro |
+| 7 | grosskraftwerk_4 | Brachvogels Großkraftwerk nach dem Umbau | das alte Großkraftwerk, heller |
 
 ## 1. Stahlwerk modern
 Speichern als `assets/gebaeude_roh/giesserei_4.png`
@@ -113,3 +114,26 @@ hall around 2020, a big wooden desk with a laptop, a city map with green areas o
 a view over a clean green town with wind turbines and a church, plants, a model of a solar roof, a town flag
 with a green leaf. No people, no text, the lower part of the room is calm floor.
 ```
+
+## 7. Großkraftwerk modern
+Speichern als `assets/gebaeude_roh/grosskraftwerk_4.png`
+
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 4x4 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: the same huge coal power plant rebuilt as a clean energy site, about the year 2020:
+the two wide cooling towers stay but are painted light and covered with climbing plants and a
+big solar panel ring on top, NO tall chimney any more, the grey boiler house is now a bright
+modern hall with a glass front holding a large heat storage tank and an electrolyser for green
+hydrogen, white hydrogen tanks, rows of white battery containers where the coal pile was,
+the transformers and high-voltage lines stay and connect to the batteries, green roofs,
+trees and flower strips along the fence. No smoke, no coal, no signs, no lettering.
+```
+

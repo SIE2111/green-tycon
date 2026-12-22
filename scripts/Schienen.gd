@@ -25,7 +25,7 @@ func _verbunden(k: Vector2i) -> bool:
 # Die Gleisstuecke einer Kachel: Linien in Kachel-Koordinaten
 func _linien(k: Vector2i) -> Array:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
-	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d) and not _quer_im_block(k, d)) + welt.schraeg_von("gleis", k)
+	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d) and not _quer_im_block(k, d) and not _fest(k) and not _fest(k + d)) + welt.schraeg_von("gleis", k)
 	var l: Array = []
 	if n.is_empty():
 		l.append([m + Vector2(0, -0.5), m + Vector2(0, 0.5)])
@@ -40,8 +40,29 @@ func _linien(k: Vector2i) -> Array:
 			kurve.append(a.lerp(m, t).lerp(m.lerp(b, t), t))
 		l.append(kurve)
 	else:
+		# Keine Kreuzung, sondern eine Weiche: das gerade Gleis laeuft durch, die anderen zweigen im Bogen ab
+		var paar: Vector2i = Vector2i.ZERO
 		for d in n:
-			l.append([m, m + Vector2(d) * 0.5])
+			if n.has(-d) and (d as Vector2i).x + (d as Vector2i).y > 0:
+				paar = d
+				break
+		if paar == Vector2i.ZERO:
+			for d in n:
+				l.append([m, m + Vector2(d) * 0.5])
+		else:
+			l.append([m - Vector2(paar) * 0.5, m + Vector2(paar) * 0.5])
+			for d in n:
+				if d == paar or d == -paar:
+					continue
+				var dv := Vector2(d)
+				var rein: Vector2 = -Vector2(paar) if dv.dot(Vector2(paar)) >= 0.0 else Vector2(paar)
+				var a: Vector2 = m + rein * 0.5
+				var b: Vector2 = m + dv * 0.5
+				var bogen: Array = []
+				for i in 9:
+					var t: float = i / 8.0
+					bogen.append(a.lerp(m, t).lerp(m.lerp(b, t), t))
+				l.append(bogen)
 	# zum grossen Gleis, das nicht genau in der Kachelmitte liegt
 	for d in n:
 		if d.x != 0 and _hauptgleis(k + d) and not welt.schienen.has(k + d):
@@ -58,6 +79,11 @@ func _quer_im_block(k: Vector2i, d: Vector2i) -> bool:
 			if _block_achse([k, k + d, k + s, k + d + s]) != Vector2i(absi(d.x), absi(d.y)):
 				return true
 	return false
+
+# Kacheln mit zwei schraegen Verbindungen (Kurven, Weichen-Zweig) haben feste Anschluesse:
+# dort verbindet sich kein Gleis von selbst mit dem Nachbarn daneben
+func _fest(t: Vector2i) -> bool:
+	return welt.schraeg_von("gleis", t).size() >= 2
 
 func _block_achse(block: Array) -> Vector2i:
 	var x := 0
