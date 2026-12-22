@@ -3165,8 +3165,23 @@ func _gross_ziehen() -> void:
 const SAEGE_ORT := Vector2i(40, 19)   # weit draussen im Osten, mitten in 10 x 10 Kacheln Wald
 var _lage_v: int = 0
 
+# Baeume direkt vor einem Sandweg verdecken ihn mit ihrem Wiesenfleck: dort keinen Baum (Wunsch des Nutzers 22.12.2026)
+func _baeume_vom_weg() -> void:
+	var vorher: int = _welt.land.size()
+	for i in range(_welt.land.size() - 1, -1, -1):
+		var l: Array = _welt.land[i]
+		if not str(l[0]).begins_with("baum") or _welt.land_fest(i):
+			continue
+		var t: Vector2i = l[1]
+		if [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _welt.wege.has(t + d)):
+			_welt.land.remove_at(i)
+	if _welt.land.size() != vorher:
+		_welt.baue_landschaft()
+		_welt.speichern()
+
 func _werk_lage() -> void:
 	_fabrik_vergroessern()
+	_baeume_vom_weg()
 	if _lage_v >= 1:
 		return
 	_lage_v = 1

@@ -909,6 +909,7 @@ func _draw() -> void:
 	_stapel_zeichnen()
 	_fransen_zeichnen(fransen)
 	# Gerade Wege von der Seitenmitte der Grundstuecke
+	var fransen_stich: Array = []
 	for st in stiche:
 		var sa: Vector2 = st[0]
 		var sb: Vector2 = _stich_bis_gehsteig(st[0], st[1])
@@ -917,9 +918,14 @@ func _draw() -> void:
 		var shi := Vector2(maxf(sa.x, sb.x), maxf(sa.y, sb.y)) + sq * rp
 		_fuelle(slo - sq * 0.03, shi + sq * 0.03, "pfad_rand")
 		_fuelle(slo, shi, "pfad")
+		var sv: Vector2 = Vector2(1, 0) - sq   # laengs zum Weg
+		if sa.distance_to(sb) > 0.2:   # auch diese Wege bekommen unregelmaessige Raender
+			fransen_stich.append([slo + sv * 0.05, slo + sv * (sa.distance_to(sb) - 0.05), -sq])
+			fransen_stich.append([shi - sv * (sa.distance_to(sb) - 0.05), shi - sv * 0.05, sq])
 
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
 	_stapel_zeichnen()
+	_fransen_zeichnen(fransen_stich)
 	boden = echter_boden
 
 # Wege wirken natuerlicher (Wunsch des Nutzers): am Rand kleine Ausbuchtungen und Graszungen statt einer geraden Linie.
@@ -949,19 +955,24 @@ func _fransen_zeichnen(kanten: Array) -> void:
 		var aus: Vector2 = kante[2]
 		var laenge: float = a.distance_to(b)
 		var entlang: Vector2 = (b - a) / maxf(laenge, 0.001)
-		var stuecke: int = maxi(1, int(round(laenge / 0.17)))
+		var stuecke: int = maxi(1, int(round(laenge / 0.12)))
 		for i in stuecke:
 			var mitte: Vector2 = a + entlang * (laenge * (float(i) + 0.5) / float(stuecke))
 			var h: int = absi(hash(Vector2i(roundi(mitte.x * 97.0), roundi(mitte.y * 97.0))))
-			var lang: float = 0.05 + float(h % 7) * 0.012
-			var tief: float = 0.02 + float((h / 7) % 4) * 0.012
+			var lang: float = 0.06 + float(h % 9) * 0.014
+			var tief: float = 0.03 + float((h / 9) % 6) * 0.016   # deutlich unregelmaessig (Wunsch des Nutzers 22.12.2026)
 			var p: Vector2 = mitte - entlang * lang / 2.0
 			var q: Vector2 = mitte + entlang * lang / 2.0
 			if (h / 31) % 3 == 0:   # Graszunge in den Weg hinein
 				_fuelle(_min2(p + aus * 0.035, q - aus * tief), _max2(p + aus * 0.035, q - aus * tief), "gras")
-			else:                   # Kies quillt etwas auf die Wiese
+			else:                   # Kies quillt etwas auf die Wiese, manchmal in zwei Stufen
 				_fuelle(_min2(p, q + aus * (tief + 0.03)), _max2(p, q + aus * (tief + 0.03)), "pfad_rand")
 				_fuelle(_min2(p, q + aus * tief), _max2(p, q + aus * tief), "pfad")
+				if (h / 211) % 2 == 0:
+					var p2: Vector2 = mitte - entlang * lang * 0.25
+					var q2: Vector2 = mitte + entlang * lang * 0.25 + aus * (tief + 0.04)
+					_fuelle(_min2(p2, q2 + aus * 0.025), _max2(p2, q2 + aus * 0.025), "pfad_rand")
+					_fuelle(_min2(p2, q2), _max2(p2, q2), "pfad")
 	_stapel_zeichnen()
 
 func _min2(a: Vector2, b: Vector2) -> Vector2:
