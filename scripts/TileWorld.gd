@@ -1580,12 +1580,47 @@ func _deko(id: String, g: float) -> Node2D:
 	var n := Node2D.new()
 	var b := breite / 2.0
 	match id:
-		"anbau_solar":
-			for i in 3:
-				var o := Vector2((i - 1) * b * 0.62, -i * 2.0)
-				_poly(n, [o + Vector2(-b * 0.3, 0), o + Vector2(b * 0.3, -b * 0.15), o + Vector2(b * 0.3, -b * 0.45), o + Vector2(-b * 0.3, -b * 0.3)], Color(0.16, 0.24, 0.42))
-		"hecke":
-			_poly(n, [Vector2(-b, 0), Vector2(b, 0), Vector2(b, -b * 0.25), Vector2(-b, -b * 0.25)], Color(0.24, 0.45, 0.22))
+		"anbau_solar":   # drei kleine Solarmodule auf Fuessen, schraeg zur Sonne (vom Nutzer als "Rechtecke" bemerkt)
+			n.draw.connect(func():
+				for i in 3:
+					var o := Vector2((i - 1) * b * 0.62, -float(i) * 2.0)
+					var u0: Vector2 = o + Vector2(-b * 0.3, -b * 0.08)   # untere Kante vorne
+					var u1: Vector2 = o + Vector2(b * 0.3, -b * 0.23)
+					var h := Vector2(0, -b * 0.3)                          # Neigung nach hinten oben
+					var hinten := Vector2(b * 0.05, -b * 0.02)
+					n.draw_colored_polygon(PackedVector2Array([u0 + Vector2(2, 3), u1 + Vector2(2, 3), u1 + hinten + Vector2(6, 2), u0 + hinten + Vector2(6, 2)]), Color(0, 0, 0, 0.22))
+					for fuss in [u0 + Vector2(b * 0.04, 0), u1 - Vector2(b * 0.04, 0)]:
+						n.draw_line(fuss, fuss + Vector2(0, b * 0.08), Color(0.55, 0.57, 0.6), 1.4)
+						n.draw_line(fuss + h * 0.9, fuss + h * 0.9 + Vector2(0, b * 0.34), Color(0.45, 0.47, 0.5), 1.4)
+					var ecken := PackedVector2Array([u0, u1, u1 + h, u0 + h])
+					n.draw_colored_polygon(ecken, Color(0.8, 0.83, 0.86))   # Alurahmen
+					var innen := PackedVector2Array()
+					var mitte: Vector2 = (u0 + u1 + u1 + h + u0 + h) / 4.0
+					for e in ecken:
+						innen.append(e.lerp(mitte, 0.14))
+					n.draw_colored_polygon(innen, Color(0.13, 0.25, 0.5))
+					for j in range(1, 4):   # Zellen
+						var t: float = j / 4.0
+						n.draw_line(innen[0].lerp(innen[1], t), innen[3].lerp(innen[2], t), Color(0.5, 0.62, 0.85, 0.8), 0.8)
+					n.draw_line(innen[0].lerp(innen[3], 0.5), innen[1].lerp(innen[2], 0.5), Color(0.5, 0.62, 0.85, 0.8), 0.8)
+					n.draw_colored_polygon(PackedVector2Array([innen[3], innen[3].lerp(innen[2], 0.45), innen[0].lerp(innen[1], 0.15).lerp(innen[3], 0.4)]), Color(1, 1, 1, 0.22))   # Glanz
+			)
+		"hecke":   # buschige Hecke aus runden Blaettern statt eines gruenen Balkens
+			n.draw.connect(func():
+				var r := b * 0.11
+				n.draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.35))
+				n.draw_rect(Rect2(-b, -r * 2.0, b * 2.0, r * 4.0), Color(0, 0, 0, 0.18))
+				n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				var x := -b + r
+				var i := 0
+				while x <= b - r * 0.5:
+					var hoch: float = r * (1.0 + 0.25 * sin(float(i) * 2.3))
+					n.draw_circle(Vector2(x, -hoch), hoch * 1.15, Color(0.16, 0.34, 0.16))
+					n.draw_circle(Vector2(x - r * 0.25, -hoch * 1.25), hoch * 0.8, Color(0.26, 0.5, 0.24))
+					n.draw_circle(Vector2(x - r * 0.4, -hoch * 1.5), hoch * 0.35, Color(0.42, 0.66, 0.34))
+					x += r * 1.3
+					i += 1
+			)
 		"baum_nadel":
 			_poly(n, [Vector2(-2, 0), Vector2(2, 0), Vector2(2, -b * 0.4), Vector2(-2, -b * 0.4)], Color(0.4, 0.28, 0.18))
 			_poly(n, [Vector2(-b * 0.5, -b * 0.3), Vector2(0, -b * 2.2), Vector2(b * 0.5, -b * 0.3)], Color(0.18, 0.40, 0.25))
