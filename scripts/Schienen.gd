@@ -25,7 +25,7 @@ func _verbunden(k: Vector2i) -> bool:
 # Die Gleisstuecke einer Kachel: Linien in Kachel-Koordinaten
 func _linien(k: Vector2i) -> Array:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
-	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d)) + welt.schraeg_von("gleis", k)
+	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d) and not _quer_im_block(k, d)) + welt.schraeg_von("gleis", k)
 	var l: Array = []
 	if n.is_empty():
 		l.append([m + Vector2(0, -0.5), m + Vector2(0, 0.5)])
@@ -48,6 +48,28 @@ func _linien(k: Vector2i) -> Array:
 			var x: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS
 			l.append([m + Vector2(d) * 0.5, Vector2(x, m.y)])
 	return l
+
+# Vier Gleisfelder als 2x2-Block wuerden sonst als Kreis gezeichnet (Schleife, vom Nutzer nicht gewollt).
+# Im Block laufen die Gleise parallel in die Richtung, aus der das Gleis von aussen kommt.
+func _quer_im_block(k: Vector2i, d: Vector2i) -> bool:
+	var q := Vector2i(d.y, d.x)
+	for s in [q, -q]:
+		if _verbunden(k + s) and _verbunden(k + d + s):
+			if _block_achse([k, k + d, k + s, k + d + s]) != Vector2i(absi(d.x), absi(d.y)):
+				return true
+	return false
+
+func _block_achse(block: Array) -> Vector2i:
+	var x := 0
+	var y := 0
+	for t in block:
+		for r in RICHTUNGEN:
+			if not block.has(t + r) and _verbunden(t + r):
+				if r.x != 0:
+					x += 1
+				else:
+					y += 1
+	return Vector2i(1, 0) if x >= y else Vector2i(0, 1)
 
 # Eine Linie seitlich versetzt, auf den Bildschirm umgerechnet
 func _versetzt(linie: Array, ab: float) -> PackedVector2Array:

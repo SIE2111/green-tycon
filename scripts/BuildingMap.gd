@@ -5069,8 +5069,21 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 	if art == "gleis":
 		if _welt.bahn != null and t.x == _welt.bahn.spalte:
 			return false
+		if _gleis_block(t):
+			return false   # vier Gleisfelder im Quadrat gaeben eine Schleife
 		return not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _tile_belegt(t + d))
 	return true
+
+func _gleis_block(t: Vector2i) -> bool:
+	for a in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
+		var voll := true
+		for b in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			var u: Vector2i = t + a + b
+			if u != t and not _welt.schienen.has(u):
+				voll = false
+		if voll:
+			return true
+	return false
 
 func _info_zu() -> void:
 	if _info_box != null and is_instance_valid(_info_box):
