@@ -3570,6 +3570,12 @@ func _ki_start() -> void:
 # Am Anfang ist das Geld knapp (Wunsch des Nutzers): zuerst billige Container und der erste Filter.
 const ANFANG_CONTAINER := 6
 
+# Wie und wo verdient Max Geld? (Wunsch des Nutzers 22.12.2026: K.I. sagt es, zum Beispiel in der Fabrik)
+func _geld_tipp() -> String:
+	var j: Dictionary = FABRIKJOB
+	return "So verdienst du Geld: 1. In der Alten Fabrik arbeiten: Tür antippen, dann „Hier arbeiten und Geld verdienen“. %s bringt %d €, %s %d €, %s %d €. 2. Erfindungen herstellen lassen und verkaufen. 3. Eigene Gebäude und Wohnhäuser bringen jeden Monat Einnahmen." % [
+		String(j["woche"][0]), int(j["woche"][2]), String(j["monat"][0]), int(j["monat"][2]), String(j["quartal"][0]), int(j["quartal"][2])]
+
 func _ki_anfang() -> String:
 	if _year() >= 1990:
 		return ""
@@ -3591,6 +3597,8 @@ func _ki_anfang() -> String:
 		tipps.append(filter)
 	if lab_level >= 1 and ideen.aktuell["bude"] == "" and not ideen.bude_offen().is_empty():
 		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.")
+	if dash != null and dash.player_capital < 3000.0:
+		tipps.append("Brauchst du Geld, Max? " + _geld_tipp())
 	if tipps.is_empty():
 		return ""
 	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
