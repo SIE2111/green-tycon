@@ -2686,7 +2686,7 @@ func _year_progress() -> float:
 	return clampf(_days_done / DAYS_PER_YEAR, 0.0, 0.999)
 
 # Ist nichts in Arbeit (Bau, Abriss, Lernen, Erfinden, Fertigung ...), vergeht die Zeit nur langsam
-const LEERLAUF := 0.1   # Zeit-Tempo, wenn nichts in Arbeit ist
+const LEERLAUF := 0.2   # Zeit-Tempo, wenn nichts in Arbeit ist
 
 const BAU_TEMPO := 0.25   # beim Bauen, Abreissen, Umbauen und Produzieren laeuft die Zeit 4-mal langsamer
 
