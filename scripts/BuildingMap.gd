@@ -491,9 +491,9 @@ const NEW_BUILDINGS := {
 	"recycling": ["Recyclinghof", 10000.0, 5.0],
 	"altglas": ["Altglas-Sammelstelle", 6000.0, 2.0],
 	"kompost": ["Kompostieranlage", 9000.0, 4.0],
-	"abgaspruef": ["Abgas-Prüfstelle", 10500.0, 3.0],
-	"entschwefelung": ["Rauchgas-Entschwefelung", 13500.0, 6.0],
-	"staubfilter": ["Staubfilter-Anlage", 12000.0, 4.0],
+	"abgaspruef": ["Abgas-Prüfstelle", 10500.0, 0.0],   # Filter und Pruefstellen senken Schadstoffe, nicht CO2
+	"entschwefelung": ["Rauchgas-Entschwefelung", 13500.0, 0.0],
+	"staubfilter": ["Staubfilter-Anlage", 12000.0, 0.0],
 	"klaeranlage": ["Kläranlage", 18000.0, 4.0],
 	"fernwaerme": ["Fernwärmenetz", 21000.0, 9.0],
 	"forschungshalle": ["Max' Forschungshalle (Windkanal)", 25000.0, 1.0],
@@ -8551,7 +8551,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		l.append(_katalog_kopf.bind(liste, 6, "🎯 Das hilft bei: %s" % ziel.name_von(hilfe)))
 		if hilfe == "co2":
 			l.append(_katalog_gruppe.bind(liste, 4, "Alte Werke kaufen und sauber umbauen: Das spart am meisten", [_werke_karten]))
-		if hilfe == "co2" or hilfe == "staub":
+		if hilfe == "staub" or (hilfe == "co2" and _year() >= int(PRODUCT_YEAR["co2waesche"])):   # vor dem CO2-Waescher helfen Filter nicht gegen CO2 (Wunsch des Nutzers)
 			var titel_f: String = "Oder Filter verkaufen und einbauen: hilft gegen Rauch (Feinstaub)"
 			if hilfe == "co2":   # ehrlich bleiben: normale Filter halten kein CO2 zurueck
 				titel_f = "Oder Filter verkaufen: gut gegen Rauch. Gegen CO2 hilft nur der CO2-Wäscher" + ("" if _year() >= 2014 else " (ab 2014)")

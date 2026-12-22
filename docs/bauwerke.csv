@@ -11,12 +11,12 @@ kompost;Kompostieranlage;Umwelt und Verkehr;1982;2x2;9000;36;-4;100;0;0;25;kann 
 biohof;Bio-Bauernhof;Versorgung;1982;4x4;13000;52;-3;260;0;0;22;läuft allein;;;;ja;Frisches Essen aus der Nähe, ohne Gift auf dem Acker.
 markthalle;Bauernmarkt-Halle;Einkaufen;1983;3x3;14000;56;-2;280;0;0;23;läuft allein;;;;ja;Regionale Waren statt Verpackungsmüll.
 spielplatz;Spielplatz;Freizeit;1983;2x2;5000;20;0;0;3;0;1;läuft allein;;;;ja;Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.
-abgaspruef;Abgas-Prüfstelle;Umwelt und Verkehr;1984;2x2;10500;42;-3;135;0;0;12;kann hinein;;;Katalysatoren;ja;Findet Autos, die zu viel Dreck machen.
+abgaspruef;Abgas-Prüfstelle;Umwelt und Verkehr;1984;2x2;10500;42;0;135;0;0;12;kann hinein;;;Katalysatoren;ja;Findet Autos, die zu viel Dreck machen.
 reihenhaus;Energiespar-Reihenhäuser;Wohnen;1984;3x3;12000;48;-2;240;0;60;3;läuft allein;;;;ja;Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn.
 klaeranlage;Kläranlage;Versorgung;1986;3x3;18000;72;-4;200;0;0;45;kann hinein;;;;ja;Nur noch sauberes Wasser fließt in den Fluss.
 solarhaus;Erste Solarhäuser;Wohnen;1987;2x2;14000;56;-2;160;0;40;3;läuft allein;;;;ja;Große Südfenster und Kollektoren fangen die Sonne ein.
 solarthermie;Solarthermie-Feld;Energie;1988;4x4;12000;48;-2;135;0;0;20;kann hinein;;;Solarkollektoren;ja;Die Sonne macht warmes Wasser für die Stadt.
-entschwefelung;Rauchgas-Entschwefelung;Umwelt und Verkehr;1990;2x2;13500;54;-6;135;0;0;30;kann hinein;;;Rauchgasfilter-Module;ja;Stoppt den sauren Regen aus dem Kraftwerk.
+entschwefelung;Rauchgas-Entschwefelung;Umwelt und Verkehr;1990;2x2;13500;54;0;135;0;0;30;kann hinein;;;Rauchgasfilter-Module;ja;Stoppt den sauren Regen aus dem Kraftwerk.
 fernwaerme;Fernwärmenetz;Energie;1990;2x2;21000;84;-9;235;0;0;35;kann hinein;;;Wärmetauscher;ja;Abwärme heizt ganze Straßen statt den Himmel.
 maxlabor;Max' eigenes Labor;Fabriken und Gewerbe;1990;3x3;15000;60;0;0;0;0;25;kann hinein;;;;ja;Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet.
 maxhaus;Max' grünes Haus;Wohnen;1990;2x2;40000;160;-1;0;0;0;67;läuft allein;;;;ja;Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer.
@@ -31,7 +31,7 @@ bhkw;Blockheizkraftwerk;Energie;1990;2x2;13000;52;-4;200;0;0;22;läuft allein;;;
 fahrradfabrik;Fahrradfabrik;Fabriken und Gewerbe;1990;4x4;18000;72;-3;335;0;0;30;kann hinein;Stahl;;;ja;Jedes Rad von hier ersetzt viele Autofahrten.
 freibad;Freibad;Freizeit;1990;4x4;20000;80;0;235;5;0;33;läuft allein;;;;ja;Abkühlung im Sommer, das Wasser wärmt die Sonne.
 trinkwasser;Trinkwasserwerk;Versorgung;1990;2x2;19000;76;-2;335;0;0;32;läuft allein;;;;ja;Sauberes Wasser aus dem Hahn statt aus Plastikflaschen.
-staubfilter;Staubfilter-Anlage;Umwelt und Verkehr;1991;2x2;12000;48;-4;135;0;0;25;kann hinein;;;Rauchgasfilter-Module;ja;Holt Staub und Ruß aus der Stadtluft.
+staubfilter;Staubfilter-Anlage;Umwelt und Verkehr;1991;2x2;12000;48;0;135;0;0;25;kann hinein;;;Rauchgasfilter-Module;ja;Holt Staub und Ruß aus der Stadtluft.
 parkride;Park-and-Ride-Bahnhof;Umwelt und Verkehr;1991;4x4;24000;96;-5;265;0;0;20;kann hinein;;;;ja;Autos bleiben draußen, alle fahren Bahn.
 muelltrennung;Mülltrennanlage;Umwelt und Verkehr;1991;3x3;13000;52;-4;200;0;0;22;läuft allein;;;Kunststoff-Recycler;ja;Sortiert, was noch zu gebrauchen ist.
 kino;Kino;Freizeit;1991;2x2;14000;56;0;265;3;0;23;läuft allein;;;;ja;Ein Film für viele braucht weniger Strom als viele Fernseher.
