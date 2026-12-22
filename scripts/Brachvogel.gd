@@ -160,8 +160,11 @@ func _anlegen(n: Dictionary, neu: bool) -> bool:
 		ort[id] = _suche(nahe + Vector2(6, 6) * (1.0 if id == "chemiewerk" else -1.0))
 	if ort[id].size() != 2:
 		return false
-	var k := Vector2i(int(ort[id][0]), int(ort[id][1]))
 	var w = map._welt
+	if w.objekt_pos.has(id):   # im Planen verschoben: dort steht es (sonst Bild am alten Platz, Klickflaeche am neuen)
+		var p: Vector2i = w.objekt_pos[id]
+		ort[id] = [p.x, p.y]
+	var k := Vector2i(int(ort[id][0]), int(ort[id][1]))
 	var f := Rect2i(k, Vector2i(4, 4))
 	for i in range(w.land.size() - 1, -1, -1):   # Baeume weichen dem Werk
 		if f.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))) and not w.land_fest(i):
