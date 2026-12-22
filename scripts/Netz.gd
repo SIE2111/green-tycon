@@ -158,7 +158,7 @@ func _ring(w, jahr: int) -> void:
 		return
 	if map._awards.has("ring") and map._awards["ring"].has("fehlt") and int(map._awards["ring"]["fehlt"]) < jahr:
 		map._awards.erase("ring")   # im Jahr davor kein Platz: noch einmal suchen
-	if map._awards.has("ring") and map._awards["ring"].has("weg") and int(map._awards["ring"].get("v", 1)) < 2:
+	if map._awards.has("ring") and map._awards["ring"].has("weg") and int(map._awards["ring"].get("v", 1)) < 3:
 		_ring_neu(w)   # alter Kreis mit 90-Grad-Ecke am Abzweig: neu planen
 	if not map._awards.has("ring"):
 		var alt: Array = _alte_nebenbahn(w)   # die gerade Nebenbahn von frueher wird zum Kreis umgebaut
@@ -214,7 +214,7 @@ func ring_auffrischen(w) -> void:
 	var r: Dictionary = map._awards.get("ring", {})
 	if not r.has("weg"):
 		return
-	if int(r.get("v", 1)) < 2:   # alter Stand: gleich beim Laden neu planen
+	if int(r.get("v", 1)) < 3:   # alter Stand: gleich beim Laden neu planen
 		_ring(w, map._year())
 		return
 	if bool(r.get("quer", false)):
@@ -267,7 +267,22 @@ func ring_zug(w) -> void:
 		if kreis.has(k):
 			break
 		abz.append(Vector2(k) + Vector2(0.5, 0.5))
-	w.ring_pfad = {"abz": abz, "schleife": punkte, "halt": int(r["halt"]), "row": float(r["weg"][0][3]) + 0.5, "bahnhof": z.bahnhof, "id": RING_BAHNHOF, "elektrisch": z.elektrisch}
+	var rueck: Array = []
+	for s in r.get("rueck", []):
+		rueck.append(Vector2(int(s[0]), int(s[1])) + Vector2(0.5, 0.5))
+	var ri := -1
+	var sl: Array = r["schleife"]
+	if r.has("rueck_von") and not (r["rueck_von"] as Array).is_empty():
+		for i in sl.size():
+			if int(sl[i][0]) == int(r["rueck_von"][0]) and int(sl[i][1]) == int(r["rueck_von"][1]):
+				ri = i
+				break
+	var richt := 0
+	if sl.size() > 1:
+		richt = signi(int(sl[1][1]) - int(sl[0][1]))
+	w.ring_pfad = {}
+	if not rueck.is_empty() and ri >= 0 and richt != 0:   # ohne zweite Weiche faehrt der grosse Zug nicht hinein
+		w.ring_pfad = {"abz": abz, "schleife": punkte, "halt": int(r["halt"]), "row": float(r["weg"][0][3]) + 0.5, "bahnhof": z.bahnhof, "id": RING_BAHNHOF, "elektrisch": z.elektrisch, "rueck": rueck, "rueck_i": ri, "richtung": richt}
 
 var _land: Dictionary = {}
 
@@ -321,7 +336,7 @@ func _ring_planen(w, jahr: int) -> Dictionary:
 					var u2: int = u1 + breit - 1
 					if u1 - 1 < lo or u2 + 1 > hi:
 						continue
-					var abzweige: Array = range(v1 + 3, v1 + lang - 3, 2) if not quer else [-1]
+					var abzweige: Array = range(v1 + 6, v1 + lang - 3, 2) if not quer else [-1]
 					for vb in abzweige:   # Abzweig irgendwo an der Innenseite
 						var plan: Dictionary = _ring_weg(u1, u2, v1, v1 + lang - 1, seite, quer, sp, vb)
 						var wert: float = _ring_wert(w, plan, belegt)
@@ -338,7 +353,7 @@ func _ring_planen(w, jahr: int) -> Dictionary:
 	if beste.is_empty():
 		return {"fehlt": jahr}
 	beste["i"] = 0
-	beste["v"] = 2
+	beste["v"] = 3
 	return beste
 
 # Ein angefangener Kreis alter Art wird weggeraeumt und neu geplant, solange niemand den Bahnhofsgrund gekauft hat
@@ -346,7 +361,7 @@ func _ring_neu(w) -> void:
 	var r: Dictionary = map._awards["ring"]
 	var grund: Dictionary = map._find(RING_BAHNHOF)
 	if not grund.is_empty() and (grund["owner"] != "city" or grund["type"] != "leer"):
-		r["v"] = 2   # schon gekauft oder bebaut: so lassen
+		r["v"] = 3   # schon gekauft oder bebaut: so lassen (ohne Rueckweiche: der grosse Zug faehrt dann nicht hinein)
 		return
 	for i in mini(int(r.get("i", 0)), (r["weg"] as Array).size()):
 		var k := Vector2i(int(r["weg"][i][0]), int(r["weg"][i][1]))
@@ -425,6 +440,22 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 	var ende: Vector2i = feld.call(us, ys + 7)
 	var vor: Vector2i = feld.call(us + seite, ys + 5)
 	weg.append([ende.x, ende.y, vor.x, vor.y, -1])
+	# zweite Weiche (Wunsch des Nutzers): eine Weiche gilt nur in einer Fahrtrichtung. Der Zug kommt ueber die erste hinein
+	# und ueber diese zweite, weiter oben an der Innenseite, wieder aufs grosse Gleis, in derselben Fahrtrichtung.
+	var rueck: Array = []
+	var rueck_von: Array = []
+	if not quer:
+		var rb: int = start - 3
+		var von: Vector2i = feld.call(ua, rb + 1)
+		rueck_von = [von.x, von.y]
+		letzt[0] = von
+		var uv2: int = ua - seite
+		var vor_b: int = weg.size()
+		while uv2 != sp:
+			dazu.call(feld.call(uv2, rb), uv2 != ua - seite, false)
+			var kb: Vector2i = feld.call(uv2, rb)
+			rueck.append([kb.x, kb.y])
+			uv2 -= seite
 	var ku: int = us - 1 if seite == 1 else us - 2
 	var platz: Vector2i = feld.call(ku, ys)
 	var halt: Vector2i = feld.call(us + seite if ueber_weiche else us, ys + 2)
@@ -432,8 +463,10 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 	if not quer:
 		var ta: Vector2i = feld.call(ua - seite, start + 1)
 		var tb: Vector2i = feld.call(ua, start + 1)
-		trenn = [[ta.x, ta.y, tb.x, tb.y]]
-	return {"trenn": trenn, "weg": weg, "schleife": schleife, "platz": [platz.x, platz.y], "halt": schleife.find([halt.x, halt.y]), "quer": quer}
+		var tc: Vector2i = feld.call(ua - seite, start - 3)
+		var td: Vector2i = feld.call(ua, start - 3)
+		trenn = [[ta.x, ta.y, tb.x, tb.y], [tc.x, tc.y, td.x, td.y]]
+	return {"rueck": rueck, "rueck_von": rueck_von, "trenn": trenn, "weg": weg, "schleife": schleife, "platz": [platz.x, platz.y], "halt": schleife.find([halt.x, halt.y]), "quer": quer}
 
 func _ring_wert(w, plan: Dictionary, belegt: Dictionary) -> float:
 	var weg: Array = plan["weg"]

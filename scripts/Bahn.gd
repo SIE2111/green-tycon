@@ -107,13 +107,15 @@ func _ausflug_start(reihe: float) -> void:
 	var kreis: Array = rp["schleife"]
 	var halt_idx: int = pfad.size() + int(rp["halt"])
 	pfad.append_array(kreis)
-	if not kreis.is_empty():
-		pfad.append(kreis[0])
-	var zurueck: Array = abz.duplicate()
-	zurueck.reverse()
-	pfad.append_array(zurueck)
-	pfad.append(Vector2(xh, reihe))
-	pfad.append(davor)
+	# nach der Runde bis zur zweiten Weiche, dort zurueck aufs grosse Gleis, weiter in derselben Fahrtrichtung
+	for i in range(0, int(rp["rueck_i"]) + 1):
+		pfad.append(kreis[i])
+	var rueck: Array = rp["rueck"]
+	pfad.append_array(rueck)
+	var reihe2: float = (rueck[rueck.size() - 1] as Vector2).y
+	var hinaus := Vector2(xh, reihe2 + _richtung * pad)
+	pfad.append(Vector2(xh, reihe2))
+	pfad.append(hinaus)
 	var z = load("res://scripts/PendelZug.gd").new()
 	z.welt = welt
 	z.pfad = pfad
@@ -127,7 +129,7 @@ func _ausflug_start(reihe: float) -> void:
 	welt.add_child(z)
 	welt.ring_zug.pause = true
 	_ausflug = true
-	_aus_y = davor.y
+	_aus_y = hinaus.y
 	_aus_richtung = _richtung
 	for w in _wagen:
 		w[0].visible = false
@@ -140,9 +142,9 @@ func _ausflug_ende() -> void:
 	if _wagen.is_empty():
 		_warten = PAUSE
 		return
-	_richtung = -_aus_richtung
-	_ort = _aus_y
-	_gehalten = true
+	_ort = _aus_y   # weiter in derselben Fahrtrichtung
+	var ziel: float = bahnhof.y + 2.0 + _richtung * ABSTAND * (_wagen.size() - 1) / 2.0
+	_gehalten = (ziel - _ort) * _richtung <= 0.0   # der alte Bahnhof liegt noch voraus: dort halten
 
 # Dunkle Rauchfahne der Diesellok; sie bleibt in der Luft stehen, waehrend die Lok weiterfaehrt
 func _rauch() -> CPUParticles2D:
@@ -199,7 +201,7 @@ func _process(delta: float) -> void:
 			_halt = HALT
 			_gehalten = true
 	# jeder zweite Zug biegt am Abzweig in den Schienenkreis ab, faehrt eine Runde und kommt zurueck
-	if _halt <= 0.0 and _zug_nr % 2 == 0 and not welt.ring_pfad.is_empty() and welt.ring_zug != null and is_instance_valid(welt.ring_zug):
+	if _halt <= 0.0 and not welt.ring_pfad.is_empty() and _richtung == int(welt.ring_pfad["richtung"]) and welt.ring_zug != null and is_instance_valid(welt.ring_zug):
 		var reihe: float = float(welt.ring_pfad["row"])
 		if vorher != _ort and (vorher - reihe) * (_ort - reihe) <= 0.0:
 			_ausflug_start(reihe)
