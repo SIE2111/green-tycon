@@ -1361,7 +1361,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d" % [bild_id, stufe, art, name_text, transparenz, signf(rauch), kachel, groesse, tiefe]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
-		return # nichts geaendert
+		# nur die Rauchstaerke hat sich geaendert (Luft, Filter): Fahnen anpassen statt neu bauen
+		for s in alt.get_meta("rauch", []):
+			if is_instance_valid(s):
+				s.intensity = absf(rauch) * float(s.get_meta("faktor", 1.0))
+		return # sonst nichts geaendert
 	if alt != null:
 		for s in alt.get_meta("rauch", []):
 			rauch_nodes.erase(s)

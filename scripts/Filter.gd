@@ -290,6 +290,8 @@ func verkaufen(werk: String, id: String) -> String:
 	var w: Dictionary = map._find(werk)
 	w["emission"] = float(w["emission"]) - weniger
 	map._cut_co2(weniger)
+	if not w.is_empty():
+		map._place_bau_img(w)   # der Rauch wird gleich schwaecher
 	if map.dash != null:
 		map.dash.player_capital += geld
 		map.dash.update_dashboard_ui()

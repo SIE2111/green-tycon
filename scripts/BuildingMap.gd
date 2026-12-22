@@ -9244,6 +9244,11 @@ func _place_bau_img(o: Dictionary) -> void:
 	var rauch: float = _rauch_staerke if float(o["emission"]) > 0.0 else 0.0
 	if rauch <= 0.0 and AUSSTOSS.has(t):
 		rauch = -0.3   # unter null = wenig, heller Rauch
+	var sauber: float = filt.reinigung(String(o["id"]))   # Filter im Werk: weniger und hellerer Rauch (Wunsch des Nutzers)
+	if sauber > 0.0 and rauch > 0.0:
+		rauch = maxf(0.08, rauch * (1.0 - sauber))
+		if sauber >= 0.5:
+			rauch = -rauch   # gereinigt: nur noch eine helle Fahne
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
 	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
 
