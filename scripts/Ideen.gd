@@ -1,7 +1,8 @@
 extends RefCounted
 # Ideen-Ecke: Im Wohnzimmer seines Hauses denkt Max nach, im Geheimlabor im Keller des neuen
 # Hauses (maxvilla, ab 2000) auch.
-# Jedes Mal faellt ihm zufaellig eine Idee ein. Erst wenn sie umgesetzt ist, kommt die naechste.
+# Beim Nachdenken fallen ihm drei Ideen ein (Wunsch des Nutzers 22.12.2026), er waehlt eine; die anderen kommen
+# spaeter wieder. Erst wenn sie umgesetzt ist, kommt die naechste.
 # Feste Ideen statt freier KI: die Umwelt-Fakten muessen stimmen (docs/klimawissen.md).
 # Im Wohnzimmer kommt per Zufall eine Idee aus dem laufenden Jahrzehnt (Ideenliste.gd): eine kleine,
 # die Max selbst umsetzt, oder eine grosse, die zur Erfindung wird und in einem Werk gebaut werden muss.
@@ -48,6 +49,8 @@ const KELLER := {
 var map
 var aktuell := {"wohnzimmer": "", "geheimlabor": ""}   # gerade eingefallen oder in Arbeit
 var rest := {"wohnzimmer": -1.0, "geheimlabor": -1.0}  # >= 0: wird umgesetzt, noch so viele Tage
+var auswahl := {"wohnzimmer": [], "geheimlabor": []}    # drei Ideen zur Wahl
+const WAHL := 3
 var fertig: Array = []
 var gross: Array = []      # grosse Ideen, die Max schon hatte (sind damit Erfindungen)
 var gefragt: Array = []    # Quizfrage schon richtig beantwortet
@@ -178,6 +181,12 @@ func liste(ort: String) -> Array:
 	elif cur != "":
 		var d: Array = _liste(ort)[cur]
 		l.append(["bau", "%s Umsetzen: %s, %s € einmalig (%d Tage)" % [d[1], d[0], map.projekte.punkte(d[2]), d[3]], map._money_ok(d[2])])
+	elif not (auswahl[ort] as Array).is_empty():
+		for id in auswahl[ort]:
+			if Liste.GROSS.has(id):
+				l.append(["wahl|" + String(id), "%s %s (Erfindung)" % [Liste.GROSS[id][1], Liste.GROSS[id][0]], true])
+			elif _liste(ort).has(id):
+				l.append(["wahl|" + String(id), "%s %s (selbst umsetzen)" % [_liste(ort)[id][1], _liste(ort)[id][0]], true])
 	elif _offen(ort).is_empty():
 		l.append(["info", "✔ Alle Ideen sind umgesetzt!", false])
 	else:
@@ -202,15 +211,28 @@ func tat(ort: String, code: String) -> String:
 		var offen: Array = _offen(ort)
 		if offen.is_empty():
 			return ""
-		aktuell[ort] = offen[randi() % offen.size()]
-		var id: String = aktuell[ort]
+		offen.shuffle()
+		var wahl: Array = offen.slice(0, WAHL)
+		if wahl.size() < WAHL and ort == "wohnzimmer":   # zu wenig grosse Ideen: mit kleinen auffuellen
+			var klein: Array = Liste.KLEIN.keys().filter(func(id): return int(Liste.KLEIN[id][10]) == map._decade(map._year()) and not (id in fertig) and not (id in wahl))
+			klein.shuffle()
+			wahl.append_array(klein.slice(0, WAHL - wahl.size()))
+		auswahl[ort] = wahl
+		map._rebuild_hand(true)
+		return "Heureka! Mir fallen gleich %s ein. Welche nehme ich?" % ("drei Ideen" if wahl.size() == 3 else ("zwei Ideen" if wahl.size() == 2 else "eine Idee"))
+	if code.begins_with("wahl|") and aktuell[ort] == "":
+		var id: String = code.trim_prefix("wahl|")
+		if not (id in auswahl[ort]):
+			return ""
+		auswahl[ort] = []
+		aktuell[ort] = id
 		if Liste.GROSS.has(id):
 			gross.append(id)
 			_eintragen(id)
 			map._rebuild_hand(true)
-			return "Heureka! %s %s: %s\n%s\nZuerst im Labor erfinden." % [Liste.GROSS[id][1], Liste.GROSS[id][0], Liste.GROSS[id][4], weg_text(id)]
+			return "%s %s: %s\nErfinden: in deinem Labor („Was erfinden wir?“).\n%s" % [Liste.GROSS[id][1], Liste.GROSS[id][0], Liste.GROSS[id][4], weg_text(id)]
 		var d: Array = _liste(ort)[id]
-		return "Heureka! %s %s: %s\nDas setzt du selbst in der Stadt um und bekommst %d € jeden Monat." % [d[1], d[0], d[6], int(float(d[4]) * map.gewinn_faktor())]
+		return "%s %s: %s\nDas setzt du selbst in der Stadt um und bekommst %d € jeden Monat." % [d[1], d[0], d[6], int(float(d[4]) * map.gewinn_faktor())]
 	if code == "bau" and aktuell[ort] != "" and not Liste.GROSS.has(aktuell[ort]) and rest[ort] < 0.0:
 		var d: Array = _liste(ort)[aktuell[ort]]
 		if not map._pay(d[2]):
@@ -235,12 +257,14 @@ func _quiz(id: String, richtig: bool) -> String:
 	return "Richtig!%s" % geld
 
 func speichern() -> Dictionary:
-	return {"aktuell": aktuell, "rest": rest, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
+	return {"aktuell": aktuell, "rest": rest, "auswahl": auswahl, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
 
 func laden(d: Dictionary) -> void:
 	for k in d.get("aktuell", {}):
 		aktuell[k] = String(d["aktuell"][k])
 		rest[k] = float(d.get("rest", {}).get(k, -1.0))
+	for k in d.get("auswahl", {}):
+		auswahl[k] = d["auswahl"][k]
 	fertig = d.get("fertig", [])
 	gross = d.get("gross", [])
 	for pid in gross:
