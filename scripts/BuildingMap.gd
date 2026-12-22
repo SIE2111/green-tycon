@@ -1976,7 +1976,36 @@ func setup(dashboard) -> void:
 
 var start_emission: Dictionary = {}   # id -> t CO2 zu Spielbeginn (fuer die Uebersicht)
 
+# Bilder schon vor dem Aufbau im Hintergrund laden: die Entpackung (je Bild gut 20 ms) laeuft dann auf mehreren Kernen,
+# waehrend der Hauptfaden die Stadt aufbaut (Wunsch des Nutzers 22.12.2026: Laden dauert zu lange)
+func _bilder_vorladen(pfade: Array) -> void:
+	for p in pfade:
+		if ResourceLoader.exists(p) and ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_request(p)
+
+func _gebaeude_pfade() -> Array:
+	var l: Array = []
+	for o in objs:
+		var namen: Array = [String(BILD.get(o["id"], "")), String(o["type"]), String(o.get("bau_t", "")), String(o.get("alt_t", ""))]
+		for nm in namen:
+			if nm == "" or nm == "leer":
+				continue
+			var ers: String = String(TileWorldScript.BILD_ERSATZ.get(nm, nm))
+			for st in range(1, 5):
+				l.append(TileWorldScript.GEBAEUDE_PFAD % [ers, st])
+	var jahr: int = _year()   # Autos, Laster und Menschen dieses Jahres
+	var teil = load("res://scripts/VerkehrTeil.gd")
+	for id in teil.BILDER:
+		var bd: Array = teil.BILDER[id]
+		if jahr < int(bd[1]) or jahr >= int(bd[2]):
+			continue
+		for lack in int(bd[5]):
+			for r in ["_v", "_h"]:
+				l.append(teil.BILD_PFAD % (id + ("_f%d" % lack if lack > 0 else "") + r))
+	return l
+
 func _ready() -> void:
+	_bilder_vorladen(_gebaeude_pfade())
 	for o in objs:
 		start_emission[o["id"]] = float(o["emission"])
 	layer = -1
@@ -1992,6 +2021,7 @@ func _ready() -> void:
 	_area.add_child(bg)
 
 	_welt = TileWorldScript.new()
+	_bilder_vorladen(_welt.land.map(func(l): return TileWorldScript.LANDSCHAFT_PFAD % str(l[0])))
 	_area.add_child(_welt)
 	# Smog-Schleier ueber der ganzen Ansicht (je mehr CO2, desto dichter)
 	_haze = ColorRect.new()
@@ -11104,6 +11134,7 @@ func _on_co2_changed(_co2: float) -> void:
 	_welt.setze_gruen(_gruen_anteil())
 	_welt.setze_randbaeume(_year())
 	_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())
+	_welt.setze_asphalt(_year() >= 1990)   # gleich beim Start, sonst zeichnet sich der ganze Boden spaeter noch einmal (ca. 0,5 s)
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:
