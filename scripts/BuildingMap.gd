@@ -947,6 +947,10 @@ func _ki_bauhinweise(dt: float) -> void:
 func _ist_admin() -> bool:
 	return OS.is_debug_build() or String(NetworkManager.user_name).strip_edges().to_lower() == "admin"
 
+# Admin-Schalter in den Einstellungen: spaetere Jahrzehnte offen, alles ansehen und ohne Sperren bauen
+# (ohne Erfindung und Material, Geld und Grundstueck braucht es weiter). Wird nicht gespeichert.
+var _admin_zukunft: bool = false
+
 # Alle drei Monate meldet sich K.I. mit etwas Neuem (Wunsch des Nutzers): abwechselnd eine Erfindung,
 # die Max jetzt angehen kann, oder ein Quiz (200 EUR, wenn gleich die erste Antwort stimmt)
 var _ki_monat: int = 0
@@ -1664,6 +1668,16 @@ func _einstellungen() -> void:
 				_einst_layer = null
 				_simulation_im_spiel(bis))
 			v.add_child(sim)
+		var zuk := Button.new()
+		zuk.text = "🔓 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
+		zuk.focus_mode = Control.FOCUS_NONE
+		zuk.custom_minimum_size = Vector2(0, 52)
+		zuk.pressed.connect(func():
+			_admin_zukunft = not _admin_zukunft
+			zuk.text = "🔓 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
+			_rebuild_hand(true)
+			_show_toast("Spätere Jahrzehnte sind offen: Bauen und Erfinden zeigen alles, Bauen geht ohne Erfindung und Material." if _admin_zukunft else "Wieder wie im normalen Spiel."))
+		v.add_child(zuk)
 		var geld := Button.new()
 		geld.text = "💰 Admin: 500.000 € aufs Konto"
 		geld.focus_mode = Control.FOCUS_NONE
@@ -7242,6 +7256,8 @@ func _hat_abnehmer(pid: String) -> bool:
 
 # Leer = darf gebaut werden, sonst der Grund
 func _bau_sperre(t: String) -> String:
+	if _admin_zukunft:
+		return ""
 	if (t == "montagewerk" or t == "technikwerk") and _owned_of_type("lagerhalle").is_empty():
 		return "Erst eine Lagerhalle bauen."
 	var mat_fehlt: String = mat.bau_fehlt(t)
@@ -7264,10 +7280,10 @@ func _bau_sperre(t: String) -> String:
 	return ""
 
 func _build_ok(t: String) -> bool:
-	return _year() >= int(BUILD_YEAR.get(t, 1980))
+	return _admin_zukunft or _year() >= int(BUILD_YEAR.get(t, 1980))
 
 func _prod_ok(pid: String) -> bool:
-	return _year() >= int(PRODUCT_YEAR.get(pid, 1980))
+	return _admin_zukunft or _year() >= int(PRODUCT_YEAR.get(pid, 1980))
 
 func _money_ok(cost: float) -> bool:
 	return dash == null or dash.player_capital >= cost
@@ -7787,7 +7803,7 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 		kopf.add_theme_font_size_override("font_size", 19)
 		kopf.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
 		liste.add_child(kopf)
-		if dek > _decade(_year()):
+		if dek > _decade(_year()) and not _admin_zukunft:
 			kopf.text = "🔒 %s   (%s)" % [kopf.text, _ab_text(dek)]
 			continue
 		var grid := GridContainer.new()
@@ -8139,7 +8155,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
 		if ids.is_empty():
 			continue
-		if dek > _decade(_year()):   # kommt erst noch: nur die Ueberschrift
+		if dek > _decade(_year()) and not _admin_zukunft:   # kommt erst noch: nur die Ueberschrift
 			l.append(_katalog_kopf.bind(liste, dek, "🔒 %der: %s   (%s)" % [dek, titel[dek], _ab_text(dek)]))
 			continue
 		var fertig: int = ids.filter(func(p): return (p in researched) if erf else not _bau_objekt(p).is_empty()).size()

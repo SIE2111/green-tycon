@@ -82,6 +82,8 @@ func bau_stueck(typ: String) -> int:
 	return clampi(int(map._bau_preis(typ) / 2000.0), 10, PLATZ_HOF)
 
 func bau_liste(typ: String) -> Array:
+	if map._admin_zukunft:   # Admin baut zum Ausprobieren ohne Material
+		return []
 	return bau_sorten(typ, int(map.BUILD_YEAR.get(typ, 1980)))
 
 # Erste Sorte, die zum Bauen noch fehlt ("" = alles da)
