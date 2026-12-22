@@ -175,3 +175,7 @@ begin
   end loop;
 end $$;
 notify pgrst, 'reload schema';
+
+-- 22.12.2026: E-Mail je Konto (einmalig, nur im Server). Siehe Migration greentycoon_spieler_email; spiel_registrieren hat p_email.
+-- alter table greentycoon.spieler add column email text;
+-- create unique index spieler_email_klein on greentycoon.spieler (lower(email)) where email is not null;

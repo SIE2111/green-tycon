@@ -30,6 +30,7 @@ const SLIDES := [
 var _index: int = -1
 var _tween: Tween = null
 var _bg: ColorRect
+var _bild: TextureRect   # Ursprungsbild von Smogville (1980 grau, am Ende 2040 gruen)
 var _portrait: Panel
 var _icon_label: Label
 var _name_label: Label
@@ -49,6 +50,13 @@ func _build_ui() -> void:
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bg.gui_input.connect(_on_bg_input)
 	add_child(_bg)
+
+	_bild = TextureRect.new()
+	_bild.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bild)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -146,6 +154,9 @@ func _next_slide() -> void:
 		_bg.color = Color(0.22, 0.1, 0.1)
 	else:
 		_bg.color = Color(0.16, 0.16, 0.18)
+	var letzte: bool = _index == SLIDES.size() - 1
+	_bild.texture = load("res://assets/smogville_2040.jpg" if letzte else "res://assets/smogville_1980.jpg")
+	_bild.modulate = Color(1.0, 0.7, 0.7, 0.55) if who == "Viktor Brachvogel" else Color(1, 1, 1, 0.55)
 
 	var text: String = slide["text"]
 	_text_label.text = Stadt.t(text)

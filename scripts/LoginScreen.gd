@@ -79,6 +79,7 @@ func _meldung(text: String, fehler: bool = false) -> void:
 	status_label.add_theme_color_override("font_color", FEHLER if fehler else DUNKEL)
 
 var _bleiben: CheckBox
+var _mail: LineEdit   # E-Mail: nur beim Registrieren, jede Adresse nur einmal
 
 func _ready() -> void:
 	_stil()
@@ -86,6 +87,12 @@ func _ready() -> void:
 	name_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
 	name_input.max_length = 20
 	$Mitte.sort_children.connect(_karte_einpassen)   # am Handy ist wenig Hoehe: Karte verkleinern statt abschneiden
+	_mail = city_input.duplicate(0)
+	_mail.text = ""
+	_mail.placeholder_text = "E-Mail (nur beim Registrieren)"
+	_mail.max_length = 120
+	_mail.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	password_input.add_sibling(_mail)
 	_bleiben = $Mitte/LoginPanel/Rand/VBoxContainer/zeigen.duplicate(0)
 	_bleiben.text = "Angemeldet bleiben"
 	_bleiben.button_pressed = true
@@ -129,9 +136,13 @@ func _on_signup_pressed() -> void:
 	if wer == "" or password_input.text == "":
 		_meldung("Denk dir einen Spielernamen und ein Passwort aus.", true)
 		return
+	var mail: String = _mail.text.strip_edges()
+	if mail == "" or not mail.contains("@") or not mail.get_slice("@", 1).contains("."):
+		_meldung("Bitte gib eine E-Mail-Adresse ein. Sie gehört nur dir und gilt für ein Konto.", true)
+		return
 	_merken_wie_gewaehlt()
 	_meldung("Registrierung läuft ...")
-	NetworkManager.sign_up(wer, password_input.text, city_input.text.strip_edges())
+	NetworkManager.sign_up(wer, password_input.text, city_input.text.strip_edges(), mail)
 
 func _karte_einpassen() -> void:
 	var karte: Control = $Mitte/LoginPanel

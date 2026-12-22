@@ -47,8 +47,8 @@ func rufe(funktion: String, werte: Dictionary) -> Dictionary:
 		return {"ok": false, "fehler": "server %d" % int(antwort["code"])}
 	return json
 
-func sign_up(name: String, password: String, stadt: String) -> void:
-	_angemeldet(await rufe("spiel_registrieren", {"p_name": name, "p_passwort": password, "p_stadt": stadt}))
+func sign_up(name: String, password: String, stadt: String, email: String = "") -> void:
+	_angemeldet(await rufe("spiel_registrieren", {"p_name": name, "p_passwort": password, "p_stadt": stadt, "p_email": email}))
 
 func sign_in(name: String, password: String) -> void:
 	_angemeldet(await rufe("spiel_anmelden", {"p_name": name, "p_passwort": password}))
@@ -75,6 +75,8 @@ func _deutsch(fehler: String) -> String:
 	match fehler:
 		"falsch": return "Spielername oder Passwort stimmt nicht. Neu hier? Dann tippe auf „Registrieren“."
 		"vergeben": return "Diesen Spielernamen gibt es schon. Nimm einen anderen oder tippe auf „Login“."
+		"email": return "Diese E-Mail-Adresse sieht nicht richtig aus."
+		"email_vergeben": return "Mit dieser E-Mail gibt es schon ein Konto. Tippe auf „Login“."
 		"name": return "Der Spielername braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, Leerzeichen, - oder _."
 		"passwort": return "Das Passwort braucht mindestens 6 Zeichen."
 		"gesperrt": return "Zu oft falsch geraten. Warte 15 Minuten und versuche es noch einmal."
