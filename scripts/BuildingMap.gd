@@ -3450,7 +3450,10 @@ func _ki_anfang() -> String:
 	var da := 0
 	for c in CONTAINER:
 		da += _aufsteller_anzahl(c)
-	if da < ANFANG_CONTAINER:
+	if da < ANFANG_CONTAINER and not _recyclinghof_fertig():
+		if _owned_of_type("recycling").is_empty():
+			tipps.append("Bau den Recyclinghof, Max (%d € einmalig)! Erst wenn er läuft, lohnen sich Container für Altglas und Altpapier: Der Hof holt sie ab, und daraus wird neues Glas und Papier." % int(_bau_preis("recycling")))
+	elif da < ANFANG_CONTAINER:
 		tipps.append("Stell Container auf, Max! Altglas %d €, Altpapier %d € einmalig. Was getrennt gesammelt wird, wird wieder zu neuem Glas und Papier. Fenster „Bauen & Kaufen“, dann „Aufstellen“." % [int(CONTAINER["altglas"][2]), int(CONTAINER["altpapier"][2])])
 	var filter: String = _ki_filter_schritt()
 	if filter != "":
@@ -4965,7 +4968,36 @@ func _aufsteller_miete_summe() -> float:
 func _aufsteller_frei(pid: String) -> bool:
 	return pid in researched or werkstatt.has(pid)
 
+# Container gehen erst, wenn Max' Recyclinghof fertig ist (Wunsch des Nutzers 22.12.2026):
+# sonst landet das Glas und Papier doch im Muell
+func _recyclinghof_fertig() -> bool:
+	for o in objs:
+		if o["owner"] == "player" and o["type"] == "recycling" and float(o.get("bau_left", 0.0)) <= 0.0:
+			return true
+	return false
+
+func _container_sperre() -> String:
+	if _recyclinghof_fertig():
+		return ""
+	var hof: Dictionary = _owned_of_type("recycling")
+	if not hof.is_empty():
+		return "Der Recyclinghof wird noch gebaut. Sobald er fertig ist, kannst du Container aufstellen."
+	return "Erst den Recyclinghof bauen (%d € einmalig). Ohne ihn holt niemand Glas und Papier ab, und alles landet doch im Restmüll." % int(_bau_preis("recycling"))
+
+# Klick auf einen gesperrten Container: zum Recyclinghof fuehren
+func _container_hilfe() -> void:
+	_show_toast(_container_sperre())
+	var hof: Dictionary = _owned_of_type("recycling")
+	if not hof.is_empty():
+		_katalog_zu()
+		_ansehen(hof["id"])
+		return
+	_katalog_auf("bauen", String(NEW_BUILDINGS["recycling"][0]))   # gleich die Baukarte zeigen
+
 func _aufsteller_starten(pid: String) -> void:
+	if CONTAINER.has(pid) and not _recyclinghof_fertig():
+		_container_hilfe()
+		return
 	_plan_oeffne("box_" + pid)
 	_show_toast("%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Wenn du fertig bist, drück unten „Fertig“." % _aufsteller_name(pid))
 
@@ -5430,6 +5462,8 @@ func _plan_press(k: Vector2i) -> void:
 			_show_toast(grund)
 		elif not CONTAINER.has(bpid) and not _aufsteller_frei(bpid):
 			_show_toast("Das gibt es noch nicht. Erfinde es zuerst.")
+		elif CONTAINER.has(bpid) and not _recyclinghof_fertig():
+			_show_toast(_container_sperre())
 		elif _aufsteller_anzahl(bpid) >= MAX_AUFSTELLER:
 			_show_toast("Mehr als %d davon passen nicht in die Stadt." % MAX_AUFSTELLER)
 		elif _pay(_aufsteller_preis(bpid)):
@@ -7967,6 +8001,9 @@ func _bau_katalog_stadtbild() -> void:
 func _bau_katalog_aufsteller() -> void:
 	for cid in CONTAINER:
 		var cn: int = _aufsteller_anzahl(cid)
+		if not _recyclinghof_fertig():
+			_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "♻️ Erst Recyclinghof", _container_sperre(), true, _container_hilfe))
+			continue
 		_hand_cards.add_child(_card(String(CONTAINER[cid][1]), _aufsteller_name(cid), "%d EUR" % int(_aufsteller_preis(cid)), "Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d. Je 5x5 Kacheln nur einer dieser Sorte." % [str(CONTAINER[cid][3]).replace(".", ","), cn, MAX_AUFSTELLER], _money_ok(_aufsteller_preis(cid)) and cn < MAX_AUFSTELLER, _aufsteller_starten.bind(cid)))
 	var zu := 0
 	for pid in WERKSTATT_OK:
