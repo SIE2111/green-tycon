@@ -1519,7 +1519,7 @@ const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
 const QUESTS := [
 	{"id": "q1", "text": "Richte dein Labor ein (Karte „Labor“, 400 €), kaufe im „Shop“ einen Lötkolben (100 €) und erfinde die Solar-Taschenlampe (Material 50 €).", "target": "altstadt_l", "reward": 200.0},
 	{"id": "q2", "text": "Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).", "target": "plot_empty_field", "reward": 300.0},
-	{"id": "q3", "text": "Baue deine erste saubere Anlage: einen Recyclinghof auf dein Brachland (Karte „Bauen“, 10.000 €).", "target": "plot_empty_field", "reward": 0.0},
+	{"id": "q3", "text": "Baue deine erste saubere Anlage: zuerst die kleine Mini-Recycling-Station (Karte „Bauen“, 2.500 €), später den großen Recyclinghof (10.000 €).", "target": "plot_empty_field", "reward": 0.0},
 	{"id": "q4", "text": "Belege in der Universität deinen ersten Kurs, dann erfindest du große Produkte.", "target": "uni", "reward": 500.0},
 	{"id": "q5", "text": "Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).", "target": "uni", "reward": 1000.0},
 	{"id": "q6", "text": "Wenn Brachvogel pleite ist (ab 2020): Kaufe die Alte Fabrik und baue sie sauber um.", "target": "fabrik", "reward": 0.0},
