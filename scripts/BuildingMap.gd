@@ -9196,7 +9196,7 @@ func _card_artikel(aid: String) -> void:
 		dash.player_capital -= float(d[2])
 		_cut_co2(float(d[4].get("co2", 0.0)))
 	_show_toast("%s %s gekauft: %s." % [d[1], d[0], laden_art.wirkung_text(aid)])
-	_shop_spruch("Gute Wahl! %s" % d[5])
+	_shop_spruch("%s %s für %d €, gute Wahl! %s Das bringt Ihnen: %s." % [d[1], d[0], int(d[2]), d[5], laden_art.wirkung_text(aid)])
 	_rebuild_hand()
 	_fill_shop()
 
@@ -9277,6 +9277,22 @@ func _card_lab() -> void:
 	_show_toast("Die Handwerker richten ein: %s. Das dauert %s." % [LAB_NAMES[lab_level + 1], _tage_text(_lab_left)])
 	_rebuild_hand()
 
+# Wofuer braucht Max dieses Werkzeug? Die naechsten Erfindungen, die es brauchen
+func _tool_wofuer(tid: String) -> String:
+	var l: Array = []
+	for pid in REQ:
+		if tid in REQ[pid][1] and PRODUCTS.has(pid) and not (pid in researched) and _aktiv(pid):
+			l.append(pid)
+	if l.is_empty():
+		return "Damit arbeitet Ihr Labor besser."
+	l.sort_custom(func(a, b): return int(PRODUCT_YEAR.get(a, 9999)) < int(PRODUCT_YEAR.get(b, 9999)))
+	var jetzt: Array = l.filter(func(p): return _prod_ok(p))
+	var namen: Array = (jetzt if not jetzt.is_empty() else l).slice(0, 3).map(func(p): return String(PRODUCTS[p][0]))
+	var liste: String = namen[0] if namen.size() == 1 else ", ".join(namen.slice(0, namen.size() - 1)) + " und " + String(namen.back())
+	if jetzt.is_empty():
+		return "Das brauchen Sie später zum Erfinden, ab %d zum Beispiel für %s." % [int(PRODUCT_YEAR[l[0]]), liste]
+	return "Damit können Sie erfinden: %s." % liste
+
 func _card_tool(tid: String) -> void:
 	var td: Array = TOOLS[tid]
 	if tid in tools:
@@ -9294,7 +9310,8 @@ func _card_tool(tid: String) -> void:
 		dash.update_dashboard_ui()
 	tools.append(tid)
 	_show_toast("%s gekauft. Es steht in deinem Labor." % td[0])
-	_shop_spruch("%s: Danke! Das steht jetzt in Ihrem Labor." % td[0])
+	# Verkaeufer sagt Produkt, Preis und wofuer Max es braucht (Wunsch des Nutzers 22.12.2026)
+	_shop_spruch("%s %s für %d €, gute Wahl! %s Es steht jetzt in Ihrem Labor." % [td[1], td[0], int(td[2]), _tool_wofuer(tid)])
 	_rebuild_hand()
 	_fill_shop()
 

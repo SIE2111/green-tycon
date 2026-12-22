@@ -111,7 +111,7 @@ func wirkung_text(id: String) -> String:
 	if w.has("co2"):
 		t.append("CO2 -%s t" % String.num(float(w["co2"]), 1).trim_suffix(".0").replace(".", ","))
 	if w.has("leben"):
-		t.append("spart %d €/Monat" % int(w["leben"]))
+		t.append("spart %d € jeden Monat" % int(w["leben"]))
 	if w.has("bau"):
 		t.append("Bauen %d %% billiger" % int(w["bau"]))
 	if w.has("tempo"):
