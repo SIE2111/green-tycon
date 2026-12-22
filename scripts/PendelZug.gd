@@ -1,0 +1,114 @@
+extends "res://scripts/RingZug.gd"
+# Zug auf einer offenen Strecke aus Kachelpunkten (Wunsch des Nutzers 22.12.2026):
+# - als Ausflug des grossen Zugs: vom Hauptgleis in den Schienenkreis, dort halten, zurueck (Bahn.gd)
+# - als Pendelzug auf selbst gemalten Gleisen: faehrt hin und her (SchienenZug.gd)
+# Die Wagen zeichnet RingZug._zeichne (Kasten), damit sie in jede Richtung fahren.
+
+signal fertig
+
+const SCHRITT := 2.15      # Abstand von Wagen zu Wagen, wie beim grossen Zug (Bahn.ABSTAND)
+const WLAENGE := 1.9
+const HALT_ZEIT := 6.0
+
+var pfad: Array = []       # Eckpunkte der Strecke (Kachel-Koordinaten)
+var anzahl := 3
+var endlos := false        # true: hin und her ohne Ende
+var halt_idx := -1         # Index in pfad, bei dem der Zug haelt (Bahnhof)
+var anlauf := 0.0          # wo die Spitze beim Start steht (Strecke ab Anfang)
+var pause_ende := 4.0
+var tempo := 2.4
+var _s := 0.0              # Lage der Spitze auf der Strecke
+var _dir := 1
+var _spanne := 0.0
+var _wartet := 0.0
+var _halt_s := -1.0
+var _schon_gehalten := false
+var _aus := false
+
+func _ready() -> void:
+	if pfad.size() < 2:
+		queue_free()
+		return
+	_weich()
+	_spanne = (anzahl - 1) * SCHRITT + WLAENGE
+	_s = anlauf if anlauf > 0.0 else _spanne
+	for i in anzahl:
+		var n := Node2D.new()
+		n.draw.connect(_zeichne.bind(n, i))
+		welt._ebene.add_child(n)
+		_wagen.append(n)
+
+# Ecken abrunden, damit der Zug um die Kurve faehrt statt abzuknicken
+func _weich() -> void:
+	var halt_p := Vector2.ZERO
+	if halt_idx >= 0 and halt_idx < pfad.size():
+		halt_p = pfad[halt_idx]
+	var p: Array = pfad.duplicate()
+	for _i in 2:
+		var q: Array = [p[0]]
+		for i in p.size() - 1:
+			var a: Vector2 = p[i]
+			var b: Vector2 = p[i + 1]
+			q.append(a.lerp(b, 0.25))
+			q.append(a.lerp(b, 0.75))
+		q.append(p[p.size() - 1])
+		p = q
+	weg = p
+	_abschnitte = [0.0]
+	_laenge = 0.0
+	for i in weg.size() - 1:
+		_laenge += (weg[i] as Vector2).distance_to(weg[i + 1])
+		_abschnitte.append(_laenge)
+	if halt_idx >= 0:
+		var best := 1e9
+		for i in weg.size():
+			var d: float = (weg[i] as Vector2).distance_to(halt_p)
+			if d < best:
+				best = d
+				_halt_s = float(_abschnitte[i])
+
+func _punkt(s: float) -> Vector2:
+	s = clampf(s, 0.0, _laenge)
+	var i := 0
+	while i < weg.size() - 2 and _abschnitte[i + 1] < s:
+		i += 1
+	var a: Vector2 = weg[i]
+	var b: Vector2 = weg[i + 1]
+	var t: float = (s - float(_abschnitte[i])) / maxf(0.001, a.distance_to(b))
+	return a.lerp(b, clampf(t, 0.0, 1.0))
+
+func _process(delta: float) -> void:
+	if _wagen.is_empty() or _aus:
+		return
+	if _wartet > 0.0:
+		_wartet -= delta
+	else:
+		_s += _dir * tempo * delta
+		if endlos:
+			if _dir > 0 and _s >= _laenge:
+				_s = _laenge - _spanne   # die Spitze wechselt ans andere Ende
+				_dir = -1
+				_wartet = pause_ende
+			elif _dir < 0 and _s <= 0.0:
+				_s = _spanne
+				_dir = 1
+				_wartet = pause_ende
+		else:
+			if _halt_s >= 0.0 and not _schon_gehalten and _s - _spanne / 2.0 >= _halt_s:
+				_schon_gehalten = true
+				_wartet = HALT_ZEIT
+			if _s >= _laenge:
+				_aus = true
+				fertig.emit()
+				queue_free()
+				return
+	for i in anzahl:
+		var vorn: float = _s - _dir * i * SCHRITT
+		var hinten: float = vorn - _dir * WLAENGE
+		var mitte: Vector2 = (_punkt(vorn) + _punkt(hinten)) / 2.0
+		var n: Node2D = _wagen[i]
+		n.position = welt.iso(mitte)
+		n.z_index = 1 if bahnhof.has_point(mitte) and welt.haus_flaechen.has(bahnhof_id) and not welt.leere_plaetze.has(bahnhof_id) else 0
+		n.set_meta("vorn", _punkt(vorn))
+		n.set_meta("hinten", _punkt(hinten))
+		n.queue_redraw()

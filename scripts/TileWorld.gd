@@ -119,6 +119,7 @@ var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
 var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
 var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
 var ring_zug = null               # Zug auf dem Schienenkreis (RingZug.gd)
+var ring_pfad: Dictionary = {}    # Weg fuer den Ausflug des grossen Zugs in den Kreis (Netz.ring_zug, Bahn.gd)
 var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
 var objekt_groesse: Dictionary = {}  # id -> Kantenlaenge (geteilte Grundstuecke)
 var teilung: Array = []         # geteilte Grundstuecke, siehe BuildingMap._teile_grundstueck()
@@ -2586,7 +2587,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - BOX_MASS)
 		knoten.set_meta("klein", true)
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume)
-	if id.begins_with("baum") or id in ["wald", "berg", "felsen", "teich"]:
+	if id.begins_with("baum") or id in ["wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
 		_als_baum(knoten)
 	_ebene.add_child(knoten)
 	return knoten
@@ -2738,6 +2739,17 @@ func _natur(id: String, groesse: int) -> Node2D:
 			_poly(n, [Vector2(-b * 0.22, -h - b * 0.68), Vector2(0, -h - b * 0.9), Vector2(b * 0.22, -h - b * 0.68)], Color(0.95, 0.95, 0.97))
 		"felsen":
 			_poly(n, [Vector2(-b * 0.5, -h), Vector2(-b * 0.2, -h - b * 0.45), Vector2(b * 0.3, -h - b * 0.35), Vector2(b * 0.5, -h)], Color(0.58, 0.58, 0.56))
+		"bank":   # Platzhalter: Holzbank mit Lehne
+			_poly(n, [Vector2(-16, -h), Vector2(0, -h + 8), Vector2(16, -h), Vector2(0, -h - 8)], Color(0.45, 0.32, 0.2))
+			_poly(n, [Vector2(-16, -h - 9), Vector2(0, -h - 1), Vector2(16, -h - 9), Vector2(0, -h - 17)], Color(0.6, 0.42, 0.25))
+			_poly(n, [Vector2(-16, -h - 9), Vector2(0, -h - 17), Vector2(0, -h - 27), Vector2(-16, -h - 19)], Color(0.52, 0.36, 0.22))
+		"liege":   # Platzhalter: Sonnenliege
+			_poly(n, [Vector2(-18, -h), Vector2(0, -h + 8), Vector2(18, -h), Vector2(0, -h - 8)], Color(0.92, 0.9, 0.82))
+			_poly(n, [Vector2(-14, -h - 4), Vector2(0, -h + 3), Vector2(14, -h - 4), Vector2(0, -h - 11)], Color(0.35, 0.6, 0.75))
+		"gartentisch":   # Platzhalter: runder Tisch, Sessel und Schirm
+			_poly(n, [Vector2(-6, -h), Vector2(6, -h), Vector2(6, -h - 16), Vector2(-6, -h - 16)], Color(0.55, 0.4, 0.25))
+			_poly(n, [Vector2(-16, -h - 16), Vector2(0, -h - 9), Vector2(16, -h - 16), Vector2(0, -h - 23)], Color(0.7, 0.55, 0.35))
+			_poly(n, [Vector2(-20, -h - 36), Vector2(0, -h - 52), Vector2(20, -h - 36)], Color(0.85, 0.3, 0.25))
 		"baum_nadel":
 			_poly(n, [Vector2(-3, -h), Vector2(3, -h), Vector2(3, -h - 14), Vector2(-3, -h - 14)], Color(0.4, 0.28, 0.18))
 			_poly(n, [Vector2(-b * 0.28, -h - 10), Vector2(0, -h - b * 1.1), Vector2(b * 0.28, -h - 10)], Color(0.18, 0.40, 0.25))

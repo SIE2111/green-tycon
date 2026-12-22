@@ -22,6 +22,9 @@ var _halt := 0.0
 var _gehalten := false
 var _zug_nr := 0
 var elektrisch := false   # mit Oberleitung (Bahnstrom.gd)
+var _ausflug := false     # der Zug ist gerade im Schienenkreis (PendelZug.gd)
+var _aus_y := 0.0
+var _aus_richtung := 1
 
 func elektrifiziert() -> void:
 	elektrisch = true
@@ -91,6 +94,56 @@ func _neuer_zug(_jahr: int) -> void:
 	_ort = welt.N + welt.RAND + 1.0 if _richtung < 0 else -welt.RAND - 1.0
 	_gehalten = false
 
+# Der Zug biegt in den Schienenkreis ab. Dort fahren gezeichnete Wagen (sie koennen jede Richtung), danach geht es weiter.
+func _ausflug_start(reihe: float) -> void:
+	var rp: Dictionary = welt.ring_pfad
+	var n: int = _wagen.size()
+	var pad: float = ABSTAND * (n - 1) + 1.9 + 4.0
+	var xh: float = bahnhof.x + GLEIS
+	var davor := Vector2(xh, reihe - _richtung * pad)
+	var pfad: Array = [davor, Vector2(xh, reihe)]
+	var abz: Array = rp["abz"]
+	pfad.append_array(abz)
+	var kreis: Array = rp["schleife"]
+	var halt_idx: int = pfad.size() + int(rp["halt"])
+	pfad.append_array(kreis)
+	if not kreis.is_empty():
+		pfad.append(kreis[0])
+	var zurueck: Array = abz.duplicate()
+	zurueck.reverse()
+	pfad.append_array(zurueck)
+	pfad.append(Vector2(xh, reihe))
+	pfad.append(davor)
+	var z = load("res://scripts/PendelZug.gd").new()
+	z.welt = welt
+	z.pfad = pfad
+	z.anzahl = n
+	z.elektrisch = elektrisch
+	z.halt_idx = halt_idx
+	z.anlauf = pad
+	z.tempo = TEMPO * 0.55
+	z.bahnhof = rp["bahnhof"]
+	z.bahnhof_id = rp["id"]
+	welt.add_child(z)
+	welt.ring_zug.pause = true
+	_ausflug = true
+	_aus_y = davor.y
+	_aus_richtung = _richtung
+	for w in _wagen:
+		w[0].visible = false
+	z.fertig.connect(_ausflug_ende)
+
+func _ausflug_ende() -> void:
+	_ausflug = false
+	if welt.ring_zug != null and is_instance_valid(welt.ring_zug):
+		welt.ring_zug.pause = false
+	if _wagen.is_empty():
+		_warten = PAUSE
+		return
+	_richtung = -_aus_richtung
+	_ort = _aus_y
+	_gehalten = true
+
 # Dunkle Rauchfahne der Diesellok; sie bleibt in der Luft stehen, waehrend die Lok weiterfaehrt
 func _rauch() -> CPUParticles2D:
 	var r := CPUParticles2D.new()
@@ -119,7 +172,7 @@ func _rauch() -> CPUParticles2D:
 
 # Kommt gerade ein Zug an diese Kachel-Zeile? Dann warten die Fahrzeuge am Bahnuebergang
 func zug_nah(zeile: int) -> bool:
-	if _wagen.is_empty():
+	if _wagen.is_empty() or _ausflug:
 		return false
 	var ende: float = _ort - _richtung * ABSTAND * (_wagen.size() - 1)
 	return zeile + 0.5 > minf(_ort, ende) - 2.5 and zeile + 0.5 < maxf(_ort, ende) + 2.5
@@ -132,10 +185,12 @@ func _process(delta: float) -> void:
 		if _warten <= 0.0:
 			_neuer_zug(welt.verkehr._jahr)
 		return
+	var vorher: float = _ort
+	if _ausflug:
+		return
 	if _halt > 0.0:
 		_halt -= delta
 	else:
-		var vorher: float = _ort
 		_ort += _richtung * TEMPO * delta
 		# in der Mitte des Zugs am Bahnhof halten
 		var ziel: float = bahnhof.y + 2.0 + _richtung * ABSTAND * (_wagen.size() - 1) / 2.0
@@ -143,6 +198,12 @@ func _process(delta: float) -> void:
 			_ort = ziel
 			_halt = HALT
 			_gehalten = true
+	# jeder zweite Zug biegt am Abzweig in den Schienenkreis ab, faehrt eine Runde und kommt zurueck
+	if _halt <= 0.0 and _zug_nr % 2 == 0 and not welt.ring_pfad.is_empty() and welt.ring_zug != null and is_instance_valid(welt.ring_zug):
+		var reihe: float = float(welt.ring_pfad["row"])
+		if vorher != _ort and (vorher - reihe) * (_ort - reihe) <= 0.0:
+			_ausflug_start(reihe)
+			return
 	var grenzen: Array = welt.haus_grenzen()
 	var sichtbar := false
 	for i in _wagen.size():

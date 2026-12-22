@@ -1472,9 +1472,10 @@ const PLAN_TOOLS := [
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
+	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "☂️ Gartentisch mit Sessel"],
 	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
 ]
-const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_teich": 2, "neu_brunnen": 2}
+const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
 # Natur bindet CO2: Tonnen pro Jahr je Objekt (Baeume, Wald, See ...)
 const NATUR_CO2 := {"baum_laub": 0.03, "baum_nadel": 0.03, "wald": 0.15, "huegel_wald": 0.5, "see": 0.4, "teich": 0.1, "bauernhof_felder": 0.3, "brunnen": 0.02}
@@ -2020,6 +2021,10 @@ func _ready() -> void:
 	_build_quest_ui()
 	_build_hud()
 	get_viewport().size_changed.connect(_layout)
+	var pendel = load("res://scripts/SchienenZug.gd").new()   # Zug auf selbst gemalten Gleisen
+	pendel.welt = _welt
+	pendel.map = self
+	_welt.add_child(pendel)
 	_refresh_all()
 	if not _welt.startplots:
 		_strassen_zu_gebaeuden()   # zuerst die Strassen, dann die Grundstuecke daneben
@@ -5222,6 +5227,9 @@ const LAND_NAMEN := {
 	"baum_nadel": ["Tanne", "🌲", "Bäume binden CO2 und filtern Staub aus der Luft."],
 	"wald": ["Wald", "🌲", "Ein Wald bindet viel CO2 und ist Heimat für Tiere."],
 	"felsen": ["Felsen", "🪨", "Ein Felsen. Er steht nur zur Zierde da."],
+	"bank": ["Bank", "🪑", "Hier können sich Leute ausruhen. Das macht die Stadt schöner."],
+	"liege": ["Liege", "🛋️", "Eine Liege zum Sonnen und Ausruhen im Grünen."],
+	"gartentisch": ["Gartentisch mit Sessel", "☂️", "Ein Platz zum Sitzen im Freien, mit Sonnenschirm."],
 	"teich": ["Teich", "💧", "Ein Teich bindet etwas CO2 und gibt Tieren Wasser."],
 	"brunnen": ["Brunnenplatz", "⛲", "Ein Brunnen kühlt die Luft im Sommer."],
 }
@@ -8162,7 +8170,7 @@ func _bau_katalog_stadtbild() -> void:
 	for spec in strassen_karten + [["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
-	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"]]
+	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "☂️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
 		bild += [["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
 	for spec in bild:

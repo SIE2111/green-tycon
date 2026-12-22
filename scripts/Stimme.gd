@@ -53,5 +53,50 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 	var mal := RegEx.new()
 	mal.compile("(\\d)\\s*[x×]\\s*(?=\\d)")
 	klar = mal.sub(klar, "$1 mal ", true)
+	klar = zahlen_sprechen(klar)
 	var ton: float = MAX_TON_HANDY if wer == "Max" and am_handy() else float(s[1])
 	DisplayServer.tts_speak(klar, wahl, 85, ton, float(s[2]))
+
+# "1.500 Euro" oder "1500" spricht man "eintausendfünfhundert" (Wunsch des Nutzers 22.12.2026); Jahreszahlen bleiben
+static func zahlen_sprechen(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\d{1,3}(?:\\.\\d{3})+|\\d{4,}")
+	var treffer := re.search_all(text)
+	for i in range(treffer.size() - 1, -1, -1):
+		var m: RegExMatch = treffer[i]
+		var zahl := int(m.get_string().replace(".", ""))
+		if not m.get_string().contains(".") and zahl >= 1900 and zahl <= 2100:
+			continue
+		text = text.substr(0, m.get_start()) + zahl_wort(zahl) + text.substr(m.get_end())
+	return text
+
+const _EINER := ["null", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"]
+const _ZEHNER := ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"]
+
+static func _bis100(n: int) -> String:
+	if n < 20:
+		return _EINER[n]
+	return (_EINER[n % 10] + "und" if n % 10 > 0 else "") + _ZEHNER[n / 10]
+
+static func _bis1000(n: int) -> String:
+	var t := ""
+	if n >= 100:
+		t = _EINER[n / 100] + "hundert"
+	if n % 100 > 0:
+		t += _bis100(n % 100)
+	return t
+
+static func zahl_wort(n: int) -> String:
+	if n == 0:
+		return "null"
+	var t := ""
+	var mio: int = n / 1000000
+	if mio > 0:
+		t += ("eine Million " if mio == 1 else _bis1000(mio) + " Millionen ")
+	var tsd: int = (n / 1000) % 1000
+	if tsd > 0:
+		t += ("eintausend" if tsd == 1 else _bis1000(tsd) + "tausend")
+	var rest: int = n % 1000
+	if rest > 0:
+		t += "eins" if rest == 1 else _bis1000(rest)
+	return t.strip_edges()

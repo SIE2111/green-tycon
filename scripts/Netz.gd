@@ -257,6 +257,17 @@ func ring_zug(w) -> void:
 	z.bahnhof_id = RING_BAHNHOF
 	w.add_child(z)
 	w.ring_zug = z
+	# Weg vom Hauptgleis in den Kreis: der grosse Zug biegt ab und mal ab (Bahn.gd)
+	var kreis := {}
+	for t in r["schleife"]:
+		kreis[Vector2i(int(t[0]), int(t[1]))] = true
+	var abz: Array = []
+	for s in r["weg"]:
+		var k := Vector2i(int(s[0]), int(s[1]))
+		if kreis.has(k):
+			break
+		abz.append(Vector2(k) + Vector2(0.5, 0.5))
+	w.ring_pfad = {"abz": abz, "schleife": punkte, "halt": int(r["halt"]), "row": float(r["weg"][0][3]) + 0.5, "bahnhof": z.bahnhof, "id": RING_BAHNHOF, "elektrisch": z.elektrisch}
 
 var _land: Dictionary = {}
 
@@ -348,6 +359,7 @@ func _ring_neu(w) -> void:
 	if w.get("ring_zug") != null and is_instance_valid(w.ring_zug):
 		w.ring_zug.queue_free()
 		w.ring_zug = null
+	w.ring_pfad = {}
 	map._awards.erase("ring")
 
 # Die Felder in Bau-Reihenfolge: [x, y, Partner-x, Partner-y, Achse] (Achse 0 = laengs x, 1 = laengs y, -1 = Ecke/Weiche).

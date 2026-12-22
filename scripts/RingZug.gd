@@ -23,6 +23,7 @@ var _ort := 0.0
 var _halt := 0.0
 var _gehalten := false
 var _wagen: Array = []
+var pause := false         # der grosse Zug ist gerade zu Besuch im Kreis: dieser Zug wartet unsichtbar
 
 func _ready() -> void:
 	if weg.size() < 3:
@@ -55,6 +56,10 @@ func _punkt(s: float) -> Vector2:
 
 func _process(delta: float) -> void:
 	if _wagen.is_empty():
+		return
+	for n in _wagen:
+		n.visible = not pause
+	if pause:
 		return
 	if _halt > 0.0:
 		_halt -= delta
