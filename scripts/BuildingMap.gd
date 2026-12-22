@@ -1684,6 +1684,10 @@ func _einstellungen() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(ev: InputEvent):   # neben das Fenster tippen schliesst es (am Handy immer ein Ausweg)
+		if ev is InputEventMouseButton and ev.pressed and is_instance_valid(layer):
+			layer.queue_free()
+			_einst_layer = null)
 	layer.add_child(dim)
 	var pc := PanelContainer.new()
 	var st := StyleBoxFlat.new()
@@ -1701,7 +1705,18 @@ func _einstellungen() -> void:
 	var t := Label.new()
 	t.text = "⚙️ Einstellungen"
 	t.add_theme_font_size_override("font_size", 26)
-	v.add_child(t)
+	var kopf := HBoxContainer.new()   # Schliessen auch oben, nicht nur ganz unten
+	v.add_child(kopf)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(t)
+	var x_oben := Button.new()
+	x_oben.text = "✕"
+	x_oben.focus_mode = Control.FOCUS_NONE
+	x_oben.custom_minimum_size = Vector2(48, 44)
+	x_oben.pressed.connect(func():
+		layer.queue_free()
+		_einst_layer = null)
+	kopf.add_child(x_oben)
 	var info := Label.new()
 	info.text = "Aktuell: Jahr %d, %d EUR." % [_year(), int(dash.player_capital) if dash != null else 0]
 	info.add_theme_font_size_override("font_size", 16)
