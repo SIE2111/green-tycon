@@ -13,13 +13,13 @@ const WERKE := {
 	"glashuette": {"name": "Glashütte", "frei": 120},
 	"zementwerk": {"name": "Zementwerk", "frei": 100},
 	"fabrik": {"name": "Alte Fabrik", "frei": 200},
-	"montagewerk": {"name": "Max' Montagewerk", "frei": 500},
-	"solarfabrik": {"name": "Max' Solarmodul-Fabrik", "frei": 200},
-	"technikwerk": {"name": "Max' Technikwerk", "frei": 400},
+	"montagewerk": {"name": "Montagewerk", "frei": 500},
+	"solarfabrik": {"name": "Solarmodul-Fabrik", "frei": 200},
+	"technikwerk": {"name": "Technikwerk", "frei": 400},
 	"saegewerk": {"name": "Sägewerk", "frei": 120},
-	"fahrradfabrik": {"name": "Max' Fahrradfabrik", "frei": 300},
-	"windradfabrik": {"name": "Max' Windrad-Fabrik", "frei": 80},
-	"eautowerk": {"name": "Max' E-Auto-Werk", "frei": 150},
+	"fahrradfabrik": {"name": "Fahrradfabrik", "frei": 300},
+	"windradfabrik": {"name": "Windrad-Fabrik", "frei": 80},
+	"eautowerk": {"name": "E-Auto-Werk", "frei": 150},
 }
 const GLEICHZEITIG := 3
 # Grosse Dinge (Autos, Busse, Zuege, Flugzeuge) passen nicht in die kleine Werkstatt der Gewerbehalle:

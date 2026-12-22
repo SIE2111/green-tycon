@@ -4,7 +4,7 @@ extends RefCounted
 
 const AB := 2020
 const FABRIK_PREIS := 150000.0
-const WERK_NAME := "Max' grünes Stahlwerk"
+const WERK_NAME := "Grünes Stahlwerk"
 const WIESE_NAME := "Energiewiese am Fluss"
 const Stimme = preload("res://scripts/Stimme.gd")
 
@@ -46,7 +46,7 @@ func _pleite() -> void:
 # Gehoert die Fabrik Max und ist umgebaut: Stahlwerk und neuer Platz statt der Kohle
 func _stahlwerk() -> void:
 	var f: Dictionary = map._find("fabrik")
-	if f.is_empty() or String(f["owner"]) != "player" or String(f["type"]) != "umgebaut" or String(f["name"]) == WERK_NAME:
+	if f.is_empty() or String(f["owner"]) != "player" or String(f["type"]) != "umgebaut" or String(f["name"]) in [WERK_NAME, "Max' grünes Stahlwerk"]:
 		return
 	f["name"] = WERK_NAME
 	map._place_bau_img(f)

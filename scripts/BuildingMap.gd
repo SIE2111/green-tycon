@@ -356,11 +356,11 @@ const TYPE_NAMES := {
 	"niedrigblock": "Niedrigenergie-Wohnblock",
 	"passivblock": "Passivhaus-Wohnblock",
 	"klimablock": "Klima-Wohnblock",
-	"lagerhalle": "Max' Lagerhalle",
-	"montagewerk": "Max' Montagewerk",
-	"technikwerk": "Max' Technikwerk",
-	"handelsfirma": "Max' Import-Export-Firma",
-	"verkaufsladen": "Max' Verkaufsladen",
+	"lagerhalle": "Lagerhalle",
+	"montagewerk": "Montagewerk",
+	"technikwerk": "Technikwerk",
+	"handelsfirma": "Import-Export-Firma",
+	"verkaufsladen": "Verkaufsladen",
 	"altlasten": "Altlasten-Sanierung",
 	"daemmung": "Altbau-Dämmung",
 	"biomasse": "Biomasse-Heizwerk",
@@ -420,16 +420,16 @@ const TYPE_NAMES := {
 	"markthalle": "Bauernmarkt-Halle",
 	"reihenhaus": "Energiespar-Reihenhäuser",
 	"einfamilienhaus": "Einfamilienhaus",
-	"fahrradfabrik": "Max' Fahrradfabrik",
+	"fahrradfabrik": "Fahrradfabrik",
 	"saegewerk": "Sägewerk mit Holzplatz",
 	"solarhaus": "Erste Solarhäuser",
 	"holzsiedlung": "Holzhaus-Siedlung",
 	"naturkaufhaus": "Natur-Kaufhaus",
 	"sonnenhaus": "Sonnen-Wohnhaus",
-	"solarfabrik": "Max' Solarmodul-Fabrik",
+	"solarfabrik": "Solarmodul-Fabrik",
 	"windpark": "Windpark",
 	"gewerbepark": "Grüner Gewerbepark",
-	"windradfabrik": "Max' Windrad-Fabrik",
+	"windradfabrik": "Windrad-Fabrik",
 	"solarsiedlung": "Solarsiedlung",
 	"gruencenter": "Grünes Einkaufszentrum",
 	"reparaturhaus": "Reparatur- und Second-Hand-Haus",
@@ -437,7 +437,7 @@ const TYPE_NAMES := {
 	"kunststoffwerk": "Kunststoff-Recycling-Fabrik",
 	"plusenergiehaus": "Plusenergie-Häuser",
 	"unverpackt": "Unverpackt-Laden",
-	"eautowerk": "Max' E-Auto-Werk",
+	"eautowerk": "E-Auto-Werk",
 	"holzhochhaus": "Holz-Hochhaus",
 	"klimapark": "Klima-Gewerbepark",
 	"dachparkcenter": "Shopping-Center mit Dachpark",
@@ -504,11 +504,11 @@ const NEW_BUILDINGS := {
 	"niedrigblock": ["Niedrigenergie-Wohnblock", 45000.0, 3.0],
 	"passivblock": ["Passivhaus-Wohnblock", 60000.0, 5.0],
 	"klimablock": ["Klima-Wohnblock", 75000.0, 7.0],
-	"lagerhalle": ["Max' Lagerhalle", 2500.0, 0.0],
-	"montagewerk": ["Max' Montagewerk", 30000.0, 0.0],
-	"technikwerk": ["Max' Technikwerk", 36000.0, 0.0],
-	"handelsfirma": ["Max' Import-Export-Firma", 16000.0, 0.0],
-	"verkaufsladen": ["Max' Verkaufsladen", 12000.0, 0.0],
+	"lagerhalle": ["Lagerhalle", 2500.0, 0.0],
+	"montagewerk": ["Montagewerk", 30000.0, 0.0],
+	"technikwerk": ["Technikwerk", 36000.0, 0.0],
+	"handelsfirma": ["Import-Export-Firma", 16000.0, 0.0],
+	"verkaufsladen": ["Verkaufsladen", 12000.0, 0.0],
 	"parkride": ["Park-and-Ride-Bahnhof", 24000.0, 5.0],
 	"radweg": ["Fahrradweg-Netz", 7500.0, 4.0],
 	"solarthermie": ["Solarthermie-Feld", 12000.0, 2.0],
@@ -578,16 +578,16 @@ const NEW_BUILDINGS := {
 	"markthalle": ["Bauernmarkt-Halle", 14000.0, 2.0],
 	"reihenhaus": ["Energiespar-Reihenhäuser", 12000.0, 2.0],
 	"einfamilienhaus": ["Einfamilienhaus", 4000.0, 0.0],
-	"fahrradfabrik": ["Max' Fahrradfabrik", 18000.0, 3.0],
+	"fahrradfabrik": ["Fahrradfabrik", 18000.0, 3.0],
 	"saegewerk": ["Sägewerk mit Holzplatz", 24000.0, 2.0],
 	"solarhaus": ["Erste Solarhäuser", 14000.0, 2.0],
 	"holzsiedlung": ["Holzhaus-Siedlung", 20000.0, 3.0],
 	"naturkaufhaus": ["Natur-Kaufhaus", 22000.0, 2.0],
 	"sonnenhaus": ["Sonnen-Wohnhaus", 24000.0, 3.0],
-	"solarfabrik": ["Max' Solarmodul-Fabrik", 34000.0, 4.0],
+	"solarfabrik": ["Solarmodul-Fabrik", 34000.0, 4.0],
 	"windpark": ["Windpark", 32000.0, 8.0],
 	"gewerbepark": ["Grüner Gewerbepark", 36000.0, 3.0],
-	"windradfabrik": ["Max' Windrad-Fabrik", 38000.0, 6.0],
+	"windradfabrik": ["Windrad-Fabrik", 38000.0, 6.0],
 	"solarsiedlung": ["Solarsiedlung", 28000.0, 5.0],
 	"gruencenter": ["Grünes Einkaufszentrum", 42000.0, 4.0],
 	"reparaturhaus": ["Reparatur- und Second-Hand-Haus", 11000.0, 2.0],
@@ -595,7 +595,7 @@ const NEW_BUILDINGS := {
 	"kunststoffwerk": ["Kunststoff-Recycling-Fabrik", 30000.0, 6.0],
 	"plusenergiehaus": ["Plusenergie-Häuser", 22000.0, 4.0],
 	"unverpackt": ["Unverpackt-Laden", 13000.0, 3.0],
-	"eautowerk": ["Max' E-Auto-Werk", 56000.0, 9.0],
+	"eautowerk": ["E-Auto-Werk", 56000.0, 9.0],
 	"holzhochhaus": ["Holz-Hochhaus", 32000.0, 6.0],
 	"klimapark": ["Klima-Gewerbepark", 50000.0, 7.0],
 	"dachparkcenter": ["Shopping-Center mit Dachpark", 54000.0, 6.0],
@@ -7329,8 +7329,11 @@ func _max_namen() -> void:
 	for o in objs:
 		if o["id"] == "giesserei" and String(o["name"]) == "Gießerei Eisenhart":
 			o["name"] = "Stahlwerk Eisenhart"
-		if o["owner"] == "player" and NEW_BUILDINGS.has(o["type"]) and BauKatalogScript.art(o["type"]) != "wohnen" and String(o["name"]) == String(NEW_BUILDINGS[o["type"]][0]).trim_prefix("Max' ") and String(NEW_BUILDINGS[o["type"]][0]).begins_with("Max' "):
+		# Max' bleibt nur bei Wohnung, Haus und Labor (Wunsch des Nutzers 22.12.2026)
+		if NEW_BUILDINGS.has(o["type"]) and String(o["name"]) == "Max' " + String(NEW_BUILDINGS[o["type"]][0]):
 			o["name"] = NEW_BUILDINGS[o["type"]][0]
+		if String(o["name"]) == "Max' grünes Stahlwerk":
+			o["name"] = buerger.WERK_NAME
 
 func _wehr_zurueck() -> void:
 	var neu := false
@@ -9184,6 +9187,7 @@ func _place_bau_img(o: Dictionary) -> void:
 	if rauch <= 0.0 and AUSSTOSS.has(t):
 		rauch = -0.3   # unter null = wenig, heller Rauch
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
+	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
 
 # Restzeit an Baustellen und Umbauten laufend zeigen
 func _restzeiten() -> void:

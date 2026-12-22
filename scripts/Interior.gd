@@ -301,7 +301,7 @@ const ROOMS := {
 		],
 	},
 	"lagerhalle": {
-		"title": "Max' Lagerhalle", "im_bild": true,
+		"title": "Lagerhalle", "im_bild": true,
 		"wall": Color(0.55, 0.45, 0.35), "floor": Color(0.35, 0.33, 0.3),
 		"props": "📦  📦  🛢️  🚚",
 		"npc": "Paul", "icon": "👷", "color": Color(0.75, 0.85, 1.0),
@@ -324,7 +324,7 @@ const ROOMS := {
 		],
 	},
 	"technikwerk": {
-		"title": "Max' Technikwerk", "im_bild": true, "ersatz": "montagewerk", "npc_ersatz": "montagewerk",
+		"title": "Technikwerk", "im_bild": true, "ersatz": "montagewerk", "npc_ersatz": "montagewerk",
 		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
 		"props": "⚙️  🔩  🔧  🚜",
 		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
@@ -335,7 +335,7 @@ const ROOMS := {
 		],
 	},
 	"montagewerk": {
-		"title": "Max' Montagewerk", "im_bild": true,
+		"title": "Montagewerk", "im_bild": true,
 		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
 		"props": "🔩  🔧  💡  🚲",
 		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
@@ -345,7 +345,7 @@ const ROOMS := {
 		],
 	},
 	"handelsfirma": {
-		"title": "Max' Import-Export-Firma", "im_bild": true, "ersatz": "lagerhalle",
+		"title": "Import-Export-Firma", "im_bild": true, "ersatz": "lagerhalle",
 		"wall": Color(0.5, 0.58, 0.62), "floor": Color(0.4, 0.33, 0.26),
 		"props": "🌍  📦  🚢  ☎️",
 		"npc": "Einkäufer Marco", "icon": "👨‍💼", "color": Color(1.0, 0.88, 0.6),
@@ -358,7 +358,7 @@ const ROOMS := {
 		],
 	},
 	"verkaufsladen": {
-		"title": "Max' Verkaufsladen", "im_bild": true, "ersatz": "handelsfirma", "npc_ersatz": "laden",
+		"title": "Verkaufsladen", "im_bild": true, "ersatz": "handelsfirma", "npc_ersatz": "laden",
 		"wall": Color(0.62, 0.56, 0.45), "floor": Color(0.42, 0.33, 0.24),
 		"props": "🏪  📦  🛒  💶",
 		"npc": "Verkäufer Toni", "icon": "👨‍💼", "color": Color(1.0, 0.88, 0.7),

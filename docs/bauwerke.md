@@ -8,7 +8,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 10000 | 40 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
-| lagerhalle | Max' Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig. |
+| lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig. |
 | einfamilienhaus | Einfamilienhaus | Wohnen | 1980 | 2x2 | 4000 | 16 | 0 | 25 | 0 | 5 | 3 | läuft allein |  |  |  | ja | Ein Haus mit Garten für eine Familie. Schön, aber es braucht je Person mehr Heizung und Fläche als eine Wohnung. |
 | wuerstelbude | Würstelbude | Freizeit | 1980 | 2x2 | 3000 | 12 | 0 | 60 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße. |
 | gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 26 | -2 | 130 | 0 | 0 | 11 | läuft allein |  |  |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
@@ -34,14 +34,14 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | maxlabor | Max' eigenes Labor | Fabriken und Gewerbe | 1990 | 3x3 | 15000 | 60 | 0 | 0 | 0 | 0 | 25 | kann hinein |  |  |  | ja | Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet. |
 | maxhaus | Max' grünes Haus | Wohnen | 1990 | 2x2 | 40000 | 160 | -1 | 0 | 0 | 0 | 67 | läuft allein |  |  |  | ja | Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer. |
 | niedrigblock | Niedrigenergie-Wohnblock | Wohnen | 1990 | 3x3 | 45000 | 180 | -3 | 350 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser. |
-| montagewerk | Max' Montagewerk | Fabriken und Gewerbe | 1990 | 3x3 | 30000 | 120 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
-| technikwerk | Max' Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 144 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
-| handelsfirma | Max' Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 64 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
-| verkaufsladen | Max' Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 48 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | fehlt | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
+| montagewerk | Montagewerk | Fabriken und Gewerbe | 1990 | 3x3 | 30000 | 120 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
+| technikwerk | Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 144 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
+| handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 64 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
+| verkaufsladen | Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 48 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | fehlt | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1990 | 2x2 | 7500 | 30 | -4 | 100 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
 | kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 2x2 | 27000 | 108 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 52 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
-| fahrradfabrik | Max' Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 72 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
+| fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 72 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
 | freibad | Freibad | Freizeit | 1990 | 4x4 | 20000 | 80 | 0 | 235 | 5 | 0 | 33 | läuft allein |  |  |  | ja | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 76 | -2 | 335 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
 | staubfilter | Staubfilter-Anlage | Umwelt und Verkehr | 1991 | 2x2 | 12000 | 48 | -4 | 135 | 0 | 0 | 25 | kann hinein |  |  | Rauchgasfilter-Module | ja | Holt Staub und Ruß aus der Stadtluft. |
@@ -79,11 +79,11 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | passivblock | Passivhaus-Wohnblock | Wohnen | 2000 | 3x3 | 60000 | 240 | -5 | 450 | 0 | 160 | 3 | läuft allein |  |  |  | ja | Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen. |
 | gaskombi | Gas-Kombikraftwerk | Energie | 2000 | 4x4 | 44000 | 176 | -7 | 665 | 0 | 0 | 73 | läuft allein |  |  | Brennwertkessel | ja | Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom. |
 | biogas | Biogasanlage | Energie | 2000 | 3x3 | 16500 | 66 | -7 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Macht aus Mist und Speiseresten Energie. |
-| solarfabrik | Max' Solarmodul-Fabrik | Fabriken und Gewerbe | 2000 | 4x4 | 34000 | 136 | -4 | 665 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |
+| solarfabrik | Solarmodul-Fabrik | Fabriken und Gewerbe | 2000 | 4x4 | 34000 | 136 | -4 | 665 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |
 | vergnuegungspark | Vergnügungspark | Freizeit | 2000 | 6x6 | 60000 | 240 | 0 | 1000 | 8 | 0 | 100 | läuft allein |  |  |  | ja | Riesenrad und Achterbahn fahren mit Ökostrom. |
 | pellet | Pelletheizwerk | Energie | 2001 | 2x2 | 12500 | 50 | -5 | 200 | 0 | 0 | 21 | kann hinein | Holz |  |  | ja | Wärme aus Sägespänen der Region. |
 | gewerbepark | Grüner Gewerbepark | Fabriken und Gewerbe | 2001 | 6x6 | 36000 | 144 | -3 | 720 | 0 | 0 | 60 | läuft allein |  |  |  | ja | Viele Firmen teilen sich Wärme, Strom und Parkplätze. |
-| windradfabrik | Max' Windrad-Fabrik | Fabriken und Gewerbe | 2001 | 5x5 | 38000 | 152 | -6 | 760 | 0 | 0 | 63 | kann hinein | Stahl und Kunststoff |  |  | ja | Hier entstehen Flügel und Türme für saubere Energie. |
+| windradfabrik | Windrad-Fabrik | Fabriken und Gewerbe | 2001 | 5x5 | 38000 | 152 | -6 | 760 | 0 | 0 | 63 | kann hinein | Stahl und Kunststoff |  |  | ja | Hier entstehen Flügel und Türme für saubere Energie. |
 | eiscafe | Eiscafé | Freizeit | 2001 | 2x2 | 8000 | 32 | 0 | 160 | 2 | 0 | 13 | läuft allein |  |  |  | ja | Eis mit Obst aus der Region, in der Waffel statt im Plastikbecher. |
 | erdwaerme | Erdwärme-Heizwerk | Energie | 2002 | 2x2 | 28500 | 114 | -6 | 465 | 0 | 0 | 48 | läuft allein |  |  |  | ja | Holt Wärme aus der Tiefe, bei jedem Wetter. |
 | forschungszentrum | Forschungszentrum | Fabriken und Gewerbe | 2002 | 4x4 | 40000 | 160 | -2 | 400 | 0 | 0 | 67 | kann hinein |  |  |  | ja | Viele kluge Köpfe: Alle Erfindungen sind 25 % schneller fertig. |
@@ -119,7 +119,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | bikesharing | Bike-Sharing-Netz | Umwelt und Verkehr | 2014 | 2x2 | 10500 | 42 | -2 | 165 | 0 | 0 | 18 | läuft allein |  |  |  | ja | An jeder Ecke steht ein Leihrad. |
 | ledstrasse | LED-Straßenbeleuchtung | Energie | 2014 | 2x2 | 12500 | 50 | -3 | 200 | 0 | 0 | 21 | läuft allein |  |  |  | ja | Helle Straßen mit einem Viertel des Stroms. |
 | unverpackt | Unverpackt-Laden | Einkaufen | 2014 | 2x2 | 13000 | 52 | -3 | 260 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Einkaufen mit eigenen Gläsern, ganz ohne Plastik. |
-| eautowerk | Max' E-Auto-Werk | Fabriken und Gewerbe | 2014 | 5x5 | 56000 | 224 | -9 | 1120 | 0 | 0 | 93 | kann hinein | Stahl und Elektronik |  |  | ja | Baut Autos ohne Auspuff, mit Strom vom eigenen Dach. |
+| eautowerk | E-Auto-Werk | Fabriken und Gewerbe | 2014 | 5x5 | 56000 | 224 | -9 | 1120 | 0 | 0 | 93 | kann hinein | Stahl und Elektronik |  |  | ja | Baut Autos ohne Auspuff, mit Strom vom eigenen Dach. |
 | klimazentrale | Klimaschutz-Zentrale | Umwelt und Verkehr | 2015 | 2x2 | 14500 | 58 | -2 | 235 | 0 | 0 | 24 | läuft allein |  |  |  | ja | Plant und prüft den Weg zu CO2 null. |
 | holzhochhaus | Holz-Hochhaus | Wohnen | 2015 | 2x2 | 32000 | 128 | -6 | 640 | 0 | 180 | 3 | läuft allein |  |  |  | ja | Zehn Stockwerke aus Holz statt aus Beton. |
 | konzertbuehne | Konzertbühne im Park | Freizeit | 2015 | 4x4 | 30000 | 120 | 0 | 400 | 5 | 0 | 50 | läuft allein |  |  |  | ja | Musik unter freiem Himmel mit Strom aus Sonnenzellen. |

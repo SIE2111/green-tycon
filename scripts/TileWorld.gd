@@ -1299,6 +1299,22 @@ func _raeder_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 		kappe.use_parent_material = faerben
 		spr.add_child(kappe)
 
+# Vergnuegungspark: Bild ohne Gondeln und Zug, Kirmes.gd zeichnet sie bewegt darueber (tools/kirmes_bewegung.py)
+const KirmesDaten = preload("res://scripts/KirmesDaten.gd")
+const KirmesScript = preload("res://scripts/Kirmes.gd")
+
+func _kirmes_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
+	var leer := "res://assets/kirmes/%s.png" % id
+	if not ResourceLoader.exists(leer):
+		return
+	spr.texture = load(leer)
+	var k := Node2D.new()
+	k.set_script(KirmesScript)
+	k.id = id
+	k.position = spr.offset
+	k.use_parent_material = faerben
+	spr.add_child(k)
+
 func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
@@ -1378,6 +1394,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 				spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
 			if WindradDaten.NABEN.has(bild_id):   # nach _sprite(), damit Groesse und Lage vom ganzen Bild stammen
 				_raeder_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
+			if KirmesDaten.RAD.has(bild_id) and art != "baustelle":   # Riesenrad und Achterbahn bewegen sich
+				_kirmes_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
 			for p in SCHORNSTEINE.get(bild_id, []):
 				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 		knoten.set_meta("bilder", bilder)
@@ -2255,6 +2273,44 @@ func _bauplatz(groesse: int, tiefe: int, name_text: String) -> Node2D:
 	l.position = Vector2(-56, -90)
 	schild.add_child(l)
 	return n
+
+# Kleine Tafel "Zu verkaufen" vorne auf jedem Grundstueck, das man kaufen kann (Wunsch des Nutzers 22.12.2026)
+func setze_verkauf(oid: String, an: bool) -> void:
+	var kn = _knoten.get(oid)
+	if kn == null or not is_instance_valid(kn):
+		return
+	var alt = kn.get_meta("tafel") if kn.has_meta("tafel") else null
+	if alt != null and is_instance_valid(alt):
+		if an:
+			return
+		alt.queue_free()
+		kn.remove_meta("tafel")
+		return
+	if not an or not haus_flaechen.has(oid):
+		return
+	var g: int = haus_flaechen[oid][1]
+	var tf: int = haus_flaechen[oid][2]
+	var gx := Vector2(KACHEL_B, KACHEL_H) / 2.0 * g
+	var gy := Vector2(-KACHEL_B, KACHEL_H) / 2.0 * tf
+	var t := Node2D.new()
+	t.position = -(gx + gy) * 0.22 + Vector2(0, -2)   # vorne, nahe der unteren Ecke
+	t.z_index = 1
+	t.scale = Vector2(1.5, 1.5)
+	_poly(t, [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -22), Vector2(-1.5, -22)], Color(0.36, 0.25, 0.15))
+	_poly(t, [Vector2(-21, -40), Vector2(21, -40), Vector2(21, -18), Vector2(-21, -18)], Color(0.3, 0.2, 0.12))
+	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -20), Vector2(-19, -20)], Color(0.97, 0.94, 0.82))
+	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], Color(0.78, 0.2, 0.15))
+	var l := Label.new()
+	l.text = "ZU VERKAUFEN"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 18)   # gross gesetzt und klein gezeichnet, sonst bleibt die Schrift leer
+	l.add_theme_color_override("font_color", Color(0.3, 0.12, 0.08))
+	l.size = Vector2(114, 26)
+	l.scale = Vector2(1, 1) / 3.0
+	l.position = Vector2(-19, -30)
+	t.add_child(l)
+	kn.add_child(t)
+	kn.set_meta("tafel", t)
 
 # Verkaufsschild eines Bauplatzes ein-/ausblenden (Maus darueber)
 func plot_hover(oid: String, an: bool) -> void:
