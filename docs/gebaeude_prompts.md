@@ -929,6 +929,7 @@ No smoke, no signs, no lettering.
 
 ## U) Brücke 1990er, Bahnschranke, Holzfäller, Riesenrad-Gondel (22.12.2026, Wunsch des Nutzers)
 
+Brücke und Bahnschranke kurz mit Steckbrief: docs/bruecke_schranke.md.
 Heute zeichnet der Code alle vier selbst (einfache Formen). Mit diesen Bildern sehen sie echter aus.
 Freigestellt (transparenter Hintergrund) speichern; danach baut Claude sie ein.
 
