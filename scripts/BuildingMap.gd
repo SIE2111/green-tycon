@@ -9881,6 +9881,12 @@ func _eintritt_farbe(b: Button, art: String) -> void:
 func _zeichne_eintritt(b: Button, oid: String) -> void:
 	if _walking and oid == _geht_zu:
 		_zeichne_kreis(b)
+	if bool(b.get_meta("arbeit", false)):   # hier wird gerade gearbeitet: ein kleiner Kreis laeuft innen am Rand
+		var mz: Vector2 = b.size / 2.0
+		var t: float = Time.get_ticks_msec() / 1000.0 * 3.0
+		var r: float = minf(b.size.x, b.size.y) / 2.0 - 5.5
+		b.draw_arc(mz, r, t, t + 2.2, 18, Color(1.0, 1.0, 1.0, 0.85), 2.5, true)
+		b.draw_circle(mz + Vector2(cos(t + 2.2), sin(t + 2.2)) * r, 3.2, Color(1.0, 0.9, 0.3))
 	if oid == "werkzeugladen":
 		return
 	var m: Vector2 = b.size / 2.0
@@ -9913,6 +9919,9 @@ func _eintritt_auffrischen() -> void:
 		_area.add_child(_eintritt_ebene)
 		_area.move_child(_eintritt_ebene, _karten_ebene.get_index() + 1)   # ueber der Karte, unter den Menues
 	var da: Dictionary = {}
+	var erf: String = _erfind_ort()
+	var heim: String = _heim_id()
+	var fid: String = _forsch_id()
 	for o in objs:
 		var oid: String = o["id"]
 		var raum: String = _raum_key(o)
@@ -9928,12 +9937,18 @@ func _eintritt_auffrischen() -> void:
 		# Wunsch des Nutzers (22.12.2026): rot, wo Max selbst etwas tut (Zuhause, Labor, Import-Export),
 		# gruen alles andere, was Max gehoert, grau alles, was anderen gehoert
 		var art: String = "grau"
-		if oid == _heim_id() or oid == _forsch_id() or (o["owner"] == "player" and String(o["type"]) in MAX_ORTE):
+		if oid == heim or oid == fid or (o["owner"] == "player" and String(o["type"]) in MAX_ORTE):
 			art = "rot"
 		elif o["owner"] == "player":
 			art = "gruen"
 		if b.get_meta("farbe", "") != art:
 			_eintritt_farbe(b, art)
+		var arbeit: bool = _arbeitet_hier(o, erf, heim)
+		if bool(b.get_meta("arbeit", false)) != arbeit:
+			b.set_meta("arbeit", arbeit)
+			b.queue_redraw()
+		elif arbeit:
+			b.queue_redraw()   # der kleine Kreis dreht sich
 		var zeichen: String = "🛒" if raum == "werkzeugladen" else ""
 		if b.text != zeichen:
 			b.text = zeichen
@@ -9944,6 +9959,20 @@ func _eintritt_auffrischen() -> void:
 	for oid in _eintritt:
 		if not da.has(oid):
 			(_eintritt[oid] as Button).visible = false
+
+# Wird in diesem Gebaeude gerade etwas gebaut, umgebaut, hergestellt oder erfunden? (Wunsch des Nutzers 22.12.2026)
+func _arbeitet_hier(o: Dictionary, erf: String, heim: String) -> bool:
+	var oid: String = o["id"]
+	if float(o.get("bau_left", 0.0)) > 0.0 or _im_umbau(o):
+		return true
+	for a in prod.auftraege:
+		if a["werk"] == oid or (o["owner"] == "player" and a["werk"] == o["type"]):
+			return true
+	if oid == erf and (not _pending.is_empty() or _lab_left > 0.0):
+		return true
+	if oid == heim and not ideen.laufend().is_empty():
+		return true
+	return false
 
 # Warnzeichen: hierher fuehrt kein Weg
 func _weg_warnung(ring: Control, o: Dictionary) -> void:
