@@ -84,6 +84,9 @@ var _auftrag_nr := 0
 const Stimme = preload("res://scripts/Stimme.gd")
 var _zieh   # Fenster verschieben (Ziehen.gd)
 
+var _rolle: ScrollContainer
+var _inhalt: VBoxContainer
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 67   # ueber dem Tagesplan
@@ -103,7 +106,13 @@ func _ready() -> void:
 	_zieh = preload("res://scripts/Ziehen.gd").new(_box, "ki")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	_box.add_child(v)
+	_rolle = ScrollContainer.new()   # lange Antworten und Quizfragen rollen am Handy (Wunsch des Nutzers)
+	_rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_rolle.mouse_filter = Control.MOUSE_FILTER_PASS
+	_box.add_child(_rolle)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rolle.add_child(v)
+	_inhalt = v
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
@@ -166,8 +175,11 @@ func platziere(rechts_frei: float = -1.0) -> void:
 	_knopf.position = Vector2(rechts - KNOPF, 16.0)
 	_schild.reset_size()
 	_schild.position = Vector2(rechts - _schild.size.x, 16.0 + KNOPF + 6.0)
+	var oben: float = _schild.position.y + _schild.size.y + 6.0
+	var platz: float = get_viewport().get_visible_rect().size.y - 8.0 - oben - 16.0
+	_rolle.custom_minimum_size = Vector2(_inhalt.get_combined_minimum_size().x, minf(_inhalt.get_combined_minimum_size().y, maxf(120.0, platz)))
 	_box.reset_size()
-	_box.position = Vector2(rechts - _box.size.x, _schild.position.y + _schild.size.y + 6.0)
+	_box.position = Vector2(rechts - _box.size.x, oben)
 	_zieh.anwenden()
 
 func _kasten(farbe: Color, rand: Color, radius: int) -> StyleBoxFlat:

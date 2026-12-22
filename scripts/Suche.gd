@@ -88,7 +88,11 @@ func auf() -> void:
 	kopf.add_child(x)
 	var liste := VBoxContainer.new()
 	liste.name = "Treffer"
-	v.add_child(liste)
+	var rolle := ScrollContainer.new()   # viele Treffer am Handy: die Liste rollt (Wunsch des Nutzers)
+	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolle.add_child(liste)
+	v.add_child(rolle)
 	feld.text_changed.connect(func(w: String): _zeige(liste, w, p))
 	map._area.add_child(p)
 	fenster = p
@@ -127,4 +131,9 @@ func _zeige(liste: VBoxContainer, wort: String, p: PanelContainer) -> void:
 		var l := Label.new()
 		l.text = "Nichts gefunden."
 		liste.add_child(l)
+	var rolle: ScrollContainer = liste.get_parent()
+	rolle.custom_minimum_size.y = 0.0
+	var rest: float = p.get_combined_minimum_size().y - rolle.get_combined_minimum_size().y
+	var platz: float = map.get_viewport().get_visible_rect().size.y - 8.0 - p.position.y - rest
+	rolle.custom_minimum_size.y = minf(liste.get_combined_minimum_size().y, maxf(90.0, platz))
 	p.reset_size()

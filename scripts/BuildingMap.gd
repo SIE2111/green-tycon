@@ -1725,6 +1725,33 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		einfuehrung.zeige())
 	v.add_child(erklaeren)
+	# Name der Stadt aendern (Wunsch des Nutzers 22.12.2026)
+	var name_reihe := HBoxContainer.new()
+	name_reihe.add_theme_constant_override("separation", 8)
+	v.add_child(name_reihe)
+	var name_lbl := Label.new()
+	name_lbl.text = "🏙️ Name der Stadt:"
+	name_lbl.add_theme_font_size_override("font_size", 17)
+	name_reihe.add_child(name_lbl)
+	var name_feld := LineEdit.new()
+	name_feld.text = Stadt.name_der_stadt()
+	name_feld.max_length = 24
+	name_feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_feld.custom_minimum_size = Vector2(0, 44)
+	name_reihe.add_child(name_feld)
+	var name_ok := Button.new()
+	name_ok.text = "✔ Ändern"
+	name_ok.focus_mode = Control.FOCUS_NONE
+	name_ok.custom_minimum_size = Vector2(0, 44)
+	var name_setzen := func(_x = null):
+		Stadt.setze(name_feld.text)
+		name_feld.text = Stadt.name_der_stadt()
+		name_feld.release_focus()
+		_rebuild_hand(true)
+		_show_toast("Die Stadt heißt jetzt %s." % Stadt.name_der_stadt())
+	name_ok.pressed.connect(name_setzen)
+	name_feld.text_submitted.connect(name_setzen)
+	name_reihe.add_child(name_ok)
 	if _ist_admin():   # nur fuer den Admin: im Debug-Start oder angemeldet als "admin"
 		for bis in [0, 2030]:
 			var sim := Button.new()
@@ -1802,6 +1829,33 @@ func _einstellungen() -> void:
 	pc.position = (vp - Vector2(460, 390)) / 2.0
 	_einst_layer = layer
 	add_child(layer)
+	pc.reset_size()
+	pc.position = ((vp - pc.get_combined_minimum_size()) / 2.0).max(Vector2(8, 8))
+	fenster_rollbar(pc)
+
+# Zu hohe Fenster rollen (Wunsch des Nutzers 22.12.2026, vor allem am Handy): ist das Fenster hoeher als der
+# Bildschirm, kommt sein Inhalt in einen ScrollContainer; mit dem Finger wischen geht ueber Wischen.gd.
+func fenster_rollbar(pc: Control, mitte: bool = true) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(pc) or pc.get_child_count() == 0:
+		return
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var inhalt: Control = pc.get_child(0)
+	if inhalt is ScrollContainer or pc.get_combined_minimum_size().y <= vp.y - 16.0:
+		return
+	var rand: float = pc.get_combined_minimum_size().y - inhalt.get_combined_minimum_size().y
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(inhalt.get_combined_minimum_size().x + 12.0, vp.y - 16.0 - rand)
+	pc.remove_child(inhalt)
+	sc.add_child(inhalt)
+	inhalt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pc.add_child(sc)
+	pc.reset_size()
+	if mitte:
+		pc.position.y = 8.0
+	else:
+		pc.position.y = clampf(pc.position.y, 8.0, maxf(8.0, vp.y - pc.size.y - 8.0))
 
 func _new_game() -> void:
 	_no_save = true
@@ -10200,6 +10254,7 @@ func _hinein(ids: Array) -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	fenster.position = Vector2(vp.x / 2.0 - 160.0, maxf(20.0, vp.y / 2.0 - 120.0))
 	fenster.custom_minimum_size.x = 320.0
+	fenster_rollbar(fenster, false)
 
 func _hinein_eins(id: String) -> void:
 	_close_sel()
