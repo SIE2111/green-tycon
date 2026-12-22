@@ -7155,7 +7155,7 @@ func _build_hand() -> void:
 	_area.add_child(_hand)
 	# Auswahlfenster: oeffnet sich beim Klick auf einen Reiter
 	_sel_win = PanelContainer.new()
-	_sel_win.z_index = 65
+	_sel_win.z_index = 70   # ueber dem Tagesplan (66), wie Bauen und Uebersicht
 	_sel_win.visible = false
 	var ws := StyleBoxFlat.new()
 	ws.bg_color = Color(0.12, 0.09, 0.06, 0.96)
@@ -7269,14 +7269,11 @@ func _close_sel() -> void:
 func _place_sel() -> void:
 	if _sel_win == null:
 		return
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var side: float = 270.0 if vp.x >= 900.0 else 0.0
-	var w: float = minf(vp.x - 24.0 - side, 980.0)
-	var bottom: float = _hand_height() + 8.0
-	var h: float = clampf(vp.y - bottom - 60.0, 200.0, 460.0)
-	_sel_win.custom_minimum_size = Vector2(w, h)
-	_sel_win.size = Vector2(w, h)
-	_sel_win.position = Vector2(12.0, vp.y - bottom - h)
+	# gleiche Groesse und Lage wie Bauen, Uebersicht und Shop: mittig (Wunsch des Nutzers 22.12.2026)
+	var fr: Rect2 = fenster_rahmen(_hand_height())
+	_sel_win.custom_minimum_size = fr.size
+	_sel_win.size = fr.size
+	_sel_win.position = fr.position.round()
 
 # Status einer Erfindung: [Kurztext, Beschreibung]
 func _inv_status(pid: String) -> Array:
