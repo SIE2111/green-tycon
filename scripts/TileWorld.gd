@@ -851,7 +851,7 @@ func _draw() -> void:
 	for k in zufahrten.keys():
 		alle[k] = true
 	for k in alle.keys():
-		if strassen.has(k):
+		if strassen.has(k) or _baender.has(k):   # auf Gehsteig und Radweg kein Weg (Wunsch des Nutzers)
 			continue
 		var pm := Vector2(k) + Vector2(0.5, 0.5)
 		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), "pfad_rand")
@@ -861,7 +861,8 @@ func _draw() -> void:
 			_fuelle_schraeg(pm, d, rp, "pfad")
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
-			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus):
+			var an_band: bool = _baender.has(k + n)   # Weg endet an der Gehsteigkante
+			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus or an_band):
 				var nv0 := Vector2(n)   # offene Seite: hier ist echter Rand
 				var q0 := Vector2(absf(nv0.y), absf(nv0.x))
 				fransen.append([pm + nv0 * rp - q0 * rp, pm + nv0 * rp + q0 * rp, nv0])
@@ -873,6 +874,8 @@ func _draw() -> void:
 			var weit: float = 0.5 + ((1.0 - STRASSE_BREITE) / 2.0 if strassen.has(k + n) else 0.0)
 			if zum_haus and not alle.has(k + n):
 				weit = 0.65   # bis unter den Rand des Gebaeudebilds
+			if an_band:
+				weit = 0.56   # ueber den Rasenrand bis an den Gehsteig
 			var b2 := pm + nv2 * weit + quer2 * rp
 			var lo2 := Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y))
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
@@ -887,7 +890,7 @@ func _draw() -> void:
 	# Gerade Wege von der Seitenmitte der Grundstuecke
 	for st in stiche:
 		var sa: Vector2 = st[0]
-		var sb: Vector2 = st[1]
+		var sb: Vector2 = _stich_bis_gehsteig(st[0], st[1])
 		var sq := Vector2(1, 0) if is_equal_approx(sa.x, sb.x) else Vector2(0, 1)   # quer zum Weg
 		var slo := Vector2(minf(sa.x, sb.x), minf(sa.y, sb.y)) - sq * rp
 		var shi := Vector2(maxf(sa.x, sb.x), maxf(sa.y, sb.y)) + sq * rp
@@ -900,6 +903,24 @@ func _draw() -> void:
 
 # Wege wirken natuerlicher (Wunsch des Nutzers): am Rand kleine Ausbuchtungen und Graszungen statt einer geraden Linie.
 # kante: [von, bis, nach aussen]; Zufall fest je Stelle, damit nichts flackert.
+# Gerader Weg zur Strasse: endet an der Gehsteigkante, wenn er ueber Gehsteig und Radweg liefe
+func _stich_bis_gehsteig(a: Vector2, b: Vector2) -> Vector2:
+	var laenge: float = a.distance_to(b)
+	if laenge < 0.01:
+		return b
+	var r: Vector2 = (b - a) / laenge
+	var t := 0.0
+	while t < laenge:
+		var pkt: Vector2 = a + r * t
+		var kachel := Vector2i(floori(pkt.x), floori(pkt.y))
+		if _baender.has(kachel):
+			# Kante der Kachel, an der der Weg ankommt, dazu ein Stueck ueber den Rasenrand
+			var rand := Vector2(kachel) + Vector2(0.5, 0.5) - r * 0.5
+			var ende: Vector2 = Vector2(rand.x if r.x != 0.0 else b.x, rand.y if r.y != 0.0 else b.y)
+			return ende + r * 0.06
+		t += 0.1
+	return b
+
 func _fransen_zeichnen(kanten: Array) -> void:
 	for kante in kanten:
 		var a: Vector2 = kante[0]
