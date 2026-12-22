@@ -236,7 +236,9 @@ func _process(delta: float) -> void:
 		_angleichen()
 		_haeuser = welt.haus_grenzen()
 		_ampeln_setzen()
+		_schranken_setzen()
 	_ampeln_schalten(delta)
+	_schranken_schalten()
 	var ab: Dictionary = {}   # Kachel -> Fahrzeuge, die von dort losgefahren sind
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE:
@@ -368,6 +370,70 @@ func _ampeln_setzen() -> void:
 			a.farbe = _ampel_farbe(a.achse)
 			a.queue_redraw()
 
+# ---- Bahnschranken (ab 1990): wo eine Strasse ein Gleis kreuzt, auf beiden Seiten des Gleises ----
+# Am grossen Gleis gehen sie zu, wenn ein Zug kommt; eigene Gleise haben keine Zuege, dort bleiben sie offen.
+const SCHRANKE_AB := 1990
+const SchrankeScript = preload("res://scripts/Schranke.gd")
+var _schranken: Dictionary = {}   # Kreuzungs-Kachel -> [Schranke, Schranke]
+
+# Alle Bahnuebergaenge: Kachel -> [Mitte des Gleises quer zur Strasse (Kacheln), Strasse laeuft in x-Richtung?]
+func _uebergaenge() -> Dictionary:
+	var l: Dictionary = {}
+	if _jahr < SCHRANKE_AB:
+		return l
+	for k in welt.strassen:
+		var quer_x: bool = welt.strassen.has(k + Vector2i(1, 0)) or welt.strassen.has(k + Vector2i(-1, 0))
+		var quer_y: bool = welt.strassen.has(k + Vector2i(0, 1)) or welt.strassen.has(k + Vector2i(0, -1))
+		if welt.bahn != null and k.x == welt.bahn.spalte and quer_x:
+			l[k] = [welt.bahn.bahnhof.x + welt.bahn.GLEIS, true]
+		elif welt.schienen.has(k):
+			var gleis_y: bool = welt.schienen.has(k + Vector2i(0, 1)) or welt.schienen.has(k + Vector2i(0, -1))
+			if gleis_y and quer_x:
+				l[k] = [k.x + 0.5, true]
+			elif not gleis_y and quer_y:
+				l[k] = [k.y + 0.5, false]
+	return l
+
+func _schranken_setzen() -> void:
+	var soll: Dictionary = _uebergaenge()
+	for k in _schranken.keys():
+		if not soll.has(k):
+			for sch in _schranken[k]:
+				sch.queue_free()
+			_schranken.erase(k)
+	for k in soll:
+		if _schranken.has(k):
+			continue
+		var gleis: float = soll[k][0]
+		var in_x: bool = soll[k][1]
+		var neue: Array = []
+		# Rechtsverkehr: jede Schranke steht rechts von den Autos, die auf das Gleis zufahren, der Arm geht quer ueber die Strasse
+		for seite in [-1, 1]:
+			var pfosten: Vector2
+			var ende: Vector2
+			if in_x:
+				pfosten = Vector2(gleis + seite * 0.66, k.y + (0.92 if seite < 0 else 0.08))
+				ende = Vector2(pfosten.x, k.y + (0.12 if seite < 0 else 0.88))
+			else:
+				pfosten = Vector2(k.x + (0.08 if seite < 0 else 0.92), gleis + seite * 0.66)
+				ende = Vector2(k.x + (0.88 if seite < 0 else 0.12), pfosten.y)
+			var sch = SchrankeScript.new()
+			var ort: Vector2 = welt.iso(pfosten)
+			var sortier: float = _vor_haeusern(pfosten, ort.x, ort.y)
+			sch.position = Vector2(ort.x, sortier)
+			sch.hoehe = ort.y - sortier
+			sch.arm = welt.iso(ende) - ort
+			sch.spiegeln = seite > 0
+			get_parent().add_child(sch)
+			neue.append(sch)
+		_schranken[k] = neue
+
+func _schranken_schalten() -> void:
+	for k in _schranken:
+		var zu: bool = welt.bahn != null and k.x == welt.bahn.spalte and welt.bahn.zug_nah(k.y)
+		for sch in _schranken[k]:
+			sch.zu = zu
+
 # Phase in 12 Sekunden: Achse 0 gruen, gelb, dann Achse 1 gruen, gelb
 func _ampel_farbe(achse: int) -> int:
 	var p: float = fmod(_ampel_uhr + achse * 6.0, 12.0)
@@ -390,6 +456,9 @@ func _haltelinie(t) -> float:
 func _rot(t) -> bool:
 	# Bahnuebergang: warten, wenn ein Zug kommt
 	if welt.bahn != null and t.nach.x == welt.bahn.spalte and t.von.x != t.nach.x and t.anteil <= _haltelinie(t) and welt.bahn.zug_nah(t.nach.y):
+		return true
+	# Schranke noch nicht ganz oben: weiter warten
+	if _schranken.has(t.nach) and not _schranken.has(t.von) and t.anteil <= _haltelinie(t) and not _schranken[t.nach].all(func(sch): return sch.ist_frei()):
 		return true
 	if not _kreuzungen.has(t.nach) or _kreuzungen.has(t.von) or t.anteil > _haltelinie(t):
 		return false
