@@ -15,7 +15,7 @@ env:
 
 jobs:
   bauen:
-    runs-on: macos-26
+    runs-on: macos-15   # macos-26 bekam am 22.12.2026 keinen Mac mehr (nach 15 min abgebrochen)
     timeout-minutes: 60
     env:
       TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -23,6 +23,12 @@ jobs:
       ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode 26 waehlen
+        run: |
+          # Apple verlangt fuer TestFlight das iOS-26-SDK: neuestes Xcode 26 nehmen, sonst das vorhandene.
+          x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$x" ]; then sudo xcode-select -s "$x"; fi
+          xcodebuild -version
       - name: Schluessel ablegen
         env:
           KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
