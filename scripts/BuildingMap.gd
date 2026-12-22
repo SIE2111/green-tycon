@@ -3596,7 +3596,9 @@ func _pfeil_ziel() -> Array:
 	if lab_level < 1:
 		return [] if _lab_left > 0.0 else ["tab", "labor"]
 	if not ("loetkolben" in tools):
-		return ["tab", "shop"]
+		return ["karte", "loetkolben"] if _shop_panel != null else ["tab", "shop"]
+	if researched.is_empty() and _pending.is_empty() and not _find(MAX_HOME).is_empty():
+		return ["obj", MAX_HOME]   # gekauft, Laden zu: zurueck in die Bude und erfinden
 	return []
 
 # Der Text zum Pfeil: gleicher Schritt, gleiche Reihenfolge
@@ -3605,12 +3607,26 @@ func _fuehrung_text() -> String:
 		return "Willkommen, Max! Geh zuerst in deine Bude und denk nach: Dort fallen dir die ersten Ideen ein."
 	if lab_level < 1 and _lab_left <= 0.0:
 		return "Gut, Max! Jetzt richtest du dein Labor ein: Reiter „Labor“ (%d € einmalig)." % int(LAB_COSTS[0])
+	if lab_level >= 1 and not ("loetkolben" in tools) and _shop_panel != null:
+		return "Hier ist der Lötkolben (%d € einmalig). Tipp ihn an und kauf ihn." % int(TOOLS["loetkolben"][2])
 	if lab_level >= 1 and not ("loetkolben" in tools):
 		return "Das Labor steht! Kauf im „Shop“ einen Lötkolben (%d € einmalig), dann kannst du erfinden." % int(TOOLS["loetkolben"][2])
+	if lab_level >= 1 and researched.is_empty() and _pending.is_empty():
+		return "Lötkolben gekauft! Geh zurück in deine Bude und erfinde dort deine erste Sache."
 	return ""
 
 # Wo steht das Ziel auf dem Schirm? (Mitte oben; null = gerade nicht sichtbar)
 func _pfeil_punkt(z: Array):
+	if z[0] == "karte":   # Karte im offenen Shop-Fenster
+		if _shop_panel == null:
+			return null
+		for k in _shop_panel.find_children("*", "PanelContainer", true, false):
+			if k.has_meta("karte_id") and String(k.get_meta("karte_id")) == String(z[1]) and k.is_visible_in_tree():
+				var r: Rect2 = k.get_global_rect()
+				if not _shop_panel.get_global_rect().grow(-8).encloses(r):
+					return null
+				return Vector2(r.get_center().x, r.position.y + 2.0)
+		return null
 	if z[0] == "tab":
 		for t in _hand_tabs.get_children():
 			if t is Button and t.has_meta("cat") and String(t.get_meta("cat")) == String(z[1]) and t.is_visible_in_tree():
@@ -8546,8 +8562,11 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		liste.add_child(grid)
 		var werkzeug: Array = ShopArtikelScript.ids_der_dekade(TOOLS, dek)
-		if _tool_wunsch in werkzeug and not (_tool_wunsch in tools):
-			var w: String = _tool_wunsch
+		var vorn: String = _tool_wunsch
+		if vorn == "" and _year() < 1990 and lab_level >= 1 and not ("loetkolben" in tools):
+			vorn = "loetkolben"   # die Fuehrung schickt Max zum Loetkolben: er steht ganz oben
+		if vorn in werkzeug and not (vorn in tools):
+			var w: String = vorn
 			werkzeug.erase(w)
 			l.append(func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w))))
 		var artikel: Array = ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek)
@@ -8563,6 +8582,7 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Callable) -> PanelContainer:
 	var gibt_es: bool = int(d[3]) <= _year()
 	var pc := PanelContainer.new()
+	pc.set_meta("karte_id", id)
 	pc.custom_minimum_size = Vector2(150, 150)
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
@@ -9516,7 +9536,13 @@ func _card_tool(tid: String) -> void:
 	# Verkaeufer sagt Produkt, Preis und wofuer Max es braucht (Wunsch des Nutzers 22.12.2026)
 	_shop_spruch("%s %s für %d €, gute Wahl! %s Es steht jetzt in Ihrem Labor." % [td[1], td[0], int(td[2]), _tool_wofuer(tid)])
 	_rebuild_hand()
-	_fill_shop()
+	if tid == "loetkolben" and researched.is_empty() and _shop_panel != null:
+		_shop_panel.queue_free()   # die Fuehrung geht weiter: raus aus dem Laden, zurueck in die Bude
+		_shop_panel = null
+		if _im_raum("werkzeugladen"):
+			_raum_offen._leave.call_deferred()
+	else:
+		_fill_shop()
 
 func _learn_skill(sid: String, years: int, cost: float, hpd: float = 4.0) -> void:
 	if sid in skills or _learning.has(sid):
