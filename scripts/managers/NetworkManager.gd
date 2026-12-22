@@ -48,6 +48,17 @@ func rufe(funktion: String, werte: Dictionary) -> Dictionary:
 		return {"ok": false, "fehler": "server %d" % int(antwort["code"])}
 	return json
 
+# Schickt den Spiel-Link an die E-Mail des Kontos (Edge Function link-mail, Resend). Antwort: {"ok": bool, "fehler": String}
+func link_mail() -> Dictionary:
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/functions/v1/link-mail", headers, JSON.stringify({"sitzung": access_token}), 25.0)
+	if not antwort["ok"]:
+		return {"ok": false, "fehler": "netz"}
+	var json = JSON.parse_string(antwort["text"])
+	if not (json is Dictionary):
+		return {"ok": false, "fehler": "server"}
+	return json
+
 func sign_up(name: String, password: String, stadt: String, email: String = "") -> void:
 	_angemeldet(await rufe("spiel_registrieren", {"p_name": name, "p_passwort": password, "p_stadt": stadt, "p_email": email}))
 

@@ -1804,6 +1804,17 @@ func _einstellungen() -> void:
 			return
 		mail_feld.release_focus()
 		DisplayServer.clipboard_set(SPIEL_LINK)
+		if NetworkManager.user_email != "" and an.to_lower() == NetworkManager.user_email.to_lower() and NetworkManager.access_token != "":
+			# an die eigene Adresse des Kontos: das Spiel schickt die Mail selbst
+			var a: Dictionary = await NetworkManager.link_mail()
+			if a.get("ok", false):
+				_show_toast("Der Link ist unterwegs an %s. Schau auch im Spam-Ordner nach." % an)
+				return
+			var f: String = String(a.get("fehler", ""))
+			if f == "zu_viele":
+				_show_toast("Heute sind schon 3 Mails verschickt. Morgen geht es wieder. Der Link ist kopiert.")
+				return
+			# sonst weiter mit dem E-Mail-Programm
 		OS.shell_open("mailto:%s?subject=%s&body=%s" % [an.uri_encode(), "Spiel mit: Green Tycoon".uri_encode(),
 			("Hallo!\n\nMach mit bei Green Tycoon: Wir machen aus %s eine grüne Stadt.\nHier geht es zum Spiel: %s\n" % [Stadt.name_der_stadt(), SPIEL_LINK]).uri_encode()])
 		_show_toast("Dein E-Mail-Programm öffnet sich mit dem Link. Dort nur noch auf Senden drücken. Der Link ist auch kopiert.")
