@@ -2662,7 +2662,7 @@ func setze_verkauf(oid: String, an: bool) -> void:
 	var gy := Vector2(-KACHEL_B, KACHEL_H) / 2.0 * tf
 	var t := Node2D.new()
 	t.position = -(gx + gy) * 0.22 + Vector2(0, -2)   # vorne, nahe der unteren Ecke
-	t.z_index = 1
+	t.z_index = 0   # mit dem Grundstueck sortiert: Haeuser davor verdecken die Tafel (sonst steht sie auf dem Dach)
 	t.scale = Vector2(0.9, 0.9)   # kleiner (Wunsch des Nutzers 22.12.2026, vorher 1.5)
 	_poly(t, [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -22), Vector2(-1.5, -22)], Color(0.36, 0.25, 0.15))
 	_poly(t, [Vector2(-21, -40), Vector2(21, -40), Vector2(21, -18), Vector2(-21, -18)], Color(0.3, 0.2, 0.12))
@@ -2671,7 +2671,8 @@ func setze_verkauf(oid: String, an: bool) -> void:
 	var l := Label.new()
 	l.text = "ZU VERKAUFEN"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 18)   # gross gesetzt und klein gezeichnet, sonst bleibt die Schrift leer
+	l.add_theme_font_size_override("font_size", 14)   # gross gesetzt und klein gezeichnet, sonst bleibt die Schrift leer; 14 passt auf die Tafel
+	l.clip_text = true
 	l.add_theme_color_override("font_color", Color(0.3, 0.12, 0.08))
 	l.size = Vector2(114, 26)
 	l.scale = Vector2(1, 1) / 3.0
