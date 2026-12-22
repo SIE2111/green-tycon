@@ -5941,6 +5941,7 @@ func _input(event: InputEvent) -> void:
 	var links: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	var doppelt := false
 	if links:   # selbst gezaehlt: nicht jedes Geraet meldet den Doppeltipp
+		_fertig_warte.clear()   # Max tippt selbst: keine Rundfahrt mehr zu fertigen Gebaeuden (Wunsch des Nutzers 22.12.2026)
 		doppelt = event.double_click or (Time.get_ticks_msec() - _klick_zeit < 500 and zeiger.distance_to(_klick_ort) < 24.0)
 		_klick_zeit = -9999 if doppelt else Time.get_ticks_msec()
 		_klick_ort = zeiger
@@ -9975,6 +9976,9 @@ func _fertig_vor() -> void:
 		return
 	_fertig_id = oid
 	_fertig_bis = Time.get_ticks_msec() + FERTIG_MS
+	# kurze Info im Fenster, damit man weiss, warum die Karte faehrt (Wunsch des Nutzers 22.12.2026)
+	var nm: String = String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])
+	_show_toast("✅ %s ist fertig.%s" % [nm, " Gleich zeige ich dir noch %d." % _fertig_warte.size() if not _fertig_warte.is_empty() else ""])
 	var alt: Vector2 = _pan
 	_center_on((o["rect"] as Rect2).get_center())
 	var ziel_pan: Vector2 = _pan
