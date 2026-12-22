@@ -3595,7 +3595,7 @@ func _ki_anfang() -> String:
 	var filter: String = _ki_filter_schritt()
 	if filter != "":
 		tipps.append(filter)
-	if lab_level >= 1 and ideen.aktuell["bude"] == "" and not ideen.bude_offen().is_empty():
+	if lab_level >= 1 and ideen.darf_denken():
 		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.")
 	if dash != null and dash.player_capital < 3000.0:
 		tipps.append("Brauchst du Geld, Max? " + _geld_tipp())
@@ -3622,7 +3622,7 @@ func _pfeil_ziel() -> Array:
 	var fw: String = _fuehrung_werkzeug()
 	if fw != "":
 		return ["karte", fw] if _shop_panel != null else ["tab", "shop"]
-	var erste: String = String(ideen.aktuell["bude"])
+	var erste: String = ideen.erste_offen()
 	if researched.size() <= 1 and _pending.is_empty() and PRODUCTS.has(erste):
 		# gekauft, Laden zu: Reiter "Erfinden", dann die Karte der gewaehlten Erfindung (Wunsch des Nutzers 22.12.2026)
 		return ["karte", erste] if _katalog != null and _katalog_art == "erfinden" else ["tab", "erfinden"]
@@ -3662,7 +3662,7 @@ func _fuehrung_text() -> String:
 	if zf != "" and Time.get_ticks_msec() >= _pfeil_fabrik_ab:
 		return "Deine erste Erfindung ist fertig! Geh jetzt in die %s und verhandle, damit sie gebaut und verkauft wird." % ("Alte Fabrik zu Herrn Brachvogel" if zf == "fabrik" else "Gewerbehalle")
 	if lab_level >= 1 and researched.size() <= 1 and _pending.is_empty():
-		var e1: String = String(ideen.aktuell["bude"])
+		var e1: String = ideen.erste_offen()
 		if PRODUCTS.has(e1):
 			return "Werkzeug gekauft! Öffne „Erfinden“ und wähle: %s." % PRODUCTS[e1][0]
 		return "Lötkolben und Werkbank gekauft! Geh zurück in deine Bude und erfinde dort deine erste Sache."
@@ -9166,7 +9166,7 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 	if not _prod_ok(pid):
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable(), bild)
 	if ideen.gesperrt_erf(pid):   # gleiche Reihenfolge wie beim Nachdenken in der Bude
-		return _katalog_karte(zeilen, "zu", ("💭 Wähle sie in der Bude" if pid in (ideen.auswahl["bude"] as Array) else "💭 Fällt Max noch ein"), false, Callable(), bild)
+		return _katalog_karte(zeilen, "zu", "💭 Fällt Max noch ein", false, Callable(), bild)
 	var mehr: String = klima.wirkung_text(pid, klima.ERFINDUNG)
 	if mehr != "":
 		zeilen.append([mehr, 11])

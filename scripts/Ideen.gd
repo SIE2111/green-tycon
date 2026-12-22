@@ -119,26 +119,33 @@ func bude_offen() -> Array:
 		return []
 	return reihe().filter(func(id): return not (id in bude_frei))
 
+# Eingefallen, aber noch nicht umgesetzt (hoechstens drei gleichzeitig, Wunsch des Nutzers 22.12.2026)
+func offene() -> Array:
+	return bude_frei.filter(func(id): return not _bude_erledigt(String(id)))
+
+# Die erste eingefallene Erfindung, die Max noch erfinden muss ("" = keine)
+func erste_offen() -> String:
+	for id in offene():
+		if map.PRODUCTS.has(id):
+			return String(id)
+	return ""
+
+func darf_denken() -> bool:
+	return offene().size() < WAHL and not bude_offen().is_empty()
+
 func _bude_liste() -> Array:
 	var l: Array = []
-	var cur: String = aktuell["bude"]
-	if cur != "" and _bude_erledigt(cur):
-		aktuell["bude"] = ""
-		cur = ""
-	if cur != "":
-		var d: Array = _daten(cur)
-		if cur == "minirecycling":
+	for id in offene():
+		var d: Array = _daten(String(id))
+		if id == "minirecycling":
 			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
-		elif map.PRODUCTS.has(cur) and not map._prod_ok(cur):   # alter Stand: Idee gewaehlt, die es noch nicht gibt
-			l.append(["info", "%s %s: geht erst ab %d" % [d[1], d[0], int(map.PRODUCT_YEAR.get(cur, 1980))], false])
+		elif map.PRODUCTS.has(id) and not map._prod_ok(String(id)):   # alter Stand: Idee, die es noch nicht gibt
+			l.append(["info", "%s %s: geht erst ab %d" % [d[1], d[0], int(map.PRODUCT_YEAR.get(id, 1980))], false])
 		else:
 			l.append(["erfinden", "%s %s: jetzt erfinden" % [d[1], d[0]], true])   # Max ist schon in seinem Labor (der Bude)
-	elif not (auswahl["bude"] as Array).is_empty():
-		for id in auswahl["bude"]:
-			l.append(["wahl|" + String(id), "%s %s" % [_daten(id)[1], _daten(id)[0]], true])
-	elif not bude_offen().is_empty():
+	if darf_denken():
 		l.append(["denk", "💭 Nachdenken", true])
-	else:
+	elif l.is_empty():
 		l.append(["info", "✔ Die ersten Ideen sind umgesetzt!", false])
 	return l
 
@@ -147,25 +154,17 @@ func _bude_tat(code: String) -> String:
 		if map._raum_offen != null and map._raum_offen.has_method("_invent_menu"):
 			map._raum_offen._invent_menu.call_deferred()
 		return ""
-	if code == "denk" and aktuell["bude"] == "":
-		var offen: Array = bude_offen()
-		if offen.is_empty():
-			return ""
-		auswahl["bude"] = offen.slice(0, WAHL)
+	if code == "denk" and darf_denken():
+		var neu: Array = bude_offen().slice(0, WAHL - offene().size())
+		var namen: Array = []
+		for id in neu:
+			bude_frei.append(id)
+			namen.append("%s %s" % [_daten(String(id))[1], _daten(String(id))[0]])
 		map._rebuild_hand(true)
-		return "Mir fallen gleich %s ein. Welche nehme ich zuerst?" % ("drei Erfindungen" if offen.size() >= 3 else ("zwei Erfindungen" if offen.size() == 2 else "eine Erfindung"))
-	if code.begins_with("wahl|") and aktuell["bude"] == "":
-		var id: String = code.trim_prefix("wahl|")
-		if not (id in auswahl["bude"]):
-			return ""
-		auswahl["bude"] = []
-		aktuell["bude"] = id
-		bude_frei.append(id)
-		map._rebuild_hand(true)
-		var d: Array = _daten(id)
-		if id == "minirecycling":
-			return "%s %s: %s\nBauen: „Bauen & Kaufen“, dort die Mini-Recycling-Station (%d € einmalig)." % [d[1], d[0], d[6], int(map._bau_preis("minirecycling"))]
-		return "%s %s: %s\nErfinden: in deinem Labor („Was erfinden wir?“)." % [d[1], d[0], d[6]]
+		var t: String = "Mir fallen gleich %s ein:\n%s\nErfinden: unter „Was erfinden wir?“." % ["drei Erfindungen" if neu.size() >= 3 else ("zwei Erfindungen" if neu.size() == 2 else "eine Erfindung"), "\n".join(namen)]
+		if "minirecycling" in neu:
+			t += "\nDie Mini-Recycling-Station baust du unter „Bauen & Kaufen“ (%d € einmalig)." % int(map._bau_preis("minirecycling"))
+		return t
 	return ""
 
 func alle() -> Dictionary:
@@ -379,6 +378,10 @@ func laden(d: Dictionary) -> void:
 	for k in d.get("auswahl", {}):
 		auswahl[k] = d["auswahl"][k]
 	bude_frei = d.get("bude_frei", [])
+	for id in (auswahl["bude"] as Array):   # alter Stand: angebotene Ideen sind einfach eingefallen
+		if not (id in bude_frei):
+			bude_frei.append(id)
+	auswahl["bude"] = []
 	fertig = d.get("fertig", [])
 	gross = d.get("gross", [])
 	for pid in gross:
