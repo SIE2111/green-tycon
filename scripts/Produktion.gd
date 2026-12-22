@@ -245,8 +245,10 @@ func werk_text(pid: String) -> String:
 func stueckzahl(werk: String) -> int:
 	return int(WERKE[werk]["frei"]) / 2
 
+const TEMPO := 2.0   # Erfindungen bauen geht doppelt so schnell (Wunsch des Nutzers 22.12.2026)
+
 func dauer(werk: String, n: int) -> float:
-	return clampf(n * 365.0 / float(WERKE[werk]["frei"]), 30.0, 365.0)
+	return clampf(n * 365.0 / float(WERKE[werk]["frei"]), 30.0, 365.0) / TEMPO
 
 func _preis(pid: String) -> float:
 	return float(map.PRODUCTS[pid][1])
