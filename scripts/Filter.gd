@@ -170,18 +170,17 @@ func bauen_liste(werk: String = "lagerhalle") -> Array:
 	if map.prod.lager_belegt() >= map.prod.lager_platz():
 		return [["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false]] + unten
 	var l: Array = []
-	var gesperrt: Array = []
 	for id in FILTER.keys():
 		if not (id in map.researched):
-			gesperrt.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
-			continue
+			continue   # nur zeigen, was gebaut werden kann (Wunsch des Nutzers 22.12.2026)
 		if offen(id) <= 0:
-			gesperrt.append(["info", _genug(id), false])
 			continue
 		var m: float = FILTER[id]["material"]
 		var vorrat: int = int(map.prod.lager.get(id, 0))
 		l.append([id, "🔧 %s bauen · Material %d EUR (im Lager: %d)" % [_name(id), int(m), vorrat], map._money_ok(m)])
-	return l + gesperrt + unten
+	if l.is_empty() and unten.is_empty():
+		l.append(["info", "Noch nichts zu bauen: Erfinde zuerst einen Filter (Reiter „Erfinden“).", false])
+	return l + unten
 
 func bauen(id: String, werk: String = "lagerhalle") -> String:
 	if id == "halle|erweitern":
@@ -210,10 +209,8 @@ func fremd_liste() -> Array:
 		l[0][0] = "info"
 		return [["info", "⛔ Ausgebucht: " + map.prod.voll_satz("gewerbe").replace("Wir sind ausgebucht! ", ""), false]] + l
 	for id in FILTER.keys():
-		if not (id in map.researched):
-			l.append(["info", "🔒 %s: erst erfinden" % _name(id), false])
-		elif offen(id) <= 0:
-			l.append(["info", _genug(id), false])
+		if not (id in map.researched) or offen(id) <= 0:
+			continue   # nur zeigen, was gebaut werden kann
 		else:
 			l.append([id, "🔧 %s bauen lassen · %d EUR, %d Tage" % [_name(id), int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT)], map._money_ok(fremd_preis(id))])
 	return l
@@ -240,13 +237,13 @@ func verkauf_liste(werk: String) -> Array:
 	for id in FILTER.keys():
 		if platz(werk, id) <= 0:
 			continue
-		if not (id in map.researched):
-			l.append(["info", "🔒 %s: erst erfinden (Reiter „Erfinden“)" % _name(id), false])
-		elif int(map.prod.lager.get(id, 0)) <= 0:
-			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle, Montagewerk oder Gewerbehalle)" % _name(id), false])
+		if not (id in map.researched) or int(map.prod.lager.get(id, 0)) <= 0:
+			continue   # nur zeigen, was eingebaut werden kann
 		else:
 			var alt: String = _ersetzt(werk, id)
 			l.append([id, "🧯 %s einbauen%s · %s · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", _nutzen(werk, id, alt), int(_preis(id, alt))], true])
+	if l.size() == 1:
+		l.append(["info", "Noch kein Filter im Lager: erst erfinden, dann bauen lassen.", false])
 	return l
 
 func _nutzen(werk: String, id: String, alt: String) -> String:
