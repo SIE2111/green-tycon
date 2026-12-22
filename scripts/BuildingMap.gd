@@ -250,6 +250,13 @@ func _nur_produktion(pid: String) -> bool:
 	return int(PRODUCT_YEAR.get(pid, 1980)) >= CHEF_AB and not filt.FILTER.has(pid)
 
 # Vor 1990 kann auch die Alte Fabrik eine Erfindung bauen: Max bekommt Provision oder verkauft die Rechte
+# Wo verkauft Max eine fertige Erfindung? Die Schritte aus dem K.I.-Wissen (Wunsch des Nutzers 22.12.2026)
+func _verkauf_rat(pid: String) -> String:
+	if _ki == null or _ki.wissen == null:
+		return ""
+	var t: String = _ki.wissen._weiter("erf", pid)
+	return t.substr(t.find("\n") + 1) if t.contains("\n") else t
+
 func _fabrik_satz(pid: String) -> String:
 	if _nur_produktion(pid) or filt.FILTER.has(pid) or pid == "stahl" or FABRIK_NO.has(pid) or sold.has(pid) or licenses.has(pid) or not _aktiv(pid):
 		return ""
@@ -6543,7 +6550,7 @@ func _advance_days(days: float) -> String:
 				if _fabrik_satz(pid) != "":
 					msg += _fabrik_satz(pid) + " "
 				if _ki != null:
-					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0]})
+					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0], "verkauf": _verkauf_rat(pid)})
 					if _ki.wissen != null:
 						_ki.wissen.merke_erfindung(pid)
 				break
