@@ -354,7 +354,9 @@ func vor(tage: float) -> void:
 		else:
 			lager[pid] = int(lager.get(pid, 0)) + n
 			if map.filt.FILTER.has(pid):
-				map._show_toast("%s ist fertig! Biete ihn jetzt einer Fabrik an: %s." % [nm, "Kohlekraftwerk oder Zementwerk" if pid == "co2waesche" else "Stahlwerk, Zementwerk, Glashütte oder Kohlekraftwerk"])
+				map._show_toast("%s ist fertig und liegt im Lager." % nm)
+				if map._ki != null:   # K.I. sagt immer, wo er sich verkauft (Wunsch des Nutzers 22.12.2026)
+					map._ki.zeige("🧯 Max, %d × %s ist fertig! %s" % [n, nm, map.filt.wo_verkaufen(pid)])
 			else:
 				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
 				# K.I. sagt gleich alles: was jetzt passiert und wo es sich verkauft (Wunsch des Nutzers)

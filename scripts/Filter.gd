@@ -268,6 +268,24 @@ func _schwaechster(werk: String) -> String:
 func _preis(id: String, alt: String) -> float:
 	return roundf(float(map.PRODUCTS[id][1]) * VERKAUF_FAKTOR * (TAUSCH if alt != "" else 1.0) * map.gewinn_faktor())
 
+# Wo baut Max diesen Filter zuerst? Erst bauen, dann verkaufen (fuer K.I., Wunsch des Nutzers 22.12.2026)
+func wo_bauen(id: String) -> String:
+	var mat_: int = int(FILTER[id]["material"])
+	for w in ["lagerhalle", "montagewerk"]:
+		if not map._owned_of_type(w).is_empty():
+			return "Zuerst bauen: Geh in deine %s und wähle „🔧 Filter bauen“. Du zahlst nur das Material (%d €), nach %d Tagen liegt er im Lager." % ["Lagerhalle" if w == "lagerhalle" else "Montagewerk", mat_, int(FILTER[id]["tage"])]
+	return "Zuerst bauen: Geh in die Gewerbehalle zu Meister Hans und wähle „🔧 Filter bauen lassen“. Das kostet %d € und dauert %d Tage. Mit einer eigenen Lagerhalle (Bauen) zahlst du nur das Material, %d €." % [int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT), mat_]
+
+# Wo verkauft Max diesen Filter jetzt? Werke mit freiem Platz und was sie zahlen (fuer K.I., Wunsch des Nutzers)
+func wo_verkaufen(id: String) -> String:
+	var orte_: Array = []
+	for w in WERKE:
+		if platz(w, id) > 0:
+			orte_.append("%s (%d €)" % [String(map._find(w)["name"]), int(_preis(id, _ersetzt(w, id)))])
+	if orte_.is_empty():
+		return "Gerade hat kein Werk Platz für %s. Brauchen die Werke später mehr, sage ich es dir. Bis dahin kann Marco ihn ins Ausland verkaufen (Import-Export-Firma)." % _name(id)
+	return "Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“." % [_name(id), ", ".join(orte_)]
+
 func _weniger_co2(werk: String, id: String) -> float:
 	return roundf(float(map._find(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))
 

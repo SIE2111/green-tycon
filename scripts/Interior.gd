@@ -126,7 +126,7 @@ const ROOMS := {
 		"wall": Color(0.55, 0.42, 0.35), "floor": Color(0.3, 0.22, 0.16),
 		"props": "🗝️  🧶  🔬  🌱",
 		"npc": "Frau Huber", "icon": "👵", "color": Color(1.0, 0.85, 0.75),
-		"greeting": "Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört dir, für 1.500 Euro im Monat. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du tüftelst!",
+		"greeting": "Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört dir, für 1.500 Euro im Monat. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du erfindest!",
 		"options": [
 			{"label": "Warum richtig lüften?", "reply": "Kurz alle Fenster ganz auf, das spart Heizwärme. Ein gekipptes Fenster kühlt stundenlang die Wand aus."},
 			{"label": "Darf ich hier alles bauen?", "reply": "Solange nichts raucht und stinkt. Für die ganz großen Sachen brauchst du einmal ein eigenes Haus, Bub."},
@@ -799,7 +799,7 @@ func _set_options(entries: Array) -> void:
 	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(270.0, zeilen * 37.0)
 
 const LAB_TALK := {
-	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir tüfteln.",
+	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir erfinden.",
 	2: "Stufe 2, das Werkstatt-Labor! Mehr Platz, mehr Strom und ein stabiler Arbeitstisch. Damit sind Erfindungen aus den Neunzigern möglich. Aber Werkzeug und Wissen brauchen wir trotzdem.",
 	3: "Ein echtes Forschungslabor! Messtechnik, Abzug, ein eigener Starkstromanschluss und endlich ein eigenes Haus. Jetzt rücken die Erfindungen der 2000er in Reichweite.",
 	4: "Das Hightech-Labor! Reinluft, Spezialmessgeräte, Datenleitungen. Wer hätte gedacht, dass alles mal auf einem Klapptisch angefangen hat.",
@@ -897,9 +897,9 @@ func _hobby_labor_text() -> String:
 	var werkzeug: bool = lab_tools.any(func(t): return String(t[0]) != "werkbank")
 	var anfang := "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen."
 	if bank and werkzeug:
-		return anfang.replace("Ein Klapptisch", "Deine Werkbank") + " Werkbank und Werkzeug haben wir schon. Dann können wir tüfteln!"
+		return anfang.replace("Ein Klapptisch", "Deine Werkbank") + " Werkbank und Werkzeug haben wir schon. Dann können wir erfinden!"
 	if bank:
-		return anfang.replace("Ein Klapptisch", "Deine Werkbank") + " Jetzt fehlt noch Werkzeug aus dem Laden, dann können wir tüfteln."
+		return anfang.replace("Ein Klapptisch", "Deine Werkbank") + " Jetzt fehlt noch Werkzeug aus dem Laden, dann können wir erfinden."
 	if werkzeug:
 		return anfang + " Werkzeug haben wir schon. Jetzt fehlt noch eine richtige Werkbank aus dem Laden."
 	return String(LAB_TALK[1])
@@ -1122,12 +1122,12 @@ func _invent_menu() -> void:
 	if invent_list.is_empty():
 		_say("Im Moment fällt mir nichts ein, was wir schon erfinden könnten. Mit jedem Jahr kommen neue Möglichkeiten.")
 		return
-	_say("Woran sollen wir tüfteln? Hinter jeder Idee stehen Dauer und Material. Das Material bezahlen wir, wenn wir anfangen.")
+	_say("Was sollen wir erfinden? Hinter jeder Idee stehen Dauer und Material. Das Material bezahlen wir, wenn wir anfangen.")
 	var entries: Array = []
 	for it in invent_list:
 		var e: Array = it
 		var pid: String = String(e[0])
-		var lbl: String = "%s · %d h · %s" % [e[1], int(e[2]), ("alles da" if float(e[3]) <= 0.0 else "Material %d EUR" % int(e[3]))]
+		var lbl: String = "%s · %s · %s" % [e[1], "1 Tag" if int(e[2]) == 1 else "%d Tage" % int(e[2]), ("alles da" if float(e[3]) <= 0.0 else "Material %d EUR" % int(e[3]))]
 		if String(e[4]) != "":
 			lbl = "🔒 " + lbl
 		entries.append([lbl, func(): _invent_pick(pid)])
@@ -1156,7 +1156,7 @@ func _invent_pick(pid: String) -> void:
 	if cap < float(e[3]):
 		_say("Das Material für %s bezahlen wir gleich mit. %s" % [e[1], GeldFehlt.satz(float(e[3]), cap)])
 		return
-	_say("%s: das dauert etwa %d Stunden%s. Fangen wir an?" % [e[1], int(e[2]), ("" if float(e[3]) <= 0.0 else " und braucht Material für %d Euro" % int(e[3]))])
+	_say("%s: das dauert etwa %s%s. Fangen wir an?" % [e[1], "einen Tag" if int(e[2]) == 1 else "%d Tage" % int(e[2]), ("" if float(e[3]) <= 0.0 else " und braucht Material für %d Euro" % int(e[3]))])
 	_set_options([
 		["Ja, anfangen", func(): _invent_go(pid)],
 		["Nein, lieber etwas anderes", _invent_menu],

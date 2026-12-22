@@ -6364,7 +6364,17 @@ func _inv_hours(pid: String) -> int:
 	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
-	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ARBEIT_TEMPO)))
+	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ERFIND_TEMPO)))
+
+# Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): nur 2-mal schneller als frueher, nicht ARBEIT_TEMPO-mal
+const ERFIND_TEMPO := 2.0
+
+# Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
+func _inv_tage(pid: String) -> int:
+	return maxi(1, int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))))
+
+func _tage_kurz(n: int) -> String:
+	return "1 Tag" if n == 1 else "%d Tage" % n
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
@@ -8772,7 +8782,7 @@ func _erf_karte(pid: String) -> PanelContainer:
 	var linie: String = klima.linie_text(pid)
 	if linie != "":
 		zeilen.append([linie, 11])
-	zeilen.append(["Dauer %d h, Verkauf %d €" % [_inv_hours(pid), int(PRODUCTS[pid][1])], 11])
+	zeilen.append(["Dauer etwa %s, Verkauf %d €" % [_tage_kurz(_inv_tage(pid)), int(PRODUCTS[pid][1])], 11])
 	zeilen.append([_req_chips(pid), 11])
 	var fehlt: Array = _missing(pid)
 	if not fehlt.is_empty():
@@ -9252,7 +9262,7 @@ func _card_invent(pid: String) -> void:
 	_erf_wunsch = ""
 	_pending.append(pid)
 	_inv_left[pid] = float(_inv_hours(pid))
-	var tmsg: String = "Max tüftelt: %s braucht %d Stunden. Pro Tag schafft er nur %s h davon (20 %% der Tageszeit), das dauert etwa %d Tage. Danach baut er jedes Jahr %d Stück." % [d[0], _inv_hours(pid), str(snappedf(_research_hours(), 0.1)), int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))), int(_eigenbau(pid))]
+	var tmsg: String = "Max erfindet: %s dauert etwa %s. Danach baut er jedes Jahr %d Stück." % [d[0], _tage_kurz(_inv_tage(pid)), int(_eigenbau(pid))]
 	if _nur_produktion(pid):
 		tmsg = tmsg.get_slice(" Danach baut er", 0) + " Danach: Material, Produktion, Verkauf."
 	var qm2: String = _check_quests()
@@ -9309,7 +9319,7 @@ func _wunsch_eintraege(rk: String) -> Array:
 	if PRODUCTS.has(_erf_wunsch) and not ort.is_empty() and _raum_key(ort) == rk and not (_erf_wunsch in researched) and not (_erf_wunsch in _pending):
 		var w: String = _erf_wunsch
 		var mk: float = _mat_preis(w)
-		res.append({"wunsch": true, "label": "💡 %s erfinden · %d h%s" % [PRODUCTS[w][0], _inv_hours(w), " · Material %d €" % int(mk) if mk > 0.0 else ""],
+		res.append({"wunsch": true, "label": "💡 %s erfinden · %s%s" % [PRODUCTS[w][0], _tage_kurz(_inv_tage(w)), " · Material %d €" % int(mk) if mk > 0.0 else ""],
 			"fenster": func(raum):
 				var t: String = _labor_start(w)
 				raum.angebote = raum.angebote.filter(func(a): return not a.get("wunsch", false))
@@ -9326,7 +9336,7 @@ func _labor_ideen() -> Array:
 		var miss: Array = _missing(pid)
 		var mk: float = _mat_preis(pid)
 		if miss.is_empty():
-			geht.append([pid, "💡 %s · %d h%s" % [PRODUCTS[pid][0], _inv_hours(pid), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
+			geht.append([pid, "💡 %s · %s%s" % [PRODUCTS[pid][0], _tage_kurz(_inv_tage(pid)), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
 		else:
 			fehlt.append([pid, "🔒 %s · fehlt: %s" % [PRODUCTS[pid][0], ", ".join(miss)], true])
 	var l: Array = geht + fehlt.slice(0, 4)
@@ -9427,7 +9437,7 @@ func _raum_angebote(id: String) -> Array:
 						if pid in researched or pid in _pending or pid == "stahl" or not _prod_ok(pid) or not _prod_visible(pid) or not _missing(pid).is_empty():
 							continue
 						var mk: float = _mat_preis(pid)
-						l.append([pid, "%s · %d h%s" % [PRODUCTS[pid][0], _inv_hours(pid), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
+						l.append([pid, "%s · %s%s" % [PRODUCTS[pid][0], _tage_kurz(_inv_tage(pid)), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
 					return l,
 				"buy_cb": func(pid):
 					_do_research(String(pid))
@@ -10423,7 +10433,7 @@ func _open_room_now(id: String) -> void:
 		var auswahl: Array = machbar + gesperrt
 		auswahl = auswahl.slice(0, MAX_IDEEN)
 		for pid in auswahl:
-			il.append([pid, PRODUCTS[pid][0], _inv_hours(pid), _mat_preis(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
+			il.append([pid, PRODUCTS[pid][0], _inv_tage(pid), _mat_preis(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
 		room.invent_list = il
 		room.invent_cb = func(pid): _card_invent(pid)
 		room.zeit_cb = func(): return _zeit_grund()
@@ -10480,7 +10490,7 @@ func _do_research(pid: String) -> void:
 	_inv_left[pid] = float(_inv_hours(pid))
 	if dash != null:
 		dash.update_dashboard_ui()
-	_show_popup("Forschung gestartet: %s braucht %d Stunden. Siehe Tagesplan rechts oben." % [d[0], _inv_hours(pid)])
+	_show_popup("Max erfindet: %s dauert etwa %s. Siehe Tagesplan rechts oben." % [d[0], _tage_kurz(_inv_tage(pid))])
 
 func _start_new() -> void:
 	var wunsch: String = _current["id"]

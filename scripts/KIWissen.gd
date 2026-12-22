@@ -201,8 +201,9 @@ func _weiter(art: String, id: String) -> String:
 	if not (id in map.researched):
 		s.append("Zuerst erfinden: Knopf „Erfinden“ unten.")
 	if map.filt.FILTER.has(id):
-		s.append("Bau den Filter in deiner Lagerhalle oder lass ihn in der Gewerbehalle bauen.")
-		s.append("Geh dann in ein Werk (Kraftwerk, Stahlwerk, Zementwerk, Glashütte) und wähle „Filter anbieten“. Das bringt Geld und saubere Luft.")
+		if int(map.prod.lager.get(id, 0)) <= 0:   # erst bauen, und wo genau
+			s.append(map.filt.wo_bauen(id))
+		s.append(map.filt.wo_verkaufen(id) + " Das bringt Geld und saubere Luft.")
 		return "%s, so geht es:\n%s" % [name_, _nummern(s)]
 	if id in map.researched and not map._aktiv(id):
 		s.append("Damit verdienst du nichts mehr, die Zeit dafür ist vorbei. Erfinde etwas Neueres.")
