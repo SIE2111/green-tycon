@@ -1866,7 +1866,7 @@ func _einstellungen() -> void:
 		konto.pressed.connect(func():
 			layer.queue_free()
 			_einst_layer = null
-			_confirm_buy("Dein Spielstand in der Cloud und dein Spielerprofil werden gelöscht. Das kann niemand zurückholen. Das Spiel auf diesem Gerät bleibt.", "", _konto_loeschen, "Konto wirklich löschen?", "Ja, Konto löschen"))
+			_confirm_buy("Dein Konto, dein Spielstand in der Cloud und das Spiel auf diesem Gerät werden gelöscht. Das kann niemand zurückholen. Danach musst du dich neu anmelden.", "", _konto_loeschen, "Konto wirklich löschen?", "Ja, Konto löschen"))
 		reihe.add_child(konto)
 	var reset := Button.new()
 	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
@@ -11152,5 +11152,9 @@ func _konto_loeschen() -> void:
 	if not await NetworkManager.konto_loeschen():
 		_show_toast("Löschen hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal.")
 		return
-	_save_game()   # der Stand auf dem Geraet gehoert jetzt keinem Konto mehr
-	_show_toast("Dein Konto und dein Spielstand in der Cloud sind gelöscht.")
+	# Alles weg: auch der Stand auf diesem Geraet, danach zurueck zur Anmeldung (Wunsch des Nutzers 22.12.2026)
+	_no_save = true
+	for pfad in [SAVE_PATH, "user://karte.save"]:
+		if FileAccess.file_exists(pfad):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(pfad))
+	get_tree().change_scene_to_file("res://scenes/MainScreen.tscn")
