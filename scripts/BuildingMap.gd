@@ -9285,6 +9285,12 @@ func _raum_angebote(id: String) -> Array:
 			"intro_cb": func(): return prod.voll_satz(wk) if prod.voll(wk) else satz,
 			"list_cb": func(): return prod.liste(wk),
 			"buy_cb": func(code): return prod.bestellen(wk, String(code))})
+	if String(_current.get("type", "")) == "montagewerk" and _current.get("owner", "") == "player" and id != "lagerhalle":
+		res.append({"label": "🔧 Filter bauen",
+			"intro": "Filter bauen wir auch hier: du zahlst nur das Material. Fertige Filter kommen in dein Lager.",
+			"intro_cb": func(): return prod.voll_satz("montagewerk") if prod.voll("montagewerk") else "Filter bauen wir auch hier: du zahlst nur das Material. Fertige Filter kommen in dein Lager.",
+			"list_cb": func(): return filt.bauen_liste("montagewerk"),
+			"buy_cb": func(fid): return filt.bauen(String(fid), "montagewerk")})
 	if id == "gewerbe":
 		res.append({"label": "🔧 Filter bauen lassen (Fremdfertigung)",
 			"intro": "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",

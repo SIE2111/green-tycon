@@ -158,14 +158,15 @@ func _name(id: String) -> String:
 	return String(map.PRODUCTS[id][0])
 
 # ---- In der Halle bauen ----
-func bauen_liste() -> Array:
+# Eigene Hallen, in denen Max Filter baut: Lagerhalle und Montagewerk (Wunsch des Nutzers 22.12.2026)
+func bauen_liste(werk: String = "lagerhalle") -> Array:
 	# Zuerst, was man bauen kann; die Erklaerungen stehen darunter
-	var unten: Array = map.prod.in_arbeit("lagerhalle")
+	var unten: Array = map.prod.in_arbeit(werk)
 	for z in unten:
 		if z[0] != "halle|erweitern":
 			z[0] = "info"
-	if map.prod.voll("lagerhalle"):
-		return [["info", "⛔ Ausgebucht: " + map.prod.voll_satz("lagerhalle").replace("Wir sind ausgebucht! ", ""), false]] + unten
+	if map.prod.voll(werk):
+		return [["info", "⛔ Ausgebucht: " + map.prod.voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + unten
 	if map.prod.lager_belegt() >= map.prod.lager_platz():
 		return [["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false]] + unten
 	var l: Array = []
@@ -182,17 +183,17 @@ func bauen_liste() -> Array:
 		l.append([id, "🔧 %s bauen · Material %d EUR (im Lager: %d)" % [_name(id), int(m), vorrat], map._money_ok(m)])
 	return l + gesperrt + unten
 
-func bauen(id: String) -> String:
+func bauen(id: String, werk: String = "lagerhalle") -> String:
 	if id == "halle|erweitern":
-		return map.halle_erweitern("lagerhalle")
-	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll("lagerhalle"):
+		return map.halle_erweitern(werk)
+	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll(werk):
 		return "Eins nach dem anderen, Chef."
 	if map.prod.lager_belegt() >= map.prod.lager_platz():
 		return "Das Lager ist voll, Chef."
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
 	map.projekte.hergestellt(id, float(FILTER[id]["material"]))
-	map.prod.auftraege.append({"werk": "lagerhalle", "pid": id, "n": 1, "art": "vorrat", "rest": float(FILTER[id]["tage"])})
+	map.prod.auftraege.append({"werk": werk, "pid": id, "n": 1, "art": "vorrat", "rest": float(FILTER[id]["tage"])})
 	map._rebuild_hand(true)
 	return "Wir schrauben los. Der %s ist in %d Tagen fertig." % [_name(id), int(FILTER[id]["tage"])]
 
@@ -242,7 +243,7 @@ func verkauf_liste(werk: String) -> Array:
 		if not (id in map.researched):
 			l.append(["info", "🔒 %s: erst erfinden (Reiter „Erfinden“)" % _name(id), false])
 		elif int(map.prod.lager.get(id, 0)) <= 0:
-			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle oder Gewerbehalle)" % _name(id), false])
+			l.append(["info", "🔒 %s: erst bauen (eigene Lagerhalle, Montagewerk oder Gewerbehalle)" % _name(id), false])
 		else:
 			var alt: String = _ersetzt(werk, id)
 			l.append([id, "🧯 %s einbauen%s · %s · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", _nutzen(werk, id, alt), int(_preis(id, alt))], true])
