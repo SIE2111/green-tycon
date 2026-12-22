@@ -2662,7 +2662,7 @@ func setze_verkauf(oid: String, an: bool) -> void:
 	var t := Node2D.new()
 	t.position = -(gx + gy) * 0.22 + Vector2(0, -2)   # vorne, nahe der unteren Ecke
 	t.z_index = 1
-	t.scale = Vector2(1.5, 1.5)
+	t.scale = Vector2(0.9, 0.9)   # kleiner (Wunsch des Nutzers 22.12.2026, vorher 1.5)
 	_poly(t, [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -22), Vector2(-1.5, -22)], Color(0.36, 0.25, 0.15))
 	_poly(t, [Vector2(-21, -40), Vector2(21, -40), Vector2(21, -18), Vector2(-21, -18)], Color(0.3, 0.2, 0.12))
 	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -20), Vector2(-19, -20)], Color(0.97, 0.94, 0.82))
