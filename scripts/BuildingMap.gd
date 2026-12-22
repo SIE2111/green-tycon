@@ -5352,7 +5352,9 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	if not bhf.is_empty() and Rect2i(Vector2i(bhf["kachel"]) - Vector2i(2, 2), Vector2i(int(bhf["groesse"]) + 4, int(bhf["groesse"]) + 4)).has_point(k):
 		_open(bahnstrom.ID)   # Bahnhof und Gleis davor: das Bahnhofs-Fenster mit der Oberleitung
 		return
-	if not _welt.kachel_gueltig(k) or not _obj_bei(k).is_empty():
+	var drauf: Dictionary = _obj_bei(k)   # ein freier Grund (z. B. am Schienenkreis) mit Gleis, Strasse oder Weg darauf hindert das Stueck-Fenster nicht
+	var verkehr_hier: bool = _welt.schienen.has(k) or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k)
+	if not _welt.kachel_gueltig(k) or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
 		return   # Gebaeude haben ihr eigenes Fenster
 	var titel: String = ""
 	var text: String = ""
