@@ -3709,7 +3709,7 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 	var nehmen := Button.new()
 	nehmen.focus_mode = Control.FOCUS_NONE
 	nehmen.custom_minimum_size = Vector2(0, 44)
-	nehmen.text = ("🏗️ Hier bauen: %s" if eigen else "✅ Dieses Grundstück kaufen (für %s)") % NEW_BUILDINGS[t][0]
+	nehmen.text = "🏗️ Hier bauen: %s" % NEW_BUILDINGS[t][0]
 	nehmen.pressed.connect(func():
 		_blaettern = {}
 		if eigen:
@@ -3717,8 +3717,11 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 			_bau_fragen(t)
 		else:
 			_kauf_im_buero(oid))
-	_actions.add_child(nehmen)
-	_actions.move_child(nehmen, 1)
+	if eigen:   # fremder Grund: "Gleich kaufen" und "Im Buero verhandeln" stehen schon im Fenster darunter
+		_actions.add_child(nehmen)
+		_actions.move_child(nehmen, 1)
+	else:
+		nehmen.queue_free()
 	if _year() >= GRUND_WAHL_AB:
 		var selbst := Button.new()
 		selbst.focus_mode = Control.FOCUS_NONE
@@ -9236,6 +9239,23 @@ func _kauf_raum(o: Dictionary) -> String:
 func _kauf_buero_name(o: Dictionary) -> String:
 	return "Viktor Brachvogel" if String(o["owner"]) == "korf" else ("Frau Sommer" if buerger.aktiv() else "Bürgermeister Lindner")
 
+# Gleich kaufen zum Preis, ohne Weg ins Buero (Wunsch des Nutzers 22.12.2026): in jedem Fenster eines
+# Objekts, das zu verkaufen ist
+func _gleich_kaufen_knopf(o: Dictionary) -> void:
+	if o.is_empty() or String(o["owner"]) == "player" or not o["forsale"] or _unverkaeuflich(o):
+		return
+	var kid: String = String(o["id"])
+	_add_action("💶 Gleich kaufen", float(_kauf_preis.get(kid, o["price"])), func(): _gleich_kaufen(kid))
+
+func _gleich_kaufen(kid: String) -> void:
+	_blaettern = {}
+	var r: Dictionary = _kauf_handel(kid, "kaufen")
+	if bool(r["fertig"]):
+		_current = _find(kid)
+		_show_popup("Gekauft! %s gehört jetzt dir." % String(_current.get("name", "")))
+	else:
+		_show_toast(String(r["text"]))
+
 func _kauf_im_buero(oid: String) -> void:
 	var o: Dictionary = _find(oid)
 	if o.is_empty() or _walking or String(o["owner"]) == "player":
@@ -9798,9 +9818,11 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_personal_aktionen()
 	if o["id"] == bahnstrom.ID:
 		bahnstrom.aktionen()
+		_gleich_kaufen_knopf(o)
 		return
 	if o["id"] == kohle.ID:
 		kohle.aktionen()
+		_gleich_kaufen_knopf(o)
 		return
 	var werk_t: String = String(o["type"]) if MaterialScript.HERSTELLT.has(o["type"]) else String(o["id"])
 	if MaterialScript.HERSTELLT.has(werk_t) and not o["type"] in ["leer", "baustelle", "abriss"]:
@@ -9811,14 +9833,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 		if _unverkaeuflich(o):
 			_info.text += "\n\n🚫 Unverkäuflich: Brachvogel gibt die Alte Fabrik nicht her. Für weniger CO2 kauf die Gewerbehalle oder andere Werke und bau sie sauber um."
 		elif o["forsale"]:
-			# Gleich kaufen zum Preis, ohne Weg ins Buero (Wunsch des Nutzers 22.12.2026)
-			var kid: String = String(o["id"])
-			_add_action("💶 Gleich kaufen", float(_kauf_preis.get(kid, o["price"])), func():
-				var r: Dictionary = _kauf_handel(kid, "kaufen")
-				if bool(r["fertig"]):
-					_show_popup("Gekauft! %s gehört jetzt dir." % String(_find(kid).get("name", "")))
-				else:
-					_show_toast(String(r["text"])))
+			_gleich_kaufen_knopf(o)
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])

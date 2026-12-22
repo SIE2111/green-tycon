@@ -1,7 +1,7 @@
 # Gemini-Prompts zum Kopieren (22.12.2026)
 
 Das sind alle Gebäude- und Raumbilder, die im Spiel noch fehlen. Jeden Block ganz kopieren, bei Gemini einfügen
-und dazu ein fertiges Gebäudebild (z. B. assets/gebaeude/biomasse_1.png) als Stil-Vorlage hochladen.
+und das genannte Bild hochladen (bei den modernen Werken ist das bestehende Werk die Grundlage, bei den anderen ein fertiges Bild als Stil-Vorlage).
 Danach so speichern, wie es darüber steht.
 
 | Nr. | Bild | Was es ist | Bis dahin zeigt das Spiel |
@@ -15,69 +15,52 @@ Danach so speichern, wie es darüber steht.
 | 7 | grosskraftwerk_4 | Brachvogels Großkraftwerk nach dem Umbau | das alte Großkraftwerk, heller |
 
 ## 1. Stahlwerk modern
-Speichern als `assets/gebaeude_roh/giesserei_4.png`
+Bild `assets/gebaeude/giesserei_1.png` bei Gemini hochladen, dann so speichern: `assets/gebaeude_roh/giesserei_4.png`
 
 ```
-Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
-gouache shading, slightly weathered, detailed but readable, style of a classic city
-building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
-light from the upper left, soft shadow to the lower right.
-The building stands on its own square plot of 6x6 isometric tiles, the plot is a
-diamond shape with grass, paths and a low fence along the edges, the plot fills the
-full image width. Nothing outside the plot.
-Plain pure white background, no text, no labels, no logo, no border, no people.
-Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
-Building: the same steel works rebuilt as a modern clean factory, about the year 2010: the long hall with
-the same shape, but bright light grey and green metal walls, large glass windows, the whole roof
-covered with solar panels, NO chimneys at all, instead a modern electric arc furnace building with
-a silver box and thick power cables to a small green transformer, an overhead crane over neat
-stacks of new steel beams, a clean concrete yard, a short rail siding with a modern flat wagon,
-scrap metal sorted in tidy bays for recycling, trees and hedges along the fence, a few bicycles.
-No smoke, no signs, no lettering.
+Use the uploaded image as the base. Keep exactly the same building: the same halls, silhouette,
+layout and size, the same plot, the same isometric camera angle, the same hand-drawn ink and
+watercolor style, the same plain pure white background. No text, no labels, no people.
+Only modernise it, as if it had been cleanly rebuilt about the year 2010:
+- walls repainted light grey and green, large new glass windows,
+- every roof covered with solar panels,
+- all chimneys removed, no smoke at all; next to the hall a small electric arc furnace annex
+  with a silver box and thick power cables to a green transformer,
+- the yard clean, scrap metal sorted in tidy bays for recycling, neat stacks of new steel beams,
+- a few trees and a hedge along the fence.
+No signs, no lettering.
 ```
 
 ## 2. Glashütte modern
-Speichern als `assets/gebaeude_roh/glashuette_4.png`
+Bild `assets/gebaeude/glashuette_1.png` bei Gemini hochladen, dann so speichern: `assets/gebaeude_roh/glashuette_4.png`
 
 ```
-Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
-gouache shading, slightly weathered, detailed but readable, style of a classic city
-building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
-light from the upper left, soft shadow to the lower right.
-The building stands on its own square plot of 4x4 isometric tiles, the plot is a
-diamond shape with grass, paths and a low fence along the edges, the plot fills the
-full image width. Nothing outside the plot.
-Plain pure white background, no text, no labels, no logo, no border, no people.
-Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
-Building: the same glassworks rebuilt as a modern clean factory, about the year 2010: the brick hall with
-the same shape, but cleaned bricks, large new glass windows and a bright green roof with solar
-panels, NO chimney at all, instead a small modern electric melting furnace annex with a silver
-heat exchanger and pipes, glass recycling containers in green, brown and white next to a sorting
-belt with piles of clean glass shards, pallets with new bottles and window panes, the little
-office house with solar roof, flower beds, trees and a hedge along the fence.
-No smoke, no signs, no lettering.
+Use the uploaded image as the base. Keep exactly the same building: the same halls, silhouette,
+layout and size, the same plot, the same isometric camera angle, the same hand-drawn ink and
+watercolor style, the same plain pure white background. No text, no labels, no people.
+Only modernise it, as if it had been cleanly rebuilt about the year 2010:
+- bricks cleaned, large new glass windows, roofs green with solar panels,
+- the chimney removed, no smoke at all; a small electric melting furnace annex with a silver
+  heat exchanger and pipes,
+- green, brown and white glass recycling containers next to a sorting belt with clean glass shards,
+- pallets with new bottles and window panes, flower beds and a hedge along the fence.
+No signs, no lettering.
 ```
 
 ## 3. Zementwerk modern
-Speichern als `assets/gebaeude_roh/zementwerk_4.png`
+Bild `assets/gebaeude/zementwerk_1.png` bei Gemini hochladen, dann so speichern: `assets/gebaeude_roh/zementwerk_4.png`
 
 ```
-Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
-gouache shading, slightly weathered, detailed but readable, style of a classic city
-building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
-light from the upper left, soft shadow to the lower right.
-The building stands on its own square plot of 6x6 isometric tiles, the plot is a
-diamond shape with grass, paths and a low fence along the edges, the plot fills the
-full image width. Nothing outside the plot.
-Plain pure white background, no text, no labels, no logo, no border, no people.
-Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
-Building: the same cement works rebuilt as a modern clean plant, about the year 2010: the three round
-silos and the long rotary kiln keep their shape, but painted light grey and green, the kiln is fully
-enclosed in a clean hall with large windows, NO chimney at all, instead a modern electric heating
-building with thick power cables to a small green transformer, closed conveyor belts in covered
-bridges, a covered limestone store, a big solar field on the hall roofs, a truck with a green tarp,
-a short rail siding with modern cement wagons, trees and hedges along the fence, a few bicycles.
-No smoke, no dust, no signs, no lettering.
+Use the uploaded image as the base. Keep exactly the same building: the same halls, silhouette,
+layout and size, the same plot, the same isometric camera angle, the same hand-drawn ink and
+watercolor style, the same plain pure white background. No text, no labels, no people.
+Only modernise it, as if it had been cleanly rebuilt about the year 2010:
+- the silos and the rotary kiln keep their shape but are painted light grey and green,
+- the kiln is enclosed in a clean hall with windows, all chimneys removed, no smoke, no dust,
+- conveyor belts covered, the limestone heap under a roof, solar panels on the hall roofs,
+- a small green transformer with power cables for the electric kiln heating,
+- trees and a hedge along the fence.
+No signs, no lettering.
 ```
 
 ## 4. Verkaufsladen (drei Bilder auf einem)
@@ -116,24 +99,19 @@ with a green leaf. No people, no text, the lower part of the room is calm floor.
 ```
 
 ## 7. Großkraftwerk modern
-Speichern als `assets/gebaeude_roh/grosskraftwerk_4.png`
+Bild `assets/gebaeude/grosskraftwerk_1.png` bei Gemini hochladen, dann so speichern: `assets/gebaeude_roh/grosskraftwerk_4.png`
 
 ```
-Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
-gouache shading, slightly weathered, detailed but readable, style of a classic city
-building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
-light from the upper left, soft shadow to the lower right.
-The building stands on its own square plot of 4x4 isometric tiles, the plot is a
-diamond shape with grass, paths and a low fence along the edges, the plot fills the
-full image width. Nothing outside the plot.
-Plain pure white background, no text, no labels, no logo, no border, no people.
-Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
-Building: the same huge coal power plant rebuilt as a clean energy site, about the year 2020:
-the two wide cooling towers stay but are painted light and covered with climbing plants and a
-big solar panel ring on top, NO tall chimney any more, the grey boiler house is now a bright
-modern hall with a glass front holding a large heat storage tank and an electrolyser for green
-hydrogen, white hydrogen tanks, rows of white battery containers where the coal pile was,
-the transformers and high-voltage lines stay and connect to the batteries, green roofs,
-trees and flower strips along the fence. No smoke, no coal, no signs, no lettering.
+Use the uploaded image as the base. Keep exactly the same building: the same halls, silhouette,
+layout and size, the same plot, the same isometric camera angle, the same hand-drawn ink and
+watercolor style, the same plain pure white background. No text, no labels, no people.
+Only modernise it, as if it had been cleanly rebuilt about the year 2020:
+- the cooling towers stay, painted light and covered with climbing plants,
+- the tall chimney removed, no smoke, no coal pile any more,
+- the boiler house becomes a bright hall with a glass front for a heat storage tank and an
+  electrolyser for green hydrogen, white hydrogen tanks beside it,
+- rows of white battery containers where the coal was, connected to the transformers,
+- green roofs, trees and flower strips along the fence.
+No signs, no lettering.
 ```
 
