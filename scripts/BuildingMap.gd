@@ -2726,6 +2726,7 @@ func _process(delta: float) -> void:
 			_bahn_anlegen()
 		kohle.anlegen()
 		brach.tick()
+		_grund_nachschub()
 		buerger.tick()
 		_gleis_gruende()
 		_gleis_abstand()
@@ -4119,6 +4120,50 @@ func _dekaden_grund() -> int:
 				break
 		_welt.speichern()
 	return neu
+
+# Wird es eng (hoechstens 10 Grundstuecke zu kaufen), legt die Stadt 30 % mehr an als bisher (Wunsch des Nutzers 22.12.2026)
+const GRUND_KNAPP := 10
+const GRUND_NACHSCHUB := 0.3
+var _grund_pruefung: int = 0
+
+func _grund_nachschub() -> void:
+	if not _welt.startplots or Time.get_ticks_msec() - _grund_pruefung < 8000:
+		return
+	_grund_pruefung = Time.get_ticks_msec()
+	var frei := 0
+	var alle := 0
+	for o in objs:
+		if String(o["id"]).begins_with("start_") and not String(o["id"]).contains("_feld"):
+			alle += 1
+			if _stadt_angebot(o):
+				frei += 1
+	if frei > GRUND_KNAPP:
+		return
+	var soll: int = maxi(3, ceili(float(alle) * GRUND_NACHSCHUB))
+	var zu: Dictionary = _belegte_kacheln()
+	var felder: Array = _strassennahe_kacheln()
+	var neu := 0
+	var nr := 0
+	while neu < soll and nr < soll * 3:
+		var mass: Array = START_GROESSEN[nr % START_GROESSEN.size()]
+		nr += 1
+		for f in felder:
+			var k: Vector2i = f[2]
+			if not _startplot_frei(k, mass[0], mass[1], zu):
+				continue
+			_plot_anlegen("start_n%d_%d" % [Time.get_ticks_usec(), neu], "Neues Bauland %d" % (alle + neu + 1), k, mass[0], mass[1])
+			for x in range(-1, int(mass[0]) + 1):   # ein Streifen Wiese bleibt rundherum frei
+				for y in range(-1, int(mass[1]) + 1):
+					zu[k + Vector2i(x, y)] = true
+			neu += 1
+			break
+	if neu > 0:
+		_welt.speichern()
+		_grundpreise_neu()
+		_refresh_all()
+		_layout()
+		if _ki != null:
+			_ki.zeige("📍 Max, die Stadt hat %d neue Grundstücke zum Kaufen ausgewiesen." % neu)
 
 func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
 	if k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
@@ -8191,6 +8236,19 @@ func fenster_rahmen(unten: float) -> Rect2:
 	var groesse := Vector2(minf(vp.x * 0.86, 1000.0), minf((vp.y - unten) * 0.9, 600.0))
 	return Rect2(Vector2((vp.x - groesse.x) / 2.0, maxf(6.0, (vp.y - unten - groesse.y) / 2.0)), groesse)
 
+# Das Fenster bleibt mittig, auch wenn der Inhalt es breiter macht als geplant (Handy: sonst rutscht es nach links und
+# der Schliessen-Knopf liegt neben dem Bildschirm)
+func fenster_mitte(root: Control) -> void:
+	var f := func():
+		if not is_instance_valid(root) or not root.is_inside_tree():
+			return
+		var vp: Vector2 = get_viewport().get_visible_rect().size
+		var p := Vector2(maxf(6.0, (vp.x - root.size.x) / 2.0), maxf(6.0, (vp.y - _hand_height() - root.size.y) / 2.0)).round()
+		if root.position != p:
+			root.position = p
+	root.resized.connect(f)
+	f.call_deferred()
+
 # raum = der betretene Laden: dann liegt das Fenster dort statt ueber der Karte
 func _toggle_shop(raum: Node = null) -> void:
 	if _shop_panel != null:
@@ -8552,6 +8610,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	var x := Button.new()
 	x.text = "✖"
 	x.focus_mode = Control.FOCUS_NONE
+	x.custom_minimum_size = Vector2(64, 48)   # gross genug fuer den Finger
 	x.pressed.connect(_close_sel)
 	kopf.add_child(x)
 	# Reiter und Filter bleiben beim Rollen oben stehen, das Suchfeld rollt mit (Wunsch des Nutzers 22.12.2026)
@@ -8617,6 +8676,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	oben.add_child(liste)
 	sc.set_meta("liste", liste)
 	_area.add_child(root)
+	fenster_mitte(root)
 	_katalog = root
 	_rebuild_hand(true)   # markiert den Reiter und fuellt das Fenster
 	_shop_zeige.call_deferred(6 if art == "bauen" and _bau_filter.begins_with("z_") else clampi(_decade(_year()), 1980, 2030), root)

@@ -299,6 +299,7 @@ func auf() -> void:
 	root.position = fr.position
 	root.add_theme_stylebox_override("panel", _kasten(Color(0.13, 0.17, 0.15, 0.98), 14, Color(0.55, 0.78, 0.45), 4))
 	map._area.add_child(root)
+	map.fenster_mitte(root)
 	fenster = root
 	_fuellen()
 
