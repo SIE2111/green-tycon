@@ -1596,6 +1596,7 @@ func _after_load() -> void:
 	_place_max()
 	if dash != null:
 		dash.update_dashboard_ui()
+	_grundpreise_neu()
 	_refresh_all()
 	_update_quest_ui()
 	_rebuild_hand(true)
@@ -1877,6 +1878,7 @@ func _ready() -> void:
 		var block: bool = not _welt.feldblock and _feldblock()
 		if _dekaden_grund() > 0 or block:
 			_refresh_all()
+	_grundpreise_neu()
 	_layout()
 
 # Eingang: in der Mitte der Seite, an der der Weg oder die Strasse ankommt.
@@ -3924,11 +3926,43 @@ func _lage_faktor(k: Vector2i, g: int, tiefe: int) -> float:
 	var weit: float = (Vector2(k) + Vector2(g, tiefe) / 2.0).distance_to(DOM_MITTE)
 	return clampf(LAGE_TEUER - (weit - 6.0) * 0.03, LAGE_BILLIG, LAGE_TEUER)
 
+# Ab 1990 kostet Grund je Kachel (Wunsch des Nutzers 22.12.2026): ganz draussen und auf dem Acker
+# 1.000 €, in der Innenstadt am Dom 10.000 €, dazwischen nach Entfernung. Die 1980er bleiben billig,
+# damit Max mit seinem Startgeld anfangen kann.
+const GRUND_KACHEL_AB := 1990
+const KACHEL_INNEN := 10000.0
+const KACHEL_AUSSEN := 1000.0
+
+func _grund_kachelpreis(k: Vector2i, g: int, tiefe: int) -> float:
+	var weit: float = (Vector2(k) + Vector2(g, tiefe) / 2.0).distance_to(DOM_MITTE)
+	var je: float = clampf(KACHEL_INNEN - (weit - 6.0) * 300.0, KACHEL_AUSSEN, KACHEL_INNEN)
+	var acker := 0
+	for x in g:
+		for y in tiefe:
+			if _welt != null and _welt.boden.get(k + Vector2i(x, y), "gras") == "feld":
+				acker += 1
+	if acker * 2 >= g * tiefe:
+		je = KACHEL_AUSSEN
+	return snappedf(je * g * tiefe, 100.0)
+
+# Preise aller Gruende, die noch zu kaufen sind, neu rechnen (beim Laden und jedes Jahr)
+func _grundpreise_neu() -> void:
+	if _year() < GRUND_KACHEL_AB:
+		return
+	for o in objs:
+		if o["type"] != "leer" or String(o["owner"]) == "player" or not o["forsale"]:
+			continue
+		o["price"] = _grund_kachelpreis(o["kachel"], int(o["groesse"]), _tiefe(o))
+		if float(_kauf_preis.get(o["id"], 0.0)) > float(o["price"]):
+			_kauf_preis.erase(o["id"])
+
 func _plot_dict(id: String, nm: String, k: Vector2i, g: int, tiefe: int = 0) -> Dictionary:
 	if tiefe <= 0:
 		tiefe = g
 	var preis: float = 1000.0 + 500.0 * g * tiefe if id.begins_with("start_") else 4500.0 * (g + tiefe) / 2.0
 	preis = snappedf(preis * _lage_faktor(k, g, tiefe), 100.0)
+	if _year() >= GRUND_KACHEL_AB:
+		preis = _grund_kachelpreis(k, g, tiefe)
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": preis, "forsale": true, "hint": ""}
 
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
@@ -6542,6 +6576,7 @@ func _next_year(sprung: bool = false) -> void:
 	_show_toast(msg)
 	if _popup.visible:
 		_show_popup("")
+	_grundpreise_neu()
 	if ziel.dek() != alt or _ended:
 		_toast.visible = _ended   # das Zeugnis zeigt alles Wichtige
 		ziel.neues_jahrzehnt(alt)
