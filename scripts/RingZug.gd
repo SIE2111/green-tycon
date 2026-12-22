@@ -85,11 +85,34 @@ func _process(delta: float) -> void:
 		n.set_meta("hinten", _punkt(vorn - LAENGE))
 		n.queue_redraw()
 
+# Elektrischer Zug: die gezeichneten Triebwagen-Bilder (Bogen V9), je nach Fahrtrichtung auf dem Bildschirm
+const TW_BREITE := 92.0
+func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
+	var tw: String = "tw_kopf" if nr == 0 else ("tw_ende" if nr == _wagen.size() - 1 else "tw_mitte")
+	var d: Vector2 = welt.iso(a) - welt.iso(b)
+	var pfad := "res://assets/verkehr/%s_%s.png" % [tw, "v" if d.y > 0.0 else "h"]
+	if not ResourceLoader.exists(pfad):
+		return false
+	var sp: Sprite2D = n.get_node_or_null("bild")
+	if sp == null:   # wie beim grossen Zug (Bahn.gd): ein Sprite je Wagen
+		sp = Sprite2D.new()
+		sp.name = "bild"
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		n.add_child(sp)
+	sp.texture = load(pfad)
+	var f: float = TW_BREITE / sp.texture.get_width()
+	sp.scale = Vector2(f, f)
+	sp.flip_h = d.x < 0.0
+	sp.position = Vector2(0, -sp.texture.get_height() * f * 0.18)
+	return true
+
 func _zeichne(n: Node2D, nr: int) -> void:
 	if not n.has_meta("vorn"):
 		return
 	var a: Vector2 = n.get_meta("vorn")
 	var b: Vector2 = n.get_meta("hinten")
+	if elektrisch and _zeichne_bild(n, nr, a, b):
+		return
 	var r: Vector2 = (a - b).normalized()
 	var q := Vector2(-r.y, r.x) * BREITE / 2.0
 	var boden: Array = [a + q, a - q, b - q, b + q]
