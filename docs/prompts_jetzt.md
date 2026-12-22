@@ -13,6 +13,7 @@ Danach so speichern, wie es darüber steht.
 | 5 | zimmer_altstadt_r | Max' Labor bei Frau Huber | einfaches Zimmer |
 | 6 | zimmer_rathaus_max | Max' Büro im Rathaus ab 2020 | altes Rathaus-Büro |
 | 7 | grosskraftwerk_4 | Brachvogels Großkraftwerk nach dem Umbau | das alte Großkraftwerk, heller |
+| 8 | <id>_3 (35 Gebäude) | Ausbaustufe 3 mit Solarmodulen auf dem Dach | Stufe 1, dazu kleine Solarmodule am Boden |
 
 ## 1. Stahlwerk modern
 Bild `assets/gebaeude/giesserei_1.png` bei Gemini hochladen, dann so speichern: `assets/gebaeude_roh/giesserei_4.png`
@@ -115,3 +116,55 @@ Only modernise it, as if it had been cleanly rebuilt about the year 2020:
 No signs, no lettering.
 ```
 
+## 8. Ausbaustufe 3: Solarmodule auf dem Dach (ein Prompt für alle)
+Für jedes Gebäude der Liste: sein Bild bei Gemini hochladen, den Prompt unten einfügen und das Ergebnis
+unter dem Namen in der dritten Spalte speichern. Danach `python tools/gebaeude_freistellen.py`.
+Sobald das Bild da ist, zeigt das Spiel es ab Stufe 3 (auch für Stufe 4) und zeichnet keine Module mehr am Boden.
+
+```
+Use the uploaded image as the base. Keep exactly the same building: the same shape, walls, windows,
+colours, plot, fence, isometric camera angle, hand-drawn ink and watercolor style and the same plain
+pure white background. No text, no labels, no people.
+Change only this: the building has been modernised. Its roof is now covered with neat dark blue solar
+panels with thin silver frames, lying flat on the roof surface and following the roof slope exactly,
+leaving a small margin at the roof edges; keep chimneys or skylights free. Add one or two young trees
+and a small flower bed on the plot. Everything else stays the same. No signs, no lettering.
+```
+
+| Gebäude | Hochladen | Speichern als |
+|---|---|---|
+| Einfamilienhaus | `assets/gebaeude/einfamilienhaus_1.png` | `assets/gebaeude_roh/einfamilienhaus_3.png` |
+| Gärtnerei | `assets/gebaeude/gaertnerei_1.png` | `assets/gebaeude_roh/gaertnerei_3.png` |
+| Lagerhalle | `assets/gebaeude/lagerhalle_1.png` | `assets/gebaeude_roh/lagerhalle_3.png` |
+| Recyclinghof | `assets/gebaeude/recycling_1.png` | `assets/gebaeude_roh/recycling_3.png` |
+| Altglas-Sammelstelle | `assets/gebaeude/altglas_1.png` | `assets/gebaeude_roh/altglas_3.png` |
+| Bioladen | `assets/gebaeude/bioladen_1.png` | `assets/gebaeude_roh/bioladen_3.png` |
+| Gasthaus | `assets/gebaeude/gasthaus_1.png` | `assets/gebaeude_roh/gasthaus_3.png` |
+| Bio-Bauernhof | `assets/gebaeude/biohof_1.png` | `assets/gebaeude_roh/biohof_3.png` |
+| Kompostieranlage | `assets/gebaeude/kompost_1.png` | `assets/gebaeude_roh/kompost_3.png` |
+| Bauernmarkt-Halle | `assets/gebaeude/markthalle_1.png` | `assets/gebaeude_roh/markthalle_3.png` |
+| Abgas-Prüfstelle | `assets/gebaeude/abgaspruef_1.png` | `assets/gebaeude_roh/abgaspruef_3.png` |
+| Energiespar-Reihenhäuser | `assets/gebaeude/reihenhaus_1.png` | `assets/gebaeude_roh/reihenhaus_3.png` |
+| Kläranlage | `assets/gebaeude/klaeranlage_1.png` | `assets/gebaeude_roh/klaeranlage_3.png` |
+| Blockheizkraftwerk | `assets/gebaeude/bhkw_1.png` | `assets/gebaeude_roh/bhkw_3.png` |
+| Rauchgas-Entschwefelung | `assets/gebaeude/entschwefelung_1.png` | `assets/gebaeude_roh/entschwefelung_3.png` |
+| Fahrradfabrik | `assets/gebaeude/fahrradfabrik_1.png` | `assets/gebaeude_roh/fahrradfabrik_3.png` |
+| Fernwärmenetz | `assets/gebaeude/fernwaerme_1.png` | `assets/gebaeude_roh/fernwaerme_3.png` |
+| Import-Export-Firma | `assets/gebaeude/handelsfirma_1.png` | `assets/gebaeude_roh/handelsfirma_3.png` |
+| Montagewerk | `assets/gebaeude/montagewerk_1.png` | `assets/gebaeude_roh/montagewerk_3.png` |
+| Technikwerk | `assets/gebaeude/technikwerk_1.png` | `assets/gebaeude_roh/technikwerk_3.png` |
+| Trinkwasserwerk | `assets/gebaeude/trinkwasser_1.png` | `assets/gebaeude_roh/trinkwasser_3.png` |
+| Niedrigenergie-Wohnblock | `assets/gebaeude/niedrigblock_1.png` | `assets/gebaeude_roh/niedrigblock_3.png` |
+| Kino | `assets/gebaeude/kino_1.png` | `assets/gebaeude_roh/kino_3.png` |
+| Mülltrennanlage | `assets/gebaeude/muelltrennung_1.png` | `assets/gebaeude_roh/muelltrennung_3.png` |
+| Bio-Restaurant | `assets/gebaeude/restaurant_1.png` | `assets/gebaeude_roh/restaurant_3.png` |
+| Staubfilter-Anlage | `assets/gebaeude/staubfilter_1.png` | `assets/gebaeude_roh/staubfilter_3.png` |
+| Holzhaus-Siedlung | `assets/gebaeude/holzsiedlung_1.png` | `assets/gebaeude_roh/holzsiedlung_3.png` |
+| Müllheizkraftwerk | `assets/gebaeude/mhkw_1.png` | `assets/gebaeude_roh/mhkw_3.png` |
+| Theater | `assets/gebaeude/theater_1.png` | `assets/gebaeude_roh/theater_3.png` |
+| Obsthof mit Imkerei | `assets/gebaeude/obsthof_1.png` | `assets/gebaeude_roh/obsthof_3.png` |
+| Natur-Kaufhaus | `assets/gebaeude/naturkaufhaus_1.png` | `assets/gebaeude_roh/naturkaufhaus_3.png` |
+| Garten-Wohnblock | `assets/gebaeude/gartenblock_1.png` | `assets/gebaeude_roh/gartenblock_3.png` |
+| Stadtbibliothek | `assets/gebaeude/bibliothek_1.png` | `assets/gebaeude_roh/bibliothek_3.png` |
+| Biomasse-Heizwerk | `assets/gebaeude/biomasse_1.png` | `assets/gebaeude_roh/biomasse_3.png` |
+| Max' Forschungshalle (Windkanal) | `assets/gebaeude/forschungshalle_1.png` | `assets/gebaeude_roh/forschungshalle_3.png` |
