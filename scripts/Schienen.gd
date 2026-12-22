@@ -65,6 +65,19 @@ func _linien(k: Vector2i) -> Array:
 				l.append(bogen)
 	# zum grossen Gleis, das nicht genau in der Kachelmitte liegt
 	for d in n:
+		if d.x != 0 and d.y != 0 and _hauptgleis(k + d) and not welt.schienen.has(k + d):   # Weiche vom grossen Gleis: weich einfaedeln
+			var xh: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS
+			var ecke: Vector2 = m + Vector2(d) * 0.5
+			# Bogen: geht in Fahrtrichtung weiter und laeuft tangential ins grosse Gleis ein
+			var dv := Vector2(d).normalized()
+			var spitze: Vector2 = ecke + dv * absf((xh - ecke.x) / dv.x)
+			var ziel := Vector2(xh, spitze.y + signf(dv.y) * 0.6)
+			var bogen: Array = []
+			for i in 9:
+				var t: float = i / 8.0
+				bogen.append(ecke.lerp(spitze, t).lerp(spitze.lerp(ziel, t), t))
+			l.append(bogen)
+			continue
 		if d.x != 0 and _hauptgleis(k + d) and not welt.schienen.has(k + d):
 			var x: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS
 			l.append([m + Vector2(d) * 0.5, Vector2(x, m.y)])

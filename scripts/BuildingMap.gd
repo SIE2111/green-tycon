@@ -5222,6 +5222,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 							_welt.land_loesche(j2), "Wirklich entfernen?", "Ja, entfernen")
 				else:
 					_welt.land_loesche(j)])
+	elif _hauptgleis(k):   # grosses Gleis mit dem Zug: hier geht nur eine Weiche (Wunsch des Nutzers 22.12.2026)
+		titel = "🛤️ Großes Gleis"
+		text = "Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab."
+		knoepfe.append(["🔀 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel."
@@ -5374,8 +5378,13 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	_info_zeigen("🧩 %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
 
+func _hauptgleis(k: Vector2i) -> bool:
+	return _welt.bahn != null and k.x == _welt.bahn.spalte and not _welt.schienen.has(k)
+
 # Richtungen, in die das Gleis von k aus weiterlaeuft (gerade und schraeg verbunden)
 func _gleis_durch(k: Vector2i) -> Array:
+	if _hauptgleis(k):   # das grosse Gleis laeuft immer in y-Richtung durch
+		return [Vector2i(0, 1), Vector2i(0, -1)]
 	var m: Dictionary = _welt.menge("gleis")
 	var l: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return m.has(k + d))
 	for d in _welt.schraeg_von("gleis", k):

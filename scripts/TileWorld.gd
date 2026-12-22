@@ -607,7 +607,8 @@ func schraeg_von(art: String, k: Vector2i) -> Array:
 	var m: Dictionary = menge(art)
 	if not m.has(k) or not schraeg[art].has(k):
 		return []
-	return (schraeg[art][k] as Array).filter(func(d): return m.has(k + d))
+	# beim Gleis zaehlt auch das grosse Gleis als Partner (Weiche vom Hauptgleis)
+	return (schraeg[art][k] as Array).filter(func(d): return m.has(k + d) or (art == "gleis" and bahn != null and (k + d).x == bahn.spalte))
 
 func schraeg_verbinden(art: String, a: Vector2i, b: Vector2i) -> void:
 	for p in [[a, b - a], [b, a - b]]:
