@@ -369,7 +369,7 @@ func _quiz(id: String, richtig: bool) -> String:
 	return "Richtig!%s" % geld
 
 func speichern() -> Dictionary:
-	return {"bude_frei": bude_frei, "aktuell": aktuell, "rest": rest, "auswahl": auswahl, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
+	return {"bude_v": 2, "bude_frei": bude_frei, "aktuell": aktuell, "rest": rest, "auswahl": auswahl, "gross": gross, "fertig": fertig, "gefragt": gefragt, "falsch": _falsch}
 
 func laden(d: Dictionary) -> void:
 	for k in d.get("aktuell", {}):
@@ -382,6 +382,16 @@ func laden(d: Dictionary) -> void:
 		if not (id in bude_frei):
 			bude_frei.append(id)
 	auswahl["bude"] = []
+	if int(d.get("bude_v", 1)) < 2 and not bude_frei.is_empty():
+		# alter Stand: aus jeder Dreierauswahl hat Max nur eine gewaehlt, die anderen waren aber schon eingefallen
+		var r: Array = reihe()
+		var letzte: int = 0
+		for id in bude_frei:
+			letzte = maxi(letzte, r.find(id))
+		var bis: int = mini(r.size(), int(ceil(float(letzte + 1) / WAHL)) * WAHL)
+		for i in range(bis):
+			if not (r[i] in bude_frei):
+				bude_frei.append(r[i])
 	fertig = d.get("fertig", [])
 	gross = d.get("gross", [])
 	for pid in gross:
