@@ -9205,6 +9205,10 @@ var _labor_hier := false
 func _labor_start(pid: String) -> String:
 	if not PRODUCTS.has(pid):
 		return ""
+	if pid in researched:
+		return "%s ist schon erfunden." % PRODUCTS[pid][0]
+	if pid in _pending:
+		return "An %s arbeitet ihr schon, noch %d h. Du siehst es im Tagesplan." % [PRODUCTS[pid][0], int(ceil(float(_inv_left.get(pid, 0.0))))]
 	if not _missing(pid).is_empty():
 		return "Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop." % ", ".join(_missing(pid))
 	if _zeit_grund() != "":
@@ -9218,7 +9222,7 @@ func _labor_start(pid: String) -> String:
 	_labor_hier = true   # Max steht schon in einem Labor: nicht erst hinlaufen
 	_card_invent(pid)
 	_labor_hier = false
-	return "Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0] if pid in _pending else "Das geht gerade nicht. Schau in den Tagesplan, ob Max schon etwas erfindet."
+	return "Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0] if pid in _pending else (_zeit_grund() if _zeit_grund() != "" else "Das Material für %s ließ sich nicht bezahlen. Schau ins Geld oben links." % PRODUCTS[pid][0])
 
 # ---- Angebote im Raum: Laden, Uni-Kurse, Praktikum, Forschung (erst reden, dann auswaehlen) ----
 func _raum_angebote(id: String) -> Array:
