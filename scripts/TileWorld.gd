@@ -596,6 +596,7 @@ const PARK_FARBEN := [Color(0.85, 0.25, 0.22), Color(0.2, 0.45, 0.8), Color(0.9,
 # schraege Verbindungen werden eigens gemerkt, damit gemalte Treppen nicht von selbst schraeg werden.
 # Je Art: Kachel -> [Richtungen zur schraegen Nachbarkachel]
 var schraeg := {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
+var gleis_trenn: Dictionary = {}   # Kachel -> Nachbar, mit dem sich das Gleis nicht verbindet (Abzweig am Schienenkreis)
 
 func menge(art: String) -> Dictionary:
 	if art == "radweg":

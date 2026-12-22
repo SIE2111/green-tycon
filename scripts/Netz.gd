@@ -158,6 +158,8 @@ func _ring(w, jahr: int) -> void:
 		return
 	if map._awards.has("ring") and map._awards["ring"].has("fehlt") and int(map._awards["ring"]["fehlt"]) < jahr:
 		map._awards.erase("ring")   # im Jahr davor kein Platz: noch einmal suchen
+	if map._awards.has("ring") and map._awards["ring"].has("weg") and int(map._awards["ring"].get("v", 1)) < 2:
+		_ring_neu(w)   # alter Kreis mit 90-Grad-Ecke am Abzweig: neu planen
 	if not map._awards.has("ring"):
 		var alt: Array = _alte_nebenbahn(w)   # die gerade Nebenbahn von frueher wird zum Kreis umgebaut
 		for k in alt:
@@ -212,8 +214,14 @@ func ring_auffrischen(w) -> void:
 	var r: Dictionary = map._awards.get("ring", {})
 	if not r.has("weg"):
 		return
+	if int(r.get("v", 1)) < 2:   # alter Stand: gleich beim Laden neu planen
+		_ring(w, map._year())
+		return
 	if bool(r.get("quer", false)):
 		w.spiegeln[RING_BAHNHOF] = true
+	for t in r.get("trenn", []):
+		w.gleis_trenn[Vector2i(int(t[0]), int(t[1]))] = Vector2i(int(t[2]), int(t[3]))
+		w.gleis_trenn[Vector2i(int(t[2]), int(t[3]))] = Vector2i(int(t[0]), int(t[1]))
 	if w.reserviert.is_empty():
 		for s in r["weg"]:
 			w.reserviert[Vector2i(int(s[0]), int(s[1]))] = true
@@ -319,7 +327,28 @@ func _ring_planen(w, jahr: int) -> Dictionary:
 	if beste.is_empty():
 		return {"fehlt": jahr}
 	beste["i"] = 0
+	beste["v"] = 2
 	return beste
+
+# Ein angefangener Kreis alter Art wird weggeraeumt und neu geplant, solange niemand den Bahnhofsgrund gekauft hat
+func _ring_neu(w) -> void:
+	var r: Dictionary = map._awards["ring"]
+	var grund: Dictionary = map._find(RING_BAHNHOF)
+	if not grund.is_empty() and (grund["owner"] != "city" or grund["type"] != "leer"):
+		r["v"] = 2   # schon gekauft oder bebaut: so lassen
+		return
+	for i in mini(int(r.get("i", 0)), (r["weg"] as Array).size()):
+		var k := Vector2i(int(r["weg"][i][0]), int(r["weg"][i][1]))
+		w.schienen.erase(k)
+		w.schraeg["gleis"].erase(k)
+	w.reserviert.clear()
+	w.gleis_trenn.clear()
+	if not grund.is_empty():
+		map._obj_entferne(grund)
+	if w.get("ring_zug") != null and is_instance_valid(w.ring_zug):
+		w.ring_zug.queue_free()
+		w.ring_zug = null
+	map._awards.erase("ring")
 
 # Die Felder in Bau-Reihenfolge: [x, y, Partner-x, Partner-y, Achse] (Achse 0 = laengs x, 1 = laengs y, -1 = Ecke/Weiche).
 # Gerechnet wird im Rahmen u (quer zur Bahnhofsseite) und v (entlang); quer = true tauscht u und v.
@@ -332,7 +361,7 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 	var start: int = vb if vb >= 0 else (v1 + v2) / 2
 	var weg: Array = []
 	var schleife: Array = []
-	var letzt: Array = [feld.call(sp, start) if not quer else feld.call(ua, start + 1)]   # in einer Liste: die Funktion unten aendert ihn
+	var letzt: Array = [feld.call(sp, start + 1) if not quer else feld.call(ua, start + 1)]   # in einer Liste: die Funktion unten aendert ihn
 	var dazu := func(k: Vector2i, gerade: bool, im_kreis: bool) -> void:
 		var vor: Vector2i = letzt[0]
 		var achse: int = -1
@@ -343,9 +372,11 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 			schleife.append([k.x, k.y])
 		letzt[0] = k
 	if not quer:
+		# Abzweig vom grossen Gleis: gerade hinueber, das letzte Stueck geht schraeg auf den Kreis.
+		# Keine 90-Grad-Ecke, die zeichnete eine Haarnadel (Wunsch des Nutzers 22.12.2026)
 		var uv: int = sp + seite
-		while uv != ua:                              # Abzweig vom grossen Gleis, gerade hinueber
-			dazu.call(feld.call(uv, start), true, false)
+		while uv != ua:
+			dazu.call(feld.call(uv, start + 1), uv != ua - seite, false)
 			uv += seite
 	var v := start
 	while v >= v1 + 1:                               # Innenseite hinauf
@@ -385,7 +416,12 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 	var ku: int = us - 1 if seite == 1 else us - 2
 	var platz: Vector2i = feld.call(ku, ys)
 	var halt: Vector2i = feld.call(us + seite if ueber_weiche else us, ys + 2)
-	return {"weg": weg, "schleife": schleife, "platz": [platz.x, platz.y], "halt": schleife.find([halt.x, halt.y]), "quer": quer}
+	var trenn: Array = []   # Abzweig und Kreis liegen nebeneinander, verbinden sich aber nicht
+	if not quer:
+		var ta: Vector2i = feld.call(ua - seite, start + 1)
+		var tb: Vector2i = feld.call(ua, start + 1)
+		trenn = [[ta.x, ta.y, tb.x, tb.y]]
+	return {"trenn": trenn, "weg": weg, "schleife": schleife, "platz": [platz.x, platz.y], "halt": schleife.find([halt.x, halt.y]), "quer": quer}
 
 func _ring_wert(w, plan: Dictionary, belegt: Dictionary) -> float:
 	var weg: Array = plan["weg"]
