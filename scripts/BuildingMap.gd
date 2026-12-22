@@ -8994,9 +8994,8 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	for dek in titel:
 		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or (ziel.hilft(p, hilfe) if hilfe != "" else ((p in MAX_FIRMEN) if _bau_filter == "max" else BauKatalogScript.art(p) == _bau_filter))))
 		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
-		if erf and dek == 1980:   # genau die Reihenfolge, in der Max die Ideen einfallen
-			var reihe: Array = ideen.reihe()
-			ids.sort_custom(func(a, b): return (reihe.find(a) if reihe.has(a) else 999) < (reihe.find(b) if reihe.has(b) else 999))
+		if erf:   # gleiche Reihenfolge wie in Bude und Labor
+			_erf_reihenfolge(ids)
 		if ids.is_empty():
 			continue
 		if dek > _decade(_year()) and not _admin_zukunft:   # kommt erst noch: nur die Ueberschrift
@@ -9744,11 +9743,17 @@ func _wunsch_eintraege(rk: String) -> Array:
 				raum._say(t)})
 	return res
 
+# Reihenfolge der Erfindungen ueberall gleich (Erfinden-Fenster, Bude, Labor): erst so, wie Max die Ideen
+# einfallen, dann nach Jahr, frueheste zuerst (Wunsch des Nutzers 22.12.2026)
+func _erf_reihenfolge(ids: Array) -> void:
+	var reihe: Array = ideen.reihe()
+	ids.sort_custom(func(a, b): return [reihe.find(a) if reihe.has(a) else 999, int(PRODUCT_YEAR.get(a, 1980)), String(a)] < [reihe.find(b) if reihe.has(b) else 999, int(PRODUCT_YEAR.get(b, 1980)), String(b)])
+
 func _labor_ideen() -> Array:
 	var geht: Array = []
 	var fehlt: Array = []
-	var ids: Array = PRODUCTS.keys().filter(func(p): return p != "stahl" and _prod_ok(p) and _prod_visible(p) and not (p in researched) and not (p in _pending))
-	ids.sort_custom(func(a, b): return int(PRODUCT_YEAR.get(a, 1980)) > int(PRODUCT_YEAR.get(b, 1980)))
+	var ids: Array = PRODUCTS.keys().filter(func(p): return p != "stahl" and _prod_ok(p) and _prod_visible(p) and not (p in researched) and not (p in _pending) and not ideen.gesperrt_erf(p))
+	_erf_reihenfolge(ids)
 	for pid in ids:
 		var miss: Array = _missing(pid)
 		var mk: float = _mat_preis(pid)
@@ -10807,7 +10812,7 @@ func _erfind_liste_setzen(room) -> void:
 	for pid in filt.FILTER.keys() + SMALL_ORDER:
 		if not (pid in researched) and not (pid in _pending) and not ideen.gesperrt_erf(pid) and (filt.FILTER.has(pid) or _prod_visible(pid)) and _prod_ok(pid):
 			ids.append(pid)
-	ids.sort_custom(func(x, y): return int(PRODUCT_YEAR[x]) < int(PRODUCT_YEAR[y]))
+	_erf_reihenfolge(ids)
 	# Nicht zu viel auf einmal: hoechstens 10 Ideen, machbare zuerst, dann die naechsten gesperrten
 	var machbar: Array = []
 	var gesperrt: Array = []
@@ -10875,7 +10880,19 @@ func _open_room_now(id: String) -> void:
 		_home_visits += 1
 		_home_lab_seen = lab_level
 		_erfind_liste_setzen(room)
-		room.invent_cb = func(pid): _card_invent(pid)
+		room.invent_cb = func(pid) -> String:   # "" = Max hat angefangen, sonst der Grund (Max sagt ihn im Raum)
+			if pid in _pending:
+				return ""
+			var miss: Array = _missing(pid)
+			if not miss.is_empty():
+				return "Uns fehlt noch: %s." % ", ".join(miss)
+			var zg: String = _zeit_grund()
+			if zg != "":
+				return zg
+			if not _money_ok(_mat_preis(pid)):
+				return "Das Material kostet %s €. %s" % [projekte.punkte(_mat_preis(pid)), GeldFehltScript.satz(_mat_preis(pid), float(dash.player_capital) if dash != null else 0.0)]
+			_card_invent(pid)
+			return "" if pid in _pending else "Das klappt gerade nicht."
 		room.zeit_cb = func(): return _zeit_grund()
 		room.lic_list_cb = func(): return _license_list()
 		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)

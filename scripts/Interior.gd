@@ -1173,7 +1173,11 @@ func _invent_go(pid: String) -> void:
 		if String(it[0]) == pid:
 			nm = String(it[1])
 	if invent_cb.is_valid():
-		invent_cb.call(pid)
+		var nein = invent_cb.call(pid)
+		if nein is String and String(nein) != "":   # nicht angefangen: sagen warum, Idee bleibt in der Liste
+			_say(String(nein))
+			_set_options([["« Zurück", _invent_menu]])
+			return
 	_say("Los geht's, ich fange an: %s. Den Fortschritt siehst du rechts oben im Tagesplan." % nm)
 	invent_list = invent_list.filter(func(it): return String(it[0]) != pid)
 	_home_menu()
