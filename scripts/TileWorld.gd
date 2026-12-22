@@ -1966,6 +1966,8 @@ func setze_randbaeume(jahr: int) -> void:
 				continue
 			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
 				continue
+			if [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return schienen.has(k + d) or strassen.has(k + d) or wege.has(k + d)):
+				continue   # Baeume verdecken keine Gleise, Strassen und Wege
 			frei[k] = true
 	if frei.keys() == _rand_stand:
 		return
