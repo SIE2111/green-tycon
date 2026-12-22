@@ -93,7 +93,7 @@ func bau_fehlt(typ: String) -> String:
 	return ""
 
 func bau_meldung(typ: String, sorte: String) -> String:
-	return "Zum Bauen fehlt Material: %s %d Stück (im Lager: %d). %s" % [name_von(sorte), bau_stueck(typ), int(bestand.get(sorte, 0)), wo_text(sorte)]
+	return "Zum Bauen fehlt Material: %s %d Stück (im Lager: %d). %s" % [name_von(sorte), bau_stueck(typ), int(bestand.get(sorte, 0)), wo_text(sorte, true)]
 
 func bau_text(typ: String) -> String:
 	var l: Array = []
@@ -245,11 +245,15 @@ func monat() -> void:
 func meldung(typ: String, sorte: String) -> String:
 	return "%s: Uns fehlt %s! %s" % [map.NEW_BUILDINGS[typ][0], name_von(sorte), wo_text(sorte)]
 
-func wo_text(sorte: String) -> String:
+# bauen: Material fuer einen Neubau wird einmal gebraucht, dafuer lohnt kein Liefervertrag.
+# Der Liefervertrag gilt fuer die Sorte und versorgt jeden Monat alle eigenen Fabriken, die sie brauchen.
+func wo_text(sorte: String, bauen: bool = false) -> String:
 	if not beim_werk(sorte):
 		return "Bestell es in der Werkhalle%s." % (" (aus deinem eigenen Werk)" if hat_gruen(sorte) else "")
 	if hat_gruen(sorte):
 		return "Bestell es %s. Mit deinem Altglas kostet es nur die Hälfte." % SORTEN[sorte]["wo"]
+	if bauen:
+		return "Kauf es einmal %s." % SORTEN[sorte]["wo"]
 	return "Kauf es %s, am besten mit Liefervertrag." % SORTEN[sorte]["wo"]
 
 # Neue Fabrik: gleich melden, was sie braucht
@@ -275,8 +279,10 @@ func kauf_liste(sorten: Array) -> Array:
 			l.append([sorte + "|kauf", "%s %d %s kaufen · %d EUR (im Lager: %d)" % [sd["emoji"], menge, sd["name"], int(k), da], map._money_ok(k)])
 		if vertrag.has(sorte):
 			l.append([sorte + "|ende", "❌ %s: Liefervertrag kündigen" % sd["name"], true])
+		elif bedarf(sorte) > 0:
+			l.append([sorte + "|vertrag", "📝 %s-Liefervertrag für deine Fabriken: jeden Monat %d Stück für %d EUR" % [sd["name"], bedarf(sorte), int(bedarf(sorte) * preis(sorte))], true])
 		else:
-			l.append([sorte + "|vertrag", "📝 %s: Liefervertrag, jeden Monat %d Stück für %d EUR" % [sd["name"], bedarf(sorte), int(bedarf(sorte) * preis(sorte))], bedarf(sorte) > 0])
+			l.append([sorte + "|vertrag", "📝 Liefervertrag: erst, wenn eine deiner Fabriken jeden Monat %s braucht" % sd["name"], false])
 	if l.is_empty():
 		l.append(["x|info", "Gerade braucht keine deiner Fabriken etwas von hier.", false])
 	return l

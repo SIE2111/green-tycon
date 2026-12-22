@@ -399,7 +399,7 @@ const ROOMS := {
 		"greeting": "Moin Chef! Hier wird gebaut, was die Stadt sauberer macht. Solange genug Material da ist, läuft alles von allein.",
 		"options": [
 			{"label": "Woher kommt das Material?", "reply": "Das kaufst du bei anderen Werken in der Stadt: Stahl im Stahlwerk, Glas in der Glashütte, Kunststoff in der Alten Fabrik, Holz und Elektronik in der Gewerbehalle."},
-			{"label": "Was ist ein Liefervertrag?", "reply": "Du sagst einmal Ja, und jeden Monat kommt genau so viel, wie wir brauchen. Dann stehen die Maschinen nie still."},
+			{"label": "Was ist ein Liefervertrag?", "reply": "Du sagst einmal Ja, und jeden Monat kommt genau so viel, wie alle deine Fabriken von diesem Stoff brauchen. Dann stehen die Maschinen nie still. Für einen Neubau kaufst du das Material einmal, dafür braucht es keinen Vertrag."},
 			{"label": "Geht das auch grüner?", "reply": "Klar! Mit einer Altglas-Sammelstelle bekommt die Glashütte Scherben: Das Glas kostet nur die Hälfte und macht weniger CO2. Für Holz hilft eine Gärtnerei."},
 		],
 	},
