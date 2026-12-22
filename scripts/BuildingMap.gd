@@ -8544,7 +8544,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.pressed.connect(_close_sel)
 	kopf.add_child(x)
-	# Reiter, Filter und Suchfeld rollen mit, dann passen mehr Bilder ins Fenster (Wunsch des Nutzers)
+	# Reiter und Filter bleiben beim Rollen oben stehen, das Suchfeld rollt mit (Wunsch des Nutzers 22.12.2026)
 	var sc := ScrollContainer.new()
 	sc.name = "ShopScroll"
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -8556,7 +8556,8 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	sc.add_child(oben)
 	var spr := HFlowContainer.new()
 	spr.add_theme_constant_override("h_separation", 6)
-	oben.add_child(spr)
+	vb.add_child(spr)
+	vb.move_child(spr, sc.get_index())
 	var ziele: Array = [[0, "🧰 Aufstellen"], [1, "🌳 Stadtbild"], [2, "🏭 Betrieb"]] if art == "bauen" else []
 	for dek in KatalogScript.DEKADEN:
 		ziele.append([dek, "%der" % dek])
@@ -8574,7 +8575,8 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	if art == "bauen":
 		var fz := HFlowContainer.new()
 		fz.add_theme_constant_override("h_separation", 6)
-		oben.add_child(fz)
+		vb.add_child(fz)
+		vb.move_child(fz, sc.get_index())
 		var gruppe := ButtonGroup.new()
 		for fa in ["kauf", "max"] + BauKatalogScript.ARTEN.keys():
 			var fb := Button.new()
