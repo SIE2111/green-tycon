@@ -884,6 +884,11 @@ const MA_NAMEN := ["Anna Berg", "Tim Falk", "Lea Sommer", "Jonas Roth", "Mia Wen
 var mitarbeiter: int = 0
 var _anzeige_tage: float = -1.0   # >= 0: Stellenanzeige laeuft, noch so viele Tage
 var _bewerber: String = ""
+var _bewerber_fach: String = ""
+# Das Team in der Forschungshalle (Wunsch des Nutzers 22.12.2026): [[Name, Fach]], Fach wie beim Lehrauftrag (Lehre.FACH).
+# Wer ein Fach kann, macht Erfindungen dieses Fachs schneller (TEAM_FAKTOR).
+var team: Array = []
+const TEAM_FAKTOR := 0.85
 var _ki_gesagt: Dictionary = {}   # Bauhinweise, die K.I. schon gegeben hat
 
 func _halle() -> Dictionary:
@@ -1002,7 +1007,7 @@ func _personal_liste() -> Array:
 	var l: Array = []
 	var pl: int = _halle_plaetze()
 	if _bewerber != "":
-		l.append(["ja", "✔ %s einstellen" % _bewerber, mitarbeiter < pl])
+		l.append(["ja", "✔ %s einstellen (Fach: %s)" % [_bewerber, _fach_text(_bewerber_fach)], mitarbeiter < pl])
 		l.append(["nein", "🙅 Ablehnen", true])
 	elif _anzeige_tage >= 0.0:
 		l.append(["info", "⏳ Die Anzeige läuft noch %d Tage" % int(ceil(_anzeige_tage)), false])
@@ -1044,7 +1049,8 @@ func _anzeige_vor(tage: float) -> void:
 	_anzeige_tage = maxf(0.0, _anzeige_tage - tage)
 	if _anzeige_tage <= 0.0:
 		_anzeige_tage = -1.0
-		_bewerber = MA_NAMEN[randi() % MA_NAMEN.size()]
+		_bewerber = _freier_name()
+		_bewerber_fach = lehre.FACH.keys()[randi() % lehre.FACH.size()]
 		_show_toast("%s hat sich auf deine Stelle beworben. Klick auf die Forschungshalle: einstellen." % _bewerber)
 		_rebuild_hand(true)
 
@@ -1052,6 +1058,8 @@ func _einstellen() -> void:
 	if _bewerber == "" or mitarbeiter >= _halle_plaetze():
 		return
 	mitarbeiter += 1
+	team.append([_bewerber, _bewerber_fach])
+	_team_abgleich()
 	_show_toast("%s arbeitet jetzt in der Forschungshalle. Gehalt: %d EUR im Monat." % [_bewerber, int(MA_GEHALT)])
 	_bewerber = ""
 	_rebuild_hand(true)
@@ -1060,9 +1068,64 @@ func _ablehnen() -> void:
 	_bewerber = ""
 	_rebuild_hand(true)
 
+func _fach_text(f: String) -> String:
+	if not lehre.FACH.has(f):
+		return "Allrounder"
+	return "%s %s" % [lehre.FACH[f][1], lehre.FACH[f][0]]
+
+func _freier_name() -> String:
+	var frei: Array = MA_NAMEN.filter(func(n): return not team.any(func(t): return t[0] == n))
+	return frei[randi() % frei.size()] if not frei.is_empty() else MA_NAMEN[randi() % MA_NAMEN.size()]
+
+# team passt immer zur Zahl der Mitarbeiter (alte Spielstaende kannten nur die Zahl)
+func _team_abgleich() -> void:
+	while team.size() > mitarbeiter:
+		team.pop_back()
+	var faecher: Array = lehre.FACH.keys()
+	while team.size() < mitarbeiter:
+		var i: int = team.size()
+		var n: String = MA_NAMEN[i % MA_NAMEN.size()]
+		if team.any(func(t): return t[0] == n):
+			n = _freier_name()
+		team.append([n, faecher[i % faecher.size()]])
+
+# Wer arbeitet woran: Max an der ersten Erfindung, jeder Mitarbeiter an einer weiteren
+func _team_aufgabe(i: int) -> String:
+	if i >= _pending.size():
+		return "wartet auf eine neue Erfindung (im Labor: „Was erfinden wir?“)"
+	var pid: String = _pending[i]
+	return "erfindet %s, noch %d h" % [PRODUCTS[pid][0], int(ceil(float(_inv_left.get(pid, 0.0))))]
+
+func _team_zeilen() -> Array:
+	var l: Array = [["info", "🧑 Max · Chef · %s" % _team_aufgabe(0), false]]
+	for i in team.size():
+		l.append(["info", "%s · %s · %s" % [team[i][0], _fach_text(String(team[i][1])), _team_aufgabe(i + 1)], false])
+	if team.is_empty():
+		l.append(["info", "Noch niemand eingestellt: „📢 Mitarbeiter suchen oder einstellen“", false])
+	return l
+
+func _team_karten() -> void:
+	if _halle().is_empty():
+		return
+	_neue_zeile()
+	_hand_cards.add_child(_card("👥", "Dein Team", "%d von %d" % [mitarbeiter, _halle_plaetze()], "Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und erfindet eine Sache mehr gleichzeitig. Wer das Fach kann, ist schneller." % int(MA_GEHALT), true, Callable(), "kopf"))
+	_hand_cards.add_child(_card("🧑", "Max", "Chef", _team_aufgabe(0), true, Callable()))
+	for i in team.size():
+		_hand_cards.add_child(_card(lehre.FACH.get(String(team[i][1]), ["", "🧑‍🔬"])[1], String(team[i][0]), _fach_text(String(team[i][1])), _team_aufgabe(i + 1), true, Callable()))
+
+# Erfindungen schneller, wenn jemand im Team das Fach kann
+func _team_faktor(pid: String) -> float:
+	if _halle().is_empty():
+		return 1.0
+	for t in team:
+		if klima.ERFINDUNG.has(String(t[1])) and klima.ERFINDUNG[String(t[1])].has(pid):
+			return TEAM_FAKTOR
+	return 1.0
+
 func _kuendigen() -> void:
 	if mitarbeiter > 0:
 		mitarbeiter -= 1
+		_team_abgleich()
 		_show_toast("Ein Mitarbeiter wurde entlassen. Das spart %d EUR im Monat." % int(MA_GEHALT))
 		_rebuild_hand(true)
 
@@ -1494,7 +1557,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1551,6 +1614,9 @@ func _load_game() -> bool:
 	ziel.laden(d.get("ziel", {}))
 	mitarbeiter = int(d.get("mitarbeiter", 0))
 	_bewerber = String(d.get("bewerber", ""))
+	_bewerber_fach = String(d.get("bewerber_fach", ""))
+	team = d.get("team", [])
+	_team_abgleich()
 	_anzeige_tage = float(d.get("anzeige_tage", -1.0))
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
@@ -6143,7 +6209,7 @@ func _inv_hours(pid: String) -> int:
 	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
-	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * klima.vorwissen(pid) / ARBEIT_TEMPO)))
+	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ARBEIT_TEMPO)))
 
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
@@ -7633,6 +7699,7 @@ func _rebuild_hand(force: bool = false) -> void:
 		return
 	match _cat:
 		"labor":
+			_team_karten()   # das Team ganz oben
 			_labor_zeilen()
 		"preise":
 			var aw := [
@@ -9144,6 +9211,10 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
 			"list_cb": func(): return _personal_liste(),
 			"buy_cb": func(code): return _personal_tat(String(code))})
+		res.append({"label": "👥 Mein Team: wer arbeitet woran?",
+			"intro": "Jeder im Team erfindet eine Sache gleichzeitig. Wer das Fach kann, ist schneller.",
+			"list_cb": func(): return _team_zeilen(),
+			"buy_cb": func(_c): return ""})
 	if (id == "altstadt_r" and lab_untermiete) or id == "geheimlabor" or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:   # auch das Geheimlabor in Max' Villa ist ein richtiges Labor
 		res.append({"label": "💡 Was erfinden wir?",
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
