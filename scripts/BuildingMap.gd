@@ -1152,35 +1152,7 @@ func _bau_katalog_betrieb() -> void:
 		for k in _bau_karten(t):
 			k.custom_minimum_size.x = 240
 			_hand_cards.add_child(k)
-	for a in prod.auftraege:
-		_hand_cards.add_child(_card("⏳", "%d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], _tage_text(float(a["rest"])), "%s bei: %s." % ["Kundenauftrag" if a["art"] == "auftrag" else "Für dein Lager", prod.werk_name(a["werk"])], true, Callable()))
-
-func _bau_katalog_halle() -> void:
-	var h: Dictionary = _halle()
-	if h.is_empty():
-		return
-	var pl: int = _halle_plaetze()
-	var karte: Control = _card("🌬️", "Forschungshalle", "%d von %d" % [mitarbeiter, pl], "Der Windkanal läuft nur mit mindestens 1 Mitarbeiter. Jeder bringt +%d Erfinder-Stunden am Tag und eine Erfindung mehr gleichzeitig, er kostet %d EUR im Monat. Modernisieren schafft mehr Plätze (höchstens 4)." % [int(MA_BONUS_STUNDEN), int(MA_GEHALT)], true, Callable(), "kopf")
-	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/forschungshalle.png")
-	if bild != null:
-		var tr := TextureRect.new()
-		tr.texture = bild
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(0, 80)
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		karte.get_child(0).add_child(tr)
-		karte.get_child(0).move_child(tr, 0)
-	_hand_cards.add_child(karte)
-	if _bewerber != "":
-		_hand_cards.add_child(_card("🧑‍🔬", _bewerber, "einstellen", "Bewirbt sich als Mitarbeiter. Gehalt %d EUR im Monat." % int(MA_GEHALT), mitarbeiter < pl, func(): _einstellen()))
-		_hand_cards.add_child(_card("🙅", "Ablehnen", "", "Die Stelle bleibt frei.", true, func(): _ablehnen()))
-	elif _anzeige_tage >= 0.0:
-		_hand_cards.add_child(_card("⏳", "Anzeige läuft", "%d Tage" % int(ceil(_anzeige_tage)), "Bald meldet sich jemand.", false, Callable()))
-	elif mitarbeiter < pl:
-		_hand_cards.add_child(_card("📢", "Stellenanzeige", "%d EUR" % int(MA_ANZEIGE), "Mit Uni-Kursen melden sich Bewerber sofort, sonst dauert es etwa 1,5 Monate.", _money_ok(MA_ANZEIGE), func(): _stelle_ausschreiben()))
-	if mitarbeiter > 0:
-		_hand_cards.add_child(_card("👋", "Kündigen", "", "Entlässt einen Mitarbeiter und spart das Gehalt.", true, func(): _kuendigen()))
+	# Laufende Auftraege stehen in der Uebersicht, Personal in der Forschungshalle: hier nur Gebaeude (Wunsch des Nutzers)
 
 var werkstatt: Dictionary = {}   # Erfindung -> Max' Anteil (z.B. 0.40)
 var _wk_gehandelt: Dictionary = {}
@@ -8560,7 +8532,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	if not erf and _bau_filter == "alle":
 		l.append(_katalog_gruppe.bind(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller]))
 		l.append(_katalog_gruppe.bind(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
-		l.append(_katalog_gruppe.bind(liste, 2, "Dein Betrieb: bestelle in den Werken, was du erfunden hast", [_bau_katalog_betrieb, _bau_katalog_halle]))
+		l.append(_katalog_gruppe.bind(liste, 2, "Dein Betrieb: Hallen und Werke für deine Erfindungen", [_bau_katalog_betrieb]))
 	var hilfe: String = _bau_filter.trim_prefix("z_") if not erf and _bau_filter.begins_with("z_") else ""
 	if hilfe != "":
 		l.append(_katalog_kopf.bind(liste, 6, "🎯 Das hilft bei: %s" % ziel.name_von(hilfe)))
