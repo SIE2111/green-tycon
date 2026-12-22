@@ -103,10 +103,11 @@ const ROOMS := {
 		"wall": Color(0.45, 0.2, 0.22), "floor": Color(0.3, 0.2, 0.14),
 		"props": "🖋️  📜  🕰️  🪑",
 		"npc": "Bürgermeister Lindner", "icon": "🎩", "color": Color(0.95, 0.42, 0.42),
-		"greeting": "Ein Student in meinem Büro? Haben Sie einen Termin? Ich habe zu tun.",
+		"greeting": "Ah, der junge Max! Kommen Sie nur herein, nehmen Sie Platz. Smogville ist eine fleißige Stadt: Hier hat jeder Arbeit, und das ist mein ganzer Stolz.",
 		"options": [
-			{"label": "Wir müssen die Luft verbessern!", "reply": "Papperlapapp! Arbeitsplätze sind wichtiger als saubere Luft. Kommen Sie wieder, wenn Sie Bürgermeister sind."},
-			{"label": "Das werden wir sehen.", "reply": "Hahaha! Raus hier. Und schließen Sie die Tür."},
+			{"label": "Wir müssen die Luft verbessern!", "reply": "Das ist nett gemeint, mein Junge. Aber sehen Sie: Die Fabriken geben den Leuten Arbeit und Brot. Arbeitsplätze sind wichtiger als gute Luft. Wer arbeitet, hat Geld für seine Familie."},
+			{"label": "Es gibt auch saubere Technik.", "reply": "Sie sind ein Träumer, Max, das gefällt mir sogar! Träumen darf man ja. Nur bezahlt ein Traum keine Löhne. Kommen Sie wieder, wenn Sie etwas vorzeigen können."},
+			{"label": "Das werden wir sehen.", "reply": "Hahaha, nur zu, junger Mann! Ich schaue Ihnen gern dabei zu. Aber vergessen Sie nicht: Hier zählt, was Arbeit bringt."},
 		],
 	},
 	"recycling": {
