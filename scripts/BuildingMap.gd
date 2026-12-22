@@ -8991,6 +8991,9 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	for dek in titel:
 		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or (ziel.hilft(p, hilfe) if hilfe != "" else ((p in MAX_FIRMEN) if _bau_filter == "max" else BauKatalogScript.art(p) == _bau_filter))))
 		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
+		if erf and dek == 1980:   # genau die Reihenfolge, in der Max die Ideen einfallen
+			var reihe: Array = ideen.reihe()
+			ids.sort_custom(func(a, b): return (reihe.find(a) if reihe.has(a) else 999) < (reihe.find(b) if reihe.has(b) else 999))
 		if ids.is_empty():
 			continue
 		if dek > _decade(_year()) and not _admin_zukunft:   # kommt erst noch: nur die Ueberschrift
@@ -9162,6 +9165,8 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable(), bild)
 	if not _prod_ok(pid):
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable(), bild)
+	if ideen.gesperrt_erf(pid):   # gleiche Reihenfolge wie beim Nachdenken in der Bude
+		return _katalog_karte(zeilen, "zu", "💭 Fällt Max noch ein", false, Callable(), bild)
 	var mehr: String = klima.wirkung_text(pid, klima.ERFINDUNG)
 	if mehr != "":
 		zeilen.append([mehr, 11])
