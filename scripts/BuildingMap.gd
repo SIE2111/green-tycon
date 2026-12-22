@@ -9742,6 +9742,8 @@ func _eintritt_knopf(oid: String) -> Button:
 	_eintritt_ebene.add_child(b)
 	return b
 
+const MAX_ORTE := ["handelsfirma", "maxhaus", "maxvilla", "forschungshalle", "maxlabor"]   # blauer Tuerknopf
+
 # Max' aktuelles Zuhause hat einen roten Knopf, wo er forscht einen blauen, alle anderen gruen
 func _eintritt_farbe(b: Button, daheim: bool, labor: bool = false) -> void:
 	var farben: Array = [Color(0.78, 0.16, 0.12), Color(0.92, 0.28, 0.2), Color(0.58, 0.1, 0.08)] if daheim else ([Color(0.16, 0.36, 0.78), Color(0.26, 0.5, 0.92), Color(0.1, 0.24, 0.56)] if labor else [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)])
@@ -9803,9 +9805,10 @@ func _eintritt_auffrischen() -> void:
 		if not _eintritt.has(oid):
 			_eintritt[oid] = _eintritt_knopf(oid)
 		var b: Button = _eintritt[oid]
-		# Wunsch des Nutzers (20.12.2026): wo Max gerade ist, rot; alles, was Max gehoert, blau; der Rest gruen
+		# Wunsch des Nutzers: wo Max gerade ist, rot; blau nur Max' eigene Orte (Zuhause, Labor, Import-Export,
+		# 22.12.2026), Werke und Firmen, die ihm gehoeren, sind gruen wie der Rest
 		var rot: bool = oid == _max_loc
-		var blau: bool = not rot and (o["owner"] == "player" or oid == _heim_id() or oid == _forsch_id())
+		var blau: bool = not rot and (oid == _heim_id() or oid == _forsch_id() or (o["owner"] == "player" and String(o["type"]) in MAX_ORTE))
 		if b.get_meta("daheim") != rot or b.get_meta("labor") != blau:
 			_eintritt_farbe(b, rot, blau)
 		var zeichen: String = "🛒" if raum == "werkzeugladen" else ""
