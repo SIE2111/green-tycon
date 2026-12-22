@@ -94,7 +94,7 @@ func reihe() -> Array:
 
 # Name, Bild, ... Text einer Idee: die ersten drei stehen in BUDE, die anderen kommen aus den Erfindungen
 func _daten(id: String) -> Array:
-	if BUDE.has(id):
+	if BUDE.has(id) and id != "russfilter":   # der Filter heisst wie die Erfindung (Zyklonfilter), die anderen Filter kommen danach einzeln
 		return BUDE[id]
 	var nutzen: Array = map.KatalogScript.NUTZEN.get(id, ["💡", "Das hilft der Umwelt in Smogville."])
 	return [map.PRODUCTS[id][0], nutzen[0], 0.0, 0, 0.0, {}, nutzen[1]]
