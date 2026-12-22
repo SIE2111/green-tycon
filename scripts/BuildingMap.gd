@@ -4536,7 +4536,7 @@ func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 
 # Baut einen kleinen Weg vom Gebaeude zur naechsten Strasse oder zum naechsten Weg der Stadt.
 # Gibt die Zahl der Kacheln zurueck, -1 wenn keiner moeglich ist (zu weit, Wasser oder Gebaeude im Weg).
-func _weg_automatisch(o: Dictionary, preis_je_kachel: float) -> int:
+func _weg_automatisch(o: Dictionary, preis_je_kachel: float, lang: bool = false) -> int:   # lang: auch weite Wege, dann als Strasse (fuer den Roboter)
 	var k0: Vector2i = o["kachel"]
 	var g: int = int(o["groesse"])
 	var td: int = _tiefe(o)
@@ -4585,13 +4585,13 @@ func _weg_automatisch(o: Dictionary, preis_je_kachel: float) -> int:
 		if vorher[c] == c:
 			break
 		c = vorher[c]
-	if kette.size() > 40:
+	if kette.size() > (400 if lang else 40):
 		return -1
 	if preis_je_kachel > 0.0 and not _pay(preis_je_kachel * kette.size()):
 		_geld_fehlt(preis_je_kachel * kette.size())
 		return 0
 	for t in kette:
-		_welt.male(t, "pfad")
+		_welt.male(t, "strasse" if lang and kette.size() > 40 else "pfad")
 	_welt.speichern()
 	_welt._rechne_zufahrten()
 	return kette.size()

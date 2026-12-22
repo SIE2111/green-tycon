@@ -224,9 +224,24 @@ func _zug() -> void:
 	if dek >= 1990 and c.bahnstrom.geld_monat() >= 0.0 and _geld() > 120000.0:
 		c.bahnstrom._bauen()
 	_bruecke()
+	_wege()
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")
+
+# Jedes Gebaeude bekommt Strasse oder Weg: kurze Wege wie im Spiel, weite als Strasse (Wunsch des Nutzers 22.12.2026)
+var wege_gebaut := 0
+
+func _wege() -> void:
+	c._welt._rechne_zufahrten()
+	for o in c.objs.duplicate():
+		if o["type"] == "leer" or not c._welt.ohne_weg.has(o["id"]):
+			continue
+		var n: int = c._weg_automatisch(o, 0.0)
+		if n < 0:
+			n = c._weg_automatisch(o, 0.0, true)
+		if n > 0:
+			wege_gebaut += 1
 
 # Ab 1990 baut der Roboter wie ein Spieler Bruecken ueber den Fluss: hoechstens eine je Jahr, nie zwei dicht beieinander
 const BRUECKEN_MAX := 4
@@ -475,6 +490,7 @@ func _bericht() -> String:
 	t.append("")
 	t.append("Ergebnis: %s" % ("GESCHAFFT, weiter ins Jahr %d" % c._year() if geschafft else "NICHT geschafft, auch nach %d Jahren Verlängerung" % verlaengert))
 	t.append("Jahre Verlängerung: %d" % verlaengert)
+	t.append("Wege und Straßen zu Gebäuden gebaut: %d, Gebäude noch ohne Weg: %d, Brücken: %d" % [wege_gebaut, c._welt.ohne_weg.keys().filter(func(id): return not c._find(id).is_empty() and c._find(id)["type"] != "leer").size(), bruecken])
 	t.append("")
 	t.append("ZEIT (ohne Lesen und Klicken)")
 	t.append("Gesamt: %s" % _dauer(minuten - minuten_davor))
