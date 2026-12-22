@@ -1130,8 +1130,8 @@ func _invent_menu() -> void:
 		var e: Array = it
 		var pid: String = String(e[0])
 		var lbl: String = "%s · %s · %s" % [e[1], "1 Tag" if int(e[2]) == 1 else "%d Tage" % int(e[2]), ("alles da" if float(e[3]) <= 0.0 else "Material %d EUR" % int(e[3]))]
-		if String(e[4]) != "":
-			lbl = "🔒 " + lbl
+		if String(e[4]) != "":   # fehlt etwas: sagen was, damit Max weiss, was er tun muss (z. B. Uni-Kurs)
+			lbl = "🔒 %s · fehlt: %s" % [e[1], String(e[4])]
 		entries.append([lbl, func(): _invent_pick(pid)])
 	for ex in invent_extra:
 		var text: String = String(ex[1])
