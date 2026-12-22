@@ -824,7 +824,7 @@ func _forsch_id() -> String:
 
 # Wartung (Wunsch des Nutzers 22.12.2026: Geld ab 2000 knapper): Daecher, Leitungen, Windraeder und Filter
 # brauchen Pflege. Ab 2000 kostet jedes eigene Bauwerk jeden Monat einen Teil seines Baupreises.
-const WARTUNG := {2000: 0.06, 2010: 0.08, 2020: 0.10, 2030: 0.10}   # Anteil am Baupreis im Jahr
+const WARTUNG := {2000: 0.09, 2010: 0.12, 2020: 0.13, 2030: 0.13}   # Anteil am Baupreis im Jahr
 
 func _wartung_monat() -> float:
 	var anteil: float = float(WARTUNG.get(clampi(_year() / 10 * 10, 1980, 2030), 0.0))
