@@ -39,7 +39,7 @@ func baue_knopf(eltern: Control, groesse: Vector2) -> void:
 	knopf.focus_mode = Control.FOCUS_NONE
 	knopf.custom_minimum_size = groesse
 	knopf.size = groesse
-	knopf.z_index = 41
+	knopf.z_index = 0   # Ebene kommt von der Knopfreihe oben (55)
 	knopf.add_theme_font_size_override("font_size", 11)
 	knopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	knopf.add_theme_constant_override("line_spacing", -4)

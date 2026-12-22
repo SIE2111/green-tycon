@@ -2413,7 +2413,7 @@ var _popup_innen: VBoxContainer
 func _build_popup() -> void:
 	_popup = PanelContainer.new()
 	_popup.visible = false
-	_popup.z_index = 50
+	_popup.z_index = 70   # ueber Zoom- und oberen Knoepfen (55), wie die grossen Fenster; Meldungen (80) bleiben darueber
 	var grund := StyleBoxFlat.new()
 	grund.bg_color = Color(0.13, 0.15, 0.13, 0.96)
 	grund.border_color = Color(0.55, 0.78, 0.45)
@@ -2462,6 +2462,7 @@ func _build_popup() -> void:
 	close.pressed.connect(_close)
 	box.add_child(close)
 	_area.add_child(_popup)
+	_popup.visibility_changed.connect(func(): if _popup.visible: _popup.move_to_front())   # Klicks gehoeren dem Fenster, nicht den verdeckten Knoepfen
 
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -2641,7 +2642,7 @@ func _build_hud() -> void:
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.custom_minimum_size = Vector2(RUND_D, RUND_D)
 	_skip.size = _skip.custom_minimum_size
-	_skip.z_index = 41
+	_skip.z_index = 0   # Ebene kommt von _rund_box (55), Gebaeude-Fenster (70) liegt darueber
 	_skip.add_theme_font_size_override("font_size", 11)
 	_skip.add_theme_constant_override("line_spacing", -4)
 	var rand_f := Color(0.93, 0.87, 0.70)
