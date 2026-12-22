@@ -9166,7 +9166,7 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 	if not _prod_ok(pid):
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(PRODUCT_YEAR[pid]), false, Callable(), bild)
 	if ideen.gesperrt_erf(pid):   # gleiche Reihenfolge wie beim Nachdenken in der Bude
-		return _katalog_karte(zeilen, "zu", "💭 Fällt Max noch ein", false, Callable(), bild)
+		return _katalog_karte(zeilen, "zu", ("💭 Wähle sie in der Bude" if pid in (ideen.auswahl["bude"] as Array) else "💭 Fällt Max noch ein"), false, Callable(), bild)
 	var mehr: String = klima.wirkung_text(pid, klima.ERFINDUNG)
 	if mehr != "":
 		zeilen.append([mehr, 11])
