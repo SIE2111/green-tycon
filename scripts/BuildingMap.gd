@@ -7906,10 +7906,13 @@ func _fuelle_liste(sc: ScrollContainer, schritte: Callable) -> void:
 		neu.free()
 		return
 	var stelle: int = sc.scroll_vertical
-	sc.remove_child(alt)
+	var eltern: Node = alt.get_parent()
+	var platz: int = alt.get_index()
+	eltern.remove_child(alt)
 	alt.queue_free()
 	neu.name = alt.name
-	sc.add_child(neu)
+	eltern.add_child(neu)
+	eltern.move_child(neu, platz)
 	sc.set_meta("liste", neu)
 	sc.remove_meta("laeuft")
 	await get_tree().process_frame
@@ -7919,8 +7922,17 @@ func _fuelle_liste(sc: ScrollContainer, schritte: Callable) -> void:
 		var kopf: Control = neu.find_child("Dek%d" % int(sc.get_meta("ziel")), true, false)
 		sc.remove_meta("ziel")
 		if kopf != null:
-			stelle = int(kopf.position.y)
+			stelle = _hoehe_im_rollbereich(sc, kopf)
 	sc.scroll_vertical = stelle
+
+# Abstand eines Elements vom oberen Rand des Rollinhalts (die Liste liegt evtl. unter Reitern)
+func _hoehe_im_rollbereich(sc: ScrollContainer, c: Control) -> int:
+	var y := 0.0
+	var n: Node = c
+	while n != null and n.get_parent() != sc and n is Control:
+		y += (n as Control).position.y
+		n = n.get_parent()
+	return int(y)
 
 # Kleine Bilder fuer Karten bleiben im Speicher, dann geht das Fenster beim naechsten Mal schneller auf
 var _karten_bilder: Dictionary = {}
@@ -7978,9 +7990,19 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.pressed.connect(_close_sel)
 	kopf.add_child(x)
+	# Reiter, Filter und Suchfeld rollen mit, dann passen mehr Bilder ins Fenster (Wunsch des Nutzers)
+	var sc := ScrollContainer.new()
+	sc.name = "ShopScroll"
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+	var oben := VBoxContainer.new()
+	oben.add_theme_constant_override("separation", 8)
+	oben.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(oben)
 	var spr := HFlowContainer.new()
 	spr.add_theme_constant_override("h_separation", 6)
-	vb.add_child(spr)
+	oben.add_child(spr)
 	var ziele: Array = [[0, "🧰 Aufstellen"], [1, "🌳 Stadtbild"], [2, "🏭 Betrieb"]] if art == "bauen" else []
 	for dek in KatalogScript.DEKADEN:
 		ziele.append([dek, "%der" % dek])
@@ -7998,7 +8020,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	if art == "bauen":
 		var fz := HFlowContainer.new()
 		fz.add_theme_constant_override("h_separation", 6)
-		vb.add_child(fz)
+		oben.add_child(fz)
 		var gruppe := ButtonGroup.new()
 		for fa in ["kauf", "max"] + BauKatalogScript.ARTEN.keys():
 			var fb := Button.new()
@@ -8021,17 +8043,12 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 		feld.text_changed.connect(func(w: String):
 			_suchwort = w
 			_katalog_fuellen())
-		vb.add_child(feld)
-	var sc := ScrollContainer.new()
-	sc.name = "ShopScroll"
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vb.add_child(sc)
+		oben.add_child(feld)
 	var liste := VBoxContainer.new()
 	liste.name = "KatalogListe"
 	liste.add_theme_constant_override("separation", 8)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(liste)
+	oben.add_child(liste)
 	sc.set_meta("liste", liste)
 	_area.add_child(root)
 	_katalog = root
@@ -8608,7 +8625,7 @@ func _shop_zeige(dek: int, panel: Control = null) -> void:
 		return
 	var kopf: Control = fenster.find_child("Dek%d" % dek, true, false)
 	if sc != null and kopf != null:
-		sc.scroll_vertical = int(kopf.position.y)
+		sc.scroll_vertical = _hoehe_im_rollbereich(sc, kopf)
 
 func _card_artikel(aid: String) -> void:
 	var d: Array = laden_art.ARTIKEL[aid]
