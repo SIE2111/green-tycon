@@ -2538,7 +2538,7 @@ func _build_hud() -> void:
 
 	_zoom_box = HBoxContainer.new()
 	_zoom_box.z_index = 55
-	for spec in [["－", -0.4], ["＋", 0.4]]:
+	for spec in [["−", -0.4], ["+", 0.4]]:
 		var zb := Button.new()
 		zb.text = spec[0]
 		zb.focus_mode = Control.FOCUS_NONE
@@ -4138,8 +4138,9 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 6)
 	var zurueck := Button.new()
-	zurueck.text = "◀"
-	zurueck.custom_minimum_size = Vector2(56, 44)
+	zurueck.text = "‹ Zurück"
+	zurueck.custom_minimum_size = Vector2(150, 64)
+	zurueck.add_theme_font_size_override("font_size", 22)
 	zurueck.focus_mode = Control.FOCUS_NONE
 	zurueck.pressed.connect(func(): _blaettern_zeigen(t, liste, i - 1))
 	var mitte := Label.new()
@@ -4147,14 +4148,20 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 	mitte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mitte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var vor := Button.new()
-	vor.text = "▶"
-	vor.custom_minimum_size = Vector2(56, 44)
+	vor.text = "Weiter ›"
+	vor.custom_minimum_size = Vector2(150, 64)
+	vor.add_theme_font_size_override("font_size", 22)
 	vor.focus_mode = Control.FOCUS_NONE
 	vor.pressed.connect(func(): _blaettern_zeigen(t, liste, i + 1))
 	for c in [zurueck, mitte, vor]:
 		reihe.add_child(c)
 	_actions.add_child(reihe)
 	_actions.move_child(reihe, 0)
+	var tipp := Label.new()
+	tipp.text = "👆 Blättere weiter und such dir ein Grundstück aus."
+	tipp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_actions.add_child(tipp)
+	_actions.move_child(tipp, 1)
 	var nehmen := Button.new()
 	nehmen.focus_mode = Control.FOCUS_NONE
 	nehmen.custom_minimum_size = Vector2(0, 44)
@@ -4168,7 +4175,7 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 			_kauf_im_buero(oid))
 	if eigen:   # fremder Grund: "Gleich kaufen" und "Im Buero verhandeln" stehen schon im Fenster darunter
 		_actions.add_child(nehmen)
-		_actions.move_child(nehmen, 1)
+		_actions.move_child(nehmen, 2)
 	else:
 		nehmen.queue_free()
 	if _year() >= GRUND_WAHL_AB:
@@ -4180,7 +4187,7 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 			_close()
 			_grund_waehlen(_bau_g(t), t))
 		_actions.add_child(selbst)
-		_actions.move_child(selbst, 2)
+		_actions.move_child(selbst, 3)
 	_place_popup.call_deferred()
 
 # ---- Grundstueck kaufen und den Platz selbst aussuchen: erst die Groesse, dann ein Klick auf die Karte ----
@@ -5606,7 +5613,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 			var kn: Array = [["🔄 Fahrtrichtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, durch[(durch.find(g) + 1) % 2], pos)]]
 			kn.append(["🔀 Hier Weiche einsetzen, Abzweig rechts", _stueck_bauen.bind(k, art, f, ["🔀 Weiche", [[0, 0.5, 1, 1]]])])
 			kn.append(["🔀 Hier Weiche einsetzen, Abzweig links", _stueck_bauen.bind(k, art, f, ["🔀 Weiche", [[0, -0.5, -1, -1]]])])
-			kn.append(["◀ Zurück", func(): _objekt_info(k, pos)])
+			kn.append(["‹ Zurück", func(): _objekt_info(k, pos)])
 			_info_zeigen("🧩 Gleis ändern", "Mitten im Gleis kannst du eine Weiche einsetzen. Der Abzweig geht in einer großen Kurve in Fahrtrichtung %s ab. An seinem Ende baust du weiter." % _pfeil(f), kn, pos)
 			_welt.markiere(k)
 			return
@@ -5621,7 +5628,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
-	knoepfe.append(["◀ Zurück", func(): _objekt_info(k, pos)])
+	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
 	_info_zeigen("🧩 %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
 
