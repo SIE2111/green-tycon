@@ -276,7 +276,7 @@ func _chef() -> bool:
 	return _year() >= CHEF_AB
 
 func _lohn_monat() -> float:
-	return CHEF_GEHALT * gewinn_faktor() / float(DEKADE_GEWINN[CHEF_AB]) if _chef() else WAGE / 12.0
+	return CHEF_GEHALT if _chef() else WAGE / 12.0
 
 # Max wird mit jedem Jahrzehnt aelter und reifer: je Rolle ein Standbild und vier Laufbilder
 # (assets/max_<rolle>.png und max_<rolle>_lauf_1..4.png). Fehlt ein Bild, gilt das der Rolle davor.
@@ -1312,7 +1312,7 @@ func _aktiv(pid: String) -> bool:
 func _rest_jahre(pid: String) -> int:
 	return maxi(0, _res_year(pid) + _life(pid) - _year())
 
-const LICENSE_UNITS := 200.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
+const LICENSE_UNITS := 100.0 # Stueckzahl pro Jahr, die die Fabrik herstellt und verkauft
 const LICENSE_TEUER := 300.0 # ab diesem Stueckpreis verkauft sie immer weniger davon (teure Ware ist selten)
 var _home_visits: int = 0
 var _home_lab_seen: int = 0
@@ -2784,15 +2784,20 @@ func _job_vor(tage: float) -> void:
 		dash.update_dashboard_ui()
 		_job["bezahlt"] = soll
 		if float(_job["rest"]) > 0.0:
-			_show_toast("👷 Monatslohn aus der Fabrik: +%s €." % projekte.punkte(soll - schon))
+			_show_toast("👷 Monatslohn: +%s €." % projekte.punkte(soll - schon))
 	if float(_job["rest"]) > 0.0:
 		return
 	var lohn: float = soll - schon
 	var ort: String = _find(_job["ort"])["name"]
+	var dazu := ""
+	if _find(_job["ort"])["type"] == "saegewerk":   # Sepp gibt Holz dazu: 1, 2 oder 3 Ladungen
+		var n: int = 1 if float(_job["ganz"]) < 20.0 else (2 if float(_job["ganz"]) < 60.0 else 3)
+		auftraege.holz_dazu(n)
+		dazu = " Sepp schenkt dir Holz (%d×): Jedes Mal wird ein Gebäude aus Holz %d %% billiger." % [n, int(auftraege.HOLZ_RABATT * 100.0)]
 	_job = {}
 	_last_done = "Fabrikarbeit: +%s €" % projekte.punkte(lohn)
 	_last_done_ms = Time.get_ticks_msec()
-	_show_toast("👷 Geschafft! Deine Arbeit ist zu Ende (%s). Letzter Lohn: +%s €." % [ort, projekte.punkte(lohn)])
+	_show_toast("👷 Geschafft! Deine Arbeit ist zu Ende (%s). Letzter Lohn: +%s €.%s" % [ort, projekte.punkte(lohn), dazu])
 	_rebuild_hand(true)
 
 # Alles ausser Kursen und Erfindungen, das gerade Zeit braucht: [Text, Rest-Tage, Tage insgesamt (0 = unbekannt)]
@@ -3628,7 +3633,7 @@ const ANFANG_CONTAINER := 6
 # Wie und wo verdient Max Geld? (Wunsch des Nutzers 22.12.2026: K.I. sagt es, zum Beispiel in der Fabrik)
 func _geld_tipp() -> String:
 	var j: Dictionary = FABRIKJOB
-	return "So verdienst du Geld: 1. In der Alten Fabrik arbeiten: Tür antippen, dann „Hier arbeiten und Geld verdienen“. %s bringt %d €, %s %d €, %s %d €. 2. Erfindungen herstellen lassen und verkaufen. 3. Eigene Gebäude und Wohnhäuser bringen jeden Monat Einnahmen." % [
+	return "So verdienst du Geld: 1. In der Alten Fabrik oder bei Sepp im Sägewerk arbeiten (dort gibt es Holz dazu): Tür antippen, dann „Hier arbeiten und Geld verdienen“. %s bringt %d €, %s %d €, %s %d €. 2. Erfindungen herstellen lassen und verkaufen. 3. Eigene Gebäude und Wohnhäuser bringen jeden Monat Einnahmen." % [
 		String(j["woche"][0]), int(j["woche"][2]), String(j["monat"][0]), int(j["monat"][2]), String(j["quartal"][0]), int(j["quartal"][2])]
 
 func _ki_anfang() -> String:
@@ -3639,6 +3644,8 @@ func _ki_anfang() -> String:
 	if f != "":
 		return f
 	var tipps: Array = []
+	if auftraege.holz == 0 and auftraege.wald == 0 and not auftraege._saege().is_empty() and auftraege._saege()["owner"] != "player":
+		tipps.append("Kennst du Sepp vom Sägewerk draußen im Wald? Hilf ihm, Max: am Auftragsbrett 📋 oder als Arbeiter bei ihm. Er schenkt dir Holz, und Gebäude aus Holz werden %d %% billiger." % int(auftraege.HOLZ_RABATT * 100.0))
 	var da := 0
 	for c in CONTAINER:
 		da += _aufsteller_anzahl(c)
@@ -6343,7 +6350,7 @@ func _toast_stelle() -> void:
 
 # Mehr Einwohner = mehr Umsatz, aber nicht unbegrenzt: viermal so viele Leute bringen doppelt so viel
 # Jedes Jahrzehnt verdient Max deutlich mehr: gilt fuer alles, was hereinkommt
-const DEKADE_GEWINN := {1980: 1.0, 1990: 1.3, 2000: 1.3, 2010: 1.3, 2020: 1.3, 2030: 1.3}
+const DEKADE_GEWINN := {1980: 1.0, 1990: 1.0, 2000: 1.3, 2010: 1.3, 2020: 1.3, 2030: 1.3}
 # Neubauten kosten mehr, je spaeter sie erfunden wurden. So bleibt das Geld knapp,
 # obwohl mit jedem Gebaeude jeden Monat mehr hereinkommt (Rechnung: docs/wirtschaft.md)
 const DEKADE_PREIS := {1980: 1.0, 1990: 3.0, 2000: 6.0, 2010: 6.0, 2020: 7.0, 2030: 8.0}   # 20.12.2026 gesenkt (Nutzer: Preise fast zu hoch; vorher 5, 13, 6,5, 9, 10,5)
@@ -9530,13 +9537,13 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		zeilen.append(["🚆 Geht nur am Gleis (oder an eigenen Schienen)", 11])
 		if sperre == "" and _plaetze_fuer(t).is_empty():
 			var frei: Array = objs.filter(func(o): return o["type"] == "leer" and o["forsale"] and o["owner"] != "player" and _am_gleis(o["kachel"], int(o["groesse"])))
-			zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
+			zeilen.append(["Baukosten: %s €%s" % [projekte.punkte(_bau_preis(t)), auftraege.holz_zeile(t)], 13])
 			if not frei.is_empty():
 				return _katalog_karte(zeilen, "zu", "🚆 Grund am Gleis ansehen", true, _ansehen.bind(String(frei[0]["id"])), bild)
 	# Der Preis auf der Karte ist nur das Gebaeude; den Grund kauft Max immer vorher und extra
 	if sperre != "":
 		zeilen.append(["🔒 " + sperre, 11])
-		zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
+		zeilen.append(["Baukosten: %s €%s" % [projekte.punkte(_bau_preis(t)), auftraege.holz_zeile(t)], 13])
 		if mat.bau_fehlt(t) != "":   # Material fehlt: je Sorte ein Kaufen-Knopf, dazu „Erst erfinden“, wenn das auch fehlt
 			return _material_karte(t, zeilen, bild)
 		return _katalog_karte(zeilen, "offen", _sperre_knopf(t), true, _sperre_hilfe.bind(t), bild)
@@ -9553,7 +9560,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 			var namen: Array = frei.slice(0, 3).map(func(o): return "%s %dx%d" % [o["name"], int(o["groesse"]), _tiefe(o)])
 			zeilen.append(["⚠️ Dein Grund ist zu klein: %s%s." % [", ".join(namen), " …" if frei.size() > 3 else ""], 12])
 			zeilen.append(["Du brauchst %dx%d." % [g, g], 12])
-		zeilen.append(["Baukosten: %s €" % projekte.punkte(_bau_preis(t)), 13])
+		zeilen.append(["Baukosten: %s €%s" % [projekte.punkte(_bau_preis(t)), auftraege.holz_zeile(t)], 13])
 		var dazu: Dictionary = {} if frei.is_empty() else _vergroessern(t)
 		if not dazu.is_empty():
 			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(dazu["kosten"]), _money_ok(float(dazu["kosten"])), _land_dazu.bind(t), bild)
@@ -10008,10 +10015,11 @@ func _raum_angebote(id: String) -> Array:
 		if not wd.is_empty():   # deswegen ist Max hier: ganz oben
 			res.append({"label": "🛒 %s %s · %d €" % [wd[1], wd[0], int(wd[2])], "fenster": _werkzeug_waehlen})
 		res.append({"label": "🛒 Waren ansehen und kaufen", "fenster": _toggle_shop})   # dasselbe Fenster wie beim Reiter "Shop"
-	if id in FABRIKJOB_ORTE and String(_find(id)["owner"]) != "player":
+	var job_ort: String = id if id in FABRIKJOB_ORTE else (String(auftraege._saege().get("id", "")) if id == "saegewerk" else "")   # auch bei Sepp
+	if job_ort != "" and String(_find(job_ort)["owner"]) != "player":
 		res.append({"label": "👷 Hier arbeiten und Geld verdienen",
-			"intro": "Arbeit gibt es hier genug: %d Stunden am Tag. Den Lohn gibt es am letzten Tag. Erfinden geht nebenher, nur langsamer. Wie lange?" % int(FABRIKJOB_STUNDEN),
-			"list_cb": _job_liste, "buy_cb": func(k): return _job_start(id, String(k))})
+			"intro": "Arbeit gibt es hier genug: %d Stunden am Tag. Lohn gibt es jeden Monat und am Ende.%s Erfinden geht nebenher, nur langsamer. Wie lange?" % [int(FABRIKJOB_STUNDEN), " Dazu Holz: Damit baust du billiger." if id == "saegewerk" else ""],
+			"list_cb": _job_liste, "buy_cb": func(k): return _job_start(job_ort, String(k))})
 	if id == "uni":
 		res.append({"label": "📚 Kurs belegen",
 			"intro": "Ein Kurs kostet Geld und täglich ein paar Stunden Ihrer Zeit. Dafür bleibt das Wissen für immer. Was möchten Sie lernen?",
@@ -11341,7 +11349,7 @@ func _do_demolish() -> void:
 # Baupreis samt Lindners Aufschlag
 func _bau_preis(t: String) -> float:
 	var aerger: float = 1.0 if t == "recycling" else filt.preisfaktor()   # der Recyclinghof kostet immer 10.000 (Wunsch des Nutzers), ohne Lindners Aufschlag
-	return roundf(_grund_bauwert(t) * aerger * laden_art.preisfaktor())
+	return roundf(_grund_bauwert(t) * aerger * laden_art.preisfaktor() * auftraege.holz_faktor(t))
 
 # Bauen, Umbauen, Labor-Ausbau und Lernen gehen ARBEIT_TEMPO-mal schneller als frueher (Wunsch des Nutzers, 20.12.2026).
 # Der Kalender laeuft gleich schnell weiter; Herstellen, Handel und Fabrikarbeit bleiben, wie sie sind.
@@ -11450,6 +11458,7 @@ func _do_new(t: String) -> void:
 	if not _pay(preis):
 		return
 	mat.bau_verbrauchen(t)
+	auftraege.holz_weg(t)
 	var yrs: float = _bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor()
 	var rest: int = _teile_grundstueck(_current, _bau_g(t))
 	_current["type"] = "baustelle"

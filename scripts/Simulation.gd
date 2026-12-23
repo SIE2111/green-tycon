@@ -520,6 +520,8 @@ func _bericht() -> String:
 	t.append("GELD")
 	t.append("Am Ende: %s €, am knappsten: %s €" % [c.projekte.punkte(_geld()), c.projekte.punkte(min_geld)])
 	t.append("Monate, in denen wegen Geld gar nichts voranging: %d von %d" % [monate_geldnot, monate])
+	t.append("Gewinn aus Aufträgen für Erfindungen: %s €" % c.projekte.punkte(c.prod.verdient))
+	c.prod.verdient = 0.0
 	var quellen: Array = []   # die groessten Einnahmen einzelner Gebaeude, damit man sieht, woher das Geld kommt
 	for o in c.objs:
 		if o["owner"] == "player":

@@ -319,6 +319,7 @@ const ROOMS := {
 		"npc": "Sägemeister Sepp", "icon": "👨‍🌾", "color": Color(1.0, 0.9, 0.75),
 		"greeting": "Servus Max! Bei uns kommt nur Holz aus dem Wald vor der Haustür auf den Holzplatz.",
 		"options": [
+			{"label": "Kann ich dir helfen?", "reply": "Gern! Arbeite bei mir mit, oder pflanz Bäume nach, der Auftrag hängt am Auftragsbrett 📋 oben rechts. Dafür schenke ich dir Holz. Damit baust du zum Beispiel die Fahrrad-Werkstatt oder den Flohmarkt billiger."},
 			{"label": "Woher kommt das Holz?", "reply": "Aus nachhaltiger Forstwirtschaft: Für jeden gefällten Baum pflanzen die Förster einen neuen. Der Wald wächst so nach und speichert weiter CO2."},
 			{"label": "Was passiert mit den Sägespänen?", "reply": "Die pressen wir zu Pellets. Damit heizen viele Häuser, und das Heizöl bleibt im Boden."},
 			{"label": "Warum Holz statt Beton?", "reply": "Ein Baum nimmt beim Wachsen CO2 auf, das bleibt im Holz gespeichert, solange das Haus steht. Zement dagegen setzt beim Brennen viel CO2 frei."},
@@ -994,7 +995,7 @@ func _license_menu() -> void:
 	if lst.is_empty():
 		_say("Sie haben noch nichts erfunden? Dann kommen Sie wieder, wenn Sie etwas in der Hand haben. Ich kaufe keine Ideen, nur fertige Dinge.")
 		return
-	_say("Zeigen Sie her. Ich baue etwa 200 Stück im Jahr, von teuren Dingen weniger, und nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?")
+	_say("Zeigen Sie her. Ich baue etwa 100 Stück im Jahr, von teuren Dingen weniger, und nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?")
 	var entries: Array = []
 	for it in lst:
 		var e: Array = it

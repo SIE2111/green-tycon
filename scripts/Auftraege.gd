@@ -7,11 +7,18 @@ extends RefCounted
 const WOCHE := 7.0
 const JE_WOCHE := 2
 const BAEUME_MAX := 40       # so viele Baeume passen ueber Auftraege an die Strassen
+const WALD_MAX := 40         # und so viele in Sepps Wald
+# Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer im Wald oder im Saegewerk hilft,
+# bekommt Holz. Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
+const HOLZ_RABATT := 0.2
+const HOLZ_MAX := 5
+const HOLZBAU := ["wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
 # id: [Name, Zeichen, Stunden, Lohn 1980, Bitte, Umwelt-Satz am Ende]
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 50.0, "Irgendwo läuft Dreck in den Fluss. Nimm drei Proben und finde die Stelle.", "So suchen auch echte Umweltämter: Probe für Probe flussaufwärts, bis das Wasser wieder sauber ist."],
 	"trennen": ["Müll trennen", "♻️", 1, 50.0, "Am Wertstoffhof ist alles durcheinander. Wirf zehn Dinge in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden."],
 	"baeume": ["Bäume pflanzen", "🌳", 2, 100.0, "Die Straße ist kahl und im Sommer heiß. Pflanz fünf Bäume.", "Bäume spenden Schatten, kühlen die Straße und holen CO2 aus der Luft."],
+	"wald": ["Sepps Wald aufforsten", "🌲", 2, 100.0, "Sepp vom Sägewerk hat Bäume gefällt. Pflanz fünf neue. Er schenkt dir dafür Holz.", "Für jeden gefällten Baum wächst ein neuer nach, und im Holz bleibt das CO2 gespeichert."],
 	"muell": ["Müll am Fluss sammeln", "🗑️", 3, 150.0, "Nach dem Hochwasser liegt überall Müll. Sammle acht Säcke ein.", "Was am Ufer liegen bleibt, spült der Fluss am Ende ins Meer."],
 }
 
@@ -46,7 +53,9 @@ var woche: float = 0.0       # Tage bis zu neuen Auftraegen
 var heute: float = 0.0       # Stunden, die Max heute schon geholfen hat
 var tag: float = 0.0         # Rest des Tages, dann sind die Stunden wieder frei
 var geschafft: int = 0
-var baeume: int = 0          # gepflanzte Baeume
+var baeume: int = 0          # gepflanzte Baeume an Strassen
+var wald: int = 0            # gepflanzte Baeume in Sepps Wald
+var holz: int = 0            # Ladungen Holz von Sepp
 var schritt: int = 0         # fertige Schritte am Fluss
 var rest: float = 0.0        # laufender Schritt: Tage bis zum Ende
 
@@ -63,7 +72,7 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "schritt": schritt, "rest": rest}
+	return {"angebot": angebot, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
@@ -72,6 +81,8 @@ func laden(d: Dictionary) -> void:
 	tag = float(d.get("tag", 0.0))
 	geschafft = int(d.get("geschafft", 0))
 	baeume = int(d.get("baeume", 0))
+	wald = int(d.get("wald", 0))
+	holz = int(d.get("holz", 0))
 	schritt = clampi(int(d.get("schritt", 0)), 0, FLUSS.size())
 	rest = float(d.get("rest", 0.0))
 
@@ -94,13 +105,16 @@ func vor(tage: float) -> void:
 			_schritt_fertig()
 
 func _neues_angebot() -> void:
-	var ids: Array = KLEIN.keys().filter(func(i): return i != "baeume" or baeume < BAEUME_MAX)
+	var ids: Array = KLEIN.keys().filter(func(i): return (i != "baeume" or baeume < BAEUME_MAX) and (i != "wald" or wald < WALD_MAX and not _saege().is_empty()))
 	var neu: Array = ids.filter(func(i): return not (i in angebot))   # lieber etwas anderes als letzte Woche
 	neu.shuffle()
 	ids.shuffle()
 	for i in ids:
 		if not (i in neu):
 			neu.append(i)
+	if geschafft == 0 and "wald" in ids:   # der erste Auftrag fuehrt zu Sepp ins Saegewerk
+		neu.erase("wald")
+		neu.push_front("wald")
 	angebot = neu.slice(0, JE_WOCHE)
 	auffrischen()
 
@@ -150,7 +164,11 @@ func _erledigt(id: String, anteil: float = 1.0, vorweg: String = "") -> void:
 	tag = 1.0
 	map.dash.player_capital += geld
 	map.dash.update_dashboard_ui()
-	map._show_toast("%s %sGeschafft! Einmalig +%s €. %s" % [KLEIN[id][1], vorweg, map.projekte.punkte(geld), KLEIN[id][5]])
+	var dazu := ""
+	if id == "wald":
+		holz_dazu(1)
+		dazu = " Dazu eine Ladung Holz von Sepp: Das nächste Gebäude aus Holz wird %d %% billiger." % int(HOLZ_RABATT * 100.0)
+	map._show_toast("%s %sGeschafft! Einmalig +%s €.%s %s" % [KLEIN[id][1], vorweg, map.projekte.punkte(geld), dazu, KLEIN[id][5]])
 	auffrischen()
 
 # Was K.I. dazu sagt; "" = nichts
@@ -177,6 +195,60 @@ func antwort() -> String:
 	elif schritt < FLUSS.size():
 		t += "Das erste große Projekt kommt %d: „Der Fluss lebt wieder“." % FLUSS_AB
 	return t
+
+# ---- Sepps Saegewerk ----
+func _saege() -> Dictionary:
+	for o in map.objs:
+		if o["type"] == "saegewerk":
+			return o
+	return {}
+
+func holz_da(t: String) -> bool:
+	return t in HOLZBAU and (holz > 0 or _saege().get("owner", "") == "player")
+
+func holz_faktor(t: String) -> float:
+	return 1.0 - HOLZ_RABATT if holz_da(t) else 1.0
+
+func holz_dazu(n: int) -> void:
+	holz = mini(HOLZ_MAX, holz + n)
+
+# beim Bauen: eine Ladung ist verbaut
+func holz_weg(t: String) -> void:
+	if t in HOLZBAU and holz > 0 and _saege().get("owner", "") != "player":
+		holz -= 1
+
+# Zeile auf der Baukarte
+func holz_zeile(t: String) -> String:
+	if not (t in HOLZBAU):
+		return ""
+	return " (🪵 mit Sepps Holz %d %% billiger)" % int(HOLZ_RABATT * 100.0) if holz_da(t) else "\n🪵 Hilf Sepp im Sägewerk, dann wird es %d %% billiger." % int(HOLZ_RABATT * 100.0)
+
+# Freie Wiese am Rand von Sepps Wald
+func wald_orte(n: int) -> Array:
+	var o: Dictionary = _saege()
+	if o.is_empty():
+		return []
+	var mitte: Vector2 = Vector2(o["kachel"]) + Vector2.ONE * float(o["groesse"]) / 2.0
+	var zu: Dictionary = map._belegte_kacheln()
+	var l: Array = []
+	for x in range(int(mitte.x) - 11, int(mitte.x) + 12):
+		for y in range(int(mitte.y) - 11, int(mitte.y) + 12):
+			var k := Vector2i(x, y)
+			if not zu.has(k) and not map._welt.radwege.has(k) and map._welt.flaeche_frei(k, 1):
+				l.append(Vector2(k) + Vector2(0.5, 0.5))
+	l.sort_custom(func(a, b): return a.distance_to(mitte) < b.distance_to(mitte))
+	return _verteilt(l, n)
+
+# Die ersten n Orte, die nicht aufeinander liegen, alle in der Naehe des ersten
+func _verteilt(l: Array, n: int) -> Array:
+	for start in l:
+		var res: Array = []
+		for p in l:
+			if res.size() < n and p.distance_to(start) < 7.0 and res.all(func(q): return q.distance_to(p) >= 1.4):
+				res.append(p)
+		if res.size() == n:
+			return res
+	return []
 
 # ---- Knopf und Fenster ----
 func baue_knopf(eltern: Control, groesse: Vector2) -> void:
@@ -278,6 +350,8 @@ func oeffne() -> void:
 	var v := _neues_fenster("📋 Auftragsbrett", 620.0)
 	var frei: int = int(map._free_hours())
 	_text(v, "Max hat heute noch %d Stunden Zeit." % frei, 14)
+	if holz > 0:
+		_text(v, "🪵 Holz von Sepp: %d %s. Damit bauen: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", ", ".join(HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0]))], 14, Color(1.0, 0.86, 0.6))
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
 	if angebot.is_empty():
 		_text(v, "Alles erledigt! Neue Aufträge gibt es %s." % _wann(), 15)
@@ -348,6 +422,14 @@ func start(id: String) -> void:
 				auffrischen()
 				return
 			_auf_karte(id, orte, "🌱", "Tippe auf die Stellen und pflanz die Bäume")
+		"wald":
+			var wo: Array = wald_orte(5)
+			if wo.size() < 5:
+				angebot.erase(id)
+				map._show_toast("Sepps Wald ist schon dicht. Hier passt kein Baum mehr hinein.")
+				auffrischen()
+				return
+			_auf_karte(id, wo, "🌲", "Pflanz Bäume in Sepps Wald")
 		"muell":
 			_auf_karte(id, ufer_orte(8), "🗑️", "Tippe auf die Müllsäcke am Ufer")
 
@@ -451,17 +533,20 @@ func _getippt(b: Button, ganz: int, text: String) -> void:
 	for m in _marken.duplicate():
 		if m[0] == b:
 			_marken.erase(m)
-			if id == "baeume":
-				_baum_setzen(m[1])
+			if id in ["baeume", "wald"]:
+				_baum_setzen(m[1], id)
 	b.queue_free()
 	_zaehlen(ganz, text)
 	if _marken.is_empty():
 		abbrechen()
 		_erledigt(id)
 
-func _baum_setzen(ort: Vector2) -> void:
-	baeume += 1
-	map._welt.land_neu("baum_laub", Vector2i(ort.floor()), 1)
+func _baum_setzen(ort: Vector2, id: String) -> void:
+	if id == "wald":
+		wald += 1
+	else:
+		baeume += 1
+	map._welt.land_neu("baum_nadel" if id == "wald" else "baum_laub", Vector2i(ort.floor()), 1)
 
 # --- Orte auf der Karte ---
 # Der grosse Fluss (nicht Teiche): Reihe -> Kacheln. Das Wasser fliesst in Richtung groesser werdender Reihe.
@@ -695,15 +780,18 @@ func roboter(wie_viele: int) -> int:
 		if angebot.is_empty():
 			_neues_angebot()
 		var id: String = angebot[0]
-		if id == "baeume":
-			var orte: Array = baum_orte(5)
+		if id in ["baeume", "wald"]:
+			var orte: Array = baum_orte(5) if id == "baeume" else wald_orte(5)
 			if orte.is_empty():
 				angebot.erase(id)
 				n += 1
 				continue
 			for o in orte:
-				baeume += 1
-				map._welt.land.append(["baum_laub", Vector2i((o as Vector2).floor()), 1])
+				if id == "wald":
+					wald += 1
+				else:
+					baeume += 1
+				map._welt.land.append(["baum_nadel" if id == "wald" else "baum_laub", Vector2i((o as Vector2).floor()), 1])
 		_erledigt(id)
 		heute = 0.0   # verteilt sich auf den Monat
 		n += 1

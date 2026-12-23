@@ -76,7 +76,7 @@ func verkauf(art: String, ware: String) -> float:
 		var preis: float = float(WAREN[ware]["preis"])   # der Aufschlag waechst mit den Jahrzehnten
 		return roundf(preis + (preis * AUFSCHLAG * f - preis) * map.gewinn_faktor())
 	var filter_f: float = map.filt.VERKAUF_FAKTOR if map.filt.FILTER.has(ware) else 1.0   # Filter bringen auch im Ausland das Doppelte
-	return roundf(menge(ware) * float(map.PRODUCTS[ware][1]) * filter_f * EXPORT * f * map.gewinn_faktor())
+	return roundf(menge(ware) * (float(map.PRODUCTS[ware][1]) if map.filt.FILTER.has(ware) else map.prod._preis(ware)) * filter_f * EXPORT * f * map.gewinn_faktor())
 
 func fracht(art: String, ware: String, weg: String) -> float:
 	return roundf(float(WEGE[weg]["kosten"]) * (float(WAREN[ware]["preis"]) if art == "import" else verkauf(art, ware)))

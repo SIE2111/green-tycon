@@ -253,8 +253,11 @@ const TEMPO := 2.0   # Erfindungen bauen geht doppelt so schnell (Wunsch des Nut
 func dauer(werk: String, n: int) -> float:
 	return clampf(n * 365.0 / float(WERKE[werk]["frei"]), 30.0, 365.0) / TEMPO
 
+# Womit Max je Stueck rechnen kann (Auftrag, Vorrat, Lager, Export). Teure Ware (ueber LICENSE_TEUER) zaehlt
+# gedaempft, wie bei den Lizenzen: Bauteile und Fachleute kosten dort am meisten (Wunsch des Nutzers 23.12.2026: weniger Einnahmen)
 func _preis(pid: String) -> float:
-	return float(map.PRODUCTS[pid][1])
+	var p: float = float(map.PRODUCTS[pid][1])
+	return p if p <= map.LICENSE_TEUER else sqrt(map.LICENSE_TEUER * p)
 
 # Auf Vorrat geht nur, was noch ins Lager passt
 func vorrat_stueck(werk: String) -> int:
@@ -264,9 +267,18 @@ func vorrat_stueck(werk: String) -> int:
 func kosten(werk: String, pid: String) -> float:
 	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if werk in EIGENE else 0.5))
 
-# Gewinn bei einem Kundenauftrag: 20 %, im eigenen Werk 40 %
+# Gewinn bei einem Kundenauftrag, Anteil am Preis je Jahrzehnt
+const ANTEIL := {1980: 0.10, 1990: 0.16, 2000: 0.15, 2010: 0.05, 2020: 0.04, 2030: 0.03}   # im eigenen Werk das Doppelte
+var verdient := 0.0       # nur fuer den Bericht der Simulation
+
+func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
+	var anteil: float = ANTEIL[clampi(map._year() / 10 * 10, 1980, 2030)]
+	if float(map.PRODUCTS[pid][1]) <= map.LICENSE_TEUER:   # bei billiger Ware muss mehr bleiben, als das Material kostet
+		anteil = maxf(0.10, anteil)
+	return roundf(n * _preis(pid) * anteil * (2.0 if werk in EIGENE else 1.0) * map.gewinn_faktor())
+
 func gewinn(werk: String, pid: String) -> float:
-	return roundf(stueckzahl(werk) * _preis(pid) * (0.4 if werk in EIGENE else 0.2) * map.gewinn_faktor())
+	return auftrag_gewinn(werk, pid, stueckzahl(werk))
 
 # Liste fuer den Dialog im Werk: [id, Text, waehlbar]
 func liste(werk: String) -> Array:
@@ -350,7 +362,8 @@ func vor(tage: float) -> void:
 		var nm: String = String(map.PRODUCTS[pid][0])
 		gefertigt[pid] = true
 		if a["art"] == "auftrag":
-			var g: float = roundf(n * _preis(pid) * (0.4 if a["werk"] in EIGENE else 0.2) * map.gewinn_faktor())
+			var g: float = auftrag_gewinn(a["werk"], pid, n)
+			verdient += g
 			if map.dash != null:
 				map.dash.player_capital += g
 				map.dash.update_dashboard_ui()
