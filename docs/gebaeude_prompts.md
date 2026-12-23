@@ -987,7 +987,7 @@ No wheel, no text. Plain white background with clear gaps, PNG, 1024x256.
 Isometrische Cartoon-Ansicht, hell und kindgerecht, freigestellt auf einfarbigem Hintergrund, wie die anderen Gebäude: eine kleine Recycling-Sammelstelle auf einem 2 x 2 Grundstück. Ein kleiner Holzschuppen mit Wellblechdach, davor drei bunte Sammelbehälter für Glas, Papier und Plastik, ein Handwagen mit Flaschenkisten, ein kleines Schild mit Recycling-Zeichen (drei Pfeile im Kreis). Ein freundlicher Helfer in grüner Weste sortiert Flaschen. Zeit: 1980er, einfach und etwas gebraucht, nichts Modernes. Im Spiel steht bis zum eigenen Bild das Bild der Altglas-Sammelstelle (BILD_ERSATZ).
 
 ## Zehn neue Gebäude für die frühen 1980er (23.12.2026)
-Kommen als Sammelbilder, Bogen 22 und 23 in `docs/bilderbogen.md`. Bis dahin zeigt das Spiel ein ähnliches Bild (BILD_ERSATZ).
+Kommen als Sammelbilder, Bogen 22 und 23 in `docs/bilderbogen.md`. Die Bilder sind fertig.
 
 | id | Name | ab | Größe | Beschreibung |
 |---|---|---|---|---|
