@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-163 Bauwerke, 3 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+163 Bauwerke, 2 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (30)
@@ -9,7 +9,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 10000 | 100 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
 | minirecycling | Mini-Recycling-Station | Umwelt und Verkehr | 1980 | 2x2 | 2500 | 25 | -1 | 0 | 0 | 0 | 3 | läuft allein |  |  |  | fehlt | Eine kleine Sammelstelle: Glas und Papier werden abgeholt und nicht mit dem Restmüll verbrannt. |
-| dachgartenblock | Wohnblock mit Dachgarten | Wohnen | 1980 | 3x3 | 22000 | 220 | 0 | 330 | 0 | 100 | 3 | läuft allein |  |  |  | fehlt | Auf dem Dach wachsen Gemüse und Blumen. Die Erde dort saugt Regen auf, und im Sommer kühlen die Pflanzen. |
+| dachgartenblock | Wohnblock mit Dachgarten | Wohnen | 1980 | 3x3 | 22000 | 220 | 0 | 330 | 0 | 100 | 3 | läuft allein |  |  |  | ja | Auf dem Dach wachsen Gemüse und Blumen. Die Erde dort saugt Regen auf, und im Sommer kühlen die Pflanzen. |
 | lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 25 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig. |
 | einfamilienhaus | Einfamilienhaus | Wohnen | 1980 | 2x2 | 4000 | 40 | 0 | 25 | 0 | 5 | 3 | läuft allein |  |  |  | ja | Ein Haus mit Garten für eine Familie. Schön, aber es braucht je Person mehr Heizung und Fläche als eine Wohnung. |
 | wuerstelbude | Würstelbude | Freizeit | 1980 | 2x2 | 3000 | 30 | 0 | 60 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße. |

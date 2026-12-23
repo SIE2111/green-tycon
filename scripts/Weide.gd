@@ -13,11 +13,12 @@ func _punkt(x: float, y: float) -> Vector2:
 	return welt.iso(Vector2(kachel) + Vector2(x, y)) - position
 
 func _draw() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	draw_colored_polygon(PackedVector2Array([_punkt(0.1, 0.1), _punkt(BREIT - 0.1, 0.1), _punkt(BREIT - 0.1, TIEF - 0.1), _punkt(0.1, TIEF - 0.1)]), Color(0.42, 0.66, 0.28, 0.75))
 	_zaun([Vector2(0.1, TIEF - 0.1), Vector2(0.1, 0.1), Vector2(BREIT - 0.1, 0.1)])
 	var t: Vector2 = _punkt(BREIT / 2.0, 0.45)
-	draw_rect(Rect2(t - Vector2(22, 9), Vector2(44, 16)), Color(0.42, 0.28, 0.15))
-	draw_rect(Rect2(t - Vector2(18, 6), Vector2(36, 8)), Color(0.45, 0.75, 0.95))
+	Zaun.stell(self, "traenke", t + Vector2(0, 12), 44.0)
+	Zaun.stell(self, "futtertrog", _punkt(1.0, 0.9) + Vector2(0, 8), 40.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(kachel)
 	for summe in BREIT + TIEF - 1:   # von hinten nach vorn
@@ -31,9 +32,17 @@ func _zaun(ecken: Array) -> void:
 	for i in ecken.size() - 1:
 		var a: Vector2 = ecken[i]
 		var b: Vector2 = ecken[i + 1]
-		for h in [-20.0, -10.0]:
-			draw_line(_punkt(a.x, a.y) + Vector2(0, h), _punkt(b.x, b.y) + Vector2(0, h), Color(0.6, 0.42, 0.24), 4.0, true)
-		var n: int = int(a.distance_to(b) / 0.6)
-		for j in n + 1:
+		var n: int = maxi(1, roundi(a.distance_to(b)))
+		var stuecke: Array = []
+		for j in n:
 			var p: Vector2 = a.lerp(b, float(j) / n)
-			draw_line(_punkt(p.x, p.y), _punkt(p.x, p.y) + Vector2(0, -26), Color(0.42, 0.28, 0.15), 6.0, true)
+			var q: Vector2 = a.lerp(b, float(j + 1) / n)
+			stuecke.append([_punkt(p.x, p.y), _punkt(q.x, q.y)])
+		stuecke.sort_custom(func(m, k): return m[0].y + m[1].y < k[0].y + k[1].y)   # hinten zuerst
+		for st in stuecke:
+			var links: Vector2 = st[0] if st[0].x < st[1].x else st[1]
+			var rechts: Vector2 = st[1] if st[0].x < st[1].x else st[0]
+			if rechts.y <= links.y:   # steigt nach rechts, wie gemalt
+				Zaun.stueck(self, "zaun_schraeg", Vector2(0.13, 1.0), Vector2(0.87, 0.625), links, rechts)
+			else:   # andere Richtung: gespiegelt
+				Zaun.stueck(self, "zaun_schraeg", Vector2(0.13, 1.0), Vector2(0.87, 0.625), rechts, links)

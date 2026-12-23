@@ -171,6 +171,7 @@ func _process(d: float) -> void:
 			fertig.call()
 
 func _draw() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var g := Vector2(SPALTEN, REIHEN) * feld
 	draw_rect(Rect2(Vector2.ZERO, g), Color(0.45, 0.66, 0.32))
 	for x in SPALTEN:
@@ -185,11 +186,9 @@ func _draw() -> void:
 				draw_rect(r, Color(0.49, 0.7, 0.35))
 			var m: Vector2 = r.get_center()
 			if steine.has(k):
-				draw_circle(m + Vector2(-5, 3), feld * 0.24, Color(0.55, 0.55, 0.53))
-				draw_circle(m + Vector2(6, 5), feld * 0.17, Color(0.65, 0.65, 0.62))
+				stell(self, "steine", m + Vector2(0, feld * 0.3), feld * 0.82)
 			elif k == traenke:
-				draw_rect(Rect2(m - Vector2(feld * 0.4, feld * 0.22), Vector2(feld * 0.8, feld * 0.44)), Color(0.42, 0.28, 0.15))
-				draw_rect(Rect2(m - Vector2(feld * 0.32, feld * 0.14), Vector2(feld * 0.64, feld * 0.28)), Color(0.45, 0.75, 0.95))
+				stell(self, "traenke", m + Vector2(0, feld * 0.34), feld * 0.96)
 			elif hash(k) % 3 == 0:
 				draw_circle(m + Vector2(hash(k) % 9 - 4, 6), 2.5, [Color(1, 0.9, 0.3), Color(0.95, 0.95, 1), Color(0.85, 0.5, 0.8)][absi(hash(k)) / 7 % 3])
 	for k in _kuehe:
@@ -203,35 +202,51 @@ func _draw() -> void:
 		for x in SPALTEN + 1:
 			for y in REIHEN + 1:
 				draw_circle(Vector2(x, y) * feld, 2.5, Color(1, 1, 1, 0.55))
-	for i in punkte.size():
+	for i in range(1, punkte.size()):
 		var p: Vector2 = Vector2(punkte[i]) * feld
-		if i > 0:
-			var q: Vector2 = Vector2(punkte[i - 1]) * feld
-			for h in [-9.0, -3.0]:
-				draw_line(q + Vector2(0, h), p + Vector2(0, h), Color(0.62, 0.42, 0.22), 3.5)
-	for i in punkte.size():
-		var p: Vector2 = Vector2(punkte[i]) * feld
-		draw_line(p + Vector2(0, 3), p + Vector2(0, -14), Color(0.4, 0.26, 0.13), 6.0)
+		var q: Vector2 = Vector2(punkte[i - 1]) * feld
+		if is_equal_approx(p.y, q.y):   # waagrecht: das gemalte Zaunstueck
+			stueck(self, "zaun_gerade", Vector2(0.117, 1.0), Vector2(0.875, 1.0), Vector2(minf(p.x, q.x), p.y + 4), Vector2(maxf(p.x, q.x), p.y + 4))
+		else:
+			for h in [-14.0, -6.0]:
+				draw_line(q + Vector2(0, h), p + Vector2(0, h), Color(0.58, 0.4, 0.22), 4.0)
+	var ecken: Array = punkte.duplicate()
+	ecken.sort_custom(func(a, b): return a.y < b.y)   # hintere Pfosten zuerst
+	for e in ecken:
+		stell(self, "pfosten", Vector2(e) * feld + Vector2(0, 4), feld * 0.17)
 	if not punkte.is_empty() and not zu:
 		draw_arc(Vector2(punkte[0]) * feld, 15.0, 0.0, TAU, 24, Color(1, 0.86, 0.3), 3.0)
 		draw_arc(Vector2(punkte.back()) * feld, 9.0, 0.0, TAU, 24, Color(1, 1, 1), 3.0)
 
-# Eine kleine Kuh von der Seite, auch fuer die Weide auf der Karte
-static func kuh(c: CanvasItem, p: Vector2, s: float, zufall: int) -> void:
-	var rechts: float = 1.0 if zufall % 2 == 0 else -1.0
-	var fell: Color = [Color(0.97, 0.96, 0.92), Color(0.62, 0.38, 0.2)][int(zufall % 5 == 1)]
-	var fleck: Color = Color(0.2, 0.17, 0.15) if zufall % 5 != 1 else Color(0.93, 0.88, 0.8)
-	c.draw_set_transform(p, 0.0, Vector2(rechts * s, s))
-	for x in [-8.0, -4.0, 5.0, 9.0]:
-		c.draw_line(Vector2(x, 3), Vector2(x, 12), fell.darkened(0.25), 2.6)
-	c.draw_line(Vector2(-11, -5), Vector2(-14, 4), fell.darkened(0.3), 1.6)
-	c.draw_rect(Rect2(-11, -7, 22, 12), fell)
-	c.draw_circle(Vector2(-11, -1), 5.5, fell)
-	c.draw_circle(Vector2(10, -1), 5.5, fell)
-	c.draw_circle(Vector2(-5, -3), 4.0, fleck)
-	c.draw_circle(Vector2(5, 0), 3.4, fleck)
-	c.draw_circle(Vector2(15, -7), 5.0, fell)
-	c.draw_circle(Vector2(18.5, -5), 3.0, Color(0.93, 0.7, 0.66))
-	c.draw_line(Vector2(12, -11), Vector2(10, -13), fleck, 2.2)
-	c.draw_circle(Vector2(15.5, -8.5), 1.1, Color(0.1, 0.1, 0.1))
+# Bilder aus assets/weide (Bogen W1 und W2, tools/weide_schneiden.py)
+static var _bilder: Dictionary = {}
+
+static func bild(id: String) -> Texture2D:
+	if not _bilder.has(id):
+		_bilder[id] = load("res://assets/weide/%s.png" % id)
+	return _bilder[id]
+
+# Bild mit der Unterkante mittig auf p
+static func stell(c: CanvasItem, id: String, p: Vector2, breit: float, spiegeln: bool = false) -> void:
+	var t: Texture2D = bild(id)
+	var g := Vector2(breit, breit * t.get_height() / t.get_width())
+	c.draw_set_transform(p, 0.0, Vector2(-1.0 if spiegeln else 1.0, 1.0))
+	c.draw_texture_rect(t, Rect2(Vector2(-g.x / 2.0, -g.y), g), false)
 	c.draw_set_transform(Vector2.ZERO)
+
+# Zaunstueck so verziehen, dass die zwei Pfostenfuesse (p0, p1 als Anteil im Bild) auf a und b stehen
+static func stueck(c: CanvasItem, id: String, p0: Vector2, p1: Vector2, a: Vector2, b: Vector2) -> void:
+	var t: Texture2D = bild(id)
+	var u: Vector2 = p0 * t.get_size()
+	var v: Vector2 = p1 * t.get_size()
+	var sx: float = (b.x - a.x) / (v.x - u.x)   # negativ = gespiegelt
+	var x := Vector2(sx, (b.y - a.y - absf(sx) * (v.y - u.y)) / (v.x - u.x))
+	var y := Vector2(0, absf(sx))
+	c.draw_set_transform_matrix(Transform2D(x, y, a - x * u.x - y * u.y))
+	c.draw_texture(t, Vector2.ZERO)
+	c.draw_set_transform(Vector2.ZERO)
+
+# Eine Kuh (auch fuer die Weide auf der Karte), p liegt in der Mitte, s = Groesse
+static func kuh(c: CanvasItem, p: Vector2, s: float, zufall: int) -> void:
+	var art: String = ["kuh_schwarz", "kuh_schwarz_grast", "kuh_braun", "kuh_schwarz", "kalb"][zufall % 5]
+	stell(c, art, p + Vector2(0, 12.0 * s), (31.0 if art == "kalb" else 42.0) * s, zufall / 5 % 2 == 1)
