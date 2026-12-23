@@ -41,7 +41,7 @@ Vorschlag, Preise sind Grundpreise 1980. Alle laufen von allein, ohne Erfindung 
 **Nur als Boden malen** (gibt es schon): „🌾 Acker“ unter Einstellungen → Stadt planen.
 
 ## Sender am Berg (Bogen 25, ein einzelnes Bild)
-Der Bauplatz am Berg steht schon im Spiel. Den Sender baue ich ein, sobald das Bild da ist: `assets/bogen_roh/bogen_25.png`.
+Eingebaut am 23.12.2026 (Felder und Sender).
 
 ```
 One single isometric game building, centered, 1:1 square image.

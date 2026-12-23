@@ -124,3 +124,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Hühner: Bäume schützen vor Greifvögeln, Sonne und Wind, halten aber keinen Fuchs ab. Quellen: https://www.topagrar.com/gefluegel/so-sieht-der-ideale-auslauf-fur-huhner-aus-20023277.html, https://www.ktbl.de/fileadmin/user_upload/Artikel/Tierhaltung/Huhn/Auslauf/Bewirtschaftung_Legehennenhaltung_Teil_1.pdf. Stall nachts schließen, Sandbad trocken in der Sonne, Hühner fressen Schnecken und Käfer: allgemeines Wissen, nicht einzeln nachgeschlagen.
 - Bienenweide: Gefüllte Blüten bieten Bienen kaum Futter (NABU, https://www.nabu.de/umwelt-und-ressourcen/oekologisch-leben/balkon-und-garten/tiere/insekten/20386.html). Salweide blüht März/April (LWG Bayern, https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/1154_info_bf.pdf), Efeu ab Mitte September (NABU, https://www.nabu.de/natur-und-artenwissen/pflanzen-und-moose/pflanzenwissen/herbstlicher-lebensspender). Blühzeiten der übrigen Pflanzen und dass Geranien kaum Futter bieten: allgemeines Gartenwissen, nicht einzeln nachgeschlagen.
 - Krötenzaun: Helfer stellen Zäune auf, leeren morgens und abends die Eimer und bringen die Tiere über die Straße. Quelle: NABU, https://www.nabu.de/aktiv-werden/tieren-helfen/aktion-kroetenwanderung
+
+## Felder und Warnsender (23.12.2026)
+- Klee bindet Stickstoff aus der Luft, so braucht es weniger Kunstdünger: https://www.wwf.de/fileadmin/fm-wwf/Publikationen-PDF/WWF-Studie-Vielfalt-auf-dem-Acker-Zusammenfassung.pdf
+- Hecken und Blühstreifen helfen Insekten und gegen Bodenabtrag: https://www.umweltbundesamt.de/sites/default/files/medien/publikation/long/4056.pdf
+- Bauern pflegen die Landschaft; Boden speichert Wasser, Hecken schützen ihn: https://www.umweltbundesamt.de/sites/default/files/medien/publikation/long/4056.pdf
+- Smog-Alarm Januar 1985 im Ruhrgebiet, Warnung im Radio, Fahrverbot: https://www.zdfheute.de/panorama/smog-alarm-ruhrgebiet-40-jahre-100.html

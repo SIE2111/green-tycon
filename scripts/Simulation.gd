@@ -405,7 +405,7 @@ func _platz_holen(t: String) -> bool:
 	if c.BAU_PLOT.has(t) or t in c.BAU_GLEIS:
 		for o in c.objs:
 			var id: String = String(o["id"])
-			if o["type"] == "leer" and o["owner"] != "player" and o["forsale"] and (c._ist_wehr(id) if c.BAU_PLOT.has(t) else id.begins_with("gleis_")):
+			if o["type"] == "leer" and o["owner"] != "player" and o["forsale"] and (c._platz_passt(t, o) if c.BAU_PLOT.has(t) else id.begins_with("gleis_")):
 				if _leisten(float(o["price"]) + c._bau_preis(t)):
 					c._kauf_handel(id, "kaufen")
 				break

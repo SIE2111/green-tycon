@@ -1,14 +1,14 @@
 # Bauwerke: Metadaten
 
-163 Bauwerke, 2 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+170 Bauwerke, 1 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
-## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (30)
+## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (37)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | recycling | Recyclinghof | Umwelt und Verkehr | 1980 | 2x2 | 10000 | 100 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
-| minirecycling | Mini-Recycling-Station | Umwelt und Verkehr | 1980 | 2x2 | 2500 | 25 | -1 | 0 | 0 | 0 | 3 | läuft allein |  |  |  | fehlt | Eine kleine Sammelstelle: Glas und Papier werden abgeholt und nicht mit dem Restmüll verbrannt. |
+| minirecycling | Mini-Recycling-Station | Umwelt und Verkehr | 1980 | 2x2 | 2500 | 25 | -1 | 0 | 0 | 0 | 3 | läuft allein |  |  |  | ja | Eine kleine Sammelstelle: Glas und Papier werden abgeholt und nicht mit dem Restmüll verbrannt. |
 | dachgartenblock | Wohnblock mit Dachgarten | Wohnen | 1980 | 3x3 | 22000 | 220 | 0 | 330 | 0 | 100 | 3 | läuft allein |  |  |  | ja | Auf dem Dach wachsen Gemüse und Blumen. Die Erde dort saugt Regen auf, und im Sommer kühlen die Pflanzen. |
 | lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 25 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig. |
 | einfamilienhaus | Einfamilienhaus | Wohnen | 1980 | 2x2 | 4000 | 40 | 0 | 25 | 0 | 5 | 3 | läuft allein |  |  |  | ja | Ein Haus mit Garten für eine Familie. Schön, aber es braucht je Person mehr Heizung und Fläche als eine Wohnung. |
@@ -16,12 +16,15 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | radwerkstatt | Fahrrad-Werkstatt | Umwelt und Verkehr | 1980 | 2x2 | 2500 | 25 | -2 | 50 | 0 | 0 | 4 | läuft allein |  |  |  | ja | Reparieren statt wegwerfen: Ein Rad, das fährt, spart viele Autofahrten. |
 | schrebergarten | Schrebergärten | Freizeit | 1980 | 3x3 | 3500 | 35 | 0 | 30 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Eigenes Gemüse und ein Platz im Grünen: Gärten kühlen die Stadt, und viele Tiere leben dort. |
 | baeckerei | Dorfbäckerei | Einkaufen | 1980 | 2x2 | 4000 | 40 | -1 | 80 | 0 | 0 | 6 | läuft allein |  |  |  | ja | Brot mit Mehl vom Hof nebenan: kurze Wege, und die Leute kommen zu Fuß. |
+| getreidefeld | Getreidefeld | Versorgung | 1980 | 3x3 | 2500 | 25 | -1 | 45 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Kurze Wege vom Feld zum Bäcker sparen Lastwagen-Fahrten. |
+| kartoffelacker | Kartoffelacker | Versorgung | 1980 | 2x2 | 2000 | 20 | -1 | 35 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Wechselt man jedes Jahr die Frucht, bleiben Schädlinge weg. |
 | gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 65 | -2 | 130 | 0 | 0 | 11 | läuft allein |  |  |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
 | altglas | Altglas-Sammelstelle | Umwelt und Verkehr | 1981 | 2x2 | 6000 | 60 | -2 | 100 | 0 | 0 | 6 | kann hinein |  | Glas |  | ja | Altes Glas wird eingeschmolzen und spart Energie. |
 | bioladen | Bioladen | Einkaufen | 1981 | 2x2 | 7000 | 70 | -1 | 140 | 0 | 0 | 12 | läuft allein |  |  |  | ja | Obst und Gemüse vom Bauern nebenan, ohne lange Transporte. |
 | milchhof | Milchhof mit Pfandflaschen | Versorgung | 1981 | 2x2 | 5500 | 55 | 0 | 108 | 0 | 0 | 8 | läuft allein |  |  |  | ja | Eine Pfandflasche aus Glas wird bis zu 50-mal neu gefüllt. Das spart viel Müll. |
 | flohmarkt | Flohmarkt | Freizeit | 1981 | 2x2 | 3000 | 30 | 0 | 58 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Was du nicht mehr brauchst, freut jemand anderen. Gebrauchtes muss niemand neu herstellen. |
 | zisterne | Regenwasser-Speicher | Versorgung | 1981 | 2x2 | 4500 | 45 | 0 | 37 | 0 | 0 | 1 | läuft allein |  |  |  | ja | Regen gießt die Gärten. So bleibt mehr sauberes Grundwasser zum Trinken. |
+| kleefeld | Kleefeld | Versorgung | 1981 | 2x2 | 1500 | 15 | 0 | 20 | 0 | 0 | 1 | läuft allein |  |  |  | ja | Klee holt mit Bakterien Stickstoff aus der Luft. So braucht man weniger Kunstdünger. |
 | gasthaus | Gasthaus | Freizeit | 1981 | 2x2 | 9000 | 90 | 0 | 180 | 3 | 0 | 15 | läuft allein |  |  |  | ja | Gutes Essen aus der Region und ein schattiger Gastgarten. |
 | kompost | Kompostieranlage | Umwelt und Verkehr | 1982 | 2x2 | 9000 | 90 | -4 | 100 | 0 | 0 | 25 | kann hinein |  |  | Komposter-Boxen | ja | Grünabfall wird zu Erde statt zu Deponiegas. |
 | busbahnhof | Busbahnhof | Umwelt und Verkehr | 1982 | 3x3 | 9000 | 90 | -5 | 150 | 0 | 0 | 20 | läuft allein |  |  |  | ja | Ein voller Bus ersetzt viele Autos. So kommt je Person weniger CO2 in die Luft. |
@@ -29,12 +32,16 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | froschteich | Froschteich | Freizeit | 1982 | 3x3 | 3500 | 35 | 0 | 0 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur. |
 | biohof | Bio-Bauernhof | Versorgung | 1982 | 4x4 | 13000 | 130 | -3 | 260 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Frisches Essen aus der Nähe, ohne Gift auf dem Acker. |
 | markthalle | Bauernmarkt-Halle | Einkaufen | 1983 | 3x3 | 14000 | 140 | -2 | 280 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Regionale Waren statt Verpackungsmüll. |
+| bluehwiese | Blühwiese | Umwelt und Verkehr | 1983 | 2x2 | 1200 | 12 | 0 | 0 | 2 | 0 | 0 | läuft allein |  |  |  | ja | Viele Blüten füttern Bienen und andere Insekten. |
+| sender | Wetter- und Warnsender | Umwelt und Verkehr | 1983 | 2x2 | 7000 | 70 | 0 | 60 | 2 | 0 | 2 | läuft allein |  |  |  | ja | Bei Smog warnt das Radio: Auto stehen lassen. 1985 gab es im Ruhrgebiet Smog-Alarm. |
 | luftmess | Luftmessstation | Umwelt und Verkehr | 1983 | 2x2 | 6000 | 60 | 0 | 50 | 1 | 0 | 3 | läuft allein |  |  |  | ja | Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere. |
 | spielplatz | Spielplatz | Freizeit | 1983 | 2x2 | 5000 | 50 | 0 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | ja | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 | abgaspruef | Abgas-Prüfstelle | Umwelt und Verkehr | 1984 | 2x2 | 10500 | 105 | 0 | 135 | 0 | 0 | 12 | kann hinein |  |  | Katalysatoren | ja | Findet Autos, die zu viel Dreck machen. |
 | reihenhaus | Energiespar-Reihenhäuser | Wohnen | 1984 | 3x3 | 12000 | 120 | -2 | 240 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn. |
 | energieberatung | Energieberatung | Energie | 1984 | 2x2 | 7000 | 70 | -4 | 70 | 0 | 0 | 5 | läuft allein |  |  |  | ja | Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld. |
+| sonnenblumen | Sonnenblumenfeld | Versorgung | 1985 | 3x3 | 3000 | 30 | -1 | 55 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Öl vom eigenen Feld muss nicht von weit her kommen. |
 | klaeranlage | Kläranlage | Versorgung | 1986 | 3x3 | 18000 | 180 | -4 | 200 | 0 | 0 | 45 | kann hinein |  |  |  | ja | Nur noch sauberes Wasser fließt in den Fluss. |
+| heckenacker | Acker mit Hecke | Versorgung | 1986 | 3x3 | 3500 | 35 | 0 | 40 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Hecken halten die Erde bei Wind und Regen fest und geben Tieren Schutz. |
 | solarhaus | Erste Solarhäuser | Wohnen | 1987 | 2x2 | 14000 | 140 | -2 | 160 | 0 | 40 | 3 | läuft allein |  |  |  | ja | Große Südfenster und Kollektoren fangen die Sonne ein. |
 | solarthermie | Solarthermie-Feld | Energie | 1988 | 4x4 | 12000 | 120 | -2 | 135 | 0 | 0 | 20 | kann hinein |  |  | Solarkollektoren | ja | Die Sonne macht warmes Wasser für die Stadt. |
 
@@ -52,7 +59,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 160 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
 | verkaufsladen | Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 120 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | fehlt | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1990 | 2x2 | 7500 | 75 | -4 | 100 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
-| kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 2x2 | 27000 | 270 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
+| kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 4x4 | 27000 | 270 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 130 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
 | fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 180 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
 | freibad | Freibad | Freizeit | 1990 | 4x4 | 20000 | 200 | 0 | 235 | 5 | 0 | 33 | läuft allein |  |  |  | ja | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
@@ -66,7 +73,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 4x4 | 20000 | 200 | -3 | 400 | 0 | 100 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
 | sportplatz | Sportplatz | Freizeit | 1992 | 4x4 | 12000 | 120 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 240 | 0 | 265 | 5 | 0 | 40 | läuft allein |  |  |  | ja | Große Geschichten live auf der Bühne, für Jung und Alt. |
-| flusskraft | Großes Flusskraftwerk | Energie | 1993 | 2x2 | 24000 | 240 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
+| flusskraft | Großes Flusskraftwerk | Energie | 1993 | 4x4 | 24000 | 240 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
 | gruendach | Gründach-Siedlung | Wohnen | 1993 | 3x3 | 11000 | 110 | -3 | 165 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
 | obsthof | Obsthof mit Imkerei | Versorgung | 1993 | 4x4 | 15000 | 150 | -2 | 300 | 0 | 0 | 25 | läuft allein |  |  |  | ja | Bienen bestäuben Bäume und Felder, und es gibt Honig. |
 | wind | Windrad | Energie | 1994 | 4x4 | 9000 | 90 | -5 | 135 | 0 | 0 | 15 | kann hinein |  |  | Windräder | ja | Sauberer Strom, solange der Wind weht. |

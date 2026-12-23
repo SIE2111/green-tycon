@@ -30,6 +30,7 @@ const THEMEN := {
 	"weg": ["strasse", "weg ", "wege", "anbindung", "warnzeichen", "komme nicht", "nicht hinein"],
 	"filter": ["filter", "fremdfertig"],
 	"planen": ["stadt planen", "planen", "verschieb", "abreiss", "loesch", "entfern", "umstellen"],
+	"felder": ["felder", "acker", "bauern", "bauer ", "landwirt", "landschaft", "hecke", "traktor", "drescher", "getreide", "kartoffel"],
 	"erfinden": ["erfind", "forsch", "produkt", "patent", "lizenz"],
 	"labor": ["labor"],
 	"lernen": ["lern", "skill", "kurs", "praktikum", "studier", "uni", "schule"],
@@ -467,6 +468,8 @@ func _thema_text(t: String) -> String:
 		"lernen":
 			var offen: Array = map.SKILLS.keys().filter(func(i): return not (i in map.skills) and int(map.SKILLS[i][2]) <= map._year())
 			return "Skills lernst du in der Universität mit „Uni-Kurs“, " + ("manche auch gratis als Praktikum in der Alten Fabrik." if map._year() < 1990 else "dort gibt es alles.") + (" Noch offen: %s." % ", ".join(offen.map(func(i): return String(map.SKILLS[i][0]))) if not offen.is_empty() else " Du kannst schon alles, was es gerade gibt!")
+		"felder":
+			return "Felder und Bauern sind wichtig für die Umwelt: Sie machen unser Essen und pflegen die Landschaft. Guter Boden hält Wasser fest, Klee spart Dünger, Hecken und Blühwiesen helfen Tieren. Du findest die Felder unter „Bauen“."
 		"shop":
 			return "Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
 		"modern":

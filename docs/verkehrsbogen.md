@@ -208,6 +208,77 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V9: Triebwagen-Garnitur
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Triebwagen Kopfwagen | `tw_kopf` | 2000 bis 2040 |
+| 2 | Triebwagen Mittelwagen | `tw_mitte` | 2000 bis 2040 |
+| 3 | Triebwagen Endwagen | `tw_ende` | 2000 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: head car of a modern electric multiple-unit train, white with a leaf green stripe, streamlined driver cabin at the front, pantograph on the roof
+Column 2: middle car of a modern electric multiple-unit train, white with a leaf green stripe, no driver cabin, bellows gangway at both ends
+Column 3: tail car of a modern electric multiple-unit train, white with a leaf green stripe, streamlined driver cabin at the back, pantograph, small bicycle symbol
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V10: Kleiner Triebwagen in sechs Ansichten
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Kleiner Triebwagen nach rechts unten (oben) und rechts oben (unten) | `tw_klein` | 2000 bis 2040 |
+| 2 | Kleiner Triebwagen nach rechts (oben) und nach links (unten) | `tw_klein_o` | 2000 bis 2040 |
+| 3 | Kleiner Triebwagen auf uns zu (oben) und von uns weg (unten) | `tw_klein_s` | 2000 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof
+Column 2: small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof
+Column 3: small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V11: Traktoren und Mähdrescher
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Traktor 1980 | `traktor_alt` | 1980 bis 2000 |
+| 2 | Traktor ab 2000 | `traktor` | 2000 bis 2025 |
+| 3 | Elektro-Traktor (ausgedacht) | `etraktor` | 2025 bis 2040 |
+| 4 | Mähdrescher | `maehdrescher` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: small friendly 1970s farm tractor, faded red paint, big rear wheels, small front wheels, open seat with a simple roll bar
+Column 2: modern farm tractor, leaf green paint, closed glass cabin, big rear wheels, small front wheels
+Column 3: future electric farm tractor, white and leaf green, rounded closed cabin, dark blue solar cells on the cabin roof, no exhaust pipe
+Column 4: combine harvester, warm yellow paint, wide cutting header with a reel at the front, glass cabin, grain tank on top
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen M1: Menschen 1980er
 
 | Spalte | Name | id | im Spiel |
@@ -279,6 +350,31 @@ Column 1: running woman with a ponytail, turquoise sports shirt, black leggings
 Column 2: young bearded man, mustard yellow pullover, jute bag with vegetables over one shoulder
 Column 3: smiling woman in a light modern wheelchair, purple jacket
 Column 4: woman gardener with a straw hat, green apron, small potted plant in both hands
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen M10: Demonstranten
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Demonstrantin mit Blattschild | `demo_1` | 2000 bis 2040 |
+| 2 | Alter Mann mit Sonnenschild | `demo_2` | 2000 bis 2040 |
+| 3 | Junge mit Himmel-Schild | `demo_3` | 2000 bis 2040 |
+| 4 | Mutter mit Baby und Gasmaske-Schild | `demo_4` | 2000 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: young woman with a green knitted hat holding a leaf sign on a stick above her head
+Column 2: old man with a flat cap holding a smiling sun sign on a stick above his head
+Column 3: boy with a backpack holding a clean blue sky sign on a stick above his head
+Column 4: mother with a baby in a carrier holding a gas mask sign on a stick above her head
 Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```

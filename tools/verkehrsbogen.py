@@ -71,6 +71,12 @@ BOGEN = {
         ("tw_klein_o", "Kleiner Triebwagen nach rechts (oben) und nach links (unten)", 2000, 2040, "small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof"),
         ("tw_klein_s", "Kleiner Triebwagen auf uns zu (oben) und von uns weg (unten)", 2000, 2040, "small single-car electric railcar, white with a leaf green stripe, driver cabins at both ends, one pantograph on the roof"),
     ]),
+    "V11": ("Traktoren und Mähdrescher", "auto", [
+        ("traktor_alt", "Traktor 1980", 1980, 2000, "small friendly 1970s farm tractor, faded red paint, big rear wheels, small front wheels, open seat with a simple roll bar"),
+        ("traktor", "Traktor ab 2000", 2000, 2025, "modern farm tractor, leaf green paint, closed glass cabin, big rear wheels, small front wheels"),
+        ("etraktor", "Elektro-Traktor (ausgedacht)", 2025, 2040, "future electric farm tractor, white and leaf green, rounded closed cabin, dark blue solar cells on the cabin roof, no exhaust pipe"),
+        ("maehdrescher", "Mähdrescher", 1980, 2040, "combine harvester, warm yellow paint, wide cutting header with a reel at the front, glass cabin, grain tank on top"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),

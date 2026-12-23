@@ -1477,6 +1477,7 @@ func _raeder_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 # Vergnuegungspark: Bild ohne Gondeln und Zug, Kirmes.gd zeichnet sie bewegt darueber (tools/kirmes_bewegung.py)
 const KirmesDaten = preload("res://scripts/KirmesDaten.gd")
 const KirmesScript = preload("res://scripts/Kirmes.gd")
+const FeldFahrzeug = preload("res://scripts/FeldFahrzeug.gd")
 
 func _kirmes_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 	var leer := "res://assets/kirmes/%s.png" % id
@@ -1626,6 +1627,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
 	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	if art != "leer" and art != "baustelle" and FeldFahrzeug.FELDER.has(bild_id):   # Traktor und Maehdrescher
+		var wagen = FeldFahrzeug.new()
+		wagen.feld = bild_id
+		wagen.groesse = groesse
+		knoten.add_child(wagen)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)

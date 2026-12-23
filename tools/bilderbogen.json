@@ -21,5 +21,7 @@
  "20": {"spalten": 3, "reihen": 2, "ids": ["restaurant", "theater", "stadtpark", "bibliothek", "vergnuegungspark", "eiscafe"]},
  "21": {"spalten": 3, "reihen": 2, "ids": ["tierpark", "museum", "kletterhalle", "konzertbuehne", "dachrestaurant", "erlebnisbad"]},
  "22": {"spalten": 3, "reihen": 2, "ids": ["radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "zisterne"]},
- "23": {"spalten": 2, "reihen": 2, "ids": ["busbahnhof", "froschteich", "luftmess", "energieberatung"]}
+ "23": {"spalten": 2, "reihen": 2, "ids": ["busbahnhof", "froschteich", "luftmess", "energieberatung"]},
+  "24": {"spalten": 3, "reihen": 2, "ids": ["getreidefeld", "kartoffelacker", "kleefeld", "bluehwiese", "sonnenblumen", "heckenacker"]},
+  "25": {"spalten": 1, "reihen": 1, "ids": ["sender"]}
 }
