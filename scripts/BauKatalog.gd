@@ -160,6 +160,7 @@ const NUTZEN := {
 	"flohmarkt": "Was du nicht mehr brauchst, freut jemand anderen. Gebrauchtes muss niemand neu herstellen.",
 	"zisterne": "Regen gießt die Gärten. So bleibt mehr sauberes Grundwasser zum Trinken.",
 	"busbahnhof": "Ein voller Bus ersetzt viele Autos. So kommt je Person weniger CO2 in die Luft.",
+	"fischzucht": "Karpfen leben hier vor allem von dem, was im Teich wächst: Wasserflöhe und Larven. Im Nebenbecken wachsen junge Fische für unseren Fluss.",
 	"froschteich": "Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur.",
 	"luftmess": "Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere.",
 	"energieberatung": "Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld.",
@@ -189,7 +190,7 @@ const ARTEN := {
 }
 # Was hier nicht steht, ist "umwelt"
 const ART := {
-	"schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "energieberatung": "energie",
+	"schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "fischzucht": "versorgung", "energieberatung": "energie",
 	"wuerstelbude": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",
 	"gaertnerei": "versorgung", "biohof": "versorgung", "trinkwasser": "versorgung", "obsthof": "versorgung", "forschungszentrum": "arbeit", "gewaechshaus": "versorgung", "aquaponik": "versorgung", "urbangarden": "versorgung", "vertfarm": "versorgung", "klaeranlage": "versorgung", "entsalzung": "versorgung",
 	"reihenhaus": "wohnen", "einfamilienhaus": "wohnen", "solarhaus": "wohnen", "holzsiedlung": "wohnen", "sonnenhaus": "wohnen", "solarsiedlung": "wohnen", "plusenergiehaus": "wohnen", "holzhochhaus": "wohnen", "klimahaus": "wohnen", "modulhaus": "wohnen", "druckhaus": "wohnen", "waldturm": "wohnen", "klimaviertel": "wohnen", "gruendach": "wohnen", "daemmung": "wohnen", "passivhaus": "wohnen", "waermepumpe": "wohnen",

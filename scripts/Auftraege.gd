@@ -21,6 +21,7 @@ const KLEIN := {
 	"baeume": ["Straßenbäume pflanzen", "🌳", 1, 2, "Die Straßen sind kahl und im Sommer heiß. Pflanz 15 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [15, 15, 15], 5],
 	"wald": ["Sepps Wald aufforsten", "🌲", 2, 3, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [30, 20], 10],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 2, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
+	"zaun": ["Weidezaun bauen", "🐄", 2, 2, "Der Bauer hat 20 Kühe, aber keine Weide. Bau einen Zaun um genug Gras: Die Tränke muss hinein, der Bach bleibt draußen. Erst wenn alles passt, kommen die Kühe.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
 }
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
@@ -84,12 +85,17 @@ var _leiste_text: Label = null
 var _spiel: String = ""      # Auftrag, der gerade auf der Karte laeuft
 var _leben: Array = []       # Schilf und Fische auf der Karte
 var _leben_stufe: int = -1
+var weiden: Array = []       # [Kachel]: fertige Weiden auf der Karte, nur Schmuck
+var _weiden_bild: Array = []
+var _weiden_zeit: int = 0
+const WEIDEN_MAX := 3
+const KarteWeide = preload("res://scripts/Weide.gd")
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft}
+	return {"angebot": angebot, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden.map(func(k): return [k.x, k.y])}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
@@ -103,6 +109,8 @@ func laden(d: Dictionary) -> void:
 	schritt = clampi(int(d.get("schritt", 0)), 0, FLUSS.size())
 	rest = float(d.get("rest", 0.0))
 	laeuft = bool(d.get("laeuft", rest > 0.0))
+	weiden = (d.get("weiden", []) as Array).map(func(k): return Vector2i(int(k[0]), int(k[1])))
+	_weiden_zeit = 0
 	stand = {}
 	runden = {}
 	for k in d.get("stand", {}):
@@ -193,11 +201,15 @@ func _schritt_fertig() -> void:
 	map._show_toast("🏞️ %s Wasser +%d %%, Zufriedenheit +%d.%s" % [s[5], int(s[6]), int(FLUSS_FREUDE), weiter])
 	auffrischen()
 
+# Aus der eigenen Fischzucht kommen die jungen Fische guenstiger
+func kosten(i: int) -> float:
+	return float(FLUSS[i][1]) * (0.5 if i == 3 and map._owned_of_type("fischzucht").size() > 0 else 1.0)
+
 func schritt_start() -> bool:
 	if not fluss_offen():
 		return false
 	var s: Array = FLUSS[schritt]
-	if map._free_hours() < float(s[3]) or not map._pay(float(s[1])):
+	if map._free_hours() < float(s[3]) or not map._pay(kosten(schritt)):
 		return false
 	rest = float(s[2])
 	laeuft = true
@@ -268,7 +280,7 @@ func antwort() -> String:
 	if laeuft:
 		t += "Am Fluss läuft: %s%s. Deine Hilfe: %d von %d." % [FLUSS[schritt][0], ", noch " + map._tage_text(rest) if rest > 0.0 else "", int(stand.get("f%d" % schritt, 0)), ziel("f%d" % schritt)]
 	elif fluss_offen():
-		t += "Das große Projekt „Der Fluss lebt wieder“ wartet auch: %s, einmalig %s €." % [FLUSS[schritt][0], map.projekte.punkte(FLUSS[schritt][1])]
+		t += "Das große Projekt „Der Fluss lebt wieder“ wartet auch: %s, einmalig %s €." % [FLUSS[schritt][0], map.projekte.punkte(kosten(schritt))]
 	elif schritt < FLUSS.size():
 		t += "Das erste große Projekt kommt %d: „Der Fluss lebt wieder“." % FLUSS_AB
 	return t
@@ -461,15 +473,15 @@ func oeffne() -> void:
 			elif map._free_hours() < float(s[3]):
 				_knopf(v, "⏳ Zu wenig Zeit: %d h am Tag nötig" % int(s[3]), func(): map._show_toast(_keine_zeit()))
 			else:
-				var text: String = "Starten · einmalig %s € · %d Tage, %d h am Tag" % [map.projekte.punkte(s[1]), int(s[2]), int(s[3])]
+				var text: String = "Starten · einmalig %s € · %d Tage, %d h am Tag" % [map.projekte.punkte(kosten(i)), int(s[2]), int(s[3])]
 				var los := func():
 					if schritt_start():
 						oeffne()
 				var b := _knopf(v, text, Callable())
-				if map._money_ok(float(s[1])):
+				if map._money_ok(kosten(i)):
 					_gruen(b).pressed.connect(los)
 				else:
-					map._zu_teuer(b, float(s[1]), los)
+					map._zu_teuer(b, kosten(i), los)
 
 # Balken bis zum Ziel und der Knopf fuer den naechsten Einsatz
 func _ziel_knopf(v: Control, id: String, std: int, frei: int, tu: Callable) -> void:
@@ -519,6 +531,8 @@ func start(id: String) -> void:
 			_trennen_start()
 		"wasser":
 			_wasser_start()
+		"zaun":
+			_zaun_start()
 		_:
 			_einsatz(id)
 
@@ -674,6 +688,7 @@ func _hinschwenken(punkte: Array = []) -> void:
 # jedes Bild: Knoepfe bleiben an ihrer Stelle auf der Karte
 func marken_lage() -> void:
 	_leben_auffrischen()
+	_weiden_auffrischen()
 	if _marken.is_empty() and _leiste == null:
 		return
 	if map._plan_mode:
@@ -1033,6 +1048,98 @@ func _daneben(id: String, text: String) -> void:
 	tag = 1.0
 	map._show_toast(text)
 	auffrischen()
+
+# --- Weidezaun: Spielfeld und Regeln in Weidezaun.gd ---
+func _zaun_start() -> void:
+	var v := _neues_fenster("🐄 Weidezaun für 20 Kühe", 640.0)
+	var wiese: Control = load("res://scripts/Weidezaun.gd").new()
+	var hoch: float = map.get_viewport().get_visible_rect().size.y
+	wiese.feld = clampf(floorf((hoch - 215.0) / wiese.REIHEN), 34.0, 52.0)
+	wiese.custom_minimum_size = Vector2(wiese.SPALTEN, wiese.REIHEN) * wiese.feld
+	wiese.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var zeile := _text(v, "", 15)
+	zeile.custom_minimum_size = Vector2(0, 42)
+	v.add_child(wiese)
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
+	v.add_child(r)
+	_knopf(r, "↩ Zurück", wiese.zurueck)
+	_knopf(r, "Neu anfangen", wiese.von_vorn)
+	var vorrat := _text(r, "", 17, Color(1.0, 0.86, 0.6))
+	vorrat.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	wiese.melde = func(t: String):
+		vorrat.text = "🪵 Noch %d von %d Stück Zaun" % [wiese.holz_rest(), wiese.holz]
+		zeile.text = t if t != "" else ("Tipp auf einen Punkt für den ersten Pfosten. Jede Kuh braucht ein Feld Gras." if wiese.punkte.is_empty() else "Tipp auf die nächste Ecke. Beim gelben Kreis geht der Zaun zu.")
+	wiese.fehler = func():
+		heute += STUECK_STUNDEN
+		tag = 1.0
+	wiese.fertig = _zaun_fertig
+	wiese.neu(int(runden.get("zaun", 0)) > 0)   # beim ersten Mal zwei Stueck Holz uebrig
+
+func _zaun_fertig() -> void:
+	schliesse()
+	runden["zaun"] = int(runden.get("zaun", 0)) + 1
+	if weiden.size() < WEIDEN_MAX:
+		var k = _weide_platz()
+		if k != null:
+			weiden.append(k)
+			_weiden_zeit = 0
+	_erledigt("zaun", int(KLEIN["zaun"][3]))
+
+# Freie Wiese, moeglichst nah an der Stadt
+func _weide_platz():
+	var w = map._welt
+	var zu: Dictionary = map._belegte_kacheln()
+	for k in weiden:
+		for x in KarteWeide.BREIT:
+			for y in KarteWeide.TIEF:
+				zu[k + Vector2i(x, y)] = true
+	var mitte := Vector2(w.N, w.N) / 2.0
+	var best = null
+	var weit := INF
+	for x in range(-w.RAND + 8, w.N + w.RAND - 12):
+		for y in range(-w.RAND + 8, w.N + w.RAND - 12):
+			var k := Vector2i(x, y)
+			var d: float = Vector2(k).distance_to(mitte)
+			if d < weit and d > w.N / 2.0 and _weide_frei(k, zu):
+				best = k
+				weit = d
+	return best
+
+func _weide_frei(k: Vector2i, zu: Dictionary) -> bool:
+	for x in KarteWeide.BREIT:
+		for y in KarteWeide.TIEF:
+			if zu.has(k + Vector2i(x, y)):
+				return false
+	return map._welt.flaeche_frei(k, KarteWeide.BREIT, KarteWeide.TIEF)
+
+# Alle paar Sekunden: Wurde dort gebaut, ziehen die Kuehe auf eine andere Wiese
+func _weiden_auffrischen() -> void:
+	if weiden.is_empty() and _weiden_bild.is_empty() or Time.get_ticks_msec() < _weiden_zeit:
+		return
+	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
+		return
+	_weiden_zeit = Time.get_ticks_msec() + 4000
+	var zu: Dictionary = map._belegte_kacheln()
+	for k in weiden.duplicate():
+		if not _weide_frei(k, zu):
+			weiden.erase(k)
+			var anders = _weide_platz()
+			if anders != null:
+				weiden.append(anders)
+	if _weiden_bild.map(func(n): return n.kachel if is_instance_valid(n) else null) == weiden:
+		return
+	for n in _weiden_bild:
+		if is_instance_valid(n):
+			n.queue_free()
+	_weiden_bild = []
+	for k in weiden:
+		var n: Node2D = KarteWeide.new()
+		n.welt = map._welt
+		n.kachel = k
+		n.position = map._welt.iso(Vector2(k) + Vector2(KarteWeide.BREIT, KarteWeide.TIEF))
+		map._welt._ebene.add_child(n)
+		_weiden_bild.append(n)
 
 # --- Muell trennen: 15 Dinge, 12 muessen stimmen, fuenf Tonnen ---
 var _dinge: Array = []

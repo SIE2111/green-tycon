@@ -18,7 +18,7 @@ const ZIELE := {
 # Erfindungen-Ziel knapp unter allem, was es im Jahrzehnt gibt: erst gegen Ende geschafft (Wunsch des Nutzers 22.12.2026)
 # Bauwerke: hoechstens drei Baustellen gleichzeitig (BAU_GLEICHZEITIG), das sind etwa 17 bis 22 neue Arten je Jahrzehnt
 const STADT_ZIELE := {
-	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 22, "ideen": 23},
+	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 24, "ideen": 23},
 	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 47, "ideen": 44},
 	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 64, "ideen": 64},
 	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 81, "ideen": 85},
