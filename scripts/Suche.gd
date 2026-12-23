@@ -3,7 +3,7 @@ extends RefCounted
 # und im Bauen-Fenster. Gefunden wird ueber den Namen und ueber andere Woerter dafuer.
 
 const WOERTER := {
-	"radwerkstatt": "rad fahrrad reparieren reparatur", "schrebergarten": "garten kleingarten gemüse schreber", "baeckerei": "brot bäcker bäckerei einkaufen", "milchhof": "milch pfand flasche mehrweg", "flohmarkt": "gebraucht trödel tauschen second hand", "zisterne": "regen wasser zisterne speicher", "busbahnhof": "bus verkehr haltestelle busse", "froschteich": "teich frosch natur tiere biotop", "luftmess": "luft messen smog feinstaub messstation", "energieberatung": "heizen sparen dämmen beratung energie",
+	"dachgartenblock": "wohnung wohnen wohnblock dachgarten gründach garten miete", "radwerkstatt": "rad fahrrad reparieren reparatur", "schrebergarten": "garten kleingarten gemüse schreber", "baeckerei": "brot bäcker bäckerei einkaufen", "milchhof": "milch pfand flasche mehrweg", "flohmarkt": "gebraucht trödel tauschen second hand", "zisterne": "regen wasser zisterne speicher", "busbahnhof": "bus verkehr haltestelle busse", "froschteich": "teich frosch natur tiere biotop", "luftmess": "luft messen smog feinstaub messstation", "energieberatung": "heizen sparen dämmen beratung energie",
 	"forschungshalle": "labor forschung windkanal erfinden mitarbeiter", "maxlabor": "labor forschung erfinden",
 	"altstadt_r": "labor frau huber", "uni": "studium universität kurse lernen",
 	"maxhaus": "haus wohnzimmer zuhause", "maxvilla": "haus villa geheimlabor zuhause", "bude": "haus zimmer zuhause",

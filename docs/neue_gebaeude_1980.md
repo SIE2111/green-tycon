@@ -60,6 +60,7 @@ Preis ist der Grundpreis 1980. Alle laufen von allein, brauchen keine Erfindung 
 | froschteich | Froschteich | Freizeit | 1982 | 3x3 | 3500 € | 35 Tage | 0 € | 1 | Zufriedenheit +1 |
 | luftmess | Luftmessstation | Umwelt und Verkehr | 1983 | 2x2 | 6000 € | 60 Tage | 50 € | 3 | Zufriedenheit +1 |
 | energieberatung | Energieberatung | Energie | 1984 | 2x2 | 7000 € | 70 Tage | 70 € | 5 | CO2 -4 t |
+| dachgartenblock | Wohnblock mit Dachgarten | Wohnen | 1980 | 3x3 | 22000 € | 220 Tage | 330 € | 0 | Wohnungen für 100 Menschen, Wasser +2 % |
 
 ## Text auf der Baukarte
 
@@ -73,6 +74,8 @@ Preis ist der Grundpreis 1980. Alle laufen von allein, brauchen keine Erfindung 
 - **Froschteich:** Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur.
 - **Luftmessstation:** Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere.
 - **Energieberatung:** Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld.
+
+- **Wohnblock mit Dachgarten:** Auf dem Dach wachsen Gemüse und Blumen. Die Erde dort saugt Regen auf, und im Sommer kühlen die Pflanzen. (Bild-Prompt: docs/gebaeude_prompts.md, dachgartenblock_1.png)
 
 ## Einzelne Beschreibungen (falls du ein Gebäude allein erzeugen willst)
 

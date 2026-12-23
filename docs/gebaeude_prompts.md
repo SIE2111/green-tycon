@@ -606,6 +606,21 @@ Unbedingt das Bild `assets/gebaeude/wohnblock_industrie_1.png` mit hochladen. De
 Edit the uploaded picture. Keep the building shell exactly as it is: the same L-shaped block with the inner corner facing the viewer, the same five storeys, the same size, roof outline, chimneys, window positions, door positions, camera angle, plot shape and position in the image. Do not move, add or remove any part of the structure. Only renovate it: new warm light insulating plaster facade with a red brick ground floor, new modern tight windows with white frames in the same openings, new wooden and steel balconies with flower boxes where the old balconies are, solar panels on the flat roof. Renovate the yard: the coal heap is gone, instead a bicycle shelter, a rain barrel, vegetable beds, green grass, the dead tree is now a young green tree, repaired fence. Same hand-drawn ink and watercolor style, brighter and friendlier colors, plain pure white background, no text, no people.
 ```
 
+### dachgartenblock_1.png (ab 1980)
+
+```
+Isometric game building illustration, hand-drawn ink outlines with soft watercolor and
+gouache shading, slightly weathered, detailed but readable, style of a classic city
+building game. Camera: true isometric 2:1 view from the south, 30 degrees from above,
+light from the upper left, soft shadow to the lower right.
+The building stands on its own square plot of 3x3 isometric tiles, the plot is a
+diamond shape with grass, paths and a low fence along the edges, the plot fills the
+full image width. Nothing outside the plot.
+Plain pure white background, no text, no labels, no logo, no border, no people.
+Square image 1024x1024, plot centered, bottom tip of the diamond close to the lower edge.
+Building: a friendly small-town apartment block from around 1980, four storeys, flat roof that is completely a lush roof garden: raised vegetable beds, flowers, small shrubs, a wooden pergola with climbing plants, a little garden shed, a rain barrel, benches and a safe railing around the edge; cream plaster walls with brown and orange balconies full of flower boxes, ivy on one wall, simple wooden entrance door, bicycle rack and a small lawn with a young tree in front, no solar panels
+```
+
 ### niedrigblock_1.png (ab 1990)
 
 ```

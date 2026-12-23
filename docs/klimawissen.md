@@ -98,6 +98,8 @@ Preise, Tonnen, Prozente und Punkte sind Spielwerte. Geprüfte Fakten (über die
 - Heizen und Dämmen: siehe oben, Energiesparen im Haushalt (Umweltbundesamt).
 - Bäckerei, Flohmarkt, Regenwasser und Froschteich: allgemeines Umweltwissen ohne Zahlen, nicht einzeln nachgeschlagen.
 
+- Wohnblock mit Dachgarten (ab 1980): hält Regenwasser zurück und kühlt durch Verdunstung, Quelle wie beim Gründach oben (HLNUG), dazu Umweltbundesamt, https://www.umweltbundesamt.de/bau-r-2-das-indikator. Dachgärten gab es damals schon: Die erste deutsche Richtlinie für Gründächer erschien 1982, https://www.baunetzwissen.de/glossar/d/dachbegruenungsrichtlinien-8312239. Wasser +2 % ist ein Spielwert; CO2 spart er im Spiel nicht.
+
 ## Aufträge und Flussprojekt (23.12.2026)
 Lohn, Kosten, Tage und Punkte sind Spielwerte. Geprüfte Fakten (über die Websuche gelesen):
 - Trinkgläser, Glasgeschirr, Fensterscheiben und Porzellan gehören nicht in den Altglascontainer. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/haushalt-wohnen/altglas

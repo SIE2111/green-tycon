@@ -7,7 +7,8 @@ extends RefCounted
 
 const MONAT := 30.0
 const JE_MONAT := 2
-const STUECK_STUNDEN := 0.2  # Baum, Pflanze, Muellstueck: fuenf in einer Stunde
+const STUECK_STUNDEN := 0.2  # Baum, Pflanze, Fisch: fuenf in einer Stunde
+const MUELL_STUNDEN := 0.05  # kleine Muellstuecke: zwanzig in einer Stunde
 # Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer im Wald oder im Saegewerk hilft,
 # bekommt Holz. Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
 const HOLZ_RABATT := 0.2
@@ -19,7 +20,7 @@ const KLEIN := {
 	"trennen": ["Müll trennen", "♻️", 1, 1, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
 	"baeume": ["Straßenbäume pflanzen", "🌳", 1, 2, "Die Straßen sind kahl und im Sommer heiß. Pflanz 15 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [15, 15, 15], 5],
 	"wald": ["Sepps Wald aufforsten", "🌲", 2, 3, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [30, 20], 10],
-	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 2, "Nach dem Hochwasser treibt überall Müll. Fisch 20 Stück heraus, bevor sie wegschwimmen. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [20], 10],
+	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 2, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 }
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
@@ -30,7 +31,7 @@ const WAHL := {
 	"f3": [["🌀", "kühl und schnell", "Bachforelle", "Bachforellen brauchen kühles Wasser mit viel Sauerstoff."], ["🪨", "steiniger Grund", "Groppe", "Die Groppe versteckt sich unter Steinen."], ["🏖️", "flach und ruhig", "Jungfische", "Ganz junge Fische brauchen flache, ruhige Stellen am Ufer."]],
 }
 # Das packt Max bei jedem Schritt am Fluss selbst an: [Text, Ziel, Stueck je Einsatz]
-const FLUSS_TUN := [["Müll herausfischen", 20, 10], ["Ufer bepflanzen", 30, 10], ["Kies, Totholz und Rampen legen", 12, 6], ["Fische aussetzen", 20, 10]]
+const FLUSS_TUN := [["Müll herausfischen", 80, 40], ["Ufer bepflanzen", 30, 10], ["Kies, Totholz und Rampen legen", 12, 6], ["Fische aussetzen", 20, 10]]
 const FLUSS_COINS := 3       # je Schritt, wenn Max sein Ziel geschafft hat
 
 const FLUSS_AB := 1985
@@ -204,9 +205,12 @@ func schritt_start() -> bool:
 	auffrischen()
 	return true
 
+func _stueck_std(id: String) -> float:
+	return MUELL_STUNDEN if id in ["muell", "f0"] else STUECK_STUNDEN
+
 # Ein Stueck geschafft (Baum, Pflanze, Muell): zaehlt gleich, auch wenn Max danach abbricht
 func _plus(id: String) -> void:
-	heute += STUECK_STUNDEN
+	heute += _stueck_std(id)
 	tag = 1.0
 	stand[id] = int(stand.get(id, 0)) + 1
 	if id == "wald" and int(stand[id]) % 10 == 0:
@@ -226,7 +230,7 @@ func _einsatz_ende(id: String) -> void:
 	else:
 		var coins: int = int(KLEIN[id][3])
 		var vorweg := ""
-		if id == "muell" and _weg > 5:
+		if id == "muell" and _weg > WEG_MAX:
 			coins = 1
 			vorweg = "Viel Müll ist weggeschwommen, darum gibt es weniger. "
 		stand[id] = 0
@@ -451,7 +455,7 @@ func oeffne() -> void:
 					_text(v, "✔ Deine Hilfe: %s, geschafft!" % FLUSS_TUN[i][0], 14, Color(0.7, 1.0, 0.7))
 				else:
 					_text(v, "💪 Deine Hilfe: %s · +%s" % [FLUSS_TUN[i][0], map.aicoins.text(FLUSS_COINS)], 15)
-					_ziel_knopf(v, fid, roundi(int(FLUSS_TUN[i][2]) * STUECK_STUNDEN), frei, _einsatz.bind(fid))
+					_ziel_knopf(v, fid, roundi(int(FLUSS_TUN[i][2]) * _stueck_std(fid)), frei, _einsatz.bind(fid))
 			elif map._year() < FLUSS_AB:
 				_text(v, "🔒 Ab %d. Der erste Schritt kostet einmalig %s €." % [FLUSS_AB, map.projekte.punkte(s[1])], 14)
 			elif map._free_hours() < float(s[3]):
@@ -693,7 +697,7 @@ func _getippt(b: Button) -> void:
 	if _spiel == "wasser":
 		_probe(b)
 	elif _spiel in ["muell", "f0"]:
-		_fang(m)
+		_fang(_naechste(m))
 	elif _spiel == "baeume" and not b.has_meta("bis"):   # gepflanzt: jetzt schnell giessen
 		b.text = "💧"
 		b.set_meta("bis", Time.get_ticks_msec() + GIESSEN_MS)
@@ -738,6 +742,12 @@ func _boden_art(ort: Vector2) -> int:
 # --- Fischen: Muell treibt den Fluss hinunter, dazwischen schwimmen Enten ---
 const GIESSEN_MS := 5000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
 const STRECKE := 12          # Reihen, die man vom Fluss sieht
+# Wunsch des Nutzers 23.12.2026: viel mehr kleine Dinge. Gut die Haelfte liegt im Wasser fest, der Rest treibt vorbei.
+const LIEGT := 0.55
+const TREIBT_MAX := 10       # so viel Muell treibt gleichzeitig
+const ENTEN := 4
+const WEG_MAX := 10          # schwimmt mehr weg, gibt es nur 1 AI-Coin
+const KLEINKRAM := ["🥤", "🥫", "🧴", "📦", "👢", "🔋", "🧦", "🛍️", "📰", "🍾", "🎈", "🧃"]
 var _reihen: Dictionary = {}
 var _y0: int = 0
 var _bild_zeit: int = 0
@@ -750,20 +760,63 @@ func _fischen_start(id: String, n: int) -> void:
 		return
 	_auf_karte(id, [], [], "Fisch den Müll heraus, aber lass die Enten in Ruhe")
 	_ganz = n
-	for i in mini(6, n):
+	for i in ENTEN:
+		_treibt(true, randf_range(0.0, STRECKE * 0.9))
+	var fest: int = roundi(n * LIEGT)
+	for i in fest:
+		_liegt()
+	for i in mini(TREIBT_MAX, n - fest):
 		_treibt(false, randf_range(0.0, STRECKE * 0.7))
-	for i in 2:
-		_treibt(true, randf_range(0.0, STRECKE * 0.7))
 	_zaehlen()
 	_hinschwenken([_fluss_punkt(0.0, 0.0), _fluss_punkt(0.0, 1.0), _fluss_punkt(STRECKE, 0.0), _fluss_punkt(STRECKE, 1.0)])
 
 func _treibt(ente: bool, y: float) -> void:
-	var b := _marke(Vector2.ZERO, "🦆" if ente else ["🛢️", "🛞", "🥫", "👢", "🧴", "📦"][randi() % 6])
+	var b := _marke(Vector2.ZERO, "🦆" if ente else KLEINKRAM.pick_random())
+	_klein(b)
 	b.set_meta("ente", ente)
 	b.set_meta("y", y)
-	b.set_meta("quer", randf_range(0.2, 0.8))
-	b.set_meta("tempo", randf_range(0.5, 0.8) if ente else randf_range(0.8, 1.5))
+	b.set_meta("quer", randf_range(0.15, 0.85))
+	b.set_meta("tempo", randf_range(0.3, 0.6) if ente else randf_range(0.4, 0.9))
 	_marken.back()[1] = _fluss_punkt(y, float(b.get_meta("quer")))
+
+# Muell, der im Wasser festhaengt: moeglichst nicht auf einem anderen Stueck
+func _liegt() -> void:
+	var y := 0.0
+	var quer := 0.5
+	for versuch in 20:
+		y = randf_range(0.0, STRECKE - 0.3)
+		quer = randf_range(0.06, 0.94)
+		var ort: Vector2 = _fluss_punkt(y, quer)
+		if _marken.all(func(m): return (m[1] as Vector2).distance_to(ort) > 0.75):
+			break
+	var b := _marke(Vector2.ZERO, KLEINKRAM.pick_random())
+	_klein(b)
+	b.rotation = randf_range(-0.9, 0.9)
+	b.set_meta("ente", false)
+	b.set_meta("y", y)
+	b.set_meta("quer", quer)
+	b.set_meta("tempo", 0.0)
+	_marken.back()[1] = _fluss_punkt(y, quer)
+
+# Im Fluss liegt nur das kleine Bild, ohne gelben Knopf; antippen geht auch knapp daneben
+func _klein(b: Button) -> void:
+	for z in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(z, StyleBoxEmpty.new())
+	b.add_theme_font_size_override("font_size", 19)
+	b.custom_minimum_size = Vector2(42, 42)
+	b.size = Vector2(42, 42)
+	b.pivot_offset = Vector2(21, 21)
+
+# Liegen Stuecke dicht beieinander, gilt das naechste am Finger
+func _naechste(m: Array) -> Array:
+	var maus: Vector2 = map._karten_ebene.get_local_mouse_position()
+	var mitte := func(x): return x[0].position + x[0].size / 2.0
+	if not Rect2(m[0].position, m[0].size).has_point(maus):
+		return m
+	for x in _marken:
+		if mitte.call(x).distance_to(maus) < mitte.call(m).distance_to(maus):
+			m = x
+	return m
 
 # Punkt auf dem Wasser, y Reihen nach dem Anfang der Strecke
 func _fluss_punkt(y: float, quer: float) -> Vector2:
@@ -791,7 +844,8 @@ func _fang(m: Array) -> void:
 		_treibt(true, 0.0)
 		return
 	_stueck(m, "")
-	if _spiel != "" and _marken.filter(func(x): return not x[0].get_meta("ente")).size() < _ganz - _zahl:
+	var muell: Array = _marken.filter(func(x): return not x[0].get_meta("ente"))
+	if _spiel != "" and muell.size() < _ganz - _zahl and muell.filter(func(x): return float(x[0].get_meta("tempo")) > 0.0).size() < TREIBT_MAX:
 		_treibt(false, 0.0)
 
 # jedes Bild: Muell und Enten treiben weiter, ungegossene Baeume vertrocknen
