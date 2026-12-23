@@ -1,68 +1,132 @@
-extends Control
-# Auftrag "Weidezaun bauen" (Wunsch des Nutzers 23.12.2026): Max setzt Pfosten auf einer Wiese, dazwischen waechst der Zaun.
-# Ist er zu und gross genug, laufen 20 Kuehe hinein. Traenke hinein, Bach draussen, und das Holz ist knapp:
-# Wer moeglichst quadratisch baut, bekommt mit gleich viel Zaun die groesste Weide.
+extends Node2D
+# Auftrag "Weidezaun bauen" (Wunsch des Nutzers 23.12.2026): direkt auf der Karte, auf einer Wiese am echten Fluss.
+# Max setzt Pfosten an den Ecken der Kacheln, dazwischen waechst der Zaun. Ist er zu und gross genug, laufen 20 Kuehe
+# hinein. Traenke hinein, Bach draussen, und das Holz ist knapp: Wer moeglichst quadratisch baut, bekommt mit gleich
+# viel Zaun die groesste Weide. Dieselbe Datei zeichnet danach die fertige Weide (spiel = false), genau wie gebaut.
 
 const KUEHE := 20
-const SPALTEN := 14
-const REIHEN := 7
-const STEINE := 8
+const STEINE := 4
 
+var welt = null
+var k0 := Vector2i.ZERO      # linke obere Kachel der Wiese; alle Ecken und Kacheln hier zaehlen ab dort
+var spalten := 9
+var reihen := 7
+var spiel := true            # false: fertige Weide, nur Schmuck
 var fertig: Callable         # wenn alle Kuehe drin sind
 var fehler: Callable         # Zaun zu, aber er passt nicht (kostet Zeit)
-var melde: Callable          # Satz unter der Wiese
-var feld := 44.0
-var bach: Dictionary = {}
+var melde: Callable          # Satz in der Leiste
+var bach: Dictionary = {}    # Flusskacheln
+var kahl: Dictionary = {}    # Sand am Ufer: kein Gras
 var steine: Dictionary = {}
 var traenke := Vector2i.ZERO
 var holz := 0
-var punkte: Array = []       # alle Ecken entlang des Zauns, eine je Feldkante
+var punkte: Array = []       # alle Ecken entlang des Zauns, eine je Kachelkante
 var stuecke: Array = []      # Laenge jedes gebauten Stuecks (fuer "Zurueck")
 var zu := false
-var _kuehe: Array = []       # [Ziel, Verspaetung, Zufall]
+var kuehe: Array = []        # Kacheln, auf denen die Kuehe stehen
+var weide: Dictionary = {}   # nach dem Schliessen: was gespeichert wird
 var _uhr := 0.0
 var _gemeldet := false
 
-# knapp: genau so viel Holz wie noetig, sonst zwei Stueck mehr
-func neu(knapp: bool) -> void:
-	var noetig := 999
-	while noetig > 26:
-		bach = {}
+# Sucht eine freie Wiese am Fluss, moeglichst nah an der Stadt; ohne Platz am Wasser eine ohne Bach.
+# besetzt = Kacheln mit Gebaeuden, Wegen, Baeumen (BuildingMap._belegte_kacheln)
+func neu(besetzt: Dictionary, knapp: bool) -> bool:
+	var orte: Array = []
+	for x in range(-welt.RAND + 4, welt.N + welt.RAND - spalten - 4):
+		for y in range(-welt.RAND + 4, welt.N + welt.RAND - reihen - 4):
+			orte.append(Vector2i(x, y))
+	var mitte := Vector2(welt.N - spalten, welt.N - reihen) / 2.0
+	orte.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
+	for mit_bach in [true, false]:
+		for o in orte:
+			if _wiese(o, besetzt, mit_bach) and _auslegen(knapp):
+				_setze_position(Vector2(spalten, reihen) + Vector2(k0))
+				von_vorn()
+				return true
+	return false
+
+# Passt das Feld ab o? Nur Wasser, Ufersand und freies Gras
+func _wiese(o: Vector2i, besetzt: Dictionary, mit_bach: bool) -> bool:
+	var w: Dictionary = {}
+	var s: Dictionary = {}
+	var gras := 0
+	for x in spalten:
+		for y in reihen:
+			var k := o + Vector2i(x, y)
+			var art: String = welt.boden.get(k, "gras")
+			if welt.strassen.has(k) or welt.schienen.has(k):
+				return false
+			if art == "wasser":
+				w[Vector2i(x, y)] = true
+			elif art == "sand" and not besetzt.has(k):
+				s[Vector2i(x, y)] = true
+			elif not besetzt.has(k) and welt.flaeche_frei(k, 1):
+				gras += 1
+			else:
+				return false
+	if gras < 36 or (mit_bach and (w.size() < 4 or w.size() > spalten * reihen / 3)) or (not mit_bach and not w.is_empty()):
+		return false
+	k0 = o
+	bach = w
+	kahl = s
+	return true
+
+# Steine und Traenke so legen, dass es mit hoechstens 26 Stueck Zaun geht
+func _auslegen(knapp: bool) -> bool:
+	for versuch in 30:
 		steine = {}
-		var x: int = [3, 10].pick_random()
-		for y in REIHEN:
-			bach[Vector2i(x, y)] = true
-			var x2: int = clampi(x + randi_range(-1, 1), 2, SPALTEN - 3)
-			bach[Vector2i(x2, y)] = true
-			x = x2
 		while steine.size() < STEINE:
-			var k := Vector2i(randi() % SPALTEN, randi() % REIHEN)
-			if not bach.has(k):
+			var k := Vector2i(randi() % spalten, randi() % reihen)
+			if not bach.has(k) and not kahl.has(k):
 				steine[k] = true
-		traenke = Vector2i(randi() % SPALTEN, randi() % REIHEN)
-		if not bach.has(traenke) and not steine.has(traenke):
-			noetig = _kuerzester()
-	holz = noetig + (0 if knapp else 2)
-	von_vorn()
+		traenke = Vector2i(randi() % spalten, randi() % reihen)
+		if bach.has(traenke) or kahl.has(traenke) or steine.has(traenke):
+			continue
+		var noetig: int = _kuerzester()
+		if noetig <= 26:
+			holz = noetig + (0 if knapp else 2)
+			return true
+	return false
 
 # Kuerzester rechteckiger Zaun, der alles erfuellt
 func _kuerzester() -> int:
 	var best := 999
-	for x0 in SPALTEN:
-		for x1 in range(x0 + 1, SPALTEN + 1):
-			for y0 in REIHEN:
-				for y1 in range(y0 + 1, REIHEN + 1):
+	for x0 in spalten:
+		for x1 in range(x0 + 1, spalten + 1):
+			for y0 in reihen:
+				for y1 in range(y0 + 1, reihen + 1):
 					var r := Rect2i(x0, y0, x1 - x0, y1 - y0)
 					var lang: int = 2 * (r.size.x + r.size.y)
 					if lang < best and r.get_area() >= KUEHE and r.has_point(traenke) and not bach.keys().any(r.has_point):
-						if r.get_area() - 1 - steine.keys().filter(r.has_point).size() >= KUEHE:
+						if r.get_area() - 1 - steine.keys().filter(r.has_point).size() - kahl.keys().filter(r.has_point).size() >= KUEHE:
 							best = lang
 	return best
 
+# Fertige Weide aus dem Spielstand: {"g": Graskacheln, "p": Ecken, "s": Steine, "t": Traenke}
+func zeige(d: Dictionary) -> void:
+	spiel = false
+	zu = true
+	weide = d
+	var zurueck_k := func(l): return Vector2i(int(l[0]), int(l[1]))
+	punkte = d["p"].map(zurueck_k)
+	traenke = zurueck_k.call(d["t"])
+	steine = {}
+	for s in d.get("s", []):
+		steine[zurueck_k.call(s)] = true
+	kuehe = d["g"].map(zurueck_k).filter(func(k): return k != traenke).slice(0, KUEHE)
+	var unten := Vector2(punkte[0])
+	for p in punkte:
+		unten = unten.max(Vector2(p))
+	_setze_position(unten)
+
+func _setze_position(unten: Vector2) -> void:
+	position = welt.iso(unten)
+
 func von_vorn() -> void:
+	if zu:
+		return
 	punkte = []
 	stuecke = []
-	zu = false
 	queue_redraw()
 	_sag("")
 
@@ -82,11 +146,6 @@ func holz_rest() -> int:
 func _sag(t: String) -> void:
 	if melde.is_valid():
 		melde.call(t)
-
-func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
-		tippe(Vector2i((e.position / feld).round()).clamp(Vector2i.ZERO, Vector2i(SPALTEN, REIHEN)))
 
 func tippe(ecke: Vector2i) -> void:
 	if zu:
@@ -115,11 +174,11 @@ func tippe(ecke: Vector2i) -> void:
 	else:
 		_sag("")
 
-# Weg entlang der Felder, erst waagerecht oder erst senkrecht; leer, wenn schon Zaun im Weg steht
-func _weg(a: Vector2i, b: Vector2i, waagerecht: bool) -> Array:
+# Weg entlang der Kacheln, erst in die eine oder erst in die andere Richtung; leer, wenn schon Zaun im Weg steht
+func _weg(a: Vector2i, b: Vector2i, x_zuerst: bool) -> Array:
 	var weg: Array = []
 	var p := a
-	for achse in ([0, 1] if waagerecht else [1, 0]):
+	for achse in ([0, 1] if x_zuerst else [1, 0]):
 		while p[achse] != b[achse]:
 			p[achse] += signi(b[achse] - p[achse])
 			if punkte.has(p) and not (p == punkte[0] and p == b and punkte.size() + weg.size() > 3):
@@ -130,15 +189,15 @@ func _weg(a: Vector2i, b: Vector2i, waagerecht: bool) -> Array:
 func innen() -> Array:
 	var rand := PackedVector2Array(punkte.slice(0, punkte.size() - 1).map(func(p): return Vector2(p)))
 	var l: Array = []
-	for x in SPALTEN:
-		for y in REIHEN:
+	for x in spalten:
+		for y in reihen:
 			if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), rand):
 				l.append(Vector2i(x, y))
 	return l
 
 func _pruefe() -> void:
 	var drin: Array = innen()
-	var gras: Array = drin.filter(func(k): return not bach.has(k) and not steine.has(k) and k != traenke)
+	var gras: Array = drin.filter(func(k): return not bach.has(k) and not kahl.has(k) and not steine.has(k) and k != traenke)
 	var satz := ""
 	if drin.any(func(k): return bach.has(k)):
 		satz = "Der Bach muss draußen bleiben. Kühe zertreten das Ufer, und Mist macht das Wasser schmutzig."
@@ -154,14 +213,14 @@ func _pruefe() -> void:
 		return
 	zu = true
 	gras.sort_custom(func(a, b): return Vector2(a).distance_to(punkte[0]) > Vector2(b).distance_to(punkte[0]))
-	_kuehe = []
-	for i in KUEHE:
-		_kuehe.append([Vector2(gras[i]) + Vector2(0.5, 0.55), i * 0.12, randi() % 1000])
+	kuehe = gras.slice(0, KUEHE)
+	var fest := func(k): return [k.x + k0.x, k.y + k0.y]   # zum Speichern: Kacheln der Karte
+	weide = {"g": (gras + [traenke]).map(fest), "p": punkte.map(fest), "s": steine.keys().filter(func(k): return k in drin).map(fest), "t": fest.call(traenke)}
 	_uhr = 0.0
 	_sag("🐄 Groß genug, die Kühe kommen!")
 
 func _process(d: float) -> void:
-	if not zu:
+	if not spiel or not zu:
 		return
 	_uhr += d
 	queue_redraw()
@@ -170,53 +229,63 @@ func _process(d: float) -> void:
 		if fertig.is_valid():
 			fertig.call()
 
+# Punkt im Bild zu einem Punkt auf der Wiese
+func _punkt(p: Vector2) -> Vector2:
+	return welt.iso(Vector2(k0) + p) - position
+
+func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([_punkt(a), _punkt(Vector2(b.x, a.y)), _punkt(b), _punkt(Vector2(a.x, b.y))])
+
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var g := Vector2(SPALTEN, REIHEN) * feld
-	draw_rect(Rect2(Vector2.ZERO, g), Color(0.45, 0.66, 0.32))
-	for x in SPALTEN:
-		for y in REIHEN:
-			var k := Vector2i(x, y)
-			var r := Rect2(Vector2(k) * feld, Vector2(feld, feld))
-			if bach.has(k):
-				draw_rect(r, Color(0.35, 0.62, 0.8))
-				draw_line(r.position + Vector2(feld * 0.2, feld * 0.4), r.position + Vector2(feld * 0.7, feld * 0.4), Color(0.75, 0.9, 0.97), 2.0)
-				continue
-			if (x + y) % 2 == 0:
-				draw_rect(r, Color(0.49, 0.7, 0.35))
-			var m: Vector2 = r.get_center()
-			if steine.has(k):
-				stell(self, "steine", m + Vector2(0, feld * 0.3), feld * 0.82)
-			elif k == traenke:
-				stell(self, "traenke", m + Vector2(0, feld * 0.34), feld * 0.96)
-			elif hash(k) % 3 == 0:
-				draw_circle(m + Vector2(hash(k) % 9 - 4, 6), 2.5, [Color(1, 0.9, 0.3), Color(0.95, 0.95, 1), Color(0.85, 0.5, 0.8)][absi(hash(k)) / 7 % 3])
-	for k in _kuehe:
-		var t: float = clampf((_uhr - float(k[1])) / 1.6, 0.0, 1.0)
-		if t > 0.0:
-			var p: Vector2 = (Vector2(punkte[0]).lerp(k[0], t)) * feld
-			if t < 1.0:
-				p.y -= absf(sin(t * 25.0)) * 3.0
-			kuh(self, p, feld / 44.0, int(k[2]))
-	if not zu:
-		for x in SPALTEN + 1:
-			for y in REIHEN + 1:
-				draw_circle(Vector2(x, y) * feld, 2.5, Color(1, 1, 1, 0.55))
+	if spiel:   # die Wiese, um die es geht
+		var rahmen := _flaeche(Vector2.ZERO, Vector2(spalten, reihen))
+		rahmen.append(rahmen[0])
+		draw_polyline(rahmen, Color(1.0, 0.86, 0.3, 0.8), 3.0)
+	if zu:
+		var gras: Array = weide["g"].map(func(l): return Vector2(l[0], l[1]) - Vector2(k0))
+		for k in gras:
+			draw_colored_polygon(_flaeche(k, k + Vector2.ONE), Color(0.42, 0.66, 0.28, 0.6))
+	elif spiel:
+		for x in spalten + 1:
+			for y in reihen + 1:
+				draw_circle(_punkt(Vector2(x, y)), 3.0, Color(1, 1, 1, 0.75))
+	# Alles, was steht, von hinten nach vorn: [Hoehe im Bild, Zeichnen]
+	var dinge: Array = []
+	for s in steine:
+		var p: Vector2 = _punkt(Vector2(s) + Vector2(0.5, 0.5)) + Vector2(0, 8)
+		dinge.append([p.y, stell.bind(self, "steine", p, 36.0)])
+	var t: Vector2 = _punkt(Vector2(traenke) + Vector2(0.5, 0.5)) + Vector2(0, 10)
+	dinge.append([t.y, stell.bind(self, "traenke", t, 44.0)])
 	for i in range(1, punkte.size()):
-		var p: Vector2 = Vector2(punkte[i]) * feld
-		var q: Vector2 = Vector2(punkte[i - 1]) * feld
-		if is_equal_approx(p.y, q.y):   # waagrecht: das gemalte Zaunstueck
-			stueck(self, "zaun_gerade", Vector2(0.117, 1.0), Vector2(0.875, 1.0), Vector2(minf(p.x, q.x), p.y + 4), Vector2(maxf(p.x, q.x), p.y + 4))
-		else:
-			for h in [-14.0, -6.0]:
-				draw_line(q + Vector2(0, h), p + Vector2(0, h), Color(0.58, 0.4, 0.22), 4.0)
-	var ecken: Array = punkte.duplicate()
-	ecken.sort_custom(func(a, b): return a.y < b.y)   # hintere Pfosten zuerst
-	for e in ecken:
-		stell(self, "pfosten", Vector2(e) * feld + Vector2(0, 4), feld * 0.17)
-	if not punkte.is_empty() and not zu:
-		draw_arc(Vector2(punkte[0]) * feld, 15.0, 0.0, TAU, 24, Color(1, 0.86, 0.3), 3.0)
-		draw_arc(Vector2(punkte.back()) * feld, 9.0, 0.0, TAU, 24, Color(1, 1, 1), 3.0)
+		var a: Vector2 = _punkt(Vector2(punkte[i - 1]))
+		var b: Vector2 = _punkt(Vector2(punkte[i]))
+		dinge.append([(a.y + b.y) / 2.0, _zaunstueck.bind(a, b)])
+	for i in kuehe.size():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector2i(kuehe[i]) + k0)
+		var ziel: Vector2 = _punkt(Vector2(kuehe[i]) + Vector2(rng.randf_range(0.4, 0.65), rng.randf_range(0.45, 0.65)))
+		var lauf := 1.0 if not spiel else clampf((_uhr - i * 0.12) / 1.6, 0.0, 1.0)
+		if lauf <= 0.0:
+			continue
+		var p: Vector2 = _punkt(Vector2(punkte[0])).lerp(ziel, lauf)
+		if lauf < 1.0:
+			p.y -= absf(sin(lauf * 40.0)) * 3.0
+		dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15, rng.randi() % 1000)])
+	dinge.sort_custom(func(a, b): return a[0] < b[0])
+	for d in dinge:
+		d[1].call()
+	if spiel and not zu and not punkte.is_empty():
+		draw_arc(_punkt(Vector2(punkte[0])), 11.0, 0.0, TAU, 24, Color(1, 0.86, 0.3), 3.0)
+		draw_circle(_punkt(Vector2(punkte.back())), 6.0, Color(1, 1, 1))
+
+func _zaunstueck(a: Vector2, b: Vector2) -> void:
+	var links: Vector2 = a if a.x < b.x else b
+	var rechts: Vector2 = b if a.x < b.x else a
+	if rechts.y <= links.y:   # steigt nach rechts, wie gemalt
+		stueck(self, "zaun_schraeg", Vector2(0.13, 1.0), Vector2(0.87, 0.625), links, rechts)
+	else:   # andere Richtung: gespiegelt
+		stueck(self, "zaun_schraeg", Vector2(0.13, 1.0), Vector2(0.87, 0.625), rechts, links)
 
 # Bilder aus assets/weide (Bogen W1 und W2, tools/weide_schneiden.py)
 static var _bilder: Dictionary = {}
@@ -246,7 +315,7 @@ static func stueck(c: CanvasItem, id: String, p0: Vector2, p1: Vector2, a: Vecto
 	c.draw_texture(t, Vector2.ZERO)
 	c.draw_set_transform(Vector2.ZERO)
 
-# Eine Kuh (auch fuer die Weide auf der Karte), p liegt in der Mitte, s = Groesse
+# Eine Kuh, p liegt in der Mitte, s = Groesse
 static func kuh(c: CanvasItem, p: Vector2, s: float, zufall: int) -> void:
 	var art: String = ["kuh_schwarz", "kuh_schwarz_grast", "kuh_braun", "kuh_schwarz", "kalb"][zufall % 5]
 	stell(c, art, p + Vector2(0, 12.0 * s), (31.0 if art == "kalb" else 42.0) * s, zufall / 5 % 2 == 1)

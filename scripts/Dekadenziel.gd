@@ -289,7 +289,7 @@ func neues_jahrzehnt(alt: int) -> void:
 		anfang[k] = stand(k)
 	_co2_problem()
 	if map._ki != null:
-		map._ki.zeige("🆕 Max, neues Jahrzehnt, neue Probleme: mehr Autos, mehr Verpackungen, mehr Stromverbrauch und höhere Erwartungen. Jedes neue Bauwerk und jede neue Erfindung hilft. Nach %d Stück ist es geschafft." % int(PROBLEM_WEG))
+		map._ki.zeige("✨ Max, neues Jahrzehnt, neue Probleme: mehr Autos, mehr Verpackungen, mehr Stromverbrauch und höhere Erwartungen. Jedes neue Bauwerk und jede neue Erfindung hilft. Nach %d Stück ist es geschafft." % int(PROBLEM_WEG))
 	for key in _gebaeude_schluessel():
 		if not gebaut.has(key):
 			gebaut[key] = alt
@@ -484,7 +484,7 @@ func uebersicht(liste: VBoxContainer) -> void:
 	var jetzt: Dictionary = werte_jetzt()
 	for g in GRUPPEN:
 		var b := Button.new()
-		b.text = "%s %s" % ["▼" if offen.has(g[0]) else "▶", g[0]]
+		b.text = "%s %s" % ["⬇" if offen.has(g[0]) else "▶", g[0]]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(func():

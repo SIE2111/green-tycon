@@ -315,7 +315,7 @@ const ROOMS := {
 	"saegewerk": {
 		"title": "Sägewerk mit Holzplatz", "im_bild": true,
 		"wall": Color(0.5, 0.4, 0.3), "floor": Color(0.45, 0.35, 0.25),
-		"props": "🪵  🪚  🌲  🔥",
+		"props": "🪵  🪛  🌲  🔥",
 		"npc": "Sägemeister Sepp", "icon": "👨‍🌾", "color": Color(1.0, 0.9, 0.75),
 		"greeting": "Servus Max! Bei uns kommt nur Holz aus dem Wald vor der Haustür auf den Holzplatz.",
 		"options": [

@@ -505,7 +505,7 @@ const TYPE_NAMES := {
 
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
 const BUILD_YEAR := {"fischzucht": 1982, "dachgartenblock": 1980, "radwerkstatt": 1980, "schrebergarten": 1980, "baeckerei": 1980, "milchhof": 1981, "flohmarkt": 1981, "zisterne": 1981, "busbahnhof": 1982, "froschteich": 1982, "luftmess": 1983, "energieberatung": 1984, "minirecycling": 1980, "einfamilienhaus": 1980, "saegewerk": 9999, "maxhaus": 1990, "maxvilla": 2000, "gartenblock": 1995, "niedrigblock": 1990, "passivblock": 2000, "klimablock": 2010, "maxlabor": 1990, "handelsfirma": 1990, "verkaufsladen": 1990, "technikwerk": 1990, "recycling": 1980, "altglas": 1981, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1990, "staubfilter": 1991, "klaeranlage": 1986, "fernwaerme": 1990, "parkride": 1991, "radweg": 1990, "solarthermie": 1988, "kleinwasser": 1990, "flusskraft": 1993, "bhkw": 1990, "muelltrennung": 1991, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1996, "lagerhalle": 1980, "montagewerk": 1990, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 2000, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1983, "reihenhaus": 1984, "fahrradfabrik": 1990, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 2000, "windpark": 1997, "gewerbepark": 2001, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1982, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 2002, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1983, "kino": 1991, "freibad": 1990, "sportplatz": 1992, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 2000, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
-const BUILD_EMOJI := {"fischzucht": "🐟", "dachgartenblock": "🌿", "radwerkstatt": "🔧", "schrebergarten": "🥕", "baeckerei": "🥖", "milchhof": "🥛", "flohmarkt": "🧺", "zisterne": "💧", "busbahnhof": "🚌", "froschteich": "🐸", "luftmess": "🌫️", "energieberatung": "🌡️", "minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
+const BUILD_EMOJI := {"fischzucht": "🐟", "dachgartenblock": "🌿", "radwerkstatt": "🔧", "schrebergarten": "🥕", "baeckerei": "🍞", "milchhof": "🥛", "flohmarkt": "🧺", "zisterne": "💧", "busbahnhof": "🚌", "froschteich": "🐸", "luftmess": "🌫️", "energieberatung": "🌡️", "minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
 var PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "denox": 1988, "co2waesche": 2014, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1990, "plastikrecycler": 1990, "sparlampe": 1990, "biodieselmotor": 1990, "brennwert": 1990, "dreifachglas": 1990, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
@@ -1390,15 +1390,15 @@ func _missing_help(pid: String) -> String:
 			lines.append("%s: im Werkzeug-Laden (Karte „Shop“), %d €." % [td[0], int(td[2])])
 	return "\n".join(lines)
 
-# Kurzform fuer Karten: "Labor 2 ✘  ⚡ ✔  🔧 ✘"
+# Kurzform fuer Karten: "Labor 2 ✖  ⚡ ✔  🔧 ✖"
 func _req_chips(pid: String) -> String:
 	var need: int = _lab_need(pid)
-	var s: String = "Labor %d %s" % [need, "✔" if lab_level >= need else "✘"]
+	var s: String = "Labor %d %s" % [need, "✔" if lab_level >= need else "✖"]
 	var r: Array = REQ.get(pid, [[], []])
 	for sk in r[0]:
-		s += "  %s%s" % [SKILLS[sk][1], "✔" if sk in skills else "✘"]
+		s += "  %s%s" % [SKILLS[sk][1], "✔" if sk in skills else "✖"]
 	for t in r[1]:
-		s += "  %s%s" % [TOOLS[t][1], "✔" if t in tools else "✘"]
+		s += "  %s%s" % [TOOLS[t][1], "✔" if t in tools else "✖"]
 	return s
 
 # owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
@@ -1530,11 +1530,11 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🌉 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
-	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "☂️ Gartentisch mit Sessel"],
+	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "⛱️ Gartentisch mit Sessel"],
 	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
 ]
 const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
@@ -1760,7 +1760,7 @@ func _einstellungen() -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
 	var x_oben := Button.new()
-	x_oben.text = "✕"
+	x_oben.text = "✖"
 	x_oben.focus_mode = Control.FOCUS_NONE
 	x_oben.custom_minimum_size = Vector2(48, 44)
 	x_oben.pressed.connect(func():
@@ -1825,7 +1825,7 @@ func _einstellungen() -> void:
 	mail_feld.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
 	mail_reihe.add_child(mail_feld)
 	var mail_ok := Button.new()
-	mail_ok.text = "✉️ Link schicken"
+	mail_ok.text = "📤️ Link schicken"
 	mail_ok.focus_mode = Control.FOCUS_NONE
 	mail_ok.custom_minimum_size = Vector2(0, 44)
 	var mail_senden := func(_x = null):
@@ -1865,12 +1865,12 @@ func _einstellungen() -> void:
 				_simulation_im_spiel(bis))
 			v.add_child(sim)
 		var zuk := Button.new()
-		zuk.text = "🔓 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
+		zuk.text = "🔑 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
 		zuk.focus_mode = Control.FOCUS_NONE
 		zuk.custom_minimum_size = Vector2(0, 52)
 		zuk.pressed.connect(func():
 			_admin_zukunft = not _admin_zukunft
-			zuk.text = "🔓 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
+			zuk.text = "🔑 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
 			_rebuild_hand(true)
 			_show_toast("Spätere Jahrzehnte sind offen: Bauen und Erfinden zeigen alles, Bauen geht ohne Erfindung und Material." if _admin_zukunft else "Wieder wie im normalen Spiel."))
 		v.add_child(zuk)
@@ -1903,7 +1903,7 @@ func _einstellungen() -> void:
 		reihe.add_child(ab)
 		var konto := Button.new()
 		konto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		konto.text = "👤 Konto löschen"
+		konto.text = "🧑 Konto löschen"
 		konto.focus_mode = Control.FOCUS_NONE
 		konto.custom_minimum_size = Vector2(0, 52)
 		konto.pressed.connect(func():
@@ -5480,7 +5480,7 @@ func _bruecke_bauen(k: Vector2i) -> void:
 		if not _pay(preis):
 			return
 		_bruecke_setzen(reihe)
-		_show_toast("Die Brücke steht! Zieh an beiden Ufern die Straße bis zum nächsten Weg."), "🌉 Brücke bauen", "Ja, bauen")
+		_show_toast("Die Brücke steht! Zieh an beiden Ufern die Straße bis zum nächsten Weg."), "🛤 Brücke bauen", "Ja, bauen")
 
 # Die Brücke steht (bezahlt ist schon): Felder und die Strasse an beiden Ufern
 func _bruecke_setzen(reihe: Array) -> void:
@@ -5513,7 +5513,7 @@ const LAND_NAMEN := {
 	"felsen": ["Felsen", "🪨", "Ein Felsen. Er steht nur zur Zierde da."],
 	"bank": ["Bank", "🪑", "Hier können sich Leute ausruhen. Das macht die Stadt schöner."],
 	"liege": ["Liege", "🛋️", "Eine Liege zum Sonnen und Ausruhen im Grünen."],
-	"gartentisch": ["Gartentisch mit Sessel", "☂️", "Ein Platz zum Sitzen im Freien, mit Sonnenschirm."],
+	"gartentisch": ["Gartentisch mit Sessel", "⛱️", "Ein Platz zum Sitzen im Freien, mit Sonnenschirm."],
 	"teich": ["Teich", "💧", "Ein Teich bindet etwas CO2 und gibt Tieren Wasser."],
 	"brunnen": ["Brunnenplatz", "⛲", "Ein Brunnen kühlt die Luft im Sommer."],
 }
@@ -5579,11 +5579,11 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	elif _hauptgleis(k):   # grosses Gleis mit dem Zug: hier geht nur eine Weiche (Wunsch des Nutzers 22.12.2026)
 		titel = "🛤️ Großes Gleis"
 		text = "Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab."
-		knoepfe.append(["🔀 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		knoepfe.append(["🔁 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel."
-		knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _info_zu(); _welt.male(k, "gleis_weg"); _welt.speichern()])
 	elif _welt.strassen.has(k):
 		titel = "🛣️ Straße"
@@ -5591,21 +5591,21 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		if _welt.radweg_hier(k):
 			text += " Mit Gehsteig und Radweg: Wer radelt oder zu Fuß geht, macht kein CO2."
 		if not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
-			knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
+			knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
 	elif _welt.boden.get(k, "gras") == "wasser" and _year() >= BRUECKE_AB:
 		titel = "🌊 Der Fluss"
 		text = "Hier kannst du eine moderne Brücke bauen."
-		knoepfe.append(["🌉 Brücke hier bauen", func(): _info_zu(); _bruecke_bauen(k)])
+		knoepfe.append(["🛤 Brücke hier bauen", func(): _info_zu(); _bruecke_bauen(k)])
 	elif _welt.radwege.has(k):
 		titel = "🚲 Radweg"
 		text = "Wer Rad fährt, macht kein CO2 und keinen Feinstaub. Neben einer Straße wird daraus Radweg und Gehsteig."
-		knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "radweg", Vector2i.ZERO, pos)])
+		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "radweg", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Radweg hier entfernen", func(): _info_zu(); _welt.male(k, "radweg_weg"); _welt.speichern()])
 	elif _welt.wege.has(k):
 		titel = "🥾 Kleiner Weg"
 		text = "Ein Fußweg zu den Häusern."
-		knoepfe.append(["🧩 Stück anbauen", func(): _stueck_fenster(k, "pfad", Vector2i.ZERO, pos)])
+		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "pfad", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Weg hier entfernen", func(): _info_zu(); _welt.male(k, "pfad_weg"); _welt.speichern()])
 	else:
 		return
@@ -5666,19 +5666,19 @@ const RICHTUNG8 := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1,
 # Auf den Kacheln passen nur 45-Grad-Schritte, darum gibt es statt 75 Grad die weite Kurve.
 # Strassen und Wege: nur noch die Gerade (Wunsch des Nutzers 23.12.2026). Die 90°-Ecke entsteht beim Ziehen von selbst.
 const STUECKE := [
-	["➖ Gerade", [[0, 0, 0, 0]]],
+	["📏 Gerade", [[0, 0, 0, 0]]],
 ]
 # Gleise (Wunsch des Nutzers 22.12.2026): keine Kreuzungen und keine 90°-Kurven, nur Weichen.
 # Kleine Kurve 45°, grosse Kurve zweimal 22,5°, die Weiche zweigt auf eine grosse Kurve ab.
 # Schritt x.5 = halber Schritt (22,5°, auf den Kacheln ein Rösselsprung wie 2 vor, 1 zur Seite).
 const GLEIS_STUECKE := [
-	["➖ Gerade", [[0, 0, 0, 0]]],
+	["📏 Gerade", [[0, 0, 0, 0]]],
 	["↘️ Kleine Kurve 45° rechts", [[0, 0, 1, 1]]],
 	["↙️ Kleine Kurve 45° links", [[0, 0, -1, -1]]],
 	["〰️ Große Kurve rechts (2 × 22,5°)", [[0, 0, 0.5, 1, 1]]],
 	["〰️ Große Kurve links (2 × 22,5°)", [[0, 0, -0.5, -1, -1]]],
-	["🔀 Weiche rechts", [[0, 0, 0, 0, 0], [0, 0.5, 1, 1]]],
-	["🔀 Weiche links", [[0, 0, 0, 0, 0], [0, -0.5, -1, -1]]],
+	["🔁 Weiche rechts", [[0, 0, 0, 0, 0], [0, 0.5, 1, 1]]],
+	["🔁 Weiche links", [[0, 0, 0, 0, 0], [0, -0.5, -1, -1]]],
 ]
 
 func _dreh(d: Vector2i, schritte: int) -> Vector2i:
@@ -5708,10 +5708,10 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 				f = durch[0]
 			var g: Vector2i = f
 			var kn: Array = [["🔄 Fahrtrichtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, durch[(durch.find(g) + 1) % 2], pos)]]
-			kn.append(["🔀 Hier Weiche einsetzen, Abzweig rechts", _stueck_bauen.bind(k, art, f, ["🔀 Weiche", [[0, 0.5, 1, 1]]])])
-			kn.append(["🔀 Hier Weiche einsetzen, Abzweig links", _stueck_bauen.bind(k, art, f, ["🔀 Weiche", [[0, -0.5, -1, -1]]])])
+			kn.append(["🔁 Hier Weiche einsetzen, Abzweig rechts", _stueck_bauen.bind(k, art, f, ["🔁 Weiche", [[0, 0.5, 1, 1]]])])
+			kn.append(["🔁 Hier Weiche einsetzen, Abzweig links", _stueck_bauen.bind(k, art, f, ["🔁 Weiche", [[0, -0.5, -1, -1]]])])
 			kn.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-			_info_zeigen("🧩 Gleis ändern", "Mitten im Gleis kannst du eine Weiche einsetzen. Der Abzweig geht in einer großen Kurve in Fahrtrichtung %s ab. An seinem Ende baust du weiter." % _pfeil(f), kn, pos)
+			_info_zeigen("➕ Gleis ändern", "Mitten im Gleis kannst du eine Weiche einsetzen. Der Abzweig geht in einer großen Kurve in Fahrtrichtung %s ab. An seinem Ende baust du weiter." % _pfeil(f), kn, pos)
 			_welt.markiere(k)
 			return
 	var richtungen: Array = _stueck_richtungen(k, art)
@@ -5726,7 +5726,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-	_info_zeigen("🧩 %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
+	_info_zeigen("➕ %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
 
 func _hauptgleis(k: Vector2i) -> bool:
@@ -6098,7 +6098,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		return
 	# Schienen haengen immer am Netz (Wunsch des Nutzers 22.12.2026): neben dem grossen Gleis oder an einem eigenen
 	if _plan_tool in ["gleis", "gleis_strom"] and not _welt.schienen.has(k) and not _gleis_anschluss(k):
-		_show_toast("Schienen müssen ans Netz: Fang neben dem großen Gleis oder an deinen Schienen an. Eine Weiche legst du mit langem Drücken aufs Gleis (🧩 Stück anbauen).")
+		_show_toast("Schienen müssen ans Netz: Fang neben dem großen Gleis oder an deinen Schienen an. Eine Weiche legst du mit langem Drücken aufs Gleis (➕ Stück anbauen).")
 		_plan_painting = false
 		return
 	_welt.male(k, _plan_tool)
@@ -6315,7 +6315,7 @@ func _input(event: InputEvent) -> void:
 		_druck = {}   # wer wischt, will die Karte schieben
 	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
-	if not _plan_mode and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
+	if not _plan_mode and auftraege._spiel != "zaun" and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
 		var box: int = _box_unter_maus()
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
@@ -6926,7 +6926,7 @@ func _monatsabrechnung() -> void:
 		_ki.zeige("🔧 Max, deine Gebäude werden älter. Dächer, Leitungen und Windräder brauchen Pflege: Ab jetzt kostet das jeden Monat %s €. Was gut gepflegt wird, hält viel länger und spart Rohstoffe." % projekte.punkte(_wartung_monat()))
 	if _year() >= BRUECKE_AB and _ki != null and not _awards.has("bruecke_tipp"):
 		_awards["bruecke_tipp"] = true
-		_ki.zeige("🌉 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
+		_ki.zeige("🛤 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.")
 	prod.monat()
 	_zuzug_monat()
 	_co2_wachstum()
@@ -7302,7 +7302,7 @@ const PREIS_LISTE := [
 	["jugendforscht", "🔬", "Preis „Jugend forscht“", "ideen", 10, "Mach 10 Erfindungen."],
 	["erfinder", "💡", "Erfinderpreis der Stadt", "ideen", 30, "Mach 30 Erfindungen."],
 	["filter5", "🧯", "Saubere-Luft-Preis", "filter", 5, "Bau 5 Filter in Werke ein."],
-	["himmel", "🌤️", "Blauer-Himmel-Preis", "staub", 40, "Bring den Feinstaub unter 40 µg."],
+	["himmel", "🌞️", "Blauer-Himmel-Preis", "staub", 40, "Bring den Feinstaub unter 40 µg."],
 	["muell", "♻️", "Müll-Spar-Preis", "muell", 150, "Bring den Restmüll unter 150 kg je Einwohner."],
 	["wasser", "💧", "Sauberes-Wasser-Preis", "wasser", 60, "Bring das Wasser auf 60 % sauber."],
 	["strom", "⚡", "Energiewende-Preis", "strom", 25, "Mach 25 % des Stroms sauber."],
@@ -7310,7 +7310,7 @@ const PREIS_LISTE := [
 	["gluecklich", "😊", "Glückliche-Stadt-Preis", "zufrieden", 80, "Bring die Zufriedenheit auf 80 %."],
 	["quiz", "🧠", "Klimawissen-Preis", "quiz", 10, "Beantworte 10 Quizfragen richtig."],
 	["co2_300", "🌍", "Klimaschutz-Preis", "co2", 300, "Bring das CO2 unter 300 t."],
-	["co2_100", "🌎", "Großer Klimapreis", "co2", 100, "Bring das CO2 unter 100 t."],
+	["co2_100", "🌍", "Großer Klimapreis", "co2", 100, "Bring das CO2 unter 100 t."],
 ]
 const PREIS_GELD := {"umwelt": 40000.0, "jugendforscht": 8000.0, "erfinder": 20000.0, "filter5": 12000.0, "himmel": 15000.0, "muell": 15000.0, "wasser": 12000.0, "strom": 25000.0, "wachsen": 20000.0, "gluecklich": 20000.0, "quiz": 6000.0, "co2_300": 50000.0, "co2_100": 80000.0}
 
@@ -8503,7 +8503,7 @@ func _bau_katalog_stadtbild() -> void:
 	for spec in strassen_karten + [["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
-	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "☂️", "Gartentisch mit Sessel"]]
+	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
 		bild += [["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
 	for spec in bild:

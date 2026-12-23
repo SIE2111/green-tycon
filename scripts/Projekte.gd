@@ -689,7 +689,7 @@ func _nach_dek(liste: Array, dek_von: Callable) -> Dictionary:
 func _alt_zeile(liste: VBoxContainer, key: String, text: String, im_monat: float) -> bool:
 	var offen: bool = zugeklappt_offen.has(key)
 	var r := _zeile(liste, Color(1, 0.9, 0.5, 0.14))
-	var n := _text("%s %s" % ["▼" if offen else "▶", text], 15, GELB)
+	var n := _text("%s %s" % ["⬇" if offen else "▶", text], 15, GELB)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.custom_minimum_size.y = 34.0
 	r.add_child(n)
@@ -788,11 +788,11 @@ func beitraege(k: String) -> Array:
 		elif n > 0 and k == "muell":
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s" % [n, map._aufsteller_name(cid)], _umrechnen(k, n * float(map.CONTAINER[cid][4]) * stadt))
 	if k == "wasser":
-		_dazu(l, "🏞️", "Der Fluss lebt wieder (%d von 4)" % map.auftraege.schritt, map.auftraege.wasser())
+		_dazu(l, "🌊️", "Der Fluss lebt wieder (%d von 4)" % map.auftraege.schritt, map.auftraege.wasser())
 		if map.auftraege.laeuft:
-			_dazu(l, "🏞️", "Am Fluss: %s" % map.auftraege.FLUSS[map.auftraege.schritt][0], float(map.auftraege.FLUSS[map.auftraege.schritt][6]), true)
+			_dazu(l, "🌊️", "Am Fluss: %s" % map.auftraege.FLUSS[map.auftraege.schritt][0], float(map.auftraege.FLUSS[map.auftraege.schritt][6]), true)
 	if k == "zufrieden":
-		_dazu(l, "🏞️", "Der Fluss lebt wieder", map.auftraege.freude())
+		_dazu(l, "🌊️", "Der Fluss lebt wieder", map.auftraege.freude())
 		for w in map.handel.fair:
 			_dazu(l, map.handel.emoji_von("import", w), "%s (noch %s)" % [map.handel.name_von("import", w), map._tage_text(float(map.handel.fair[w]))], map.handel.FAIR_FREUDE)
 	if k == "co2":
@@ -828,7 +828,7 @@ func _einwohner(liste: VBoxContainer) -> void:
 	var r: Array = map._zuzug_rechnung()
 	var offen: bool = (ziel > da) != hilft_zu.has("einwohner")
 	var kopf := _zeile(liste, Color(0.55, 0.78, 0.45, 0.22) if ziel > 0 else Color(1, 1, 1, 0.1))
-	var n := _text("%s 👥 Einwohner: %s%s · Platz für %s" % ["▼" if offen else "▶", punkte(da), " von %s 🎯" % punkte(ziel) if ziel > 0 else "", punkte(platz)], 15, GELB)
+	var n := _text("%s 👥 Einwohner: %s%s · Platz für %s" % ["⬇" if offen else "▶", punkte(da), " von %s 🎯" % punkte(ziel) if ziel > 0 else "", punkte(platz)], 15, GELB)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.custom_minimum_size.y = 30.0
 	kopf.add_child(n)
@@ -875,7 +875,7 @@ func _hilft(liste: VBoxContainer) -> void:
 		var vz: String = "-" if weniger else "+"
 		var offen: bool = (k in ziele) != hilft_zu.has(k)
 		var r := _zeile(liste, Color(0.55, 0.78, 0.45, 0.22) if k in ziele else Color(1, 1, 1, 0.1))
-		var n := _text("%s %s %s: %d Dinge helfen%s" % ["▼" if offen else "▶", h[1], h[2], l.filter(func(e): return not e["bald"]).size(), "   🎯 Ziel" if k in ziele else ""], 15, GELB)
+		var n := _text("%s %s %s: %d Dinge helfen%s" % ["⬇" if offen else "▶", h[1], h[2], l.filter(func(e): return not e["bald"]).size(), "   🎯 Ziel" if k in ziele else ""], 15, GELB)
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.custom_minimum_size.y = 30.0
 		r.add_child(n)

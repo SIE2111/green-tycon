@@ -31,7 +31,7 @@ func tick() -> void:
 func _wahlabend() -> void:
 	var t: String = "Die Leute von Smogville haben gewählt: Du bist jetzt Bürgermeister!\n\nWarum? Du hast Filter gebaut, sauberen Strom gebracht und Arbeit geschaffen. Lindner hat nur an Brachvogels Rauch verdient. Er ist weg.\n\nAb heute ist dein Büro im Rathaus."
 	Stimme.sprich(t, "Erzähler")
-	map._confirm_buy(t, "", func(): _pleite.call_deferred(), "🗳️ Wahlabend", "Weiter", true)
+	map._confirm_buy(t, "", func(): _pleite.call_deferred(), "📝️ Wahlabend", "Weiter", true)
 
 func _pleite() -> void:
 	var f: Dictionary = map._find("fabrik")
@@ -41,7 +41,7 @@ func _pleite() -> void:
 	else:
 		t += "Deine Fabrik wird zum grünen Stahlwerk. Aus Schrott und grünem Strom entsteht Stahl mit nur etwa einem Viertel vom CO2."
 	Stimme.sprich(t, "Erzähler")
-	map._confirm_buy(t, "", func(): map._ansehen("fabrik"), "📉 Die Alte Fabrik", "Zur Fabrik", true)
+	map._confirm_buy(t, "", func(): map._ansehen("fabrik"), "📊 Die Alte Fabrik", "Zur Fabrik", true)
 
 # Gehoert die Fabrik Max und ist umgebaut: Stahlwerk und neuer Platz statt der Kohle
 func _stahlwerk() -> void:
