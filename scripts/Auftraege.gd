@@ -13,7 +13,7 @@ const MUELL_STUNDEN := 0.05  # kleine Muellstuecke: zwanzig in einer Stunde
 # bekommt Holz. Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
 const HOLZ_RABATT := 0.2
 const HOLZ_MAX := 5
-const HOLZBAU := ["wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
+const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
 # id: [Name, Zeichen, Stunden je Einsatz, AI-Coins, Bitte, Umwelt-Satz am Ende, Ziele je Runde ([] = ein Einsatz), Stueck je Einsatz]
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
@@ -1644,7 +1644,7 @@ func _leben_auffrischen() -> void:
 	for y in reihen:
 		var r: Array = reihen[y]
 		for k in r:
-			if w.strassen.has(k):
+			if w.strassen.has(k) or not map._obj_bei(k).is_empty():   # nicht unter dem Steg
 				continue
 			var rand := false
 			for d in [Vector2i(1, 0), Vector2i(-1, 0)]:

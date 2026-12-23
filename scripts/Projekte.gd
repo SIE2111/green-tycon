@@ -796,6 +796,7 @@ func beitraege(k: String) -> Array:
 		for w in map.handel.fair:
 			_dazu(l, map.handel.emoji_von("import", w), "%s (noch %s)" % [map.handel.name_von("import", w), map._tage_text(float(map.handel.fair[w]))], map.handel.FAIR_FREUDE)
 	if k == "co2":
+		_dazu(l, "⛴️", "Ausflugsschiff mit Solar statt Diesel", map.steg.co2_spart())
 		_dazu(l, "⚡", "E-Zug statt Diesellok (jedes Jahr)", map.bahnstrom.co2_spart())
 		_dazu(l, "🌳", "Bäume und Natur (jedes Jahr)", map._natur_co2() - map.bahnstrom.co2_spart() - _container_co2())
 		_dazu(l, "🛒", "Einkäufe aus dem Shop", map.laden_art.co2_gespart())

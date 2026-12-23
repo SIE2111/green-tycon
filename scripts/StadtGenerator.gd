@@ -53,7 +53,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 		var g: int = int(o["groesse"])
 		var tief: int = int(o.get("tiefe", g))
 		var id: String = o["id"]
-		if id.begins_with("bauplatz_wehr") or id == "bauplatz_berg":   # Plaetze im Fluss und am Berg liegen fest
+		if id.begins_with("bauplatz_wehr") or id in ["bauplatz_berg", "bauplatz_steg"]:   # Plaetze im Fluss und am Berg liegen fest
 			pos[id] = o["kachel"]
 			for x in g:
 				for y in g:

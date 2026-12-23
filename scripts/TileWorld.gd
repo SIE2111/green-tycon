@@ -149,6 +149,7 @@ var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var verkehr: Node2D = null
 var _gleis: Node2D = null
 var _knoten: Dictionary = {}   # id -> Node2D
+var boote: Node2D = null       # Boote.gd
 var _smoke_scene: PackedScene = null
 
 func welt_groesse() -> Vector2:
@@ -192,6 +193,9 @@ func _init() -> void:
 	verkehr = load("res://scripts/Verkehr.gd").new()   # Menschen und Autos
 	verkehr.welt = self
 	_ebene.add_child(verkehr)
+	boote = load("res://scripts/Boote.gd").new()   # Boote auf dem Fluss
+	boote.welt = self
+	_ebene.add_child(boote)
 	_baue_dunst()
 	if land.is_empty():
 		for l in LANDSCHAFT:
@@ -1506,6 +1510,7 @@ func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 # Damit sind Tueren und Autos ueberall etwa gleich gross (eine Lagerhalle ist nicht groesser als der Dom).
 # Fabriken und Werke fuellen ihren ganzen Grund (Wunsch des Nutzers 23.12.2026), darum stehen sie hier nicht mehr.
 const MASSSTAB := {
+	"anlegestelle": 1.7,   # die Rampe endet am Gehsteig
 	"laden": 1.5, "einfamilienhaus": 1.8, "einfamilienhaus_fachwerk": 1.8, "einfamilienhaus_bungalow": 1.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
 	"forschungshalle": 3.5, "klimahaus": 3.4, "bibliothek": 2.6,
 }
@@ -1617,6 +1622,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		knoten.set_meta("farbstufe", farbstufe)
 	elif art == "leer":
 		knoten.add_child(_bauplatz(groesse, tiefe, name_text))
+	elif bild_id == "anlegestelle":   # gezeichneter Steg, bis es das Bild gibt
+		knoten.add_child(_steg(groesse))
 	else:
 		knoten.add_child(_klotz(groesse, art, name_text))
 		schornsteine.append(Vector2(groesse * KACHEL_B * 0.12, -groesse * KACHEL_H * 0.5 - groesse * KACHEL_B * 0.62))
@@ -2793,6 +2800,31 @@ func _klotz(groesse: int, art: String, name_text: String) -> Node2D:
 	l.size = Vector2(b * 2.4, 40)
 	l.position = mitte + auf + Vector2(-b * 1.2, -h - 46)
 	n.add_child(l)
+	return n
+
+# Einfacher Holzsteg auf Pfosten mit Kartenhaeuschen. Unten rechts ist das Ufer, oben links legen die Boote an.
+func _steg(g: int) -> Node2D:
+	var n := Node2D.new()
+	var p := func(x: float, y: float, z: float) -> Vector2: return iso(Vector2(x, y)) - iso(Vector2(g, g)) - Vector2(0, z)
+	var holz := Color(0.66, 0.48, 0.30)
+	for q in [Vector2(0.1, g - 0.1), Vector2(g / 2.0, g - 0.1), Vector2(g - 0.1, g - 0.1), Vector2(g - 0.1, 0.1)]:
+		_poly(n, [p.call(q.x - 0.05, q.y, 0.0), p.call(q.x + 0.05, q.y, 0.0), p.call(q.x + 0.05, q.y, 12.0), p.call(q.x - 0.05, q.y, 12.0)], holz.darkened(0.5))
+	_poly(n, [p.call(0, g, 6.0), p.call(g, g, 6.0), p.call(g, g, 12.0), p.call(0, g, 12.0)], holz.darkened(0.3))
+	_poly(n, [p.call(g, g, 6.0), p.call(g, 0, 6.0), p.call(g, 0, 12.0), p.call(g, g, 12.0)], holz.darkened(0.4))
+	for i in g * 6:   # Bretter
+		var y0: float = i / 6.0
+		_poly(n, [p.call(0, y0, 12.0), p.call(g, y0, 12.0), p.call(g, y0 + 1 / 6.0, 12.0), p.call(0, y0 + 1 / 6.0, 12.0)], holz.lightened(0.06 if i % 2 == 0 else 0.0))
+	for i in 3:   # Poller zum Festmachen
+		var y1: float = 0.3 + i * (g - 0.6) / 2.0
+		_poly(n, [p.call(0.06, y1, 12.0), p.call(0.16, y1, 12.0), p.call(0.16, y1, 26.0), p.call(0.06, y1, 26.0)], Color(0.3, 0.2, 0.14))
+	var h0 := Vector2(g - 0.95, 0.25)   # Kartenhaeuschen
+	var h1 := h0 + Vector2(0.7, 0.7)
+	_poly(n, [p.call(h0.x, h1.y, 12.0), p.call(h1.x, h1.y, 12.0), p.call(h1.x, h1.y, 52.0), p.call(h0.x, h1.y, 52.0)], Color(0.93, 0.87, 0.72))
+	_poly(n, [p.call(h1.x, h1.y, 12.0), p.call(h1.x, h0.y, 12.0), p.call(h1.x, h0.y, 52.0), p.call(h1.x, h1.y, 52.0)], Color(0.80, 0.72, 0.56))
+	_poly(n, [p.call(h0.x + 0.15, h1.y, 26.0), p.call(h1.x - 0.15, h1.y, 26.0), p.call(h1.x - 0.15, h1.y, 44.0), p.call(h0.x + 0.15, h1.y, 44.0)], Color(0.35, 0.55, 0.7))
+	var first: Vector2 = p.call((h0.x + h1.x) / 2.0, (h0.y + h1.y) / 2.0, 80.0)
+	_poly(n, [p.call(h0.x - 0.1, h1.y + 0.1, 50.0), p.call(h1.x + 0.1, h1.y + 0.1, 50.0), first], Color(0.30, 0.58, 0.34))
+	_poly(n, [p.call(h1.x + 0.1, h1.y + 0.1, 50.0), p.call(h1.x + 0.1, h0.y - 0.1, 50.0), first], Color(0.22, 0.46, 0.27))
 	return n
 
 # Freier Bauplatz: Erdflaeche mit Schild

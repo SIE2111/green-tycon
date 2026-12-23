@@ -52,7 +52,7 @@ if __name__ == "__main__":
             continue
         print(f"Bogen {nr}: {titel}")
         for i in ids:   # Fahrzeuge haben keine Durchblicke, Raeder und Menschen schon
-            frei.MIN_LOCH_JE_BILD[i + "_1"] = frei.NIE if art == "auto" else 150
+            frei.MIN_LOCH_JE_BILD[i + "_1"] = frei.NIE if art in ("auto", "boot") else 150
         with tempfile.TemporaryDirectory() as t:
             schneide_raster(quelle[0], len(fig), 2, ids, Path(t))
             for i in ids:

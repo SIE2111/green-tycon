@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-170 Bauwerke, 1 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+171 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (37)
@@ -45,7 +45,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | solarhaus | Erste Solarhäuser | Wohnen | 1987 | 2x2 | 14000 | 140 | -2 | 160 | 0 | 40 | 3 | läuft allein |  |  |  | ja | Große Südfenster und Kollektoren fangen die Sonne ein. |
 | solarthermie | Solarthermie-Feld | Energie | 1988 | 4x4 | 12000 | 120 | -2 | 135 | 0 | 0 | 20 | kann hinein |  |  | Solarkollektoren | ja | Die Sonne macht warmes Wasser für die Stadt. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (41)
+## 1990er: Sauber heizen, Altlasten wegräumen (42)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -57,11 +57,12 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | montagewerk | Montagewerk | Fabriken und Gewerbe | 1990 | 3x3 | 30000 | 300 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
 | technikwerk | Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 360 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
 | handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 160 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
-| verkaufsladen | Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 120 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | fehlt | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
+| verkaufsladen | Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 120 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1990 | 2x2 | 7500 | 75 | -4 | 100 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
 | kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 4x4 | 27000 | 270 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 130 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
 | fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 180 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
+| anlegestelle | Anlegestelle | Freizeit | 1990 | 2x2 | 9000 | 90 | 0 | 300 | 4 | 0 | 4 | läuft allein |  |  |  | ja | Ausflüge vor der Haustür statt weit weg mit dem Auto. Erst fährt das Schiff mit Diesel, ab 2000 geht es mit Sonnenstrom. |
 | freibad | Freibad | Freizeit | 1990 | 4x4 | 20000 | 200 | 0 | 235 | 5 | 0 | 33 | läuft allein |  |  |  | ja | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 190 | -2 | 335 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
 | staubfilter | Staubfilter-Anlage | Umwelt und Verkehr | 1991 | 2x2 | 12000 | 120 | 0 | 135 | 0 | 0 | 25 | kann hinein |  |  | Rauchgasfilter-Module | ja | Holt Staub und Ruß aus der Stadtluft. |

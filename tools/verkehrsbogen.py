@@ -77,6 +77,18 @@ BOGEN = {
         ("etraktor", "Elektro-Traktor (ausgedacht)", 2025, 2040, "future electric farm tractor, white and leaf green, rounded closed cabin, dark blue solar cells on the cabin roof, no exhaust pipe"),
         ("maehdrescher", "Mähdrescher", 1980, 2040, "combine harvester, warm yellow paint, wide cutting header with a reel at the front, glass cabin, grain tank on top"),
     ]),
+    "V12": ("Boote ab 1980 und 1990", "boot", [
+        ("boot_kohle", "Kohlekahn (Brachvogel)", 1980, 2020, "long flat old river barge, rusty dark red and black hull, open hold full of black coal, small wheelhouse and a short black chimney at the back"),
+        ("boot_ruder", "Ruderboot", 1980, 2040, "small brown wooden rowing boat, a man and a child inside, two oars in the water"),
+        ("boot_ausflug", "Ausflugsschiff mit Diesel", 1990, 2040, "small 1990s river excursion ship, white hull with a dark blue stripe, long passenger cabin with big windows, open deck with benches at the back, short exhaust chimney"),
+        ("boot_kanu", "Kanu", 1990, 2040, "slim leaf green canoe with two paddling people in orange life jackets"),
+    ]),
+    "V13": ("Saubere Boote ab 2000", "boot", [
+        ("boot_solar", "Solar-Ausflugsschiff", 2000, 2040, "modern river excursion ship, white hull with a leaf green stripe, big glass passenger cabin, the whole slightly curved roof covered with dark blue solar cells, no chimney"),
+        ("boot_tret", "Tretboot", 2000, 2040, "small yellow pedal boat with two seats, two children pedalling, small sun roof"),
+        ("boot_faehre", "Elektro-Fähre", 2015, 2040, "small modern electric passenger ferry, flat white and turquoise hull with a railing, two bicycles on the open deck, small glass wheelhouse, no chimney"),
+        ("boot_muell", "Müllsammel-Boot", 2020, 2040, "small solar powered river cleaning boat with two hulls, a conveyor belt at the front lifting plastic bottles out of the water into an open container, solar panels on the roof, green and white"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
@@ -109,6 +121,9 @@ BOGEN = {
     ]),
 }
 WAS = {
+    "boot": ("river boats", "the boat sails towards the lower right corner of the picture: you see its bow and one long side, and the deck from above",
+             "the same boat sails towards the upper right corner of the picture: you see its stern and one long side, and the deck from above",
+             "Draw only the boats, no water, no waves, no reflection: each hull ends in a clean straight waterline at the bottom. No name on the hull, no flag, no brand logo, no smoke. All four boats are drawn equally long, no matter how big they are in reality."),
     "auto": ("vehicles", "the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above",
              "the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above",
              "All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality."),

@@ -279,6 +279,56 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V12: Boote ab 1980 und 1990
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Kohlekahn (Brachvogel) | `boot_kohle` | 1980 bis 2020 |
+| 2 | Ruderboot | `boot_ruder` | 1980 bis 2040 |
+| 3 | Ausflugsschiff mit Diesel | `boot_ausflug` | 1990 bis 2040 |
+| 4 | Kanu | `boot_kanu` | 1990 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different river boats, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the boat sails towards the lower right corner of the picture: you see its bow and one long side, and the deck from above.
+Bottom row: the same boat sails towards the upper right corner of the picture: you see its stern and one long side, and the deck from above. Same design, same colours and same size as the drawing above it.
+Draw only the boats, no water, no waves, no reflection: each hull ends in a clean straight waterline at the bottom. No name on the hull, no flag, no brand logo, no smoke. All four boats are drawn equally long, no matter how big they are in reality.
+Column 1: long flat old river barge, rusty dark red and black hull, open hold full of black coal, small wheelhouse and a short black chimney at the back
+Column 2: small brown wooden rowing boat, a man and a child inside, two oars in the water
+Column 3: small 1990s river excursion ship, white hull with a dark blue stripe, long passenger cabin with big windows, open deck with benches at the back, short exhaust chimney
+Column 4: slim leaf green canoe with two paddling people in orange life jackets
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V13: Saubere Boote ab 2000
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Solar-Ausflugsschiff | `boot_solar` | 2000 bis 2040 |
+| 2 | Tretboot | `boot_tret` | 2000 bis 2040 |
+| 3 | Elektro-Fähre | `boot_faehre` | 2015 bis 2040 |
+| 4 | Müllsammel-Boot | `boot_muell` | 2020 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different river boats, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the boat sails towards the lower right corner of the picture: you see its bow and one long side, and the deck from above.
+Bottom row: the same boat sails towards the upper right corner of the picture: you see its stern and one long side, and the deck from above. Same design, same colours and same size as the drawing above it.
+Draw only the boats, no water, no waves, no reflection: each hull ends in a clean straight waterline at the bottom. No name on the hull, no flag, no brand logo, no smoke. All four boats are drawn equally long, no matter how big they are in reality.
+Column 1: modern river excursion ship, white hull with a leaf green stripe, big glass passenger cabin, the whole slightly curved roof covered with dark blue solar cells, no chimney
+Column 2: small yellow pedal boat with two seats, two children pedalling, small sun roof
+Column 3: small modern electric passenger ferry, flat white and turquoise hull with a railing, two bicycles on the open deck, small glass wheelhouse, no chimney
+Column 4: small solar powered river cleaning boat with two hulls, a conveyor belt at the front lifting plastic bottles out of the water into an open container, solar panels on the roof, green and white
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen M1: Menschen 1980er
 
 | Spalte | Name | id | im Spiel |

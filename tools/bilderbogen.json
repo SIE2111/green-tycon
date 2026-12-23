@@ -23,5 +23,6 @@
  "22": {"spalten": 3, "reihen": 2, "ids": ["radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "zisterne"]},
  "23": {"spalten": 2, "reihen": 2, "ids": ["busbahnhof", "froschteich", "luftmess", "energieberatung"]},
   "24": {"spalten": 3, "reihen": 2, "ids": ["getreidefeld", "kartoffelacker", "kleefeld", "bluehwiese", "sonnenblumen", "heckenacker"]},
-  "25": {"spalten": 1, "reihen": 1, "ids": ["sender"]}
+  "25": {"spalten": 1, "reihen": 1, "ids": ["sender"]},
+  "26": {"spalten": 1, "reihen": 1, "ids": ["anlegestelle"]}
 }

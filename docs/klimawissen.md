@@ -130,3 +130,10 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Hecken und Blühstreifen helfen Insekten und gegen Bodenabtrag: https://www.umweltbundesamt.de/sites/default/files/medien/publikation/long/4056.pdf
 - Bauern pflegen die Landschaft; Boden speichert Wasser, Hecken schützen ihn: https://www.umweltbundesamt.de/sites/default/files/medien/publikation/long/4056.pdf
 - Smog-Alarm Januar 1985 im Ruhrgebiet, Warnung im Radio, Fahrverbot: https://www.zdfheute.de/panorama/smog-alarm-ruhrgebiet-40-jahre-100.html
+
+## Boote und Anlegestelle (23.12.2026)
+Über die Websuche gelesen. Preise, 4 t CO2 und die 50 % Wasser für Kanus sind Spielwerte.
+- Solarschiff „Alstersonne“ fährt seit 2000 in Hamburg: https://www.hamburg-tourism.de/sehen-erleben/rundfahrten-fuehrungen/solarschiff-alstersonne/
+- Erste vollelektrische Autofähre „Ampere“ in Norwegen, seit Februar 2015, spart etwa 570 t CO2 im Jahr: https://www.vegvesen.no/om-oss/presse/aktuelt/2025/02/ampere-10-ar/
+- Müllsammel-Boot „Interceptor“ mit Solarstrom, vorgestellt im Oktober 2019: https://maritime-executive.com/article/the-ocean-cleanup-unveils-river-vessel
+- Schiffsdiesel stoßen Stickoxide und Feinstaub aus: https://www.umweltbundesamt.de/themen/verkehr/emissionsstandards/binnenschiffe
