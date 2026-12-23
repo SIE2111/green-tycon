@@ -3253,10 +3253,10 @@ func _baeume_vom_weg() -> void:
 		_welt.baue_landschaft()
 		_welt.speichern()
 
-# Rund um Fabriken und Werke liegt Sand statt Wiese (Wunsch des Nutzers 22.12.2026): ein Feld breit, nur auf freier Wiese.
+# Rund um Fabriken und Werke liegt Sand statt Wiese (Wunsch des Nutzers 22.12.2026): ein Feld breit und auf dem eigenen Grund (23.12.2026), nur auf freier Wiese.
 # Jedes Werk einmal, danach darf der Spieler es im Planen wieder umfaerben.
 func _werk_sand() -> void:
-	var fertig: Array = _awards.get("werk_sand", [])
+	var fertig: Array = _awards.get("werk_sand2", [])   # 2: jetzt auch auf dem eigenen Grund, alte Werke einmal neu
 	var neu := false
 	for o in objs:
 		if not (String(o["type"]) == "industrie" or String(o["id"]) == kohle.ID):
@@ -3269,7 +3269,8 @@ func _werk_sand() -> void:
 		for x in range(-1, int(o["groesse"]) + 1):
 			for y in range(-1, _tiefe(o) + 1):
 				var k: Vector2i = a + Vector2i(x, y)
-				if not _welt.kachel_gueltig(k) or _tile_belegt(k):
+				var eigen: bool = x >= 0 and y >= 0 and x < int(o["groesse"]) and y < _tiefe(o)   # eigener Grund: kein Gruenstreifen bis zum Bild (Wunsch des Nutzers 23.12.2026)
+				if not _welt.kachel_gueltig(k) or (_tile_belegt(k) and not eigen):
 					continue
 				if _welt.boden.get(k, "gras") != "gras" or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k):
 					continue
@@ -3277,7 +3278,7 @@ func _werk_sand() -> void:
 					continue
 				_welt.male(k, "sand")
 				neu = true
-	_awards["werk_sand"] = fertig
+	_awards["werk_sand2"] = fertig
 	if neu:
 		_welt.speichern()
 
