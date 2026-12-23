@@ -17,7 +17,7 @@ zisterne;Regenwasser-Speicher;Versorgung;1981;2x2;4500;45;0;37;0;0;1;läuft alle
 gasthaus;Gasthaus;Freizeit;1981;2x2;9000;90;0;180;3;0;15;läuft allein;;;;ja;Gutes Essen aus der Region und ein schattiger Gastgarten.
 kompost;Kompostieranlage;Umwelt und Verkehr;1982;2x2;9000;90;-4;100;0;0;25;kann hinein;;;Komposter-Boxen;ja;Grünabfall wird zu Erde statt zu Deponiegas.
 busbahnhof;Busbahnhof;Umwelt und Verkehr;1982;3x3;9000;90;-5;150;0;0;20;läuft allein;;;;ja;Ein voller Bus ersetzt viele Autos. So kommt je Person weniger CO2 in die Luft.
-fischzucht;Fischzucht;Versorgung;1982;3x3;6000;60;-1;90;0;0;3;läuft allein;;;;fehlt;Karpfen leben hier vor allem von dem, was im Teich wächst: Wasserflöhe und Larven. Im Nebenbecken wachsen junge Fische für unseren Fluss.
+fischzucht;Fischzucht;Versorgung;1982;3x3;6000;60;-1;90;0;0;3;läuft allein;;;;ja;Karpfen leben hier vor allem von dem, was im Teich wächst: Wasserflöhe und Larven. Im Nebenbecken wachsen junge Fische für unseren Fluss.
 froschteich;Froschteich;Freizeit;1982;3x3;3500;35;0;0;2;0;1;läuft allein;;;;ja;Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur.
 biohof;Bio-Bauernhof;Versorgung;1982;4x4;13000;130;-3;260;0;0;22;läuft allein;;;;ja;Frisches Essen aus der Nähe, ohne Gift auf dem Acker.
 markthalle;Bauernmarkt-Halle;Einkaufen;1983;3x3;14000;140;-2;280;0;0;23;läuft allein;;;;ja;Regionale Waren statt Verpackungsmüll.
