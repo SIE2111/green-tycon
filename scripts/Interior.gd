@@ -460,6 +460,7 @@ var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 # Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
 var ctx: Dictionary = {}          # visits, lab_seen, working, learning, skills, missing_tools
 var invent_list: Array = []       # [pid, Name, Stunden, Kosten, fehlt-Text, Jahr]
+var invent_leer := ""             # was Max sagt, wenn es gerade nichts zu erfinden gibt
 var invent_extra: Array = []      # [Knopf, Text] fuer eingefallene Ideen, die man baut statt erfindet (Mini-Recycling-Station)
 var invent_cb: Callable = Callable()
 var zeit_cb: Callable = Callable()        # liefert "" oder den Grund, warum Max keine Zeit fuer Neues hat
@@ -1123,7 +1124,7 @@ func _invent_menu() -> void:
 		_say("Ohne Labor können wir nichts erfinden. Richte zuerst eins ein, Karte „Labor“.")
 		return
 	if invent_list.is_empty() and invent_extra.is_empty():
-		_say("Im Moment fällt mir nichts ein, was wir schon erfinden könnten. Mit jedem Jahr kommen neue Möglichkeiten.")
+		_say(invent_leer)
 		return
 	_say("Was sollen wir erfinden? Hinter jeder Idee stehen Dauer und Material. Das Material bezahlen wir, wenn wir anfangen.")
 	var entries: Array = []

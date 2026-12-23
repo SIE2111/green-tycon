@@ -9983,19 +9983,24 @@ func _erf_reihenfolge(ids: Array) -> void:
 	var reihe: Array = ideen.reihe()
 	ids.sort_custom(func(a, b): return [reihe.find(a) if reihe.has(a) else 999, int(PRODUCT_YEAR.get(a, 1980)), String(a)] < [reihe.find(b) if reihe.has(b) else 999, int(PRODUCT_YEAR.get(b, 1980)), String(b)])
 
+# Alles, was Max jetzt erfinden kann oder bald koennte: eine Liste fuer Bude und Labor, kleine und grosse Erfindungen
+func _erf_offen() -> Array:
+	var ids: Array = PRODUCTS.keys().filter(func(p): return p != "stahl" and _prod_ok(p) and _prod_visible(p) and not (p in researched) and not (p in _pending))
+	_erf_reihenfolge(ids)
+	return ids
+
 func _labor_ideen() -> Array:
 	var geht: Array = []
 	var fehlt: Array = []
-	var ids: Array = PRODUCTS.keys().filter(func(p): return p != "stahl" and _prod_ok(p) and _prod_visible(p) and not (p in researched) and not (p in _pending) and not ideen.gesperrt_erf(p))
-	_erf_reihenfolge(ids)
-	for pid in ids:
+	for pid in _erf_offen():
 		var miss: Array = _missing(pid)
 		var mk: float = _mat_preis(pid)
 		if miss.is_empty():
 			geht.append([pid, "💡 %s · %s%s" % [PRODUCTS[pid][0], _tage_kurz(_inv_tage(pid)), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
 		else:
 			fehlt.append([pid, "🔒 %s · fehlt: %s" % [PRODUCTS[pid][0], ", ".join(miss)], true])
-	var l: Array = geht + fehlt.slice(0, 4)
+	var gemerkt: Array = ideen.eingefallen()   # was Max eingefallen ist, steht immer dabei
+	var l: Array = geht + fehlt.slice(0, 4) + fehlt.slice(4).filter(func(e): return e[0] in gemerkt)
 	if "minirecycling" in ideen.offene():
 		l.append(["info", "♻️ Mini-Recycling-Station: nicht erfinden, bauen („Bauen & Kaufen“, %d € einmalig)" % int(_bau_preis("minirecycling")), false])
 	if l.is_empty():
@@ -11070,11 +11075,7 @@ var _raum_offen = null   # der Raum, in dem Max gerade ist
 # Liste fuer 'Was erfinden wir?' in der Bude (auch nach dem Nachdenken neu, sonst fehlen die neuen Ideen)
 func _erfind_liste_setzen(room) -> void:
 	var il: Array = []
-	var ids: Array = []
-	for pid in filt.FILTER.keys() + SMALL_ORDER:
-		if not (pid in researched) and not (pid in _pending) and not ideen.gesperrt_erf(pid) and (filt.FILTER.has(pid) or _prod_visible(pid)) and _prod_ok(pid):
-			ids.append(pid)
-	_erf_reihenfolge(ids)
+	var ids: Array = _erf_offen()
 	# Nicht zu viel auf einmal: hoechstens 10 Ideen, machbare zuerst, dann die naechsten gesperrten
 	var machbar: Array = []
 	var gesperrt: Array = []
@@ -11084,10 +11085,17 @@ func _erfind_liste_setzen(room) -> void:
 		else:
 			gesperrt.append(pid)
 	var auswahl: Array = machbar + gesperrt
-	auswahl = auswahl.slice(0, MAX_IDEEN)
+	var offen: Array = ideen.eingefallen()   # was Max eingefallen ist, steht immer dabei
+	auswahl = auswahl.slice(0, MAX_IDEEN) + auswahl.slice(MAX_IDEEN).filter(func(p): return p in offen)
 	for pid in auswahl:
 		il.append([pid, PRODUCTS[pid][0], _inv_tage(pid), _mat_preis(pid), ", ".join(_missing(pid)), int(PRODUCT_YEAR[pid]), _missing_help(pid)])
 	room.invent_list = il
+	if not _pending.is_empty():
+		room.invent_leer = "%s ist gerade in Arbeit. Danach denken wir über das Nächste nach." % PRODUCTS[String(_pending[0])][0]
+	elif ideen.darf_denken():
+		room.invent_leer = "Ich muss erst nachdenken. Das geht hier in der Bude: „💭 Nachdenken“."
+	else:
+		room.invent_leer = "Für dieses Jahr haben wir alles erfunden. Mit jedem Jahr kommen neue Möglichkeiten."
 	room.invent_extra = []
 	if "minirecycling" in ideen.offene():
 		room.invent_extra.append(["♻️ Mini-Recycling-Station · bauen, %d € einmalig" % int(_bau_preis("minirecycling")), "Die Mini-Recycling-Station erfindet man nicht, man baut sie: Kaufe ein Grundstück und wähle unter „Bauen & Kaufen“ die Mini-Recycling-Station. Danach lohnen sich Container für Altglas und Altpapier."])
@@ -11151,9 +11159,14 @@ func _open_room_now(id: String) -> void:
 			var zg: String = _zeit_grund()
 			if zg != "":
 				return zg
+			var labor: Dictionary = _find(_erfind_ort())
+			if not labor.is_empty() and _raum_key(labor) != id:   # Max hat schon ein besseres Labor
+				_erf_wunsch = pid
+				return "Das erfinde ich in meinem Labor: %s. Geh dorthin, dort steht es ganz oben." % labor["name"]
 			if not _money_ok(_mat_preis(pid)):
 				return "Das Material kostet %s €. %s" % [projekte.punkte(_mat_preis(pid)), GeldFehltScript.satz(_mat_preis(pid), float(dash.player_capital) if dash != null else 0.0)]
 			_card_invent(pid)
+			_erfind_liste_setzen(room)   # damit Max gleich weiss, was in Arbeit ist
 			return "" if pid in _pending else "Das klappt gerade nicht."
 		room.zeit_cb = func(): return _zeit_grund()
 		room.lic_list_cb = func(): return _license_list()

@@ -123,6 +123,10 @@ func bude_offen() -> Array:
 func offene() -> Array:
 	return bude_frei.filter(func(id): return not _bude_erledigt(String(id)))
 
+# Alles, was Max gerade im Kopf hat: Ideen aus der Bude und die grosse Idee aus dem Wohnzimmer
+func eingefallen() -> Array:
+	return offene() + [String(aktuell["wohnzimmer"])]
+
 # Die erste eingefallene Erfindung, die Max noch erfinden muss ("" = keine)
 func erste_offen() -> String:
 	for id in offene():
@@ -139,12 +143,14 @@ func _bude_liste() -> Array:
 		var d: Array = _daten(String(id))
 		if id == "minirecycling":
 			l.append(["info", "%s %s: jetzt bauen („Bauen & Kaufen“, %d € einmalig)" % [d[1], d[0], int(map._bau_preis("minirecycling"))], false])
+		elif id in map._pending:
+			l.append(["info", "⏳ %s %s: ist in Arbeit" % [d[1], d[0]], false])
 		elif map.PRODUCTS.has(id) and not map._prod_ok(String(id)):   # alter Stand: Idee, die es noch nicht gibt
 			l.append(["info", "%s %s: geht erst ab %d" % [d[1], d[0], int(map.PRODUCT_YEAR.get(id, 1980))], false])
 		elif map.PRODUCTS.has(id) and not map._missing(String(id)).is_empty():   # z. B. Skill fehlt: gleich sagen, was
-			l.append(["erfinden", "🔒 %s %s: erst %s" % [d[1], d[0], ", ".join(map._missing(String(id)))], true])
+			l.append(["erfinden|" + String(id), "🔒 %s %s: erst %s" % [d[1], d[0], ", ".join(map._missing(String(id)))], true])
 		else:
-			l.append(["erfinden", "%s %s: jetzt erfinden" % [d[1], d[0]], true])   # Max ist schon in seinem Labor (der Bude)
+			l.append(["erfinden|" + String(id), "%s %s: jetzt erfinden" % [d[1], d[0]], true])   # Max ist schon in seinem Labor (der Bude)
 	if darf_denken():
 		l.append(["denk", "💭 Nachdenken", true])
 	elif l.is_empty():
@@ -152,10 +158,10 @@ func _bude_liste() -> Array:
 	return l
 
 func _bude_tat(code: String) -> String:
-	if code == "erfinden":
+	if code.begins_with("erfinden|"):
 		if map._raum_offen != null and map._raum_offen.has_method("_invent_menu"):
 			map._erfind_liste_setzen(map._raum_offen)   # eben eingefallene Ideen mit hinein
-			map._raum_offen._invent_menu.call_deferred()
+			map._raum_offen._invent_pick.call_deferred(code.trim_prefix("erfinden|"))   # gleich diese Idee
 		return ""
 	if code == "denk" and darf_denken():
 		var neu: Array = bude_offen().slice(0, WAHL - offene().size())
