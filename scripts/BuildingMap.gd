@@ -7907,7 +7907,7 @@ var _confirm_layer: Control = null
 
 const SPIEL_LINK := "https://sie2111.github.io/green-tycon/"   # Web-Version (GitHub Pages)
 
-func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Kauf bestätigen", yes_text: String = "Ja, kaufen", nur_ok: bool = false) -> void:
+func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Kauf bestätigen", yes_text: String = "Ja, kaufen", nur_ok: bool = false, zurueck_cb: Callable = Callable(), extra: Array = [], grund: String = "") -> void:
 	if _confirm_layer != null:
 		_confirm_layer.queue_free()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -7916,7 +7916,7 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	layer.size = vp
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = Color(0, 0, 0, 0.55 if grund == "" else 0.15)   # mit Grundstueck bleibt die Karte hell
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(dim)
 	var pan := PanelContainer.new()
@@ -7939,7 +7939,7 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	var l1 := Label.new()
 	l1.text = Stadt.t(what)
 	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var pw: float = clampf(vp.x - 40.0, 300.0, 640.0)
+	var pw: float = clampf(vp.x - 40.0, 300.0, 640.0 if grund == "" else 500.0)
 	var long_text: bool = what.length() > 160
 	l1.custom_minimum_size = Vector2(pw - 40.0, 0)
 	l1.add_theme_font_size_override("font_size", 16 if long_text else 18)
@@ -7958,6 +7958,17 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	l2.add_theme_font_size_override("font_size", 18)
 	l2.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
 	v.add_child(l2)
+	for e in extra:   # zusaetzliche Knoepfe [Text, Aufruf] ueber "Ja" und "Abbrechen"
+		var mehr := Button.new()
+		mehr.text = e[0]
+		mehr.focus_mode = Control.FOCUS_NONE
+		mehr.custom_minimum_size = Vector2(0, 56)
+		var tun: Callable = e[1]
+		mehr.pressed.connect(func():
+			layer.queue_free()
+			_confirm_layer = null
+			tun.call())
+		v.add_child(mehr)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	v.add_child(row)
@@ -7968,7 +7979,7 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	yes.custom_minimum_size = Vector2(0, 44)
 	row.add_child(yes)
 	var no := Button.new()
-	no.text = "Abbrechen"
+	no.text = "‹ Zurück" if zurueck_cb.is_valid() else "Abbrechen"
 	no.focus_mode = Control.FOCUS_NONE
 	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no.custom_minimum_size = Vector2(0, 44)
@@ -7984,11 +7995,23 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 			_confirm_layer = null)
 	pan.size = Vector2.ZERO
 	pan.position = Vector2((vp.x - pw) / 2.0, vp.y * (0.06 if long_text else 0.3))
+	if grund != "":   # Frage rechts, links bleibt das Grundstueck im Sichtfenster (orange umrandet)
+		var hoch: float = vp.y - _hand_height()
+		pan.position = Vector2(vp.x - pw - 12.0, maxf(6.0, (hoch - pan.get_combined_minimum_size().y) / 2.0))
+		_vorschlag_id = grund
+		_grund_zeigen(grund, Vector2(vp.x - pw - 12.0, hoch))
+		layer.tree_exited.connect(func():
+			if _vorschlag_id == grund:
+				_vorschlag_id = ""
+			_redraw_rings())
 	var close_it := func():
 		if _confirm_layer != null:
 			_confirm_layer.queue_free()
 			_confirm_layer = null
-	no.pressed.connect(close_it)
+	no.pressed.connect(func():
+		close_it.call()
+		if zurueck_cb.is_valid():
+			zurueck_cb.call())
 	yes.pressed.connect(func():
 		close_it.call()
 		cb.call())
@@ -8427,7 +8450,21 @@ func _bau_fragen(t: String) -> void:
 	var tage: float = _bau_tage(float(NEW_BUILDINGS[t][1])) * filt.zeitfaktor() * laden_art.zeitfaktor()
 	_confirm_buy("%s auf %s bauen?\nBauzeit: %s." % [NEW_BUILDINGS[t][0], wo, _tage_text(tage)], "%d €" % int(_bau_preis(t)), func():
 		_bau_wunsch = wunsch
-		_card_build(t), "🏗️ Bauen?", "Ja, bauen")
+		_card_build(t), "🏗️ Bauen?", "Ja, bauen", false, _katalog_auf.bind("bauen"), _grund_knoepfe(t, plot), String(plot.get("id", "")))
+
+# Aus der Bau-Frage heraus: den Grund auf der Karte ansehen und dort mit "Zurueck" und "Weiter" einen anderen waehlen
+func _grund_knoepfe(t: String, plot: Dictionary) -> Array:
+	var oid: String = String(plot.get("id", ""))
+	var liste: Array = [] if BAU_PLOT.has(t) else _blaetter_liste(t)
+	if oid == "" and liste.is_empty():
+		return []
+	return [["📍 Grund zeigen oder anderen wählen", func():
+		if liste.has(oid) or oid == "":
+			_bau_ziel = t
+			_close_sel()
+			_blaettern_zeigen(t, liste, maxi(liste.find(oid), 0))
+		else:
+			_ansehen(oid)]]
 
 func _card_build(t: String) -> void:
 	if not _build_ok(t):
@@ -10172,7 +10209,12 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if meins_an and o["owner"] == "player":
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
 		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
-	if _popup.visible and not _current.is_empty() and String(_current["id"]) == oid:   # wird gerade angesehen
+	var angesehen: bool = _popup.visible and not _current.is_empty() and String(_current["id"]) == oid
+	if oid == _vorschlag_id or (angesehen and o["type"] == "leer" and _grund_fuer.has(oid)):   # vorgeschlagener Bauplatz: orange
+		ring.draw_colored_polygon(_raute(ring, o), Color(1.0, 0.55, 0.05, 0.28))
+		ring.draw_polyline(_raute(ring, o), Color(1.0, 0.55, 0.05), 6.0, true)
+		return
+	if angesehen:   # wird gerade angesehen
 		ring.draw_polyline(_raute(ring, o), Color(0.25, 1.0, 0.3), 5.0, true)
 	if oid == _fertig_id:   # gerade fertig geworden: pulsierender gruener Rahmen
 		var puls: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 130.0)
@@ -10392,6 +10434,18 @@ func _ansehen(oid: String) -> void:
 	_close_sel()
 	_open(oid, true)
 	_neben_fenster.call_deferred(oid)   # erst wenn das Info-Fenster seinen Platz hat
+
+var _vorschlag_id := ""   # Grundstueck, das gerade zum Bauen vorgeschlagen wird (orange)
+
+# Karte so schieben, dass das Grundstueck in der Mitte des freien Teils liegt
+func _grund_zeigen(oid: String, frei: Vector2) -> void:
+	var o: Dictionary = _find(oid)
+	if o.is_empty():
+		return
+	_center_on((o["rect"] as Rect2).get_center())
+	_pan += frei / 2.0 - get_viewport().get_visible_rect().size / 2.0
+	_layout()
+	_redraw_rings()
 
 # Das angesehene Gebaeude in den freien Teil der Karte schieben, damit das Fenster es nicht verdeckt
 func _neben_fenster(oid: String) -> void:
