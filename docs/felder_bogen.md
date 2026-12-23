@@ -39,3 +39,19 @@ Vorschlag, Preise sind Grundpreise 1980. Alle laufen von allein, ohne Erfindung 
 
 **Fertig sind schon** als Gebäude: Bio-Hof, Obstwiese mit Bienen, Marktgarten, Gewächshaus.
 **Nur als Boden malen** (gibt es schon): „🌾 Acker“ unter Einstellungen → Stadt planen.
+
+## Sender am Berg (Bogen 25, ein einzelnes Bild)
+Der Bauplatz am Berg steht schon im Spiel. Den Sender baue ich ein, sobald das Bild da ist: `assets/bogen_roh/bogen_25.png`.
+
+```
+One single isometric game building, centered, 1:1 square image.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+True isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+A small 1980s weather and warning radio transmitter on a rocky square plot, shown as a diamond: a tall slim red and white lattice mast with two round antennas, a small brick equipment hut with a warning lamp, a wind vane, some grass, rocks and two small fir trees, a low wooden fence along the two front edges.
+Plain pure white background, wide white space around, no grid lines, no text, no numbers, no labels, no logo, no people.
+```
+
+| id | Name | ab | Größe | Preis | Bauzeit | Einnahmen je Monat | Arbeitsplätze | Wirkung | Was man lernt |
+|---|---|---|---|---|---|---|---|---|---|
+| sender | Wetter- und Warnsender | 1983 | 2x2 nur am Berg | 7000 € | 60 Tage | 60 € | 2 | Zufriedenheit +1 | Bei Smog warnt das Radio: Autos stehen lassen und drinnen bleiben. 1985 gab es im Ruhrgebiet Smog-Alarm. |
