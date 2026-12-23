@@ -104,6 +104,7 @@ func _ready() -> void:
 	_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_box)
 	_zieh = preload("res://scripts/Ziehen.gd").new(_box, "ki")
+	_zieh.tipp = _antippen   # antippen: K.I.-Text ist gleich weg (Wunsch des Nutzers)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	_rolle = ScrollContainer.new()   # lange Antworten und Quizfragen rollen am Handy (Wunsch des Nutzers)
@@ -384,6 +385,12 @@ func _quiz_klick(q: Array, a: Array, b: Button) -> void:
 		_text.text = "%s\n\n❓ %s" % [t, q[1]]
 		Stimme.sprich(t)
 		platziere.call_deferred()
+
+func _antippen() -> void:
+	if _antworten.visible:   # offene Quizfrage nicht wegtippen
+		return
+	Stimme.stopp()
+	_blase_zu()
 
 func _blase_zu() -> void:
 	if _frage.visible and _frage.text != "":   # Max tippt gerade
