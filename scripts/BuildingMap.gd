@@ -2533,6 +2533,7 @@ func _layout() -> void:
 		b.size = r.size * _scale
 		if "welt_scale" in b:
 			b.welt_scale = _scale
+			b.flach = o["type"] == "leer"
 		var rg: Control = _rings[o["id"]]
 		rg.position = b.position
 		rg.size = b.size
@@ -4644,6 +4645,8 @@ func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
 	var g: int = int(o["groesse"])
 	if RautenKnopfScript.trifft(lokal, b.size, g, TileWorldScript.KACHEL_H, _scale, true, _tiefe(o)):
 		return true
+	if o["type"] == "leer":
+		return false   # leere Plaetze liegen flach: Sie fangen keine Klicks von den Plaetzen dahinter ab
 	var bild: int = _welt.bild_trifft(String(o["id"]), gpunkt)
 	if bild >= 0:
 		return bild == 1
@@ -8417,7 +8420,7 @@ func _labor_zeilen() -> void:
 		elif stufe == 1:
 			_hand_cards.add_child(_card("🔬", titel, "%d €" % int(LAB_COSTS[0]), "In Max' Dachwohnung. Tippen für die Erklärung.", true, _lab_ask))
 		elif stufe == 2:
-			_hand_cards.add_child(_card("🛏️", "Stufe 2 zur Untermiete", "%d € einmalig" % int(LAB_COSTS[1]), "Billiger: bei Frau Huber, Altstadt Ost. Dazu jeden Monat %d € Miete." % int(UNTERMIETE_MONAT), true, _lab_ask))
+			_hand_cards.add_child(_card("🛏️", "Zimmer bei Frau Huber mieten", "%d € einmalig" % int(LAB_COSTS[1]), "Billiger: bei Frau Huber, Altstadt Ost. Dazu jeden Monat %d € Miete." % int(UNTERMIETE_MONAT), true, _lab_ask))
 			var frei: bool = _build_ok("forschungshalle")
 			_hand_cards.add_child(_card("🏠" if frei else "🔒", "Stufe 2 im eigenen Labor", "%d € einmalig" % int(_bau_preis("forschungshalle")) if frei else "ab %d" % int(BUILD_YEAR["forschungshalle"]), "Teurer: deine Forschungshalle auf eigenem Grund (4x4), ohne Miete.", frei, _labor_bauen))
 		elif not _eigenlabor():
@@ -9377,6 +9380,8 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 func _erf_schritt(pid: String) -> Array:
 	var warten: Array = []   # laeuft schon, braucht nur noch Zeit
 	if lab_level < _lab_need(pid):
+		if _lab_left <= 0.0 and lab_level == 1 and not _eigenlabor():   # Stufe 2 gibt es nur mit dem Zimmer von Frau Huber
+			return ["🛏️ Erst Zimmer bei Frau Huber mieten", _zu_frau_huber]
 		if _lab_left <= 0.0:
 			return ["🔬 Erst Labor einrichten" if lab_level == 0 else "🔬 Erst Labor ausbauen", func():
 				_set_cat("labor")
@@ -9802,12 +9807,21 @@ func _lab_explain_text() -> String:
 		lines.append("Skills dafür: " + ", ".join(st) + (" (Uni oder Praktikum)." if _year() < 1990 else " (Uni)."))
 	return "\n\n".join(lines)
 
+# Zum Haus von Frau Huber schwenken und das Zimmer anbieten (Wunsch des Nutzers 23.12.2026: sagen, wo)
+func _zu_frau_huber() -> void:
+	_set_cat("labor")
+	var o: Dictionary = _find("altstadt_r")
+	if not o.is_empty():
+		_center_on(_welt.iso(Vector2(o["kachel"]) + Vector2.ONE * float(o["groesse"]) / 2.0))
+	_show_toast("🛏️ Für Labor 2 brauchst du zuerst das Zimmer von Frau Huber im Wohnblock Altstadt Ost. Miete es hier: %d € einmalig und %d € jeden Monat." % [int(LAB_COSTS[1]), int(UNTERMIETE_MONAT)])
+	_lab_ask()
+
 func _lab_ask() -> void:
 	if lab_level >= 5 or _lab_left > 0.0:
 		return
 	var lv: int = lab_level + 1
 	var miete: String = "\n\n🛏️ Untermiete: Frau Huber vermietet dir ein Zimmer im Wohnblock Altstadt Ost. Einmalig %d € Einrichtung, dazu jeden Monat %d € Miete. Für Stufe 3 brauchst du dann die Forschungshalle." % [int(LAB_COSTS[1]), int(UNTERMIETE_MONAT)] if lv == 2 else ""
-	_confirm_buy(_lab_explain_text() + miete + "\n\nDas Einrichten dauert %s." % _tage_text(_lab_tage(lab_level)), "%d EUR" % int(LAB_COSTS[lab_level]), _card_lab, "%s: Stufe %d" % ["Labor einrichten" if lab_level == 0 else "Labor ausbauen", lv], "Ja, einrichten" if lab_level == 0 else "Ja, ausbauen")
+	_confirm_buy(_lab_explain_text() + miete + "\n\nDas Einrichten dauert %s." % _tage_text(_lab_tage(lab_level)), "%d EUR" % int(LAB_COSTS[lab_level]), _card_lab, "Zimmer bei Frau Huber mieten: Labor Stufe 2" if lv == 2 else "%s: Stufe %d" % ["Labor einrichten" if lab_level == 0 else "Labor ausbauen", lv], "Ja, mieten" if lv == 2 else ("Ja, einrichten" if lab_level == 0 else "Ja, ausbauen"))
 
 var _lab_left := 0.0   # Tage, bis die naechste Laborstufe fertig ist
 
@@ -10995,7 +11009,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 		if _lab_left > 0.0:
 			_info.text += "\n\n🔬 Labor Stufe %d wird eingerichtet, noch %s." % [lab_level + 1, _tage_text(_lab_left)]
 		elif lab_level < 5:
-			_add_action("🔬 Labor Stufe %d einrichten · %d €" % [lab_level + 1, int(LAB_COSTS[lab_level])], 0.0, _lab_ask)
+			_add_action(("🛏️ Zimmer bei Frau Huber mieten (Labor 2) · %d €" % int(LAB_COSTS[1])) if lab_level == 1 else ("🔬 Labor Stufe %d einrichten · %d €" % [lab_level + 1, int(LAB_COSTS[lab_level])]), 0.0, _lab_ask)
 		_add_action("📢 Mitarbeiter einstellen (%d von %d)" % [mitarbeiter, _halle_plaetze()], 0.0, func():
 			_current = o
 			_enter())
