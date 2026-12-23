@@ -1331,8 +1331,7 @@ func _ist_moderne_bruecke(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
 	return typeof(v) == TYPE_STRING and String(v) == "bruecke"
 
-# Moderne Bruecke: heller Beton, Radweg, Stahlgelaender, weisser Bogen mit Seilen.
-# Jede gerade Reihe von Brueckenfeldern bekommt einen gemeinsamen Bogen.
+# Moderne Bruecke mit Radweg: jede gerade Reihe von Brueckenfeldern wird mit dem gemalten Stueck gezeichnet.
 func _zeichne_moderne_bruecken(liste: Array) -> void:
 	var frei: Dictionary = {}
 	for k in liste:
@@ -1353,43 +1352,32 @@ func _zeichne_moderne_bruecken(liste: Array) -> void:
 			frei.erase(a + d * n)
 			n += 1
 		reihen.append([a, d, n])
-	var r := STRASSE_BREITE / 2.0 + 0.08
 	for reihe in reihen:
-		var d := Vector2(reihe[1])
-		var q := Vector2(d.y, d.x)
-		var anfang: Vector2 = Vector2(reihe[0]) + Vector2(0.5, 0.5) - d * 0.5
-		var ende: Vector2 = anfang + d * float(reihe[2])
-		var von := anfang - q * r
-		var bis := ende + q * r
-		var deck := PackedVector2Array([iso(anfang - q * r), iso(ende - q * r), iso(ende + q * r), iso(anfang + q * r)])
-		var dicke := Vector2(0, 7)
-		draw_colored_polygon(PackedVector2Array([iso(anfang + q * r), iso(ende + q * r), iso(ende + q * r) + dicke, iso(anfang + q * r) + dicke]), Color(0.62, 0.66, 0.7))
-		draw_colored_polygon(deck, Color(0.86, 0.87, 0.86))
-		for streifen in [[-0.72, 0.42, Color(0.3, 0.32, 0.35)], [0.42, 0.78, Color(0.3, 0.62, 0.38)]]:   # Fahrbahn, Radweg
-			var l: float = r * float(streifen[0])
-			var h: float = r * float(streifen[1])
-			draw_colored_polygon(PackedVector2Array([iso(anfang + q * l), iso(ende + q * l), iso(ende + q * h), iso(anfang + q * h)]), streifen[2])
-		draw_dashed_line(iso(anfang - q * r * 0.15), iso(ende - q * r * 0.15), Color(0.96, 0.96, 0.9), 1.6, 8.0)
-		var hoehe: float = 34.0 + 10.0 * float(reihe[2])
-		for seite in [-1.0, 1.0]:
-			var f: Vector2 = anfang + q * r * seite
-			var t: Vector2 = ende + q * r * seite
-			var bogen := PackedVector2Array()
-			for i in 25:
-				var x := float(i) / 24.0
-				bogen.append(iso(f.lerp(t, x)) + Vector2(0, -sin(PI * x) * hoehe))
-			var seile: int = 4 * int(reihe[2])
-			for i in range(1, seile):
-				var x := float(i) / float(seile)
-				var fuss := iso(f.lerp(t, x))
-				draw_line(fuss, fuss + Vector2(0, -sin(PI * x) * hoehe), Color(0.75, 0.8, 0.85, 0.9), 1.0, true)
-			draw_polyline(bogen, Color(0.35, 0.45, 0.55), 6.0, true)
-			draw_polyline(bogen, Color(0.97, 0.98, 1.0), 3.6, true)
-			var oben := Vector2(0, -8)
-			draw_line(iso(f) + oben, iso(t) + oben, Color(0.45, 0.52, 0.6), 2.0, true)
-			for i in range(0, 4 * int(reihe[2]) + 1):
-				var p := iso(f.lerp(t, float(i) / float(4 * int(reihe[2]))))
-				draw_line(p, p + oben, Color(0.45, 0.52, 0.6), 1.2)
+		_bruecke_bild(reihe[0], reihe[1], reihe[2])
+
+# Gemaltes Brueckenstueck (tools/deko_schneiden.py). Im Bild laeuft es von links unten nach rechts oben; hier wird
+# es so verzerrt, dass seine Fahrbahn genau auf den Kacheln liegt. Lange Bruecken bestehen aus mehreren Stuecken.
+const BRUECKE_NEU := preload("res://assets/landschaft/bruecke_1990.png")
+const BRUECKE_MITTE := Vector2(258, 240.5)      # Mitte der Fahrbahn im Bild
+const BRUECKE_LAENGS := Vector2(350, -191)    # von Ende zu Ende
+const BRUECKE_QUER := Vector2(82, 51.5)       # von Gelaender zu Gelaender
+const BRUECKE_BREIT := 0.96                   # Kacheln
+
+func _bruecke_bild(start: Vector2i, d: Vector2i, n: int) -> void:
+	var stuecke: int = maxi(1, roundi(n / 4.0))
+	var lang: float = float(n) / stuecke
+	var dv := Vector2(d)
+	var laengs: Vector2 = iso(-dv * lang) - iso(Vector2.ZERO)   # nach hinten
+	var quer: Vector2 = iso(Vector2(d.y, d.x) * BRUECKE_BREIT) - iso(Vector2.ZERO)   # nach vorne
+	var bild := Transform2D(BRUECKE_LAENGS, BRUECKE_QUER, Vector2.ZERO)
+	var ziel := Transform2D(laengs, quer, Vector2.ZERO)
+	var form: Transform2D = ziel * bild.affine_inverse()
+	var anfang: Vector2 = Vector2(start) + Vector2(0.5, 0.5) - dv * 0.5
+	for i in stuecke:   # von hinten nach vorn
+		form.origin = iso(anfang + dv * lang * (i + 0.5))
+		draw_set_transform_matrix(form)
+		draw_texture(BRUECKE_NEU, -BRUECKE_MITTE)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):

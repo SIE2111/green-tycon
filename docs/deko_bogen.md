@@ -57,3 +57,5 @@ Left to right, top to bottom:
 19 a wildflower meadow patch with poppies, cornflowers and daisies, a butterfly and a bee;
 20 a flower bed with tall sunflowers and lavender in front.
 ```
+
+**Fertig (23.12.2026):** Der Bogen liegt als `assets/bogen_roh/bogen_D1.jpeg` im Projekt, zuschneiden mit `python tools/deko_schneiden.py`.

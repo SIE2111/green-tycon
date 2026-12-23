@@ -41,3 +41,5 @@ Style: hand-drawn isometric city building game, thin dark ink outlines, soft wat
 No train, no road, no text. Plain pure white background.
 ```
 Links = `schranke_auf.png`, rechts = `schranke_zu.png`.
+
+**Fertig (23.12.2026):** Beide Bilder sind im Spiel (`python tools/deko_schneiden.py`). Von der Schranke wird nur der Pfosten genommen (`schranke_pfosten.png`), den Arm bewegt das Spiel selbst.

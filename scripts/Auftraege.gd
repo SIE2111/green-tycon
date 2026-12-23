@@ -22,7 +22,7 @@ const KLEIN := {
 	"wald": ["Sepps Wald aufforsten", "🌲", 4, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
-	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen und ein Mülleimer.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
+	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne und ein Mülleimer. Rechne gut: Das Geld der Stadt muss reichen.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
 }
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
@@ -1221,6 +1221,8 @@ func _platz_start() -> void:
 		_platz_knoepfe[a] = _knopf(wahl, "", func():
 			z.hand = a
 			z.melde.call(""))
+		_platz_knoepfe[a].icon = load("res://assets/landschaft/%s.png" % z.DINGE[a][3])
+		_platz_knoepfe[a].add_theme_constant_override("icon_max_width", 40)
 	var r: HBoxContainer = spalte.get_child(2)
 	var neu_b := _knopf(r, "Neu anfangen", z.leeren)
 	var ok := _gruen(_knopf(r, "✔ Fertig", z.pruefen))
@@ -1232,19 +1234,56 @@ func _platz_start() -> void:
 	z.melde = func(t: String):
 		if _leiste == null or not is_instance_valid(_leiste):
 			return
-		_leiste_text.text = t if t != "" else "Wähle ein Ding und tipp auf die Wiese. Nochmal antippen nimmt es weg."
+		_leiste_text.text = t if t != "" else "Die Stadt gibt dir %d €. Wähle ein Ding und tipp auf die Wiese. Nochmal antippen nimmt es weg." % z.geld
 		for a in _platz_knoepfe:
 			var n: int = z.anzahl(a)
-			_platz_knoepfe[a].text = "✔ %s" % z.DINGE[a][0] if n >= int(z.DINGE[a][1]) else "%s %d/%d" % [z.DINGE[a][0], n, int(z.DINGE[a][1])]
+			_platz_knoepfe[a].text = "%s %s\n%d € · %d/%d" % ["✔" if n >= int(z.DINGE[a][1]) else "", z.DINGE[a][0], int(z.preis[a]), n, maxi(n, int(z.DINGE[a][1]))]
 			for st in ["normal", "hover", "pressed"]:
 				_platz_knoepfe[a].add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if a == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if a == z.hand else Color(0.45, 0.5, 0.45), 3))
 		_leiste.reset_size()
 	z.fehler = func():
 		heute += STUECK_STUNDEN
 		tag = 1.0
-	z.fertig = _platz_fertig
+	z.frage = func(): _platz_frage(z, spalte, wahl, r)
 	z.neu()
 	_wiese_schwenken(Vector2(k), Vector2(z.BREIT, z.TIEF))
+
+# Alles steht: Wie viel Geld bleibt uebrig? Falsch geraten kostet Zeit.
+func _platz_frage(z, spalte: VBoxContainer, wahl: Control, r: Control) -> void:
+	wahl.visible = false
+	r.visible = false
+	var teile: Array = []
+	for a in z.DINGE:
+		if z.anzahl(a) > 0:
+			teile.append("%d × %s zu %d\u00a0€" % [z.anzahl(a), z.DINGE[a][0], int(z.preis[a])])
+	var aufgabe: String = "Schön! Jetzt die Rechnung: %s. Du hattest %d €. Wie viel bleibt übrig?" % [", ".join(teile), z.geld]
+	_leiste_text.text = aufgabe
+	var rest: int = z.geld - z.kosten()
+	var wahlen: Array = [rest]
+	var daneben: Array = [5, -5, 10, -10, 15, 20]
+	daneben.shuffle()
+	for d in daneben:
+		if wahlen.size() < 4 and rest + d >= 0:
+			wahlen.append(rest + d)
+	wahlen.shuffle()
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 10)
+	reihe.alignment = BoxContainer.ALIGNMENT_CENTER
+	spalte.add_child(reihe)
+	for w in wahlen:
+		var zahl: int = w
+		var b := _knopf(reihe, "%d €" % zahl, Callable())
+		b.custom_minimum_size = Vector2(110, 50)
+		b.pressed.connect(func():
+			if zahl == rest:
+				_platz_fertig()
+				return
+			b.disabled = true
+			heute += STUECK_STUNDEN
+			tag = 1.0
+			_leiste_text.text = "Nicht ganz. Rechne noch einmal: " + aufgabe.get_slice("Rechnung: ", 1)
+			_leiste.reset_size())
+	_leiste.reset_size()
 
 func _platz_tipp(b: Button, m: Array) -> void:
 	if _wiese == null or (b.has_meta("von") and (b.get_meta("von") as Vector2).distance_to(map._pan) > 8.0):

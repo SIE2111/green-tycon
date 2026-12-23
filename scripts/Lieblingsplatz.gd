@@ -6,28 +6,38 @@ extends Node2D
 const BREIT := 6             # Kacheln der Wiese
 const TIEF := 5
 const KLEIN := 0.55          # fertiger Platz im Massstab der Stadt
-const GROESSE := 0.55        # ein Ding: Anteil der Kachelbreite
-# Kennung: [Name, so viele braucht es, so viele gehen hoechstens, Bild (sobald da, docs/deko_bogen.md)]
+const BEETE := ["beet_tulpen", "beet_rosen", "beet_wildblumen", "beet_sonnenblumen"]
+# Kennung: [Name, so viele braucht es, so viele gehen hoechstens, Bild, billigster und teuerster Preis]
 const DINGE := {
-	"bank": ["Bank", 2, 2, "bank"],
-	"tisch": ["Tisch", 1, 1, "gartentisch"],
-	"baum": ["Baum", 1, 3, "baum_laub"],
-	"blume": ["Blumen", 2, 6, "beet_tulpen"],
-	"eimer": ["Mülleimer", 1, 1, "muelleimer"],
+	"bank": ["Bank", 2, 2, "bank", 30, 45],
+	"tisch": ["Tisch", 1, 1, "gartentisch", 40, 60],
+	"baum": ["Baum", 1, 3, "baum_laub", 25, 40],
+	"blume": ["Blumen", 2, 6, "beet_tulpen", 10, 20],
+	"eimer": ["Mülleimer", 1, 1, "muelleimer", 15, 25],
 }
 
 var welt = null
 var kachel := Vector2i.ZERO  # linke obere Kachel der Wiese
 var spiel := true            # false: fertiger Platz, nur Schmuck
-var fertig: Callable         # wenn der Platz passt
 var fehler: Callable         # "Fertig" gedrueckt, aber es passt nicht (kostet Zeit)
 var melde: Callable          # Satz in der Leiste
 var teich: Dictionary = {}
 var dinge: Dictionary = {}   # Kachel in der Wiese -> Kennung
 var hand := "bank"
+# Rechenaufgabe (Wunsch des Nutzers 23.12.2026): Die Stadt gibt ein Budget, jedes Mal andere Preise.
+var preis: Dictionary = {}   # Kennung -> Euro
+var geld := 0
+var frage: Callable          # alles passt: jetzt fragt K.I., wie viel Geld uebrig bleibt
+var rechnet := false         # solange laesst sich nichts mehr umstellen
 
 func neu() -> void:
 	dinge = {}
+	for art in DINGE:
+		preis[art] = randi_range(int(DINGE[art][4]) / 5, int(DINGE[art][5]) / 5) * 5
+	# Reicht fuer alles, was man braucht, und noch etwas mehr. Der Rest ist kleiner als ein Beet, es geht also immer auf.
+	geld = randi_range(0, 1) * int(preis["baum"]) + randi_range(1, 3) * int(preis["blume"]) + randi_range(0, int(preis["blume"]) / 5 - 1) * 5
+	for art in DINGE:
+		geld += int(DINGE[art][1]) * int(preis[art])
 	teich = {}
 	var k := Vector2i([0, BREIT - 2].pick_random(), [0, TIEF - 2].pick_random())
 	for x in 2:
@@ -74,8 +84,16 @@ func _sag(t: String) -> void:
 	if melde.is_valid():
 		melde.call(t)
 
+func kosten() -> int:
+	var s := 0
+	for art in dinge.values():
+		s += int(preis[art])
+	return s
+
 # Antippen stellt das Gewaehlte hin, nochmal Antippen nimmt es wieder weg
 func tippe(k: Vector2i) -> void:
+	if rechnet:
+		return
 	var satz := ""
 	if dinge.has(k):
 		dinge.erase(k)
@@ -107,6 +125,12 @@ func mangel() -> String:
 		return "Am Tisch ist es heiß. Stell einen Baum nah dazu, er gibt Schatten."
 	if _nah(_orte("eimer")[0], t) < 2:
 		return "Der Mülleimer steht zu nah am Tisch, da kommen die Wespen."
+	if _orte("blume").any(func(b): return _orte("baum").any(func(a): return absi(a.x - b.x) + absi(a.y - b.y) == 1)):
+		return "Blumen brauchen Sonne. Stell sie nicht direkt neben einen Baum."
+	if kosten() > geld:
+		return "Das ist zu teuer, du hast nur %d €. Rechne nach und nimm etwas weg." % geld
+	if geld - kosten() >= int(preis["blume"]) and anzahl("blume") < int(DINGE["blume"][2]):
+		return "Dein Geld reicht noch für ein Blumenbeet. Die Bienen freuen sich!"
 	return ""
 
 func pruefen() -> void:
@@ -116,52 +140,23 @@ func pruefen() -> void:
 		if fehler.is_valid():
 			fehler.call()
 		return
-	if fertig.is_valid():
-		fertig.call()
+	rechnet = true
+	frage.call()
 
-# Ein Ding mit dem Fusspunkt p, breit = Breite eines Feldes
-static func ding(c: CanvasItem, art: String, p: Vector2, breit: float) -> void:
-	var pfad := "res://assets/landschaft/%s.png" % DINGE[art][3]
-	if ResourceLoader.exists(pfad):
-		var t: Texture2D = load(pfad)
-		var w: float = breit * (1.7 if art == "baum" else 1.0)
-		var g := Vector2(w, w * t.get_height() / t.get_width())
-		c.draw_texture_rect(t, Rect2(p - Vector2(g.x / 2.0, g.y), g), false)
-		return
-	var s: float = breit / 48.0
-	c.draw_set_transform(p, 0.0, Vector2(s, s))
-	var holz := Color(0.55, 0.36, 0.18)
-	var dunkel := Color(0.3, 0.2, 0.1)
-	match art:
-		"bank":
-			for x in [-17.0, 14.0]:
-				c.draw_rect(Rect2(x, -14, 4, 14), dunkel)
-			c.draw_rect(Rect2(-20, -28, 40, 6), holz)
-			c.draw_rect(Rect2(-20, -20, 40, 4), holz.darkened(0.15))
-			c.draw_rect(Rect2(-21, -15, 42, 7), holz.lightened(0.15))
-		"tisch":
-			c.draw_rect(Rect2(-3, -20, 6, 20), dunkel)
-			c.draw_rect(Rect2(-18, -26, 36, 8), holz.lightened(0.2))
-			c.draw_rect(Rect2(-18, -19, 36, 3), dunkel)
-			c.draw_rect(Rect2(-5, -33, 8, 7), Color(0.95, 0.95, 0.9))
-		"blume":
-			c.draw_rect(Rect2(-18, -10, 36, 10), Color(0.4, 0.26, 0.14))
-			for i in 5:
-				var x: float = -14.0 + i * 7.0
-				var h: float = -20.0 - (i % 2) * 5.0
-				c.draw_line(Vector2(x, -8), Vector2(x, h), Color(0.25, 0.55, 0.2), 2.0)
-				c.draw_circle(Vector2(x, h), 4.5, [Color(0.9, 0.25, 0.25), Color(1.0, 0.85, 0.2), Color(0.85, 0.45, 0.85)][i % 3])
-		"eimer":
-			c.draw_rect(Rect2(-9, -22, 18, 22), Color(0.36, 0.45, 0.4))
-			c.draw_rect(Rect2(-11, -27, 22, 6), Color(0.25, 0.33, 0.3))
-			c.draw_line(Vector2(-3, -18), Vector2(-3, -4), Color(0.6, 0.7, 0.64), 2.0)
-			c.draw_line(Vector2(3, -18), Vector2(3, -4), Color(0.6, 0.7, 0.64), 2.0)
-		"baum":
-			c.draw_rect(Rect2(-4, -26, 8, 26), dunkel.lightened(0.1))
-			for k in [[Vector2(-13, -36), 15.0], [Vector2(13, -36), 15.0], [Vector2(0, -50), 18.0], [Vector2(0, -34), 16.0]]:
-				c.draw_circle(k[0], k[1], Color(0.27, 0.55, 0.24))
-			c.draw_circle(Vector2(-5, -52), 8.0, Color(0.4, 0.68, 0.3))
-	c.draw_set_transform(Vector2.ZERO)
+# Geladene Bilder merken: Wird ein Bild nur in _draw geladen, vergisst Godot es gleich wieder (weisse Flaeche).
+static var _bilder: Dictionary = {}
+
+# Bild auf einer Flaeche von g x g Kacheln: Die Raute im Bild ist so breit wie die Flaeche
+func _bild(id: String, unten: Vector2, g: float) -> void:
+	if not _bilder.has(id):
+		_bilder[id] = load("res://assets/landschaft/%s.png" % id)
+	var t: Texture2D = _bilder[id]
+	var b: float = 128.0 * g
+	var gr := Vector2(b, b * t.get_height() / t.get_width())
+	draw_texture_rect(t, Rect2(unten - Vector2(gr.x / 2.0, gr.y), gr), false)
+
+static func bild_von(art: String, k: Vector2) -> String:
+	return BEETE[posmod(int(k.x) * 3 + int(k.y), BEETE.size())] if art == "blume" else String(DINGE[art][3])
 
 func _punkt(p: Vector2) -> Vector2:
 	return welt.iso(Vector2(kachel) + p) - position
@@ -172,15 +167,17 @@ func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	draw_colored_polygon(_flaeche(Vector2(0.1, 0.1), Vector2(BREIT - 0.1, TIEF - 0.1)), Color(0.42, 0.66, 0.28, 0.8))
-	for k in teich:
-		draw_colored_polygon(_flaeche(Vector2(k), Vector2(k) + Vector2.ONE), Color(0.35, 0.62, 0.8))
 	if spiel:   # die Felder, auf die etwas passt
 		for x in BREIT + 1:
 			draw_line(_punkt(Vector2(x, 0)), _punkt(Vector2(x, TIEF)), Color(1, 1, 1, 0.4), 2.0)
 		for y in TIEF + 1:
 			draw_line(_punkt(Vector2(0, y)), _punkt(Vector2(BREIT, y)), Color(1, 1, 1, 0.4), 2.0)
-	var alle: Array = dinge.keys().map(func(o): return [_punkt(Vector2(o) + Vector2(0.5, 0.5)), dinge[o]])
-	alle.sort_custom(func(a, b): return a[0].y < b[0].y)   # von hinten nach vorn
-	var breit: float = 128.0 * GROESSE
+	var alle: Array = dinge.keys().map(func(o): return [_punkt(Vector2(o) + Vector2.ONE), bild_von(dinge[o], Vector2(o)), 1.0])
+	if not teich.is_empty():
+		var ecke := Vector2(BREIT, TIEF)
+		for k in teich:
+			ecke = Vector2(minf(ecke.x, k.x), minf(ecke.y, k.y))
+		alle.append([_punkt(ecke + Vector2(2, 2)), "teich", 2.0])
+	alle.sort_custom(func(a, b): return a[0].y - 64.0 * (a[2] - 1.0) < b[0].y - 64.0 * (b[2] - 1.0))   # von hinten nach vorn
 	for a in alle:
-		ding(self, a[1], a[0] + Vector2(0, 10), breit)
+		_bild(a[1], a[0], a[2])

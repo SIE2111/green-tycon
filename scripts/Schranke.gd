@@ -1,10 +1,10 @@
 extends Node2D
 # Eine Bahnschranke am Bahnuebergang (ab 1990). Pfosten mit Andreaskreuz und rotem Licht, der rot-weisse
 # Arm liegt quer ueber der Strasse, wenn ein Zug kommt, sonst zeigt er nach oben.
-# Bilder (freiwillig): assets/verkehr/schranke_auf.png und schranke_zu.png, siehe docs/bruecke_schranke.md.
+# Bild: assets/verkehr/schranke_pfosten.png (Pfosten ohne Arm, tools/deko_schneiden.py); den Arm dreht der Code.
 
-const BILD := "res://assets/verkehr/schranke_%s.png"
-const BILD_HOEHE := 64.0   # so hoch wird das Bild gezeichnet (Pixel)
+const BILD := preload("res://assets/verkehr/schranke_pfosten.png")
+const BILD_MASS := 0.22    # so gross wird das Bild gezeichnet
 const TEMPO := 0.8         # so viel vom Weg schafft der Arm in einer Sekunde
 
 var arm := Vector2(60, 30)   # Arm geschlossen, vom Pfosten aus (Bildschirm-Pixel)
@@ -27,27 +27,19 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var f := Vector2(0, hoehe)
-	var bild: String = BILD % ("zu" if offen < 0.5 else "auf")
-	if ResourceLoader.exists(bild):
-		var tex: Texture2D = load(bild)
-		var g: Vector2 = tex.get_size() * (BILD_HOEHE / tex.get_height())
-		draw_set_transform(f, 0.0, Vector2(-1.0 if spiegeln else 1.0, 1.0))
-		draw_texture_rect(tex, Rect2(-g.x / 2.0, -g.y, g.x, g.y), false)
-		return
+	var s: float = -1.0 if spiegeln else 1.0
+	var g: Vector2 = BILD.get_size() * BILD_MASS
+	draw_set_transform(f, 0.0, Vector2(s, 1.0))
+	draw_texture_rect(BILD, Rect2(-g.x / 2.0, -g.y + 5.0, g.x, g.y), false)
 	draw_set_transform(Vector2.ZERO)
-	draw_circle(f, 3.0, Color(0, 0, 0, 0.25))
-	draw_line(f, f + Vector2(0, -30), Color(0.55, 0.56, 0.58), 3.0)
-	# Andreaskreuz oben am Pfosten
-	var k := f + Vector2(0, -34)
-	for d in [Vector2(6, 4), Vector2(6, -4)]:
-		draw_line(k - d, k + d, Color(0.8, 0.1, 0.1), 3.6)
-		draw_line(k - d * 0.9, k + d * 0.9, Color(1, 1, 1), 1.6)
 	# rotes Licht: blinkt, solange die Schranke zu ist oder sich bewegt
-	var an: bool = (zu or offen < 0.98) and fmod(_blink, 0.8) < 0.4
-	draw_circle(f + Vector2(0, -24), 2.6, Color(1.0, 0.15, 0.1) if an else Color(0.35, 0.08, 0.06))
+	if (zu or offen < 0.98) and fmod(_blink, 0.8) < 0.4:
+		var licht := f + Vector2(6.5 * s, -36.0)
+		draw_circle(licht, 5.0, Color(1.0, 0.2, 0.1, 0.35))
+		draw_circle(licht, 2.8, Color(1.0, 0.2, 0.12))
 	# Arm: dreht von oben (offen) auf quer ueber die Strasse (zu)
 	var dreh: float = lerp_angle(arm.angle(), -PI / 2.0, offen)
-	var a := f + Vector2(0, -16)
+	var a := f + Vector2(-4.5 * s, -19.0)
 	var r := Vector2.from_angle(dreh) * arm.length()
 	var teile := 6
 	for i in teile:

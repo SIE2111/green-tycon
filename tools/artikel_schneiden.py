@@ -28,8 +28,11 @@ frei.MIN_LOCH_JE_BILD.update({"windkanal_1": 400, "pruefstand_1": 150, "messgera
 for _i in ["dichtband", "oekostrom", "drohne", "luftsensor", "materialpass", "waermeplan", "stadtzwilling", "bim", "baumdrohnen", "gps", "carsharing", "bewegungsmelder"]:
     frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
 # viele kleine Durchblicke: auch kleine Luecken entfernen
-for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebagger", "regentonne"]:
+for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebagger", "regentonne", "dynamo"]:
     frei.MIN_LOCH_JE_BILD[_i + "_1"] = 120
+
+
+frei.MIN_LOCH_JE_BILD["russfilter_1"] = 900   # Luecken im Gestell, nicht der Glanz am Kessel
 
 
 def schneide_raster(pfad, spalten, reihen, ids, ziel):
