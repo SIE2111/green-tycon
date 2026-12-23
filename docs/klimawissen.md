@@ -97,3 +97,10 @@ Preise, Tonnen, Prozente und Punkte sind Spielwerte. Geprüfte Fakten (über die
 - Kleingärten: wichtig für Artenvielfalt und Stadtklima (Verdunstung kühlt), 377 Pflanzenarten in zehn Berliner Parzellen (Humboldt-Universität). Quelle: https://www.test.de/Biodiversitaet-So-gelingt-Artenvielfalt-im-Kleingarten-6328450-0/
 - Heizen und Dämmen: siehe oben, Energiesparen im Haushalt (Umweltbundesamt).
 - Bäckerei, Flohmarkt, Regenwasser und Froschteich: allgemeines Umweltwissen ohne Zahlen, nicht einzeln nachgeschlagen.
+
+## Aufträge und Flussprojekt (23.12.2026)
+Lohn, Kosten, Tage und Punkte sind Spielwerte. Geprüfte Fakten (über die Websuche gelesen):
+- Trinkgläser, Glasgeschirr, Fensterscheiben und Porzellan gehören nicht in den Altglascontainer. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/haushalt-wohnen/altglas
+- Gelber Sack: Verpackungsverordnung im Juni 1991, danach nach und nach eingeführt (Würzburg zum Beispiel 1993). Im Spiel ab 1992, davor Altmetall. Quellen: https://www.verpackungsregister.org/en/foundation-authority/about-us/history, https://opus.bibliothek.uni-wuerzburg.de/files/20330/Breul_Andrea_WSEE6.pdf
+- Flüsse beleben: Uferverbau entfernen, Ufergehölze und Randstreifen, Kies für Kieslaicher wie die Bachforelle, Hindernisse für wandernde Fische durchgängig machen. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/renaturierung und https://www.umweltbundesamt.de/massrenat-hinderniss
+- Proben flussaufwärts vergleichen, um eine Einleitung zu finden, und Bäume als Schatten und Kühlung: allgemeines Umweltwissen, nicht einzeln nachgeschlagen.

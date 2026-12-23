@@ -216,7 +216,13 @@ func _zug() -> void:
 	if _geld() < 1500.0 and c._job.is_empty():
 		c._job_start("fabrik", "monat")
 	_sparen = 0.0
+	for a in OS.get_cmdline_user_args():   # "-- hilfe=8": so viele kleine Auftraege im Monat, sonst 2 wie ein gemuetlicher Spieler
+		if a.begins_with("hilfe="):
+			hilfe = int(a.substr(6))
+	helfen += c.auftraege.roboter(hilfe)
 	_personal()
+	if c.auftraege.fluss_offen() and _leisten(float(c.auftraege.FLUSS[c.auftraege.schritt][1]), 3000.0) and c.auftraege.schritt_start():
+		print("FLUSS ", c._year(), " ", c.auftraege.FLUSS[c.auftraege.schritt][0])
 	_umbauen()
 	_erfinden()
 	_verkaufen()
@@ -231,6 +237,8 @@ func _zug() -> void:
 
 # Jedes Gebaeude bekommt Strasse oder Weg: kurze Wege wie im Spiel, weite als Strasse (Wunsch des Nutzers 22.12.2026)
 var wege_gebaut := 0
+var hilfe := 2
+var helfen := 0
 
 func _wege() -> void:
 	c._welt._rechne_zufahrten()

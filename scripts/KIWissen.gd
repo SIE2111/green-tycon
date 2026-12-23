@@ -9,6 +9,7 @@ const Mat := preload("res://scripts/Material.gd")
 
 # Thema -> Wortteile (klein, ae/oe/ue). Das Thema mit den laengsten Treffern gewinnt.
 const THEMEN := {
+	"brett": ["auftraege", "auftragsbrett", "stadtprojekt", "projekt starten", "projekt start", "ein projekt", "grosses projekt", "flussprojekt", "leuten helfen"],
 	"naechstes": ["was soll ich", "was muss ich", "was jetzt", "als naechstes", "was tun", "was mache ich", "auftrag", "aufgabe", "hilfe", "hilf mir", "weiss nicht weiter", "wie geht es weiter", "wie gehts weiter", "wie fange ich an", "tipp"],
 	"dekade": ["umweltziel", "jahrzehnt", "verlaengerung", "dekade"],
 	"feinstaub": ["feinstaub", "mikrogramm"],
@@ -406,7 +407,9 @@ func _thema_text(t: String) -> String:
 	var ziel: int = int(map._plan_target()) if map.dash != null else 0
 	match t:
 		"naechstes":
-			return "Dein Auftrag: " + String(map.QUESTS[mini(map._quest_i, map.QUESTS.size() - 1)]["text"])
+			return "Dein Auftrag: " + String(map.QUESTS[mini(map._quest_i, map.QUESTS.size() - 1)]["text"]) + (" Außerdem brauchen die Leute Hilfe: Tipp auf das Auftragsbrett 📋 oben rechts." if not map.auftraege.angebot.is_empty() else "")
+		"brett":
+			return map.auftraege.antwort()
 		"geld":
 			var anfang: String = map._ki_anfang()
 			if map._year() < 1990:

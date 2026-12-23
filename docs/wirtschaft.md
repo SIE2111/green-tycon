@@ -63,3 +63,5 @@ Jede Dekade soll man alle 20 Erfindungen und alle 12 Bauwerke schaffen: Forschun
 Neuer Lauf mit Werken und 6 %: alle Ziele der 2000er ohne Verlängerung, am Ende 1,6 Mio. €, am knappsten 2.237 €, 15 von 120 Monaten ging wegen Geld nichts voran. Die 2010er und später sind noch nicht so geprüft.
 
 **Nachtrag (22.12.2026, Wartung 9/12/13 %):** `WARTUNG` jetzt 9 % (2000er), 12 % (2010er), 13 % (ab 2020) des Werts im Jahr. Probelauf über alle Jahrzehnte: alle Ziele geschafft (2010er mit 2 Jahren Verlängerung wie vorher). Geld am Ende: 1980er 0,66 Mio., 1990er 2,56 Mio., 2000er 1,43 Mio. (am knappsten 3.804 €, 46 von 120 Monaten ging wegen Geld nichts voran), 2010er 10,5 Mio. (vorher 20 Mio.), 2020er 32,8 Mio. (vorher 50 Mio.), 2030er 88 Mio. (vorher 117 Mio.).
+
+**Nachtrag (23.12.2026, Auftragsbrett):** Kleine Aufträge bringen in den 1980ern 50 bis 150 € je Stück, das Flussprojekt ab 1985 kostet zusammen 60.000 €. Probelauf der 1980er: mit 2 Aufträgen im Monat am Ende 697.000 €, mit 8 im Monat (alles, was am Brett hängt) 781.000 €. Alle Ziele ohne Verlängerung, 6 beziehungsweise 5 von 120 Monaten ging wegen Geld nichts voran.

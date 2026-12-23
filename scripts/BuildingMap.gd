@@ -37,6 +37,7 @@ var brach = BrachvogelScript.new(self)      # Brachvogels Story ab 2000: mehr CO
 var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
 const LehreScript = preload("res://scripts/Lehre.gd")
+var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var bahnstrom = BahnstromScript.new(self)   # Oberleitung ab 1990
 const PRIVAT := ["maxvilla", "maxhaus"]   # Max' eigenes Zuhause: keine Arbeitsplaetze, kein Stadt-Projekt
@@ -985,6 +986,10 @@ func _ki_bauhinweise(dt: float) -> void:
 		_ki_gesagt["asphalt"] = true
 		_ki.zeige("🛣️ Max, gute Nachricht: Der Bürgermeister hat die Straßen erneuern lassen, weil die Stadt aufblüht! Jetzt liegt dort glatter Asphalt, die kleinen Wege zu den Häusern bleiben aus Pflastersteinen.")
 		return
+	var brett: String = auftraege.ki_tipp() if _ki._nachricht == "" else ""
+	if brett != "":
+		_ki.zeige(brett)
+		return
 	for t in BAU_BRAUCHT.keys():
 		if _ki_gesagt.has(t) or not _build_ok(t) or _bau_sperre(t) != "" or not NEW_BUILDINGS.has(t):
 			continue
@@ -1590,7 +1595,7 @@ func _save_game() -> void:
 	var d: Dictionary = {
 		"v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
-		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
+		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
@@ -1664,6 +1669,7 @@ func _load_game() -> bool:
 	brach.laden(d.get("brach", {}))
 	bahnstrom.elektrisch = bool(d.get("bahnstrom", false))
 	lehre.laden(d.get("lehre", {}))
+	auftraege.laden(d.get("auftraege", {}))
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
 	aicoins.auffrischen()
 	matpakete = d.get("matpakete", [])
@@ -2512,6 +2518,7 @@ func _layout() -> void:
 		_rund_platz.call_deferred()
 		_skip.visible = not _plan_mode
 		aicoins.knopf.visible = not _plan_mode
+		auftraege.knopf.visible = not _plan_mode
 	if _zoom_box != null:
 		_zoom_box.position = Vector2(16, 10.0)
 	if _plan_box != null:
@@ -2679,6 +2686,7 @@ func _build_hud() -> void:
 	_area.add_child(_rund_box)
 	_rund_box.add_child(_skip)
 	aicoins.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))
+	auftraege.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))   # Auftragsbrett (Wunsch des Nutzers 23.12.2026)
 
 	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
 	_clock = Control.new()
@@ -2815,6 +2823,7 @@ func _laufende_arbeiten() -> Array:
 		l.append(["📦 Aufbau " + _aufsteller_name(String(b[0])), float(b[1]), 0.0])
 	if _anzeige_tage >= 0.0:
 		l.append(["📢 Stellenanzeige", _anzeige_tage, 0.0])
+	l.append_array(auftraege.arbeiten())
 	for e in ideen.laufend():
 		l.append(["💡 " + String(e[0]), float(e[1]), 0.0])
 	l.sort_custom(func(x, y): return float(x[1]) < float(y[1]))
@@ -2826,6 +2835,7 @@ func _process(delta: float) -> void:
 	_kreis_auffrischen()
 	_rand_schieben(delta)
 	_eintritt_auffrischen()
+	auftraege.marken_lage()
 	_fertig_vor()
 	if _clock != null:
 		_clock.queue_redraw()
@@ -3644,6 +3654,8 @@ func _ki_anfang() -> String:
 		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.")
 	if dash != null and dash.player_capital < 3000.0:
 		tipps.append("Brauchst du Geld, Max? " + _geld_tipp())
+	if not auftraege.angebot.is_empty():
+		tipps.append("Die Leute brauchen Hilfe, Max: %s. Tipp oben rechts auf das Auftragsbrett 📋, das bringt gleich Geld." % ", ".join(auftraege.angebot.map(func(i): return auftraege.KLEIN[i][0])))
 	if tipps.is_empty():
 		return ""
 	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
@@ -6475,7 +6487,7 @@ func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude()) - _demo_abzug()) - ziel.problem("zufrieden")
+	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude() + auftraege.freude()) - _demo_abzug()) - ziel.problem("zufrieden")
 
 # Ab 2000 ziehen Demonstranten vor Brachvogels Werke, die noch ohne Filter qualmen: Das druckt die Stimmung.
 const DEMO_AB := 2000
@@ -6783,7 +6795,7 @@ func _research_hours() -> float:
 	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE + bonus)
 
 func _free_hours() -> float:
-	var used: float = lehre.stunden()
+	var used: float = lehre.stunden() + auftraege.stunden()
 	for sid in _learning.keys():
 		used += float(_learn_hpd.get(sid, 0.0))
 	if not _job.is_empty():
@@ -6919,6 +6931,7 @@ func _advance_days(days: float) -> String:
 				skills.append(sid)
 			msg += "Skill gelernt: %s! " % SKILLS[sid][0]
 		msg += lehre.vor(step)
+		auftraege.vor(step)
 		var hours: float = free * step
 		# Alle belegten Plaetze arbeiten gleichzeitig und teilen sich die Stunden
 		while not _pending.is_empty():
@@ -7015,6 +7028,13 @@ func _update_tasks_panel() -> void:
 		ls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ls.size_flags_stretch_ratio = lehre.stunden()
 		bar.add_child(ls)
+	if auftraege.stunden() > 0.0:   # Hilfe fuer die Leute und Flussprojekt
+		var hs := ColorRect.new()
+		hs.color = Color(0.3, 0.75, 0.85)
+		hs.custom_minimum_size = Vector2(0, 12)
+		hs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hs.size_flags_stretch_ratio = auftraege.stunden()
+		bar.add_child(hs)
 	if not _job.is_empty():
 		var js := ColorRect.new()
 		js.color = Color(0.95, 0.65, 0.3)

@@ -485,6 +485,8 @@ func _baustellen(liste: VBoxContainer) -> void:
 				1.0 - float(o["modern_left"]) / maxf(0.1, float(o["modern_ganz"])), "noch " + map._tage_text(float(o["modern_left"]))])
 	if not map._job.is_empty():
 		l.append(["👷 Fabrikarbeit: " + String(map._find(map._job["ort"])["name"]), 1.0 - float(map._job["rest"]) / float(map._job["ganz"]), "noch " + map._tage_text(float(map._job["rest"]))])
+	for f in map.auftraege.arbeiten():
+		l.append([f[0], 1.0 - float(f[1]) / float(f[2]), "noch " + map._tage_text(float(f[1]))])
 	if map._lab_left > 0.0:
 		l.append(["🔬 " + String(map.LAB_NAMES[map.lab_level + 1]), 1.0 - map._lab_left / maxf(0.1, map._lab_tage(map.lab_level)), "noch " + map._tage_text(map._lab_left)])
 	for p in map._pending:
@@ -785,7 +787,12 @@ func beitraege(k: String) -> Array:
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s (jedes Jahr)" % [n, map._aufsteller_name(cid)], n * float(map.CONTAINER[cid][3]))
 		elif n > 0 and k == "muell":
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s" % [n, map._aufsteller_name(cid)], _umrechnen(k, n * float(map.CONTAINER[cid][4]) * stadt))
+	if k == "wasser":
+		_dazu(l, "🏞️", "Der Fluss lebt wieder (%d von 4)" % map.auftraege.schritt, map.auftraege.wasser())
+		if map.auftraege.rest > 0.0:
+			_dazu(l, "🏞️", "Am Fluss: %s" % map.auftraege.FLUSS[map.auftraege.schritt][0], float(map.auftraege.FLUSS[map.auftraege.schritt][6]), true)
 	if k == "zufrieden":
+		_dazu(l, "🏞️", "Der Fluss lebt wieder", map.auftraege.freude())
 		for w in map.handel.fair:
 			_dazu(l, map.handel.emoji_von("import", w), "%s (noch %s)" % [map.handel.name_von("import", w), map._tage_text(float(map.handel.fair[w]))], map.handel.FAIR_FREUDE)
 	if k == "co2":

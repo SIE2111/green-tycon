@@ -86,6 +86,8 @@ func _arbeiten() -> Array:
 		l.append(["📦 Aufbau " + m._aufsteller_name(String(kiste[0])), float(kiste[1]), func(): kiste[1] = 0.0005])
 	if not m._job.is_empty():
 		l.append(["👷 Fabrikarbeit", float(m._job["rest"]), func(): m._job["rest"] = 0.0005])
+	for f in m.auftraege.arbeiten():
+		l.append([f[0], float(f[1]), func(): m.auftraege.rest = 0.0005])
 	if m._anzeige_tage > 0.0:
 		l.append(["📢 Stellenanzeige", float(m._anzeige_tage), func(): m._anzeige_tage = 0.0005])
 	l.sort_custom(func(x, y): return float(x[1]) < float(y[1]))

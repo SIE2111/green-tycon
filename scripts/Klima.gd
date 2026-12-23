@@ -182,7 +182,7 @@ func _luft_roh() -> float:
 	return 100.0 - SMOG * _schmutz() + _punkte("luft")
 
 func wert(k: String) -> float:
-	var minus: float = map.kohle.wasser_minus() if k == "wasser" else 0.0   # Kohlelager am Fluss
+	var minus: float = map.kohle.wasser_minus() - map.auftraege.wasser() if k == "wasser" else 0.0   # Kohlelager am Fluss, Flussprojekt
 	var v: float = clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) - minus, 0.0, 100.0)
 	return maxf(0.0, v - _problem(k))   # neue Probleme des Jahrzehnts (Dekadenziel.PROBLEME)
 
