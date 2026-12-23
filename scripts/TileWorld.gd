@@ -951,14 +951,14 @@ func _draw() -> void:
 		var shi := Vector2(maxf(sa.x, sb.x), maxf(sa.y, sb.y)) + sq * rp
 		_fuelle(slo - sq * 0.03, shi + sq * 0.03, "pfad_rand")
 		_fuelle(slo, shi, "pfad")
-		var sv: Vector2 = Vector2(1, 0) - sq   # laengs zum Weg
-		if sa.distance_to(sb) > 0.2:   # auch diese Wege bekommen unregelmaessige Raender
-			fransen_stich.append([slo + sv * 0.05, slo + sv * (sa.distance_to(sb) - 0.05), -sq])
-			fransen_stich.append([shi - sv * (sa.distance_to(sb) - 0.05), shi - sv * 0.05, sq])
+		var sv: Vector2 = Vector2(1, 1) - sq   # laengs zum Weg (vorher Vector2(1, 0): schraeg, der Rand lag neben dem Weg)
+		if sa.distance_to(sb) > 0.1:   # auch die kurzen Zufahrten bekommen unregelmaessige Raender, ganz entlang (Wunsch des Nutzers 23.12.2026)
+			fransen_stich.append([slo, slo + sv * sa.distance_to(sb), -sq])
+			fransen_stich.append([shi - sv * sa.distance_to(sb), shi, sq])
 
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
 	_stapel_zeichnen()
-	_fransen_zeichnen(fransen_stich)
+	_fransen_zeichnen(fransen_stich, 0.08)   # kurze Stuecke: dichter, damit der Rand sichtbar unregelmaessig ist
 	boden = echter_boden
 
 # Wege wirken natuerlicher (Wunsch des Nutzers): am Rand kleine Ausbuchtungen und Graszungen statt einer geraden Linie.
@@ -981,14 +981,14 @@ func _stich_bis_gehsteig(a: Vector2, b: Vector2) -> Vector2:
 		t += 0.1
 	return b
 
-func _fransen_zeichnen(kanten: Array) -> void:
+func _fransen_zeichnen(kanten: Array, dicht: float = 0.12) -> void:
 	for kante in kanten:
 		var a: Vector2 = kante[0]
 		var b: Vector2 = kante[1]
 		var aus: Vector2 = kante[2]
 		var laenge: float = a.distance_to(b)
 		var entlang: Vector2 = (b - a) / maxf(laenge, 0.001)
-		var stuecke: int = maxi(1, int(round(laenge / 0.12)))
+		var stuecke: int = maxi(1, int(round(laenge / dicht)))
 		for i in stuecke:
 			var mitte: Vector2 = a + entlang * (laenge * (float(i) + 0.5) / float(stuecke))
 			var h: int = absi(hash(Vector2i(roundi(mitte.x * 97.0), roundi(mitte.y * 97.0))))
