@@ -4242,8 +4242,8 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 	vor.add_theme_font_size_override("font_size", 22)
 	vor.focus_mode = Control.FOCUS_NONE
 	vor.pressed.connect(func(): _blaettern_zeigen(t, liste, i + 1))
-	# farbig (Wunsch des Nutzers): zurueck orange, weiter gruen
-	for paar in [[zurueck, Color(0.78, 0.46, 0.1)], [vor, Color(0.2, 0.55, 0.28)]]:
+	# farbig (Wunsch des Nutzers): beide gruen
+	for paar in [[zurueck, Color(0.2, 0.55, 0.28)], [vor, Color(0.2, 0.55, 0.28)]]:
 		var kn: Button = paar[0]
 		var farbe: Color = paar[1]
 		kn.add_theme_stylebox_override("normal", _leisten_kasten(farbe, Color(0.93, 0.87, 0.70), 2))
@@ -10335,9 +10335,9 @@ func _draw_ring(ring: Control, oid: String) -> void:
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
 		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
 	var angesehen: bool = _popup.visible and not _current.is_empty() and String(_current["id"]) == oid
-	if oid == _vorschlag_id or (angesehen and o["type"] == "leer" and _grund_fuer.has(oid)):   # vorgeschlagener Bauplatz: orange
-		ring.draw_colored_polygon(_raute(ring, o), Color(1.0, 0.55, 0.05, 0.28))
-		ring.draw_polyline(_raute(ring, o), Color(1.0, 0.55, 0.05), 6.0, true)
+	if oid == _vorschlag_id or (angesehen and o["type"] == "leer" and _grund_fuer.has(oid)):   # vorgeschlagener Bauplatz: kraeftig gruen
+		ring.draw_colored_polygon(_raute(ring, o), Color(0.25, 1.0, 0.3, 0.28))
+		ring.draw_polyline(_raute(ring, o), Color(0.25, 1.0, 0.3), 6.0, true)
 		return
 	if angesehen:   # wird gerade angesehen
 		ring.draw_polyline(_raute(ring, o), Color(0.25, 1.0, 0.3), 5.0, true)
