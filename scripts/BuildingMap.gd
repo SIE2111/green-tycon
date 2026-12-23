@@ -1566,7 +1566,7 @@ func _save_game() -> void:
 		return
 	var od: Dictionary = {}
 	for o in objs:
-		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0)}
+		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", "")}
 	var d: Dictionary = {
 		"v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
@@ -1670,6 +1670,7 @@ func _load_game() -> bool:
 			o["modern_left"] = float(s.get("modern_left", 0.0))
 			o["modern_ganz"] = float(s.get("modern_ganz", 0.0))
 			o["alt_t"] = s.get("alt_t", "")
+			o["look"] = s.get("look", "")
 			_sync_property(o)
 	return true
 
@@ -9318,7 +9319,53 @@ func _sperre_hilfe(t: String) -> void:
 	_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[pid])), _katalog)
 	_show_toast("💡 Erfinde zuerst: %s." % PRODUCTS[pid][0])
 
+# Einfamilienhaus in drei Bauarten (Wunsch des Nutzers 23.12.2026): gleicher Preis und gleiche Wirkung, nur das Aussehen
+const HAUS_LOOKS := [["", "🏡 Landhaus"], ["fachwerk", "🪵 Fachwerk"], ["bungalow", "☀️ Bungalow"]]
+var _haus_look: String = ""
+
+func _haus_look_reihe(karte: PanelContainer) -> void:
+	var v: VBoxContainer = karte.get_child(0)
+	var reihe := HBoxContainer.new()
+	reihe.alignment = BoxContainer.ALIGNMENT_CENTER
+	reihe.add_theme_constant_override("separation", 4)
+	for lk in HAUS_LOOKS:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = ("✔ " if _haus_look == String(lk[0]) else "") + String(lk[1])
+		b.set_meta("name", String(lk[1]))
+		b.toggle_mode = true
+		b.button_pressed = _haus_look == String(lk[0])
+		b.add_theme_font_size_override("font_size", 11)
+		var look: String = lk[0]
+		b.pressed.connect(func():
+			_haus_look = look
+			for k in reihe.get_children():
+				k.button_pressed = k == b
+				k.text = ("✔ " if k == b else "") + String(k.get_meta("name"))
+			var tex: Texture2D = _karten_bild("res://assets/gebaeude_klein/einfamilienhaus%s.png" % ("" if look == "" else "_" + look))
+			for c in v.get_children():
+				if c is TextureRect and tex != null:
+					c.texture = tex
+					break)
+		reihe.add_child(b)
+	v.add_child(reihe)
+	v.move_child(reihe, v.get_child_count() - 2)   # ueber dem Bauen-Knopf
+
 func _bau_karte(t: String, nochmal: bool = false) -> PanelContainer:
+	var karte: PanelContainer = _bau_karte_roh(t, nochmal)
+	if t == "einfamilienhaus" and karte.get_child_count() > 0 and karte.get_child(0) is VBoxContainer and karte.get_child(0).get_child_count() > 2:
+		var v: VBoxContainer = karte.get_child(0)
+		if v.get_child(v.get_child_count() - 1) is Button and not String(v.get_child(v.get_child_count() - 1).text).begins_with("✔"):
+			_haus_look_reihe(karte)
+			if _haus_look != "":
+				var tex: Texture2D = _karten_bild("res://assets/gebaeude_klein/einfamilienhaus_%s.png" % _haus_look)
+				for c in v.get_children():
+					if c is TextureRect and tex != null:
+						c.texture = tex
+						break
+	return karte
+
+func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 	var d: Array = NEW_BUILDINGS[t]
 	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/%s.png" % t)   # siehe tools/vorschau_bilder.py
 	if bild == null:
@@ -10170,6 +10217,8 @@ func _place_bau_img(o: Dictionary) -> void:
 	var art: String = t
 	if t == "baustelle":
 		bild = String(o.get("bau_t", ""))
+		if String(o.get("look", "")) != "":
+			bild = "%s_%s" % [bild, o["look"]]
 		transparenz = 0.5
 	elif t == "abriss":
 		bild = String(BILD.get(o["id"], o.get("alt_t", "")))
@@ -10178,6 +10227,8 @@ func _place_bau_img(o: Dictionary) -> void:
 		bild = ""
 	elif NEW_BUILDINGS.has(t):
 		bild = t
+		if String(o.get("look", "")) != "":   # Einfamilienhaus: Fachwerk oder Bungalow
+			bild = "%s_%s" % [t, o["look"]]
 		stufe = clampi(int(o["level"]), 1, 4)
 	elif t == "umgebaut":
 		stufe = 4 # sauber umgebaut: modernste Ansicht
@@ -11252,6 +11303,7 @@ func _do_new(t: String) -> void:
 	var rest: int = _teile_grundstueck(_current, _bau_g(t))
 	_current["type"] = "baustelle"
 	_current["bau_t"] = t
+	_current["look"] = _haus_look if t == "einfamilienhaus" else ""
 	_current["bau_left"] = yrs
 	if _bau_ziel == t:
 		_bau_ziel = ""
