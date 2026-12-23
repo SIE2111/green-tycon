@@ -4242,6 +4242,13 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 	vor.add_theme_font_size_override("font_size", 22)
 	vor.focus_mode = Control.FOCUS_NONE
 	vor.pressed.connect(func(): _blaettern_zeigen(t, liste, i + 1))
+	# farbig (Wunsch des Nutzers): zurueck orange, weiter gruen
+	for paar in [[zurueck, Color(0.78, 0.46, 0.1)], [vor, Color(0.2, 0.55, 0.28)]]:
+		var kn: Button = paar[0]
+		var farbe: Color = paar[1]
+		kn.add_theme_stylebox_override("normal", _leisten_kasten(farbe, Color(0.93, 0.87, 0.70), 2))
+		kn.add_theme_stylebox_override("hover", _leisten_kasten(farbe.lightened(0.15), Color(0.93, 0.87, 0.70), 2))
+		kn.add_theme_stylebox_override("pressed", _leisten_kasten(farbe.darkened(0.25), Color(0.93, 0.87, 0.70), 2))
 	for c in [zurueck, mitte, vor]:
 		reihe.add_child(c)
 	_actions.add_child(reihe)
