@@ -48,6 +48,35 @@ func _passt(k: Vector2i) -> bool:
 				return false
 	return true
 
+# Fuehrt von hier ein Weg ueber freie Wiese (hoechstens 30 Kacheln) zur naechsten Strasse?
+func _erreichbar(k: Vector2i) -> bool:
+	var w = map._welt
+	if w.netz.is_empty():
+		return true
+	var voll: Dictionary = {}
+	var schlange: Array = []
+	for x in 4:
+		for y in 4:
+			voll[k + Vector2i(x, y)] = true
+	for i in 4:
+		schlange.append_array([k + Vector2i(i, -1), k + Vector2i(i, 4), k + Vector2i(-1, i), k + Vector2i(4, i)])
+	var weit: Dictionary = {}
+	for t in schlange:
+		weit[t] = 1
+	var i := 0
+	while i < schlange.size():
+		var t: Vector2i = schlange[i]
+		i += 1
+		if w.netz.has(t):
+			return true
+		if weit[t] > 30 or not map._weg_tauglich(t, voll):
+			continue
+		for n in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			if not weit.has(t + n) and not voll.has(t + n):
+				weit[t + n] = weit[t] + 1
+				schlange.append(t + n)
+	return false
+
 func suche() -> Array:
 	var w = map._welt
 	var alle: Array = []
@@ -56,10 +85,14 @@ func suche() -> Array:
 			alle.append(Vector2i(x, y))
 	var werk := Vector2(map._find("fabrik")["kachel"]) + Vector2(1, 0)
 	alle.sort_custom(func(a, b): return Vector2(a).distance_squared_to(werk) < Vector2(b).distance_squared_to(werk))
+	var ohne: Array = []
 	for k in alle:
 		if _passt(k):
-			return [k.x, k.y]
-	return []
+			if _erreichbar(k):   # sonst kommt kein Laster hin
+				return [k.x, k.y]
+			if ohne.is_empty():
+				ohne = [k.x, k.y]
+	return ohne
 
 func auffrischen() -> void:
 	_zeichne()

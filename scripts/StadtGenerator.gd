@@ -1,5 +1,5 @@
 extends RefCounted
-# Dom links oben an der Hauptstrasse, Altstadt und Rathaus am Platz, Fabrik und Kraftwerk jenseits
+# Innenstadt fest um den Dom (FEST), Fabrik und Kraftwerk jenseits
 # des Flusses, Universitaet im Westen. Der Dom braucht 6x6, die Fabrik (zwei Hallen) 6x3, das Rathaus 4x4 Kacheln.
 # Wuerfelt die Stadt zu Spielbeginn schoen zusammen: Strassen und Fluss bleiben,
 # Gebaeude/Bauplaetze werden an die Strassen gesetzt, dazu Alleen, Parks und Teiche.
@@ -11,7 +11,7 @@ const FELD := Rect2i(-7, 0, 30, 20)   # hier duerfen Gebaeude stehen: auch westl
 # Bereiche (Kachel-Rechtecke), in denen ein Objekt bevorzugt landen darf
 const ZONEN := {
 	"dom": Rect2i(0, 0, 7, 6), "rathaus": Rect2i(0, 12, 4, 4), "fabrik": Rect2i(17, 7, 6, 6),
-	"kraftwerk": Rect2i(17, 0, 5, 6), "uni": Rect2i(-7, 7, 7, 4), "gewerbe": Rect2i(7, 7, 5, 6),
+	"kraftwerk": Rect2i(17, 0, 5, 6), "uni": Rect2i(-7, 7, 7, 4), "gewerbe": Rect2i(8, 17, 3, 3),
 	"altstadt_w": Rect2i(0, 7, 7, 3), "altstadt_r": Rect2i(0, 7, 7, 3), "wohnblock_nord": Rect2i(7, 0, 5, 6),
 	"werkzeugladen": Rect2i(4, 12, 3, 4), "altstadt_l": Rect2i(4, 12, 3, 4),
 	"wohnblock_sued": Rect2i(0, 17, 12, 3), "wohnblock_industrie": Rect2i(17, 14, 5, 6),
@@ -24,6 +24,14 @@ const EINGANG := {
 	"dom": "y", "rathaus": "y", "fabrik": "y", "kraftwerk": "xy", "uni": "xy", "gewerbe": "alle",
 	"altstadt_w": "xy", "altstadt_r": "xy", "wohnblock_nord": "xy", "wohnblock_sued": "xy", "wohnblock_industrie": "alle", "werkzeugladen": "xy", "altstadt_l": "xy",
 	"plot_old_quarry": "alle", "plot_coal_yard": "alle", "plot_empty_field": "alle", "bauplatz_nord": "alle", "bauplatz_fluss": "alle", "bauplatz_ost": "alle", "bauplatz_sued": "alle",
+}
+# Innenstadt (Wunsch des Nutzers 24.12.2026): Altbauten Reihe an Reihe rund um den Dom, Rathaus und Brunnenplatz in der Mitte
+const FEST := {
+	"dom": Vector2i(1, 0), "rathaus": Vector2i(0, 7),
+	"altstadt_w": Vector2i(-2, 3), "altbau_1": Vector2i(-5, 3), "wohnblock_nord": Vector2i(8, 3), "altbau_2": Vector2i(8, 0),
+	"altstadt_r": Vector2i(-3, 8), "wohnblock_sued": Vector2i(8, 7), "altbau_4": Vector2i(8, 10), "altbau_3": Vector2i(8, 13),
+	"altbau_5": Vector2i(0, 13), "altbau_6": Vector2i(-3, 13),
+	"altstadt_l": Vector2i(5, 12), "werkzeugladen": Vector2i(5, 14),   # Max und der Laden gleich am Platz
 }
 const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
 const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r", "wohnblock_nord", "wohnblock_sued", "wohnblock_industrie"]
@@ -48,11 +56,19 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 			if o["id"] == kid:
 				reihe.erase(o)
 				reihe.append(o)
+	for o in reihe:   # zuerst die festen Plaetze der Innenstadt
+		if FEST.has(o["id"]):
+			pos[o["id"]] = FEST[o["id"]]
+			for x in int(o["groesse"]):
+				for y in int(o.get("tiefe", o["groesse"])):
+					belegt[(FEST[o["id"]] as Vector2i) + Vector2i(x, y)] = true
 	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
 		var g: int = int(o["groesse"])
 		var tief: int = int(o.get("tiefe", g))
 		var id: String = o["id"]
+		if FEST.has(id):
+			continue
 		if id.begins_with("bauplatz_wehr") or id in ["bauplatz_berg", "bauplatz_steg"]:   # Plaetze im Fluss und am Berg liegen fest
 			pos[id] = o["kachel"]
 			for x in g:

@@ -25,6 +25,7 @@ var beete: Dictionary = {}   # Kachel -> Pflanze
 func _init() -> void:
 	breit = 6
 	tief = 4
+	seitlich = true
 
 func start() -> void:
 	beete = {}
@@ -62,7 +63,7 @@ func tippe(k: Vector2i) -> void:
 
 func kopf() -> String:
 	var l: Array = MONATE.keys().map(func(m): return "%s %s" % [MONATE[m], ["○○", "●○", "●●"][mini(2, sorten(m))]])
-	return "%s\nPlätze: %d von %d" % ["   ".join(l), beete.size(), PLAETZE]
+	return "%s\n%s   (%d von %d Plätzen)" % ["   ".join(l.slice(0, 5)), "   ".join(l.slice(5)), beete.size(), PLAETZE]
 
 func aktionen() -> Array:
 	return [["Neu anfangen", start, false]]

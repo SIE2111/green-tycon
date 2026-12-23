@@ -85,7 +85,7 @@ const LANDSCHAFT := [
 	["dorf_haus2", Vector2i(39, 9), 1], ["dorf_haus3", Vector2i(42, 9), 1], ["dorf_haus", Vector2i(45, 9), 1],
 	["dorf_haus", Vector2i(39, 12), 1], ["dorf_haus2", Vector2i(42, 12), 1], ["dorf_haus3", Vector2i(45, 12), 1],
 	# Brunnen-Platz
-	["brunnen", Vector2i(3, 10), 2],
+	["brunnen", Vector2i(4, 8), 2],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
 	["baum_laub", Vector2i(7, 10), 1], ["baum_laub", Vector2i(8, 10), 1], ["baum_laub", Vector2i(9, 10), 1], ["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(11, 10), 1],
 	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(16, 10), 1], ["baum_laub", Vector2i(16, 12), 1],
@@ -229,6 +229,12 @@ func _lege_karte_an() -> void:
 	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 16)] = true    # Suedstrasse (endet an der Nord-Sued-Strasse) (Zufahrt fuer die Suedstadt)
 	_platz_stempel()
+	for x in range(0, 7):   # Rathaus (4 x 4) links, daneben der Brunnenplatz
+		for y in range(7, 11):
+			if x >= 4:
+				boden[Vector2i(x, y)] = "platz"
+			else:
+				boden.erase(Vector2i(x, y))
 	for x in range(16, RING_OST + 1):
 		strassen[Vector2i(x, 13)] = true
 	for i in range(13, N + 1):   # Werkstrassen: vor den Toren von Giesserei und Zementwerk

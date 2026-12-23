@@ -766,6 +766,8 @@ func marken_lage() -> void:
 		_leiste.reset_size()   # umbrochener Text braucht erst seine Breite, sonst bleibt die Leiste riesig
 		var f: Rect2 = _frei()
 		_leiste.position = Vector2(maxf(8.0, f.get_center().x - _leiste.size.x / 2.0), minf(f.end.y + 14.0, map.get_viewport().get_visible_rect().size.y - map._hand_height() - _leiste.size.y - 6.0))
+		if _wiese != null and is_instance_valid(_wiese) and _wiese.get("seitlich") == true:
+			_leiste.position = Vector2(8.0, maxf(62.0, map.get_viewport().get_visible_rect().size.y - map._hand_height() - _leiste.size.y - 6.0))
 
 func _getippt(b: Button) -> void:
 	var m: Array = []
@@ -1472,7 +1474,9 @@ func _spiel_start(id: String) -> void:
 	var spalte: VBoxContainer = _leiste.get_child(0)
 	spalte.get_child(1).queue_free()
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_leiste_text.custom_minimum_size = Vector2(minf(700.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
+	_leiste_text.custom_minimum_size = Vector2(396.0 if z.seitlich else minf(700.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
+	if z.seitlich:
+		_leiste_text.add_theme_font_size_override("font_size", 14)
 	_spiel_leiste = VBoxContainer.new()
 	_spiel_leiste.add_theme_constant_override("separation", 6)
 	spalte.add_child(_spiel_leiste)
@@ -1497,8 +1501,12 @@ func _auf_feld(z, ecken: Array) -> void:
 	map._center_on(map._welt.iso(z.mitte()))
 	var vp: Vector2 = map.get_viewport().get_visible_rect().size
 	var unten: float = vp.y - map._hand_height() - minf(_leiste.size.y, vp.y * 0.45) - 14.0
+	if z.seitlich:   # Fenster links, Wiese rechts daneben (Wunsch: nichts verdecken)
+		unten = vp.y - map._hand_height()
+		map._pan.x += (8.0 + _leiste.size.x + vp.x - 285.0) / 2.0 - vp.x / 2.0
+	else:
+		map._pan.x += _frei().get_center().x - vp.x / 2.0
 	map._pan.y += (80.0 + unten) / 2.0 - vp.y / 2.0
-	map._pan.x += _frei().get_center().x - vp.x / 2.0
 	map._layout()
 	marken_lage()
 
@@ -1523,6 +1531,11 @@ func _spiel_zeigen(z) -> void:
 			var b := _knopf(g, w[1], func(): z.waehle(key))
 			b.custom_minimum_size = Vector2(104, 44)
 			b.add_theme_font_size_override("font_size", 13)
+			if z.seitlich:   # Bild der Pflanze auf dem Knopf
+				b.icon = z.textur(key)
+				b.add_theme_constant_override("icon_max_width", 28)
+				b.add_theme_font_size_override("font_size", 12)
+				b.custom_minimum_size = Vector2(127, 40)
 			for st in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if key == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if key == z.hand else Color(0.45, 0.5, 0.45), 2))
 	var r := HBoxContainer.new()

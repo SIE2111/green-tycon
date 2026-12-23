@@ -1,9 +1,9 @@
 # Bauwerke: Metadaten
 
-171 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+172 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
-## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (37)
+## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (38)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,6 +19,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | getreidefeld | Getreidefeld | Versorgung | 1980 | 3x3 | 2500 | 25 | -1 | 45 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Kurze Wege vom Feld zum Bäcker sparen Lastwagen-Fahrten. |
 | kartoffelacker | Kartoffelacker | Versorgung | 1980 | 2x2 | 2000 | 20 | -1 | 35 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Wechselt man jedes Jahr die Frucht, bleiben Schädlinge weg. |
 | gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 65 | -2 | 130 | 0 | 0 | 11 | läuft allein |  |  |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
+| bauernhof | Bauernhof | Versorgung | 1980 | 5x5 | 9000 | 90 | -1 | 200 | 0 | 0 | 8 | läuft allein |  |  |  | ja | Milch, Brot und Gemüse aus der Nähe sparen Lastwagen-Fahrten. |
 | altglas | Altglas-Sammelstelle | Umwelt und Verkehr | 1981 | 2x2 | 6000 | 60 | -2 | 100 | 0 | 0 | 6 | kann hinein |  | Glas |  | ja | Altes Glas wird eingeschmolzen und spart Energie. |
 | bioladen | Bioladen | Einkaufen | 1981 | 2x2 | 7000 | 70 | -1 | 140 | 0 | 0 | 12 | läuft allein |  |  |  | ja | Obst und Gemüse vom Bauern nebenan, ohne lange Transporte. |
 | milchhof | Milchhof mit Pfandflaschen | Versorgung | 1981 | 2x2 | 5500 | 55 | 0 | 108 | 0 | 0 | 8 | läuft allein |  |  |  | ja | Eine Pfandflasche aus Glas wird bis zu 50-mal neu gefüllt. Das spart viel Müll. |
