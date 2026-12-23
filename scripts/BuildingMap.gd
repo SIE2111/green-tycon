@@ -2578,6 +2578,7 @@ func _build_hud() -> void:
 	_toast.add_child(_toast_text)
 	_area.add_child(_toast)
 	_zieh_toast = preload("res://scripts/Ziehen.gd").new(_toast, "meldung")
+	_zieh_toast.tipp = _toast.hide   # antippen: Meldung ist gleich weg (Wunsch des Nutzers)
 
 	_zoom_box = HBoxContainer.new()
 	_zoom_box.z_index = 55

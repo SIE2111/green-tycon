@@ -6,6 +6,8 @@ static var gemerkt := {}
 var ziel: Control
 var name := ""
 var _zieht := false
+var tipp: Callable   # nur antippen (ohne Schieben), falls gesetzt
+var _weit := 0.0
 
 func _init(fenster: Control, wie: String) -> void:
 	ziel = fenster
@@ -31,6 +33,11 @@ func _schiebe(d: Vector2) -> Vector2:
 
 func _eingabe(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed:
+			_weit = 0.0
+		elif _zieht and _weit < 10.0 and tipp.is_valid():
+			tipp.call()   # erst beim Loslassen, sonst trifft der Klick die Karte darunter
 		_zieht = ev.pressed
 	elif ev is InputEventMouseMotion and _zieht:
+		_weit += ev.relative.length()
 		gemerkt[name] = weg() + _schiebe(ev.relative)
