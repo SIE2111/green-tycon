@@ -19,6 +19,12 @@ BOEGEN = {
                         "zaun_tief", "pfosten", "traenke", "futtertrog", "steine"]),
     # vom zweiten Bogen nur, was es im ersten nicht gibt ("" = auslassen)
     "bogen_W2": (4, 3, ["", "", "lamm", "", "schwein_wuehlt", "", "", "ziege_grast", "", "", "", ""]),
+    # Karten-Spiele, siehe docs/spiele_bogen.md (Ziel assets/spiele)
+    "bogen_S1": (5, 4, ["kroete", "eimer", "stall", "stall_hinten", "unterstand",
+                        "unterstand_hinten", "sandbad", "napf", "fuchs", "bienenstock",
+                        "jakobskreuzkraut", "herbstzeitlose", "loewenzahn", "salweide", "apfelbaum",
+                        "klee", "lavendel", "fetthenne", "efeu", "geranie"]),
+    "bogen_S2": (2, 1, ["bank_hinten", "gartentisch_hinten"]),
 }
 
 
@@ -41,7 +47,7 @@ def teile(maske: np.ndarray):
         yield np.array(punkte)
 
 
-def schneide(pfad: Path, spalten: int, reihen: int, namen: list) -> None:
+def schneide(pfad: Path, spalten: int, reihen: int, namen: list, ziel: Path = ZIEL) -> None:
     rgb = np.asarray(Image.open(pfad).convert("RGB")).astype(np.int16)
     r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
     pink = np.minimum(r, b) - g          # wie stark das Pixel nach Hintergrund aussieht
@@ -76,7 +82,7 @@ def schneide(pfad: Path, spalten: int, reihen: int, namen: list) -> None:
             continue
         bild = bild.crop(kasten)
         bild.thumbnail((MAX_SEITE, MAX_SEITE), Image.LANCZOS)
-        bild.save(ZIEL / (name + ".png"))
+        bild.save(ziel / (name + ".png"))
         print(name, bild.size)
 
 
@@ -85,7 +91,9 @@ def main() -> None:
     for stamm, (spalten, reihen, namen) in BOEGEN.items():
         for p in ROOT.glob("assets/bogen_roh/%s.*" % stamm):
             if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-                schneide(p, spalten, reihen, namen)
+                ziel = ROOT / "assets" / "spiele" if stamm.startswith("bogen_S") else ZIEL
+                ziel.mkdir(parents=True, exist_ok=True)
+                schneide(p, spalten, reihen, namen, ziel)
 
 
 if __name__ == "__main__":

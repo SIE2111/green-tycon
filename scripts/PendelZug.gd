@@ -2,7 +2,7 @@ extends "res://scripts/RingZug.gd"
 # Zug auf einer offenen Strecke aus Kachelpunkten (Wunsch des Nutzers 22.12.2026):
 # - als Ausflug des grossen Zugs: vom Hauptgleis in den Schienenkreis, dort halten, zurueck (Bahn.gd)
 # - als Pendelzug auf selbst gemalten Gleisen: faehrt hin und her (SchienenZug.gd)
-# Die Wagen zeichnet RingZug._zeichne (Kasten), damit sie in jede Richtung fahren.
+# Die Wagenbilder setzt RingZug._zeichne.
 
 signal fertig
 
@@ -29,6 +29,7 @@ func _ready() -> void:
 	if pfad.size() < 2:
 		queue_free()
 		return
+	bild_breite = 165.0   # so gross wie der grosse Zug (Bahn.WAGEN_BREITE)
 	_weich()
 	_spanne = (anzahl - 1) * SCHRITT + WLAENGE
 	_s = anlauf if anlauf > 0.0 else _spanne

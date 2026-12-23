@@ -1,6 +1,6 @@
 extends Node
 # Zug auf dem Schienenkreis (Netz.gd, Wunsch des Nutzers 22.12.2026): faehrt immer im Kreis
-# und haelt kurz im Bahnhof. Drei Wagen, vom Code gezeichnet; jeder Wagen ist ein eigener Knoten,
+# und haelt kurz im Bahnhof. Drei Wagen mit den Bildern des grossen Zugs (Wunsch des Nutzers 23.12.2026); jeder Wagen ist ein eigener Knoten,
 # damit er richtig vor und hinter Haeusern steht.
 
 const TEMPO := 1.4        # Kacheln pro Sekunde
@@ -23,6 +23,7 @@ var _ort := 0.0
 var _halt := 0.0
 var _gehalten := false
 var _wagen: Array = []
+var bild_breite := 100.0   # so breit ist ein Wagenbild
 var pause := false         # der grosse Zug ist gerade zu Besuch im Kreis: dieser Zug wartet unsichtbar
 
 func _ready() -> void:
@@ -136,12 +137,35 @@ func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 	sp.position = Vector2(0, -sp.texture.get_height() * f * 0.18)
 	return true
 
+# Ohne Oberleitung: Diesellok und Personenwagen wie beim grossen Zug. Die Bilder gibt es schraeg nach unten (_v)
+# und nach oben (_h), nach links gespiegelt.
+func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
+	var d: Vector2 = welt.iso(a) - welt.iso(b)
+	var pfad := "res://assets/verkehr/%s_%s.png" % ["zug_diesellok" if nr == 0 else "zug_wagen_alt", "v" if d.y > 0.0 else "h"]
+	if not ResourceLoader.exists(pfad):
+		return false
+	var sp: Sprite2D = n.get_node_or_null("bild")
+	if sp == null:
+		sp = Sprite2D.new()
+		sp.name = "bild"
+		sp.centered = false
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		n.add_child(sp)
+	sp.texture = load(pfad)
+	var f: float = bild_breite / sp.texture.get_width()
+	sp.scale = Vector2(f, f)
+	sp.flip_h = d.x < 0.0
+	sp.offset = Vector2(-sp.texture.get_width() / 2.0, -sp.texture.get_height() + sp.texture.get_width() / 4.0)
+	return true
+
 func _zeichne(n: Node2D, nr: int) -> void:
 	if not n.has_meta("vorn"):
 		return
 	var a: Vector2 = n.get_meta("vorn")
 	var b: Vector2 = n.get_meta("hinten")
 	if elektrisch and _zeichne_bild(n, nr, a, b):
+		return
+	if not elektrisch and _lok_bild(n, nr, a, b):
 		return
 	var r: Vector2 = (a - b).normalized()
 	var q := Vector2(-r.y, r.x) * BREITE / 2.0

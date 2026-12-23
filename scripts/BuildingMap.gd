@@ -1032,6 +1032,13 @@ var _admin_zukunft: bool = false
 # die Max jetzt angehen kann, oder ein Quiz (AI-Coins, wenn gleich die erste Antwort stimmt)
 var _ki_monat: int = 0
 
+# Kann Max gerade weder etwas Neues bauen noch erfinden (alles laeuft schon oder das Geld fehlt)?
+# Nur dann schlaegt K.I. die kleinen Spiele am Auftragsbrett vor (Wunsch des Nutzers 23.12.2026).
+func _nichts_zu_tun() -> bool:
+	if not _bau_voll() and NEW_BUILDINGS.keys().any(func(t): return _build_ok(t) and _bau_sperre(t) == "" and _owned_of_type(t).is_empty() and _money_ok(_bau_preis(t))):
+		return false
+	return not (_pending.is_empty() and _erf_offen().any(func(p): return _missing(p).is_empty() and _money_ok(_mat_preis(p))))
+
 func _ki_monatstipp() -> void:
 	if _ki == null or _ki._nachricht != "" or TileWorldScript.SIM:
 		return
@@ -3692,7 +3699,7 @@ func _ki_anfang() -> String:
 		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.")
 	if dash != null and dash.player_capital < 3000.0:
 		tipps.append("Brauchst du Geld, Max? " + _geld_tipp())
-	if not auftraege.angebot.is_empty():
+	if tipps.is_empty() and not auftraege.angebot.is_empty() and _nichts_zu_tun():
 		tipps.append("Die Leute brauchen Hilfe, Max: %s. Tipp oben rechts auf das Auftragsbrett 📋, dafür gibt es AI-Coins." % ", ".join(auftraege.angebot.map(func(i): return auftraege.KLEIN[i][0])))
 	if tipps.is_empty():
 		return ""
@@ -6331,7 +6338,7 @@ func _input(event: InputEvent) -> void:
 		_druck = {}   # wer wischt, will die Karte schieben
 	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
-	if not _plan_mode and not (auftraege._spiel in ["zaun", "platz"]) and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
+	if not _plan_mode and not (auftraege._spiel in ["zaun", "platz"] or auftraege.SPIELE.has(auftraege._spiel)) and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
 		var box: int = _box_unter_maus()
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter

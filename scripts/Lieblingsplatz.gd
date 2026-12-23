@@ -3,6 +3,7 @@ extends Node2D
 # Max stellt Baenke, Tisch, Baum, Blumen und Muelleimer auf die Kacheln einer freien Wiese. Passt alles, bleibt
 # sein Platz stehen, etwas kleiner, damit er zu Haeusern und Menschen passt. Dieselbe Datei zeichnet beides.
 
+const Spiel = preload("res://scripts/spiele/KartenSpiel.gd")
 const BREIT := 6             # Kacheln der Wiese
 const TIEF := 5
 const KLEIN := 0.55          # fertiger Platz im Massstab der Stadt
@@ -29,9 +30,12 @@ var preis: Dictionary = {}   # Kennung -> Euro
 var geld := 0
 var frage: Callable          # alles passt: jetzt fragt K.I., wie viel Geld uebrig bleibt
 var rechnet := false         # solange laesst sich nichts mehr umstellen
+const Drehen = preload("res://scripts/spiele/Drehen.gd")
+var drehen = Drehen.new()     # Doppeltipp dreht ein Ding
 
 func neu() -> void:
 	dinge = {}
+	drehen.leeren()
 	for art in DINGE:
 		preis[art] = randi_range(int(DINGE[art][4]) / 5, int(DINGE[art][5]) / 5) * 5
 	# Reicht fuer alles, was man braucht, und noch etwas mehr. Der Rest ist kleiner als ein Beet, es geht also immer auf.
@@ -58,6 +62,8 @@ func zeige(d: Dictionary) -> void:
 		if alt:
 			o = (o + Vector2(0.5, 0.5)) * Vector2(0.5, 4.0 / 6.0) - Vector2(0.5, 0.5)
 		dinge[o] = String(e[2])
+	for e in d.get("r", []):
+		drehen.lage[Vector2i(int(e[0]), int(e[1]))] = int(e[2])
 	teich = {}
 	if not alt:
 		for x in 2:
@@ -70,10 +76,11 @@ func speichern() -> Dictionary:
 	var ecke := Vector2i(BREIT, TIEF)
 	for k in teich:
 		ecke = Vector2i(mini(ecke.x, k.x), mini(ecke.y, k.y))
-	return {"k": [kachel.x, kachel.y], "d": dinge.keys().map(func(o): return [o.x, o.y, dinge[o]]), "t": [ecke.x, ecke.y]}
+	return {"k": [kachel.x, kachel.y], "d": dinge.keys().map(func(o): return [o.x, o.y, dinge[o]]), "t": [ecke.x, ecke.y], "r": drehen.speichern()}
 
 func leeren() -> void:
 	dinge = {}
+	drehen.leeren()
 	queue_redraw()
 	_sag("")
 
@@ -90,14 +97,18 @@ func kosten() -> int:
 		s += int(preis[art])
 	return s
 
-# Antippen stellt das Gewaehlte hin, nochmal Antippen nimmt es wieder weg
+# Antippen stellt das Gewaehlte hin, nochmal Antippen nimmt es wieder weg, Doppeltipp dreht es
 func tippe(k: Vector2i) -> void:
 	if rechnet:
 		return
 	var satz := ""
-	if dinge.has(k):
-		dinge.erase(k)
-	elif teich.has(k):
+	if drehen.tipp(self, k, dinge.has(k), bild_von(dinge[k], Vector2(k)) if dinge.has(k) else "", func():
+			dinge.erase(k)
+			queue_redraw()
+			_sag("")):
+		queue_redraw()
+		return
+	if teich.has(k):
 		satz = "Im Teich geht das nicht."
 	elif anzahl(hand) >= int(DINGE[hand][2]):
 		satz = "Davon hast du genug: %s." % DINGE[hand][0]
@@ -147,13 +158,19 @@ func pruefen() -> void:
 static var _bilder: Dictionary = {}
 
 # Bild auf einer Flaeche von g x g Kacheln: Die Raute im Bild ist so breit wie die Flaeche
-func _bild(id: String, unten: Vector2, g: float) -> void:
+func _bild(id: String, unten: Vector2, g: float, lage: int = 0) -> void:
+	if lage >= 2 and Drehen.hinten(id) != "":
+		id += "_hinten"
+		if not _bilder.has(id):
+			_bilder[id] = load(Drehen.hinten(id.trim_suffix("_hinten")))
 	if not _bilder.has(id):
 		_bilder[id] = load("res://assets/landschaft/%s.png" % id)
 	var t: Texture2D = _bilder[id]
 	var b: float = 128.0 * g
 	var gr := Vector2(b, b * t.get_height() / t.get_width())
-	draw_texture_rect(t, Rect2(unten - Vector2(gr.x / 2.0, gr.y), gr), false)
+	draw_set_transform(unten, 0.0, Vector2(-1.0 if lage % 2 == 1 else 1.0, 1.0))
+	draw_texture_rect(t, Rect2(Vector2(-gr.x / 2.0, -gr.y), gr), false)
+	draw_set_transform(Vector2.ZERO)
 
 static func bild_von(art: String, k: Vector2) -> String:
 	return BEETE[posmod(int(k.x) * 3 + int(k.y), BEETE.size())] if art == "blume" else String(DINGE[art][3])
@@ -172,12 +189,12 @@ func _draw() -> void:
 			draw_line(_punkt(Vector2(x, 0)), _punkt(Vector2(x, TIEF)), Color(1, 1, 1, 0.4), 2.0)
 		for y in TIEF + 1:
 			draw_line(_punkt(Vector2(0, y)), _punkt(Vector2(BREIT, y)), Color(1, 1, 1, 0.4), 2.0)
-	var alle: Array = dinge.keys().map(func(o): return [_punkt(Vector2(o) + Vector2.ONE), bild_von(dinge[o], Vector2(o)), 1.0])
+	var alle: Array = dinge.keys().map(func(o): return [_punkt(Vector2(o) + Vector2.ONE), bild_von(dinge[o], Vector2(o)), 1.0, int(drehen.lage.get(o, 0))])
 	if not teich.is_empty():
 		var ecke := Vector2(BREIT, TIEF)
 		for k in teich:
 			ecke = Vector2(minf(ecke.x, k.x), minf(ecke.y, k.y))
-		alle.append([_punkt(ecke + Vector2(2, 2)), "teich", 2.0])
+		alle.append([_punkt(ecke + Vector2(2, 2)), "teich", 2.0, 0])
 	alle.sort_custom(func(a, b): return a[0].y - 64.0 * (a[2] - 1.0) < b[0].y - 64.0 * (b[2] - 1.0))   # von hinten nach vorn
 	for a in alle:
-		_bild(a[1], a[0], a[2])
+		_bild(a[1], a[0], a[2], a[3])

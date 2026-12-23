@@ -4,6 +4,7 @@ extends Node2D
 # hinein. Traenke hinein, Bach draussen, und das Holz ist knapp: Wer moeglichst quadratisch baut, bekommt mit gleich
 # viel Zaun die groesste Weide. Dieselbe Datei zeichnet danach die fertige Weide (spiel = false), genau wie gebaut.
 
+const Spiel = preload("res://scripts/spiele/KartenSpiel.gd")
 const KUEHE := 20
 const STEINE := 4
 const KLEIN := 0.55           # fertige Weide: so passt sie zu Haeusern und Menschen (Wunsch des Nutzers)
@@ -38,9 +39,9 @@ func neu(besetzt: Dictionary, knapp: bool) -> bool:
 			orte.append(Vector2i(x, y))
 	var mitte := Vector2(welt.N - spalten, welt.N - reihen) / 2.0
 	orte.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
-	for mit_bach in [true, false]:
+	for v in [[true, true], [true, false], [false, true], [false, false]]:   # [draussen, mit Bach]
 		for o in orte:
-			if _wiese(o, besetzt, mit_bach) and _auslegen(knapp):
+			if _wiese(o, besetzt, v[1]) and (not v[0] or Spiel.aussen(welt, o, spalten, reihen)) and _auslegen(knapp):
 				_setze_position(Vector2(spalten, reihen) + Vector2(k0))
 				von_vorn()
 				return true
