@@ -1602,7 +1602,7 @@ func _save_game() -> void:
 		return
 	var od: Dictionary = {}
 	for o in objs:
-		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", "")}
+		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", "")}
 	var d: Dictionary = {
 		"v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
@@ -1703,6 +1703,7 @@ func _load_game() -> bool:
 			o["forsale"] = s["forsale"] and o["id"] != "uni"   # die Uni gehoert der Stadt und ist nie zu kaufen
 			o["bau_t"] = s.get("bau_t", "")
 			o["bau_left"] = float(s.get("bau_left", 0))
+			o["bau_ganz"] = float(s.get("bau_ganz", 0.0))
 			o["modern"] = s.get("modern", "")
 			o["modern_left"] = float(s.get("modern_left", 0.0))
 			o["modern_ganz"] = float(s.get("modern_ganz", 0.0))
@@ -10446,7 +10447,7 @@ func _place_bau_img(o: Dictionary) -> void:
 		bild = String(o.get("bau_t", ""))
 		if String(o.get("look", "")) != "":
 			bild = "%s_%s" % [bild, o["look"]]
-		transparenz = 0.5
+		transparenz = 1.0   # blass ist nur der Teil, der noch fehlt (TileWorld.setze_bau)
 	elif t == "abriss":
 		bild = String(BILD.get(o["id"], o.get("alt_t", "")))
 		transparenz = 0.4
@@ -10482,11 +10483,22 @@ func _place_bau_img(o: Dictionary) -> void:
 		if sauber >= 0.5:
 			rauch = -rauch   # gereinigt: nur noch eine helle Fahne
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
+	if t == "baustelle":
+		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
+
+# Wie weit ist der Bau? 0 = gerade begonnen, 1 = fertig
+func _bau_anteil(o: Dictionary) -> float:
+	var rest: float = float(o.get("bau_left", 0.0))
+	if float(o.get("bau_ganz", 0.0)) <= 0.0:
+		o["bau_ganz"] = maxf(rest, 1.0)
+	return clampf(1.0 - rest / float(o["bau_ganz"]), 0.0, 1.0)
 
 # Restzeit an Baustellen und Umbauten laufend zeigen
 func _restzeiten() -> void:
 	for o in objs:
+		if o["type"] == "baustelle" and _welt != null:
+			_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 		var b: Button = _buttons[o["id"]]
 		var neu: String = b.text
 		if b.text.begins_with("🚧"):
@@ -11568,6 +11580,7 @@ func _do_new(t: String) -> void:
 	_current["bau_t"] = t
 	_current["look"] = _haus_look if t == "einfamilienhaus" else ""
 	_current["bau_left"] = yrs
+	_current["bau_ganz"] = yrs   # ganze Bauzeit: daran waechst das Haus von unten nach oben
 	if _bau_ziel == t:
 		_bau_ziel = ""
 	_current["level"] = 0

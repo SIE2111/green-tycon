@@ -90,6 +90,8 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Fluss 4 Kacheln breit (x 12 bis 15, Wunsch des Nutzers 23.12.2026), alles oestlich davon steht seither 2 Kacheln weiter (Ostufer-Strasse x 16, TileWorld.RING_OST, StadtGenerator-Zonen). Wehr-Plaetze und Wasserkraftwerke 4x4, Bruecke wird gestreckt (10.000 Euro je Wasserfeld), Berg 8x8. Keine Umstellung alter Staende: Der Nutzer faengt neu an.
 
+- Baustellen wachsen von unten nach oben mit der Bauzeit (o["bau_ganz"], TileWorld.setze_bau, 23.12.2026). Radwege sind hellrot wie im Bild vom Fahrradweg-Netz und dessen Wege werden mit Radwegen und Strasse daneben verbunden (TileWorld._rad_anschluesse). Leere Grundstuecke haben nur eine flache Klickflaeche (RautenKnopf.flach). Labor 2: Knopf fuehrt zu Frau Huber, ab Stufe 3 zur Forschungshalle. Neue Felder: docs/felder_bogen.md (Bogen 24, noch nicht eingebaut).
+
 ## Regeln vom Nutzer (immer einhalten)
 - Max ist in jedem Raum groß (volle Figurenhöhe, so groß wie die anderen), auch als junger Unternehmer. Alle Figuren passen zu den Möbeln im Zimmerbild (74 % der Bühne, so groß wie gemalte Personen), nicht kleiner. Neue Max-Bilder mit anderem Format dürfen ihn nie verkleinern (Interior._resize_figures). Füße stehen knapp über dem unteren Bildrand auf dem Boden.
 - Erfinden (23.12.2026): immer nur eine Erfindung zur Zeit (_erf_plaetze = 1); Mitarbeiter in der Forschungshalle helfen mit, dann ist sie schneller fertig (MA_BONUS_STUNDEN).

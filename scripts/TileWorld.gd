@@ -1515,6 +1515,40 @@ static func massstab(bild_id: String, groesse: int) -> float:
 # Gebaeude anzeigen oder austauschen.
 # art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
 # rauch: Staerke 0..1 fuer Schornsteine (nur wenn das Gebaeude Schadstoffe ausstoesst)
+# Baustelle: das Haus waechst von unten nach oben (Wunsch des Nutzers 23.12.2026).
+# Oberhalb der Baukante ist es nur blass zu sehen, an der Kante laeuft ein gelber Strich.
+const BAU_SHADER := """
+shader_type canvas_item;
+uniform float anteil = 0.0;
+void fragment() {
+	float kante = 1.0 - anteil;
+	if (UV.y < kante) {
+		COLOR.rgb = mix(COLOR.rgb, vec3(0.75, 0.8, 0.85), 0.6);
+		COLOR.a *= 0.22;
+	} else if (UV.y < kante + 0.012 && anteil < 0.99) {
+		COLOR.rgb = vec3(1.0, 0.82, 0.25);
+	}
+}
+"""
+var _bau_shader: Shader = null
+
+func setze_bau(oid: String, anteil: float) -> void:
+	var n = _knoten.get(oid)
+	if n == null:
+		return
+	if _bau_shader == null:
+		_bau_shader = Shader.new()
+		_bau_shader.code = BAU_SHADER
+	var a: float = 0.12 + 0.88 * anteil   # der Grund ist von Anfang an da
+	for spr in n.get_meta("bilder", []):
+		if not (spr.material is ShaderMaterial and spr.material.shader == _bau_shader):
+			var m := ShaderMaterial.new()
+			m.shader = _bau_shader
+			spr.material = m
+		spr.material.set_shader_parameter("anteil", a)
+		for kind in spr.get_children():   # Windrad-Fluegel erst, wenn oben gebaut wird
+			kind.visible = anteil > 0.9
+
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
 	if tiefe <= 0:
 		tiefe = groesse
