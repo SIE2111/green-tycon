@@ -28,6 +28,14 @@ func zahle(n: int) -> bool:
 	auffrischen()
 	return true
 
+# Belohnung fuer Auftraege und Quiz (Wunsch des Nutzers 23.12.2026: AI-Coins statt Geld)
+func dazu(n: int) -> void:
+	coins += n
+	auffrischen()
+
+func text(n: int) -> String:
+	return "1 AI-Coin ⚡" if n == 1 else "%d AI-Coins ⚡" % n
+
 func auffrischen() -> void:
 	if knopf != null:
 		knopf.text = "⚡\n%d" % coins

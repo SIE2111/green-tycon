@@ -365,10 +365,9 @@ func _quiz(id: String, richtig: bool) -> String:
 		return "Nicht ganz, Max. Versuch es noch einmal!"
 	gefragt.append(id)
 	var geld := ""
-	if not (id in _falsch) and map.dash != null:
-		map.dash.player_capital += map.klima.QUIZ_GELD
-		map.dash.update_dashboard_ui()
-		geld = " Dafür bekommst du %d € einmalig." % int(map.klima.QUIZ_GELD)
+	if not (id in _falsch):
+		map.aicoins.dazu(map.klima.QUIZ_COINS)
+		geld = " Dafür bekommst du %s." % map.aicoins.text(map.klima.QUIZ_COINS)
 	return "Richtig!%s" % geld
 
 func speichern() -> Dictionary:

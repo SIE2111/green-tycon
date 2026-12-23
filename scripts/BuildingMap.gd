@@ -1025,7 +1025,7 @@ func _ist_admin() -> bool:
 var _admin_zukunft: bool = false
 
 # Alle drei Monate meldet sich K.I. mit etwas Neuem (Wunsch des Nutzers): abwechselnd eine Erfindung,
-# die Max jetzt angehen kann, oder ein Quiz (200 EUR, wenn gleich die erste Antwort stimmt)
+# die Max jetzt angehen kann, oder ein Quiz (AI-Coins, wenn gleich die erste Antwort stimmt)
 var _ki_monat: int = 0
 
 func _ki_monatstipp() -> void:
@@ -1040,7 +1040,7 @@ func _ki_monatstipp() -> void:
 			for j in range(_year(), 1979, -1):
 				var q: Array = klima.quiz_frage(j)
 				if not q.is_empty():
-					_ki.zeige("🧠 Max, Lust auf ein Quiz? Eine Frage zum Jahr %d. Stimmt gleich deine erste Antwort, gibt es %d €." % [j, int(klima.QUIZ_GELD)], KIHelferScript.ROBOTER_NEU, q)
+					_ki.zeige("🧠 Max, Lust auf ein Quiz? Eine Frage zum Jahr %d. Stimmt gleich deine erste Antwort, gibt es %s." % [j, aicoins.text(klima.QUIZ_COINS)], KIHelferScript.ROBOTER_NEU, q)
 					return
 		else:
 			for pid in PRODUCT_ORDER:
@@ -3673,7 +3673,7 @@ func _ki_anfang() -> String:
 	if dash != null and dash.player_capital < 3000.0:
 		tipps.append("Brauchst du Geld, Max? " + _geld_tipp())
 	if not auftraege.angebot.is_empty():
-		tipps.append("Die Leute brauchen Hilfe, Max: %s. Tipp oben rechts auf das Auftragsbrett 📋, das bringt gleich Geld." % ", ".join(auftraege.angebot.map(func(i): return auftraege.KLEIN[i][0])))
+		tipps.append("Die Leute brauchen Hilfe, Max: %s. Tipp oben rechts auf das Auftragsbrett 📋, dafür gibt es AI-Coins." % ", ".join(auftraege.angebot.map(func(i): return auftraege.KLEIN[i][0])))
 	if tipps.is_empty():
 		return ""
 	if not ("taschenlampe" in researched or "taschenlampe" in _pending):
