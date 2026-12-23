@@ -156,6 +156,10 @@ func _moeglich(id: String) -> bool:
 		return int(runden.get(id, 0)) < (KLEIN[id][6] as Array).size() and not _saege().is_empty()
 	return id != "baeume" or int(runden.get(id, 0)) < (KLEIN[id][6] as Array).size()
 
+# Auftraege am Brett; der Admin sieht immer alle (Wunsch des Nutzers, zum Ausprobieren)
+func _am_brett() -> Array:
+	return KLEIN.keys().filter(_moeglich) if map._ist_admin() else angebot
+
 func _neues_angebot() -> void:
 	var ids: Array = KLEIN.keys().filter(_moeglich)
 	var fest: Array = ids.filter(func(i): return int(stand.get(i, 0)) > 0)   # Angefangenes bleibt haengen
@@ -444,9 +448,9 @@ func oeffne() -> void:
 	if holz > 0:
 		_text(v, "🪵 Holz von Sepp: %d %s. Damit bauen: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", ", ".join(HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0]))], 14, Color(1.0, 0.86, 0.6))
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
-	if angebot.is_empty():
+	if _am_brett().is_empty():
 		_text(v, "Alles erledigt! Neue Aufträge gibt es %s." % _wann(), 15)
-	for id in angebot:
+	for id in _am_brett():
 		var d: Array = KLEIN[id]
 		var wer: String = id
 		_text(v, "%s %s · +%s" % [d[1], d[0], map.aicoins.text(int(d[3]))], 16)
@@ -525,7 +529,7 @@ func _keine_zeit() -> String:
 # ---- Einsaetze ----
 func start(id: String) -> void:
 	schliesse()
-	if not (id in angebot) or map._free_hours() + 0.01 < float(KLEIN[id][2]):
+	if not (id in _am_brett()) or map._free_hours() + 0.01 < float(KLEIN[id][2]):
 		return
 	match id:
 		"trennen":
