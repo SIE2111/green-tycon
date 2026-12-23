@@ -48,18 +48,19 @@ const FLUSS_FREUDE := 1.0    # Zufriedenheit je Schritt
 # Muell trennen: [Zeichen, Name, Tonne 1980, Tonne ab dem Gelben Sack (1991)]
 const DINGE_ZAHL := 15
 const DINGE_GUT := 12
-const TONNEN := {"papier": ["📰", "Altpapier"], "glas": ["🫙", "Altglas"], "kompost": ["🍂", "Kompost"], "metall": ["🔩", "Altmetall"], "gelb": ["🟡", "Gelber Sack"], "rest": ["🗑️", "Restmüll"]}
+const TONNEN := {"papier": ["📰", "Altpapier"], "glas": ["🫙", "Altglas"], "kompost": ["🍂", "Kompost"], "metall": ["🔩", "Altmetall"], "plastik": ["🧴", "Kunststoff"], "gelb": ["🟡", "Gelber Sack\nKunststoff, Dosen"], "rest": ["🗑️", "Restmüll"]}
 const DINGE := [
 	["📰", "Alte Zeitung", "papier", "papier"], ["📒", "Volles Schulheft", "papier", "papier"], ["📦", "Pappkarton", "papier", "papier"], ["✉️", "Briefumschlag", "papier", "papier"],
 	["🫙", "Leeres Marmeladenglas", "glas", "glas"], ["🍾", "Glasflasche ohne Pfand", "glas", "glas"], ["🥒", "Leeres Gurkenglas", "glas", "glas"],
 	["🍎", "Apfelrest", "kompost", "kompost"], ["🥔", "Kartoffelschalen", "kompost", "kompost"], ["💐", "Verwelkte Blumen", "kompost", "kompost"], ["☕", "Kaffeesatz", "kompost", "kompost"],
 	["🥫", "Leere Konservendose", "metall", "gelb"], ["🐟", "Leere Fischdose", "metall", "gelb"],
-	["🥛", "Trinkglas mit Sprung", "rest", "rest"], ["🍽️", "Zerbrochener Teller", "rest", "rest"], ["🧹", "Staub vom Fegen", "rest", "rest"], ["🥤", "Joghurtbecher aus Plastik", "rest", "gelb"],
+	["🥛", "Trinkglas mit Sprung", "rest", "rest"], ["🍽️", "Zerbrochener Teller", "rest", "rest"], ["🧹", "Staub vom Fegen", "rest", "rest"], ["🥤", "Joghurtbecher aus Plastik", "plastik", "gelb"],
+	["🧴", "Leere Shampooflasche", "plastik", "gelb"], ["🛍️", "Plastiktüte", "plastik", "gelb"], ["🧸", "Kaputtes Plastikspielzeug", "plastik", "rest"],
 ]
 const WARUM := {
 	"Trinkglas mit Sprung": "Trinkglas schmilzt anders als Flaschenglas.",
 	"Zerbrochener Teller": "Porzellan stört beim Schmelzen von Altglas.",
-	"Joghurtbecher aus Plastik": "Den Gelben Sack gibt es erst in den 1990ern.",
+	"Kaputtes Plastikspielzeug": "In den Gelben Sack kommen nur Verpackungen.",
 }
 
 var map                      # BuildingMap
@@ -1141,7 +1142,7 @@ func _weiden_auffrischen() -> void:
 		map._welt._ebene.add_child(n)
 		_weiden_bild.append(n)
 
-# --- Muell trennen: 15 Dinge, 12 muessen stimmen, fuenf Tonnen ---
+# --- Muell trennen: 15 Dinge, 12 muessen stimmen, sechs Tonnen (ab dem Gelben Sack fuenf) ---
 var _dinge: Array = []
 var _richtig: int = 0
 
@@ -1155,7 +1156,7 @@ func _trennen_start() -> void:
 
 func _trennen_zeigen(rueck: String) -> void:
 	var nr: int = DINGE_ZAHL + 1 - _dinge.size()
-	var v := _neues_fenster("♻️ Müll trennen: %d von %d" % [nr, DINGE_ZAHL], 620.0)
+	var v := _neues_fenster("♻️ Müll trennen: %d von %d" % [nr, DINGE_ZAHL], 720.0)
 	var ding: Array = _dinge[0]
 	var bild := _text(v, ding[0], 56)
 	bild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1164,7 +1165,7 @@ func _trennen_zeigen(rueck: String) -> void:
 	reihe.add_theme_constant_override("separation", 6)
 	v.add_child(reihe)
 	var gelb: bool = map._year() >= 1992
-	for t in ["papier", "glas", "kompost", "gelb" if gelb else "metall", "rest"]:
+	for t in (["papier", "glas", "kompost", "gelb", "rest"] if gelb else ["papier", "glas", "kompost", "metall", "plastik", "rest"]):
 		var tonne: String = t
 		var b := _knopf(reihe, "%s\n%s" % TONNEN[t], func(): _trennen_wahl(tonne))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1176,7 +1177,7 @@ func _trennen_wahl(tonne: String) -> void:
 	var gut: bool = tonne == d[2]
 	if gut:
 		_richtig += 1
-	var rueck: String = "✔ Richtig!" if gut else "✖ %s gehört zu: %s." % [d[1], TONNEN[d[2]][1]]
+	var rueck: String = "✔ Richtig!" if gut else "✖ %s gehört zu: %s." % [d[1], String(TONNEN[d[2]][1]).get_slice("\n", 0)]
 	if WARUM.has(d[1]) and d[2] == "rest":
 		rueck += " " + String(WARUM[d[1]])
 	if not _dinge.is_empty():
