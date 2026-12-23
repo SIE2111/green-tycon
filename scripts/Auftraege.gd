@@ -16,12 +16,12 @@ const HOLZ_MAX := 5
 const HOLZBAU := ["wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
 # id: [Name, Zeichen, Stunden je Einsatz, AI-Coins, Bitte, Umwelt-Satz am Ende, Ziele je Runde ([] = ein Einsatz), Stueck je Einsatz]
 const KLEIN := {
-	"wasser": ["Wasser prüfen", "🧪", 1, 1, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
-	"trennen": ["Müll trennen", "♻️", 1, 1, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
-	"baeume": ["Straßenbäume pflanzen", "🌳", 1, 2, "Die Straßen sind kahl und im Sommer heiß. Pflanz 15 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [15, 15, 15], 5],
-	"wald": ["Sepps Wald aufforsten", "🌲", 2, 3, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [30, 20], 10],
-	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 2, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
-	"zaun": ["Weidezaun bauen", "🐄", 2, 2, "Der Bauer hat 20 Kühe, aber keine Weide. Bau einen Zaun um genug Gras: Die Tränke muss hinein, der Bach bleibt draußen. Erst wenn alles passt, kommen die Kühe.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
+	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
+	"trennen": ["Müll trennen", "♻️", 1, 5, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
+	"baeume": ["Straßenbäume pflanzen", "🌳", 1, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 15 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [15, 15, 15], 5],
+	"wald": ["Sepps Wald aufforsten", "🌲", 2, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [30, 20], 10],
+	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
+	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau einen Zaun um genug Gras: Die Tränke muss hinein, der Bach bleibt draußen. Erst wenn alles passt, kommen die Kühe.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
 }
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
@@ -33,7 +33,7 @@ const WAHL := {
 }
 # Das packt Max bei jedem Schritt am Fluss selbst an: [Text, Ziel, Stueck je Einsatz]
 const FLUSS_TUN := [["Müll herausfischen", 80, 40], ["Ufer bepflanzen", 30, 10], ["Kies, Totholz und Rampen legen", 12, 6], ["Fische aussetzen", 20, 10]]
-const FLUSS_COINS := 3       # je Schritt, wenn Max sein Ziel geschafft hat
+const FLUSS_COINS := 5       # je Schritt, wenn Max sein Ziel geschafft hat (jedes Spiel bringt 5, Wunsch des Nutzers)
 
 const FLUSS_AB := 1985
 # [Name, Kosten, Tage, Stunden am Tag, Was passiert, Meldung am Ende, Wasser %]
