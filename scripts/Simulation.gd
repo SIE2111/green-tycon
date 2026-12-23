@@ -359,6 +359,8 @@ func _hilft(t: String) -> bool:
 	return false
 
 func _bauen() -> void:
+	if c._bau_voll():
+		return
 	var los := 0
 	var typen: Array = c.NEW_BUILDINGS.keys().filter(func(t): return c._build_ok(t) and int(c.BUILD_YEAR.get(t, 1980)) < dek + 10 and not (t in c.PRIVAT) and t != "maxlabor" and _anzahl(t) == 0)
 	typen.sort_custom(func(a, b): return float(c.NEW_BUILDINGS[a][1]) - (1000000.0 if _hilft(a) else 0.0) < float(c.NEW_BUILDINGS[b][1]) - (1000000.0 if _hilft(b) else 0.0))
@@ -372,7 +374,7 @@ func _bauen() -> void:
 		if not wohnen.is_empty():
 			typen.push_front(wohnen[0])
 	for t in typen:
-		if los >= 2:
+		if los >= 2 or c._bau_voll():
 			return
 		if not _leisten(c._bau_preis(t)):
 			continue
@@ -442,7 +444,8 @@ func _grund_suchen(t: String, g: int) -> bool:
 
 # Ist das CO2-Ziel noch offen: den Umbau nehmen, der je Tonne am wenigsten kostet, und dafuer sparen
 func _umbauen() -> void:
-	if c.objs.any(func(o): return c._im_umbau(o)):
+	# Hoechstens drei Bauwerke gleichzeitig, wie im Spiel: einen Platz fuer Umbauten, die anderen fuer Neues
+	if c._bau_voll() or c.objs.any(func(o): return c._im_umbau(o)):
 		return
 	for z in c.ziel.ziele():
 		if z[0] == "co2" and c.ziel.geschafft(z):
@@ -450,10 +453,13 @@ func _umbauen() -> void:
 	var best: Dictionary = {}
 	var best_kosten := 0.0
 	for o in c.objs:
-		if (o["type"] != "industrie" and o["type"] != "wohn") or float(o["emission"]) <= 0.0 or c._unverkaeuflich(o):
+		if (o["type"] != "industrie" and o["type"] != "wohn") or float(o["emission"]) <= 0.0 or c._unverkaeuflich(o) or c._im_umbau(o):
 			continue
 		var kosten: float = c._altpreis(o) * 0.5 + (float(o["price"]) if o["owner"] != "player" else 0.0)
-		if best.is_empty() or kosten / (float(o["emission"]) + 10.0) < best_kosten / (float(best["emission"]) + 10.0):
+		# Bauplaetze sind knapp: von allem, was Max bezahlen kann, das mit dem meisten CO2; sonst das guenstigste je Tonne
+		var geht: bool = _geld() >= kosten + RESERVE
+		var best_geht: bool = not best.is_empty() and _geld() >= best_kosten + RESERVE
+		if best.is_empty() or (geht and not best_geht) or (geht and float(o["emission"]) > float(best["emission"])) or (not geht and not best_geht and kosten / (float(o["emission"]) + 10.0) < best_kosten / (float(best["emission"]) + 10.0)):
 			best = o
 			best_kosten = kosten
 	if best.is_empty():

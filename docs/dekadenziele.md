@@ -11,7 +11,7 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 | Ziel 4 |
 |---|---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Restmüll höchstens 200 kg | CO2 höchstens 540 t | Wasser 30 % |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Restmüll höchstens 200 kg | CO2 höchstens 540 t | Wasser 35 % |
 | 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 70 µg | Restmüll höchstens 175 kg | CO2 höchstens 400 t | Sauberer Strom 15 % |
 | 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 68 µg | Restmüll höchstens 150 kg | CO2 höchstens 300 t | Sauberer Strom 40 % |
 | 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 55 µg | Restmüll höchstens 130 kg | CO2 höchstens 200 t | Sauberer Strom 60 % |
@@ -34,16 +34,16 @@ Quellen im Spiel: Umbau von Werken (Kraftwerk 250 t, Alte Fabrik 130 t, Gewerbeh
 **Neue Probleme je Jahrzehnt (19.12.2026, Wunsch des Nutzers: kein Ziel ist am Anfang schon erfüllt):** Beim Wechsel kommen Feinstaub +12 µg, Restmüll +30 kg, Wasser −10, Strom −10, Zufriedenheit −10 dazu (`Dekadenziel.PROBLEME`). Jedes neue Bauwerk und jede neue Erfindung baut ein Zehntel davon ab. Untergrenzen: Feinstaub 10 µg, Restmüll 40 kg (schon laufende Jahrzehnte behalten 35 und 80). Restmüll muss nach den Problemen noch 10 kg unter den alten Stand, weil eine wachsende Stadt die Wirkung verdünnt. Das Einwohnerziel liegt immer mindestens 600 über dem Stand. Die Höhe ist eine Spielregel, kein Messwert.
 
 ## Die Stadt muss wachsen (16.12.2026)
-Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen. Seit 23.12.2026 (Wunsch des Nutzers) liegt das Erfindungen-Ziel knapp unter allem, was es gibt: Die Simulation schafft die Jahrzehnte erst 1988, 1998, 2008, 2019 und 2028, nicht mehr im 6. Jahr. Längere Erfindungszeiten ändern daran nichts, weil die Erfindungen Jahr für Jahr frei werden.
+Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Erfindungen zählen seit 1980 zusammen. Seit 23.12.2026 (Wunsch des Nutzers) liegt das Erfindungen-Ziel knapp unter allem, was es gibt: Seit dem 23.12.2026 gehen höchstens drei Bauwerke gleichzeitig und immer nur eine Erfindung. Die Simulation schafft damit die Jahrzehnte 1988, 1999, 2008, 2019 (dazu zwei Jahre Verlängerung) und 2028. Längere Erfindungszeiten ändern daran nichts, weil die Erfindungen Jahr für Jahr frei werden.
 
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
-| 1980er | 5.200 | 65 % | 15 von 22 (20.12.2026: Kino, Sportplatz, Radnetz und zwei Filteranlagen in die 1990er) | 23 von 26 |
-| 1990er | 5.800 | 75 % | 50 von 59 | 44 von 46 |
-| 2000er | 6.500 | 80 % | 74 von 82 | 64 von 66 |
-| 2010er | 7.200 | 85 % | 96 von 105 | 85 von 87 |
-| 2020er | 8.000 | 88 % | 116 von 125 | 105 von 107 |
-| 2030er | 9.000 | 90 % | 135 von 144 | 125 von 127 |
+| 1980er | 5.200 | 65 % | 22 von 28 (23.12.2026 zehn neue dazu; 20.12.2026: Kino, Sportplatz, Radnetz und zwei Filteranlagen in die 1990er) | 23 von 26 |
+| 1990er | 5.800 | 75 % | 47 von 69 | 44 von 46 |
+| 2000er | 6.500 | 80 % | 64 von 92 | 64 von 66 |
+| 2010er | 7.200 | 85 % | 81 von 115 | 85 von 87 |
+| 2020er | 8.000 | 88 % | 98 von 135 | 105 von 107 |
+| 2030er | 9.000 | 90 % | 115 von 154 | 125 von 127 |
 
 **Wegzug wegen der Luft:** Über 60 µg Feinstaub ziehen Menschen weg, bei 115 µg (Anfang 1980) etwa 2,5 % im Jahr, und niemand kommt dazu. Unter 3.500 Einwohner sinkt die Stadt deswegen nie.
 

@@ -19,5 +19,7 @@
  "18": {"spalten": 3, "reihen": 2, "ids": ["supratrasse", "smartcity", "entsalzung", "oepnv", "energieinsel"]},
  "19": {"spalten": 3, "reihen": 2, "ids": ["wuerstelbude", "gasthaus", "spielplatz", "kino", "freibad", "sportplatz"]},
  "20": {"spalten": 3, "reihen": 2, "ids": ["restaurant", "theater", "stadtpark", "bibliothek", "vergnuegungspark", "eiscafe"]},
- "21": {"spalten": 3, "reihen": 2, "ids": ["tierpark", "museum", "kletterhalle", "konzertbuehne", "dachrestaurant", "erlebnisbad"]}
+ "21": {"spalten": 3, "reihen": 2, "ids": ["tierpark", "museum", "kletterhalle", "konzertbuehne", "dachrestaurant", "erlebnisbad"]},
+ "22": {"spalten": 3, "reihen": 2, "ids": ["radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "zisterne"]},
+ "23": {"spalten": 2, "reihen": 2, "ids": ["busbahnhof", "froschteich", "luftmess", "energieberatung"]}
 }

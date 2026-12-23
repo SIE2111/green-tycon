@@ -1,6 +1,6 @@
 # Sammelbilder für Gemini
 
-21 Bilder statt 120 einzelner: Auf jedem Bild sind mehrere Gebäude, das Spiel-Werkzeug schneidet sie auseinander.
+23 Bilder statt 130 einzelner: Auf jedem Bild sind mehrere Gebäude, das Spiel-Werkzeug schneidet sie auseinander.
 
 ## So geht es
 1. Prompt kopieren und das Bild **Biomasse-Heizwerk** (`assets/gebaeude_roh/biomasse_1.webp`) als Stil-Vorlage mit hochladen. Wenn möglich die höchste Auflösung wählen.
@@ -27,7 +27,7 @@ The buildings:
 3. top right (plot of 3x3 tiles): row of four narrow terraced houses from the 1980s with thick insulated walls, red tiled roofs, small front gardens and rain barrels
 4. bottom left (plot of 2x2 tiles): two experimental 1980s solar houses with large sloped south-facing glass fronts, solar collectors on the roof and a small greenhouse
 5. bottom center (plot of 2x2 tiles): combined heat and power plant: compact brick building with a short steel chimney and pipes
-6. bottom right (plot of 4x4 tiles): small housing estate with green grass roofs and gardens
+6. bottom right (plot of 3x3 tiles): small housing estate with green grass roofs and gardens
 ```
 
 ## Bogen 02: Bio-Bauernhof, Bauernmarkt-Halle, Fahrradfabrik, Trinkwasserwerk
@@ -43,7 +43,7 @@ Each building stands on its own square plot, shown as a diamond with grass and p
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
-1. top left (plot of 5x5 tiles): small organic farm with a farmhouse, a red barn, a vegetable field, an orchard meadow with a few cows and chickens, a small tractor
+1. top left (plot of 4x4 tiles): small organic farm with a farmhouse, a red barn, a vegetable field, an orchard meadow with a few cows and chickens, a small tractor
 2. top right (plot of 3x3 tiles): open farmers market hall with a wooden timber roof, rows of colourful stalls with vegetables, bread and flowers, a small square with a tree
 3. bottom left (plot of 4x4 tiles): friendly small bicycle factory, brick hall with saw-tooth glass roof, finished bicycles lined up outside, a loading ramp and a test track
 4. bottom right (plot of 2x2 tiles): friendly waterworks with a round brick water tower, a small pump house, two covered round basins and meadows
@@ -64,7 +64,7 @@ Plain pure white background, no grid lines, no frames, no text, no numbers, no l
 The buildings:
 1. top left (plot of 3x3 tiles): waste sorting hall with conveyor belts, colored bins and a truck at the gate
 2. top right (plot of 4x4 tiles): waste-to-energy plant with a big hall, a slim tall chimney and a garbage truck ramp
-3. bottom left (plot of 5x5 tiles): eco village of five wooden houses with grass roofs around a shared garden, gravel paths, a pond and a wooden playground
+3. bottom left (plot of 4x4 tiles): eco village of five wooden houses with grass roofs around a shared garden, gravel paths, a pond and a wooden playground
 4. bottom right (plot of 4x4 tiles): orchard farm with rows of blossoming apple trees, colourful wooden beehives, a small farm shop and ladders with fruit baskets
 ```
 
@@ -111,7 +111,7 @@ The buildings:
 ```
 
 ## Bogen 06: Solarmodul-Fabrik, Windpark, Grüner Gewerbepark, Forschungszentrum, Windrad-Fabrik, Solar-Gewächshäuser
-Ab 1996. Reihenfolge: von links nach rechts, oben zuerst.
+Ab 2000. Reihenfolge: von links nach rechts, oben zuerst.
 
 ```
 One image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
@@ -123,7 +123,7 @@ Each building stands on its own square plot, shown as a diamond with grass and p
 Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
 Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
 The buildings:
-1. top left (plot of 5x5 tiles): modern solar panel factory, white hall with blue solar panels covering the roof and facade, stacks of finished panels, electric forklift, small office wing
+1. top left (plot of 4x4 tiles): modern solar panel factory, white hall with blue solar panels covering the roof and facade, stacks of finished panels, electric forklift, small office wing
 2. top center (plot of 6x6 tiles): wind farm on a meadow with three tall white wind turbines, a small transformer house, a gravel path and grazing sheep
 3. top right (plot of 6x6 tiles): green business park with four small modern office and workshop buildings, grass roofs, solar panels, trees, a shared pond and bicycle shelters
 4. bottom left (plot of 4x4 tiles): green research centre, modern glass and wood buildings around a round laboratory dome, solar panels, a small test wind turbine, an experimental plant garden
@@ -442,4 +442,44 @@ The buildings:
 4. bottom left (plot of 4x4 tiles): open-air concert stage with a curved wooden shell roof covered with solar panels, semicircular grass terraces with benches, string lights between trees
 5. bottom center (plot of 2x2 tiles): modern building with a rooftop garden restaurant, glass greenhouse on the roof, vegetable beds between the tables, green facade
 6. bottom right (plot of 5x5 tiles): large water park with a glass dome full of palm trees, long colourful water slides winding outside, outdoor pools and solar panels
+```
+
+## Bogen 22: Fahrrad-Werkstatt, Schrebergärten, Dorfbäckerei, Milchhof mit Pfandflaschen, Flohmarkt, Regenwasser-Speicher
+Ab 1980. Reihenfolge: von links nach rechts, oben zuerst.
+
+```
+One image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+The buildings are big and generous: each one fills most of its plot, only a narrow green strip stays free along the edges. Parks, forests and fields fill the whole plot.
+Each building stands on its own square plot, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds are drawn at exactly the same size in the picture; on plots with more tiles everything is drawn smaller and with more detail.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
+Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
+The buildings:
+1. top left (plot of 2x2 tiles): small 1980s bicycle repair workshop, brick shed with a wide open wooden gate and a workbench inside, old bicycles leaning at a rack, spare wheels on the wall, an air pump and a wooden tool cart in the yard
+2. top center (plot of 3x3 tiles): allotment garden colony with four small plots, tiny colourful wooden garden huts, vegetable beds, bean poles, apple trees, rain barrels, a compost heap and narrow gravel paths
+3. top right (plot of 2x2 tiles): cosy small-town bakery from around 1980, half-timbered house with a brick oven chimney, big shop window full of bread, striped awning, flour sacks and a delivery bicycle with a basket in front
+4. bottom left (plot of 2x2 tiles): small dairy with a white tiled building and a round silver milk tank, stacks of crates with glass milk bottles, metal milk churns on a wooden ramp and an old small milk truck
+5. bottom center (plot of 2x2 tiles): open-air flea market on a cobbled square, six wooden stalls with colourful cloth roofs, second-hand books, toys, lamps, chairs and clothes racks, a big tree in the middle
+6. bottom right (plot of 2x2 tiles): rainwater storage station: a large round wooden water tank and a low brick cistern with a hand pump, a small shed whose gutters lead into the tanks, watering cans and green flower beds around
+```
+
+## Bogen 23: Busbahnhof, Froschteich, Luftmessstation, Energieberatung
+Ab 1982. Reihenfolge: von links nach rechts, oben zuerst.
+
+```
+One image, 1:1 square, with exactly FOUR separate isometric game buildings arranged in a grid of 2 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+The buildings are big and generous: each one fills most of its plot, only a narrow green strip stays free along the edges. Parks, forests and fields fill the whole plot.
+Each building stands on its own square plot, shown as a diamond with grass and paths, a low wooden fence along the two front edges and a low dense green hedge (no fence) along the two back edges. All diamonds are drawn at exactly the same size in the picture; on plots with more tiles everything is drawn smaller and with more detail.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps, no shadow reaches a neighbour.
+Plain pure white background, no grid lines, no frames, no text, no numbers, no labels, no logo, no people.
+The buildings:
+1. top left (plot of 3x3 tiles): small-town bus station from the early 1980s, long platform roof with curved concrete beams, two old cream and red city buses at the stops, a waiting hall with a big clock without numbers, benches and trees
+2. top right (plot of 3x3 tiles): natural frog pond biotope with reeds, water lilies, a wooden boardwalk and a small lookout hide, wildflower meadow, willow trees and a pile of dead wood for insects
+3. bottom left (plot of 2x2 tiles): 1980s air quality monitoring station: a white container cabin with intake pipes and round filter heads on the roof, a slim lattice mast with a wind vane and anemometer, a warning lamp, lawn and a small gravel path
+4. bottom right (plot of 2x2 tiles): friendly energy advice centre in a renovated townhouse, half of the front wall opened to show thick insulation layers, new double-glazed windows, a small model boiler and radiators in the shop window, bench and flower tubs
 ```

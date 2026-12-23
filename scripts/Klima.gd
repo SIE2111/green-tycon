@@ -24,10 +24,10 @@ const MUELL_START := 240.0
 const MUELL_JE_PUNKT := 200.0 / 90.0   # kg je Prozent Recycling: 10 % = 240 kg, 60 % = etwa 129 kg wie heute
 # Eigene Bauwerke: Punkte je Wert (jede Modernisierung bringt ein Viertel mehr)
 const BAUWERK := {
-	"luft": {"staubfilter": 8, "entschwefelung": 8, "abgaspruef": 4, "fernwaerme": 4, "parkride": 3, "radweg": 3, "sbahn": 5, "carsharing": 2, "bikesharing": 2, "ladepark": 2, "stadtwald": 4, "tinyforest": 2, "gruenlogistik": 2, "oepnv": 5},
-	"wasser": {"klaeranlage": 30, "trinkwasser": 15, "altlasten": 10, "auwald": 10, "biohof": 5, "gruendach": 3, "aquaponik": 6, "moor": 10, "vertfarm": 4, "entsalzung": 8},
+	"luft": {"radwerkstatt": 1, "busbahnhof": 3, "staubfilter": 8, "entschwefelung": 8, "abgaspruef": 4, "fernwaerme": 4, "parkride": 3, "radweg": 3, "sbahn": 5, "carsharing": 2, "bikesharing": 2, "ladepark": 2, "stadtwald": 4, "tinyforest": 2, "gruenlogistik": 2, "oepnv": 5},
+	"wasser": {"zisterne": 4, "klaeranlage": 30, "trinkwasser": 15, "altlasten": 10, "auwald": 10, "biohof": 5, "gruendach": 3, "aquaponik": 6, "moor": 10, "vertfarm": 4, "entsalzung": 8},
 	"strom": {"maxhaus": 1, "maxvilla": 2, "gartenblock": 2, "klimablock": 3, "kleinwasser": 5, "flusskraft": 12, "wind": 8, "solardach": 5, "windpark": 15, "biogas": 5, "offshore": 20, "solar": 12, "solarsiedlung": 4, "solarturm": 10, "buergersolar": 8, "smartgrid": 6, "pumpspeicher": 8, "speicher": 6, "repowering": 10, "plusenergiehaus": 3, "agripv": 8, "carport": 3, "riesenwindrad": 20, "hybridkraftwerk": 20, "geothermie": 12, "fusion": 40, "raumsolar": 15, "energieinsel": 6, "hoehenwind": 10},
-	"recycling": {"saegewerk": 4, "minirecycling": 4, "recycling": 20, "altglas": 8, "kompost": 8, "muelltrennung": 15, "mhkw": 3, "reparaturhaus": 10, "kunststoffwerk": 12, "unverpackt": 5, "batterierecycling": 8, "kreislauf": 20, "nullmuell": 8, "modulhaus": 2},
+	"recycling": {"milchhof": 4, "flohmarkt": 3, "saegewerk": 4, "minirecycling": 4, "recycling": 20, "altglas": 8, "kompost": 8, "muelltrennung": 15, "mhkw": 3, "reparaturhaus": 10, "kunststoffwerk": 12, "unverpackt": 5, "batterierecycling": 8, "kreislauf": 20, "nullmuell": 8, "modulhaus": 2},
 }
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
 var ERFINDUNG := {
@@ -69,6 +69,9 @@ const GESCHICHTE := {
 
 # Quiz zu jedem Ereignis: [Frage, richtige Antwort, falsch, falsch, Erklaerung]. K.I. mischt die Antworten.
 const QUIZ := {
+	1982: ["Wie oft kann man eine Pfandflasche aus Glas neu füllen?", "Bis zu 50-mal", "Nur einmal", "Höchstens 3-mal", "Spülen und neu füllen braucht viel weniger Energie, als jedes Mal eine neue Flasche herzustellen."],
+	1984: ["Womit kommt man in der Stadt klimafreundlicher zur Schule als allein im Auto?", "Mit dem Bus oder dem Rad", "Mit einem größeren Auto", "Mit laufendem Motor im Stau", "Im Bus teilen sich viele Leute eine Fahrt. Das Rad braucht gar keinen Sprit."],
+	1986: ["Was macht eine Messstation bei Smog?", "Sie misst die Luft und warnt die Menschen", "Sie saugt den Dreck ein", "Sie macht Wind", "Nur wer misst, weiß, wie schlimm es ist. 1985 mussten bei Smogalarm im Ruhrgebiet private Autos stehen bleiben."],
 	1995: ["Was hilft gegen Feinstaub von Autos?", "Öfter Bahn und Rad fahren", "Breitere Straßen bauen", "Den Motor laufen lassen", "Jede Autofahrt, die wegfällt, spart Abgase und den Abrieb von Reifen und Bremsen."],
 	1993: ["Wozu braucht ein Flusskraftwerk eine Fischtreppe?", "Damit Fische am Wehr vorbeischwimmen können", "Damit Fische Strom machen", "Damit das Wasser wärmer wird", "Ein Wehr versperrt den Weg. Über die Fischtreppe kommen Fische trotzdem flussauf zu ihren Laichplätzen."],
 	1996: ["Was bringt ein Dach, auf dem Pflanzen wachsen?", "Es hält Regen zurück und kühlt", "Es macht das Haus lauter", "Es zieht den Regen an", "Die Pflanzen und die Erde saugen Regen auf. Wenn das Wasser verdunstet, kühlt es das Haus und die Umgebung."],
@@ -95,7 +98,7 @@ const QUIZ := {
 	2030: ["Was hilft am besten gegen Müll?", "Dinge gar nicht erst wegwerfen", "Müll vergraben", "Größere Tonnen", "Erst vermeiden, dann reparieren, dann recyceln. Das spart auch CO2."],
 	2034: ["Worauf können wir beim Klimaschutz heute schon bauen?", "Auf Sonne und Wind", "Nur auf die Fusion", "Auf Zauberei", "Auf Fusion sollte niemand warten. Sonne, Wind und Energiesparen funktionieren schon jetzt."],
 }
-const QUIZ_GELD := 200.0   # nur, wenn gleich die erste Antwort stimmt
+const QUIZ_GELD := 1000.0   # 23.12.2026 Wunsch des Nutzers, einmalig; nur, wenn gleich die erste Antwort stimmt
 
 # CO2 in der Luft der Welt, Teilchen je Million (NOAA, Messstation Mauna Loa, Jahresmittel 1980 bis 2025)
 const PPM := [338.76, 340.12, 341.48, 343.15, 344.87, 346.35, 347.61, 349.31, 351.69, 353.20, 354.45, 355.70, 356.54, 357.21, 358.96, 360.97, 362.74, 363.88, 366.84, 368.54, 369.71, 371.32, 373.45, 375.98, 377.70, 379.98, 382.09, 384.02, 385.83, 387.64, 390.10, 391.85, 394.06, 396.74, 398.81, 401.01, 404.41, 406.76, 408.72, 411.65, 414.21, 416.41, 418.53, 421.08, 424.61, 427.35]

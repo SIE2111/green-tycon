@@ -5,7 +5,7 @@ extends RefCounted
 
 const LAGER_PLATZ := 20   # Stueck je Ausbaustufe der Lagerhalle
 const AUSBAU := ["lagerhalle", "montagewerk", "technikwerk"]   # jede Ausbaustufe baut einen Auftrag mehr gleichzeitig
-# frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Jedes Werk schafft 3 Auftraege gleichzeitig (Wunsch des Nutzers),
+# frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Wie viele Auftraege gleichzeitig gehen: GLEICHZEITIG,
 # Max' Hallen mit Ausbaustufen eine mehr je Stufe.
 const WERKE := {
 	"gewerbe": {"name": "Werkstatt", "frei": 150},
@@ -21,7 +21,10 @@ const WERKE := {
 	"windradfabrik": {"name": "Windrad-Fabrik", "frei": 80},
 	"eautowerk": {"name": "E-Auto-Werk", "frei": 150},
 }
-const GLEICHZEITIG := 3
+# Auftraege gleichzeitig (Wunsch des Nutzers 23.12.2026): Gewerbehalle 1, Alte Fabrik 3, alle anderen Werke 2.
+# Ausbaustufen (AUSBAU) und Arbeiter in eigenen Werken bringen je einen dazu.
+const GLEICHZEITIG := 2
+const GLEICHZEITIG_WERK := {"gewerbe": 1, "fabrik": 3}
 # Grosse Dinge (Autos, Busse, Zuege, Flugzeuge) passen nicht in die kleine Werkstatt der Gewerbehalle:
 # die baut Max' Technikwerk oder sein E-Auto-Werk (Wunsch des Nutzers)
 const GROSS := ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "autobus", "wasserstoffzug", "eflug"]
@@ -107,7 +110,7 @@ func _stufe(t: String) -> int:
 
 # So viele Auftraege schafft das Werk gleichzeitig
 func plaetze(werk: String) -> int:
-	return (GLEICHZEITIG - 1 + _stufe(werk) if werk in AUSBAU else GLEICHZEITIG) + int(map.werk_ma.get(werk, 0))   # dazu die Arbeiter im Werk
+	return int(GLEICHZEITIG_WERK.get(werk, GLEICHZEITIG)) + (_stufe(werk) - 1 if werk in AUSBAU else 0) + int(map.werk_ma.get(werk, 0))   # dazu die Arbeiter im Werk
 
 func voll(werk: String) -> bool:
 	return laufende(werk).size() >= plaetze(werk)
@@ -135,8 +138,8 @@ func voll_satz(werk: String) -> String:
 	var frueh: float = INF
 	for a in l:
 		frueh = minf(frueh, float(a["rest"]))
-	return "Wir sind ausgebucht! %s laufen schon, mehr schaffen wir gerade nicht. %s" % [
-		auftraege_text(l.size()),
+	return "Wir sind ausgebucht! %s schon, mehr schaffen wir gerade nicht. %s" % [
+		"1 Auftrag läuft" if l.size() == 1 else "%d Aufträge laufen" % l.size(),
 		("Der erste ist in %s fertig, dann ist wieder Platz." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if werk in AUSBAU else "")
 
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht

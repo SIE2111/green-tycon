@@ -985,3 +985,19 @@ No wheel, no text. Plain white background with clear gaps, PNG, 1024x256.
 ## Mini-Recycling-Station (minirecycling.png, 2 x 2, Stufe 1)
 
 Isometrische Cartoon-Ansicht, hell und kindgerecht, freigestellt auf einfarbigem Hintergrund, wie die anderen Gebäude: eine kleine Recycling-Sammelstelle auf einem 2 x 2 Grundstück. Ein kleiner Holzschuppen mit Wellblechdach, davor drei bunte Sammelbehälter für Glas, Papier und Plastik, ein Handwagen mit Flaschenkisten, ein kleines Schild mit Recycling-Zeichen (drei Pfeile im Kreis). Ein freundlicher Helfer in grüner Weste sortiert Flaschen. Zeit: 1980er, einfach und etwas gebraucht, nichts Modernes. Im Spiel steht bis zum eigenen Bild das Bild der Altglas-Sammelstelle (BILD_ERSATZ).
+
+## Zehn neue Gebäude für die frühen 1980er (23.12.2026)
+Kommen als Sammelbilder, Bogen 22 und 23 in `docs/bilderbogen.md`. Bis dahin zeigt das Spiel ein ähnliches Bild (BILD_ERSATZ).
+
+| id | Name | ab | Größe | Beschreibung |
+|---|---|---|---|---|
+| radwerkstatt | Fahrrad-Werkstatt | 1980 | 2x2 | small 1980s bicycle repair workshop, brick shed with a wide open wooden gate and a workbench inside, old bicycles leaning at a rack, spare wheels on the wall, an air pump and a wooden tool cart in the yard |
+| schrebergarten | Schrebergärten | 1980 | 3x3 | allotment garden colony with four small plots, tiny colourful wooden garden huts, vegetable beds, bean poles, apple trees, rain barrels, a compost heap and narrow gravel paths |
+| baeckerei | Dorfbäckerei | 1980 | 2x2 | cosy small-town bakery from around 1980, half-timbered house with a brick oven chimney, big shop window full of bread, striped awning, flour sacks and a delivery bicycle with a basket in front |
+| milchhof | Milchhof mit Pfandflaschen | 1981 | 2x2 | small dairy with a white tiled building and a round silver milk tank, stacks of crates with glass milk bottles, metal milk churns on a wooden ramp and an old small milk truck |
+| flohmarkt | Flohmarkt | 1981 | 2x2 | open-air flea market on a cobbled square, six wooden stalls with colourful cloth roofs, second-hand books, toys, lamps, chairs and clothes racks, a big tree in the middle |
+| zisterne | Regenwasser-Speicher | 1981 | 2x2 | rainwater storage station: a large round wooden water tank and a low brick cistern with a hand pump, a small shed whose gutters lead into the tanks, watering cans and green flower beds around |
+| busbahnhof | Busbahnhof | 1982 | 3x3 | small-town bus station from the early 1980s, long platform roof with curved concrete beams, two old cream and red city buses at the stops, a waiting hall with a big clock without numbers, benches and trees |
+| froschteich | Froschteich | 1982 | 3x3 | natural frog pond biotope with reeds, water lilies, a wooden boardwalk and a small lookout hide, wildflower meadow, willow trees and a pile of dead wood for insects |
+| luftmess | Luftmessstation | 1983 | 2x2 | 1980s air quality monitoring station: a white container cabin with intake pipes and round filter heads on the roof, a slim lattice mast with a wind vane and anemometer, a warning lamp, lawn and a small gravel path |
+| energieberatung | Energieberatung | 1984 | 2x2 | friendly energy advice centre in a renovated townhouse, half of the front wall opened to show thick insulation layers, new double-glazed windows, a small model boiler and radiators in the shop window, bench and flower tubs |

@@ -6,7 +6,7 @@ extends RefCounted
 # Feinstaub, Restmuell und CO2 zaehlen in jedem Jahrzehnt, dazu Wasser oder Strom (Wunsch des Nutzers).
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["muell", 200.0], ["co2", 540.0], ["wasser", 30.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["muell", 200.0], ["co2", 540.0], ["wasser", 35.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 70.0], ["muell", 175.0], ["co2", 400.0], ["strom", 15.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
 	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 68.0], ["muell", 150.0], ["co2", 300.0], ["strom", 40.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 55.0], ["muell", 130.0], ["co2", 200.0], ["strom", 60.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
@@ -16,13 +16,14 @@ const ZIELE := {
 # Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
 # Erfindungen-Ziel knapp unter allem, was es im Jahrzehnt gibt: erst gegen Ende geschafft (Wunsch des Nutzers 22.12.2026)
+# Bauwerke: hoechstens drei Baustellen gleichzeitig (BAU_GLEICHZEITIG), das sind etwa 17 bis 22 neue Arten je Jahrzehnt
 const STADT_ZIELE := {
-	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 15, "ideen": 23},
-	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 50, "ideen": 44},
-	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 74, "ideen": 64},
-	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 96, "ideen": 85},
-	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 116, "ideen": 105},
-	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 135, "ideen": 125},
+	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 22, "ideen": 23},
+	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 47, "ideen": 44},
+	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 64, "ideen": 64},
+	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 81, "ideen": 85},
+	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 98, "ideen": 105},
+	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 115, "ideen": 125},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."

@@ -88,3 +88,12 @@ Pkw in Deutschland: 1991 etwa 32 Millionen, 2000 etwa 44 Millionen. Im Spiel geh
 Stahl aus Erz und Koks im Hochofen: etwa 1,7 t CO2 je Tonne; aus Schrott im Elektrolichtbogenofen: etwa 0,4 t (Fraunhofer UMSICHT 2016), abhängig vom Strom.
 
 - https://www.umsicht.fraunhofer.de/content/dam/umsicht/de/dokumente/publikationen/2016/stahlrecycling-sichert-stahlproduktion.pdf
+
+## Zehn neue Gebäude der frühen 1980er (23.12.2026)
+Preise, Tonnen, Prozente und Punkte sind Spielwerte. Geprüfte Fakten (über die Websuche gelesen):
+- Glas-Mehrwegflaschen werden bis zu 50-mal wiederbefüllt. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/essen-trinken/mehrwegflaschen
+- Linienbus rund 93 g, Pkw rund 166 g Treibhausgase je Person und Kilometer (2022, Umweltbundesamt, zitiert bei Greenpeace): https://www.greenpeace.de/infomaterial/Klimaschutzmitbusundbahn.pdf, dazu https://www.umweltbundesamt.de/themen/verkehr/emissionsdaten
+- Smogalarm: der erste 1979; im Januar 1985 höchste Stufe, in Teilen des Ruhrgebiets mussten private Autos stehen bleiben. Quelle: bpb, https://www.bpb.de/politik/hintergrund-aktuell/199021/1985-smog-alarm-in-deutschland
+- Kleingärten: wichtig für Artenvielfalt und Stadtklima (Verdunstung kühlt), 377 Pflanzenarten in zehn Berliner Parzellen (Humboldt-Universität). Quelle: https://www.test.de/Biodiversitaet-So-gelingt-Artenvielfalt-im-Kleingarten-6328450-0/
+- Heizen und Dämmen: siehe oben, Energiesparen im Haushalt (Umweltbundesamt).
+- Bäckerei, Flohmarkt, Regenwasser und Froschteich: allgemeines Umweltwissen ohne Zahlen, nicht einzeln nachgeschlagen.

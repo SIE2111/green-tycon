@@ -152,6 +152,16 @@ const NUTZEN := {
 	"klimaviertel": "Wohnen, arbeiten, einkaufen: alles zu Fuß und ohne CO2.",
 
 	"wuerstelbude": "Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße.",
+	"radwerkstatt": "Reparieren statt wegwerfen: Ein Rad, das fährt, spart viele Autofahrten.",
+	"schrebergarten": "Eigenes Gemüse und ein Platz im Grünen: Gärten kühlen die Stadt, und viele Tiere leben dort.",
+	"baeckerei": "Brot mit Mehl vom Hof nebenan: kurze Wege, und die Leute kommen zu Fuß.",
+	"milchhof": "Eine Pfandflasche aus Glas wird bis zu 50-mal neu gefüllt. Das spart viel Müll.",
+	"flohmarkt": "Was du nicht mehr brauchst, freut jemand anderen. Gebrauchtes muss niemand neu herstellen.",
+	"zisterne": "Regen gießt die Gärten. So bleibt mehr sauberes Grundwasser zum Trinken.",
+	"busbahnhof": "Ein voller Bus ersetzt viele Autos. So kommt je Person weniger CO2 in die Luft.",
+	"froschteich": "Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur.",
+	"luftmess": "Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere.",
+	"energieberatung": "Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld.",
 	"gasthaus": "Gutes Essen aus der Region und ein schattiger Gastgarten.",
 	"spielplatz": "Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.",
 	"kino": "Ein Film für viele braucht weniger Strom als viele Fernseher.",
@@ -178,6 +188,7 @@ const ARTEN := {
 }
 # Was hier nicht steht, ist "umwelt"
 const ART := {
+	"schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "energieberatung": "energie",
 	"wuerstelbude": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",
 	"gaertnerei": "versorgung", "biohof": "versorgung", "trinkwasser": "versorgung", "obsthof": "versorgung", "forschungszentrum": "arbeit", "gewaechshaus": "versorgung", "aquaponik": "versorgung", "urbangarden": "versorgung", "vertfarm": "versorgung", "klaeranlage": "versorgung", "entsalzung": "versorgung",
 	"reihenhaus": "wohnen", "einfamilienhaus": "wohnen", "solarhaus": "wohnen", "holzsiedlung": "wohnen", "sonnenhaus": "wohnen", "solarsiedlung": "wohnen", "plusenergiehaus": "wohnen", "holzhochhaus": "wohnen", "klimahaus": "wohnen", "modulhaus": "wohnen", "druckhaus": "wohnen", "waldturm": "wohnen", "klimaviertel": "wohnen", "gruendach": "wohnen", "daemmung": "wohnen", "passivhaus": "wohnen", "waermepumpe": "wohnen",
@@ -188,6 +199,7 @@ const ART := {
 
 # Freizeit-Gebaeude: so viele Punkte mehr Zufriedenheit (siehe BuildingMap._freizeit)
 const FREUDE := {
+	"schrebergarten": 2, "flohmarkt": 2, "froschteich": 2, "luftmess": 1,
 	"wuerstelbude": 2, "gasthaus": 3, "spielplatz": 3, "kino": 3, "freibad": 5, "sportplatz": 4, "restaurant": 3, "theater": 5, "stadtpark": 5, "bibliothek": 4, "vergnuegungspark": 8, "eiscafe": 2, "tierpark": 6, "museum": 4, "kletterhalle": 4, "konzertbuehne": 5, "dachrestaurant": 4, "erlebnisbad": 7,
 }
 

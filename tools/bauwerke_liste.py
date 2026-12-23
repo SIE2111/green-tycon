@@ -30,6 +30,7 @@ JAHR, GROESSE, GELD, ARBEIT, WOHNEN = (zahlen(n) for n in ("BUILD_YEAR", "BAU_GR
 BRAUCHT = texte(MAP, "BAU_BRAUCHT")
 PRODUKT = dict(re.findall(r'^\t"(\w+)": \["(.*?)"', MAP, re.M))
 MAT = (ROOT / "scripts/Material.gd").read_text(encoding="utf-8")
+TEMPO = float(re.search(r"const ARBEIT_TEMPO := ([\d.]+)", MAP).group(1))   # wie _bau_tage im Spiel, hoechstens ein Jahr
 RAEUME = set(re.findall(r'^\t"(\w+)": \{\r?$', (ROOT / "scripts/Interior.gd").read_text(encoding="utf-8"), re.M))
 SORTE = {k: (n, g) for k, n, g in re.findall(r'"(\w+)": \{"name": "(.*?)".*?"gruen": "(\w+)"\}', MAT)}
 FABRIK = {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r'"(\w+)": \[(.*?)\]', block(MAT, "FABRIKEN"))}
@@ -44,7 +45,7 @@ def daten(i):
     arbeit = 3 if leute else int(ARBEIT.get(i, max(5, math.floor(preis / 600 + 0.5))))
     return {
         "id": i, "Name": name, "Art": ARTEN[ART.get(i, "umwelt")].split(" ", 1)[1], "ab Jahr": int(JAHR[i]),
-        "Größe": f"{g}x{g}", "Preis €": int(preis), "Bautage": math.ceil(min(365, max(0.4, preis / 250))),
+        "Größe": f"{g}x{g}", "Preis €": int(preis), "Bautage": math.ceil(min(365, min(365, max(0.4, preis / 250)) / TEMPO)),
         "CO2 t": -int(co2), "Einnahmen €/Monat": int(GELD.get(i, 0) / 12), "Zufriedenheit": FREUDE.get(i, 0), "Einwohner": leute,
         "Arbeitsplätze": "Forscher nach Wahl" if i == "forschungshalle" else arbeit, "Max": "kann hinein" if i in FABRIK or i in RAEUME else "läuft allein",
         "braucht Material": " und ".join(SORTE[x][0] for x in FABRIK.get(i, [])),
