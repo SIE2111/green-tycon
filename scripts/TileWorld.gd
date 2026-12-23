@@ -23,9 +23,9 @@ const BILD_ERSATZ := {"fischzucht": "froschteich", "dachgartenblock": "gartenblo
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
-const TEXTUR_GROESSE := {"strasse": 1.6, "asphalt": 1.6, "platz": 1.8}
+const TEXTUR_GROESSE := {"strasse": 1.6, "asphalt": 1.6, "platz": 1.8, "radweg": 2.6}   # radweg: wie KACHELN in tools/radweg_pflaster.py
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
-const TEXTUR_VON := {"platz": "strasse", "gras_schoen": "gras", "gehweg": "strasse"}   # Gehsteig gepflastert; der Radweg ist glatt und hat die Farbe wie im Bild vom Fahrradweg-Netz
+const TEXTUR_VON := {"platz": "strasse", "gras_schoen": "gras", "gehweg": "strasse"}   # Gehsteig gepflastert; der Radweg hat sein eigenes rotes Pflaster (tools/radweg_pflaster.py)
 const STRASSE_BREITE := 0.56
 const PFAD_BREITE := 0.5     # halbe Kachel, der Rest bleibt Wiese   # kleine Wege zu den Haeusern
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
@@ -33,8 +33,8 @@ const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
 	"gras_duerr": Color(0.52, 0.46, 0.35),   # verdorrtes, schmutziges Gras (freie Flaechen)
-	"radweg": Color(0.835, 0.53, 0.46),
-	"radrand": Color(0.95, 0.93, 0.88),
+	"radweg": Color(0.68, 0.45, 0.385),
+	"radrand": Color(0.80, 0.77, 0.69),   # heller, staubiger Randstein
 	"gehweg": Color(0.76, 0.74, 0.70),
 	"gras_schoen": Color(0.38, 0.70, 0.30),   # ab 2000: satte, schoene Wiese
 	"feld": Color(0.66, 0.55, 0.32),
@@ -2258,6 +2258,35 @@ func _modern(k: Vector2i) -> bool:
 	return asphalt and strassen_stil == 1 and _normale_strasse(k) and not _pflaster(k) \
 		and VIER.any(func(n): return _fahrbar(k + n))
 
+# Umriss eines Weges (Mittelquadrat und Arme, halbe Breite h): [[von, bis, nach aussen], ...]
+func _rad_kanten(m: Vector2, arme: Array, h: float) -> Array:
+	var l: Array = []
+	for n in VIER:
+		var nv := Vector2(n)
+		var q := Vector2(absf(nv.y), absf(nv.x))
+		if arme.has(n):
+			for s in [-1.0, 1.0]:
+				l.append([m + nv * h + q * h * s, m + nv * 0.5 + q * h * s, q * s])
+		else:
+			l.append([m + nv * h - q * h, m + nv * h + q * h, nv])
+	return l
+
+# Einzelne Steine stehen ueber die Kante, damit sie nicht wie mit dem Lineal gezogen ist (Wunsch des Nutzers 23.12.2026)
+func _rad_zacken(a: Vector2, b: Vector2, aus: Vector2, art: String, klein: float, gross: float, samen: int = 1) -> void:
+	var laenge: float = a.distance_to(b)
+	if laenge < 0.02:
+		return
+	var entlang: Vector2 = (b - a) / laenge
+	var stuecke: int = maxi(1, roundi(laenge / 0.055))
+	for i in stuecke:
+		var mitte: Vector2 = a + entlang * (laenge * (float(i) + 0.5) / float(stuecke))
+		var z: int = absi(hash(Vector3i(roundi(mitte.x * 193.0), roundi(mitte.y * 193.0), samen)))
+		if z % 5 < 2:
+			continue
+		var halb: Vector2 = entlang * (0.014 + float((z / 5) % 5) * 0.004)
+		var tief: Vector2 = aus * lerpf(klein, gross, float((z / 25) % 7) / 6.0)
+		_fuelle(_min2(mitte - halb - aus * 0.004, mitte + halb + tief), _max2(mitte - halb - aus * 0.004, mitte + halb + tief), art)
+
 # Variante A: jede Schicht als Plus aus Mittelquadrat und Armen zu den Nachbarn, von aussen nach innen.
 # So biegen Gehsteig und Radweg an Kreuzungen von selbst um die Ecke.
 func _zeichne_modern(liste: Array, belag: String) -> void:
@@ -2284,6 +2313,14 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 				var q := Vector2(absf(nv.y), absf(nv.x))
 				_fuelle(_min2(m - q * h, m + nv * 0.5 + q * h), _max2(m - q * h, m + nv * 0.5 + q * h), art)
 		_stapel_zeichnen()
+		# Unebene Kanten am Radweg: aussen zum Gehsteig (0.34) und innen zur Fahrbahn (0.26)
+		if is_equal_approx(h, 0.34) or is_equal_approx(h, 0.26):
+			for k in mit_rad:
+				for kante in _rad_kanten(Vector2(k) + Vector2(0.5, 0.5), arme_je[k], h):
+					_rad_zacken(kante[0], kante[1], kante[2] if h > 0.3 else -kante[2], "radweg", 0.007, 0.017)
+					if h > 0.3:
+						_rad_zacken(kante[0], kante[1], -kante[2], "bordstein", 0.006, 0.016, 2)
+			_stapel_zeichnen()
 	var weiss := Color(0.95, 0.95, 0.92)
 	var laternen: Array = []
 	for k in liste:
@@ -2498,6 +2535,23 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 				_fuelle_schraeg(m, d, h, teil[1])
 		for st in anschluesse:
 			_fuelle(_min2(st[0], st[1]) - Vector2(h, h), _max2(st[0], st[1]) + Vector2(h, h), teil[1])
+		_stapel_zeichnen()
+		# Unebene Kanten: Gras waechst in den Randstein, einzelne rote Steine stehen darueber
+		var kanten: Array = []
+		for k in radwege.keys():
+			if not _baender.has(k):
+				kanten.append_array(_rad_kanten(Vector2(k) + Vector2(0.5, 0.5), VIER.filter(func(n): return radwege.has(k + n)), h))
+		for st in anschluesse:
+			var lang: Vector2 = (st[1] - st[0]).normalized()
+			for s in [-1.0, 1.0]:
+				var q2: Vector2 = lang.orthogonal() * s
+				kanten.append([st[0] + q2 * h, st[1] + q2 * h, q2])
+		for kante in kanten:
+			if teil[1] == "radrand":
+				_rad_zacken(kante[0], kante[1], -kante[2], "gras", 0.012, 0.034)
+				_rad_zacken(kante[0], kante[1], kante[2], "radrand", 0.006, 0.022, 2)
+			else:
+				_rad_zacken(kante[0], kante[1], kante[2], "radweg", 0.008, 0.028, 3)
 		_stapel_zeichnen()
 
 # Die Wege im Bild vom Fahrradweg-Netz enden in der Mitte jeder Seite. Von dort geht es zum naechsten
