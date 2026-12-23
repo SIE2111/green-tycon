@@ -25,7 +25,7 @@ const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
 const TEXTUR_GROESSE := {"strasse": 1.6, "asphalt": 1.6, "platz": 1.8}
 # Manche Boden-Arten borgen sich die Textur einer anderen (Platz = helleres Pflaster)
-const TEXTUR_VON := {"platz": "strasse", "gras_schoen": "gras", "gehweg": "strasse", "radweg": "strasse"}   # Gehsteig und Radweg gepflastert
+const TEXTUR_VON := {"platz": "strasse", "gras_schoen": "gras", "gehweg": "strasse"}   # Gehsteig gepflastert; der Radweg ist glatt und hat die Farbe wie im Bild vom Fahrradweg-Netz
 const STRASSE_BREITE := 0.56
 const PFAD_BREITE := 0.5     # halbe Kachel, der Rest bleibt Wiese   # kleine Wege zu den Haeusern
 const SMOKE_SCENE := "res://scenes/Smoke.tscn"
@@ -33,7 +33,8 @@ const SMOKE_SCENE := "res://scenes/Smoke.tscn"
 const BODEN_FARBE := {
 	"gras": Color(0.45, 0.62, 0.33),
 	"gras_duerr": Color(0.52, 0.46, 0.35),   # verdorrtes, schmutziges Gras (freie Flaechen)
-	"radweg": Color(0.66, 0.29, 0.24),
+	"radweg": Color(0.835, 0.53, 0.46),
+	"radrand": Color(0.95, 0.93, 0.88),
 	"gehweg": Color(0.76, 0.74, 0.70),
 	"gras_schoen": Color(0.38, 0.70, 0.30),   # ab 2000: satte, schoene Wiese
 	"feld": Color(0.66, 0.55, 0.32),
@@ -820,7 +821,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 				dach[i] += Vector2(0, -7)
 			draw_colored_polygon(dach, farbe)
 
-const PFLASTER_FARBE := {"gehweg": Color(1.22, 1.18, 1.1), "radweg": Color(1.25, 0.6, 0.5)}
+const PFLASTER_FARBE := {"gehweg": Color(1.22, 1.18, 1.1)}
 
 func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	var punkte := _flaeche(a, b)
@@ -2427,15 +2428,17 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 		draw_line(fuss + hoch, kopf, Color(0.22, 0.23, 0.25), 2.2)
 		draw_circle(kopf + Vector2(0, 1.8), 3.4, Color(0.2, 0.2, 0.22))
 		draw_circle(kopf + Vector2(0, 2.2), 2.6, Color(1.0, 0.9, 0.55))
-	# Eigene Radwege abseits der Strasse: schmaler roter Weg mit hellem Rand
-	var rr := 0.18
-	for k in radwege.keys():
-		var m := Vector2(k) + Vector2(0.5, 0.5)
-		var nach_aussen: Array = VIER.filter(func(n): return radwege.has(k + n) and not (_baender.has(k) and _baender.has(k + n) and _band1(k) == _band1(k + n)))
-		if _baender.has(k) and nach_aussen.is_empty() and schraeg_von("radweg", k).is_empty():
-			continue
-		for teil in [[rr + 0.04, "gehweg"], [rr, "radweg"]]:
-			var h: float = teil[0]
+	# Eigene Radwege abseits der Strasse: hellroter Weg mit weissem Rand, so wie im Bild vom Fahrradweg-Netz.
+	# Erst alle Raender, dann alle Flaechen: so fliessen Weg und Gebaeude ineinander (Wunsch des Nutzers 23.12.2026)
+	var rr := 0.22
+	var anschluesse: Array = _rad_anschluesse()   # [[von, nach], ...] in Kachel-Koordinaten
+	for teil in [[rr + 0.035, "radrand"], [rr, "radweg"]]:
+		var h: float = teil[0]
+		for k in radwege.keys():
+			var m := Vector2(k) + Vector2(0.5, 0.5)
+			var nach_aussen: Array = VIER.filter(func(n): return radwege.has(k + n) and not (_baender.has(k) and _baender.has(k + n) and _band1(k) == _band1(k + n)))
+			if _baender.has(k) and nach_aussen.is_empty() and schraeg_von("radweg", k).is_empty():
+				continue
 			if not _baender.has(k):
 				_fuelle(m - Vector2(h, h), m + Vector2(h, h), teil[1])
 			for n in nach_aussen:
@@ -2446,7 +2449,40 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 				_fuelle(_min2(p, q), _max2(p, q), teil[1])
 			for d in schraeg_von("radweg", k):
 				_fuelle_schraeg(m, d, h, teil[1])
+		for st in anschluesse:
+			_fuelle(_min2(st[0], st[1]) - Vector2(h, h), _max2(st[0], st[1]) + Vector2(h, h), teil[1])
 		_stapel_zeichnen()
+
+# Die Wege im Bild vom Fahrradweg-Netz enden in der Mitte jeder Seite. Von dort geht es zum naechsten
+# Radweg oder zur Strasse (bis 3 Felder): erst gerade hinaus, dann das kurze Stueck quer.
+func _rad_anschluesse() -> Array:
+	var l: Array = []
+	for mitte in radweg_orte:
+		var halb := 1.0   # das Netz steht auf 2 x 2 Kacheln
+		for d in VIER:
+			var dv := Vector2(d)
+			var quer := Vector2(absf(dv.y), absf(dv.x))
+			var rand: Vector2 = mitte + dv * halb
+			var ziel := Vector2.INF
+			for schritt in 3:
+				for seite in [-0.5, 0.5]:
+					var z: Vector2 = rand + dv * (schritt + 0.5) + quer * seite
+					var t := Vector2i(floori(z.x), floori(z.y))
+					if radwege.has(t) or (strassen.has(t) and _modern(t)):
+						ziel = z
+						break
+				if ziel != Vector2.INF:
+					break
+			if ziel == Vector2.INF:
+				continue
+			var ecke: Vector2 = rand + dv * (ziel - rand).dot(dv)
+			if strassen.has(Vector2i(floori(ziel.x), floori(ziel.y))):
+				ecke -= dv * 0.3   # bis an den Radweg der Strasse, nicht quer ueber die Fahrbahn
+				l.append([rand - dv * 0.12, ecke])
+				continue
+			l.append([rand - dv * 0.12, ecke])
+			l.append([ecke, ziel])
+	return l
 
 func baue_landschaft() -> void:
 	land_bereinigen()
