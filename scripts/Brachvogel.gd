@@ -156,7 +156,7 @@ func _suche(nahe: Vector2) -> Array:
 func _anlegen(n: Dictionary, neu: bool) -> bool:
 	var id: String = n["id"]
 	if ort.get(id, []).size() != 2:
-		var nahe := Vector2(map._find("kraftwerk").get("kachel", Vector2i(15, 2)))
+		var nahe := Vector2(map._find("kraftwerk").get("kachel", Vector2i(17, 2)))
 		ort[id] = _suche(nahe + Vector2(6, 6) * (1.0 if id == "chemiewerk" else -1.0))
 	if ort[id].size() != 2:
 		return false

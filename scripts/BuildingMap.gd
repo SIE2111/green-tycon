@@ -1413,13 +1413,13 @@ var objs: Array = [
 	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(5, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
 	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 0), "groesse": 6, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
 	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(0, 12), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
-	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(15, 10), "groesse": 6, "tiefe": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 130.0, "price": 40000.0, "forsale": true, "hint": ""},
+	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(17, 10), "groesse": 6, "tiefe": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 130.0, "price": 40000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbegrund_1", "name": "Sägewerk mit Holzplatz", "kachel": Vector2i(2, 16), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "saegewerk", "level": 1, "emission": 0.0, "price": 24000.0, "forsale": true, "hint": "Das Sägewerk von Sepp: Holz für Bretter und Balken, aus nachwachsendem Wald. Kauf es, dann kannst du es ausbauen."},
-	{"id": "gewerbegrund_2", "name": "Gewerbegrund Süd", "kachel": Vector2i(14, 24), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Große Fläche, zum Beispiel für ein Montagewerk."},
-	{"id": "giesserei", "name": "Stahlwerk Eisenhart", "kachel": Vector2i(22, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
-	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(22, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
+	{"id": "gewerbegrund_2", "name": "Gewerbegrund Süd", "kachel": Vector2i(16, 24), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Große Fläche, zum Beispiel für ein Montagewerk."},
+	{"id": "giesserei", "name": "Stahlwerk Eisenhart", "kachel": Vector2i(24, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
+	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(24, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
 	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
-	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(15, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
+	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(17, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
 	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(-5, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": false, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(4, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 54000.0, "forsale": true, "hint": ""},
@@ -1427,26 +1427,26 @@ var objs: Array = [
 	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 12), "groesse": 2, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
 	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 60000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
 	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 17), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 72000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
-	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(15, 14), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind2", "name": "Arbeiter-Wohnblock 2", "kachel": Vector2i(22, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind3", "name": "Arbeiter-Wohnblock 3", "kachel": Vector2i(25, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind4", "name": "Arbeiter-Wohnblock 4", "kachel": Vector2i(28, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind5", "name": "Arbeiter-Wohnblock 5", "kachel": Vector2i(22, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind6", "name": "Arbeiter-Wohnblock 6", "kachel": Vector2i(25, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind7", "name": "Arbeiter-Wohnblock 7", "kachel": Vector2i(28, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind8", "name": "Arbeiter-Wohnblock 8", "kachel": Vector2i(22, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind9", "name": "Arbeiter-Wohnblock 9", "kachel": Vector2i(25, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(28, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(17, 14), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind2", "name": "Arbeiter-Wohnblock 2", "kachel": Vector2i(24, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind3", "name": "Arbeiter-Wohnblock 3", "kachel": Vector2i(27, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind4", "name": "Arbeiter-Wohnblock 4", "kachel": Vector2i(30, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind5", "name": "Arbeiter-Wohnblock 5", "kachel": Vector2i(24, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind6", "name": "Arbeiter-Wohnblock 6", "kachel": Vector2i(27, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind7", "name": "Arbeiter-Wohnblock 7", "kachel": Vector2i(30, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind8", "name": "Arbeiter-Wohnblock 8", "kachel": Vector2i(24, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind9", "name": "Arbeiter-Wohnblock 9", "kachel": Vector2i(27, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(30, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(-3, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(19, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
-	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(18, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
+	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(21, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
+	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(20, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
-	{"id": "bauplatz_wehr2", "name": "Bauplatz im Fluss (Wehr 2)", "kachel": Vector2i(12, 2), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
-	{"id": "bauplatz_wehr3", "name": "Bauplatz im Fluss (Wehr 3)", "kachel": Vector2i(12, 13), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
-	{"id": "bauplatz_wehr4", "name": "Bauplatz im Fluss (Wehr 4)", "kachel": Vector2i(12, 19), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
+	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
+	{"id": "bauplatz_wehr2", "name": "Bauplatz im Fluss (Wehr 2)", "kachel": Vector2i(12, 2), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
+	{"id": "bauplatz_wehr3", "name": "Bauplatz im Fluss (Wehr 3)", "kachel": Vector2i(12, 13), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
+	{"id": "bauplatz_wehr4", "name": "Bauplatz im Fluss (Wehr 4)", "kachel": Vector2i(12, 19), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_fluss", "name": "Bauplatz am Fluss", "kachel": Vector2i(8, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(15, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(17, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 14000.0, "forsale": true, "hint": ""},
 ]
 
@@ -3312,7 +3312,7 @@ func _gross_ziehen() -> void:
 	_layout()
 
 # Fabrikgelaende, Kohlelager und Saegewerk an ihren Platz (auch in alten Spielstaenden)
-const SAEGE_ORT := Vector2i(40, 19)   # weit draussen im Osten, mitten in 10 x 10 Kacheln Wald
+const SAEGE_ORT := Vector2i(42, 19)   # weit draussen im Osten, mitten in 10 x 10 Kacheln Wald
 var _lage_v: int = 0
 
 # Baeume direkt vor einem Sandweg oder Gleis verdecken ihn mit ihrem Wiesenfleck: dort keinen Baum (Wunsch des Nutzers 22.12.2026)
@@ -3443,7 +3443,7 @@ func _saege_nach_draussen() -> void:
 	_land_raeumen(wald)
 	_setze_lage(o, SAEGE_ORT, 4)
 	var weg_y: int = SAEGE_ORT.y + 2
-	for x in range(_welt.RING_BIS + 1, SAEGE_ORT.x):
+	for x in range(_welt.RING_OST + 1, SAEGE_ORT.x):
 		_welt.male(Vector2i(x, weg_y), "pfad")
 	for x in range(wald.position.x, wald.end.x):
 		for y in range(wald.position.y, wald.end.y):
@@ -6077,7 +6077,7 @@ func _plan_paint(k: Vector2i) -> void:
 	_plan_paint_eins(k)
 
 const AUTOBAHN_PREIS := 800.0
-const BRUECKE_PREIS := 20000.0   # einmalig je Wasserfeld, moderne Bruecke ab 2000
+const BRUECKE_PREIS := 10000.0   # einmalig je Wasserfeld, moderne Bruecke ab 2000
 var _autobahn_hinweis: bool = false
 
 func _plan_paint_eins(k: Vector2i) -> void:
@@ -8248,6 +8248,7 @@ func _zu_teuer(b: Button, kosten: float, cb: Callable) -> void:
 # Jedes Bauwerk hat eine feste Groesse (Kantenlaenge in Kacheln), egal wie gross das Grundstueck ist.
 # Was hier nicht steht, ist 2x2. Bleibt Platz uebrig, kann dort ein weiteres Gebaeude stehen.
 const BAU_GROESSE := {
+	"kleinwasser": 4, "flusskraft": 4,   # ueber die ganze Flussbreite
 	"schrebergarten": 3, "busbahnhof": 3, "froschteich": 3, "fischzucht": 3,
 	"maxlabor": 3, "dachgartenblock": 3, "gartenblock": 3, "niedrigblock": 3, "passivblock": 3, "klimablock": 3, "handelsfirma": 3, "verkaufsladen": 3, "technikwerk": 3, "klaeranlage": 3, "parkride": 4, "muelltrennung": 3, "solarthermiegross": 3, "niedrigschule": 3, "repowering": 3, "wasserstoff": 3, "grosswp": 3, "batterierecycling": 3, "carport": 3, "moor": 3, "geothermie": 3, "oepnv": 3, "markthalle": 3, "kunststoffwerk": 3, "riesenwindrad": 3, "wpfabrik": 3, "modulhaus": 3, "co2fabrik": 3, "hoehenwind": 3, "aquaponik": 3, "speicher": 3, "ladepark": 3, "smartcity": 3, "vertfarm": 3, "naturkaufhaus": 3, "gewaechshaus": 3, "gaertnerei": 3, "reihenhaus": 3, "solardach": 3, "biogas": 3,
 	"altlasten": 4, "saegewerk": 4, "fahrradfabrik": 4, "obsthof": 4, "mhkw": 4, "gaskombi": 4, "offshore": 4, "passivhaus": 4, "waermepumpe": 4, "kreislauf": 4, "entsalzung": 4, "energieinsel": 4, "forschungshalle": 4, "maxvilla": 4, "lagerhalle": 3, "montagewerk": 3, "solarthermie": 4, "wind": 4, "pumpspeicher": 4, "raumsolar": 4, "solarsiedlung": 4, "klimahaus": 4, "nullmuell": 4, "waldturm": 4, "forschungszentrum": 4, "gruendach": 3,
@@ -9380,6 +9381,12 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 func _erf_schritt(pid: String) -> Array:
 	var warten: Array = []   # laeuft schon, braucht nur noch Zeit
 	if lab_level < _lab_need(pid):
+		if _lab_left <= 0.0 and _lab_need(pid) >= 3 and not _eigenlabor():   # ab Stufe 3 braucht es das neue Gebaeude
+			var da: bool = _build_ok("forschungshalle")
+			return ["🏠 Erst Forschungshalle bauen" if da else "🔒 Erst Forschungshalle (ab %d)" % int(BUILD_YEAR["forschungshalle"]), func():
+				_show_toast("🏠 Für Labor %d brauchst du ein neues Gebäude: die Forschungshalle auf eigenem Grund (4x4)%s." % [_lab_need(pid), "" if _build_ok("forschungshalle") else ", zu bauen ab %d" % int(BUILD_YEAR["forschungshalle"])])
+				if _build_ok("forschungshalle"):
+					_labor_bauen()]
 		if _lab_left <= 0.0 and lab_level == 1 and not _eigenlabor():   # Stufe 2 gibt es nur mit dem Zimmer von Frau Huber
 			return ["🛏️ Erst Zimmer bei Frau Huber mieten", _zu_frau_huber]
 		if _lab_left <= 0.0:

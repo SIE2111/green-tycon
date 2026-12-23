@@ -16,7 +16,7 @@ var regen := false
 var zuege := 0
 
 func _init() -> void:
-	breit = 6
+	breit = 8
 	tief = ABSCHNITTE * 2
 
 func _suche(zu: Dictionary, draussen: bool) -> bool:
@@ -53,7 +53,7 @@ func _passt(k: Vector2i, zu: Dictionary) -> bool:
 					n += 1
 		if n < 4:
 			return false
-	return nass >= tief and nass <= breit * tief / 3
+	return nass >= tief and nass <= breit * tief / 2
 
 func _boden(zu: Dictionary) -> void:
 	bach = {}

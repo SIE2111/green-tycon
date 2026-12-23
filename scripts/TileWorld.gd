@@ -15,7 +15,8 @@ const N := 28             # Spielfeld (mit Arbeiterviertel im Osten und Sueden)
 const RAND := 22          # Bauland rundherum (bis Welt 7 waren es 4)
 const KERN_RAND := 4      # alter Stadtrand: bis hier reicht die Stadt zu Spielbeginn
 const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
-const RING_BIS := N + 7   # Ringstrasse im Umland (Osten/Sueden)
+const RING_BIS := N + 7   # Ringstrasse im Umland (Sueden)
+const RING_OST := N + 9   # Ringstrasse im Osten (2 weiter, weil der Fluss 4 Kacheln breit ist)
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BILD_ERSATZ := {"fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
@@ -71,7 +72,7 @@ const SCHORNSTEINE := {
 const FESTE_OBJEKTE := ["berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
-	Vector2i(36, 11), Vector2i(37, 11), Vector2i(38, 11), Vector2i(39, 11), Vector2i(40, 11), Vector2i(41, 11), Vector2i(42, 11), Vector2i(43, 11), Vector2i(44, 11)]
+	Vector2i(38, 11), Vector2i(39, 11), Vector2i(40, 11), Vector2i(41, 11), Vector2i(42, 11), Vector2i(43, 11), Vector2i(44, 11), Vector2i(45, 11), Vector2i(46, 11)]
 # Baumgruppen der alten Startkarte, die es nicht mehr gibt
 const ALTE_WAELDER := [Vector2i(-3, 1), Vector2i(-2, 1), Vector2i(-3, 2), Vector2i(-2, 2), Vector2i(-3, 8), Vector2i(-2, 8), Vector2i(-3, 9), Vector2i(-2, 9), Vector2i(-2, 4), Vector2i(-1, 4), Vector2i(-2, 5), Vector2i(-1, 5), Vector2i(2, -1), Vector2i(3, -1), Vector2i(2, 0), Vector2i(3, 0), Vector2i(6, -1), Vector2i(7, -1), Vector2i(6, 0), Vector2i(7, 0), Vector2i(-3, 13), Vector2i(-2, 13), Vector2i(-3, 14), Vector2i(-2, 14), Vector2i(10, -2), Vector2i(11, -2), Vector2i(10, -1), Vector2i(11, -1), Vector2i(0, 17), Vector2i(12, -3), Vector2i(3, 19)]
 
@@ -80,19 +81,19 @@ const LANDSCHAFT := [
 	# Die Haeuser stehen weit draussen vor der Ringstrasse und sind je etwa 2x1 Kacheln gross (siehe DORFHAUS_MASS)
 	["dorf_haus", Vector2i(-17, 2), 1], ["dorf_haus2", Vector2i(-14, 2), 1], ["dorf_haus3", Vector2i(-11, 2), 1],
 	["dorf_haus3", Vector2i(-17, 5), 1], ["dorf_haus", Vector2i(-14, 5), 1], ["dorf_haus2", Vector2i(-11, 5), 1],
-	["dorf_haus2", Vector2i(37, 9), 1], ["dorf_haus3", Vector2i(40, 9), 1], ["dorf_haus", Vector2i(43, 9), 1],
-	["dorf_haus", Vector2i(37, 12), 1], ["dorf_haus2", Vector2i(40, 12), 1], ["dorf_haus3", Vector2i(43, 12), 1],
+	["dorf_haus2", Vector2i(39, 9), 1], ["dorf_haus3", Vector2i(42, 9), 1], ["dorf_haus", Vector2i(45, 9), 1],
+	["dorf_haus", Vector2i(39, 12), 1], ["dorf_haus2", Vector2i(42, 12), 1], ["dorf_haus3", Vector2i(45, 12), 1],
 	# Brunnen-Platz
 	["brunnen", Vector2i(3, 10), 2],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
 	["baum_laub", Vector2i(7, 10), 1], ["baum_laub", Vector2i(8, 10), 1], ["baum_laub", Vector2i(9, 10), 1], ["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(11, 10), 1],
-	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(14, 10), 1], ["baum_laub", Vector2i(14, 12), 1],
+	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(16, 10), 1], ["baum_laub", Vector2i(16, 12), 1],
 	# kleine Gruenflaechen
-	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(21, 11), 1], ["baum_nadel", Vector2i(21, 12), 1],
-	# Berg im Nordosten (fest), dazu Felsen und Tannen am Fuss
-	["berg", Vector2i(26, -4), 4],
-	["felsen", Vector2i(24, -2), 1], ["felsen", Vector2i(29, 0), 1],
-	["baum_nadel", Vector2i(25, 0), 1], ["baum_nadel", Vector2i(30, -2), 1], ["baum_nadel", Vector2i(24, -4), 1],
+	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(23, 11), 1], ["baum_nadel", Vector2i(23, 12), 1],
+	# Berg im Nordosten (fest, 8 x 8), dazu Felsen und Tannen am Fuss
+	["berg", Vector2i(28, -7), 8],
+	["felsen", Vector2i(26, -1), 1], ["felsen", Vector2i(36, 0), 1],
+	["baum_nadel", Vector2i(27, 1), 1], ["baum_nadel", Vector2i(36, -3), 1], ["baum_nadel", Vector2i(26, -4), 1],
 ]
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
@@ -128,7 +129,7 @@ var grund_bis: int = 1980       # bis zu diesem Jahrzehnt sind neue Grundstuecke
 var feldblock := false          # die vier Felder nebeneinander sind schon da
 var entfernt: Array = []         # ids entfernter Bauplaetze
 # Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
-const BRUECKEN := [Vector2(12, 5.5)]   # nur eine Bruecke ueber den Fluss
+const BRUECKEN := [Vector2(13, 5.5)]   # nur eine Bruecke ueber den Fluss (das 2x2-Bild wird auf 4 Kacheln gestreckt)
 const BRUECKE_PFAD := "res://assets/landschaft/bruecke.png"
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
 var _belastung: float = 1.0     # wie luft, aber bis 1.4 (fuer die Wolken)
@@ -199,41 +200,48 @@ func _init() -> void:
 		for b in BRUECKEN:
 			var spr := _sprite(load(BRUECKE_PFAD), 2)
 			spr.position = iso(b + Vector2(2, 2))
+			# laengs ueber den Fluss auf doppelte Laenge ziehen, quer bleibt die Bruecke gleich breit
+			var achsen := Transform2D(iso(Vector2(1, 0)) - iso(Vector2.ZERO), iso(Vector2(0, 1)) - iso(Vector2.ZERO), Vector2.ZERO)
+			var streck: Transform2D = achsen * Transform2D(Vector2(2, 0), Vector2(0, 1), Vector2.ZERO) * achsen.affine_inverse()
+			var mitte: Vector2 = iso(b + Vector2.ONE)
+			streck.origin = mitte - streck.basis_xform(mitte)
+			spr.transform = streck * spr.transform
 			_ebene.add_child(spr)
 
 # Fluss (auf dem Bildschirm schraeg), Felder, Strassennetz mit Bruecke
 func _lege_karte_an() -> void:
 	for y in range(-RAND, N + RAND):
-		boden[Vector2i(12, y)] = "wasser"
-		boden[Vector2i(13, y)] = "wasser"
+		for x in range(12, 16):   # der Fluss ist 4 Kacheln breit (Wunsch des Nutzers 23.12.2026)
+			boden[Vector2i(x, y)] = "wasser"
 		boden[Vector2i(11, y)] = "sand"
 	for i in range(-RAND, N + RAND):
 		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
 		if i >= 0:
 			strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse (beginnt unter dem See)
-		strassen[Vector2i(14, i)] = true    # Ostufer-Strasse
+		strassen[Vector2i(16, i)] = true    # Ostufer-Strasse
 	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (endet an der Nord-Sued-Strasse, nicht am Fluss)
 	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 16)] = true    # Suedstrasse (endet an der Nord-Sued-Strasse) (Zufahrt fuer die Suedstadt)
 	_platz_stempel()
-	for x in range(14, RING_BIS + 1):
+	for x in range(16, RING_OST + 1):
 		strassen[Vector2i(x, 13)] = true
 	for i in range(13, N + 1):   # Werkstrassen: vor den Toren von Giesserei und Zementwerk
-		strassen[Vector2i(N, i)] = true
-	for x in range(14, RING_BIS + 1):
+		strassen[Vector2i(N + 2, i)] = true
+	for x in range(16, RING_OST + 1):
 		strassen[Vector2i(x, N)] = true
 	# Ringstrasse im Umland: ein Bogen im Westen, einer im Osten (ueber den Fluss fuehrt nur die Hauptbruecke)
 	for i in range(RING_VON, RING_BIS + 1):
 		strassen[Vector2i(RING_VON, i)] = true
-		strassen[Vector2i(RING_BIS, i)] = true
-		if i <= 9 or i >= 14:
+		strassen[Vector2i(RING_OST, i)] = true
+	for i in range(RING_VON, RING_OST + 1):
+		if i <= 9 or i >= 16:
 			strassen[Vector2i(i, RING_VON)] = true
 			strassen[Vector2i(i, RING_BIS)] = true
 
 # Liegt die Kachel in der Stadt von 1980 (und nicht im Umland)?
 func im_kern(k: Vector2i) -> bool:
-	return k.x >= -KERN_RAND and k.y >= -KERN_RAND and k.x < N + KERN_RAND and k.y < N + KERN_RAND
+	return k.x >= -KERN_RAND and k.y >= -KERN_RAND and k.x < N + 2 + KERN_RAND and k.y < N + KERN_RAND
 
 # Gepflasterter Platz vor Dom und Rathaus (ersetzt dort ein Stueck der Altstadt-Strasse)
 func _platz_stempel() -> void:
@@ -2499,7 +2507,7 @@ func haus_bloecke_anlegen(belegt: Dictionary) -> void:
 		if str(land[i][0]).begins_with("dorf_haus"):
 			land.remove_at(i)
 	for k in wege.keys():
-		if (k.x >= 15 and k.y >= 17) or (k.x <= -1 and k.y >= 9 and k.y <= 16):
+		if (k.x >= 17 and k.y >= 17) or (k.x <= -1 and k.y >= 9 and k.y <= 16):
 			wege.erase(k)
 	var voll: Dictionary = belegt.duplicate()
 	for l in land:
