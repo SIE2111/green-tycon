@@ -1,9 +1,12 @@
-extends Control
-# Auftrag "Bau deinen Lieblingsplatz" (Wunsch des Nutzers 23.12.2026): Max stellt Baenke, Tisch, Baum,
-# Blumen und Muelleimer auf eine Wiese. Passt alles, steht sein Platz danach auf der Karte.
+extends Node2D
+# Auftrag "Bau deinen Lieblingsplatz" (Wunsch des Nutzers 23.12.2026): direkt auf der Karte, wie beim Weidezaun.
+# Max stellt Baenke, Tisch, Baum, Blumen und Muelleimer auf die Kacheln einer freien Wiese. Passt alles, bleibt
+# sein Platz stehen, etwas kleiner, damit er zu Haeusern und Menschen passt. Dieselbe Datei zeichnet beides.
 
-const SPALTEN := 10
-const REIHEN := 6
+const BREIT := 6             # Kacheln der Wiese
+const TIEF := 5
+const KLEIN := 0.55          # fertiger Platz im Massstab der Stadt
+const GROESSE := 0.55        # ein Ding: Anteil der Kachelbreite
 # Kennung: [Name, so viele braucht es, so viele gehen hoechstens, Bild (sobald da, docs/deko_bogen.md)]
 const DINGE := {
 	"bank": ["Bank", 2, 2, "bank"],
@@ -13,23 +16,51 @@ const DINGE := {
 	"eimer": ["Mülleimer", 1, 1, "muelleimer"],
 }
 
+var welt = null
+var kachel := Vector2i.ZERO  # linke obere Kachel der Wiese
+var spiel := true            # false: fertiger Platz, nur Schmuck
 var fertig: Callable         # wenn der Platz passt
 var fehler: Callable         # "Fertig" gedrueckt, aber es passt nicht (kostet Zeit)
-var melde: Callable          # Satz unter der Wiese
-var feld := 48.0
+var melde: Callable          # Satz in der Leiste
 var teich: Dictionary = {}
-var dinge: Dictionary = {}   # Vector2i -> Kennung
+var dinge: Dictionary = {}   # Kachel in der Wiese -> Kennung
 var hand := "bank"
 
 func neu() -> void:
 	dinge = {}
 	teich = {}
-	var k := Vector2i([0, SPALTEN - 2].pick_random(), [0, REIHEN - 2].pick_random())
+	var k := Vector2i([0, BREIT - 2].pick_random(), [0, TIEF - 2].pick_random())
 	for x in 2:
 		for y in 2:
 			teich[k + Vector2i(x, y)] = true
+	position = welt.iso(Vector2(kachel) + Vector2(BREIT, TIEF) / 2.0)
 	queue_redraw()
 	_sag("")
+
+# Fertiger Platz aus dem Spielstand: {"k": Kachel, "d": [[x, y, Kennung]], "t": Teich-Ecke}
+func zeige(d: Dictionary) -> void:
+	spiel = false
+	kachel = Vector2i(int(d["k"][0]), int(d["k"][1]))
+	var alt: bool = not d.has("t")   # alter Stand: Spielfeld 10 x 6 auf 5 x 4 Kacheln
+	dinge = {}
+	for e in d["d"]:
+		var o := Vector2(e[0], e[1])
+		if alt:
+			o = (o + Vector2(0.5, 0.5)) * Vector2(0.5, 4.0 / 6.0) - Vector2(0.5, 0.5)
+		dinge[o] = String(e[2])
+	teich = {}
+	if not alt:
+		for x in 2:
+			for y in 2:
+				teich[Vector2i(int(d["t"][0]) + x, int(d["t"][1]) + y)] = true
+	position = welt.iso(Vector2(kachel) + Vector2(BREIT, TIEF) / 2.0)
+	scale = Vector2(KLEIN, KLEIN)
+
+func speichern() -> Dictionary:
+	var ecke := Vector2i(BREIT, TIEF)
+	for k in teich:
+		ecke = Vector2i(mini(ecke.x, k.x), mini(ecke.y, k.y))
+	return {"k": [kachel.x, kachel.y], "d": dinge.keys().map(func(o): return [o.x, o.y, dinge[o]]), "t": [ecke.x, ecke.y]}
 
 func leeren() -> void:
 	dinge = {}
@@ -42,11 +73,6 @@ func anzahl(art: String) -> int:
 func _sag(t: String) -> void:
 	if melde.is_valid():
 		melde.call(t)
-
-func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
-		tippe(Vector2i((e.position / feld).floor()).clamp(Vector2i.ZERO, Vector2i(SPALTEN - 1, REIHEN - 1)))
 
 # Antippen stellt das Gewaehlte hin, nochmal Antippen nimmt es wieder weg
 func tippe(k: Vector2i) -> void:
@@ -93,7 +119,7 @@ func pruefen() -> void:
 	if fertig.is_valid():
 		fertig.call()
 
-# Ein Ding mit dem Fusspunkt p, breit = Breite eines Feldes (auch fuer den Platz auf der Karte)
+# Ein Ding mit dem Fusspunkt p, breit = Breite eines Feldes
 static func ding(c: CanvasItem, art: String, p: Vector2, breit: float) -> void:
 	var pfad := "res://assets/landschaft/%s.png" % DINGE[art][3]
 	if ResourceLoader.exists(pfad):
@@ -137,19 +163,24 @@ static func ding(c: CanvasItem, art: String, p: Vector2, breit: float) -> void:
 			c.draw_circle(Vector2(-5, -52), 8.0, Color(0.4, 0.68, 0.3))
 	c.draw_set_transform(Vector2.ZERO)
 
+func _punkt(p: Vector2) -> Vector2:
+	return welt.iso(Vector2(kachel) + p) - position
+
+func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
+	return PackedVector2Array([_punkt(a), _punkt(Vector2(b.x, a.y)), _punkt(b), _punkt(Vector2(a.x, b.y))])
+
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for x in SPALTEN:
-		for y in REIHEN:
-			var k := Vector2i(x, y)
-			var r := Rect2(Vector2(k) * feld, Vector2(feld, feld))
-			if teich.has(k):
-				draw_rect(r, Color(0.35, 0.62, 0.8))
-				draw_line(r.position + Vector2(feld * 0.2, feld * 0.45), r.position + Vector2(feld * 0.7, feld * 0.45), Color(0.75, 0.9, 0.97), 2.0)
-				continue
-			draw_rect(r, Color(0.49, 0.7, 0.35) if (x + y) % 2 == 0 else Color(0.45, 0.66, 0.32))
-	for y in REIHEN:   # von hinten nach vorn, damit Baeume richtig verdecken
-		for x in SPALTEN:
-			var k := Vector2i(x, y)
-			if dinge.has(k):
-				ding(self, dinge[k], Vector2(x + 0.5, y + 0.92) * feld, feld)
+	draw_colored_polygon(_flaeche(Vector2(0.1, 0.1), Vector2(BREIT - 0.1, TIEF - 0.1)), Color(0.42, 0.66, 0.28, 0.8))
+	for k in teich:
+		draw_colored_polygon(_flaeche(Vector2(k), Vector2(k) + Vector2.ONE), Color(0.35, 0.62, 0.8))
+	if spiel:   # die Felder, auf die etwas passt
+		for x in BREIT + 1:
+			draw_line(_punkt(Vector2(x, 0)), _punkt(Vector2(x, TIEF)), Color(1, 1, 1, 0.4), 2.0)
+		for y in TIEF + 1:
+			draw_line(_punkt(Vector2(0, y)), _punkt(Vector2(BREIT, y)), Color(1, 1, 1, 0.4), 2.0)
+	var alle: Array = dinge.keys().map(func(o): return [_punkt(Vector2(o) + Vector2(0.5, 0.5)), dinge[o]])
+	alle.sort_custom(func(a, b): return a[0].y < b[0].y)   # von hinten nach vorn
+	var breit: float = 128.0 * GROESSE
+	for a in alle:
+		ding(self, a[1], a[0] + Vector2(0, 10), breit)

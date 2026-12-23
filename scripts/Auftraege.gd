@@ -18,11 +18,11 @@ const HOLZBAU := ["wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei",
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
 	"trennen": ["Müll trennen", "♻️", 1, 5, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
-	"baeume": ["Straßenbäume pflanzen", "🌳", 1, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 15 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [15, 15, 15], 5],
-	"wald": ["Sepps Wald aufforsten", "🌲", 2, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [30, 20], 10],
+	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
+	"wald": ["Sepps Wald aufforsten", "🌲", 4, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
-	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Such dir eine Wiese aus und mach sie gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen und ein Mülleimer.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
+	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen und ein Mülleimer.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
 }
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
@@ -92,7 +92,7 @@ var _weiden_bild: Array = []
 var _weiden_zeit: int = 0
 const WEIDEN_MAX := 3
 const Zaun = preload("res://scripts/Weidezaun.gd")
-const KartePlatz = preload("res://scripts/Platz.gd")
+const KartePlatz = preload("res://scripts/Lieblingsplatz.gd")
 var platz: Dictionary = {}   # Max' Lieblingsplatz: {"k": [x, y], "d": [[x, y, Kennung]]}, nur Schmuck
 var _platz_bild: Node2D = null
 var _platz_zeit: int = 0
@@ -172,7 +172,7 @@ func _moeglich(id: String) -> bool:
 
 # Auftraege am Brett; der Admin sieht immer alle (Wunsch des Nutzers, zum Ausprobieren)
 func _am_brett() -> Array:
-	return KLEIN.keys().filter(_moeglich) if map._ist_admin() else angebot
+	return KLEIN.keys() if map._ist_admin() else angebot
 
 func _neues_angebot() -> void:
 	var ids: Array = KLEIN.keys().filter(_moeglich)
@@ -196,7 +196,7 @@ func freude() -> float:
 	return FLUSS_FREUDE * schritt
 
 func fluss_offen() -> bool:
-	return map._year() >= FLUSS_AB and schritt < FLUSS.size() and not laeuft
+	return (map._year() >= FLUSS_AB or map._ist_admin()) and schritt < FLUSS.size() and not laeuft   # Admin: zum Durchspielen schon frueher
 
 func arbeiten() -> Array:   # wie BuildingMap._laufende_arbeiten
 	return [["🌊️ Fluss: " + String(FLUSS[schritt][0]), rest, float(FLUSS[schritt][2])]] if rest > 0.0 else []
@@ -228,7 +228,7 @@ func schritt_start() -> bool:
 	if not fluss_offen():
 		return false
 	var s: Array = FLUSS[schritt]
-	if map._free_hours() < float(s[3]) or not map._pay(kosten(schritt)):
+	if map._free_hours() < float(s[3]) or not (map._ist_admin() or map._pay(kosten(schritt))):   # Admin zahlt nicht
 		return false
 	rest = float(s[2])
 	laeuft = true
@@ -284,7 +284,7 @@ func ki_tipp() -> String:
 	if not map._ki_gesagt.has("brett") and (map._year() >= 1981 or map.researched.size() > 1) and map._fuehrung_text() == "":
 		map._ki_gesagt["brett"] = true
 		return "📋 Max, die Leute in Smogville brauchen Hilfe! Tipp oben rechts auf das Auftragsbrett 📋. Dort hängen jeden Monat neue Aufträge. Dafür bekommst du AI-Coins ⚡, damit wird Bauen schneller fertig."
-	if fluss_offen() and schritt == 0 and not map._ki_gesagt.has("fluss"):
+	if fluss_offen() and map._year() >= FLUSS_AB and schritt == 0 and not map._ki_gesagt.has("fluss"):
 		map._ki_gesagt["fluss"] = true
 		return "🌊️ Max, unser Fluss ist fast tot. Wollen wir ihn retten? Das große Projekt „Der Fluss lebt wieder“ startest du am Auftragsbrett 📋 oben rechts. Der erste Schritt kostet einmalig %s €." % map.projekte.punkte(FLUSS[0][1])
 	return ""
@@ -481,13 +481,18 @@ func oeffne() -> void:
 			_text(v, "%d. %s: %s" % [i + 1, s[0], s[4]], 15)
 			if laeuft:
 				_text(v, "🚜 Die Bagger arbeiten noch %s." % map._tage_lang(rest) if rest > 0.0 else "🚜 Die Bagger sind fertig.", 14)
+				if rest > 0.0 and map._ist_admin():
+					_knopf(v, "🔑 Admin: Bagger sofort fertig", func():
+						rest = 0.0
+						_schritt_pruefen(true)
+						oeffne())
 				var fid := "f%d" % i
 				if int(stand.get(fid, 0)) >= ziel(fid):
 					_text(v, "✔ Deine Hilfe: %s, geschafft!" % FLUSS_TUN[i][0], 14, Color(0.7, 1.0, 0.7))
 				else:
 					_text(v, "🤝 Deine Hilfe: %s · +%s" % [FLUSS_TUN[i][0], map.aicoins.text(FLUSS_COINS)], 15)
 					_ziel_knopf(v, fid, roundi(int(FLUSS_TUN[i][2]) * _stueck_std(fid)), frei, _einsatz.bind(fid))
-			elif map._year() < FLUSS_AB:
+			elif map._year() < FLUSS_AB and not map._ist_admin():
 				_text(v, "🔒 Ab %d. Der erste Schritt kostet einmalig %s €." % [FLUSS_AB, map.projekte.punkte(s[1])], 14)
 			elif map._free_hours() < float(s[3]):
 				_knopf(v, "⏳ Zu wenig Zeit: %d h am Tag nötig" % int(s[3]), func(): map._show_toast(_keine_zeit()))
@@ -497,7 +502,7 @@ func oeffne() -> void:
 					if schritt_start():
 						oeffne()
 				var b := _knopf(v, text, Callable())
-				if map._money_ok(kosten(i)):
+				if map._money_ok(kosten(i)) or map._ist_admin():
 					_gruen(b).pressed.connect(los)
 				else:
 					map._zu_teuer(b, kosten(i), los)
@@ -737,6 +742,8 @@ func _getippt(b: Button) -> void:
 		return
 	if _spiel == "zaun":
 		_zaun_tipp(b, _naechste(m))
+	elif _spiel == "platz":
+		_platz_tipp(b, _naechste(m))
 	elif _spiel == "wasser":
 		_probe(b)
 	elif _spiel in ["muell", "f0"]:
@@ -994,19 +1001,20 @@ func baum_orte(n: int) -> Array:
 			var k: Vector2i = Vector2i(s) + d
 			if not zu.has(k) and not (k in l) and not w.radwege.has(k) and w.flaeche_frei(k, 1):
 				l.append(k)
-	for versuch in 12:
-		if l.is_empty():
-			break
-		var mitte: Vector2 = Vector2(l[randi() % l.size()])
-		var nah: Array = l.filter(func(k): return Vector2(k).distance_to(mitte) < 8.0)
-		nah.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
-		var res: Array = []
-		for k in nah:
-			var p: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
-			if res.size() < n and res.all(func(q): return q.distance_to(p) >= 1.9):
-				res.append(p)
-		if res.size() == n:
-			return res
+	for weite in [8.0, 12.0, 18.0, 30.0]:   # 20 Baeume brauchen mehr Platz
+		for versuch in 8:
+			if l.is_empty():
+				return []
+			var mitte: Vector2 = Vector2(l[randi() % l.size()])
+			var nah: Array = l.filter(func(k): return Vector2(k).distance_to(mitte) < weite)
+			nah.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
+			var res: Array = []
+			for k in nah:
+				var p: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
+				if res.size() < n and res.all(func(q): return q.distance_to(p) >= 1.4):
+					res.append(p)
+			if res.size() == n:
+				return res
 	return []
 
 # --- Wasser pruefen: sieben Messpunkte, nur drei Proben. Ist eine Probe trueb, liegt die Stelle davor, sonst dahinter ---
@@ -1117,20 +1125,20 @@ func _zaun_start() -> void:
 		tag = 1.0
 	z.fertig = _zaun_fertig
 	z.melde.call("")
-	_zaun_schwenken(z)
+	_wiese_schwenken(Vector2(z.k0), Vector2(z.spalten, z.reihen))
 
-# Karte auf die Wiese; am Handy lieber naeher heran (dann schiebt man) als winzige Punkte
-func _zaun_schwenken(z: Node2D) -> void:
-	var a := Vector2(z.k0)
-	var g := Vector2(z.spalten, z.reihen)
+# Karte auf die Wiese, ueber der Leiste; am Handy lieber naeher heran (dann schiebt man) als winzige Felder
+func _wiese_schwenken(a: Vector2, g: Vector2) -> void:
 	_hinschwenken([a, a + Vector2(g.x, 0), a + Vector2(0, g.y), a + g])
 	var kante: float = map._welt.iso(a + Vector2(1, 0)).distance_to(map._welt.iso(a)) * map._scale / map._zoom
-	if kante * map._zoom < 32.0:
-		map._set_zoom(32.0 / kante)
-		map._center_on(map._welt.iso(a + g / 2.0))
-		map._pan += _frei().get_center() - map.get_viewport().get_visible_rect().size / 2.0
-		map._layout()
-		marken_lage()
+	map._set_zoom(maxf(map._zoom, 32.0 / kante))
+	map._center_on(map._welt.iso(a + g / 2.0))
+	var oben := 80.0
+	var unten: float = minf(_frei().end.y, map.get_viewport().get_visible_rect().size.y - map._hand_height() - 204.0)   # 190 = Hoehe der Leiste
+	map._pan.y += (oben + unten) / 2.0 - map.get_viewport().get_visible_rect().size.y / 2.0
+	map._pan.x += _frei().get_center().x - map.get_viewport().get_visible_rect().size.x / 2.0
+	map._layout()
+	marken_lage()
 
 func _zaun_tipp(b: Button, m: Array) -> void:
 	if _wiese == null or (b.has_meta("von") and (b.get_meta("von") as Vector2).distance_to(map._pan) > 8.0):
@@ -1145,9 +1153,7 @@ func _zaun_fertig() -> void:
 	if weiden.size() > WEIDEN_MAX:
 		weiden.pop_front()
 	_weiden_neu()
-	var n: Node2D = _weiden_bild.back()   # fertig: die Weide schrumpft sichtbar auf den Massstab der Stadt
-	n.scale = Vector2.ONE
-	n.create_tween().tween_property(n, "scale", Vector2(Zaun.KLEIN, Zaun.KLEIN), 1.2).set_delay(0.5).set_trans(Tween.TRANS_SINE)
+	_schrumpfen(_weiden_bild.back())
 	_erledigt("zaun", int(KLEIN["zaun"][3]))
 
 # Alter Stand: nur die Ecke einer 5 x 4 grossen Weide
@@ -1181,63 +1187,91 @@ func _platz_zu(besetzt: Dictionary) -> void:
 			for y in KartePlatz.TIEF:
 				besetzt[Vector2i(int(platz["k"][0]) + x, int(platz["k"][1]) + y)] = true
 
-# --- Lieblingsplatz: Spielfeld und Regeln in Lieblingsplatz.gd ---
+# --- Lieblingsplatz: direkt auf der Karte, Regeln und Zeichnen in Lieblingsplatz.gd ---
+var _platz_knoepfe: Dictionary = {}
+
 func _platz_start() -> void:
-	var v := _neues_fenster("🪑 Dein Lieblingsplatz", 620.0)
-	var spiel: Control = load("res://scripts/Lieblingsplatz.gd").new()
-	var hoch: float = map.get_viewport().get_visible_rect().size.y
-	spiel.feld = clampf(floorf((hoch - 270.0) / spiel.REIHEN), 34.0, 58.0)
-	spiel.custom_minimum_size = Vector2(spiel.SPALTEN, spiel.REIHEN) * spiel.feld
-	spiel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var zeile := _text(v, "", 15)
-	zeile.custom_minimum_size = Vector2(0, 42)
+	var k = Vector2i(int(platz["k"][0]), int(platz["k"][1])) if platz.has("k") else null
+	if k == null or not _platz_frei(k):   # der alte Platz wird sonst an derselben Stelle neu gemacht
+		k = _platz_ort()
+	if k == null:
+		map._show_toast("Gerade ist keine Wiese frei.")
+		return
+	_auf_karte("platz", [], [], "")
+	_platz_weg()
+	var z: Node2D = KartePlatz.new()
+	z.welt = map._welt
+	z.kachel = k
+	_wiese = z
+	map._welt._ebene.add_child(z)
+	for x in z.BREIT:
+		for y in z.TIEF:
+			var b := _marke(Vector2(k + Vector2i(x, y)) + Vector2(0.5, 0.5), "")
+			_klein(b)
+			b.set_meta("feld", Vector2i(x, y))
+			b.button_down.connect(func(): b.set_meta("von", map._pan))
+	var spalte: VBoxContainer = _leiste.get_child(0)
 	var wahl := HBoxContainer.new()
 	wahl.add_theme_constant_override("separation", 6)
-	v.add_child(wahl)
-	var knoepfe: Dictionary = {}
-	for art in spiel.DINGE:
+	spalte.add_child(wahl)
+	spalte.move_child(wahl, 1)
+	_platz_knoepfe = {}
+	for art in z.DINGE:
 		var a: String = art
-		var k := _knopf(wahl, "", func():
-			spiel.hand = a
-			spiel.melde.call(""))
-		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		knoepfe[a] = k
-	v.add_child(spiel)
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
-	v.add_child(r)
-	_knopf(r, "Neu anfangen", spiel.leeren)
-	var ok := _gruen(_knopf(r, "✔ Fertig", spiel.pruefen))
-	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spiel.melde = func(t: String):
-		zeile.text = t if t != "" else "Wähle unten ein Ding und tipp auf die Wiese. Nochmal antippen nimmt es weg."
-		for a in knoepfe:
-			var n: int = spiel.anzahl(a)
-			knoepfe[a].text = "✔ %s" % spiel.DINGE[a][0] if n >= int(spiel.DINGE[a][1]) else "%s %d/%d" % [spiel.DINGE[a][0], n, int(spiel.DINGE[a][1])]
-			for z in ["normal", "hover", "pressed"]:
-				knoepfe[a].add_theme_stylebox_override(z, map._leisten_kasten(Color(0.22, 0.5, 0.28) if a == spiel.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if a == spiel.hand else Color(0.45, 0.5, 0.45), 3))
-	spiel.fehler = func():
+		_platz_knoepfe[a] = _knopf(wahl, "", func():
+			z.hand = a
+			z.melde.call(""))
+	var r: HBoxContainer = spalte.get_child(2)
+	var neu_b := _knopf(r, "Neu anfangen", z.leeren)
+	var ok := _gruen(_knopf(r, "✔ Fertig", z.pruefen))
+	ok.custom_minimum_size = Vector2(150, 46)
+	r.move_child(neu_b, 0)
+	r.move_child(ok, 1)
+	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_leiste_text.custom_minimum_size = Vector2(minf(600.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
+	z.melde = func(t: String):
+		if _leiste == null or not is_instance_valid(_leiste):
+			return
+		_leiste_text.text = t if t != "" else "Wähle ein Ding und tipp auf die Wiese. Nochmal antippen nimmt es weg."
+		for a in _platz_knoepfe:
+			var n: int = z.anzahl(a)
+			_platz_knoepfe[a].text = "✔ %s" % z.DINGE[a][0] if n >= int(z.DINGE[a][1]) else "%s %d/%d" % [z.DINGE[a][0], n, int(z.DINGE[a][1])]
+			for st in ["normal", "hover", "pressed"]:
+				_platz_knoepfe[a].add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if a == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if a == z.hand else Color(0.45, 0.5, 0.45), 3))
+		_leiste.reset_size()
+	z.fehler = func():
 		heute += STUECK_STUNDEN
 		tag = 1.0
-	spiel.fertig = _platz_fertig.bind(spiel)
-	spiel.neu()
+	z.fertig = _platz_fertig
+	z.neu()
+	_wiese_schwenken(Vector2(k), Vector2(z.BREIT, z.TIEF))
 
-func _platz_fertig(spiel: Control) -> void:
-	schliesse()
-	runden["platz"] = int(runden.get("platz", 0)) + 1
-	var k = Vector2i(int(platz["k"][0]), int(platz["k"][1])) if platz.has("k") else null
-	platz = {}
-	if k == null or not _platz_frei(k):
-		k = _platz_ort()
-	if k != null:
-		platz = {"k": [k.x, k.y], "d": spiel.dinge.keys().map(func(o): return [o.x, o.y, spiel.dinge[o]])}
-	_platz_zeit = 0
+func _platz_tipp(b: Button, m: Array) -> void:
+	if _wiese == null or (b.has_meta("von") and (b.get_meta("von") as Vector2).distance_to(map._pan) > 8.0):
+		return   # Max hat die Karte geschoben
+	_wiese.tippe(m[0].get_meta("feld"))
+
+func _platz_weg() -> void:
 	if _platz_bild != null and is_instance_valid(_platz_bild):
 		_platz_bild.queue_free()
 	_platz_bild = null
+	_platz_zeit = 0
+
+func _platz_fertig() -> void:
+	platz = _wiese.speichern()
+	abbrechen()
+	runden["platz"] = int(runden.get("platz", 0)) + 1
+	_platz_weg()
+	_platz_auffrischen()
+	if _platz_bild != null:
+		_schrumpfen(_platz_bild)
 	_erledigt("platz", int(KLEIN["platz"][3]))
-	if k != null:
-		_hinschwenken([Vector2(k), Vector2(k) + Vector2(KartePlatz.BREIT, KartePlatz.TIEF)])
+
+# fertig: sichtbar auf den Massstab der Stadt schrumpfen
+func _schrumpfen(n: Node2D) -> void:
+	var ziel_mass: Vector2 = n.scale
+	n.scale = Vector2.ONE
+	n.create_tween().tween_property(n, "scale", ziel_mass, 1.2).set_delay(0.5).set_trans(Tween.TRANS_SINE)
 
 func _platz_frei(k: Vector2i) -> bool:
 	var zu: Dictionary = map._belegte_kacheln()
@@ -1270,7 +1304,7 @@ func _flaeche_leer(k: Vector2i, zu: Dictionary) -> bool:
 
 # Alle paar Sekunden: Wurde dort gebaut, zieht der Platz um
 func _platz_auffrischen() -> void:
-	if platz.is_empty() or Time.get_ticks_msec() < _platz_zeit:
+	if platz.is_empty() or _spiel == "platz" or Time.get_ticks_msec() < _platz_zeit:
 		return
 	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
 		return
@@ -1288,9 +1322,7 @@ func _platz_auffrischen() -> void:
 		_platz_bild.queue_free()
 	_platz_bild = KartePlatz.new()
 	_platz_bild.welt = map._welt
-	_platz_bild.kachel = k
-	_platz_bild.dinge = platz["d"]
-	_platz_bild.position = map._welt.iso(Vector2(k) + Vector2(KartePlatz.BREIT, KartePlatz.TIEF))
+	_platz_bild.zeige(platz)
 	map._welt._ebene.add_child(_platz_bild)
 
 # Alle paar Sekunden: Wurde auf einer Weide gebaut, ziehen die Kuehe fort

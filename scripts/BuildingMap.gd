@@ -6331,7 +6331,7 @@ func _input(event: InputEvent) -> void:
 		_druck = {}   # wer wischt, will die Karte schieben
 	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
-	if not _plan_mode and auftraege._spiel != "zaun" and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
+	if not _plan_mode and not (auftraege._spiel in ["zaun", "platz"]) and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
 		var box: int = _box_unter_maus()
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
