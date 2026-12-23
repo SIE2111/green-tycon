@@ -45,3 +45,45 @@ Left to right, top to bottom:
 11 a wooden water trough filled with clear blue water, isometric view;
 12 a small pile of grey field stones.
 ```
+
+## Bogen W2: weitere Tiere (für später)
+
+Schafe, Schweine, Ziegen, Hühner und Pferde (Kühe sind in W1). Bild nach `assets/bogen_roh/bogen_W2.png`.
+
+| Nr | id | Was |
+|---|---|---|
+| 1 | schaf | Schaf, steht |
+| 2 | schaf_grast | Schaf, grast |
+| 3 | lamm | Lamm |
+| 4 | schwein | rosa Schwein, steht |
+| 5 | schwein_wuehlt | Schwein, wühlt mit dem Rüssel |
+| 6 | ferkel | Ferkel |
+| 7 | ziege | Ziege, steht |
+| 8 | ziege_grast | Ziege, frisst |
+| 9 | huhn | braunes Huhn, pickt |
+| 10 | hahn | Hahn |
+| 11 | pferd | braunes Pferd, steht |
+| 12 | pferd_grast | braunes Pferd, grast |
+
+```
+Cartoon game asset sheet for a farm mini game in a city builder for kids aged 12+, bright friendly colours,
+clear dark outlines, soft watercolor shading, light from the upper left. A grid of 12 farm animals in 4 columns and
+3 rows, every animal alone in its own cell with a wide clear gap, nothing touching or overlapping.
+Plain solid magenta background (#FF00FF) everywhere. No grass, no ground, no shadow, no text, no numbers,
+no grid lines. PNG, 2048x1536.
+All animals are seen from the side and slightly from above, the whole body with all legs visible,
+facing to the RIGHT, cute and friendly, in natural sizes relative to each other (chicken much smaller than horse).
+Left to right, top to bottom:
+1 a white woolly sheep with a dark face, standing;
+2 the same sheep grazing with its head down;
+3 a small white lamb standing;
+4 a pink pig standing, curly tail;
+5 the same pig rooting with its snout down;
+6 a small pink piglet standing;
+7 a light brown goat with short horns and a small beard, standing;
+8 the same goat eating with its head down;
+9 a brown hen pecking;
+10 a colourful rooster standing;
+11 a brown horse with a dark mane, standing;
+12 the same horse grazing with its head down.
+```
