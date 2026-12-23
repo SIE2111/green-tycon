@@ -1145,6 +1145,9 @@ func _zaun_fertig() -> void:
 	if weiden.size() > WEIDEN_MAX:
 		weiden.pop_front()
 	_weiden_neu()
+	var n: Node2D = _weiden_bild.back()   # fertig: die Weide schrumpft sichtbar auf den Massstab der Stadt
+	n.scale = Vector2.ONE
+	n.create_tween().tween_property(n, "scale", Vector2(Zaun.KLEIN, Zaun.KLEIN), 1.2).set_delay(0.5).set_trans(Tween.TRANS_SINE)
 	_erledigt("zaun", int(KLEIN["zaun"][3]))
 
 # Alter Stand: nur die Ecke einer 5 x 4 grossen Weide

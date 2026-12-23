@@ -6,6 +6,7 @@ extends Node2D
 
 const KUEHE := 20
 const STEINE := 4
+const KLEIN := 0.55           # fertige Weide: so passt sie zu Haeusern und Menschen (Wunsch des Nutzers)
 
 var welt = null
 var k0 := Vector2i.ZERO      # linke obere Kachel der Wiese; alle Ecken und Kacheln hier zaehlen ab dort
@@ -114,10 +115,13 @@ func zeige(d: Dictionary) -> void:
 	for s in d.get("s", []):
 		steine[zurueck_k.call(s)] = true
 	kuehe = d["g"].map(zurueck_k).filter(func(k): return k != traenke).slice(0, KUEHE)
-	var unten := Vector2(punkte[0])
+	var a := Vector2(punkte[0])
+	var b := a
 	for p in punkte:
-		unten = unten.max(Vector2(p))
-	_setze_position(unten)
+		a = a.min(Vector2(p))
+		b = b.max(Vector2(p))
+	_setze_position((a + b) / 2.0)   # Mitte: dort schrumpft sie zusammen
+	scale = Vector2(KLEIN, KLEIN)
 
 func _setze_position(unten: Vector2) -> void:
 	position = welt.iso(unten)
@@ -271,7 +275,7 @@ func _draw() -> void:
 		var p: Vector2 = _punkt(Vector2(punkte[0])).lerp(ziel, lauf)
 		if lauf < 1.0:
 			p.y -= absf(sin(lauf * 40.0)) * 3.0
-		dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15, rng.randi() % 1000)])
+		dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15 if spiel else 1.4, rng.randi() % 1000)])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()
