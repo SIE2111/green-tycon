@@ -274,11 +274,11 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 		"gleis_weg":
 			geaendert = schienen.erase(k)
 		"strasse":   # neue Strasse (ab 1990 Asphalt mit Radweg und Gehsteig); macht auch alte Pflasterstrassen neu
-			if not strassen.has(k) or strassen[k] is String and strassen[k] == "pflaster":
+			if not strassen.has(k) or strassen[k] is String and strassen[k] in ["pflaster", "parkplatz"]:
 				strassen[k] = true
 				geaendert = true
 		"strasse_alt":   # alte Pflasterstrasse, bleibt auch nach 1990 Pflaster
-			if boden.get(k, "gras") != "wasser" and (not strassen.has(k) or typeof(strassen[k]) == TYPE_BOOL):
+			if boden.get(k, "gras") != "wasser" and (not strassen.has(k) or typeof(strassen[k]) == TYPE_BOOL or ist_parkplatz(k)):
 				strassen[k] = "pflaster"
 				geaendert = true
 		"bruecke":   # moderne Bruecke ab 2000: Strasse ueber Wasser
@@ -288,6 +288,12 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 		"autobahn":
 			if boden.get(k, "gras") != "wasser" and not _ist_autobahn(k):
 				strassen[k] = "autobahn"
+				geaendert = true
+		"parkplatz":   # auch auf einer doppelten Strasse; eine einzelne Strasse bleibt frei
+			if boden.get(k, "gras") != "wasser" and not schienen.has(k) and not ist_parkplatz(k) and (not strassen.has(k) or _doppelt(k)):
+				strassen[k] = "parkplatz"
+				wege.erase(k)
+				radwege.erase(k)
 				geaendert = true
 		"strasse_weg":
 			geaendert = strassen.erase(k)
@@ -315,7 +321,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			_schienen_bild.queue_redraw()
 		if werkzeug.begins_with("pfad"):
 			baue_landschaft()   # Zugaenge zu den Haeusern neu zeichnen
-		if werkzeug in ["strasse", "bruecke", "wasser", "gleis", "gleis_strom"]:
+		if werkzeug in ["strasse", "parkplatz", "bruecke", "wasser", "gleis", "gleis_strom"]:
 			var i := land_index_bei(k)
 			if i >= 0 and not land_fest(i):
 				land.remove_at(i)
@@ -579,7 +585,7 @@ func setze_asphalt(an: bool) -> void:
 
 # Weisse Striche in der Mitte; an Kreuzungen bleibt die Flaeche frei
 func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
-	var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
+	var arme: Array = arme_von(k)
 	if arme.size() > 2:
 		return
 	for n in arme:
@@ -590,7 +596,7 @@ func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
 		_form(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.9, 0.9, 0.85))
 
 # Autobahn (ab 2000, Max malt sie): ganze Kachel Asphalt mit Randlinien und gelber Mittellinie.
-# Zwei Strassen nebeneinander (2x2 Kacheln voll) werden ausgefuellt und zum Parkplatz mit Linien und Autos.
+# Parkplatz: eigene Strassenart (Werkzeug "parkplatz"), ganze Kachel Belag mit Buchten und Autos.
 # Geparkte Autos: Bilder aus assets/verkehr passend zum Jahr ([Textur, Breite]), einmal je Jahrzehnt geladen
 var _park_cache: Array = []
 var _park_dek := -1
@@ -605,7 +611,7 @@ func _park_autos() -> Array:
 	var Teil = load("res://scripts/VerkehrTeil.gd")
 	for id in Teil.BILDER:
 		var b: Array = Teil.BILDER[id]
-		if not (String(b[0]) in ["auto", "eauto"]) or id.begins_with("lieferwagen") or id.begins_with("eauto_lieferwagen") or jahr < int(b[1]) or jahr >= int(b[2]):
+		if not (String(b[0]) in ["auto", "eauto"]) or id == "muellwagen" or id.begins_with("lieferwagen") or id.begins_with("eauto_lieferwagen") or jahr < int(b[1]) or jahr >= int(b[2]):
 			continue
 		for f in ["", "_f1", "_f2"]:
 			var pfad: String = "res://assets/verkehr/%s%s_v.png" % [id, f]
@@ -661,18 +667,89 @@ func _ist_autobahn(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
 	return typeof(v) == TYPE_STRING and String(v) == "autobahn"
 
-func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
-	var park: Dictionary = {}
-	var voll_strasse := func(t: Vector2i) -> bool:
-		return strassen.has(t) and boden.get(t, "gras") != "wasser" and not _ist_autobahn(t)
-	for k in strassen.keys():
-		if not voll_strasse.call(k):
+func ist_parkplatz(k: Vector2i) -> bool:
+	var v = strassen.get(k, false)
+	return typeof(v) == TYPE_STRING and String(v) == "parkplatz"
+
+# Strasse, auf der gefahren wird (Parkplaetze zaehlen nicht)
+func _fahrbar(k: Vector2i) -> bool:
+	return strassen.has(k) and not ist_parkplatz(k)
+
+# Gehen zwei Strassenfelder ineinander ueber? Zwei Strassen nebeneinander bleiben zwei Strassen (Wunsch des
+# Nutzers 23.12.2026): dazwischen keine Querverbindung, nur an den Enden und wo eine Strasse wirklich kreuzt.
+func verbunden(k: Vector2i, d: Vector2i) -> bool:
+	if not _fahrbar(k) or not _fahrbar(k + d):
+		return false
+	var q := Vector2i(d.y, d.x)
+	var breit := 0
+	for s in [1, -1]:   # quer ueber alle Strassen, die hier nebeneinander laufen
+		var t: Vector2i = k if s == 1 else k - d
+		while _fahrbar(t):
+			if not _fahrbar(t + q) or not _fahrbar(t - q):
+				return true
+			breit += 1
+			t += d * s
+	var lang := 1
+	for s in [q, -q]:
+		var t: Vector2i = k + s
+		while lang <= breit and _fahrbar(t):
+			lang += 1
+			t += s
+	return lang <= breit
+
+# Liegt das Feld in einem vollen 2x2-Block aus Strassen?
+func _doppelt(k: Vector2i) -> bool:
+	for dx in [1, -1]:
+		for dy in [1, -1]:
+			if strassen.has(k + Vector2i(dx, 0)) and strassen.has(k + Vector2i(0, dy)) and strassen.has(k + Vector2i(dx, dy)):
+				return true
+	return false
+
+func arme_von(k: Vector2i) -> Array:
+	return VIER.filter(func(n): return verbunden(k, n))
+
+# Jeder zusammenhaengende Parkplatz bekommt eine Einfahrt, dazu eine, wo eine Strasse gerade auf ihn zulaeuft.
+# Liefert [Parkplatz-Kachel, Richtung zur Strasse]
+func _einfahrten() -> Array:
+	var l: Array = []
+	var gesehen: Dictionary = {}
+	for start in strassen.keys():
+		if gesehen.has(start) or not ist_parkplatz(start):
 			continue
-		if voll_strasse.call(k + Vector2i(1, 0)) and voll_strasse.call(k + Vector2i(0, 1)) and voll_strasse.call(k + Vector2i(1, 1)):
-			var m := Vector2(k) + Vector2(0.5 - r, 0.5 - r)
-			_fuelle(m, m + Vector2(1.0 + 2.0 * r, 1.0 + 2.0 * r), belag)
-			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-				park[k + d] = true
+		gesehen[start] = true
+		var schlange: Array = [start]
+		var kanten: Array = []
+		var i := 0
+		while i < schlange.size():
+			var k: Vector2i = schlange[i]
+			i += 1
+			for n in VIER:
+				if ist_parkplatz(k + n):
+					if not gesehen.has(k + n):
+						gesehen[k + n] = true
+						schlange.append(k + n)
+				elif _fahrbar(k + n) and boden.get(k + n, "gras") != "wasser" and not _ist_autobahn(k + n):
+					kanten.append([k, n])
+		var gerade: Array = kanten.filter(func(e): return arme_von(e[0] + e[1]).size() <= 1 and verbunden(e[0] + e[1], e[1]))
+		if not gerade.is_empty():
+			l.append_array(gerade)
+		elif not kanten.is_empty():
+			kanten.sort()
+			l.append(kanten[kanten.size() / 2])
+	return l
+
+func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
+	var park: Array = strassen.keys().filter(func(k): return ist_parkplatz(k) and boden.get(k, "gras") != "wasser")
+	park.sort_custom(func(a, b): return a.x + a.y < b.x + b.y or (a.x + a.y == b.x + b.y and a.x < b.x))   # hinten zuerst
+	for k in park:
+		_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, belag)
+	for e in _einfahrten():   # ueber den Gehsteig bis an die Fahrbahn
+		var nv := Vector2(e[1])
+		var q := Vector2(absf(nv.y), absf(nv.x)) * 0.3
+		var m := Vector2(e[0]) + Vector2(0.5, 0.5)
+		var bis: float = 1.0 - (MODERN_FAHRBAHN if _modern(e[0] + e[1]) else r) + 0.02
+		var tiefe: Vector2 = m + nv * bis
+		_fuelle(_min2(m + nv * 0.5 - q, tiefe + q), _max2(m + nv * 0.5 - q, tiefe + q), belag)
 	var autobahnen: Array = []
 	for k in strassen.keys():
 		if _ist_autobahn(k) and boden.get(k, "gras") != "wasser":
@@ -682,7 +759,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 	for k in autobahnen:
 		var kv := Vector2(k)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			if strassen.has(k + n):
+			if _fahrbar(k + n):
 				continue
 			var nv := Vector2(n)   # Randlinie auf der Seite ohne Strasse
 			var quer := Vector2(absf(nv.y), absf(nv.x))
@@ -690,7 +767,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 			var a := mitte - quer * 0.5 - nv * 0.03
 			var b := mitte + quer * 0.5 + nv * 0.03
 			draw_colored_polygon(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.92, 0.92, 0.9))
-		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return strassen.has(k + n))
+		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return _fahrbar(k + n))
 		for n in arme:
 			var nv2 := Vector2(n)
 			var q2 := Vector2(absf(nv2.y), absf(nv2.x)) * 0.025
@@ -699,14 +776,27 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 				var a2: Vector2 = m2 + nv2 * teil.x - q2
 				var b2: Vector2 = m2 + nv2 * teil.y + q2
 				draw_colored_polygon(_flaeche(Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y)), Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))), Color(0.98, 0.85, 0.25))
-	for k in park.keys():   # Parkbuchten: weisse Linie und ein Auto in vielen Buchten
+	var ein: Dictionary = {}   # vor der Einfahrt parkt niemand
+	for e in _einfahrten():
+		ein[e[0]] = true
+	for k in park:   # Parkbuchten: zwei je Kachel, weisse Linien, in vielen steht ein Auto
 		var kv2 := Vector2(k)
-		var linie := _flaeche(kv2 + Vector2(0.02, 0.04), kv2 + Vector2(0.06, 0.96))
-		draw_colored_polygon(linie, Color(0.9, 0.9, 0.88, 0.85))
-		var h: int = posmod(k.x * 73 + k.y * 41 + k.x * k.y * 5, 100)
-		if h < 70:
-			var a3: Vector2 = kv2 + Vector2(0.2, 0.2 if h % 2 == 0 else 0.54)
-			var b3: Vector2 = kv2 + Vector2(0.84, 0.46 if h % 2 == 0 else 0.8)
+		for n in VIER:   # Bordstein zur Wiese
+			if not strassen.has(k + n):
+				var nv := Vector2(n)
+				var quer := Vector2(absf(nv.y), absf(nv.x)) * 0.5
+				var c: Vector2 = kv2 + Vector2(0.5, 0.5) + nv * 0.5
+				draw_colored_polygon(_flaeche(_min2(c - quer, c + quer - nv * 0.05), _max2(c - quer, c + quer - nv * 0.05)), Color(0.72, 0.71, 0.68))
+		if ein.has(k):
+			continue
+		for y in [0.02, 0.49, 0.96]:
+			draw_colored_polygon(_flaeche(kv2 + Vector2(0.1, y), kv2 + Vector2(0.9, y + 0.03)), Color(0.92, 0.92, 0.9, 0.85))
+		for bucht in 2:
+			var h: int = posmod(k.x * 73 + k.y * 41 + k.x * k.y * 5 + bucht * 37, 100)
+			if h >= 60:
+				continue
+			var a3: Vector2 = kv2 + Vector2(0.18, 0.13 + bucht * 0.47)
+			var b3: Vector2 = a3 + Vector2(0.64, 0.27)
 			var autos: Array = _park_autos()
 			if not autos.is_empty():   # echte Autobilder wie im Verkehr (Wunsch des Nutzers 22.12.2026)
 				var tex: Texture2D = autos[h % autos.size()][0]
@@ -829,6 +919,8 @@ func _draw() -> void:
 	var neue_bruecken: Array = []
 	var modern: Array = []
 	for k in strassen.keys():
+		if ist_parkplatz(k):
+			continue
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var bruecke: bool = boden.get(k, "gras") == "wasser"
 		if bruecke:
@@ -837,7 +929,7 @@ func _draw() -> void:
 			elif not ResourceLoader.exists(BRUECKE_PFAD):
 				bruecken.append(k)
 			continue
-		var nur_schraeg: bool = not schraeg_von("strasse", k).is_empty() and not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(n): return strassen.has(k + n))
+		var nur_schraeg: bool = not schraeg_von("strasse", k).is_empty() and arme_von(k).is_empty()
 		var bel: String = "strasse" if _pflaster(k) else belag
 		if _modern(k):
 			modern.append(k)   # wird unten in Schichten gezeichnet
@@ -850,7 +942,7 @@ func _draw() -> void:
 			_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
 			_fuelle(m - Vector2(r, r), m + Vector2(r, r), bel)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			if not strassen.has(k + n):
+			if not verbunden(k, n):
 				continue
 			var nv := Vector2(n)
 			var quer := Vector2(abs(nv.y), abs(nv.x))
@@ -880,7 +972,7 @@ func _draw() -> void:
 			for hy in int(haus_flaechen[hid][2]):
 				belegt[hk + Vector2i(hx, hy)] = true
 	for k in strassen.keys():
-		if boden.get(k, "gras") == "wasser":
+		if boden.get(k, "gras") == "wasser" or ist_parkplatz(k):
 			continue
 		var hm := Vector2(k) + Vector2(0.5, 0.5)
 		if _modern(k):
@@ -1999,7 +2091,7 @@ var _baender: Dictionary = {}
 const VIER := [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]
 
 func _normale_strasse(t: Vector2i) -> bool:
-	return strassen.has(t) and boden.get(t, "gras") != "wasser" and not _ist_autobahn(t)
+	return _fahrbar(t) and boden.get(t, "gras") != "wasser" and not _ist_autobahn(t)
 
 # Freie Wiese fuer einen Radweg-Streifen, der nur Schmuck ist
 func _streifen_frei(t: Vector2i, belegt: Dictionary) -> bool:
@@ -2120,7 +2212,7 @@ func _rad_hier(k: Vector2i) -> bool:
 
 func _modern(k: Vector2i) -> bool:
 	return asphalt and strassen_stil == 1 and _normale_strasse(k) and not _pflaster(k) \
-		and VIER.any(func(n): return strassen.has(k + n))
+		and VIER.any(func(n): return _fahrbar(k + n))
 
 # Variante A: jede Schicht als Plus aus Mittelquadrat und Armen zu den Nachbarn, von aussen nach innen.
 # So biegen Gehsteig und Radweg an Kreuzungen von selbst um die Ecke.
@@ -2130,7 +2222,9 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 	var schichten: Array = MODERN_SCHICHTEN.duplicate()
 	schichten.append([MODERN_FAHRBAHN, belag])
 	var mit_rad: Dictionary = {}
+	var arme_je: Dictionary = {}   # Kachel -> Richtungen, einmal gerechnet
 	for k in liste:
+		arme_je[k] = arme_von(k)
 		if _rad_hier(k):
 			mit_rad[k] = true
 	for sch in schichten:
@@ -2141,17 +2235,16 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 			if not mit_rad.has(k) and h > MODERN_FAHRBAHN + 0.03 and h < 0.4:
 				art = "gehweg"   # noch kein Radweg: breiterer Gehsteig
 			_fuelle(m - Vector2(h, h), m + Vector2(h, h), art)
-			for n in VIER:
-				if strassen.has(k + n):
-					var nv := Vector2(n)
-					var q := Vector2(absf(nv.y), absf(nv.x))
-					_fuelle(_min2(m - q * h, m + nv * 0.5 + q * h), _max2(m - q * h, m + nv * 0.5 + q * h), art)
+			for n in arme_je[k]:
+				var nv := Vector2(n)
+				var q := Vector2(absf(nv.y), absf(nv.x))
+				_fuelle(_min2(m - q * h, m + nv * 0.5 + q * h), _max2(m - q * h, m + nv * 0.5 + q * h), art)
 		_stapel_zeichnen()
 	var weiss := Color(0.95, 0.95, 0.92)
 	var laternen: Array = []
 	for k in liste:
 		var m := Vector2(k) + Vector2(0.5, 0.5)
-		var arme: Array = VIER.filter(func(n): return strassen.has(k + n))
+		var arme: Array = arme_je[k]
 		if arme.size() >= 3:
 			# Kreuzung: rote Radfurt und Zebrastreifen ueber jeden Arm
 			for n in arme:

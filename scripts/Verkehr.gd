@@ -61,7 +61,7 @@ func setze(einwohner: float, jahr: int) -> void:
 
 func _ist_weg(k: Vector2i, fahrzeug: bool) -> bool:
 	if welt.strassen.has(k):
-		return true
+		return not fahrzeug or not welt.ist_parkplatz(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
 	return not fahrzeug and welt.wege.has(k)
 
 # Kacheln, auf denen neue Teilnehmer starten koennen (nur dort, wo es weitergeht)
@@ -69,13 +69,19 @@ func _startplaetze(fahrzeug: bool) -> Array:
 	var l: Array = welt.strassen.keys()
 	if not fahrzeug:
 		l += welt.wege.keys()
-	return l.filter(func(k): return SEITEN.any(func(s): return _ist_weg(k + s, fahrzeug)))
+	return l.filter(func(k): return _ist_weg(k, fahrzeug) and SEITEN.any(func(s): return _geht(k, s, fahrzeug)))
+
+# Von einer Strasse nicht quer auf die Strasse daneben wechseln
+func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
+	if not _ist_weg(k + s, fahrzeug):
+		return false
+	return not welt._fahrbar(k) or not welt._fahrbar(k + s) or absi(s.x) + absi(s.y) != 1 or welt.verbunden(k, s)
 
 func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool) -> Vector2i:
 	var wahl: Array = []
 	var schraeg: Array = welt.schraeg_von("strasse", k) + ([] if fahrzeug else welt.schraeg_von("pfad", k))
 	for s in SEITEN + schraeg:
-		if _ist_weg(k + s, fahrzeug) and k + s != vorher:
+		if _geht(k, s, fahrzeug) and k + s != vorher:
 			wahl.append(k + s)
 	if wahl.is_empty():
 		return vorher if _ist_weg(vorher, fahrzeug) else k
@@ -145,6 +151,8 @@ func _tor(fabrik: Array) -> Vector2i:
 	var best := Vector2i(-99, -99)
 	var note := INF
 	for k in welt.strassen:
+		if welt.ist_parkplatz(k):
+			continue
 		var d: float = Vector2(k).distance_to(mitte) - (0.6 if k.x >= fabrik[0].x + int(fabrik[1]) or k.y >= fabrik[0].y + int(fabrik[1]) else 0.0)   # vorne sind die Tore
 		if d < note:
 			note = d
@@ -154,7 +162,7 @@ func _tor(fabrik: Array) -> Vector2i:
 func _kartenrand() -> Array:
 	var lo: int = -welt.RAND
 	var hi: int = welt.N + welt.RAND - 1
-	return welt.strassen.keys().filter(func(k): return k.x == lo or k.y == lo or k.x == hi or k.y == hi)
+	return welt.strassen.keys().filter(func(k): return (k.x == lo or k.y == lo or k.x == hi or k.y == hi) and not welt.ist_parkplatz(k))
 
 # Kuerzeste Fahrt ueber Strassen, ohne die Startkachel; [] = keine Verbindung
 func _fahrt(a: Vector2i, b: Vector2i) -> Array:
@@ -164,7 +172,7 @@ func _fahrt(a: Vector2i, b: Vector2i) -> Array:
 	while i < schlange.size() and not vorher.has(b):
 		for s in SEITEN + welt.schraeg_von("strasse", schlange[i]):   # auch schraege 45-Grad-Stuecke
 			var u: Vector2i = schlange[i] + s
-			if welt.strassen.has(u) and not vorher.has(u):
+			if _geht(schlange[i], s, true) and not vorher.has(u):
 				vorher[u] = schlange[i]
 				schlange.append(u)
 		i += 1
@@ -329,7 +337,7 @@ func _ampeln_setzen() -> void:
 		for k in welt.strassen:
 			var nachbarn := 0
 			for s in SEITEN:
-				if welt.strassen.has(k + s):
+				if welt.verbunden(k, s):
 					nachbarn += 1
 			if nachbarn >= 3:
 				soll[k] = nachbarn
@@ -347,7 +355,7 @@ func _ampeln_setzen() -> void:
 			_kreuzungen.erase(k)
 	for k in soll:
 		# Jede Zufahrt hat ihre eigene Ampel, rechts neben der Spur, kurz vor der Kreuzung
-		var zufahrten: Array = AMPEL_ORTE.keys().filter(func(s): return welt.strassen.has(k + s))
+		var zufahrten: Array = AMPEL_ORTE.keys().filter(func(s): return welt.verbunden(k, s))
 		if _kreuzungen.has(k) and _kreuzungen[k].size() != zufahrten.size():
 			for a in _kreuzungen[k]:
 				a.queue_free()

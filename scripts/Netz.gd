@@ -46,7 +46,7 @@ func _strasse(w) -> void:
 	var enden: Array = []
 	var aeste: Array = []
 	for k in w.strassen.keys():
-		if w.boden.get(k, "gras") == "wasser":
+		if w.boden.get(k, "gras") == "wasser" or w.ist_parkplatz(k):
 			continue
 		var nachbarn: Array = ARME.filter(func(d): return w.strassen.has(k + d))
 		if nachbarn.size() == 1:
@@ -96,7 +96,7 @@ func _schiene(w, jahr: int) -> void:
 func _darf_gleis(w, k: Vector2i) -> bool:
 	if ARME.any(func(d): return map._tile_belegt(k + d)):   # nie direkt an einem Gebaeude vorbei
 		return false
-	return _frei(w, k) or (w.strassen.has(k) and w.boden.get(k, "gras") == "gras" and not w.schienen.has(k))
+	return _frei(w, k) or (w.strassen.has(k) and not w.ist_parkplatz(k) and w.boden.get(k, "gras") == "gras" and not w.schienen.has(k))
 
 # Ab 2000 eine Autobahn von Rand zu Rand, laengs zum Fluss, jedes Jahr ein paar Felder
 func _autobahn(w, jahr: int) -> void:
@@ -130,7 +130,7 @@ func _autobahn(w, jahr: int) -> void:
 		w.queue_redraw()
 		w.speichern()
 
-# Freies Land oder eine querende Strasse; nie neben einer laengs laufenden (sonst wird es ein Parkplatz)
+# Freies Land oder eine querende Strasse; nie neben einer laengs laufenden
 func _darf_autobahn(w, k: Vector2i) -> bool:
 	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k):
 		return false
