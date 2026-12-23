@@ -15,13 +15,14 @@ const ZIELE := {
 }
 # Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
+# Erfindungen-Ziel knapp unter allem, was es im Jahrzehnt gibt: erst gegen Ende geschafft (Wunsch des Nutzers 22.12.2026)
 const STADT_ZIELE := {
-	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 15, "ideen": 18},
-	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 50, "ideen": 38},
-	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 74, "ideen": 58},
-	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 96, "ideen": 78},
-	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 116, "ideen": 98},
-	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 135, "ideen": 118},
+	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 15, "ideen": 23},
+	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 50, "ideen": 44},
+	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 74, "ideen": 64},
+	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 96, "ideen": 85},
+	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 116, "ideen": 105},
+	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 135, "ideen": 125},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."

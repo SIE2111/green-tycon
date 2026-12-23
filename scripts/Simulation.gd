@@ -161,7 +161,7 @@ func _jahrzehnt() -> void:
 		var tempo: float = c.BAU_TEMPO if bauen else (1.0 if c._etwas_laeuft() else c.LEERLAUF)
 		var m: float = SCHRITT * c.YEAR_SECONDS / c.DAYS_PER_YEAR / tempo / 60.0
 		minuten += m
-		min_modus["Bauen/Produzieren" if bauen else ("Lernen/Erfinden" if tempo == 1.0 else "Leerlauf")] += m
+		min_modus["Bauen/Produzieren" if bauen else ("Lernen/Erfinden" if c._etwas_laeuft() else "Leerlauf")] += m   # LEERLAUF ist jetzt auch 1.0
 		if c._days_done + SCHRITT >= c.DAYS_PER_YEAR:
 			_merke_jahr()
 			c._next_year()

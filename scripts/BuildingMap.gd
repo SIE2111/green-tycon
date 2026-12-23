@@ -3237,6 +3237,9 @@ var _lage_v: int = 0
 
 # Baeume direkt vor einem Sandweg oder Gleis verdecken ihn mit ihrem Wiesenfleck: dort keinen Baum (Wunsch des Nutzers 22.12.2026)
 func _baeume_vom_weg() -> void:
+	if _awards.get("baeume_weg", false):   # nur einmal: selbst gepflanzte Baeume am Weg bleiben (Wunsch des Nutzers 23.12.2026)
+		return
+	_awards["baeume_weg"] = true
 	var vorher: int = _welt.land.size()
 	for i in range(_welt.land.size() - 1, -1, -1):
 		var l: Array = _welt.land[i]
@@ -5555,12 +5558,9 @@ var _rechts_ort := Vector2(-9999, -9999)
 const RICHTUNG8 := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
 # [Name, Straenge]; ein Strang = [ab welcher Kachel des ersten Strangs (0 = Anfang), Drehung je Feld in 45-Grad-Schritten ...]
 # Auf den Kacheln passen nur 45-Grad-Schritte, darum gibt es statt 75 Grad die weite Kurve.
+# Strassen und Wege: nur noch die Gerade (Wunsch des Nutzers 23.12.2026). Die 90°-Ecke entsteht beim Ziehen von selbst.
 const STUECKE := [
 	["➖ Gerade", [[0, 0, 0, 0]]],
-	["↪️ Kurve 90° rechts", [[0, 0, 0, 2, 2]]],
-	["↩️ Kurve 90° links", [[0, 0, 0, -2, -2]]],
-	["↘️ Kurve 45° rechts", [[0, 0, 1, 1]]],
-	["↙️ Kurve 45° links", [[0, 0, -1, -1]]],
 ]
 # Gleise (Wunsch des Nutzers 22.12.2026): keine Kreuzungen und keine 90°-Kurven, nur Weichen.
 # Kleine Kurve 45°, grosse Kurve zweimal 22,5°, die Weiche zweigt auf eine grosse Kurve ab.
@@ -11145,9 +11145,9 @@ func _bau_preis(t: String) -> float:
 	var aerger: float = 1.0 if t == "recycling" else filt.preisfaktor()   # der Recyclinghof kostet immer 10.000 (Wunsch des Nutzers), ohne Lindners Aufschlag
 	return roundf(_grund_bauwert(t) * aerger * laden_art.preisfaktor())
 
-# Bauen, Umbauen, Lernen und Erfinden gehen ARBEIT_TEMPO-mal schneller als frueher (Wunsch des Nutzers, 20.12.2026).
+# Bauen, Umbauen, Labor-Ausbau und Lernen gehen ARBEIT_TEMPO-mal schneller als frueher (Wunsch des Nutzers, 20.12.2026).
 # Der Kalender laeuft gleich schnell weiter; Herstellen, Handel und Fabrikarbeit bleiben, wie sie sind.
-const ARBEIT_TEMPO := 20.0
+const ARBEIT_TEMPO := 4.0   # 22.12.2026: 5-mal laenger als vorher (Wunsch des Nutzers), Erfinden hat ERFIND_TEMPO
 
 func _bau_tage(preis: float) -> float:
 	return clampf(preis / 250.0, 0.4, 365.0) / ARBEIT_TEMPO
