@@ -2435,6 +2435,7 @@ func _zeige_tuer(o: Dictionary) -> void:
 		_tuer.text = "🚪 Hineingehen"
 
 var _popup_rolle: ScrollContainer
+var _zieh_popup   # Gebaeude-Fenster am Titel verschieben (Ziehen.gd, Wunsch des Nutzers 23.12.2026)
 var _popup_innen: VBoxContainer
 
 func _build_popup() -> void:
@@ -2451,6 +2452,16 @@ func _build_popup() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_popup.add_child(box)
+	var griff := Panel.new()   # heller Strich oben: hier anfassen und verschieben
+	var gs := StyleBoxFlat.new()
+	gs.bg_color = Color(0.8, 0.9, 0.75, 0.8)
+	gs.set_corner_radius_all(3)
+	griff.add_theme_stylebox_override("panel", gs)
+	griff.custom_minimum_size = Vector2(90, 6)
+	griff.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	griff.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(griff)
+	_zieh_popup = preload("res://scripts/Ziehen.gd").new(_popup, "gebaeude")
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 22)
 	box.add_child(_title)
@@ -4247,6 +4258,7 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 		_actions.add_child(selbst)
 		_actions.move_child(selbst, 3)
 	_place_popup.call_deferred()
+	_neben_fenster.call_deferred(oid)   # das Fenster ist jetzt groesser als beim Oeffnen
 
 # ---- Grundstueck kaufen und den Platz selbst aussuchen: erst die Groesse, dann ein Klick auf die Karte ----
 const GRUND_WAHL_AB := 1990            # vorher gibt es nur die Grundstuecke aus der Kaufen-Liste
@@ -10274,7 +10286,10 @@ func _place_popup() -> void:
 	# Langer Text: nach oben ruecken statt unten aus dem Bild zu laufen
 	_popup.position = Vector2(vp.x - _popup.size.x - 8.0, maxf(8.0, minf(oben, vp.y - bottom - hoehe)))
 	if _popup.position.y < oben - 1.0 and _tasks_panel != null and _tasks_panel.visible:   # neben den Tagesplan
-		_popup.position.x = _tasks_panel.get_global_rect().position.x - _popup.size.x - 8.0
+		var links: float = _tasks_panel.get_global_rect().position.x - _popup.size.x - 8.0
+		if not _aus_liste or links > vp.x * 0.45:   # beim Aussuchen muss links Platz fuer das Grundstueck bleiben: dann ganz rechts
+			_popup.position.x = links
+	_zieh_popup.anwenden()
 
 func _find(oid: String) -> Dictionary:
 	for o in objs:
@@ -10536,14 +10551,14 @@ func _neben_fenster(oid: String) -> void:
 	if o.is_empty():
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var frei := Vector2(vp.x, vp.y - _hand_height())
-	if _popup.visible:
-		if _popup.position.x > 280.0:
-			frei.x = _popup.position.x   # links neben dem Fenster
-		else:
-			frei.y = _popup.position.y   # schmaler Schirm: darueber
+	var frei := Rect2(0.0, 0.0, vp.x, vp.y - _hand_height())
+	if _popup.visible:   # die groesste freie Seite neben dem Fenster, auch wenn Max es verschoben hat
+		var p := Rect2(_popup.position, _popup.size)
+		var seiten: Array = [Rect2(0.0, 0.0, p.position.x, frei.size.y), Rect2(p.end.x, 0.0, vp.x - p.end.x, frei.size.y), Rect2(0.0, 0.0, vp.x, p.position.y), Rect2(0.0, p.end.y, vp.x, frei.size.y - p.end.y)]
+		seiten.sort_custom(func(a, b): return minf(a.size.x, a.size.y) > minf(b.size.x, b.size.y))
+		frei = seiten[0]
 	_center_on((o["rect"] as Rect2).get_center())
-	_pan += frei / 2.0 - vp / 2.0
+	_pan += frei.get_center() - vp / 2.0
 	_layout()
 	_redraw_rings()
 
