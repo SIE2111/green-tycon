@@ -72,7 +72,7 @@ func tippe(k: Vector2i) -> void:
 	if _funde.is_empty():
 		_funde = FUNDE.duplicate()
 		_funde.shuffle()
-	falsch("%s\n🔍 %s" % [_funde.pop_back(), SIGNAL[gegraben[k]][0]])   # Graben kostet Zeit
+	falsch("%s\n🔍 %s" % [_funde.pop_back(), SIGNAL[gegraben[k]][0]])
 
 func kopf() -> String:
 	return "⛏ Gegraben: %d" % gegraben.size() if not gegraben.is_empty() else ""

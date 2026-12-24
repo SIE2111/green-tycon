@@ -12,7 +12,7 @@ var text := ""               # Satz in der Leiste
 var hand := ""               # Auswahl (wahl)
 var seitlich := false        # Fenster schmal links neben dem Spielfeld statt darunter (viele Knoepfe)
 var melde: Callable          # Leiste neu zeigen
-var fehler: Callable         # falsch gemacht, kostet Zeit
+var fehler: Callable         # falsch gemacht
 var fertig: Callable         # geschafft
 
 const KLEIN := 0.55          # fertige Orte im Massstab der Stadt

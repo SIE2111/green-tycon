@@ -15,7 +15,7 @@ var spalten := 9
 var reihen := 7
 var spiel := true            # false: fertige Weide, nur Schmuck
 var fertig: Callable         # wenn alle Kuehe drin sind
-var fehler: Callable         # Zaun zu, aber er passt nicht (kostet Zeit)
+var fehler: Callable         # Zaun zu, aber er passt nicht
 var melde: Callable          # Satz in der Leiste
 var bach: Dictionary = {}    # Flusskacheln
 var kahl: Dictionary = {}    # Sand am Ufer: kein Gras

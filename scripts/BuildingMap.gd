@@ -6412,6 +6412,34 @@ func _antippen(oid: String) -> void:
 		_tipp_id = ""
 	_open(oid)
 
+# Wer die Karte schiebt oder mit zwei Fingern zoomt, tippt nichts an: Das Haus wandert unter dem Finger mit,
+# darum zaehlte das Loslassen sonst als Antippen (Wunsch des Nutzers 24.12.2026)
+const WISCH_AB := 12.0   # so weit darf der Finger beim Tippen wackeln
+var _wisch_start := Vector2.ZERO
+var _wisch_unten: bool = false
+
+func _wisch_pruefen(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_wisch_unten = event.pressed
+		_wisch_start = event.position
+		if event.pressed:
+			_lang_offen = ""
+		return
+	var zwei: bool = event is InputEventScreenTouch and event.pressed and event.index > 0
+	if not zwei and not (_wisch_unten and event is InputEventMouseMotion and event.position.distance_to(_wisch_start) > WISCH_AB):
+		return
+	_wisch_unten = false
+	_druck = {}              # kein langes Druecken
+	_klick_zeit = -9999      # zwei schnelle Wischer sind kein Doppeltipp
+	_klicks_abbrechen()
+	if zwei:   # der zweite Finger drueckt erst nach diesem Ereignis auf ein Haus
+		_klicks_abbrechen.call_deferred()
+
+func _klicks_abbrechen() -> void:
+	for ebene in [_karten_ebene, _eintritt_ebene]:   # Knoepfe auf der Karte und Tuerknoepfe
+		if ebene != null:
+			ebene.propagate_notification(Control.NOTIFICATION_SCROLL_BEGIN)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		_touch_letzt = event.device == InputEvent.DEVICE_ID_EMULATION
@@ -6425,6 +6453,7 @@ func _input(event: InputEvent) -> void:
 		_schild_setzen(event.position)
 	elif event is InputEventMouseButton and _schild != null:
 		_schild.visible = false
+	_wisch_pruefen(event)
 	if _touch_input(event):
 		return
 	# Loslassen beim Verschieben zaehlt immer, auch ueber Fenstern und Leisten (sonst bleibt das Gebaeude haengen und springt zurueck)
@@ -9324,6 +9353,9 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	for dek in titel:
 		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or (ziel.hilft(p, hilfe) if hilfe != "" else ((p in MAX_FIRMEN) if _bau_filter == "max" else BauKatalogScript.art(p) == _bau_filter))))
 		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
+		if "minirecycling" in ids:   # steht ganz vorne (Wunsch des Nutzers 24.12.2026)
+			ids.erase("minirecycling")
+			ids.push_front("minirecycling")
 		if erf:   # gleiche Reihenfolge wie in Bude und Labor
 			_erf_reihenfolge(ids)
 		if ids.is_empty():

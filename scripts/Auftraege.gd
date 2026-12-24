@@ -9,14 +9,13 @@ const MONAT := 30.0
 const PAUSE_TAGE := 15.0     # so lange ist nach einem Auftrag mindestens Ruhe
 const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
 const GEMERKT := 6           # so viele andere Auftraege kommen, bis einer wieder drankommt
-const STUECK_STUNDEN := 0.2  # Baum, Pflanze, Fisch: fuenf in einer Stunde
-const MUELL_STUNDEN := 0.05  # kleine Muellstuecke: zwanzig in einer Stunde
+# Die Minispiele kosten Max keine Zeit vom Tag (Wunsch des Nutzers 24.12.2026), nur die Bauarbeiten am Fluss
 # Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer bei Sepp im Saegewerk arbeitet,
 # bekommt Holz (beim Aufforsten nicht, dort gibt es AI-Coins, Wunsch des Nutzers 24.12.2026). Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
 const HOLZ_RABATT := 0.2
 const HOLZ_MAX := 5
 const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
-# id: [Name, Zeichen, Stunden je Einsatz, AI-Coins, Bitte, Umwelt-Satz am Ende, Ziele je Runde ([] = ein Einsatz), Stueck je Einsatz]
+# id: [Name, Zeichen, frueher Stunden je Einsatz (zaehlt nicht mehr), AI-Coins, Bitte, Umwelt-Satz am Ende, Ziele je Runde ([] = ein Einsatz), Stueck je Einsatz]
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
 	"trennen": ["Müll trennen", "♻️", 1, 5, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
@@ -79,8 +78,6 @@ var letzte: Array = []       # zuletzt gezeigte Auftraege
 var stand: Dictionary = {}   # id -> schon geschafft vom laufenden Ziel ("wald", "muell", "f1" ...)
 var runden: Dictionary = {}  # id -> so oft war das Ziel schon geschafft
 var laeuft: bool = false     # ein Schritt am Fluss ist bezahlt und noch nicht fertig
-var heute: float = 0.0       # Stunden, die Max heute schon geholfen hat
-var tag: float = 0.0         # Rest des Tages, dann sind die Stunden wieder frei
 var geschafft: int = 0
 var baeume: int = 0          # gepflanzte Baeume an Strassen
 var wald: int = 0            # gepflanzte Baeume in Sepps Wald
@@ -122,13 +119,11 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "letzte": letzte, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
+	return {"angebot": angebot, "letzte": letzte, "woche": woche, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
 	woche = float(d.get("woche", 0.0))
-	heute = float(d.get("heute", 0.0))
-	tag = float(d.get("tag", 0.0))
 	geschafft = int(d.get("geschafft", 0))
 	baeume = int(d.get("baeume", 0))
 	wald = int(d.get("wald", 0))
@@ -172,13 +167,9 @@ func laden(d: Dictionary) -> void:
 
 # ---- Zeit und Werte ----
 func stunden() -> float:
-	return heute + (float(FLUSS[schritt][3]) if rest > 0.0 else 0.0)
+	return float(FLUSS[schritt][3]) if rest > 0.0 else 0.0
 
 func vor(tage: float) -> void:
-	if tag > 0.0:
-		tag -= tage
-		if tag <= 0.0:
-			heute = 0.0
 	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
 	if rest > 0.0:
 		rest -= tage
@@ -273,13 +264,8 @@ func schritt_start() -> bool:
 	auffrischen()
 	return true
 
-func _stueck_std(id: String) -> float:
-	return MUELL_STUNDEN if id in ["muell", "f0"] else STUECK_STUNDEN
-
 # Ein Stueck geschafft (Baum, Pflanze, Muell): zaehlt gleich, auch wenn Max danach abbricht
 func _plus(id: String) -> void:
-	heute += _stueck_std(id)
-	tag = 1.0
 	stand[id] = int(stand.get(id, 0)) + 1
 	if id == "wald" and int(stand[id]) % int(KLEIN[id][7]) == 0 and int(stand[id]) < ziel(id):   # am Ende zahlt _erledigt
 		map.aicoins.dazu(int(KLEIN[id][3]))
@@ -317,9 +303,6 @@ func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
 	angebot.erase(id)
 	woche = PAUSE_TAGE
 	geschafft += 1
-	if ziel(id) == 0:
-		heute += float(KLEIN[id][2])
-		tag = 1.0
 	map.aicoins.dazu(coins)
 	map._show_toast("%s %sGeschafft! +%s. %s" % [KLEIN[id][1], vorweg, map.aicoins.text(coins), KLEIN[id][5]])
 	auffrischen()
@@ -508,8 +491,6 @@ func oeffne() -> void:
 	map._katalog_zu()
 	map._close()
 	var v := _neues_fenster("📋 Auftragsbrett", 620.0)
-	var frei: int = int(map._free_hours() + 0.01)
-	_text(v, "Max hat heute noch %d Stunden Zeit." % frei, 14)
 	if holz > 0:
 		_text(v, "🪵 Holz von Sepp: %d %s. Damit bauen: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", ", ".join(HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0]))], 14, Color(1.0, 0.86, 0.6))
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
@@ -520,7 +501,7 @@ func oeffne() -> void:
 		var wer: String = id
 		_text(v, "%s %s · +%s" % [d[1], d[0], map.aicoins.text(int(d[3]))], 16)
 		_text(v, d[4], 14, Color(0.8, 0.85, 0.8))
-		_ziel_knopf(v, id, int(d[2]), frei, start.bind(wer))
+		_ziel_knopf(v, id, start.bind(wer))
 	_text(v, "🔴 Großes Projekt: Der Fluss lebt wieder", 18, Color(1.0, 0.75, 0.6))
 	for i in FLUSS.size():
 		var s: Array = FLUSS[i]
@@ -542,7 +523,7 @@ func oeffne() -> void:
 					_text(v, "✔ Deine Hilfe: %s, geschafft!" % FLUSS_TUN[i][0], 14, Color(0.7, 1.0, 0.7))
 				else:
 					_text(v, "🤝 Deine Hilfe: %s · +%s" % [FLUSS_TUN[i][0], map.aicoins.text(FLUSS_COINS)], 15)
-					_ziel_knopf(v, fid, roundi(int(FLUSS_TUN[i][2]) * _stueck_std(fid)), frei, _einsatz.bind(fid))
+					_ziel_knopf(v, fid, _einsatz.bind(fid))
 			elif map._year() < FLUSS_AB and not map._ist_admin():
 				_text(v, "🔒 Ab %d. Der erste Schritt kostet einmalig %s €." % [FLUSS_AB, map.projekte.punkte(s[1])], 14)
 			elif map._free_hours() < float(s[3]):
@@ -559,7 +540,7 @@ func oeffne() -> void:
 					map._zu_teuer(b, kosten(i), los)
 
 # Balken bis zum Ziel und der Knopf fuer den naechsten Einsatz
-func _ziel_knopf(v: Control, id: String, std: int, frei: int, tu: Callable) -> void:
+func _ziel_knopf(v: Control, id: String, tu: Callable) -> void:
 	var z: int = ziel(id)
 	var n: int = int(stand.get(id, 0))
 	if z > 0:
@@ -577,10 +558,7 @@ func _ziel_knopf(v: Control, id: String, std: int, frei: int, tu: Callable) -> v
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.add_theme_font_size_override("font_size", 14)
 		b.add_child(l)
-	if frei >= std:
-		_gruen(_knopf(v, "%s · %d h" % ["Weiter" if n > 0 else "Los geht's", std], tu))
-	else:
-		_knopf(v, "⏳ Heute zu wenig Zeit: %d h nötig, %d h frei" % [std, frei], func(): map._show_toast(_keine_zeit()))
+	_gruen(_knopf(v, "Weiter" if n > 0 else "Los geht's", tu))
 
 func _wann() -> String:
 	return "wieder, wenn du gerade nichts bauen oder erfinden kannst oder dein Geld knapp ist"
@@ -591,8 +569,6 @@ func _gruen(b: Button) -> Button:
 	return b
 
 func _keine_zeit() -> String:
-	if heute > 0.0:
-		return "Max hat heute schon geholfen. Morgen hat er wieder Zeit."
 	return "Max ist mit Kursen oder Arbeit beschäftigt (Tagesplan rechts). Danach hat er wieder Zeit."
 
 # ---- Einsaetze ----
@@ -812,10 +788,8 @@ func _getippt(b: Button) -> void:
 	elif _spiel == "baeume" and not b.has_meta("bis"):   # gepflanzt: jetzt schnell giessen
 		b.text = "💧"
 		b.set_meta("bis", Time.get_ticks_msec() + GIESSEN_MS)
-	elif WAHL.has(_spiel) and int(b.get_meta("art")) != _hand:   # passt nicht: kostet Zeit, die Stelle bleibt
+	elif WAHL.has(_spiel) and int(b.get_meta("art")) != _hand:   # passt nicht: die Stelle bleibt
 		var w: Array = WAHL[_spiel][int(b.get_meta("art"))]
-		heute += STUECK_STUNDEN
-		tag = 1.0
 		_zaehlen("✖ %s %s: %s passt hier nicht." % [w[0], w[1], WAHL[_spiel][_hand][2]])
 	else:
 		_stueck(m, "✔ " + String(WAHL[_spiel][_hand][3]) if WAHL.has(_spiel) else "")
@@ -1141,10 +1115,8 @@ func _wasser_frage() -> void:
 				_daneben("wasser", "🧪 Leider falsch, es war %s. Tipp: Nimm die erste Probe in der Mitte. Der Auftrag hängt noch am Brett." % wahl[_dreck_ab]))
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-# Nicht geschafft: die Zeit ist weg, der Auftrag bleibt
+# Nicht geschafft: der Auftrag bleibt
 func _daneben(id: String, text: String) -> void:
-	heute += float(KLEIN[id][2])
-	tag = 1.0
 	map._show_toast(text)
 	auffrischen()
 
@@ -1183,9 +1155,6 @@ func _zaun_start() -> void:
 		var satz: String = t if t != "" else ("Tipp auf einen weißen Punkt für den ersten Pfosten." if z.punkte.is_empty() else "Tipp auf die nächste Ecke. Beim gelben Kreis geht der Zaun zu.")
 		_leiste_text.text = "🪵 %d von %d Stück · %s" % [z.holz_rest(), z.holz, satz]
 		_leiste.reset_size()
-	z.fehler = func():
-		heute += STUECK_STUNDEN
-		tag = 1.0
 	z.fertig = _zaun_fertig
 	z.melde.call("")
 	_wiese_schwenken(Vector2(z.k0), Vector2(z.spalten, z.reihen))
@@ -1309,14 +1278,11 @@ func _platz_start() -> void:
 			for st in ["normal", "hover", "pressed"]:
 				_platz_knoepfe[a].add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if a == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if a == z.hand else Color(0.45, 0.5, 0.45), 3))
 		_leiste.reset_size()
-	z.fehler = func():
-		heute += STUECK_STUNDEN
-		tag = 1.0
 	z.frage = func(): _platz_frage(z, spalte, wahl, r)
 	z.neu()
 	_wiese_schwenken(Vector2(k), Vector2(z.BREIT, z.TIEF))
 
-# Alles steht: Wie viel Geld bleibt uebrig? Falsch geraten kostet Zeit.
+# Alles steht: Wie viel Geld bleibt uebrig? Falsch: noch einmal rechnen.
 func _platz_frage(z, spalte: VBoxContainer, wahl: Control, r: Control) -> void:
 	wahl.visible = false
 	r.visible = false
@@ -1347,8 +1313,6 @@ func _platz_frage(z, spalte: VBoxContainer, wahl: Control, r: Control) -> void:
 				_platz_fertig()
 				return
 			b.disabled = true
-			heute += STUECK_STUNDEN
-			tag = 1.0
 			_leiste_text.text = "Nicht ganz. Rechne noch einmal: " + aufgabe.get_slice("Rechnung: ", 1)
 			_leiste.reset_size())
 	_leiste.reset_size()
@@ -1502,9 +1466,6 @@ func _spiel_start(id: String) -> void:
 	_spiel_leiste.add_theme_constant_override("separation", 6)
 	spalte.add_child(_spiel_leiste)
 	z.melde = func(): _spiel_zeigen(z)
-	z.fehler = func():
-		heute += STUECK_STUNDEN
-		tag = 1.0
 	z.fertig = func(): _spiel_fertig(id, z)
 	z.oeffnen()
 	_auf_feld(z, felder.values().map(func(k): return Vector2(k) + Vector2(0.5, 0.5)))
@@ -1735,5 +1696,4 @@ func roboter(wie_viele: int) -> int:
 			for k in n:
 				_plus(id)
 			_einsatz_ende(id)
-		heute = 0.0   # verteilt sich auf den Monat
 	return wie_viele
