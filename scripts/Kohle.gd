@@ -1,5 +1,5 @@
 extends RefCounted
-# Brachvogels Kohlelagerplatz nahe der Alten Fabrik, mit Sandweg zur Strasse. Die Kohle liegt unter freiem Himmel: Regen spuelt saure Bruehe mit
+# Brachvogels Kohlelagerplatz nahe der Alten Fabrik und immer auf ihrer Flussseite, mit Sandweg zur Strasse. Die Kohle liegt unter freiem Himmel: Regen spuelt saure Bruehe mit
 # Metallen ins Wasser (Quelle: docs/klimawissen.md). Max kann das in zwei Schritten stoppen.
 
 const ID := "kohlelager"
@@ -15,6 +15,9 @@ var map                      # BuildingMap
 var ort: Array = []          # [x, y] der Ecke, steht im Spielstand
 var stufe: int = 0
 var _haufen: Node2D = null   # gezeichnet, solange es kein Bild gibt
+var _geprueft: Array = []    # [Fabrik, Kohleplatz] beim letzten Blick, sonst wuerde jedes Mal neu gesucht
+const NAH := 12.0            # so weit darf die Mitte hoechstens von der Mitte der Fabrik liegen
+const FLUSS_MITTE := 14      # der Fluss liegt auf x 12 bis 15
 
 func _init(karte = null) -> void:
 	map = karte
@@ -36,7 +39,7 @@ func wasser_minus() -> float:
 # ---- Platz suchen: frei und moeglichst nah bei Brachvogels Alter Fabrik ----
 func _passt(k: Vector2i) -> bool:
 	var w = map._welt
-	if not w.flaeche_frei(k, 4):
+	if not _gleiches_ufer(k) or not w.flaeche_frei(k, 4):
 		return false
 	for x in 4:
 		for y in 4:
@@ -47,6 +50,49 @@ func _passt(k: Vector2i) -> bool:
 			if li >= 0 and (w.land_fest(li) or str(w.land[li][0]).begins_with("box_")):
 				return false
 	return true
+
+func _gleiches_ufer(k: Vector2i) -> bool:
+	var f: Dictionary = map._find("fabrik")
+	if f.is_empty():
+		return true
+	return (k.x >= FLUSS_MITTE) == (int(f["kachel"].x) >= FLUSS_MITTE)
+
+# Liegt der Platz drueben am anderen Ufer oder weit weg, zieht er zur Fabrik (auch in alten Staenden)
+func nah_halten() -> void:
+	var f: Dictionary = map._find("fabrik")
+	var o: Dictionary = map._find(ID)
+	if f.is_empty() or o.is_empty():
+		return
+	var jetzt: Array = [f["kachel"], o["kachel"]]
+	if jetzt == _geprueft:
+		return
+	_geprueft = jetzt
+	var weit: float = (Vector2(o["kachel"]) + Vector2(2, 2)).distance_to(Vector2(f["kachel"]) + Vector2(2.5, 2.5))
+	if _gleiches_ufer(o["kachel"]) and weit <= NAH:
+		return
+	var neu: Array = suche()
+	if neu.size() != 2:
+		return
+	var k := Vector2i(int(neu[0]), int(neu[1]))
+	var neu_weit: float = (Vector2(k) + Vector2(2, 2)).distance_to(Vector2(f["kachel"]) + Vector2(2.5, 2.5))
+	if k == o["kachel"] or (_gleiches_ufer(o["kachel"]) and neu_weit > weit - 2.0):   # sonst zoege er nach jedem Laden
+		return
+	for x in range(-1, 5):   # sein Werksand bleibt sonst liegen und sperrt den Platz (am Fluss x 9 bis 16 gehoert er zum Ufer)
+		for y in range(-1, 5):
+			var t: Vector2i = o["kachel"] + Vector2i(x, y)
+			if (t.x >= 17 or t.x <= 8) and map._welt.boden.get(t, "gras") == "sand":
+				map._welt.boden[t] = "gras"
+	ort = neu
+	_geprueft = [f["kachel"], k]
+	map._land_raeumen(Rect2i(k, Vector2i(4, 4)))
+	map._setze_lage(o, k, 4)
+	auffrischen()
+	map._weg_automatisch(o, 0.0)   # Sandweg zur naechsten Strasse
+	map._welt.baue_landschaft()
+	map._welt.speichern()
+	map._refresh_all()
+	map._layout()
+	map._save_game.call_deferred()
 
 # Fuehrt von hier ein Weg ueber freie Wiese (hoechstens 30 Kacheln) zur naechsten Strasse?
 func _erreichbar(k: Vector2i) -> bool:
@@ -83,7 +129,7 @@ func suche() -> Array:
 	for x in range(-w.RAND, w.N + w.RAND - 4):
 		for y in range(-w.RAND, w.N + w.RAND - 4):
 			alle.append(Vector2i(x, y))
-	var werk := Vector2(map._find("fabrik")["kachel"]) + Vector2(1, 0)
+	var werk := Vector2(map._find("fabrik").get("kachel", Vector2i.ZERO)) + Vector2(0.5, 0.5)   # Ecke, deren 4x4 mittig zur Fabrik (5x5) liegt
 	alle.sort_custom(func(a, b): return Vector2(a).distance_squared_to(werk) < Vector2(b).distance_squared_to(werk))
 	var ohne: Array = []
 	for k in alle:

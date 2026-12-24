@@ -3000,6 +3000,7 @@ func _process(delta: float) -> void:
 		netz.ring_auffrischen(_welt)
 		bahnstrom.anlegen()
 		_werk_lage()
+		kohle.nah_halten()
 		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
 			_welt.bahn.elektrifiziert()
 		steg.tick()
