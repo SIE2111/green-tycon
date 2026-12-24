@@ -7158,6 +7158,7 @@ func _mit_turbo(box: VBoxContainer, l: Label, titel: String) -> void:
 		k.tooltip_text = "Sofort fertig"
 		k.focus_mode = Control.FOCUS_NONE
 		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		k.custom_minimum_size = Vector2(52, 40)   # gross genug fuer den Finger
 		k.add_theme_font_size_override("font_size", 13)
 		k.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.40, 0.05), Color(1.0, 0.79, 0.23), 1))
 		k.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.50, 0.08), Color(1.0, 0.9, 0.5), 1))
@@ -7172,7 +7173,9 @@ func _update_tasks_panel() -> void:
 	if _tasks_panel == null:
 		return
 	# Waehrend ein Knopf darin gedrueckt ist, nicht neu aufbauen (sonst geht der Klick verloren)
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _tasks_panel.get_global_rect().has_point(get_viewport().get_mouse_position()):
+	# Am Handy zaehlt, was unter dem Finger liegt: Den Mauszeiger gibt es dort nicht (24.12.2026)
+	var unter: Control = get_viewport().gui_get_hovered_control()
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and unter != null and _tasks_panel.is_ancestor_of(unter):
 		return
 	var rolle: ScrollContainer = _tasks_panel.get_child(0)
 	var box: VBoxContainer = rolle.get_child(0)
