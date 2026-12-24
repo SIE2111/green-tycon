@@ -11,8 +11,8 @@ const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
 const GEMERKT := 6           # so viele andere Auftraege kommen, bis einer wieder drankommt
 const STUECK_STUNDEN := 0.2  # Baum, Pflanze, Fisch: fuenf in einer Stunde
 const MUELL_STUNDEN := 0.05  # kleine Muellstuecke: zwanzig in einer Stunde
-# Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer im Wald oder im Saegewerk hilft,
-# bekommt Holz. Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
+# Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer bei Sepp im Saegewerk arbeitet,
+# bekommt Holz (beim Aufforsten nicht, dort gibt es AI-Coins, Wunsch des Nutzers 24.12.2026). Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
 const HOLZ_RABATT := 0.2
 const HOLZ_MAX := 5
 const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
@@ -21,7 +21,7 @@ const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
 	"trennen": ["Müll trennen", "♻️", 1, 5, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
 	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
-	"wald": ["Sepps Wald aufforsten", "🌲", 4, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
+	"wald": ["Sepps Wald aufforsten", "🌲", 4, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Nach je 20 Bäumen bekommst du AI-Coins.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
 	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne, ein Mülleimer und ein Weg dorthin. Kein Feld bleibt leer. Rechne gut: Das Geld der Stadt muss reichen.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
@@ -281,15 +281,22 @@ func _plus(id: String) -> void:
 	heute += _stueck_std(id)
 	tag = 1.0
 	stand[id] = int(stand.get(id, 0)) + 1
-	if id == "wald" and int(stand[id]) % 10 == 0:
-		holz_dazu(1)
+	if id == "wald" and int(stand[id]) % int(KLEIN[id][7]) == 0 and int(stand[id]) < ziel(id):   # am Ende zahlt _erledigt
+		map.aicoins.dazu(int(KLEIN[id][3]))
+		_zwischen = int(KLEIN[id][3])
+		map._show_toast("🌲 %d Bäume gepflanzt! +%s." % [int(stand[id]), map.aicoins.text(_zwischen)])   # gleich sagen, falls Max danach abbricht
+
+var _zwischen := 0   # AI-Coins, die es in diesem Einsatz schon unterwegs gab
 
 # Nach einem Einsatz: Ziel erreicht oder wie viel noch fehlt
 func _einsatz_ende(id: String) -> void:
 	var n: int = int(stand.get(id, 0))
-	var holz_text: String = " Sepp schenkt dir eine Ladung Holz." if id == "wald" else ""
+	var bekommen: int = _zwischen
+	_zwischen = 0
 	if n < ziel(id):
-		map._show_toast("✔ %d von %d geschafft!%s Weiter geht's am Auftragsbrett 📋." % [n, ziel(id), holz_text])
+		var lohn: int = FLUSS_COINS if id.begins_with("f") else int(KLEIN[id][3])
+		var satz: String = "+%s." % map.aicoins.text(bekommen) if bekommen > 0 else "Noch %d, dann gibt es %s." % [(int(KLEIN[id][7]) - n % int(KLEIN[id][7])) if id == "wald" else ziel(id) - n, map.aicoins.text(lohn)]
+		map._show_toast("✔ %d von %d geschafft! %s Weiter geht's am Auftragsbrett 📋." % [n, ziel(id), satz])
 		auffrischen()
 	elif id.begins_with("f"):
 		map.aicoins.dazu(FLUSS_COINS)
@@ -303,7 +310,7 @@ func _einsatz_ende(id: String) -> void:
 			vorweg = "Viel Müll ist weggeschwommen, darum gibt es weniger. "
 		stand[id] = 0
 		runden[id] = int(runden.get(id, 0)) + 1
-		_erledigt(id, coins, vorweg + holz_text.strip_edges() + (" " if holz_text != "" else ""))
+		_erledigt(id, coins, vorweg)
 
 # Auftrag erledigt: AI-Coins und Umwelt-Satz
 func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
@@ -371,7 +378,7 @@ func holz_weg(t: String) -> void:
 func holz_zeile(t: String) -> String:
 	if not (t in HOLZBAU):
 		return ""
-	return " (🪵 mit Sepps Holz %d %% billiger)" % int(HOLZ_RABATT * 100.0) if holz_da(t) else "\n🪵 Hilf Sepp im Sägewerk, dann wird es %d %% billiger." % int(HOLZ_RABATT * 100.0)
+	return " (🪵 mit Sepps Holz %d %% billiger)" % int(HOLZ_RABATT * 100.0) if holz_da(t) else "\n🪵 Arbeite bei Sepp im Sägewerk, dann wird es %d %% billiger." % int(HOLZ_RABATT * 100.0)
 
 # Freie Wiese am Rand von Sepps Wald
 func wald_orte(n: int) -> Array:
@@ -590,6 +597,7 @@ func _keine_zeit() -> String:
 
 # ---- Einsaetze ----
 func start(id: String) -> void:
+	_zwischen = 0
 	schliesse()
 	if not (id in _am_brett()) or map._free_hours() + 0.01 < float(KLEIN[id][2]):
 		return

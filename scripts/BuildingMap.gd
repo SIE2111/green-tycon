@@ -3793,8 +3793,8 @@ func _ki_anfang() -> String:
 	if f != "":
 		return f
 	var tipps: Array = []
-	if auftraege.holz == 0 and auftraege.wald == 0 and not auftraege._saege().is_empty() and auftraege._saege()["owner"] != "player":
-		tipps.append("Kennst du Sepp vom Sägewerk draußen im Wald? Hilf ihm, Max: %s. Er schenkt dir Holz, und Gebäude aus Holz werden %d %% billiger." % ["am Auftragsbrett 📋 oder als Arbeiter bei ihm" if "wald" in auftraege.angebot else "Tipp auf seine Tür und arbeite bei ihm", int(auftraege.HOLZ_RABATT * 100.0)])
+	if auftraege.holz == 0 and not auftraege._saege().is_empty() and auftraege._saege()["owner"] != "player":
+		tipps.append("Kennst du Sepp vom Sägewerk draußen im Wald? Tipp auf seine Tür und arbeite bei ihm, Max. Er schenkt dir Holz, und Gebäude aus Holz werden %d %% billiger." % [int(auftraege.HOLZ_RABATT * 100.0)])
 	var da := 0
 	for c in CONTAINER:
 		da += _aufsteller_anzahl(c)
