@@ -511,7 +511,7 @@ func _thema_text(t: String) -> String:
 		"energie":
 			return "Strom aus Sonne, Wind und Wasser geht nie aus und macht keinen Dreck. Kohle macht am meisten CO2. Darum lohnen sich Solaranlagen und Windräder."
 		"recycl":
-			return "Jeder in Smogville macht %s Restmüll im Jahr. Beim Recycling werden aus Müll wieder neue Dinge, das spart Rohstoffe. Noch besser: reparieren und Mehrweg. Fang klein an: Die Mini-Recycling-Station kostet %s, der große Recyclinghof später %s." % [map.klima.menge_text("muell"), _eur(map._bau_preis("minirecycling")), _eur(map._bau_preis("recycling"))]
+			return "Jeder in Smogville macht %s Restmüll im Jahr. Beim Recycling werden aus Müll wieder neue Dinge, das spart Rohstoffe. Noch besser: reparieren und Mehrweg. Fang klein an: Die Mini-Recycling-Station kostet %s, der große Recyclinghof (ab 1981) %s." % [map.klima.menge_text("muell"), _eur(map._bau_preis("minirecycling")), _eur(map._bau_preis("recycling"))]
 	return ""
 
 func _namen(ids: Array) -> String:
