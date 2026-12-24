@@ -6936,8 +6936,8 @@ func _inv_hours(pid: String) -> int:
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
 	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ERFIND_TEMPO)))
 
-# Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): nur 2-mal schneller als frueher, nicht ARBEIT_TEMPO-mal
-const ERFIND_TEMPO := 3.0
+# Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): eigenes Tempo, nicht ARBEIT_TEMPO
+const ERFIND_TEMPO := 15.0   # 24.12.2026: 5-mal schneller (Wunsch des Nutzers, vorher 3)
 
 # Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
 func _inv_tage(pid: String) -> int:
@@ -10256,7 +10256,7 @@ func _raum_angebote(id: String) -> Array:
 					var sd: Array = SKILLS[sid]
 					if sid in skills or _learning.has(sid) or int(sd[2]) > _year():
 						continue
-					l.append([sid, "%s · %d EUR · 4 h/Tag, 1 Jahr" % [sd[0], int(sd[3])], _money_ok(float(sd[3]))])
+					l.append([sid, "%s · %d EUR · 4 h/Tag, %s" % [sd[0], int(sd[3]), _tage_text(DAYS_PER_YEAR * ZEIT_FAKTOR / ARBEIT_TEMPO)], _money_ok(float(sd[3]))])
 				return l,
 			"buy_cb": func(sid):
 				_learn_skill(String(sid), 1, float(SKILLS[sid][3]), 4.0)
@@ -11034,7 +11034,7 @@ func _arbeitet_hier(o: Dictionary, erf: String, heim: String) -> bool:
 # Warnzeichen: hierher fuehrt kein Weg
 func _weg_warnung(ring: Control, o: Dictionary) -> void:
 	var f: float = float(o["groesse"]) / float(int(o["groesse"]) + _tiefe(o))
-	var h: float = clampf(ring.size.x * 0.16, 16.0, 30.0)
+	var h: float = clampf(ring.size.x * 0.25, 26.0, 48.0)   # groesser (Wunsch des Nutzers 24.12.2026)
 	var m := Vector2(ring.size.x * f, ring.size.y - h * 0.75)
 	var drei := PackedVector2Array([m + Vector2(0, -h * 0.55), m + Vector2(h * 0.6, h * 0.45), m + Vector2(-h * 0.6, h * 0.45)])
 	ring.draw_colored_polygon(drei, Color(1.0, 0.82, 0.2))
@@ -11617,9 +11617,9 @@ func _bau_preis(t: String) -> float:
 
 # Bauen, Umbauen, Labor-Ausbau und Lernen gehen ARBEIT_TEMPO-mal schneller als frueher (Wunsch des Nutzers, 20.12.2026).
 # Der Kalender laeuft gleich schnell weiter; Herstellen, Handel und Fabrikarbeit bleiben, wie sie sind.
-const ARBEIT_TEMPO := 0.4   # 23.12.2026: noch einmal 10-mal laenger (Wunsch des Nutzers), Erfinden hat ERFIND_TEMPO
+const ARBEIT_TEMPO := 2.0   # 24.12.2026: wieder 5-mal schneller (Wunsch des Nutzers, vorher 0,4), Erfinden hat ERFIND_TEMPO
 
-const BAU_TAGE_MAX := 365.0   # hoechstens ein Jahr: grosse Werke und Umbauten sonst bis 2,5 Jahre, die CO2-Ziele kaemen zu spaet (Simulation 23.12.2026)
+const BAU_TAGE_MAX := 73.0   # hoechstens ein Fuenftel Jahr (24.12.2026, vorher ein Jahr): grosse Werke und Umbauten sonst bis 2,5 Jahre, die CO2-Ziele kaemen zu spaet (Simulation 23.12.2026)
 
 func _bau_tage(preis: float) -> float:
 	return minf(clampf(preis / 250.0, 0.4, 365.0) / ARBEIT_TEMPO, BAU_TAGE_MAX)
