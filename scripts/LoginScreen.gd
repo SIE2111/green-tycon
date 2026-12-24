@@ -83,9 +83,9 @@ var _mail: LineEdit   # E-Mail: nur beim Registrieren, jede Adresse nur einmal
 
 func _ready() -> void:
 	_stil()
-	name_input.placeholder_text = "Spielername"
+	name_input.placeholder_text = "Spielername oder E-Mail"
 	name_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
-	name_input.max_length = 20
+	name_input.max_length = 60
 	$Mitte.sort_children.connect(_karte_einpassen)   # am Handy ist wenig Hoehe: Karte verkleinern statt abschneiden
 	_mail = city_input.duplicate(0)
 	_mail.text = ""
@@ -125,7 +125,7 @@ func _start_without_login() -> void:
 func _on_login_pressed() -> void:
 	var wer: String = name_input.text.strip_edges()
 	if wer == "" or password_input.text == "":
-		_meldung("Bitte Spielername und Passwort eingeben.", true)
+		_meldung("Bitte Spielername (oder E-Mail) und Passwort eingeben.", true)
 		return
 	_merken_wie_gewaehlt()
 	_meldung("Anmeldung läuft ...")
@@ -134,9 +134,11 @@ func _on_login_pressed() -> void:
 func _on_signup_pressed() -> void:
 	var wer: String = name_input.text.strip_edges()
 	if wer == "" or password_input.text == "":
-		_meldung("Denk dir einen Spielernamen und ein Passwort aus.", true)
+		_meldung("Gib einen Spielernamen oder deine E-Mail und ein Passwort ein.", true)
 		return
 	var mail: String = _mail.text.strip_edges()
+	if wer.contains("@"):   # E-Mail als Spielername: nicht zweimal tippen
+		mail = wer
 	if mail == "" or not mail.contains("@") or not mail.get_slice("@", 1).contains("."):
 		_meldung("Bitte gib eine E-Mail-Adresse ein. Sie gehört nur dir und gilt für ein Konto.", true)
 		return

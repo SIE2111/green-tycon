@@ -90,7 +90,7 @@ func _deutsch(fehler: String) -> String:
 		"vergeben": return "Diesen Spielernamen gibt es schon. Nimm einen anderen oder tippe auf „Login“."
 		"email": return "Diese E-Mail-Adresse sieht nicht richtig aus."
 		"email_vergeben": return "Mit dieser E-Mail gibt es schon ein Konto. Tippe auf „Login“."
-		"name": return "Der Spielername braucht 3 bis 20 Zeichen: Buchstaben, Zahlen, Leerzeichen, - oder _."
+		"name": return "Nimm 3 bis 20 Buchstaben oder Zahlen als Spielername, oder deine E-Mail-Adresse."
 		"passwort": return "Das Passwort braucht mindestens 6 Zeichen."
 		"gesperrt": return "Zu oft falsch geraten. Warte 15 Minuten und versuche es noch einmal."
 		"voll": return "Gerade melden sich sehr viele an. Versuche es in einer Stunde noch einmal."
