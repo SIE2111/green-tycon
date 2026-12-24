@@ -2943,7 +2943,7 @@ func _laufende_arbeiten() -> Array:
 	for a in prod.auftraege:
 		var ganz_a: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) else float(a["rest"])
 		if filt.FILTER.has(a["pid"]):
-			ganz_a = float(filt.FILTER[a["pid"]]["tage"]) * (filt.FREMD_ZEIT if a["werk"] == "gewerbe" else 1.0)
+			ganz_a = filt.dauer(a["pid"], a["werk"])
 		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), maxf(float(a["rest"]), ganz_a), " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
 	for h in handel.reisen:
 		l.append(["🚢 " + handel.name_von(h["art"], h["ware"]), float(h["rest"]), float(h["ganz"])])

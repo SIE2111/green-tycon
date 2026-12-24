@@ -192,13 +192,17 @@ func bauen(id: String, werk: String = "lagerhalle") -> String:
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
 	map.projekte.hergestellt(id, float(FILTER[id]["material"]))
-	var tage_hier: float = float(FILTER[id]["tage"]) / map.prod.TEMPO
+	var tage_hier: float = dauer(id, werk)
 	map.prod.auftraege.append({"werk": werk, "pid": id, "n": 1, "art": "vorrat", "rest": tage_hier})
 	map._rebuild_hand(true)
 	return "Wir schrauben los. Der %s ist in %d Tagen fertig." % [_name(id), int(tage_hier)]
 
 # ---- Fremdfertigung: Meister Hans baut in der Gewerbehalle, ohne eigene Lagerhalle ----
 const FREMD_KOSTEN := 2.0   # mal Material
+# So viele Tage dauert ein Filter in diesem Werk: eine Stelle fuer Auftrag, Text und Balken
+func dauer(id: String, werk: String) -> float:
+	return float(FILTER[id]["tage"]) * (FREMD_ZEIT if werk == "gewerbe" else 1.0) / map.prod.TEMPO
+
 const FREMD_ZEIT := 1.5     # alles Handarbeit, dauert laenger
 
 func fremd_preis(id: String) -> float:
@@ -221,7 +225,7 @@ func fremd_bauen(id: String) -> String:
 		return "Eins nach dem anderen, Max. Mehr Hände habe ich nicht."
 	if not map._pay(fremd_preis(id)):
 		return "Dafür reicht das Geld nicht."
-	var tage: float = float(FILTER[id]["tage"]) * FREMD_ZEIT / map.prod.TEMPO
+	var tage: float = dauer(id, "gewerbe")
 	map.projekte.hergestellt(id, fremd_preis(id))
 	map.prod.auftraege.append({"werk": "gewerbe", "pid": id, "n": 1, "art": "vorrat", "rest": tage})
 	map._rebuild_hand(true)

@@ -211,7 +211,7 @@ func produkte() -> Array:
 		var pid: String = a["pid"]
 		var ganz: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) else float(a["rest"])
 		if map.filt.FILTER.has(pid):
-			ganz = float(map.filt.FILTER[pid]["tage"]) * (map.filt.FREMD_ZEIT if a["werk"] == "gewerbe" else 1.0)
+			ganz = map.filt.dauer(pid, a["werk"])
 		var wo: String = "in deiner Lagerhalle" if a["werk"] == "lagerhalle" else ("in der Gewerbehalle" if a["werk"] == "gewerbe" else "Werk: " + prod.werk_name(a["werk"]))
 		l.append(_produkt(pid, int(a["n"]), "⏳ %s, noch %s%s" % [wo, map._tage_text(float(a["rest"])), " (für einen Kunden)" if a["art"] == "auftrag" else ""],
 			-1.0, clampf(1.0 - float(a["rest"]) / maxf(0.1, ganz), 0.0, 1.0)))
@@ -477,7 +477,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 	for o in map.objs:
 		if o["owner"] == "player" and o["type"] == "baustelle" and map.NEW_BUILDINGS.has(o["bau_t"]):
 			var d: Array = map.NEW_BUILDINGS[o["bau_t"]]
-			var ganz: float = maxf(0.1, map._bau_tage(float(d[1])))
+			var ganz: float = maxf(0.1, map._bau_tage(float(d[1])) * map.filt.zeitfaktor() * map.laden_art.zeitfaktor())
 			l.append(["🚧 " + String(d[0]), 1.0 - float(o["bau_left"]) / ganz, "noch " + map._tage_text(float(o["bau_left"]))])
 	for o in map.objs:
 		if map._im_umbau(o):
