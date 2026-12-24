@@ -1528,31 +1528,49 @@ static func massstab(bild_id: String, groesse: int) -> float:
 # art: "leer" = Bauplatz, sonst Gebaeudetyp (bestimmt die Farbe des Platzhalters)
 # rauch: Staerke 0..1 fuer Schornsteine (nur wenn das Gebaeude Schadstoffe ausstoesst)
 # Baustelle: das Haus waechst von unten nach oben (Wunsch des Nutzers 23.12.2026).
-# Oberhalb der Baukante ist es nur blass zu sehen, an der Kante laeuft ein gelber Strich.
+# Oberhalb der Baukante ist es leicht durchsichtig zu sehen, an der Kante laeuft ein gelber Strich.
 const BAU_SHADER := """
 shader_type canvas_item;
 uniform float anteil = 0.0;
+uniform bool waechst = false;
 void fragment() {
 	float kante = 1.0 - anteil;
-	if (UV.y < kante) {
-		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.68, 0.32), 0.7);
-		COLOR.a *= 0.38;
+	if (!waechst) {
+		COLOR.a *= 0.55;
+	} else if (UV.y < kante) {
+		COLOR.a *= 0.45;
 	} else if (UV.y < kante + 0.012 && anteil < 0.99) {
 		COLOR.rgb = vec3(1.0, 0.82, 0.25);
-	} else {
-		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.68, 0.32), 0.25);
 	}
 }
 """
 var _bau_shader: Shader = null
+# false = das ganze Haus ist leicht durchsichtig, bis es fertig ist (Wunsch des Nutzers 24.12.2026); true = es waechst von unten
+var bau_waechst := false
 
-# Wird das Gebaeude gerade umgebaut oder modernisiert, ist es zart orange (Wunsch des Nutzers 24.12.2026)
-const UMBAU_TON := Color(1.0, 0.9, 0.74)
+# Wird das Gebaeude gerade umgebaut oder modernisiert, staubt es (Wunsch des Nutzers 24.12.2026)
 func setze_umbau(oid: String, an: bool) -> void:
 	var n = _knoten.get(oid)
-	if n != null:
-		for spr in n.get_meta("bilder", []):
-			spr.modulate = Color(UMBAU_TON if an else Color.WHITE, spr.modulate.a)
+	if n == null or n.has_meta("staub") == an:
+		return
+	if an:
+		n.set_meta("staub", _baustelle_teil(n, oid, 2))
+	else:
+		n.get_meta("staub").queue_free()
+		n.remove_meta("staub")
+
+# 0 = Zaun hinten, 1 = Zaun vorne, 2 = Staub (scripts/Baustelle.gd)
+func _baustelle_teil(n: Node2D, oid: String, teil: int) -> Node2D:
+	var b: Node2D = preload("res://scripts/Baustelle.gd").new()
+	b.teil = teil
+	b.welt = self
+	b.g = float(haus_flaechen[oid][1])
+	b.tf = float(haus_flaechen[oid][2])
+	b.position = unten(haus_flaechen[oid][0], haus_flaechen[oid][1], haus_flaechen[oid][2]) - n.position
+	n.add_child(b)
+	if teil == 0:
+		n.move_child(b, 0)
+	return b
 
 func setze_bau(oid: String, anteil: float) -> void:
 	var n = _knoten.get(oid)
@@ -1561,6 +1579,10 @@ func setze_bau(oid: String, anteil: float) -> void:
 	if _bau_shader == null:
 		_bau_shader = Shader.new()
 		_bau_shader.code = BAU_SHADER
+	if not n.has_meta("staub"):   # Bauzaun rundherum und Staub
+		_baustelle_teil(n, oid, 0)
+		_baustelle_teil(n, oid, 1)
+		n.set_meta("staub", _baustelle_teil(n, oid, 2))
 	var a: float = 0.12 + 0.88 * anteil   # der Grund ist von Anfang an da
 	for spr in n.get_meta("bilder", []):
 		if not (spr.material is ShaderMaterial and spr.material.shader == _bau_shader):
@@ -1568,8 +1590,9 @@ func setze_bau(oid: String, anteil: float) -> void:
 			m.shader = _bau_shader
 			spr.material = m
 		spr.material.set_shader_parameter("anteil", a)
+		spr.material.set_shader_parameter("waechst", bau_waechst)
 		for kind in spr.get_children():   # Windrad-Fluegel erst, wenn oben gebaut wird
-			kind.visible = anteil > 0.9
+			kind.visible = bau_waechst and anteil > 0.9
 
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
 	if tiefe <= 0:
