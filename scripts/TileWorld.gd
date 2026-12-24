@@ -2540,6 +2540,7 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 	# Erst alle Raender, dann alle Flaechen: so fliessen Weg und Gebaeude ineinander (Wunsch des Nutzers 23.12.2026)
 	var rr := 0.22
 	var anschluesse: Array = _rad_anschluesse()   # [[von, nach], ...] in Kachel-Koordinaten
+	var stutzen: Dictionary = _rad_stutzen()   # Kachel -> {Richtung: Laenge ab der Mitte}
 	for teil in [[rr + 0.035, "radrand"], [rr, "radweg"]]:
 		var h: float = teil[0]
 		for k in radwege.keys():
@@ -2557,6 +2558,10 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 				_fuelle(_min2(p, q), _max2(p, q), teil[1])
 			for d in schraeg_von("radweg", k):
 				_fuelle_schraeg(m, d, h, teil[1])
+			for n in stutzen.get(k, {}):
+				var sv := Vector2(n)
+				var sq := Vector2(absf(sv.y), absf(sv.x)) * h
+				_fuelle(_min2(m - sq, m + sv * stutzen[k][n] + sq), _max2(m - sq, m + sv * stutzen[k][n] + sq), teil[1])
 		for st in anschluesse:
 			_fuelle(_min2(st[0], st[1]) - Vector2(h, h), _max2(st[0], st[1]) + Vector2(h, h), teil[1])
 		_stapel_zeichnen()
@@ -2564,7 +2569,13 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 		var kanten: Array = []
 		for k in radwege.keys():
 			if not _baender.has(k):
-				kanten.append_array(_rad_kanten(Vector2(k) + Vector2(0.5, 0.5), VIER.filter(func(n): return radwege.has(k + n)), h))
+				var hier: Dictionary = stutzen.get(k, {})
+				var km := Vector2(k) + Vector2(0.5, 0.5)
+				kanten.append_array(_rad_kanten(km, VIER.filter(func(n): return radwege.has(k + n) or hier.has(n)), h))
+				for n in hier:
+					var kq := Vector2(absf(n.y), absf(n.x))
+					for s in [-1.0, 1.0]:
+						kanten.append([km + Vector2(n) * 0.5 + kq * h * s, km + Vector2(n) * hier[n] + kq * h * s, kq * s])
 		for st in anschluesse:
 			var lang: Vector2 = (st[1] - st[0]).normalized()
 			for s in [-1.0, 1.0]:
@@ -2577,6 +2588,68 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 			else:
 				_rad_zacken(kante[0], kante[1], kante[2], "radweg", 0.008, 0.028, 3)
 		_stapel_zeichnen()
+
+# Eigene Radwege schliessen direkt an Strasse, Weg und Gebaeude an (Wunsch des Nutzers 24.12.2026): das Ende
+# geradeaus, sonst zur Seite. Laeuft der Weg an einem Gebaeude vorbei, fuehrt ein Stueck zur Mitte seiner Seite.
+func _rad_stutzen() -> Dictionary:
+	var haus: Dictionary = {}   # Kachel -> Gebaeude, leere Grundstuecke zaehlen nicht
+	for oid in haus_flaechen:
+		if leere_plaetze.has(oid):
+			continue
+		for x in int(haus_flaechen[oid][1]):
+			for y in int(haus_flaechen[oid][2]):
+				haus[(haus_flaechen[oid][0] as Vector2i) + Vector2i(x, y)] = oid
+	var l: Dictionary = {}
+	var fertig: Dictionary = {}   # Gebaeude, die schon einen Anschluss haben
+	var mitten: Array = []
+	for k in radwege.keys():
+		if _baender.has(k):
+			continue
+		var arme: Array = VIER.filter(func(n): return radwege.has(k + n))
+		arme.append_array(schraeg_von("radweg", k))
+		var ziele: Array = VIER.filter(func(n): return not radwege.has(k + n) and _rad_laenge(k + n, haus) > 0.0)
+		if arme.size() >= 2:
+			mitten.append([k, ziele])
+			continue
+		if arme.size() == 1:
+			var gerade: Array = ziele.filter(func(n): return n == -arme[0])
+			if gerade.is_empty():   # um die Ecke, am liebsten zur Strasse
+				gerade = ziele.filter(func(n): return not haus.has(k + n))
+			ziele = (ziele if gerade.is_empty() else gerade).slice(0, 1)
+		for n in ziele:
+			if not l.has(k):
+				l[k] = {}
+			l[k][n] = _rad_laenge(k + n, haus)
+			if haus.has(k + n):
+				fertig[haus[k + n]] = true
+	for e in mitten:
+		for n in e[1]:
+			var t: Vector2i = e[0] + n
+			if not haus.has(t) or fertig.has(haus[t]):
+				continue
+			var f: Array = haus_flaechen[haus[t]]
+			var stelle: int = (t.y - f[0].y) if n.x != 0 else (t.x - f[0].x)
+			if stelle != int(f[2] if n.x != 0 else f[1]) / 2:
+				continue
+			fertig[haus[t]] = true
+			if not l.has(e[0]):
+				l[e[0]] = {}
+			l[e[0]][n] = _rad_laenge(t, haus)
+	return l
+
+# Wie weit reicht der Radweg von seiner Mitte in das Nachbarfeld t? 0 = dort gibt es nichts zum Anschliessen
+func _rad_laenge(t: Vector2i, haus: Dictionary) -> float:
+	if haus.has(t):
+		return 0.65 + float(haus_einzug.get(haus[t], 0.0))   # bis unter das Bild
+	if wege.has(t):
+		return 1.0   # bis zur Mitte des Sandwegs
+	if not strassen.has(t) or boden.get(t, "gras") == "wasser" or _ist_autobahn(t):
+		return 0.0
+	if ist_parkplatz(t):
+		return 0.5
+	if _modern(t):
+		return 0.68 if _rad_hier(t) else 0.74   # bis zum Radweg der Strasse oder bis an die Fahrbahn
+	return 1.0 - STRASSE_BREITE / 2.0 + 0.02
 
 # Die Wege im Bild vom Fahrradweg-Netz enden in der Mitte jeder Seite. Von dort geht es zum naechsten
 # Radweg oder zur Strasse (bis 3 Felder): erst gerade hinaus, dann das kurze Stueck quer.
