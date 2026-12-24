@@ -35,3 +35,13 @@ Dazu für den Lieblingsplatz (Rückansichten, gleicher Stil, Bogen S2, 1 Reihe, 
 | 10 | bienenstock | 20 | geranie |
 
 Bogen S2: 1 bank_hinten, 2 gartentisch_hinten.
+
+Für die Schatzsuche (gleicher Stil, Bogen S4, 1 Reihe, 2 Spalten, Datei `assets/bogen_roh/bogen_S4.png`):
+
+> Zwei einzelne Dinge für ein Kinderspiel, im Stil einer gezeichneten isometrischen Aufbau-Simulation (Cartoon, hell,
+> freundlich, Blick schräg von oben im Winkel 2:1), nebeneinander, nichts berührt sich, kein Boden, keine Schrift.
+> Hintergrund einfarbig kräftiges Pink (#FF00FF). Links: eine offene alte Holztruhe mit Messingbeschlägen, noch etwas
+> Erde daran, darin bunte Samentütchen mit gemaltem Gemüse. Rechts: ein kleines frisch gegrabenes Loch mit einem Häufchen
+> dunkler Erde und einem Spaten daneben.
+
+Bogen S4: 1 truhe, 2 loch.

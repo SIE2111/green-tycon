@@ -3,6 +3,8 @@ extends Node2D
 # Max stellt Baenke, Tisch, Baum, Blumen und Muelleimer auf die Kacheln einer freien Wiese. Passt alles, bleibt
 # sein Platz stehen, etwas kleiner, damit er zu Haeusern und Menschen passt. Dieselbe Datei zeichnet beides.
 
+# Alle uebrigen Kacheln fuellt Max mit Wiese und Weg, bis nichts mehr leer ist (Wunsch des Nutzers 24.12.2026).
+
 const Spiel = preload("res://scripts/spiele/KartenSpiel.gd")
 const BREIT := 6             # Kacheln der Wiese
 const TIEF := 5
@@ -15,7 +17,11 @@ const DINGE := {
 	"baum": ["Baum", 1, 3, "baum_laub", 25, 40],
 	"blume": ["Blumen", 2, 6, "beet_tulpen", 10, 20],
 	"eimer": ["Mülleimer", 1, 1, "muelleimer", 15, 25],
+	"weg": ["Weg", 4, 8, "", 5, 5],
+	"wiese": ["Wiese", 0, 30, "", 2, 2],
 }
+const BODEN := {"weg": preload("res://assets/boden/pfad.png"), "wiese": preload("res://assets/boden/gras.png")}
+const ERDE := Color(0.52, 0.38, 0.24)
 
 var welt = null
 var kachel := Vector2i.ZERO  # linke obere Kachel der Wiese
@@ -37,11 +43,12 @@ func neu() -> void:
 	dinge = {}
 	drehen.leeren()
 	for art in DINGE:
-		preis[art] = randi_range(int(DINGE[art][4]) / 5, int(DINGE[art][5]) / 5) * 5
+		preis[art] = int(DINGE[art][4]) if BODEN.has(art) else randi_range(int(DINGE[art][4]) / 5, int(DINGE[art][5]) / 5) * 5
 	# Reicht fuer alles, was man braucht, und noch etwas mehr. Der Rest ist kleiner als ein Beet, es geht also immer auf.
 	geld = randi_range(0, 1) * int(preis["baum"]) + randi_range(1, 3) * int(preis["blume"]) + randi_range(0, int(preis["blume"]) / 5 - 1) * 5
 	for art in DINGE:
 		geld += int(DINGE[art][1]) * int(preis[art])
+	geld += leer_am_ende() * int(preis["wiese"])
 	teich = {}
 	var k := Vector2i([0, BREIT - 2].pick_random(), [0, TIEF - 2].pick_random())
 	for x in 2:
@@ -84,6 +91,16 @@ func leeren() -> void:
 	queue_redraw()
 	_sag("")
 
+# So viele Kacheln bleiben fuer Wiese, wenn alles Noetige einmal steht
+func leer_am_ende() -> int:
+	var n: int = BREIT * TIEF - 4
+	for art in DINGE:
+		n -= int(DINGE[art][1])
+	return n
+
+func leere_felder() -> int:
+	return BREIT * TIEF - teich.size() - dinge.size()
+
 func anzahl(art: String) -> int:
 	return dinge.values().count(art)
 
@@ -102,6 +119,16 @@ func tippe(k: Vector2i) -> void:
 	if rechnet:
 		return
 	var satz := ""
+	if dinge.has(k) and BODEN.has(dinge[k]):   # Wiese oder Weg: gleich ersetzen, nochmal dasselbe nimmt es weg
+		if dinge[k] == hand:
+			dinge.erase(k)
+		elif anzahl(hand) >= int(DINGE[hand][2]):
+			satz = "Davon hast du genug: %s." % DINGE[hand][0]
+		else:
+			dinge[k] = hand
+		queue_redraw()
+		_sag(satz)
+		return
 	if drehen.tipp(self, k, dinge.has(k), bild_von(dinge[k], Vector2(k)) if dinge.has(k) else "", func():
 			dinge.erase(k)
 			queue_redraw()
@@ -129,6 +156,8 @@ func mangel() -> String:
 		var fehlt: int = int(DINGE[art][1]) - anzahl(art)
 		if fehlt > 0:
 			return "Es fehlt noch: %d × %s." % [fehlt, DINGE[art][0]]
+	if leere_felder() > 0:
+		return "Noch %d Felder sind leer. Füll sie mit Wiese oder Weg." % leere_felder() if leere_felder() > 1 else "Ein Feld ist noch leer. Füll es mit Wiese oder Weg."
 	var t: Vector2i = _orte("tisch")[0]
 	if _orte("bank").any(func(b): return absi(b.x - t.x) + absi(b.y - t.y) != 1):
 		return "Beide Bänke gehören direkt an den Tisch."
@@ -138,11 +167,30 @@ func mangel() -> String:
 		return "Der Mülleimer steht zu nah am Tisch, da kommen die Wespen."
 	if _orte("blume").any(func(b): return _orte("baum").any(func(a): return absi(a.x - b.x) + absi(a.y - b.y) == 1)):
 		return "Blumen brauchen Sonne. Stell sie nicht direkt neben einen Baum."
+	if not _weg_fuehrt_hin():
+		return "Der Weg muss ohne Lücke vom Rand bis zu einer Bank führen."
 	if kosten() > geld:
 		return "Das ist zu teuer, du hast nur %d €. Rechne nach und nimm etwas weg." % geld
 	if geld - kosten() >= int(preis["blume"]) and anzahl("blume") < int(DINGE["blume"][2]):
 		return "Dein Geld reicht noch für ein Blumenbeet. Die Bienen freuen sich!"
 	return ""
+
+# Geht der Weg vom Rand der Wiese bis neben eine Bank?
+func _weg_fuehrt_hin() -> bool:
+	var wege: Array = _orte("weg")
+	var offen: Array = wege.filter(func(k): return k.x == 0 or k.y == 0 or k.x == BREIT - 1 or k.y == TIEF - 1)
+	var da: Dictionary = {}
+	while not offen.is_empty():
+		var k: Vector2i = offen.pop_back()
+		if da.has(k):
+			continue
+		da[k] = true
+		for r in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if dinge.get(k + r, "") == "bank":
+				return true
+			if (k + r) in wege:
+				offen.append(k + r)
+	return false
 
 func pruefen() -> void:
 	var m: String = mangel()
@@ -183,13 +231,19 @@ func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	draw_colored_polygon(_flaeche(Vector2(0.1, 0.1), Vector2(BREIT - 0.1, TIEF - 0.1)), Color(0.42, 0.66, 0.28, 0.8))
+	var voll: bool = spiel or dinge.values().any(func(a): return BODEN.has(a))   # alte Plaetze sind ganz gruen
+	draw_colored_polygon(_flaeche(Vector2(0.1, 0.1), Vector2(BREIT - 0.1, TIEF - 0.1)), ERDE if voll else Color(0.42, 0.66, 0.28, 0.8))
+	if voll:
+		for o in dinge:   # unter den Dingen ist immer Wiese
+			var u := Vector2(o) / 3.0
+			var s := 1.0 / 3.0
+			draw_colored_polygon(_flaeche(Vector2(o), Vector2(o) + Vector2.ONE), Color.WHITE if dinge[o] == "weg" else Color(0.72, 1.0, 0.5), PackedVector2Array([u, u + Vector2(s, 0), u + Vector2(s, s), u + Vector2(0, s)]), BODEN["weg" if dinge[o] == "weg" else "wiese"])
 	if spiel:   # die Felder, auf die etwas passt
 		for x in BREIT + 1:
 			draw_line(_punkt(Vector2(x, 0)), _punkt(Vector2(x, TIEF)), Color(1, 1, 1, 0.4), 2.0)
 		for y in TIEF + 1:
 			draw_line(_punkt(Vector2(0, y)), _punkt(Vector2(BREIT, y)), Color(1, 1, 1, 0.4), 2.0)
-	var alle: Array = dinge.keys().map(func(o): return [_punkt(Vector2(o) + Vector2.ONE), bild_von(dinge[o], Vector2(o)), 1.0, int(drehen.lage.get(o, 0))])
+	var alle: Array = dinge.keys().filter(func(o): return not BODEN.has(dinge[o])).map(func(o): return [_punkt(Vector2(o) + Vector2.ONE), bild_von(dinge[o], Vector2(o)), 1.0, int(drehen.lage.get(o, 0))])
 	if not teich.is_empty():
 		var ecke := Vector2(BREIT, TIEF)
 		for k in teich:

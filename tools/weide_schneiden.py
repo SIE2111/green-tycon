@@ -28,6 +28,7 @@ BOEGEN = {
     # Blumen fuer die Bienenweide, siehe docs/blumen_bogen.md (ersetzt die Blumen aus bogen_S1)
     "bogen_S3": (4, 3, ["krokus", "salweide", "loewenzahn", "apfelbaum", "klee", "lavendel",
                         "sonnenblume", "fetthenne", "efeu", "geranie", "rose", "bienenstock"]),
+    "bogen_S4": (2, 1, ["truhe", "loch"]),   # Schatzsuche
 }
 
 

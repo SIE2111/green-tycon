@@ -1,12 +1,14 @@
 extends RefCounted
 # Das Auftragsbrett (Wunsch des Nutzers 23.12.2026): Max hilft den Leuten der Stadt und macht dabei selbst etwas
-# auf der Karte. Jeden Monat haengen zwei neue Auftraege am Brett, fuer die groesseren gibt es ein Ziel (30 Baeume fuer
-# Sepp), das Max ueber mehrere Tage schafft. Belohnung sind AI-Coins, kein Geld (Wunsch des Nutzers 23.12.2026).
+# auf der Karte. Am Brett haengt immer nur ein Auftrag. Er kommt erst, wenn Max gerade nichts bauen oder erfinden kann
+# oder das Geld fehlt (Wunsch des Nutzers 24.12.2026). Groessere haben ein Ziel, das Max ueber mehrere Tage schafft. Belohnung sind AI-Coins, kein Geld (Wunsch des Nutzers 23.12.2026).
 # Dazu das grosse Stadtprojekt ab 1985 "Der Fluss lebt wieder": vier Schritte, Max zahlt mit und packt selbst an.
 # Belohnung, Kosten und Punkte sind Spielwerte; die Fakten stehen mit Quelle in docs/klimawissen.md.
 
 const MONAT := 30.0
-const JE_MONAT := 2
+const PAUSE_TAGE := 15.0     # so lange ist nach einem Auftrag mindestens Ruhe
+const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
+const GEMERKT := 6           # so viele andere Auftraege kommen, bis einer wieder drankommt
 const STUECK_STUNDEN := 0.2  # Baum, Pflanze, Fisch: fuenf in einer Stunde
 const MUELL_STUNDEN := 0.05  # kleine Muellstuecke: zwanzig in einer Stunde
 # Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer im Wald oder im Saegewerk hilft,
@@ -22,11 +24,12 @@ const KLEIN := {
 	"wald": ["Sepps Wald aufforsten", "🌲", 4, 5, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Für je 10 Bäume schenkt er dir Holz.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
-	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne und ein Mülleimer. Rechne gut: Das Geld der Stadt muss reichen.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
+	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne, ein Mülleimer und ein Weg dorthin. Kein Feld bleibt leer. Rechne gut: Das Geld der Stadt muss reichen.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
 	"deich": ["Schafe am Deich", "🌾", 2, 5, "Der Schäfer ist krank. Zieh mit der Herde über den Deich: immer dorthin, wo das Gras hoch genug ist.", "Schafe halten das Gras kurz und dicht. So eine Grasnarbe schützt den Deich bei Hochwasser.", [], 0],
 	"koppel": ["Pferdekoppel", "🌳", 2, 5, "Drei Pferde brauchen eine neue Weide. Such die Giftpflanzen heraus und bau dann die Koppel.", "Jakobskreuzkraut und Herbstzeitlose sind für Pferde giftig, auch getrocknet im Heu.", [], 0],
 	"huehner": ["Hühner im Obstgarten", "🍎", 2, 5, "Die Bäuerin will Hühner unter Obstbäumen halten. Am Waldrand lauert aber der Fuchs.", "Bäume geben Hühnern Schatten und Schutz vor Greifvögeln. Nachts gehören sie in den Stall.", [], 0],
 	"bienen": ["Bienenweide", "🐝", 1, 5, "Die Imkerin sagt: Im Frühling und im Herbst finden ihre Bienen nichts. Pflanz eine Wiese, die lange blüht.", "Bienen brauchen vom Frühling bis in den Herbst Blüten. Gefüllte Blüten bieten ihnen fast nichts.", [], 0],
+	"schatz": ["Schatzsuche", "🗝", 1, 5, "Sepp hat eine alte Karte gefunden: Unter einem Baum ist ein Schatz vergraben. Grab nach! Der Metallsucher piept lauter, je näher du bist.", "Viele alte Gemüsesorten sind fast verschwunden. Wer ihre Samen aussät, rettet sie, und Vielfalt hilft auch, wenn das Klima sich ändert.", [], 0],
 	"kroeten": ["Krötenzaun", "🐸", 2, 5, "Die Kröten wandern zum Teich, aber dazwischen liegt die Straße. Bau einen Zaun und trag sie hinüber.", "Helfer bauen im Frühling Zäune, leeren morgens und abends die Eimer und tragen die Tiere über die Straße.", [], 0],
 }
 
@@ -70,8 +73,9 @@ const WARUM := {
 }
 
 var map                      # BuildingMap
-var angebot: Array = []      # diese Woche am Brett
-var woche: float = 0.0       # Tage bis zu neuen Auftraegen
+var angebot: Array = []      # am Brett, hoechstens einer
+var woche: float = 0.0       # Tage, bis ein neuer Auftrag kommen darf
+var letzte: Array = []       # zuletzt gezeigte Auftraege
 var stand: Dictionary = {}   # id -> schon geschafft vom laufenden Ziel ("wald", "muell", "f1" ...)
 var runden: Dictionary = {}  # id -> so oft war das Ziel schon geschafft
 var laeuft: bool = false     # ein Schritt am Fluss ist bezahlt und noch nicht fertig
@@ -105,11 +109,11 @@ const SPIELE := {
 	"huehner": preload("res://scripts/spiele/Huehner.gd"),
 	"bienen": preload("res://scripts/spiele/Bienen.gd"),
 	"kroeten": preload("res://scripts/spiele/Kroeten.gd"),
+	"schatz": preload("res://scripts/spiele/Schatz.gd"),
 }
 var bauten: Dictionary = {}  # id -> fertiger Ort auf der Karte, nur Schmuck
 var _bauten_bild: Dictionary = {}
 var _bauten_zeit: int = 0
-var _pause_gesagt: bool = false
 var platz: Dictionary = {}   # Max' Lieblingsplatz: {"k": [x, y], "d": [[x, y, Kennung]]}, nur Schmuck
 var _platz_bild: Node2D = null
 var _platz_zeit: int = 0
@@ -118,7 +122,7 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
+	return {"angebot": angebot, "letzte": letzte, "woche": woche, "heute": heute, "tag": tag, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
@@ -161,6 +165,10 @@ func laden(d: Dictionary) -> void:
 		stand["baeume"] = baeume % 15
 		runden["baeume"] = baeume / 15
 		woche = minf(woche, 1.0)
+	if angebot.size() > 1:   # alter Stand mit zwei Auftraegen: nur einer bleibt, am liebsten der angefangene
+		var offen: Array = angebot.filter(func(i): return int(stand.get(i, 0)) > 0)
+		angebot = (offen if not offen.is_empty() else angebot).slice(0, 1)
+	letzte = (d.get("letzte", angebot) as Array).filter(func(i): return KLEIN.has(i))
 
 # ---- Zeit und Werte ----
 func stunden() -> float:
@@ -171,10 +179,7 @@ func vor(tage: float) -> void:
 		tag -= tage
 		if tag <= 0.0:
 			heute = 0.0
-	woche -= tage
-	if woche <= 0.0:
-		woche = MONAT
-		_neues_angebot()
+	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
 	if rest > 0.0:
 		rest -= tage
 		if rest <= 0.0:
@@ -197,17 +202,26 @@ func _moeglich(id: String) -> bool:
 func _am_brett() -> Array:
 	return KLEIN.keys() if map._ist_admin() else angebot
 
+# Ein neuer Auftrag, und zwar einer, der lange nicht dran war. Angefangenes behaelt seinen Stand und kommt spaeter wieder.
 func _neues_angebot() -> void:
 	var ids: Array = KLEIN.keys().filter(_moeglich)
-	var fest: Array = ids.filter(func(i): return int(stand.get(i, 0)) > 0)   # Angefangenes bleibt haengen
-	if "wald" in ids and int(runden.get("wald", 0)) == 0 and not ("wald" in fest):   # der erste Auftrag fuehrt zu Sepp ins Saegewerk
-		fest.push_front("wald")
-	var neu: Array = ids.filter(func(i): return not (i in fest) and not (i in angebot))   # lieber etwas anderes als letzten Monat
-	var alt: Array = ids.filter(func(i): return not (i in fest) and i in angebot)
-	neu.shuffle()
-	alt.shuffle()
-	angebot = fest + (neu + alt).slice(0, maxi(1, JE_MONAT - fest.size()))
+	var neu: Array = ids.filter(func(i): return not (i in letzte))
+	if neu.is_empty():
+		neu = ids
+	var id: String = neu.pick_random()
+	if letzte.is_empty() and "wald" in ids:   # der erste Auftrag fuehrt zu Sepp ins Saegewerk
+		id = "wald"
+	angebot = [id]
+	letzte.erase(id)
+	letzte.append(id)
+	if letzte.size() > GEMERKT:
+		letzte.pop_front()
+	woche = MONAT   # erst dann darf ein anderer Auftrag diesen abloesen
 	auffrischen()
+
+# Ist gerade Zeit fuer ein Spiel? Nichts zu bauen oder zu erfinden, oder kein Geld da
+func _ruhe() -> bool:
+	return (map.dash != null and map.dash.player_capital < WENIG_GELD) or map._nichts_zu_tun()
 
 func wasser() -> float:
 	var s := 0.0
@@ -294,6 +308,7 @@ func _einsatz_ende(id: String) -> void:
 # Auftrag erledigt: AI-Coins und Umwelt-Satz
 func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
 	angebot.erase(id)
+	woche = PAUSE_TAGE
 	geschafft += 1
 	if ziel(id) == 0:
 		heute += float(KLEIN[id][2])
@@ -303,16 +318,14 @@ func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
 	auffrischen()
 
 # Was K.I. dazu sagt; "" = nichts
-# Die kleinen Spiele kommen, wenn sonst nichts geht (Wunsch des Nutzers 23.12.2026): einmal je Wartezeit
+# Die kleinen Spiele kommen einzeln und nur, wenn sonst nichts geht (Wunsch des Nutzers 24.12.2026)
 func ki_tipp() -> String:
-	var ruhe: bool = map._nichts_zu_tun()
-	if not ruhe:
-		_pause_gesagt = false
-	elif not _pause_gesagt and not angebot.is_empty() and map._fuehrung_text() == "":
-		_pause_gesagt = true
+	if woche <= 0.0 and _spiel == "" and not map._walking and map._fuehrung_text() == "" and _ruhe():
+		_neues_angebot()
 		var neu: bool = not map._ki_gesagt.has("brett")
 		map._ki_gesagt["brett"] = true
-		return "📋 Max, gerade kannst du nichts Neues bauen oder erfinden. Zeit für die Leute: %s.%s" % [", ".join(angebot.map(func(i): return KLEIN[i][0])), " Tipp oben rechts auf das Auftragsbrett 📋, dafür gibt es AI-Coins ⚡, damit wird Bauen schneller fertig." if neu else " Am Auftragsbrett 📋 oben rechts."]
+		var d: Array = KLEIN[angebot[0]]
+		return "📋 Max, gerade ist etwas Zeit. Wie wäre es damit: %s? %s" % [d[0], "Tipp oben rechts auf das Auftragsbrett 📋. Dafür gibt es AI-Coins ⚡, damit wird Bauen schneller fertig." if neu else "Du findest es am Auftragsbrett 📋 oben rechts."]
 	if fluss_offen() and map._year() >= FLUSS_AB and schritt == 0 and not map._ki_gesagt.has("fluss"):
 		map._ki_gesagt["fluss"] = true
 		return "🌊️ Max, unser Fluss ist fast tot. Wollen wir ihn retten? Das große Projekt „Der Fluss lebt wieder“ startest du am Auftragsbrett 📋 oben rechts. Der erste Schritt kostet einmalig %s €." % map.projekte.punkte(FLUSS[0][1])
@@ -494,7 +507,7 @@ func oeffne() -> void:
 		_text(v, "🪵 Holz von Sepp: %d %s. Damit bauen: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", ", ".join(HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0]))], 14, Color(1.0, 0.86, 0.6))
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
 	if _am_brett().is_empty():
-		_text(v, "Alles erledigt! Neue Aufträge gibt es %s." % _wann(), 15)
+		_text(v, "Gerade braucht niemand Hilfe. Neue Aufträge gibt es %s." % _wann(), 15)
 	for id in _am_brett():
 		var d: Array = KLEIN[id]
 		var wer: String = id
@@ -563,8 +576,7 @@ func _ziel_knopf(v: Control, id: String, std: int, frei: int, tu: Callable) -> v
 		_knopf(v, "⏳ Heute zu wenig Zeit: %d h nötig, %d h frei" % [std, frei], func(): map._show_toast(_keine_zeit()))
 
 func _wann() -> String:
-	var n: int = maxi(1, ceili(woche))
-	return "morgen" if n == 1 else "in %d Tagen" % n
+	return "wieder, wenn du gerade nichts bauen oder erfinden kannst oder dein Geld knapp ist"
 
 func _gruen(b: Button) -> Button:
 	for z in [["normal", Color(0.22, 0.47, 0.28)], ["hover", Color(0.28, 0.58, 0.35)], ["pressed", Color(0.16, 0.36, 0.21)]]:
@@ -590,7 +602,7 @@ func start(id: String) -> void:
 			_zaun_start()
 		"platz":
 			_platz_start()
-		"deich", "koppel", "huehner", "bienen", "kroeten":
+		"deich", "koppel", "huehner", "bienen", "kroeten", "schatz":
 			_spiel_start(id)
 		_:
 			_einsatz(id)
@@ -608,6 +620,7 @@ func _einsatz(id: String) -> void:
 	if orte.size() < n:
 		if KLEIN.has(id):   # kein Platz mehr: der Auftrag ist damit zu Ende
 			angebot.erase(id)
+			woche = 0.0
 			runden[id] = 99
 			stand[id] = 0
 		map._show_toast("Hier ist gerade kein Platz für neue Bäume.")
@@ -1268,8 +1281,8 @@ func _platz_start() -> void:
 		_platz_knoepfe[a] = _knopf(wahl, "", func():
 			z.hand = a
 			z.melde.call(""))
-		_platz_knoepfe[a].icon = load("res://assets/landschaft/%s.png" % z.DINGE[a][3])
-		_platz_knoepfe[a].add_theme_constant_override("icon_max_width", 40)
+		_platz_knoepfe[a].icon = z.BODEN[a] if z.BODEN.has(a) else load("res://assets/landschaft/%s.png" % z.DINGE[a][3])
+		_platz_knoepfe[a].add_theme_constant_override("icon_max_width", 28 if z.BODEN.has(a) else 40)
 	var r: HBoxContainer = spalte.get_child(2)
 	var neu_b := _knopf(r, "Neu anfangen", z.leeren)
 	var ok := _gruen(_knopf(r, "✔ Fertig", z.pruefen))
@@ -1281,10 +1294,10 @@ func _platz_start() -> void:
 	z.melde = func(t: String):
 		if _leiste == null or not is_instance_valid(_leiste):
 			return
-		_leiste_text.text = t if t != "" else "Die Stadt gibt dir %d €. Wähle ein Ding und tipp auf die Wiese. Nochmal antippen nimmt es weg, Doppeltipp dreht es." % z.geld
+		_leiste_text.text = t if t != "" else "Die Stadt gibt dir %d €. Stell alles auf und füll jedes leere Feld mit Wiese oder Weg. Nochmal antippen nimmt weg, Doppeltipp dreht." % z.geld
 		for a in _platz_knoepfe:
 			var n: int = z.anzahl(a)
-			_platz_knoepfe[a].text = "%s %s\n%d € · %d/%d" % ["✔" if n >= int(z.DINGE[a][1]) else "", z.DINGE[a][0], int(z.preis[a]), n, maxi(n, int(z.DINGE[a][1]))]
+			_platz_knoepfe[a].text = "%s %s\n%d € · %d/%d" % ["✔" if n >= int(z.DINGE[a][1]) and (a != "wiese" or z.leere_felder() == 0) else "", z.DINGE[a][0], int(z.preis[a]), n, n + z.leere_felder() if a == "wiese" else maxi(n, int(z.DINGE[a][1]))]
 			for st in ["normal", "hover", "pressed"]:
 				_platz_knoepfe[a].add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if a == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if a == z.hand else Color(0.45, 0.5, 0.45), 3))
 		_leiste.reset_size()

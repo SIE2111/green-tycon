@@ -231,6 +231,18 @@ func _form(id: String, p: Vector2, s: float) -> void:
 			for x in [-34.0, -12.0, 12.0, 34.0]:
 				draw_line(v.call(x, 0), v.call(x, -34), Color(0.4, 0.26, 0.13), 4.0 * s)
 			draw_colored_polygon(PackedVector2Array([v.call(-42, -32), v.call(42, -32), v.call(32, -52), v.call(-32, -52)]), Color(0.55, 0.3, 0.15))
+		"loch":
+			oval(v.call(0, -6), Vector2(18, 8) * s, Color(0.5, 0.35, 0.2))
+			oval(v.call(0, -6), Vector2(12, 5) * s, Color(0.27, 0.17, 0.09))
+		"truhe":
+			oval(v.call(0, -3), Vector2(24, 9) * s, Color(0.4, 0.27, 0.14))
+			draw_colored_polygon(PackedVector2Array([v.call(-17, -18), v.call(17, -18), v.call(19, -34), v.call(-19, -34)]), Color(0.48, 0.28, 0.12))
+			draw_rect(Rect2(v.call(-17, -18), Vector2(34, 16) * s), Color(0.62, 0.38, 0.17))
+			for x in [-17.0, 13.0]:
+				draw_rect(Rect2(v.call(x, -18), Vector2(4, 16) * s), Color(0.95, 0.75, 0.25))
+			draw_rect(Rect2(v.call(-3, -18), Vector2(6, 7) * s), Color(0.95, 0.75, 0.25))
+			for i in 3:   # Samentueten
+				draw_rect(Rect2(v.call(-12 + i * 9, -28), Vector2(7, 10) * s), [Color(0.95, 0.9, 0.75), Color(0.6, 0.8, 0.4), Color(0.95, 0.6, 0.35)][i])
 		"sandbad":
 			oval(v.call(0, -6), Vector2(22, 10) * s, Color(0.78, 0.66, 0.42))
 			oval(v.call(0, -6), Vector2(15, 6) * s, Color(0.88, 0.78, 0.55))
