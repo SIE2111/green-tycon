@@ -132,6 +132,18 @@ var entfernt: Array = []         # ids entfernter Bauplaetze
 # Bruecken: linke obere Ecke (in Kacheln) des 2x2-Wasserfeldes; die Strasse liegt in der Mitte (y + 1)
 const BRUECKEN := [Vector2(13, 5.5)]   # nur eine Bruecke ueber den Fluss (das 2x2-Bild wird auf 4 Kacheln gestreckt)
 const BRUECKE_PFAD := "res://assets/landschaft/bruecke.png"
+# Vordere Mauer mit ihren zwei Pfosten im Brueckenbild (Pixel): liegt noch einmal vor den Fahrzeugen
+const BRUECKE_MAUER := [Vector2(126, 153), Vector2(127, 96), Vector2(145, 85), Vector2(164, 96), Vector2(164, 105), Vector2(192, 109), Vector2(240, 122), Vector2(288, 140), Vector2(336, 161), Vector2(384, 190), Vector2(432, 223), Vector2(480, 259), Vector2(526, 301), Vector2(540, 298), Vector2(559, 310), Vector2(559, 345), Vector2(521, 367), Vector2(521, 331), Vector2(480, 293), Vector2(432, 257), Vector2(384, 221), Vector2(336, 190), Vector2(288, 168), Vector2(240, 151), Vector2(192, 142), Vector2(153, 138), Vector2(153, 166)]
+var bruecken_tiefe := -INF   # Sortierhoehe des Brueckenbilds: wer darueber faehrt, muss davor liegen
+
+# So hoch liegt die gewoelbte Fahrbahn der alten Bruecke hier ueber der geraden Strasse (Welt-Pixel, am Bild gemessen); 0 = keine Bruecke
+func bruecken_hub(kachel: Vector2) -> float:
+	for b in BRUECKEN:
+		var m: Vector2 = b + Vector2.ONE
+		if absf(kachel.y - m.y) <= 0.5 and absf(kachel.x - m.x) < 2.2:
+			return 16.0 * (1.0 - pow((kachel.x - m.x) / 2.2, 2.0))
+	return 0.0
+
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
 var _belastung: float = 1.0     # wie luft, aber bis 1.4 (fuer die Wolken)
 var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
@@ -211,6 +223,15 @@ func _init() -> void:
 			var mitte: Vector2 = iso(b + Vector2.ONE)
 			streck.origin = mitte - streck.basis_xform(mitte)
 			spr.transform = streck * spr.transform
+			bruecken_tiefe = maxf(bruecken_tiefe, spr.position.y)
+			var mauer := Polygon2D.new()
+			mauer.texture = spr.texture
+			mauer.uv = PackedVector2Array(BRUECKE_MAUER)
+			mauer.polygon = PackedVector2Array(BRUECKE_MAUER.map(func(p): return p + spr.offset))
+			mauer.transform = spr.transform
+			mauer.position.y += 6.0   # nur fuer die Reihenfolge, das Bild bleibt an seiner Stelle
+			mauer.offset = mauer.transform.affine_inverse().basis_xform(Vector2(0, -6.0))
+			_ebene.add_child(mauer)
 			_ebene.add_child(spr)
 
 # Fluss (auf dem Bildschirm schraeg), Felder, Strassennetz mit Bruecke
@@ -486,6 +507,12 @@ func zuruecksetzen() -> void:
 	queue_redraw()
 
 # Kachel-Koordinate -> Welt-Pixel
+# Umkehrung von iso()
+func kachel_von(p: Vector2) -> Vector2:
+	var a: float = p.x / (KACHEL_B / 2.0) - float(N + 2 * RAND)
+	var b: float = p.y / (KACHEL_H / 2.0) - 2.0 * RAND
+	return Vector2(a + b, b - a) / 2.0
+
 func iso(k: Vector2) -> Vector2:
 	var n := float(N + 2 * RAND)
 	return Vector2((k.x - k.y) * KACHEL_B / 2.0 + n * KACHEL_B / 2.0, (k.x + k.y + 2 * RAND) * KACHEL_H / 2.0)

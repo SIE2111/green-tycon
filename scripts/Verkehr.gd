@@ -485,12 +485,19 @@ func _setze_ort(t, delta: float) -> void:
 	var ziel: Vector2 = rechts * seite
 	t.spur = t.spur.lerp(ziel, minf(1.0, delta * 6.0)) if t.spur != Vector2.INF else ziel
 	var kachel: Vector2 = Vector2(t.von) + Vector2(0.5, 0.5) + richtung * t.anteil + t.spur
-	var ort: Vector2 = welt.iso(kachel)
-	# Auf der Bruecke muss alles vor dem Brueckenbild gezeichnet werden
+	# Auf der alten Bruecke: oben auf der gewoelbten Fahrbahn, zwischen den Mauern und vor dem Brueckenbild
+	var hub: float = welt.bruecken_hub(kachel)
+	if hub > 0.0:
+		var mitte: float = floorf(kachel.y) + 0.5
+		var eng: float = minf(1.0, hub / 5.0)   # die Mauern lassen weniger Platz, vorne am wenigsten
+		kachel.y = clampf(kachel.y, mitte - lerpf(0.4, 0.2, eng), mitte + lerpf(0.4, -0.01, eng))
+	var ort: Vector2 = welt.iso(kachel) - Vector2(0, hub)
 	var sortier: float = ort.y
-	for b in welt.BRUECKEN:
-		if Rect2(b.x - 0.6, b.y - 0.3, 3.2, 2.6).has_point(kachel):
-			sortier = maxf(sortier, welt.iso(b + Vector2(2, 2)).y + 1.0 + ort.y * 0.001)
+	if hub > 0.0 or welt.bruecken_hub(kachel + richtung * 0.4) > 0.0 or welt.bruecken_hub(kachel - richtung * 0.4) > 0.0:   # auch halb darauf
+		sortier = maxf(sortier, welt.bruecken_tiefe + 1.0 + ort.y * 0.001)
+	for b in welt.BRUECKEN:   # auf der Strasse am rechten Ende: vor Pfosten und Mauer
+		if hub <= 0.0 and Rect2(b.x + 3.0, b.y - 1.0, 1.5, 3.0).has_point(kachel):
+			sortier = maxf(sortier, welt.bruecken_tiefe + 7.0 + ort.y * 0.001)
 	sortier = _vor_haeusern(kachel, ort.x, sortier)
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier

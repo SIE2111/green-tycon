@@ -2269,7 +2269,8 @@ func _place_max() -> void:
 		w = maxf(w, h * t.get_width() / float(t.get_height()))
 	_max_sprite.size = Vector2(w, h)
 	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
-	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -_max_bob * _scale)
+	var hub: float = _welt.bruecken_hub(_welt.kachel_von(_max_pos)) if _welt != null else 0.0   # oben auf der alten Bruecke
+	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -(_max_bob + hub) * _scale)
 	_fahrzeug_zeichen()
 
 # Kleines Symbol ueber Max zeigt sein Fahrzeug (zu Fuss: keins)
