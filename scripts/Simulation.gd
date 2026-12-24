@@ -233,6 +233,8 @@ func _zug() -> void:
 		c.steg.umruesten()
 	_bruecke()
 	_wege()
+	c._grund_pruefung = -100000   # im Spiel alle 8 s, der Roboter rechnet schneller
+	c._grund_nachschub()
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")

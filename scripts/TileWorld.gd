@@ -12,11 +12,14 @@ extends Control
 const KACHEL_B := 128.0   # Breite einer Kachel in Welt-Pixeln
 const KACHEL_H := 64.0    # Hoehe einer Kachel (2:1)
 const N := 28             # Spielfeld (mit Arbeiterviertel im Osten und Sueden)
-const RAND := 22          # Bauland rundherum (bis Welt 7 waren es 4)
+const RAND := 30          # Bauland rundherum (seit 24.12.2026 ist die Karte 88 x 88, vorher 72 x 72)
 const KERN_RAND := 4      # alter Stadtrand: bis hier reicht die Stadt zu Spielbeginn
 const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
 const RING_BIS := N + 7   # Ringstrasse im Umland (Sueden)
 const RING_OST := N + 9   # Ringstrasse im Osten (2 weiter, weil der Fluss 4 Kacheln breit ist)
+const AUSSEN_VON := -22       # zweiter Ring ganz draussen (Westen/Norden), Anschluss ueber die Hauptstrasse
+const AUSSEN_BIS := N + 19    # Sueden
+const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
 const BILD_ERSATZ := {"fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
@@ -70,6 +73,9 @@ const SCHORNSTEINE := {
 
 # Landschaft (Deko, nicht anklickbar): [id, Kachel, Groesse]
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
+# Zwei Bauparzellen oben auf den Terrassen des Bergs (Wunsch des Nutzers 24.12.2026). Die Kacheln sind so gewaehlt, dass sie
+# auf dem Bildschirm genau dort liegen; sie brauchen keine Strasse und werden vor dem Bergbild gezeichnet.
+const BERG_PLAETZE := [Vector2i(22, -18), Vector2i(27, -21)]
 const FESTE_OBJEKTE := ["berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
@@ -91,10 +97,10 @@ const LANDSCHAFT := [
 	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(16, 10), 1], ["baum_laub", Vector2i(16, 12), 1],
 	# kleine Gruenflaechen
 	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(23, 11), 1], ["baum_nadel", Vector2i(23, 12), 1],
-	# Berg im Nordosten (fest, 8 x 8), dazu Felsen und Tannen am Fuss
-	["berg", Vector2i(28, -7), 8],
-	["felsen", Vector2i(26, -1), 1], ["felsen", Vector2i(36, 0), 1],
-	["baum_nadel", Vector2i(27, 1), 1], ["baum_nadel", Vector2i(36, -3), 1], ["baum_nadel", Vector2i(26, -4), 1],
+	# Berg im Nordosten (fest, 12 x 12), dazu Felsen und Tannen am Fuss
+	["berg", Vector2i(24, -21), 12],
+	["felsen", Vector2i(23, -11), 1], ["felsen", Vector2i(36, -10), 1],
+	["baum_nadel", Vector2i(23, -9), 1], ["baum_nadel", Vector2i(36, -13), 1], ["baum_nadel", Vector2i(23, -14), 1],
 ]
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
@@ -270,6 +276,14 @@ func _lege_karte_an() -> void:
 		if i <= 9 or i >= 16:
 			strassen[Vector2i(i, RING_VON)] = true
 			strassen[Vector2i(i, RING_BIS)] = true
+	# Zweiter Ring ganz draussen, auch ohne Bruecke ueber den Fluss
+	for i in range(AUSSEN_VON, AUSSEN_BIS + 1):
+		strassen[Vector2i(AUSSEN_VON, i)] = true
+		strassen[Vector2i(AUSSEN_OST, i)] = true
+	for i in range(AUSSEN_VON, AUSSEN_OST + 1):
+		if i <= 9 or i >= 16:
+			strassen[Vector2i(i, AUSSEN_VON)] = true
+			strassen[Vector2i(i, AUSSEN_BIS)] = true
 
 # Liegt die Kachel in der Stadt von 1980 (und nicht im Umland)?
 func im_kern(k: Vector2i) -> bool:
@@ -1206,7 +1220,7 @@ func _rechne_zufahrten() -> void:
 	var ids: Array = haus_flaechen.keys()
 	ids.sort()
 	for oid in ids:
-		if not leere_plaetze.has(oid):
+		if not leere_plaetze.has(oid) and not haus_flaechen[oid][0] in BERG_PLAETZE:
 			if not _zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll, haus_einzug.get(oid, 0.0)):
 				ohne_weg[oid] = true
 
@@ -1650,6 +1664,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			rauch_nodes.erase(s)
 		alt.queue_free()
 	var knoten := Node2D.new()   # Behaelter: Gebaeude + Zusaetze der Stufe
+	if kachel in BERG_PLAETZE:
+		knoten.z_index = 1   # sonst verschwindet es hinter dem Berg
 	var tex: Texture2D = null
 	if art != "leer" and bild_id != "":
 		tex = gebaeude_bild(bild_id, stufe)

@@ -69,7 +69,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 		var id: String = o["id"]
 		if FEST.has(id):
 			continue
-		if id.begins_with("bauplatz_wehr") or id in ["bauplatz_berg", "bauplatz_steg"]:   # Plaetze im Fluss und am Berg liegen fest
+		if id.begins_with("bauplatz_wehr") or id in ["bauplatz_berg", "bauplatz_berg2", "bauplatz_steg"]:   # Plaetze im Fluss und am Berg liegen fest
 			pos[id] = o["kachel"]
 			for x in g:
 				for y in g:
@@ -90,7 +90,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 		var a: Vector2i = l[1]
 		var innen: bool = a.x >= 0 and a.y >= 0 and a.x < N and a.y < N
 		if not innen or (l[0] in ["berg", "felsen", "brunnen"] or str(l[0]).begins_with("dorf_haus")):
-			if range(int(l[2]) * int(l[2])).any(func(i): return belegt.has(a + Vector2i(i % int(l[2]), i / int(l[2])))):
+			if l[0] != "berg" and range(int(l[2]) * int(l[2])).any(func(i): return belegt.has(a + Vector2i(i % int(l[2]), i / int(l[2])))):
 				continue   # dort steht jetzt ein Gebaeude
 			land.append([l[0], a, l[2]])
 			for x in int(l[2]):

@@ -1471,7 +1471,8 @@ var objs: Array = [
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(21, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(20, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_berg", "name": "Bauplatz am Berg", "kachel": Vector2i(34, 1), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Gleich am Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
+	{"id": "bauplatz_berg", "name": "Bauplatz am Berg, Westhang", "kachel": Vector2i(22, -18), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
+	{"id": "bauplatz_berg2", "name": "Bauplatz am Berg, Osthang", "kachel": Vector2i(27, -21), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
 	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr2", "name": "Bauplatz im Fluss (Wehr 2)", "kachel": Vector2i(12, 2), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr3", "name": "Bauplatz im Fluss (Wehr 3)", "kachel": Vector2i(12, 13), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
@@ -1548,7 +1549,7 @@ var population: float = START_POP
 var researched: Array = ["stahl"]
 var stock: Dictionary = {}
 var _offset: Vector2 = Vector2.ZERO
-var _zoom: float = 3.1
+var _zoom: float = 3.8
 var _pan: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _drag_moved: float = 0.0
@@ -3288,7 +3289,7 @@ func _draw_clock() -> void:
 	var lbl: String = "⏳ Verlängerung" if ziel.aktiv else stxt[stt]
 	_clock.draw_string(font, Vector2(28, py + 18), lbl, HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
 
-const ZOOM_MAX := 9.0   # am Handy weit hineinzoomen, damit die Bilder gross werden (Wunsch des Nutzers, vorher 4.7)
+const ZOOM_MAX := 11.0   # am Handy weit hineinzoomen, damit die Bilder gross werden (Wunsch des Nutzers, vorher 4.7)
 
 func _set_zoom(z: float) -> void:
 	var nz: float = clampf(z, 1.0, ZOOM_MAX) # nie kleiner als der Bildschirm: Bild bleibt immer vollflaechig
@@ -4544,10 +4545,25 @@ const GRUND_KNAPP := 10
 const GRUND_NACHSCHUB := 0.3
 var _grund_pruefung: int = 0
 
+# Ein grosses Grundstueck ist immer zu haben (3x3 und 4x4), sonst koennen manche Bauwerke nirgends stehen
+func _grosse_nachlegen() -> void:
+	for g in [4, 3]:
+		if objs.any(func(o): return _stadt_angebot(o) and int(o["groesse"]) >= g and _tiefe(o) >= g):
+			continue
+		var zu: Dictionary = _belegte_kacheln()
+		for f in _strassennahe_kacheln():
+			var k: Vector2i = f[2]
+			if not _startplot_frei(k, g, g, zu):
+				continue
+			_plot_anlegen("start_%d_gross%d" % [Time.get_ticks_usec(), g], "Großes Grundstück", k, g, g)
+			_welt.speichern()
+			break
+
 func _grund_nachschub() -> void:
 	if not _welt.startplots or Time.get_ticks_msec() - _grund_pruefung < 8000:
 		return
 	_grund_pruefung = Time.get_ticks_msec()
+	_grosse_nachlegen()
 	var frei := 0
 	var alle := 0
 	for o in objs:
@@ -4597,7 +4613,7 @@ func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
 func _grund_ausweichen() -> void:
 	for o in objs.duplicate():
 		var id: String = o["id"]
-		if _teil_von(id) != "" or _ist_wehr(id):
+		if _teil_von(id) != "" or _ist_wehr(id) or id.begins_with("bauplatz_berg"):
 			continue
 		if not (id.begins_with("start_") or id.begins_with("plot_") or id.begins_with("bauplatz_") or _im_neuen_land(id)):
 			continue
@@ -4885,6 +4901,8 @@ func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 # Gibt die Zahl der Kacheln zurueck, -1 wenn keiner moeglich ist (zu weit, Wasser oder Gebaeude im Weg).
 func _weg_automatisch(o: Dictionary, preis_je_kachel: float, lang: bool = false) -> int:   # lang: auch weite Wege, dann als Strasse (fuer den Roboter)
 	var k0: Vector2i = o["kachel"]
+	if k0 in TileWorldScript.BERG_PLAETZE:   # auf den Berg fuehrt der Pfad im Bild
+		return 0
 	var g: int = int(o["groesse"])
 	var td: int = _tiefe(o)
 	var vorher: Dictionary = {}
@@ -6088,7 +6106,9 @@ func _plan_release(k: Vector2i) -> void:
 		_welt.geist_weg(String(_plan_grab["id"]))
 		var o := _find(String(_plan_grab["id"]))
 		if not o.is_empty():
-			if _ist_wehr(String(o["id"])):
+			if o["kachel"] in TileWorldScript.BERG_PLAETZE:
+				_show_toast("Der Bauplatz am Berg bleibt am Berg.")
+			elif _ist_wehr(String(o["id"])):
 				_show_toast("Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.")
 			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
 				_show_toast("Das muss am Gleis bleiben, mit einem Feld Abstand.")
@@ -8503,7 +8523,7 @@ func _plot_fuer(t: String) -> Dictionary:
 			continue
 		if o["owner"] == "player" and o["type"] == "leer" and mini(int(o["groesse"]), _tiefe(o)) >= need:
 			# Grund am Gleis heben sich andere Gebaeude bis zuletzt auf
-			if best.is_empty() or int(o["groesse"]) * _tiefe(o) + (1000 if String(o["id"]).begins_with("gleis_") or o["id"] == "bauplatz_berg" else 0) < int(best["groesse"]) * _tiefe(best) + (1000 if String(best["id"]).begins_with("gleis_") or best["id"] == "bauplatz_berg" else 0):
+			if best.is_empty() or int(o["groesse"]) * _tiefe(o) + (1000 if String(o["id"]).begins_with("gleis_") or String(o["id"]).begins_with("bauplatz_berg") else 0) < int(best["groesse"]) * _tiefe(best) + (1000 if String(best["id"]).begins_with("gleis_") or String(best["id"]).begins_with("bauplatz_berg") else 0):
 				best = o
 	return best
 

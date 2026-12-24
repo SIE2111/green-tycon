@@ -44,7 +44,8 @@ func _passt(k: Vector2i) -> bool:
 	for x in 4:
 		for y in 4:
 			var t := k + Vector2i(x, y)
-			if not w.kachel_gueltig(t) or not map._obj_bei(t).is_empty():
+			var dort: Dictionary = map._obj_bei(t) if w.kachel_gueltig(t) else {}
+			if not w.kachel_gueltig(t) or not (dort.is_empty() or _weicht(dort)):
 				return false
 			var li: int = w.land_index_bei(t)
 			if li >= 0 and (w.land_fest(li) or str(w.land[li][0]).begins_with("box_")):
@@ -56,6 +57,16 @@ func _gleiches_ufer(k: Vector2i) -> bool:
 	if f.is_empty():
 		return true
 	return (k.x >= FLUSS_MITTE) == (int(f["kachel"].x) >= FLUSS_MITTE)
+
+# Nur kleine leere Angebote weichen: die grossen braucht Max fuer seine Bauwerke
+func _weicht(o: Dictionary) -> bool:
+	return map._stadt_angebot(o) and int(o["groesse"]) * map._tiefe(o) <= 6
+
+func _angebote_weg(k: Vector2i) -> void:
+	var feld := Rect2i(k, Vector2i(4, 4))
+	for x in map.objs.duplicate():
+		if _weicht(x) and feld.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), map._tiefe(x)))):
+			map._obj_entferne(x)
 
 # Liegt der Platz drueben am anderen Ufer oder weit weg, zieht er zur Fabrik (auch in alten Staenden)
 func nah_halten() -> void:
@@ -84,6 +95,7 @@ func nah_halten() -> void:
 				map._welt.boden[t] = "gras"
 	ort = neu
 	_geprueft = [f["kachel"], k]
+	_angebote_weg(k)
 	map._land_raeumen(Rect2i(k, Vector2i(4, 4)))
 	map._setze_lage(o, k, 4)
 	auffrischen()
@@ -152,6 +164,7 @@ func anlegen() -> void:
 		return
 	var k := Vector2i(int(ort[0]), int(ort[1]))
 	var w = map._welt
+	_angebote_weg(k)
 	var f := Rect2i(k, Vector2i(4, 4))
 	for i in range(w.land.size() - 1, -1, -1):   # Baeume weichen dem Platz
 		if f.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))) and not w.land_fest(i):
