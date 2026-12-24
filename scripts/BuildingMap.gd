@@ -2818,7 +2818,8 @@ var _job: Dictionary = {}   # {"ort", "rest", "ganz", "lohn"}; leer = keine Fabr
 
 func _job_liste() -> Array:
 	if not _job.is_empty():
-		return [["info", "⏳ Max arbeitet schon: %s, noch %s" % [_find(_job["ort"])["name"], _tage_text(float(_job["rest"]))], false]]
+		return [["info", "⏳ Max arbeitet schon: %s, noch %s" % [_find(_job["ort"])["name"], _tage_text(float(_job["rest"]))], false],
+			["ende", "🚪 Früher aufhören · Lohn bis heute +%s €" % projekte.punkte(_job_rest_lohn()), true]]
 	if _free_hours() < FABRIKJOB_STUNDEN:
 		return [["info", "🔒 Dafür braucht Max %d freie Stunden am Tag (frei: %d). Erst muss der Kurs fertig sein." % [int(FABRIKJOB_STUNDEN), int(_free_hours())], false]]
 	var l: Array = []
@@ -2827,7 +2828,44 @@ func _job_liste() -> Array:
 		l.append([k, "👷 %s (%d Tage) · Lohn %s €" % [d[0], d[1], projekte.punkte(float(d[2]) * gewinn_faktor())], true])
 	return l
 
+# Frueher aufhoeren (Wunsch des Nutzers 24.12.2026): Max bekommt den Lohn fuer die Tage, die er schon gearbeitet hat
+func _job_rest_lohn() -> float:
+	var teil: float = 1.0 - maxf(0.0, float(_job["rest"])) / float(_job["ganz"])
+	return maxf(0.0, floorf(float(_job["lohn"]) * teil) - float(_job.get("bezahlt", 0.0)))
+
+func _job_ende() -> String:
+	if _job.is_empty():
+		return "Max arbeitet gerade nicht."
+	var lohn: float = _job_rest_lohn()
+	_job = {}
+	if dash != null:
+		dash.player_capital += lohn
+		dash.update_dashboard_ui()
+	_last_done = "Fabrikarbeit: +%s €" % projekte.punkte(lohn)
+	_last_done_ms = Time.get_ticks_msec()
+	_rebuild_hand(true)
+	return "Max hört früher auf. Lohn bis heute: +%s €. Jetzt hat er wieder Zeit." % projekte.punkte(lohn)
+
+var _job_frage_ms: int = -99999   # erst fragen, dann aufhoeren
+func _job_knopf(box: Control) -> void:
+	var sicher: bool = Time.get_ticks_msec() - _job_frage_ms < 6000
+	var b := Button.new()
+	b.text = "Wirklich? Lohn bis heute: +%s €" % projekte.punkte(_job_rest_lohn()) if sicher else "🚪 Früher aufhören"
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 36)
+	b.add_theme_font_size_override("font_size", 13)
+	b.pressed.connect(func():
+		if Time.get_ticks_msec() - _job_frage_ms < 6000:
+			_job_frage_ms = -99999
+			_show_toast("👷 " + _job_ende())
+		else:
+			_job_frage_ms = Time.get_ticks_msec()
+		_update_tasks_panel.call_deferred())
+	box.add_child(b)
+
 func _job_start(ort: String, k: String) -> String:
+	if k == "ende":
+		return _job_ende()
 	if not FABRIKJOB.has(k) or not _job.is_empty() or _free_hours() < FABRIKJOB_STUNDEN:
 		return "Das geht gerade nicht."
 	var d: Array = FABRIKJOB[k]
@@ -7250,6 +7288,8 @@ func _update_tasks_panel() -> void:
 			ab.step = 0.01
 			ab.value = float(arbeiten[i][2]) - float(arbeiten[i][1])
 			box.add_child(ab)
+		if titel == "👷 Fabrikarbeit":
+			_job_knopf(box)
 	if arbeiten.size() > MAX_ZEITZEILEN:
 		var lm := Label.new()
 		var rest_namen: Array = []
@@ -10576,6 +10616,8 @@ func _place_bau_img(o: Dictionary) -> void:
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
 	if t == "baustelle":
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
+	elif float(o.get("modern_left", 0.0)) > 0.0:
+		_welt.setze_umbau(String(o["id"]), true)
 	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
 
 # Wie weit ist der Bau? 0 = gerade begonnen, 1 = fertig
@@ -10590,6 +10632,8 @@ func _restzeiten() -> void:
 	for o in objs:
 		if o["type"] == "baustelle" and _welt != null:
 			_welt.setze_bau(String(o["id"]), _bau_anteil(o))
+		elif _welt != null and o["type"] != "leer":
+			_welt.setze_umbau(String(o["id"]), float(o.get("modern_left", 0.0)) > 0.0)
 		var b: Button = _buttons[o["id"]]
 		var neu: String = b.text
 		if b.text.begins_with("🚧"):

@@ -156,6 +156,12 @@ func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 	sp.scale = Vector2(f, f)
 	sp.flip_h = d.x < 0.0
 	sp.offset = Vector2(-sp.texture.get_width() / 2.0, -sp.texture.get_height() + sp.texture.get_width() / 4.0)
+	if nr == 0:   # die Diesellok raucht wie auf dem grossen Gleis
+		var rauch = n.get_node_or_null("Rauch")
+		if rauch == null:
+			rauch = welt.rauchfahne(bild_breite / 165.0)
+			n.add_child(rauch)
+		rauch.position = (sp.offset + sp.texture.get_size() * Vector2(0.5, 0.28)) * f
 	return true
 
 func _zeichne(n: Node2D, nr: int) -> void:

@@ -138,6 +138,7 @@ class Boot extends Node2D:
 	var uhr := 0.0
 	var _v: Texture2D = null
 	var _h: Texture2D = null
+	var _rauch: Node2D = null   # nur der Kohlekahn: Rauch aus dem Schornstein
 
 	func richte_ein(neu: String, f) -> void:
 		id = neu
@@ -153,6 +154,9 @@ class Boot extends Node2D:
 		if ResourceLoader.exists(pfad % [id, "v"]) and ResourceLoader.exists(pfad % [id, "h"]):
 			_v = load(pfad % [id, "v"])
 			_h = load(pfad % [id, "h"])
+		if id == "boot_kohle":   # raucht wie die Diesellok (Wunsch des Nutzers 24.12.2026)
+			_rauch = fluss.welt.rauchfahne(0.6)
+			add_child(_rauch)
 
 	func spur() -> float:
 		return (SPUR_AB if richtung > 0 else SPUR_AUF) if gross else SPUR_KLEIN
@@ -178,7 +182,21 @@ class Boot extends Node2D:
 		x = move_toward(x, spur(), d * 0.25)
 		position = fluss.welt.iso(Vector2(x, y))
 		modulate.a = fluss.unter_bruecke(Vector2(x, y))
+		if _rauch != null:
+			_rauch.position = _schornstein()
 		queue_redraw()
+
+	# Spitze vom Schornstein im Bild des Kohlekahns
+	func _schornstein() -> Vector2:
+		if _v == null:
+			return _p(-lang * 0.35, 0, 34.0)
+		var ab: bool = richtung > 0
+		var bild: Texture2D = _v if ab else _h
+		var breit: float = (lang + 0.34) * 64.0
+		var f: float = breit / bild.get_width()
+		var s: Vector2 = Vector2(32, 3) if ab else Vector2(28, 55)
+		var p := Vector2(-breit / 2.0, breit * 0.25 - bild.get_height() * f) + s * f
+		return Vector2(-p.x if ab else p.x, p.y)
 
 	func _p(l: float, q: float, z: float) -> Vector2:
 		var v := Vector2(-q * richtung, l * richtung)   # l nach vorn, q quer
@@ -221,7 +239,7 @@ class Boot extends Node2D:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			_male(a, h, b)
-		if id in ["boot_kohle", "boot_ausflug"] and pause <= 0.0:   # Dieselrauch
+		if id == "boot_ausflug" and pause <= 0.0:   # Dieselrauch
 			for i in 4:
 				var t: float = fmod(uhr * 0.45 + i / 4.0, 1.0)
 				draw_circle(_p(-h * 0.7 - t * 0.35, 0, 34.0 + t * 24.0), 3.0 + t * 8.0, Color(0.25, 0.24, 0.24, 0.5 * (1.0 - t)))

@@ -1535,14 +1535,24 @@ uniform float anteil = 0.0;
 void fragment() {
 	float kante = 1.0 - anteil;
 	if (UV.y < kante) {
-		COLOR.rgb = mix(COLOR.rgb, vec3(0.75, 0.8, 0.85), 0.6);
-		COLOR.a *= 0.22;
+		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.68, 0.32), 0.7);
+		COLOR.a *= 0.38;
 	} else if (UV.y < kante + 0.012 && anteil < 0.99) {
 		COLOR.rgb = vec3(1.0, 0.82, 0.25);
+	} else {
+		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.68, 0.32), 0.25);
 	}
 }
 """
 var _bau_shader: Shader = null
+
+# Wird das Gebaeude gerade umgebaut oder modernisiert, ist es zart orange (Wunsch des Nutzers 24.12.2026)
+const UMBAU_TON := Color(1.0, 0.9, 0.74)
+func setze_umbau(oid: String, an: bool) -> void:
+	var n = _knoten.get(oid)
+	if n != null:
+		for spr in n.get_meta("bilder", []):
+			spr.modulate = Color(UMBAU_TON if an else Color.WHITE, spr.modulate.a)
 
 func setze_bau(oid: String, anteil: float) -> void:
 	var n = _knoten.get(oid)
@@ -1865,6 +1875,14 @@ func _deko(id: String, g: float) -> Node2D:
 	return n
 
 # Smog: einzelne dichte Wolken (kein Schleier), die langsam ueber die Stadt ziehen
+# Rauch fuer Diesellok und Kohlekahn, g = Groesse (1 = grosse Lok)
+func rauchfahne(g: float = 1.0) -> Node2D:
+	var r: Node2D = preload("res://scripts/Rauchfahne.gd").new()
+	r.name = "Rauch"
+	r.welt = self
+	r.gross = g
+	return r
+
 func _wolken_textur() -> ImageTexture:
 	var b := 128
 	var h := 80
