@@ -52,6 +52,11 @@ func _seiten() -> Array:
 			["⚡", "Sauberer Strom", "%d %%" % int(k.wert("strom")), "Strom aus Sonne, Wind und Wasser statt aus Kohle."]]],
 		["Jedes Jahrzehnt hat ein Ziel", "Das nächste Jahrzehnt beginnt erst, wenn du alle Ziele geschafft hast. Bei schmutziger Luft ziehen Leute weg, also handle gleich. Die Stadt muss auch wachsen: mehr Einwohner, Zufriedenheit, Bauwerke und Erfindungen (siehe Übersicht). Brauchst du länger, gibt es eine Verlängerung. Deine Umweltziele für die %der:" % map.ziel.dek(),
 			map.ziel.umweltziele().map(func(z): return [map.ziel.name_von(z[0]).get_slice(" ", 0), map.ziel.name_von(z[0]).get_slice(" ", 1) if z[0] != "strom" else "Sauberer Strom", map.ziel.ziel_text(z), "✔ geschafft" if map.ziel.geschafft(z) else "Jetzt: " + map.ziel.wert_jetzt(z[0])])],
+		["AI-Coins ⚡", "Mit AI-Coins geht alles schneller. Du startest mit %d Stück. Wie viele du hast, zeigt der runde Knopf ⚡ oben rechts. Tipp darauf, um sie zu benutzen. Sie kosten kein echtes Geld." % map.aicoins.START, [
+			["🏆", "Verdienen", "+%d bis +5" % map.klima.QUIZ_COINS, "Quizfrage gleich richtig: %d. Auftrag vom Brett 📋: bis zu 5." % map.klima.QUIZ_COINS],
+			["🚧", "Sofort fertig", "ab 1 Coin", "Bauen, Lernen, Erfinden: 1 Coin für je %d Tage, die noch fehlen." % int(map.aicoins.TAGE_JE_COIN)],
+			["⏩", "Jahr überspringen", "%d Coins" % map.aicoins.SPRUNG, "Mit dem runden Knopf „Jahr“ oben rechts."],
+			["💶", "Geld tauschen", "%d Coins = %s €" % [map.aicoins.TAUSCH[0][0], map.projekte.punkte(map.aicoins.geld_fuer(map.aicoins.TAUSCH[0][0]))], "Das geht einmal im Monat."]]],
 		["Am Handy und im Web", "Du kannst Green Tycoon in der App am Handy spielen und auch im Web, also im Browser am Computer.\n\nDen Link zum Spiel kannst du dir direkt an deine E-Mail-Adresse schicken: Öffne die Einstellungen, gib deine Adresse ein und tippe auf „Link schicken“.", [
 			["📱", "App", "Green Tycoon", "Für unterwegs am Handy."],
 			["💻", "Web", map.SPIEL_LINK.trim_prefix("https://").trim_suffix("/"), "Im Browser, ohne etwas zu installieren."]]],
