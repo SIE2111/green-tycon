@@ -1196,7 +1196,7 @@ func _team_aufgabe(i: int) -> String:
 	if _pending.is_empty():
 		return "wartet auf eine neue Erfindung (im Labor: „Was erfinden wir?“)"
 	var pid: String = _pending[0]
-	return "%s %s, noch %d h" % ["erfindet" if i == 0 else "hilft bei", PRODUCTS[pid][0], int(ceil(float(_inv_left.get(pid, 0.0))))]
+	return "%s %s, %s" % ["erfindet" if i == 0 else "hilft bei", PRODUCTS[pid][0], _inv_rest_text(pid)]
 
 func _team_zeilen() -> Array:
 	var l: Array = [["info", "🧑 Max · Chef · %s" % _team_aufgabe(0), false]]
@@ -1636,7 +1636,7 @@ func _save_game() -> void:
 	for o in objs:
 		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", "")}
 	var d: Dictionary = {
-		"v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
+		"v": 1, "tempo_v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
@@ -1648,6 +1648,23 @@ func _save_game() -> void:
 		f.store_var(d)
 		f.close()
 
+# Aeltere Staende (vor dem 24.12.2026): Was schon laeuft, wird auch 5-mal schneller fertig
+func _schneller_umrechnen(d: Dictionary) -> void:
+	for was in ["learning", "inv_left"]:
+		for k in d[was]:
+			d[was][k] = float(d[was][k]) / 5.0
+	d["lab_left"] = float(d.get("lab_left", 0.0)) / 5.0
+	for oid in d["objs"]:
+		var s: Dictionary = d["objs"][oid]
+		for was in ["bau_left", "bau_ganz", "modern_left", "modern_ganz"]:
+			s[was] = float(s.get(was, 0.0)) / 5.0
+
+# Wie viele Tage noch bis zur fertigen Erfindung? Ueberall Tage, wie beim Bauen und bei der Uni
+func _inv_rest_text(pid: String) -> String:
+	if _research_hours() <= 0.0:
+		return "keine freie Zeit"
+	return "noch " + _tage_text(float(_inv_left.get(pid, float(_inv_hours(pid)))) / _research_hours())
+
 func _load_game() -> bool:
 	if TileWorldScript.SIM or not FileAccess.file_exists(SAVE_PATH):
 		return false
@@ -1658,6 +1675,8 @@ func _load_game() -> bool:
 	f.close()
 	if not (d is Dictionary) or int(d.get("v", 0)) != 1:
 		return false
+	if int(d.get("tempo_v", 0)) < 1:
+		_schneller_umrechnen(d)
 	TimelineManager.current_year = int(d["year"])
 	dash.player_capital = float(d["capital"])
 	dash.current_co2 = float(d["co2"])
@@ -10178,7 +10197,7 @@ func _labor_start(pid: String) -> String:
 	if pid in researched:
 		return "%s ist schon erfunden." % PRODUCTS[pid][0]
 	if pid in _pending:
-		return "An %s arbeitet ihr schon, noch %d h. Du siehst es im Tagesplan." % [PRODUCTS[pid][0], int(ceil(float(_inv_left.get(pid, 0.0))))]
+		return "An %s arbeitet ihr schon, %s. Du siehst es im Tagesplan." % [PRODUCTS[pid][0], _inv_rest_text(pid)]
 	if not _missing(pid).is_empty():
 		return "Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop." % ", ".join(_missing(pid))
 	if _zeit_grund() != "":
@@ -11333,8 +11352,7 @@ func _open_room_now(id: String) -> void:
 		var work := ""
 		if not _pending.is_empty():
 			var p0: String = String(_pending[0])
-			var tot: float = float(_inv_hours(p0))
-			work = "%s (%d von %d Stunden)." % [PRODUCTS[p0][0], int(tot - float(_inv_left.get(p0, tot))), int(tot)]
+			work = "%s (%s)." % [PRODUCTS[p0][0], _inv_rest_text(p0)]
 		room.ctx = {"year": _year(), "visits": _home_visits, "lab_seen": _home_lab_seen, "working": work, "skills": names_sk, "learning": names_ln}
 		_home_visits += 1
 		_home_lab_seen = lab_level

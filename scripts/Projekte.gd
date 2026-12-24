@@ -491,7 +491,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 		l.append(["🔬 " + String(map.LAB_NAMES[map.lab_level + 1]), 1.0 - map._lab_left / maxf(0.1, map._lab_tage(map.lab_level)), "noch " + map._tage_text(map._lab_left)])
 	for p in map._pending:
 		var h: float = map._inv_hours(p)
-		l.append(["💡 " + String(map.PRODUCTS[p][0]), 1.0 - float(map._inv_left.get(p, h)) / h, "noch %d Stunden" % int(ceil(float(map._inv_left.get(p, h))))])
+		l.append(["💡 " + String(map.PRODUCTS[p][0]), 1.0 - float(map._inv_left.get(p, h)) / h, map._inv_rest_text(p)])
 	if l.is_empty():
 		return
 	liste.add_child(_text("⏳ Gerade in Arbeit", 17, GELB))
