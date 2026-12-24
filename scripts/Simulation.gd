@@ -158,7 +158,7 @@ func _jahrzehnt() -> void:
 	_zug()
 	while c.ziel.dek() == dek and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250 and not _abbruch:
 		var bauen: bool = c._wird_gebaut() or not c.prod.auftraege.is_empty()
-		var tempo: float = c.BAU_TEMPO if bauen else (1.0 if c._etwas_laeuft() else c.LEERLAUF)
+		var tempo: float = c.ARBEITS_UHR if bauen or c._etwas_laeuft() else c.LEERLAUF
 		var m: float = SCHRITT * c.YEAR_SECONDS / c.DAYS_PER_YEAR / tempo / 60.0
 		minuten += m
 		min_modus["Bauen/Produzieren" if bauen else ("Lernen/Erfinden" if c._etwas_laeuft() else "Leerlauf")] += m   # LEERLAUF ist jetzt auch 1.0

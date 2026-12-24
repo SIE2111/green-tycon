@@ -2803,7 +2803,7 @@ func _year_progress() -> float:
 # Ist nichts in Arbeit (Bau, Abriss, Lernen, Erfinden, Fertigung ...), vergeht die Zeit nur langsam
 const LEERLAUF := 0.2   # Zeit-Tempo, wenn nichts in Arbeit ist (23.12.2026 wieder wie vor dem 22.12., Wunsch des Nutzers)
 
-const BAU_TEMPO := 0.25   # beim Bauen, Abreissen, Umbauen und Produzieren laeuft die Zeit 4-mal langsamer
+const ARBEITS_UHR := 0.5   # sobald etwas laeuft (Bauen, Herstellen, Lernen, Erfinden ...): 1 Spieltag = 16 Sekunden, ueberall gleich (Wunsch des Nutzers 24.12.2026)
 
 # Hoechstens drei Bauwerke gleichzeitig: Neubau, Modernisieren und Umbauen zusammen (Wunsch des Nutzers 23.12.2026). Abriss zaehlt nicht.
 const BAU_GLEICHZEITIG := 3
@@ -2968,7 +2968,7 @@ func _process(delta: float) -> void:
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
-		var tempo: float = BAU_TEMPO if _wird_gebaut() or not prod.auftraege.is_empty() else (1.0 if _etwas_laeuft() else LEERLAUF)
+		var tempo: float = ARBEITS_UHR if _etwas_laeuft() else LEERLAUF
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
 		if _days_done + tage >= DAYS_PER_YEAR:
 			_next_year()
