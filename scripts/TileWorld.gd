@@ -936,7 +936,7 @@ func _draw() -> void:
 	var echter_boden: Dictionary = boden
 	boden = _boden_mit_rand()
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
-	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras"].lerp(BODEN_FARBE["gras_duerr"], 0.0 if gruen >= 1.0 else luft) * Color(0.92, 0.92, 0.92))
+	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras_schoen"] * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
 	var bis := N + RAND + 2
 	for x in range(von, bis):
@@ -944,12 +944,10 @@ func _draw() -> void:
 			var k := Vector2i(x, y)
 			var art: String = boden.get(k, "gras")
 			var hell := 1.0
-			# Freie Wiese: bei schmutziger Luft verdorrt, wird Kachel fuer Kachel wieder gruen
-			if art == "gras" and gruen < 1.0 and float(posmod(x * 37 + y * 91 + x * y * 7, 100)) / 100.0 < luft:
-				art = "gras_duerr"
-			elif art == "gras" and float(posmod(x * 53 + y * 29 + x * y * 11, 100)) / 100.0 < gruen:
-				art = "gras_schoen"   # ab 2000 wird ein Teil der freien Wiese richtig schoen gruen
-			if art.begins_with("gras") and not _texturen.has(art):
+			# Freie Wiese: von Anfang an satt gruen (Wunsch des Nutzers 24.12.2026), Smog zeigen Baeume, Dunst und Schleier
+			if art == "gras":
+				art = "gras_schoen"
+			if art.begins_with("gras") and not _texturen.has(TEXTUR_VON.get(art, art)):
 				hell = 1.0 if (x + y) % 2 == 0 else 0.95
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
 	for k in boden.keys():   # Fluss ausserhalb der Wiese
