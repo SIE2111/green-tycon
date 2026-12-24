@@ -59,10 +59,35 @@ func _neues_ziel() -> void:
 		zustand = "warten"
 		uhr = 3.0
 		return
-	baum_i = l[randi() % l.size()]
+	l.shuffle()
+	baum_i = l[0]
+	for i in l:   # am liebsten ein Baum, zu dem man ihn die ganze Zeit gehen sieht
+		if _weg_sichtbar(i):
+			baum_i = i
+			break
 	welt._land_knoten[baum_i].set_meta("holz", true)
-	ziel = Vector2(welt.land[baum_i][1]) + Vector2(0.95, 0.8)   # vor dem Baum, damit man ihn sieht
+	ziel = _platz_am(baum_i)
 	zustand = "hin"
+
+func _platz_am(i: int) -> Vector2:
+	return Vector2(welt.land[i][1]) + Vector2(0.95, 0.8)   # vor dem Baum, damit man ihn sieht
+
+# Steht auf dem Weg zu diesem Baum kein anderer Baum im Bild davor? (Baeume sind hoch und verdecken rund 4 Felder)
+func _weg_sichtbar(i: int) -> bool:
+	var ende := _platz_am(i)
+	var start := _tor()
+	for n in range(0, 9):
+		var p: Vector2 = start.lerp(ende, n / 8.0)
+		if Rect2(Vector2(saege[0]), Vector2.ONE * float(saege[1])).has_point(p):   # nicht quer durchs Saegewerk
+			return false
+		for j in welt.land.size():
+			if j == i or not str(welt.land[j][0]) in BAEUME or not _gueltig(j) or not welt._land_knoten[j].visible:
+				continue
+			var b: Vector2 = Vector2(welt.land[j][1]) + Vector2(0.5, 0.5)
+			var davor: float = b.x + b.y - p.x - p.y
+			if davor > 0.0 and davor < 4.5 and absf(b.x - b.y - p.x + p.y) < 1.1:
+				return false
+	return true
 
 func _gueltig(i: int) -> bool:
 	return i >= 0 and i < welt._land_knoten.size() and is_instance_valid(welt._land_knoten[i])

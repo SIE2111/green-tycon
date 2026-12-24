@@ -3467,9 +3467,12 @@ func _werk_lage() -> void:
 	_fabrik_vergroessern()
 	_werk_sand()
 	_baeume_vom_weg()
+	if _lage_v == 1:
+		_saege_lichtung()
 	if _lage_v >= 1:
+		_lage_v = 2
 		return
-	_lage_v = 1
+	_lage_v = 2
 	_saege_nach_draussen()
 	var k: Dictionary = _find(kohle.ID)
 	var f: Dictionary = _find("fabrik")
@@ -3543,6 +3546,22 @@ func _fabrik_vergroessern() -> void:
 	_layout()
 	_save_game.call_deferred()
 
+# Lichtung rechts neben dem Saegewerk (24.12.2026): Im dichten Wald waren die Holzfaeller nicht zu sehen
+func _lichtung() -> Rect2i:
+	return Rect2i(SAEGE_ORT + Vector2i(4, 0), Vector2i(3, 7))
+
+# Staende von vorher: Baeume auf der Lichtung einmal wegnehmen
+func _saege_lichtung() -> void:
+	var o: Dictionary = _find("gewerbegrund_1")
+	if o.is_empty() or String(o["type"]) != "saegewerk" or o["kachel"] != SAEGE_ORT:
+		return
+	for i in range(_welt.land.size() - 1, -1, -1):
+		if str(_welt.land[i][0]) in ["baum_laub", "baum_nadel"] and _lichtung().has_point(_welt.land[i][1]):
+			_welt.land.remove_at(i)
+	_welt.baue_landschaft()
+	_welt.speichern()
+	_save_game.call_deferred()
+
 # Das Saegewerk steht draussen im Wald, ein Sandweg fuehrt zur Ringstrasse
 func _saege_nach_draussen() -> void:
 	var o: Dictionary = _find("gewerbegrund_1")
@@ -3560,7 +3579,7 @@ func _saege_nach_draussen() -> void:
 	for x in range(wald.position.x, wald.end.x):
 		for y in range(wald.position.y, wald.end.y):
 			var t := Vector2i(x, y)
-			if Rect2i(SAEGE_ORT, Vector2i(4, 4)).has_point(t) or (y == weg_y and x < SAEGE_ORT.x):
+			if Rect2i(SAEGE_ORT, Vector2i(4, 4)).has_point(t) or _lichtung().has_point(t) or (y == weg_y and x < SAEGE_ORT.x):
 				continue
 			if _welt.kachel_gueltig(t) and not _welt.strassen.has(t) and not _welt.wege.has(t) and _welt.boden.get(t, "gras") == "gras":
 				_welt.land.append(["baum_nadel" if (x * 7 + y * 3) % 5 < 3 else "baum_laub", t, 1])
