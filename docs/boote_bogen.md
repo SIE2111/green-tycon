@@ -29,6 +29,7 @@ Alle fahren von selbst. Kohlekahn, Ruderboot, Tretboot und Kanu sind nur Schmuck
 | boot_tret | Tretboot | ab 2000 | V13, Spalte 2 | mit Anlegestelle |
 | boot_faehre | Elektro-Fähre | ab 2015 | V13, Spalte 3 | mit Anlegestelle |
 | boot_muell | Müllsammel-Boot | ab 2020 | V13, Spalte 4 | mit Anlegestelle |
+| boot_fracht | Elektro-Frachtschiff | ab 2021 | V14 | wenn der Kohlekahn nicht mehr fährt; nur Schmuck |
 
 ## Bogen 26: Anlegestelle (ein einzelnes Bild)
 Vorlage zum Hochladen: `assets/gebaeude_roh/biomasse_1.webp`
@@ -83,5 +84,20 @@ Column 2: small yellow pedal boat with two seats, two children pedalling, small 
 Column 3: small modern electric passenger ferry, flat white and turquoise hull with a railing, two bicycles on the open deck, small glass wheelhouse, no chimney
 Column 4: small solar powered river cleaning boat with two hulls, a conveyor belt at the front lifting plastic bottles out of the water into an open container, solar panels on the roof, green and white
 Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V14: Elektro-Frachtschiff (ein Schiff, zwei Ansichten)
+Vorlage zum Hochladen: `assets/verkehr/boot_kohle_v.png`, speichern als `assets/bogen_roh/bogen_V14.png`. Bis dahin zeichnet das Spiel das Schiff selbst.
+
+```
+One square image, 1:1, with exactly TWO separate drawings, one above the other, of the same object: long flat modern electric cargo river barge, dark green hull with a white stripe, row of colourful shipping containers on the open deck, the two containers closest to the back are bright green battery containers with a big yellow lightning bolt, modern white wheelhouse with big windows at the back, no chimney.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not copy the old coal barge.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top drawing: the boat sails towards the lower right corner of the picture: you see its bow and one long side, and the deck from above.
+Bottom drawing: the same boat sails towards the upper right corner of the picture: you see its stern and one long side, and the deck from above. Same design, same colours and same size as the drawing above it.
+Draw only the boats, no water, no waves, no reflection: each hull ends in a clean straight waterline at the bottom. No name on the hull, no flag, no brand logo, no smoke.
+Very important: wide empty pure white space between the two drawings and around them. They do not touch or overlap.
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```

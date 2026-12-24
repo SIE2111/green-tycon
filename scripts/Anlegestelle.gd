@@ -6,6 +6,7 @@ const TYP := "anlegestelle"
 const PLATZ := "bauplatz_steg"
 const SOLAR_AB := 2000
 const SOLAR_PREIS := 8000.0   # einmalig
+const FRACHT_AB := 2021       # erstes Frachtschiff mit Tausch-Akkus: "Alphenaar", Niederlande (docs/klimawissen.md)
 const CO2 := 4.0              # t CO2 im Jahr mit Diesel
 const KANU_WASSER := 50.0     # ab so viel Prozent sauberem Wasser paddeln Kanus
 
@@ -46,6 +47,9 @@ func tick() -> void:
 	if faehrt and not solar and map._year() >= SOLAR_AB and map._ki != null and not map._ki_gesagt.has("steg_solar"):
 		map._ki_gesagt["steg_solar"] = true
 		map._ki.zeige("☀️ In Hamburg fährt jetzt ein Schiff nur mit Sonnenstrom. Rüste unser Ausflugsschiff auch um: Tipp auf die Anlegestelle am Fluss.")
+	if map._year() >= FRACHT_AB and map._ki != null and not map._ki_gesagt.has("fracht_akku"):
+		map._ki_gesagt["fracht_akku"] = true
+		map._ki.zeige("🔋 Schau auf den Fluss: Das neue Frachtschiff fährt mit Strom, ohne Rauch! Leere Akkus tauscht es im Hafen gegen volle. So eins fährt seit 2021 in den Niederlanden.")
 	if map._welt.boote != null:
 		map._welt.boote.setze(boote(), sperren(), o["kachel"] if not o.is_empty() else Vector2i(-99, -99))
 
@@ -54,6 +58,8 @@ func boote() -> Array:
 	var l: Array = ["boot_ruder"]
 	if j < 2020 and map.kohle.in_betrieb():
 		l.append("boot_kohle")
+	elif j >= FRACHT_AB:   # Nachfolger ohne Rauch (Wunsch des Nutzers 24.12.2026), nur Schmuck
+		l.append("boot_fracht")
 	if j >= 1990 and map.klima.wert("wasser") >= KANU_WASSER:
 		l.append("boot_kanu")
 	if faehrt:

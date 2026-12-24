@@ -89,6 +89,9 @@ BOGEN = {
         ("boot_faehre", "Elektro-Fähre", 2015, 2040, "small modern electric passenger ferry, flat white and turquoise hull with a railing, two bicycles on the open deck, small glass wheelhouse, no chimney"),
         ("boot_muell", "Müllsammel-Boot", 2020, 2040, "small solar powered river cleaning boat with two hulls, a conveyor belt at the front lifting plastic bottles out of the water into an open container, solar panels on the roof, green and white"),
     ]),
+    "V14": ("Elektro-Frachtschiff", "boot", [
+        ("boot_fracht", "Elektro-Frachtschiff", 2021, 2040, "long flat modern electric cargo river barge, dark green hull with a white stripe, row of colourful shipping containers on the open deck, the two containers closest to the back are bright green battery containers with a big yellow lightning bolt, modern white wheelhouse with big windows at the back, no chimney"),
+    ]),
     "M1": ("Menschen 1980er", "mensch", [
         ("mensch_arbeiter", "Arbeiter", 1980, 2000, "factory worker man, blue work overalls, flat cap, lunch tin in one hand"),
         ("mensch_einkauf", "Frau mit Einkaufstasche", 1980, 2040, "woman in a red 1980s coat and a skirt, full shopping bag in one hand"),
@@ -139,6 +142,17 @@ WAS = {
 def prompt(art, figuren):
     name, vorn, hinten, extra = WAS[art]
     spalten = "\n".join(f"Column {i + 1}: {f[4]}" for i, f in enumerate(figuren))
+    if len(figuren) == 1:   # ein einzelnes Fahrzeug, oben von vorn, unten von hinten
+        einzeln = extra.split(" All four")[0]
+        return f"""One square image, 1:1, with exactly TWO separate drawings, one above the other, of the same object: {figuren[0][4]}.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top drawing: {vorn}.
+Bottom drawing: {hinten}. Same design, same colours and same size as the drawing above it.
+{einzeln}
+Very important: wide empty pure white space between the two drawings and around them. They do not touch or overlap.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo."""
     return f"""One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different {name}, each one shown twice.
 Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
 Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.

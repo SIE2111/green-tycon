@@ -329,6 +329,24 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V14: Elektro-Frachtschiff
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Elektro-Frachtschiff | `boot_fracht` | 2021 bis 2040 |
+
+```
+One square image, 1:1, with exactly TWO separate drawings, one above the other, of the same object: long flat modern electric cargo river barge, dark green hull with a white stripe, row of colourful shipping containers on the open deck, the two containers closest to the back are bright green battery containers with a big yellow lightning bolt, modern white wheelhouse with big windows at the back, no chimney.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top drawing: the boat sails towards the lower right corner of the picture: you see its bow and one long side, and the deck from above.
+Bottom drawing: the same boat sails towards the upper right corner of the picture: you see its stern and one long side, and the deck from above. Same design, same colours and same size as the drawing above it.
+Draw only the boats, no water, no waves, no reflection: each hull ends in a clean straight waterline at the bottom. No name on the hull, no flag, no brand logo, no smoke.
+Very important: wide empty pure white space between the two drawings and around them. They do not touch or overlap.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen M1: Menschen 1980er
 
 | Spalte | Name | id | im Spiel |
