@@ -242,6 +242,7 @@ func _process(delta: float) -> void:
 	if _takt <= 0.0:
 		_takt = 2.0
 		_angleichen()
+		welt.land_sortieren(welt.haus_grenzen())
 		_haeuser = welt.haus_grenzen()
 		_ampeln_setzen()
 		_schranken_setzen()
@@ -311,10 +312,13 @@ var _haeuser: Array = []   # [Kachel, Ende, links, rechts, Sortierhoehe] je Geba
 # Wer vor einer Seite eines Hauses geht oder faehrt, muss davor gezeichnet werden. Sonst zaehlt nur die
 # vorderste Ecke des Grundstuecks und das Haus schneidet Autos und Menschen ab.
 func _vor_haeusern(kachel: Vector2, x: float, sortier: float) -> float:
+	return vor_haeusern_y(kachel, x, sortier, _haeuser, 90.0)
+
+func vor_haeusern_y(kachel: Vector2, x: float, sortier: float, haeuser: Array, rand: float) -> float:
 	var vorne := sortier
 	var hinten := INF   # Haeuser, hinter denen er wirklich ist, bleiben davor
-	for h in _haeuser:
-		if x < h[2] - 90.0 or x > h[3] + 90.0:
+	for h in haeuser:
+		if x < h[2] - rand or x > h[3] + rand:
 			continue
 		if kachel.x >= h[1].x or kachel.y >= h[1].y:
 			vorne = maxf(vorne, h[4] + 1.0 + sortier * 0.0001)

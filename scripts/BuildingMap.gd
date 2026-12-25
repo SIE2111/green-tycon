@@ -866,7 +866,7 @@ const UNTERMIETE_MONAT := 1500.0   # Frau Huber, jeden Monat (Wunsch des Nutzers
 func _eigenlabor() -> bool:   # die Forschungshalle ist Max' Labor (maxlabor: nur noch in alten Staenden)
 	return not _owned_of_type("forschungshalle").is_empty() or not _owned_of_type("maxlabor").is_empty() or String(_find(_heim_id()).get("type", "")) == "maxvilla"
 
-# Wo Max forscht (roter Tuerknopf): bei Frau Huber oder in der Forschungshalle; das Geheimlabor ist zu Hause
+# Wo Max forscht: bei Frau Huber oder in der Forschungshalle; das Geheimlabor ist zu Hause
 func _forsch_id() -> String:
 	if lab_untermiete:
 		return "altstadt_r"
@@ -875,6 +875,12 @@ func _forsch_id() -> String:
 		if not o.is_empty():
 			return String(o["id"])
 	return ""
+
+# Max' aktuelles Buero, die einzige rote Tuer: am Anfang Bude und Labor in einem, dann das Zimmer bei Frau Huber,
+# dann die Forschungshalle; ohne eigenes Labor sein Zuhause
+func _buero_id() -> String:
+	var f: String = _forsch_id()
+	return f if f != "" else _heim_id()
 
 # Wartung (Wunsch des Nutzers 22.12.2026: Geld ab 2000 knapper): Daecher, Leitungen, Windraeder und Filter
 # brauchen Pflege. Ab 2000 kostet jedes eigene Bauwerk jeden Monat einen Teil seines Baupreises.
@@ -1243,7 +1249,7 @@ func _bau_objekt(t: String) -> Dictionary:
 	return {}
 
 # Solar, Wind und Wasserkraft darf Max beliebig oft bauen (Wunsch des Nutzers 25.12.2026), wie Wohnhaeuser
-const MEHRMALS := ["solar", "solarturm", "agripv", "wind", "windpark", "offshore", "riesenwindrad", "hoehenwind", "hybridkraftwerk", "kleinwasser", "flusskraft"]
+const MEHRMALS := ["solar", "solarturm", "agripv", "wind", "windpark", "offshore", "riesenwindrad", "hoehenwind", "hybridkraftwerk", "kleinwasser", "flusskraft", "speicher"]
 
 static func _mehrmals(t: String) -> bool:
 	return WOHNPLAETZE.has(t) or t in MEHRMALS
@@ -3042,11 +3048,24 @@ func _am_gleis(k: Vector2i, g: int) -> bool:
 		return true   # Bahnhofsgrund am Schienenkreis: die Gleise laufen hindurch
 	if _welt.bahn != null and (k.x + g == _welt.bahn.spalte - 1 or k.x == _welt.bahn.spalte + 2):
 		return true
-	for i in g:   # eigene Schienen mit einem Feld Abstand rundherum
-		for t in [k + Vector2i(i, -2), k + Vector2i(i, g + 1), k + Vector2i(-2, i), k + Vector2i(g + 1, i)]:
+	for i in g:   # eigene Schienen rundherum, direkt daran oder mit einem Feld dazwischen
+		for t in [k + Vector2i(i, -2), k + Vector2i(i, g + 1), k + Vector2i(-2, i), k + Vector2i(g + 1, i), k + Vector2i(i, -1), k + Vector2i(i, g), k + Vector2i(-1, i), k + Vector2i(g, i)]:
 			if _welt.schienen.has(t):
 				return true
 	return false
+
+# Nur wo Menschen wohnen, lernen oder Ruhe brauchen, bleibt wegen des Laerms ein Feld zwischen Haus und Schienen frei.
+# Bahnhof, Fabriken, Lager, Laeden und leere Grundstuecke duerfen direkt ans Gleis (Wunsch des Nutzers 25.12.2026)
+const GLEIS_RUHE := ["denkmal", "niedrigschule", "bibliothek", "schrebergarten"]
+
+func _braucht_ruhe(o: Dictionary) -> bool:
+	if o.is_empty():
+		return false
+	var t: String = String(o.get("bau_t", "")) if o["type"] == "baustelle" else String(o["type"])
+	return t == "wohn" or t in PRIVAT or WOHNPLAETZE.has(t) or t in GLEIS_RUHE
+
+func _gleis_zu_nah(k: Vector2i) -> bool:
+	return [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _braucht_ruhe(_obj_bei(k + d)))
 
 # Groesster Gleis-Bau: so gross werden die Gruende am Gleis
 func _gleis_g() -> int:
@@ -4848,7 +4867,8 @@ func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "", tiefe: int = 0) 
 		tiefe = g
 	if not _welt.kachel_gueltig(k) or not _welt.kachel_gueltig(k + Vector2i(g - 1, tiefe - 1)):
 		return false   # nicht ueber den Kartenrand hinaus
-	if not _welt.flaeche_frei(k, g, tiefe) or (ausser != "" and _welt.neben_gleis(k, g, tiefe)):
+	var eigene_ok: bool = ausser != "" and not _braucht_ruhe(_find(ausser))   # verschieben: was keine Ruhe braucht, darf an die Schienen
+	if not _welt.flaeche_frei(k, g, tiefe, eigene_ok) or (ausser != "" and _welt.neben_gleis(k, g, tiefe, eigene_ok)):
 		return false
 	for x in g:
 		for y in tiefe:
@@ -5992,7 +6012,7 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 			return false
 		if _gleis_block(t):
 			return false   # vier Gleisfelder im Quadrat gaeben eine Schleife
-		return not [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _tile_belegt(t + d))
+		return not _gleis_zu_nah(t)
 	return true
 
 func _gleis_block(t: Vector2i) -> bool:
@@ -6154,7 +6174,7 @@ func _plan_release(k: Vector2i) -> void:
 			elif _ist_wehr(String(o["id"])):
 				_show_toast("Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.")
 			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
-				_show_toast("Das muss am Gleis bleiben, mit einem Feld Abstand.")
+				_show_toast("Das muss am Gleis bleiben: an deinen Schienen oder mit einem Feld Abstand am großen Gleis.")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
 				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
@@ -6305,12 +6325,12 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
 		return
-	if _plan_tool in ["gleis", "gleis_strom"] and [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _tile_belegt(k + d)):
-		_show_toast("Zu nah am Gebäude. Zwischen Haus und Schienen bleibt immer ein Feld frei.")
+	if _plan_tool in ["gleis", "gleis_strom"] and _gleis_zu_nah(k):
+		_show_toast("Hier braucht jemand Ruhe: Züge sind laut. Zwischen Wohnhaus und Schienen bleibt ein Feld frei.")
 		return
 	# Schienen haengen immer am Netz (Wunsch des Nutzers 22.12.2026): neben dem grossen Gleis oder an einem eigenen
 	if _plan_tool in ["gleis", "gleis_strom"] and not _welt.schienen.has(k) and not _gleis_anschluss(k):
-		_show_toast("Schienen müssen ans Netz: Fang neben dem großen Gleis oder an deinen Schienen an. Eine Weiche legst du mit langem Drücken aufs Gleis (➕ Stück anbauen).")
+		_show_toast("Schienen müssen ans Netz: Fang am großen Gleis, an deinen Schienen oder an den Gleisen vom Bahnhof an.")
 		_plan_painting = false
 		return
 	if _plan_tool in ["strasse", "strasse_alt"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
@@ -6320,6 +6340,8 @@ func _plan_paint_eins(k: Vector2i) -> void:
 
 func _gleis_anschluss(k: Vector2i) -> bool:
 	if _welt.bahn != null and absi(k.x - _welt.bahn.spalte) == 1:
+		return true
+	if _welt.bahnhof_richtung(k) != Vector2i.ZERO:
 		return true
 	return [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return _welt.schienen.has(k + d)) or not _welt.schraeg_von("gleis", k).is_empty()
 
@@ -10723,8 +10745,8 @@ func _place_bau_img(o: Dictionary) -> void:
 		stufe = 4 if kohle.stufe >= 2 else 1   # mit Dach ein eigenes Bild
 	else:
 		stufe = clampi(int(o["level"]), 1, 3)
-	if o["id"] == MAX_HOME and bild == "studentenbude" and _heim_id() == MAX_HOME:
-		bild = "studentenbude_rot"   # Max wohnt hier: rote Tuer
+	if bild in ["studentenbude", "maxhaus", "maxvilla"] and String(o["id"]) == _buero_id():
+		bild += "_rot"   # hier hat Max sein Buero: gemalte rote Tuer
 	var name_text: String = String(o["name"])
 	if t == "baustelle" or t == "abriss":
 		name_text = "Baustelle" if t == "baustelle" else "Abriss"
@@ -11039,10 +11061,8 @@ func _eintritt_knopf(oid: String) -> Button:
 	_eintritt_ebene.add_child(b)
 	return b
 
-const MAX_ORTE := ["handelsfirma", "maxhaus", "maxvilla", "forschungshalle", "maxlabor"]   # roter Tuerknopf
 
-# Max' aktuelles Zuhause hat einen roten Knopf, wo er forscht einen blauen, alle anderen gruen
-# art: "rot" (Max tut dort selbst etwas), "gruen" (gehoert Max), "grau" (gehoert anderen)
+# art: "rot" (Max' Buero, nur eines), "gruen" (gehoert Max), "grau" (gehoert anderen)
 func _eintritt_farbe(b: Button, art: String) -> void:
 	var farben: Array = {"rot": [Color(0.78, 0.16, 0.12), Color(0.92, 0.28, 0.2), Color(0.58, 0.1, 0.08)],
 		"gruen": [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)],
@@ -11100,7 +11120,7 @@ func _eintritt_auffrischen() -> void:
 	var da: Dictionary = {}
 	var erf: String = _erfind_ort()
 	var heim: String = _heim_id()
-	var fid: String = _forsch_id()
+	var buero: String = _buero_id()
 	for o in objs:
 		var oid: String = o["id"]
 		var raum: String = _raum_key(o)
@@ -11113,12 +11133,12 @@ func _eintritt_auffrischen() -> void:
 		if not _eintritt.has(oid):
 			_eintritt[oid] = _eintritt_knopf(oid)
 		var b: Button = _eintritt[oid]
-		# Wunsch des Nutzers (22.12.2026): rot, wo Max selbst etwas tut (Zuhause, Labor, Import-Export),
-		# gruen alles andere, was Max gehoert, grau alles, was anderen gehoert
+		# Rot ist immer nur eine Tuer: Max' aktuelles Buero (Wunsch des Nutzers 25.12.2026), gruen alles andere,
+		# was Max gehoert, grau alles, was anderen gehoert
 		var art: String = "grau"
-		if oid == heim or oid == fid or (o["owner"] == "player" and String(o["type"]) in MAX_ORTE):
+		if oid == buero:
 			art = "rot"
-		elif o["owner"] == "player":
+		elif o["owner"] == "player" or oid == heim:
 			art = "gruen"
 		if b.get_meta("farbe", "") != art:
 			_eintritt_farbe(b, art)

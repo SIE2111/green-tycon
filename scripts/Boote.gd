@@ -1,7 +1,7 @@
 extends Node2D
 # Boote auf dem Fluss (Wunsch des Nutzers 23.12.2026). Nur Schmuck; Geld und CO2 des Ausflugsschiffs rechnet Anlegestelle.gd.
 # Grosse Boote haben je Richtung eine eigene Spur, kleine bleiben am Westufer in ihrem Stueck Fluss.
-# An Wasserkraftwerken drehen alle um. Bilder: assets/verkehr/boot_<name>_v.png und _h.png (docs/boote_bogen.md),
+# An Wasserkraftwerken und an der alten Steinbruecke drehen alle um, unter modernen Bruecken fahren sie durch. Bilder: assets/verkehr/boot_<name>_v.png und _h.png (docs/boote_bogen.md),
 # ohne Bild zeichnet der Code einfache Boote.
 
 const WEST := 12              # erste Kachel des Flusses (4 breit); rechts daneben liegt die Anlegestelle
@@ -68,6 +68,8 @@ func _frei(y: int) -> bool:
 		var k := Vector2i(x, y)
 		if welt.boden.get(k, "gras") != "wasser":
 			return false
+		if welt.strassen.has(k) and not welt._ist_moderne_bruecke(k):   # der Bogen der Steinbruecke ist zu niedrig
+			return false
 		for s in sperren:
 			if Rect2i(s[0], Vector2i(s[1], s[1])).has_point(k):
 				return false
@@ -114,12 +116,21 @@ func _zu_nah(b: Boot) -> bool:
 				return true
 	return false
 
-# Unter Bruecken aus der Bodenschicht (moderne Bruecke, Gleis) wird das Boot kurz unsichtbar; die alte Bruecke deckt es selbst zu
+# Unter oder dicht hinter einer modernen Bruecke: Sortierhoehe knapp unter ihrer Fahrbahn, sonst INF
+func deck_ueber(y: float, lang: float) -> float:
+	for r in welt._neue_reihen:
+		if absi(int(r[1].x)) == 1 and int(r[2]) >= 3 and int(r[0].x) <= WEST and int(r[0].x) + int(r[2]) > WEST:
+			var reihe: float = r[0].y
+			if y > reihe - 2.2 - lang / 2.0 and y < reihe + 1.35 + lang / 2.0:
+				return welt.deck_sortier(r) - 1.0
+	return INF
+
+# Unter dem Gleis und ganz flachen Bruecken wird das Boot kurz unsichtbar
 func unter_bruecke(p: Vector2) -> float:
 	var nah := 9.0
 	for dy in [-1, 0, 1]:
 		var k := Vector2i(floori(p.x), floori(p.y) + dy)
-		if welt.strassen.has(k) or welt.wege.has(k) or welt.schienen.has(k):
+		if (welt.strassen.has(k) and welt.neue_bruecke_hub(Vector2(k) + Vector2(0.5, 0.5)) <= 0.0) or welt.wege.has(k) or welt.schienen.has(k):
 			nah = minf(nah, absf(k.y + 0.5 - p.y))
 	return clampf((nah - 0.55) / 0.5, 0.0, 1.0)
 
@@ -136,6 +147,7 @@ class Boot extends Node2D:
 	var bis := 1.0
 	var pause := 0.0
 	var gehalten := false
+	var tiefer := 0.0          # so viel liegt das Bild unter dem Sortierpunkt (unter einer Bruecke)
 	var uhr := 0.0
 	var _v: Texture2D = null
 	var _h: Texture2D = null
@@ -182,9 +194,12 @@ class Boot extends Node2D:
 		y = clampf(y, von + rand, maxf(von + rand, bis - rand))
 		x = move_toward(x, spur(), d * 0.25)
 		position = fluss.welt.iso(Vector2(x, y))
+		var deck: float = fluss.deck_ueber(y, lang)
+		tiefer = maxf(0.0, position.y - deck) if deck != INF else 0.0
+		position.y -= tiefer
 		modulate.a = fluss.unter_bruecke(Vector2(x, y))
 		if _rauch != null:
-			_rauch.position = _schornstein()
+			_rauch.position = _schornstein() + Vector2(0, tiefer)
 		queue_redraw()
 
 	# Spitze vom Schornstein im Bild des Kohlekahns
@@ -224,6 +239,7 @@ class Boot extends Node2D:
 		var a: Array = ARTEN[id]
 		var h: float = lang / 2.0
 		var b: float = 0.17 if gross else 0.11
+		draw_set_transform(Vector2(0, tiefer))
 		if pause <= 0.0:   # Bugwelle und Kielwasser
 			for s in [-1.0, 1.0]:
 				for i in 3:
@@ -235,9 +251,9 @@ class Boot extends Node2D:
 			var bild: Texture2D = _v if ab else _h
 			var breit: float = (lang + 2.0 * b) * 64.0
 			var g: Vector2 = bild.get_size() * (breit / bild.get_width())
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if ab else 1.0, 1.0))
+			draw_set_transform(Vector2(0, tiefer), 0.0, Vector2(-1.0 if ab else 1.0, 1.0))
 			draw_texture_rect(bild, Rect2(-g.x / 2.0, breit * 0.25 - g.y, g.x, g.y), false)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(Vector2(0, tiefer), 0.0, Vector2.ONE)
 		else:
 			_male(a, h, b)
 		if id == "boot_ausflug" and pause <= 0.0:   # Dieselrauch

@@ -72,6 +72,10 @@ func _ready() -> void:
 	_fertig()
 
 # Im laufenden Spiel: auf dem echten Stand weiterspielen. Vorher Kopie von Spielstand und Karte.
+func _process(_delta: float) -> void:
+	if im_spiel and is_instance_valid(c) and not c.is_processing():
+		c._eintritt_auffrischen()   # die Tuerknoepfe wandern mit der Karte mit
+
 func _start_im_spiel() -> void:
 	_zeigen = true
 	dek = c.ziel.dek()

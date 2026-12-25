@@ -16,7 +16,7 @@ func _process(delta: float) -> void:
 	if _t < 2.0 or welt == null:
 		return
 	_t = 0.0
-	var sig: int = welt.schienen.size()
+	var sig: int = hash([welt.schienen.size(), welt.bahnhoefe]) % 100003
 	for k in welt.schienen:
 		sig = sig * 31 + (k.x * 7 + k.y * 13 + int(welt.schienen[k])) % 100003
 	if sig == _sig and (_zug == null or is_instance_valid(_zug)):
@@ -37,6 +37,13 @@ func _process(delta: float) -> void:
 		if int(welt.schienen.get(k, 1)) != 2:
 			strom = false
 	z.pfad = punkte
+	for i in strecke.size() - 1:   # faehrt er durch einen Bahnhof, sieht man ihn dort auf dem hinteren Gleis
+		if absi(strecke[i].y - strecke[i + 1].y) > 2:
+			for id in welt.bahnhoefe:
+				var h: Array = welt.bahnhoefe[id]
+				if Rect2i(h[0], Vector2i(h[1], h[1])).has_point((strecke[i] + strecke[i + 1]) / 2):
+					z.bahnhof = Rect2(Vector2(h[0]), Vector2(h[1], h[1]))
+					z.bahnhof_id = id
 	z.endlos = true
 	z.anzahl = 2 if strecke.size() >= 6 else 1
 	z.elektrisch = strom
@@ -47,12 +54,21 @@ func _nachbarn(k: Vector2i, teile: Dictionary) -> Array:
 	var l: Array = []
 	for d in RICHTUNGEN:
 		var t: Vector2i = k + d
+		if welt._schienen_bild != null and (welt._schienen_bild._quer_im_block(k, d) or welt._schienen_bild._fest(k) or welt._schienen_bild._fest(t)):
+			continue   # Gleise nebeneinander sind keine Verbindung
 		if teile.has(t) and welt.gleis_trenn.get(k, Vector2i(9999, 9999)) != t:
 			l.append(t)
 	for d in welt.schraeg_von("gleis", k):
 		var t2: Vector2i = k + d
 		if teile.has(t2):
 			l.append(t2)
+	for id in welt.bahnhoefe:   # durch den Bahnhof auf die andere Seite, auf dem freien Gleis im Bild
+		var h: Array = welt.bahnhoefe[id]
+		var ab: Vector2i = k - (h[0] as Vector2i)
+		if ab.x == h[2][0] and ab.y in [-1, int(h[1])]:
+			var drueben: Vector2i = k + Vector2i(0, (int(h[1]) + 1) * (1 if ab.y < 0 else -1))
+			if teile.has(drueben):
+				l.append(drueben)
 	return l
 
 func _bfs(start: Vector2i, teile: Dictionary) -> Dictionary:

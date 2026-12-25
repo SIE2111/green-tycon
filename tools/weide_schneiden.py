@@ -32,6 +32,8 @@ BOEGEN = {
     "bogen_F1": (4, 2, ["forelle", "aesche", "barbe", "lachs", "hecht", "barsch", "rotauge", "aal"]),
     "bogen_F2": (4, 2, ["angler_steht", "angler_wurf", "angler_drill", "angler_freut",
                         "anglerin_sitzt", "anglerin_kescher", "anglerin_misst", "anglerin_frei"]),
+    # Riesenrad und Achterbahn im Vergnuegungspark, siehe docs/kirmes_bogen.md (Ziel assets/kirmes)
+    "bogen_K2": (3, 2, ["gondel_rot", "gondel_orange", "gondel_gelb", "bahn_vorn", "bahn_mitte", ""]),
     "bogen_S4": (2, 1, ["truhe", "loch"]),   # Schatzsuche
 }
 
@@ -99,7 +101,7 @@ def main() -> None:
     for stamm, (spalten, reihen, namen) in BOEGEN.items():
         for p in ROOT.glob("assets/bogen_roh/%s.*" % stamm):
             if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-                ziel = ROOT / "assets" / {"S": "spiele", "F": "fluss"}.get(stamm[6], "weide")
+                ziel = ROOT / "assets" / {"S": "spiele", "F": "fluss", "K": "kirmes"}.get(stamm[6], "weide")
                 ziel.mkdir(parents=True, exist_ok=True)
                 schneide(p, spalten, reihen, namen, ziel)
 

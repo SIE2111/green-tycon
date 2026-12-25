@@ -9,6 +9,11 @@ const GONDEL_FARBEN := [Color(0.80, 0.33, 0.28), Color(0.88, 0.60, 0.30), Color(
 const UMRISS := Color(0.28, 0.22, 0.2)
 const WAGEN := 4
 
+# Eigene Bilder (docs/kirmes_bogen.md, Bogen K2) gehen vor, sonst zeichnet der Code
+const BILD := "res://assets/kirmes/%s.png"
+var _gondeln: Array = []       # Texturen gondel_rot, gondel_orange, gondel_gelb
+var _wagen_bild: Dictionary = {}   # "vorn", "mitte"
+
 var id: String = ""
 var _winkel: float = 0.0
 var _weg: float = 0.0        # Strecke des Zuges in Bildpunkten
@@ -17,6 +22,12 @@ var _strecke: Array = []
 
 func _ready() -> void:
 	_winkel = randf() * TAU
+	for g in ["gondel_rot", "gondel_orange", "gondel_gelb"]:
+		if ResourceLoader.exists(BILD % g):
+			_gondeln.append(load(BILD % g))
+	for w in ["vorn", "mitte"]:
+		if ResourceLoader.exists(BILD % ("bahn_" + w)):
+			_wagen_bild[w] = load(BILD % ("bahn_" + w))
 	_strecke = KirmesDaten.BAHN.get(id, [])
 	var summe := 0.0
 	_laengen = [0.0]
@@ -50,12 +61,25 @@ func _draw() -> void:
 		for i in n:
 			var t: float = _winkel + TAU * i / n
 			var e := Vector2(ach.x * cos(t), ach.y * sin(t))
-			_gondel(c + e.rotated(w), GONDEL_FARBEN[i % GONDEL_FARBEN.size()])
+			if _gondeln.is_empty():
+				_gondel(c + e.rotated(w), GONDEL_FARBEN[i % GONDEL_FARBEN.size()])
+			else:   # der Buegel haengt an der Felge
+				var tex: Texture2D = _gondeln[i % _gondeln.size()]
+				var hoehe: float = 30.0 * tex.get_height() / tex.get_width()
+				draw_texture_rect(tex, Rect2(c + e.rotated(w) + Vector2(-15.0, -2.0), Vector2(30.0, hoehe)), false)
 	if _strecke.size() > 1:
 		for i in WAGEN:
 			var s: float = _weg - i * 15.0
 			var p := _punkt(s)
-			_wagen(p, (_punkt(s + 3.0) - _punkt(s - 3.0)).angle(), i == 0)
+			var winkel: float = (_punkt(s + 3.0) - _punkt(s - 3.0)).angle()
+			var wb: Texture2D = _wagen_bild.get("vorn" if i == 0 else "mitte")
+			if wb == null:
+				_wagen(p, winkel, i == 0)
+			else:   # Raeder auf der Schiene; faehrt er nach links, wird das Bild gespiegelt statt auf den Kopf gestellt
+				var h: float = 17.0 * wb.get_height() / wb.get_width()
+				draw_set_transform(p, winkel, Vector2(1, -1 if absf(winkel) > PI / 2.0 else 1))
+				draw_texture_rect(wb, Rect2(-8.5, 1.0 - h, 17.0, h), false)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 # Gondel haengt am Aufhaengepunkt p und schaukelt nicht
 func _gondel(p: Vector2, farbe: Color) -> void:

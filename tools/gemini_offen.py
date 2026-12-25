@@ -47,6 +47,12 @@ for nr, titel, text in zip(("F1", "F2"), ("Fische", "Angler"), re.findall(r"```\
     if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob(f"bogen_{nr}.*")):
         offen.append((f"Bogen {nr}: {titel}", verkehrsbogen.VORLAGE, text))
 
+# Vergnuegungspark: Riesenrad und Achterbahn bewegen sich
+ki = (ROOT / "docs/kirmes_bogen.md").read_text(encoding="utf-8")
+for nr, titel, text in zip(("K1", "K2"), ("Vergnügungspark ohne Gondeln und Zug", "Gondeln und Achterbahn-Wagen"), re.findall(r"```\n(.*?)```", ki, re.S)):
+    if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob(f"bogen_{nr}.*")):
+        offen.append((f"Bogen {nr}: {titel}", "assets/gebaeude/vergnuegungspark_1.png", text))
+
 # Alte Werke, komplett sauber umgebaut (<id>_4.png)
 t = (ROOT / "docs/gebaeude_prompts.md").read_text(encoding="utf-8")
 basis = re.search(r"Prompt für die saubere Version.*?```\n(.*?)```", t, re.S).group(1)

@@ -6,11 +6,11 @@ from PIL.PngImagePlugin import PngInfo
 
 DIR = Path(__file__).resolve().parent.parent / "assets" / "gebaeude"
 
-# Quelle, Ziel, Tuerflaeche in Bildpunkten. Die Studentenbude gibt es zweimal: rot nur, solange Max dort wohnt.
+# Quelle, Ziel, Tuerflaeche in Bildpunkten. Jedes Haus gibt es zweimal: rot nur, solange dort Max' Buero ist (BuildingMap._buero_id).
 TUEREN = [
     ("studentenbude_1", "studentenbude_rot_1", [(405.5, 481), (430.5, 468), (430.5, 538), (405.5, 551)]),
-    ("maxhaus_1", "maxhaus_1", [(308, 283), (318, 289), (323.5, 286), (335, 295), (335, 349), (308, 335)]),
-    ("maxvilla_1", "maxvilla_1", [(393, 330), (410, 326), (410, 355), (393, 365)]),
+    ("maxhaus_1", "maxhaus_rot_1", [(308, 283), (318, 289), (323.5, 286), (335, 295), (335, 349), (308, 335)]),
+    ("maxvilla_1", "maxvilla_rot_1", [(393, 330), (410, 326), (410, 355), (393, 365)]),
 ]
 
 

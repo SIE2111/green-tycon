@@ -812,6 +812,22 @@ const PARK_FARBEN := [Color(0.85, 0.25, 0.22), Color(0.2, 0.45, 0.8), Color(0.9,
 var schraeg := {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
 var gleis_boegen: Array = []       # Weichen am Schienenkreis: {"punkte", "strom"} (Netz._ring_anschluss)
 var gleis_ohne: Dictionary = {}    # Felder unter diesen Weichen, dort zeichnet Schienen.gd nichts anderes
+# S-Bahnhof und Park-and-ride: Im Bild laufen Gleise in y-Richtung durch (Kacheln ab der linken Ecke, das erste ist frei). Eigene Schienen schliessen vorn und hinten
+# direkt daran an (Wunsch des Nutzers 25.12.2026)
+const BAHNHOF_GLEISE := {"sbahn": [1, 2], "parkride": [0]}
+var bahnhoefe: Dictionary = {}   # id -> [Kachel, Groesse, Gleise]
+
+# Liegt die Kachel genau vor einem Gleis im Bahnhof? Richtung zum Bahnhof, sonst null
+func bahnhof_richtung(k: Vector2i) -> Vector2i:
+	for id in bahnhoefe:
+		var ab: Vector2i = k - (bahnhoefe[id][0] as Vector2i)
+		if ab.x in bahnhoefe[id][2]:
+			if ab.y == -1:
+				return Vector2i(0, 1)
+			if ab.y == int(bahnhoefe[id][1]):
+				return Vector2i(0, -1)
+	return Vector2i.ZERO
+
 var gleis_trenn: Dictionary = {}   # Kachel -> Nachbar, mit dem sich das Gleis nicht verbindet (Abzweig am Schienenkreis)
 
 func menge(art: String) -> Dictionary:
@@ -1546,8 +1562,33 @@ func _zeichne_moderne_bruecken(liste: Array) -> void:
 	_neue_reihen = reihen
 	for reihe in reihen:
 		_bruecke_unten(reihe)
-	for reihe in reihen:
-		_bruecke_bild(reihe)
+	_bruecken_decks.call_deferred()
+
+# Pfeiler und Fahrbahn liegen als eigene Stuecke ueber den Booten (die fahren darunter durch), aber unter allem,
+# was oben faehrt und geht (Wunsch des Nutzers 25.12.2026)
+var _deck_knoten: Array = []
+var _deck_stand: Array = []
+
+func deck_sortier(r: Array) -> float:
+	return iso(Vector2(r[0]) - Vector2(r[1]) * (float(r[3]) + 0.3)).y
+
+func _bruecken_decks() -> void:
+	if _deck_stand == _neue_reihen:
+		return
+	_deck_stand = _neue_reihen.duplicate(true)
+	for n in _deck_knoten:
+		if is_instance_valid(n):
+			n.queue_free()
+	_deck_knoten.clear()
+	for r in _neue_reihen:
+		var n := Node2D.new()
+		n.position = Vector2(0, deck_sortier(r))
+		n.draw.connect(func():
+			n.draw_set_transform(-n.position)
+			_bruecke_pfeiler(n, r)
+			_bruecke_bild(n, r))
+		_ebene.add_child(n)
+		_deck_knoten.append(n)
 
 # Die moderne Bruecke steigt schon auf dem Ufer an und steht auf Pfeilern hoch ueber dem Wasser (Wunsch des Nutzers 25.12.2026)
 const BRUECKE_HOCH := 40.0      # Welt-Pixel ueber dem Wasser
@@ -1600,8 +1641,6 @@ func _bruecke_unten(r: Array) -> void:
 	for e in [Vector2(0.1, -0.42), Vector2(n - 0.1, -0.42), Vector2(n - 0.1, 0.5), Vector2(0.1, 0.5)]:
 		schatten.append(iso(a + dv * e.x + qv * e.y))
 	draw_colored_polygon(schatten, Color(0.05, 0.12, 0.16, 0.42))
-	var rampe_vor: float = 0.4 if int(r[3]) > 0 else BRUECKE_RAMPE
-	var rampe_nach: float = 0.4 if int(r[4]) > 0 else BRUECKE_RAMPE
 	# Rampe: Mauer vorn, dazu die Stirn zum Wasser am hinteren Ufer (nur die sieht man)
 	for w in [[-float(r[3]), 0.0], [float(n), float(n + int(r[4]))]]:
 		if w[1] - w[0] < 0.5:
@@ -1623,11 +1662,25 @@ func _bruecke_unten(r: Array) -> void:
 		var hi: Vector2 = iso(a - qv * 0.47)
 		draw_colored_polygon(PackedVector2Array([v, hi, hi + h, v + h]), BRUECKE_BETON[1] if dv.x != 0.0 else BRUECKE_BETON[0])
 		draw_line(v, v + h, BRUECKE_BETON[2], 1.3, true)
+
+func _bruecke_pfeiler(z: CanvasItem, r: Array) -> void:
+	var n: int = r[2]
+	if n < 3:
+		return
+	var dv := Vector2(r[1])
+	var qv := Vector2(dv.y, dv.x)
+	var a: Vector2 = Vector2(r[0]) + qv * 0.5
+	var rampe_vor: float = 0.4 if int(r[3]) > 0 else BRUECKE_RAMPE
+	var rampe_nach: float = 0.4 if int(r[4]) > 0 else BRUECKE_RAMPE
 	var von: float = maxf(1.0, rampe_vor)
 	var bis: float = n - maxf(1.0, rampe_nach)
 	var pfeiler: int = maxi(2, roundi((bis - von) / 1.6) + 1)   # gleichmaessig verteilt
+	var orte: Array = []
 	for i in pfeiler:
-		var s: float = lerpf(von, bis, float(i) / (pfeiler - 1))
+		orte.append(lerpf(von, bis, float(i) / (pfeiler - 1)))
+	if n == 4 and int(r[0].x) == 12 and dv.x != 0.0:   # ueber den Fluss: die Fahrrinne der Schiffe bleibt frei
+		orte = [2.0, 3.25]
+	for s in orte:
 		var hoch := Vector2(0, -_hub_bei(s, r))
 		var p1: Vector2 = a + dv * (s - 0.1) - qv * 0.36
 		var p2: Vector2 = a + dv * (s + 0.1) + qv * 0.36
@@ -1635,13 +1688,13 @@ func _bruecke_unten(r: Array) -> void:
 		var vorn: Vector2 = iso(p2)
 		var rechts: Vector2 = iso(Vector2(p2.x, p1.y))
 		# Wellen am Fuss
-		draw_colored_polygon(PackedVector2Array([iso(p1 - Vector2(0.06, 0.06)), iso(Vector2(p2.x + 0.06, p1.y - 0.06)), iso(p2 + Vector2(0.07, 0.07)), iso(Vector2(p1.x - 0.06, p2.y + 0.06))]), Color(0.85, 0.92, 0.92, 0.45))
-		draw_colored_polygon(PackedVector2Array([links, vorn, vorn + hoch, links + hoch]), BRUECKE_BETON[0])
-		draw_colored_polygon(PackedVector2Array([vorn, rechts, rechts + hoch, vorn + hoch]), BRUECKE_BETON[1])
+		z.draw_colored_polygon(PackedVector2Array([iso(p1 - Vector2(0.06, 0.06)), iso(Vector2(p2.x + 0.06, p1.y - 0.06)), iso(p2 + Vector2(0.07, 0.07)), iso(Vector2(p1.x - 0.06, p2.y + 0.06))]), Color(0.85, 0.92, 0.92, 0.45))
+		z.draw_colored_polygon(PackedVector2Array([links, vorn, vorn + hoch, links + hoch]), BRUECKE_BETON[0])
+		z.draw_colored_polygon(PackedVector2Array([vorn, rechts, rechts + hoch, vorn + hoch]), BRUECKE_BETON[1])
 		for f in [[links, vorn], [vorn, rechts]]:   # nasser, dunkler Fuss
-			draw_colored_polygon(PackedVector2Array([f[0], f[1], f[1] + hoch * 0.14, f[0] + hoch * 0.14]), Color(0.30, 0.36, 0.32, 0.55))
-		draw_polyline(PackedVector2Array([links + hoch, links, vorn, rechts, rechts + hoch]), BRUECKE_BETON[2], 1.6, true)
-		draw_line(vorn, vorn + hoch, BRUECKE_BETON[2], 1.3, true)
+			z.draw_colored_polygon(PackedVector2Array([f[0], f[1], f[1] + hoch * 0.14, f[0] + hoch * 0.14]), Color(0.30, 0.36, 0.32, 0.55))
+		z.draw_polyline(PackedVector2Array([links + hoch, links, vorn, rechts, rechts + hoch]), BRUECKE_BETON[2], 1.6, true)
+		z.draw_line(vorn, vorn + hoch, BRUECKE_BETON[2], 1.3, true)
 
 # Viereck in zwei Dreiecken: laeuft eine Seite auf null zusammen, meldet Godot sonst einen Fehler
 func _mauerfeld(a: Vector2, b: Vector2, c: Vector2, d: Vector2, farbe: Color) -> void:
@@ -1657,7 +1710,7 @@ const BRUECKE_LAENGS := Vector2(350, -191)    # von Ende zu Ende
 const BRUECKE_QUER := Vector2(82, 51.5)       # von Gelaender zu Gelaender
 const BRUECKE_BREIT := 0.96                   # Kacheln
 
-func _bruecke_bild(r: Array) -> void:
+func _bruecke_bild(z: CanvasItem, r: Array) -> void:
 	var d: Vector2i = r[1]
 	var vor: int = r[3] if int(r[2]) >= 3 else 0
 	var start: Vector2i = (r[0] as Vector2i) - d * vor
@@ -1680,7 +1733,7 @@ func _bruecke_bild(r: Array) -> void:
 				var s: float = clampf(lang * (i + 0.5 - u), 0.0, float(n))
 				pts.append(mitte + laengs * u + quer * e.y - Vector2(0, _hub_bei(s - vor, r)))
 				uvs.append((BRUECKE_MITTE + BRUECKE_LAENGS * (u if absf(u) > 0.5 else u * 0.95) + BRUECKE_QUER * e.y) / mass)
-			draw_colored_polygon(pts, Color.WHITE, uvs, BRUECKE_NEU)
+			z.draw_colored_polygon(pts, Color.WHITE, uvs, BRUECKE_NEU)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):
@@ -1896,6 +1949,14 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		haus_einzug[oid] = einzug
 		queue_redraw()
 	var wehr: bool = bild_id == "kleinwasser" and art != "leer"
+	var halt: bool = BAHNHOF_GLEISE.has(bild_id) and art != "leer" and not spiegeln.has(oid)
+	if bahnhoefe.has(oid) != halt or (halt and bahnhoefe[oid] != [kachel, groesse, BAHNHOF_GLEISE[bild_id]]):
+		if halt:
+			bahnhoefe[oid] = [kachel, groesse, BAHNHOF_GLEISE[bild_id]]
+		else:
+			bahnhoefe.erase(oid)
+		if _schienen_bild != null:
+			_schienen_bild.queue_redraw()
 	if klein_wehre.has(oid) != wehr or (wehr and klein_wehre[oid] != kachel):
 		if wehr:
 			klein_wehre[oid] = kachel
@@ -2354,6 +2415,40 @@ func haus_grenzen() -> Array:
 		l.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, n.position.y])
 	return l
 
+# Baeume, Baenke und Container, die vor einer Seite eines Gebaeudes (oder des Bergs) stehen, werden davor gezeichnet
+# (Wunsch des Nutzers 25.12.2026). Sonst zaehlt nur die vorderste Ecke und das Gebaeude schneidet sie ab.
+var _sortier_stand := 0
+
+func land_sortieren(haeuser: Array) -> void:
+	var stand: int = hash([haus_flaechen, leere_plaetze.keys(), land, _land_knoten.size(), _rand_stand,
+		_land_knoten[0].get_instance_id() if not _land_knoten.is_empty() and is_instance_valid(_land_knoten[0]) else 0])
+	if stand == _sortier_stand:
+		return
+	_sortier_stand = stand
+	var gross: Array = haeuser.duplicate()
+	for l in land:
+		if int(l[2]) >= 3:
+			var a := Vector2(l[1])
+			var e: Vector2 = a + Vector2.ONE * float(l[2])
+			gross.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, unten(l[1], int(l[2])).y])
+	for i in mini(land.size(), _land_knoten.size()):
+		if int(land[i][2]) < 3 and not str(land[i][0]).begins_with("dorf_haus"):
+			_vor_die_haeuser(_land_knoten[i], land[i][1], int(land[i][2]), gross)
+	for i in mini(_rand_stand.size(), _rand_knoten.size()):
+		_vor_die_haeuser(_rand_knoten[i], _rand_stand[i], 1, gross)
+
+func _vor_die_haeuser(n, k: Vector2i, g: int, gross: Array) -> void:
+	if not is_instance_valid(n) or not n is Sprite2D:
+		return
+	var s: Sprite2D = n
+	if not s.has_meta("y0"):
+		s.set_meta("y0", s.position.y)
+		s.set_meta("off0", s.offset.y)
+	var y0: float = s.get_meta("y0")
+	var y: float = verkehr.vor_haeusern_y(Vector2(k) + Vector2.ONE * g / 2.0, s.position.x, y0, gross, g * KACHEL_B / 2.0)
+	s.position.y = y
+	s.offset.y = float(s.get_meta("off0")) - (y - y0) / s.scale.y   # das Bild bleibt genau, wo es war
+
 # Gleis und Bahnhof aufbauen; Baeume auf der Strecke weichen
 func lege_bahn(k: Vector2i) -> void:
 	var b = load("res://scripts/Bahn.gd").new()
@@ -2388,6 +2483,7 @@ func setze_durchsicht(oid: String) -> void:
 
 # Bild eines entfernten Objekts loeschen
 func entferne_knoten(oid: String) -> void:
+	bahnhoefe.erase(oid)
 	klein_wehre.erase(oid)
 	if haus_flaechen.erase(oid):
 		queue_redraw()
@@ -3165,11 +3261,12 @@ func land_neu(id: String, k: Vector2i, g: int) -> void:
 var bahn = null   # Bahn.gd: Gleis und alter Bahnhof
 
 # Steht die Flaeche direkt neben einem Gleis? Zwischen Haus und Gleis bleibt immer ein Feld frei, nur der Bahnhof darf heran
-func neben_gleis(k: Vector2i, g: int, tiefe: int = 0) -> bool:
+# eigene_ok: an selbst gelegte Schienen darf es direkt heran (alles, wo niemand wohnt)
+func neben_gleis(k: Vector2i, g: int, tiefe: int = 0, eigene_ok: bool = false) -> bool:
 	var t: int = tiefe if tiefe > 0 else g
 	if bahn != null and bahn.spalte >= k.x - 1 and bahn.spalte <= k.x + g:
 		return true
-	if schienen.is_empty():
+	if eigene_ok or schienen.is_empty():
 		return false
 	for x in g:
 		if schienen.has(k + Vector2i(x, -1)) or schienen.has(k + Vector2i(x, t)):
@@ -3179,8 +3276,8 @@ func neben_gleis(k: Vector2i, g: int, tiefe: int = 0) -> bool:
 			return true
 	return false
 
-func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0) -> bool:
-	if (g > 1 or tiefe > 1) and neben_gleis(k, g, tiefe):   # einzelne Felder (Wege, Kisten, Baeume) duerfen heran
+func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0, eigene_ok: bool = false) -> bool:
+	if (g > 1 or tiefe > 1) and neben_gleis(k, g, tiefe, eigene_ok):   # einzelne Felder (Wege, Kisten, Baeume) duerfen heran
 		return false
 	if bahn != null:   # auf dem Gleis und am Bahnhof wird nicht gebaut
 		var f := Rect2i(k, Vector2i(g, tiefe if tiefe > 0 else g))

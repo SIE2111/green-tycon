@@ -25,7 +25,7 @@ from PIL.PngImagePlugin import PngInfo
 ROOT = Path(__file__).resolve().parent.parent
 DATEN = ROOT / "scripts" / "KantenDaten.gd"
 MARKE = "uebergang"
-LAND = ["dorf_haus", "dorf_haus2", "dorf_haus3", "teich", "see", "felsen", "bauernhof_felder", "berg"]
+LAND = ["dorf_haus", "dorf_haus2", "dorf_haus3", "teich", "see", "felsen", "bauernhof_felder", "berg", "baum_laub", "baum_nadel", "wald"]
 IM_FLUSS = {"kleinwasser_1", "flusskraft_1", "offshore_1"}
 NICHT = {"anlegestelle_1"}          # Steg auf Pfaehlen, hat keinen Boden
 # Plattendicke in Pixeln, wo der Bildrand sie nicht zeigt (Hecke, Mauer oder Halme an der Ecke)
@@ -71,15 +71,17 @@ def weiche_maske(m, r):
     return np.asarray(Image.fromarray((m * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(r))) / 255.0
 
 
-def weisse_reste(a, hinten, oben):
-    """Kleine reinweisse Flecken knapp ueber der hinteren Grundstueckskante (Durchblicke im Zaun)"""
+def weisse_reste(a, hinten):
+    """Hintergrund-Weiss an der hinteren Grundstueckskante (Durchblicke im Zaun). Von aussen nach innen: ein Fleck
+    zaehlt nur, wenn er ans Durchsichtige oder an einen schon entfernten Fleck grenzt. Gemaltes Weiss (Dach, Tank,
+    Wand) ist etwas dunkler als der Hintergrund und bleibt."""
     h, w = a.shape[:2]
     rgb = a[..., :3].astype(int)
     yy = np.arange(h)[:, None]
-    zone = (yy < hinten[None] + 4) & (yy > hinten[None] - 0.10 * w)
+    zone = (yy < hinten[None] + 0.035 * w) & (yy > hinten[None] - 0.10 * w)
     rein = (rgb.min(2) >= 226) & (rgb.max(2) - rgb.min(2) < 16) & (a[..., 3] > 0) & zone
-    weg = np.zeros((h, w), bool)
     besucht = np.zeros((h, w), bool)
+    flecken = []
     for sy, sx in zip(*np.nonzero(rein)):
         if besucht[sy, sx]:
             continue
@@ -93,11 +95,23 @@ def weisse_reste(a, hinten, oben):
                 if 0 <= ny < h and 0 <= nx < w and rein[ny, nx] and not besucht[ny, nx]:
                     besucht[ny, nx] = True
                     g.append((ny, nx))
-        if 3 <= len(g) <= 1600:
-            ys, xs = zip(*g)
-            if min(ys) - oben[int(np.median(xs))] > 24 * w / 768:   # mitten in einer hellen Wand, nicht am Zaun
-                continue
-            weg[list(ys), list(xs)] = True
+        ys, xs = np.array(g).T
+        hell = rgb[ys, xs].min(1).mean()
+        if len(g) <= 2500 and hell >= (246 if len(g) >= 40 else 236):
+            flecken.append((ys, xs))
+    leer = a[..., 3] < 60
+    weg = np.zeros((h, w), bool)
+    for _ in range(12):
+        nah = np.asarray(Image.fromarray(((leer | weg) * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(17))) > 0
+        rest = []
+        for ys, xs in flecken:
+            if nah[ys, xs].any():
+                weg[ys, xs] = True
+            else:
+                rest.append((ys, xs))
+        if len(rest) == len(flecken):
+            break
+        flecken = rest
     gross = np.asarray(Image.fromarray((weg * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(3))) > 0
     return weg | (gross & (rgb.min(2) > 190))
 
@@ -161,8 +175,8 @@ def maske(a, name):
     b = glatt((d - 12 * s * zack[None]) / (RASEN_BREIT * s * (0.5 + 0.5 * n1[None])))
     f = k * (1 - rasen) + np.minimum(k, b) * rasen
     m *= 1 - frei_[None] * (1 - f)
-    if name not in IM_FLUSS:   # im Fluss ist Weiss Schaum
-        m[weisse_reste(a, hinten, oben)] = 0
+    if name not in IM_FLUSS or name == "kleinwasser_1":   # im Fluss ist Weiss Schaum
+        m[weisse_reste(a, hinten)] = 0
     return m
 
 
@@ -231,13 +245,33 @@ def berg_maske(a):
     return m
 
 
+def baum_maske(a, name):
+    """Einzelner Baum: Vom Rasen bleibt nur ein weicher runder Fleck um den Stamm, sonst sieht man Karos auf der Wiese."""
+    h, w = a.shape[:2]
+    rgb = a[..., :3].astype(int)
+    platte = messen(a)[0]
+    halb = w * 0.288                                    # halbe Hoehe der Raute
+    my = h - platte - halb
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    r = np.hypot((xx - w / 2) / (w / 2), (yy - my) / halb)
+    winkel = np.arctan2(yy - my, xx - w / 2)
+    r += 0.05 * np.sin(5 * winkel + 1) + 0.03 * np.sin(11 * winkel)
+    weich = glatt((0.72 - r) / 0.42)
+    krone = my - 0.42 * halb                            # hierueber haengt schon Laub vor dem Rasen
+    hell = weiche_maske((rgb.max(2) > 172) & (rgb[..., 2] > 98) & (rgb[..., 0] > rgb[..., 1] - 16), 2.0)
+    rasen = np.where(yy > krone, 1.0, glatt((hell - 0.35) / 0.3) * (yy > my - 1.0 * halb))
+    m = 1 - rasen * (1 - weich)
+    weiss = weiche_maske((rgb.min(2) > 215) & (rgb.max(2) - rgb.min(2) < 22), 1.0) * (yy > my - 1.6 * halb)
+    return m * (1 - glatt((weiss - 0.2) / 0.3))
+
+
 def bearbeite(pfad, name, ziel=None, m=None):
     bild = Image.open(pfad)
     if MARKE in bild.info and ziel is None:
         return None
     a = np.asarray(bild.convert("RGBA")).copy()
     if m is None:
-        m = berg_maske(a) if name == "berg" else maske(a, name)
+        m = berg_maske(a) if name == "berg" else baum_maske(a, name) if name.startswith("baum_") else maske(a, name)
     mass = messen(a)
     if name == "flusskraft_1":   # das Freistellen hat weissen Schaum mitten im Bild entfernt: wieder fuellen
         loch = a[..., 3] < 60
@@ -248,7 +282,7 @@ def bearbeite(pfad, name, ziel=None, m=None):
         a[loch] = (232, 243, 243, 255)
     if m.shape[0] != a.shape[0]:   # aeltere Windrad-Bilder sind unten schon gekuerzt, oben sind sie gleich
         m = np.pad(m, ((0, max(0, a.shape[0] - m.shape[0])), (0, 0)))[:a.shape[0]]
-    if name in ("teich", "see", "berg"):
+    if name in ("teich", "see", "berg", "wald"):
         a = ohne_linien(a)
     a[..., 3] = (a[..., 3] * m).round().astype(np.uint8)
     info = PngInfo()

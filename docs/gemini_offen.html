@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Green Tycoon: offene Bilder</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;background:#f6f1e2;color:#2b2116}section{background:#fff;border:2px solid #6fb9a0;border-radius:12px;padding:16px;margin:18px 0}h2{margin:0;font-size:20px}button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:#2f7a5f;color:#fff;cursor:pointer}pre{white-space:pre-wrap;font-size:13px;max-height:180px;overflow:auto;background:#f3f3ee;padding:10px;border-radius:8px}code{background:#eee6cf;padding:1px 5px;border-radius:4px}</style>
-<h1>Offene Bilder für Gemini: 18</h1><section><h2>Bogen A10: Erfindungen 1983 bis 1986</h2>
+<h1>Offene Bilder für Gemini: 20</h1><section><h2>Bogen A10: Erfindungen 1983 bis 1986</h2>
 <p>1. In Gemini dieses Bild als Vorlage hochladen: <code>assets/items/werkbank.png</code><br>2. Prompt kopieren und einfügen.<br>3. Das fertige Bild herunterladen (volle Größe) und in den Downloads lassen.</p>
 <button>Prompt kopieren</button><pre>One square image with exactly NINE separate single objects arranged in a grid of 3 columns and 3 rows.
 Use the uploaded picture only as a reference for drawing style and level of detail.
@@ -312,5 +312,28 @@ Column 3: kneeling, measuring a fish that lies on a wet mat with a measuring tap
 Column 4: kneeling, gently lowering a fish with both hands to let it swim away. No water in the picture.
 Every drawing stands alone in the middle of its cell. Wide empty space between all drawings, nothing touches or overlaps, also not the rods. No ground, no grass, no water, no cast shadow.
 Background: one flat, pure magenta colour (#FF00FF) everywhere, no gradient. No magenta or neon pink inside the figures.
+No text, no numbers, no labels, no grid lines, no frames, no logo.</pre></section><section><h2>Bogen K1: Vergnügungspark ohne Gondeln und Zug</h2>
+<p>1. In Gemini dieses Bild als Vorlage hochladen: <code>assets/gebaeude/vergnuegungspark_1.png</code><br>2. Prompt kopieren und einfügen.<br>3. Das fertige Bild herunterladen (volle Größe) und in den Downloads lassen.</p>
+<button>Prompt kopieren</button><pre>Edit the uploaded picture of the isometric amusement park. Keep the same camera angle, the same drawing style, the same colours, the same diamond-shaped ground and the same position of every building.
+Change only these things:
+1. Ferris wheel: remove ALL cabins. The wheel is empty: a clean white steel wheel with two thin parallel rims, 16 straight evenly spaced spokes from the hub to the rim and 16 small round hooks on the rim. The rim is complete and unbroken all the way round. Two strong support legs on each side, a red and gold hub in the middle. No cabin, no people.
+2. Roller coaster: remove the train. The track is empty and forms one single closed loop: two brown rails with wooden sleepers, clearly visible all the way round, on wooden supports. No cars, no people.
+3. Draw the whole wheel and the whole track completely, nothing may be cut off at the edge of the picture.
+Background: one flat, pure magenta colour (#FF00FF) everywhere outside the park, and also in every gap: between the spokes of the wheel, between the wooden supports of the roller coaster and between the fence posts. No white areas, no gradient, no sky, no shadow outside the ground.
+No magenta or neon pink inside the park.
+Hand-drawn ink outlines, soft watercolour shading, light from the upper left, for children aged 12 and up.
+No text, no numbers, no labels, no frames, no logo.</pre></section><section><h2>Bogen K2: Gondeln und Achterbahn-Wagen</h2>
+<p>1. In Gemini dieses Bild als Vorlage hochladen: <code>assets/gebaeude/vergnuegungspark_1.png</code><br>2. Prompt kopieren und einfügen.<br>3. Das fertige Bild herunterladen (volle Größe) und in den Downloads lassen.</p>
+<button>Prompt kopieren</button><pre>One image, 16:9 landscape, with exactly FIVE separate drawings for a children&#x27;s city building game, arranged in a grid of 3 columns and 2 rows. The last cell, bottom right, stays completely empty.
+Use the uploaded picture only as a reference for the drawing style and the colours. Do not draw the park.
+Style: hand-drawn ink outlines, soft watercolour shading, warm natural colours, light from the upper left. Simple, strong shapes that are still easy to recognise at only 40 pixels.
+Top row: three ferris wheel cabins of exactly the same shape and size, hanging straight down. Each cabin has a short metal hanger with a round ring in the exact middle on top, a curved roof, large open windows with two happy small passengers inside, and a rounded floor. Seen from slightly above, front view, upright and symmetrical.
+Column 1: red cabin with cream-coloured roof. Column 2: orange cabin with cream-coloured roof. Column 3: yellow cabin with cream-coloured roof.
+Bottom row: two roller coaster cars of the same size, seen exactly from the side, driving to the RIGHT, perfectly level, small wheels at the bottom.
+Column 1: the front car, red with a golden stripe and a rounded nose at the right end, two laughing passengers with raised arms.
+Column 2: a middle car, red with a golden stripe, straight at both ends, two laughing passengers.
+Column 3: empty, only background.
+Every drawing stands alone in the middle of its cell. Wide empty space between all drawings, nothing touches or overlaps. No rails, no wheel, no ground, no shadow.
+Background: one flat, pure magenta colour (#FF00FF) everywhere, no gradient. No magenta or neon pink inside the drawings.
 No text, no numbers, no labels, no grid lines, no frames, no logo.</pre></section>
 <script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent)}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}b.textContent="Kopiert ✔";setTimeout(()=>b.textContent="Prompt kopieren",2000)})</script></html>

@@ -26,6 +26,9 @@ func _verbunden(k: Vector2i) -> bool:
 func _linien(k: Vector2i) -> Array:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
 	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d) and welt.gleis_trenn.get(k, Vector2i(9999, 9999)) != k + d and not _quer_im_block(k, d) and not _fest(k) and not _fest(k + d)) + welt.schraeg_von("gleis", k)
+	var halt: Vector2i = welt.bahnhof_richtung(k)
+	if halt != Vector2i.ZERO and not n.has(halt) and not _fest(k):   # bis an das Gleis im Bahnhof heran
+		n.append(halt)
 	n = n.filter(func(d): return not welt.gleis_ohne.has(k + d))   # Weichen am Schienenkreis zeichnet ein eigener Bogen
 	var l: Array = []
 	if n.is_empty():
