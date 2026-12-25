@@ -73,6 +73,11 @@ func _ready() -> void:
 
 # Im laufenden Spiel: auf dem echten Stand weiterspielen. Vorher Kopie von Spielstand und Karte.
 func _process(_delta: float) -> void:
+	# Die Leiste ist so hoch wie ihr Text; die Meldungen der Karte ruecken darunter
+	if _zeigen and is_instance_valid(bg) and is_instance_valid(c) and bg.anchor_bottom == 0.0:
+		var v: Control = kopf.get_parent()
+		bg.offset_bottom = maxf(96.0, v.get_combined_minimum_size().y + 32.0)
+		c.sim_leiste = bg.offset_bottom
 	if im_spiel and is_instance_valid(c) and not c.is_processing():
 		c._eintritt_auffrischen()   # die Tuerknoepfe wandern mit der Karte mit
 
@@ -109,9 +114,13 @@ func _fenster() -> void:
 	ebene.add_child(v)
 	kopf = Label.new()
 	kopf.text = "🧪 Simulation läuft ..."
+	kopf.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	kopf.add_theme_font_size_override("font_size", 24)
+	if im_spiel:
+		kopf.custom_minimum_size = Vector2(0, 44)   # so hoch wie der Knopf rechts, die Werte stehen darunter
 	v.add_child(kopf)
 	stand = Label.new()
+	stand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stand.add_theme_font_size_override("font_size", 16)
 	v.add_child(stand)
 	if im_spiel:
@@ -119,6 +128,7 @@ func _fenster() -> void:
 		stopp.text = "⏹ Abbrechen und weiterspielen"
 		stopp.focus_mode = Control.FOCUS_NONE
 		stopp.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		stopp.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # waechst nie ueber den Rand
 		stopp.offset_left = -300.0
 		stopp.offset_right = -24.0
 		stopp.offset_top = 12.0
@@ -600,6 +610,7 @@ func _fertig() -> void:
 # Zurueck zum Spiel: Zeit laeuft wieder, der Stand aus der Simulation ist jetzt Max' Stand
 func _weiterspielen() -> void:
 	c.set_process(true)
+	c.sim_leiste = 0.0
 	c._popup.visible = false
 	c._save_game()
 	c._refresh_all()

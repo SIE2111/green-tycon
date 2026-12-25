@@ -6673,6 +6673,8 @@ func _show_toast(text: String) -> void:
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 	_toast_tw.tween_callback(_toast.hide)
 
+var sim_leiste: float = 0.0   # Hoehe der Simulations-Leiste oben (Simulation.gd)
+
 func _toast_stelle() -> void:
 	_toast.reset_size()
 	var oben: float = 12.0
@@ -6680,6 +6682,7 @@ func _toast_stelle() -> void:
 		oben = _zoom_box.get_global_rect().end.y + 8.0
 	if _skip != null and _skip.visible:
 		oben = maxf(oben, _skip.get_global_rect().end.y + 8.0)
+	oben = maxf(oben, sim_leiste + 8.0)   # waehrend der Simulation unter deren Leiste
 	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, oben)
 	_zieh_toast.anwenden()
 
