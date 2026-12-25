@@ -6438,6 +6438,18 @@ var _klick_zeit: int = -9999
 var _druck: Dictionary = {}   # gedrueckt halten: {"zeit", "ort"}
 const LANG_DRUECKEN := 550    # Millisekunden: so lange halten wirkt wie ein Doppelklick
 
+# Liegt hier ein Knopf, eine Leiste oder ein Fenster ueber der Karte? Sonst oeffnet laengeres Druecken
+# auf „Labor“ das Grundstueck, das unsichtbar darunter liegt (25.12.2026)
+func _auf_bedienung(ort: Vector2, ab: Node) -> bool:
+	for c in ab.get_children():
+		if c == _karten_ebene or c == _eintritt_ebene or c == _welt or (c is CanvasItem and not c.visible) or (c is CanvasLayer and not c.visible):
+			continue
+		if (c == _clock or ((c is BaseButton or c is PanelContainer) and c.mouse_filter != Control.MOUSE_FILTER_IGNORE)) and c.get_global_rect().has_point(ort):
+			return true
+		if _auf_bedienung(ort, c):
+			return true
+	return false
+
 # Langes Druecken (am Handy viel leichter als ein Doppeltipp): oeffnet Container, Baeume und Gebaeude
 func _lang_pruefen() -> void:
 	if _druck.is_empty() or Time.get_ticks_msec() - int(_druck["zeit"]) < LANG_DRUECKEN:
@@ -6569,6 +6581,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var links: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	var doppelt := false
+	if links and _auf_bedienung(zeiger, _area):   # Knopf, Leiste oder Fenster: nichts auf der Karte darunter oeffnen
+		_druck = {}
+		_klick_zeit = -9999
+		links = false
 	if links:   # selbst gezaehlt: nicht jedes Geraet meldet den Doppeltipp
 		_fertig_warte.clear()   # Max tippt selbst: keine Rundfahrt mehr zu fertigen Gebaeuden (Wunsch des Nutzers 22.12.2026)
 		doppelt = event.double_click or (Time.get_ticks_msec() - _klick_zeit < 500 and zeiger.distance_to(_klick_ort) < 24.0)

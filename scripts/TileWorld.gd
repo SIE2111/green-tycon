@@ -153,6 +153,7 @@ func bruecken_hub(kachel: Vector2) -> float:
 
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
 var _belastung: float = 1.0     # wie luft, aber bis 1.4 (fuer die Wolken)
+var _blumen_mat: ShaderMaterial   # Blumen: am Anfang blass statt ganz grau (Wunsch des Nutzers 25.12.2026)
 var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
 var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
 var _dunst_stufe: int = -1
@@ -201,6 +202,8 @@ func _init() -> void:
 	var bsh := Shader.new()
 	bsh.code = STUFEN_SHADER
 	_baum_mat.shader = bsh
+	_blumen_mat = ShaderMaterial.new()
+	_blumen_mat.shader = bsh
 	_gleis = Node2D.new()   # hier kommt das Gleis hinein: unter allen Gebaeuden
 	add_child(_gleis)
 	_schienen_bild = load("res://scripts/Schienen.gd").new()
@@ -2348,6 +2351,9 @@ func setze_luft(k: float) -> void:
 	_baum_mat.set_shader_parameter("saettigung", lerpf(1.0 + 0.35 * gruen, 0.1, luft))
 	_baum_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.78, luft))
 	_baum_mat.set_shader_parameter("toenung", Vector3(1.0 - 0.1 * gruen, 1.0 + 0.06 * gruen, 1.0 - 0.12 * gruen).lerp(Vector3(1.0, 0.97, 0.88), luft))
+	_blumen_mat.set_shader_parameter("saettigung", lerpf(1.0 + 0.35 * gruen, 0.45, luft))
+	_blumen_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.9, luft))
+	_blumen_mat.set_shader_parameter("toenung", _baum_mat.get_shader_parameter("toenung"))
 	# Wiese: bei schmutziger Luft graugruen, ab 2020 immer satt gruen (Wunsch des Nutzers 25.12.2026)
 	if material is ShaderMaterial:
 		(material as ShaderMaterial).set_shader_parameter("staub", 0.0 if gruen >= 1.0 else luft)
@@ -2362,11 +2368,11 @@ func setze_luft(k: float) -> void:
 		_dunst.emitting = stufe > 0 and dunst_an   # je mehr Smog, desto mehr Wolken
 
 # Baum-Material auf einen Knoten und alle Kinder anwenden
-func _als_baum(n: Node) -> void:
+func _als_baum(n: Node, mat: ShaderMaterial = _baum_mat) -> void:
 	if n is CanvasItem and not (n is Label):
-		(n as CanvasItem).material = _baum_mat
+		(n as CanvasItem).material = mat
 	for c in n.get_children():
-		_als_baum(c)
+		_als_baum(c, mat)
 
 # Durchsicht: Was vor dem Gebaeude `oid` steht und es verdeckt, wird halb durchsichtig.
 # oid = "" stellt alles wieder her.
@@ -3340,10 +3346,10 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.scale *= BOX_MASS
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - BOX_MASS)
 		knoten.set_meta("klein", true)
-	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang grau,
+	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
 	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
-		_als_baum(knoten)
+		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _baum_mat)
 	_ebene.add_child(knoten)
 	return knoten
 
