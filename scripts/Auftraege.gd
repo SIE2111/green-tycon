@@ -9,7 +9,7 @@ const MONAT := 30.0
 const PAUSE_TAGE := 15.0     # so lange ist nach einem Auftrag mindestens Ruhe
 const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
 const ANGELN_AB := 40.0      # Wasser in Prozent, ab dann gibt es den Angler
-const GEMERKT := 6           # so viele andere Auftraege kommen, bis einer wieder drankommt
+const RUNDE_TAGE := 7200.0   # zwei Jahrzehnte (20 x 360 Tage): jedes Spiel einmal, dann von vorn (Wunsch des Nutzers 25.12.2026)
 # Die Minispiele kosten Max keine Zeit vom Tag (Wunsch des Nutzers 24.12.2026), nur die Bauarbeiten am Fluss
 # Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer bei Sepp im Saegewerk arbeitet,
 # bekommt Holz (beim Aufforsten nicht, dort gibt es AI-Coins, Wunsch des Nutzers 24.12.2026). Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
@@ -76,7 +76,8 @@ const WARUM := {
 var map                      # BuildingMap
 var angebot: Array = []      # am Brett, hoechstens einer
 var woche: float = 0.0       # Tage, bis ein neuer Auftrag kommen darf
-var letzte: Array = []       # zuletzt gezeigte Auftraege
+var letzte: Array = []       # in dieser Runde schon vorgeschlagen
+var naechstes: float = 0.0   # Tage, bis K.I. das naechste Spiel vorschlaegt
 var stand: Dictionary = {}   # id -> schon geschafft vom laufenden Ziel ("wald", "muell", "f1" ...)
 var runden: Dictionary = {}  # id -> so oft war das Ziel schon geschafft
 var laeuft: bool = false     # ein Schritt am Fluss ist bezahlt und noch nicht fertig
@@ -122,11 +123,12 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "letzte": letzte, "woche": woche, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
+	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
 	woche = float(d.get("woche", 0.0))
+	naechstes = float(d.get("naechstes", 0.0))
 	geschafft = int(d.get("geschafft", 0))
 	baeume = int(d.get("baeume", 0))
 	wald = int(d.get("wald", 0))
@@ -174,6 +176,7 @@ func stunden() -> float:
 
 func vor(tage: float) -> void:
 	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
+	naechstes = maxf(0.0, naechstes - tage)
 	if rest > 0.0:
 		rest -= tage
 		if rest <= 0.0:
@@ -201,20 +204,22 @@ func _moeglich(id: String) -> bool:
 func _am_brett() -> Array:
 	return KLEIN.keys() if map._ist_admin() else angebot
 
-# Ein neuer Auftrag, und zwar einer, der lange nicht dran war. Angefangenes behaelt seinen Stand und kommt spaeter wieder.
+# Ein neuer Auftrag: in jeder Runde jedes Spiel nur einmal. Angefangenes behaelt seinen Stand und kommt in der naechsten wieder.
 func _neues_angebot() -> void:
 	var ids: Array = KLEIN.keys().filter(_moeglich)
 	var neu: Array = ids.filter(func(i): return not (i in letzte))
-	if neu.is_empty():
-		neu = ids
+	if neu.is_empty():   # alle waren dran: neue Runde, aber nicht gleich dasselbe noch einmal
+		neu = ids.filter(func(i): return letzte.is_empty() or i != letzte.back())
+		letzte = []
+		if neu.is_empty():
+			neu = ids
 	var id: String = neu.pick_random()
 	if letzte.is_empty() and "wald" in ids:   # der erste Auftrag fuehrt zu Sepp ins Saegewerk
 		id = "wald"
 	angebot = [id]
 	letzte.erase(id)
 	letzte.append(id)
-	if letzte.size() > GEMERKT:
-		letzte.pop_front()
+	naechstes = RUNDE_TAGE / KLEIN.size()
 	woche = MONAT   # erst dann darf ein anderer Auftrag diesen abloesen
 	auffrischen()
 
@@ -318,7 +323,7 @@ func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
 # Was K.I. dazu sagt; "" = nichts
 # Die kleinen Spiele kommen einzeln und nur, wenn sonst nichts geht (Wunsch des Nutzers 24.12.2026)
 func ki_tipp() -> String:
-	if woche <= 0.0 and _spiel == "" and not map._walking and map._fuehrung_text() == "" and _ruhe():
+	if woche <= 0.0 and naechstes <= 0.0 and _spiel == "" and not map._walking and map._fuehrung_text() == "" and _ruhe():
 		_neues_angebot()
 		var neu: bool = not map._ki_gesagt.has("brett")
 		map._ki_gesagt["brett"] = true
@@ -613,6 +618,7 @@ func _einsatz(id: String) -> void:
 		if KLEIN.has(id):   # kein Platz mehr: der Auftrag ist damit zu Ende
 			angebot.erase(id)
 			woche = 0.0
+			naechstes = 0.0
 			runden[id] = 99
 			stand[id] = 0
 		map._show_toast("Hier ist gerade kein Platz für neue Bäume.")
