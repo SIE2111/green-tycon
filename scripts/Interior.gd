@@ -1519,7 +1519,6 @@ func _zeige_stehend() -> void:
 const SETTINGS_FILE := "user://einstellungen.cfg"
 var _voice_on: bool = true
 var _voice_btn: Button
-var _emoji_re: RegEx
 
 func _load_voice_setting() -> void:
 	var cfg := ConfigFile.new()
@@ -1544,51 +1543,33 @@ func _speak(text: String) -> void:
 	DisplayServer.tts_stop()
 	if not _voice_on:
 		return
-	if _emoji_re == null:
-		_emoji_re = RegEx.new()
-		_emoji_re.compile("[\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}]")
-	var clean: String = _emoji_re.sub(text, "", true).replace("CO2", "C O 2")   # sonst liest die Stimme "Ko zwei"
-	var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
-	if voices.is_empty():
-		if not OS.has_feature("web"):
-			return
-		voices = PackedStringArray([""])   # Browser laedt die Stimmen erst nach: Standardstimme
 	# Jede Figur bekommt eine passende Stimme: Frauen weiblich, Maenner maennlich
 	var who: String = String(_room["npc"])
 	var frau: bool = String(_room.get("icon", "")).contains("👩") or who.begins_with("Frau") or who.begins_with("Vorarbeiterin")
-	var liste: Array = _stimmen(voices, ["Katja", "Hedda"] + Stimme.HANDY_FRAU if frau else ["Stefan", "Michael"] + Stimme.HANDY_MANN)
+	var liste: Array = Stimme.waehle(["Katja", "Hedda"] if frau else ["Stefan", "Michael"], frau)
+	if liste.is_empty():
+		return
 	var h: int = abs(who.hash())
 	var vid: String = liste[h % liste.size()]
-	var pitch: float = (0.95 + float(h % 30) / 100.0) if frau else (0.75 + float(h % 30) / 100.0)
+	var pitch: float = (0.97 + float(h % 15) / 100.0) if frau else (0.88 + float(h % 18) / 100.0)
 	var tempo: float = 1.05
 	if who == "Max":
-		vid = _stimmen(voices, ["Michael", "Stefan"] + Stimme.HANDY_MANN)[0]
-		pitch = Stimme.MAX_TON_HANDY if Stimme.am_handy() else 1.7      # am PC hell, jung und freundlich
-		tempo = 1.12
+		vid = Stimme.waehle(["Michael", "Stefan"], false)[0]
+		pitch = Stimme.MAX_TON_HANDY if Stimme.am_handy() else float(Stimme.SPRECHER["Max"][1])   # am PC jung und hell
+		tempo = float(Stimme.SPRECHER["Max"][2])
 	elif STIMMEN.has(who):
 		pitch = float(STIMMEN[who][0])
 		tempo = float(STIMMEN[who][1])
 		vid = liste[0]
-	DisplayServer.tts_speak(clean, vid, 85, pitch, tempo)
+	DisplayServer.tts_speak(Stimme.klartext(text), vid, 85, pitch, tempo)
 
 # Besondere Stimmen: Name -> [Tonhoehe, Tempo]
 const STIMMEN := {
-	"Herr Eisenhart": [0.3, 0.9],     # Giesser: sehr tief und gemaechlich
-	"Chef Brachvogel": [0.5, 0.95],
-	"Bürgermeister Lindner": [0.7, 1.0],
+	"Herr Eisenhart": [0.7, 0.9],     # Giesser: tief und gemaechlich
+	"Chef Brachvogel": [0.8, 0.95],
+	"Bürgermeister Lindner": [0.85, 1.0],
 	"Paul": [1.15, 1.08],
 }
-
-# Sucht unter den installierten Stimmen die gewuenschten Namen (sonst die erste vorhandene)
-func _stimmen(voices: PackedStringArray, namen: Array) -> Array:
-	var res: Array = []
-	for n in namen:
-		for v in voices:
-			if v.to_lower().contains(String(n).to_lower()):
-				res.append(v)
-	if res.is_empty():
-		res.append(voices[0])
-	return res
 
 func _say(text: String) -> void:
 	text = Stadt.t(text)
