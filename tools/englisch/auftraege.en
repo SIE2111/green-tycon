@@ -1,0 +1,235 @@
+0|Test the water
+1|Somewhere dirt is running into the river. Find the spot! You only have three samples for seven measuring points.
+2|Always measure in the middle, then only half the stretch is left. That way you find the spot quickly.
+3|Sort rubbish
+4|At the recycling yard everything is mixed up. At least 12 of 15 things have to go into the right bin.
+5|Only what is sorted properly can become new glass, paper or metal again.
+6|Plant street trees
+7|The streets are bare and hot in summer. Plant 20 trees and water each one straight away, or it will dry out.
+8|Young trees still have short roots. That's why towns water them in the first years.
+9|Reforest Sepp's wood
+10|Sepp from the sawmill has felled lots of trees. Plant new ones, each kind where it feels at home. After every 20 trees you get AI Coins.
+11|A mixed forest copes better with storms, drought and beetles than a forest with only one kind of tree.
+12|Fish rubbish out of the river
+13|After the flood the river is full of small rubbish. Collect 80 pieces. What is drifting first, or it's gone. Leave the ducks alone!
+14|What stays in the river ends up washed into the sea.
+15|Build a pasture fence
+16|The farmer has 20 cows but no pasture. Build a fence around enough grass out by the river: the trough must be inside, the stream stays outside.
+17|Few cows on lots of meadow: that leaves room for flowers and insects. But cows burp methane, and that heats up the Earth.
+18|Build your favourite place
+19|Make a meadow outside cosy: two benches, a table, shade, flowers in the sun, a litter bin and a path there. No square stays empty. Calculate well: the town's money has to be enough.
+20|Green spaces with trees cool the town on hot days, and bees find food on the flowers.
+21|Sheep on the dyke
+22|A dyke is a bank of earth by the river, it protects the town from floods. The shepherd is ill: always lead the sheep to where the grass is tall.
+23|Sheep keep the grass short and thick. Its roots hold the soil when the flood comes.
+24|Horse paddock
+25|Three horses need a new pasture. Pick out the poisonous plants and then build the paddock.
+26|Ragwort and autumn crocus are poisonous for horses, even dried in hay.
+27|Hens in the orchard
+28|The farmer wants to keep hens under fruit trees. But the fox is lurking at the edge of the forest.
+29|Trees give hens shade and shelter from birds of prey. At night they belong in the coop.
+30|The beekeeper says: in spring and autumn the bees find nothing. Plant a meadow that blooms for a long time.
+31|Bees need blossom from spring to autumn. Double flowers offer them almost nothing.
+32|Treasure hunt
+33|Sepp has found an old map: a treasure is buried under a tree. Dig for it! The metal detector beeps louder the closer you are.
+34|Many old kinds of vegetable have almost disappeared. Whoever sows their seeds saves them, and variety also helps when the climate changes.
+35|The big catch
+36|The angler by the river needs help. Catch fish, identify them, measure them and decide correctly five times: may it be kept or must it go back?
+37|Fish that are too small or protected must go back so there are still some tomorrow. The cleaner the river, the more kinds live in it.
+38|Toad fence
+39|The toads are moving to the pond, but the road is in between. Build a fence and carry them over.
+40|Helpers put up fences in spring, empty the buckets morning and evening and carry the animals across the road.
+41|Alder
+42|The alder likes wet feet.
+43|dry and sandy
+44|Pine
+45|The pine copes well with dry sand.
+46|good forest soil
+47|Beech
+48|The beech likes it neither too wet nor too dry.
+49|shallow water
+50|Reed
+51|Reed grows in shallow water.
+52|wet bank
+53|Willow
+54|Willows hold the bank firm with their roots.
+55|dry slope
+56|Flowers
+57|Flowers on the bank give bees food.
+58|fast and shallow
+59|Gravel
+60|Trout lay their eggs in gravel.
+61|deep and calm
+62|Deadwood
+63|Fish hide under old trunks.
+64|high step
+65|Ramp
+66|Fish get upstream over a ramp of stones.
+67|cool and fast
+68|Brown trout
+69|Brown trout need cool water with lots of oxygen.
+70|stony bed
+71|Bullhead
+72|The bullhead hides under stones.
+73|shallow and calm
+74|Young fish
+75|Very young fish need shallow, calm places by the bank.
+76|Fish out rubbish
+77|Plant the bank
+78|Lay gravel, deadwood and ramps
+79|Release fish
+80|Get rubbish out of the river
+81|Divers and diggers take out tyres, barrels and scrap.
+82|The scrap is out of the river!
+83|The concrete edge goes, reed, flowers and willows grow instead.
+84|Things are growing on the bank again! The roots hold the soil and animals find hiding places.
+85|Gravel beds and fish ladder
+86|Fish lay their eggs in the gravel. With the ladder they get past the weir.
+87|Gravel beds and fish ladder are finished! Now fish can travel.
+88|Bring back fish
+89|Brown trout, bullheads and young fish move in. They need clean, cool water.
+90|The fish are back! Look at the river, they're jumping there.
+91|Waste paper
+92|Glass
+93|Compost
+94|Scrap metal
+95|Plastic
+96|Yellow bag\nplastic, cans
+97|Old newspaper
+98|Full exercise book
+99|Cardboard box
+100|Envelope
+101|Empty jam jar
+102|Glass bottle without deposit
+103|Empty pickle jar
+104|Apple core
+105|Potato peelings
+106|Withered flowers
+107|Coffee grounds
+108|Empty tin can
+109|Empty fish tin
+110|Cracked drinking glass
+111|Broken plate
+112|Dust from sweeping
+113|Plastic yoghurt pot
+114|Empty shampoo bottle
+115|Plastic bag
+116|Broken plastic toy
+117|Drinking glass melts differently from bottle glass.
+118|China disturbs the melting of old glass.
+119|Only packaging goes into the yellow bag.
+120|🌊️ River: 
+121|🌊️ The diggers are done, now only you are missing: %s, %d of %d. Start at the job board 📋.
+122| Next step on the job board 📋: %s.
+123| The whole project is done!
+124|🌊️ %s Water +%d %%, happiness +%d.%s
+125|🌲 %d trees planted! +%s.
+126|%d more, then you get %s.
+127|✔ %d of %d done! %s Carry on at the job board 📋.
+128|🌊️ Goal reached: %s! +%s.%s
+129| The building work takes another %s.
+130|A lot of rubbish floated away, so you get less. 
+131|%s %sDone! +%s. %s
+132|📋 Max, there's some time right now. How about this: %s? %s
+133|Tap the job board 📋 at the top right. You get AI Coins ⚡ for it, they make building finish faster.
+134|You find it on the job board 📋 at the top right.
+135|🌊️ Max, our river is almost dead. Shall we save it? You start the big project “The river lives again” on the job board 📋 at the top right. The first step costs %s € once.
+136|You start jobs on the job board 📋 at the top right next to the year button. 
+137|Open right now: %s. 
+138|There are new jobs %s. 
+139|Under way on the river: %s%s. Your help: %d of %d.
+140|, still 
+141|The big project “The river lives again” is waiting too: %s, %s € once.
+142|The first big project comes in %d: “The river lives again”.
+143| (🪵 %d %% cheaper with Sepp's wood)
+144|\n🪵 Work for Sepp at the sawmill, then it gets %d %% cheaper.
+145|Job board: help people and do big projects
+146|📋 Job board
+147|🪵 Wood from Sepp: %d %s. Use it to build: %s.
+148|load
+149|loads
+150|🟢 Help for people
+151|Nobody needs help right now. There are new jobs %s.
+152|🔴 Big project: The river lives again
+153|🚜 The diggers need another %s.
+154|🚜 The diggers are done.
+155|🔑 Admin: finish diggers now
+156|✔ Your help: %s, done!
+157|🤝 Your help: %s · +%s
+158|🔒 From %d. The first step costs %s € once.
+159|⏳ Not enough time: %d h a day needed
+160|Start · %s € once · %d days, %d h a day
+161|Let's go
+162|again when you have nothing to build or invent or your money is tight
+163|Max is busy with courses or work (day plan on the right). After that he has time again.
+164|There is no room for new trees here right now.
+165|Plant, then water straight away 💧 If it turns brown, it's thirsty.
+166|%s What goes where?
+167|Choose below and tap the right spot
+168|Stop
+169|%d of %d · %s
+170|✖ %s %s: %s doesn't fit here.
+171|There is no river here right now.
+172|Fish out the rubbish, but leave the ducks alone
+173|🦆 Quack! The duck got a fright. Floated away: %d
+174|Floated away: %d
+175|🍂 A tree has dried out, plant it again
+176|There is no river to test here right now.
+177|samples. The river flows from 1 to %d, after the dirt it is cloudy
+178|Point %d is %s
+179|🌫 cloudy: the dirt comes in further up
+180|💧 clear: the dirt only comes after this
+181|🧪 Where is the dirt running into the river?
+182|Your samples: 
+183|point %d %s
+184|🌫 cloudy
+185|💧 clear
+186|before point 1
+187|between %d and %d
+188|after point %d
+189|Correct, that's where the dirt comes from! 
+190|🧪 Sorry, wrong, it was %s. Tip: take the first sample in the middle. The job is still on the board.
+191|There is no free meadow right now.
+192|Start again
+193|Tap a white dot for the first post.
+194|Tap the next corner. At the yellow circle the fence closes.
+195|🪵 %d of %d pieces · %s
+196|Dot: room for a post
+197|Yellow: edge of the meadow and start of the fence
+198|The town gives you %d €. Set everything up and fill every empty square with meadow or path. Tap again to remove, double tap to turn.
+199|Brown: still empty
+200|Green: meadow
+201|Yellow edge: what you are placing now
+202|%d × %s at %d\u00a0€
+203|Nice! Now the sum: %s. You had %d €. How much is left?
+204|Not quite. Calculate again: 
+205|Sum: 
+206|There is no suitable free space right now.
+207|♻️ Sort rubbish: %d of %d
+208|Which bin does this go in?
+209|✔ Correct!
+210|✖ %s belongs in: %s.
+211|%s %d of %d correct. 
+212|♻️ %s %d of %d correct, you need %d. The job is still on the board.
+213|Table
+214|Tree
+215|Litter bin
+216|Meadow
+217|You have enough of those: %s.
+218|That doesn't work in the pond.
+219|Still missing: %d × %s.
+220|%d squares are still empty. Fill them with meadow or path.
+221|One square is still empty. Fill it with meadow or path.
+222|Both benches belong right next to the table.
+223|It's hot at the table. Put a tree close by, it gives shade.
+224|The litter bin is too close to the table, the wasps will come.
+225|Flowers need sun. Don't put them right next to a tree.
+226|The path has to lead without a gap from the edge to a bench.
+227|That is too expensive, you only have %d €. Calculate again and take something away.
+228|Your money is enough for one more flower bed. The bees are happy!
+229|There is already a fence there.
+230|There isn't enough wood for that, %d pieces are missing.
+231|The stream has to stay outside. Cows trample the bank, and dung makes the water dirty.
+232|The trough is missing! Cows need water.
+233|Too small, only room for %d cows. Build bigger!
+234|🐄 Big enough, the cows are coming!

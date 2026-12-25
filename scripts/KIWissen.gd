@@ -72,6 +72,27 @@ const FRAGEN := ["Wie verdiene ich Geld?", "Was bringt ein Windrad?", "Wie werde
 # Solche Woerter allein meinen kein bestimmtes Ding
 const ALLGEMEIN := ["gebaeude", "anlage", "stadt", "grosse", "grosser", "grosses", "kleine", "kleines", "alter", "altes", "werkzeug", "labor", "energie", "strom", "fabrik", "muell", "wasser", "papier", "fenster", "recycling", "bauen", "programm", "gruene", "gruenes", "solar", "material", "bauplatz", "acker", "wiese", "kohle", "grundstueck", "sammelstelle"]
 
+# Englisch gestellt: englische Fragewoerter auf die deutschen Stichwoerter abbilden
+const ENGLISCH := [["what should i", "was soll ich"], ["what do i do", "was tun"], ["what now", "was jetzt"], ["what next", "als naechstes"], ["help", "hilfe"], ["job board", "auftragsbrett"],
+	["how much", "wie viel"], ["when can", "ab wann"], ["where can i", "wo kann ich"], ["where do i", "wo kann ich"], ["where", "wo"], ["how do i use", "was mache ich mit"],
+	["cost", "kostet"], ["expensive", "teuer"], ["price", "kostet"], ["buy", "kaufe"], ["build", "bauen"], ["invent", "erfinden"], ["research", "forschen"], ["need", "brauche"],
+	["earn", "verdien"], ["money", "geld"], ["income", "einkommen"], ["profit", "gewinn"], ["bankrupt", "pleite"], ["loss", "verlust"], ["spending", "ausgaben"],
+	["fine dust", "feinstaub"], ["climate change", "klimawandel"], ["climate", "klima"], ["greenhouse", "treibhaus"], ["emission", "emission"], ["sustainab", "nachhaltig"],
+	["ozone", "ozon"], ["cfc", "fckw"], ["acid rain", "saurer regen"], ["sulphur", "schwefel"], ["sulfur", "schwefel"], ["clean water", "sauberes wasser"], ["clean power", "sauberer strom"],
+	["waste", "muell"], ["rubbish", "muell"], ["recycl", "recycling"], ["environment goal", "umweltziel"], ["decade", "jahrzehnt"], ["happy", "zufrieden"], ["happi", "zufrieden"],
+	["jobs", "arbeitsplaetze"], ["work", "arbeiten"], ["plot", "grundstueck"], ["land", "grundstueck"], ["road", "strasse"], ["street", "strasse"], ["upgrade", "modernisier"], ["convert", "umbau"],
+	["filter", "filter"], ["tool", "werkzeug"], ["skill", "skill"], ["course", "kurs"], ["university", "uni"], ["lab", "labor"], ["material", "material"], ["shop", "shop"],
+	["rent", "miete"], ["field", "felder"], ["farm", "bauernhof"], ["save", "speichern"], ["next year", "naechstes jahr"], ["what is new", "was ist neu"],
+	["who are you", "wer bist du"], ["who am i", "wer bin ich"], ["how are you", "wie geht es dir"], ["hello", "hallo"], ["hi", "hallo"], ["thank", "danke"], ["joke", "witz"],
+	["mayor", "buergermeister"], ["goal", "ziel"], ["win", "gewinne ich"]]
+
+static func auf_deutsch(q: String) -> String:
+	for p in ENGLISCH:
+		var ab: int = q.find(" " + p[0])
+		if ab >= 0:
+			q = q.substr(0, ab + 1) + String(p[1]) + q.substr(ab + 1 + String(p[0]).length())
+	return q
+
 var map                   # BuildingMap
 var _n := 0               # zaehlt mit, damit sich Witze und Vorschlaege abwechseln
 var _letztes: Array = []  # worueber zuletzt gesprochen wurde ("Und was kostet das?")
@@ -95,11 +116,15 @@ func _eur(n: float) -> String:
 func antwort(frage: String) -> String:
 	_n += 1
 	var q := klein(frage)
+	var ding_en: Array = []
+	if Sprache.an:   # erst den englischen Namen suchen, dann die Stichwoerter uebertragen
+		ding_en = _finde_ding(q)
+		q = auf_deutsch(q)
 	if q.contains("filter ") and (q.contains(" bau") or q.contains("halle") or q.contains("fertig")) and not _fragt_wo(q):
 		return _thema_text("filter")
 	if q.contains("feinstaub") and not q.contains("sensor"):
 		return _thema_text("feinstaub")
-	var ding := _finde_ding(q)
+	var ding := ding_en if not ding_en.is_empty() else _finde_ding(q)
 	if _fragt_wo(q):   # "Wo kann ich den Zyklonfilter bauen?", "wo denn", "an wem"
 		if ding.is_empty() and not _letztes.is_empty() and q.strip_edges() in ["wo", "wo denn", "an wem", "wo genau", "wohin", "wo geht das", "wo geht es", "wo kann ich das bauen", "wo kann ich es bauen", "wo kann ich das machen", "wo kann ich das herstellen", "wo gibt es das", "wo kann ich das kaufen"]:
 			ding = _letztes
@@ -277,6 +302,9 @@ func _finde_ding(q: String) -> Array:
 		namen.append(["kurs", id, String(map.SKILLS[id][0])])
 	for id in Artikel.ARTIKEL:
 		namen.append(["artikel", id, String(Artikel.ARTIKEL[id][0])])
+	if Sprache.an:   # dieselben Dinge auch unter dem englischen Namen
+		for n in namen.duplicate():
+			namen.append([n[0], n[1], Sprache.englisch(n[2])])
 	var best: Array = []
 	var punkte := 0.0
 	var worte := q.strip_edges().split(" ", false)

@@ -180,9 +180,10 @@ func _schild(a: int) -> void:
 	elif int(hoehe[a]) < 2:
 		art = ["zu kurz", Color(0.68, 0.16, 0.13)]
 	var schrift: Font = ThemeDB.fallback_font
-	var b: float = schrift.get_string_size(art[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 14.0
+	var wort: String = tr(art[0])
+	var b: float = schrift.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 14.0
 	draw_style_box(_kasten(art[1]), Rect2(p + Vector2(-b / 2.0, -15), Vector2(b, 31)))
-	draw_string(schrift, p + Vector2(-b / 2.0 + 7.0, 1), art[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+	draw_string(schrift, p + Vector2(-b / 2.0 + 7.0, 1), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
 	for i in HOCH_MAX:
 		draw_rect(Rect2(p + Vector2(-23 + i * 12, 6), Vector2(10, 5)), Color(0.65, 1.0, 0.45) if i < int(hoehe[a]) else Color(0, 0, 0, 0.4))
 

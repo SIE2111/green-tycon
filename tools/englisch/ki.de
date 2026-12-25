@@ -1,0 +1,54 @@
+0|Hallo Max! Ich bin K.I., dein Roboter. Ich sage dir, was als Nächstes zu tun ist, und erkläre dir alles. Frag mich einfach!
+1|Super, Max! Auftrag erledigt. {lob}
+2|{gebaeude} steht! Saubere Anlagen sparen CO2, die Luft wird besser.
+3|{gebaeude} ist jetzt auf Stufe {n}. Bessere Technik, weniger Dreck, gut gemacht!
+4|Du hast {produkt} erfunden, Max! So verdienst du damit Geld:\n{verkauf}
+5|Das Geld wird knapp, Max. Jeden Monat kommt neues Geld, warte kurz mit dem Ausgeben.
+6|Jetzt ist es Zeit, Max: {gebaeude} kannst du bauen! Die Erfindung hat einen Abnehmer. Karte „Bauen“. {platz}
+7|Tipp für die 90er, Max: Bau eine Import-Export-Firma! Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise kannst du verhandeln. Sie kostet {preis} Euro und braucht ein Grundstück 3x3 (Bauen, dann „Fabriken und Gewerbe“).
+8|Max, für den Windkanal brauchst du mehr Platz als im Labor. Bau die Forschungshalle (Karte „Bauen“, Grundstück 4x4). Danach stellst du Mitarbeiter ein.
+9|Die Forschungshalle steht! Der Windkanal läuft aber nur mit mindestens einem Mitarbeiter. Klick auf die Halle, dann Stellenanzeige.
+10|Puh, die Luft in Smogville ist richtig schlecht. Saubere Anlagen und Modernisieren helfen dagegen.
+11|Tipp: {hinweis}
+12|Ein Erfinder braucht eine Werkstatt, Max. Das Labor ist deine, der Lötkolben dein erstes Werkzeug.
+13|Karte „Labor“ für 400 Euro, dann „Shop“ für den Lötkolben.
+14|Deine erste Erfindung leuchtet. Smogville bekommt Licht ohne Kohle!
+15|Wer bauen will, braucht Land. Das Brachland am Ostufer ist günstig.
+16|Spare 8.000 Euro, dann „Bauen“ und dort „Kaufen“.
+17|Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen.
+18|Eine Recycling-Station macht aus Müll neue Rohstoffe und spart CO2.
+19|Karte „Bauen“, dann Mini-Recycling-Station für 2.500 Euro. Ab 1981 geht auch der große Recyclinghof.
+20|Der erste saubere Betrieb steht, Max!
+21|In der Uni erfindest du große Dinge, nicht nur Kleinkram.
+22|Klick auf das rote Backsteingebäude und belege einen Kurs.
+23|Dort darfst du forschen, jetzt wird groß geforscht.
+24|Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.
+25|Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.
+26|Das erste große Produkt ist fertig!
+27|Die Alte Fabrik hat vier Schornsteine und keinen einzigen Filter. Wir bauen sie um.
+28|Brachvogel verkauft sie nicht. Erst wenn er pleite ist (ab 2020), kaufen und „Umbauen (sauber machen)“.
+29|Aus Schornsteinen werden Solardächer. Smogville atmet auf!
+30|Das ist unser großes Ziel: eine Stadt ohne Klimagas.
+31|Bau saubere Anlagen und modernisiere alte Gebäude.
+32|Null CO2. Greenest City of the Century!
+33|Begrüße Max kurz und gib ihm den ersten Auftrag.
+34|Gib Max den neuen Auftrag in eigenen Worten und erkläre den ersten Schritt.
+35|Lobe Max für den erfüllten Auftrag und sag, worauf er sich jetzt freuen kann.
+36|Max hat {gebaeude} gebaut. Erkläre in 2 Sätzen, was es für die Umwelt bringt.
+37|Max hat {gebaeude} auf Stufe {n} modernisiert. Sag, was sich verbessert hat.
+38|Max hat {produkt} erfunden. Erkläre kurz, wofür man es braucht, und sag ihm genau, wo er es verkauft: {verkauf}
+39|Max hat kaum noch Geld. Gib einen Spartipp, der im Spiel geht.
+40|Sag Max kurz, dass er {gebaeude} jetzt bauen soll und warum es sich lohnt.
+41|Gib Max den Tipp, jetzt in den 1990ern eine Import-Export-Firma zu bauen (3x3, {preis} Euro): Einkäufer Marco besorgt Ware und verkauft sie weiter, die Preise kann Max verhandeln. Schiff und Bahn sind sauberer als das Flugzeug.
+42|Sag Max, dass er die Forschungshalle bauen soll, weil der Windkanal ein eigenes Gebäude braucht.
+43|Sag Max, dass er in der Forschungshalle Mitarbeiter einstellen muss.
+44|Die Luft ist sehr schlecht. Sag Max kurz, was er dagegen tun kann.
+45|Berichte in 2 Sätzen, was in {jahr} neu möglich ist.
+46|Gib einen freundlichen kleinen Tipp, was Max als Nächstes tun könnte.
+47|Deine Frage an die K.I. ...
+48|❗ Max, ich hab was!
+49|Frag K.I.
+50|\n\nWeiter geht es: 
+51|Das weiß ich leider nicht, Max.
+52|Dein Auftrag: 
+53| Tipp: 

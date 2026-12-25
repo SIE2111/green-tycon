@@ -6,7 +6,7 @@ extends Node
 
 const Stadt = preload("res://scripts/Stadt.gd")
 const ORDNER := "res://scripts/englisch/"
-const TEILE := ["menue", "bauten", "erfindungen", "ziele", "karte", "raeume", "vorgeschichte", "hand"]
+const TEILE := ["menue", "bauten", "erfindungen", "ziele", "karte", "raeume", "vorgeschichte", "ki", "wissen", "klima", "auftraege", "spiele", "fische", "hand"]
 
 class Uebersetzer extends Translation:
 	var sprache
@@ -49,6 +49,10 @@ static func lade() -> void:
 		return
 	for teil in TEILE:
 		_buch.merge(load(ORDNER + teil + ".gd").T)
+	for de in _buch.keys():   # Stuecke mit Leerzeichen am Rand auch ohne
+		var knapp: String = de.strip_edges()
+		if knapp != de and not _buch.has(knapp):
+			_buch[knapp] = String(_buch[de]).strip_edges()
 	var platz := RegEx.create_from_string("%[+]?[0-9.]*[sdf]|%%")
 	var sonder := RegEx.create_from_string("[.*+?^${}()|\\[\\]\\\\]")
 	for de in _buch:
@@ -92,7 +96,7 @@ static func englisch(text: String) -> String:
 static func _suche(text: String, tiefe: int) -> String:
 	if _buch.has(text):
 		return String(_buch[text]).replace("%%", "%") if text.contains("%%") else _buch[text]
-	if tiefe > 4 or text.length() < 2:
+	if tiefe > 6 or text.length() < 2:
 		return text
 	for m in _muster:
 		var treffer: RegExMatch = m[0].search(text)
@@ -103,6 +107,32 @@ static func _suche(text: String, tiefe: int) -> String:
 		for z in text.split("\n"):
 			zeilen.append(_suche(z, tiefe + 1))
 		return "\n".join(zeilen)
+	var grenzen := RegEx.create_from_string("[.!?][“\"]?\\s+(?=\\S)").search_all(text)
+	if not grenzen.is_empty():   # aneinandergehaengte Saetze einzeln
+		var satzweise := ""
+		var ab := 0
+		for m in grenzen:
+			var stueck: String = text.substr(ab, m.get_end() - ab)
+			var satz: String = stueck.strip_edges(false, true)
+			satzweise += _suche(satz, tiefe + 1) + stueck.substr(satz.length())
+			ab = m.get_end()
+		satzweise += _suche(text.substr(ab), tiefe + 1)
+		if satzweise != text:
+			return satzweise
+	if text.contains(" · "):   # "Titel · Belohnung"
+		var glieder := PackedStringArray()
+		for z in text.split(" · "):
+			glieder.append(_suche(z, tiefe + 1))
+		var gereiht: String = " · ".join(glieder)
+		if gereiht != text:
+			return gereiht
+	var punkt: int = text.find(": ")
+	if punkt > 0:   # "Name: Aussage"
+		var vorn: String = text.substr(0, punkt)
+		var hinten: String = text.substr(punkt + 2)
+		var beide: String = _suche(vorn, tiefe + 1) + ": " + _suche(hinten, tiefe + 1)
+		if beide != text:
+			return beide
 	if text.contains(", "):   # Aufzaehlung wie "25 Arbeitsplaetze, jeden Monat +200 Euro"
 		var stuecke := PackedStringArray()
 		for z in text.split(", "):

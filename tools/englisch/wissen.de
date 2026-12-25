@@ -1,0 +1,235 @@
+0|projekt starten
+1|projekt start
+2|ein projekt
+3|grosses projekt
+4|leuten helfen
+5|was soll ich
+6|was muss ich
+7|was jetzt
+8|als naechstes
+9|was tun
+10|was mache ich
+11|hilf mir
+12|weiss nicht weiter
+13|wie geht es weiter
+14|wie gehts weiter
+15|wie fange ich an
+16|weniger geld
+17|saurer regen
+18|saure regen
+19|sauren regen
+20|sauberes wasser
+21|sauberer strom
+22|sauberen strom
+23|ziehen weg
+24|zieht niemand
+25|ziehen keine
+26|kommt niemand
+27|kommen keine
+28|zieht keiner
+29|ohne arbeit
+30|arbeiten gehen
+31|in der fabrik arbeiten
+32|land kaufen
+33|gebaeude gibt
+34|bau 
+35|weg 
+36|komme nicht
+37|nicht hinein
+38|stadt planen
+39|bauer 
+40|sauber machen
+41|jahr ueberspringen
+42|wie lange
+43|naechstes jahr
+44|was ist neu
+45|was gibt es neu
+46|kann ich jetzt bauen
+47|was kann ich bauen
+48|was kann ich erfinden
+49|was gibt es
+50|neu anfangen
+51|von vorne
+52|gewinne ich
+53|ende des spiels
+54|geht es hier
+55|worum geht
+56|wer bist du
+57|wie heisst du
+58|bist du
+59|wie alt bist
+60|wer bin ich
+61|wie heisse ich
+62|guten tag
+63|guten morgen
+64|wie geht es dir
+65|wie gehts dir
+66|wie geht s
+67|gut gemacht
+68|Hier baust du Filter billiger und lagerst deine Waren, bis Kunden sie holen.
+69|Dein eigenes Werk: Hier baust du Elektrogeräte selbst und behältst mehr vom Gewinn.
+70|Dein eigenes Werk: Hier baust du Motoren, Kessel, Recycler und Fahrzeuge selbst und behältst mehr vom Gewinn.
+71|Warum hat das Windrad so viele Freunde? Weil es sich immer um andere dreht!
+72|Was macht eine Solarzelle im Urlaub? Sie sonnt sich und verdient dabei noch Strom.
+73|Ich wollte mal joggen, aber ich habe nur Rädchen. Jetzt rolle ich eben für die Umwelt!
+74|Treffen sich zwei Planeten. Sagt der eine: „Ich habe Menschen.“ Sagt der andere: „Keine Sorge, deiner lernt gerade Recycling!“
+75|Wie verdiene ich Geld?
+76|Was bringt ein Windrad?
+77|Wie werden die Leute zufriedener?
+78|Was kann ich jetzt bauen?
+79|Was brauche ich für die Solar-Taschenlampe?
+80|Wie senke ich den CO2-Wert?
+81|Was kostet die Alte Fabrik?
+82|Wer ist Brachvogel?
+83|Wo lerne ich Chemie?
+84|filter 
+85| bau
+86|wo denn
+87|an wem
+88|wo genau
+89|wo geht das
+90|wo geht es
+91|wo kann ich das bauen
+92|wo kann ich es bauen
+93|wo kann ich das machen
+94|wo kann ich das herstellen
+95|wo gibt es das
+96|wo kann ich das kaufen
+97|Werkzeug und Artikel kaufst du im Reiter „Shop“ (unten). Grundstücke kaufst du im Fenster „Bauen & Kaufen“ mit dem Filter „Kaufen“.
+98|Gebäude baust du im Fenster „Bauen & Kaufen“ unten: erst ein Grundstück kaufen, dann das Gebäude wählen. Was jetzt geht, steht dort ganz oben. Sag mir ein Gebäude oder eine Erfindung, dann sage ich dir genau, wo es geht.
+99| das 
+100| es 
+101| davon 
+102| dafuer 
+103| er 
+104| sie 
+105|ab wann
+106|Das weiß ich leider nicht, Max. Ich kenne mich nur mit Smogville und der Umwelt aus. Frag mich zum Beispiel: „%s“ oder „%s“
+107| wo 
+108| wohin 
+109| an wem 
+110| wo kann
+111| wo geht
+112| wo gibt
+113|%s baust du im Fenster „Bauen & Kaufen“ (Knopf unten). Du brauchst ein freies Grundstück, mindestens %d x %d Kacheln.
+114| Jetzt geht es noch nicht: %s
+115| Jetzt geht es, wenn das Geld reicht: %s.
+116|Erst erfinden, im Labor oder mit dem Knopf „Erfinden“ unten.%s
+117|Bauen: in deiner Lagerhalle, dort „🔧 Filter bauen“.
+118|Bauen: dafür brauchst du die Lagerhalle (unter „Bauen & Kaufen“, 2.500 €). Oder lass ihn in der Gewerbehalle bauen: „Filter bauen lassen“. Das kostet mehr.
+119|Einbauen und Geld verdienen: in einem Werk mit Rauch (Kraftwerk, Stahlwerk, Zementwerk, Glashütte, Gewerbehalle) „Filter anbieten“.
+120|Bauen lassen: in %s, dort „Stückzahlen bestellen“.
+121|Das baut Herr Brachvogel in der Alten Fabrik, oder du verkaufst die Idee dort.
+122|%s, so geht es:\n%s
+123|Das kaufst du im Reiter „Shop“ (Knopf unten).%s
+124| Auf der Karte findest du es mit dem Knopf „Suchen“ oben links.
+125|was mache ich mit
+126|wie geht das
+127|und dann
+128|was dann
+129|wie weiter
+130|wie denn
+131|und jetzt
+132| ihn 
+133| damit 
+134| den 
+135|\nSo geht es: 1. Grundstück kaufen. 2. Unter „Bauen & Kaufen“ das Gebäude wählen. Danach kannst du es modernisieren, dann bringt es mehr.
+136|\nDanach: unter „Erfinden“ nachsehen, was damit jetzt möglich ist.
+137|Zuerst erfinden: Knopf „Erfinden“ unten.
+138| Das bringt Geld und saubere Luft.
+139|Damit verdienst du nichts mehr, die Zeit dafür ist vorbei. Erfinde etwas Neueres.
+140|Geh in ein Werk (%s): erst Material besorgen, dann „Stückzahlen bestellen“. Verkaufen tust du selbst.
+141|Geh in die Alte Fabrik zu Herrn Brachvogel: Er zahlt dir einen Anteil vom Umsatz (jeden Monat) oder einmalig einen Preis. In deiner Bude steht das unter „Wem verkaufen wir das?“.
+142|Brachvogel baut das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“: Du bekommst jeden Monat einen Anteil.
+143|Brachvogel baut das nicht.
+144|Nebenbei baut Max selbst kleine Stückzahlen. Das Geld kommt jeden Monat von allein.
+145|Du kannst die Sachen auch in der Stadt aufstellen und jeden Monat Miete bekommen.
+146|Mehr Stück: in ein Werk gehen (%s) und „Stückzahlen bestellen“ wählen.
+147|Bauen darfst du jetzt auch so: %s.
+148|Danach darfst du auch bauen: %s.
+149| Das gibt es aber erst ab %d.
+150|macht %d t CO2. 
+151|Das gehört dir, Max! Klick es auf der Karte an, dort kannst du es modernisieren%s.
+152| oder sauber umbauen
+153|Hier lernst du in Kursen neue Skills. Kaufen kannst du sie für %s, dann erfindest du auch große Produkte.
+154|Das steht nicht zum Verkauf.
+155|Kostet %s. 
+156|Der Umbau zum sauberen Betrieb kostet danach noch %s. Dann raucht hier nichts mehr!
+157|Ein Gebäude für Smogville.
+158| Kostet %s
+159| und spart %s t CO2.
+160| Macht die Leute zufriedener (+%d).
+161| Braucht %s.
+162|Eine Erfindung für dein Labor.
+163| Das hast du schon erfunden, Max!\n
+164| Daran arbeitest du gerade.
+165|\nDafür fehlt dir noch:\n
+166| Du hast alles dafür! Öffne „Erfinden“ und leg los.
+167|%s hast du schon, Max.
+168|%s gibt es im Shop für %s.%s%s
+169| Du brauchst es zum Beispiel für: %s.
+170|%s kannst du schon, Max. Stark!
+171|%s lernst du gerade, noch %d Tage.
+172|%s lernst du an der Universität: anklicken, dann „Uni-Kurs“ (%s, 3 Monate).
+173| Oder gratis als Praktikum in der Alten Fabrik (%d Monate).
+174|%s hast du schon. %s
+175|%s: %s Im Shop für %s (%s).%s
+176| Dein Geld reicht dafür!
+177| Dir fehlen noch %s.
+178| Außerdem brauchen die Leute Hilfe: Tipp auf das Auftragsbrett 📋 oben rechts.
+179|Du hast %s. %s
+180|Du hast %s. 
+181|Du hast %s, im Monat kommen %s dazu. Mehr verdienst du mit Erfindungen (verkaufen oder selbst bauen), mit eigenen Betrieben und mit Miete aus Wohnhäusern. Brauchst du schnell Geld, geh in einer Fabrik arbeiten.
+182|Im Monat bleiben dir %s. Öffne „Übersicht“: Dort siehst du alle Einnahmen und Ausgaben. Neue Erfindungen und eigene Betriebe bringen Plus.
+183|CO2 ist das Gas, das die Erde aufheizt. Man sieht und riecht es nicht, und Staubfilter halten es nicht auf. Smogville macht gerade %d t, der Plan für dieses Jahr sind %d t. Am meisten hilft es, alte Werke zu kaufen und umzubauen. Auch saubere Neubauten senken den Wert.
+184|In Smogville sind gerade %s Feinstaub (Mikrogramm) in jedem Kubikmeter Luft. 
+185|In jedem Kubikmeter Luft sind gerade %s Feinstaub. 
+186|Der Dreck (Staub, Ruß, giftige Gase) kommt aus den Schornsteinen der alten Werke, am meisten vom Kohlekraftwerk. Filter einbauen, alte Werke umbauen und saubere Anlagen bauen hilft. Dann werden auch die Bäume wieder grün!
+187|Beim Verbrennen von Kohle, Öl und Gas entsteht CO2. Es liegt wie eine Decke um die Erde und hält die Wärme fest. So gibt es mehr Hitze, Dürre und Starkregen. Was hilft: weniger verbrauchen, Strom aus Sonne und Wind, Wälder und Moore schützen. Schau unten auf „Klima“!
+188|Nachhaltig heißt: heute so leben, dass auch die Kinder von morgen gut leben können. Also nur so viel nehmen, wie nachwächst, und Dinge lange nutzen, reparieren und recyceln.
+189|Die Ozonschicht schützt uns vor gefährlicher Sonnenstrahlung. FCKW-Gase haben sie beschädigt. 1987 hat die Welt beschlossen, sie abzuschaffen, und es klappt: Die Schicht erholt sich. Gemeinsamer Umweltschutz wirkt!
+190|Im Rauch von Kohle steckt Schwefel. Mit Wasser in den Wolken wird daraus saurer Regen, der Bäume und Seen krank macht. Nasswäscher und Entschwefelung holen ihn aus dem Rauch.
+191|Drei Dinge müssen runter: CO2 %s, Feinstaub %s und Restmüll %s je Einwohner. Zwei müssen rauf: sauberes Wasser %d %% und sauberer Strom %d %%. Unten auf „Klima“ siehst du, was hilft.
+192|Die Leute sind zu %d %% zufrieden. Sie wollen saubere Luft, sauberes Wasser, Arbeit und Freizeit. Bau zum Beispiel: %s.
+193|Max kann in einer Fabrik arbeiten: 1 Woche für 200 €, 1 Monat für 1.000 € oder 3 Monate für 3.300 €. Geh dazu in die Alte Fabrik, das Stahlwerk, das Zementwerk, die Glashütte oder das Kraftwerk.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener.
+194|Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis.
+195| Du kannst auch selbst eine Stelle auf der Karte aussuchen.
+196| Eigene Plätze nebeneinander zählen zusammen.
+197|Das Neueste zum Bauen im Jahr %d: %s.
+198| Erfinden kannst du zum Beispiel: %s.
+199| Du brauchst ein eigenes Grundstück, dann öffne „Bauen & Kaufen“.
+200|Jedes Gebäude braucht einen Weg zur Stadt. Bis 4 Kacheln baut er sich von selbst. Ist es weiter weg, siehst du ein Warnzeichen: Öffne „Einstellungen“, dann „Stadt planen“, und male eine Straße.
+201|Filter holen Staub und giftige Gase aus dem Rauch, aber kein CO2. Jeder passt in jede Fabrik: Der Zyklonfilter holt groben Staub heraus, der Gewebefilter auch feinen, der Elektrofilter fängt Staub mit Strom, der Nasswäscher wäscht auch giftige Gase aus, der Katalysator (ab 1988) zerlegt Stickoxide. Erst der CO2-Wäscher (ab 2014) fängt CO2 ein. Erfinde sie zuerst. Dann baust du sie in deiner eigenen Lagerhalle (%s, 3x3-Grundstück) oder lässt sie von Meister Hans in der Gewerbehalle bauen. Dort kostet es doppelt so viel, der Zyklonfilter zum Beispiel %s. Danach bietest du sie den Werken an: Stahlwerk, Zementwerk, Glashütte oder Kohlekraftwerk. Ins Kraftwerk passen 4 Stück, in die anderen je 2. Sind alle Plätze voll, tauschst du schwache Filter gegen bessere.
+202|Öffne „Einstellungen“ und dann „Stadt planen“. Dort ziehst du Gebäude an einen neuen Platz, reißt eigene Gebäude ab und malst Straßen. Zum Schluss klickst du links auf „Fertig“.
+203|Öffne „Erfinden“ und such dir etwas aus. Auf der Karte steht, welches Labor, welchen Skill und welches Werkzeug du brauchst. Werkzeug gibt es im Shop, das Material bezahlst du beim Start automatisch mit.
+204| Neu ist zum Beispiel: %s.
+205|Du hast: %s.
+206| Die nächste Stufe kostet %s, Knopf „Labor“ unten.
+207| Das ist schon das beste!
+208|Skills lernst du in der Universität mit „Uni-Kurs“, 
+209|manche auch gratis als Praktikum in der Alten Fabrik.
+210|dort gibt es alles.
+211| Noch offen: %s.
+212| Du kannst schon alles, was es gerade gibt!
+213|Felder und Bauern sind wichtig für die Umwelt: Sie machen unser Essen und pflegen die Landschaft. Guter Boden hält Wasser fest, Klee spart Dünger, Hecken und Blühwiesen helfen Tieren. Bau zuerst einen Bauernhof, dann findest du die Felder unter „Bauen“.
+214|Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“.
+215|Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und weniger Dreck. Die Handwerker brauchen dafür etwas Zeit, das Gebäude läuft solange weiter.
+216|Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis und braucht etwas Zeit. Danach raucht dort nichts mehr.
+217|Du wohnst im eigenen grünen Haus und zahlst keine Miete mehr. Wohnhäuser, die dir gehören, bringen dir Miete.
+218|Deine Bude gehört der Stadt, du zahlst %d € Miete im Monat. Kaufst du selbst ein Wohnhaus, zahlen die Bewohner dir Miete. Umgebaut bringt es doppelt so viel.
+219|Für Erfindungen bezahlst du das Material automatisch, wenn du anfängst. Fabriken brauchen auch Material: Stahl, Glas, Kunststoff, Holz oder Elektronik. Kauf es einmal oder schließ einen Liefervertrag ab, sonst steht die Fabrik still. Aus eigenen grünen Werken ist es halb so teuer!
+220|Die Zeit läuft langsam, solange du nichts tust, und beim Bauen und Herstellen auch. Mit „Nächstes Jahr“ unter der Uhr springst du vor.
+221|Das Spiel speichert von selbst. Unter „Einstellungen“ findest du alles Weitere, auch den Neustart.
+222|Bis 2040 soll Smogville kein CO2 mehr machen. Jetzt sind es %d t und wir haben %d. Dann sind wir die grünste Stadt des Jahrhunderts!
+223|Viktor Brachvogel ist der Kohlebaron. Ihm gehören die alten Werke, und saubere Luft ist ihm egal. Kauf ihm ein Werk nach dem anderen ab und bau es um!
+224|Thomas Lindner ist der Bürgermeister und ein Freund von Brachvogel. Er macht dir gern das Bauen teurer. Aber eines Tages sitzt du im Rathaus, Max!
+225|Dr. Anna Weber ist Forscherin. 2034 gelingt mit ihr der Durchbruch bei der Fusion: Strom wie aus einer kleinen Sonne, ganz ohne Kohle.
+226|Ich bin K.I., dein Roboter aus den 80ern! Ich kenne Smogville, alle Gebäude und Erfindungen. Frag mich, was etwas kostet oder bringt.
+227|Du bist Max, %s und Erfinder in Smogville. Und bald der Held der sauberen Luft!
+228|junger Unternehmer
+229|Smogville ist unsere Stadt: %s Einwohner, viele Schornsteine und %d t CO2. Zusammen machen wir sie grün!
+230|Hallo Max! Schön, dass du fragst. Was möchtest du wissen?
+231|Mir geht es prima, meine Schrauben sitzen fest! Nur der Ruß kitzelt in der Antenne. Und dir, Max?
+232|Gern geschehen, Max! Wir zwei sind ein gutes Team.
+233|Strom aus Sonne, Wind und Wasser geht nie aus und macht keinen Dreck. Kohle macht am meisten CO2. Darum lohnen sich Solaranlagen und Windräder.
+234|Jeder in Smogville macht %s Restmüll im Jahr. Beim Recycling werden aus Müll wieder neue Dinge, das spart Rohstoffe. Noch besser: reparieren und Mehrweg. Fang klein an: Die Mini-Recycling-Station kostet %s, der große Recyclinghof (ab 1981) %s.

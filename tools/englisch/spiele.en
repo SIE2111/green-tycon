@@ -1,0 +1,165 @@
+0|🐟 Decided correctly: %d of %d
+1|Cast your line. When the red float goes under, strike quickly!
+2|Wait … If the float only wobbles, it's still too early.
+3|Too early! The fish got a fright. Wait until the float is right under water.
+4|It's hooked! Hold the green button to reel in. Let go when the line gets too tight.
+5| Cast again.
+6|Too late, the fish is gone.
+7|Snap, the line broke! Let go sooner.
+8|The line was too slack, the fish got free.
+9|Got it! Look closely: what kind of fish is this?
+10|Too tight, let go!
+11|Too slack, reel in!
+12|It's pulling! Careful.
+13|That's good!
+14|Not quite: %s, %s. Look again.
+15|Correct, %s! %s
+16|It is protected all year round. What do you do?
+17|There is no minimum size for it. What do you do?
+18|It may only be kept from %d cm. Read the tape measure!
+19|Stop! Salmon had died out in many rivers. It must go back into the water.
+20|Stop! %d cm is less than %d cm. Fish that young haven't had offspring yet.
+21|Read it again: %s
+22|%d cm is enough, it may be kept.
+23|There is no minimum size for it, it may be kept.
+24|%d cm, the angler takes it.
+25|Let it slip into the water with wet hands. And it's gone!
+26|Correct, it must go back. What do you hold it with?
+27|The cloth rubs off the slime that protects its skin from disease.
+28|Wet hands protect its slimy skin. And it's gone!
+29|%s Good catch, that was %d!
+30|Blue: too slack, hold
+31|Green: that's good
+32|Red: too tight, let go
+33|Red line: minimum size
+34|🐟 Cast
+35|❗ Strike
+36|✔ Keep it
+37|💧 Back into the water
+38|💧 Wet hands
+39|Dry cloth
+40|      Hold to reel in
+41|Crocus
+42|Goat willow
+43|Dandelion
+44|Apple tree
+45|Clover
+46|Lavender
+47|Sunflower
+48|Stonecrop
+49|Ivy
+50|Geranium
+51|Double rose
+52|Choose a plant and tap the meadow. Two kinds should bloom in every month. You have %d places.
+53|All %d places are full. Tap a plant to take it away.
+54|Pretty, but bees don't get full on it: %s.
+55|🐝 Something blooms from March to October. The bees move in!
+56|%s\n%s   (%d of %d places)
+57|A dyke is a bank of earth. It keeps floods away from the town. Short, thick grass holds the soil, and the sheep see to that.\n👉 Tap a meadow with a green sign!
+58|🌧 Rain: the grass grows by 2.
+59|🌼 Sun: the grass grows by 1.
+60|The sheep are already there.
+61|Stop! A lapwing is nesting there, that's a bird. The sheep would trample its nest.
+62|The grass is too short there. If the dyke is bare, a flood washes the soil away.
+63|🌾 Done, the dyke is thickly grown!
+64|Well fed! Where next?\n👉 Tap a meadow with a green sign.
+65|Green: go here
+66|Blue: sheep are here
+67|Orange: bird's nest, don't disturb
+68|Red: grass too short
+69|Lines: how tall the grass is
+70|Wait until the grass grows
+71|The grass has grown. Where now?
+72|Meadow %d of %d · %s
+73|Grass tall
+74|Sheep
+75|Bird's nest
+76|too short
+77|Coop
+78|Fruit tree
+79|Dust bath
+80|The fox lurks at the edge of the forest on the left. Set everything up so the hens are safe.
+81|You have enough of those: %s. Tap again to take something away.
+82|A double tap turns a thing. When everything is in place, press “✔ Done”.
+83|The coop is too close to the forest. The fox can creep up there.
+84|No tree right at the edge of the forest: the fox hides behind it.
+85|A tree stands all alone. The hens need cover from tree to tree, or the hawk gets them.
+86|There is no shelter between the coop and the trees. A tree has to be close to the coop.
+87|The water is in the blazing sun. Put it next to a tree.
+88|The dust bath needs sun so the sand stays dry. Away from the tree!
+89|Close the coop door
+90|Good night, hens!
+91|Leave a light on in the yard
+92|A light doesn't stop a hungry fox. Try again.
+93|Scatter extra grain
+94|Grain even attracts mice and the fox overnight. Try again.
+95|Everything is in the right place! The hens eat snails and beetles. Evening is coming: what do you do?
+96|Ragwort
+97|Autumn crocus
+98|Daisy
+99|These plants make horses ill. Tap them:\n• Ragwort: tall stalk, many small yellow flowers\n• Autumn crocus: purple flower without leaves\nWhen they are all gone, you build the fence.
+100|Now the fence: tap the square where a corner should be, best at the edge of the meadow.
+101|Step 1 of 3 · %d poisonous plants left
+102|Step 2 of 3 · Build the fence (%d pieces of wood)
+103|Step 3 of 3 · Shelter and trough
+104|Nothing poisonous grows there. Tap the plants circled in yellow! The fence only comes when they are all gone.
+105|✔ %s is out.
+106|All clean! 
+107|That is %s. Horses may eat that, leave it.
+108|There isn't enough room from here. Start nearer the edge of the meadow.
+109|Now tap a green square, that's where the opposite corner goes. Horses want to trot: so one side is at least %d squares long.
+110|For that you would need %d pieces of wood, you only have %d.
+111|Too short to run. Horses want to trot: one side has to be %d squares long.
+112|Too small: only %d squares. The horses need at least %d.
+113|Well built! Tap inside the paddock: first the shelter, then the trough.
+114|That is outside the paddock.
+115|A double tap turns a thing. When it all fits, press “✔ Done”.
+116|Now the trough.
+117|Now the shelter.
+118|Yellow circle (after a mistake): poisonous
+119|Yellow: your first corner
+120|Light green: the second one fits here
+121|Shelter
+122|Trough
+123|Rebuild the fence
+124|🌳 Finished, the horses are coming!
+125|In spring toads travel from the forest to the pond, where they lay their eggs. Many are run over on the road.\n👉 Tap the yellow squares, a fence goes there.
+126|Step 3 of 3 · 🐸 %d of %d toads at the pond
+127|Step 1 of 3 · Fence: %d of %d
+128|Step 2 of 3 · Buckets: %d of %d
+129|Yellow dots: toads in the bucket
+130|Red dots: bucket full
+131|Red ring: toad on the road
+132|Yellow: the fence goes here
+133|Yellow: no bucket nearby yet
+134|Green: bucket near enough
+135|👉 Tap the yellow squares between forest and road.
+136|Good, carry on!
+137|The fence is up! The toads walk along it and fall into buckets.\n👉 Tap the fence and dig in %d buckets until all squares are green.
+138|On the yellow squares the next bucket is too far away. Tap a bucket to remove it and place it better.
+139|🌙 It's evening, the toads are coming!\n👉 If there are toads in a bucket, tap it. Then Max carries them across the road to the pond.
+140|👉 %d buckets left. Green means: there is a bucket near enough here.
+141|Saved!
+142|The bucket is still empty.
+143|Well done, they're at the pond! Tap the next bucket with toads.
+144|🐸 All toads are at the pond!
+145|🚗 A car! The toad has jumped back into the forest.
+146|A bucket is full, carry it across!
+147|Watch out, a toad is climbing onto the road! Tap it.
+148|Beep. The treasure is far away.
+149|Beep, beep! At most 3 squares away.
+150|Beep, beep, beep! It's right next door.
+151|An earthworm! It eats old leaves and turns them into good soil.
+152|Fine fungus threads! They help the tree get water from the soil.
+153|Woodlice! They break up old leaves, which become new soil.
+154|Dark humus! It stores water like a sponge.
+155|An old tin can! Max takes it to the scrap metal.
+156|Only roots. Max digs carefully and fills the hole again.
+157|A treasure lies under one of the trees! Tap a tree and Max digs there.
+158|Blue: far away
+159|Orange: at most 3 squares
+160|Red: right next door
+161|There is only meadow there. The treasure is under a tree.
+162|Max has already dug here. 
+163|🗝 Found! In the chest are seeds of old kinds of vegetables.
+164|⛏ Dug: %d

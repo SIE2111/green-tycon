@@ -1,0 +1,131 @@
+68|Here you build filters more cheaply and store your goods until customers fetch them.
+69|Your own works: here you build electrical devices yourself and keep more of the profit.
+70|Your own works: here you build motors, boilers, recyclers and vehicles yourself and keep more of the profit.
+71|Why does the wind turbine have so many friends? Because it always turns for others!
+72|What does a solar cell do on holiday? It sunbathes and earns electricity while it's at it.
+73|I wanted to go jogging once, but I only have little wheels. So now I roll for the environment!
+74|Two planets meet. One says: “I've got humans.” The other says: “Don't worry, yours are just learning to recycle!”
+75|How do I earn money?
+76|What does a wind turbine do?
+77|How do people get happier?
+78|What can I build now?
+79|What do I need for the solar torch?
+80|How do I lower the CO2 level?
+81|What does the Old Factory cost?
+82|Who is Brachvogel?
+83|Where do I learn chemistry?
+97|You buy tools and items in the “Shop” tab (bottom). You buy plots in the “Build & Buy” window with the “Buy” filter.
+98|You put up buildings in the “Build & Buy” window at the bottom: first buy a plot, then choose the building. What is possible now is right at the top there. Tell me a building or an invention and I'll tell you exactly where it works.
+106|I'm afraid I don't know that, Max. I only know about Smogville and the environment. Ask me for example: “%s” or “%s”
+113|You build %s in the “Build & Buy” window (button below). You need a free plot of at least %d x %d squares.
+114| It doesn't work yet: %s
+115| It works now, if you have the money: %s.
+116|First invent it, in the lab or with the “Invent” button below.%s
+117|Building: in your warehouse, “🔧 Build filters” there.
+118|Building: for that you need the warehouse (under “Build & Buy”, 2,500 €). Or have it built in the trade hall: “Have filters built”. That costs more.
+119|Fit it and earn money: in a works with smoke (power station, steel works, cement works, glassworks, trade hall) “Offer filter”.
+120|Have it built: in %s, “Order quantities” there.
+121|Mr Brachvogel builds it in the Old Factory, or you sell the idea there.
+122|%s, this is how:\n%s
+123|You buy it in the “Shop” tab (button below).%s
+124| On the map you find it with the “Search” button at the top left.
+135|\nThis is how: 1. Buy a plot. 2. Choose the building under “Build & Buy”. After that you can upgrade it, then it brings more.
+136|\nAfter that: check under “Invent” what is possible with it now.
+137|Invent it first: “Invent” button below.
+138| That brings money and clean air.
+139|You won't earn anything with it any more, its time is over. Invent something newer.
+140|Go to a works (%s): first get the material, then “Order quantities”. You do the selling yourself.
+141|Go to Mr Brachvogel in the Old Factory: he pays you a share of sales (every month) or a price once. In your room it's under “Who do we sell this to?”.
+142|Brachvogel won't build that. Go to the trade hall and choose “Have invention made”: you get a share every month.
+143|Brachvogel won't build that.
+144|On the side Max builds small numbers himself. The money comes in every month by itself.
+145|You can also set the things up in town and get rent every month.
+146|For more items: go to a works (%s) and choose “Order quantities”.
+147|You may now also build: %s.
+148|After that you may also build: %s.
+149| But that's only available from %d.
+150|makes %d t of CO2. 
+151|That belongs to you, Max! Click it on the map, there you can upgrade it%s.
+152| or convert it to clean
+153|Here you learn new skills in courses. You can buy it for %s, then you also invent big products.
+154|That is not for sale.
+155|Costs %s. 
+156|Converting it to a clean business then costs %s more. After that nothing smokes here!
+157|A building for Smogville.
+158| Costs %s
+159| and saves %s t of CO2.
+160| Makes people happier (+%d).
+161| Needs %s.
+162|An invention for your lab.
+163| You've already invented that, Max!\n
+164| You're working on it right now.
+165|\nFor that you're still missing:\n
+166| You have everything for it! Open “Invent” and get going.
+167|You already have %s, Max.
+168|%s is in the shop for %s.%s%s
+169| You need it for example for: %s.
+170|You already know %s, Max. Great!
+171|You're learning %s right now, %d days to go.
+172|You learn %s at the university: click it, then “University course” (%s, 3 months).
+173| Or free as an internship at the Old Factory (%d months).
+174|You already have %s. %s
+175|%s: %s In the shop for %s (%s).%s
+176| You have enough money for it!
+177| You still need %s.
+178| And people need help too: tap the job board 📋 at the top right.
+179|You have %s. %s
+180|You have %s. 
+181|You have %s, and %s come in each month. You earn more with inventions (sell or build them yourself), with your own businesses and with rent from houses. If you need money fast, go and work in a factory.
+182|You have %s left each month. Open “Overview”: there you see all income and spending. New inventions and your own businesses bring a plus.
+183|CO2 is the gas that heats up the Earth. You can't see or smell it, and dust filters don't stop it. Smogville makes %d t right now, the plan for this year is %d t. What helps most is buying old works and converting them. Clean new buildings lower the level too.
+184|Right now there are %s of fine dust (micrograms) in every cubic metre of air in Smogville. 
+185|Right now there are %s of fine dust in every cubic metre of air. 
+186|The dirt (dust, soot, toxic gases) comes out of the chimneys of the old works, most from the coal power station. Fitting filters, converting old works and building clean plants helps. Then the trees turn green again too!
+187|Burning coal, oil and gas makes CO2. It lies around the Earth like a blanket and holds the heat in. So there is more heat, drought and heavy rain. What helps: use less, power from sun and wind, protect forests and bogs. Look at “Climate” at the bottom!
+188|Sustainable means: living today so that tomorrow's children can live well too. So only take as much as grows back, and use things for a long time, repair and recycle them.
+189|The ozone layer protects us from dangerous sunlight. CFC gases damaged it. In 1987 the world decided to get rid of them, and it's working: the layer is recovering. Protecting the environment together works!
+190|There is sulphur in coal smoke. With water in the clouds it turns into acid rain, which makes trees and lakes sick. Wet scrubbers and desulphurisation take it out of the smoke.
+191|Three things have to come down: CO2 %s, fine dust %s and residual waste %s per person. Two have to go up: clean water %d %% and clean power %d %%. “Climate” at the bottom shows you what helps.
+192|People are %d %% happy. They want clean air, clean water, work and leisure. Build for example: %s.
+193|Max can work in a factory: 1 week for 200 €, 1 month for 1,000 € or 3 months for 3,300 €. Go to the Old Factory, the steel works, the cement works, the glassworks or the power station.\n%s people have no job right now. New factories and businesses create jobs, that makes the town happier too.
+194|Open “Build & Buy” and choose “Buy”. There you see all free plots with their price.
+195| You can also pick a spot on the map yourself.
+196| Your own plots next to each other count together.
+197|The newest things to build in %d: %s.
+198| You can invent for example: %s.
+199| You need your own plot, then open “Build & Buy”.
+200|Every building needs a way to town. Up to 4 squares it builds itself. If it's further away you see a warning sign: open “Settings”, then “Plan the city”, and paint a road.
+201|Filters take dust and toxic gases out of the smoke, but no CO2. Each fits every factory: the cyclone filter removes coarse dust, the fabric filter fine dust too, the electric filter catches dust with electricity, the wet scrubber also washes out toxic gases, the catalytic converter (from 1988) breaks down nitrogen oxides. Only the CO2 scrubber (from 2014) captures CO2. Invent them first. Then you build them in your own warehouse (%s, 3x3 plot) or have Master Hans build them in the trade hall. It costs twice as much there, the cyclone filter for example %s. Then you offer them to the works: steel works, cement works, glassworks or coal power station. The power station takes 4, the others 2 each. When all places are full, you swap weak filters for better ones.
+202|Open “Settings” and then “Plan the city”. There you drag buildings to a new place, demolish your own buildings and paint roads. Finally click “Done” on the left.
+203|Open “Invent” and pick something. The card says which lab, which skill and which tool you need. Tools are in the shop, the material is paid automatically when you start.
+204| New, for example: %s.
+205|You have: %s.
+206| The next level costs %s, “Lab” button below.
+207| That's already the best!
+208|You learn skills at the university with “University course”, 
+209|some also free as an internship at the Old Factory.
+210|you find everything there.
+211| Still open: %s.
+212| You already know everything there is right now!
+213|Fields and farmers matter for the environment: they make our food and look after the landscape. Good soil holds water, clover saves fertiliser, hedges and flower meadows help animals. Build a farm first, then you find the fields under “Build”.
+214|The shop has tools for inventions and practical things that save money or CO2 or make building faster. Click “Shop” at the bottom.
+215|Click one of your buildings and choose “Upgrade”. Each level brings better technology, more money and less dirt. The builders need some time, the building keeps running meanwhile.
+216|First you buy old works, then you click “Convert (make clean)”. It costs half the purchase price and takes some time. After that nothing smokes there.
+217|You live in your own green house and pay no rent any more. Houses that belong to you bring you rent.
+218|Your room belongs to the town, you pay %d € rent a month. If you buy a house yourself, the residents pay you rent. Converted it brings twice as much.
+219|For inventions you pay the material automatically when you start. Factories need material too: steel, glass, plastic, wood or electronics. Buy it once or sign a supply contract, otherwise the factory stands still. From your own green works it's half the price!
+220|Time runs slowly as long as you do nothing, and while building and producing too. With “Next year” under the clock you jump ahead.
+221|The game saves by itself. Under “Settings” you find everything else, including a restart.
+222|By 2040 Smogville is to make no more CO2. Now it's %d t and we have %d. Then we're the greenest city of the century!
+223|Viktor Brachvogel is the coal baron. He owns the old works and doesn't care about clean air. Buy one works after another from him and convert it!
+224|Thomas Lindner is the mayor and a friend of Brachvogel. He likes to make building more expensive for you. But one day you'll sit in the town hall, Max!
+225|Dr Anna Weber is a researcher. In 2034 the fusion breakthrough succeeds with her: power as from a small sun, with no coal at all.
+226|I'm A.I., your robot from the 80s! I know Smogville, all buildings and inventions. Ask me what something costs or does.
+227|You are Max, %s and inventor in Smogville. And soon the hero of clean air!
+228|young business owner
+229|Smogville is our town: %s residents, lots of chimneys and %d t of CO2. Together we'll make it green!
+230|Hello Max! Nice of you to ask. What would you like to know?
+231|I'm doing great, my screws are tight! Only the soot tickles my antenna. And you, Max?
+232|You're welcome, Max! We two are a good team.
+233|Power from sun, wind and water never runs out and makes no dirt. Coal makes the most CO2. That's why solar plants and wind turbines are worth it.
+234|Everyone in Smogville makes %s of residual waste a year. Recycling turns rubbish into new things, that saves raw materials. Even better: repair and reuse. Start small: the mini recycling station costs %s, the big recycling centre (from 1981) %s.

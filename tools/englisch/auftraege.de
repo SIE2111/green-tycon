@@ -1,0 +1,235 @@
+0|Wasser prüfen
+1|Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.
+2|Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.
+3|Müll trennen
+4|Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.
+5|Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.
+6|Straßenbäume pflanzen
+7|Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume und gieß jeden gleich, sonst vertrocknet er.
+8|Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.
+9|Sepps Wald aufforsten
+10|Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Nach je 20 Bäumen bekommst du AI-Coins.
+11|Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.
+12|Müll aus dem Fluss fischen
+13|Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!
+14|Was im Fluss bleibt, spült er am Ende ins Meer.
+15|Weidezaun bauen
+16|Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.
+17|Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.
+18|Bau deinen Lieblingsplatz
+19|Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne, ein Mülleimer und ein Weg dorthin. Kein Feld bleibt leer. Rechne gut: Das Geld der Stadt muss reichen.
+20|Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.
+21|Schafe am Deich
+22|Ein Deich ist ein Damm aus Erde am Fluss, er schützt die Stadt vor Hochwasser. Der Schäfer ist krank: Führ seine Schafe immer dorthin, wo das Gras hoch ist.
+23|Schafe halten das Gras kurz und dicht. Seine Wurzeln halten die Erde fest, wenn Hochwasser kommt.
+24|Pferdekoppel
+25|Drei Pferde brauchen eine neue Weide. Such die Giftpflanzen heraus und bau dann die Koppel.
+26|Jakobskreuzkraut und Herbstzeitlose sind für Pferde giftig, auch getrocknet im Heu.
+27|Hühner im Obstgarten
+28|Die Bäuerin will Hühner unter Obstbäumen halten. Am Waldrand lauert aber der Fuchs.
+29|Bäume geben Hühnern Schatten und Schutz vor Greifvögeln. Nachts gehören sie in den Stall.
+30|Die Imkerin sagt: Im Frühling und im Herbst finden ihre Bienen nichts. Pflanz eine Wiese, die lange blüht.
+31|Bienen brauchen vom Frühling bis in den Herbst Blüten. Gefüllte Blüten bieten ihnen fast nichts.
+32|Schatzsuche
+33|Sepp hat eine alte Karte gefunden: Unter einem Baum ist ein Schatz vergraben. Grab nach! Der Metallsucher piept lauter, je näher du bist.
+34|Viele alte Gemüsesorten sind fast verschwunden. Wer ihre Samen aussät, rettet sie, und Vielfalt hilft auch, wenn das Klima sich ändert.
+35|Der große Fang
+36|Der Angler am Fluss braucht Hilfe. Fang Fische, erkenne sie, miss nach und entscheide fünfmal richtig: Darf er mit oder muss er zurück?
+37|Zu kleine und geschützte Fische müssen zurück, damit es auch morgen noch welche gibt. Je sauberer der Fluss, desto mehr Arten leben darin.
+38|Krötenzaun
+39|Die Kröten wandern zum Teich, aber dazwischen liegt die Straße. Bau einen Zaun und trag sie hinüber.
+40|Helfer bauen im Frühling Zäune, leeren morgens und abends die Eimer und tragen die Tiere über die Straße.
+41|Erle
+42|Die Erle mag nasse Füße.
+43|trocken und sandig
+44|Kiefer
+45|Die Kiefer kommt mit trockenem Sand gut klar.
+46|guter Waldboden
+47|Buche
+48|Die Buche mag es nicht zu nass und nicht zu trocken.
+49|flaches Wasser
+50|Schilf
+51|Schilf wächst im flachen Wasser.
+52|nasses Ufer
+53|Weide
+54|Weiden halten mit ihren Wurzeln das Ufer fest.
+55|trockene Böschung
+56|Blumen
+57|Blumen am Ufer geben Bienen Futter.
+58|schnell und flach
+59|Kies
+60|Im Kies legen Forellen ihre Eier ab.
+61|tief und ruhig
+62|Totholz
+63|Unter alten Stämmen verstecken sich Fische.
+64|hohe Stufe
+65|Rampe
+66|Über eine Rampe aus Steinen kommen Fische nach oben.
+67|kühl und schnell
+68|Bachforelle
+69|Bachforellen brauchen kühles Wasser mit viel Sauerstoff.
+70|steiniger Grund
+71|Groppe
+72|Die Groppe versteckt sich unter Steinen.
+73|flach und ruhig
+74|Jungfische
+75|Ganz junge Fische brauchen flache, ruhige Stellen am Ufer.
+76|Müll herausfischen
+77|Ufer bepflanzen
+78|Kies, Totholz und Rampen legen
+79|Fische aussetzen
+80|Müll aus dem Fluss holen
+81|Taucher und Bagger holen Reifen, Fässer und Schrott heraus.
+82|Der Schrott ist aus dem Fluss!
+83|Die Betonkante kommt weg, dafür wachsen Schilf, Blumen und Weiden.
+84|Am Ufer wächst es wieder! Die Wurzeln halten die Erde fest, und Tiere finden Verstecke.
+85|Kiesbänke und Fischtreppe
+86|Im Kies legen Fische ihre Eier ab. Über die Treppe kommen sie am Wehr vorbei.
+87|Kiesbänke und Fischtreppe sind fertig! Jetzt können Fische wandern.
+88|Fische zurückbringen
+89|Bachforellen, Groppen und Jungfische ziehen ein. Sie brauchen sauberes, kühles Wasser.
+90|Die Fische sind zurück! Schau auf den Fluss, dort springen sie.
+91|Altpapier
+92|Altglas
+93|Kompost
+94|Altmetall
+95|Kunststoff
+96|Gelber Sack\nKunststoff, Dosen
+97|Alte Zeitung
+98|Volles Schulheft
+99|Pappkarton
+100|Briefumschlag
+101|Leeres Marmeladenglas
+102|Glasflasche ohne Pfand
+103|Leeres Gurkenglas
+104|Apfelrest
+105|Kartoffelschalen
+106|Verwelkte Blumen
+107|Kaffeesatz
+108|Leere Konservendose
+109|Leere Fischdose
+110|Trinkglas mit Sprung
+111|Zerbrochener Teller
+112|Staub vom Fegen
+113|Joghurtbecher aus Plastik
+114|Leere Shampooflasche
+115|Plastiktüte
+116|Kaputtes Plastikspielzeug
+117|Trinkglas schmilzt anders als Flaschenglas.
+118|Porzellan stört beim Schmelzen von Altglas.
+119|In den Gelben Sack kommen nur Verpackungen.
+120|🌊️ Fluss: 
+121|🌊️ Die Bagger sind fertig, jetzt fehlst nur noch du: %s, %d von %d. Los geht's am Auftragsbrett 📋.
+122| Nächster Schritt am Auftragsbrett 📋: %s.
+123| Das ganze Projekt ist geschafft!
+124|🌊️ %s Wasser +%d %%, Zufriedenheit +%d.%s
+125|🌲 %d Bäume gepflanzt! +%s.
+126|Noch %d, dann gibt es %s.
+127|✔ %d von %d geschafft! %s Weiter geht's am Auftragsbrett 📋.
+128|🌊️ Ziel geschafft: %s! +%s.%s
+129| Die Bauarbeiten dauern noch %s.
+130|Viel Müll ist weggeschwommen, darum gibt es weniger. 
+131|%s %sGeschafft! +%s. %s
+132|📋 Max, gerade ist etwas Zeit. Wie wäre es damit: %s? %s
+133|Tipp oben rechts auf das Auftragsbrett 📋. Dafür gibt es AI-Coins ⚡, damit wird Bauen schneller fertig.
+134|Du findest es am Auftragsbrett 📋 oben rechts.
+135|🌊️ Max, unser Fluss ist fast tot. Wollen wir ihn retten? Das große Projekt „Der Fluss lebt wieder“ startest du am Auftragsbrett 📋 oben rechts. Der erste Schritt kostet einmalig %s €.
+136|Aufträge startest du am Auftragsbrett 📋 oben rechts neben dem Jahr-Knopf. 
+137|Gerade offen: %s. 
+138|Neue Aufträge gibt es %s. 
+139|Am Fluss läuft: %s%s. Deine Hilfe: %d von %d.
+140|, noch 
+141|Das große Projekt „Der Fluss lebt wieder“ wartet auch: %s, einmalig %s €.
+142|Das erste große Projekt kommt %d: „Der Fluss lebt wieder“.
+143| (🪵 mit Sepps Holz %d %% billiger)
+144|\n🪵 Arbeite bei Sepp im Sägewerk, dann wird es %d %% billiger.
+145|Auftragsbrett: den Leuten helfen und große Projekte
+146|📋 Auftragsbrett
+147|🪵 Holz von Sepp: %d %s. Damit bauen: %s.
+148|Ladung
+149|Ladungen
+150|🟢 Hilfe für die Leute
+151|Gerade braucht niemand Hilfe. Neue Aufträge gibt es %s.
+152|🔴 Großes Projekt: Der Fluss lebt wieder
+153|🚜 Die Bagger arbeiten noch %s.
+154|🚜 Die Bagger sind fertig.
+155|🔑 Admin: Bagger sofort fertig
+156|✔ Deine Hilfe: %s, geschafft!
+157|🤝 Deine Hilfe: %s · +%s
+158|🔒 Ab %d. Der erste Schritt kostet einmalig %s €.
+159|⏳ Zu wenig Zeit: %d h am Tag nötig
+160|Starten · einmalig %s € · %d Tage, %d h am Tag
+161|Los geht's
+162|wieder, wenn du gerade nichts bauen oder erfinden kannst oder dein Geld knapp ist
+163|Max ist mit Kursen oder Arbeit beschäftigt (Tagesplan rechts). Danach hat er wieder Zeit.
+164|Hier ist gerade kein Platz für neue Bäume.
+165|Pflanzen, dann gleich gießen 💧 Wird er braun, hat er Durst.
+166|%s Was passt wohin?
+167|Wähl unten aus und tipp auf die passende Stelle
+168|Aufhören
+169|%d von %d · %s
+170|✖ %s %s: %s passt hier nicht.
+171|Hier ist gerade kein Fluss.
+172|Fisch den Müll heraus, aber lass die Enten in Ruhe
+173|🦆 Quak! Die Ente ist erschrocken. Weggeschwommen: %d
+174|Weggeschwommen: %d
+175|🍂 Ein Baum ist vertrocknet, pflanz ihn neu
+176|Hier ist gerade kein Fluss zum Prüfen.
+177|Proben. Der Fluss fließt von 1 nach %d, nach dem Dreck ist er trüb
+178|Punkt %d ist %s
+179|🌫 trüb: Der Dreck kommt weiter oben hinein
+180|💧 klar: Der Dreck kommt erst danach
+181|🧪 Wo läuft der Dreck in den Fluss?
+182|Deine Proben: 
+183|Punkt %d %s
+184|🌫 trüb
+185|💧 klar
+186|vor Punkt 1
+187|zwischen %d und %d
+188|nach Punkt %d
+189|Richtig, dort kommt der Dreck her! 
+190|🧪 Leider falsch, es war %s. Tipp: Nimm die erste Probe in der Mitte. Der Auftrag hängt noch am Brett.
+191|Gerade ist keine Wiese frei.
+192|Neu anfangen
+193|Tipp auf einen weißen Punkt für den ersten Pfosten.
+194|Tipp auf die nächste Ecke. Beim gelben Kreis geht der Zaun zu.
+195|🪵 %d von %d Stück · %s
+196|Punkt: Platz für einen Pfosten
+197|Gelb: Rand der Wiese und Start des Zauns
+198|Die Stadt gibt dir %d €. Stell alles auf und füll jedes leere Feld mit Wiese oder Weg. Nochmal antippen nimmt weg, Doppeltipp dreht.
+199|Braun: noch leer
+200|Grün: Wiese
+201|Gelber Rand: das stellst du gerade hin
+202|%d × %s zu %d\u00a0€
+203|Schön! Jetzt die Rechnung: %s. Du hattest %d €. Wie viel bleibt übrig?
+204|Nicht ganz. Rechne noch einmal: 
+205|Rechnung: 
+206|Gerade ist kein passender Platz frei.
+207|♻️ Müll trennen: %d von %d
+208|In welche Tonne gehört das?
+209|✔ Richtig!
+210|✖ %s gehört zu: %s.
+211|%s %d von %d richtig. 
+212|♻️ %s %d von %d richtig, nötig sind %d. Der Auftrag hängt noch am Brett.
+213|Tisch
+214|Baum
+215|Mülleimer
+216|Wiese
+217|Davon hast du genug: %s.
+218|Im Teich geht das nicht.
+219|Es fehlt noch: %d × %s.
+220|Noch %d Felder sind leer. Füll sie mit Wiese oder Weg.
+221|Ein Feld ist noch leer. Füll es mit Wiese oder Weg.
+222|Beide Bänke gehören direkt an den Tisch.
+223|Am Tisch ist es heiß. Stell einen Baum nah dazu, er gibt Schatten.
+224|Der Mülleimer steht zu nah am Tisch, da kommen die Wespen.
+225|Blumen brauchen Sonne. Stell sie nicht direkt neben einen Baum.
+226|Der Weg muss ohne Lücke vom Rand bis zu einer Bank führen.
+227|Das ist zu teuer, du hast nur %d €. Rechne nach und nimm etwas weg.
+228|Dein Geld reicht noch für ein Blumenbeet. Die Bienen freuen sich!
+229|Da steht schon ein Zaun.
+230|Dafür reicht das Holz nicht, %d Stück fehlen.
+231|Der Bach muss draußen bleiben. Kühe zertreten das Ufer, und Mist macht das Wasser schmutzig.
+232|Die Tränke fehlt! Kühe brauchen Wasser.
+233|Zu klein, nur Platz für %d Kühe. Bau größer!
+234|🐄 Groß genug, die Kühe kommen!

@@ -11,4 +11,5 @@ const T := {
 	"%s   (%d von %d gebaut)": "%s   (%d of %d built)",
 	"Sauberer Strom +%d %%": "Clean power +%d %%",
 	"Wasser +%d %%": "Water +%d %%",
+	"Kostet %s und spart %s t CO2.": "Costs %s and saves %s t of CO2.",
 }

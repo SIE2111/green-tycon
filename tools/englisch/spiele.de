@@ -1,0 +1,165 @@
+0|🐟 Richtig entschieden: %d von %d
+1|Wirf die Angel aus. Taucht der rote Schwimmer unter, zieh schnell an!
+2|Warte … Wackelt der Schwimmer nur, ist es noch zu früh.
+3|Zu früh! Der Fisch hat sich erschreckt. Warte, bis der Schwimmer ganz unter Wasser ist.
+4|Er hängt! Halte den grünen Knopf, um zu kurbeln. Lass los, wenn die Schnur zu straff wird.
+5| Wirf noch einmal aus.
+6|Zu spät, der Fisch ist weg.
+7|Zack, die Schnur ist gerissen! Lass früher los.
+8|Die Schnur war zu locker, der Fisch hat sich befreit.
+9|Geschafft! Schau genau hin: Was ist das für ein Fisch?
+10|Zu straff, loslassen!
+11|Zu locker, kurbeln!
+12|Er zieht! Vorsichtig.
+13|Gut so!
+14|Nicht ganz: %s, %s. Schau noch einmal hin.
+15|Richtig, %s! %s
+16|Er ist das ganze Jahr geschützt. Was machst du?
+17|Für ihn gilt kein Mindestmaß. Was machst du?
+18|Erst ab %d cm darf er mit. Lies das Maßband ab!
+19|Halt! Der Lachs war in vielen Flüssen ausgestorben. Er muss zurück ins Wasser.
+20|Halt! %d cm sind weniger als %d cm. So junge Fische hatten noch keinen Nachwuchs.
+21|Lies noch einmal ab: %s
+22|%d cm sind genug, er darf mit.
+23|Für ihn gilt kein Mindestmaß, er darf mit.
+24|%d cm, der Angler nimmt ihn mit.
+25|Mit nassen Händen ins Wasser gleiten lassen. Und weg ist er!
+26|Richtig, er muss zurück. Womit fasst du ihn an?
+27|Das Tuch reibt den Schleim ab, der seine Haut vor Krankheiten schützt.
+28|Nasse Hände schonen seine Schleimhaut. Und weg ist er!
+29|%s Petri Heil, das waren %d!
+30|Blau: zu locker, halten
+31|Grün: gut so
+32|Rot: zu straff, loslassen
+33|Roter Strich: Mindestmaß
+34|🐟 Auswerfen
+35|❗ Anziehen
+36|✔ Darf mit
+37|💧 Zurück ins Wasser
+38|💧 Nasse Hände
+39|Trockenes Tuch
+40|      Gedrückt halten = kurbeln
+41|Krokus
+42|Salweide
+43|Löwenzahn
+44|Apfelbaum
+45|Klee
+46|Lavendel
+47|Sonnenblume
+48|Fetthenne
+49|Efeu
+50|Geranie
+51|Gefüllte Rose
+52|Wähle eine Pflanze und tipp auf die Wiese. In jedem Monat sollen zwei Sorten blühen. Du hast %d Plätze.
+53|Alle %d Plätze sind voll. Tipp auf eine Pflanze, um sie wegzunehmen.
+54|Hübsch, aber davon werden Bienen nicht satt: %s.
+55|🐝 Von März bis Oktober blüht etwas. Die Bienen ziehen ein!
+56|%s\n%s   (%d von %d Plätzen)
+57|Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n👉 Tipp auf eine Wiese mit grünem Schild!
+58|🌧 Regen: Gras wächst um 2.
+59|🌼 Sonne: Gras wächst um 1.
+60|Da stehen die Schafe schon.
+61|Halt! Dort brütet ein Kiebitz, das ist ein Vogel. Die Schafe würden sein Nest zertreten.
+62|Dort ist das Gras zu kurz. Ist der Deich kahl, spült Hochwasser die Erde weg.
+63|🌾 Geschafft, der Deich ist dicht bewachsen!
+64|Gut gefressen! Wohin als Nächstes?\n👉 Tipp auf eine Wiese mit grünem Schild.
+65|Grün: hierhin
+66|Blau: Schafe sind da
+67|Orange: Vogelnest, nicht stören
+68|Rot: Gras zu kurz
+69|Striche: so hoch ist das Gras
+70|Warten, bis Gras wächst
+71|Das Gras ist gewachsen. Wohin jetzt?
+72|Weide %d von %d · %s
+73|Gras hoch
+74|Schafe
+75|Vogelnest
+76|zu kurz
+77|Stall
+78|Obstbaum
+79|Sandbad
+80|Links am Waldrand lauert der Fuchs. Stell alles so hin, dass die Hühner sicher sind.
+81|Davon hast du genug: %s. Nochmal antippen nimmt etwas weg.
+82|Doppeltipp dreht ein Ding. Steht alles, drück „✔ Fertig“.
+83|Der Stall steht zu nah am Wald. Dort schleicht sich der Fuchs an.
+84|Kein Baum direkt am Waldrand: Dahinter versteckt sich der Fuchs.
+85|Ein Baum steht ganz allein. Die Hühner brauchen Deckung von Baum zu Baum, sonst holt sie der Habicht.
+86|Zwischen Stall und Bäumen ist kein Schutz. Ein Baum muss nah an den Stall.
+87|Das Wasser steht in der prallen Sonne. Stell es neben einen Baum.
+88|Das Sandbad braucht Sonne, damit der Sand trocken bleibt. Weg vom Baum!
+89|Stalltür zumachen
+90|Gute Nacht, Hühner!
+91|Licht im Hof anlassen
+92|Licht hält keinen hungrigen Fuchs auf. Versuch es noch einmal.
+93|Extra Körner streuen
+94|Körner locken über Nacht sogar Mäuse und den Fuchs an. Versuch es noch einmal.
+95|Alles steht richtig! Die Hühner fressen Schnecken und Käfer. Es wird Abend: Was machst du?
+96|Jakobskreuzkraut
+97|Herbstzeitlose
+98|Gänseblümchen
+99|Diese Pflanzen machen Pferde krank. Tipp sie an:\n• Jakobskreuzkraut: hoher Stängel, viele kleine gelbe Blüten\n• Herbstzeitlose: lila Blüte ohne Blätter\nSind alle weg, baust du den Zaun.
+100|Jetzt der Zaun: Tipp auf das Feld, wo eine Ecke sein soll, am besten am Rand der Wiese.
+101|Schritt 1 von 3 · noch %d giftige Pflanzen
+102|Schritt 2 von 3 · Zaun bauen (%d Stück Holz)
+103|Schritt 3 von 3 · Unterstand und Tränke
+104|Dort wächst nichts Giftiges. Tipp auf die gelb eingekreisten Pflanzen! Erst wenn alle weg sind, kommt der Zaun.
+105|✔ %s ist raus.
+106|Alles sauber! 
+107|Das ist %s. Das dürfen Pferde fressen, lass es stehen.
+108|Von hier aus ist nicht genug Platz. Fang weiter am Rand der Wiese an.
+109|Tipp jetzt auf ein grünes Feld, dort ist die Ecke gegenüber. Pferde wollen traben: Darum ist eine Seite mindestens %d Felder lang.
+110|Dafür bräuchtest du %d Stück Holz, du hast nur %d.
+111|Zu kurz zum Laufen. Pferde wollen traben: eine Seite muss %d Felder lang sein.
+112|Zu klein: nur %d Felder. Die Pferde brauchen mindestens %d.
+113|Gut gebaut! Tipp in die Koppel: erst der Unterstand, dann die Tränke.
+114|Das liegt außerhalb der Koppel.
+115|Doppeltipp dreht ein Ding. Passt alles, drück „✔ Fertig“.
+116|Noch die Tränke.
+117|Noch der Unterstand.
+118|Gelber Kreis (nach einem Fehler): giftig
+119|Gelb: deine erste Ecke
+120|Hellgrün: hier passt die zweite
+121|Unterstand
+122|Tränke
+123|Zaun neu bauen
+124|🌳 Fertig, die Pferde kommen!
+125|Im Frühling wandern Kröten vom Wald zum Teich, dort legen sie ihre Eier. Auf der Straße werden viele überfahren.\n👉 Tipp auf die gelben Felder, dort kommt ein Zaun hin.
+126|Schritt 3 von 3 · 🐸 %d von %d Kröten am Teich
+127|Schritt 1 von 3 · Zaun: %d von %d
+128|Schritt 2 von 3 · Eimer: %d von %d
+129|Gelbe Punkte: Kröten im Eimer
+130|Rote Punkte: Eimer voll
+131|Roter Ring: Kröte auf der Straße
+132|Gelb: hier kommt der Zaun hin
+133|Gelb: noch kein Eimer nah
+134|Grün: Eimer nah genug
+135|👉 Tipp auf die gelben Felder zwischen Wald und Straße.
+136|Gut, weiter so!
+137|Der Zaun steht! Die Kröten laufen an ihm entlang und fallen in Eimer.\n👉 Tipp auf den Zaun und grab %d Eimer ein, bis alle Felder grün sind.
+138|Auf den gelben Feldern ist der nächste Eimer zu weit weg. Tipp auf einen Eimer, dann ist er weg, und setz ihn besser.
+139|🌙 Es ist Abend, die Kröten kommen!\n👉 Sind Kröten im Eimer, tipp ihn an. Dann trägt Max sie über die Straße zum Teich.
+140|👉 Noch %d Eimer. Grün heißt: Hier ist ein Eimer nah genug.
+141|Gerettet!
+142|Der Eimer ist noch leer.
+143|Gut gemacht, sie sind am Teich! Tipp den nächsten Eimer mit Kröten an.
+144|🐸 Alle Kröten sind am Teich!
+145|🚗 Ein Auto! Die Kröte ist zurück in den Wald gesprungen.
+146|Ein Eimer ist voll, trag ihn hinüber!
+147|Achtung, eine Kröte klettert auf die Straße! Tipp sie an.
+148|Piep. Der Schatz ist weit weg.
+149|Piep, piep! Höchstens 3 Felder entfernt.
+150|Piep, piep, piep! Er liegt gleich nebenan.
+151|Ein Regenwurm! Er frisst altes Laub und macht daraus gute Erde.
+152|Feine Pilzfäden! Sie helfen dem Baum, Wasser aus dem Boden zu holen.
+153|Asseln! Sie zerkleinern altes Laub, daraus wird neue Erde.
+154|Dunkler Humus! Er speichert Wasser wie ein Schwamm.
+155|Eine alte Blechdose! Die nimmt Max mit zum Altmetall.
+156|Nur Wurzeln. Max gräbt vorsichtig und macht das Loch wieder zu.
+157|Unter einem Baum liegt ein Schatz! Tipp auf einen Baum, dann gräbt Max dort.
+158|Blau: weit weg
+159|Orange: höchstens 3 Felder
+160|Rot: gleich nebenan
+161|Dort ist nur Wiese. Der Schatz liegt unter einem Baum.
+162|Hier hat Max schon gegraben. 
+163|🗝 Gefunden! In der Truhe sind Samen von alten Gemüsesorten.
+164|⛏ Gegraben: %d
