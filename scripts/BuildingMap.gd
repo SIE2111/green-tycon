@@ -10829,7 +10829,7 @@ func _refresh_all() -> void:
 	if not heim.is_empty():
 		if _heim_id() == MAX_HOME and bude == "gekuendigt":   # ohne eigenes Haus mietet Max wieder
 			bude = "miete"
-		heim["name"] = "Max' alte Wohnung" if _heim_id() != MAX_HOME else ("Max' Wohnung" if _chef() else "Max' Studentenbude")
+		heim["name"] = "Max' alte Bude" if _heim_id() != MAX_HOME else ("Max' Bude" if _chef() else "Max' Studentenbude")
 	if _max_sprite != null and ResourceLoader.exists(_max_bild()):
 		_max_sprite.texture = load(_max_bild())
 	_rebuild_hand()

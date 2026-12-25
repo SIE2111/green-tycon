@@ -1353,7 +1353,7 @@ func _make_figure(icon: String, tex_path: String, color: Color) -> Control:
 	return f
 
 # Fussboden-Linie: alle stehen fest unten, knapp ueber dem Bildrand (Wunsch des Nutzers)
-const BODEN_ABSTAND := 16.0
+const BODEN_ABSTAND := 4.0
 
 func _fuss_y() -> float:
 	return _stage_area.size.y - BODEN_ABSTAND
@@ -1397,6 +1397,31 @@ func _resize_figures() -> void:
 		elif f == _npc and _bid == "fabrik":
 			f.size = Vector2(h * 0.52, h * 1.04)
 		f.pivot_offset = Vector2(f.size.x / 2.0, f.size.y)   # Drehpunkt unten: Fuesse bleiben stehen
+		_schatten(f)
+
+# Weicher Schatten unter den Schuhen, sonst sieht es aus, als ob die Figur schwebt (Wunsch des Nutzers 25.12.2026)
+func _schatten(f: Control) -> void:
+	if not f.has_meta("inhalt"):
+		return
+	var t: Vector2 = f.get_meta("tex_size")
+	var i: Rect2 = f.get_meta("inhalt")
+	var m: float = minf(f.size.x / t.x, f.size.y / t.y)
+	var ecke: Vector2 = (f.size - t * m) / 2.0
+	var s: Control = f.get_node_or_null("Schatten")
+	if s == null:
+		s = Control.new()
+		s.name = "Schatten"
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.draw.connect(func():
+			var r: float = float(s.get_meta("r", 0.0))
+			s.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.2))
+			for k in 4:
+				s.draw_circle(Vector2.ZERO, r * (1.0 - k * 0.18), Color(0.08, 0.04, 0.0, 0.14)))
+		f.add_child(s)
+		f.move_child(s, 0)
+	s.set_meta("r", i.size.x * m * 0.66)   # breiter als die Schuhe, sonst sieht man ihn nicht
+	s.position = ecke + Vector2(i.position.x + i.size.x / 2.0, i.position.y + i.size.y) * m - Vector2(0, 6.0)
+	s.queue_redraw()
 
 func _place_figures() -> void:
 	var w: float = _stage_area.size.x
