@@ -32,6 +32,22 @@ def fuesse_mitte(bild):
     return neu
 
 
+def schritt2(bild):
+    """In den Boegen ist Schritt 2 meist gleich Schritt 1: hier stehen die Beine enger, dann sieht man ihn gehen."""
+    a = np.array(bild)
+    neu = a.copy()
+    huefte = int(a.shape[0] * 0.62)
+    xs = np.arange(a.shape[1])
+    m = a.shape[1] / 2
+    for y in range(huefte, a.shape[0]):
+        s = 1.0 - 0.45 * (y - huefte) / (a.shape[0] - huefte)
+        q = np.round(m + (xs - m) / s).astype(int)
+        gut = (q >= 0) & (q < a.shape[1])
+        neu[y] = 0
+        neu[y, gut] = a[y, q[gut]]
+    return Image.fromarray(neu)
+
+
 def blaues_hemd(bild):
     a = np.asarray(bild)
     hsv = np.asarray(bild.convert("RGB").convert("HSV")).astype(int)
@@ -52,8 +68,11 @@ def schneiden(quelle, ziel):
             b = frei.freistellen(Path(t) / f"{i}_1.jpg")
             bilder[i] = b.crop(b.getbbox())
     mass = HOCH / bilder["geh1_v"].height
+    bilder["geh2_v"], bilder["trag2_v"] = bilder["geh1_v"], bilder["trag1_v"]
     for i, b in bilder.items():
         b = fuesse_mitte(b.resize((max(1, round(b.width * mass)), max(1, round(b.height * mass))), Image.Resampling.LANCZOS))
+        if "2_v" in i:
+            b = schritt2(b)
         b.save(ziel / f"holz_{i}.png")
         blaues_hemd(b).save(ziel / f"holz_f1_{i}.png")
         print(i, b.size)

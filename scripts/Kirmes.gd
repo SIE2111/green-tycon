@@ -8,6 +8,11 @@ const RAD_RUNDE := 40.0   # Sekunden fuer eine Umdrehung des Riesenrads
 const GONDEL_FARBEN := [Color(0.80, 0.33, 0.28), Color(0.88, 0.60, 0.30), Color(0.90, 0.76, 0.38)]
 const UMRISS := Color(0.28, 0.22, 0.2)
 const WAGEN := 4
+# Masse in Bildpunkten, passend zum Bild aus Bogen K1 (1000 breit)
+const GONDEL_BREIT := 38.0
+const WAGEN_BREIT := 25.0
+const WAGEN_ABSTAND := 23.0
+const STEIL := 1.1   # steiler kippt ein Wagen nicht, dann ist es eine Kehre
 
 # Eigene Bilder (docs/kirmes_bogen.md, Bogen K2) gehen vor, sonst zeichnet der Code
 const BILD := "res://assets/kirmes/%s.png"
@@ -19,8 +24,11 @@ var _winkel: float = 0.0
 var _weg: float = 0.0        # Strecke des Zuges in Bildpunkten
 var _laengen: Array = []     # aufsummierte Laenge der Achterbahn
 var _strecke: Array = []
+var _vorn: Texture2D = null   # Felge, Stuetzen und Nabe vor den Gondeln
+var _oben: float = 0.0        # hoechster Punkt der Achterbahn
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_winkel = randf() * TAU
 	for g in ["gondel_rot", "gondel_orange", "gondel_gelb"]:
 		if ResourceLoader.exists(BILD % g):
@@ -28,7 +36,12 @@ func _ready() -> void:
 	for w in ["vorn", "mitte"]:
 		if ResourceLoader.exists(BILD % ("bahn_" + w)):
 			_wagen_bild[w] = load(BILD % ("bahn_" + w))
-	_strecke = KirmesDaten.BAHN.get(id, [])
+	if ResourceLoader.exists(BILD % (id + "_vorn")):
+		_vorn = load(BILD % (id + "_vorn"))
+	_strecke = _rund(KirmesDaten.BAHN.get(id, []))
+	_oben = INF
+	for p in _strecke:
+		_oben = minf(_oben, p.y)
 	var summe := 0.0
 	_laengen = [0.0]
 	for i in _strecke.size():
@@ -36,11 +49,19 @@ func _ready() -> void:
 		_laengen.append(summe)
 	_weg = randf() * summe
 
+# Aus den abgelesenen Punkten eine weiche Kurve machen
+func _rund(l: Array) -> Array:
+	var aus: Array = []
+	for i in l.size():
+		for t in 6:
+			aus.append((l[i] as Vector2).cubic_interpolate(l[(i + 1) % l.size()], l[i - 1], l[(i + 2) % l.size()], t / 6.0))
+	return aus
+
 func _process(delta: float) -> void:
 	_winkel = fmod(_winkel + TAU / RAD_RUNDE * delta, TAU)
 	if _strecke.size() > 1:
 		var tief: float = _punkt(_weg).y   # unten schneller, oben langsamer, wie bei einer echten Achterbahn
-		_weg = fmod(_weg + (35.0 + (tief - 95.0) * 0.9) * delta, _laengen[-1])
+		_weg = fmod(_weg + (45.0 + (tief - _oben) * 0.75) * delta, _laengen[-1])
 	queue_redraw()
 
 func _punkt(s: float) -> Vector2:
@@ -65,20 +86,25 @@ func _draw() -> void:
 				_gondel(c + e.rotated(w), GONDEL_FARBEN[i % GONDEL_FARBEN.size()])
 			else:   # der Buegel haengt an der Felge
 				var tex: Texture2D = _gondeln[i % _gondeln.size()]
-				var hoehe: float = 30.0 * tex.get_height() / tex.get_width()
-				draw_texture_rect(tex, Rect2(c + e.rotated(w) + Vector2(-15.0, -2.0), Vector2(30.0, hoehe)), false)
+				var hoehe: float = GONDEL_BREIT * tex.get_height() / tex.get_width()
+				draw_texture_rect(tex, Rect2(c + e.rotated(w) + Vector2(-GONDEL_BREIT / 2.0, -3.0), Vector2(GONDEL_BREIT, hoehe)), false)
+		if _vorn != null:
+			draw_texture(_vorn, Vector2.ZERO)
 	if _strecke.size() > 1:
 		for i in WAGEN:
-			var s: float = _weg - i * 15.0
+			var s: float = _weg - i * WAGEN_ABSTAND
 			var p := _punkt(s)
 			var winkel: float = (_punkt(s + 3.0) - _punkt(s - 3.0)).angle()
 			var wb: Texture2D = _wagen_bild.get("vorn" if i == 0 else "mitte")
 			if wb == null:
 				_wagen(p, winkel, i == 0)
-			else:   # Raeder auf der Schiene; faehrt er nach links, wird das Bild gespiegelt statt auf den Kopf gestellt
-				var h: float = 17.0 * wb.get_height() / wb.get_width()
-				draw_set_transform(p, winkel, Vector2(1, -1 if absf(winkel) > PI / 2.0 else 1))
-				draw_texture_rect(wb, Rect2(-8.5, 1.0 - h, 17.0, h), false)
+			else:   # Raeder auf der Schiene; nach links gespiegelt, in den Kehren dreht er sich und wirkt kuerzer
+				var h: float = WAGEN_BREIT * wb.get_height() / wb.get_width()
+				var seite: float = 1.0 if absf(winkel) <= PI / 2.0 else -1.0
+				var neigung: float = winkel if seite > 0.0 else wrapf(winkel - PI, -PI, PI)
+				var kurz: float = clampf((PI / 2.0 - absf(neigung)) / (PI / 2.0 - STEIL), 0.45, 1.0)
+				draw_set_transform(p, clampf(neigung, -STEIL, STEIL) * kurz, Vector2(seite * kurz, 1.0))
+				draw_texture_rect(wb, Rect2(-WAGEN_BREIT / 2.0, 2.0 - h, WAGEN_BREIT, h), false)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 # Gondel haengt am Aufhaengepunkt p und schaukelt nicht

@@ -201,7 +201,7 @@ const MASSE := {
 	"universitaet_1": [5.0, 0.87273],
 	"unverpackt_1": [6.0, 0.87159],
 	"urbangarden_1": [6.0, 0.87443],
-	"vergnuegungspark_1": [6.0, 0.86538],
+	"vergnuegungspark_1": [18.0, 0.92937],
 	"verkaufsladen_1": [23.0, 0.95522],
 	"vertfarm_1": [6.0, 0.86932],
 	"waermepumpe_1": [5.0, 0.87045],

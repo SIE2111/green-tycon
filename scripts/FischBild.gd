@@ -28,6 +28,7 @@ const LINIE := Color(0.13, 0.11, 0.09)
 
 static var _bilder: Dictionary = {}
 
+# "<id>_gerade" = derselbe Fisch flach ausgestreckt, zum Erkennen und Messen (tools/fische_gerade.py)
 static func bild(id: String) -> Texture2D:
 	if not _bilder.has(id):
 		var p := "res://assets/fluss/%s.png" % id
@@ -43,9 +44,15 @@ static func _profil(id: String, t: float) -> float:   # t = 0 Maul, 1 Schwanzwur
 	var vorn: float = {"barsch": 0.42, "rotauge": 0.42, "barbe": 0.3}.get(id, 0.36)
 	return lerpf(0.16, 1.0, pow(sin(minf(t / vorn, 1.0) * PI / 2.0), 0.8)) if t < vorn else lerpf(1.0, 0.27, smoothstep(vorn, 1.0, t))
 
+static func hoehe(id: String) -> float:   # Hoehe zur Laenge, ausgestreckt
+	var t: Texture2D = bild(id + "_gerade")
+	return float(t.get_height()) / t.get_width() if t != null else (0.5 if id in ["barsch", "aesche"] else 0.36)
+
 # Fisch mittig auf p, lang = Laenge von Maul bis Schwanz
-static func male(z: CanvasItem, id: String, p: Vector2, lang: float) -> void:
-	var tex: Texture2D = bild(id)
+static func male(z: CanvasItem, id: String, p: Vector2, lang: float, gerade: bool = false) -> void:
+	var tex: Texture2D = bild(id + "_gerade") if gerade else null
+	if tex == null:
+		tex = bild(id)
 	if tex != null:
 		var g: Vector2 = tex.get_size() * lang / tex.get_width()
 		z.draw_texture_rect(tex, Rect2(p - g / 2.0, g), false)

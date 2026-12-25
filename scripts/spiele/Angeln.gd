@@ -9,7 +9,12 @@ const ZIEL := 5              # so viele Fische richtig entschieden
 const BISS_ZEIT := 1.6       # so lange ist der Schwimmer unter Wasser
 const GRUEN := [0.32, 0.74]  # Spannung der Schnur
 const BREITE := 392.0
-const HOHE := ["barsch", "aesche"]   # hohe Rueckenflosse: kleiner zeigen, sonst ragt sie aus dem Feld
+# Gemalte Angler (Bogen F2): Fuesse (Anteil der Breite), Spitze der Rute (Anteil), Groesse zum stehenden Mann
+const FIGUR := {
+	"angler_steht": [0.29, Vector2(0.98, 0.20), 1.0], "angler_wurf": [0.73, Vector2(0.01, 0.01), 1.06],
+	"angler_drill": [0.38, Vector2(0.99, 0.06), 1.02], "angler_freut": [0.40, Vector2(0.9, 0.3), 1.0],
+	"anglerin_kescher": [0.40, Vector2.ZERO, 0.96], "anglerin_misst": [0.40, Vector2.ZERO, 0.86], "anglerin_frei": [0.35, Vector2.ZERO, 0.72],
+}
 
 var klar := 100.0            # Wasser in Prozent (Auftraege.gd)
 var projekt := 4             # fertige Schritte am Fluss
@@ -281,7 +286,7 @@ func bau_leiste(v: VBoxContainer, knopf: Callable) -> void:
 		b.button_down.connect(func(): _kurbelt = true)
 		b.button_up.connect(func(): _kurbelt = false)
 	elif phase in ["art", "messen", "frei"]:
-		_feld(v, 122.0 if phase != "messen" else 142.0, _male_fisch)
+		_feld(v, 150.0 if phase != "messen" else 176.0, _male_fisch)
 		if phase == "art":
 			for a in _antworten:
 				var wahl_art: String = a
@@ -308,18 +313,21 @@ func _male_spannung(c: Control) -> void:
 	# wie nah der Fisch schon am Ufer ist
 	c.draw_line(Vector2(0, 50), Vector2(w, 50), Color(0.3, 0.42, 0.5), 8.0)
 	c.draw_line(Vector2(0, 50), Vector2(w * _nah, 50), Color(0.45, 0.8, 0.95), 8.0)
-	FischBild.male(c, fisch, Vector2(clampf(w * _nah, 22.0, w - 22.0), 50), 40.0)
+	FischBild.male(c, fisch, Vector2(clampf(w * _nah, 22.0, w - 22.0), 50), 40.0, true)
 
 func _male_fisch(c: Control) -> void:
 	var h: float = c.size.y
 	c.draw_rect(Rect2(0, 0, BREITE, h), Color(0.80, 0.90, 0.93))
 	if phase != "messen":
-		FischBild.male(c, fisch, Vector2(BREITE / 2.0, h / 2.0 + (4.0 if fisch in HOHE else 0.0)), 240.0 if fisch in HOHE else 330.0)
+		FischBild.male(c, fisch, Vector2(BREITE / 2.0, h / 2.0), minf(340.0, (h - 10.0) / FischBild.hoehe(fisch)), true)
 		return
 	# Massband: der Fisch liegt mit dem Schwanz an der Null
-	var ganz: int = 40 if laenge <= 36 and not fisch in HOHE else (60 if laenge <= 56 and fisch != "aesche" else 100)
+	var ganz := 100
+	for g in [60, 40]:   # so gross wie moeglich, aber der Fisch muss ins Feld passen
+		if laenge <= g - 4 and laenge * (BREITE - 24.0) / g * FischBild.hoehe(fisch) <= h - 40.0:
+			ganz = g
 	var je: float = (BREITE - 24.0) / ganz
-	FischBild.male(c, fisch, Vector2(12.0 + laenge * je / 2.0, (h - 34.0) / 2.0), laenge * je)
+	FischBild.male(c, fisch, Vector2(12.0 + laenge * je / 2.0, (h - 34.0) / 2.0), laenge * je, true)
 	c.draw_rect(Rect2(4, h - 34, BREITE - 8, 32), Color(0.98, 0.86, 0.35))
 	c.draw_rect(Rect2(4, h - 34, BREITE - 8, 32), Color(0.3, 0.2, 0.05), false, 1.5)
 	var schrift: Font = c.get_theme_default_font()
@@ -344,8 +352,13 @@ func _draw() -> void:
 	var pose := "steht"
 	if spiel:
 		pose = {"drill": "drill", "art": "freut", "messen": "freut", "frei": "freut", "ende": "freut"}.get(phase, "steht")
+		if phase == "warten" and _uhr < 0.45 and textur("angler_wurf") != null:
+			pose = "wurf"
+		var sie: String = {"drill": "kescher" if _nah > 0.6 else "", "messen": "misst", "frei": "frei"}.get(phase, "")
+		if sie != "":   # die Anglerin hilft mit Kescher und Massband
+			_figur("anglerin_" + sie, punkt(Vector2(0.75, 1.35)), s)
 	var spitze: Vector2 = _angler(fuss, s, pose)
-	if pose == "freut":
+	if pose in ["freut", "wurf"]:
 		return
 	var t: float = Time.get_ticks_msec() / 1000.0
 	var wo: Vector2 = punkt(Vector2(1.9 if spiel else 1.35, 0.55))
@@ -395,13 +408,34 @@ func _schwimmer(p: Vector2, s: float) -> void:
 	draw_circle(p + Vector2(0, -3) * s, 4.8 * s, Color(0.90, 0.14, 0.10))
 
 # Der Angler schaut nach rechts unten zum Wasser; gibt die Spitze der Rute zurueck. Bilder: Bogen F2 (angler_<pose>)
+# Verlauf der Rute im Bild (Anteile): so klein verschwindet die gemalte, deshalb wird sie nachgezogen
+const RUTE := {
+	"angler_steht": [Vector2(0.43, 0.47), Vector2(0.72, 0.325), Vector2(0.98, 0.20)],
+	"angler_wurf": [Vector2(0.40, 0.28), Vector2(0.245, 0.14), Vector2(0.01, 0.01)],
+	"angler_drill": [Vector2(0.52, 0.295), Vector2(0.63, 0.14), Vector2(0.76, 0.03), Vector2(0.875, 0.01), Vector2(0.99, 0.06)],
+}
+
+# Gemalte Figur, Fuesse auf p; gibt die Spitze der Rute zurueck
+func _figur(name_: String, p: Vector2, s: float) -> Vector2:
+	var tex: Texture2D = textur(name_)
+	if tex == null:
+		return p
+	var f: Array = FIGUR[name_]
+	var hoch: float = 70.0 * s * float(f[2])
+	var g := Vector2(hoch * tex.get_width() / tex.get_height(), hoch)
+	oval(p, Vector2(15, 5) * s, Color(0, 0, 0, 0.22))
+	draw_texture_rect(tex, Rect2(p - Vector2(g.x * float(f[0]), g.y - 2.0 * s), g), false)
+	if RUTE.has(name_):
+		var l := PackedVector2Array()
+		for q in RUTE[name_]:
+			l.append(p + Vector2((q.x - float(f[0])) * g.x, (q.y - 1.0) * g.y + 2.0 * s))
+		draw_polyline(l, Color(0.33, 0.19, 0.09), 1.5 * s, true)
+	return p + Vector2((f[1].x - float(f[0])) * g.x, (f[1].y - 1.0) * g.y + 2.0 * s)
+
 func _angler(p: Vector2, s: float, pose: String) -> Vector2:
 	var tex: Texture2D = textur("angler_" + pose)
 	if tex != null:
-		var hoch: float = (62.0 if pose != "steht" else 70.0) * s
-		var g := Vector2(hoch * tex.get_width() / tex.get_height(), hoch)
-		draw_texture_rect(tex, Rect2(p - Vector2(g.x * 0.35, g.y), g), false)
-		return p + Vector2(g.x * 0.62, -g.y * (0.9 if pose == "steht" else 0.7))
+		return _figur("angler_" + pose, p, s)
 	var o := func(x: float, y: float) -> Vector2: return p + Vector2(x, y) * s
 	var weste := Color(0.42, 0.47, 0.25)
 	var hemd := Color(0.27, 0.45, 0.70)

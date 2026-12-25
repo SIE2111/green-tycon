@@ -175,7 +175,7 @@ def maske(a, name):
     b = glatt((d - 12 * s * zack[None]) / (RASEN_BREIT * s * (0.5 + 0.5 * n1[None])))
     f = k * (1 - rasen) + np.minimum(k, b) * rasen
     m *= 1 - frei_[None] * (1 - f)
-    if name not in IM_FLUSS or name == "kleinwasser_1":   # im Fluss ist Weiss Schaum
+    if (name not in IM_FLUSS or name == "kleinwasser_1") and name != "vergnuegungspark_1":   # im Fluss ist Weiss Schaum, im Park sind es die Stuetzen vom Riesenrad
         m[weisse_reste(a, hinten)] = 0
     return m
 
