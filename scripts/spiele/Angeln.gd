@@ -38,6 +38,8 @@ var _ruhe := 1.5
 var _nass := false           # weiss Max schon, wie man einen Fisch anfasst?
 var _balken: Control = null
 var _wort: Label = null
+var _kurbel: Button = null
+var _dreh := -0.7             # Stellung der Kurbel
 
 func _init() -> void:
 	seitlich = true
@@ -147,7 +149,7 @@ func _anziehen() -> void:
 	_flucht = 0.0
 	_ruhe = 1.4
 	_kurbelt = false
-	sag("Er hängt! Halte den Knopf, um zu kurbeln. Lass los, wenn die Schnur zu straff wird.")
+	sag("Er hängt! Halte den grünen Knopf, um zu kurbeln. Lass los, wenn die Schnur zu straff wird.")
 
 func _verloren(t: String) -> void:
 	phase = "bereit"
@@ -196,6 +198,9 @@ func _drill(d: float) -> void:
 		return
 	if is_instance_valid(_balken):
 		_balken.queue_redraw()
+	if _kurbelt and is_instance_valid(_kurbel):
+		_dreh += d * 9.0
+		_kurbel.queue_redraw()
 	if is_instance_valid(_wort):
 		_wort.text = "Zu straff, loslassen!" if _spannung > GRUEN[1] else ("Zu locker, kurbeln!" if _spannung < GRUEN[0] else ("Er zieht! Vorsichtig." if _flucht > 0.0 else "Gut so!"))
 
@@ -260,6 +265,13 @@ func tippe(_k: Vector2i) -> void:   # antippen geht auch direkt am Wasser
 	else:
 		_anziehen()
 
+func farben() -> Array:
+	if phase in ["bereit", "warten", "drill"]:   # schon vor dem Biss, damit man den Balken kennt
+		return [[Color(0.35, 0.55, 0.75), "Blau: zu locker, halten"], [Color(0.30, 0.68, 0.32), "Grün: gut so"], [Color(0.85, 0.25, 0.18), "Rot: zu straff, loslassen"]]
+	if phase == "messen" and int(FischBild.ARTEN[fisch][2]) > 0:
+		return [[Color(0.85, 0.1, 0.1), "Roter Strich: Mindestmaß"]]
+	return []
+
 func aktionen() -> Array:
 	match phase:
 		"bereit":
@@ -281,8 +293,17 @@ func bau_leiste(v: VBoxContainer, knopf: Callable) -> void:
 		_wort.add_theme_font_size_override("font_size", 16)
 		v.add_child(_wort)
 		_balken = _feld(v, 62.0, _male_spannung)
-		var b: Button = knopf.call(v, "🌀 Halten zum Kurbeln", func(): pass)
+		var b: Button = knopf.call(v, "      Gedrückt halten = kurbeln", func(): pass)
 		b.custom_minimum_size = Vector2(BREITE, 66)
+		for st in [["normal", Color(0.22, 0.52, 0.28)], ["hover", Color(0.27, 0.6, 0.33)], ["pressed", Color(0.15, 0.38, 0.2)]]:
+			var kasten := StyleBoxFlat.new()
+			kasten.bg_color = st[1]
+			kasten.border_color = Color(1.0, 0.86, 0.45)
+			kasten.set_border_width_all(3)
+			kasten.set_corner_radius_all(10)
+			b.add_theme_stylebox_override(st[0], kasten)
+		b.draw.connect(_male_kurbel.bind(b))
+		_kurbel = b
 		b.button_down.connect(func(): _kurbelt = true)
 		b.button_up.connect(func(): _kurbelt = false)
 	elif phase in ["art", "messen", "frei"]:
@@ -314,6 +335,16 @@ func _male_spannung(c: Control) -> void:
 	c.draw_line(Vector2(0, 50), Vector2(w, 50), Color(0.3, 0.42, 0.5), 8.0)
 	c.draw_line(Vector2(0, 50), Vector2(w * _nah, 50), Color(0.45, 0.8, 0.95), 8.0)
 	FischBild.male(c, fisch, Vector2(clampf(w * _nah, 22.0, w - 22.0), 50), 40.0, true)
+
+# Rolle mit Kurbel auf dem Knopf, dreht sich beim Halten
+func _male_kurbel(b: Button) -> void:
+	var m := Vector2(42.0, b.size.y / 2.0)
+	var griff: Vector2 = m + Vector2.from_angle(_dreh) * 23.0
+	b.draw_circle(m, 13.0, Color(0.78, 0.8, 0.84))
+	b.draw_arc(m, 13.0, 0.0, TAU, 32, Color(0.2, 0.22, 0.26), 2.5, true)
+	b.draw_line(m, griff, Color(0.2, 0.22, 0.26), 5.0, true)
+	b.draw_circle(m, 4.0, Color(0.2, 0.22, 0.26))
+	b.draw_circle(griff, 7.0, Color(1.0, 0.86, 0.45))
 
 func _male_fisch(c: Control) -> void:
 	var h: float = c.size.y

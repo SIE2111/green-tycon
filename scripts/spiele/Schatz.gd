@@ -48,6 +48,9 @@ func start() -> void:
 static func nah(a: Vector2i, b: Vector2i) -> int:
 	return maxi(absi(a.x - b.x), absi(a.y - b.y))
 
+func farben() -> Array:
+	return [[SIGNAL[1][1], "Blau: weit weg"], [SIGNAL[2][1], "Orange: höchstens 3 Felder"], [SIGNAL[3][1], "Rot: gleich nebenan"]]
+
 func tippe(k: Vector2i) -> void:
 	if gefunden:
 		return

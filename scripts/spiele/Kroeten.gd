@@ -102,6 +102,13 @@ func kopf() -> String:
 		return "Schritt 1 von 3 · Zaun: %d von %d" % [zaun.size(), LANG]
 	return "Schritt 2 von 3 · Eimer: %d von %d" % [eimer.size(), EIMER]
 
+func farben() -> Array:
+	if abend:
+		return [[Color(1.0, 0.86, 0.3), "Gelbe Punkte: Kröten im Eimer"], [Color(0.95, 0.35, 0.2), "Rote Punkte: Eimer voll"], [Color(1.0, 0.3, 0.2), "Roter Ring: Kröte auf der Straße"]]
+	if zaun.size() < LANG:
+		return [[Color(1.0, 0.86, 0.3), "Gelb: hier kommt der Zaun hin"]]
+	return [[Color(1.0, 0.86, 0.3), "Gelb: noch kein Eimer nah"], [Color(0.45, 0.95, 0.35), "Grün: Eimer nah genug"]]
+
 func tippe(o: Vector2i) -> void:
 	var u := o.x
 	if abend:

@@ -126,6 +126,10 @@ func mitte() -> Vector2:
 func blick() -> Vector2:
 	return mitte()
 
+# Was die Farben bedeuten: [[Farbe, Satz]], steht vom Anfang an im Fenster (Wunsch des Nutzers 25.12.2026)
+func farben() -> Array:
+	return []
+
 func sag(t: String) -> void:
 	text = t
 	queue_redraw()

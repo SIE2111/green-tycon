@@ -139,6 +139,13 @@ func tippe(k: Vector2i) -> void:
 		return
 	sag("Noch die Tränke." if traenke.x < 0 else "Noch der Unterstand.")
 
+func farben() -> Array:
+	if _giftig_da() > 0:
+		return [[Color(1.0, 0.85, 0.15), "Gelber Kreis (nach einem Fehler): giftig"]]
+	if feld.size.x == 0:
+		return [[Color(1.0, 0.86, 0.3), "Gelb: deine erste Ecke"], [Color(0.55, 1.0, 0.35), "Hellgrün: hier passt die zweite"]]
+	return []
+
 func wahl() -> Array:
 	if feld.size.x == 0:
 		return []

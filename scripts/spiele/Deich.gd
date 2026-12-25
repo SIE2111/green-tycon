@@ -147,6 +147,9 @@ func tippe(k: Vector2i) -> void:
 	_neue_runde()
 	sag("Gut gefressen! Wohin als Nächstes?\n👉 Tipp auf eine Wiese mit grünem Schild.")
 
+func farben() -> Array:
+	return [[Color(0.13, 0.5, 0.2), "Grün: hierhin"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"], [Color(0.72, 0.4, 0.05), "Orange: Vogelnest, nicht stören"], [Color(0.68, 0.16, 0.13), "Rot: Gras zu kurz"], [Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"]]
+
 func aktionen() -> Array:
 	if spiel and zuege < ZUEGE and range(ABSCHNITTE).all(func(a): return not _moeglich(a)):
 		return [["Warten, bis Gras wächst", func():

@@ -619,7 +619,7 @@ func _einsatz(id: String) -> void:
 		auffrischen()
 		return
 	if id == "baeume":
-		_auf_karte(id, orte, orte.map(func(_o): return "🌱"), "Pflanzen, dann gleich gießen 💧")
+		_auf_karte(id, orte, orte.map(func(_o): return "🌱"), "Pflanzen, dann gleich gießen 💧 Wird er braun, hat er Durst.")
 		return
 	var arten: Array = []
 	if id == "wald":
@@ -1163,6 +1163,8 @@ func _zaun_start() -> void:
 		var satz: String = t if t != "" else ("Tipp auf einen weißen Punkt für den ersten Pfosten." if z.punkte.is_empty() else "Tipp auf die nächste Ecke. Beim gelben Kreis geht der Zaun zu.")
 		_leiste_text.text = "🪵 %d von %d Stück · %s" % [z.holz_rest(), z.holz, satz]
 		_leiste.reset_size()
+	var spalte: VBoxContainer = _leiste.get_child(0)
+	spalte.move_child(_legende(spalte, [[Color(1, 1, 1), "Punkt: Platz für einen Pfosten"], [Color(1.0, 0.86, 0.3), "Gelb: Rand der Wiese und Start des Zauns"]], _leiste_text.custom_minimum_size.x), 1)
 	z.fertig = _zaun_fertig
 	z.melde.call("")
 	_wiese_schwenken(Vector2(z.k0), Vector2(z.spalten, z.reihen))
@@ -1286,6 +1288,7 @@ func _platz_start() -> void:
 			for st in ["normal", "hover", "pressed"]:
 				_platz_knoepfe[a].add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if a == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if a == z.hand else Color(0.45, 0.5, 0.45), 3))
 		_leiste.reset_size()
+	spalte.move_child(_legende(spalte, [[z.ERDE, "Braun: noch leer"], [Color(0.45, 0.68, 0.3), "Grün: Wiese"], [Color(1.0, 0.86, 0.45), "Gelber Rand: das stellst du gerade hin"]], _leiste_text.custom_minimum_size.x), 1)
 	z.frage = func(): _platz_frage(z, spalte, wahl, r)
 	z.neu()
 	_wiese_schwenken(Vector2(k), Vector2(z.BREIT, z.TIEF))
@@ -1512,6 +1515,7 @@ func _spiel_zeigen(z) -> void:
 	for c in _spiel_leiste.get_children():
 		_spiel_leiste.remove_child(c)
 		c.queue_free()
+	_legende(_spiel_leiste, z.farben(), _leiste_text.custom_minimum_size.x)
 	if z.has_method("bau_leiste"):   # eigene Bilder und Knoepfe des Spiels
 		z.bau_leiste(_spiel_leiste, _knopf)
 	var wahl: Array = z.wahl()
@@ -1542,6 +1546,26 @@ func _spiel_zeigen(z) -> void:
 			_gruen(b)
 	_knopf(r, "Abbrechen", abbrechen)
 	_leiste.reset_size()
+
+# Farbkaestchen mit Erklaerung
+func _legende(eltern: Control, liste: Array, breit: float) -> HFlowContainer:
+	var g := HFlowContainer.new()
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 3)
+	g.custom_minimum_size = Vector2(breit, 0)
+	g.visible = not liste.is_empty()
+	for f in liste:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 5)
+		var c := ColorRect.new()
+		c.color = f[0]
+		c.custom_minimum_size = Vector2(14, 14)
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(c)
+		_text(h, f[1], 13).autowrap_mode = TextServer.AUTOWRAP_OFF
+		g.add_child(h)
+	eltern.add_child(g)
+	return g
 
 func _spiel_fertig(id: String, z) -> void:
 	bauten[id] = z.speichern()
