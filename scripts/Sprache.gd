@@ -6,7 +6,7 @@ extends Node
 
 const Stadt = preload("res://scripts/Stadt.gd")
 const ORDNER := "res://scripts/englisch/"
-const TEILE := ["menue", "bauten", "erfindungen", "ziele"]
+const TEILE := ["menue", "bauten", "erfindungen", "ziele", "karte", "raeume", "vorgeschichte", "hand"]
 
 class Uebersetzer extends Translation:
 	var sprache
@@ -103,8 +103,15 @@ static func _suche(text: String, tiefe: int) -> String:
 		for z in text.split("\n"):
 			zeilen.append(_suche(z, tiefe + 1))
 		return "\n".join(zeilen)
+	if text.contains(", "):   # Aufzaehlung wie "25 Arbeitsplaetze, jeden Monat +200 Euro"
+		var stuecke := PackedStringArray()
+		for z in text.split(", "):
+			stuecke.append(_suche(z, tiefe + 1))
+		var zusammen: String = ", ".join(stuecke)
+		if zusammen != text:
+			return zusammen
 	# Zeichen davor und dahinter (Emoji, Haken) abtrennen
-	var teile := RegEx.create_from_string("(?s)^([^\\p{L}0-9„]*)(.*?)(\\s*[✔✖▶◀→]*\\s*)$").search(text)
+	var teile := RegEx.create_from_string("(?s)^([^\\p{L}„]*)(.*?)(\\s*[✔✖▶◀→]*\\s*)$").search(text)
 	if teile != null and (teile.get_string(1) != "" or teile.get_string(3) != ""):
 		var kern: String = teile.get_string(2)
 		var uebersetzt: String = _suche(kern, tiefe + 1)

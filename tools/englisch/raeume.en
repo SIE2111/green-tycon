@@ -1,0 +1,342 @@
+0|Max's living room
+1|At last a living room of my own! This is where I get my best ideas.
+2|What makes my house green?
+3|Good insulation keeps the warmth in, and the solar panels deliver power. So I need little fuel for heating.
+4|Secret lab in the basement
+5|Psst! Down here I research things that hardly exist anywhere yet.
+6|Why secret?
+7|Brachvogel mustn't copy anything before it's finished. After that everyone may know, so the whole town benefits.
+8|Max's attic flat
+9|Welcome to my room! I don't have much space, but the view of the grey town reminds me every morning why I do this.
+10|How are your studies going?
+11|Physics and energy technology in the morning, work in the workshop in the afternoon, and circuit diagrams in the evening. I'm tired but happy.
+12|What's our plan?
+13|The CO2 level is {co2} tonnes. We buy the old factories when they get cheap, convert them and rely on sun, wind and recycling.
+14|How much money do we have?
+15|{geld} euros at the moment. Spend it wisely. Converting is usually better than demolishing.
+16|How do we earn money?
+17|Three ways: first my workshop job, which brings 800 euros a month. If money gets tight, I can also work in a factory. Second, we buy buildings, which are then ours and bring money every month. And third, we invent something! At the university we research solar panels, wind turbines and batteries, and converted factories make them. The more people live in Smogville, the more we sell.
+18|What should we do first?
+19|Go to the university or save up for the trade hall, you can research and produce there. The first invention brings money, and with it we buy the next factory. And if we win an environment prize, there's prize money on top!
+20|University – the professor's office
+21|Professor Brandt
+22|Good day, Max! How nice that you're interested in science. Sit down. Tell me what you would like to learn or research.
+23|What do you learn here?
+24|Photovoltaics, heat pumps, later even nuclear fusion. But one thing after another, that takes years.
+25|Can the university help us?
+26|You may do research here. That unlocks new technology. From 2000 you can even teach yourself, as an environment expert.
+27|How is the town doing?
+28|The CO2 level is {co2} tonnes. Every clean plant helps.
+29|Shopkeeper Fritz
+30|Welcome to the tool shop! Take your time and look around. Let me know if you need something.
+31|What do I need for the lab?
+32|A soldering iron to start with. Later measuring instruments and better workbenches. One thing after another.
+33|Who buys from you?
+34|Hobbyists, craftsmen and lately a few young inventors. You're the first one who builds a lab straight away!
+35|Workshop
+36|Master Hans
+37|Real handiwork is still done here. No computers, no robots, just muscles and brains. Have you invented something I can build for you?
+38|How much dirt does the hall make?
+39|The old forge blows out a lot of soot. With a filter it would be much better.
+40|Do you need anything?
+41|New machines would be nice. But first the hall has to get clean.
+42|Old Factory – the boss's office
+43|Boss Brachvogel
+44|Ah, the student. My time is money. If you've invented something my factory can build, show me. Otherwise you're just in the way.
+45|Why so much smoke?
+46|Smoke means work, young man. The boilers burn cheap coal, and that's how it stays for now.
+47|What happens to your jobs?
+48|My people have work as long as the machines run. Anyone who wants to convert to clean has to show me first that it pays.
+49|Coal power station – control room
+50|Shift leader Otto
+51|This is the control room. Most of the town's smoke comes out of our chimneys. Please don't touch anything!
+52|Can it be done more cleanly?
+53|We have 4 boilers. With a filter on each, much less dirt comes out. It only gets completely clean with sun, wind and later hydrogen.
+54|Who owns the power station?
+55|Viktor Brachvogel. He earns well from it and doesn't want to change anything.
+56|Town hall – the mayor's office
+57|Ah, young Max! Come in, take a seat. Smogville is a hard-working town: everyone here has a job, and that is my whole pride.
+58|We have to improve the air!
+59|That's kindly meant, my boy. But look: the factories give people work and bread. Jobs are more important than good air. Whoever works has money for the family.
+60|There is clean technology too.
+61|You're a dreamer, Max, and I even like that! You're allowed to dream. It's just that a dream pays no wages. Come back when you have something to show.
+62|We'll see about that.
+63|Hahaha, go ahead, young man! I'll enjoy watching. But don't forget: what counts here is what brings work.
+64|Recycling centre office
+65|Mrs Krause
+66|Welcome to the recycling centre! We sort glass, paper and metal so that less ends up on the rubbish tip.
+67|What happens to the rubbish?
+68|Everything is sorted and sold again: waste paper, metal, plastic. What is reused doesn't have to be made new. That saves lots of energy.
+69|How does that help with CO2?
+70|Every year the CO2 level drops a bit. Right now we're at {co2} tonnes. Every clean plant helps.
+71|Is it worth the money?
+72|Yes, if the plant is yours, it brings income every year. You have {geld} euros right now.
+73|Old Town East – Max's sublet lab
+74|Mrs Huber
+75|Come in, Max! I read in the paper what you're doing for the environment. I'm thrilled! And I admire the courage of young people who want to change things. The room is yours, for 1,500 euros a month. I'm at my sister's a lot now. Air the room properly when you're inventing!
+76|Why air the room properly?
+77|Open all windows wide for a short while, that saves heat. A tilted window cools the wall down for hours.
+78|May I build anything here?
+79|As long as nothing smokes or stinks. For the really big things you'll need a house of your own one day, lad.
+80|Mr Brandl
+81|Hello there! Green glass, clear glass, brown glass, everything goes into the right container here.
+82|Why sort by colour?
+83|Sorted glass becomes new glass with no loss of quality. A mixed bin is hard to melt down well.
+84|Mrs Moos
+85|Hello! Leaves and kitchen scraps turn into the finest soil here. The smell is a matter of taste!
+86|What happens to the compost?
+87|Humus for gardens and fields. The farmers then need less artificial fertiliser and the soil gets healthier.
+88|Dr Winter
+89|Welcome! We measure what comes out of the back of the exhaust. Whoever is too dirty has to fix it.
+90|What good is the test?
+91|Dirty cars are repaired or get filters. That makes the air in town noticeably better.
+92|Desulphurisation plant
+93|Engineer Mrs Sommer
+94|Nice to have you here! We wash the sulphur out of the smoke before it gets into the air.
+95|What's it all for?
+96|Sulphur makes acid rain that destroys trees and buildings. The plant washes it out of the smoke.
+97|Mr Kurz
+98|Hi Max! Our filter catches the soot and dust from the chimneys.
+99|How does the filter work?
+100|The smoke flows through huge fabric tubes. The dust sticks and the air gets cleaner.
+101|Dr Wasser
+102|Welcome to the sewage works! Waste water gets so clean here that the river can cope with it.
+103|How does the water get clean?
+104|Bacteria eat the dirt in big tanks. At the end clear water flows back into the river.
+105|District heating station
+106|Mr Heiss
+107|Morning! We heat many houses at once from one big boiler. That's thriftier than lots of little stoves.
+108|What's better than many stoves?
+109|A big modern plant burns more efficiently and with filters. That saves coal and soot in every house.
+110|Mrs Fahrplan
+111|A warm welcome! Park the car, take the train and you're in town.
+112|Why park-and-ride?
+113|Fewer cars in town means fewer fumes and less congestion. People still travel comfortably.
+114|Cycle centre
+115|Mr Speiche
+116|Hello! Good cycle paths make riding safe. And whoever cycles makes no smoke.
+117|Who cycles here?
+118|Pupils, commuters and shoppers. Every trip by bike saves a car and with it CO2.
+119|Solar thermal office
+120|Mrs Sonnenschein
+121|Nice to have you here! The tubes on the roofs turn sunshine into hot water.
+122|How does that work without electricity?
+123|The sun heats water in the tubes. That's enough for showers and heating and saves coal.
+124|Mr Strom
+125|Welcome to the weir! The river turns our turbine day and night, with no smoke at all.
+126|How much power does that make?
+127|Enough for several streets, with clean water power. A fish ladder protects the fish.
+128|Steel works – office and hall
+129|Mr Eisenhart
+130|Well, lad? Mind the casting moulds. Iron flows here at over a thousand degrees.
+131|What's made here?
+132|We melt scrap and cast parts from it: manhole covers, radiators, machine parts. So old iron becomes something new again.
+133|Why does it smoke so much?
+134|The furnace runs on coke. That costs a lot of air quality: soot and CO2. Filters would be expensive, says Mr Brachvogel.
+135|Could it be done more cleanly?
+136|With smoke filters and an electric furnace, yes. The waste heat could even warm houses. Right now the town is at {co2} tonnes of CO2.
+137|Cement works – control room
+138|Mrs Steinbach
+139|Hi Max. Better put on a helmet. It's dusty here, but without cement no house stands.
+140|How is cement made?
+141|Limestone and clay go into the long rotary kiln and are burned at 1450 degrees. Then we grind everything very fine.
+142|Why so much CO2?
+143|For one thing we heat with coal. For another, limestone itself gives off CO2 when burned. That's the difficult problem.
+144|Dust filters are possible soon. One day maybe green cement, if someone invents it. Right now the town is at {co2} tonnes of CO2.
+145|Glassworks – furnace room
+146|Come in, Max! Just not too close to the furnace. Want to see how sand turns into glass?
+147|How does sand become glass?
+148|Sand, soda and lime melt at over 1400 degrees. Then I blow the thick mass into shape with the pipe.
+149|What about old glass?
+150|Old glass melts more easily than sand. The more broken glass I get, the less I have to heat.
+151|Can you make panes too?
+152|Window panes, yes. And if you invent solar collectors one day, I'll make the glass for them.
+153|Paul
+154|Hello boss! I'm looking after your goods.
+155|How do I sell the goods?
+156|That happens by itself: every month customers pick something up. The more people live in town, the faster.
+157|What if something is left over?
+158|At some point nobody wants old inventions any more. Better not order too much of them.
+159|Master sawyer Sepp
+160|Hi Max! Only wood from the forest on our doorstep comes into our timber yard.
+161|Can I help you?
+162|Gladly! Work with me, or plant new trees, the job is on the job board 📋 at the top right. I'll give you wood for it. With it you build the bike workshop or the flea market more cheaply, for example.
+163|Where does the wood come from?
+164|From sustainable forestry: for every tree felled the foresters plant a new one. So the forest grows back and keeps storing CO2.
+165|What happens to the sawdust?
+166|We press it into pellets. Many houses heat with them, and the heating oil stays in the ground.
+167|Why wood instead of concrete?
+168|A tree takes in CO2 as it grows, and it stays stored in the wood as long as the house stands. Cement releases lots of CO2 when burned.
+169|Forewoman Ida
+170|Boss, we build motors, boilers and recyclers here. What comes first?
+171|What can we build?
+172|Everything made of steel and plastic: heating boilers, heat exchangers, biogas fermenters, motors, recyclers and vehicles. Electrical devices are built by the assembly works, glass, cement and castings by the specialist works.
+173|Why build it yourself?
+174|In your own works you keep more profit and decide where the material comes from. With green material it's cleaner and cheaper.
+175|Boss, the workbenches are ready. What do we build?
+176|Electrical devices: street lights, LEDs, solar calculators, thermostats, electric vans, inverters and electricity meters. Motors, boilers and recyclers are built by your tech works.
+177|Buyer Marco
+178|Hello boss! I know traders all over the world. What shall I get or sell?
+179|What do import and export mean?
+180|Import means: we bring goods from another country to us. Export means: we sell our goods to another country.
+181|How do I negotiate well?
+182|In every deal you may talk once about the purchase and once about the sale. It usually works. If it goes wrong, the price gets a bit worse.
+183|Ship or plane?
+184|Ship and rail take three months but are much cleaner. The plane arrives in one month, costs more and blows CO2 into the air.
+185|What is fair trade?
+186|The farmers get a good price for their work. So their children can go to school, and the fields are looked after.
+187|Shop assistant Toni
+188|Hi Max! The shop is doing well. I sell what's in the warehouse to the people from town.
+189|Why shop here?
+190|What is built and sold in town doesn't have to travel far. Short ways save fuel and CO2.
+191|How do we sell even more?
+192|Upgrade the shop: each level manages more items a month. And the warehouse has to be full enough.
+193|Max's research hall – wind tunnel
+194|Dr Luft
+195|Welcome to the wind tunnel, Max! Here we test how wind flows around blades and turbines before anything is built.
+196|What is a wind tunnel good for?
+197|A strong fan blows air over the model. Smoke makes the flow visible. That way we build blades that make lots of power and are quiet.
+198|How do I get staff?
+199|Choose “Find staff” here, then you place a job advert. After about a month and a half someone applies. Whoever has taken a university course finds people at once.
+200|Better wind turbines bring more clean energy. Right now we're at {co2} tonnes. Every clean plant helps.
+201|Max's lab
+202|Researcher Lena
+203|Hi Max! Nice to have you here. What are we inventing today?
+204|What happens after inventing?
+205|First get the material, then have it produced in your assembly works or a factory, then sell.
+206|Why test in the lab first?
+207|You find mistakes on a small model. That way less material ends up in the rubbish, and you need less energy.
+208|Works hall
+209|Forewoman Petra
+210|Morning boss! We build here what makes the town cleaner. As long as there is enough material, everything runs by itself.
+211|Where does the material come from?
+212|You buy it from other works in town: steel at the steel works, glass at the glassworks, plastic at the Old Factory, wood and electronics at the trade hall.
+213|What is a supply contract?
+214|You say yes once, and every month exactly as much arrives as all your factories need of that material. Then the machines never stand still. For a new building you buy the material once, no contract needed.
+215|Can it be greener too?
+216|Sure! With a bottle bank the glassworks gets broken glass: the glass costs only half and makes less CO2. For wood a nursery helps.
+217|Research centre – lab
+218|Nice to have you here, Max! People from all subjects work on your ideas together here.
+219|What does the centre bring me?
+220|All inventions are finished a quarter faster. Many heads find a solution faster than one alone.
+221|What are you researching right now?
+222|Everything that helps the town: better solar cells, quiet wind turbines and storage for green power. Right now we're at {co2} tonnes of CO2.
+223|Wind turbine – control room
+224|Mrs Boee
+225|Welcome to the wind turbine! There's always a fresh breeze up here. The wind makes power with no smoke at all.
+226|How does a wind turbine make power?
+227|The wind turns the blades, the blades turn a generator, and that makes power. The windier, the more.
+228|Max's lab in the old town
+229|My lab at Mrs Huber's. Small, but my inventions are born here.
+230|Town hall – your office
+231|Good morning, Mr Mayor! Your desk is tidy. What shall we take on?
+232|How is the town doing?
+233|The air is much better than before. Now CO2 and waste have to come down further.
+234|Where is Mr Lindner?
+235|Voted out. He has packed his things.
+236|All the customers are gone. I'm bankrupt. Just buy the thing.
+237|Voice on/off
+238|Back to town
+239|« Back
+240|Done, the hobby lab is ready! A folding table under the skylight, a shelf and sockets. Now we still need tools and a proper workbench from the shop, then we can invent.
+241|Level 2, the workshop lab! More room, more power and a sturdy work table. With it, inventions from the nineties are possible. But we still need tools and knowledge.
+242|A real research lab! Measuring equipment, fume hood, its own heavy-current supply and at last a house of its own. Now the inventions of the 2000s come within reach.
+243|The high-tech lab! Clean air, special instruments, data lines. Who would have thought it all started on a folding table.
+244|The top lab, it doesn't get any better. Now it only depends on our ideas and how many hours a day has.
+245|Good day, how are you?
+246|Nice to see you. What have you got for me?
+247|What brings you to me?
+248|How can I help?
+249|Hi Max, how are you?
+250|Hi Max! What have you got for me?
+251|Nice to see you. What's new?
+252|Well, Max, how's it going?
+253|You again. Make it short.
+254|I'm busy. What is it?
+255|Well, what do you want this time?
+256|The student. What do you want?
+257|Time is money. Talk.
+258|Have you got something for me? But quickly.
+259|Ah, the student.
+260|Ah, the young business owner.
+261|The student.
+262|The young business owner.
+263|A student in my office?
+264|A young business owner in my office?
+265|What do I do next?
+267|What do we do next?
+268| If we really want to invent something, I need a lab first.
+269|Nice to have you here. Without a lab I can't invent anything. Set it up under “Lab”, that costs 400 euros. After that we need tools from the shop.
+270|I'm in the middle of work: 
+271| Feel free to ask me what comes next.
+272|The lab is level %d (%s). Nothing is running right now. What shall we invent next?
+273|💰 Who do we sell this to?
+274|You discuss that in person with Mr Brachvogel, the boss of the Old Factory, in his office. But he only builds what fits into his halls: things with metal, motor, battery or solar cell. No software, no garden stuff. And he pays either a share of sales or, once, a price you name.
+275|How is the lab looking?
+276|How are the studies going
+277|What shall we
+278|There's no lab yet, only my room. Under “Lab”, level 1 costs only 400 euros.
+279|no tools yet
+280|Lab level %d (%s). Tools: %s. There are more in the tool shop under “Shop”.
+281|I already know: 
+282|not much yet
+283| Right now I'm learning: 
+284|. That costs me hours every day.
+285| I take new subjects at the university
+286|, or I do an internship at the Old Factory.
+287|Done, the hobby lab is ready! A folding table under the skylight, a shelf and sockets.
+288|A folding table
+289|Your workbench
+290| We already have workbench and tools. Then we can invent!
+291| Now we still need tools from the shop, then we can invent.
+292| We already have tools. Now we still need a proper workbench from the shop.
+293|First set up the lab (400 euros), then buy a soldering iron in the shop. After that we invent the solar torch, it brings the first money.
+294|We have a lab but no tools. A soldering iron set from the tool shop, then we can get going.
+295|Pick something under “What shall we invent?”. With the sales we buy plots and build clean plants.
+296|🏷️ Buy land or buildings
+297|I have nothing left to sell. It all belongs to you or someone else already.
+298|%s · %d EUR
+299|You want to buy? I like the sound of that. Here is what belongs to me and what I'm willing to sell. Everything has its price.
+300|You're interested in town plots? That can be arranged. Here is the list, the prices are official.
+301|%s? A fine piece, I don't like to let it go. %d euros. That's a fair price, young man.
+302|%s belongs to the town. The price is %d euros. You can pay or negotiate, but don't expect too much.
+303|Buy for %d EUR
+304|Negotiate (discount possible)
+305|« Other list
+306|« See another list
+307|💡 Offer an invention
+308|What does the factory build?
+309|Anything with metal, motor, battery or solar cell: lamps, bikes, chargers, cookers and the like, if they can be sold in large numbers. Not software, garden stuff or paper.
+310|You haven't invented anything yet? Then come back when you have something in your hand. I don't buy ideas, only finished things.
+311|Show me. I build about 100 a year, fewer of expensive things, and only what fits into my halls. Either a share of sales, 10 per cent is usual, or you sell me the rights outright. What have you got?
+312|✖ %s · not for us
+313|✔ %s · sold for %d EUR
+314|%s is already mine, I paid you %d euros for it.
+315|✔ %s · contract %d %%
+316|We have a contract for %s: %d per cent of sales, about %d euros every month.
+317|%s · 10 %% = %d € per month
+318|I've already been annoyed about %s. Come back in the year %d.
+319|%s, yes, I can build that: for %d euros each. That's %d euros of sales a year. I offer you ten per cent of it, so %d euros every month. If you want more, we negotiate. Or you name a price for all the rights, which I pay once.
+320|Accept offer (10 %)
+321|Negotiate (chance of more)
+322|Sell the rights: name your price
+323|You want to sell the rights to %s outright? Then name your price in euros. If it's outrageous, I'll make a counter-offer.
+324|Price in euros
+325|Offer
+326|Nothing happens without a price. Name a number in euros.
+327|%d euros? Far too much. I reckon with a ten per cent share of sales over five years and offer you %d euros.
+328|Accept (%d EUR)
+329|Decline, rather a licence
+330|Without a lab we can't invent anything. Set one up first, “Lab” card.
+331|What shall we invent? Behind every idea are time and material. We pay for the material when we start.
+332|all there
+333|Material %d EUR
+334|%s isn't possible yet. We're missing:\n%s
+335|We pay for the material for %s right away. %s
+336|%s: that takes about %s%s. Shall we start?
+337|a day
+338| and needs material for %d euros
+339|Yes, start
+340|No, something else
+341|Here we go, I'm starting: %s. You can follow the progress at the top right in the day plan.
+342|🔬 Lab level %d: %s

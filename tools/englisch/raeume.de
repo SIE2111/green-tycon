@@ -1,0 +1,350 @@
+0|Max' Wohnzimmer
+1|Endlich ein eigenes Wohnzimmer! Hier kommen mir die besten Ideen.
+2|Was macht mein Haus grün?
+3|Gute Dämmung hält die Wärme drinnen, und die Solarmodule liefern Strom. So brauche ich wenig Heizstoff.
+4|Geheimlabor im Keller
+5|Pssst! Hier unten forsche ich an Dingen, die es noch fast nirgends gibt.
+6|Warum geheim?
+7|Brachvogel soll nichts abschauen, bevor es fertig ist. Danach darf es jeder wissen, damit die ganze Stadt etwas davon hat.
+8|Max' Dachgeschosswohnung
+9|Willkommen in meiner Bude! Viel Platz habe ich nicht, aber der Blick auf die graue Stadt erinnert mich jeden Morgen, warum ich das mache.
+10|Wie läuft das Studium?
+11|Morgens Physik und Energietechnik, nachmittags arbeite ich in der Werkstatt, und abends lese ich Schaltpläne. Müde bin ich, aber glücklich.
+12|Was ist unser Plan?
+13|Der CO2-Wert liegt bei {co2} Tonnen. Wir kaufen die alten Fabriken, wenn sie billig werden, bauen sie um und setzen auf Sonne, Wind und Recycling.
+14|Wie viel Geld haben wir?
+15|Im Moment {geld} Euro. Gib es klug aus. Umbauen ist meistens besser als Abreißen.
+16|Wie verdienen wir Geld?
+17|Drei Wege: Erstens mein Werkstatt-Job, das bringt 800 Euro im Monat. Wenn es knapp wird, kann ich zusätzlich in einer Fabrik arbeiten. Zweitens kaufen wir Gebäude, die gehören uns dann und bringen jeden Monat Geld. Und drittens erfinden wir etwas! In der Uni forschen wir an Solarmodulen, Windrädern und Akkus, und umgebaute Fabriken stellen sie her. Je mehr Menschen in Smogville wohnen, desto mehr verkaufen wir.
+18|Was sollen wir als Erstes tun?
+19|Geh in die Uni oder spare auf die Gewerbehalle, dort kannst du forschen und produzieren. Die erste Erfindung bringt Geld, davon kaufen wir die nächste Fabrik. Und gewinnen wir einen Umweltpreis, gibt es Preisgeld obendrauf!
+20|Universität – Büro des Professors
+21|Professor Brandt
+22|Guten Tag, Max! Schön, dass Sie sich für Wissenschaft interessieren. Setzen Sie sich. Sagen Sie mir, was Sie lernen oder erforschen möchten.
+23|Was lernt man hier?
+24|Photovoltaik, Wärmepumpen, später sogar Kernfusion. Aber alles der Reihe nach, das dauert Jahre.
+25|Kann uns die Uni helfen?
+26|Hier dürfen Sie forschen. Das schaltet neue Technik frei. Ab 2000 können Sie sogar selbst unterrichten, als Umwelt-Experte.
+27|Wie steht es um die Stadt?
+28|Der CO2-Wert liegt bei {co2} Tonnen. Jede saubere Anlage hilft.
+29|Verkäufer Fritz
+30|Willkommen im Werkzeug-Laden! Schauen Sie sich in Ruhe um. Sagen Sie Bescheid, wenn Sie etwas brauchen.
+31|Was brauche ich fürs Labor?
+32|Einen Lötkolben für den Anfang. Später Messgeräte und bessere Werkbänke. Alles der Reihe nach.
+33|Wer kauft bei Ihnen?
+34|Bastler, Handwerker und neuerdings ein paar junge Erfinder. Sie sind der Erste, der gleich ein Labor baut!
+35|Werkstatt
+36|Meister Hans
+37|Hier wird noch echte Handarbeit gemacht. Keine Computer, keine Roboter, nur Muskeln und Verstand. Hast du etwas erfunden, das ich für dich bauen kann?
+38|Wie viel Dreck macht die Halle?
+39|Die alte Esse bläst ordentlich Ruß raus. Mit einem Filter wäre das schon viel besser.
+40|Brauchst du etwas?
+41|Neue Maschinen wären schön. Aber erst muss die Halle sauber werden.
+42|Alte Fabrik – Büro des Chefs
+43|Chef Brachvogel
+44|Ah, der Student. Meine Zeit ist Geld. Wenn Sie etwas erfunden haben, das meine Fabrik bauen kann, zeigen Sie her. Sonst stehen Sie nur im Weg.
+45|Warum so viel Rauch?
+46|Rauch heißt Arbeit, junger Mann. Die Kessel brennen billige Kohle, und das bleibt vorerst so.
+47|Was passiert mit euren Jobs?
+48|Meine Leute haben Arbeit, solange die Maschinen laufen. Wer sauber umbauen will, soll mir erst zeigen, dass es sich rechnet.
+49|Kohlekraftwerk – Leitstand
+50|Schichtleiter Otto
+51|Das ist der Leitstand. Aus unseren Schornsteinen kommt der meiste Rauch der Stadt. Fass bitte nichts an!
+52|Geht das auch sauberer?
+53|Wir haben 4 Kessel. Mit einem Filter an jedem kommt viel weniger Dreck heraus. Ganz sauber geht es nur mit Sonne, Wind und später Wasserstoff.
+54|Wem gehört das Kraftwerk?
+55|Viktor Brachvogel. Er verdient gut daran und will nichts ändern.
+56|Rathaus – Büro des Bürgermeisters
+57|Ah, der junge Max! Kommen Sie nur herein, nehmen Sie Platz. Smogville ist eine fleißige Stadt: Hier hat jeder Arbeit, und das ist mein ganzer Stolz.
+58|Wir müssen die Luft verbessern!
+59|Das ist nett gemeint, mein Junge. Aber sehen Sie: Die Fabriken geben den Leuten Arbeit und Brot. Arbeitsplätze sind wichtiger als gute Luft. Wer arbeitet, hat Geld für seine Familie.
+60|Es gibt auch saubere Technik.
+61|Sie sind ein Träumer, Max, das gefällt mir sogar! Träumen darf man ja. Nur bezahlt ein Traum keine Löhne. Kommen Sie wieder, wenn Sie etwas vorzeigen können.
+62|Das werden wir sehen.
+63|Hahaha, nur zu, junger Mann! Ich schaue Ihnen gern dabei zu. Aber vergessen Sie nicht: Hier zählt, was Arbeit bringt.
+64|Recyclinghof-Büro
+65|Frau Krause
+66|Willkommen auf dem Recyclinghof! Wir sortieren Glas, Papier und Metall, damit weniger auf der Müllkippe landet.
+67|Was passiert mit dem Müll?
+68|Alles wird sortiert und wieder verkauft: Altpapier, Metall, Plastik. Was wiederverwendet wird, muss nicht neu hergestellt werden. Das spart viel Energie.
+69|Wie hilft das dem CO2?
+70|Jedes Jahr sinkt der CO2-Wert um ein Stück. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft.
+71|Lohnt sich das Geld?
+72|Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro.
+73|Altstadt Ost – Max' Labor zur Untermiete
+74|Frau Huber
+75|Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört dir, für 1.500 Euro im Monat. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du erfindest!
+76|Warum richtig lüften?
+77|Kurz alle Fenster ganz auf, das spart Heizwärme. Ein gekipptes Fenster kühlt stundenlang die Wand aus.
+78|Darf ich hier alles bauen?
+79|Solange nichts raucht und stinkt. Für die ganz großen Sachen brauchst du einmal ein eigenes Haus, Bub.
+80|Herr Brandl
+81|Grüß dich! Grünglas, Weißglas, Braunglas, hier kommt alles in den richtigen Container.
+82|Warum nach Farben trennen?
+83|Aus sortiertem Glas wird neues Glas, ohne Qualitätsverlust. Eine gemischte Tonne kann man nicht gut einschmelzen.
+84|Frau Moos
+85|Hallo! Hier wird aus Laub und Küchenresten feinste Erde. Der Duft ist Geschmackssache!
+86|Was wird aus dem Kompost?
+87|Humus für Gärten und Felder. Die Bauern brauchen dann weniger Kunstdünger und der Boden wird gesünder.
+88|Herr Dr. Winter
+89|Willkommen! Wir messen, was hinten aus dem Auspuff kommt. Wer zu dreckig ist, muss nachbessern.
+90|Was bringt die Prüfung?
+91|Dreckige Autos werden repariert oder bekommen Filter. Das macht die Luft in der Stadt spürbar besser.
+92|Entschwefelungsanlage
+93|Frau Ingenieurin Sommer
+94|Schön, dass Sie da sind! Hier waschen wir den Schwefel aus dem Rauch, bevor er in die Luft kommt.
+95|Wozu das Ganze?
+96|Schwefel macht sauren Regen, der Bäume und Gebäude zerstört. Die Anlage wäscht ihn aus dem Rauch heraus.
+97|Herr Kurz
+98|Hallo Max! Unser Filter fängt den Ruß und Staub aus den Schornsteinen.
+99|Wie funktioniert der Filter?
+100|Der Rauch strömt durch riesige Stoffschläuche. Der Staub bleibt hängen und die Luft wird sauberer.
+101|Frau Dr. Wasser
+102|Willkommen in der Kläranlage! Hier wird Abwasser so sauber, dass der Fluss es verträgt.
+103|Wie wird das Wasser sauber?
+104|In großen Becken fressen Bakterien den Schmutz. Am Ende fließt klares Wasser zurück in den Fluss.
+105|Fernwärme-Station
+106|Herr Heiß
+107|Moin! Aus einem großen Kessel heizen wir viele Häuser auf einmal. Das ist sparsamer als lauter kleine Öfen.
+108|Was ist besser als viele Öfen?
+109|Eine große, moderne Anlage verbrennt effizienter und mit Filtern. Das spart Kohle und Ruß in jedem Haus.
+110|Frau Fahrplan
+111|Herzlich willkommen! Auto abstellen, Zug nehmen und schon sind Sie in der Stadt.
+112|Warum Park-and-Ride?
+113|Weniger Autos in der Stadt heißt weniger Abgase und weniger Stau. Die Leute fahren trotzdem bequem.
+114|Fahrrad-Zentrale
+115|Herr Speiche
+116|Hallo! Gute Wege fürs Rad machen das Fahren sicher. Und wer radelt, macht keinen Rauch.
+117|Wer fährt hier Rad?
+118|Schüler, Pendler und Einkäufer. Jede Fahrt auf dem Rad spart ein Auto und damit CO2.
+119|Solarthermie-Büro
+120|Frau Sonnenschein
+121|Schön, dass Sie da sind! Die Röhren auf den Dächern machen aus Sonne warmes Wasser.
+122|Wie geht das ohne Strom?
+123|Die Sonne erhitzt Wasser in den Röhren. Das reicht für die Dusche und die Heizung und spart Kohle.
+124|Herr Strom
+125|Willkommen am Wehr! Der Fluss dreht unsere Turbine, Tag und Nacht, ganz ohne Rauch.
+126|Wie viel Strom macht das?
+127|Genug für mehrere Straßenzüge, und das mit sauberer Wasserkraft. Eine Fischtreppe schützt die Fische.
+128|Stahlwerk – Büro und Halle
+129|Herr Eisenhart
+130|Na, Junge? Pass auf die Gussformen auf. Hier fließt Eisen mit über tausend Grad.
+131|Was wird hier gemacht?
+132|Wir schmelzen Schrott und gießen daraus Teile: Gullydeckel, Heizkörper, Maschinenteile. Altes Eisen wird also wieder zu etwas Neuem.
+133|Warum raucht es so?
+134|Der Ofen läuft mit Koks. Das kostet viel Luft: Ruß und CO2. Filter wären teuer, sagt Herr Brachvogel.
+135|Ginge das sauberer?
+136|Mit Rauchfiltern und einem Elektroofen, ja. Die Abwärme könnte sogar Häuser heizen. Aktuell liegen wir bei {co2} Tonnen CO2 in der Stadt.
+137|Zementwerk – Leitstand
+138|Frau Steinbach
+139|Hallo Max. Zieh lieber einen Helm an. Bei uns staubt es, aber ohne Zement steht kein Haus.
+140|Wie macht man Zement?
+141|Kalkstein und Ton kommen in den langen Drehofen und werden bei 1450 Grad gebrannt. Danach mahlen wir alles ganz fein.
+142|Warum so viel CO2?
+143|Zum einen heizen wir mit Kohle. Zum anderen gibt der Kalkstein beim Brennen selbst CO2 ab. Das ist das schwierige Problem.
+144|Staubfilter gehen bald. Irgendwann vielleicht Grüner Zement, wenn den jemand erfindet. Aktuell liegen wir bei {co2} Tonnen CO2 in der Stadt.
+145|Glashütte – Ofenraum
+146|Komm rein, Max! Nur nicht zu nah an den Ofen. Willst du sehen, wie aus Sand Glas wird?
+147|Wie wird aus Sand Glas?
+148|Sand, Soda und Kalk schmelzen bei über 1400 Grad. Dann blase ich die zähe Masse mit der Pfeife in Form.
+149|Was ist mit Altglas?
+150|Altglas schmilzt leichter als Sand. Je mehr Scherben ich bekomme, desto weniger muss ich heizen.
+151|Kannst du auch Scheiben?
+152|Fensterscheiben ja. Und wenn du eines Tages Sonnenkollektoren erfindest, mache ich dir das Glas dafür.
+153|Paul
+154|Hallo Chef! Ich passe auf deine Ware auf.
+155|Wie verkaufe ich die Ware?
+156|Das geht von selbst: Jeden Monat holen Kunden etwas ab. Je mehr Menschen in der Stadt leben, desto schneller.
+157|Was, wenn etwas liegen bleibt?
+158|Alte Erfindungen will irgendwann keiner mehr. Bestell lieber nicht zu viel davon.
+159|Sägemeister Sepp
+160|Servus Max! Bei uns kommt nur Holz aus dem Wald vor der Haustür auf den Holzplatz.
+161|Kann ich dir helfen?
+162|Gern! Arbeite bei mir mit, oder pflanz Bäume nach, der Auftrag hängt am Auftragsbrett 📋 oben rechts. Dafür schenke ich dir Holz. Damit baust du zum Beispiel die Fahrrad-Werkstatt oder den Flohmarkt billiger.
+163|Woher kommt das Holz?
+164|Aus nachhaltiger Forstwirtschaft: Für jeden gefällten Baum pflanzen die Förster einen neuen. Der Wald wächst so nach und speichert weiter CO2.
+165|Was passiert mit den Sägespänen?
+166|Die pressen wir zu Pellets. Damit heizen viele Häuser, und das Heizöl bleibt im Boden.
+167|Warum Holz statt Beton?
+168|Ein Baum nimmt beim Wachsen CO2 auf, das bleibt im Holz gespeichert, solange das Haus steht. Zement dagegen setzt beim Brennen viel CO2 frei.
+169|Vorarbeiterin Ida
+170|Chef, hier bauen wir Motoren, Kessel und Recycler. Was kommt zuerst?
+171|Was können wir bauen?
+172|Alles aus Stahl und Kunststoff: Heizkessel, Wärmetauscher, Biogas-Fermenter, Motoren, Recycler und Fahrzeuge. Elektrogeräte baut das Montagewerk, Glas, Zement und Gussteile die Spezialwerke.
+173|Warum selbst bauen?
+174|Im eigenen Werk bleibt dir mehr Gewinn, und du entscheidest, woher das Material kommt. Mit grünem Material ist es sauberer und billiger.
+175|Chef, die Werkbänke sind bereit. Was bauen wir?
+176|Elektrogeräte: Straßenlicht, LEDs, Solarrechner, Thermostate, Elektro-Lieferwagen, Wechselrichter und Stromzähler. Motoren, Kessel und Recycler baut dein Technikwerk.
+177|Einkäufer Marco
+178|Hallo Chef! Ich kenne Händler in der ganzen Welt. Was soll ich besorgen oder verkaufen?
+179|Was heißt Import und Export?
+180|Import heißt: Wir holen Ware aus einem anderen Land zu uns. Export heißt: Wir verkaufen unsere Ware in ein anderes Land.
+181|Wie verhandle ich gut?
+182|Du darfst bei jedem Geschäft einmal über den Einkauf und einmal über den Verkauf reden. Meistens klappt es. Geht es schief, wird der Preis etwas schlechter.
+183|Schiff oder Flugzeug?
+184|Schiff und Bahn brauchen drei Monate, sind aber viel sauberer. Das Flugzeug ist in einem Monat da, kostet mehr und pustet CO2 in die Luft.
+185|Was ist fairer Handel?
+186|Die Bauern bekommen einen guten Preis für ihre Arbeit. So können ihre Kinder zur Schule gehen, und die Felder werden geschont.
+187|Verkäufer Toni
+188|Hallo Max! Der Laden läuft. Was im Lager liegt, verkaufe ich hier an die Leute aus der Stadt.
+189|Warum hier einkaufen?
+190|Was in der Stadt gebaut und verkauft wird, muss nicht weit gefahren werden. Kurze Wege sparen Sprit und CO2.
+191|Wie verkaufen wir noch mehr?
+192|Bau den Laden aus: Jede Stufe schafft mehr Stück im Monat. Und das Lager muss voll genug sein.
+193|Max' Forschungshalle – Windkanal
+194|Dr. Luft
+195|Willkommen im Windkanal, Max! Hier testen wir, wie der Wind um Flügel und Windräder strömt, bevor etwas gebaut wird.
+196|Wozu ist ein Windkanal gut?
+197|Ein starker Ventilator bläst Luft über das Modell. Rauch macht die Strömung sichtbar. So bauen wir Flügel, die viel Strom machen und leise sind.
+198|Wie bekomme ich Mitarbeiter?
+199|Wähle hier „Mitarbeiter suchen“, dann gibst du eine Stellenanzeige auf. Nach etwa anderthalb Monaten meldet sich jemand. Wer einen Uni-Kurs gemacht hat, findet sofort Leute.
+200|Bessere Windräder bringen mehr saubere Energie. Aktuell liegen wir bei {co2} Tonnen. Jede saubere Anlage hilft.
+201|Max' Labor
+202|Forscherin Lena
+203|Hallo Max! Schön, dass du da bist. Was erfinden wir heute?
+204|Wie geht es nach dem Erfinden weiter?
+205|Erst das Material besorgen, dann in deinem Montagewerk oder in einer Fabrik produzieren lassen, dann verkaufen.
+206|Warum erst im Labor testen?
+207|Fehler findet man am kleinen Modell. So landet weniger Material im Müll, und man braucht weniger Energie.
+208|Werkhalle
+209|Meisterin Petra
+210|Moin Chef! Hier wird gebaut, was die Stadt sauberer macht. Solange genug Material da ist, läuft alles von allein.
+211|Woher kommt das Material?
+212|Das kaufst du bei anderen Werken in der Stadt: Stahl im Stahlwerk, Glas in der Glashütte, Kunststoff in der Alten Fabrik, Holz und Elektronik in der Gewerbehalle.
+213|Was ist ein Liefervertrag?
+214|Du sagst einmal Ja, und jeden Monat kommt genau so viel, wie alle deine Fabriken von diesem Stoff brauchen. Dann stehen die Maschinen nie still. Für einen Neubau kaufst du das Material einmal, dafür braucht es keinen Vertrag.
+215|Geht das auch grüner?
+216|Klar! Mit einer Altglas-Sammelstelle bekommt die Glashütte Scherben: Das Glas kostet nur die Hälfte und macht weniger CO2. Für Holz hilft eine Gärtnerei.
+217|Forschungszentrum – Labor
+218|Schön, dass du da bist, Max! Hier arbeiten Leute aus allen Fächern zusammen an deinen Ideen.
+219|Was bringt mir das Zentrum?
+220|Alle Erfindungen sind ein Viertel schneller fertig. Viele Köpfe finden schneller eine Lösung als einer allein.
+221|Woran forscht ihr gerade?
+222|An allem, was der Stadt hilft: bessere Solarzellen, leise Windräder und Speicher für Ökostrom. Aktuell liegen wir bei {co2} Tonnen CO2.
+223|Windrad – Steuerraum
+224|Frau Böe
+225|Willkommen im Windrad! Hier oben weht immer eine frische Brise. Der Wind macht den Strom ganz ohne Rauch.
+226|Wie macht ein Windrad Strom?
+227|Der Wind dreht die Flügel, die Flügel drehen einen Generator, und der macht Strom. Je windiger, desto mehr.
+228|Max' Labor in der Altstadt
+229|Mein Labor bei Frau Huber. Klein, aber hier entstehen meine Erfindungen.
+230|Rathaus – Dein Büro
+231|Guten Morgen, Herr Bürgermeister! Ihr Schreibtisch ist aufgeräumt. Was nehmen wir uns vor?
+232|Wie geht es der Stadt?
+233|Die Luft ist viel besser als früher. Jetzt müssen CO2 und Müll weiter runter.
+234|Wo ist Herr Lindner?
+235|Abgewählt. Er hat seine Sachen gepackt.
+236|Alle Kunden sind weg. Ich bin pleite. Kaufen Sie das Ding halt.
+237|Sprache an/aus
+238|Zurück zur Stadt
+239|« Zurück
+240|Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir erfinden.
+241|Stufe 2, das Werkstatt-Labor! Mehr Platz, mehr Strom und ein stabiler Arbeitstisch. Damit sind Erfindungen aus den Neunzigern möglich. Aber Werkzeug und Wissen brauchen wir trotzdem.
+242|Ein echtes Forschungslabor! Messtechnik, Abzug, ein eigener Starkstromanschluss und endlich ein eigenes Haus. Jetzt rücken die Erfindungen der 2000er in Reichweite.
+243|Das Hightech-Labor! Reinluft, Spezialmessgeräte, Datenleitungen. Wer hätte gedacht, dass alles mal auf einem Klapptisch angefangen hat.
+244|Das Spitzenlabor, besser geht es nicht. Jetzt hängt alles nur noch von unseren Ideen ab und davon, wie viele Stunden der Tag hat.
+245|Guten Tag, wie geht es Ihnen?
+246|Schön, Sie zu sehen. Was haben Sie für mich?
+247|Was führt Sie zu mir?
+248|Wie kann ich helfen?
+249|Hallo Max, wie geht's dir?
+250|Servus Max! Was hast du für mich?
+251|Schön, dich zu sehen. Was gibt's Neues?
+252|Na, Max, wie läuft's?
+253|Sie schon wieder. Fassen Sie sich kurz.
+254|Ich habe zu tun. Was gibt es?
+255|Na, was wollen Sie diesmal?
+256|Der Student. Was wollen Sie?
+257|Zeit ist Geld. Reden Sie.
+258|Haben Sie was für mich? Aber schnell.
+259|Ah, der Student.
+260|Ah, der junge Unternehmer.
+261|Der Student.
+262|Der junge Unternehmer.
+263|Ein Student in meinem Büro?
+264|Ein junger Unternehmer in meinem Büro?
+265|Was mache ich als Nächstes?
+266| Sie
+267|Was machen wir als Nächstes?
+268| Wenn wir wirklich etwas erfinden wollen, brauche ich zuerst ein Labor.
+269|Schön, dass du da bist. Ohne Labor kann ich nichts erfinden. Richte es unter „Labor“ ein, das kostet 400 Euro. Danach brauchen wir Werkzeug aus dem Laden.
+270|Ich bin mitten in der Arbeit: 
+271| Frag mich ruhig, was als Nächstes dran ist.
+272|Das Labor ist Stufe %d (%s). Es läuft gerade nichts. Was erfinden wir als Nächstes?
+273|💰 Wem verkaufen wir das?
+274|Das besprichst du persönlich mit Herrn Brachvogel, dem Chef der Alten Fabrik, in seinem Büro. Er baut aber nur, was in seine Hallen passt: Dinge aus Metall, Motor, Akku oder Solarzelle. Keine Software, kein Gartenzeug. Und er zahlt entweder einen Anteil vom Umsatz oder einmalig einen Preis, den du nennst.
+275|Wie sieht es im Labor aus?
+276|Wie läuft das Studium
+277|Was sollen wir
+278|Noch gibt es kein Labor, nur meine Bude. Unter „Labor“ kostet Stufe 1 nur 400 Euro.
+279|noch kein Werkzeug
+280|Labor Stufe %d (%s). Werkzeug: %s. Mehr gibt es im Werkzeug-Laden unter „Shop“.
+281|Ich kann schon: 
+282|noch nicht viel
+283| Gerade lerne ich: 
+284|. Das kostet mich täglich Stunden.
+285| Neue Fächer belege ich an der Uni
+286|, oder ich mache ein Praktikum in der Alten Fabrik.
+287|Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen.
+288|Ein Klapptisch
+289|Deine Werkbank
+290| Werkbank und Werkzeug haben wir schon. Dann können wir erfinden!
+291| Jetzt fehlt noch Werkzeug aus dem Laden, dann können wir erfinden.
+292| Werkzeug haben wir schon. Jetzt fehlt noch eine richtige Werkbank aus dem Laden.
+293|Erst das Labor einrichten (400 Euro), dann im Laden einen Lötkolben kaufen. Danach erfinden wir die Solar-Taschenlampe, die bringt das erste Geld.
+294|Wir haben ein Labor, aber keine Werkzeuge. Im Werkzeug-Laden ein Lötkolben-Set, dann können wir loslegen.
+295|Such dir unter „Was erfinden wir?“ etwas aus. Vom Verkauf kaufen wir Grundstücke und bauen saubere Anlagen.
+296|🏷️ Grundstück oder Gebäude kaufen
+297|Ich habe nichts mehr zu verkaufen. Es gehört alles schon Ihnen oder jemand anderem.
+298|%s · %d EUR
+299|Sie wollen kaufen? Das lässt sich hören. Hier ist, was mir gehört und ich zu verkaufen bereit bin. Alles hat seinen Preis.
+300|Sie interessieren sich für Grundstücke der Stadt? Das lässt sich einrichten. Hier ist die Liste, die Preise sind amtlich.
+301|%s? Ein feines Stück, das gebe ich nur ungern her. %d Euro. Das ist ein fairer Preis, junger Mann.
+302|%s gehört der Stadt. Der Preis liegt bei %d Euro. Sie können zahlen oder verhandeln, aber erwarten Sie nicht zu viel.
+303|Kaufen für %d EUR
+304|Verhandeln (Rabatt möglich)
+305|« Andere Liste
+306|« Weitere Liste ansehen
+307|💡 Erfindung anbieten
+308|Was baut die Fabrik?
+309|Alles mit Metall, Motor, Akku oder Solarzelle: Lampen, Fahrräder, Lader, Kocher und dergleichen, wenn sie sich in Massen verkaufen lassen. Software, Gartenbedarf und Papier nicht.
+310|Sie haben noch nichts erfunden? Dann kommen Sie wieder, wenn Sie etwas in der Hand haben. Ich kaufe keine Ideen, nur fertige Dinge.
+311|Zeigen Sie her. Ich baue etwa 100 Stück im Jahr, von teuren Dingen weniger, und nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?
+312|✖ %s · nichts für uns
+313|✔ %s · verkauft für %d EUR
+314|%s gehört mir bereits, ich habe Ihnen dafür %d Euro gezahlt.
+315|✔ %s · Vertrag %d %%
+316|Für %s haben wir einen Vertrag: %d Prozent vom Umsatz, etwa %d Euro jeden Monat.
+317|%s · 10 %% = %d € im Monat
+318|Ich habe mich über %s bereits geärgert. Kommen Sie im Jahr %d wieder.
+319|%s, ja, das kann ich bauen: für je %d Euro. Das sind %d Euro Umsatz im Jahr. Ich biete Ihnen zehn Prozent davon, also %d Euro jeden Monat. Wollen Sie mehr, verhandeln wir, Oder Sie nennen mir einen Preis für die kompletten Rechte, den zahle ich einmalig.
+320|Angebot annehmen (10 %)
+321|Verhandeln (Chance auf mehr)
+322|Rechte verkaufen: Preis selbst nennen
+323|Sie wollen die Rechte an %s ganz verkaufen? Dann nennen Sie mir Ihren Preis in Euro. Ist er unverschämt, mache ich ein Gegenangebot.
+324|Preis in Euro
+325|Anbieten
+326|Ohne Preis wird das nichts. Nennen Sie eine Zahl in Euro.
+327|%d Euro? Viel zu viel. Ich rechne mit zehn Prozent Umsatzanteil über fünf Jahre und biete Ihnen %d Euro.
+328|Annehmen (%d EUR)
+329|Ablehnen, lieber Lizenz
+330|Ohne Labor können wir nichts erfinden. Richte zuerst eins ein, Karte „Labor“.
+331|Was sollen wir erfinden? Hinter jeder Idee stehen Dauer und Material. Das Material bezahlen wir, wenn wir anfangen.
+332|alles da
+333|Material %d EUR
+334|%s geht noch nicht. Uns fehlt:\n%s
+335|Das Material für %s bezahlen wir gleich mit. %s
+336|%s: das dauert etwa %s%s. Fangen wir an?
+337|einen Tag
+338| und braucht Material für %d Euro
+339|Ja, anfangen
+340|Nein, lieber etwas anderes
+341|Los geht's, ich fange an: %s. Den Fortschritt siehst du rechts oben im Tagesplan.
+342|🔬 Labor Stufe %d: %s
+343|position:x
+344|Frau
+345|Vorarbeiterin
+346|Katja
+347|Hedda
+348|Stefan
+349|Michael

@@ -1,0 +1,1202 @@
+0|Auch die Alte Fabrik kann sie bauen: Verhandle dort, dann bekommst du Geld für jedes verkaufte Stück.
+1|Student
+2|Erfinder
+3|Unternehmer
+4|Direktor
+5|Bürgermeister
+6|Tycoon
+7|Kein Labor
+8|Hobby-Labor
+9|Werkstatt-Labor
+10|Forschungslabor
+11|Hightech-Labor
+12|Spitzenlabor
+13|🔬 Max ist in sein eigenes Labor eingezogen.
+14|Eine Kompostbox? Das ist Gartenbedarf, keine Fabrikware.
+15|Papier machen wir nicht. Wir haben weder Zellstoff noch eine Papiermaschine.
+16|Eine Windpumpe wird auf dem Hof gebaut, nicht am Fließband.
+17|Elektronische Steuergeräte? Dafür fehlt uns die Leiterplatten-Fertigung.
+18|Eine App? Ich baue Dinge, die man anfassen kann.
+19|Das ist Software und Elektronik. Damit kenne ich mich nicht aus.
+20|Algen sind etwas für Biologen, nicht für meine Maschinen.
+21|Dafür bräuchten wir eine ganz andere Anlage. Das machen die Stadtwerke.
+22|Anna Berg
+23|Tim Falk
+24|Lea Sommer
+25|Jonas Roth
+26|Mia Wendt
+27|Paul Kern
+28|Nora Heck
+29|Ben Auer
+30|✔ Arbeiter einstellen (%d von %d) · %d € jeden Monat
+31|Mehr als %d Arbeiter passen nicht in die Halle.
+32|👋 Einen Arbeiter entlassen (%d von %d)
+33|Willkommen im Werk! Jetzt arbeiten hier %d. Ein Auftrag mehr läuft gleichzeitig, das Gehalt von %d € geht jeden Monat ab.
+34|Ein Arbeiter ist gegangen. Das spart %d € jeden Monat.
+35|📢 Max, vor Brachvogels Werken marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk ohne Filter etwas). Kaufe die Werke oder bring Brachvogel dazu, Filter einzubauen.
+36|🛣️ Max, gute Nachricht: Der Bürgermeister hat die Straßen erneuern lassen, weil die Stadt aufblüht! Jetzt liegt dort glatter Asphalt, die kleinen Wege zu den Häusern bleiben aus Pflastersteinen.
+37|Dafür brauchst du erst ein freies Grundstück%s (Bauen, dann „Kaufen“).
+38| %dx%d
+39|🌾 Max, Felder und Bauern sind wichtig für die Umwelt: Sie machen unser Essen und pflegen die Landschaft. Bau zuerst einen Bauernhof, dann kannst du Felder anlegen.
+40|🧠 Max, Lust auf ein Quiz? Eine Frage zum Jahr %d. Stimmt gleich deine erste Antwort, gibt es %s.
+41|💡 Max, jetzt kannst du etwas Neues erfinden: %s. %s Schau im Reiter „Erfinden“ nach!
+42|\n\n🧑‍🔬 Mitarbeiter: %d von %d. Der Windkanal braucht mindestens einen, jeder kostet %d € jeden Monat.
+43|✔ %s einstellen
+44|🙅 Ablehnen
+45|\n⏳ Die Stellenanzeige läuft noch %d Tage.
+46|📢 Stellenanzeige aufgeben
+47|👋 Einen Mitarbeiter entlassen
+48|✔ %s einstellen (Fach: %s)
+49|⏳ Die Anzeige läuft noch %d Tage
+50|📢 Stellenanzeige aufgeben, %d € einmalig
+51|👋 Einen Mitarbeiter entlassen (%d von %d)
+52|Willkommen im Team! Jetzt sind es %d.
+53|Die Stelle bleibt frei.
+54|Es hat sich sofort jemand gemeldet.
+55|Die Anzeige läuft.
+56|Ein Mitarbeiter wurde entlassen.
+57|Stellenanzeige geschaltet.
+58|Ein Uni-Absolvent hat sich sofort gemeldet!
+59|%s hat sich auf deine Stelle beworben. Klick auf die Forschungshalle: einstellen.
+60|%s arbeitet jetzt in der Forschungshalle. Gehalt: %d EUR im Monat.
+61|Allrounder
+62|wartet auf eine neue Erfindung (im Labor: „Was erfinden wir?“)
+63|hilft bei
+64|🧑 Max · Chef · %s
+65|Noch niemand eingestellt: „📢 Mitarbeiter suchen oder einstellen“
+66|Dein Team
+67|Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft Max: Die Erfindung ist schneller fertig. Wer das Fach kann, hilft noch mehr.
+68|Max
+69|Chef
+70|Ein Mitarbeiter wurde entlassen. Das spart %d EUR im Monat.
+71||info
+72|✔ %s · Vertrag %d %% = %d € im Monat
+73||ok
+74|%s fertigen lassen · 40 %% von %d € = %d € im Monat
+75||verhandeln
+76|%s: verhandeln (Chance auf 55 %%)
+77|Das läuft schon, Max.
+78|Das kauft keiner mehr, Junge. %s
+79|Hm. Du hast einen guten Draht zu mir, Junge. Fünfundfünfzig Prozent für dich, aber sag es keinem.
+80|Vierzig Prozent, wie gesagt. Material, Arbeit und die Halle kosten Geld.
+81| Möchtest du trotzdem abschließen?
+82|Abgemacht. Handschlag!
+83|%s Ich baue %d Stück %s im Jahr. Du bekommst %d Prozent, das sind etwa %d Euro im Monat.
+84|Motoren mit Biodiesel werden durch Elektroantriebe ersetzt.
+85|Ab der vierten Dekade verkaufen sich Autos mit Verbrennungsmotor nicht mehr.
+86|Autos mit Verbrennungsmotor dürfen neu nicht mehr verkauft werden (EU-Regel ab 2035).
+87|Städte kaufen nur noch Busse ohne Abgas.
+88|Energiesparlampen enthalten Quecksilber, die EU hat sie 2023 verboten. LEDs ersetzen sie.
+89|Alle neuen Autos haben ab Werk einen Katalysator, Nachrüsten braucht keiner mehr.
+90|Es gibt inzwischen Besseres.
+91|Labor Stufe %d
+92|Labor einrichten
+93|Skill 
+94|Forschungshalle mit Mitarbeiter
+95|Labor Stufe %d: Karte „Labor“ in der Leiste unten, einrichten bzw. ausbauen (zusammen %d €).
+96|Skill %s: den lernst du gerade, noch %d Tage.
+97|Skill %s: Klicke auf der Karte die Universität an und wähle „Uni-Kurs“ (%d €, 4 h pro Tag, 3 Monate)
+98| oder die Alte Fabrik und „Praktikum“ (gratis, 6 h pro Tag, %d Monate)
+99|Skill %s: gibt es erst ab %d.
+100|%s: gibt es erst ab %d.
+101|%s: im Werkzeug-Laden (Karte „Shop“), %d €.
+102|Labor %d %s
+103|Hier gibt es Lötkolben, Werkbank und alles fürs Labor.
+104|Dom
+105|Der Dom gehoert der Stadt und steht unter Denkmalschutz.
+106|Rathaus
+107|Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir.
+108|Alte Fabrik
+109|Das Sägewerk von Sepp: Holz für Bretter und Balken, aus nachwachsendem Wald. Kauf es, dann kannst du es ausbauen.
+110|Gewerbegrund Süd
+111|Große Fläche, zum Beispiel für ein Montagewerk.
+112|Stahlwerk Eisenhart
+113|Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel.
+114|Zementwerk Steinbach
+115|Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel.
+116|Glashütte Kristall
+117|Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas.
+118|Kohlekraftwerk
+119|Universitaet
+120|Gewerbehalle
+121|Altstadt West
+122|Altstadt Ost
+123|Max' Studentenbude
+124|Deine Dachgeschosswohnung. Hier faengt alles an.
+125|Wohnblock Nord
+126|Mietshaus mit vielen kleinen Wohnungen.
+127|Wohnblock Süd
+128|Arbeiter-Wohnblock
+129|Hier wohnen die Arbeiter der Fabriken, mitten im Ruß.
+130|Arbeiter-Wohnblock 2
+131|Arbeiter-Wohnblock 3
+132|Arbeiter-Wohnblock 4
+133|Arbeiter-Wohnblock 5
+134|Arbeiter-Wohnblock 6
+135|Arbeiter-Wohnblock 7
+136|Arbeiter-Wohnblock 8
+137|Arbeiter-Wohnblock 9
+138|Arbeiter-Wohnblock 10
+139|Altstadt-Haus 1
+140|Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz.
+141|Altstadt-Haus 2
+142|Altstadt-Haus 3
+143|Altstadt-Haus 4
+144|Altstadt-Haus 5
+145|Altstadt-Haus 6
+146|Alter Steinbruch
+147|Kohle-Lagerplatz
+148|Brachland am Ostufer
+149|Acker im Norden
+150|Bauplatz am Berg, Westhang
+151|Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender.
+152|Bauplatz am Berg, Osthang
+153|Bauplatz im Fluss (Wehr)
+154|Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden.
+155|Bauplatz im Fluss (Wehr 2)
+156|Bauplatz im Fluss (Wehr 3)
+157|Bauplatz im Fluss (Wehr 4)
+158|Bauplatz am Flussufer
+159|Im flachen Wasser gleich an der Straße. Hier darf nur eine Anlegestelle für Boote gebaut werden.
+160|Bauplatz am Fluss
+161|Wiese am Ostufer
+162|Bauplatz Südstadt
+163|zu Fuß
+164|Fahrrad
+165|Max fährt jetzt Fahrrad: schneller als zu Fuß und ganz ohne Abgase.
+166|E-Bike
+167|Max fährt jetzt E-Bike: Der Motor hilft beim Treten, und der Strom kann aus Sonne und Wind kommen.
+168|Elektroauto
+169|Max fährt jetzt Elektroauto: schnell, leise und ohne Auspuff. Wie sauber es ist, hängt vom Strom ab.
+170|Elektro-Shuttle
+171|Max nimmt jetzt ein selbstfahrendes Elektro-Shuttle. Solche Versuchs-Busse gibt es schon in echten Städten.
+172|Magnet-Kapsel
+173|Max reist jetzt in einer Magnet-Kapsel. Das ist erfunden: Die Schwebebahn fährt ohne Reibung und nur mit Ökostrom.
+174|🖐️ Karte schieben
+175|✋ Verschieben
+176|🗑️ Abreißen, entfernen
+177|🏗️ Bauplatz setzen
+178|🛣️ Neue Straße
+179|🧱 Alte Straße (Pflaster)
+180|🅿️ Parkplatz
+181|🛣️ Autobahn (ab 2000)
+182|🛤 Brücke (ab 1990)
+183|❌ Straße weg
+184|🥾 Kleiner Weg
+185|❌ Weg weg
+186|🚲 Radweg
+187|❌ Radweg weg
+188|🛤️ Schienen
+189|⚡ Schienen mit Strom
+190|❌ Schienen weg
+191|🌱 Wiese
+192|💧 Wasser
+193|🌾 Acker
+194|🏖️ Sand
+195|🌳 Laubbaum setzen
+196|🌲 Tanne setzen
+197|🪑 Bank
+198|🛋️ Liege
+199|⛱️ Gartentisch mit Sessel
+200|🪨 Felsen
+201|💧 Teich (2x2)
+202|⛲ Brunnenplatz (2x2)
+203|Richte dein Labor ein (Karte „Labor“, 400 €), kaufe im „Shop“ einen Lötkolben (100 €) und erfinde die Solar-Taschenlampe (Material 50 €).
+204|Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).
+205|Baue deine erste saubere Anlage: zuerst die kleine Mini-Recycling-Station (Karte „Bauen“, 2.500 €), ab 1981 den großen Recyclinghof (10.000 €).
+206|Belege in der Universität deinen ersten Kurs, dann erfindest du große Produkte.
+207|Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).
+208|Wenn Brachvogel pleite ist (ab 2020): Kaufe die Alte Fabrik und baue sie sauber um.
+209|Bringe den CO2-Wert auf 0 bis 2040. Du schaffst das, Max!
+210|keine freie Zeit
+211|Spielstand geladen: Jahr %d.
+212|💰 Admin: 500.000 € aufs Konto
+213|500.000 € sind auf deinem Konto.
+214|🚪 Abmelden
+215|🧑 Konto löschen
+216|Dein Konto, dein Spielstand in der Cloud und das Spiel auf diesem Gerät werden gelöscht. Das kann niemand zurückholen. Danach musst du dich neu anmelden.
+217|Konto wirklich löschen?
+218|Ja, Konto löschen
+219|🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)
+220|Alles geht verloren: Jahr, Geld, Gebäude, Erfindungen und die Karte. Das Spiel beginnt wieder im Jahr 1980.
+221|Wirklich alles zurücksetzen?
+222|Ja, ganz neu starten
+223|TopBar
+224|Fahrzeug
+225|⚠️ Hier führt keine Straße und kein Weg hin. Max kommt nicht hinein. Bau eine Verbindung zur Stadt.
+226|⚠️ „%s“ hat keine Straße und keinen Weg. Klick das Gebäude an und bau eine Verbindung, sonst kommt Max nicht hinein.
+227|⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung („Einstellungen“, dann „Stadt planen“).
+228|🚪 Hineingehen: erst einen Weg bauen
+229|🛒 In den Laden hineingehen
+230|🚪 Nach Hause gehen
+231|🚪 Hineingehen
+232|Schliessen
+233|Jan
+234|Feb
+235|Mär
+236|Apr
+237|Mai
+238|Jun
+239|Jul
+240|Aug
+241|Sep
+242|Okt
+243|Nov
+244|Dez
+245|🚧 Mehr als %d Bauwerke gleichzeitig schaffen die Handwerker nicht: %s. Noch %s, dann ist wieder Platz.
+246|1 Woche
+247|1 Monat
+248|3 Monate
+249|⏳ Max arbeitet schon: %s, noch %s
+250|🚪 Früher aufhören · Lohn bis heute +%s €
+251|🔒 Dafür braucht Max %d freie Stunden am Tag (frei: %d). Erst muss der Kurs fertig sein.
+252|👷 %s (%d Tage) · Lohn %s €
+253|Max arbeitet gerade nicht.
+254|Fabrikarbeit: +%s €
+255|Max hört früher auf. Lohn bis heute: +%s €. Jetzt hat er wieder Zeit.
+256|Wirklich? Lohn bis heute: +%s €
+257|🚪 Früher aufhören
+258|Das geht gerade nicht.
+259|Abgemacht: %d Tage lang jeden Tag %d Stunden. Lohn zusammen %s Euro, ausbezahlt jeden Monat.
+260|👷 Monatslohn: +%s €.
+261| Sepp schenkt dir Holz (%d×): Jedes Mal wird ein Gebäude aus Holz %d %% billiger.
+262|👷 Geschafft! Deine Arbeit ist zu Ende (%s). Letzter Lohn: +%s €.%s
+263|🔨 Abriss 
+264|Modernisieren:
+265|Umbau:
+266|👷 Fabrikarbeit
+267| · Gewerbehalle
+268|📦 Aufbau 
+269|📢 Stellenanzeige
+270|🚆 %s gehört ans Gleis und steht jetzt dort.
+271|gleis_%d
+272|Grund am Gleis %d
+273|⏳ Verlängerung
+274|fabrik@
+275|So verdienst du Geld: 1. In der Alten Fabrik oder bei Sepp im Sägewerk arbeiten (dort gibt es Holz dazu): Tür antippen, dann „Hier arbeiten und Geld verdienen“. %s bringt %d €, %s %d €, %s %d €. 2. Erfindungen herstellen lassen und verkaufen. 3. Eigene Gebäude und Wohnhäuser bringen jeden Monat Einnahmen.
+276|Kennst du Sepp vom Sägewerk draußen im Wald? Tipp auf seine Tür und arbeite bei ihm, Max. Er schenkt dir Holz, und Gebäude aus Holz werden %d %% billiger.
+277|Bau die Mini-Recycling-Station, Max (%d € einmalig)! Erst wenn sie steht, lohnen sich Container für Altglas und Altpapier: Sie holt sie ab, und daraus wird neues Glas und Papier.
+278|Stell Container auf, Max! Altglas %d €, Altpapier %d € einmalig. Was getrennt gesammelt wird, wird wieder zu neuem Glas und Papier. Fenster „Bauen & Kaufen“, dann „Aufstellen“.
+279|Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.
+280|Brauchst du Geld, Max? 
+281|Die Leute brauchen Hilfe, Max: %s. Tipp oben rechts auf das Auftragsbrett 📋, dafür gibt es AI-Coins.
+282|Willkommen, Max! Geh zuerst in deine Bude und denk nach: Dort fallen dir die ersten Ideen ein.
+283|Gut, Max! Jetzt richtest du dein Labor ein: Reiter „Labor“ (%d € einmalig).
+284|Hier ist %s (%d € einmalig). Tipp es an und kauf es.
+285|der Lötkolben
+286|die Werkbank
+287|Das Labor steht! Kauf im „Shop“ einen Lötkolben und eine Werkbank (%d € einmalig), dann kannst du erfinden.
+288|Deine erste Erfindung ist fertig! Geh jetzt in die %s und verhandle, damit sie gebaut und verkauft wird.
+289|Alte Fabrik zu Herrn Brachvogel
+290|Werkzeug gekauft! Öffne „Erfinden“ und wähle: %s.
+291|Lötkolben und Werkbank gekauft! Geh zurück in deine Bude und erfinde dort deine erste Sache.
+292|PanelContainer
+293|Filter bringen Geld: Für einen Zyklonfilter zahlt eine Fabrik %d €, und aus dem Schornstein kommt weniger Staub. Nächster Schritt: 
+294|in das Stahlwerk gehen und „Filter anbieten“ wählen.
+295|Filter bauen lassen, bei Meister Hans in der Gewerbehalle (%d €).
+296|in der Universität den Kurs Umwelttechnik belegen (%d €).
+297|im „Shop“ eine Werkbank kaufen (%d €).
+298|das Labor einrichten (Reiter „Labor“, %d €).
+299|den Zyklonfilter erfinden (Reiter „Erfinden“).
+300|Alle Ziele der %der sind geschafft, super, Max! Spare schon für das nächste Jahrzehnt.
+301|Ziel der %der: %s %s.
+302| Erfinde als Nächstes: %s (Karte „Erfinden“).
+303| Neue Erfindungen kommen mit den nächsten Jahren.
+304| Modernisiere deine Gebäude oder erfinde etwas Neues, dann kannst du wieder bauen.
+305| Bau als Nächstes: %s (%s €).
+306| Dir fehlen noch %s €, die kommen mit den Monaten.
+307| Du hast schon Platz dafür.
+308| Kauf zuerst ein Grundstück %dx%d (Bauen, dann „Kaufen“).
+309|Birkenwiese
+310|Mühlacker
+311|Froschwiese
+312|Sonnenhang
+313|Alter Obstgarten
+314|Schäferwiese
+315|Lerchenfeld
+316|Kirschgarten
+317|Distelacker
+318|Krähenfeld
+319|Hasenwiese
+320|Lindenplatz
+321|Rübenacker
+322|Mohnwiese
+323|Storchenwiese
+324|Haselgrund
+325|Holunderweg
+326|Igelwiese
+327|Fuchsacker
+328|Ginsterfeld
+329|Bienenweide
+330|Amselgrund
+331|Wacholderfeld
+332|Marktwiese
+333|Schlehengrund
+334|Gänsewiese
+335|Kornblumenfeld
+336|Ulmenhof
+337|Brombeerhang
+338|Dein Grundstück ist jetzt %dx%d groß.
+339|start_%d_r%d
+340| (Rest)
+341|start_%d_z
+342|Mein Grundstück
+343|📍 „%s“ ist noch zu klein für: %s. Kauf das Land daneben dazu.
+344|Gerade ist kein Grundstück groß genug. Ab %d suchst du dir die Stelle selbst aus.
+345| und danach das Land daneben (%s €)
+346|📍 Hier passt: %s. Kauf dieses Grundstück%s, dann kannst du bauen.
+347|Dieses Grundstück passt für: %s.
+348|‹ Zurück
+349|📍 %d von %d · %dx%d · %s
+350|gehört dir
+351|Weiter ›
+352|👆 Blättere weiter und such dir ein Grundstück aus.
+353|🏗️ Hier bauen: %s
+354|🗺️ Lieber selbst eine Stelle auf der Karte wählen
+355|✖ Abbrechen
+356|Grundstück %dx%d ab %d €%s: Klick auf die Stelle. Am Dom ist es teuer, weiter draußen billiger. Gelb = geht, Rot = kein Platz.
+357|Zu nah am Gleis. Ein Feld dazwischen bleibt frei, nur der Bahnhof steht direkt daran.
+358|Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus.
+359|Grundstück %dx%d an dieser Stelle kaufen? Weiter weg vom Dom ist es billiger.
+360|Gekauft! Das Grundstück %dx%d gehört jetzt dir.
+361|start_%d_feld%d
+362|Vierfeld %d
+363|start_%d_hof
+364|Acker am Stadtrand
+365|start_%d_%d
+366|Neufeld
+367|Südhang
+368|Weidengrund
+369|Windwiese
+370|Sonnenfeld
+371|Auenweg
+372|start_d%d_%d
+373|start_%d_gross%d
+374|Großes Grundstück
+375|start_n%d_%d
+376|Neues Bauland %d
+377|📍 Max, die Stadt hat %d neue Grundstücke zum Kaufen ausgewiesen.
+378|%s steht ohne Straße. Zieh es näher an eine Straße, dann baut sich der Weg von selbst.
+379|%s: ein kleiner Weg (%d Kacheln) zur Straße wurde gleich mitgebaut.
+380|plot_neu_%d
+381|Neuer Bauplatz %dx%d
+382|Bauplatz %dx%d angelegt. Für ein Gebäude braucht es mindestens %dx%d.
+383|teil_%s_%d
+384|✔ Fertig
+385|Verschieben: anklicken und ziehen.\nAbreißen: Gebäude anklicken.\nStraßen: mit der Maus malen.\nRechte Taste bewegt die Karte.
+386|🎲 Stadt neu würfeln
+387|Neue Stadt gewürfelt. Gefällt sie dir nicht, würfle nochmal.
+388|↩ Karte zurücksetzen
+389|Karte zurückgesetzt.
+390|Breite in Kacheln
+391|Tiefe in Kacheln
+392|Stadt planen: Zieh ein Gebäude mit der Maus an seinen neuen Platz. Links wählst du andere Werkzeuge.
+393|Das Grundstück gehört dir und ist schon leer. Du kannst es verschieben oder bebauen.
+394|Hier wird noch gearbeitet. Warte, bis die Baustelle fertig ist.
+395|Hier sind gerade Handwerker. Warte, bis sie fertig sind.
+396|%s gehört fest zur Stadt. Du kannst es aber verschieben.
+397|%s gehört dir nicht. Kauf es zuerst, dann darfst du es abreißen.
+398|%s wird abgerissen und ist dann weg. Das Grundstück behältst du.%s
+399| %d Leute ziehen weg.
+400|Der Abriss läuft und dauert %s.
+401|Dafür reicht dein Geld nicht.
+402|Wirklich abreißen?
+403|Ja, abreißen
+404|↩ Zurück
+405|Alles ist wieder wie vorher.
+406|Du hast noch nichts geändert.
+407|%s aufstellen (%d von %d)\nKlick auf eine freie Stelle.
+408|  🗺️ Stadt planen: fertig?
+409|Altglas-Container
+410|Altpapier-Container
+411|%s steht schon in der Nähe. Von jeder Sorte geht nur einer je %dx%d Kacheln, eine andere Sorte darf daneben.
+412|Auf Grundstücken geht das nicht. Nimm eine freie Stelle daneben.
+413|Das ist außerhalb der Stadt.
+414|Mitten auf dem Weg geht das nicht. Nimm eine Stelle daneben.
+415|Im Wasser geht das nicht.
+416|Hier steht schon etwas.
+417|Die Recycling-Station wird noch gebaut. Sobald sie fertig ist, kannst du Container aufstellen.
+418|Erst die Mini-Recycling-Station bauen (%d € einmalig). Ohne sie holt niemand Glas und Papier ab, und alles landet doch im Restmüll.
+419|Erst in deiner Bude nachdenken: Dort fällt dir eine kleine Recycling-Station ein. Ohne Sammelstelle holt niemand Glas und Papier ab.
+420|%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Wenn du fertig bist, drück unten „Fertig“.
+421|Neue Brücken gibt es erst ab dem Jahr %d.
+422|Hier ist ein Bauplatz im Fluss. Tippe daneben auf freies Wasser.
+423|Hier geht es nicht. Tippe auf den Fluss, wo beide Ufer frei sind.
+424|Eine moderne Brücke über den Fluss, mit Radweg. Kürzere Wege sparen Sprit und CO2.
+425|%d € einmalig
+426|Die Brücke steht! Endet an einem Ufer die Straße, zieh sie bis zum nächsten Weg.
+427|🛤 Brücke bauen
+428|Ja, bauen
+429|Male oder setze es mit der Maus auf die Karte. Wenn du fertig bist, drück unten „Fertig“.
+430|Laubbaum
+431|Bäume binden CO2 und machen Schatten.
+432|Tanne
+433|Bäume binden CO2 und filtern Staub aus der Luft.
+434|Wald
+435|Ein Wald bindet viel CO2 und ist Heimat für Tiere.
+436|Felsen
+437|Ein Felsen. Er steht nur zur Zierde da.
+438|Bank
+439|Hier können sich Leute ausruhen. Das macht die Stadt schöner.
+440|Liege
+441|Eine Liege zum Sonnen und Ausruhen im Grünen.
+442|Gartentisch mit Sessel
+443|Ein Platz zum Sitzen im Freien, mit Sonnenschirm.
+444|Teich
+445|Ein Teich bindet etwas CO2 und gibt Tieren Wasser.
+446|Brunnenplatz
+447|Ein Brunnen kühlt die Luft im Sommer.
+448|Spart %s t CO2 im Jahr und Restmüll.
+449|Bringt jeden Monat Miete.
+450|Das gehört fest zur Landschaft und bleibt.
+451|Zieh es mit der Maus an die neue Stelle. Wenn du fertig bist, drück „Fertig“.
+452|🗑️ Entfernen
+453|%s wird entfernt. Das Geld dafür ist weg.
+454|Wirklich entfernen?
+455|Ja, entfernen
+456|🛤️ Großes Gleis
+457|Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab.
+458|🔁 Weiche einsetzen
+459|🛤️ Gleis
+460|Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel.
+461|➕ Stück anbauen
+462|🗑️ Gleis hier entfernen
+463|Stellplätze für Autos. Hier versickert kaum Regen, darum bau ihn nur so groß wie nötig.
+464|🗑️ Parkplatz hier entfernen
+465|🛣️ Straße
+466|Fahrzeuge und Leute nutzen sie, um zu den Häusern zu kommen.
+467| Mit Gehsteig und Radweg: Wer radelt oder zu Fuß geht, macht kein CO2.
+468|🗑️ Straße hier entfernen
+469|🌊 Der Fluss
+470|Hier kannst du eine moderne Brücke bauen.
+471|🛤 Brücke hier bauen
+472|Wer Rad fährt, macht kein CO2 und keinen Feinstaub. Neben einer Straße wird daraus Radweg und Gehsteig.
+473|🗑️ Radweg hier entfernen
+474|Ein Fußweg zu den Häusern.
+475|🗑️ Weg hier entfernen
+476|📏 Gerade
+477|↘️ Kleine Kurve 45° rechts
+478|↙️ Kleine Kurve 45° links
+479|〰️ Große Kurve rechts (2 × 22,5°)
+480|〰️ Große Kurve links (2 × 22,5°)
+481|🔁 Weiche rechts
+482|🔁 Weiche links
+483|🔄 Fahrtrichtung drehen (jetzt %s)
+484|🔁 Hier Weiche einsetzen, Abzweig rechts
+485|🔁 Weiche
+486|🔁 Hier Weiche einsetzen, Abzweig links
+487|➕ Gleis ändern
+488|Mitten im Gleis kannst du eine Weiche einsetzen. Der Abzweig geht in einer großen Kurve in Fahrtrichtung %s ab. An seinem Ende baust du weiter.
+489|Hier ist rundherum schon alles belegt.
+490|Straße
+491|Weg
+492|Gleis
+493|Radweg
+494|🔄 Richtung drehen (jetzt %s)
+495|➕ %s anbauen
+496|Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst.
+497|%s: %d Felder angebaut. Weiter ging es nicht, dort ist etwas im Weg.
+498|%s angebaut.
+499|Du ziehst: %s. Lass los, wo der Rahmen grün ist.
+500|Der See und der Hügel sind fest und lassen sich nicht verschieben.
+501|Hier ist nichts zum Verschieben.
+502|Der See und der Hügel sind fest und lassen sich nicht entfernen.
+503|Straßenstück entfernt.
+504|Hier ist nichts zum Abreißen.
+505|Das gibt es noch nicht. Erfinde es zuerst.
+506|Mehr als %d davon passen nicht in die Stadt.
+507|%s %d von %d: Aufbau läuft (4 Stunden).
+508|%s Spart %s t CO2 im Jahr und Restmüll.
+509|%s Danach bringt jedes Stück %d EUR Miete im Monat.
+510|Gesetzt. Das bindet etwa %s t CO2 pro Jahr. Gesamt: %s t pro Jahr.
+511|Dort ist kein Platz (Gebäude, Straße oder Wasser).
+512|Zu nah am Gleis. Ein Feld dazwischen bleibt frei.
+513|Der Bauplatz am Berg bleibt am Berg.
+514|Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.
+515|Das muss am Gleis bleiben: an deinen Schienen oder mit einem Feld Abstand am großen Gleis.
+516|%s steht jetzt hier. Zum Speichern unten „Fertig“.
+517|Dort war es zu eng. %s steht jetzt am nächsten freien Platz.
+518|Hier ist kein Platz für %s (Straße, Wasser oder Gebäude im Weg). Zieh es an eine Stelle, wo der Rahmen grün ist.
+519|Dort ist kein Platz.
+520|Android
+521|Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.
+522|Autobahnen gibt es erst ab dem Jahr 2000.
+523|Straßen halten zwei Felder Abstand zum Wasser.
+524|Autobahn: %d € je Kachel, einmalig. Schnell für Autos, aber mehr Verkehr heißt mehr CO2. Elektroautos und Bahn sind besser fürs Klima.
+525|Tippe auf den Fluss.
+526|Hier liegt ein Gleis. Ein Parkplatz geht nur daneben.
+527|Im Fluss geht kein Parkplatz.
+528|Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.
+529|Hier braucht jemand Ruhe: Züge sind laut. Zwischen Wohnhaus und Schienen bleibt ein Feld frei.
+530|Schienen müssen ans Netz: Fang am großen Gleis, an deinen Schienen oder an den Gleisen vom Bahnhof an.
+531|Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.
+532|Vierfeld
+533|%s: Tippe noch einmal, dann öffnet sich das Fenster.
+534|Achtung
+535|Zu wenig
+536|reicht dein Geld
+537|Dir fehlt
+538|modulate:a
+539|🏘️ Max, wir haben mehr Arbeit als Wohnungen: %d Stellen sind frei, aber nur %d Menschen finden noch eine Wohnung, und viele bringen ihre Familie mit. Bau Wohnungen, dann ziehen neue Leute zu.
+540|🏭 Max, wir haben mehr Wohnungen als Arbeit: %d Plätze zum Wohnen, aber nur %d freie Stellen. Schaff Arbeitsplätze, zum Beispiel mit einer Firma oder Fabrik.
+541|%s Einwohner, Platz für %s: %s Plätze sind frei. Jeden Monat ziehen etwa %d zu und %d weg.
+542|Es ist keine Wohnung frei. Bau Wohnhäuser.
+543|Es fehlt Arbeit. Neue Firmen und Fabriken bringen Leute.
+544|Die Luft ist schmutzig: %s Feinstaub. Ab %d µg stört er nicht mehr.
+545|Die Leute sind zu %d %% zufrieden. Ab 75 %% kommen am meisten.
+546|\nAlles passt. Die Leute kommen nach und nach.
+547|\nDas bremst: 
+548|\nTipp: Die Zeit läuft schneller, wenn du etwas baust oder produzierst.
+549|%s (Werkstatt) +%d EUR  
+550|%s +%d EUR  
+551|Die Zeit für %s ist vorbei. Das will keiner mehr kaufen.
+552|Verkauft! Die Alte Fabrik besitzt jetzt die Rechte an %s und zahlt uns einmalig %d Euro. Selbst bauen wir sie nicht mehr.
+553|%s? Das verkaufen Sie selbst, Herr Unternehmer. Lassen Sie es produzieren: Material besorgen, bauen, verkaufen.
+554|%s? Das will keiner mehr kaufen. %s Bringen Sie etwas Neues.
+555|Die Rechte daran haben wir schon verkauft.
+556|Dafür haben wir schon einen Vertrag.
+557|Abgemacht! Die Alte Fabrik baut %s und wir bekommen 10 %% vom Umsatz, etwa %d Euro im Monat.
+558|Verhandelt wie ein Profi! Die Fabrik zahlt uns 15 %% vom Umsatz von %s, etwa %d Euro im Monat.
+559|Ein Kompromiss: 12 %% vom Umsatz bei %s, etwa %d Euro im Monat.
+560|Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro im Monat.
+561|1 Tag
+562|%d Tage
+563|Dein Tag ist voll: Kurse und Arbeit brauchen deine Zeit (frei: %d h). Warte, bis etwas davon fertig ist.
+564|Du erfindest schon: %s. Es geht immer nur eine Erfindung zur Zeit. Warte, bis sie fertig ist.
+565|Mietvertrag gekündigt: Max spart %d € jeden Monat.
+566|Gekauft! Studenten mieten die Bude jetzt von Max.
+567|🛣️ Die Stadt baut eine Autobahn. Aber Achtung: Mehr Autos heißt mehr CO2. Bahn, Rad und zu Fuß sind besser fürs Klima.
+568|🚲 Die Stadt baut jetzt Radwege und Gehsteige. Wer radelt oder zu Fuß geht, macht kein CO2.
+569|🔧 Max, deine Gebäude werden älter. Dächer, Leitungen und Windräder brauchen Pflege: Ab jetzt kostet das jeden Monat %s €. Was gut gepflegt wird, hält viel länger und spart Rohstoffe.
+570|🛤 Max, ab jetzt kannst du Brücken bauen: Tippe doppelt auf den Fluss.
+571|Achtung: Das Geld reicht nicht für Miete und Essen! Verdiene mehr mit Erfindungen oder geh in einer Fabrik arbeiten.
+572|Skill gelernt: %s! 
+573|Erfindung fertig: %s! Sie verkauft sich etwa %d Jahre. 
+574|Erfindung fertig: %s! 
+575|Zum Verkaufen lass sie herstellen: %s. 
+576|⏱ Tagesplan (%d h pro Tag)
+577|%s %s: %d h/Tag, noch %d Tage
+578|🔧 %s: noch %s
+579|– keine freie Zeit
+580|⏳ %s wartet (dann etwa %s)
+581|%s%s: noch %s
+582|🔧 Modernisieren:
+583|🔧 Umbau:
+584|🔧 Umbau 
+585|🔬 Labor-Ausbau
+586|… und %d weitere: %s
+587|🤝 Gewerbehalle fertigt %s: jeden Monat +%d €
+588|🐌 Nichts in Arbeit: Die Zeit läuft langsam.\nSie wird schneller, sobald du etwas baust,\nlernst, erfindest oder bestellst.
+589|Keine freie Zeit zum Erfinden!
+590|%s %d: Jeden Monat %s%s €
+591|\n⏳ %s verkaufen sich nicht mehr: Die Zeit dafür ist vorbei. Erfinde etwas Neues!
+592|\n🌳 Natur und Container haben %s t CO2 gespart.
+593|\n🚗 Neue Einwohner heizen und fahren: +%s t CO2.
+594|\nEinwohner: %d (⬆ %d Zuzug, ⬇ %d Wegzug, Zufriedenheit %d %%)
+595|\n😷 Die Leute ziehen weg, weil die Luft krank macht. Bau Filter für die Werke!
+596|😷 Max, %d Menschen sind weggezogen: Feinstaub %d µg macht krank! Bau Filter, verkauf sie an die Werke und pflanz Bäume. Unter %d µg bleiben die Leute.
+597|\n🎉 %d Einwohner! Smogville ist zur Großstadt gewachsen.
+598|\n🧑 Max ist älter geworden: Jetzt ist er %s.
+599|2040! CO2 = 0. Smogville ist die Greenest City of the Century!
+600|2040! Noch %s t CO2 übrig. Das Ziel wurde nicht ganz erreicht.
+601|\nEinwohner: %d von %d (Start: 5000).
+602|Deutscher Umweltpreis
+603|Baue ein altes Werk sauber um.
+604|Preis „Jugend forscht“
+605|Mach 10 Erfindungen.
+606|Erfinderpreis der Stadt
+607|Mach 30 Erfindungen.
+608|Saubere-Luft-Preis
+609|Bau 5 Filter in Werke ein.
+610|Blauer-Himmel-Preis
+611|Bring den Feinstaub unter 40 µg.
+612|Müll-Spar-Preis
+613|Bring den Restmüll unter 150 kg je Einwohner.
+614|Sauberes-Wasser-Preis
+615|Bring das Wasser auf 60 % sauber.
+616|Energiewende-Preis
+617|Mach 25 % des Stroms sauber.
+618|Stadt-wächst-Preis
+619|Bring die Stadt auf 6.000 Einwohner.
+620|Glückliche-Stadt-Preis
+621|Bring die Zufriedenheit auf 80 %.
+622|Klimawissen-Preis
+623|Beantworte 10 Quizfragen richtig.
+624|Klimaschutz-Preis
+625|Bring das CO2 unter 300 t.
+626|Großer Klimapreis
+627|Bring das CO2 unter 100 t.
+628|Innovationspreis der Region: einmalig +50.000 € Fördergeld!
+629|Dein erstes sauberes Gebäude steht! Die Region belohnt das mit dem Innovationspreis: Du bekommst einmalig 50.000 €.
+630|🏆 Innovationspreis
+631|Super!
+632|%s %s: einmalig +%s €!
+633|Glückwunsch, Max! Du hast einen Preis gewonnen: %s. Dafür gibt es einmalig %s €.
+634|🤖 K.I. sagt (Auftrag %d/%d):\n%s
+635|scale:x
+636|Auftrag erfüllt!
+637| Belohnung +%d EUR.
+638|VScrollBar
+639|HScrollBar
+640|Einmalig verkauft (%d) für %d EUR.\nKeine laufenden Einnahmen mehr.
+641|Jetzt selbst produzieren: %s. Erst Material besorgen, dann bauen, dann verkaufen.
+642|Provision %d %%
+643|Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR.
+644|Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat.
+645|Jetzt bauen: selbst in deiner Lagerhalle (billiger) oder bei Meister Hans in der Gewerbehalle. Danach an eine Fabrik verkaufen.
+646|Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat.\nTipp: Der Fabrik-Chef zahlt mehr: jeden Monat eine Provision oder einmalig den Kaufpreis.
+647|Im Spiel freigeschaltet.
+648|🌍 Umwelt und Klima
+649|👥 Die Menschen in Smogville
+650|⬇️ Diese drei müssen runter
+651|Ziel 2040: 0 t
+652|Grenzwert %d
+653|%d %% Recycling
+654|🏭 Die größten Verschmutzer (antippen zum Ansehen)
+655|⬆️ Diese zwei müssen rauf
+656|CO2 in der Luft der Welt
+657|🔬 Forschung wird immer besser
+658|Jede Technik baut auf der davor auf. Hast du die Schritte davor erfunden, forschst du schneller.
+659|📅 Echte Klimageschichte
+660|Ab 1981 steht hier, was auf der Welt wirklich passiert ist.
+661|Das ist wirklich passiert. Das Neueste steht oben. Quiz gelöst: %d von %d.
+662|   ✔ Quiz gelöst
+663|❓ Quizfrage
+664|Ziel: %s bis 2040. Neue Wohnhäuser bringen neue Leute.
+665|%d arbeiten
+666|%d suchen eine Stelle. Neue Betriebe bringen Arbeitsplätze.
+667|Ohne Beruf
+668|%d Kinder
+669|Dazu %d Rentner und Studenten.
+670|Saubere Luft, Arbeit und Freizeit machen die Leute froh. Freizeit bringt gerade +%d.
+671|Letztes Jahr
+672|So viele sind zugezogen und weggezogen.
+673|%d t CO2%s
+674| · %d µg Feinstaub
+675|Später durch Sonne, Wind und Wasser ersetzen und abreißen.
+676|Wird gerade umgebaut.
+677|Sauber umbauen: dann 0 t CO2.
+678|Unverkäuflich: Brachvogel gibt sie nicht her. Gegen Staub hilft hier nichts, gegen CO2 nur saubere Werke anderswo.
+679|Kaufen und sauber umbauen: dann 0 t CO2.
+680|Gegen Feinstaub: Filter anbieten (Filter senken nur den Staub, nicht das CO2).
+681|CO2-Wäscher halbiert das CO2.
+682|Mehr geht hier gerade nicht.
+683|Ansehen
+684|EUR
+685|nur Zeit
+686|Kauf bestätigen
+687|Ja, kaufen
+688|Preis: 
+689|Abbrechen
+690|Erst eine Lagerhalle bauen.
+691|Erst einen Bauernhof bauen: Ohne Bauern gibt es keine Felder.
+692|Erst in deiner Bude nachdenken: Dort fällt dir die Recycling-Station ein.
+693|Du hast schon einen Recyclinghof.
+694|Erst erfinden: %s.
+695|%s: Lass es zuerst einmal produzieren: %s.
+696|%s: Brachvogel nimmt das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“.
+697|%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an.
+698| Tipp: In einer Fabrik kannst du arbeiten und Geld verdienen.
+699|am Berg
+700|am Flussufer
+701|im Fluss (Wehr)
+702|Gießerei Eisenhart
+703|Max' 
+704|Max' grünes Stahlwerk
+705|Innovationspreis
+706|50.000 EUR
+707|Baue die erste saubere Anlage.
+708|✔ erhalten
+709|Ziel der %der
+710|läuft gerade
+711|ohne Wertung
+712|kommt noch
+713|. 3 Sterne ohne Verlängerung, 💡 für alle Quizfragen.
+714|Grünste Stadt
+715|CO2 auf 0 bis zum Jahr 2040.
+716|Stufe %d: %s
+717|Zur Untermiete bei Frau Huber, jeden Monat %d €.
+718|Erlaubt Erfindungen ab %d.
+719|✔ eingerichtet
+720|erst Stufe %d
+721|Braucht ein eigenes Labor.
+722|Erlaubt Erfindungen der 1990er.
+723|🔧 im Bau
+724|Die Handwerker richten gerade alles ein. Die Restzeit steht rechts unter der Uhr.
+725|In Max' Dachwohnung. Tippen für die Erklärung.
+726|Zimmer bei Frau Huber mieten
+727|Billiger: bei Frau Huber, Altstadt Ost. Dazu jeden Monat %d € Miete.
+728|Stufe 2 im eigenen Labor
+729|ab %d
+730|Teurer: deine Forschungshalle auf eigenem Grund (4x4), ohne Miete.
+731|erst Forschungshalle bauen
+732|Forschungshalle ab %d
+733|Ab Stufe 3 braucht Max sein eigenes Gebäude: die Forschungshalle.
+734|Tippen für die Erklärung: wofür, was reinkommt, welches Werkzeug.
+735|✔ vorhanden
+736|%d € · im Laden
+737|Steht in Max' Labor.
+738|Klick: zum Laden.
+739|✔ gelernt
+740|Du beherrschst %s.
+741|lernt noch
+742|Noch %d Tage (%d h/Tag).
+743|Universität: Kurs %d € (3 Monate)
+744|\noder Alte Fabrik: Praktikum gratis (%d Monate)
+745|Dein Labor wird gerade gebaut.
+746|🔬 Die „Forschungshalle“ findest du bei den 1990ern.
+747|🛒 Max geht in den Laden. Dort steht es ganz oben.
+748|Stadt
+749|Viktor Brachvogel
+750|%d EUR · 👁 Ansehen
+751|Größe %dx%d. Gehört: %s. Klick: erst ansehen.
+752|Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden.
+753|Alles verkauft
+754|Hier gibt es gerade nichts zu kaufen.
+755|Grundstück %dx%d
+756|ab %d EUR · Platz aussuchen
+757|Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus.
+758|Neue Straße
+759|Asphalt mit Radweg, Gehsteig und Laternen.
+760|Alte Straße
+761|Pflasterstraße wie früher.
+762|Pflasterstraße für Autos.
+763|Parkplatz
+764|Stellplätze neben einer Straße, die Einfahrt kommt von selbst.
+765|Kleiner Weg
+766|Schmaler Weg zu Häusern.
+767|Neben einer Straße mit Gehsteig.
+768|Schienen
+769|Gleis ohne Stromleitung.
+770|Schienen mit Strom
+771|Gleis mit Oberleitung für E-Züge.
+772|Teich (2x2)
+773|Brunnenplatz (2x2)
+774|♻️ Erst Recyclinghof
+775|%d EUR
+776|Je Stück: %s t weniger CO2 im Jahr und 1 kg weniger Restmüll je Einwohner. Aufgestellt: %d von %d. Je 5x5 Kacheln nur einer dieser Sorte.
+777|Erst erfinden (Reiter „Erfinden“), dann aufstellen.
+778|Miete %d EUR im Monat pro Stück. Aufgestellt: %d von %d.%s
+779| Nicht mehr gefragt, keine Miete.
+780|deinen Grundstücken nebeneinander
+781|%s auf %s bauen?\nBauzeit: %s.
+782|🏗️ Bauen?
+783|📍 Grund zeigen oder anderen wählen
+784|Dafür brauchst du den Bauplatz %s (Bauen, dann „Kaufen“).
+785|Dafür brauchst du einen „Grund am Gleis“ (Bauen, dann „Kaufen“). Oder leg in „Stadt planen“ eigene Schienen bis auf ein Feld an deinen Grund.
+786|Kaufe zuerst eine freie Fläche (Bauen, dann „Kaufen“).
+787|Dafür brauchst du eine freie Fläche %dx%d. Kaufe oder plane eine.
+788|ShopSpruch
+789|Guten Tag! Schauen Sie sich in Ruhe um. Für jede Erfindung das passende Werkzeug.
+790|ShopTitle
+791|ShopSprung
+792|ShopListe
+793|ShopScroll
+794|%der
+795|🛒 Werkzeug-Laden    Kapital: %d EUR
+796|Dek%d
+797|%der: %s
+798|Labor-Werkzeug für Erfindungen
+799|✔ gekauft
+800|🔒 ab %d
+801|Erst Forschungshalle
+802|Kaufen  %d EUR
+803|⏳\nEinen Moment, ich hole alles aus dem Regal ...
+804|💡 Erfindungen für die Umwelt
+805|🏗️ Bauen und Kaufen
+806| · markiert: „%s“
+807|🧰 Aufstellen
+808|🌳 Stadtbild
+809|🏭 Betrieb
+810|📍 Kaufen
+811|👔 Max' Firmen
+812|🔍 Gebäude suchen, z. B. Labor
+813|KatalogListe
+814|straße
+815|Straßen, Wege und Bäume
+816|Nichts gefunden.
+817|Freie Grundstücke der Stadt
+818|Häuser und Fabriken
+819|Grundstück mit freier Platzwahl
+820| (ab %d)
+821|Überall aufstellen, nur nicht auf Grundstücken
+822|Dein Betrieb: Hallen und Werke für deine Erfindungen
+823|🎯 Das hilft bei: %s
+824|Alte Werke kaufen und sauber umbauen: Das spart am meisten
+825|Oder Filter verkaufen und einbauen: hilft gegen Rauch (Feinstaub)
+826|Oder Filter verkaufen: gut gegen Rauch. Gegen CO2 hilft nur der CO2-Wäscher
+827| (ab 2014)
+828|🔒 %der: %s   (%s)
+829|%der: %s   (%d von %d %s)
+830|erst das Ziel der %der schaffen
+831|👁 Ansehen
+832|CO2 %d t. %s
+833|Gehört dir, du kannst es umbauen.
+834|Kaufen: %s €, danach umbauen.
+835|Eingebaut: %d von %d Filtern.
+836| Hier ist schon alles Passende drin.
+837| Du hast einen passenden Filter: geh hinein und biete ihn an.
+838|🧯 Filter anbieten
+839| Bau zuerst einen Filter, zum Beispiel in der Gewerbehalle.
+840|🔧 Filter bauen lassen
+841| Erfinde zuerst einen Filter.
+842|💡 Filter erfinden
+843|In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.
+844|Noch %d Jahre am Markt, Verkauf %d €.
+845|Bleibt gefragt, Verkauf %d €.
+846|Verkauft sich nicht mehr: 
+847|Herstellen und verkaufen: %s.
+848|🏭 Jetzt herstellen lassen
+849|✔ erfunden
+850|⏳ in Arbeit
+851|💭 Fällt Max noch ein
+852|Dauer etwa %s, Verkauf %d €
+853|Es fehlt noch: %s.
+854| · Material %d €
+855|🏠 Erst Forschungshalle bauen
+856|🔒 Erst Forschungshalle (ab %d)
+857|🏠 Für Labor %d brauchst du ein neues Gebäude: die Forschungshalle auf eigenem Grund (4x4)%s.
+858|, zu bauen ab %d
+859|🛏️ Erst Zimmer bei Frau Huber mieten
+860|🔬 Erst Labor einrichten
+861|🔬 Erst Labor ausbauen
+862|🔬 Dafür brauchst du Labor Stufe %d.
+863|⏳ Labor wird ausgebaut
+864|Das Labor ist in %s fertig.
+865|⏳ Kurs läuft noch
+866|📚 %s lernst du gerade, noch %d Tage.
+867|📚 Erst Skill lernen
+868|📚 Lerne zuerst %s: Geh in die Universität und belege den Kurs (%s €).
+869|🧑‍🔬 Erst Mitarbeiter finden
+870|🏗️ Erst Forschungshalle
+871|Für den Windkanal brauchst du die Forschungshalle und mindestens einen Mitarbeiter.
+872|🔧 Erst Werkzeug kaufen
+873|💡 Erst erfinden: %s
+874|🛒 Kaufen: %d %s (%s €)
+875|🛒 %d %s gekauft (%s €).
+876|🏗️ Erst Lagerhalle bauen
+877|🚜 Erst Bauernhof bauen
+878|🚜 Bauernhof ist im Bau
+879|💭 Erst nachdenken
+880|ℹ️ Warum nicht?
+881|💡 Erst erfinden
+882|🏭 Erst produzieren
+883|🤝 Erst Abnehmer finden
+884|Such hier die Lagerhalle und bau sie zuerst.
+885|🚜 Dein Bauernhof ist noch im Bau. Sobald er fertig ist, kannst du Felder anlegen.
+886|🚜 Bau zuerst einen Bauernhof, dann kannst du Felder anlegen.
+887|💡 Erfinde zuerst: %s.
+888|🏡 Landhaus
+889|🪵 Fachwerk
+890|☀️ Bungalow
+891|➕ Noch eines bauen
+892|✔ %s · ansehen
+893|%d× gebaut
+894|⏳ im Bau · ansehen
+895|%sGröße %dx%d, Bauzeit %s
+896|CO2 -%d t, 
+897|Zum Bauen: %s
+898|Braucht Material: %s
+899|Stellt her: %s
+900|💶 jeden Monat +%d €
+901|🏡 Danach kannst du die Bude kündigen oder kaufen
+902|Wohnungen für %d Menschen
+903|1 Arbeitsplatz
+904|%d Arbeitsplätze
+905|😊 Zufriedenheit +%d
+906|🚪 Max kann hinein
+907|⚙️ läuft von allein
+908|🚆 Geht nur am Gleis (oder an eigenen Schienen)
+909|Baukosten: %s €%s
+910|🚆 Grund am Gleis ansehen
+911|Du hast noch keinen Bauplatz %s.
+912|Du hast noch kein freies Grundstück %dx%d.
+913|%s %dx%d
+914|⚠️ Dein Grund ist zu klein: %s%s.
+915|Du brauchst %dx%d.
+916|➕ Land dazukaufen · %d €
+917|📍 Erst Bauplatz kaufen
+918|📍 Erst Grundstück kaufen
+919|📍 Größeren Grund kaufen
+920|„%s“ ist dafür zu klein. Du brauchst %dx%d.
+921|✔ Deine Grundstücke nebeneinander werden dafür zusammengelegt.
+922|✔ Auf dem markierten Grundstück „%s“.
+923|✔ Dein Grundstück „%s“ passt.
+924|Das markierte Grundstück ist zu klein. 
+925|✔ %d %s. Den Platz wählst du gleich aus.
+926|anderes passt
+927|deiner Grundstücke passen
+928|⏳ Schon %d Baustellen
+929|Bauen · %d €
+930|📍 Wohin soll es: %s?
+931|Braucht %dx%d Felder. Klick auf einen Platz, dann siehst du ihn auf der Karte.
+932|🌾 %s · %dx%d · %s
+933|passt genau
+934|größer als nötig, der Rest bleibt frei
+935|%s %s gekauft: %s.
+936|%s %s für %d €, gute Wahl! %s Das bringt Ihnen: %s.
+937|Ein kleiner Klapptisch unter dem Dachfenster, ein Regal und genug Steckdosen in Max' Dachwohnung. Die richtige Werkbank kaufst du im Laden.
+938|Mehr Platz, ein stabiler Arbeitstisch und eine stärkere Stromleitung.
+939|Messtechnik, ein Abzug und ein eigener Starkstromanschluss.
+940|Reinluft, Spezialmessgeräte und Datenleitungen.
+941|Platz für Großgeräte und Spezialräume, das beste Labor der Stadt.
+942|Wofür? Ohne passende Labor-Stufe kann Max keine Erfindung der entsprechenden Zeit entwickeln. Stufe %d erlaubt Erfindungen ab etwa dem Jahr %d.
+943|Was kommt rein: 
+944| Die richtige Werkbank kaufst du im Laden.
+945|Das kannst du dann erfinden: 
+946|%s (%d €, ab %d)
+947|Werkzeug, das du dafür kaufen musst (Shop): 
+948|Werkzeug: das nötige hast du schon.
+949|Skills dafür: 
+950| (Uni oder Praktikum).
+951| (Uni).
+952|🛏️ Für Labor 2 brauchst du zuerst das Zimmer von Frau Huber im Wohnblock Altstadt Ost. Miete es hier: %d € einmalig und %d € jeden Monat.
+953|\n\n🛏️ Untermiete: Frau Huber vermietet dir ein Zimmer im Wohnblock Altstadt Ost. Einmalig %d € Einrichtung, dazu jeden Monat %d € Miete. Für Stufe 3 brauchst du dann die Forschungshalle.
+954|\n\nDas Einrichten dauert %s.
+955|Zimmer bei Frau Huber mieten: Labor Stufe 2
+956|%s: Stufe %d
+957|Labor ausbauen
+958|Ja, mieten
+959|Ja, einrichten
+960|Ja, ausbauen
+961|Die Handwerker richten ein: %s. Das dauert %s.
+962|Damit arbeitet Ihr Labor besser.
+963| und 
+964|Das brauchen Sie später zum Erfinden, ab %d zum Beispiel für %s.
+965|Damit können Sie erfinden: %s.
+966|Der Windkanal braucht ein eigenes Gebäude: Bau zuerst die Forschungshalle (Bauen-Reiter).
+967|%s gekauft. Es steht in deinem Labor.
+968|%s %s für %d €, gute Wahl! %s Es steht jetzt in Ihrem Labor.
+969|Dafür fehlt dir die Zeit: Du hast nur %d freie Stunden pro Tag.
+970|Du lernst %s: %d h pro Tag, %d Jahr(e). Siehe Tagesplan rechts.
+971|Dir fehlt noch: 
+972|🔬 Max geht in sein Labor (%s). Dort steht „%s“ ganz oben.
+973|Max erfindet: %s dauert etwa %s. Danach baut er jedes Jahr %d Stück.
+974| Danach baut er
+975| Danach: Material, Produktion, Verkauf.
+976|💡 %s erfinden · %s%s
+977| · Material %d EUR
+978|🔒 %s · fehlt: %s
+979|♻️ Mini-Recycling-Station: nicht erfinden, bauen („Bauen & Kaufen“, %d € einmalig)
+980|Gerade gibt es nichts Neues zu erfinden.
+981|%s ist schon erfunden.
+982|An %s arbeitet ihr schon, %s. Du siehst es im Tagesplan.
+983|Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop.
+984|%s gibt es erst ab %d.
+985|Das Material kostet %s € einmalig. %s
+986|Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan.
+987|Das Material für %s ließ sich nicht bezahlen. Schau ins Geld oben links.
+988|📢 Mitarbeiter suchen oder einstellen
+989|Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat.
+990|👥 Mein Team: wer arbeitet woran?
+991|Alle arbeiten zusammen an einer Erfindung. Wer das Fach kann, macht sie noch schneller.
+992|💡 Was erfinden wir?
+993|Hier wird aus einer Idee eine Erfindung. Was setzen wir um?
+994|👷 Arbeiter einstellen oder entlassen
+995|Jeder Arbeiter kostet %d € jeden Monat. Dafür läuft hier ein Auftrag mehr gleichzeitig.
+996|💭 Nachdenken: Was fällt mir ein?
+997|Ruhe, ein Block und ein Stift. Was könnte ich für Smogville tun?
+998|💡 Über eine neue Idee nachdenken
+999|🧪 Am Geheimprojekt arbeiten
+1000|Ruhe, ein Block und ein Stift. Was fällt mir ein?
+1001|Hier unten probiere ich ganz neue Dinge aus.
+1002|⬇️ Ins Geheimlabor im Keller
+1003|⬆️ Zurück ins Wohnzimmer
+1004|🛒 Waren ansehen und kaufen
+1005|👷 Hier arbeiten und Geld verdienen
+1006|Arbeit gibt es hier genug: %d Stunden am Tag. Lohn gibt es jeden Monat und am Ende.%s Erfinden geht nebenher, nur langsamer. Wie lange?
+1007| Dazu Holz: Damit baust du billiger.
+1008|📚 Kurs belegen
+1009|Ein Kurs kostet Geld und täglich ein paar Stunden Ihrer Zeit. Dafür bleibt das Wissen für immer. Was möchten Sie lernen?
+1010|%s · %d EUR · 4 h/Tag, %s
+1011|Eingeschrieben! Sie lernen jetzt %s. Das kostet Sie täglich 4 Stunden, ein Jahr lang.
+1012|Das geht leider nicht. Entweder fehlen Geld oder freie Stunden am Tag.
+1013|🎓 Lehrauftrag: als Umwelt-Experte unterrichten
+1014|🔬 Forschen
+1015|Die Universität ist für Sie da, hier dürfen Sie forschen. Das Material besorgen wir, Sie bezahlen es beim Start. Was soll es sein?
+1016|Das Forschungsprojekt läuft. Es steht im Tagesplan.
+1017|Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas.
+1018|🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)
+1019|Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager.
+1020|Hier baust du deine Erfindungen aus diesem Fach und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager.
+1021|🏗️ Erfindungen bauen (Auftrag oder Vorrat)
+1022|🔧 Filter bauen
+1023|Filter bauen wir auch hier: du zahlst nur das Material. Fertige Filter kommen in dein Lager.
+1024|🔧 Filter bauen lassen (Fremdfertigung)
+1025|Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.
+1026|Ein Filter? Lass hören. Was hast du dabei?
+1027|🧯 Brachvogel einen Filter anbieten
+1028|Was willst du schon wieder?
+1029|„Ein Filter würde die Luft sauber machen …“
+1030|📦 Material für deine Fabriken kaufen
+1031|Material für deine Fabrik oder einen Neubau? Gern. Einmal oder jeden Monat?
+1032|📋 Läuft alles? Was brauchen wir?
+1033|Hier ist der Stand der Dinge, Chef.
+1034|📦 Material bestellen
+1035|Ich bestelle es. Aus deinen eigenen Werken ist es halb so teuer und ohne CO2.
+1036|📥 Import: Ware einkaufen und weiterverkaufen
+1037|Ich besorge die Ware und verkaufe sie hier. Du bezahlst den Einkauf, am Ende gehört dir der Verkauf. Was soll ich holen?
+1038|📤 Export: deine Produkte im Ausland verkaufen
+1039|Im Ausland verkaufe ich bis zu %d Stück auf einmal, dafür etwas billiger als zu Hause.
+1040|Im Lager liegen %d Stück, bestellt sind %d. Im Ausland verkaufe ich bis zu %d Stück auf einmal, etwas billiger als zu Hause. Verkaufen kann ich nur, was schon im Lager liegt.
+1041|Die Werkbank steht bereit, Chef. Gleichzeitig schaffen wir %s, ins Lager passen %d Stück. Jede Ausbaustufe bringt mehr. Welchen Filter bauen wir?
+1042|Belegt: %d von %d Plätzen. Jeden Monat verkaufen sich bis zu %d Stück je Ware.
+1043|🏪 3-mal so viel verkaufen? Verkaufsladen bauen
+1044|⏳ %d × %s aus: %s, noch %s
+1045|Das Lager ist leer. Bestell in einem Werk etwas auf Vorrat.
+1046|🏪 Was verkaufen wir gerade?
+1047|Alles, was in deiner Lagerhalle liegt, steht hier in den Regalen. Im Monat verkaufen wir bis zu %d Stück je Ware.
+1048|🔧 Erfindung fertigen lassen
+1049|Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?
+1050|leer|info
+1051|Noch nichts, was ich bauen kann. Erfinde etwas Handfestes!
+1052|🛠️ Praktikum machen
+1053|Ein Praktikum bei mir kostet Sie nichts, nur Zeit. Sie arbeiten, ich bringe Ihnen was bei.
+1054|%s · 6 h/Tag, %d Jahre, gratis
+1055|Gut, Sie fangen an. Pünktlich sein, junger Mann!
+1056|Dafür haben Sie nicht genug freie Stunden am Tag.
+1057|Frau Sommer
+1058|Bürgermeister Lindner
+1059|💶 Gleich kaufen
+1060|Gekauft! %s gehört jetzt dir.
+1061|Max geht ins Büro von %s ...
+1062|Das gehört Ihnen doch schon.
+1063|Meine Alte Fabrik? Niemals! Und Ihren Filterkram können Sie behalten.
+1064|Hmpf. Sie haben Mut, junger Mann. Na gut, %d Euro, aber nur, weil ich heute gute Laune habe.
+1065|Nun gut, ich will nicht so sein. Sagen wir %d Euro, aber das bleibt unter uns.
+1066|Keinen Cent weniger. %d Euro, oder Sie gehen.
+1067|Die Preise sind festgelegt, Herr Unternehmer. %d Euro.
+1068|Die Preise sind festgelegt, Herr Student. %d Euro.
+1069|Sie haben ja nicht einmal %d Euro. Kommen Sie wieder, wenn Sie Geld haben.
+1070|Dafür brauchen Sie %d Euro. Kommen Sie wieder, wenn Sie das Geld haben.
+1071|Abgemacht. %s gehört Ihnen. Unterschreiben Sie hier, und verschwenden Sie nicht meine Zeit.
+1072|Der Vertrag ist unterschrieben. %s ist Ihr Eigentum. Machen Sie etwas Vernünftiges daraus.
+1073|Max' alte Wohnung
+1074|Max' Wohnung
+1075|🏠 Max
+1076|🛒 Laden
+1077|⛔ %s fehlt
+1078|✅ %s ist fertig.%s
+1079| Gleich zeige ich dir noch %d.
+1080|Stadt (Max ist Mieter)
+1081|Frau Kristall
+1082|Grundstück: %s
+1083|Art: %s
+1084|%s   |   Besitzer: %s\nStufe: %d
+1085|   |   CO2 hier: %s t
+1086|\n💨 Die Abgase werden gereinigt, etwas CO2 bleibt. Es ist in der Ersparnis schon abgezogen.
+1087|\n👥 Hier wohnen etwa %d Menschen.
+1088|\n👷 Hier arbeiten etwa %d Menschen.
+1089|\n💶 Miete: etwa %d € im Monat bleiben übrig.%s
+1090| Nach dem Umbau doppelt so viel, weil das Haus weniger Heizung braucht.
+1091|\n👥 Hier wohnt Max (und seine Werkbank).
+1092|💶 %s € jeden Monat%s
+1093|, Material %s €
+1094|😊 mehr Zufriedenheit
+1095|%s  (%s EUR)
+1096|Hineingehen
+1097|🛣️ Straße bauen
+1098|🥾 Weg zur Straße bauen (40 € je Kachel)
+1099|Zur nächsten Straße ist es zu weit oder etwas ist im Weg. Verschieb das Gebäude näher an eine Straße.
+1100|Ein kleiner Weg (%d Kacheln) führt jetzt zur Straße.
+1101|🥾 Kleinen Weg selbst malen
+1102|\n\n🏭 Stellt her: %s.
+1103|Stahl aus Schrott und Kunststoff
+1104| Hier kannst du auch deine Erfindungen bauen lassen.
+1105|\n\n🚫 Unverkäuflich: Brachvogel gibt die Alte Fabrik nicht her. Für weniger CO2 kauf die Gewerbehalle oder andere Werke und bau sie sauber um.
+1106|🤝 Im Büro verhandeln: %s (%d EUR)
+1107|↩ Zurück zur Kaufen-Liste
+1108|\n\n🚧 Hier entsteht: %s. Noch %s Bauzeit.
+1109|\n\n🚧 Wird abgerissen. Noch %s.
+1110|\n⚙️ Läuft von allein, du musst hier nichts tun.
+1111|⛔ Steht still: Uns fehlt %s. %s
+1112|✅ Läuft. Braucht jeden Monat %s.
+1113|🛒 %s holen: zu %s
+1114|\n\n⛴️ Hier kann ein Ausflugsschiff anlegen.
+1115|🏗️ Anlegestelle bauen
+1116| Die Anlegestelle gibt es ab %d.
+1117|\n\n🌊 Dieser Platz liegt mitten im Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden.
+1118|🏗️ %s bauen
+1119| Das gibt es ab %d.
+1120|📍 Anderen Platz wählen
+1121|🏗️ Hier bauen
+1122|🏗️ Etwas anderes bauen
+1123|\n\nDas Grundstück ist %dx%d groß. Du kannst das Land daneben dazukaufen, dann passen größere Gebäude darauf.
+1124|➕ Nebenan dazukaufen: dann %dx%d%s
+1125| für: %s
+1126|\n\n🏠 Max wohnt hier%s.
+1127| zur Miete. Er zahlt der Stadt %d € im Monat
+1128| im eigenen Haus
+1129|\n\n🔑 Die Bude gehört Max. Studenten wohnen hier und zahlen ihm Miete.
+1130|\n\n🏡 Max wohnt jetzt in seinem grünen Haus, zahlt hier aber noch %d € Miete jeden Monat. Kündigen oder kaufen?
+1131|✂️ Mietvertrag kündigen: spart %d € jeden Monat
+1132|\n\n📄 Der Mietvertrag ist gekündigt. Die Bude gehört der Stadt.
+1133|🔑 Gebäude kaufen und an Studenten vermieten
+1134|\n\n🔧 %s Noch %s. Das Gebäude läuft solange weiter.
+1135|Wird auf Stufe %d modernisiert.
+1136|Wird sauber umgebaut.
+1137|\n\n🔧 Hier laufen %s gleichzeitig.%s
+1138|%d Aufträge
+1139|noch keine zwei Aufträge
+1140| Platz für %d Stück.
+1141| Mit der nächsten Stufe geht ein Auftrag mehr%s.
+1142| und %d Stück mehr ins Lager
+1143|\n\n⚡ Turbinen Stufe %d von %d. Jede größere Turbine holt mehr Strom aus demselben Fluss: mehr Geld, mehr sauberer Strom, weniger CO2. Die Fischtreppe bleibt, damit die Fische vorbeikommen.
+1144|\n\n🔬 Labor Stufe %d wird eingerichtet, noch %s.
+1145|🛏️ Zimmer bei Frau Huber mieten (Labor 2) · %d €
+1146|🔬 Labor Stufe %d einrichten · %d €
+1147|📢 Mitarbeiter einstellen (%d von %d)
+1148|⏳ Schon %d Baustellen: später modernisieren oder umbauen
+1149|%s (Stufe %d), dauert %s
+1150|⚙️ Größere Turbine einbauen
+1151|Umbauen (sauber machen), dauert %s
+1152|Abreissen
+1153|Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“.
+1154|Wohin geht Max?
+1155|%s ist gerade in Arbeit. Danach denken wir über das Nächste nach.
+1156|Ich muss erst nachdenken. Das geht hier in der Bude: „💭 Nachdenken“.
+1157|Für dieses Jahr haben wir alles erfunden. Mit jedem Jahr kommen neue Möglichkeiten.
+1158|♻️ Mini-Recycling-Station · bauen, %d € einmalig
+1159|Die Mini-Recycling-Station erfindet man nicht, man baut sie: Kaufe ein Grundstück und wähle unter „Bauen & Kaufen“ die Mini-Recycling-Station. Danach lohnen sich Container für Altglas und Altpapier.
+1160|\nHier entstehen %s, sie verkaufen sich von allein. Wir brauchen %s. %s
+1161|Deine Solar-Erfindungen kannst du hier bestellen.
+1162|Deine Erfindungen bestellst du in der Werkstatt, in den Werken oder im Montagewerk.
+1163|Uns fehlt noch: %s.
+1164|Das erfinde ich in meinem Labor: %s. Geh dorthin, dort steht es ganz oben.
+1165|Das Material kostet %s €. %s
+1166|Das klappt gerade nicht.
+1167|✅ „%s“ gehört jetzt dir.
+1168|Max erfindet: %s dauert etwa %s. Siehe Tagesplan rechts oben.
+1169|Gekauft! Jetzt gehoert es dir.
+1170|%s Das dauert %s. Das Gebäude läuft solange normal weiter.
+1171|Die Handwerker sind da und modernisieren.
+1172|Der Umbau hat begonnen.
+1173|Gerade lässt sich nichts erweitern, Chef.
+1174|Zum Erweitern fehlen dir noch %d Euro.
+1175|Dafür reicht das Geld nicht.
+1176|Die Handwerker kommen. In %s schaffen wir einen Auftrag mehr gleichzeitig.
+1177|%s ist fertig umgebaut! Hier entsteht kein Rauch mehr.%s
+1178|%s ist fertig modernisiert: jetzt Stufe %d! CO2 -%d t.
+1179|Der Abriss hat begonnen und dauert %s. Danach ist die Fläche frei für einen Neubau.%s
+1180|%s (%d Tage)
+1181|%d Std.
+1182|%d Monate
+1183|1 Jahr
+1184|%s ist fertig! Jetzt brauchst du noch Skills und Werkzeug (Shop).
+1185|Abgerissen: %s. Die Fläche ist frei für einen Neubau.
+1186|🏡 Max ist umgezogen! Die alte Bude kostet noch %d € jeden Monat. Klick sie an: Du kannst den Mietvertrag kündigen oder das Haus kaufen.
+1187|🚜 %s Die Bauern pflegen damit auch die Landschaft: Boden, Hecken und Wiesen halten Wasser fest und geben Tieren ein Zuhause.
+1188|%s ist fertig gebaut!%s%s
+1189| CO2 -%d t.
+1190| Platz für %d Menschen: Sie ziehen nach und nach ein.
+1191| 😊 Die Leute freuen sich!
+1192|%s: aufgebaut%s
+1193| und spart jetzt CO2 und Restmüll.
+1194| und bringt jetzt Miete.
+1195|danach steht das Gebäude
+1196| und senkt das CO2 um %d t
+1197|. Auf dem Grundstück ist noch Platz für %s
+1198|ein weiteres Gebäude
+1199|weitere Gebäude
+1200|Baustelle eröffnet: %s. Bezahlt: %d EUR. Die Bauzeit beträgt %s, %s.
+1201|Löschen hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal.
