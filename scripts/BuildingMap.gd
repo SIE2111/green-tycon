@@ -11042,7 +11042,7 @@ func _bringt(o: Dictionary) -> String:
 	var satz: String = String(BauKatalogScript.NUTZEN.get(t, ""))
 	var aus_t := ""
 	if not l.is_empty():
-		aus_t += "\n✅ Bringt: " + " · ".join(l)
+		aus_t += "\n➕ " + " · ".join(l)
 	if satz != "":
 		aus_t += "\n🌱 " + satz
 	return aus_t
