@@ -1106,7 +1106,7 @@ func _draw() -> void:
 			var k := Vector2i(x, y)
 			var art: String = boden.get(k, "gras")
 			var hell := 1.0
-			# Freie Wiese: von Anfang an satt gruen (Wunsch des Nutzers 24.12.2026), Smog zeigen Baeume, Dunst und Schleier
+			# Freie Wiese: nie braun (Wunsch des Nutzers 24.12.2026); graugruen bei Smog macht der Shader (staub)
 			if art == "gras":
 				art = "gras_schoen"
 			if art.begins_with("gras") and not _texturen.has(TEXTUR_VON.get(art, art)):
@@ -2106,6 +2106,7 @@ shader_type canvas_item;
 uniform float tempo = 0.035;   // Fliessgeschwindigkeit (Texturen pro Sekunde)
 uniform float wabern = 0.012;  // Staerke der Wellenbewegung
 uniform float klar = 0.0;      // 0 bis 1: das Wasser wird klarer und blauer (ab 2000)
+uniform float staub = 0.0;     // 0 bis 1: Russ und Staub machen das Gras graugruen
 varying float ist_wasser;
 varying vec4 toenung;
 void vertex() {
@@ -2126,6 +2127,11 @@ void fragment() {
 		float hell = dot(w, vec3(0.299, 0.587, 0.114));
 		w = mix(w, vec3(0.18, 0.52, 0.88) * (0.55 + 0.9 * hell), 0.8 * step(0.99, klar)); // ab 2020 richtig blau
 		COLOR = vec4(w * toenung.rgb, toenung.a);
+	} else if (staub > 0.0) { // nur was gruen ist, Strassen und Sand bleiben
+		vec3 c = COLOR.rgb;
+		float g = smoothstep(0.02, 0.14, c.g - max(c.r, c.b));
+		float grau = dot(c, vec3(0.299, 0.587, 0.114));
+		COLOR.rgb = mix(c, mix(vec3(grau), c, 0.3) * vec3(0.93, 0.95, 0.90), g * staub);
 	}
 }
 """
@@ -2342,6 +2348,9 @@ func setze_luft(k: float) -> void:
 	_baum_mat.set_shader_parameter("saettigung", lerpf(1.0 + 0.35 * gruen, 0.1, luft))
 	_baum_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.78, luft))
 	_baum_mat.set_shader_parameter("toenung", Vector3(1.0 - 0.1 * gruen, 1.0 + 0.06 * gruen, 1.0 - 0.12 * gruen).lerp(Vector3(1.0, 0.97, 0.88), luft))
+	# Wiese: bei schmutziger Luft graugruen, ab 2020 immer satt gruen (Wunsch des Nutzers 25.12.2026)
+	if material is ShaderMaterial:
+		(material as ShaderMaterial).set_shader_parameter("staub", 0.0 if gruen >= 1.0 else luft)
 	# Boden: gelblich-grauer Schleier
 	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft) if dunst_an else Color(1, 1, 1)
 	# Dunstwolken: nur neu starten, wenn sich die Stufe aendert
