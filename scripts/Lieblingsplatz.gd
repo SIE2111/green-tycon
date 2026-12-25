@@ -26,6 +26,7 @@ const ERDE := Color(0.52, 0.38, 0.24)
 var welt = null
 var kachel := Vector2i.ZERO  # linke obere Kachel der Wiese
 var spiel := true            # false: fertiger Platz, nur Schmuck
+var seitlich := true         # schmales Fenster links, die Wiese bleibt rechts frei (Wunsch des Nutzers 25.12.2026)
 var fehler: Callable         # "Fertig" gedrueckt, aber es passt nicht
 var melde: Callable          # Satz in der Leiste
 var teich: Dictionary = {}

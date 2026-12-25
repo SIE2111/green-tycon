@@ -1185,6 +1185,11 @@ func _wiese_schwenken(a: Vector2, g: Vector2) -> void:
 	var unten: float = minf(_frei().end.y, map.get_viewport().get_visible_rect().size.y - map._hand_height() - 204.0)   # 190 = Hoehe der Leiste
 	map._pan.y += (oben + unten) / 2.0 - map.get_viewport().get_visible_rect().size.y / 2.0
 	map._pan.x += _frei().get_center().x - map.get_viewport().get_visible_rect().size.x / 2.0
+	if _wiese != null and _wiese.get("seitlich") == true:   # Fenster links: die Wiese rechts daneben in die Mitte
+		var vp: Vector2 = map.get_viewport().get_visible_rect().size
+		map._center_on(map._welt.iso(a + g / 2.0))
+		map._pan.x += (420.0 + vp.x - 285.0) / 2.0 - vp.x / 2.0
+		map._pan.y += (80.0 + vp.y - map._hand_height()) / 2.0 - vp.y / 2.0
 	map._layout()
 	marken_lage()
 
@@ -1264,10 +1269,10 @@ func _platz_start() -> void:
 			b.set_meta("feld", Vector2i(x, y))
 			b.button_down.connect(func(): b.set_meta("von", map._pan))
 	var spalte: VBoxContainer = _leiste.get_child(0)
-	var wahl := HFlowContainer.new()   # bricht um, damit am Handy der Tagesplan rechts nichts verdeckt
+	var wahl := HFlowContainer.new()   # drei Knoepfe nebeneinander, wie bei den anderen Spielen
 	wahl.add_theme_constant_override("h_separation", 6)
 	wahl.add_theme_constant_override("v_separation", 6)
-	wahl.custom_minimum_size = Vector2(minf(900.0, map.get_viewport().get_visible_rect().size.x - 340.0), 0)
+	wahl.custom_minimum_size = Vector2(396.0, 0)
 	spalte.add_child(wahl)
 	spalte.move_child(wahl, 1)
 	_platz_knoepfe = {}
@@ -1277,7 +1282,9 @@ func _platz_start() -> void:
 			z.hand = a
 			z.melde.call(""))
 		_platz_knoepfe[a].icon = z.BODEN[a] if z.BODEN.has(a) else load("res://assets/landschaft/%s.png" % z.DINGE[a][3])
-		_platz_knoepfe[a].add_theme_constant_override("icon_max_width", 28 if z.BODEN.has(a) else 40)
+		_platz_knoepfe[a].add_theme_constant_override("icon_max_width", 26)
+		_platz_knoepfe[a].add_theme_font_size_override("font_size", 12)
+		_platz_knoepfe[a].custom_minimum_size = Vector2(127, 40)
 	var r: HBoxContainer = spalte.get_child(2)
 	var neu_b := _knopf(r, "Neu anfangen", z.leeren)
 	var ok := _gruen(_knopf(r, "✔ Fertig", z.pruefen))
@@ -1285,7 +1292,8 @@ func _platz_start() -> void:
 	r.move_child(neu_b, 0)
 	r.move_child(ok, 1)
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_leiste_text.custom_minimum_size = Vector2(minf(600.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
+	_leiste_text.custom_minimum_size = Vector2(396.0, 44)
+	_leiste_text.add_theme_font_size_override("font_size", 14)
 	z.melde = func(t: String):
 		if _leiste == null or not is_instance_valid(_leiste):
 			return
@@ -1326,7 +1334,7 @@ func _platz_frage(z, spalte: VBoxContainer, wahl: Control, r: Control) -> void:
 	for w in wahlen:
 		var zahl: int = w
 		var b := _knopf(reihe, "%d €" % zahl, Callable())
-		b.custom_minimum_size = Vector2(110, 50)
+		b.custom_minimum_size = Vector2(91, 50)
 		b.pressed.connect(func():
 			if zahl == rest:
 				_platz_fertig()
