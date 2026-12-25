@@ -1,0 +1,113 @@
+0|Hi Max, I'm A.I.!
+1|Welcome to Smogville! The chimneys are smoking here and the river is dirty. Together we'll turn it into a green city. Our big goal: in the year 2040 the city makes no more CO2.
+2|Three things have to go down
+3|You always see these three numbers in the bar at the bottom.
+4|CO2
+5|A gas that heats up the Earth. It is made when coal, oil and gas are burned.
+6|Fine dust
+7|Tiny grains from smoke and exhaust fumes. They make your lungs sick.
+8|Residual waste
+9|Rubbish that nobody recycles. This is how much each resident makes in a year.
+10|Good to know
+11|A filter in the chimney catches the fine dust. But CO2 goes right through! What helps: convert old plants and make power from sun and wind.\n\nAnd two things have to go up:
+12|Clean water
+13|A sewage works makes waste water clean again.
+14|Clean power
+15|Power from sun, wind and water instead of coal.
+16|Every decade has a goal
+17|The next decade only starts when you have reached all goals. People move away when the air is dirty, so act now. The city also has to grow: more residents, happiness, buildings and inventions (see Overview). If you need longer, you get extra time. Your environment goals for the %ds:
+18|✔ done
+19|Now: 
+20|AI Coins ⚡
+21|AI Coins make everything faster. You start with %d of them. The round button ⚡ at the top right shows how many you have. Tap it to use them. They cost no real money.
+22|Earn
+23|+%d to +5
+24|Quiz question right first time: %d. Job from the board 📋: up to 5.
+25|Finish now
+26|from 1 coin
+27|Building, learning, inventing: 1 coin for every %d days that are left.
+28|Skip a year
+29|%d coins
+30|With the round “Year” button at the top right.
+31|Swap for money
+32|%d coins = %s €
+33|You can do this once a month.
+34|On phone and web
+35|You can play Green Tycoon in the app on your phone and also on the web, that is in the browser on a computer.\n\nYou can send the link to the game straight to your e-mail address: open Settings, enter your address and tap “Send link”.
+36|App
+37|Green Tycoon
+38|For playing on the go.
+39|Web
+40|In the browser, nothing to install.
+41|How to start
+42|Invent something, sell it and use the money to rebuild the city. I'll always tell you what comes next.
+43|Overview
+44|Here you see your goals. Click one to see what helps.
+45|Invent
+46|Develop clean technology and earn money with it.
+47|I sit at the top right. Ask me if there is something you don't understand!
+48|What should your city be called?
+51|Back
+52|Skip
+53|%d of %d
+54|Next
+55|Let's go!
+56|📋 Overview
+57|🏗️ Build & Buy
+58|💡 Invent
+59|📦 Storage
+60|🔬 Lab
+61|🌍 Climate
+62|🛒 Shop
+63|🏆 Prices
+64|⚙️ Settings
+65|🗺️ Plan the city: move and demolish buildings, paint roads
+66|🤖 Watch the introduction again
+69|🏙️ City name:
+70|✔ Change
+71|The city is now called %s.
+72|E-mail address
+73|📤️ Send link
+74|Please type a real e-mail address, for example name@example.com.
+75|The link is on its way to %s. Check your spam folder too.
+76|3 mails have already been sent today. Try again tomorrow. The link has been copied.
+80|Your e-mail program opens with the link. Just press Send there. The link has also been copied.
+81|🧪 Admin: play through the current decade
+82|🧪 Admin: play through to 2040
+83|🔑 Admin: later decades open (%s)
+84|Later decades are open: Build and Invent show everything, building works without invention and material.
+85|Back to the normal game.
+86|☁ off
+87|☁ on
+88|Clouds and haze on/off
+89|🟩 My things
+90|Put a green frame around all of Max's land and buildings, on or off
+91|🔍 Search
+92|Search for buildings
+93|🔊 Voice
+94|🔇 Voice
+95|Turn voices on or off
+96|The voice is on, Max.
+97|🏠 Home
+98|Go home at once, without walking
+99|⏩\nYear
+100|Skip a year (%d AI Coins)
+101|On track
+102|Just behind
+103|Falling behind
+104|Target %d t
+105|Money
+106|per month
+107|Year
+108|Water
+109|Residents
+110|no job
+111|Tap for details
+112|🎯 Goals
+113|📊 Decades
+114|📦 Goods
+115|🏠 Buildings
+116|💡 Inventions
+117|🛒 Purchases
+78|Play with me: Green Tycoon
+79|Hello!\n\nJoin me in Green Tycoon: we turn %s into a green city.\nHere is the game: %s\n

@@ -1561,7 +1561,7 @@ func _speak(text: String) -> void:
 		pitch = float(STIMMEN[who][0])
 		tempo = float(STIMMEN[who][1])
 		vid = liste[0]
-	DisplayServer.tts_speak(Stimme.klartext(text), vid, 85, pitch, tempo)
+	DisplayServer.tts_speak(Stimme.sprechtext(text), vid, 85, pitch, tempo)
 
 # Besondere Stimmen: Name -> [Tonhoehe, Tempo]
 const STIMMEN := {

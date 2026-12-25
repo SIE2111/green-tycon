@@ -1,0 +1,137 @@
+extends Node
+# Zweite Sprache Englisch (Wunsch des Nutzers 25.12.2026). Die Texte bleiben im Code deutsch;
+# erst beim Anzeigen wird uebersetzt. Spielstaende und Kennungen bleiben so unveraendert.
+# Woerterbuecher: scripts/englisch/*.gd (deutsch -> englisch), erzeugt mit tools/englisch.py.
+# Controls uebersetzen sich selbst; was in _draw gezeichnet oder zusammengesetzt wird, braucht tr().
+
+const Stadt = preload("res://scripts/Stadt.gd")
+const ORDNER := "res://scripts/englisch/"
+const TEILE := ["menue", "bauten", "erfindungen", "ziele"]
+
+class Uebersetzer extends Translation:
+	var sprache
+	func _get_message(src: StringName, _context: StringName) -> StringName:
+		return StringName(sprache.englisch(String(src)))
+
+static var an := false
+static var _buch := {}
+static var _muster: Array = []   # [Regex, englische Vorlage, Festtext-Laenge]
+static var _merk := {}
+static var _ueb: Translation = null
+
+func _ready() -> void:
+	var c := ConfigFile.new()
+	c.load("user://einstellungen.cfg")
+	stelle(String(c.get_value("spiel", "sprache", "de")) == "en")
+
+static func waehle(englisch_an: bool) -> void:
+	var c := ConfigFile.new()
+	c.load("user://einstellungen.cfg")
+	c.set_value("spiel", "sprache", "en" if englisch_an else "de")
+	c.save("user://einstellungen.cfg")
+	stelle(englisch_an)
+
+static func stelle(englisch_an: bool) -> void:
+	an = englisch_an
+	if _ueb != null:   # auf Deutsch ganz weg, sonst nimmt Godot Englisch als Ersatz
+		TranslationServer.remove_translation(_ueb)
+		_ueb = null
+	if an:
+		lade()
+		_ueb = Uebersetzer.new()
+		_ueb.sprache = load("res://scripts/Sprache.gd")
+		_ueb.locale = "en"
+		TranslationServer.add_translation(_ueb)
+	TranslationServer.set_locale("en" if an else "de")
+
+static func lade() -> void:
+	if not _buch.is_empty():
+		return
+	for teil in TEILE:
+		_buch.merge(load(ORDNER + teil + ".gd").T)
+	var platz := RegEx.create_from_string("%[+]?[0-9.]*[sdf]|%%")
+	var sonder := RegEx.create_from_string("[.*+?^${}()|\\[\\]\\\\]")
+	for de in _buch:
+		if platz.search(de) == null:
+			continue
+		var muster := "(?s)^"
+		var fest := ""
+		var ab := 0
+		for m in platz.search_all(de):
+			var stueck: String = de.substr(ab, m.get_start() - ab)
+			fest += stueck
+			muster += sonder.sub(stueck, "\\$0", true)
+			var p: String = m.get_string()
+			if p == "%%":
+				muster += "%"
+			elif p.ends_with("s"):
+				muster += "(.*?)"
+			else:
+				muster += "([+-]?[0-9][0-9.,]*)"
+			ab = m.get_end()
+		fest += de.substr(ab)
+		muster += sonder.sub(de.substr(ab), "\\$0", true) + "$"
+		var buchstaben := RegEx.create_from_string("\\p{L}").search_all(fest).size()
+		if buchstaben >= 2:   # reine Platzhalter wie "%s: %s" wuerden alles treffen
+			_muster.append([RegEx.create_from_string(muster), _buch[de], fest.length()])
+	_muster.sort_custom(func(a, b): return a[2] > b[2])
+
+# Ein angezeigter Text auf Englisch; Unbekanntes bleibt, wie es ist
+static func englisch(text: String) -> String:
+	if _merk.has(text):
+		return _merk[text]
+	var stadt: String = Stadt.name_der_stadt()
+	var roh: String = text if stadt == Stadt.STANDARD else text.replace(stadt, Stadt.STANDARD)
+	var neu: String = _suche(roh, 0)
+	neu = Stadt.t(neu)
+	if _merk.size() > 4000:
+		_merk.clear()
+	_merk[text] = neu
+	return neu
+
+static func _suche(text: String, tiefe: int) -> String:
+	if _buch.has(text):
+		return String(_buch[text]).replace("%%", "%") if text.contains("%%") else _buch[text]
+	if tiefe > 4 or text.length() < 2:
+		return text
+	for m in _muster:
+		var treffer: RegExMatch = m[0].search(text)
+		if treffer != null:
+			return _fuelle(m[1], treffer, tiefe)
+	if text.contains("\n"):   # zusammengesetzt: Zeile fuer Zeile
+		var zeilen := PackedStringArray()
+		for z in text.split("\n"):
+			zeilen.append(_suche(z, tiefe + 1))
+		return "\n".join(zeilen)
+	# Zeichen davor und dahinter (Emoji, Haken) abtrennen
+	var teile := RegEx.create_from_string("(?s)^([^\\p{L}0-9„]*)(.*?)(\\s*[✔✖▶◀→]*\\s*)$").search(text)
+	if teile != null and (teile.get_string(1) != "" or teile.get_string(3) != ""):
+		var kern: String = teile.get_string(2)
+		var uebersetzt: String = _suche(kern, tiefe + 1)
+		if uebersetzt != kern:
+			return teile.get_string(1) + uebersetzt + teile.get_string(3)
+	return text
+
+# Die Werte aus dem deutschen Text in die englische Vorlage setzen; {2} {1} stellt um
+static func _fuelle(vorlage: String, treffer: RegExMatch, tiefe: int) -> String:
+	var werte: Array = []
+	for i in range(1, treffer.get_group_count() + 1):
+		werte.append(_suche(treffer.get_string(i), tiefe + 1))
+	var platz := RegEx.create_from_string("%[+]?[0-9.]*[sdf]|%%|\\{([0-9])\\}")
+	var aus := ""
+	var ab := 0
+	var nr := 0
+	for m in platz.search_all(vorlage):
+		aus += vorlage.substr(ab, m.get_start() - ab)
+		ab = m.get_end()
+		if m.get_string() == "%%":
+			aus += "%"
+			continue
+		var i: int = nr
+		if m.get_string(1) != "":
+			i = int(m.get_string(1)) - 1
+		else:
+			nr += 1
+		if i >= 0 and i < werte.size():
+			aus += werte[i]
+	return aus + vorlage.substr(ab)

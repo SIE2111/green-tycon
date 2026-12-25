@@ -1,0 +1,118 @@
+0|Hallo Max, ich bin K.I.!
+1|Willkommen in Smogville! Hier rauchen die Schornsteine, und der Fluss ist schmutzig. Wir beide machen daraus eine grüne Stadt. Unser großes Ziel: Im Jahr 2040 macht die Stadt kein CO2 mehr.
+2|Drei Dinge müssen runter
+3|Diese drei Zahlen siehst du immer unten in der Leiste.
+4|CO2
+5|Ein Gas, das die Erde aufheizt. Es entsteht, wenn Kohle, Öl und Gas verbrennen.
+6|Feinstaub
+7|Winzige Körnchen aus Rauch und Abgasen. Sie machen die Lunge krank.
+8|Restmüll
+9|Müll, den niemand wiederverwertet. So viel macht jeder Einwohner im Jahr.
+10|Gut zu wissen
+11|Ein Filter im Schornstein hält den Feinstaub fest. Das CO2 geht aber hindurch! Dagegen hilft: alte Werke umbauen und Strom aus Sonne und Wind machen.\n\nUnd zwei Dinge müssen rauf:
+12|Sauberes Wasser
+13|Eine Kläranlage macht das Abwasser wieder sauber.
+14|Sauberer Strom
+15|Strom aus Sonne, Wind und Wasser statt aus Kohle.
+16|Jedes Jahrzehnt hat ein Ziel
+17|Das nächste Jahrzehnt beginnt erst, wenn du alle Ziele geschafft hast. Bei schmutziger Luft ziehen Leute weg, also handle gleich. Die Stadt muss auch wachsen: mehr Einwohner, Zufriedenheit, Bauwerke und Erfindungen (siehe Übersicht). Brauchst du länger, gibt es eine Verlängerung. Deine Umweltziele für die %der:
+18|✔ geschafft
+19|Jetzt: 
+20|AI-Coins ⚡
+21|Mit AI-Coins geht alles schneller. Du startest mit %d Stück. Wie viele du hast, zeigt der runde Knopf ⚡ oben rechts. Tipp darauf, um sie zu benutzen. Sie kosten kein echtes Geld.
+22|Verdienen
+23|+%d bis +5
+24|Quizfrage gleich richtig: %d. Auftrag vom Brett 📋: bis zu 5.
+25|Sofort fertig
+26|ab 1 Coin
+27|Bauen, Lernen, Erfinden: 1 Coin für je %d Tage, die noch fehlen.
+28|Jahr überspringen
+29|%d Coins
+30|Mit dem runden Knopf „Jahr“ oben rechts.
+31|Geld tauschen
+32|%d Coins = %s €
+33|Das geht einmal im Monat.
+34|Am Handy und im Web
+35|Du kannst Green Tycoon in der App am Handy spielen und auch im Web, also im Browser am Computer.\n\nDen Link zum Spiel kannst du dir direkt an deine E-Mail-Adresse schicken: Öffne die Einstellungen, gib deine Adresse ein und tippe auf „Link schicken“.
+36|App
+37|Green Tycoon
+38|Für unterwegs am Handy.
+39|Web
+40|Im Browser, ohne etwas zu installieren.
+41|So geht es los
+42|Erfinde etwas, verkauf es und bau damit die Stadt um. Ich sage dir immer, was als Nächstes dran ist.
+43|Übersicht
+44|Hier siehst du deine Ziele. Ein Klick darauf zeigt dir, was hilft.
+45|Erfinden
+46|Saubere Technik entwickeln und damit Geld verdienen.
+47|Ich sitze oben rechts. Frag mich, wenn du etwas nicht verstehst!
+48|Wie soll deine Stadt heißen?
+49|🌐 English
+50|🌐 Deutsch
+51|Zurück
+52|Überspringen
+53|%d von %d
+54|Weiter
+55|Los geht's!
+56|📋 Übersicht
+57|🏗️ Bauen & Kaufen
+58|💡 Erfinden
+59|📦 Lager
+60|🔬 Labor
+61|🌍 Klima
+62|🛒 Shop
+63|🏆 Preise
+64|⚙️ Einstellungen
+65|🗺️ Stadt planen: Gebäude verschieben und abreißen, Straßen malen
+66|🤖 Einführung noch einmal ansehen
+67|🌐 Sprache: Deutsch (auf English wechseln)
+68|🌐 Language: English (switch to Deutsch)
+69|🏙️ Name der Stadt:
+70|✔ Ändern
+71|Die Stadt heißt jetzt %s.
+72|E-Mail-Adresse
+73|📤️ Link schicken
+74|Bitte eine richtige E-Mail-Adresse eintippen, zum Beispiel name@beispiel.de.
+75|Der Link ist unterwegs an %s. Schau auch im Spam-Ordner nach.
+76|Heute sind schon 3 Mails verschickt. Morgen geht es wieder. Der Link ist kopiert.
+77|mailto:%s?subject=%s&body=%s
+78|Spiel mit: Green Tycoon
+79|Hallo!\n\nMach mit bei Green Tycoon: Wir machen aus %s eine grüne Stadt.\nHier geht es zum Spiel: %s\n
+80|Dein E-Mail-Programm öffnet sich mit dem Link. Dort nur noch auf Senden drücken. Der Link ist auch kopiert.
+81|🧪 Admin: laufendes Jahrzehnt im Spiel durchspielen
+82|🧪 Admin: im Spiel bis 2040 durchspielen
+83|🔑 Admin: spätere Jahrzehnte offen (%s)
+84|Spätere Jahrzehnte sind offen: Bauen und Erfinden zeigen alles, Bauen geht ohne Erfindung und Material.
+85|Wieder wie im normalen Spiel.
+86|☁ aus
+87|☁ an
+88|Wolken und Dunst an/aus
+89|🟩 Meine Objekte
+90|Alle Gründe und Gebäude von Max grün einrahmen, an oder aus
+91|🔍 Suchen
+92|Gebäude suchen
+93|🔊 Stimme
+94|🔇 Stimme
+95|Stimmen ein- oder ausschalten
+96|Die Stimme ist an, Max.
+97|🏠 Heim
+98|Sofort nach Hause, ohne Fußweg
+99|⏩\nJahr
+100|Jahr überspringen (%d AI-Coins)
+101|Im Plan
+102|Knapp dahinter
+103|Im Rückstand
+104|Soll %d t
+105|Geld
+106|im Monat
+107|Jahr
+108|Wasser
+109|Einwohner
+110|ohne Arbeit
+111|Antippen: genauer ansehen
+112|🎯 Ziele
+113|📊 Jahrzehnte
+114|📦 Waren
+115|🏠 Gebäude
+116|💡 Erfindungen
+117|🛒 Einkäufe

@@ -46,6 +46,7 @@ Schriften="*res://scripts/Schriften.gd"
 CloudSpeicher="*res://scripts/managers/CloudSpeicher.gd"
 Netz="*res://scripts/managers/Netz.gd"
 Bildschirm="*res://scripts/Bildschirm.gd"
+Sprache="*res://scripts/Sprache.gd"
 
 [display]
 

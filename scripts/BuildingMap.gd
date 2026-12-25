@@ -1859,6 +1859,17 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		einfuehrung.zeige())
 	v.add_child(erklaeren)
+	var sprache := Button.new()   # Deutsch oder Englisch (Wunsch des Nutzers 25.12.2026)
+	sprache.text = "🌐 Sprache: Deutsch (auf English wechseln)" if not Sprache.an else "🌐 Language: English (switch to Deutsch)"
+	sprache.focus_mode = Control.FOCUS_NONE
+	sprache.custom_minimum_size = Vector2(0, 52)
+	sprache.pressed.connect(func():
+		Sprache.waehle(not Sprache.an)
+		layer.queue_free()
+		_einst_layer = null
+		_clock.queue_redraw()
+		_einstellungen())
+	v.add_child(sprache)
 	# Name der Stadt aendern (Wunsch des Nutzers 22.12.2026)
 	var name_reihe := HBoxContainer.new()
 	name_reihe.add_theme_constant_override("separation", 8)
@@ -1919,8 +1930,8 @@ func _einstellungen() -> void:
 				_show_toast("Heute sind schon 3 Mails verschickt. Morgen geht es wieder. Der Link ist kopiert.")
 				return
 			# sonst weiter mit dem E-Mail-Programm
-		OS.shell_open("mailto:%s?subject=%s&body=%s" % [an.uri_encode(), "Spiel mit: Green Tycoon".uri_encode(),
-			("Hallo!\n\nMach mit bei Green Tycoon: Wir machen aus %s eine grüne Stadt.\nHier geht es zum Spiel: %s\n" % [Stadt.name_der_stadt(), SPIEL_LINK]).uri_encode()])
+		OS.shell_open("mailto:%s?subject=%s&body=%s" % [an.uri_encode(), tr("Spiel mit: Green Tycoon").uri_encode(),
+			(tr("Hallo!\n\nMach mit bei Green Tycoon: Wir machen aus %s eine grüne Stadt.\nHier geht es zum Spiel: %s\n") % [Stadt.name_der_stadt(), SPIEL_LINK]).uri_encode()])
 		_show_toast("Dein E-Mail-Programm öffnet sich mit dem Link. Dort nur noch auf Senden drücken. Der Link ist auch kopiert.")
 	mail_ok.pressed.connect(mail_senden)
 	mail_feld.text_submitted.connect(mail_senden)
@@ -3287,7 +3298,7 @@ func _draw_clock() -> void:
 		var mc := Color(1, 1, 0.5) if m == cur_month else Color(0.85, 0.85, 0.85, 0.85)
 		var txt: String = MONTHS[m]
 		var tp: Vector2 = c + dir * (r - 31.0)
-		_clock.draw_string(font, tp + Vector2(-9, 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, mc)
+		_clock.draw_string(font, tp + Vector2(-9, 4), tr(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, mc)
 	# Zeiger
 	var ha: float = -PI / 2.0 + prog * TAU
 	var hd := Vector2(cos(ha), sin(ha))
@@ -3300,19 +3311,19 @@ func _draw_clock() -> void:
 	var ys: String = str(_year())
 	var fs := 22
 	var w: float = font.get_string_size(ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	_clock.draw_string(font, c + Vector2(-w / 2.0, 8.0), ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.98, 0.92, 0.7))
+	_clock.draw_string(font, c + Vector2(-w / 2.0, 8.0), tr(ys), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.98, 0.92, 0.7))
 	var st2: String = "Soll %d t" % int(_plan_target())
 	var w2: float = font.get_string_size(st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	_clock.draw_string(font, c + Vector2(-w2 / 2.0, 26.0), st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.85, 0.85, 0.8))
+	_clock.draw_string(font, c + Vector2(-w2 / 2.0, 26.0), tr(st2), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.85, 0.85, 0.8))
 	if not _etwas_laeuft() and LEERLAUF < 1.0:
-		var pw: float = font.get_string_size("langsam", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		_clock.draw_string(font, c + Vector2(-pw / 2.0, -14.0), "langsam", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.75, 0.35))
+		var pw: float = font.get_string_size(tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		_clock.draw_string(font, c + Vector2(-pw / 2.0, -14.0), tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.75, 0.35))
 	# Plan-Ampel unter der Uhr
 	var py: float = CLOCK_D + 2.0
 	_clock.draw_rect(Rect2(0, py, CLOCK_D, 26), Color(0.08, 0.07, 0.06, 0.88), true)
 	_clock.draw_circle(Vector2(14, py + 13), 8.0, scol[stt])
 	var lbl: String = "⏳ Verlängerung" if ziel.aktiv else stxt[stt]
-	_clock.draw_string(font, Vector2(28, py + 18), lbl, HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
+	_clock.draw_string(font, Vector2(28, py + 18), tr(lbl), HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
 
 const ZOOM_MAX := 11.0   # am Handy weit hineinzoomen, damit die Bilder gross werden (Wunsch des Nutzers, vorher 4.7)
 

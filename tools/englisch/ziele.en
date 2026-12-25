@@ -1,0 +1,194 @@
+0|Clean air, clean water, less CO2
+1|Filters make the air clean and earn money. For less CO2, buy the trade hall or an old house and convert it.
+2|Sort waste, first wind power, less CO2
+3|More cars bring more fine dust: district heating, park-and-ride and city railway help. Recycling centre and waste sorting help with waste, wind turbines and wind farms with power. Converting old plants saves lots of CO2.
+4|Energy from sun and wind, less CO2
+5|Offshore wind farm and solar farm bring lots of clean power. Buy another old plant and convert it.
+6|Store power, capture CO2
+7|Storage and solar roofs help with power. From 2014 the CO2 scrubber in the power station catches half of the CO2.
+8|Nature and recycling loops, less CO2
+9|Bog and floodplain forest clean the water, the circular factory makes new things from old. The coal power station has to go.
+10|Climate-neutral town without CO2
+11|Convert the last old plants. Geothermal and big wind turbines supply the rest of the power, CO2 filters and CO2 stores balance out the rest.
+12|Happiness
+13|Different buildings
+14|Inventions
+15|For the town to grow it needs homes, work, leisure and clean air.
+16|at most 
+17|at least 
+18|%s, at most %s
+19|%s of %s
+20|%d of %d %%
+21|✨ Max, new decade, new problems: more cars, more packaging, more power use and higher expectations. Every new building and every new invention helps. After %d of them it is done.
+22|🎯 Halfway, Max! Still missing: %s. %s
+23|🎯 Only this year and next! Still missing: %s.
+24|⏳ Extra time, Max! The year %d goes on until all goals are reached. Still missing: %s. Tip: %s
+25|Your goal for the %ds is called “%s”:\n%s\n%s
+26|All done, great!
+27| The next decade won't start before that.
+28|Close
+29|📜 Report card for Smogville: the %ds
+30|Everything done on time!
+31|Done, with a little extra time.
+32|Done! Sticking with it pays off.
+33|from %s to 
+34|💶 Funding for the town: +%s €
+35|👔 Max has finished his studies: he is now a young business owner with his own company. It brings him %s € every month.
+36|💡 Bonus star: all quiz questions of the %ds solved!
+37|🎯 New goal for the %ds: %s
+38|%s at least %s
+39|✨ On to the grand finale!
+40|Keep going!
+41|🎯 Goal for the %ds: %s
+42|   ⏳ Extra time
+43|   ✔ all done
+44|Click: what helps with this?
+45|What helps? Click here
+46|🌍 Environment
+47|💶 Money
+48|Money in the account
+49|Income per month
+50|Spending per month
+51|🏙️ Town
+52|No job
+53|Max's buildings
+54|📈 The decades at a glance
+55|Start of %d
+56|Now
+57|💶 Profit
+58|🌍 CO2
+59|😷 Fine dust
+60|🗑️ Residual waste
+61|😊 Happiness
+62|🏷️ Value
+63|👔 From Max's company
+64|🧑‍🔧 Max's side job
+65|🚆 Power for the railway
+66|💭 Max's ideas
+67|🎓 Teaching at the university
+68|🏭 Factories
+69|💡 Licences and workshop
+70|🔧 Self-built
+71|📦 Sales from storage
+72|🧰 Stands (rent)
+73|🏠 Rent for the flat
+74|🏠 Rent for the student room
+75|🍞 Food and odds and ends
+76|📦 Material for factories
+77|👷 Staff wages
+78|🏛️ City fees
+79|🔬 Lab rent to Mrs Huber
+80|🔧 Building maintenance
+81|✅ running
+82|⚠️ no road
+83|🏠 rented from the town
+84|⛔ missing: %s
+85|💨 still dirty
+86|sold once for %s €
+87|no longer sells: 
+88|Factory licence %d %%
+89|Workshop contract
+90|Filter: fitted %d times
+91|Filter: build and sell
+92|Self-built
+93|in your warehouse
+94|in the trade hall
+95|Works: 
+96|⏳ %s, %s left%s
+97| (for a customer)
+98|🚢 Marco is selling it, %s left, then +%s €
+99|✔ ready, offer it to a factory
+100|⚠️ outdated, nobody wants it now
+101|⚠️ no sales without a warehouse
+102|📦 in storage, %d sell per month
+103|🏭 still to make: %s
+104|🌍 CO2 -%s t per year
+105|🗑️ Residual waste -%s kg
+106|🏙️ brings rent every month
+107|⚠️ outdated, brings no rent now
+108|⏳ %d still being set up
+109|♻️ Containers and boxes in town
+110|every month
+111|what they bring
+113|📦 My storage
+114|📋 Max's projects
+115|Nothing here yet.
+116|💶 Plus per month
+117|💶 Minus per month
+118|One %s · From %s
+119|%d buildings
+120|Target %d · you save %d
+121|%s residents
+122|left 
+123|becomes level %d
+124|is being converted to clean
+125|👷 Factory work: 
+126|⏳ In progress
+127|📦 My products
+128|Value
+129|Warehouse: %s of %s spaces used
+130|👆 Double-click a line with a works to go straight in.
+131|Nothing made yet. Invent something and have it built in a works!
+132|%s (material)
+133|🏭 for your factories, %d per month
+134|not needed right now
+135|%s units
+136|➕ Put up (%s € each%s)
+137|, no more rent
+138|💰 Already sold
+139|Income
+140|Profit so far
+141|Money coming
+144|%ds: %d products
+145|📅 every month +%s €
+146|1️⃣ one-off
+147|Clean 
+148|Rights
+149|Licence
+150|Total
+151|stays the same
+152|every month +%s €
+153|Building site: %s
+154|Conversion
+155|Upgrade
+156|Converted: %s
+157| (level %d)
+158|Clean works: %s
+159|Filter in: %s
+160|Invention: %s
+161|Being invented: %s
+162|Max's idea: %s
+163|%d × %s (every year)
+164|The river lives again (%d of 4)
+165|At the river: %s
+166|The river lives again
+167|%s (%s left)
+168|Excursion boat with solar instead of diesel
+169|Electric train instead of diesel loco (every year)
+170|Trees and nature (every year)
+171|Purchases from the shop
+172|Sold: %s
+173|%s 👥 Residents: %s%s · room for %s
+174| of %s 🎯
+175|Homes are missing for at least %s people. Build blocks of flats or the goal can't be reached.
+176|Free places to live: %s
+177|Every month: about +%s move in, %s move away
+178|Fine dust slows newcomers. Cleaner air brings more people.
+179|%s: +%s places
+180|%s: soon +%s places
+181|🧾 What helps with the goal? Everything built, invented and converted
+182|%s %s %s: %d things help%s
+183|   🎯 Goal
+184|      Nothing yet. Tap the bar above to see what helps.
+185|soon 
+186|No building of your own yet. Buy a plot and build something!
+187|Sort by:
+188|Work
+190|%ds: %d buildings
+191|Level %d · %s
+192|Click: view, upgrade, go inside
+194|%ds: %d inventions
+195|🛒 Purchases worth it
+196|saves per month
+198|%ds: %d purchases
+199|🌍 CO2 -%s t

@@ -1,0 +1,200 @@
+0|Saubere Luft, sauberes Wasser, weniger CO2
+1|Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um.
+2|Müll trennen, erster Windstrom, weniger CO2
+3|Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und Mülltrennanlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2.
+4|Energie aus Sonne und Wind, weniger CO2
+5|Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um.
+6|Strom speichern, CO2 einfangen
+7|Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2.
+8|Natur und Kreislauf, weniger CO2
+9|Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg.
+10|Klimaneutrale Stadt ohne CO2
+11|Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus.
+12|Zufriedenheit
+13|Verschiedene Bauwerke
+14|Erfindungen
+15|Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft.
+16|höchstens 
+17|mindestens 
+18|%s, höchstens %s
+19|%s von %s
+20|%d von %d %%
+21|✨ Max, neues Jahrzehnt, neue Probleme: mehr Autos, mehr Verpackungen, mehr Stromverbrauch und höhere Erwartungen. Jedes neue Bauwerk und jede neue Erfindung hilft. Nach %d Stück ist es geschafft.
+22|🎯 Halbzeit, Max! Es fehlt noch: %s. %s
+23|🎯 Nur noch dieses und nächstes Jahr! Es fehlt noch: %s.
+24|⏳ Verlängerung, Max! Das Jahr %d geht weiter, bis alle Ziele geschafft sind. Es fehlt noch: %s. Tipp: %s
+25|Dein Ziel der %der heißt „%s“:\n%s\n%s
+26|Alles geschafft, super!
+27| Vorher beginnt das nächste Jahrzehnt nicht.
+28|Schließen
+29|📜 Zeugnis für Smogville: die %der
+30|Alles pünktlich geschafft!
+31|Geschafft, mit kurzer Verlängerung.
+32|Geschafft! Durchhalten lohnt sich.
+33|von %s auf 
+34|💶 Fördergeld für die Stadt: +%s €
+35|👔 Max hat sein Studium geschafft: Er ist jetzt ein junger Unternehmer mit eigener Firma. Sie bringt ihm %s € jeden Monat.
+36|💡 Zusatz-Stern: alle Quizfragen der %der gelöst!
+37|🎯 Neues Ziel der %der: %s
+38|%s mindestens %s
+39|✨ Zum großen Finale!
+40|Weiter geht's!
+41|🎯 Ziel der %der: %s
+42|   ⏳ Verlängerung
+43|   ✔ alles geschafft
+44|Klick: Was hilft dabei?
+45|Was hilft? Hier klicken
+46|🌍 Umwelt
+47|💶 Geld
+48|Geld auf dem Konto
+49|Einnahmen im Monat
+50|Ausgaben im Monat
+51|🏙️ Stadt
+52|Ohne Arbeit
+53|Max' Gebäude
+54|📈 Jahrzehnte im Überblick
+55|Anfang %d
+56|Jetzt
+57|💶 Gewinn
+58|🌍 CO2
+59|😷 Feinstaub
+60|🗑️ Restmüll
+61|😊 Zufriedenheit
+62|🏷️ Wert
+63|👔 Aus Max' Firma
+64|🧑‍🔧 Max' Nebenjob
+65|🚆 Strom für die Bahn
+66|💭 Max' Ideen
+67|🎓 Lehrauftrag an der Uni
+68|🏭 Fabriken
+69|💡 Lizenzen und Werkstatt
+70|🔧 Eigenbau
+71|📦 Verkauf aus dem Lager
+72|🧰 Aufsteller (Miete)
+73|🏠 Miete für die Wohnung
+74|🏠 Miete für die Studentenbude
+75|🍞 Essen und Kleinkram
+76|📦 Material für Fabriken
+77|👷 Gehalt der Mitarbeiter
+78|🏛️ Gebühren der Stadt
+79|🔬 Labor-Miete bei Frau Huber
+80|🔧 Wartung der Gebäude
+81|✅ läuft
+82|⚠️ keine Straße
+83|🏠 von der Stadt gemietet
+84|⛔ es fehlt %s
+85|💨 noch schmutzig
+86|einmalig verkauft für %s €
+87|verkauft sich nicht mehr: 
+88|Fabrik-Lizenz %d %%
+89|Werkstatt-Vertrag
+90|Filter: %d-mal eingebaut
+91|Filter: bauen und verkaufen
+92|Eigenbau
+93|in deiner Lagerhalle
+94|in der Gewerbehalle
+95|Werk: 
+96|⏳ %s, noch %s%s
+97| (für einen Kunden)
+98|🚢 Marco verkauft es, noch %s, dann +%s €
+99|✔ fertig, biete ihn einer Fabrik an
+100|⚠️ veraltet, will keiner mehr
+101|⚠️ ohne Lagerhalle kein Verkauf
+102|📦 im Lager, %d verkaufen sich im Monat
+103|🏭 noch herstellen: %s
+104|🌍 CO2 -%s t im Jahr
+105|🗑️ Restmüll -%s kg
+106|🏙️ bringt jeden Monat Miete
+107|⚠️ veraltet, bringt keine Miete mehr
+108|⏳ %d noch im Aufbau
+109|♻️ Container und Boxen in der Stadt
+110|jeden Monat
+111|was sie bringen
+112|ProjektScroll
+113|📦 Mein Lager
+114|📋 Max' Projekte
+115|Hier ist noch nichts.
+116|💶 Plus im Monat
+117|💶 Minus im Monat
+118|Ein %s · Aus %s
+119|%d Gebäude
+120|Soll %d · du sparst %d
+121|%s Einwohner
+122|noch 
+123|wird Stufe %d
+124|wird sauber umgebaut
+125|👷 Fabrikarbeit: 
+126|⏳ Gerade in Arbeit
+127|📦 Meine Produkte
+128|Wert
+129|Lagerhalle: %s von %s Plätzen belegt
+130|👆 Doppelklick auf eine Zeile mit Werk geht gleich hinein.
+131|Noch nichts gefertigt. Erfinde etwas und lass es in einem Werk bauen!
+132|%s (Material)
+133|🏭 für deine Fabriken, %d im Monat
+134|wird gerade nicht gebraucht
+135|%s Stück
+136|➕ Aufstellen (%s € je Stück%s)
+137|, keine Miete mehr
+138|💰 Schon verkauft
+139|Einnahmen
+140|Gewinn bisher
+141|Geld kommt
+142|import|
+143|verk%d
+144|%der: %d Produkte
+145|📅 jeden Monat +%s €
+146|1️⃣ einmalig
+147|Sauberer 
+148|Rechte
+149|Lizenz
+150|Zusammen
+151|bleibt gleich
+152|jeden Monat +%s €
+153|Baustelle: %s
+154|Umbau
+155|Modernisieren
+156|Umgebaut: %s
+157| (Stufe %d)
+158|Sauberes Werk: %s
+159|Filter in: %s
+160|Erfindung: %s
+161|Wird erfunden: %s
+162|Max' Idee: %s
+163|%d × %s (jedes Jahr)
+164|Der Fluss lebt wieder (%d von 4)
+165|Am Fluss: %s
+166|Der Fluss lebt wieder
+167|%s (noch %s)
+168|Ausflugsschiff mit Solar statt Diesel
+169|E-Zug statt Diesellok (jedes Jahr)
+170|Bäume und Natur (jedes Jahr)
+171|Einkäufe aus dem Shop
+172|Verkauft: %s
+173|%s 👥 Einwohner: %s%s · Platz für %s
+174| von %s 🎯
+175|Es fehlen Wohnungen für mindestens %s Menschen. Bau Wohnblöcke, sonst ist das Ziel nicht zu schaffen.
+176|Freie Plätze zum Wohnen: %s
+177|Jeden Monat: etwa +%s ziehen zu, %s ziehen weg
+178|Feinstaub bremst den Zuzug. Sauberere Luft bringt mehr Leute.
+179|%s: +%s Plätze
+180|%s: bald +%s Plätze
+181|🧾 Was hilft beim Ziel? Alles Gebaute, Erfundene und Umgebaute
+182|%s %s %s: %d Dinge helfen%s
+183|   🎯 Ziel
+184|      Noch nichts. Tipp oben auf den Balken: Da siehst du, was hilft.
+185|bald 
+186|Noch kein eigenes Gebäude. Kauf ein Grundstück und bau etwas!
+187|Sortieren:
+188|Arbeit
+189|bau%d
+190|%der: %d Gebäude
+191|Stufe %d · %s
+192|Klick: ansehen, modernisieren, hineingehen
+193|erf%d
+194|%der: %d Erfindungen
+195|🛒 Einkäufe, die sich lohnen
+196|spart im Monat
+197|shop%d
+198|%der: %d Einkäufe
+199|🌍 CO2 -%s t

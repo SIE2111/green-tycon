@@ -72,9 +72,9 @@ func _bauen() -> void:
 	var p = map.projekte
 	var alle: Array = _seiten()
 	var s: Array = alle[seite]
-	var vorlesen: String = "%s. %s" % [s[0], s[1]]
+	var vorlesen: String = "%s. %s" % [map.tr(s[0]), map.tr(s[1])]
 	for k in s[2]:   # die Kaertchen mit ihrer Erklaerung
-		vorlesen += " %s: %s" % [k[1], k[3]]
+		vorlesen += " %s: %s" % [map.tr(k[1]), map.tr(k[3])]
 	Stimme.sprich(vorlesen)
 	var dunkler := ColorRect.new()   # faengt auch alle Klicks auf die Karte ab
 	dunkler.color = Color(0, 0, 0, 0.55)
@@ -117,6 +117,10 @@ func _bauen() -> void:
 		feld.focus_entered.connect(feld.select_all, CONNECT_DEFERRED)
 		feld.text_changed.connect(Stadt.setze)
 		tx.add_child(feld)
+		var sprache := _knopf("🌐 English" if not Sprache.an else "🌐 Deutsch", func():
+			Sprache.waehle(not Sprache.an)
+			_bauen())
+		tx.add_child(sprache)
 
 	if not s[2].is_empty():
 		var reihe := HBoxContainer.new()

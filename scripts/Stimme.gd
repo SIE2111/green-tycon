@@ -1,4 +1,5 @@
 extends RefCounted
+const Sprache_ = preload("res://scripts/Sprache.gd")
 # Vorlesen ausserhalb der Raeume: Vorgeschichte, Einfuehrung und die Sprechblase von K.I.
 # Die Figuren in den Raeumen spricht Interior.gd. Der Schalter "sprache_an" gilt fuer beide.
 
@@ -19,8 +20,8 @@ static func an() -> bool:
 
 # iPhone und Android haben andere Stimmen als der PC (dort Stefan/Michael/Katja/Hedda)
 # Maenner- und Frauenstimmen nach Namen (Windows, iPhone, Browser); Android nennt keine Namen
-const MANN := ["Stefan", "Michael", "Conrad", "Florian", "Killian", "Markus", "Yannick", "Martin", "Viktor", "Reed", "Eddy", "Rocko", "Grandpa"]
-const FRAU := ["Katja", "Hedda", "Amala", "Seraphina", "Vicki", "Marlene", "Anna", "Helena", "Petra", "Flo", "Sandy", "Shelley", "Grandma", "Google Deutsch"]
+const MANN := ["Stefan", "Michael", "Conrad", "Florian", "Killian", "Markus", "Yannick", "Martin", "Viktor", "David", "Mark", "George", "Guy", "Daniel", "Alex", "Reed", "Eddy", "Rocko", "Grandpa"]
+const FRAU := ["Katja", "Hedda", "Amala", "Seraphina", "Vicki", "Marlene", "Anna", "Helena", "Petra", "Zira", "Hazel", "Susan", "Samantha", "Jenny", "Aria", "Flo", "Sandy", "Shelley", "Grandma", "Google Deutsch"]
 const MAX_TON_HANDY := 1.05   # am Handy klingt 1.7 viel zu hell (Wunsch des Nutzers)
 
 static func am_handy() -> bool:
@@ -39,12 +40,21 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 	if liste.is_empty():
 		return
 	var ton: float = MAX_TON_HANDY if wer == "Max" and am_handy() else float(s[1])
-	DisplayServer.tts_speak(klartext(text), liste[0], 85, ton, float(s[2]))
+	DisplayServer.tts_speak(sprechtext(text), liste[0], 85, ton, float(s[2]))
+
+# Auf Englisch: erst uebersetzen, ohne die deutschen Ausspracheregeln
+static func sprechtext(text: String) -> String:
+	if not Sprache_.an:
+		return klartext(text)
+	text = Sprache_.englisch(text)
+	for a in [_AUSSPRACHE[0], _AUSSPRACHE[2]]:   # Formatzeichen und Bildzeichen
+		text = _re(a[0]).sub(text, a[1], true)
+	return text.replace("K.I.", "K I").replace("CO2", "C O 2").strip_edges()
 
 # Die besten deutschen Stimmen des Geraets fuer Mann oder Frau, Wunschnamen zuerst.
 # Leer, wenn es keine Stimme gibt.
 static func waehle(wunsch: Array, frau: bool) -> Array:
-	var ids: PackedStringArray = DisplayServer.tts_get_voices_for_language("de")
+	var ids: PackedStringArray = DisplayServer.tts_get_voices_for_language("en" if Sprache_.an else "de")
 	if ids.is_empty():
 		# Browser laedt die Stimmen erst nach: dann spricht seine Standardstimme (Seite ist "de")
 		return [""] if OS.has_feature("web") else []
