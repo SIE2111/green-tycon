@@ -22,6 +22,8 @@ var uhr := 0.0
 var schritt := 0.0
 var traegt := false
 var links := false
+var hinauf := false
+var vor := 0.0             # so weit nach vorne einsortiert (Punkte)
 var hemd := Color(0.78, 0.16, 0.14)
 var stuempfe: Array = []   # [Land-Index, Restzeit, Stumpf-Knoten]
 
@@ -60,21 +62,31 @@ func _neues_ziel() -> void:
 		uhr = 3.0
 		return
 	l.shuffle()
-	baum_i = l[0]
-	for i in l:   # am liebsten ein Baum, zu dem man ihn die ganze Zeit gehen sieht
-		if _weg_sichtbar(i):
-			baum_i = i
+	baum_i = -1
+	for i in l:   # nur ein Baum, zu dem man ihn die ganze Zeit gehen sieht
+		for p in PLAETZE:
+			if _weg_sichtbar(i, Vector2(welt.land[i][1]) + p):
+				baum_i = i
+				ziel = Vector2(welt.land[i][1]) + p
+				break
+		if baum_i >= 0:
 			break
+	if baum_i < 0:   # gerade keiner frei (Stuempfe wachsen erst nach): kurze Pause am Saegewerk
+		if stuempfe.is_empty():   # ganz zugewachsener Wald: dann eben irgendeiner
+			baum_i = l[0]
+			ziel = Vector2(welt.land[baum_i][1]) + PLAETZE[0]
+		else:
+			zustand = "warten"
+			uhr = 3.0
+			return
 	welt._land_knoten[baum_i].set_meta("holz", true)
-	ziel = _platz_am(baum_i)
 	zustand = "hin"
 
-func _platz_am(i: int) -> Vector2:
-	return Vector2(welt.land[i][1]) + Vector2(0.95, 0.8)   # vor dem Baum, damit man ihn sieht
+# Wo er beim Faellen steht: rechts oder links vor dem Baum
+const PLAETZE := [Vector2(1.15, 0.7), Vector2(0.7, 1.15)]
 
 # Steht auf dem Weg zu diesem Baum kein anderer Baum im Bild davor? (Baeume sind hoch und verdecken rund 4 Felder)
-func _weg_sichtbar(i: int) -> bool:
-	var ende := _platz_am(i)
+func _weg_sichtbar(i: int, ende: Vector2) -> bool:
 	var start := _tor()
 	for n in range(0, 9):
 		var p: Vector2 = start.lerp(ende, n / 8.0)
@@ -85,7 +97,7 @@ func _weg_sichtbar(i: int) -> bool:
 				continue
 			var b: Vector2 = Vector2(welt.land[j][1]) + Vector2(0.5, 0.5)
 			var davor: float = b.x + b.y - p.x - p.y
-			if davor > 0.0 and davor < 4.5 and absf(b.x - b.y - p.x + p.y) < 1.1:
+			if davor > 0.0 and davor < 4.5 and absf(b.x - b.y - p.x + p.y) < 1.4:
 				return false
 	return true
 
@@ -116,9 +128,10 @@ func _process(d: float) -> void:
 				var sx: float = welt.iso(ort + weg).x - welt.iso(ort).x
 				if absf(sx) > 0.5:
 					links = sx < 0.0
+				hinauf = weg.x + weg.y < 0.0   # nach oben im Bild: man sieht den Ruecken
 		"faellen":
 			uhr -= d
-			links = true
+			links = not _gueltig(baum_i) or ziel.x - ziel.y > float(welt.land[baum_i][1].x - welt.land[baum_i][1].y)   # Blick zum Baum
 			if uhr <= 0.0:
 				_umhauen()
 				traegt = true
@@ -138,6 +151,10 @@ func _process(d: float) -> void:
 				s[2].queue_free()
 	stuempfe = stuempfe.filter(func(s): return s[1] > 0.0)
 	position = welt.iso(ort)
+	# Rechts und unten am Zaun geht er vor dem Saegewerk: dort weiter vorne einsortieren, gezeichnet an derselben Stelle
+	var ecke: Vector2 = Vector2(saege[0]) + Vector2.ONE * float(saege[1])
+	vor = maxf(0.0, welt.iso(ecke).y + 2.0 - position.y) if ort.x >= ecke.x or ort.y >= ecke.y else 0.0
+	position.y += vor
 	queue_redraw()
 
 func _umhauen() -> void:
@@ -158,12 +175,48 @@ func _umhauen() -> void:
 	stuempfe.append([baum_i, NACHWACHSEN, stumpf])
 	baum_i = -1
 
+# Bilder aus Bogen H1 (docs/holzfaeller_bogen.md, python tools/holzfaeller_schneiden.py); ohne Bilder zeichnet _draw die Figur
+const BILD := "res://assets/verkehr/holz%s_%s.png"
+const POSEN := ["geh1_v", "geh2_v", "trag1_v", "trag2_v", "geh_h", "trag_h", "axt1", "axt2"]
+const BILD_MASS := 24.6 / 200.0   # so hoch wie die gezeichnete Figur; im Bild ist der stehende Mann 200 Punkte hoch
+static var _bilder: Dictionary = {}
+
+func _bild(pose: String) -> Texture2D:
+	var pfad: String = BILD % ["" if nummer % 2 == 0 else "_f1", pose]
+	if not _bilder.has(pfad):
+		_bilder[pfad] = load(pfad) if ResourceLoader.exists(pfad) else null
+	return _bilder[pfad]
+
+func _pose() -> String:
+	if zustand == "faellen":
+		return "axt1" if fmod(schritt * 5.0 / PI, 1.0) < 0.6 else "axt2"
+	var was: String = "trag" if traegt else "geh"
+	if hinauf and zustand in ["hin", "zurueck"]:
+		return was + "_h"
+	return was + ("2_v" if zustand in ["hin", "zurueck"] and fmod(schritt * 3.0, 1.0) < 0.5 else "1_v")
+
+# Alle Bilder: Fuesse unten in der Mitte, Blick nach rechts
+func _zeichne_bild() -> bool:
+	var t: Texture2D = _bild(_pose())
+	if t == null:
+		return false
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	draw_set_transform(Vector2(0, -vor), 0.0, Vector2(GR, GR * 0.5))
+	draw_circle(Vector2.ZERO, 6.0, Color(0, 0, 0, 0.3))
+	var hub: float = absf(sin(schritt * 9.0)) * 0.8 if zustand in ["hin", "zurueck"] else 0.0
+	draw_set_transform(Vector2(0, -vor - hub), 0.0, Vector2(-GR if links else GR, GR))
+	var g: Vector2 = t.get_size() * BILD_MASS
+	draw_texture_rect(t, Rect2(-g.x / 2.0, 1.0 - g.y, g.x, g.y), false)
+	return true
+
 func _draw() -> void:
+	if _zeichne_bild():
+		return
 	var geht: bool = zustand in ["hin", "zurueck"]
 	var s: float = sin(schritt * 9.0) * 2.5 if geht else 0.0
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(GR, GR * 0.5))
+	draw_set_transform(Vector2(0, -vor), 0.0, Vector2(GR, GR * 0.5))
 	draw_circle(Vector2.ZERO, 6.0, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-GR if links else GR, GR))
+	draw_set_transform(Vector2(0, -vor), 0.0, Vector2(-GR if links else GR, GR))
 	# Beine, Stiefel
 	draw_line(Vector2(-1.2, -7), Vector2(-1.2 - s, 0), Color(0.22, 0.25, 0.35), 2.8)
 	draw_line(Vector2(1.2, -7), Vector2(1.2 + s, 0), Color(0.22, 0.25, 0.35), 2.8)

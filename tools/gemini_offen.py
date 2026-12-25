@@ -36,6 +36,11 @@ for nr, (titel, art, fig) in verkehrsbogen.BOGEN.items():
     if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob(f"bogen_{nr}.*")):
         offen.append((f"Bogen {nr}: {titel}", verkehrsbogen.VORLAGE, verkehrsbogen.prompt(art, fig)))
 
+# Holzfaeller am Saegewerk
+if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob("bogen_H1.*")):
+    h = (ROOT / "docs/holzfaeller_bogen.md").read_text(encoding="utf-8")
+    offen.append(("Bogen H1: Holzfäller", verkehrsbogen.VORLAGE, re.search(r"```\n(.*?)```", h, re.S).group(1)))
+
 # Alte Werke, komplett sauber umgebaut (<id>_4.png)
 t = (ROOT / "docs/gebaeude_prompts.md").read_text(encoding="utf-8")
 basis = re.search(r"Prompt für die saubere Version.*?```\n(.*?)```", t, re.S).group(1)

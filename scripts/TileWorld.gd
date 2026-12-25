@@ -552,6 +552,41 @@ func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 func _welle(t: float, linie: float) -> float:
 	return 0.13 + 0.06 * sin(t * 4.3 + linie * 1.7) + 0.04 * sin(t * 9.7 + linie * 3.1) + 0.025 * sin(t * 21.0 + linie)
 
+# Gruenstreifen zwischen dem Fluss und den Wohnblocks der Innenstadt, eine Kachel breit (Wunsch des Nutzers 25.12.2026).
+# Im Spiel bleibt es Ufer ("sand": kein Bauland), nur das Bild ist Wiese mit Baeumen, Blumen und Baenken.
+const GRUENSTREIFEN := Rect2i(11, -1, 1, 18)
+const GRUEN_FOLGE := ["baum_laub", "beet_wildblumen", "bank", "", "baum_laub", "beet_tulpen", ""]
+const GRUEN_MASS := {"baum_laub": 0.8, "bank": 0.6, "beet_wildblumen": 0.75, "beet_tulpen": 0.75}
+var _gruen_knoten: Array = []
+var _gruen_stand := []
+
+func _im_gruenstreifen(k: Vector2i) -> bool:
+	return GRUENSTREIFEN.has_point(k) and boden.get(k, "gras") == "sand"
+
+func _setze_gruenstreifen() -> void:
+	var neu: Array = []
+	for i in GRUENSTREIFEN.size.y:
+		var k: Vector2i = GRUENSTREIFEN.position + Vector2i(0, i)
+		var was: String = GRUEN_FOLGE[i % GRUEN_FOLGE.size()]
+		if was == "" or not _im_gruenstreifen(k) or strassen.has(k) or wege.has(k) or radwege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
+			continue
+		if (rand_belegt.is_valid() and rand_belegt.call(k)) or strassen.has(k + Vector2i(0, 1)) or strassen.has(k + Vector2i(0, -1)):
+			continue
+		neu.append([was, k])
+	if neu == _gruen_stand:
+		return
+	_gruen_stand = neu
+	for n in _gruen_knoten:
+		if is_instance_valid(n):
+			n.queue_free()
+	_gruen_knoten.clear()
+	for e in neu:
+		var kn: Node2D = _zeige_landschaft(e[0], e[1], 1)
+		var m: float = GRUEN_MASS[e[0]]
+		kn.scale *= m
+		kn.position.y -= KACHEL_H / 2.0 * (1.0 - m)   # bleibt mitten auf der Kachel
+		_gruen_knoten.append(kn)
+
 func _zeichne_ufer() -> void:
 	var seiten := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for k in boden.keys():
@@ -561,7 +596,7 @@ func _zeichne_ufer() -> void:
 		for n in seiten:
 			var nachbar: String = boden.get(k + n, "gras")
 			if art == "wasser" and nachbar != "wasser":
-				if nachbar == "gras" and not strassen.has(k + n):   # Sandstrand auch am Wiesenufer
+				if nachbar == "gras" and not strassen.has(k + n) and not GRUENSTREIFEN.has_point(k + n):   # Sandstrand auch am Wiesenufer
 					var v := Vector2(n)
 					var mitte := Vector2(k + n) + Vector2(0.5, 0.5) - v * 0.25
 					var halb := Vector2(0.25, 0.5) if n.x != 0 else Vector2(0.5, 0.25)
@@ -949,6 +984,9 @@ func _boden_mit_rand() -> Dictionary:
 func _draw() -> void:
 	var echter_boden: Dictionary = boden
 	boden = _boden_mit_rand()
+	for y in range(GRUENSTREIFEN.position.y, GRUENSTREIFEN.end.y):   # nur gezeichnet: Wiese statt Sand
+		if _im_gruenstreifen(Vector2i(GRUENSTREIFEN.position.x, y)):
+			boden.erase(Vector2i(GRUENSTREIFEN.position.x, y))
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
 	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras_schoen"] * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
@@ -2168,6 +2206,7 @@ var _rand_stand := []
 var rand_belegt := Callable()   # BuildingMap: steht hier ein Gebaeude oder Grundstueck?
 
 func setze_randbaeume(jahr: int) -> void:
+	_setze_gruenstreifen()
 	var frei := {}   # neu gesetzt nur, wenn sich Jahr oder Bebauung am Rand geaendert haben
 	var von := -RAND
 	var bis := N + RAND - 1
