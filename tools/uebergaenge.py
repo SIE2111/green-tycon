@@ -235,10 +235,13 @@ def berg_maske(a):
     boden = glatt((boden - 0.4) / 0.35)
     w = a.shape[1]
     weit = glatt((abstand - 14 * rauschen(w, 11, 5)[None]) / (28 * (0.5 + 0.5 * rauschen(w, 40, 6)[None])))
-    for x0, x1 in [(100, 158), (628, 668)]:   # duenne Reste der Rasterlinie seitlich am Hang
-        boden[204:242, x0:x1] = 1
     unten = np.clip((np.arange(a.shape[0]) - 198) / 8.0, 0, 1)[:, None]   # nur der Fuss, nicht die Wiesen oben
     m = 1 - boden * (1 - weit) * unten
+    voll = Image.fromarray(((a[..., 3] * m > 40) * 255).astype(np.uint8), "L")   # erst nach dem Ausblenden sind es Striche
+    kern = np.asarray(voll.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(9))) > 0
+    duenn = weiche_maske(~kern, 0.8)   # duenne Reste der Rasterlinie seitlich am Hang (kein Rechteck: das schnitt eine Kante)
+    for x0, x1 in [(0, 250), (590, 768)]:
+        m[198:300, x0:x1] *= 1 - duenn[198:300, x0:x1]
     for x0, y0, x1, y1 in [(186, 146, 226, 172), (512, 106, 560, 142), (584, 183, 626, 226)]:
         z = rgb[y0:y1, x0:x1]
         m[y0:y1, x0:x1][(z.min(2) > 205) & (z.max(2) - z.min(2) < 22)] = 0

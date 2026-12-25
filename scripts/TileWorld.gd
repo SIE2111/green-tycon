@@ -77,6 +77,8 @@ const SCHORNSTEINE := {
 # Zwei Bauparzellen oben auf den Terrassen des Bergs (Wunsch des Nutzers 24.12.2026). Die Kacheln sind so gewaehlt, dass sie
 # auf dem Bildschirm genau dort liegen; sie brauchen keine Strasse und werden vor dem Bergbild gezeichnet.
 const BERG_PLAETZE := [Vector2i(22, -18), Vector2i(27, -21)]
+# Im Bild um so viel auf die Terrasse ruecken (Grundstueck und Spielstand bleiben gleich)
+const BERG_SCHUB := {Vector2i(22, -18): Vector2(30, 6), Vector2i(27, -21): Vector2(-4, 2)}
 const FESTE_OBJEKTE := ["berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
@@ -1861,6 +1863,7 @@ func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 # Damit sind Tueren und Autos ueberall etwa gleich gross (eine Lagerhalle ist nicht groesser als der Dom).
 # Fabriken und Werke fuellen ihren ganzen Grund (Wunsch des Nutzers 23.12.2026), darum stehen sie hier nicht mehr.
 const MASSSTAB := {
+	"sender": 1.7,   # passt auf die Bergterrasse
 	"anlegestelle": 1.7,   # die Rampe endet am Gehsteig
 	"minirecycling": 1.1,   # Schuppen und Tonnen sollen neben Haeusern klein sein (Wunsch des Nutzers 25.12.2026)
 	"laden": 1.5, "einfamilienhaus": 1.8, "einfamilienhaus_fachwerk": 1.8, "einfamilienhaus_bungalow": 1.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
@@ -2036,6 +2039,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
 	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	if art != "leer" and BERG_SCHUB.has(kachel):
+		knoten.position += BERG_SCHUB[kachel]
 	if art != "leer" and art != "baustelle" and FeldFahrzeug.FELDER.has(bild_id):   # Traktor und Maehdrescher
 		var wagen = FeldFahrzeug.new()
 		wagen.feld = bild_id
