@@ -8,6 +8,7 @@ extends RefCounted
 const MONAT := 30.0
 const PAUSE_TAGE := 15.0     # so lange ist nach einem Auftrag mindestens Ruhe
 const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
+const ANGELN_AB := 40.0      # Wasser in Prozent, ab dann gibt es den Angler
 const GEMERKT := 6           # so viele andere Auftraege kommen, bis einer wieder drankommt
 # Die Minispiele kosten Max keine Zeit vom Tag (Wunsch des Nutzers 24.12.2026), nur die Bauarbeiten am Fluss
 # Holz von Sepp (Wunsch des Nutzers 23.12.2026: Saegewerk am Anfang einbinden): Wer bei Sepp im Saegewerk arbeitet,
@@ -29,6 +30,7 @@ const KLEIN := {
 	"huehner": ["Hühner im Obstgarten", "🍎", 2, 5, "Die Bäuerin will Hühner unter Obstbäumen halten. Am Waldrand lauert aber der Fuchs.", "Bäume geben Hühnern Schatten und Schutz vor Greifvögeln. Nachts gehören sie in den Stall.", [], 0],
 	"bienen": ["Bienenweide", "🐝", 1, 5, "Die Imkerin sagt: Im Frühling und im Herbst finden ihre Bienen nichts. Pflanz eine Wiese, die lange blüht.", "Bienen brauchen vom Frühling bis in den Herbst Blüten. Gefüllte Blüten bieten ihnen fast nichts.", [], 0],
 	"schatz": ["Schatzsuche", "🗝", 1, 5, "Sepp hat eine alte Karte gefunden: Unter einem Baum ist ein Schatz vergraben. Grab nach! Der Metallsucher piept lauter, je näher du bist.", "Viele alte Gemüsesorten sind fast verschwunden. Wer ihre Samen aussät, rettet sie, und Vielfalt hilft auch, wenn das Klima sich ändert.", [], 0],
+	"angeln": ["Der große Fang", "🐟", 1, 5, "Der Angler am Fluss braucht Hilfe. Fang Fische, erkenne sie, miss nach und entscheide fünfmal richtig: Darf er mit oder muss er zurück?", "Zu kleine und geschützte Fische müssen zurück, damit es auch morgen noch welche gibt. Je sauberer der Fluss, desto mehr Arten leben darin.", [], 0],
 	"kroeten": ["Krötenzaun", "🐸", 2, 5, "Die Kröten wandern zum Teich, aber dazwischen liegt die Straße. Bau einen Zaun und trag sie hinüber.", "Helfer bauen im Frühling Zäune, leeren morgens und abends die Eimer und tragen die Tiere über die Straße.", [], 0],
 }
 
@@ -107,6 +109,7 @@ const SPIELE := {
 	"bienen": preload("res://scripts/spiele/Bienen.gd"),
 	"kroeten": preload("res://scripts/spiele/Kroeten.gd"),
 	"schatz": preload("res://scripts/spiele/Schatz.gd"),
+	"angeln": preload("res://scripts/spiele/Angeln.gd"),
 }
 var bauten: Dictionary = {}  # id -> fertiger Ort auf der Karte, nur Schmuck
 var _bauten_bild: Dictionary = {}
@@ -184,7 +187,12 @@ func ziel(id: String) -> int:
 	var z: Array = KLEIN[id][6]
 	return 0 if z.is_empty() else int(z[mini(int(runden.get(id, 0)), z.size() - 1)])
 
+func _wasser_wert() -> float:
+	return map.klima.wert("wasser")
+
 func _moeglich(id: String) -> bool:
+	if id == "angeln":   # im schmutzigen Fluss beisst fast nichts
+		return _wasser_wert() >= ANGELN_AB
 	if id == "wald":
 		return int(runden.get(id, 0)) < (KLEIN[id][6] as Array).size() and not _saege().is_empty()
 	return id != "baeume" or int(runden.get(id, 0)) < (KLEIN[id][6] as Array).size()
@@ -586,7 +594,7 @@ func start(id: String) -> void:
 			_zaun_start()
 		"platz":
 			_platz_start()
-		"deich", "koppel", "huehner", "bienen", "kroeten", "schatz":
+		"deich", "koppel", "huehner", "bienen", "kroeten", "schatz", "angeln":
 			_spiel_start(id)
 		_:
 			_einsatz(id)
@@ -1434,6 +1442,9 @@ var _spiel_leiste: VBoxContainer = null
 func _spiel_start(id: String) -> void:
 	var z: Node2D = SPIELE[id].new()
 	z.welt = map._welt
+	if id == "angeln":
+		z.klar = _wasser_wert()
+		z.projekt = schritt
 	var zu: Dictionary = map._belegte_kacheln()
 	_weiden_zu(zu)
 	_platz_zu(zu)
@@ -1501,6 +1512,8 @@ func _spiel_zeigen(z) -> void:
 	for c in _spiel_leiste.get_children():
 		_spiel_leiste.remove_child(c)
 		c.queue_free()
+	if z.has_method("bau_leiste"):   # eigene Bilder und Knoepfe des Spiels
+		z.bau_leiste(_spiel_leiste, _knopf)
 	var wahl: Array = z.wahl()
 	if not wahl.is_empty():
 		var g := HFlowContainer.new()
