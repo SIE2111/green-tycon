@@ -3340,8 +3340,9 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.scale *= BOX_MASS
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - BOX_MASS)
 		knoten.set_meta("klein", true)
-	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume)
-	if id.begins_with("baum") or id in ["wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
+	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang grau,
+	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
+	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
 		_als_baum(knoten)
 	_ebene.add_child(knoten)
 	return knoten
