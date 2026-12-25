@@ -106,6 +106,12 @@ func start() -> void:
 	_neue_runde()
 	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n👉 Tipp auf eine Wiese mit grünem Schild!")
 
+func blick() -> Vector2:   # die Wiese, nicht der Fluss: So verdeckt das Fenster nichts
+	var m := Vector2.ZERO
+	for o in gras:
+		m += Vector2(o) + Vector2(0.5, 0.5)
+	return Vector2(kachel) + m / maxi(1, gras.size()) + Vector2(0.1, 0.1)
+
 func _neue_runde() -> void:
 	regen = randf() < 0.4
 	var frei: Array = range(ABSCHNITTE).filter(func(a): return a != herde)

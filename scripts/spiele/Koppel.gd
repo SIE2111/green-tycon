@@ -1,9 +1,9 @@
 extends "res://scripts/spiele/KartenSpiel.gd"
 # "Pferdekoppel" (Wunsch des Nutzers 23.12.2026): Erst die giftigen Pflanzen ausstechen, dann zwei Ecken der Koppel
-# antippen und Unterstand und Traenke hineinstellen. Pferde brauchen Platz zum Laufen. Fakten in docs/klimawissen.md.
+# antippen (moegliche Gegenecken leuchten gruen) und Unterstand und Traenke hineinstellen. Pferde brauchen Platz zum Laufen. Fakten in docs/klimawissen.md.
 
 const Zaun = preload("res://scripts/Weidezaun.gd")
-const HOLZ := 22             # Stueck Zaun
+const HOLZ := 26             # Stueck Zaun
 const LANG := 7              # so lang muss eine Seite sein
 const FLAECHE := 28
 const GIFTIG := ["jakobskreuzkraut", "herbstzeitlose"]
@@ -14,20 +14,47 @@ var ecke := Vector2i(-1, -1)   # erste Ecke
 var feld := Rect2i()           # fertiger Zaun (in Kacheln)
 var stall := Vector2i(-1, -1)  # Unterstand
 var traenke := Vector2i(-1, -1)
+var hilfe := false             # nach einem falschen Tipp: Giftpflanzen gelb einkreisen
 
 func _init() -> void:
 	breit = 9
 	tief = 7
+	seitlich = true
 
 func start() -> void:
+	hilfe = false
 	pflanzen = {}
 	var arten := ["jakobskreuzkraut", "jakobskreuzkraut", "jakobskreuzkraut", "herbstzeitlose", "herbstzeitlose", "loewenzahn", "loewenzahn", "loewenzahn", "gaensebluemchen", "gaensebluemchen", "wiesenklee", "wiesenklee"]
-	var orte: Array = felder().keys()
+	var orte: Array = felder().keys().filter(func(o): return o != Vector2i(0, tief - 1) and o != Vector2i(breit - 1, 0))   # die zwei Ecken am Rand bleiben frei
 	orte.shuffle()
 	for i in arten.size():
 		pflanzen[orte[i]] = arten[i]
 	_von_vorn()
-	sag("Zuerst müssen die Giftpflanzen raus: Tipp auf jedes Jakobskreuzkraut (hoher Stängel, viele kleine gelbe Blüten) und jede Herbstzeitlose (lila Kelch ohne Blätter).")
+	sag("Diese Pflanzen machen Pferde krank. Tipp sie an:\n• Jakobskreuzkraut: hoher Stängel, viele kleine gelbe Blüten\n• Herbstzeitlose: lila Blüte ohne Blätter\nSind alle weg, baust du den Zaun.")
+
+const ZAUN_TEXT := "Jetzt der Zaun: Tipp auf das Feld, wo eine Ecke sein soll, am besten am Rand der Wiese."
+
+# Welche Pflanze liegt am Finger? Hohe Blueten ragen ueber das Feld dahinter, darum zaehlt das Bild, nicht die Kachel.
+func _pflanze_am_finger(k: Vector2i) -> Vector2i:
+	var maus: Vector2 = get_local_mouse_position()
+	if maus.distance_to(punkt(Vector2(k) + Vector2(0.5, 0.5))) > 60.0:   # keine Maus an dieser Stelle
+		return k
+	var nah := 38.0
+	for o in pflanzen:
+		var d: float = maus.distance_to(punkt(Vector2(o) + Vector2(0.5, 0.5)) + Vector2(0, -8))
+		if d < nah:
+			nah = d
+			k = o
+	return k
+
+# Felder, die mit der ersten Ecke eine passende Koppel ergeben
+func _gegenecken(e: Vector2i) -> Array:
+	return felder().keys().filter(func(o):
+		var g := Vector2i(absi(e.x - o.x) + 1, absi(e.y - o.y) + 1)
+		return 2 * (g.x + g.y) <= HOLZ and maxi(g.x, g.y) >= LANG and g.x * g.y >= FLAECHE)
+
+func blick() -> Vector2:   # etwas hoeher, sonst liegt die linke Ecke am Handy unter dem Fenster
+	return mitte() + Vector2(1.7, 0.7)
 
 func _von_vorn() -> void:
 	drehen.leeren()
@@ -41,29 +68,39 @@ func _giftig_da() -> int:
 
 func kopf() -> String:
 	if _giftig_da() > 0:
-		return "Noch %d giftige Pflanzen." % _giftig_da()
+		return "Schritt 1 von 3 · noch %d giftige Pflanzen" % _giftig_da()
 	if feld.size.x == 0:
-		return "Zaun: %d Stück Holz · eine Seite mindestens %d Felder lang · mindestens %d Felder groß." % [HOLZ, LANG, FLAECHE]
-	return "In die Koppel kommen ein Unterstand und eine Tränke."
+		return "Schritt 2 von 3 · Zaun bauen (%d Stück Holz)" % HOLZ
+	return "Schritt 3 von 3 · Unterstand und Tränke"
 
 func tippe(k: Vector2i) -> void:
 	if _giftig_da() > 0:
+		k = _pflanze_am_finger(k)
 		if not pflanzen.has(k):
+			hilfe = true
+			sag("Dort wächst nichts Giftiges. Tipp auf die gelb eingekreisten Pflanzen! Erst wenn alle weg sind, kommt der Zaun.")
 			return
 		var art: String = pflanzen[k]
 		if art in GIFTIG:
 			pflanzen.erase(k)
-			sag("✔ %s ist raus." % NAMEN[art] if _giftig_da() > 0 else "Alles sauber! Jetzt der Zaun: Tipp auf eine Ecke-Kachel und dann auf die gegenüberliegende.")
+			sag("✔ %s ist raus." % NAMEN[art] if _giftig_da() > 0 else "Alles sauber! " + ZAUN_TEXT)
 		else:
+			hilfe = true
 			falsch("Das ist %s. Das dürfen Pferde fressen, lass es stehen." % NAMEN[art])
 		return
 	if feld.size.x == 0:
 		if ecke.x < 0:
+			if _gegenecken(k).is_empty():
+				falsch("Von hier aus ist nicht genug Platz. Fang weiter am Rand der Wiese an.")
+				return
 			ecke = k
-			sag("Und jetzt die gegenüberliegende Ecke.")
+			sag("Tipp jetzt auf ein grünes Feld, dort ist die Ecke gegenüber. Pferde wollen traben: Darum ist eine Seite mindestens %d Felder lang." % LANG)
 			return
 		var r := Rect2i(Vector2i(mini(ecke.x, k.x), mini(ecke.y, k.y)), Vector2i(absi(ecke.x - k.x) + 1, absi(ecke.y - k.y) + 1))
-		ecke = Vector2i(-1, -1)
+		if k == ecke:   # noch einmal angetippt: andere Ecke waehlen
+			ecke = Vector2i(-1, -1)
+			sag(ZAUN_TEXT)
+			return
 		var holz: int = 2 * (r.size.x + r.size.y)
 		if holz > HOLZ:
 			falsch("Dafür bräuchtest du %d Stück Holz, du hast nur %d." % [holz, HOLZ])
@@ -73,7 +110,8 @@ func tippe(k: Vector2i) -> void:
 			falsch("Zu klein: nur %d Felder. Die Pferde brauchen mindestens %d." % [r.get_area(), FLAECHE])
 		else:
 			feld = r
-			sag("Gut gebaut! Stell jetzt Unterstand und Tränke hinein.")
+			ecke = Vector2i(-1, -1)
+			sag("Gut gebaut! Tipp in die Koppel: erst der Unterstand, dann die Tränke.")
 		return
 	if not feld.has_point(k):
 		sag("Das liegt außerhalb der Koppel.")
@@ -113,7 +151,7 @@ func aktionen() -> Array:
 	if _giftig_da() == 0 and (feld.size.x > 0 or ecke.x >= 0):
 		l.append(["Zaun neu bauen", func():
 			_von_vorn()
-			sag("Tipp auf eine Ecke-Kachel und dann auf die gegenüberliegende."), false])
+			sag(ZAUN_TEXT), false])
 	if stall.x >= 0 and traenke.x >= 0:
 		l.append(["✔ Fertig", func():
 			sag("🌳 Fertig, die Pferde kommen!")
@@ -139,7 +177,9 @@ func _draw() -> void:
 	if feld.size.x > 0:
 		draw_colored_polygon(raute(Vector2(feld.position), Vector2(feld.end)), Color(0.45, 0.68, 0.3, 0.85))
 	if ecke.x >= 0:
-		draw_colored_polygon(raute(Vector2(ecke), Vector2(ecke) + Vector2.ONE), Color(1.0, 0.86, 0.3, 0.7))
+		for o in _gegenecken(ecke):
+			draw_colored_polygon(raute(Vector2(o) + Vector2(0.06, 0.06), Vector2(o) + Vector2(0.94, 0.94)), Color(0.55, 1.0, 0.35, 0.75))
+		draw_colored_polygon(raute(Vector2(ecke), Vector2(ecke) + Vector2.ONE), Color(1.0, 0.86, 0.3, 0.9))
 	var dinge: Array = []
 	for k in pflanzen:
 		if not feld.has_point(k) or pflanzen[k] != "":
@@ -172,6 +212,10 @@ func _draw() -> void:
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()
+	if spiel and hilfe:
+		for k in pflanzen:
+			if pflanzen[k] in GIFTIG:
+				draw_arc(punkt(Vector2(k) + Vector2(0.5, 0.5)) + Vector2(0, -8), 26.0, 0.0, TAU, 32, Color(1.0, 0.85, 0.15), 3.5, true)
 
 func _latte(a: Vector2, b: Vector2) -> void:
 	var links: Vector2 = a if a.x < b.x else b

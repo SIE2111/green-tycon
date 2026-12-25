@@ -122,6 +122,10 @@ func zeige(d: Dictionary) -> void:
 func mitte() -> Vector2:
 	return Vector2(kachel) + Vector2(breit, tief) / 2.0
 
+# Diese Stelle kommt in die Mitte des freien Teils der Karte
+func blick() -> Vector2:
+	return mitte()
+
 func sag(t: String) -> void:
 	text = t
 	queue_redraw()
@@ -146,7 +150,36 @@ func raute(a: Vector2, b: Vector2) -> PackedVector2Array:
 
 func wiese(rand: float = 0.05) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	draw_colored_polygon(raute(Vector2(rand, rand), Vector2(breit - rand, tief - rand)), Color(0.42, 0.66, 0.28, 0.75))
+	gruen(raute(Vector2(rand, rand), Vector2(breit - rand, tief - rand)), Color(0.42, 0.66, 0.28, 0.75))
+
+# Wiesenstueck mit unregelmaessigem, weichem Rand und Grasbuescheln statt gerader Kante (Wunsch des Nutzers 25.12.2026)
+func gruen(ecken_l: PackedVector2Array, farbe: Color) -> void:
+	var innen := PackedVector2Array()
+	var halme: Array = []
+	var m := Vector2.ZERO
+	for e in ecken_l:
+		m += e / ecken_l.size()
+	for i in ecken_l.size():
+		var a: Vector2 = ecken_l[i]
+		var b: Vector2 = ecken_l[(i + 1) % ecken_l.size()]
+		var stuecke: int = maxi(2, int(a.distance_to(b) / 9.0))
+		var aus: Vector2 = (b - a).orthogonal().normalized()
+		if aus.dot((a + b) / 2.0 - m) < 0.0:
+			aus = -aus
+		for j in stuecke:
+			var h: int = absi(hash(Vector3i(i, j, 77)))
+			var p: Vector2 = a.lerp(b, float(j) / stuecke) + aus * (float(h % 100) / 100.0 * 9.0 - 3.0)
+			innen.append(p)
+			if h % 3 == 0:
+				halme.append(p)
+	var weich := PackedVector2Array()
+	for p in innen:
+		weich.append(p + (p - m).normalized() * 6.0)
+	draw_colored_polygon(weich, Color(farbe, farbe.a * 0.4))
+	draw_colored_polygon(innen, farbe)
+	for p in halme:
+		for x in [-3.0, 0.0, 3.0]:
+			draw_line(p + Vector2(x * 0.5, 2), p + Vector2(x * 1.6, -6.0 - absf(3.0 - absf(x))), Color(farbe.darkened(0.25), 0.9), 1.6)
 
 func gitter() -> void:
 	if not spiel:

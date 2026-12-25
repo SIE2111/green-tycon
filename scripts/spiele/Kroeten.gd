@@ -1,6 +1,7 @@
 extends "res://scripts/spiele/KartenSpiel.gd"
 # "Krötenzaun" (Wunsch des Nutzers 23.12.2026): an einer echten Strasse. Die Kroeten wandern im Fruehling vom Wald zum
 # Teich. Erst Zaun und Eimer aufstellen, dann am Abend die Eimer ueber die Strasse tragen. Fakten in docs/klimawissen.md.
+# Seit 25.12.2026 (Wunsch des Nutzers) in drei Schritten erklaert, mit gemaltem Teich und Kroeten, die schon warten.
 # Koordinaten: u laeuft an der Strasse entlang (0..9), v quer: 0..2 Waldseite, 3 Strasse, 4..5 Teichseite.
 
 const LANG := 10
@@ -18,10 +19,12 @@ var tiere: Array = []        # {"p": Vector2(u, v), "w": Wartezeit, "weg": auf d
 var kommen := 0              # noch im Wald
 var drueben := 0
 var _uhr := 0.0
+var _gebracht := 0.0        # so lange huepfen Kroeten am Teich
 
 func _init() -> void:
 	breit = LANG
 	tief = 6
+	seitlich = true
 
 func k(u: int, v: int) -> Vector2i:
 	return kachel + laengs * u + quer * v
@@ -62,7 +65,7 @@ func _passt(r: Vector2i, l: Vector2i, q: Vector2i, zu: Dictionary) -> bool:
 	return true
 
 func mitte() -> Vector2:
-	return Vector2(kachel) + Vector2(laengs) * LANG / 2.0 + Vector2(quer) * 3.0 + Vector2(0.5, 0.5)
+	return Vector2(kachel) + Vector2(laengs) * LANG / 2.0 + Vector2(quer) * 2.5 + Vector2(0.5, 0.5) - Vector2(laengs) * 0.5
 
 func felder() -> Dictionary:
 	var f := {}
@@ -90,26 +93,27 @@ func start() -> void:
 	tiere = []
 	abend = false
 	drueben = 0
-	sag("Die Kröten wollen zum Teich. Tipp auf die %d Felder direkt an der Straße (Waldseite) und bau den Zaun." % LANG)
+	sag("Im Frühling wandern Kröten vom Wald zum Teich, dort legen sie ihre Eier. Auf der Straße werden viele überfahren.\n👉 Tipp auf die gelben Felder, dort kommt ein Zaun hin.")
 
 func kopf() -> String:
 	if abend:
-		return "🌙 %d von %d Kröten am Teich. Tipp auf einen Eimer, um ihn hinüberzutragen." % [drueben, KROETEN]
+		return "Schritt 3 von 3 · 🐸 %d von %d Kröten am Teich" % [drueben, KROETEN]
 	if zaun.size() < LANG:
-		return "Zaun: %d von %d" % [zaun.size(), LANG]
-	return "Eimer: %d von %d" % [eimer.size(), EIMER]
+		return "Schritt 1 von 3 · Zaun: %d von %d" % [zaun.size(), LANG]
+	return "Schritt 2 von 3 · Eimer: %d von %d" % [eimer.size(), EIMER]
 
 func tippe(o: Vector2i) -> void:
 	var u := o.x
 	if abend:
 		_antippen_abend(o)
 		return
-	if o.y != 2:
-		sag("Der Zaun gehört auf die Waldseite, direkt an die Straße.")
+	if o.y < 1 or o.y > 3:   # ein Feld daneben gilt auch
+		sag("👉 Tipp auf die gelben Felder zwischen Wald und Straße.")
 		return
 	if zaun.size() < LANG:
 		zaun[u] = true
-		sag("" if zaun.size() < LANG else "Der Zaun steht! Kröten laufen an ihm entlang. Grab %d Eimer ein: Von jedem Zaunfeld darf der nächste Eimer höchstens ein Feld weit sein." % EIMER)
+		zaun[u + 1 if u % 2 == 0 else u - 1] = true   # ein Tipp baut zwei Felder
+		sag("Gut, weiter so!" if zaun.size() < LANG else "Der Zaun steht! Die Kröten laufen an ihm entlang und fallen in Eimer.\n👉 Tipp auf den Zaun und grab %d Eimer ein, bis alle Felder grün sind." % EIMER)
 		return
 	if eimer.has(u):
 		eimer.erase(u)
@@ -118,14 +122,14 @@ func tippe(o: Vector2i) -> void:
 	if eimer.size() == EIMER:
 		for i in LANG:
 			if eimer.keys().all(func(e): return absi(e - i) > 1):
-				falsch("Am %d. Feld von links ist der nächste Eimer zu weit weg. Nimm einen Eimer weg und setz ihn besser." % (i + 1))
+				falsch("Auf den gelben Feldern ist der nächste Eimer zu weit weg. Tipp auf einen Eimer, dann ist er weg, und setz ihn besser.")
 				return
 		abend = true
 		kommen = KROETEN
 		_uhr = 0.0
-		sag("Es ist ein milder, nasser Frühlingsabend. Die Kröten kommen!")
+		sag("🌙 Es ist Abend, die Kröten kommen!\n👉 Sind Kröten im Eimer, tipp ihn an. Dann trägt Max sie über die Straße zum Teich.")
 		return
-	sag("")
+	sag("👉 Noch %d Eimer. Grün heißt: Hier ist ein Eimer nah genug." % (EIMER - eimer.size()))
 
 func _antippen_abend(o: Vector2i) -> void:
 	# eine Ausreisserin auf der Strasse einsammeln
@@ -137,13 +141,14 @@ func _antippen_abend(o: Vector2i) -> void:
 			_fertig_pruefen()
 			return
 	for e in eimer:
-		if absi(e - o.x) == 0 and o.y >= 1 and o.y <= 3:
+		if absi(e - o.x) <= 1 and (eimer.has(o.x) == (e == o.x)) and o.y >= 1 and o.y <= 3:
 			if int(eimer[e]) == 0:
 				sag("Der Eimer ist noch leer.")
 				return
 			drueben += int(eimer[e])
 			eimer[e] = 0
-			sag("Hinüber zum Teich!")
+			_gebracht = 2.0
+			sag("Gut gemacht, sie sind am Teich! Tipp den nächsten Eimer mit Kröten an.")
 			_fertig_pruefen()
 			return
 
@@ -157,6 +162,7 @@ func _process(d: float) -> void:
 	if not spiel or not abend:
 		return
 	_uhr -= d
+	_gebracht -= d
 	if kommen > 0 and _uhr <= 0.0:
 		kommen -= 1
 		_uhr = 0.9
@@ -211,7 +217,8 @@ func laden(d: Dictionary) -> void:
 
 # Punkt im Bild aus u (entlang) und v (quer), jeweils in Kacheln ab der ersten
 func uv(u: float, v: float) -> Vector2:
-	return welt.iso(Vector2(kachel) + Vector2(laengs) * (u + 0.5) + Vector2(quer) * (v + 0.5)) - position
+	# Kachelmitte ist immer + 0,5, auch wenn quer ins Minus zeigt (sonst laege alles ein Feld daneben)
+	return welt.iso(Vector2(kachel) + Vector2(laengs) * u + Vector2(quer) * v + Vector2(0.5, 0.5)) - position
 
 func _viereck(u0: float, v0: float, u1: float, v1: float) -> PackedVector2Array:
 	return PackedVector2Array([uv(u0, v0), uv(u1, v0), uv(u1, v1), uv(u0, v1)])
@@ -219,14 +226,14 @@ func _viereck(u0: float, v0: float, u1: float, v1: float) -> PackedVector2Array:
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if spiel:
-		draw_colored_polygon(_viereck(-0.5, -0.5, LANG - 0.5, 2.5), Color(0.36, 0.55, 0.25, 0.55))
-		draw_colored_polygon(_viereck(-0.5, 3.5, LANG - 0.5, 5.5), Color(0.42, 0.66, 0.28, 0.6))
-		if not abend and zaun.size() < LANG:
+		gruen(_viereck(-0.5, -0.5, LANG - 0.5, 2.45), Color(0.36, 0.55, 0.25, 0.6))
+		if not abend:
 			for u in LANG:
-				if not zaun.has(u):
-					draw_colored_polygon(_viereck(u - 0.45, 1.6, u + 0.45, 2.45), Color(1.0, 0.86, 0.3, 0.45))
-		# der Teich
-		draw_colored_polygon(_viereck(2.0, 3.8, LANG - 3.0, 5.3), Color(0.25, 0.55, 0.8, 0.95))
+				var nah: bool = eimer.keys().any(func(e): return absi(e - u) <= 1)
+				if zaun.size() == LANG or not zaun.has(u):
+					draw_colored_polygon(_viereck(u - 0.44, 1.56, u + 0.44, 2.44), Color(0.45, 0.95, 0.35, 0.6) if nah else Color(1.0, 0.86, 0.3, 0.65))
+	gruen(_viereck(-0.5 if spiel else 2.4, 3.55, LANG - 0.5 if spiel else 6.6, 5.5), Color(0.42, 0.62, 0.3, 0.6))
+	_teich()
 	var dinge: Array = []
 	if spiel:
 		for u in LANG:
@@ -243,13 +250,30 @@ func _draw() -> void:
 	for t in tiere:
 		var p: Vector2 = uv(t["p"].x, t["p"].y)
 		dinge.append([p.y + (40.0 if t["weg"] else 2.0), _kroete.bind(p, t["weg"])])
-	if not spiel:
-		for i in 3:
-			var p: Vector2 = uv(2.5 + i * 1.8, 4.5)
-			dinge.append([p.y, ding.bind("kroete", p, 18.0)])
+	if spiel and not abend and drueben == 0:   # sie warten schon am Waldrand
+		for i in 6:
+			var p: Vector2 = uv(0.6 + i * 1.6, 0.25 + 0.5 * (i % 2))
+			dinge.append([p.y, ding.bind("kroete", p, 42.0, i % 2 == 0)])
+	for i in (3 if not spiel else mini(8, ceili(drueben / 2.5))):   # am Teich angekommen
+		var w: float = TAU * (i * 3 % 8) / 8.0
+		var p: Vector2 = uv(4.5, 4.55) + Vector2(cos(w) * 78.0, sin(w) * 34.0 + 6.0)
+		if _gebracht > 0.0:
+			p.y -= absf(sin(_gebracht * 7.0 + i)) * 9.0
+		dinge.append([p.y, ding.bind("kroete", p, 34.0 if spiel else 20.0, i % 2 == 0)])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()
+
+# Gemalter Teich (assets/landschaft/teich.png), ohne Bild ein blauer Fleck
+func _teich() -> void:
+	var m: Vector2 = uv(4.5, 4.55)
+	var t: Texture2D = textur("teich")
+	if t == null:
+		oval(m, Vector2(70, 32), Color(0.25, 0.55, 0.8, 0.95))
+		return
+	var b: float = absf(welt.iso(Vector2(1, 0)).x - welt.iso(Vector2(0, 1)).x) * 2.7
+	var g := Vector2(b, b * t.get_height() / t.get_width())
+	draw_texture_rect(t, Rect2(m - g / 2.0, g), false)
 
 func _plane(a: Vector2, b: Vector2) -> void:
 	draw_colored_polygon(PackedVector2Array([a, b, b + Vector2(0, -13), a + Vector2(0, -13)]), Color(0.2, 0.42, 0.22, 0.95))
@@ -257,12 +281,12 @@ func _plane(a: Vector2, b: Vector2) -> void:
 	draw_line(a, a + Vector2(0, -16), Color(0.4, 0.26, 0.13), 3.0)
 
 func _eimer(p: Vector2, n: int) -> void:
-	ding("eimer", p + Vector2(0, 8), 30.0)
+	ding("eimer", p + Vector2(0, 10), 44.0)
 	if spiel and n > 0:
 		for i in n:
-			draw_circle(p + Vector2(-12 + i * 6, -22), 3.5, Color(0.95, 0.35, 0.2) if n >= VOLL else Color(1.0, 0.86, 0.3))
+			draw_circle(p + Vector2(-16 + i * 8, -20), 4.5, Color(0.95, 0.35, 0.2) if n >= VOLL else Color(1.0, 0.86, 0.3))
 
 func _kroete(p: Vector2, weg: bool) -> void:
 	if weg:
-		draw_arc(p + Vector2(0, -6), 17.0, 0.0, TAU, 20, Color(1.0, 0.3, 0.2), 3.0)
-	ding("kroete", p, 24.0)
+		draw_arc(p + Vector2(0, -6), 26.0, 0.0, TAU, 24, Color(1.0, 0.3, 0.2), 3.0)
+	ding("kroete", p, 42.0)

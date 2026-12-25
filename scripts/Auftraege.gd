@@ -1491,7 +1491,7 @@ func _auf_feld(z, ecken: Array) -> void:
 	_hinschwenken(ecken)
 	var kante: float = map._welt.iso(Vector2(1, 0)).distance_to(map._welt.iso(Vector2.ZERO)) * map._scale / map._zoom
 	map._set_zoom(maxf(map._zoom, 32.0 / kante))
-	map._center_on(map._welt.iso(z.mitte()))
+	map._center_on(map._welt.iso(z.blick()))
 	var vp: Vector2 = map.get_viewport().get_visible_rect().size
 	var unten: float = vp.y - map._hand_height() - minf(_leiste.size.y, vp.y * 0.45) - 14.0
 	if z.seitlich:   # Fenster links, Wiese rechts daneben (Wunsch: nichts verdecken)
