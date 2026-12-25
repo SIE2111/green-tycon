@@ -10993,7 +10993,10 @@ func _show_popup(message: String) -> void:
 	_title.text = String(NEW_BUILDINGS[o["type"]][0]) if neubau else String(o["name"])
 	var aus: float = float(AUSSTOSS.get(o["type"], 0.0))
 	var art_zeile: String = "Grundstück: %s" % o["name"] if neubau else "Art: %s" % o.get("art_name", TYPE_NAMES.get(o["type"], "?"))
-	var txt := "%s   |   Besitzer: %s\nStufe: %d   |   CO2 hier: %s t" % [art_zeile, _owner_text(o), int(o["level"]), str(snappedf(float(o["emission"]) + aus, 0.1))]
+	var txt := "%s   |   Besitzer: %s\nStufe: %d" % [art_zeile, _owner_text(o), int(o["level"])]
+	var hier: float = snappedf(float(o["emission"]) + aus, 0.1)
+	if hier > 0.0:
+		txt += "   |   CO2 hier: %s t" % str(hier)
 	if aus > 0.0:
 		txt += "\n💨 Die Abgase werden gereinigt, etwas CO2 bleibt. Es ist in der Ersparnis schon abgezogen."
 	if WOHNPLAETZE.has(o["type"]):
@@ -11007,6 +11010,7 @@ func _show_popup(message: String) -> void:
 			txt += "\n💶 Miete: etwa %d € im Monat bleiben übrig.%s" % [int(_einnahme_jahr(o) * umsatz_faktor() / 12.0), " Nach dem Umbau doppelt so viel, weil das Haus weniger Heizung braucht." if o["type"] == "wohn" else ""]
 	elif String(o["id"]) == _heim_id():
 		txt += "\n👥 Hier wohnt Max (und seine Werkbank)."
+	txt += _bringt(o)
 	if message != "":
 		txt += "\n\n" + message
 	_info.text = txt
@@ -11016,6 +11020,32 @@ func _show_popup(message: String) -> void:
 	_build_actions(o)
 	_popup.visible = true
 	call_deferred("_place_popup")
+
+# Was bringt das Objekt? Steht in jedem Gebaeude-Fenster (Wunsch des Nutzers 25.12.2026). Geld wie in der Uebersicht.
+func _bringt(o: Dictionary) -> String:
+	var t: String = o["type"]
+	if t in ["leer", "baustelle", "abriss"]:
+		return ""
+	var l: Array = []
+	if o["owner"] == "player" and o["id"] != MAX_HOME and not (BEWOHNER_ANTEIL.has(String(o["id"])) and t in ["wohn", "umgebaut"]):   # Miete steht schon da
+		var g: Array = projekte.geld_monat(o)
+		if int(g[0]) > 0:
+			l.append("💶 %s € jeden Monat%s" % [projekte.punkte(g[0]), ", Material %s €" % projekte.punkte(g[1]) if float(g[1]) > 0.0 else ""])
+	var co2: float = snappedf(projekte.co2_spart(o), 0.1)
+	if co2 > 0.0:
+		l.append("🌍 CO2 -%s t" % str(co2).replace(".0", "").replace(".", ","))
+	var werte: String = klima.wirkung_text(t, klima.BAUWERK)
+	if werte != "":
+		l.append(werte)
+	if BauKatalogScript.FREUDE.has(t):
+		l.append("😊 mehr Zufriedenheit")
+	var satz: String = String(BauKatalogScript.NUTZEN.get(t, ""))
+	var aus_t := ""
+	if not l.is_empty():
+		aus_t += "\n✅ Bringt: " + " · ".join(l)
+	if satz != "":
+		aus_t += "\n🌱 " + satz
+	return aus_t
 
 # fragt = false: der Knopf fragt selbst nach (Bauen), sonst kaemen zwei Fragen hintereinander
 func _add_action(label: String, cost: float, cb: Callable, fragt: bool = true) -> void:
@@ -11255,10 +11285,8 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if o["type"] == "abriss":
 		_info.text += "\n\n🚧 Wird abgerissen. Noch %s." % _tage_text(float(o["bau_left"]))
 		return
-	if BauKatalogScript.FREUDE.has(o["type"]):
-		_info.text += "\n\n😊 Macht die Leute glücklicher. Modernisieren bringt noch mehr Freude."
 	if NEW_BUILDINGS.has(o["type"]) and _raum_key(o) == "":
-		_info.text += "\n\n⚙️ Läuft von allein, du musst hier nichts tun."
+		_info.text += "\n⚙️ Läuft von allein, du musst hier nichts tun."
 	elif MaterialScript.FABRIKEN.has(o["type"]):
 		var fehlt: String = mat.steht.get(o["id"], "")
 		_info.text += "\n\n" + ("⛔ Steht still: Uns fehlt %s. %s" % [mat.name_von(fehlt), mat.wo_text(fehlt)] if fehlt != "" else "✅ Läuft. Braucht jeden Monat %s." % MaterialScript.text_fuer(o["type"]))
