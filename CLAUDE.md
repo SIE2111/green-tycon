@@ -111,6 +111,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Zweite Sprache Englisch (25.12.2026, im Aufbau; scripts/Sprache.gd): Texte bleiben im Code deutsch und werden beim Anzeigen uebersetzt; _draw braucht tr(). Neue Texte: `python tools/englisch.py liste <teil> <datei>`, tools/englisch/<teil>.en schreiben, `bauen <teil>`, Teil in Sprache.TEILE. K.I. versteht englische Fragen (KIWissen.ENGLISCH). Alle Teile sind uebersetzt (Orts- und Grundstuecksnamen bleiben deutsch). Neue Texte immer mit uebersetzen; zusammengesetzte Zeilen teilt Sprache._suche, sonst Eintrag in scripts/englisch/hand.gd.
 
 ## Regeln vom Nutzer (immer einhalten)
+- In den 1980ern wird alles höchstens ein Drittel des Wegs grün, auch bei sauberer Luft (25.12.2026, TileWorld.setze_grenze).
 - Möglichst viel aus Holz baut das Sägewerk (25.12.2026): jede Erfindung und große Idee mit Material „holz“ (Produktion.STOFF, AUS_STOFF); auch den Anteil-Vertrag dafür macht Sepp (_wk_ort), Komposter-Boxen nur dort.
 - Jedes Objekt sagt in seinem Fenster, was es bringt (25.12.2026, statt des Worts „Bringt“ nur das Zeichen ➕; BuildingMap._bringt: Geld im Monat, CO2, Umwelt-Werte, Satz aus BauKatalog.NUTZEN). Neue Gebäude brauchen einen NUTZEN-Satz.
 - K.I. schlägt Spiele einzeln vor (25.12.2026): jedes einmal in zwei Jahrzehnten (Auftraege.RUNDE_TAGE / Zahl der Spiele, etwa alle 16 Monate), dann beginnt die Runde von vorn. Ersetzt die alte Pause von 15 Tagen als Takt.

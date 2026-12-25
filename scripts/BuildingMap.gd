@@ -7209,6 +7209,7 @@ func _monatsabrechnung() -> void:
 	if dash == null:
 		return
 	buerger.tick()
+	_welt.setze_grenze(_year())
 	_welt.setze_gruen(_gruen_anteil())
 	netz.wachsen()
 	_welt.rand_belegt = _tile_belegt
@@ -11958,6 +11959,7 @@ func _on_co2_changed(_co2: float) -> void:
 	var smog: float = klima.smog()   # Dunst kommt vom Schmutz in der Luft, nicht vom unsichtbaren CO2
 	var k: float = clampf(smog, 0.0, 1.0)
 	_rauch_staerke = k
+	_welt.setze_grenze(_year())
 	_welt.setze_luft(smog)
 	_welt.setze_gruen(_gruen_anteil())
 	_welt.setze_randbaeume(_year())
