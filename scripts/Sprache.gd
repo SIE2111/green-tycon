@@ -6,7 +6,7 @@ extends Node
 
 const Stadt = preload("res://scripts/Stadt.gd")
 const ORDNER := "res://scripts/englisch/"
-const TEILE := ["menue", "bauten", "erfindungen", "ziele", "karte", "raeume", "vorgeschichte", "ki", "wissen", "klima", "auftraege", "spiele", "fische", "hand"]
+const TEILE := ["menue", "bauten", "erfindungen", "ziele", "karte", "raeume", "vorgeschichte", "ki", "wissen", "klima", "auftraege", "spiele", "fische", "werke", "rest", "ideen", "hand"]
 
 class Uebersetzer extends Translation:
 	var sprache
@@ -77,7 +77,7 @@ static func lade() -> void:
 		muster += sonder.sub(de.substr(ab), "\\$0", true) + "$"
 		var buchstaben := RegEx.create_from_string("\\p{L}").search_all(fest).size()
 		if buchstaben >= 2:   # reine Platzhalter wie "%s: %s" wuerden alles treffen
-			_muster.append([RegEx.create_from_string(muster), _buch[de], fest.length()])
+			_muster.append([RegEx.create_from_string(muster), _buch[de], fest.length(), de.contains("\n")])
 	_muster.sort_custom(func(a, b): return a[2] > b[2])
 
 # Ein angezeigter Text auf Englisch; Unbekanntes bleibt, wie es ist
@@ -98,15 +98,34 @@ static func _suche(text: String, tiefe: int) -> String:
 		return String(_buch[text]).replace("%%", "%") if text.contains("%%") else _buch[text]
 	if tiefe > 6 or text.length() < 2:
 		return text
+	var rand := RegEx.create_from_string("(?s)^([^\\p{L}0-9%„]+)(.+?)(\\s*)$").search(text)
+	if rand != null and _buch.has(rand.get_string(2)):   # Symbol vor einem bekannten Satz
+		return rand.get_string(1) + String(_buch[rand.get_string(2)]) + rand.get_string(3)
+	if _buch.has(text + "."):
+		return String(_buch[text + "."]).trim_suffix(".")
+	var mehrzeilig: bool = text.contains("\n")
 	for m in _muster:
+		if mehrzeilig and not m[3]:   # einzeilige Muster nicht ueber Zeilen hinweg
+			continue
 		var treffer: RegExMatch = m[0].search(text)
 		if treffer != null:
 			return _fuelle(m[1], treffer, tiefe)
-	if text.contains("\n"):   # zusammengesetzt: Zeile fuer Zeile
-		var zeilen := PackedStringArray()
-		for z in text.split("\n"):
-			zeilen.append(_suche(z, tiefe + 1))
-		return "\n".join(zeilen)
+	# Punkt am Ende: derselbe Satz steht vielleicht ohne im Woerterbuch
+	if text.ends_with(".") and _buch.has(text.left(-1)):
+		return String(_buch[text.left(-1)]) + "."
+	# Zeichen davor und dahinter (Emoji, Haken) abtrennen
+	var teile := RegEx.create_from_string("(?s)^([^\\p{L}0-9%„]+)(.*?)(\\s*[✔✖▶◀→]*\\s*)$").search(text)
+	if teile != null:
+		var kern: String = teile.get_string(2)
+		var uebersetzt: String = _suche(kern, tiefe + 1)
+		if uebersetzt != kern:
+			return teile.get_string(1) + uebersetzt + teile.get_string(3)
+	# Zusammengesetztes an seinen Nahtstellen teilen
+	for naht in ["\n", "  →  ", "   |   ", "  (", " · ", " × "]:
+		if text.contains(naht):
+			var neu_: String = _teile(text, naht, naht, tiefe)
+			if neu_ != text:
+				return neu_
 	var grenzen := RegEx.create_from_string("[.!?][“\"]?\\s+(?=\\S)").search_all(text)
 	if not grenzen.is_empty():   # aneinandergehaengte Saetze einzeln
 		var satzweise := ""
@@ -119,35 +138,23 @@ static func _suche(text: String, tiefe: int) -> String:
 		satzweise += _suche(text.substr(ab), tiefe + 1)
 		if satzweise != text:
 			return satzweise
-	if text.contains(" · "):   # "Titel · Belohnung"
-		var glieder := PackedStringArray()
-		for z in text.split(" · "):
-			glieder.append(_suche(z, tiefe + 1))
-		var gereiht: String = " · ".join(glieder)
-		if gereiht != text:
-			return gereiht
 	var punkt: int = text.find(": ")
 	if punkt > 0:   # "Name: Aussage"
-		var vorn: String = text.substr(0, punkt)
-		var hinten: String = text.substr(punkt + 2)
-		var beide: String = _suche(vorn, tiefe + 1) + ": " + _suche(hinten, tiefe + 1)
+		var beide: String = _suche(text.substr(0, punkt), tiefe + 1) + ": " + _suche(text.substr(punkt + 2), tiefe + 1)
 		if beide != text:
 			return beide
-	if text.contains(", "):   # Aufzaehlung wie "25 Arbeitsplaetze, jeden Monat +200 Euro"
-		var stuecke := PackedStringArray()
-		for z in text.split(", "):
-			stuecke.append(_suche(z, tiefe + 1))
-		var zusammen: String = ", ".join(stuecke)
-		if zusammen != text:
-			return zusammen
-	# Zeichen davor und dahinter (Emoji, Haken) abtrennen
-	var teile := RegEx.create_from_string("(?s)^([^\\p{L}„]*)(.*?)(\\s*[✔✖▶◀→]*\\s*)$").search(text)
-	if teile != null and (teile.get_string(1) != "" or teile.get_string(3) != ""):
-		var kern: String = teile.get_string(2)
-		var uebersetzt: String = _suche(kern, tiefe + 1)
-		if uebersetzt != kern:
-			return teile.get_string(1) + uebersetzt + teile.get_string(3)
+	for naht in [[" (", " ("], [", ", ", "], [" oder ", " or "]]:
+		if text.contains(naht[0]):
+			var reihe: String = _teile(text, naht[0], naht[1], tiefe)
+			if reihe != text:
+				return reihe
 	return text
+
+static func _teile(text: String, an_: String, mit: String, tiefe: int) -> String:
+	var stuecke := PackedStringArray()
+	for z in text.split(an_):
+		stuecke.append(_suche(z, tiefe + 1))
+	return mit.join(stuecke)
 
 # Die Werte aus dem deutschen Text in die englische Vorlage setzen; {2} {1} stellt um
 static func _fuelle(vorlage: String, treffer: RegExMatch, tiefe: int) -> String:

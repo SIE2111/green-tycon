@@ -25,12 +25,15 @@ func _init(karte = null) -> void:
 
 static func passt(wort: String, texte: Array) -> bool:
 	var w: String = wort.strip_edges().to_lower()
-	return w != "" and texte.any(func(t): return w in String(t).to_lower())
+	return w != "" and texte.any(func(t): return w in String(t).to_lower() or Sprache.an and w in Sprache.englisch(String(t)).to_lower())
 
 func _woerter(typ: String, id: String = "") -> String:
 	var s: String = String(WOERTER.get(typ, "")) + " " + String(WOERTER.get(id, ""))
 	if map.WOHNPLAETZE.has(typ):
 		s += " wohnen wohnung wohnhaus wohnblock"
+	if Sprache.an:
+		for t in [WOERTER.get(typ, ""), WOERTER.get(id, ""), " wohnen wohnung wohnhaus wohnblock" if map.WOHNPLAETZE.has(typ) else ""]:
+			s += " " + Sprache.englisch(String(t))
 	return s
 
 # Gebaeude-Arten, die man bis zum jetzigen Jahrzehnt bauen kann und die zum Wort passen

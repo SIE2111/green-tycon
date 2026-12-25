@@ -1,0 +1,202 @@
+0|Großkraftwerk Brachvogel
+1|Brachvogels neues Kohle-Großkraftwerk. Es macht viel Strom und noch mehr CO2. Kohle ist der klimaschädlichste Brennstoff.
+2|Chemiewerk Brachvogel
+3|Brachvogels Chemiewerk. Es verbraucht viel Energie, und aus den Schornsteinen kommen Abgase.
+4|🏭 Max, Brachvogel hat zwei neue Werke gebaut: ein Kohle-Großkraftwerk und ein Chemiewerk! Das CO2 steigt wieder. Und seine Alte Fabrik qualmt jedes Jahr mehr. Die Bürger sind wütend und gehen vor den Werken demonstrieren.
+5|🏭 Max, Brachvogels Alte Fabrik stößt immer mehr CO2 aus: jetzt %d t. Sie hat keinen Filter. Nur wenn du sie kaufst und sauber umbaust, hört das auf.
+6|📜 Max, Bürgermeister Lindner hat Brachvogel unter Druck gesetzt: Er baut jetzt in %d seiner Werke Filter ein. Das senkt ihr CO2 um etwa 40 %%, ganz sauber werden sie damit nicht. Die Alte Fabrik macht er nicht sauber, vor ihr demonstrieren die Bürger weiter.
+7|Grünes Stahlwerk
+8|Energiewiese am Fluss
+9|Die Leute von Smogville haben gewählt: Du bist jetzt Bürgermeister!\n\nWarum? Du hast Filter gebaut, sauberen Strom gebracht und Arbeit geschaffen. Lindner hat nur an Brachvogels Rauch verdient. Er ist weg.\n\nAb heute ist dein Büro im Rathaus.
+10|📝️ Wahlabend
+11|Brachvogel ist pleite! Niemand will mehr Stahl, der mit Kohle gemacht ist. Die Aufträge bleiben aus.\n\n
+12|Kauf die Alte Fabrik billig (%d € einmalig) und bau sie um. Aus Schrott und grünem Strom entsteht Stahl mit nur etwa einem Viertel vom CO2.
+13|Deine Fabrik wird zum grünen Stahlwerk. Aus Schrott und grünem Strom entsteht Stahl mit nur etwa einem Viertel vom CO2.
+14|📊 Die Alte Fabrik
+15|Zur Fabrik
+16|Hier lag früher Brachvogels Kohle. Jetzt wachsen Blumen zwischen Solarmodulen, und der Regen versickert sauber.
+17|✨ 2040: Das große Finale ✨
+18|🌍 Smogville ist die Greenest City of the Century!
+19|Aus der verrauchten Industriestadt von 1980 ist eine saubere Öko-Metropole geworden. Danke, Max, und danke, Bürgermeister!
+20|Smogville ist grün geworden, aber nicht ganz am Ziel.
+21|Noch %d t CO2 sind übrig. Der Weg war richtig, probier es noch einmal.
+22|😷 Feinstaub: %s   🗑️ Restmüll: %s   🌍 CO2: %s
+23|⚡ Sauberer Strom: %d %%   💧 Wasser: %d %%
+24|👥 %s Einwohner (1980: 5.000)   😊 Zufriedenheit: %d %%
+25|🏗️ Bauwerke: %d   💡 Erfindungen: %d
+26|💶 Geld am Ende: %s €
+27|Wie Staub und Abgase entstehen und wie Filter und E-Antriebe sie verringern.
+28|Wie Kläranlagen und Wassersparen Flüsse und Grundwasser sauber halten.
+29|Saubere Energie
+30|Wie Sonne, Wind und Speicher Kohlestrom ersetzen.
+31|Müll und Recycling
+32|Wie aus Abfall wieder Rohstoff wird, damit weniger in der grauen Tonne landet.
+33|%s %s · %d h/Tag, %d Tage · Honorar %d € jeden Monat
+34|Du lehrst gerade %s, noch %d Tage. Danach kannst du ein neues Fach übernehmen.
+35|Du hast alle Fächer gelehrt. Die Studenten helfen dir bei jeder Erfindung.
+36|Als Umwelt-Experte lehrst du ein Semester. Die Uni zahlt jeden Monat Honorar. Danach helfen deine Studenten im Labor: Erfindungen dieser Fachrichtung gehen schneller. Welches Fach?
+37|Du lehrst schon ein Fach. Warte, bis das Semester vorbei ist.
+38|Du lehrst jetzt %s: %d h pro Tag, %d Tage. Jeden Monat gibt es %d € Honorar.
+39|Semester zu Ende! Deine Studenten in %s helfen jetzt im Labor: Erfindungen dazu gehen schneller. 
+40|%s Lehrauftrag %s: %d h/Tag, noch %d Tage
+41|Roboter
+42|Titel/Label
+43|Titel/Untertitel
+44|Spielername oder E-Mail
+45|E-Mail (nur beim Registrieren)
+46|Angemeldet bleiben
+47|Anmeldung läuft ...
+48|Test-Modus: ohne Anmeldung starten
+49|Smogville
+50|Bitte Spielername (oder E-Mail) und Passwort eingeben.
+51|Gib einen Spielernamen oder deine E-Mail und ein Passwort ein.
+52|Bitte gib eine E-Mail-Adresse ein. Sie gehört nur dir und gilt für ein Konto.
+53|Registrierung läuft ...
+54|Spielstand wird geladen ...
+55|/root/GameState
+56|Hier gibt es kein Grundstück zum Bebauen.
+57|Bau konnte nicht abgeschlossen werden.
+58|Der Spieler hat gerade ein Gebäude gebaut.
+59|Dashboard
+60|Label
+61|Bild
+62|Rauch
+63|Kapital: %d €
+64|CO2: %d t
+65|Jahr: %s
+66|Lagerbestand:\n
+67|Das System wurde gebootet. Wir sind online, Boss.
+68|[K.I.]: Analysiere...
+69|CityBackdrop
+70|Bahnhofsgrund am Schienenkreis
+71|/root/TimelineManager
+72|ZU VERKAUFEN
+73|bauer hof kuh kühe milch landwirt traktor stall
+74|bauer hof kuh kühe milch landwirt bio
+75|getreide weizen korn acker feld bauer brot
+76|kartoffel erdapfel acker feld bauer
+77|klee acker feld dünger bienen
+78|blumen wiese bienen insekten blühen
+79|sonnenblume öl acker feld
+80|hecke acker feld erosion vögel
+81|sender radio antenne funk warnung smog wetter berg mast
+82|boot boote schiff steg hafen fähre fluss ausflug solarschiff
+83|fische teich karpfen forelle angeln
+84|wohnung wohnen wohnblock dachgarten gründach garten miete
+85|rad fahrrad reparieren reparatur
+86|garten kleingarten gemüse schreber
+87|brot bäcker bäckerei einkaufen
+88|milch pfand flasche mehrweg
+89|gebraucht trödel tauschen second hand
+90|regen wasser zisterne speicher
+91|bus verkehr haltestelle busse
+92|teich frosch natur tiere biotop
+93|luft messen smog feinstaub messstation
+94|heizen sparen dämmen beratung energie
+95|labor forschung windkanal erfinden mitarbeiter
+96|labor forschung erfinden
+97|labor frau huber
+98|studium universität kurse lernen
+99|haus wohnzimmer zuhause
+100|haus villa geheimlabor zuhause
+101|haus zimmer zuhause
+102|werkstatt meister hans
+103|brachvogel produzieren
+104|bürgermeister lindner
+105|holz säge brett holzplatz sepp
+106|stahl metall
+107|zement beton
+108|laden geschäft verkaufen lager
+109|marco import export handel
+110|produzieren montage elektro
+111|produzieren mechanik kunststoff motor
+112|lager vorrat
+113|fluss wasserkraft turbine strom
+114|shop einkaufen
+115|zug bahn strom
+116| wohnen wohnung wohnhaus wohnblock
+117|Was suchst du? z. B. Labor
+118|Treffer
+119|📍 %s · zeigen
+120|🏗️ %s · bauen
+121|Weizen- und Roggenfeld
+122|Baut Getreide für die Bevölkerung und Futter an.
+123|Raps-Anbaufläche (für Biotreibstoff)
+124|Raps liefert das Öl für die Rapsöl- und Biotreibstoff-Gewinnung.
+125|Bauernhof (Kühe, Schafe, Schweine, Hühner)
+126|Erzeugt Lebensmittel und wertvollen Mist/Gülle für Biogasanlagen.
+127|Der Spieler hat gerade Rapsöl zu Biotreibstoff verarbeitet.
+128|.sicherung
+129|Cloud nicht erreichbar (%s)
+130|Sichern fehlgeschlagen (%s)
+131|Flusskraftwerk (Niederdruck)
+132|Nutzt die natürliche Strömung des Flusses in Smogville, ohne einen Damm zu bauen.
+133|Dezentes Flachland-Speicherwerk
+134|Kompakter Speicher für überschüssigen Strom direkt am Flussufer.
+135|Der Spieler hat gerade ein Wasserkraftwerk gebaut.
+136|Grundstück gehört dir noch nicht! Kaufe es zuerst.
+137|Keine Straßenanbindung! Baue zuerst eine Straße dorthin.
+138|Nicht genügend Rohstoffe im Lager!
+139|/functions/v1/ki-dialogue
+140|Content-Type: application/json
+141|apikey: 
+142|sb_publishable_vCb4PuG_vIbyxr36SBXGHg_9O2l67hK
+143|Content-Profile: 
+144|/rest/v1/rpc/
+145|server %d
+146|/functions/v1/link-mail
+147|gt:
+148|Spielername oder Passwort stimmt nicht. Neu hier? Dann tippe auf „Registrieren“.
+149|Diesen Spielernamen gibt es schon. Nimm einen anderen oder tippe auf „Login“.
+150|Diese E-Mail-Adresse sieht nicht richtig aus.
+151|Mit dieser E-Mail gibt es schon ein Konto. Tippe auf „Login“.
+152|Nimm 3 bis 20 Buchstaben oder Zahlen als Spielername, oder deine E-Mail-Adresse.
+153|Das Passwort braucht mindestens 6 Zeichen.
+154|Zu oft falsch geraten. Warte 15 Minuten und versuche es noch einmal.
+155|Gerade melden sich sehr viele an. Versuche es in einer Stunde noch einmal.
+156|Bitte melde dich neu an.
+157|Keine Verbindung zum Server. Prüfe dein Internet und versuche es noch einmal.
+158|Das hat nicht geklappt (%s).
+159|GET
+160|HEAD
+161|POST
+162|PUT
+163|DELETE
+164|OPTIONS
+165|PATCH
+166|window._gtFetch = function(url, methode, kopf, body, ms, cb) { var o = {method: methode, headers: JSON.parse(kopf)}; if (body !== '') { o.body = body; } if (window.AbortSignal && AbortSignal.timeout) { o.signal = AbortSignal.timeout(ms); } fetch(url, o).then(function(r) { return r.text().then(function(t) { cb(r.status, t); }); }).catch(function(e) { cb(0, String(e)); }); };
+167|Kohle-Lagerplatz von Korf
+168|Brachland am Fluss
+169|Der Spieler hat gerade ein Grundstück gekauft.
+170|Neodym (für Magnete)
+171|Lithium (für Akkus)
+172|Kobalt
+173|Bauschutt
+174|Elektroschrott
+175|Siedlungsabfall
+176|Der Spieler hat gerade Müll recycelt. Lobe die Nachhaltigkeit kurz.
+177|ResetManager
+178|NetworkManager
+179|KIManager
+180|autoload/
+181|TimelineManager
+182|Groß-Batteriespeicher
+183|Puffert überschüssigen Ökostrom und verhindert Blackouts.
+184|Grünes KI-Rechenzentrum
+185|Optimiert Logistik und CO2-Einsparung durch Künstliche Intelligenz.
+186|Der Spieler hat gerade modernste Infrastruktur gebaut.
+187|Die verrauchte Ära (1980–1988)
+188|Kohle und Stahl dominieren Smogville.
+189|Die ersten Warnungen (1989–1996)
+190|Erste Umweltwellen nach dem Erdgipfel in Rio de Janeiro.
+191|Das Kyoto-Dilemma (1997–2007)
+192|Strengere CO₂-Grenzwerte setzen die Kohleindustrie unter Druck.
+193|Die grüne Revolution (2008–2040)
+194|Die letzten fossilen Bastionen fallen.
+195|Das Jahr hat gewechselt. Gib einen kurzen Statusbericht.
+196|System-Boot erfolgreich. Willkommen im Jahr 1980, Boss!
+197|Schritt 1: Wir brauchen Rohstoffe. Lass uns einen Steinbruch bauen.
+198|Ausgezeichnet! Der Steinbruch liefert Materialien.
+199|Überprüfe den StorageManager, um sicherzustellen, dass genug Rohstoffe da sind.
+200|Der Bürgermeister versucht über die Stadtkasse, dich zu bremsen. Bleib wachsam!
+201|Tutorial abgeschlossen. Das grüne Imperium kann beginnen!

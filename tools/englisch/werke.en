@@ -1,0 +1,227 @@
+0|at the steel works
+1|glass
+2|at the glassworks
+3|at the Old Factory
+4|wood
+5|electronics
+6|steel and castings
+7|glass (bottles, panes, glass for solar panels)
+8|cement and concrete
+9|wood and electronic parts
+10|power from coal
+11|broken glass for the glassworks
+12|compost soil
+13|biogas from waste
+14|biodiesel
+15|biomethane
+16|plastic from old packaging
+17|steel made with hydrogen
+18|wood and plants
+19|wood from sustainable forest
+20|electronic parts from old batteries
+21|bicycles
+22|batteries
+23|bricks made from CO2
+24|new goods from old things
+25|Max's electrical devices (assembly)
+26|Max's motors, boilers and recyclers
+27|heat from wood pellets
+28|power and heat from wood
+29|Material is missing for building: %s %d pieces (in the warehouse: %d). %s
+30|%s: the material is here, we're working again!
+31|%s: we're out of %s! %s
+32|Order it in the works hall%s.
+33| (from your own works)
+34|Order it %s. With your old glass it costs only half.
+35|Buy it once %s.
+36|Buy it %s, best with a supply contract.
+38|%s %s: %d there, no more room%s
+39| (build a warehouse)
+41|Buy %s %d %s · %d EUR (in the warehouse: %d)
+43|❌ %s: cancel supply contract
+45|📝 %s supply contract for your factories: %d pieces every month for %d EUR
+46|📝 Supply contract: only once one of your factories needs %s every month
+48|None of your factories needs anything from here right now.
+49|There is no more room for that in the warehouse.
+50|Done: %d pieces of %s are in the warehouse.
+51|The contract is set. From now on as much %s as your factories need arrives every month.
+52|All right, the contract for %s is ended.
+53|standing still, missing 
+54|running
+55| and building 
+56|%s %s: %d there, %d needed a month. %s
+57|Supply contract running.
+58|Steel works
+59|Glassworks
+60|Cement works
+61|Sawmill
+62|the municipal works
+63|the town hall
+64|a trader from the next town
+65|a housing cooperative
+66|Your hall
+67|📦 Warehouse: empty (%d places)
+68| and more
+69|📦 Warehouse %d/%d: %s%s
+70|1 order
+71|We're fully booked! %s already, we can't manage more right now. %s
+72|1 order running
+73|%d orders running
+74|The first one is done in %s, then there is room again.
+75| Or extend the hall.
+77|⏳ In progress: %d × %s, %s left
+78|🔧 %s can run at once, right now %s.
+79|none is running
+80|%d are running
+81|📦 The warehouse holds %d pieces, %d are used or ordered.
+82|⛔ No more right now. Wait until something is finished or extend the hall.
+83|🏗️ The hall is being extended, %s left.
+84| and room for %d more pieces
+86|🏗️ Extend hall: 1 more order%s · %d EUR one-off
+87| (from your works, half the price)
+88|your tech works (build it first: Build, from 1990)
+89| or 
+90|⛔ Fully booked: 
+91|We're fully booked! 
+93|🧱 %s: material first. Missing %s · buy for %d EUR
+95|📋 Order: %d × %s · profit %d EUR
+96|🔒 %s for stock: you need a warehouse for that
+97|🔒 %s for stock: the warehouse is full. Extend the warehouse, build a sales shop or wait.
+99|📦 For stock: %d × %s · costs %d EUR
+100|There is nothing to build here right now. Invent something suitable!
+101|One thing after another. I have no more room right now.
+102|The material is here. Now we can build %s.
+103|Your warehouse is full. Extend it or wait until something is sold.
+104|The material first: %s.
+105|Done. Customer: %s, %d × %s. Delivery time: %s. After that you get %d euros profit.
+106|Done. %d × %s go into your warehouse. Delivery time: %s. That makes %d euros.
+107|Delivered: %d × %s. You earn %d EUR.
+108|%s is finished and in the warehouse.
+109|🧯 Max, %d × %s is finished! %s
+110|Arrived in the warehouse: %d × %s.
+111|In town about %d a month sell by themselves from your warehouse.
+112|With a sales shop (Build) three times as many go.
+113|Marco sells everything at once abroad in your import-export firm.
+114|📦 Max, %d × %s are now in your warehouse. %s
+115|Filter: offer it to a works
+116|outdated, nobody wants it any more
+117|%d sell each month
+118|Filters?! You greenhorn! My smoke is the smell of money. Out of my office!
+119|You again? Crank with a spanner! I'm not buying a rag for my chimney!
+120|Do-gooder! Go hug trees. I'll talk to Lindner, that'll cure your tinkering.
+121|You pest! My factory smokes as long as I like. And I like it long!
+122|Mayor Lindner: “My friend Brachvogel is complaining. From now on building costs you a bit more.”
+123|Mayor Lindner: “Your applications? They're at the very bottom of the pile. That will take longer now.”
+124|Mayor Lindner: “There is a special fee for troublemakers. Every month!”
+125|fitted %d times: %s.
+126|✔ %s: enough in the warehouse. Offer them to the factories
+127|✔ %s: the factories need no more
+128|⛔ The warehouse is full. Extend the hall or sell something first.
+129|🔧 Build %s · material %d EUR (in the warehouse: %d)
+130|Nothing to build yet: invent a filter first (“Invent” tab).
+131|One thing after another, boss.
+132|The warehouse is full, boss.
+133|Off we go. The %s is finished in %d days.
+134|🔧 Have %s built · %d EUR, %d days
+135|One thing after another, Max. I don't have more hands.
+136|Done. The %s is finished in %d days. In your own warehouse you pay only half.
+137|Filters fitted: %d of %d%s
+138|✔ No more dirt comes out here
+139|🧯 Fit %s%s · %s · you get %d EUR
+140| instead of %s
+141|No filter in the warehouse yet: invent it first, then have it built.
+142|CO2 -%d t
+143|no more protesters
+144|Fine dust -%s µg
+145|Build it first: go to your %s and choose “🔧 Build filters”. You pay only for material (%d €), after %d days it's in the warehouse.
+146|Build it first: go to Master Hans in the trade hall and choose “🔧 Have filters built”. That costs %d € and takes %d days. With your own warehouse (Build) you pay only the material, %d €.
+147|No works has room for %s right now. If the works need more later, I'll tell you. Until then Marco can sell it abroad (import-export firm).
+148|You can sell %s here: %s. Go into the works and choose “Offer filter”.
+149|Not now, Max.
+150|Done! The %s is being fitted%s. It brings: %s. You get %d euros.%s
+151| and replaces the old %s
+152| Room for more filters: %d.
+153|Fair coffee from Peru
+154|Wooden toys from Sweden
+155|Organic cotton from India
+156|Organic olive oil from Greece
+157|Solar cells from Japan
+158|LED lamps from South Korea
+159|Batteries from Finland
+160|Green steel from Sweden
+161|🚢 Ship and rail
+162|✈️ Plane
+165|⏳ On the way: %s, %s left. Then you get %s.
+166|⏹️ Stop restocking automatically
+167|🔁 Restock automatically afterwards
+168|%s %s · buy %s, sell %s%s
+169|%s %d × %s · for %s
+170|⏳ %d × %s still coming into the warehouse, in %s (%s)
+171|You have nothing in the warehouse. Order something for stock at a works, then I'll sell it abroad.
+172|%d t CO2
+174|%s · costs %s · profit %s euros
+175|%s%s · you get %s euros
+176| · freight costs 
+177|🤝 Buy cheaper: negotiate
+178|🤝 Sell for more: negotiate
+179|📋 Look at other goods
+180|%s, good choice! We can still talk to the traders about the price. But careful: whoever wants too much sometimes pays more.
+181|Gladly. What shall I get?
+182|Gladly. What shall I sell?
+183|Will do! Once the goods are sold, I'll fetch new ones at once, by ship and rail at the normal price.
+184|All right. After this trip I'll ask you again.
+185|We've already negotiated that. No more is possible.
+186|Done! The trader gives in. The purchase now costs %s.
+187|The trader stands firm. The purchase still costs %s.
+188|Done! The customer pays more: %s.
+189|The customer won't budge. They still pay %s.
+190|One thing after another. I'm still on the road.
+191|Done, I'll take care of everything! Time: %s. Then the goods are sold and you get %s.
+192|🚢 Marco has sold: %s. You get %s.
+193| People are pleased about fair organic goods: +%d %% happiness for a year.
+194| New goods are already ordered.
+195| The money isn't enough to restock.
+196|🧱 Build a sealed floor and collecting basin
+197|Rainwater no longer seeps into the ground. It collects in the basin and is cleaned.
+198|🏠 Build a roof over the coal
+199|No more rain on the coal and no coal dust in the wind. The river can recover.
+200|Here the coal for the power station lies in the open. Rain washes an acid brew with iron and other metals out of it, and that runs into the river.
+201|Brachvogel coal store
+202|\n\n✅ The power station needs no more coal. The site no longer harms the river.
+203|\n💧 This costs the town %d %% of clean water right now.
+204|\n\n✅ Done: floor sealed, roof on. No more dirt runs into the river.
+205|\n\nBrachvogel doesn't pay a cent. If you do it: %s
+206|The old station. Trains stop here.
+207|Old station
+208|Station
+209|\n\n⚡ Electric! The railway pays you %d € every month.\n🌍 Saved: %s t of CO2 a year. With more clean power it gets even more.
+210|\n\n🛢️ The diesel loco still runs here: soot and CO2 from the exhaust.
+211|\n\n🔒 From %d you can plan power for the railway.
+212|\n\n📋 Plan: build an overhead line\n💶 Cost: %d € one-off\n💰 Benefit: %d € every month from the railway, after a good %d years it has all paid off\n🌍 %s t less CO2 a year now, with clean power up to %s t
+213|⚡ Build overhead line
+214|⚡ From now on the electric train runs here.
+215|⛴️ Our excursion boat is running! 
+216|It fills up on sunshine: no soot, no CO2.
+217|But it still has a diesel engine: %d t of CO2 a year. From %d there are solar boats.
+218|☀️ In Hamburg a boat now runs on solar power alone. Convert our excursion boat too: tap the landing stage on the river.
+219|🔋 Look at the river: the new cargo ship runs on electricity, with no smoke! It swaps empty batteries for full ones in port. One like that has been running in the Netherlands since 2021.
+220|\n\n☀️ The excursion boat runs on solar power: no soot, no CO2.
+221|\n\n🛢️ The excursion boat runs on diesel: %d t of CO2 a year.
+222|\n🔒 From %d you can convert it to solar.
+223|☀️ Convert boat to solar: CO2 -%d t
+224|☀️ The excursion boat now runs on solar power.
+225|There isn't enough money! It costs %s €, but there is only %s €. %s € are still missing.
+228|Amount
+229|You're %d AI Coins short. Get new ones with the “AI Coins” button.
+230|1 AI Coin ⚡
+231|%d AI Coins ⚡
+232|AI Coins: speed up and get new ones
+233|⚡ You have %d AI Coins
+234|With AI Coins everything is finished at once.
+235|Nothing is in progress right now.
+236|%s (%s left) · ⚡ %d
+237|Skipping a year costs %d AI Coins.
+238|💶 Exchange AI Coins for money
+239|Exchange works once a month, again in %s.
+240|New AI Coins (test phase: free, nothing is paid)
+241|💶 %d AI Coins exchanged: %s € are in your account.

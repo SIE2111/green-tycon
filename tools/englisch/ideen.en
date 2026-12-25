@@ -1,0 +1,533 @@
+0|Repair café
+1|Neighbours repair toasters and bikes together. The first Repair Café was held in Amsterdam in 2009.
+2|Why is repairing good?
+3|There is less rubbish
+4|It makes the rubbish more colourful
+5|Lending shop
+6|You rarely need a drill. In a lending shop many share one, so fewer have to be made.
+7|What good is borrowing?
+8|Fewer things have to be made
+9|The things get heavier
+10|Food rescue shelf
+11|Leftover food is shared. Food that is thrown away or lost causes 8 to 10 % of greenhouse gases worldwide.
+12|How much of the greenhouse gases comes from wasted food?
+13|About 8 to 10 %
+14|Nothing at all
+15|Clothes swap party
+16|Swapping clothes saves water, energy and waste for new clothes.
+17|What is kindest to the environment?
+18|Wearing clothes for a long time and swapping them
+19|Buying new every week
+20|Drinking fountain
+21|Tap water from the fountain needs no bottle and no lorry.
+22|Why tap water instead of bottles?
+23|Less rubbish and transport
+24|It has more colour
+25|Rain barrel campaign
+26|Rainwater waters the gardens. So the good drinking water stays for drinking.
+27|What is rainwater good for?
+28|Watering plants
+29|Drinking without cleaning
+30|Lamps pointing down
+31|Street lamps that only shine downwards save power and disturb insects less.
+32|Who is helped by less light at night?
+33|The insects
+34|Car tyres
+35|Jumper day
+36|Heating a bit less and putting on a jumper instead saves fuel and CO2.
+37|What saves heating energy?
+38|Turning the heating down a little
+39|Leaving the window tilted in winter
+40|Hay box and lids on
+41|With a lid the heat stays in the pot. In a hay box food finishes cooking without power.
+42|What saves energy when cooking?
+43|A lid on the pot
+44|A pot without a lid
+45|Walking bus to school
+46|Children walk together, like a bus with stops. Fewer parent taxis, better air.
+47|What is a walking bus?
+48|A group that walks together
+49|A bus with legs
+50|Flower meadows
+51|Wildflowers give bees food. Where not everything is paved over, rain can soak away.
+52|Who do wildflowers help most?
+53|Bees and other insects
+54|Traffic lights
+55|Tree sponsors
+56|Each sponsor waters a tree. Trees store CO2, give shade and cool the town.
+57|What do trees do in town?
+58|They give shade and cool
+59|They heat the street
+60|Lift-share board
+61|People going the same way travel together. Four people in one car instead of in four cars.
+62|What good is car sharing on a trip?
+63|Fewer cars, fewer fumes
+64|More traffic jams
+65|Seed swap box
+66|Old vegetable varieties are swapped. Vegetables from your own bed need no long journey.
+67|Why are vegetables from your own bed good?
+68|They don't have to travel far
+69|They grow without water
+70|Paving out!
+71|If paving becomes flower beds, rain can get back into the soil. That helps with floods.
+72|What helps when it rains hard?
+73|Ground that water can soak into
+74|Even more asphalt
+75|Power-saving scouts
+76|Pupils look for devices that draw power on standby and switch them off properly.
+77|What is standby?
+78|The device is half on and uses power
+79|The device is completely without power
+80|Climate breakfast
+81|Local apples instead of fruit flown in: regional food in season saves transport and cooling.
+82|What is friendlier to the climate?
+83|Local fruit at harvest time
+84|Strawberries by plane in winter
+85|30-degree wash
+86|Most things get clean at 30 degrees. The machine then has to heat much less water.
+87|Why wash at 30 instead of 60 degrees?
+88|Heating water takes a lot of energy
+89|The washing then comes out dry
+90|Stream clean-up day
+91|Everyone takes rubbish out of the river. So less plastic ends up in the sea.
+92|Where can rubbish from a river end up?
+93|All the way in the sea
+94|Nowhere
+95|Smogville cloth bag
+96|One bag for many shopping trips. It only pays off if you use it often.
+97|When is a cloth bag good for the environment?
+98|When you use it very often
+99|When you throw it away after one use
+100|Sand heat store
+101|Surplus green power heats up sand, the warmth lasts a long time. In 2022 such a store started up in Finland.
+102|What does the sand battery store?
+103|Heat
+104|Rainwater
+105|Plastic bacteria in a tank
+106|In 2016 researchers in Japan found a bacterium that breaks down PET plastic. It is still slow and being researched.
+107|What can the bacteria from Japan do?
+108|Break down PET plastic
+109|Melt glass
+110|Packaging from fungi
+111|Fungus threads grow around plant remains and become firm like polystyrene. Afterwards you can compost it.
+112|What happens to the fungus packaging afterwards?
+113|You can compost it
+114|It lies around for ever
+115|Power from windows
+116|Almost transparent solar cells turn windows into small power stations. They still deliver little power (research).
+117|What are solar windows meant to do?
+118|Be see-through and make power
+119|Turn rain into cola
+120|Fine nets catch droplets from fog. In dry mountain regions water is collected that way.
+121|What does a fog net get water from?
+122|From fog
+123|From sand
+124|Floating rubbish catcher
+125|A slanting barrier guides floating rubbish to the bank before it swims out to sea. Fish dive under it.
+126|Where is plastic best caught?
+127|Already in the river
+128|Only on the sea floor
+129|Solar torch
+130|A lamp that makes its power from sunlight. No batteries, less waste.
+131|Filter for the chimney
+132|A filter catches the soot in the smoke. The air gets cleaner, and factories pay for good filters.
+133|A small collection point for glass and paper. Only once it exists are containers in town worthwhile.
+134|This helps the environment in Smogville.
+135|%s %s: build now (“Build & Buy”, %d € one-off)
+136|⏳ %s %s: in progress
+137|%s %s: only from %d
+139|🔒 %s %s: first %s
+140|%s %s: invent now
+141|💭 Think
+142|✔ The first ideas are done!
+143|%s come to my mind right away:\n%s\nInvent: under “What shall we invent?”.
+144|Three inventions
+145|Two inventions
+146|One invention
+147|\nYou build the mini recycling station under “Build & Buy” (%d € one-off).
+148|in the workshop
+149| or in your assembly works
+150| or in your tech works
+151| or in your solar panel factory
+152|Built %s out of %s. Buyer: %s (order), or for stock into the warehouse.
+153|Idea carried out: %s
+154|💡 %s is done! +%d € every month.
+155|💡 %s is running! %s\n\nA quiz question is waiting in the %s, and the next idea may come to you.
+156|living room
+157|secret lab
+158|💡 %s: now invent it in the lab (“What shall we invent?”)
+159|⏳ %s: %d days to go
+160|%s Carry out: %s, %s € one-off (%d days)
+162|%s %s (invention)
+163|%s %s (carry out yourself)
+164|✔ All ideas are done!
+165|%s come to my mind right away. Which one do I take?
+166|Three ideas
+167|Two ideas
+168|One idea
+169|%s %s: %s\nInvent: in your lab (“What shall we invent?”).\n%s
+170|%s %s: %s\nYou carry this out yourself in town and get %d € every month.
+171|There isn't enough money for that yet.
+172|Here we go! It's finished in %d days.
+173| For that you get %s.
+174|Correct!%s
+175|Yellow bag
+176|Packaging goes into its own bag and becomes something new. So less residual waste remains.
+177|What goes into the yellow bag?
+178|Packaging
+179|Food scraps
+180|Give away energy-saving bulbs
+181|Every family gets an energy-saving bulb. It needs much less power than a light bulb.
+182|What does an energy-saving bulb save?
+183|Electricity
+184|30 km/h past the school
+185|Cars drive more slowly past the school. That is quieter and safer.
+186|What does a 30 limit bring?
+187|Less noise and more safety
+188|Faster cars
+189|Compost course
+190|Everyone learns how kitchen waste turns into good soil.
+191|What becomes of fruit peel in compost?
+192|Soil
+193|Plastic
+194|Water saver for the tap
+195|A small sieve mixes air into the water. Less flows and it feels the same.
+196|What does the water saver do?
+197|It mixes air into the water
+198|It colours the water
+199|Mark cycle lanes
+200|With their own lanes on the road more people dare to cycle.
+201|Why are cycle lanes good?
+202|More people leave the car at home
+203|Cars get faster
+204|Deposit cups at the town fair
+205|Cups with a deposit are washed and used again. The square stays clean.
+206|What happens to the deposit cup?
+207|It is washed and used again
+208|It is thrown away
+209|Trees in the schoolyard
+210|Trees give shade, and the leaves hold on to some dust.
+211|What do trees do in the schoolyard?
+212|They give shade
+213|They heat the yard
+214|Collect old fridges
+215|Old fridges contain coolant gas that harms the ozone layer. Experts suck it out.
+216|Why are old fridges collected separately?
+217|The coolant gas must not get into the air
+218|They are too colourful
+219|School paper collection
+220|Waste paper becomes new paper. That saves wood and water.
+221|What does recycled paper save?
+222|Wood and water
+223|Solar roof for the school
+224|The school makes part of its own power with solar cells.
+225|What do solar cells make from light?
+226|Rain
+227|Switch off standby
+228|Power strips with a switch cut devices completely off.
+229|What is standby?
+230|The device secretly uses power
+231|The device is broken
+232|Online swap exchange
+233|Things get a second home instead of ending up in the rubbish.
+234|Why swap instead of throwing away?
+235|Less rubbish and fewer new things
+236|More rubbish
+237|Collection box for old phones
+238|Phones contain valuable metals that can be recovered.
+239|What is inside old phones?
+240|Valuable metals
+241|Fresh fruit
+242|Car sharing
+243|Many families share a few cars. You only drive when you need to.
+244|What does car sharing bring?
+245|Fewer cars in town
+246|More parking spaces needed
+247|Thermal images of houses
+248|A camera shows where heat escapes from a house. Insulation goes there.
+249|What does the thermal image show?
+250|Where heat is being lost
+251|Where the cat is sleeping
+252|Organic veg box
+253|Vegetables from a nearby farmer, without pesticides and with short journeys.
+254|Why vegetables from nearby?
+255|Short journeys
+256|They weigh less
+257|Tap water day
+258|Water from the tap needs no bottle and no lorry.
+259|What does tap water save?
+260|Bottles and transport
+261|Clouds
+262|Pond in the park
+263|The pond collects rainwater and is a home for frogs.
+264|Who does the pond help?
+265|Frogs and insects
+266|Dial-a-bus
+267|The bus comes in the evening when you order it. So you need a car less often.
+268|When does the dial-a-bus run?
+269|When you order it
+270|Never
+271|Neighbours repair toasters and bikes together.
+272|Leftover food is shared instead of thrown away.
+273|What does the food shelf do?
+274|Share food instead of throwing it away
+275|Hide food
+276|You rarely need a drill. Many share one.
+277|Cargo bike to borrow
+278|Big shopping gets home without a car.
+279|What does a cargo bike carry?
+280|Shopping without fumes
+281|Only air
+282|Balcony solar panel
+283|A small panel on the balcony makes power for your own flat.
+284|Where does the power on the balcony come from?
+285|From the sun
+286|From the potting soil
+287|Swapping clothes saves water and energy for new clothes.
+288|Bee meadows
+289|Wildflowers instead of short lawn give bees food.
+290|Who do wildflowers help?
+291|Litter run by the river
+292|Rubbish is collected while running, before it ends up in the river.
+293|One cup for all cafés
+294|All cafés take back the same deposit cup.
+295|What does the town cup save?
+296|Disposable cups
+297|Coffee
+298|LED street lamps
+299|LED lamps shine brightly and need much less power.
+300|What is the advantage of LEDs?
+301|They need little power
+302|They get very hot
+303|Stones out, flower beds in: so rain can get back into the soil.
+304|What helps with heavy rain?
+305|Ground where water soaks away
+306|Sponge-city trees
+307|Pits under the trees store rainwater for dry days.
+308|What does a sponge city do?
+309|It holds on to rainwater
+310|It wipes the streets
+311|Cool squares
+312|Trees and fountains make hot days more bearable.
+313|What cools on hot days?
+314|Trees and water
+315|Dark asphalt
+316|Plug-in solar for everyone
+317|A ready-made set for every balcony makes solar power.
+318|Where does a plug-in solar unit fit?
+319|On the balcony
+320|In the cellar
+321|Power at sunshine time
+322|Washing and charging when there is lots of solar power.
+323|When is there lots of solar power?
+324|At midday in sunshine
+325|At midnight
+326|Heat from waste water
+327|Warm waste water in the sewer gives its heat to houses.
+328|What is in warm waste water?
+329|Gold
+330|School street
+331|No cars drive past the school in the morning. The children breathe better air.
+332|What is a school street?
+333|A time without cars in front of the school
+334|A street made of exercise books
+335|Mini forest
+336|Many young trees and shrubs grow close together in a small space.
+337|Who does a mini forest help?
+338|Animals and the air
+339|Parking meters
+340|Neighbourhood power
+341|Houses share their solar power with the neighbours.
+342|What is shared?
+343|Solar power
+344|Front doors
+345|Reusable takeaway boxes
+346|The box goes back and is washed, instead of throwing single-use away.
+347|What does reusable mean?
+348|Used many times
+349|Used once
+350|Cars as power storage
+351|Future idea in the game: electric cars feed power back into the grid in the evening.
+352|What do the cars do?
+353|Store power and give it back
+354|Only honk
+355|Solar noise barrier
+356|Future idea in the game: walls by the road keep noise out and make power.
+357|What can the wall do twice over?
+358|Block noise and make power
+359|Sing and dance
+360|Houses from old houses
+361|Future idea in the game: bricks and wood are used again.
+362|What does reusing save?
+363|New raw materials
+364|Windows
+365|Green facades
+366|Future idea in the game: plants cool the house wall and catch dust.
+367|What do plants on the wall do?
+368|They cool
+369|They heat
+370|Vegetable roof
+371|Future idea in the game: food grows on the roof, with rainwater.
+372|What is it watered with?
+373|With rainwater
+374|With oil
+375|Delivery robots on green power
+376|Future idea in the game: small robots bring parcels on green power.
+377|What is no longer needed then?
+378|Many van trips
+379|The parcels
+380|Bottle robot in the river
+381|Future idea in the game: a boat collects rubbish by itself.
+382|Where does the boat collect?
+383|On the river
+384|In the desert
+385|Heat network for the street
+386|Future idea in the game: one big heat pump heats many houses.
+387|What does the heat network replace?
+388|Many separate heating systems
+389|The windows
+390|Town air monitoring
+391|Future idea in the game: sensors show where the air is bad.
+392|Why do we measure the air?
+393|To improve something there
+394|To sell it
+395|Return-everything shop
+396|Future idea in the game: every package goes back and is refilled.
+397|What happens to the packaging?
+398|It is refilled
+399|It is burned
+400|Glass bottle banks
+401|the town council
+402|Glass is sorted by colour and made new again.
+403|Rainwater tanks
+404|home builders from the area
+405|Water from the roof for the toilet and garden.
+406|Noise barriers from old wood
+407|the road maintenance depot
+408|Old wood brings quiet to the road.
+409|Rubbish lorries with compartments
+410|the refuse collection
+411|Sorted rubbish is collected in one trip.
+412|Solar parking meters
+413|Needs no power cable, the sun is enough.
+414|Bike shelters
+415|schools and stations
+416|Dry bikes, more people cycle.
+417|Water-saving cisterns
+418|the plumbing trade
+419|Half as much water per flush.
+420|Retrofit insulating windows
+421|house owners
+422|Less heat is lost through the window.
+423|Compost bins
+424|Kitchen waste turns into soil.
+425|Ready-made fish ladders
+426|the river authority
+427|Fish get past the weir.
+428|Solar bus shelters
+429|the transport company
+430|Light and display from its own roof.
+431|Deposit return machines
+432|supermarkets
+433|Bottles come back instead of ending up in the rubbish.
+434|Bike hire stations
+435|Pick up a bike and return it elsewhere.
+436|Prefab wooden houses
+437|young families
+438|Warm and made of renewable wood.
+439|Green roof mats
+440|building firms
+441|Plants on the roof hold back rain.
+442|Small sewage units for houses
+443|farms in the country
+444|Clean waste water where there is no sewer.
+445|Solar water pumps
+446|farmers at home and abroad
+447|Pump water without diesel.
+448|Solar bin compactors
+449|Emptied less often, fewer trips.
+450|Drinking water columns
+451|schools
+452|Refill your own bottle.
+453|Ground heat probes
+454|heating firms
+455|Heating warmth from the ground.
+456|Charging lamp posts
+457|The street lamp charges electric cars.
+458|Solar carports
+459|firms with a car park
+460|The car park roof makes power.
+461|Bike parking towers
+462|Many bikes in a small space.
+463|Stackable wooden flats
+464|housing companies
+465|Flats made of wood, quickly put up.
+466|Green plant walls
+467|offices and schools
+468|Plants cool the house wall.
+469|Wind trees
+470|towns with large squares
+471|Many mini wind turbines on one mast.
+472|Heat-recovery shower trays
+473|plumbers
+474|Get heat back from the shower water.
+475|Furniture from old plastic
+476|local councils
+477|Park benches from old packaging.
+478|Smart bins
+479|They report when they are full.
+480|Air monitoring columns
+481|the environment agency
+482|Show the air quality on every corner.
+483|Sponge-city tree boxes
+484|the parks department
+485|Store rain under the tree.
+486|Solar fences
+487|farmers
+488|Upright panels at the edge of the field.
+489|Cool bus stops
+490|Green roof and water mist against heat.
+491|Wooden wind turbine towers
+492|wind farm builders
+493|Tower of wood instead of steel.
+494|Plug-in home batteries
+495|tenants
+496|Solar power for the evening.
+497|Battery swap stations
+498|delivery services
+499|Swap an empty battery for a full one.
+500|Solar parcel stations
+501|parcel services
+502|One trip instead of many.
+503|Waterless public toilets
+504|parks and festivals
+505|Saves water and makes fertiliser.
+506|Heat pump packs for terraced houses
+507|groups of house owners
+508|One unit heats several houses.
+509|Greened noise walls
+510|Swallow noise and dust.
+511|Solar shutters
+512|Future: shade and power at once.
+513|Repair robots
+514|workshops
+515|Future: make old devices work again.
+516|Reusable building blocks for houses
+517|Future: plug together instead of gluing.
+518|Algae facades
+519|office owners
+520|Future: algae grow in glass panels.
+521|Delivery capsules
+522|Future: a small electric railway for parcels.
+523|Fog collecting nets
+524|villages in dry mountains
+525|Future: drinking water from fog.
+526|Solar shade roofs
+527|towns with hot squares
+528|Future: cool squares with power.
+529|Packaging washing robots
+530|Future: reusables get clean by themselves.
+531|forestry firms
+532|Future: sowing on steep slopes.
+533|Heat storage towers
+534|Future: summer warmth for the winter.

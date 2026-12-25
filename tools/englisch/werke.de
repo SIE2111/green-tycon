@@ -1,0 +1,242 @@
+0|im Stahlwerk
+1|Glas
+2|in der Glashütte
+3|in der Alten Fabrik
+4|Holz
+5|Elektronik
+6|Stahl und Gussteile
+7|Glas (Flaschen, Scheiben, Glas für Solarmodule)
+8|Zement und Beton
+9|Holz- und Elektronik-Teile
+10|Strom aus Kohle
+11|Scherben für die Glashütte
+12|Komposterde
+13|Biogas aus Abfällen
+14|Biodiesel
+15|Biomethan
+16|Kunststoff aus alten Verpackungen
+17|Stahl mit Wasserstoff
+18|Holz und Pflanzen
+19|Holz aus nachhaltigem Wald
+20|Elektronik-Teile aus alten Akkus
+21|Fahrräder
+22|Batterien
+23|Ziegel aus CO2
+24|neue Waren aus alten Sachen
+25|Max' Elektrogeräte (Zusammenbau)
+26|Max' Motoren, Kessel und Recycler
+27|Wärme aus Holzpellets
+28|Strom und Wärme aus Holz
+29|Zum Bauen fehlt Material: %s %d Stück (im Lager: %d). %s
+30|%s: Das Material ist da, wir arbeiten wieder!
+31|%s: Uns fehlt %s! %s
+32|Bestell es in der Werkhalle%s.
+33| (aus deinem eigenen Werk)
+34|Bestell es %s. Mit deinem Altglas kostet es nur die Hälfte.
+35|Kauf es einmal %s.
+36|Kauf es %s, am besten mit Liefervertrag.
+37||voll
+38|%s %s: %d da, mehr Platz ist nicht%s
+39| (bau eine Lagerhalle)
+40||kauf
+41|%s %d %s kaufen · %d EUR (im Lager: %d)
+42||ende
+43|❌ %s: Liefervertrag kündigen
+44||vertrag
+45|📝 %s-Liefervertrag für deine Fabriken: jeden Monat %d Stück für %d EUR
+46|📝 Liefervertrag: erst, wenn eine deiner Fabriken jeden Monat %s braucht
+47|x|info
+48|Gerade braucht keine deiner Fabriken etwas von hier.
+49|Dafür ist kein Platz mehr im Lager.
+50|Abgemacht: %d Stück %s sind im Lager.
+51|Der Vertrag steht. Ab jetzt kommt jeden Monat so viel %s, wie deine Fabriken brauchen.
+52|In Ordnung, der Vertrag für %s ist beendet.
+53|steht still, es fehlt 
+54|läuft
+55| und baut 
+56|%s %s: %d da, %d im Monat nötig. %s
+57|Liefervertrag läuft.
+58|Stahlwerk
+59|Glashütte
+60|Zementwerk
+61|Sägewerk
+62|die Stadtwerke
+63|das Rathaus
+64|ein Händler aus der Nachbarstadt
+65|eine Baugenossenschaft
+66|Deine Halle
+67|📦 Lager: leer (%d Plätze)
+68| und mehr
+69|📦 Lager %d/%d: %s%s
+70|1 Auftrag
+71|Wir sind ausgebucht! %s schon, mehr schaffen wir gerade nicht. %s
+72|1 Auftrag läuft
+73|%d Aufträge laufen
+74|Der erste ist in %s fertig, dann ist wieder Platz.
+75| Oder erweitere die Halle.
+76|info|info
+77|⏳ In Arbeit: %d × %s, noch %s
+78|🔧 Gleichzeitig gehen %s, gerade %s.
+79|läuft keiner
+80|laufen %d
+81|📦 Ins Lager passen %d Stück, belegt oder bestellt sind %d.
+82|⛔ Mehr geht gerade nicht. Warte, bis etwas fertig ist, oder erweitere die Halle.
+83|🏗️ Die Halle wird gerade erweitert, noch %s.
+84| und %d Stück mehr Platz
+85|halle|erweitern
+86|🏗️ Halle erweitern: 1 Auftrag mehr%s · einmalig %d EUR
+87| (aus deinem Werk, halb so teuer)
+88|dein Technikwerk (erst bauen: Bauen, ab 1990)
+89| oder 
+90|⛔ Ausgebucht: 
+91|Wir sind ausgebucht! 
+92||material
+93|🧱 %s: erst Material. Es fehlen %s · zukaufen für %d EUR
+94||auftrag
+95|📋 Auftrag: %d × %s · Gewinn %d EUR
+96|🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle
+97|🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle, baue einen Verkaufsladen oder warte.
+98||vorrat
+99|📦 Auf Vorrat: %d × %s · kostet %d EUR
+100|Hier gibt es gerade nichts zu bauen. Erfinde etwas Passendes!
+101|Eins nach dem anderen. Mehr Platz habe ich gerade nicht.
+102|Das Material ist da. Jetzt können wir %s bauen.
+103|Dein Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist.
+104|Erst das Material: %s.
+105|Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro Gewinn.
+106|Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro.
+107|Geliefert: %d × %s. Du verdienst %d EUR.
+108|%s ist fertig und liegt im Lager.
+109|🧯 Max, %d × %s ist fertig! %s
+110|Im Lager angekommen: %d × %s.
+111|In der Stadt verkaufen sich etwa %d im Monat von selbst aus deinem Lager.
+112|Mit einem Verkaufsladen (Bauen) gehen dreimal so viele weg.
+113|Alles auf einmal verkauft Marco in deiner Import-Export-Firma ins Ausland.
+114|📦 Max, %d × %s liegen jetzt in deinem Lager. %s
+115|Filter: biete ihn einem Werk an
+116|veraltet, will keiner mehr
+117|%d verkaufen sich im Monat
+118|Filter?! Du Grünschnabel! Mein Rauch ist der Geruch von Geld. Raus aus meinem Büro!
+119|Schon wieder du? Spinner mit Schraubenschlüssel! Ich kaufe keinen Lumpen für meinen Schornstein!
+120|Weltverbesserer! Geh Bäume umarmen. Ich rede mit Lindner, dann vergeht dir das Basteln.
+121|Du Nervensäge! In meiner Fabrik raucht es, so lange ich will. Und ich will lange!
+122|Bürgermeister Lindner: „Mein Freund Brachvogel beschwert sich. Ab jetzt kostet Bauen bei dir etwas mehr.“
+123|Bürgermeister Lindner: „Deine Anträge? Die liegen ganz unten im Stapel. Das dauert jetzt länger.“
+124|Bürgermeister Lindner: „Für Unruhestifter gibt es eine Sondergebühr. Jeden Monat!“
+125|%d-mal eingebaut: %s.
+126|✔ %s: genug im Lager. Biete sie den Fabriken an
+127|✔ %s: mehr brauchen die Fabriken nicht
+128|⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.
+129|🔧 %s bauen · Material %d EUR (im Lager: %d)
+130|Noch nichts zu bauen: Erfinde zuerst einen Filter (Reiter „Erfinden“).
+131|Eins nach dem anderen, Chef.
+132|Das Lager ist voll, Chef.
+133|Wir schrauben los. Der %s ist in %d Tagen fertig.
+134|🔧 %s bauen lassen · %d EUR, %d Tage
+135|Eins nach dem anderen, Max. Mehr Hände habe ich nicht.
+136|Abgemacht. Der %s ist in %d Tagen fertig. In einer eigenen Lagerhalle zahlst du nur die Hälfte.
+137|Filter eingebaut: %d von %d%s
+138|✔ Hier kommt kein Dreck mehr heraus
+139|🧯 %s einbauen%s · %s · du bekommst %d EUR
+140| statt %s
+141|Noch kein Filter im Lager: erst erfinden, dann bauen lassen.
+142|CO2 -%d t
+143|keine Demonstranten mehr
+144|Feinstaub -%s µg
+145|Zuerst bauen: Geh in deine %s und wähle „🔧 Filter bauen“. Du zahlst nur das Material (%d €), nach %d Tagen liegt er im Lager.
+146|Zuerst bauen: Geh in die Gewerbehalle zu Meister Hans und wähle „🔧 Filter bauen lassen“. Das kostet %d € und dauert %d Tage. Mit einer eigenen Lagerhalle (Bauen) zahlst du nur das Material, %d €.
+147|Gerade hat kein Werk Platz für %s. Brauchen die Werke später mehr, sage ich es dir. Bis dahin kann Marco ihn ins Ausland verkaufen (Import-Export-Firma).
+148|Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“.
+149|Gerade nicht, Max.
+150|Abgemacht! Der %s wird eingebaut%s. Das bringt: %s. Du bekommst %d Euro.%s
+151| und ersetzt den alten %s
+152| Platz für weitere Filter: %d.
+153|Fairer Kaffee aus Peru
+154|Holzspielzeug aus Schweden
+155|Bio-Baumwolle aus Indien
+156|Bio-Olivenöl aus Griechenland
+157|Solarzellen aus Japan
+158|LED-Lampen aus Südkorea
+159|Akkus aus Finnland
+160|Grüner Stahl aus Schweden
+161|🚢 Schiff und Bahn
+162|✈️ Flugzeug
+163|ek|
+164|vk|
+165|⏳ Unterwegs: %s, noch %s. Dann bekommst du %s.
+166|⏹️ Nicht mehr von selbst nachkaufen
+167|🔁 Danach von selbst nachkaufen
+168|%s %s · Einkauf %s, Verkauf %s%s
+169|%s %d × %s · für %s
+170|⏳ %d × %s kommt noch ins Lager, in %s (%s)
+171|Du hast nichts im Lager. Bestell in einem Werk etwas auf Vorrat, dann verkaufe ich es im Ausland.
+172|%d t CO2
+173|los|
+174|%s · kostet %s · Gewinn %s Euro
+175|%s%s · du bekommst %s Euro
+176| · Fracht kostet 
+177|🤝 Billiger einkaufen: verhandeln
+178|🤝 Teurer verkaufen: verhandeln
+179|📋 Andere Ware ansehen
+180|%s, gute Wahl! Über den Preis können wir mit den Händlern noch reden. Aber Vorsicht: Wer zu viel will, zahlt manchmal drauf.
+181|Gern. Was soll ich besorgen?
+182|Gern. Was soll ich verkaufen?
+183|Mache ich! Ist die Ware verkauft, hole ich gleich neue, mit Schiff und Bahn zum normalen Preis.
+184|In Ordnung. Nach dieser Reise frage ich dich wieder.
+185|Darüber haben wir schon verhandelt. Mehr geht nicht.
+186|Geschafft! Der Händler gibt nach. Der Einkauf kostet jetzt %s.
+187|Der Händler bleibt hart. Der Einkauf kostet weiter %s.
+188|Geschafft! Der Kunde zahlt mehr: %s.
+189|Der Kunde bleibt dabei. Er zahlt weiter %s.
+190|Eins nach dem anderen. Ich bin noch unterwegs.
+191|Abgemacht, ich kümmere mich um alles! Dauer: %s. Dann ist die Ware verkauft und du bekommst %s.
+192|🚢 Marco hat verkauft: %s. Du bekommst %s.
+193| Die Leute freuen sich über faire Bio-Ware: +%d %% Zufriedenheit für ein Jahr.
+194| Neue Ware ist schon bestellt.
+195| Zum Nachkaufen reicht das Geld nicht.
+196|🧱 Dichten Boden und Auffangbecken bauen
+197|Das Regenwasser läuft nicht mehr in den Boden. Es sammelt sich im Becken und wird gereinigt.
+198|🏠 Dach über die Kohle bauen
+199|Kein Regen mehr auf der Kohle und kein Kohlestaub im Wind. Der Fluss kann sich erholen.
+200|Hier liegt die Kohle für das Kraftwerk unter freiem Himmel. Der Regen wäscht saure Brühe mit Eisen und anderen Metallen heraus, und die läuft in den Fluss.
+201|Kohlelager Brachvogel
+202|\n\n✅ Das Kraftwerk braucht keine Kohle mehr. Der Platz schadet dem Fluss nicht mehr.
+203|\n💧 Das kostet die Stadt gerade %d %% sauberes Wasser.
+204|\n\n✅ Geschafft: Boden dicht, Dach drauf. Kein Dreck läuft mehr in den Fluss.
+205|\n\nBrachvogel zahlt keinen Cent. Wenn du es machst: %s
+206|Der alte Bahnhof. Hier halten die Züge.
+207|Alter Bahnhof
+208|Bahnhof
+209|\n\n⚡ Elektrisch! Die Bahn zahlt dir jeden Monat %d €.\n🌍 Gespart: %s t CO2 im Jahr. Mit mehr sauberem Strom wird es noch mehr.
+210|\n\n🛢️ Hier fährt noch die Diesellok: Ruß und CO2 aus dem Auspuff.
+211|\n\n🔒 Ab %d kannst du den Strom für die Bahn planen.
+212|\n\n📋 Plan: Oberleitung bauen\n💶 Kosten: einmalig %d €\n💰 Nutzen: jeden Monat %d € von der Bahn, nach gut %d Jahren ist alles bezahlt\n🌍 Jetzt %s t CO2 weniger im Jahr, mit sauberem Strom bis %s t
+213|⚡ Oberleitung bauen
+214|⚡ Ab jetzt fährt hier der E-Zug.
+215|⛴️ Unser Ausflugsschiff fährt! 
+216|Es tankt Sonne: kein Ruß, kein CO2.
+217|Es hat aber noch einen Dieselmotor: %d t CO2 im Jahr. Ab %d gibt es Schiffe mit Solar.
+218|☀️ In Hamburg fährt jetzt ein Schiff nur mit Sonnenstrom. Rüste unser Ausflugsschiff auch um: Tipp auf die Anlegestelle am Fluss.
+219|🔋 Schau auf den Fluss: Das neue Frachtschiff fährt mit Strom, ohne Rauch! Leere Akkus tauscht es im Hafen gegen volle. So eins fährt seit 2021 in den Niederlanden.
+220|\n\n☀️ Das Ausflugsschiff fährt mit Sonnenstrom: kein Ruß, kein CO2.
+221|\n\n🛢️ Das Ausflugsschiff fährt mit Diesel: %d t CO2 im Jahr.
+222|\n🔒 Ab %d kannst du es auf Solar umrüsten.
+223|☀️ Schiff auf Solar umrüsten: CO2 -%d t
+224|☀️ Das Ausflugsschiff fährt jetzt mit Sonnenstrom.
+225|Dafür reicht das Geld nicht! Es kostet %s €, da sind aber nur %s €. Es fehlen noch %s €.
+226|[lb]
+227|[color=#%s]$0[/color]
+228|Betrag
+229|Dir fehlen %d AI-Coins. Hol dir neue beim Knopf „AI-Coins“.
+230|1 AI-Coin ⚡
+231|%d AI-Coins ⚡
+232|AI-Coins: beschleunigen und neue holen
+233|⚡ Du hast %d AI-Coins
+234|Mit AI-Coins wird alles sofort fertig.
+235|Gerade ist nichts in Arbeit.
+236|%s (noch %s) · ⚡ %d
+237|Ein Jahr überspringen kostet %d AI-Coins.
+238|💶 AI-Coins in Geld tauschen
+239|Tauschen geht einmal im Monat, wieder in %s.
+240|Neue AI-Coins (Testphase: gratis, es wird nichts bezahlt)
+241|💶 %d AI-Coins getauscht: %s € sind auf deinem Konto.
