@@ -239,7 +239,7 @@ func _weiter(art: String, id: String) -> String:
 	elif not map.FABRIK_NO.has(id):
 		s.append("Geh in die Alte Fabrik zu Herrn Brachvogel: Er zahlt dir einen Anteil vom Umsatz (jeden Monat) oder einmalig einen Preis. In deiner Bude steht das unter „Wem verkaufen wir das?“.")
 	elif id in map.WERKSTATT_OK:
-		s.append("Brachvogel baut das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“: Du bekommst jeden Monat einen Anteil.")
+		s.append("Brachvogel baut das nicht. Geh %s und wähle „Erfindung fertigen lassen“: Du bekommst jeden Monat einen Anteil." % ("ins Sägewerk zu Sepp" if map._wk_ort(id) == "saegewerk" else "in die Gewerbehalle"))
 	else:
 		s.append("Brachvogel baut das nicht.")
 	var alt: bool = id in map.researched and not map._aktiv(id)

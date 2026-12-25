@@ -38,7 +38,8 @@ const FACH := {
 }
 # Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
 var SPEZIAL := {
-	"gewerbe": ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"],
+	"gewerbe": ["windpumpe", "recyclingpapier", "algenduenger"],
+	"saegewerk": ["kompostbox"],   # aus Holz, bei Sepp (Wunsch des Nutzers)
 	"giesserei": ["waermetauscher", "windrad", "turbine5", "turbine8", "gearless", "kwk", "h2tank", "fusionsmagnet"],
 	"glashuette": ["sparlampe", "solarwasser", "solarkollektor", "dreifachglas", "vakuumroehre", "solarmodul", "duennschicht", "perowskit"],
 	"zementwerk": ["daemmplatte", "betonspeicher", "hanfbeton", "gruenzement", "heilbeton"],
@@ -53,6 +54,7 @@ const SOLAR := ["taschenlampe", "solarrechner", "solarlader", "solartasche", "so
 # Ab den 1990ern braucht jede Produktion Material, je Stueck eines (halb von jeder Sorte).
 # Was hier nicht steht, braucht Kunststoff und Elektronik.
 var STOFF := {
+	"kompostbox": ["holz"], "miniwind": ["holz", "elektronik"], "solarkocher": ["holz", "glas"], "windpumpe": ["holz", "stahl"],
 	"solarmodul": ["glas", "elektronik"], "duennschicht": ["glas", "elektronik"], "perowskit": ["glas", "elektronik"],
 	"solarkollektor": ["glas", "stahl"], "solarwasser": ["glas", "stahl"], "vakuumroehre": ["glas", "stahl"], "dreifachglas": ["glas", "holz"],
 	"brennwert": ["stahl", "elektronik"], "pelletpresse": ["stahl", "holz"], "niedrigenergiehaus": ["holz", "glas"],

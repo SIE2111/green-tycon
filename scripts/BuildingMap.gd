@@ -936,6 +936,9 @@ var licenses: Dictionary = {}
 # Werkstatt-Vertraege: Meister Hans baut Erfindungen von Hand, Max bekommt einen Anteil vom Verkauf
 const WERKSTATT_OK := ["kompostbox", "windpumpe", "recyclingpapier", "algenduenger"]
 const WERKSTATT_UNITS := 150.0   # Stueck pro Jahr
+# Wer den Vertrag macht: was aus Holz ist, baut Sepp im Saegewerk, den Rest Meister Hans
+func _wk_ort(pid: String) -> String:
+	return "saegewerk" if "holz" in prod.stoffe(pid) else "gewerbe"
 # ---- Forschungshalle (Windkanal): eigenes Gebaeude, braucht Mitarbeiter ----
 const MA_GEHALT := 700.0          # pro Mitarbeiter und Monat
 const MA_ANZEIGE := 300.0         # Stellenanzeige
@@ -1276,10 +1279,10 @@ func _wk_einnahme(pid: String) -> float:
 		return 0.0
 	return WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * float(werkstatt.get(pid, 0.0)) * gewinn_faktor()
 
-func _wk_liste() -> Array:
+func _wk_liste(ort: String) -> Array:
 	var l: Array = []
 	for pid in WERKSTATT_OK:
-		if _nur_produktion(pid) or not (pid in researched) or sold.has(pid) or not (werkstatt.has(pid) or _aktiv(pid)):
+		if _wk_ort(pid) != ort or _nur_produktion(pid) or not (pid in researched) or sold.has(pid) or not (werkstatt.has(pid) or _aktiv(pid)):
 			continue
 		var nm: String = String(PRODUCTS[pid][0])
 		var gesamt: float = WERKSTATT_UNITS * float(PRODUCTS[pid][1])
@@ -3914,7 +3917,7 @@ func _erste_erfindung_ziel() -> String:
 			return ""
 		if not FABRIK_NO.has(pid):
 			return "fabrik"
-		return "gewerbe" if pid in WERKSTATT_OK else ""
+		return prod.werk_ziel(_wk_ort(pid)) if pid in WERKSTATT_OK else ""
 	return ""
 
 # Der Text zum Pfeil: gleicher Schritt, gleiche Reihenfolge
@@ -3930,7 +3933,7 @@ func _fuehrung_text() -> String:
 		return "Das Labor steht! Kauf im „Shop“ einen Lötkolben und eine Werkbank (%d € einmalig), dann kannst du erfinden." % int(TOOLS["loetkolben"][2] + TOOLS["werkbank"][2])
 	var zf: String = _erste_erfindung_ziel()
 	if zf != "" and Time.get_ticks_msec() >= _pfeil_fabrik_ab:
-		return "Deine erste Erfindung ist fertig! Geh jetzt in die %s und verhandle, damit sie gebaut und verkauft wird." % ("Alte Fabrik zu Herrn Brachvogel" if zf == "fabrik" else "Gewerbehalle")
+		return "Deine erste Erfindung ist fertig! Geh jetzt in die %s und verhandle, damit sie gebaut und verkauft wird." % ("Alte Fabrik zu Herrn Brachvogel" if zf == "fabrik" else ("Gewerbehalle" if zf == "gewerbe" else "Werkstatt im Sägewerk"))
 	if lab_level >= 1 and researched.size() <= 1 and _pending.is_empty():
 		var e1: String = ideen.erste_offen()
 		if PRODUCTS.has(e1):
@@ -7475,7 +7478,7 @@ func _update_tasks_panel() -> void:
 		if _wk_einnahme(pid) <= 0.0 or sold.has(pid):
 			continue
 		var lw := Label.new()
-		lw.text = "🤝 Gewerbehalle fertigt %s: jeden Monat +%d €" % [PRODUCTS[pid][0], int(_wk_einnahme(pid) / 12.0)]
+		lw.text = "🤝 %s fertigt %s: jeden Monat +%d €" % ["Sägewerk" if _wk_ort(pid) == "saegewerk" else "Gewerbehalle", PRODUCTS[pid][0], int(_wk_einnahme(pid) / 12.0)]
 		lw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lw.custom_minimum_size = Vector2(250, 0)
 		lw.add_theme_font_size_override("font_size", 13)
@@ -8488,7 +8491,7 @@ func _bau_sperre(t: String) -> String:
 		if _nur_produktion(pid):
 			return "%s: Lass es zuerst einmal produzieren: %s." % [nm, prod.werk_text(pid)]
 		if FABRIK_NO.has(pid):
-			return "%s: Brachvogel nimmt das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“." % nm
+			return "%s: Brachvogel nimmt das nicht. Geh %s und wähle „Erfindung fertigen lassen“." % [nm, "ins Sägewerk" if _wk_ort(pid) == "saegewerk" else "in die Gewerbehalle"]
 		return "%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an." % nm
 	return ""
 
@@ -9818,7 +9821,7 @@ func _sperre_hilfe(t: String) -> void:
 		if _nur_produktion(pid) and not prod.werke_fuer(pid).is_empty():
 			_ansehen(prod.werk_ziel(prod.werke_fuer(pid)[0]))
 		else:
-			_ansehen("gewerbe" if FABRIK_NO.has(pid) else "fabrik")
+			_ansehen(prod.werk_ziel(_wk_ort(pid)) if FABRIK_NO.has(pid) else "fabrik")
 		return
 	_set_cat("erfinden")
 	_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[pid])), _katalog)
@@ -10542,11 +10545,11 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Alles, was in deiner Lagerhalle liegt, steht hier in den Regalen. Im Monat verkaufen wir bis zu %d Stück je Ware." % prod.absatz(),
 			"list_cb": func(): return prod.regal(),
 			"buy_cb": func(_x): return ""})
-	if id == "gewerbe":
+	if id == "gewerbe" or id == "saegewerk":
 		res.append({"label": "🔧 Erfindung fertigen lassen",
-			"intro": "Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?",
+			"intro": "Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?" if id == "gewerbe" else "Aus Holz baue ich dir das gern. Ich nehme Holz, Arbeit und Werkstatt, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?",
 			"list_cb": func():
-				var l: Array = _wk_liste()
+				var l: Array = _wk_liste(id)
 				if l.is_empty():
 					l.append(["leer|info", "Noch nichts, was ich bauen kann. Erfinde etwas Handfestes!", false])
 				return l,
