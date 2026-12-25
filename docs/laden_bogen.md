@@ -22,3 +22,16 @@ The buildings:
 1. left: a larger old hardware and tool shop from around 1980, two-storey red brick house, very wide ground floor shop window full of tools, striped awning, a big outdoor display on the pavement: a pegboard stand with hammers, saws, pliers and wrenches, a table with drills and boxes of screws, ladders, shovels and rakes in a rack, a wheelbarrow, a hanging sign shaped like a wrench
 2. right: a small Austrian corner grocery from around 1980, cosy two-storey plastered house with a green awning, wooden crates with apples, potatoes, carrots and cabbage in front, baskets of bread and eggs, metal milk churns, glass jars in the window, a bicycle leaning at the wall, a flower box
 ```
+
+## Raum und Person des Greißlers
+Bis dahin zeigt der Raum den Verkaufsladen und Verkäufer Fritz.
+
+`assets/zimmer_greissler.png` (16:9):
+```
+Interior of a small Austrian corner grocery around 1980, warm and cosy, wooden counter with an old scale and a brass cash register, open wooden crates with apples, potatoes and carrots, bread shelf, glass jars with noodles and sweets, metal milk churn, egg baskets, hanging onions, a pot of soup on a small stove. Hand-drawn ink outlines with soft watercolor and gouache shading. Free floor space in the lower third on the left and right for two standing people. No people, no text, no logo.
+```
+
+`assets/npc_greissler.png` (Hochformat):
+```
+Full body character, friendly older woman grocer around 60, grey hair in a bun, round glasses, green apron over a flowered blouse, holding a basket with apples, standing, facing the viewer. Hand-drawn ink outlines with soft watercolor shading. Plain pure white background, no shadow, no ground, no text.
+```

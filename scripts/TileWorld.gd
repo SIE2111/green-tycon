@@ -23,7 +23,7 @@ const AUSSEN_BIS := N + 19    # Sueden
 const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
-const BILD_ERSATZ := {"fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
+const BILD_ERSATZ := {"greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
@@ -1866,7 +1866,7 @@ const MASSSTAB := {
 	"sender": 1.7,   # passt auf die Bergterrasse
 	"anlegestelle": 1.7,   # die Rampe endet am Gehsteig
 	"minirecycling": 1.1,   # Schuppen und Tonnen sollen neben Haeusern klein sein (Wunsch des Nutzers 25.12.2026)
-	"laden": 1.95, "einfamilienhaus": 1.8, "einfamilienhaus_fachwerk": 1.8, "einfamilienhaus_bungalow": 1.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
+	"laden": 1.95, "greissler": 1.7, "einfamilienhaus": 1.8, "einfamilienhaus_fachwerk": 1.8, "einfamilienhaus_bungalow": 1.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
 	"forschungshalle": 3.5, "klimahaus": 3.4, "bibliothek": 2.6,
 }
 

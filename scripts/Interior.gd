@@ -65,6 +65,16 @@ const ROOMS := {
 			{"label": "Wer kauft bei Ihnen?", "reply": "Bastler, Handwerker und neuerdings ein paar junge Erfinder. Sie sind der Erste, der gleich ein Labor baut!"},
 		],
 	},
+	"greissler": {
+		"title": "Greißler", "ersatz": "verkaufsladen", "npc_ersatz": "laden",
+		"wall": Color(0.55, 0.45, 0.3), "floor": Color(0.36, 0.26, 0.16),
+		"props": "🍎  🍞  🥕  🍲",
+		"npc": "Greißlerin Resi", "icon": "👵", "color": Color(1.0, 0.85, 0.7),
+		"greeting": "Grüß dich, Max! Hungrig siehst du aus. Bei mir gibt es alles frisch und fast ohne Verpackung.",
+		"options": [
+			{"label": "Woher kommt dein Gemüse?", "reply": "Vom Bauern vor der Stadt. Kurzer Weg, wenig Abgas. Und du bist zu Fuß da, das spart auch!"},
+		],
+	},
 	"gewerbe": {
 		"title": "Werkstatt",
 		"wall": Color(0.35, 0.3, 0.28), "floor": Color(0.2, 0.2, 0.2),

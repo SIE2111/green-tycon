@@ -145,6 +145,10 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Bodentiere wie Regenwürmer und Asseln zerkleinern Pflanzenreste, Humus speichert Wasser und Nährstoffe, Pilzfäden (Mykorrhiza) versorgen Pflanzen mit Wasser: Umweltbundesamt, https://www.umweltbundesamt.de/themen/boden-flaeche/bodenbelastungen/verlust-der-biodiversitaet-im-boden, und Bayerisches Landesamt für Umwelt, https://www.lfu.bayern.de/boden/was_sind_boeden/humus/index.htm
 - Alte Gemüsesorten: über 1.000 stehen auf der Roten Liste (https://mkuem.rlp.de/fileadmin/14/Service/Publikationen/UiA-April_2020_Gemuesesorten.pdf), sie sichern die genetische Vielfalt (NABU, https://www.nabu.de/umwelt-und-ressourcen/oekologisch-leben/balkon-und-garten/pflanzen/nutzpflanzen/20384.html); Vielfalt hilft bei veränderten Umweltbedingungen wie dem Klimawandel (https://www.lwl.org/westfalen-regional-download/PDF/351_Gemuesesorten.pdf)
 
+## Greißler und Jause (25.12.2026)
+- Obst und Gemüse aus der Region, passend zur Jahreszeit und aus dem Freiland, braucht kurze Kühl- und Transportzeiten; regionale Ware aus dem beheizten Gewächshaus ist dagegen nicht klimafreundlich (Umweltbundesamt): https://www.umweltbundesamt.de/themen/gut-fuers-klima-frisches-obst-aus-der-region
+- Preise, Hunger und wie lange eine Jause anhält, sind Spielwerte.
+
 ## Angelspiel „Der große Fang“ (25.12.2026)
 Über die Websuche gelesen. Längen der Fische, Spannung der Schnur und ab wie viel Prozent Wasser welche Art beißt, sind Spielwerte.
 - Mindestmaße nach dem Vorbild Bayerns: Bachforelle 26 cm, Äsche 35 cm, Barbe 40 cm, Hecht 50 cm, Aal 50 cm (je nach Bundesland, Gewässer und Jahr verschieden; Schonzeiten kommen im Spiel nicht vor): https://schonzeiten.de/schonzeiten-fische-bayern-angeln-mindestmasse/. Dass für Rotauge und Barsch kein Mindestmaß gilt, ist nicht amtlich nachgeschlagen.

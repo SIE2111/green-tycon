@@ -49,7 +49,7 @@ const MAX_LEVEL := 4
 const BILD := {
 	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
-	"altstadt_l": "studentenbude", "werkzeugladen": "laden",
+	"altstadt_l": "studentenbude", "werkzeugladen": "laden", "greissler": "greissler",
 	"altbau_1": "wohnblock_ost", "altbau_2": "wohnblock_west", "altbau_3": "wohnblock_ost", "altbau_4": "wohnblock_west", "altbau_5": "wohnblock_ost", "altbau_6": "wohnblock_west",
 	"wohnblock_nord": "wohnblock_west", "wohnblock_sued": "wohnblock_ost", "wohnblock_industrie": "wohnblock_industrie", "wohnblock_ind2": "wohnblock_industrie", "wohnblock_ind3": "wohnblock_industrie", "wohnblock_ind4": "wohnblock_industrie", "wohnblock_ind5": "wohnblock_industrie", "wohnblock_ind6": "wohnblock_industrie", "wohnblock_ind7": "wohnblock_industrie", "wohnblock_ind8": "wohnblock_industrie", "wohnblock_ind9": "wohnblock_industrie", "wohnblock_ind10": "wohnblock_industrie",
 }
@@ -336,6 +336,7 @@ const TYPE_NAMES := {
 	"wohn": "Wohnhaeuser",
 	"denkmal": "Denkmal / Rathaus",
 	"laden": "Werkzeug-Laden",
+	"greissler": "Greißler",
 	"leer": "Freie Flaeche",
 	"baustelle": "Baustelle",
 	"abriss": "Abriss",
@@ -1450,6 +1451,7 @@ func _req_chips(pid: String) -> String:
 # owner: "city", "korf" oder "player"; forsale=false: kann man noch nicht kaufen
 var objs: Array = [
 	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(5, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
+	{"id": "greissler", "name": "Greißler", "kachel": Vector2i(5, 16), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "greissler", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Lebensmittel ums Eck. Wenn Max der Magen knurrt, gibt es hier eine Jause."},
 	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 0), "groesse": 6, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
 	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(0, 12), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
 	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(19, 8), "groesse": 5, "tiefe": 5, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 130.0, "price": 40000.0, "forsale": true, "hint": ""},
@@ -1656,7 +1658,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1722,6 +1724,7 @@ func _load_game() -> bool:
 	_home_lab_seen = int(d["home_lab_seen"])
 	_besuche = d.get("besuche", {})
 	_days_done = float(d["days_done"])
+	_hunger_in = float(d.get("hunger", 60.0))
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
 	prod.laden(d.get("produktion", {}))
@@ -2200,6 +2203,7 @@ func _ready() -> void:
 			objs.back()["owner"] = "player"
 			objs.back()["forsale"] = false
 	_laden_vergroessern()
+	_greissler_setzen()
 	for o in objs:
 		if _welt.objekt_pos.has(o["id"]):
 			o["kachel0"] = o["kachel"]
@@ -3002,6 +3006,7 @@ func _process(delta: float) -> void:
 		else:
 			_days_done += tage
 			_advance_days(tage)
+			_hunger_tick(tage)
 	_ui_acc += delta
 	if _ui_acc >= 0.25:
 		_ui_acc = 0.0
@@ -3406,6 +3411,96 @@ func _laden_vergroessern() -> void:
 			_welt.land.remove_at(i)
 	_welt.baue_landschaft()
 	_welt.speichern()
+
+# Der Greissler steht so nah wie moeglich beim Werkzeug-Laden, an einer Strasse (auch in alten Staenden)
+func _greissler_setzen() -> void:
+	var gid := "greissler"
+	if _welt.objekt_pos.has(gid):
+		return
+	var haus := _find(gid)
+	if haus.is_empty():
+		return
+	var g: int = int(haus["groesse"])
+	var belegt: Dictionary = {}
+	for o in objs:
+		if o["id"] == gid:
+			continue
+		var a: Vector2i = _welt.objekt_pos.get(o["id"], o["kachel"])
+		for x in int(o["groesse"]):
+			for y in _tiefe(o):
+				belegt[a + Vector2i(x, y)] = true
+	for i in _welt.land.size():
+		if _welt.land_fest(i) or str(_welt.land[i][0]).begins_with("box_"):
+			for x in int(_welt.land[i][2]):
+				for y in int(_welt.land[i][2]):
+					belegt[(_welt.land[i][1] as Vector2i) + Vector2i(x, y)] = true
+	var laden := _find("werkzeugladen")
+	var mitte: Vector2i = _welt.objekt_pos.get("werkzeugladen", laden.get("kachel", haus["kachel"]))
+	var neu := Vector2i(-99, -99)
+	var best := 9999.0
+	for dx in range(-14, 15):
+		for dy in range(-14, 15):
+			var k: Vector2i = mitte + Vector2i(dx, dy)
+			var weit: float = Vector2(dx, dy).length()
+			if weit < best and StadtGenerator.zufahrt(_welt, k, g, "xy") > 0 and StadtGenerator._frei(_welt, belegt, k, g):
+				best = weit
+				neu = k
+	if neu.x < -90:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1981
+		neu = StadtGenerator._waehle(_welt, belegt, gid, g, rng)
+	if neu.x < -90:
+		objs.erase(haus)
+		return
+	_welt.objekt_pos[gid] = neu
+	_welt.objekt_groesse[gid] = g
+	for i in range(_welt.land.size() - 1, -1, -1):
+		var b: Vector2i = _welt.land[i][1]
+		var bg: int = int(_welt.land[i][2])
+		if not _welt.land_fest(i) and b.x < neu.x + g and b.x + bg > neu.x and b.y < neu.y + g and b.y + bg > neu.y:
+			_welt.land.remove_at(i)
+	_welt.baue_landschaft()
+	_welt.speichern()
+
+# ---- Max hat manchmal Hunger (Wunsch des Nutzers 25.12.2026): dann faellt ihm nichts ein, bis er beim Greissler isst ----
+const HUNGER_TAGE := Vector2(45.0, 75.0)   # so viele Spieltage haelt eine Jause
+const JAUSE := {   # code: [Zeichen und Name, Preis, was Max dazu sagt]
+	"apfel": ["🍎 Äpfel vom Bauern in der Nähe", 2, "Knackig! Obst aus der Nähe, das gerade reif ist, braucht keine weite Reise und kein langes Kühlen."],
+	"brot": ["🍞 Brot mit Butter", 4, "Gut! Das Brot kommt ohne Plastik in meine Tasche. Weniger Verpackung heißt weniger Müll."],
+	"suppe": ["🍲 Gemüsesuppe vom Feld", 6, "Das wärmt! Gemüse aus dem Freiland braucht kein geheiztes Glashaus und spart so CO2."],
+}
+var _hunger_in: float = 60.0
+
+func _hungrig() -> bool:
+	return _hunger_in <= 0.0 and not _ohne_umweg() and not _find("greissler").is_empty()
+
+func _hunger_tick(tage: float) -> void:
+	if _hunger_in <= 0.0 or _ohne_umweg():
+		return
+	_hunger_in -= tage
+	if _hungrig():
+		_show_toast("🍽️ Max knurrt der Magen. Beim Greißler gibt es eine Jause.")
+
+func _hunger_satz() -> String:
+	return "Mein Magen knurrt, mir fällt nichts ein. Zuerst eine Jause beim Greißler!"
+
+func _zum_greissler() -> void:
+	_walk_max_to("greissler", func(): _open_room_now("greissler"))
+
+func _jause_liste() -> Array:
+	var l: Array = []
+	for code in JAUSE:
+		l.append([code, "%s · %d €" % [JAUSE[code][0], JAUSE[code][1]], true])
+	return l
+
+func _jause(code: String) -> String:
+	if not JAUSE.has(code):
+		return ""
+	var preis: float = float(JAUSE[code][1])
+	if not _pay(preis):
+		return "Dafür reicht das Geld noch nicht. %s" % GeldFehltScript.satz(preis, float(dash.player_capital) if dash != null else 0.0)
+	_hunger_in = randf_range(HUNGER_TAGE.x, HUNGER_TAGE.y)
+	return "%s Jetzt kann ich wieder denken." % JAUSE[code][2]
 
 # Dom, Rathaus und Studentenbude sind jetzt doppelt so gross (Kantenlaenge), die Alte Fabrik hat eine zweite Halle (6x3).
 # Alte Karten: Sie wachsen nach dem Laden und ziehen dafuer an die naechste freie Stelle mit Strasse.
@@ -4829,7 +4924,7 @@ func _schild_weg(oid: String) -> void:
 
 # Trifft der Punkt dieses Gebaeude? Bodenraute immer; darueber nur dort, wo das Bild etwas zeigt
 # (sonst verdecken hohe, grosse Fabriken mit ihrer unsichtbaren Flaeche Gebaeude dahinter).
-const KLEINE_HAEUSER := ["altstadt_l", "werkzeugladen"]   # klein, mit Beschriftung: grosszuegig anklickbar
+const KLEINE_HAEUSER := ["altstadt_l", "werkzeugladen", "greissler"]   # klein, mit Beschriftung: grosszuegig anklickbar
 
 func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
 	if o["id"] in KLEINE_HAEUSER:
@@ -5372,7 +5467,7 @@ func _plan_abreissen(o: Dictionary) -> void:
 		_show_toast("Hier wird noch gearbeitet. Warte, bis die Baustelle fertig ist.")
 	elif _im_umbau(o):
 		_show_toast("Hier sind gerade Handwerker. Warte, bis sie fertig sind.")
-	elif t == "denkmal" or t == "laden" or String(o["id"]) == MAX_HOME:
+	elif t == "denkmal" or t == "laden" or t == "greissler" or String(o["id"]) == MAX_HOME:
 		_show_toast("%s gehört fest zur Stadt. Du kannst es aber verschieben." % String(o["name"]))
 	elif String(o["owner"]) != "player":
 		_show_toast("%s gehört dir nicht. Kauf es zuerst, dann darfst du es abreißen." % String(o["name"]))
@@ -10236,6 +10331,10 @@ func _card_invent(pid: String) -> void:
 	if grund != "":
 		_show_toast(grund)
 		return
+	if _hungrig():
+		_show_toast("🍽️ " + _hunger_satz())
+		_zum_greissler()
+		return
 	# Aus dem Menue: Max geht erst in sein Labor, dort steht die Erfindung ganz oben (Wunsch des Nutzers)
 	var ort: Dictionary = _find(_erfind_ort())
 	if not ort.is_empty() and not _ohne_umweg() and not _labor_hier and not _im_raum(_raum_key(ort)):
@@ -10361,6 +10460,8 @@ func _labor_start(pid: String) -> String:
 		return "Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop." % ", ".join(_missing(pid))
 	if _zeit_grund() != "":
 		return _zeit_grund()
+	if _hungrig():
+		return _hunger_satz()
 	if not _prod_ok(pid):
 		return "%s gibt es erst ab %d." % [PRODUCTS[pid][0], int(PRODUCT_YEAR.get(pid, 1980))]
 	var mk: float = _mat_preis(pid)
@@ -10377,6 +10478,13 @@ func _raum_angebote(id: String) -> Array:
 	var res: Array = []
 	var geld: float = dash.player_capital if dash != null else 0.0
 	# Beim Hineingehen ist id der Raum (= Gebaeude-Art), das Gebaeude selbst steht in _current
+	if id == "greissler":
+		res.append({"label": "🧺 Jause kaufen", "intro": "Was darf es sein? Alles frisch aus der Gegend.",
+			"list_cb": func(): return _jause_liste(), "buy_cb": func(c): return _jause(String(c))})
+	elif _hungrig() and id in ["altstadt_l", "altstadt_r", "wohnzimmer", "geheimlabor", "forschungshalle", "maxlabor"]:
+		res.append({"label": "🍽️ Ich habe Hunger: zum Greißler", "fenster": func(raum):
+			raum._leave.call_deferred()
+			_zum_greissler.call_deferred()})
 	var ort: Dictionary = _find(id)
 	if ort.is_empty():
 		ort = _current
@@ -11150,7 +11258,7 @@ func _zeichne_eintritt(b: Button, oid: String) -> void:
 		var r: float = minf(b.size.x, b.size.y) / 2.0 - 5.5
 		b.draw_arc(mz, r, t, t + 2.2, 18, Color(1.0, 1.0, 1.0, 0.85), 2.5, true)
 		b.draw_circle(mz + Vector2(cos(t + 2.2), sin(t + 2.2)) * r, 3.2, Color(1.0, 0.9, 0.3))
-	if oid == "werkzeugladen":
+	if oid in ["werkzeugladen", "greissler"]:
 		return
 	var m: Vector2 = b.size / 2.0
 	var weiss := Color(1.0, 0.98, 0.9)
@@ -11212,7 +11320,7 @@ func _eintritt_auffrischen() -> void:
 			b.queue_redraw()
 		elif arbeit:
 			b.queue_redraw()   # der kleine Kreis dreht sich
-		var zeichen: String = "🛒" if raum == "werkzeugladen" else ""
+		var zeichen: String = {"werkzeugladen": "🛒", "greissler": "🍎"}.get(raum, "")
 		if b.text != zeichen:
 			b.text = zeichen
 			b.reset_size()
@@ -11551,6 +11659,8 @@ func _open_room_now(id: String) -> void:
 			var zg: String = _zeit_grund()
 			if zg != "":
 				return zg
+			if _hungrig():
+				return _hunger_satz()
 			var labor: Dictionary = _find(_erfind_ort())
 			if not labor.is_empty() and _raum_key(labor) != id:   # Max hat schon ein besseres Labor
 				_erf_wunsch = pid

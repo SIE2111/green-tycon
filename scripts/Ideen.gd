@@ -324,6 +324,8 @@ func _offen(ort: String) -> Array:
 	return Liste.KLEIN.keys().filter(func(id): return int(Liste.KLEIN[id][10]) == jz and not (id in fertig))
 
 func tat(ort: String, code: String) -> String:
+	if (code == "denk" or code.begins_with("wahl|")) and map._hungrig():
+		return map._hunger_satz()
 	if ort == "bude":
 		return _bude_tat(code)
 	if code.begins_with("q|"):
