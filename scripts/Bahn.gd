@@ -112,7 +112,7 @@ func _ausflug_start(reihe: float) -> void:
 		pfad.append(kreis[i])
 	var rueck: Array = rp["rueck"]
 	pfad.append_array(rueck)
-	var reihe2: float = (rueck[rueck.size() - 1] as Vector2).y
+	var reihe2: float = float(rp["rueck_y"])
 	var hinaus := Vector2(xh, reihe2 + _richtung * pad)
 	pfad.append(Vector2(xh, reihe2))
 	pfad.append(hinaus)

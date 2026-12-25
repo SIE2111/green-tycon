@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 	for i in anzahl:
 		var vorn: float = _s - _dir * i * SCHRITT
 		var hinten: float = vorn - _dir * WLAENGE
-		var mitte: Vector2 = (_punkt(vorn) + _punkt(hinten)) / 2.0
+		var mitte: Vector2 = _punkt((vorn + hinten) / 2.0)   # genau auf dem Gleis, auch in Kurven
 		var n: Node2D = _wagen[i]
 		n.position = welt.iso(mitte)
 		n.z_index = 1 if bahnhof.has_point(mitte) and welt.haus_flaechen.has(bahnhof_id) and not welt.leere_plaetze.has(bahnhof_id) else 0

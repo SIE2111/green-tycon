@@ -6,17 +6,17 @@ extends RefCounted
 # Rueckgabe: {"pos": {id: Vector2i}, "land": [[id, Vector2i, groesse], ...]}
 
 const N := 20
-const FELD := Rect2i(-7, 0, 30, 20)   # hier duerfen Gebaeude stehen: auch westlich der alten Stadt
+const FELD := Rect2i(-7, 0, 32, 20)   # hier duerfen Gebaeude stehen: auch westlich der alten Stadt
 
 # Bereiche (Kachel-Rechtecke), in denen ein Objekt bevorzugt landen darf
 const ZONEN := {
-	"dom": Rect2i(0, 0, 7, 6), "rathaus": Rect2i(0, 12, 4, 4), "fabrik": Rect2i(17, 7, 6, 6),
-	"kraftwerk": Rect2i(17, 0, 5, 6), "uni": Rect2i(-7, 7, 7, 4), "gewerbe": Rect2i(8, 17, 3, 3),
+	"dom": Rect2i(0, 0, 7, 6), "rathaus": Rect2i(0, 12, 4, 4), "fabrik": Rect2i(19, 7, 6, 6),
+	"kraftwerk": Rect2i(19, 0, 5, 6), "uni": Rect2i(-7, 7, 7, 4), "gewerbe": Rect2i(8, 17, 3, 3),
 	"altstadt_w": Rect2i(0, 7, 7, 3), "altstadt_r": Rect2i(0, 7, 7, 3), "wohnblock_nord": Rect2i(7, 0, 5, 6),
 	"werkzeugladen": Rect2i(4, 12, 3, 4), "altstadt_l": Rect2i(4, 12, 3, 4),
-	"wohnblock_sued": Rect2i(0, 17, 12, 3), "wohnblock_industrie": Rect2i(17, 14, 5, 6),
+	"wohnblock_sued": Rect2i(0, 17, 12, 3), "wohnblock_industrie": Rect2i(19, 14, 5, 6),
 	"plot_old_quarry": Rect2i(-7, 0, 7, 6), "bauplatz_nord": Rect2i(-7, 0, 7, 6),
-	"plot_coal_yard": Rect2i(17, 0, 6, 6), "plot_empty_field": Rect2i(17, 14, 5, 6), "bauplatz_ost": Rect2i(17, 14, 5, 6),
+	"plot_coal_yard": Rect2i(19, 0, 6, 6), "plot_empty_field": Rect2i(19, 14, 5, 6), "bauplatz_ost": Rect2i(19, 14, 5, 6),
 	"bauplatz_fluss": Rect2i(7, 10, 5, 10), "bauplatz_sued": Rect2i(0, 17, 12, 3),
 }
 # Eingangsseite im Bild: "y" = untere linke Kante, "x" = untere rechte Kante, "xy" = beide (Ecke/offen)

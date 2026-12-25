@@ -2,6 +2,7 @@
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
+from PIL.PngImagePlugin import PngInfo
 
 DIR = Path(__file__).resolve().parent.parent / "assets" / "gebaeude"
 
@@ -14,7 +15,11 @@ TUEREN = [
 
 
 def faerbe(quelle: str, ziel: str, ecken: list) -> None:
-    bild = Image.open(DIR / (quelle + ".png")).convert("RGBA")
+    bild = Image.open(DIR / (quelle + ".png"))
+    marke = PngInfo()   # Marke von uebergaenge.py behalten, sonst wird der Rand zweimal bearbeitet
+    if "uebergang" in bild.info:
+        marke.add_text("uebergang", "1")
+    bild = bild.convert("RGBA")
     maske = Image.new("L", bild.size, 0)
     ImageDraw.Draw(maske).polygon(ecken, fill=255)
     hsv = np.array(bild.convert("RGB").convert("HSV"), dtype=np.float32)
@@ -27,7 +32,7 @@ def faerbe(quelle: str, ziel: str, ecken: list) -> None:
     neu.putalpha(bild.getchannel("A"))
     aus = bild.copy()
     aus.paste(neu, (0, 0), Image.fromarray((holz * 255).astype(np.uint8)))
-    aus.save(DIR / (ziel + ".png"))
+    aus.save(DIR / (ziel + ".png"), pnginfo=marke)
 
 
 def main() -> None:

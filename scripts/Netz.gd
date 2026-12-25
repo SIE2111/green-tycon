@@ -61,7 +61,7 @@ func _strasse(w) -> void:
 			var d: Vector2i = e[1]
 			var neu: Vector2i = e[0] + d
 			var seite := Vector2i(absi(d.y), absi(d.x))
-			if _frei(w, neu) and not w.strassen.has(neu + seite) and not w.strassen.has(neu - seite):
+			if not w.zu_nah_am_wasser(neu) and _frei(w, neu) and not w.strassen.has(neu + seite) and not w.strassen.has(neu - seite):
 				w.strassen[neu] = true
 				return
 
@@ -132,7 +132,7 @@ func _autobahn(w, jahr: int) -> void:
 
 # Freies Land oder eine querende Strasse; nie neben einer laengs laufenden
 func _darf_autobahn(w, k: Vector2i) -> bool:
-	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k):
+	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k) or w.zu_nah_am_wasser(k):
 		return false
 	for seite in [Vector2i(1, 0), Vector2i(-1, 0)]:
 		if w.strassen.has(k + seite) and (w.strassen.has(k + seite + Vector2i(0, 1)) or w.strassen.has(k + seite - Vector2i(0, 1))):
@@ -199,10 +199,7 @@ func _ring(w, jahr: int) -> void:
 			w.baue_landschaft()
 		r["bis"] = jahr
 		geaendert = true
-	if jahr >= 2000 and not bool(r.get("strom", false)):
-		r["strom"] = true
-		for i in int(r["i"]):
-			w.male(Vector2i(int(weg[i][0]), int(weg[i][1])), "gleis_strom")
+	if _ring_strom(w, r):
 		geaendert = true
 	if geaendert:
 		w.queue_redraw()
@@ -222,12 +219,67 @@ func ring_auffrischen(w) -> void:
 	for t in r.get("trenn", []):
 		w.gleis_trenn[Vector2i(int(t[0]), int(t[1]))] = Vector2i(int(t[2]), int(t[3]))
 		w.gleis_trenn[Vector2i(int(t[2]), int(t[3]))] = Vector2i(int(t[0]), int(t[1]))
+	_ring_strom(w, r)
+	_ring_anschluss(w, r)
 	if w.reserviert.is_empty():
 		for s in r["weg"]:
 			w.reserviert[Vector2i(int(s[0]), int(s[1]))] = true
 	if w.ring_zug != null and is_instance_valid(w.ring_zug):
 		w.ring_zug.elektrisch = map._year() >= 2000
 	ring_zug(w)
+
+# Die zwei Weichen zwischen grossem Gleis und Kreis: ein langer, weicher Bogen, der an beiden Enden in Fahrtrichtung
+# einlaeuft (Wunsch des Nutzers 25.12.2026; vorher stiess das Gleis ohne Weiche im rechten Winkel an).
+# Das Gleis (Schienen.gd) und der Zug (Bahn.gd) nehmen dieselbe Linie. Gilt auch fuer Kreise aus alten Staenden.
+const WEICHE_LANG := 5.0
+
+func _weiche(von: Vector2, bis: Vector2) -> Array:
+	var h := Vector2(0, (bis.y - von.y) / 2.0)
+	var l: Array = []
+	for i in 17:
+		l.append(von.bezier_interpolate(von + h, bis - h, bis, i / 16.0))
+	return l
+
+func _ring_anschluss(w, r: Dictionary) -> void:
+	w.gleis_boegen = []
+	w.gleis_ohne = {}
+	if w.bahn == null or (r["weg"] as Array).is_empty() or (r["schleife"] as Array).is_empty() or bool(r.get("quer", false)):
+		return
+	var sp: int = w.bahn.spalte
+	var xh: float = w.bahn.bahnhof.x + w.bahn.GLEIS
+	var s0: Array = r["weg"][0]
+	var anfang: Array = r["schleife"][0]
+	if int(s0[2]) != sp:
+		return
+	var nah: bool = absi(int(anfang[0]) - sp) == 2   # genau ein Feld dazwischen
+	var teile: Array = [[Vector2i(int(s0[0]), int(s0[1])), 1, Vector2(int(anfang[0]), int(anfang[1]))]]
+	if not (r.get("rueck", []) as Array).is_empty():
+		var letzt: Array = (r["rueck"] as Array).back()
+		teile.append([Vector2i(int(letzt[0]), int(letzt[1])), -1, Vector2(int(r["rueck_von"][0]), int(r["rueck_von"][1]))])
+	for p in teile:
+		var k: Vector2i = p[0]
+		var richt: int = p[1]
+		var ring_p: Vector2 = (p[2] as Vector2) + Vector2(0.5, 0.5)
+		if nah:
+			w.gleis_ohne[k] = true
+			if w.schienen.has(k):
+				var haupt := Vector2(xh, ring_p.y + richt * WEICHE_LANG)
+				w.gleis_boegen.append({"punkte": _weiche(haupt, ring_p) if richt > 0 else _weiche(ring_p, haupt), "strom": int(w.schienen[k]) == 2})
+		else:   # weiter weg: gerades Stueck, nur das letzte Feld laeuft schraeg ein
+			if not w.gleis_trenn.has(k):
+				w.gleis_trenn[k] = Vector2i(sp, k.y)
+			if w.schienen.has(k):
+				w.schraeg_verbinden("gleis", k, Vector2i(sp, k.y + richt))
+	if w._schienen_bild != null:
+		w._schienen_bild.queue_redraw()
+
+func _ring_strom(w, r: Dictionary) -> bool:
+	if map._year() < 2000 or bool(r.get("strom", false)):
+		return false
+	r["strom"] = true
+	for i in mini(int(r["i"]), (r["weg"] as Array).size()):
+		w.male(Vector2i(int(r["weg"][i][0]), int(r["weg"][i][1])), "gleis_strom")
+	return true
 
 func _alte_nebenbahn(w) -> Array:
 	var l: Array = []
@@ -280,9 +332,16 @@ func ring_zug(w) -> void:
 	var richt := 0
 	if sl.size() > 1:
 		richt = signi(int(sl[1][1]) - int(sl[0][1]))
+	var ein: float = float(r["weg"][0][1]) + 1.5   # dort verlaesst der Zug das grosse Gleis, dort kommt er zurueck
+	var aus: float = (rueck.back() as Vector2).y - 1.0 if not rueck.is_empty() else 0.0
+	if w.gleis_boegen.size() == 2:
+		abz = (w.gleis_boegen[0]["punkte"] as Array).duplicate()
+		rueck = (w.gleis_boegen[1]["punkte"] as Array).duplicate()
+		ein = (abz[0] as Vector2).y
+		aus = (rueck.back() as Vector2).y
 	w.ring_pfad = {}
 	if not rueck.is_empty() and ri >= 0 and richt != 0:   # ohne zweite Weiche faehrt der grosse Zug nicht hinein
-		w.ring_pfad = {"abz": abz, "schleife": punkte, "halt": int(r["halt"]), "row": float(r["weg"][0][3]) + 0.5, "bahnhof": z.bahnhof, "id": RING_BAHNHOF, "elektrisch": z.elektrisch, "rueck": rueck, "rueck_i": ri, "richtung": richt}
+		w.ring_pfad = {"abz": abz, "schleife": punkte, "halt": int(r["halt"]), "row": ein, "bahnhof": z.bahnhof, "id": RING_BAHNHOF, "elektrisch": z.elektrisch, "rueck": rueck, "rueck_y": aus, "rueck_i": ri, "richtung": richt}
 
 var _land: Dictionary = {}
 
@@ -345,7 +404,7 @@ func _ring_planen(w, jahr: int) -> Dictionary:
 						var m := Vector2(float(u1 + u2) / 2.0, float(v1) + lang / 2.0)
 						if quer:
 							m = Vector2(m.y, m.x)
-						wert += m.distance_to(mitte) * 0.1 + float(l[2]) * 0.5 + (8.0 if quer else 0.0)
+						wert += m.distance_to(mitte) * 0.1 + float(l[2]) * 2.0 + (8.0 if quer else 0.0)
 						if wert < beste_wert:
 							beste_wert = wert
 							beste = plan
@@ -403,7 +462,7 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 		# Keine 90-Grad-Ecke, die zeichnete eine Haarnadel (Wunsch des Nutzers 22.12.2026)
 		var uv: int = sp + seite
 		while uv != ua:
-			dazu.call(feld.call(uv, start + 1), uv != ua - seite, false)
+			dazu.call(feld.call(uv, start + 1), uv != ua - seite and uv != sp + seite, false)
 			uv += seite
 	var v := start
 	while v >= v1 + 1:                               # Innenseite hinauf
@@ -452,7 +511,7 @@ func _ring_weg(u1: int, u2: int, v1: int, v2: int, seite: int, quer: bool, sp: i
 		var uv2: int = ua - seite
 		var vor_b: int = weg.size()
 		while uv2 != sp:
-			dazu.call(feld.call(uv2, rb), uv2 != ua - seite, false)
+			dazu.call(feld.call(uv2, rb), uv2 != ua - seite and uv2 != sp + seite, false)
 			var kb: Vector2i = feld.call(uv2, rb)
 			rueck.append([kb.x, kb.y])
 			uv2 -= seite

@@ -30,6 +30,7 @@ func _ready() -> void:
 	if weg.size() < 3:
 		queue_free()
 		return
+	_rund()
 	_abschnitte = [0.0]
 	for i in weg.size():
 		_laenge += (weg[i] as Vector2).distance_to(weg[(i + 1) % weg.size()])
@@ -39,6 +40,22 @@ func _ready() -> void:
 		n.draw.connect(_zeichne.bind(n, i))
 		welt._ebene.add_child(n)
 		_wagen.append(n)
+
+# Dieselben Boegen, die Schienen.gd zeichnet: von Feldrand zu Feldrand, durch die Feldmitte gezogen
+func _rund() -> void:
+	var n: int = weg.size()
+	var neu: Array = []
+	var halt_neu := -1
+	for i in n:
+		var m: Vector2 = weg[i]
+		var a: Vector2 = (m + (weg[(i + n - 1) % n] as Vector2)) / 2.0
+		var b: Vector2 = (m + (weg[(i + 1) % n] as Vector2)) / 2.0
+		if i == halt_bei:
+			halt_neu = neu.size() + 2
+		for t in [0.0, 0.25, 0.5, 0.75]:
+			neu.append(a.lerp(m, t).lerp(m.lerp(b, t), t))
+	weg = neu
+	halt_bei = halt_neu
 
 func _exit_tree() -> void:
 	for n in _wagen:
@@ -78,7 +95,7 @@ func _process(delta: float) -> void:
 				_gehalten = false
 	for i in _anzahl():
 		var vorn: float = _ort - i * (LAENGE + LUECKE)
-		var mitte: Vector2 = (_punkt(vorn) + _punkt(vorn - LAENGE)) / 2.0
+		var mitte: Vector2 = _punkt(vorn - LAENGE / 2.0)   # genau auf dem Gleis, auch in Kurven
 		var n: Node2D = _wagen[i]
 		n.position = welt.iso(mitte)
 		n.z_index = 1 if bahnhof.has_point(mitte) and welt.haus_flaechen.has(bahnhof_id) and not welt.leere_plaetze.has(bahnhof_id) else 0
@@ -97,7 +114,7 @@ func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 	var pfad: String
 	var spiegeln := false
 	var lang := TW_LANG
-	if _anzahl() == 1:
+	if bild_breite <= 120.0:
 		var w: int = posmod(roundi(d.angle() / (PI / 4.0)), 8)   # 0 = rechts, 1 = rechts unten, 2 = unten ...
 		match w:
 			0: pfad = "tw_klein_o_v"
@@ -116,26 +133,55 @@ func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 			_:
 				pfad = "tw_klein_h"
 				spiegeln = true
-	else:
-		var tw: String = "tw_kopf" if nr == 0 else ("tw_ende" if nr == _wagen.size() - 1 else "tw_mitte")
-		pfad = "%s_%s" % [tw, "v" if d.y > 0.0 else "h"]
-		spiegeln = d.x < 0.0
-		lang = 92.0
+	else:   # der grosse Zug auf Besuch: gleiche Wagen und gleiche Groesse wie auf dem grossen Gleis
+		lang = bild_breite
+		var letzter: bool = nr == _wagen.size() - 1 and nr > 0
+		if absf(d.x) > absf(d.y) * 0.75 and absf(d.x) < absf(d.y) * 4.5:
+			var tw: String = "tw_kopf" if nr == 0 else ("tw_ende" if letzter else "tw_mitte")
+			pfad = "%s_%s" % [tw, "v" if d.y > 0.0 else "h"]
+			spiegeln = d.x < 0.0
+		elif absf(d.x) > absf(d.y):
+			pfad = "tw_klein_o_v" if (d.x > 0.0) != letzter else "tw_klein_o_h"
+			lang = bild_breite * 1.15
+		else:
+			pfad = "tw_klein_s_v" if (d.y > 0.0) != letzter else "tw_klein_s_h"
+			lang = bild_breite * 0.46
 	pfad = "res://assets/verkehr/%s.png" % pfad
 	if not ResourceLoader.exists(pfad):
 		return false
+	var sp: Sprite2D = _bild(n)
+	var rauch = n.get_node_or_null("Rauch")
+	if rauch != null:   # vorher fuhr hier die Diesellok
+		rauch.queue_free()
+	sp.texture = load(pfad)
+	var g: Vector2 = sp.texture.get_size()
+	var f: float = lang / maxf(g.x, g.y * 0.5)
+	sp.scale = Vector2(f, f)
+	sp.flip_h = spiegeln
+	# so hoch ueber dem unteren Bildrand liegt die Gleismitte: schraeg wie beim grossen Zug, von der Seite knapp, von vorne ein Drittel
+	var fuss: float = g.x / 4.0
+	if pfad.contains("_o_"):
+		fuss = g.x * 0.05
+	elif pfad.contains("_s_"):
+		fuss = g.y * 0.33
+	sp.offset = Vector2(-g.x / 2.0, -g.y + fuss)
+	_neige(sp, d, 0.0 if pfad.contains("_o_") else (PI / 2.0 if pfad.contains("_s_") else atan(0.5)))
+	return true
+
+# In Kurven dreht sich das Bild ein wenig mit dem Gleis (steil = Neigung, in der es gemalt ist)
+func _neige(sp: Sprite2D, d: Vector2, steil: float) -> void:
+	var ist: float = atan2(absf(d.y), absf(d.x))
+	sp.rotation = clampf(ist - steil, -0.45, 0.45) * (1.0 if d.x * d.y >= 0.0 else -1.0)
+
+func _bild(n: Node2D) -> Sprite2D:
 	var sp: Sprite2D = n.get_node_or_null("bild")
 	if sp == null:   # wie beim grossen Zug (Bahn.gd): ein Sprite je Wagen
 		sp = Sprite2D.new()
 		sp.name = "bild"
+		sp.centered = false
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		n.add_child(sp)
-	sp.texture = load(pfad)
-	var f: float = lang / maxf(sp.texture.get_width(), sp.texture.get_height() * 0.5)
-	sp.scale = Vector2(f, f)
-	sp.flip_h = spiegeln
-	sp.position = Vector2(0, -sp.texture.get_height() * f * 0.18)
-	return true
+	return sp
 
 # Ohne Oberleitung: Diesellok und Personenwagen wie beim grossen Zug. Die Bilder gibt es schraeg nach unten (_v)
 # und nach oben (_h), nach links gespiegelt.
@@ -144,18 +190,13 @@ func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 	var pfad := "res://assets/verkehr/%s_%s.png" % ["zug_diesellok" if nr == 0 else "zug_wagen_alt", "v" if d.y > 0.0 else "h"]
 	if not ResourceLoader.exists(pfad):
 		return false
-	var sp: Sprite2D = n.get_node_or_null("bild")
-	if sp == null:
-		sp = Sprite2D.new()
-		sp.name = "bild"
-		sp.centered = false
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		n.add_child(sp)
+	var sp: Sprite2D = _bild(n)
 	sp.texture = load(pfad)
 	var f: float = bild_breite / sp.texture.get_width()
 	sp.scale = Vector2(f, f)
 	sp.flip_h = d.x < 0.0
 	sp.offset = Vector2(-sp.texture.get_width() / 2.0, -sp.texture.get_height() + sp.texture.get_width() / 4.0)
+	_neige(sp, d, atan(0.5))
 	if nr == 0:   # die Diesellok raucht wie auf dem grossen Gleis
 		var rauch = n.get_node_or_null("Rauch")
 		if rauch == null:

@@ -177,6 +177,8 @@ def main() -> None:
     bearbeite(assets / "boden_roh", assets / "boden", textur)
     import rote_tuer
     rote_tuer.main()
+    import uebergaenge   # Platte weg, Raender weich
+    uebergaenge.main()
     import vorschau_bilder
     vorschau_bilder.main()
     print("Fertig.")

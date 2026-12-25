@@ -16,7 +16,8 @@ const RAND := 30          # Bauland rundherum (seit 24.12.2026 ist die Karte 88 
 const KERN_RAND := 4      # alter Stadtrand: bis hier reicht die Stadt zu Spielbeginn
 const RING_VON := -8      # Ringstrasse im Umland (Westen/Norden)
 const RING_BIS := N + 7   # Ringstrasse im Umland (Sueden)
-const RING_OST := N + 9   # Ringstrasse im Osten (2 weiter, weil der Fluss 4 Kacheln breit ist)
+const UFER_OST := 18         # Ostufer-Strasse: zwei Kacheln Ufer bis zum Fluss, damit Bruecken Platz haben (Wunsch des Nutzers 25.12.2026)
+const RING_OST := N + 11  # Ringstrasse im Osten (4 weiter: Fluss 4 Kacheln breit, dazu 2 Kacheln Ufer)
 const AUSSEN_VON := -22       # zweiter Ring ganz draussen (Westen/Norden), Anschluss ueber die Hauptstrasse
 const AUSSEN_BIS := N + 19    # Sueden
 const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
@@ -94,9 +95,9 @@ const LANDSCHAFT := [
 	["brunnen", Vector2i(4, 8), 2],
 	# Allee entlang der Altstadt-Strasse (Nordseite) und an den Bruecken
 	["baum_laub", Vector2i(7, 10), 1], ["baum_laub", Vector2i(8, 10), 1], ["baum_laub", Vector2i(9, 10), 1], ["baum_laub", Vector2i(10, 10), 1], ["baum_laub", Vector2i(11, 10), 1],
-	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], ["baum_laub", Vector2i(16, 10), 1], ["baum_laub", Vector2i(16, 12), 1],
+	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], 
 	# kleine Gruenflaechen
-	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(23, 11), 1], ["baum_nadel", Vector2i(23, 12), 1],
+	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(25, 11), 1], ["baum_nadel", Vector2i(25, 12), 1],
 	# Berg im Nordosten (fest, 12 x 12), dazu Felsen und Tannen am Fuss
 	["berg", Vector2i(24, -21), 12],
 	["felsen", Vector2i(23, -11), 1], ["felsen", Vector2i(36, -10), 1],
@@ -246,11 +247,14 @@ func _lege_karte_an() -> void:
 		for x in range(12, 16):   # der Fluss ist 4 Kacheln breit (Wunsch des Nutzers 23.12.2026)
 			boden[Vector2i(x, y)] = "wasser"
 		boden[Vector2i(11, y)] = "sand"
+		boden[Vector2i(16, y)] = "sand"
+		if y >= GRUEN_OST.position.y and y < GRUEN_OST.end.y:   # Ufer, kein Bauland
+			boden[Vector2i(17, y)] = "sand"
 	for i in range(-RAND, N + RAND):
 		strassen[Vector2i(i, 6)] = true     # Hauptstrasse (mit Bruecke)
 		if i >= 0:
 			strassen[Vector2i(7, i)] = true     # Nord-Sued-Strasse (beginnt unter dem See)
-		strassen[Vector2i(16, i)] = true    # Ostufer-Strasse
+		strassen[Vector2i(UFER_OST, i)] = true    # Ostufer-Strasse
 	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 11)] = true    # Altstadt-Strasse (endet an der Nord-Sued-Strasse, nicht am Fluss)
 	for x in range(RING_VON, 8):
@@ -262,18 +266,18 @@ func _lege_karte_an() -> void:
 				boden[Vector2i(x, y)] = "platz"
 			else:
 				boden.erase(Vector2i(x, y))
-	for x in range(16, RING_OST + 1):
+	for x in range(UFER_OST, RING_OST + 1):
 		strassen[Vector2i(x, 13)] = true
 	for i in range(13, N + 1):   # Werkstrassen: vor den Toren von Giesserei und Zementwerk
-		strassen[Vector2i(N + 2, i)] = true
-	for x in range(16, RING_OST + 1):
+		strassen[Vector2i(N + 4, i)] = true
+	for x in range(UFER_OST, RING_OST + 1):
 		strassen[Vector2i(x, N)] = true
 	# Ringstrasse im Umland: ein Bogen im Westen, einer im Osten (ueber den Fluss fuehrt nur die Hauptbruecke)
 	for i in range(RING_VON, RING_BIS + 1):
 		strassen[Vector2i(RING_VON, i)] = true
 		strassen[Vector2i(RING_OST, i)] = true
 	for i in range(RING_VON, RING_OST + 1):
-		if i <= 9 or i >= 16:
+		if i <= 9 or i >= UFER_OST:
 			strassen[Vector2i(i, RING_VON)] = true
 			strassen[Vector2i(i, RING_BIS)] = true
 	# Zweiter Ring ganz draussen, auch ohne Bruecke ueber den Fluss
@@ -281,7 +285,7 @@ func _lege_karte_an() -> void:
 		strassen[Vector2i(AUSSEN_VON, i)] = true
 		strassen[Vector2i(AUSSEN_OST, i)] = true
 	for i in range(AUSSEN_VON, AUSSEN_OST + 1):
-		if i <= 9 or i >= 16:
+		if i <= 9 or i >= UFER_OST:
 			strassen[Vector2i(i, AUSSEN_VON)] = true
 			strassen[Vector2i(i, AUSSEN_BIS)] = true
 
@@ -314,11 +318,34 @@ func markiere(k: Vector2i) -> void:
 	if _marker.visible:
 		_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2.ONE)
 
+# Strassen halten zwei Kacheln Abstand zum Wasser, nur geradewegs zu einer Bruecke geht es naeher heran (Wunsch des Nutzers 25.12.2026)
+func zu_nah_am_wasser(k: Vector2i) -> bool:
+	if boden.get(k, "gras") == "wasser":
+		return false
+	for d in VIER:
+		for i in [1, 2]:
+			var t: Vector2i = k + d * i
+			if boden.get(t, "gras") == "wasser":
+				if strassen.has(t):
+					return false
+				break
+	for x in range(-2, 3):
+		for y in range(-2, 3):
+			if boden.get(k + Vector2i(x, y), "gras") == "wasser":
+				return true
+	return false
+
+# Erste Kachel oestlich vom Flussufer (in alten Staenden liegt die Ostufer-Strasse noch direkt am Fluss)
+func ufer_ende() -> int:
+	return 17 if strassen.has(Vector2i(16, 0)) and strassen.has(Vector2i(16, 2)) else UFER_OST
+
 # Werkzeug anwenden: strasse, strasse_weg, gras, wasser, feld, sand. Gibt true zurueck, wenn sich etwas aendert.
 func male(k: Vector2i, werkzeug: String) -> bool:
 	if not kachel_gueltig(k):
 		return false
 	var geaendert := false
+	if werkzeug in ["strasse", "strasse_alt", "autobahn"] and not strassen.has(k) and zu_nah_am_wasser(k):
+		return false
 	match werkzeug:
 		"gleis", "gleis_strom":
 			var art: int = 2 if werkzeug == "gleis_strom" else 1
@@ -555,19 +582,22 @@ func _welle(t: float, linie: float) -> float:
 # Gruenstreifen zwischen dem Fluss und den Wohnblocks der Innenstadt, eine Kachel breit (Wunsch des Nutzers 25.12.2026).
 # Im Spiel bleibt es Ufer ("sand": kein Bauland), nur das Bild ist Wiese mit Baeumen, Blumen und Baenken.
 const GRUENSTREIFEN := Rect2i(11, -1, 1, 18)
+const GRUEN_OST := Rect2i(16, -1, 2, 29)   # drueben zwei Kacheln breit, bis zur Ostufer-Strasse
 const GRUEN_FOLGE := ["baum_laub", "beet_wildblumen", "bank", "", "baum_laub", "beet_tulpen", ""]
 const GRUEN_MASS := {"baum_laub": 0.8, "bank": 0.6, "beet_wildblumen": 0.75, "beet_tulpen": 0.75}
 var _gruen_knoten: Array = []
 var _gruen_stand := []
 
 func _im_gruenstreifen(k: Vector2i) -> bool:
-	return GRUENSTREIFEN.has_point(k) and boden.get(k, "gras") == "sand"
+	return (GRUENSTREIFEN.has_point(k) or GRUEN_OST.has_point(k)) and boden.get(k, "gras") == "sand"
 
 func _setze_gruenstreifen() -> void:
 	var neu: Array = []
-	for i in GRUENSTREIFEN.size.y:
-		var k: Vector2i = GRUENSTREIFEN.position + Vector2i(0, i)
-		var was: String = GRUEN_FOLGE[i % GRUEN_FOLGE.size()]
+	var felder: Array = range(GRUENSTREIFEN.size.y).map(func(i): return [GRUENSTREIFEN.position + Vector2i(0, i), i])
+	felder.append_array(range(GRUEN_OST.size.y).map(func(i): return [GRUEN_OST.position + Vector2i(1 if i % 3 == 0 else 0, i), i + 3]))
+	for f in felder:
+		var k: Vector2i = f[0]
+		var was: String = GRUEN_FOLGE[int(f[1]) % GRUEN_FOLGE.size()]
 		if was == "" or not _im_gruenstreifen(k) or strassen.has(k) or wege.has(k) or radwege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
 			continue
 		if (rand_belegt.is_valid() and rand_belegt.call(k)) or strassen.has(k + Vector2i(0, 1)) or strassen.has(k + Vector2i(0, -1)):
@@ -596,7 +626,7 @@ func _zeichne_ufer() -> void:
 		for n in seiten:
 			var nachbar: String = boden.get(k + n, "gras")
 			if art == "wasser" and nachbar != "wasser":
-				if nachbar == "gras" and not strassen.has(k + n) and not GRUENSTREIFEN.has_point(k + n):   # Sandstrand auch am Wiesenufer
+				if nachbar == "gras" and not strassen.has(k + n) and not GRUENSTREIFEN.has_point(k + n) and not GRUEN_OST.has_point(k + n):   # Sandstrand auch am Wiesenufer
 					var v := Vector2(n)
 					var mitte := Vector2(k + n) + Vector2(0.5, 0.5) - v * 0.25
 					var halb := Vector2(0.25, 0.5) if n.x != 0 else Vector2(0.5, 0.25)
@@ -605,6 +635,66 @@ func _zeichne_ufer() -> void:
 				_ufer_kante(k, n, false)   # Sand ragt ins Wasser
 			elif art == "sand" and nachbar == "gras" and not strassen.has(k + n) and not strassen.has(k):
 				_ufer_kante(k + n, -n, true)   # Sand franst in die Wiese aus
+
+# Kleines Flusskraftwerk: Das Ufer laeuft oben und unten als Landzunge in den Fluss aus, sonst steht das Grundstueck
+# mit gerader Kante im Wasser (Wunsch des Nutzers 25.12.2026). Masse in Kacheln ab der Ecke des Grundstuecks:
+# wo im Bild kleinwasser_1.png das gemalte Wasser anfaengt und aufhoert.
+var klein_wehre: Dictionary = {}   # id -> Kachel
+const WEHR_ZUNGEN := [
+	[Vector2(0.0, -1.5), Vector2(0.12, -1.05), Vector2(0.42, -0.6), Vector2(0.72, -0.12), Vector2(0.72, 0.5), Vector2(0.95, 3.5),
+		Vector2(0.98, 4.1), Vector2(0.7, 4.5), Vector2(0.32, 4.95), Vector2(0.1, 5.35), Vector2(0.0, 5.7)],
+	[Vector2(4.0, -1.7), Vector2(3.75, -1.25), Vector2(3.2, -0.85), Vector2(2.55, -0.55), Vector2(2.08, -0.1), Vector2(2.2, 0.6), Vector2(3.0, 3.5),
+		Vector2(3.0, 4.1), Vector2(3.3, 4.55), Vector2(3.72, 4.95), Vector2(3.9, 5.4), Vector2(4.0, 5.7)],
+]
+
+func _zeichne_wehr_ufer() -> void:
+	for id in klein_wehre:
+		var k := Vector2(klein_wehre[id])
+		for seite in 2:
+			var innen: float = 0.0 if seite == 0 else 4.0   # hier liegt das feste Ufer
+			var ein: float = 1.0 if seite == 0 else -1.0     # zur Flussmitte
+			var ecken: Array = WEHR_ZUNGEN[seite]
+			var linie: Array = []
+			for i in ecken.size() - 1:   # weiche Kurve durch die Punkte
+				for s in 6:
+					linie.append((ecken[i] as Vector2).cubic_interpolate(ecken[i + 1], ecken[maxi(i - 1, 0)], ecken[mini(i + 2, ecken.size() - 1)], s / 6.0))
+			linie.append(ecken[ecken.size() - 1])
+			var strand: Array = []
+			var wiese: Array = []
+			for p in linie:
+				var welle: float = _welle(p.y + k.y, innen + 3.0)
+				var schmal: float = clampf(absf(p.x - innen) / 0.4, 0.0, 1.0)
+				strand.append(Vector2(p.x + ein * (welle + 0.1) * schmal, p.y))
+				wiese.append(Vector2(lerpf(innen, p.x - ein * (welle - 0.1) * 1.4, smoothstep(0.0, 0.5, absf(p.x - innen))), p.y))
+			for teil in [[strand, "sand"], [wiese, "gras_schoen"]]:
+				var rand: Array = teil[0]
+				var tex: Texture2D = _texturen.get(TEXTUR_VON.get(teil[1], teil[1]))
+				for i in rand.size() - 1:
+					var pts := PackedVector2Array()
+					var uvs := PackedVector2Array()
+					for e in [Vector2(innen, rand[i].y), rand[i], rand[i + 1], Vector2(innen, rand[i + 1].y)]:
+						pts.append(iso(k + e))
+						uvs.append((k + e) / TEXTUR_KACHELN)
+					if tex != null:
+						_form(pts, Color(0.82, 1.18, 0.78) if teil[1] == "gras_schoen" else Color.WHITE, uvs, tex)
+					else:
+						_form(pts, BODEN_FARBE[teil[1]])
+			for i in strand.size() - 1:
+				var a: Vector2 = k + strand[i]
+				var b: Vector2 = k + strand[i + 1]
+				_linie(iso(a), iso(b), Color(0.82, 0.86, 0.80, 0.75), 2.0)   # Schaum
+				_linie(iso(a + Vector2(ein * 0.07, 0)), iso(b + Vector2(ein * 0.07, 0)), Color(0.20, 0.30, 0.32, 0.35), 4.0)
+				var y: float = strand[i].y
+				if absf(strand[i].x - innen) < 0.12 or (y > 0.1 and y < 3.9):
+					continue
+				var ort: Vector2 = iso(k + (strand[i] as Vector2).lerp(wiese[i], 0.35))
+				if i % 6 == 1:   # Steine
+					var g := 4.0 + float((i * 5 + seite) % 5)
+					_kreis(ort, g, Color(0.45, 0.43, 0.39))
+					_kreis(ort + Vector2(-1.5, -1.5), g * 0.65, Color(0.66, 0.64, 0.58))
+				elif i % 6 == 4:   # Schilf
+					for h in 7:
+						_linie(ort + Vector2(h * 4 - 12, 0), ort + Vector2(h * 5 - 15, -14 - (h * 5 + i) % 12), Color(0.33, 0.47, 0.18), 2.5)
 
 # Unregelmaessiger Uebergang vom Strand in die Wiese (mitten in der Kachel k; n zeigt zum Wasser)
 func _strand_rand(k: Vector2i, n: Vector2i) -> void:
@@ -720,6 +810,8 @@ const PARK_FARBEN := [Color(0.85, 0.25, 0.22), Color(0.2, 0.45, 0.8), Color(0.9,
 # schraege Verbindungen werden eigens gemerkt, damit gemalte Treppen nicht von selbst schraeg werden.
 # Je Art: Kachel -> [Richtungen zur schraegen Nachbarkachel]
 var schraeg := {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
+var gleis_boegen: Array = []       # Weichen am Schienenkreis: {"punkte", "strom"} (Netz._ring_anschluss)
+var gleis_ohne: Dictionary = {}    # Felder unter diesen Weichen, dort zeichnet Schienen.gd nichts anderes
 var gleis_trenn: Dictionary = {}   # Kachel -> Nachbar, mit dem sich das Gleis nicht verbindet (Abzweig am Schienenkreis)
 
 func menge(art: String) -> Dictionary:
@@ -984,9 +1076,11 @@ func _boden_mit_rand() -> Dictionary:
 func _draw() -> void:
 	var echter_boden: Dictionary = boden
 	boden = _boden_mit_rand()
-	for y in range(GRUENSTREIFEN.position.y, GRUENSTREIFEN.end.y):   # nur gezeichnet: Wiese statt Sand
-		if _im_gruenstreifen(Vector2i(GRUENSTREIFEN.position.x, y)):
-			boden.erase(Vector2i(GRUENSTREIFEN.position.x, y))
+	for streifen in [GRUENSTREIFEN, GRUEN_OST]:   # nur gezeichnet: Wiese statt Sand
+		for x in range(streifen.position.x, streifen.end.x):
+			for y in range(streifen.position.y, streifen.end.y):
+				if _im_gruenstreifen(Vector2i(x, y)):
+					boden.erase(Vector2i(x, y))
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
 	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras_schoen"] * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
@@ -1007,6 +1101,7 @@ func _draw() -> void:
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, boden[k])
 	_stapel_zeichnen()
 	_zeichne_ufer()
+	_zeichne_wehr_ufer()
 	_stapel_zeichnen()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
@@ -1447,9 +1542,112 @@ func _zeichne_moderne_bruecken(liste: Array) -> void:
 		while frei.has(a + d * n):
 			frei.erase(a + d * n)
 			n += 1
-		reihen.append([a, d, n])
+		reihen.append([a, d, n, _rampe_land(a - d, -d), _rampe_land(a + d * n, d)])
+	_neue_reihen = reihen
 	for reihe in reihen:
-		_bruecke_bild(reihe[0], reihe[1], reihe[2])
+		_bruecke_unten(reihe)
+	for reihe in reihen:
+		_bruecke_bild(reihe)
+
+# Die moderne Bruecke steigt schon auf dem Ufer an und steht auf Pfeilern hoch ueber dem Wasser (Wunsch des Nutzers 25.12.2026)
+const BRUECKE_HOCH := 40.0      # Welt-Pixel ueber dem Wasser
+const BRUECKE_RAMPE := 1.35     # Kacheln bis zur vollen Hoehe, wenn am Ufer kein Platz ist
+const BRUECKE_BETON := [Color(0.72, 0.70, 0.65), Color(0.55, 0.54, 0.51), Color(0.18, 0.17, 0.16)]   # vorn, seitlich, Linie
+var _neue_reihen: Array = []    # [erste Wasserkachel, Richtung, Laenge, Rampenkacheln davor, danach]
+
+# So viele gerade Strassenfelder (hoechstens zwei) taugen am Ufer als Rampe
+func _rampe_land(k: Vector2i, d: Vector2i) -> int:
+	var n := 0
+	while n < 2:
+		var t: Vector2i = k + d * n
+		if not strassen.has(t) or boden.get(t, "gras") == "wasser" or ist_parkplatz(t) or _ist_autobahn(t) or not schraeg_von("strasse", t).is_empty():
+			break
+		if arme_von(t).any(func(a): return a != d and a != -d):
+			break
+		n += 1
+	return n
+
+# Hoehe der Fahrbahn, s in Kacheln ab der ersten Wasserkachel (auf dem Ufer davor also negativ)
+func _hub_bei(s: float, r: Array) -> float:
+	if int(r[2]) < 3:   # ganz kurze Bruecken bleiben flach
+		return 0.0
+	var h := 1.0
+	for seite in [[s, float(r[3])], [float(r[2]) - s, float(r[4])]]:
+		var lang: float = seite[1] + 0.4 if seite[1] > 0.0 else BRUECKE_RAMPE
+		h = minf(h, smoothstep(0.0, lang, seite[0] + seite[1]))
+	return BRUECKE_HOCH * h
+
+# So hoch liegt die Fahrbahn der modernen Bruecke an dieser Stelle; 0 = keine Bruecke
+func neue_bruecke_hub(kachel: Vector2) -> float:
+	for r in _neue_reihen:
+		var d := Vector2(r[1])
+		var ab: Vector2 = kachel - Vector2(r[0])
+		var quer: float = ab.y if d.x != 0.0 else ab.x
+		var s: float = ab.dot(d)
+		if quer >= 0.0 and quer < 1.0 and s >= -float(r[3]) and s <= float(int(r[2]) + int(r[4])):
+			return _hub_bei(s, r)
+	return 0.0
+
+# Unter der Fahrbahn: Schatten auf dem Wasser, Rampenmauern am Ufer und Betonpfeiler
+func _bruecke_unten(r: Array) -> void:
+	var n: int = r[2]
+	if n < 3:
+		return
+	var dv := Vector2(r[1])
+	var qv := Vector2(dv.y, dv.x)
+	var a: Vector2 = Vector2(r[0]) + qv * 0.5
+	var schatten := PackedVector2Array()
+	for e in [Vector2(0.1, -0.42), Vector2(n - 0.1, -0.42), Vector2(n - 0.1, 0.5), Vector2(0.1, 0.5)]:
+		schatten.append(iso(a + dv * e.x + qv * e.y))
+	draw_colored_polygon(schatten, Color(0.05, 0.12, 0.16, 0.42))
+	var rampe_vor: float = 0.4 if int(r[3]) > 0 else BRUECKE_RAMPE
+	var rampe_nach: float = 0.4 if int(r[4]) > 0 else BRUECKE_RAMPE
+	# Rampe: Mauer vorn, dazu die Stirn zum Wasser am hinteren Ufer (nur die sieht man)
+	for w in [[-float(r[3]), 0.0], [float(n), float(n + int(r[4]))]]:
+		if w[1] - w[0] < 0.5:
+			continue
+		var unten := PackedVector2Array()
+		var oben := PackedVector2Array()
+		for i in 13:
+			var s: float = lerpf(w[0], w[1], i / 12.0)
+			var p: Vector2 = iso(a + dv * s + qv * 0.47)
+			unten.append(p)
+			oben.append(p - Vector2(0, _hub_bei(s, r)))
+		for i in 12:
+			if (unten[i] - oben[i]).length() + (unten[i + 1] - oben[i + 1]).length() > 0.5:
+				_mauerfeld(unten[i], unten[i + 1], oben[i + 1], oben[i], BRUECKE_BETON[0] if dv.x != 0.0 else BRUECKE_BETON[1])
+		draw_polyline(unten, BRUECKE_BETON[2], 1.4, true)
+	if int(r[3]) > 0:
+		var h := Vector2(0, -_hub_bei(0.0, r))
+		var v: Vector2 = iso(a + qv * 0.47)
+		var hi: Vector2 = iso(a - qv * 0.47)
+		draw_colored_polygon(PackedVector2Array([v, hi, hi + h, v + h]), BRUECKE_BETON[1] if dv.x != 0.0 else BRUECKE_BETON[0])
+		draw_line(v, v + h, BRUECKE_BETON[2], 1.3, true)
+	var von: float = maxf(1.0, rampe_vor)
+	var bis: float = n - maxf(1.0, rampe_nach)
+	var pfeiler: int = maxi(2, roundi((bis - von) / 1.6) + 1)   # gleichmaessig verteilt
+	for i in pfeiler:
+		var s: float = lerpf(von, bis, float(i) / (pfeiler - 1))
+		var hoch := Vector2(0, -_hub_bei(s, r))
+		var p1: Vector2 = a + dv * (s - 0.1) - qv * 0.36
+		var p2: Vector2 = a + dv * (s + 0.1) + qv * 0.36
+		var links: Vector2 = iso(Vector2(p1.x, p2.y))
+		var vorn: Vector2 = iso(p2)
+		var rechts: Vector2 = iso(Vector2(p2.x, p1.y))
+		# Wellen am Fuss
+		draw_colored_polygon(PackedVector2Array([iso(p1 - Vector2(0.06, 0.06)), iso(Vector2(p2.x + 0.06, p1.y - 0.06)), iso(p2 + Vector2(0.07, 0.07)), iso(Vector2(p1.x - 0.06, p2.y + 0.06))]), Color(0.85, 0.92, 0.92, 0.45))
+		draw_colored_polygon(PackedVector2Array([links, vorn, vorn + hoch, links + hoch]), BRUECKE_BETON[0])
+		draw_colored_polygon(PackedVector2Array([vorn, rechts, rechts + hoch, vorn + hoch]), BRUECKE_BETON[1])
+		for f in [[links, vorn], [vorn, rechts]]:   # nasser, dunkler Fuss
+			draw_colored_polygon(PackedVector2Array([f[0], f[1], f[1] + hoch * 0.14, f[0] + hoch * 0.14]), Color(0.30, 0.36, 0.32, 0.55))
+		draw_polyline(PackedVector2Array([links + hoch, links, vorn, rechts, rechts + hoch]), BRUECKE_BETON[2], 1.6, true)
+		draw_line(vorn, vorn + hoch, BRUECKE_BETON[2], 1.3, true)
+
+# Viereck in zwei Dreiecken: laeuft eine Seite auf null zusammen, meldet Godot sonst einen Fehler
+func _mauerfeld(a: Vector2, b: Vector2, c: Vector2, d: Vector2, farbe: Color) -> void:
+	for f in [[a, b, c], [a, c, d]]:
+		if absf((f[1] - f[0]).cross(f[2] - f[0])) > 0.5:
+			draw_colored_polygon(PackedVector2Array(f), farbe)
 
 # Gemaltes Brueckenstueck (tools/deko_schneiden.py). Im Bild laeuft es von links unten nach rechts oben; hier wird
 # es so verzerrt, dass seine Fahrbahn genau auf den Kacheln liegt. Lange Bruecken bestehen aus mehreren Stuecken.
@@ -1459,21 +1657,30 @@ const BRUECKE_LAENGS := Vector2(350, -191)    # von Ende zu Ende
 const BRUECKE_QUER := Vector2(82, 51.5)       # von Gelaender zu Gelaender
 const BRUECKE_BREIT := 0.96                   # Kacheln
 
-func _bruecke_bild(start: Vector2i, d: Vector2i, n: int) -> void:
+func _bruecke_bild(r: Array) -> void:
+	var d: Vector2i = r[1]
+	var vor: int = r[3] if int(r[2]) >= 3 else 0
+	var start: Vector2i = (r[0] as Vector2i) - d * vor
+	var n: int = int(r[2]) + vor + (int(r[4]) if int(r[2]) >= 3 else 0)
 	var stuecke: int = maxi(1, roundi(n / 4.0))
 	var lang: float = float(n) / stuecke
 	var dv := Vector2(d)
 	var laengs: Vector2 = iso(-dv * lang) - iso(Vector2.ZERO)   # nach hinten
 	var quer: Vector2 = iso(Vector2(d.y, d.x) * BRUECKE_BREIT) - iso(Vector2.ZERO)   # nach vorne
-	var bild := Transform2D(BRUECKE_LAENGS, BRUECKE_QUER, Vector2.ZERO)
-	var ziel := Transform2D(laengs, quer, Vector2.ZERO)
-	var form: Transform2D = ziel * bild.affine_inverse()
 	var anfang: Vector2 = Vector2(start) + Vector2(0.5, 0.5) - dv * 0.5
+	var mass: Vector2 = BRUECKE_NEU.get_size()
+	const STREIFEN := 24   # in schmalen Streifen, damit sich die Fahrbahn an den Ufern hebt
 	for i in stuecke:   # von hinten nach vorn
-		form.origin = iso(anfang + dv * lang * (i + 0.5))
-		draw_set_transform_matrix(form)
-		draw_texture(BRUECKE_NEU, -BRUECKE_MITTE)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		var mitte: Vector2 = iso(anfang + dv * lang * (i + 0.5))
+		for j in STREIFEN:
+			var pts := PackedVector2Array()
+			var uvs := PackedVector2Array()
+			for e in [Vector2(j, -1.6), Vector2(j + 1, -1.6), Vector2(j + 1, 1.6), Vector2(j, 1.6)]:
+				var u: float = lerpf(-0.6 if i == stuecke - 1 else -0.5, 0.6 if i == 0 else 0.5, e.x / STREIFEN)   # innen buendig, keine Naht
+				var s: float = clampf(lang * (i + 0.5 - u), 0.0, float(n))
+				pts.append(mitte + laengs * u + quer * e.y - Vector2(0, _hub_bei(s - vor, r)))
+				uvs.append((BRUECKE_MITTE + BRUECKE_LAENGS * (u if absf(u) > 0.5 else u * 0.95) + BRUECKE_QUER * e.y) / mass)
+			draw_colored_polygon(pts, Color.WHITE, uvs, BRUECKE_NEU)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):
@@ -1485,6 +1692,7 @@ func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 			return load(pfad)
 	return null
 
+const KantenDaten = preload("res://scripts/KantenDaten.gd")
 var _kanten_cache: Dictionary = {}
 var _hoehen_cache: Dictionary = {}
 
@@ -1494,6 +1702,8 @@ func _hoehen_faktor(tex: Texture2D) -> float:
 	var key: String = tex.resource_path
 	if _hoehen_cache.has(key):
 		return _hoehen_cache[key]
+	if KantenDaten.MASSE.has(key.get_file().get_basename()):
+		return KantenDaten.MASSE[key.get_file().get_basename()][1]
 	var f := 1.0
 	var img: Image = tex.get_image()
 	if img != null and not img.is_empty():
@@ -1515,6 +1725,8 @@ func _kantendicke(tex: Texture2D) -> float:
 	var key: String = tex.resource_path
 	if _kanten_cache.has(key):
 		return _kanten_cache[key]
+	if KantenDaten.MASSE.has(key.get_file().get_basename()):   # Bilder mit weichem Rand: feste Masse (tools/uebergaenge.py)
+		return KantenDaten.MASSE[key.get_file().get_basename()][0]
 	var dicke := 0.0
 	var img: Image = tex.get_image()
 	if img != null and not img.is_empty():
@@ -1682,6 +1894,13 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse, tiefe] or haus_einzug.get(oid, 0.0) != einzug:
 		haus_flaechen[oid] = [kachel, groesse, tiefe]
 		haus_einzug[oid] = einzug
+		queue_redraw()
+	var wehr: bool = bild_id == "kleinwasser" and art != "leer"
+	if klein_wehre.has(oid) != wehr or (wehr and klein_wehre[oid] != kachel):
+		if wehr:
+			klein_wehre[oid] = kachel
+		else:
+			klein_wehre.erase(oid)
 		queue_redraw()
 	if leere_plaetze.has(oid) != (art == "leer"):
 		if art == "leer":
@@ -2169,6 +2388,7 @@ func setze_durchsicht(oid: String) -> void:
 
 # Bild eines entfernten Objekts loeschen
 func entferne_knoten(oid: String) -> void:
+	klein_wehre.erase(oid)
 	if haus_flaechen.erase(oid):
 		queue_redraw()
 	var n = _knoten.get(oid)

@@ -493,6 +493,7 @@ func _setze_ort(t, delta: float) -> void:
 		kachel.y = clampf(kachel.y, mitte - lerpf(0.4, 0.2, eng), mitte + lerpf(0.4, -0.01, eng))
 	var ort: Vector2 = welt.iso(kachel) - Vector2(0, hub)
 	var sortier: float = ort.y
+	ort.y -= welt.neue_bruecke_hub(kachel)   # oben auf der modernen Bruecke
 	if hub > 0.0 or welt.bruecken_hub(kachel + richtung * 0.4) > 0.0 or welt.bruecken_hub(kachel - richtung * 0.4) > 0.0:   # auch halb darauf
 		sortier = maxf(sortier, welt.bruecken_tiefe + 1.0 + ort.y * 0.001)
 	for b in welt.BRUECKEN:   # auf der Strasse am rechten Ende: vor Pfosten und Mauer

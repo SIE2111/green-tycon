@@ -1242,10 +1242,16 @@ func _bau_objekt(t: String) -> Dictionary:
 			return o
 	return {}
 
-# Wohnhaeuser darf man mehrmals bauen: Dann steht neben "steht" eine zweite Karte zum Neubauen
+# Solar, Wind und Wasserkraft darf Max beliebig oft bauen (Wunsch des Nutzers 25.12.2026), wie Wohnhaeuser
+const MEHRMALS := ["solar", "solarturm", "agripv", "wind", "windpark", "offshore", "riesenwindrad", "hoehenwind", "hybridkraftwerk", "kleinwasser", "flusskraft"]
+
+static func _mehrmals(t: String) -> bool:
+	return WOHNPLAETZE.has(t) or t in MEHRMALS
+
+# Diese Bauwerke darf man mehrmals bauen: Dann steht neben "steht" eine zweite Karte zum Neubauen
 func _bau_karten(t: String) -> Array:
 	var l: Array = [_bau_karte(t)]
-	if WOHNPLAETZE.has(t) and not _bau_objekt(t).is_empty():
+	if _mehrmals(t) and not _bau_objekt(t).is_empty() and not (BAU_PLOT.has(t) and _sonder_platz(t).is_empty()):
 		l.append(_bau_karte(t, true))
 	return l
 
@@ -1437,13 +1443,13 @@ var objs: Array = [
 	{"id": "werkzeugladen", "name": "Werkzeug-Laden", "kachel": Vector2i(5, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "laden", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier gibt es Lötkolben, Werkbank und alles fürs Labor."},
 	{"id": "dom", "name": "Dom", "kachel": Vector2i(1, 0), "groesse": 6, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Dom gehoert der Stadt und steht unter Denkmalschutz."},
 	{"id": "rathaus", "name": "Rathaus", "kachel": Vector2i(0, 12), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Hier sitzt Buergermeister Lindner. Erst als Buergermeister (2020) gehoert es dir."},
-	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(17, 8), "groesse": 5, "tiefe": 5, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 130.0, "price": 40000.0, "forsale": true, "hint": ""},
+	{"id": "fabrik", "name": "Alte Fabrik", "kachel": Vector2i(19, 8), "groesse": 5, "tiefe": 5, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 130.0, "price": 40000.0, "forsale": true, "hint": ""},
 	{"id": "gewerbegrund_1", "name": "Sägewerk mit Holzplatz", "kachel": Vector2i(2, 16), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "saegewerk", "level": 1, "emission": 0.0, "price": 24000.0, "forsale": true, "hint": "Das Sägewerk von Sepp: Holz für Bretter und Balken, aus nachwachsendem Wald. Kauf es, dann kannst du es ausbauen."},
-	{"id": "gewerbegrund_2", "name": "Gewerbegrund Süd", "kachel": Vector2i(16, 24), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Große Fläche, zum Beispiel für ein Montagewerk."},
-	{"id": "giesserei", "name": "Stahlwerk Eisenhart", "kachel": Vector2i(24, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
-	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(24, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
+	{"id": "gewerbegrund_2", "name": "Gewerbegrund Süd", "kachel": Vector2i(18, 24), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Große Fläche, zum Beispiel für ein Montagewerk."},
+	{"id": "giesserei", "name": "Stahlwerk Eisenhart", "kachel": Vector2i(26, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
+	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(26, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
 	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
-	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(17, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
+	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(19, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
 	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(-5, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": false, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
 	{"id": "altstadt_w", "name": "Altstadt West", "kachel": Vector2i(4, 7), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 25.0, "price": 54000.0, "forsale": true, "hint": ""},
@@ -1451,16 +1457,16 @@ var objs: Array = [
 	{"id": "altstadt_l", "name": "Max' Studentenbude", "kachel": Vector2i(5, 12), "groesse": 2, "rect": Rect2(), "owner": "player", "type": "wohn", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Deine Dachgeschosswohnung. Hier faengt alles an."},
 	{"id": "wohnblock_nord", "name": "Wohnblock Nord", "kachel": Vector2i(8, 3), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 60000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
 	{"id": "wohnblock_sued", "name": "Wohnblock Süd", "kachel": Vector2i(1, 17), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 20.0, "price": 72000.0, "forsale": true, "hint": "Mietshaus mit vielen kleinen Wohnungen."},
-	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(17, 14), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind2", "name": "Arbeiter-Wohnblock 2", "kachel": Vector2i(24, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind3", "name": "Arbeiter-Wohnblock 3", "kachel": Vector2i(27, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind4", "name": "Arbeiter-Wohnblock 4", "kachel": Vector2i(30, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind5", "name": "Arbeiter-Wohnblock 5", "kachel": Vector2i(24, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind6", "name": "Arbeiter-Wohnblock 6", "kachel": Vector2i(27, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind7", "name": "Arbeiter-Wohnblock 7", "kachel": Vector2i(30, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind8", "name": "Arbeiter-Wohnblock 8", "kachel": Vector2i(24, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind9", "name": "Arbeiter-Wohnblock 9", "kachel": Vector2i(27, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
-	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(30, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_industrie", "name": "Arbeiter-Wohnblock", "kachel": Vector2i(19, 14), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind2", "name": "Arbeiter-Wohnblock 2", "kachel": Vector2i(26, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind3", "name": "Arbeiter-Wohnblock 3", "kachel": Vector2i(29, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind4", "name": "Arbeiter-Wohnblock 4", "kachel": Vector2i(32, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind5", "name": "Arbeiter-Wohnblock 5", "kachel": Vector2i(26, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind6", "name": "Arbeiter-Wohnblock 6", "kachel": Vector2i(29, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind7", "name": "Arbeiter-Wohnblock 7", "kachel": Vector2i(32, 10), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind8", "name": "Arbeiter-Wohnblock 8", "kachel": Vector2i(26, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind9", "name": "Arbeiter-Wohnblock 9", "kachel": Vector2i(29, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
+	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(32, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "altbau_1", "name": "Altstadt-Haus 1", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "altbau_2", "name": "Altstadt-Haus 2", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "altbau_3", "name": "Altstadt-Haus 3", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
@@ -1468,8 +1474,8 @@ var objs: Array = [
 	{"id": "altbau_5", "name": "Altstadt-Haus 5", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "altbau_6", "name": "Altstadt-Haus 6", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "plot_old_quarry", "name": "Alter Steinbruch", "kachel": Vector2i(-3, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(21, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
-	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(20, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
+	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(23, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
+	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(22, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_berg", "name": "Bauplatz am Berg, Westhang", "kachel": Vector2i(22, -18), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
 	{"id": "bauplatz_berg2", "name": "Bauplatz am Berg, Osthang", "kachel": Vector2i(27, -21), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
@@ -1479,7 +1485,7 @@ var objs: Array = [
 	{"id": "bauplatz_wehr4", "name": "Bauplatz im Fluss (Wehr 4)", "kachel": Vector2i(12, 19), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_steg", "name": "Bauplatz am Flussufer", "kachel": Vector2i(14, 24), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Im flachen Wasser gleich an der Straße. Hier darf nur eine Anlegestelle für Boote gebaut werden."},
 	{"id": "bauplatz_fluss", "name": "Bauplatz am Fluss", "kachel": Vector2i(8, 12), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 15000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(17, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
+	{"id": "bauplatz_ost", "name": "Wiese am Ostufer", "kachel": Vector2i(19, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_sued", "name": "Bauplatz Südstadt", "kachel": Vector2i(4, 17), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 14000.0, "forsale": true, "hint": ""},
 ]
 
@@ -2270,7 +2276,7 @@ func _place_max() -> void:
 		w = maxf(w, h * t.get_width() / float(t.get_height()))
 	_max_sprite.size = Vector2(w, h)
 	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
-	var hub: float = _welt.bruecken_hub(_welt.kachel_von(_max_pos)) if _welt != null else 0.0   # oben auf der alten Bruecke
+	var hub: float = _welt.bruecken_hub(_welt.kachel_von(_max_pos)) + _welt.neue_bruecke_hub(_welt.kachel_von(_max_pos)) if _welt != null else 0.0   # oben auf der Bruecke
 	_max_sprite.position = _offset + _max_pos * _scale - Vector2(w / 2.0, h) + Vector2(0, -(_max_bob + hub) * _scale)
 	_fahrzeug_zeichen()
 
@@ -3522,7 +3528,7 @@ func _fabrik_vergroessern() -> void:
 	for x in range(-1, int(o["groesse"]) + 1):
 		for y in range(-1, _tiefe(o) + 1):
 			var t: Vector2i = a + Vector2i(x, y)
-			if t.x >= 17 and _welt.boden.get(t, "gras") == "sand":   # bis 16 gehoert der Sand zum Fluss
+			if t.x >= _welt.ufer_ende() and _welt.boden.get(t, "gras") == "sand":   # davor gehoert der Sand zum Fluss
 				sand.append(t)
 				_welt.boden[t] = "gras"
 	var k: Vector2i = _gross_platz(o, 5, 5)
@@ -3632,7 +3638,7 @@ func _strasse_suchen(start: Array, zu: Dictionary) -> Array:
 	var vorher: Dictionary = {}
 	var schlange: Array = []
 	for t in start:
-		if not zu.has(t) and _welt.flaeche_frei(t, 1) and _welt.kachel_gueltig(t):
+		if not zu.has(t) and _welt.flaeche_frei(t, 1) and _welt.kachel_gueltig(t) and not _welt.zu_nah_am_wasser(t):
 			vorher[t] = t
 			schlange.append(t)
 	var i := 0
@@ -4975,7 +4981,7 @@ func _weg_automatisch(o: Dictionary, preis_je_kachel: float, lang: bool = false)
 		_geld_fehlt(preis_je_kachel * kette.size())
 		return 0
 	for t in kette:
-		_welt.male(t, "strasse" if lang and kette.size() > 40 else "pfad")
+		_welt.male(t, "strasse" if lang and kette.size() > 40 and not _welt.zu_nah_am_wasser(t) else "pfad")
 	_welt.speichern()
 	_welt._rechne_zufahrten()
 	return kette.size()
@@ -5627,6 +5633,8 @@ func _bruecke_reihe(k: Vector2i) -> Array:
 				t += richtung
 			if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or (_tile_belegt(t) and not _eigener_freier_grund(t)):
 				gut = false
+		if reihe.any(func(t): return _tile_belegt(t)):   # nicht ueber einen Bauplatz fuer Wasserkraft oder ein Kraftwerk
+			gut = false
 		if gut and (beste.is_empty() or reihe.size() < beste.size()):
 			beste = reihe
 	return beste
@@ -5640,7 +5648,7 @@ func _bruecke_bauen(k: Vector2i) -> void:
 		return
 	var reihe: Array = _bruecke_reihe(k)
 	if reihe.is_empty():
-		_show_toast("Hier geht es nicht. Tippe auf den Fluss, wo beide Ufer frei sind.")
+		_show_toast("Hier ist ein Bauplatz im Fluss. Tippe daneben auf freies Wasser." if _tile_belegt(k) else "Hier geht es nicht. Tippe auf den Fluss, wo beide Ufer frei sind.")
 		return
 	var preis: float = BRUECKE_PREIS * reihe.size()
 	if not _money_ok(preis):
@@ -5650,7 +5658,7 @@ func _bruecke_bauen(k: Vector2i) -> void:
 		if not _pay(preis):
 			return
 		_bruecke_setzen(reihe)
-		_show_toast("Die Brücke steht! Zieh an beiden Ufern die Straße bis zum nächsten Weg."), "🛤 Brücke bauen", "Ja, bauen")
+		_show_toast("Die Brücke steht! Endet an einem Ufer die Straße, zieh sie bis zum nächsten Weg."), "🛤 Brücke bauen", "Ja, bauen")
 
 # Die Brücke steht (bezahlt ist schon): Felder und die Strasse an beiden Ufern
 func _bruecke_setzen(reihe: Array) -> void:
@@ -5661,8 +5669,22 @@ func _bruecke_setzen(reihe: Array) -> void:
 		_welt.male(t, "bruecke")
 		lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
 		hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
-	for ufer in [lo - d, hi + d]:
-		_welt.male(ufer, "strasse")
+	for u in [[lo - d, -d], [hi + d, d]]:   # auf beiden Seiten bis zur naechsten Strasse, sonst nur die Rampe
+		var felder: Array = []
+		var t: Vector2i = u[0]
+		while felder.size() < 5 and not _welt.strassen.has(t) and _welt.kachel_gueltig(t) and not _tile_belegt(t) and _welt.boden.get(t, "gras") != "wasser" and not _welt.schienen.has(t):
+			felder.append(t)
+			t += u[1]
+		if not _welt.strassen.has(t):
+			felder = felder.slice(0, 2)
+		for f in felder:
+			var li: int = _welt.land_index_bei(f)
+			if li >= 0 and str(_welt.land[li][0]).begins_with("baum"):
+				_welt.land.remove_at(li)
+			_welt.strassen[f] = true
+			_welt.wege.erase(f)
+	_welt.baue_landschaft()
+	_welt.queue_redraw()
 	_welt.speichern()
 	_welt._rechne_zufahrten()
 
@@ -5958,6 +5980,8 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 func _stueck_passt(t: Vector2i, art: String) -> bool:
 	if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):
 		return false
+	if art == "strasse" and not _welt.strassen.has(t) and _welt.zu_nah_am_wasser(t):
+		return false
 	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)):
 		return false
 	for andere in ["strasse", "pfad", "gleis", "radweg"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
@@ -6250,6 +6274,9 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		if not _welt.kachel_gueltig(k) or _welt.boden.get(k, "gras") == "wasser":
 			return
+		if not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
+			_show_toast("Straßen halten zwei Felder Abstand zum Wasser.")
+			return
 		if not _welt._ist_autobahn(k):
 			if not _pay(AUTOBAHN_PREIS):
 				_geld_fehlt(AUTOBAHN_PREIS)
@@ -6285,6 +6312,9 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool in ["gleis", "gleis_strom"] and not _welt.schienen.has(k) and not _gleis_anschluss(k):
 		_show_toast("Schienen müssen ans Netz: Fang neben dem großen Gleis oder an deinen Schienen an. Eine Weiche legst du mit langem Drücken aufs Gleis (➕ Stück anbauen).")
 		_plan_painting = false
+		return
+	if _plan_tool in ["strasse", "strasse_alt"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
+		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
 		return
 	_welt.male(k, _plan_tool)
 
@@ -9804,7 +9834,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 	var da: Dictionary = _bau_objekt(t)
 	if nochmal:
 		zeilen.push_front(["➕ Noch eines bauen", 13])
-	elif not da.is_empty() and not (BAU_PLOT.has(t) and not _sonder_platz(t).is_empty()):
+	elif not da.is_empty():
 		var oid: String = da["id"]
 		return _katalog_karte(zeilen, "fertig", ("✔ %s · ansehen" % ("steht" if _owned_anzahl(t) == 1 else "%d× gebaut" % _owned_anzahl(t))) if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
 	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())], 11])
@@ -11223,7 +11253,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if o["type"] == "leer":
 		var gt: String = _grund_fuer.get(o["id"], "")
 		var gid2: String = o["id"]
-		if gt != "" and (not _build_ok(gt) or (not WOHNPLAETZE.has(gt) and not _bau_objekt(gt).is_empty()) or _bau_sperre(gt) != ""):
+		if gt != "" and (not _build_ok(gt) or (not _mehrmals(gt) and not _bau_objekt(gt).is_empty()) or _bau_sperre(gt) != ""):
 			gt = ""
 		var passt: bool = gt != "" and _plaetze_fuer(gt).any(func(x): return x["id"] == gid2)
 		if passt:

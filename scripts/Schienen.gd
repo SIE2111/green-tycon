@@ -26,6 +26,7 @@ func _verbunden(k: Vector2i) -> bool:
 func _linien(k: Vector2i) -> Array:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
 	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d) and welt.gleis_trenn.get(k, Vector2i(9999, 9999)) != k + d and not _quer_im_block(k, d) and not _fest(k) and not _fest(k + d)) + welt.schraeg_von("gleis", k)
+	n = n.filter(func(d): return not welt.gleis_ohne.has(k + d))   # Weichen am Schienenkreis zeichnet ein eigener Bogen
 	var l: Array = []
 	if n.is_empty():
 		l.append([m + Vector2(0, -0.5), m + Vector2(0, 0.5)])
@@ -123,8 +124,12 @@ func _draw() -> void:
 		return
 	var teile: Array = []
 	for k in welt.schienen:
+		if welt.gleis_ohne.has(k):
+			continue
 		for linie in _linien(k):
 			teile.append(linie)
+	for b in welt.gleis_boegen:
+		teile.append(b["punkte"])
 	for linie in teile:   # erst aller Schotter, dann Schwellen und Schienen
 		var rand_a := _versetzt(linie, 0.36)
 		var rand_b := _versetzt(linie, -0.36)
@@ -140,16 +145,17 @@ func _draw() -> void:
 					uv.append(e / 160.0)
 				draw_colored_polygon(ecken, Color.WHITE, uv, _schotter)
 	for linie in teile:
+		var s := 0.13   # gleicher Abstand der Schwellen, auch in Kurven (vorher dort viel zu dicht)
 		for i in linie.size() - 1:
 			var von: Vector2 = linie[i]
 			var bis: Vector2 = linie[i + 1]
 			var laenge: float = von.distance_to(bis)
 			var quer: Vector2 = (bis - von).normalized().orthogonal() * 0.28
-			var s := 0.08
 			while s < laenge:
 				var p: Vector2 = von.lerp(bis, s / laenge)
 				draw_line(welt.iso(p - quer), welt.iso(p + quer), Color(0.36, 0.25, 0.17), 5.0)
 				s += 0.27
+			s -= laenge
 	for linie in teile:
 		for ab in [-0.17, 0.17]:
 			var p := _versetzt(linie, ab)
@@ -157,8 +163,14 @@ func _draw() -> void:
 			for i in p.size():
 				p[i] += Vector2(0, -1.5)
 			draw_polyline(p, Color(0.72, 0.73, 0.76), 1.5, true)
+	for b in welt.gleis_boegen:
+		if b["strom"]:
+			var draht := _versetzt(b["punkte"], 0.0)
+			for i in draht.size():
+				draht[i] += HOCH
+			draw_polyline(draht, Color(0.15, 0.15, 0.17), 2.0, true)
 	for k in welt.schienen:
-		if int(welt.schienen[k]) != 2:
+		if int(welt.schienen[k]) != 2 or welt.gleis_ohne.has(k):
 			continue
 		for linie in _linien(k):
 			var draht := _versetzt(linie, 0.0)

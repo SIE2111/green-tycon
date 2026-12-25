@@ -91,7 +91,7 @@ func nah_halten() -> void:
 	for x in range(-1, 5):   # sein Werksand bleibt sonst liegen und sperrt den Platz (am Fluss x 9 bis 16 gehoert er zum Ufer)
 		for y in range(-1, 5):
 			var t: Vector2i = o["kachel"] + Vector2i(x, y)
-			if (t.x >= 17 or t.x <= 8) and map._welt.boden.get(t, "gras") == "sand":
+			if (t.x >= map._welt.ufer_ende() or t.x <= 8) and map._welt.boden.get(t, "gras") == "sand":
 				map._welt.boden[t] = "gras"
 	ort = neu
 	_geprueft = [f["kachel"], k]

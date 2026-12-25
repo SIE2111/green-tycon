@@ -41,6 +41,12 @@ if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob("boge
     h = (ROOT / "docs/holzfaeller_bogen.md").read_text(encoding="utf-8")
     offen.append(("Bogen H1: Holzfäller", verkehrsbogen.VORLAGE, re.search(r"```\n(.*?)```", h, re.S).group(1)))
 
+# Fische und Angler am Fluss
+fi = (ROOT / "docs/fische_bogen.md").read_text(encoding="utf-8")
+for nr, titel, text in zip(("F1", "F2"), ("Fische", "Angler"), re.findall(r"```\n(.*?)```", fi, re.S)):
+    if not any(v.suffix != ".import" for v in (ROOT / "assets/bogen_roh").glob(f"bogen_{nr}.*")):
+        offen.append((f"Bogen {nr}: {titel}", verkehrsbogen.VORLAGE, text))
+
 # Alte Werke, komplett sauber umgebaut (<id>_4.png)
 t = (ROOT / "docs/gebaeude_prompts.md").read_text(encoding="utf-8")
 basis = re.search(r"Prompt für die saubere Version.*?```\n(.*?)```", t, re.S).group(1)

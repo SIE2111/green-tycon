@@ -120,7 +120,7 @@ func _zeige(liste: VBoxContainer, wort: String, p: PanelContainer) -> void:
 			zu()
 			map._ansehen(id)])
 	for t in typen(wort):
-		if map._bau_objekt(t).is_empty() or map.WOHNPLAETZE.has(t):
+		if map._bau_objekt(t).is_empty() or map._mehrmals(t):
 			var nm: String = String(map.NEW_BUILDINGS[t][0])
 			zeilen.append(["🏗️ %s · bauen" % nm, func():
 				zu()
