@@ -1258,8 +1258,10 @@ func _platz_start() -> void:
 			b.set_meta("feld", Vector2i(x, y))
 			b.button_down.connect(func(): b.set_meta("von", map._pan))
 	var spalte: VBoxContainer = _leiste.get_child(0)
-	var wahl := HBoxContainer.new()
-	wahl.add_theme_constant_override("separation", 6)
+	var wahl := HFlowContainer.new()   # bricht um, damit am Handy der Tagesplan rechts nichts verdeckt
+	wahl.add_theme_constant_override("h_separation", 6)
+	wahl.add_theme_constant_override("v_separation", 6)
+	wahl.custom_minimum_size = Vector2(minf(900.0, map.get_viewport().get_visible_rect().size.x - 340.0), 0)
 	spalte.add_child(wahl)
 	spalte.move_child(wahl, 1)
 	_platz_knoepfe = {}
