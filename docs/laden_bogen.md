@@ -24,7 +24,7 @@ The buildings:
 ```
 
 ## Raum und Person des Greißlers
-Bis dahin zeigt der Raum den Verkaufsladen und Verkäufer Fritz.
+Beide Bilder sind eingebaut (25.12.2026).
 
 `assets/zimmer_greissler.png` (16:9):
 ```
