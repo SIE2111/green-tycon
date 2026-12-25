@@ -110,28 +110,95 @@ static func _re(muster: String) -> RegEx:
 # Macht aus dem Anzeigetext das, was die Stimme sagen soll
 const _AUSSPRACHE := [
 	["\\[/?[a-z_]+(=[^\\]]*)?\\]", ""],
-	["[\\x{1F000}-\\x{1FFFF}\\x{2300}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{FE0F}]", ""],
-	["K\\.I\\.", "K I"],
+	["→", ", "],
+	["[\\x{1F000}-\\x{1FFFF}\\x{2190}-\\x{21FF}\\x{2300}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{FE0F}]", ""],
+	# Zeile ohne Satzzeichen: trotzdem eine Pause machen
+	["([^.,;:!?\\s])[ \\t]*\\n\\s*", "$1. "],
+	["\\s*[·•|]\\s*", ", "],
+	# Abkuerzungen und Woerter
+	["K\\.I\\.|\\bKI\\b", "K I"],
+	["\\bAI\\b", "Äi Ei"],
+	["\\bCoin(s?)\\b", "Koin$1"],
 	["CO[2₂]", "C O 2"],
-	["z\\.\\s?B\\.", "zum Beispiel"],
+	["\\bFCKW\\b", "F C K W"],
+	["\\bLED\\b", "L E D"],
+	["\\bz\\.\\s?B\\.", "zum Beispiel"],
+	["\\bbzw\\.", "beziehungsweise"],
+	["\\bca\\.", "circa"],
+	["\\bDr\\.", "Doktor"],
+	["\\bStd\\b\\.?", "Stunden"],
+	["(\\d)\\s*Min\\b\\.?", "$1 Minuten"],
+	["\\bMax['’](?!\\p{L})", "Max"],
+	# Rechenzeichen
 	["(\\d)\\s*[x×]\\s*(?=\\d)", "$1 mal "],
+	["×", " mal "],
 	["(^|[\\s(])[−-](?=\\d)", "$1minus "],
 	["(^|[\\s(])\\+(?=\\d)", "$1plus "],
+	["(\\d)\\s*–\\s*(?=\\d)", "$1 bis "],
+	["\\s\\+\\s", " plus "],
+	["\\s*=\\s*", " ist "],
+	["\\s*&\\s*", " und "],
+	["[~≈]\\s*", "etwa "],
+	# Einheiten
 	["\\s*€", " Euro"],
 	["\\s*%", " Prozent"],
+	["µg/m³", "Mikrogramm je Kubikmeter"],
 	["µg", "Mikrogramm"],
+	["km/h", "Kilometer pro Stunde"],
+	["\\bkWh\\b", "Kilowattstunden"],
+	["\\bMW\\b", "Megawatt"],
+	["\\bkW\\b", "Kilowatt"],
+	["m²", "Quadratmeter"],
+	["m³", "Kubikmeter"],
+	["\\s*°C", " Grad"],
+	["°", " Grad"],
+	["(\\d)\\s*km\\b", "$1 Kilometer"],
+	["(\\d)\\s*cm\\b", "$1 Zentimeter"],
+	["(\\d)\\s*m\\b", "$1 Meter"],
 	["(\\d)\\s*kg\\b", "$1 Kilogramm"],
 	["(?<![\\d.,])1\\s*t\\b", "eine Tonne"],
 	["(\\d)\\s*t\\b", "$1 Tonnen"],
 	["(?<![\\d.,])1\\s*h\\b", "eine Stunde"],
 	["(\\d)\\s*h\\b", "$1 Stunden"],
-	["→", ", "],
+	# Schraegstrich
+	["(Stunden?)/Tag\\b", "$1 am Tag"],
+	["/(Tag|Monat|Jahr|Woche|Stunde)\\b", " pro $1"],
+	["(\\d)\\s*/\\s*(?=\\d)", "$1 von "],
+	["(\\p{L})/(?=\\p{L})", "$1 oder "],
 ]
 
 static func klartext(text: String) -> String:
 	for a in _AUSSPRACHE:
 		text = _re(a[0]).sub(text, a[1], true)
-	return zahlen_sprechen(text)
+	text = _jahrzehnte(text)
+	text = _klein_schreiben(text)
+	return zahlen_sprechen(text).strip_edges()
+
+# "1990er" -> "neunziger", "2010er" -> "zweitausendzehner"
+static func _jahrzehnte(text: String) -> String:
+	var treffer := _re("\\b(19|20)(\\d)0er").search_all(text)
+	for i in range(treffer.size() - 1, -1, -1):
+		var m: RegExMatch = treffer[i]
+		var z := int(m.get_string(2)) * 10
+		var wort := ""
+		if m.get_string(1) == "20":
+			wort = "zweitausend" + (_bis100(z) if z > 0 else "")
+		elif z > 0:
+			wort = _bis100(z)
+		else:
+			wort = "neunzehnhundert"
+		text = text.substr(0, m.get_start()) + wort + "er" + text.substr(m.get_end())
+	return text
+
+# Grossgeschriebene Woerter (NICHT, JAHR) buchstabiert manche Stimme
+const _BUCHSTABEN := ["EUR", "UNO", "IPCC", "ÖPNV", "PET", "FCKW", "LED"]
+
+static func _klein_schreiben(text: String) -> String:
+	for m in _re("(?<!\\p{L})[A-ZÄÖÜ]{3,}(?!\\p{L})").search_all(text):
+		var w: String = m.get_string()
+		if not _BUCHSTABEN.has(w):
+			text = text.substr(0, m.get_start()) + w.to_lower() + text.substr(m.get_end())
+	return text
 
 # "1.500 Euro" oder "1500" spricht man "eintausendfünfhundert" (Wunsch des Nutzers 22.12.2026); Jahreszahlen bleiben
 static func zahlen_sprechen(text: String) -> String:
