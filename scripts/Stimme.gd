@@ -115,6 +115,17 @@ const _AUSSPRACHE := [
 	# Zeile ohne Satzzeichen: trotzdem eine Pause machen
 	["([^.,;:!?\\s])[ \\t]*\\n\\s*", "$1. "],
 	["\\s*[·•|]\\s*", ", "],
+	# Englische Woerter so schreiben, wie man sie spricht (deutsche Stimme liest sonst deutsch)
+	["(?i)\\bSmogville", "Smogwill"],
+	["(?i)\\bGreenest\\b", "Grienest"],
+	["(?i)\\bGreen\\b", "Grien"],
+	["(?i)\\bTycoon", "Teikuhn"],
+	["\\bCity of the Century\\b", "Sitti of se Sentscherie"],
+	["\\bE-Bike", "I-Beik"],
+	["(?i)\\bPark[- ]and[- ]ride\\b", "Park änd Raid"],
+	["(?i)\\bCar-?sharing\\b", "Kar-Schäring"],
+	["(?i)\\bSecond-?hand", "Säkend-Händ"],
+	["\\bShuttle", "Schattel"],
 	# Abkuerzungen und Woerter
 	["K\\.I\\.|\\bKI\\b", "K I"],
 	["\\bAI\\b", "Äi Ei"],
