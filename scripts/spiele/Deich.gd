@@ -1,7 +1,8 @@
 extends "res://scripts/spiele/KartenSpiel.gd"
 # "Schafe am Deich" (Wunsch des Nutzers 23.12.2026): Wanderschaeferei am echten Fluss. Die Deichwiese hat fuenf
 # Abschnitte. Max schickt die Herde 8-mal weiter: dorthin, wo das Gras hoch genug ist und kein Kiebitz bruetet.
-# Regen laesst das Gras schneller wachsen. Fakten in docs/klimawissen.md.
+# Regen laesst das Gras schneller wachsen. Die Wiese liegt nur auf einer Flussseite, jeder Abschnitt traegt ein Schild
+# (Wunsch des Nutzers 25.12.2026: Was ist ein Deich? Das Spiel erklaert es jetzt selbst). Fakten in docs/klimawissen.md.
 
 const ABSCHNITTE := 5
 const ZUEGE := 8
@@ -14,10 +15,19 @@ var herde := -1              # Abschnitt, in dem die Schafe stehen
 var nest := -1
 var regen := false
 var zuege := 0
+var reihen := 3               # so viele Kacheln tief soll die Wiese hinter dem Deich sein
 
 func _init() -> void:
 	breit = 8
 	tief = ABSCHNITTE * 2
+	seitlich = true
+
+func suche(zu: Dictionary) -> bool:
+	for n in [3, 2]:
+		reihen = n
+		if super(zu):
+			return true
+	return false
 
 func _suche(zu: Dictionary, draussen: bool) -> bool:
 	var mitte_stadt := Vector2(welt.N - breit, welt.N - tief) / 2.0
@@ -36,35 +46,43 @@ func _suche(zu: Dictionary, draussen: bool) -> bool:
 	_boden(zu)
 	return true
 
-# Jeder Abschnitt braucht Wiese, und am Feld muss Wasser liegen
+# Jede Reihe braucht Wiese, alles auf derselben Flussseite
 func _passt(k: Vector2i, zu: Dictionary) -> bool:
-	var nass := 0
-	for a in ABSCHNITTE:
-		var n := 0
-		for y in [a * 2, a * 2 + 1]:
+	return not _wiese_bei(k, zu).is_empty()
+
+# Wiesenkacheln (ab k gezaehlt) auf der Flussseite, die passt; leer, wenn keine passt
+func _wiese_bei(k: Vector2i, zu: Dictionary) -> Array:
+	for r in [-1, 1]:   # Wiese links oder rechts vom Fluss
+		var l: Array = []
+		for y in tief:
+			var nass: Array = range(breit).filter(func(x): return welt.boden.get(k + Vector2i(x, y), "gras") == "wasser")
+			var n := 0
 			for x in breit:
 				var t := k + Vector2i(x, y)
-				var art: String = welt.boden.get(t, "gras")
 				if welt.strassen.has(t) or welt.schienen.has(t):
-					return false
-				if art == "wasser":
-					nass += 1
-				elif art != "sand" and not zu.has(t) and welt.flaeche_frei(t, 1):
+					l = []
+					break
+				if nass.is_empty() or (x > nass.min() if r < 0 else x < nass.max()):
+					continue
+				if welt.boden.get(t, "gras") not in ["wasser", "sand"] and not zu.has(t) and welt.flaeche_frei(t, 1):
+					l.append(Vector2i(x, y))
 					n += 1
-		if n < 4:
-			return false
-	return nass >= tief and nass <= breit * tief / 2
+			if n < reihen:
+				l = []
+				break
+		if not l.is_empty():
+			return l
+	return []
 
 func _boden(zu: Dictionary) -> void:
 	bach = {}
 	gras = {}
+	for o in _wiese_bei(kachel, zu):
+		gras[o] = true
 	for x in breit:
 		for y in tief:
-			var t := kachel + Vector2i(x, y)
-			if welt.boden.get(t, "gras") == "wasser":
+			if welt.boden.get(kachel + Vector2i(x, y), "gras") == "wasser":
 				bach[Vector2i(x, y)] = true
-			elif welt.boden.get(t, "gras") != "sand" and not zu.has(t) and welt.flaeche_frei(t, 1):
-				gras[Vector2i(x, y)] = true
 
 func felder() -> Dictionary:
 	var f := {}
@@ -86,7 +104,7 @@ func start() -> void:
 	herde = -1
 	zuege = 0
 	_neue_runde()
-	sag("Tipp auf den Abschnitt, auf den die Schafe zuerst sollen. Gras ab Höhe 2 macht sie satt.")
+	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n👉 Tipp auf eine Wiese mit grünem Schild!")
 
 func _neue_runde() -> void:
 	regen = randf() < 0.4
@@ -107,10 +125,10 @@ func tippe(k: Vector2i) -> void:
 		sag("Da stehen die Schafe schon.")
 		return
 	if a == nest:
-		falsch("Halt! Dort brütet ein Kiebitz im Gras. Die Herde würde das Nest zertreten.")
+		falsch("Halt! Dort brütet ein Kiebitz, das ist ein Vogel. Die Schafe würden sein Nest zertreten.")
 		return
 	if int(hoehe[a]) < 2:
-		falsch("Abschnitt %d ist fast kahl. Kahler Deich reißt bei Hochwasser leichter auf." % (a + 1))
+		falsch("Dort ist das Gras zu kurz. Ist der Deich kahl, spült Hochwasser die Erde weg.")
 		return
 	herde = a
 	for i in ABSCHNITTE:
@@ -121,23 +139,51 @@ func tippe(k: Vector2i) -> void:
 		geschafft()
 		return
 	_neue_runde()
-	sag("Gut gefressen! Wohin als Nächstes?")
+	sag("Gut gefressen! Wohin als Nächstes?\n👉 Tipp auf eine Wiese mit grünem Schild.")
 
 func aktionen() -> Array:
 	if spiel and zuege < ZUEGE and range(ABSCHNITTE).all(func(a): return not _moeglich(a)):
-		return [["Eine Woche warten", func():
+		return [["Warten, bis Gras wächst", func():
 			for i in ABSCHNITTE:
 				hoehe[i] = mini(HOCH_MAX, int(hoehe[i]) + (2 if regen else 1))
 			_neue_runde()
 			sag("Das Gras ist gewachsen. Wohin jetzt?"), true]]
 	return []
 
-# Der Satz in der Leiste: Zug, Wetter, Grashoehe je Abschnitt
+# Der Satz in der Leiste: wievielte Weide und wie schnell das Gras nachwaechst
 func kopf() -> String:
-	var l: Array = []
-	for a in ABSCHNITTE:
-		l.append("%d: Höhe %d%s" % [a + 1, int(hoehe[a]), " (Nest)" if a == nest else (" (Schafe)" if a == herde else "")])
-	return "Zug %d von %d · %s\n%s" % [mini(zuege + 1, ZUEGE), ZUEGE, _wetter(), "  ·  ".join(l)]
+	return "Weide %d von %d · %s" % [mini(zuege + 1, ZUEGE), ZUEGE, _wetter()]
+
+# Schild auf dem Abschnitt: was dort los ist, darunter vier Balken fuer die Grashoehe
+func _schild(a: int) -> void:
+	var felder_a: Array = gras.keys().filter(func(o): return o.y / 2 == a)
+	if felder_a.is_empty():
+		return
+	var m := Vector2.ZERO
+	for o in felder_a:
+		m += Vector2(o) + Vector2(0.5, 0.5)
+	var p: Vector2 = punkt(m / felder_a.size()) + Vector2(0, -20)
+	var art: Array = ["Gras hoch", Color(0.13, 0.5, 0.2)]
+	if a == herde:
+		art = ["Schafe", Color(0.2, 0.36, 0.62)]
+	elif a == nest:
+		art = ["Vogelnest", Color(0.72, 0.4, 0.05)]
+	elif int(hoehe[a]) < 2:
+		art = ["zu kurz", Color(0.68, 0.16, 0.13)]
+	var schrift: Font = ThemeDB.fallback_font
+	var b: float = schrift.get_string_size(art[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 14.0
+	draw_style_box(_kasten(art[1]), Rect2(p + Vector2(-b / 2.0, -15), Vector2(b, 31)))
+	draw_string(schrift, p + Vector2(-b / 2.0 + 7.0, 1), art[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+	for i in HOCH_MAX:
+		draw_rect(Rect2(p + Vector2(-23 + i * 12, 6), Vector2(10, 5)), Color(0.65, 1.0, 0.45) if i < int(hoehe[a]) else Color(0, 0, 0, 0.4))
+
+func _kasten(f: Color) -> StyleBoxFlat:
+	var k := StyleBoxFlat.new()
+	k.bg_color = f
+	k.border_color = Color(1, 1, 1, 0.85)
+	k.set_border_width_all(1)
+	k.set_corner_radius_all(6)
+	return k
 
 func speichern() -> Dictionary:
 	return {"k": [kachel.x, kachel.y], "g": gras.keys().map(func(o): return [o.x, o.y]), "b": bach.keys().map(func(o): return [o.x, o.y])}
@@ -188,6 +234,9 @@ func _draw() -> void:
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()
+	if spiel:
+		for a in ABSCHNITTE:
+			_schild(a)
 
 # Wo liegt in Reihe y die Uferkante der Wiese? [x in Kacheln, Richtung zum Wasser]
 func _wall(y: int) -> Array:
@@ -201,7 +250,7 @@ func _wall(y: int) -> Array:
 	var dahinter: Array = wiese_x.filter(func(x): return x > wasser.max())
 	return [] if dahinter.is_empty() else [dahinter.min(), -1]
 
-# Ein Stueck Deich: flache Boeschung zur Wiese, steile zum Wasser, oben die Krone
+# Ein Stueck Deich: flache Boeschung zur Wiese, steile zum Wasser, oben die Krone, beidseitig bewachsen
 func _deich(x: float, y: int, r: float) -> void:
 	var hoch := Vector2(0, -22)
 	var innen_a: Vector2 = punkt(Vector2(x - r * 0.45, y))
@@ -210,9 +259,9 @@ func _deich(x: float, y: int, r: float) -> void:
 	var aussen_b: Vector2 = punkt(Vector2(x + r * 0.3, y + 1))
 	var krone_a: Vector2 = punkt(Vector2(x, y)) + hoch
 	var krone_b: Vector2 = punkt(Vector2(x, y + 1)) + hoch
-	draw_colored_polygon(PackedVector2Array([aussen_a, aussen_b, krone_b, krone_a]), Color(0.36, 0.3, 0.17))
-	draw_colored_polygon(PackedVector2Array([innen_a, innen_b, krone_b, krone_a]), Color(0.38, 0.6, 0.24))
-	draw_line(krone_a, krone_b, Color(0.55, 0.76, 0.32), 9.0)
+	draw_colored_polygon(PackedVector2Array([aussen_a, aussen_b, krone_b, krone_a]), Color(0.27, 0.42, 0.18))
+	draw_colored_polygon(PackedVector2Array([innen_a, innen_b, krone_b, krone_a]), Color(0.36, 0.53, 0.24))
+	draw_line(krone_a, krone_b, Color(0.45, 0.63, 0.29), 9.0)
 	draw_colored_polygon(PackedVector2Array([innen_b, krone_b, aussen_b]), Color(0.42, 0.34, 0.19))
 
 func _nest(q: Vector2) -> void:
