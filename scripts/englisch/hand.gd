@@ -48,8 +48,8 @@ const T := {
 	"Aus Holz baue ich dir das gern. Ich nehme Holz, Arbeit und Werkstatt, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?": "I'm happy to build it from wood. I provide wood, work and the workshop, you get a share of the sales. What have you invented?",
 	"Werkstatt im Sägewerk": "workshop at the sawmill",
 	"🤝 %s fertigt %s: jeden Monat +%d €": "🤝 %s is making %s: +%d € every month",
-	"%s: Brachvogel nimmt das nicht. Geh %s und wähle „Erfindung fertigen lassen“.": "%s: Brachvogel won't take it. Go %s and choose “Have invention made”.",
-	"Brachvogel baut das nicht. Geh %s und wähle „Erfindung fertigen lassen“: Du bekommst jeden Monat einen Anteil.": "Brachvogel won't build that. Go %s and choose “Have invention made”: you get a share every month.",
+	"%s: Brachvogel nimmt das nicht. Geh %s und wähle „Erfindungen bauen“.": "%s: Brachvogel won't take it. Go %s and choose “Build inventions”.",
+	"Brachvogel baut das nicht. Geh %s und wähle „Erfindungen bauen“: Du bekommst jeden Monat einen Anteil.": "Brachvogel won't build that. Go %s and choose “Build inventions”: you get a share every month.",
 	"ins Sägewerk zu Sepp": "to Sepp at the sawmill",
 	"im Sägewerk": "at the sawmill",
 	"ins Sägewerk": "to the sawmill",
@@ -108,4 +108,7 @@ const T := {
 	"Dieses Gerät meldet keine Stimmen zum Auswählen.": "This device offers no voices to choose from.",
 	"Hallo Max, ich bin K.I.! Gemeinsam machen wir die Stadt wieder grün.": "Hello Max, I am K.I.! Together we will make the city green again.",
 	"Ich kann schöner sprechen! Lade am iPhone unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen eine deutsche Stimme in „Erweitert“ oder „Premium“.": "I can sound nicer! On your iPhone, go to Settings → Accessibility → Spoken Content → Voices and download an English voice in “Enhanced” or “Premium”.",
+	"🏭 Jetzt bauen lassen": "🏭 Have it built now",
+	"🔧 Jetzt bauen": "🔧 Build it now",
+	"🏗️ Erst %s bauen": "🏗️ Build the %s first",
 }

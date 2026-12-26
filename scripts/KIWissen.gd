@@ -183,12 +183,12 @@ func _wo_text(art: String, id: String) -> String:
 				s.append("Erst erfinden, im Labor oder mit dem Knopf „Erfinden“ unten.%s" % _ab(int(map.PRODUCT_YEAR.get(id, 1980))))
 			if map.filt.FILTER.has(id):
 				if _hat("lagerhalle"):
-					s.append("Bauen: in deiner Lagerhalle, dort „🔧 Filter bauen“.")
+					s.append("Bauen: in deiner Lagerhalle, dort „Erfindungen bauen“.")
 				else:
-					s.append("Bauen: dafür brauchst du die Lagerhalle (unter „Bauen & Kaufen“, 2.500 €). Oder lass ihn in der Gewerbehalle bauen: „Filter bauen lassen“. Das kostet mehr.")
+					s.append("Bauen: dafür brauchst du die Lagerhalle (unter „Bauen & Kaufen“, 2.500 €). Oder lass ihn in der Gewerbehalle bauen: „Erfindungen bauen“. Das kostet mehr.")
 				s.append("Einbauen und Geld verdienen: in einem Werk mit Rauch (Kraftwerk, Stahlwerk, Zementwerk, Glashütte, Gewerbehalle) „Filter anbieten“.")
 			elif map._nur_produktion(id) or map.prod.werke_fuer(id).size() > 0:
-				s.append("Bauen lassen: in %s, dort „Stückzahlen bestellen“." % map.prod.werk_text(id))
+				s.append("Bauen lassen: in %s, dort „Erfindungen bauen“." % map.prod.werk_text(id))
 			else:
 				s.append("Das baut Herr Brachvogel in der Alten Fabrik, oder du verkaufst die Idee dort.")
 			return "%s, so geht es:\n%s" % [name_, _nummern(s)]
@@ -235,11 +235,11 @@ func _weiter(art: String, id: String) -> String:
 	if id in map.researched and not map._aktiv(id):
 		s.append("Damit verdienst du nichts mehr, die Zeit dafür ist vorbei. Erfinde etwas Neueres.")
 	elif map._nur_produktion(id):
-		s.append("Geh in ein Werk (%s): erst Material besorgen, dann „Stückzahlen bestellen“. Verkaufen tust du selbst." % map.prod.werk_text(id))
+		s.append("Geh in ein Werk (%s): erst Material besorgen, dann „Erfindungen bauen“. Verkaufen tust du selbst." % map.prod.werk_text(id))
 	elif not map.FABRIK_NO.has(id):
 		s.append("Geh in die Alte Fabrik zu Herrn Brachvogel: Er zahlt dir einen Anteil vom Umsatz (jeden Monat) oder einmalig einen Preis. In deiner Bude steht das unter „Wem verkaufen wir das?“.")
 	elif id in map.WERKSTATT_OK:
-		s.append("Brachvogel baut das nicht. Geh %s und wähle „Erfindung fertigen lassen“: Du bekommst jeden Monat einen Anteil." % ("ins Sägewerk zu Sepp" if map._wk_ort(id) == "saegewerk" else "in die Gewerbehalle"))
+		s.append("Brachvogel baut das nicht. Geh %s und wähle „Erfindungen bauen“: Du bekommst jeden Monat einen Anteil." % ("ins Sägewerk zu Sepp" if map._wk_ort(id) == "saegewerk" else "in die Gewerbehalle"))
 	else:
 		s.append("Brachvogel baut das nicht.")
 	var alt: bool = id in map.researched and not map._aktiv(id)
@@ -252,7 +252,7 @@ func _weiter(art: String, id: String) -> String:
 		if _baut(w, id):
 			werke.append("Gewerbehalle" if w == "gewerbe" else String(map.prod.WERKE[w]["name"]))
 	if not werke.is_empty() and not alt and not map._nur_produktion(id):
-		s.append("Mehr Stück: in ein Werk gehen (%s) und „Stückzahlen bestellen“ wählen." % ", ".join(werke))
+		s.append("Mehr Stück: in ein Werk gehen (%s) und „Erfindungen bauen“ wählen." % ", ".join(werke))
 	for b in map.BAU_BRAUCHT:
 		if map.BAU_BRAUCHT[b] == id and map.NEW_BUILDINGS.has(b):
 			s.append(("Bauen darfst du jetzt auch so: %s." if alt else "Danach darfst du auch bauen: %s.") % map.NEW_BUILDINGS[b][0])

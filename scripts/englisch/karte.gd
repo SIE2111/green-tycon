@@ -665,7 +665,7 @@ const T := {
 	"Du hast schon einen Recyclinghof.": "You already have a recycling centre.",
 	"Erst erfinden: %s.": "Invent first: %s.",
 	"%s: Lass es zuerst einmal produzieren: %s.": "%s: have it produced once first: %s.",
-	"%s: Brachvogel nimmt das nicht. Geh in die Gewerbehalle und wähle „Erfindung fertigen lassen“.": "%s: Brachvogel won't take it. Go to the trade hall and choose “Have invention made”.",
+	"%s: Brachvogel nimmt das nicht. Geh in die Gewerbehalle und wähle „Erfindungen bauen“.": "%s: Brachvogel won't take it. Go to the trade hall and choose “Build inventions”.",
 	"%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an.": "%s: offer the invention to Brachvogel in the Old Factory first.",
 	" Tipp: In einer Fabrik kannst du arbeiten und Geld verdienen.": " Tip: you can work in a factory and earn money.",
 	"am Berg": "on the hill",

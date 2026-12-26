@@ -235,6 +235,12 @@ func werke_fuer(pid: String) -> Array:
 			l.push_front(w)
 	return l
 
+# Wie heisst der Ort auf dem Knopf?
+func ort_name(werk: String) -> String:
+	if braucht_besitz(werk):
+		return werk_name(werk)
+	return String(map._find(werk_ziel(werk)).get("name", werk_name(werk)))
+
 # Ort als Text und die Id zum Hinfahren
 func werk_ziel(werk: String) -> String:
 	if not braucht_besitz(werk):
@@ -305,11 +311,8 @@ func wer_liste() -> Array:
 			if not eigen.is_empty():
 				l.append(["bauen|" + String(eigen[0]), "🔒 %s: erst %s bauen" % [nm, werk_name(eigen[0])], true])
 			continue
-		var frei: Array = werke.filter(func(w): return not voll(w))
-		var w: String = werke[0] if frei.is_empty() else frei[0]
-		var o: Dictionary = map._find(werk_ziel(w))
-		var ort: String = werk_name(w) if w in EIGENE else String(o.get("name", werk_name(w)))
-		l.append(["geh|" + w, ("🏭 %s: %s (ausgebucht)" if frei.is_empty() else "🏭 %s: %s") % [nm, ort], true])
+		for w in werke:   # jeder Ort einzeln zum Auswaehlen (Wunsch des Nutzers 26.12.2026)
+			l.append(["geh|" + w, ("🏭 %s: %s (ausgebucht)" if voll(w) else "🏭 %s: %s") % [nm, ort_name(w)], true])
 	if l.is_empty():
 		l.append(["info|info", "Noch keine Erfindung zum Herstellen.", false])
 	return l

@@ -1313,6 +1313,30 @@ func _wk_liste(ort: String) -> Array:
 				l.append([pid + "|verhandeln", "%s: verhandeln (Chance auf 55 %%)" % nm, true])
 	return l
 
+# Alles, was ein Werk baut, in EINER Liste (Wunsch des Nutzers 26.12.2026): Stueckzahlen, Anteil-Vertraege und Filter
+func _bau_liste(werk: String) -> Array:
+	var l: Array = []
+	if werk in ["gewerbe", "lagerhalle", "montagewerk"]:
+		var fl: Array = filt.fremd_liste() if werk == "gewerbe" else filt.bauen_liste(werk)
+		for z in fl:
+			if filt.FILTER.has(String(z[0])):
+				z[0] = "filter:" + String(z[0])
+				l.append(z)
+	if werk == "gewerbe" or werk == "saegewerk":
+		l.append_array(_wk_liste(werk))
+	var rest: Array = prod.liste(werk)
+	if not l.is_empty():   # kein "hier gibt es nichts", wenn oben etwas steht
+		rest = rest.filter(func(z): return not String(z[1]).begins_with("Hier gibt es gerade nichts"))
+	return l + rest
+
+func _bau_tat(werk: String, code: String) -> String:
+	if code.begins_with("filter:"):
+		var fid: String = code.trim_prefix("filter:")
+		return filt.fremd_bauen(fid) if werk == "gewerbe" else filt.bauen(fid, werk)
+	if code.get_slice("|", 1) in ["ok", "verhandeln"]:
+		return _wk_abschluss(code)
+	return prod.bestellen(werk, code)
+
 func _wk_abschluss(code: String) -> String:
 	var teile: PackedStringArray = code.split("|")
 	var pid: String = teile[0]
@@ -7317,10 +7341,12 @@ func _inv_hours(pid: String) -> int:
 	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
-	return maxi(2, int(round(sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ERFIND_TEMPO)))
+	var std: float = sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ERFIND_TEMPO
+	return int(ceil(maxf(std, ERFIND_MIN_TAGE * _forsch_voll())))
 
 # Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): eigenes Tempo, nicht ARBEIT_TEMPO
-const ERFIND_TEMPO := 15.0   # 24.12.2026: 5-mal schneller (Wunsch des Nutzers, vorher 3)
+const ERFIND_TEMPO := 5.0   # 26.12.2026: 3-mal laenger (Wunsch des Nutzers, vorher 15)
+const ERFIND_MIN_TAGE := 5.0   # keine Erfindung ist in weniger Tagen fertig (Wunsch des Nutzers 26.12.2026)
 
 # Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
 func _inv_tage(pid: String) -> int:
@@ -7344,9 +7370,13 @@ func _zeit_grund() -> String:
 		return "Du erfindest schon: %s. Es geht immer nur eine Erfindung zur Zeit. Warte, bis sie fertig ist." % PRODUCTS[String(_pending[0])][0]
 	return ""
 
-func _research_hours() -> float:
+# Forschungsstunden an einem freien Tag, mit Mitarbeitern
+func _forsch_voll() -> float:
 	var bonus: float = MA_BONUS_STUNDEN * mitarbeiter if not _halle().is_empty() else 0.0
-	return minf(_free_hours(), DAY_HOURS * RESEARCH_SHARE + bonus)
+	return DAY_HOURS * RESEARCH_SHARE + bonus
+
+func _research_hours() -> float:
+	return minf(_free_hours(), _forsch_voll())
 
 func _free_hours() -> float:
 	var used: float = lehre.stunden() + auftraege.stunden()
@@ -8723,7 +8753,7 @@ func _bau_sperre(t: String) -> String:
 		if _nur_produktion(pid):
 			return "%s: Lass es zuerst einmal produzieren: %s." % [nm, prod.werk_text(pid)]
 		if FABRIK_NO.has(pid):
-			return "%s: Brachvogel nimmt das nicht. Geh %s und wähle „%s“." % [nm, "ins Sägewerk" if _wk_ort(pid) == "saegewerk" else "in die Gewerbehalle", "Erfindungen bauen" if _year() >= 1990 else "Erfindung fertigen lassen"]
+			return "%s: Brachvogel nimmt das nicht. Geh %s und wähle „%s“." % [nm, "ins Sägewerk" if _wk_ort(pid) == "saegewerk" else "in die Gewerbehalle", "Erfindungen bauen"]
 		return "%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an." % nm
 	return ""
 
@@ -9759,7 +9789,7 @@ func _filter_karten() -> void:
 			knopf = "🧯 Filter anbieten"
 		elif passt.any(func(f): return f in researched):
 			text += " Bau zuerst einen Filter, zum Beispiel in der Gewerbehalle."
-			knopf = "🔧 Filter bauen lassen"
+			knopf = "🏭 Jetzt bauen lassen"
 			cb = _ansehen.bind("gewerbe")
 		else:
 			text += " Erfinde zuerst einen Filter."
@@ -9854,6 +9884,20 @@ func _katalog_karte(zeilen: Array, farbe: String, knopf: String, aktiv: bool, cb
 	v.add_child(bt)
 	return pc
 
+# Erfundene Sachen: gibt es mehrere Orte zum Bauen, bekommt jeder seinen Knopf (Wunsch des Nutzers 26.12.2026)
+func _bau_orte_karte(zeilen: Array, orte: Array, knopf: String, bild: Texture2D) -> PanelContainer:
+	var hin := func(w: String) -> void:
+		_katalog_zu()
+		_ansehen(prod.werk_ziel(w))
+	var k: PanelContainer = _katalog_karte(zeilen, "fertig", knopf if orte.size() == 1 else "🏭 " + prod.ort_name(orte[0]), true, hin.bind(String(orte[0])), bild)
+	for i in range(1, orte.size()):
+		var bt := Button.new()
+		bt.focus_mode = Control.FOCUS_NONE
+		bt.text = "🏭 " + prod.ort_name(orte[i])
+		bt.pressed.connect(hin.bind(String(orte[i])))
+		k.get_child(0).add_child(bt)
+	return k
+
 func _erf_karte(pid: String) -> PanelContainer:
 	var k: PanelContainer = _erf_karte_roh(pid)
 	k.set_meta("karte_id", pid)   # damit der Leitpfeil die Karte findet
@@ -9870,14 +9914,22 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 			zeilen.append([(("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _rest_jahre(pid) < 100 else "Bleibt gefragt, Verkauf %d €." % int(PRODUCTS[pid][1])) if _aktiv(pid) else "Verkauft sich nicht mehr: " + _veraltet_grund(pid), 11])
 		if _fabrik_satz(pid) != "":
 			zeilen.append([_fabrik_satz(pid), 11])
+		if filt.FILTER.has(pid) and filt.offen(pid) > 0:
+			var orte: Array = ["gewerbe"]
+			for w in ["lagerhalle", "montagewerk"]:
+				if not _owned_of_type(w).is_empty():
+					orte.push_front(w)
+			return _bau_orte_karte(zeilen, orte, "🏭 Jetzt bauen lassen" if orte == ["gewerbe"] else "🔧 Jetzt bauen", bild)
 		var werke: Array = prod.werke_fuer(pid)
 		if _aktiv(pid) and not sold.has(pid) and not werke.is_empty():
 			zeilen.append(["Herstellen und verkaufen: %s." % prod.werk_text(pid), 11])
-			var wo: String = prod.werk_ziel(werke[0])
-			var hin := func() -> void:
+			return _bau_orte_karte(zeilen, werke, "🏭 Jetzt herstellen lassen", bild)
+		var eigen: Array = prod.EIGENE.filter(func(w): return prod.kann(w, pid) and NEW_BUILDINGS.has(w))
+		if _nur_produktion(pid) and _aktiv(pid) and not sold.has(pid) and werke.is_empty() and not eigen.is_empty():
+			var bauen := func() -> void:
 				_katalog_zu()
-				_ansehen(wo)
-			return _katalog_karte(zeilen, "fertig", "🏭 Jetzt herstellen lassen", true, hin, bild)
+				zum_bauen(String(eigen[0]))
+			return _katalog_karte(zeilen, "fertig", "🏗️ Erst %s bauen" % prod.werk_name(eigen[0]), true, bauen, bild)
 		return _katalog_karte(zeilen, "fertig", "✔ erfunden", false, Callable(), bild)
 	if pid in _pending:
 		return _katalog_karte(zeilen, "offen", "⏳ in Arbeit", false, Callable(), bild)
@@ -10702,31 +10754,19 @@ func _raum_angebote(id: String) -> Array:
 	if prod.WERKE.has(id) and (id != "fabrik" or not prod.laufende(id).is_empty()):   # alte Auftraege noch zeigen
 		# ab 1990 eine einzige Liste fuer alle Erfindungen, auch die alten Vertraege (Wunsch des Nutzers 26.12.2026)
 		var satz_w: String = "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"])
-		res.append({"label": "🏗️ Erfindungen bauen (Auftrag oder Vorrat)" if _year() >= 1990 else "🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)",
+		res.append({"label": "🏗️ Erfindungen bauen (Auftrag oder Vorrat)",
 			"intro": satz_w,
 			"intro_cb": func(): return prod.voll_satz(id) if prod.voll(id) else satz_w,
-			"list_cb": func(): return prod.liste(id) + (_wk_liste(id) if _year() >= 1990 and (id == "gewerbe" or id == "saegewerk") else []),
-			"buy_cb": func(code): return _wk_abschluss(String(code)) if String(code).get_slice("|", 1) in ["ok", "verhandeln"] else prod.bestellen(id, String(code))})
+			"list_cb": func(): return _bau_liste(id),
+			"buy_cb": func(code): return _bau_tat(id, String(code))})
 	if id == "werkhalle" and prod.WERKE.has(String(_current.get("type", ""))):   # eigene Fabrik, die auch Erfindungen baut
 		var wk: String = _current["type"]
 		var satz: String = "Hier baust du deine Erfindungen aus diesem Fach und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager."
 		res.append({"label": "🏗️ Erfindungen bauen (Auftrag oder Vorrat)",
 			"intro": satz,
 			"intro_cb": func(): return prod.voll_satz(wk) if prod.voll(wk) else satz,
-			"list_cb": func(): return prod.liste(wk),
-			"buy_cb": func(code): return prod.bestellen(wk, String(code))})
-	if String(_current.get("type", "")) == "montagewerk" and _current.get("owner", "") == "player" and id != "lagerhalle":
-		res.append({"label": "🔧 Filter bauen",
-			"intro": "Filter bauen wir auch hier: du zahlst nur das Material. Fertige Filter kommen in dein Lager.",
-			"intro_cb": func(): return prod.voll_satz("montagewerk") if prod.voll("montagewerk") else "Filter bauen wir auch hier: du zahlst nur das Material. Fertige Filter kommen in dein Lager.",
-			"list_cb": func(): return filt.bauen_liste("montagewerk"),
-			"buy_cb": func(fid): return filt.bauen(String(fid), "montagewerk")})
-	if id == "gewerbe":
-		res.append({"label": "🔧 Filter bauen lassen (Fremdfertigung)",
-			"intro": "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",
-			"intro_cb": func(): return prod.voll_satz("gewerbe") if prod.voll("gewerbe") else "Filter? Baue ich dir, aber Handarbeit kostet. In einer eigenen Lagerhalle kommst du billiger weg.",
-			"list_cb": func(): return filt.fremd_liste(),
-			"buy_cb": func(fid): return filt.fremd_bauen(String(fid))})
+			"list_cb": func(): return _bau_liste(wk),
+			"buy_cb": func(code): return _bau_tat(wk, String(code))})
 	if filt.WERKE.has(id):
 		res.append({"label": "🧯 Filter anbieten",
 			"intro": "Ein Filter? Lass hören. Was hast du dabei?",
@@ -10766,11 +10806,6 @@ func _raum_angebote(id: String) -> Array:
 			"list_cb": func(): return handel.liste("export"),
 			"buy_cb": func(code): return handel.handeln("export", String(code))})
 	if id == "lagerhalle":
-		res.append({"label": "🔧 Filter bauen",
-			"intro": "Die Werkbank steht bereit, Chef. Gleichzeitig schaffen wir %s, ins Lager passen %d Stück. Jede Ausbaustufe bringt mehr. Welchen Filter bauen wir?" % [prod.auftraege_text(prod.plaetze("lagerhalle")), prod.lager_platz()],
-			"intro_cb": func(): return prod.voll_satz("lagerhalle") if prod.voll("lagerhalle") else "Die Werkbank steht bereit, Chef. Gleichzeitig schaffen wir %s, ins Lager passen %d Stück. Jede Ausbaustufe bringt mehr. Welchen Filter bauen wir?" % [prod.auftraege_text(prod.plaetze("lagerhalle")), prod.lager_platz()],
-			"list_cb": func(): return filt.bauen_liste(),
-			"buy_cb": func(fid): return filt.bauen(String(fid))})
 		res.append({"label": prod.lager_kurz(),
 			"intro": "Belegt: %d von %d Plätzen. Jeden Monat verkaufen sich bis zu %d Stück je Ware." % [prod.lager_summe(), prod.lager_platz(), prod.absatz()],
 			"list_cb": func():
@@ -10797,15 +10832,6 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Jede Erfindung hat ihr Werk. Tippe auf eine, dann zeige ich dir, wo sie gebaut wird.",
 			"list_cb": func(): return prod.wer_liste(),
 			"buy_cb": func(code): return prod.wer_geh(String(code))})
-	if (id == "gewerbe" or id == "saegewerk") and _year() < 1990:
-		res.append({"label": "🔧 Erfindung fertigen lassen",
-			"intro": "Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?" if id == "gewerbe" else "Aus Holz baue ich dir das gern. Ich nehme Holz, Arbeit und Werkstatt, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?",
-			"list_cb": func():
-				var l: Array = _wk_liste(id)
-				if l.is_empty():
-					l.append(["leer|info", "Noch nichts, was ich bauen kann. Erfinde etwas Handfestes!", false])
-				return l,
-			"buy_cb": func(code): return _wk_abschluss(String(code))})
 	if id == "fabrik" and _year() < 1990:   # ab 1990 ist Max Unternehmer, kein Praktikant
 		res.append({"label": "🛠️ Praktikum machen",
 			"intro": "Ein Praktikum bei mir kostet Sie nichts, nur Zeit. Sie arbeiten, ich bringe Ihnen was bei.",

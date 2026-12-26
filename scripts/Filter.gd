@@ -300,8 +300,8 @@ func wo_bauen(id: String) -> String:
 	var mat_: int = int(FILTER[id]["material"])
 	for w in ["lagerhalle", "montagewerk"]:
 		if not map._owned_of_type(w).is_empty():
-			return "Zuerst bauen: Geh in deine %s und wähle „🔧 Filter bauen“. Du zahlst nur das Material (%d €), nach %d Tagen liegt er im Lager." % ["Lagerhalle" if w == "lagerhalle" else "Montagewerk", mat_, int(FILTER[id]["tage"] / map.prod.TEMPO)]
-	return "Zuerst bauen: Geh in die Gewerbehalle zu Meister Hans und wähle „🔧 Filter bauen lassen“. Das kostet %d € und dauert %d Tage. Mit einer eigenen Lagerhalle (Bauen) zahlst du nur das Material, %d €." % [int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT / map.prod.TEMPO), mat_]
+			return "Zuerst bauen: Geh in deine %s und wähle „🏗️ Erfindungen bauen“. Du zahlst nur das Material (%d €), nach %d Tagen liegt er im Lager." % ["Lagerhalle" if w == "lagerhalle" else "Montagewerk", mat_, int(FILTER[id]["tage"] / map.prod.TEMPO)]
+	return "Zuerst bauen: Geh in die Gewerbehalle zu Meister Hans und wähle „🏗️ Erfindungen bauen“. Das kostet %d € und dauert %d Tage. Mit einer eigenen Lagerhalle (Bauen) zahlst du nur das Material, %d €." % [int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT / map.prod.TEMPO), mat_]
 
 # Wo verkauft Max diesen Filter jetzt? Werke mit freiem Platz und was sie zahlen (fuer K.I., Wunsch des Nutzers)
 func wo_verkaufen(id: String) -> String:
