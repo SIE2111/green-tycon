@@ -171,7 +171,9 @@ func _zeichne_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 # In Kurven dreht sich das Bild ein wenig mit dem Gleis (steil = Neigung, in der es gemalt ist)
 func _neige(sp: Sprite2D, d: Vector2, steil: float) -> void:
 	var ist: float = atan2(absf(d.y), absf(d.x))
-	sp.rotation = clampf(ist - steil, -0.45, 0.45) * (1.0 if d.x * d.y >= 0.0 else -1.0)
+	# dieselbe Grenze wie bei der Bildwahl (d.y > 0): genau waagrecht drehte das Bild sonst verkehrt herum
+	var runter: bool = d.y > 0.0
+	sp.rotation = clampf(ist - steil, -0.45, 0.45) * (1.0 if (d.x >= 0.0) == runter else -1.0)
 
 func _bild(n: Node2D) -> Sprite2D:
 	var sp: Sprite2D = n.get_node_or_null("bild")
@@ -202,7 +204,7 @@ func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 		if rauch == null:
 			rauch = welt.rauchfahne(bild_breite / 165.0)
 			n.add_child(rauch)
-		rauch.position = (sp.offset + sp.texture.get_size() * Vector2(0.5, 0.28)) * f
+		rauch.position = ((sp.offset + sp.texture.get_size() * Vector2(0.5, 0.28)) * f).rotated(sp.rotation)
 	return true
 
 func _zeichne(n: Node2D, nr: int) -> void:

@@ -1630,7 +1630,7 @@ const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
 	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
-	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["gras", "🌱 Wiese"],
+	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["prellbock", "⛔ Prellbock"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
 	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "⛱️ Gartentisch mit Sessel"],
@@ -6213,6 +6213,8 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
+	if art == "gleis" and _ist_gleisende(k):
+		knoepfe.append(["⛔ Prellbock entfernen" if _welt.prellbock.has(k) else "⛔ Prellbock setzen", func(): _info_zu(); _prellbock_tippen(k)])
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
 	_info_zeigen("➕ %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
@@ -6243,11 +6245,13 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 		var t: Vector2i = k if ab == 0 or erster.size() < ab else erster[ab - 1]
 		if ab > 0 and erster.size() < ab:
 			continue
+		var quert := Vector2i.ZERO   # liegt das letzte Stueck auf einer Strasse, geht es genau so weiter
 		for i in range(1, strang.size()):
 			var w: float = float(strang[i])
 			var d: Vector2i = _dreh(f, int(w)) if is_equal_approx(w, roundf(w)) else _dreh(f, floori(w)) + _dreh(f, ceili(w))
 			var neu: Vector2i = t + d
-			if not _stueck_passt(neu, art) or (art == "gleis" and _welt.schienen.has(neu)):   # Gleise kreuzen sich nicht
+			var auf_strasse: bool = art == "gleis" and _welt.strassen.has(neu)
+			if (quert != Vector2i.ZERO and d != quert) or (auf_strasse and not _uebergang_passt(neu, d)) or not _stueck_passt(neu, art) or (art == "gleis" and _welt.schienen.has(neu)):   # Gleise kreuzen sich nicht
 				zu_wenig = true
 				break
 			if not _welt.menge(art).has(neu):
@@ -6255,6 +6259,7 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 				gebaut += 1
 			if d.x != 0 and d.y != 0:
 				_welt.schraeg_verbinden(art, t, neu)
+			quert = d if auf_strasse else Vector2i.ZERO
 			t = neu
 			if strang == st[1][0]:
 				erster.append(neu)
@@ -6277,7 +6282,7 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)):
 		return false
 	for andere in ["strasse", "pfad", "gleis", "radweg"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
-		if andere != art and _welt.menge(andere).has(t):
+		if andere != art and _welt.menge(andere).has(t) and not (art == "gleis" and andere == "strasse"):   # Uebergang prueft _uebergang_passt
 			return false
 	if art == "gleis":
 		if _welt.bahn != null and t.x == _welt.bahn.spalte:
@@ -6630,6 +6635,16 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		if _welt.strassen.has(k) and not _welt.ist_parkplatz(k) and not _welt._doppelt(k):
 			return   # beim Ziehen ueber eine Strasse bleibt die Strasse
+	if _plan_tool == "prellbock":   # Antippen setzt ihn, noch einmal antippen nimmt ihn weg
+		if not _plan_painting or k != _prell_letzt:
+			_prell_letzt = k
+			_prellbock_tippen(k)
+		_plan_painting = false
+		return
+	if _plan_tool in ["gleis", "gleis_strom"] and _welt.strassen.has(k) and not _welt.schienen.has(k) and not _uebergang_malbar(k):
+		_show_toast("Ein Bahnübergang geht nur im rechten Winkel über eine gerade Straße.")
+		_plan_painting = false
+		return
 	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
 		return
@@ -6645,6 +6660,38 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
 		return
 	_welt.male(k, _plan_tool)
+
+var _prell_letzt := Vector2i(-9999, -9999)
+
+# Prellbock am Gleisende setzen oder wegnehmen
+func _ist_gleisende(k: Vector2i) -> bool:
+	return _welt.schienen.has(k) and _welt._schienen_bild != null and _welt._schienen_bild.anschluesse(k).size() == 1
+
+func _prellbock_tippen(k: Vector2i) -> void:
+	if not _ist_gleisende(k):
+		_show_toast("Der Prellbock kommt an ein Gleisende: Tippe auf das letzte Stück deiner Schienen.")
+		return
+	if _welt.prellbock.has(k):
+		_welt.prellbock.erase(k)
+		_show_toast("Prellbock entfernt.")
+	else:
+		_welt.prellbock[k] = true
+		_show_toast("⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.")
+	_welt._schienen_bild.queue_redraw()
+	_welt.speichern()
+
+# Eine Strasse quert man nur gerade: quer zur Fahrtrichtung d geht die Strasse, laengs nicht
+func _uebergang_passt(t: Vector2i, d: Vector2i) -> bool:
+	if d.x != 0 and d.y != 0:
+		return false
+	if _welt.ist_parkplatz(t) or str(_welt.strassen.get(t)) == "bruecke":
+		return false
+	var q := Vector2i(d.y, d.x)
+	return not _welt.verbunden(t, d) and not _welt.verbunden(t, -d) and (_welt.verbunden(t, q) or _welt.verbunden(t, -q))
+
+# Beim Malen: das Gleis muss von der Seite kommen, also neben der Strasse schon liegen
+func _uebergang_malbar(k: Vector2i) -> bool:
+	return [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return (_welt.schienen.has(k - d) or (_welt.bahn != null and (k - d).x == _welt.bahn.spalte)) and _uebergang_passt(k, d))
 
 func _gleis_anschluss(k: Vector2i) -> bool:
 	if _welt.bahn != null and absi(k.x - _welt.bahn.spalte) == 1:

@@ -33,6 +33,9 @@ func _ready() -> void:
 	_weich()
 	_spanne = (anzahl - 1) * SCHRITT + WLAENGE
 	_s = anlauf if anlauf > 0.0 else _spanne
+	if endlos:   # auf schraegen Gleisen ist der Zug laenger (in Kacheln)
+		_spanne *= _mass()
+		_s = _spanne
 	for i in anzahl:
 		var n := Node2D.new()
 		n.draw.connect(_zeichne.bind(n, i))
@@ -78,6 +81,14 @@ func _punkt(s: float) -> Vector2:
 	var t: float = (s - float(_abschnitte[i])) / maxf(0.001, a.distance_to(b))
 	return a.lerp(b, clampf(t, 0.0, 1.0))
 
+# Wie lang eine Kachel Gleis hier auf dem Schirm ist, verglichen mit dem geraden Gleis: damit die Wagen nicht auseinanderklaffen
+func _mass() -> float:
+	var d: Vector2 = _punkt(_s - _dir * 0.2) - _punkt(_s - _dir * 1.2)
+	if d.length() < 0.01:
+		return 1.0
+	var hier: float = (welt.iso(d.normalized()) - welt.iso(Vector2.ZERO)).length()
+	return clampf((welt.iso(Vector2(1, 0)) - welt.iso(Vector2.ZERO)).length() / maxf(1.0, hier), 0.75, 1.5)
+
 func _process(delta: float) -> void:
 	if _wagen.is_empty() or _aus:
 		return
@@ -103,9 +114,10 @@ func _process(delta: float) -> void:
 				fertig.emit()
 				queue_free()
 				return
+	var mass: float = _mass()
 	for i in anzahl:
-		var vorn: float = _s - _dir * i * SCHRITT
-		var hinten: float = vorn - _dir * WLAENGE
+		var vorn: float = _s - _dir * i * SCHRITT * mass
+		var hinten: float = vorn - _dir * WLAENGE * mass
 		var mitte: Vector2 = _punkt((vorn + hinten) / 2.0)   # genau auf dem Gleis, auch in Kurven
 		var n: Node2D = _wagen[i]
 		n.position = welt.iso(mitte)

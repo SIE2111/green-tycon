@@ -134,4 +134,11 @@ const T := {
 	"Wozu ein Filter im Sägewerk?": "Why a filter in the sawmill?",
 	"Beim Sägen fliegt feiner Holzstaub herum. Er schadet Lunge und Haut. Eine Absaugung fängt ihn gleich an der Säge ein.": "Sawing throws up fine wood dust. It harms lungs and skin. An extractor catches it right at the saw.",
 	"Beim Sägen staubt es ordentlich. Eine Absaugung mit Filter schützt unsere Lungen. Was hast du?": "Sawing makes a lot of dust. An extractor with a filter protects our lungs. What have you got?",
+	"⛔ Prellbock": "⛔ Buffer stop",
+	"⛔ Prellbock setzen": "⛔ Add buffer stop",
+	"⛔ Prellbock entfernen": "⛔ Remove buffer stop",
+	"Prellbock entfernt.": "Buffer stop removed.",
+	"⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.": "⛔ Buffer stop added. It stops wagons before they roll off the track.",
+	"Der Prellbock kommt an ein Gleisende: Tippe auf das letzte Stück deiner Schienen.": "A buffer stop goes at the end of a track: tap the last piece of your rails.",
+	"Ein Bahnübergang geht nur im rechten Winkel über eine gerade Straße.": "A level crossing only works at a right angle over a straight road.",
 }

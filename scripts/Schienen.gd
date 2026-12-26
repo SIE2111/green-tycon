@@ -22,14 +22,18 @@ func _hauptgleis(k: Vector2i) -> bool:
 func _verbunden(k: Vector2i) -> bool:
 	return welt.schienen.has(k) or _hauptgleis(k)
 
-# Die Gleisstuecke einer Kachel: Linien in Kachel-Koordinaten
-func _linien(k: Vector2i) -> Array:
-	var m := Vector2(k) + Vector2(0.5, 0.5)
+# In welche Richtungen das Gleis dieser Kachel weiterlaeuft
+func anschluesse(k: Vector2i) -> Array:
 	var n: Array = RICHTUNGEN.filter(func(d): return _verbunden(k + d) and welt.gleis_trenn.get(k, Vector2i(9999, 9999)) != k + d and not _quer_im_block(k, d) and not _fest(k) and not _fest(k + d)) + welt.schraeg_von("gleis", k)
 	var halt: Vector2i = welt.bahnhof_richtung(k)
 	if halt != Vector2i.ZERO and not n.has(halt) and not _fest(k):   # bis an das Gleis im Bahnhof heran
 		n.append(halt)
-	n = n.filter(func(d): return not welt.gleis_ohne.has(k + d))   # Weichen am Schienenkreis zeichnet ein eigener Bogen
+	return n.filter(func(d): return not welt.gleis_ohne.has(k + d))   # Weichen am Schienenkreis zeichnet ein eigener Bogen
+
+# Die Gleisstuecke einer Kachel: Linien in Kachel-Koordinaten
+func _linien(k: Vector2i) -> Array:
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	var n: Array = anschluesse(k)
 	var l: Array = []
 	if n.is_empty():
 		l.append([m + Vector2(0, -0.5), m + Vector2(0, 0.5)])
@@ -122,6 +126,21 @@ func _versetzt(linie: Array, ab: float) -> PackedVector2Array:
 		p.append(welt.iso(linie[i] + Vector2(-r.y, r.x) * ab))
 	return p
 
+# Prellbock am Gleisende: zwei Pfosten, rot-weisser Balken und zwei Puffer (r zeigt ins Gleis)
+func _prellbock(p: Vector2, r: Vector2) -> void:
+	var q: Vector2 = r.normalized().orthogonal() * 0.24
+	var hoch := Vector2(0, -20)
+	var a: Vector2 = welt.iso(p - q)
+	var b: Vector2 = welt.iso(p + q)
+	for fuss in [a, b]:
+		draw_line(fuss, fuss + hoch, Color(0.2, 0.2, 0.22), 6.0)
+		draw_line(welt.iso(p - r.normalized() * -0.22 - q if fuss == a else p - r.normalized() * -0.22 + q), fuss + hoch * 0.7, Color(0.2, 0.2, 0.22), 4.0, true)
+	draw_line(a + hoch, b + hoch, Color(0.8, 0.12, 0.1), 9.0)
+	for t in [0.2, 0.6]:
+		draw_line((a + hoch).lerp(b + hoch, t), (a + hoch).lerp(b + hoch, t + 0.2), Color(0.97, 0.97, 0.95), 9.0)
+	for t in [0.17, 0.83]:
+		draw_circle((a + hoch).lerp(b + hoch, t) + (welt.iso(r.normalized() * 0.08) - welt.iso(Vector2.ZERO)), 4.5, Color(0.15, 0.15, 0.17))
+
 func _draw() -> void:
 	if welt == null:
 		return
@@ -147,6 +166,14 @@ func _draw() -> void:
 				for e in ecken:
 					uv.append(e / 160.0)
 				draw_colored_polygon(ecken, Color.WHITE, uv, _schotter)
+	for k in welt.schienen:   # Bahnuebergang: Bretter zwischen den Schienen, damit Autos darueberkommen
+		if welt.strassen.has(k):
+			for linie in _linien(k):
+				var a := _versetzt(linie, 0.34)
+				var b := _versetzt(linie, -0.34)
+				for i in linie.size() - 1:
+					if (linie[i] as Vector2).distance_to(linie[i + 1]) >= 0.001:
+						draw_colored_polygon(PackedVector2Array([a[i], a[i + 1], b[i + 1], b[i]]), Color(0.33, 0.27, 0.22))
 	for linie in teile:
 		var s := 0.13   # gleicher Abstand der Schwellen, auch in Kurven (vorher dort viel zu dicht)
 		for i in linie.size() - 1:
@@ -156,6 +183,9 @@ func _draw() -> void:
 			var quer: Vector2 = (bis - von).normalized().orthogonal() * 0.28
 			while s < laenge:
 				var p: Vector2 = von.lerp(bis, s / laenge)
+				if welt.strassen.has(Vector2i(p.floor())):   # am Uebergang liegen die Schwellen unter den Brettern
+					s += 0.27
+					continue
 				draw_line(welt.iso(p - quer), welt.iso(p + quer), Color(0.36, 0.25, 0.17), 5.0)
 				s += 0.27
 			s -= laenge
@@ -166,6 +196,10 @@ func _draw() -> void:
 			for i in p.size():
 				p[i] += Vector2(0, -1.5)
 			draw_polyline(p, Color(0.72, 0.73, 0.76), 1.5, true)
+	for k in welt.prellbock:
+		var n: Array = anschluesse(k) if welt.schienen.has(k) else []
+		if n.size() == 1:
+			_prellbock(Vector2(k) + Vector2(0.5, 0.5) - Vector2(n[0]) * 0.35, Vector2(n[0]))
 	for b in welt.gleis_boegen:
 		if b["strom"]:
 			var draht := _versetzt(b["punkte"], 0.0)
