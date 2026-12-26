@@ -6,7 +6,7 @@ extends RefCounted
 # Belohnung, Kosten und Punkte sind Spielwerte; die Fakten stehen mit Quelle in docs/klimawissen.md.
 
 const MONAT := 30.0
-const PAUSE_TAGE := 15.0     # so lange ist nach einem Auftrag mindestens Ruhe
+const PAUSE_TAGE := 30.0     # so lange ist nach einem Auftrag mindestens Ruhe
 const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
 const ANGELN_AB := 40.0      # Wasser in Prozent, ab dann gibt es den Angler
 const RUNDE_TAGE := 7200.0   # zwei Jahrzehnte (20 x 360 Tage): jedes Spiel einmal, dann von vorn (Wunsch des Nutzers 25.12.2026)

@@ -1771,7 +1771,7 @@ func _load_game() -> bool:
 	_home_lab_seen = int(d["home_lab_seen"])
 	_besuche = d.get("besuche", {})
 	_days_done = float(d["days_done"])
-	_hunger_in = float(d.get("hunger", 60.0))
+	_hunger_in = float(d.get("hunger", 120.0))
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
 	prod.laden(d.get("produktion", {}))
@@ -2888,9 +2888,11 @@ func _year_progress() -> float:
 	return clampf(_days_done / DAYS_PER_YEAR, 0.0, 0.999)
 
 # Ist nichts in Arbeit (Bau, Abriss, Lernen, Erfinden, Fertigung ...), vergeht die Zeit nur langsam
-const LEERLAUF := 0.2   # Zeit-Tempo, wenn nichts in Arbeit ist (23.12.2026 wieder wie vor dem 22.12., Wunsch des Nutzers)
+const LEERLAUF := 0.4   # Zeit-Tempo, wenn nichts in Arbeit ist (23.12.2026 wieder wie vor dem 22.12., Wunsch des Nutzers)
 
-const ARBEITS_UHR := 0.5   # sobald etwas laeuft (Bauen, Herstellen, Lernen, Erfinden ...): 1 Spieltag = 16 Sekunden, ueberall gleich (Wunsch des Nutzers 24.12.2026)
+const ARBEITS_UHR := 1.0   # sobald etwas laeuft (Bauen, Herstellen, Lernen, Erfinden ...): 1 Spieltag = 8 Sekunden, ueberall gleich
+# 26.12.2026: Kalender doppelt so schnell und jede Arbeit doppelt so viele Spieltage (Wunsch des Nutzers): in echten
+# Minuten gleich lang, aber pro Jahr geht nur halb so viel
 
 # Hoechstens drei Bauwerke gleichzeitig: Neubau, Modernisieren und Umbauen zusammen (Wunsch des Nutzers 23.12.2026). Abriss zaehlt nicht.
 const BAU_GLEICHZEITIG := 3
@@ -3530,7 +3532,7 @@ func _greissler_setzen() -> void:
 	_welt.speichern()
 
 # ---- Max hat manchmal Hunger (Wunsch des Nutzers 25.12.2026): dann faellt ihm nichts ein, bis er beim Greissler isst ----
-const HUNGER_TAGE := Vector2(45.0, 75.0)   # so viele Spieltage haelt eine Jause
+const HUNGER_TAGE := Vector2(90.0, 150.0)   # so viele Spieltage haelt eine Jause
 const JAUSE := {   # code: [Zeichen und Name, Preis, was Max dazu sagt]
 	"apfel": ["🍎 Äpfel vom Bauern in der Nähe", 2, "Knackig! Obst aus der Nähe, das gerade reif ist, braucht keine weite Reise und kein langes Kühlen."],
 	"brot": ["🍞 Brot mit Butter", 4, "Gut! Das Brot kommt ohne Plastik in meine Tasche. Weniger Verpackung heißt weniger Müll."],
@@ -3544,7 +3546,7 @@ const MITTAG := {   # warmes Essen haelt laenger satt (MITTAG_SATT)
 	"laibchen": ["🍲 Fleischlaibchen mit Erdäpfeln", 10, "Lecker! Aber Fleisch macht viel mehr CO2 als Gemüse. Darum gibt es das nicht jeden Tag."],
 }
 const MITTAG_SATT := 1.5
-var _hunger_in: float = 60.0
+var _hunger_in: float = 120.0
 
 func _hungrig() -> bool:
 	return _hunger_in <= 0.0 and not _ohne_umweg() and not _find("greissler").is_empty()
@@ -7464,8 +7466,8 @@ func _inv_hours(pid: String) -> int:
 	return int(ceil(maxf(std, ERFIND_MIN_TAGE * _forsch_voll())))
 
 # Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): eigenes Tempo, nicht ARBEIT_TEMPO
-const ERFIND_TEMPO := 5.0   # 26.12.2026: 3-mal laenger (Wunsch des Nutzers, vorher 15)
-const ERFIND_MIN_TAGE := 5.0   # keine Erfindung ist in weniger Tagen fertig (Wunsch des Nutzers 26.12.2026)
+const ERFIND_TEMPO := 2.5   # 26.12.2026: 3-mal laenger (Wunsch des Nutzers, vorher 15)
+const ERFIND_MIN_TAGE := 10.0   # keine Erfindung ist in weniger Tagen fertig (Wunsch des Nutzers 26.12.2026)
 
 # Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
 func _inv_tage(pid: String) -> int:
@@ -12272,9 +12274,9 @@ func _bau_preis(t: String) -> float:
 
 # Bauen, Umbauen, Labor-Ausbau und Lernen gehen ARBEIT_TEMPO-mal schneller als frueher (Wunsch des Nutzers, 20.12.2026).
 # Der Kalender laeuft gleich schnell weiter; Herstellen, Handel und Fabrikarbeit bleiben, wie sie sind.
-const ARBEIT_TEMPO := 2.0   # 24.12.2026: wieder 5-mal schneller (Wunsch des Nutzers, vorher 0,4), Erfinden hat ERFIND_TEMPO
+const ARBEIT_TEMPO := 1.0   # 24.12.2026: wieder 5-mal schneller (Wunsch des Nutzers, vorher 0,4), Erfinden hat ERFIND_TEMPO
 
-const BAU_TAGE_MAX := 73.0   # hoechstens ein Fuenftel Jahr (24.12.2026, vorher ein Jahr): grosse Werke und Umbauten sonst bis 2,5 Jahre, die CO2-Ziele kaemen zu spaet (Simulation 23.12.2026)
+const BAU_TAGE_MAX := 146.0   # hoechstens ein Fuenftel Jahr (24.12.2026, vorher ein Jahr): grosse Werke und Umbauten sonst bis 2,5 Jahre, die CO2-Ziele kaemen zu spaet (Simulation 23.12.2026)
 
 func _bau_tage(preis: float) -> float:
 	return minf(clampf(preis / 250.0, 0.4, 365.0) / ARBEIT_TEMPO, BAU_TAGE_MAX)
