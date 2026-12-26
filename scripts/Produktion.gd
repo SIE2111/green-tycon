@@ -9,6 +9,7 @@ const AUSBAU := ["lagerhalle", "montagewerk", "technikwerk"]   # jede Ausbaustuf
 # Max' Hallen mit Ausbaustufen eine mehr je Stufe.
 const WERKE := {
 	"gewerbe": {"name": "Werkstatt", "frei": 150},
+	"lagerhalle": {"name": "Lagerhalle", "frei": 150},   # baut dasselbe wie die Werkstatt (Wunsch des Nutzers 26.12.2026)
 	"giesserei": {"name": "Stahlwerk", "frei": 60},
 	"glashuette": {"name": "Glashütte", "frei": 120},
 	"zementwerk": {"name": "Zementwerk", "frei": 100},
@@ -201,6 +202,8 @@ func allgemein(pid: String) -> bool:
 	return not SPEZIAL.values().any(func(l): return pid in l)
 
 func kann(werk: String, pid: String) -> bool:
+	if werk == "lagerhalle":
+		werk = "gewerbe"
 	if werk == "fabrik":
 		return false
 	if FACH.has(werk):
@@ -217,11 +220,15 @@ func kann(werk: String, pid: String) -> bool:
 		return pid in SPEZIAL["gewerbe"] or (allgemein(pid) and not (pid in GROSS))
 	return pid in SPEZIAL.get(werk, [])
 
+# Diese Werke gibt es erst, wenn Max sie gebaut hat
+func braucht_besitz(werk: String) -> bool:
+	return werk in EIGENE or werk == "lagerhalle"
+
 # Wo kann Max die Erfindung herstellen lassen? Das eigene Werk zuerst (mehr Gewinn)
 func werke_fuer(pid: String) -> Array:
 	if pid == "stahl" or map.filt.FILTER.has(pid):
 		return []
-	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and (not (w in EIGENE) or not map._owned_of_type(w).is_empty()))
+	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and (not braucht_besitz(w) or not map._owned_of_type(w).is_empty()))
 	for w in EIGENE:   # eigene Werke zuerst
 		if w in l:
 			l.erase(w)
@@ -230,7 +237,7 @@ func werke_fuer(pid: String) -> Array:
 
 # Ort als Text und die Id zum Hinfahren
 func werk_ziel(werk: String) -> String:
-	if not (werk in EIGENE):
+	if not braucht_besitz(werk):
 		if not map._find(werk).is_empty():
 			return werk
 		for o in map.objs:   # z. B. das Saegewerk hat eine andere Id als seine Art
@@ -319,7 +326,8 @@ func wer_geh(code: String) -> String:
 func liste(werk: String) -> Array:
 	var unten: Array = in_arbeit(werk)   # steht unter den Bestellungen
 	if voll(werk):
-		return [["info|info", "⛔ Ausgebucht: " + voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + unten
+		var wartet: Array = produkte(werk).map(func(pid): return ["info|info", "🔒 %s: sobald wieder ein Platz frei ist" % map.PRODUCTS[pid][0], false])
+		return [["info|info", "⛔ Ausgebucht: " + voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + wartet + unten
 	var l: Array = []
 	var n: int = stueckzahl(werk)
 	for pid in produkte(werk):

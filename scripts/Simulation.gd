@@ -360,7 +360,7 @@ func _verkaufen() -> void:
 		if not c.filt.FILTER.has(pid) and pid != "stahl" and not c.FABRIK_NO.has(pid) and not c.licenses.has(pid) and c._aktiv(pid):
 			c._license_deal(pid, "annehmen")
 	for w in c.prod.WERKE.keys():
-		if c.prod.voll(w):
+		if c.prod.voll(w) or (w == "lagerhalle" and not c.prod.hat_lager()):
 			continue
 		var liste: Array = c.prod.produkte(w)
 		# zuerst, was ein Bauwerk noch braucht

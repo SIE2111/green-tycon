@@ -209,7 +209,7 @@ func produkte() -> Array:
 	# 1. Wird gerade gebaut
 	for a in prod.auftraege:
 		var pid: String = a["pid"]
-		var ganz: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) else float(a["rest"])
+		var ganz: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) and not map.filt.FILTER.has(a["pid"]) else float(a["rest"])
 		if map.filt.FILTER.has(pid):
 			ganz = map.filt.dauer(pid, a["werk"])
 		var wo: String = "in deiner Lagerhalle" if a["werk"] == "lagerhalle" else ("in der Gewerbehalle" if a["werk"] == "gewerbe" else "Werk: " + prod.werk_name(a["werk"]))

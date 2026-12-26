@@ -87,4 +87,8 @@ const T := {
 	"🔒 %s: erst %s bauen": "🔒 %s: build the %s first",
 	"🏭 %s: %s (ausgebucht)": "🏭 %s: %s (fully booked)",
 	"Noch keine Erfindung zum Herstellen.": "No invention to produce yet.",
+	"🔒 %s: sobald wieder ein Platz frei ist": "🔒 %s: as soon as a slot is free",
+	"%s: Brachvogel nimmt das nicht. Geh %s und wähle „%s“.": "%s: Brachvogel won't take it. Go %s and choose “%s”.",
+	"Erfindungen bauen": "Build inventions",
+	"Erfindung fertigen lassen": "Have invention made",
 }

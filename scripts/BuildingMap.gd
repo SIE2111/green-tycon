@@ -2972,7 +2972,7 @@ func _laufende_arbeiten() -> Array:
 	if _lab_left > 0.0:
 		l.append(["🔬 %s" % LAB_NAMES[lab_level + 1], _lab_left, maxf(_lab_left, _lab_tage(lab_level))])
 	for a in prod.auftraege:
-		var ganz_a: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) else float(a["rest"])
+		var ganz_a: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) and not filt.FILTER.has(a["pid"]) else float(a["rest"])
 		if filt.FILTER.has(a["pid"]):
 			ganz_a = filt.dauer(a["pid"], a["werk"])
 		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), maxf(float(a["rest"]), ganz_a), " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
@@ -8616,7 +8616,7 @@ func _bau_sperre(t: String) -> String:
 		if _nur_produktion(pid):
 			return "%s: Lass es zuerst einmal produzieren: %s." % [nm, prod.werk_text(pid)]
 		if FABRIK_NO.has(pid):
-			return "%s: Brachvogel nimmt das nicht. Geh %s und wähle „Erfindung fertigen lassen“." % [nm, "ins Sägewerk" if _wk_ort(pid) == "saegewerk" else "in die Gewerbehalle"]
+			return "%s: Brachvogel nimmt das nicht. Geh %s und wähle „%s“." % [nm, "ins Sägewerk" if _wk_ort(pid) == "saegewerk" else "in die Gewerbehalle", "Erfindungen bauen" if _year() >= 1990 else "Erfindung fertigen lassen"]
 		return "%s: Biete die Erfindung zuerst Brachvogel in der Alten Fabrik an." % nm
 	return ""
 
@@ -10593,11 +10593,13 @@ func _raum_angebote(id: String) -> Array:
 					_do_research(String(pid))
 					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else "Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas."})
 	if prod.WERKE.has(id) and (id != "fabrik" or not prod.laufende(id).is_empty()):   # alte Auftraege noch zeigen
-		res.append({"label": "🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)",
-			"intro": "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
-			"intro_cb": func(): return prod.voll_satz(id) if prod.voll(id) else "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"]),
-			"list_cb": func(): return prod.liste(id),
-			"buy_cb": func(code): return prod.bestellen(id, String(code))})
+		# ab 1990 eine einzige Liste fuer alle Erfindungen, auch die alten Vertraege (Wunsch des Nutzers 26.12.2026)
+		var satz_w: String = "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"])
+		res.append({"label": "🏗️ Erfindungen bauen (Auftrag oder Vorrat)" if _year() >= 1990 else "🏗️ Stückzahlen bestellen (Auftrag oder Vorrat)",
+			"intro": satz_w,
+			"intro_cb": func(): return prod.voll_satz(id) if prod.voll(id) else satz_w,
+			"list_cb": func(): return prod.liste(id) + (_wk_liste(id) if _year() >= 1990 and (id == "gewerbe" or id == "saegewerk") else []),
+			"buy_cb": func(code): return _wk_abschluss(String(code)) if String(code).get_slice("|", 1) in ["ok", "verhandeln"] else prod.bestellen(id, String(code))})
 	if id == "werkhalle" and prod.WERKE.has(String(_current.get("type", ""))):   # eigene Fabrik, die auch Erfindungen baut
 		var wk: String = _current["type"]
 		var satz: String = "Hier baust du deine Erfindungen aus diesem Fach und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager."
@@ -10688,7 +10690,7 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Jede Erfindung hat ihr Werk. Tippe auf eine, dann zeige ich dir, wo sie gebaut wird.",
 			"list_cb": func(): return prod.wer_liste(),
 			"buy_cb": func(code): return prod.wer_geh(String(code))})
-	if (id == "gewerbe" or id == "saegewerk") and (_year() < 1990 or not _wk_liste(id).is_empty()):   # ab 1990 nur noch fuer alte Erfindungen
+	if (id == "gewerbe" or id == "saegewerk") and _year() < 1990:
 		res.append({"label": "🔧 Erfindung fertigen lassen",
 			"intro": "Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?" if id == "gewerbe" else "Aus Holz baue ich dir das gern. Ich nehme Holz, Arbeit und Werkstatt, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?",
 			"list_cb": func():
