@@ -9,6 +9,7 @@ const SCHRITTE := [
 	["🧱 Dichten Boden und Auffangbecken bauen", 4000.0, "Das Regenwasser läuft nicht mehr in den Boden. Es sammelt sich im Becken und wird gereinigt."],
 	["🏠 Dach über die Kohle bauen", 9000.0, "Kein Regen mehr auf der Kohle und kein Kohlestaub im Wind. Der Fluss kann sich erholen."],
 ]
+const ARBEIT := ["Der Boden wird abgedichtet und das Auffangbecken gebaut.", "Das Dach über der Kohle wird gebaut.", "", ""]
 const HINWEIS := "Hier liegt die Kohle für das Kraftwerk unter freiem Himmel. Der Regen wäscht saure Brühe mit Eisen und anderen Metallen heraus, und die läuft in den Fluss."
 
 var map                      # BuildingMap
@@ -177,6 +178,7 @@ func anlegen() -> void:
 		map._buttons[ID].add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	_zeichne()
 	map._layout()
+	map._umbau_zurueck(o)
 
 # Ersatz, bis das Bild da ist: Kohlehaufen, Becken und Dach
 func _zeichne() -> void:
@@ -219,6 +221,9 @@ func _male() -> void:
 
 # ---- Knoepfe im Fenster ----
 func aktionen() -> void:
+	if map._im_umbau(map._find(ID)):
+		map._info.text += "\n\n👷 %s Noch %s." % [ARBEIT[stufe], map._tage_text(float(map._find(ID)["modern_left"]))]
+		return
 	if stufe < SCHRITTE.size():
 		map._info.text += "\n\n" + HINWEIS
 	if not in_betrieb():
@@ -231,14 +236,18 @@ func aktionen() -> void:
 	if stufe < SCHRITTE.size():
 		var s: Array = SCHRITTE[stufe]
 		map._info.text += "\n\nBrachvogel zahlt keinen Cent. Wenn du es machst: %s" % s[2]
-		map._add_action(String(s[0]), roundf(float(s[1]) * map.filt.preisfaktor()), _bauen)
+		map._add_action("%s, dauert %s" % [s[0], map._tage_text(map._extra_tage(roundf(float(s[1]) * map.filt.preisfaktor())))], roundf(float(s[1]) * map.filt.preisfaktor()), _bauen)
 
 func _bauen() -> void:
-	if stufe >= SCHRITTE.size() or not map._pay(roundf(float(SCHRITTE[stufe][1]) * map.filt.preisfaktor())):
-		return
+	if stufe < SCHRITTE.size():
+		map._extra_start(map._find(ID), roundf(float(SCHRITTE[stufe][1]) * map.filt.preisfaktor()))
+
+# Die Bauarbeiter sind fertig (BuildingMap._umbau_fertig)
+func umbau_fertig() -> String:
+	if stufe >= SCHRITTE.size():
+		return "👷 Die Bauarbeiten sind fertig."
 	var text: String = SCHRITTE[stufe][2]
 	stufe += 1
 	_zeichne()
-	map._place_bau_img(map._find(ID))
-	map._save_game()
-	map._show_popup("💧 " + text)
+	map._save_game.call_deferred()
+	return "💧 " + text

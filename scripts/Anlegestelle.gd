@@ -86,16 +86,20 @@ func aktionen() -> void:
 	if map._year() < SOLAR_AB:
 		map._info.text += "\n🔒 Ab %d kannst du es auf Solar umrüsten." % SOLAR_AB
 		return
-	map._add_action("☀️ Schiff auf Solar umrüsten: CO2 -%d t" % int(CO2), solar_preis(), umruesten)
+	if map._im_umbau(steg()):
+		return
+	map._add_action("☀️ Schiff auf Solar umrüsten: CO2 -%d t, dauert %s" % [int(CO2), map._tage_text(map._extra_tage(solar_preis()))], solar_preis(), umruesten)
 
 func solar_preis() -> float:
 	return roundf(SOLAR_PREIS * map.filt.preisfaktor())
 
 func umruesten() -> void:
-	if not faehrt or solar or map._year() < SOLAR_AB or not map._pay(solar_preis()):
-		return
+	if faehrt and not solar and map._year() >= SOLAR_AB:
+		map._extra_start(steg(), solar_preis())
+
+func umbau_fertig() -> String:
 	solar = true
 	map._cut_co2(CO2)
 	tick()
-	map._save_game()
-	map._show_popup("☀️ Das Ausflugsschiff fährt jetzt mit Sonnenstrom.")
+	map._save_game.call_deferred()
+	return "☀️ Das Ausflugsschiff fährt jetzt mit Sonnenstrom."

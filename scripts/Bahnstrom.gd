@@ -32,12 +32,16 @@ func anlegen() -> void:
 	for st in ["normal", "hover", "pressed", "focus"]:   # sonst grauer Kasten ueber dem Bild
 		map._buttons[ID].add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	map._layout()
+	map._umbau_zurueck(o)
 
 func aktionen() -> void:
 	var zahl := func(n: float) -> String: return String.num(n, 0)
 	map._info.text += "\n\n" + HINWEIS
 	if elektrisch:
 		map._info.text += "\n\n⚡ Elektrisch! Die Bahn zahlt dir jeden Monat %d €.\n🌍 Gespart: %s t CO2 im Jahr. Mit mehr sauberem Strom wird es noch mehr." % [int(MIETE), zahl.call(co2_spart())]
+		return
+	if map._im_umbau(map._find(ID)):
+		map._info.text += "\n\n👷 Die Oberleitung wird gebaut. Noch %s, solange fährt die Diesellok." % map._tage_text(float(map._find(ID)["modern_left"]))
 		return
 	map._info.text += "\n\n🛢️ Hier fährt noch die Diesellok: Ruß und CO2 aus dem Auspuff."
 	if map._year() < AB:
@@ -46,13 +50,15 @@ func aktionen() -> void:
 	var preis: float = roundf(PREIS * map.filt.preisfaktor())
 	var jetzt: float = CO2_MIN + CO2_MEHR * float(map.klima.wert("strom")) / 100.0
 	map._info.text += "\n\n📋 Plan: Oberleitung bauen\n💶 Kosten: einmalig %d €\n💰 Nutzen: jeden Monat %d € von der Bahn, nach gut %d Jahren ist alles bezahlt\n🌍 Jetzt %s t CO2 weniger im Jahr, mit sauberem Strom bis %s t" % [int(preis), int(MIETE), int(floor(preis / MIETE / 12.0)), zahl.call(jetzt), zahl.call(CO2_MIN + CO2_MEHR)]
-	map._add_action("⚡ Oberleitung bauen", preis, _bauen)
+	map._add_action("%s, dauert %s" % ["⚡ Oberleitung bauen", map._tage_text(map._extra_tage(preis))], preis, _bauen)
 
 func _bauen() -> void:
-	if elektrisch or map._year() < AB or not map._pay(roundf(PREIS * map.filt.preisfaktor())):
-		return
+	if not elektrisch and map._year() >= AB:
+		map._extra_start(map._find(ID), roundf(PREIS * map.filt.preisfaktor()))
+
+func umbau_fertig() -> String:
 	elektrisch = true
 	if map._welt.bahn != null:
 		map._welt.bahn.elektrifiziert()
-	map._save_game()
-	map._show_popup("⚡ Ab jetzt fährt hier der E-Zug.")
+	map._save_game.call_deferred()
+	return "⚡ Ab jetzt fährt hier der E-Zug."

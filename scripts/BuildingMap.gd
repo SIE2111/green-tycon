@@ -1810,6 +1810,7 @@ func _load_game() -> bool:
 	_lic_blocked = d.get("lic_blocked", {})
 	projekte.laden(d)
 	var od: Dictionary = d["objs"]
+	_objs_stand = od.duplicate()
 	for o in objs:
 		if od.has(o["id"]):
 			var s: Dictionary = od[o["id"]]
@@ -11284,7 +11285,7 @@ func _place_bau_img(o: Dictionary) -> void:
 	if t == "baustelle":
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 	elif float(o.get("modern_left", 0.0)) > 0.0:
-		_welt.setze_umbau(String(o["id"]), true)
+		_welt.setze_umbau(String(o["id"]), true, o["modern"] == "extra" and o["type"] != "anlegestelle")
 	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
 
 # Wie weit ist der Bau? 0 = gerade begonnen, 1 = fertig
@@ -11300,7 +11301,7 @@ func _restzeiten() -> void:
 		if o["type"] == "baustelle" and _welt != null:
 			_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 		elif _welt != null and o["type"] != "leer":
-			_welt.setze_umbau(String(o["id"]), float(o.get("modern_left", 0.0)) > 0.0)
+			_welt.setze_umbau(String(o["id"]), _im_umbau(o), String(o.get("modern", "")) == "extra" and o["type"] != "anlegestelle")   # im Wasser kein Bauzaun
 		var b: Button = _buttons[o["id"]]
 		var neu: String = b.text
 		if b.text.begins_with("🚧"):
@@ -12245,7 +12246,50 @@ const CO2_BODEN_ANTEIL := 0.75   # die Werke zaehlen 640 t, die Stadt startet be
 const CO2_REST_WEG := 5.0       # ab 2030: unter 5 t gilt als null
 const UMBAU_REST := 0.08   # so viel vom alten CO2 bleibt nach dem Umbau (Bau, Transport, Rest)
 
+# Arbeiten an fremden Anlagen sind auch Baustellen mit Zeit, Bauzaun und Staub (Wunsch des Nutzers 27.12.2026):
+# Kohlelager, Oberleitung, Solar-Schiff. Die Wirkung kommt erst am Ende: wer.umbau_fertig() macht sie und liefert den Satz.
+const EXTRA := {"kohlelager": "kohle", "bahnhof": "bahnstrom", "anlegestelle": "steg"}
+
+func _extra_tage(preis: float) -> float:
+	return _bau_tage(preis) * filt.zeitfaktor() * laden_art.zeitfaktor()
+
+func _extra_start(o: Dictionary, preis: float) -> void:
+	if o.is_empty() or _im_umbau(o):
+		return
+	if o["owner"] == "player" and _bau_voll():
+		_show_toast(_bau_voll_satz())
+		return
+	if not _pay(preis):
+		return
+	o["modern"] = "extra"
+	o["modern_left"] = _extra_tage(preis)
+	o["modern_ganz"] = o["modern_left"]
+	_refresh_all()
+	_restzeiten()
+	_save_game()
+	_show_popup("👷 Die Bauarbeiten haben begonnen. Das dauert %s." % _tage_text(float(o["modern_left"])))
+
+# Kohlelager und Bahnhof kommen erst nach dem Laden auf die Karte: ihre Baustelle geht dann weiter
+var _objs_stand: Dictionary = {}
+
+func _umbau_zurueck(o: Dictionary) -> void:
+	var s: Dictionary = _objs_stand.get(o["id"], {})
+	if String(s.get("modern", "")) == "extra":
+		for was in ["modern", "modern_left", "modern_ganz"]:
+			o[was] = s[was]
+	_objs_stand.erase(o["id"])
+
 func _umbau_fertig(o: Dictionary) -> void:
+	if String(o.get("modern", "")) == "extra":
+		o["modern"] = ""
+		o["modern_left"] = 0.0
+		_show_toast(get(EXTRA[o["type"] if o["type"] == "anlegestelle" else o["id"]]).umbau_fertig())
+		_place_bau_img(o)
+		_restzeiten()
+		_zeige_fertig(String(o["id"]))
+		if _popup.visible and not _current.is_empty() and _current["id"] == o["id"]:
+			_show_popup("")
+		return
 	var nm: String = String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])
 	var e: float = o["emission"]
 	var txt := ""

@@ -1963,24 +1963,32 @@ var _bau_shader: Shader = null
 var bau_waechst := false
 
 # Wird das Gebaeude gerade umgebaut oder modernisiert, staubt es (Wunsch des Nutzers 24.12.2026)
-func setze_umbau(oid: String, an: bool) -> void:
+func setze_umbau(oid: String, an: bool, zaun: bool = false) -> void:
 	var n = _knoten.get(oid)
+	if n == null and oid == "bahnhof" and bahn != null:   # den zeichnet Bahn.gd
+		n = bahn._haus
 	if n == null or n.has_meta("staub") == an:
 		return
 	if an:
+		n.set_meta("zaun", [_baustelle_teil(n, oid, 0), _baustelle_teil(n, oid, 1)] if zaun else [])
 		n.set_meta("staub", _baustelle_teil(n, oid, 2))
 	else:
-		n.get_meta("staub").queue_free()
+		for z in n.get_meta("zaun", []) + [n.get_meta("staub")]:
+			z.queue_free()
 		n.remove_meta("staub")
+		n.remove_meta("zaun")
 
 # 0 = Zaun hinten, 1 = Zaun vorne, 2 = Staub (scripts/Baustelle.gd)
 func _baustelle_teil(n: Node2D, oid: String, teil: int) -> Node2D:
 	var b: Node2D = preload("res://scripts/Baustelle.gd").new()
 	b.teil = teil
 	b.welt = self
-	b.g = float(haus_flaechen[oid][1])
-	b.tf = float(haus_flaechen[oid][2])
-	b.position = unten(haus_flaechen[oid][0], haus_flaechen[oid][1], haus_flaechen[oid][2]) - n.position
+	var f: Array = haus_flaechen[oid] if haus_flaechen.has(oid) or bahn == null else [bahn.bahnhof, 4, 4]
+	b.g = float(f[1])
+	b.tf = float(f[2])
+	b.position = (unten(f[0], f[1], f[2]) - n.position) / n.scale
+	b.scale = Vector2.ONE / n.scale
+	b.show_behind_parent = teil == 0 and n is Sprite2D
 	n.add_child(b)
 	if teil == 0:
 		n.move_child(b, 0)

@@ -747,7 +747,14 @@ func beitraege(k: String) -> Array:
 					w = _umrechnen(k, float(map.klima.BAUWERK[roh].get(bt, 0.0)) * stadt)
 				_dazu(l, "🚧", "Baustelle: %s" % map.NEW_BUILDINGS[bt][0], w, true)
 			continue
-		if mein and map._im_umbau(o):
+		if map._im_umbau(o) and o["modern"] == "extra":
+			if t == "anlegestelle" and k == "co2":
+				_dazu(l, "👷", "Umbau: Schiff auf Solar", map.steg.CO2, true)
+			elif o["id"] == "bahnhof" and k == "co2":
+				_dazu(l, "👷", "Baustelle: Oberleitung für die Bahn", map.bahnstrom.CO2_MIN, true)
+			elif o["id"] == "kohlelager" and k == "wasser":
+				_dazu(l, "👷", "Baustelle: Kohlelager", float(map.kohle.MINUS[map.kohle.stufe] - map.kohle.MINUS[mini(3, map.kohle.stufe + 1)]), true)
+		elif mein and map._im_umbau(o):
 			var w := 0.0
 			var umbau: bool = String(o.get("modern", "")) == "umbau"
 			if k == "co2":
