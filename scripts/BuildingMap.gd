@@ -4822,12 +4822,12 @@ func _lage_faktor(k: Vector2i, g: int, tiefe: int) -> float:
 # 1.000 €, in der Innenstadt am Dom 10.000 €, dazwischen nach Entfernung. Die 1980er bleiben billig,
 # damit Max mit seinem Startgeld anfangen kann.
 const GRUND_KACHEL_AB := 1990
-const KACHEL_INNEN := 10000.0
+const KACHEL_INNEN := 5000.0   # Wunsch des Nutzers 26.12.2026: vorher 10.000, in der Stadt zu teuer
 const KACHEL_AUSSEN := 1000.0
 
 func _grund_kachelpreis(k: Vector2i, g: int, tiefe: int) -> float:
 	var weit: float = (Vector2(k) + Vector2(g, tiefe) / 2.0).distance_to(DOM_MITTE)
-	var je: float = clampf(KACHEL_INNEN - (weit - 6.0) * 300.0, KACHEL_AUSSEN, KACHEL_INNEN)
+	var je: float = clampf(KACHEL_INNEN - (weit - 6.0) * (KACHEL_INNEN - KACHEL_AUSSEN) / 30.0, KACHEL_AUSSEN, KACHEL_INNEN)
 	var acker := 0
 	for x in g:
 		for y in tiefe:
