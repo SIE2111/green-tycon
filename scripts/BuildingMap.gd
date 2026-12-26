@@ -3032,6 +3032,8 @@ func _laufende_arbeiten() -> Array:
 			l.append(["🔧 %s %s" % ["Modernisieren:" if o["modern"] == "stufe" else "Umbau:", String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])], float(o["modern_left"]), float(o["modern_ganz"])])
 	if not _job.is_empty():
 		l.append(["👷 Fabrikarbeit", float(_job["rest"]), float(_job["ganz"])])
+	if auftraege.lampen_laeuft():
+		l.append(["💡 Straßenlampen", auftraege.lampen_rest(), auftraege.LAMPEN_MONATE * TAGE_MONAT])
 	if _lab_left > 0.0:
 		l.append(["🔬 %s" % LAB_NAMES[lab_level + 1], _lab_left, maxf(_lab_left, _lab_tage(lab_level))])
 	for a in prod.auftraege:
@@ -7593,7 +7595,7 @@ func _monatsabrechnung() -> void:
 	for pid in werkstatt:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
-	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + lehre.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
+	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + lehre.geld_monat() + auftraege.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
 	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * (mitarbeiter + _werk_ma_summe()) - filt.gebuehr_monat() - _labor_miete() - _wartung_monat()
 	if neu < 0.0:
 		neu = 0.0
@@ -7601,6 +7603,7 @@ func _monatsabrechnung() -> void:
 		if _ki != null:
 			_ki.sage("geld_knapp")
 	dash.player_capital = neu
+	auftraege.lampen_monat()
 	mat.monat()
 	dash.update_dashboard_ui()
 

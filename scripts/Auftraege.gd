@@ -73,6 +73,16 @@ const WARUM := {
 	"Kaputtes Plastikspielzeug": "In den Gelben Sack kommen nur Verpackungen.",
 }
 
+# Stadt-Projekt „Neue Straßenlampen“ (Wunsch des Nutzers 26.12.2026): ein Jahr lang, 5.000 € jeden Monat, 2 h am Tag
+const LAMPEN_AB := 1981
+const LAMPEN_GELD := 5000.0
+const LAMPEN_MONATE := 12
+const LAMPEN_STUNDEN := 2.0
+const LAMPEN_CO2 := 8.0      # Tonnen, wenn alle getauscht sind (Spielwert)
+const Lampe = preload("res://scripts/Lampe.gd")
+var lampen: int = -1         # -1 noch nicht gestartet, sonst bezahlte Monate
+var _lampen_bild: Array = []
+var _lampen_zeit: int = 0
 var map                      # BuildingMap
 var angebot: Array = []      # am Brett, hoechstens einer
 var woche: float = 0.0       # Tage, bis ein neuer Auftrag kommen darf
@@ -123,7 +133,7 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten}
+	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten, "lampen": lampen}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
@@ -133,6 +143,12 @@ func laden(d: Dictionary) -> void:
 	baeume = int(d.get("baeume", 0))
 	wald = int(d.get("wald", 0))
 	holz = int(d.get("holz", 0))
+	lampen = int(d.get("lampen", -1))
+	for n in _lampen_bild:
+		if is_instance_valid(n):
+			n.queue_free()
+	_lampen_bild = []
+	_lampen_zeit = 0
 	schritt = clampi(int(d.get("schritt", 0)), 0, FLUSS.size())
 	rest = float(d.get("rest", 0.0))
 	laeuft = bool(d.get("laeuft", rest > 0.0))
@@ -172,7 +188,65 @@ func laden(d: Dictionary) -> void:
 
 # ---- Zeit und Werte ----
 func stunden() -> float:
-	return float(FLUSS[schritt][3]) if rest > 0.0 else 0.0
+	return (float(FLUSS[schritt][3]) if rest > 0.0 else 0.0) + (LAMPEN_STUNDEN if lampen_laeuft() else 0.0)
+
+# ---- Neue Straßenlampen ----
+func lampen_laeuft() -> bool:
+	return lampen >= 0 and lampen < LAMPEN_MONATE
+
+func geld_monat() -> float:
+	return LAMPEN_GELD * map.gewinn_faktor() if lampen_laeuft() else 0.0
+
+func lampen_rest() -> float:
+	return (LAMPEN_MONATE - lampen) * map.TAGE_MONAT
+
+func lampen_start() -> bool:
+	if lampen >= 0 or not (map._year() >= LAMPEN_AB or map._ist_admin()) or map._free_hours() < LAMPEN_STUNDEN:
+		return false
+	lampen = 0
+	_lampen_zeit = 0
+	map._rebuild_hand(true)
+	auffrischen()
+	return true
+
+# nach der Monatsabrechnung: ein Monat ist bezahlt
+func lampen_monat() -> void:
+	if not lampen_laeuft():
+		return
+	lampen += 1
+	_lampen_zeit = 0
+	if lampen < LAMPEN_MONATE:
+		return
+	var werk: Dictionary = map._find("kraftwerk")   # weniger Strom heisst: das Kraftwerk verbrennt weniger Kohle
+	if not werk.is_empty() and float(werk["emission"]) >= LAMPEN_CO2:
+		werk["emission"] = float(werk["emission"]) - LAMPEN_CO2
+	map._cut_co2(LAMPEN_CO2)
+	map._rebuild_hand(true)
+	map._show_toast("💡 Alle Straßenlampen sind getauscht: %d t weniger CO2 im Jahr." % int(LAMPEN_CO2))
+
+# Die neuen gelben Lampen erscheinen Monat für Monat, von der Mitte nach außen (ab 1990 haben die neuen Straßen eigene Laternen)
+func _lampen_auffrischen() -> void:
+	if lampen <= 0 or Time.get_ticks_msec() < _lampen_zeit:
+		return
+	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
+		return
+	_lampen_zeit = Time.get_ticks_msec() + 8000
+	var orte: Array = []
+	if map._year() < 1990:
+		orte = map._welt.strassen.keys().filter(func(k): return posmod(k.x + k.y, 3) == 0 and map._welt.im_kern(k) and str(map._welt.strassen[k]) in ["true", "pflaster"])
+		var mitte := Vector2(map._welt.N / 2.0, map._welt.N / 2.0)
+		orte.sort_custom(func(a, b): return Vector2(a).distance_squared_to(mitte) < Vector2(b).distance_squared_to(mitte))
+		orte = orte.slice(0, int(ceil(orte.size() * float(lampen) / LAMPEN_MONATE)))
+	while _lampen_bild.size() > orte.size():
+		var weg = _lampen_bild.pop_back()
+		if is_instance_valid(weg):
+			weg.queue_free()
+	for i in orte.size():
+		if i >= _lampen_bild.size():
+			var n: Node2D = Lampe.new()
+			map._welt._ebene.add_child(n)
+			_lampen_bild.append(n)
+		_lampen_bild[i].position = map._welt.iso(Vector2(orte[i]) + Vector2(0.5, 0.12))
 
 func vor(tage: float) -> void:
 	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
@@ -323,6 +397,9 @@ func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
 # Was K.I. dazu sagt; "" = nichts
 # Die kleinen Spiele kommen einzeln und nur, wenn sonst nichts geht (Wunsch des Nutzers 24.12.2026)
 func ki_tipp() -> String:
+	if lampen < 0 and map._year() >= LAMPEN_AB and map._year() < 1990 and not map._walking and map._fuehrung_text() == "" and not map._ki_gesagt.has("lampen"):
+		map._ki_gesagt["lampen"] = true
+		return "💡 Max, die Stadt sucht jemanden für neue Straßenlampen: ein Jahr lang %s € jeden Monat. Starte das Projekt am Auftragsbrett 📋 oben rechts." % map.projekte.punkte(LAMPEN_GELD)
 	if woche <= 0.0 and naechstes <= 0.0 and _spiel == "" and not map._walking and map._fuehrung_text() == "" and _ruhe():
 		_neues_angebot()
 		var neu: bool = not map._ki_gesagt.has("brett")
@@ -506,6 +583,8 @@ func oeffne() -> void:
 	var v := _neues_fenster("📋 Auftragsbrett", 620.0)
 	if holz > 0:
 		_text(v, "🪵 Holz von Sepp: %d %s. Damit bauen: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", ", ".join(HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0]))], 14, Color(1.0, 0.86, 0.6))
+	if (map._year() >= LAMPEN_AB or map._ist_admin()) and lampen < LAMPEN_MONATE:
+		_lampen_teil(v)
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
 	if _am_brett().is_empty():
 		_text(v, "Gerade braucht niemand Hilfe. Neue Aufträge gibt es %s." % _wann(), 15)
@@ -551,6 +630,22 @@ func oeffne() -> void:
 						_gruen(b).pressed.connect(los)
 					else:
 						map._zu_teuer(b, kosten(i), los)
+
+func _lampen_teil(v: Control) -> void:
+	_text(v, "💡 Stadt-Projekt: Neue Straßenlampen", 18, Color(1.0, 0.9, 0.55))
+	if lampen >= LAMPEN_MONATE:
+		_text(v, "✔ Alle Lampen sind getauscht.", 14, Color(0.7, 1.0, 0.7))
+	elif lampen >= 0:
+		_text(v, "🔧 %d von %d Monaten bezahlt. %s € jeden Monat, %d h am Tag." % [lampen, LAMPEN_MONATE, map.projekte.punkte(geld_monat()), int(LAMPEN_STUNDEN)], 15)
+	else:
+		_text(v, "Gelbe Natriumlampen statt alter Quecksilberlampen: gleich hell, viel weniger Strom und CO2.", 14, Color(0.8, 0.85, 0.8))
+		if map._free_hours() < LAMPEN_STUNDEN:
+			_knopf(v, "⏳ Zu wenig Zeit: %d h am Tag nötig" % int(LAMPEN_STUNDEN), func(): map._show_toast(_keine_zeit()))
+		else:
+			var los := func():
+				if lampen_start():
+					oeffne()
+			_gruen(_knopf(v, "Starten · %s € jeden Monat, 1 Jahr lang, %d h am Tag" % [map.projekte.punkte(LAMPEN_GELD * map.gewinn_faktor()), int(LAMPEN_STUNDEN)], Callable())).pressed.connect(los)
 
 # Balken bis zum Ziel und der Knopf fuer den naechsten Einsatz
 func _ziel_knopf(v: Control, id: String, tu: Callable) -> void:
@@ -766,6 +861,7 @@ func marken_lage() -> void:
 	_leben_auffrischen()
 	_bauten_auffrischen()
 	_weiden_auffrischen()
+	_lampen_auffrischen()
 	_platz_auffrischen()
 	if _marken.is_empty() and _leiste == null:
 		return

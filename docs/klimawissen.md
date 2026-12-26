@@ -164,3 +164,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 ## Holzstaub im Sägewerk (26.12.2026)
 - Holzstaub schadet Atemwegen und Haut, er wird direkt an der Maschine abgesaugt: https://www.suva.ch/de-ch/praevention/nach-branchen/arbeitssicherheit-in-gewerbe-und-industrie/sicherheit-bei-der-holzverarbeitung/holzstaub
 - Wie viel Feinstaub die Absaugung in der Stadt spart, ist ein Spielwert.
+
+## Neue Straßenlampen (26.12.2026)
+- Natriumdampf-Hochdrucklampen machen aus Strom deutlich mehr Licht als Quecksilberdampflampen (etwa doppelt so viel); beim Umrüsten sind bis etwa 40 % Stromersparnis möglich: https://www.stmuv.bayern.de/themen/ressourcenschutz/ressourceneffizienz/doc/leitfaden_modernisierung_strassenbeleuchtung.pdf
+- 8 t CO2, 5.000 € im Monat und ein Jahr Dauer sind Spielwerte.
