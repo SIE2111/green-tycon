@@ -6,7 +6,7 @@ extends RefCounted
 # Belohnung, Kosten und Punkte sind Spielwerte; die Fakten stehen mit Quelle in docs/klimawissen.md.
 
 const MONAT := 30.0
-const PAUSE_TAGE := 30.0     # so lange ist nach einem Auftrag mindestens Ruhe
+const PAUSE_TAGE := 60.0     # so lange ist nach einem Auftrag Ruhe (etwa 8 Minuten), dann liegt wieder einer am Brett
 const WENIG_GELD := 2000.0   # darunter gilt: kein Geld da
 const ANGELN_AB := 40.0      # Wasser in Prozent, ab dann gibt es den Angler
 const RUNDE_TAGE := 7200.0   # zwei Jahrzehnte (20 x 360 Tage): jedes Spiel einmal, dann von vorn (Wunsch des Nutzers 25.12.2026)
@@ -181,6 +181,9 @@ func stunden() -> float:
 func vor(tage: float) -> void:
 	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
 	naechstes = maxf(0.0, naechstes - tage)
+	# Am Brett liegt immer ein Spiel (Wunsch des Nutzers 26.12.2026), nach der Pause kommt das naechste. Angefangenes bleibt.
+	if woche <= 0.0 and _spiel == "" and _fenster == null and map._fuehrung_text() == "" and (angebot.is_empty() or int(stand.get(angebot[0], 0)) == 0):
+		_neues_angebot()
 	if rest > 0.0:
 		rest -= tage
 		if rest <= 0.0:
@@ -223,8 +226,7 @@ func _neues_angebot() -> void:
 	angebot = [id]
 	letzte.erase(id)
 	letzte.append(id)
-	naechstes = RUNDE_TAGE / KLEIN.size()
-	woche = MONAT   # erst dann darf ein anderer Auftrag diesen abloesen
+	woche = PAUSE_TAGE   # erst dann darf ein anderer Auftrag diesen abloesen
 	auffrischen()
 
 # Ist gerade Zeit fuer ein Spiel? Nichts zu bauen oder zu erfinden, oder kein Geld da
@@ -330,8 +332,8 @@ func ki_tipp() -> String:
 	var projekt: String = stadt.ki_tipp()
 	if projekt != "":
 		return projekt
-	if woche <= 0.0 and naechstes <= 0.0 and _spiel == "" and not map._walking and map._fuehrung_text() == "" and _ruhe():
-		_neues_angebot()
+	if not angebot.is_empty() and naechstes <= 0.0 and _spiel == "" and not map._walking and map._fuehrung_text() == "" and _ruhe():
+		naechstes = RUNDE_TAGE / KLEIN.size()
 		var neu: bool = not map._ki_gesagt.has("brett")
 		map._ki_gesagt["brett"] = true
 		var d: Array = KLEIN[angebot[0]]
@@ -616,7 +618,7 @@ func _ziel_knopf(v: Control, id: String, tu: Callable) -> void:
 	_gruen(_knopf(v, "Weiter" if n > 0 else "Los geht's", tu))
 
 func _wann() -> String:
-	return "wieder, wenn du gerade nichts bauen oder erfinden kannst oder dein Geld knapp ist"
+	return "in %d Tagen" % ceili(woche) if woche > 0.0 else "bald"
 
 func _gruen(b: Button) -> Button:
 	for z in [["normal", Color(0.22, 0.47, 0.28)], ["hover", Color(0.28, 0.58, 0.35)], ["pressed", Color(0.16, 0.36, 0.21)]]:

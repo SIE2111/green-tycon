@@ -867,6 +867,34 @@ func _fuelle_schraeg(m: Vector2, d: Vector2i, halb: float, art: String) -> void:
 		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
 	_form(punkte, PFLASTER_FARBE.get(art, Color.WHITE), uvs, tex)
 
+# Strasse, die auf dieser Kachel nur die Richtung wechselt: die zwei Seiten, zu denen sie geht (sonst leer)
+func _strassen_kurve(k: Vector2i) -> Array:
+	var l: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return verbunden(k, n)) + schraeg_von("strasse", k)
+	return l if l.size() == 2 and l[0] != -(l[1] as Vector2i) and not _ist_autobahn(k) else []
+
+# Weicher Bogen durch eine Kachel, von einer Seite zur anderen (Wunsch des Nutzers 26.12.2026: keine Ecken)
+func _fuelle_bogen(m: Vector2, a: Vector2i, b: Vector2i, halb: float, art: String) -> void:
+	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
+	var vor: Array = []
+	for i in 9:
+		var t: float = i / 8.0
+		var p: Vector2 = m + Vector2(a) * 0.5 * (1.0 - t) * (1.0 - t) + Vector2(b) * 0.5 * t * t
+		var d: Vector2 = (Vector2(b) * t - Vector2(a) * (1.0 - t)).normalized()
+		var q := Vector2(-d.y, d.x) * halb
+		var jetzt: Array = [p + q, p - q]
+		if not vor.is_empty():
+			var ecken: Array = [vor[0], jetzt[0], jetzt[1], vor[1]]
+			var punkte := PackedVector2Array()
+			var uvs := PackedVector2Array()
+			for e in ecken:
+				punkte.append(iso(e))
+				uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
+			if tex == null:
+				_form(punkte, BODEN_FARBE[art])
+			else:
+				_form(punkte, PFLASTER_FARBE.get(art, Color.WHITE), uvs, tex)
+		vor = jetzt
+
 func _ist_autobahn(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
 	return typeof(v) == TYPE_STRING and String(v) == "autobahn"
@@ -1139,6 +1167,11 @@ func _draw() -> void:
 			continue
 		var nur_schraeg: bool = not schraeg_von("strasse", k).is_empty() and arme_von(k).is_empty()
 		var bel: String = "strasse" if _pflaster(k) else belag
+		var kurve: Array = _strassen_kurve(k)
+		if not kurve.is_empty() and (not _modern(k) or not schraeg_von("strasse", k).is_empty()):
+			_fuelle_bogen(m, kurve[0], kurve[1], r + 0.04, "bordstein")
+			_fuelle_bogen(m, kurve[0], kurve[1], r, bel)
+			continue
 		if _modern(k):
 			modern.append(k)   # wird unten in Schichten gezeichnet
 			for d in schraeg_von("strasse", k):

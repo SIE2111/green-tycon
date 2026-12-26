@@ -6202,14 +6202,13 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	if art == "gleis":
 		var durch: Array = _gleis_durch(k)
 		if durch.size() == 2:
-			if not durch.has(f):
-				f = durch[0]
-			var g: Vector2i = f
-			var kn: Array = [["🔄 Fahrtrichtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, durch[(durch.find(g) + 1) % 2], pos)]]
-			kn.append(["🔁 Hier Weiche einsetzen, Abzweig rechts", _stueck_bauen.bind(k, art, f, ["🔁 Weiche", [[0, 0.5, 1, 1]]])])
-			kn.append(["🔁 Hier Weiche einsetzen, Abzweig links", _stueck_bauen.bind(k, art, f, ["🔁 Weiche", [[0, -0.5, -1, -1]]])])
+			# alle vier Kurven gleich zur Wahl, kein "Fahrtrichtung drehen" (Wunsch des Nutzers 26.12.2026)
+			var kn: Array = []
+			for d in durch:
+				for seite in [1, -1]:
+					kn.append(["🔁 Weiche mit Kurve nach %s" % _pfeil(_dreh(d, seite)), _stueck_bauen.bind(k, art, d, ["🔁 Weiche", [[0, seite * 0.5, seite, seite]]])])
 			kn.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-			_info_zeigen("➕ Gleis ändern", "Mitten im Gleis kannst du eine Weiche einsetzen. Der Abzweig geht in einer großen Kurve in Fahrtrichtung %s ab. An seinem Ende baust du weiter." % _pfeil(f), kn, pos)
+			_info_zeigen("➕ Gleis ändern", "Wohin soll die Weiche abzweigen? Am Ende der Kurve baust du weiter.", kn, pos)
 			_welt.markiere(k)
 			return
 	var richtungen: Array = _stueck_richtungen(k, art)

@@ -38,6 +38,7 @@ const BILDER := {
 var bild_v: Texture2D = null
 var bild_h: Texture2D = null
 var bild_mass := 0.0
+var ansichten := {"_vorn": null, "_hinten": null}
 var rollt := false   # Rollstuhl: kein Wippen
 
 var art := "mensch"
@@ -48,6 +49,8 @@ var anteil := 0.0
 var tempo := 0.4              # Kacheln pro Sekunde
 var richtung := Vector2(1, 0) # in Kachel-Koordinaten
 var spur := Vector2.INF
+var heck := Vector2.INF      # Fahrzeuge: das Heck laeuft dem Bug nach (Verkehr._nachlauf)
+var blick := Vector2.ZERO     # wohin das Fahrzeug gerade zeigt, auch mitten in der Kurve
 var hoehe := 0.0              # Versatz nach oben (Bruecke)
 var schritt := 0.0
 var farbe := Color.WHITE
@@ -121,6 +124,8 @@ func _waehle_bild() -> void:
 		name_id += "_f%d" % lack
 	bild_v = load(BILD_PFAD % (name_id + "_v"))
 	bild_h = load(BILD_PFAD % (name_id + "_h"))
+	for a in ansichten:   # von vorn und von hinten, falls gemalt (docs/verkehr_ansichten.md)
+		ansichten[a] = load(BILD_PFAD % (name_id + a)) if ResourceLoader.exists(BILD_PFAD % (name_id + a)) else null
 
 # Rauch nur bei alten Verbrennern. Vor 1990 ohne Katalysator ist er dicker und dunkler
 func _auspuff(l: float) -> void:
@@ -134,9 +139,11 @@ func _auspuff(l: float) -> void:
 		draw_circle(ort, 3.0 + p * (8.0 if alt else 5.0), Color(0.32, 0.31, 0.3, (0.55 if alt else 0.32) * (1.0 - p)))
 
 func _zeichne_bild() -> void:
+	var fahrzeug: bool = art in FAHRZEUGE
+	if fahrzeug and blick != Vector2.ZERO:
+		richtung = blick
 	var v: Vector2 = _iso(richtung)
 	var t: Texture2D = bild_v if v.y > 0.0 else bild_h
-	var fahrzeug: bool = art in FAHRZEUGE
 	var faktor: float = bild_mass / float(t.get_width() if fahrzeug else t.get_height())
 	var g: Vector2 = t.get_size() * faktor
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, 0.5))
@@ -154,11 +161,86 @@ func _zeichne_bild() -> void:
 	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" and not rollt else 0.0
 	# Fahrzeuge stehen mit der Mitte auf dem Punkt, Figuren mit den Fuessen
 	var unten: float = g.x * 0.25 if fahrzeug else 2.0
-	draw_set_transform(Vector2(0, hoehe - wippen), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
-	draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
+	if fahrzeug and absf(v.y) > absf(v.x) * STEIL:   # gerade auf den Betrachter zu oder von ihm weg
+		_von_vorn(g, t, v.y > 0.0)
+	elif fahrzeug:
+		# Das Bild zeigt schraeg (Steigung 1:2). Fuer jede andere Richtung wird es passend geschert und gestaucht
+		var w := Vector2(v.x / 90.5, v.y / 45.25)
+		var breit: float = (absf(w.x) + 0.5 * absf(w.y)) / (absf(w.x) + absf(w.y)) * 2.0 / 1.5 * (absf(w.x) + absf(w.y)) / 1.4142
+		var steigung: float = absf(v.y) / maxf(1.0, absf(v.x)) * signf(v.y if v.y != 0.0 else 1.0)
+		var spiegel: float = -1.0 if v.x < 0.0 else 1.0
+		var bild_steigung: float = 0.5 if v.y > 0.0 else -0.5
+		draw_set_transform_matrix(Transform2D(Vector2(spiegel * breit, steigung * breit - bild_steigung), Vector2(0, 1), Vector2(0, hoehe)))
+		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
+	else:
+		draw_set_transform(Vector2(0, hoehe - wippen), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
+		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
 	if fahrzeug:   # der Rauch kommt nach dem Bild, sonst verdeckt es ihn
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		_auspuff(g.x / 64.0 * 0.68)
+
+const STEIL := 1.2   # ab dieser Steigung auf dem Bildschirm gilt die Ansicht von vorn oder hinten
+static var _lacke: Dictionary = {}   # Bild -> Lackfarbe, einmal aus dem Bild gelesen
+
+func _lack(t: Texture2D) -> Color:
+	if not _lacke.has(t):
+		var summe := Vector3.ZERO
+		var n := 0.0
+		var b: Image = t.get_image()
+		if b != null and not b.is_empty():
+			if b.is_compressed():
+				b.decompress()
+			for i in range(8, 32):   # kraeftige, nicht zu dunkle Punkte aus der Mitte
+				for j in range(10, 30):
+					var c: Color = b.get_pixel(b.get_width() * i / 40, b.get_height() * j / 40)
+					if c.a > 0.9 and c.v > 0.3:
+						var g: float = 0.002 + pow(c.s, 4.0) * (0.3 if c.h > 0.5 and c.h < 0.58 else 1.0)   # Lack ist bunter als Glas und Reifen
+						summe += Vector3(c.r, c.g, c.b) * g
+						n += g
+		_lacke[t] = Color(summe.x / n, summe.y / n, summe.z / n) if n > 0.0 else farbe
+	return _lacke[t]
+
+# Ansicht genau von vorn oder von hinten, gezeichnet in der Farbe des Bildes
+func _von_vorn(g: Vector2, t: Texture2D, vorn: bool) -> void:
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+	var bild: Texture2D = ansichten["_vorn" if vorn else "_hinten"]
+	if bild != null:
+		var bb: float = g.x * (0.36 if art != "auto" else 0.44)
+		var bh: float = bb * bild.get_height() / bild.get_width()
+		draw_texture_rect(bild, Rect2(-bb / 2.0, g.x * 0.2 - bh, bb, bh), false)
+		return
+	var col: Color = _lack(t)
+	var tinte := Color(0.13, 0.11, 0.12)
+	var glas := Color(0.55, 0.7, 0.78)
+	var gross: bool = art != "auto"
+	var b: float = g.x * (0.3 if gross else 0.42)      # Breite auf dem Bildschirm
+	var h: float = g.y * (0.5 if gross else 0.5)      # Hoehe der Front
+	var tief: float = g.x * (0.3 if gross else 0.3)    # so weit reicht das Dach nach hinten
+	var y: float = g.x * 0.17                          # vordere Unterkante
+	for s in [-1.0, 1.0]:                              # Raeder
+		draw_rect(Rect2(s * b * 0.36 - b * 0.09, y - h * 0.2, b * 0.18, h * 0.24), tinte)
+	if gross:
+		_kasten(Rect2(-b / 2.0, y - h - tief * 0.5, b, h * 0.94 + tief * 0.5), col.darkened(0.08), tinte, 3.0)
+		_kasten(Rect2(-b / 2.0, y - h - tief * 0.5, b, tief * 0.5), col.lightened(0.18), tinte, 3.0)
+		if vorn or art == "bus":
+			_kasten(Rect2(-b * 0.42, y - h * 0.86, b * 0.84, h * 0.4), glas, tinte, 2.0)
+	else:
+		# Kofferraum oder Motorhaube, Dach mit Scheibe, davor die Front
+		_kasten(Rect2(-b * 0.46, y - h - tief * 0.75, b * 0.92, tief * 0.75 + h * 0.4), col.lightened(0.06), tinte, 4.0)
+		_kasten(Rect2(-b * 0.4, y - h * 1.12 - tief * 0.55, b * 0.8, tief * 0.45 + h * 0.3), col.lightened(0.2), tinte, 4.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(-b * 0.36, y - h * 0.98), Vector2(b * 0.36, y - h * 0.98), Vector2(b * 0.43, y - h * 0.62), Vector2(-b * 0.43, y - h * 0.62)]), glas)
+		_kasten(Rect2(-b / 2.0, y - h * 0.62, b, h * 0.54), col, tinte, 4.0)
+	for s in [-1.0, 1.0]:                              # Scheinwerfer oder Ruecklichter
+		draw_circle(Vector2(s * b * 0.36, y - h * 0.3), maxf(1.4, b * 0.07), Color(1.0, 0.95, 0.7) if vorn else Color(0.85, 0.15, 0.12))
+	draw_rect(Rect2(-b * 0.16, y - h * 0.24, b * 0.32, h * 0.1), Color(0.93, 0.93, 0.9))
+
+func _kasten(r: Rect2, col: Color, rand: Color, rund: float) -> void:
+	var s := StyleBoxFlat.new()
+	s.bg_color = col
+	s.border_color = rand
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(int(rund))
+	draw_style_box(s, r)
 
 # Kachel-Richtung -> Bildschirm
 func _iso(v: Vector2) -> Vector2:

@@ -46,6 +46,9 @@ func _ready() -> void:
 		_start_im_spiel()
 		return
 	seed(7)   # gleiche Stadt bei jedem Lauf, damit man Aenderungen vergleichen kann
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("seed="):   # andere Stadt und anderer Zufall: mehrere Laeufe vergleichen
+			seed(int(a.substr(5)))
 	TileWorldScript.SIM = true
 	var spiel = load("res://scenes/MainMap.tscn").instantiate()
 	add_child(spiel)
@@ -234,6 +237,7 @@ func _zug() -> void:
 		if a.begins_with("hilfe="):
 			hilfe = int(a.substr(6))
 	helfen += c.auftraege.roboter(hilfe)
+	_projekt()
 	_personal()
 	if c.auftraege.fluss_offen() and _leisten(float(c.auftraege.FLUSS[c.auftraege.schritt][1]), 3000.0) and c.auftraege.schritt_start():
 		print("FLUSS ", c._year(), " ", c.auftraege.FLUSS[c.auftraege.schritt][0])
@@ -252,6 +256,15 @@ func _zug() -> void:
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")
+
+# Stadt-Projekte macht der Roboter mit (Wunsch des Nutzers 26.12.2026); drei von vier Fragen beantwortet er richtig
+func _projekt() -> void:
+	var st = c.auftraege.stadt
+	if st.offen != 0:
+		st.entscheide(randf() < 0.75)
+	var p: Dictionary = st.naechstes()
+	if not st.laeuft() and not p.is_empty() and c._year() >= int(p["ab"]) and st.start():
+		gebaut.append("%d Projekt %s" % [c._year(), p["name"]])
 
 # Jedes Gebaeude bekommt Strasse oder Weg: kurze Wege wie im Spiel, weite als Strasse (Wunsch des Nutzers 22.12.2026)
 var wege_gebaut := 0

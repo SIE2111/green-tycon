@@ -476,6 +476,17 @@ func _rot(t) -> bool:
 		return false
 	return _ampel_farbe(0 if t.nach.x != t.von.x else 1) != 2
 
+# Das Heck laeuft dem Bug nach, wie bei einem echten Auto: Es dreht sich nach und nach und zeigt immer in Fahrtrichtung
+func _nachlauf(t, bug: Vector2) -> Vector2:
+	var l: float = clampf(t.laenge() * 0.7, 0.25, 0.6)
+	if t.heck == Vector2.INF or t.heck.distance_to(bug) > l + 0.8:   # neu auf der Karte oder versetzt
+		t.heck = bug - Vector2(t.richtung).normalized() * l
+	var zug: Vector2 = bug - t.heck
+	if zug.length() > 0.01:
+		t.blick = zug.normalized()
+	t.heck = bug - t.blick * l
+	return bug - t.blick * l * 0.5
+
 func _setze_ort(t, delta: float) -> void:
 	var richtung := Vector2(t.nach - t.von)
 	if richtung != Vector2.ZERO:
@@ -489,6 +500,8 @@ func _setze_ort(t, delta: float) -> void:
 	var ziel: Vector2 = rechts * seite
 	t.spur = t.spur.lerp(ziel, minf(1.0, delta * 6.0)) if t.spur != Vector2.INF else ziel
 	var kachel: Vector2 = Vector2(t.von) + Vector2(0.5, 0.5) + richtung * t.anteil + t.spur
+	if t.art in Teilnehmer.FAHRZEUGE:   # weiche Kurven statt Knick (Wunsch des Nutzers 26.12.2026)
+		kachel = _nachlauf(t, kachel)
 	# Auf der alten Bruecke: oben auf der gewoelbten Fahrbahn, zwischen den Mauern und vor dem Brueckenbild
 	var hub: float = welt.bruecken_hub(kachel)
 	if hub > 0.0:
