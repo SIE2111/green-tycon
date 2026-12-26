@@ -60,7 +60,7 @@ const NUTZEN := {
 	"maxvilla": "Sehr modern und grün: Solardach, Holz, Wärmepumpe. Im Keller liegt Max' Geheimlabor.",
 	"maxhaus": "Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer.",
 	"bhkw": "Macht Strom und Wärme aus demselben Brennstoff.",
-	"muelltrennung": "Sortiert, was noch zu gebrauchen ist.",
+	"muelltrennung": "Ein Sortierband trennt Papier, Glas, Metall und Kunststoff. Nur sortierter Müll kann wieder zu Neuem werden.",
 	"mhkw": "Restmüll wird zu Wärme statt zu einer Müllhalde.",
 	"gruendach": "Wiesen auf dem Dach kühlen und halten Regen fest.",
 	"wind": "Sauberer Strom, solange der Wind weht.",

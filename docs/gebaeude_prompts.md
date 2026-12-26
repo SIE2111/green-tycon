@@ -98,7 +98,7 @@ Am Ende der Beschreibung ergänzen: `dirty, grey soot, smoggy, 1980s industrial 
 | solarthermie | 4x4 | Solarthermie-Feld mit 3 Ausbaustufen (_1, _2, _3), siehe Abschnitt M |
 | kleinwasser | 2x2 | small hydro power station at a river weir with a stone turbine house |
 | bhkw | 2x2 | combined heat and power plant: compact brick building with a short steel chimney and pipes |
-| muelltrennung | 3x3 | waste sorting hall with conveyor belts, colored bins and a truck at the gate |
+| muelltrennung | 4x4 | large recycling plant: long sorting hall with open side showing conveyor belts and workers, magnet over a belt for metal, big separate bunkers for paper, glass, metal and plastic, pressed bales, two trucks in the yard, weighbridge at the gate, no chimney |
 | mhkw | 3x3 | waste-to-energy plant with a big hall, a slim tall chimney and a garbage truck ramp |
 | gruendach | 2x2 | small housing estate with green grass roofs and gardens |
 | wind | 3x3 | three white wind turbines (1990s style) on a green meadow with a gravel path |

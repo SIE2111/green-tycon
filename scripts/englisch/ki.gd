@@ -19,7 +19,7 @@ const T := {
 	"Spare 8.000 Euro, dann „Bauen“ und dort „Kaufen“.": "Save 8,000 euros, then “Build” and there “Buy”.",
 	"Das Land gehört dir. Jetzt kann etwas Gutes darauf wachsen.": "The land is yours. Now something good can grow on it.",
 	"Eine Recycling-Station macht aus Müll neue Rohstoffe und spart CO2.": "A recycling station turns rubbish into new raw materials and saves CO2.",
-	"Karte „Bauen“, dann Mini-Recycling-Station für 2.500 Euro. Ab 1981 geht auch der große Recyclinghof.": "“Build” card, then mini recycling station for 2,500 euros. From 1981 the big recycling centre is possible too.",
+	"Karte „Bauen“, dann Mini-Recycling-Station für 2.500 Euro. Ab 1981 geht auch der Recyclinghof.": "“Build” card, then mini recycling station for 2,500 euros. From 1981 the recycling centre is possible too.",
 	"Der erste saubere Betrieb steht, Max!": "The first clean business is up, Max!",
 	"In der Uni erfindest du große Dinge, nicht nur Kleinkram.": "At the university you invent big things, not just odds and ends.",
 	"Klick auf das rote Backsteingebäude und belege einen Kurs.": "Click the red brick building and take a course.",

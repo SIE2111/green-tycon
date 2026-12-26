@@ -20,7 +20,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | kartoffelacker | Kartoffelacker | Versorgung | 1980 | 2x2 | 2000 | 4 | -1 | 35 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Wechselt man jedes Jahr die Frucht, bleiben Schädlinge weg. |
 | gaertnerei | Gärtnerei | Versorgung | 1980 | 3x3 | 6500 | 13 | -2 | 130 | 0 | 0 | 11 | läuft allein |  |  |  | ja | Zieht junge Bäume und Gemüse für die ganze Stadt. |
 | bauernhof | Bauernhof | Versorgung | 1980 | 5x5 | 9000 | 18 | -1 | 200 | 0 | 0 | 8 | läuft allein |  |  |  | ja | Milch, Brot und Gemüse aus der Nähe sparen Lastwagen-Fahrten. |
-| recycling | Recyclinghof | Umwelt und Verkehr | 1981 | 2x2 | 10000 | 20 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
+| recycling | Recyclinghof | Umwelt und Verkehr | 1981 | 3x3 | 10000 | 20 | -5 | 165 | 0 | 0 | 40 | kann hinein |  |  |  | ja | Aus Schrott, Papier und Holz werden neue Rohstoffe. |
 | bioladen | Bioladen | Einkaufen | 1981 | 2x2 | 7000 | 14 | -1 | 140 | 0 | 0 | 12 | läuft allein |  |  |  | ja | Obst und Gemüse vom Bauern nebenan, ohne lange Transporte. |
 | milchhof | Milchhof mit Pfandflaschen | Versorgung | 1981 | 2x2 | 5500 | 11 | 0 | 108 | 0 | 0 | 8 | läuft allein |  |  |  | ja | Eine Pfandflasche aus Glas wird bis zu 50-mal neu gefüllt. Das spart viel Müll. |
 | flohmarkt | Flohmarkt | Freizeit | 1981 | 2x2 | 3000 | 6 | 0 | 58 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Was du nicht mehr brauchst, freut jemand anderen. Gebrauchtes muss niemand neu herstellen. |
@@ -62,13 +62,13 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1990 | 2x2 | 7500 | 15 | -4 | 100 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
 | kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 4x4 | 27000 | 54 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 26 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
+| muelltrennung | Große Recyclinganlage | Umwelt und Verkehr | 1990 | 4x4 | 50000 | 100 | -4 | 200 | 0 | 0 | 83 | läuft allein |  |  | Kunststoff-Recycler | ja | Ein Sortierband trennt Papier, Glas, Metall und Kunststoff. Nur sortierter Müll kann wieder zu Neuem werden. |
 | fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 36 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
 | anlegestelle | Anlegestelle | Freizeit | 1990 | 2x2 | 9000 | 18 | 0 | 300 | 4 | 0 | 4 | läuft allein |  |  |  | ja | Ausflüge vor der Haustür statt weit weg mit dem Auto. Erst fährt das Schiff mit Diesel, ab 2000 geht es mit Sonnenstrom. |
 | freibad | Freibad | Freizeit | 1990 | 4x4 | 20000 | 40 | 0 | 235 | 5 | 0 | 33 | läuft allein |  |  |  | ja | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 38 | -2 | 335 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
 | staubfilter | Staubfilter-Anlage | Umwelt und Verkehr | 1991 | 2x2 | 12000 | 24 | 0 | 135 | 0 | 0 | 25 | kann hinein |  |  | Rauchgasfilter-Module | ja | Holt Staub und Ruß aus der Stadtluft. |
 | parkride | Park-and-Ride-Bahnhof | Umwelt und Verkehr | 1991 | 4x4 | 24000 | 48 | -5 | 265 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Autos bleiben draußen, alle fahren Bahn. |
-| muelltrennung | Mülltrennanlage | Umwelt und Verkehr | 1991 | 3x3 | 13000 | 26 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Kunststoff-Recycler | ja | Sortiert, was noch zu gebrauchen ist. |
 | kino | Kino | Freizeit | 1991 | 2x2 | 14000 | 28 | 0 | 265 | 3 | 0 | 23 | läuft allein |  |  |  | ja | Ein Film für viele braucht weniger Strom als viele Fernseher. |
 | restaurant | Bio-Restaurant | Freizeit | 1991 | 2x2 | 16000 | 32 | -1 | 300 | 3 | 0 | 27 | läuft allein |  |  |  | ja | Kocht mit Gemüse vom Biohof, fast ohne Abfall. |
 | mhkw | Müllheizkraftwerk | Energie | 1992 | 4x4 | 30500 | 61 | -4 | 465 | 0 | 0 | 51 | läuft allein |  |  |  | ja | Restmüll wird zu Wärme statt zu einer Müllhalde. |

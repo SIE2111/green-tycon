@@ -193,7 +193,7 @@ const T := {
 	"⛲ Brunnenplatz (2x2)": "⛲ Fountain square (2x2)",
 	"Richte dein Labor ein (Karte „Labor“, 400 €), kaufe im „Shop“ einen Lötkolben (100 €) und erfinde die Solar-Taschenlampe (Material 50 €).": "Set up your lab (“Lab” card, 400 €), buy a soldering iron in the “Shop” (100 €) and invent the solar torch (material 50 €).",
 	"Spare Geld und kaufe das Brachland am Fluss (Bauen, dann „Kaufen“, 8.000 €).": "Save money and buy the wasteland by the river (Build, then “Buy”, 8,000 €).",
-	"Baue deine erste saubere Anlage: zuerst die kleine Mini-Recycling-Station (Karte „Bauen“, 2.500 €), ab 1981 den großen Recyclinghof (10.000 €).": "Build your first clean plant: first the small mini recycling station (“Build” card, 2,500 €), from 1981 the big recycling centre (10,000 €).",
+	"Baue deine erste saubere Anlage: zuerst die kleine Mini-Recycling-Station (Karte „Bauen“, 2.500 €), ab 1981 den Recyclinghof (10.000 €).": "Build your first clean plant: first the small mini recycling station (“Build” card, 2,500 €), from 1981 the recycling centre (10,000 €).",
 	"Belege in der Universität deinen ersten Kurs, dann erfindest du große Produkte.": "Take your first course at the university, then you can invent big products.",
 	"Erfinde in der Uni dein erstes großes Produkt (Karte „Erfinden“, ab 1985 das Windrad).": "Invent your first big product at the university (“Invent” card, the wind turbine from 1985).",
 	"Wenn Brachvogel pleite ist (ab 2020): Kaufe die Alte Fabrik und baue sie sauber um.": "When Brachvogel is bankrupt (from 2020): buy the Old Factory and convert it to clean.",
