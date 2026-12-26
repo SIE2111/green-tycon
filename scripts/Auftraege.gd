@@ -588,7 +588,7 @@ func _keine_zeit() -> String:
 func start(id: String) -> void:
 	_zwischen = 0
 	schliesse()
-	if not (id in _am_brett()) or map._free_hours() + 0.01 < float(KLEIN[id][2]):
+	if not (id in _am_brett()):   # Minispiele kosten keine Zeit, auch bei vollem Tag (Wunsch des Nutzers 24.12.2026)
 		return
 	match id:
 		"trennen":
