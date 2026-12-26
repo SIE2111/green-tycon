@@ -44,7 +44,7 @@ Simulation (Monat für Monat, immer das Gebäude, das sich am schnellsten lohnt,
 - Geld eines gemütlichen Spielers: 2000 etwa 75.000 €, 2010 etwa 135.000 €, 2020 etwa 1 Mio. €, 2040 etwa 7,5 Mio. €.
 
 ## Spielzeit
-1 Spieljahr = 48 Minuten bei vollem Tempo (YEAR_SECONDS 2880). Sobald etwas läuft (Bauen, Herstellen, Lernen, Erfinden), geht die Uhr überall gleich mit 1/2: 1 Spieltag = 16 Sekunden (ARBEITS_UHR). Ohne Arbeit 1/5: etwa 39 Sekunden (LEERLAUF). Stand 24.12.2026.
+1 Spieljahr = 48 Minuten bei vollem Tempo (YEAR_SECONDS 2880). Sobald etwas läuft (Bauen, Herstellen, Lernen, Erfinden), geht die Uhr überall gleich mit vollem Tempo: 1 Spieltag = 8 Sekunden (ARBEITS_UHR). Ohne Arbeit 0,4: etwa 20 Sekunden (LEERLAUF). Jede Arbeit dauert doppelt so viele Spieltage wie vorher. Stand 26.12.2026.
 
 Zeiten (ZEIT_FAKTOR 0.25): Uni-Kurs 3 Monate, Praktikum 3 Monate je altes Jahr, Erfindungen ein Viertel der Stunden, Bauzeit 1-2 Jahre.
 
