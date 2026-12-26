@@ -61,7 +61,7 @@ func setze(einwohner: float, jahr: int) -> void:
 
 func _ist_weg(k: Vector2i, fahrzeug: bool) -> bool:
 	if welt.strassen.has(k):
-		return not fahrzeug or not welt.ist_parkplatz(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
+		return not fahrzeug or not welt.ist_parkplatz(k) and not welt.sperren.has(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
 	return not fahrzeug and welt.wege.has(k)
 
 # Kacheln, auf denen neue Teilnehmer starten koennen (nur dort, wo es weitergeht)
@@ -151,7 +151,7 @@ func _tor(fabrik: Array) -> Vector2i:
 	var best := Vector2i(-99, -99)
 	var note := INF
 	for k in welt.strassen:
-		if welt.ist_parkplatz(k):
+		if welt.ist_parkplatz(k) or welt.sperren.has(k):
 			continue
 		var d: float = Vector2(k).distance_to(mitte) - (0.6 if k.x >= fabrik[0].x + int(fabrik[1]) or k.y >= fabrik[0].y + int(fabrik[1]) else 0.0)   # vorne sind die Tore
 		if d < note:
@@ -460,6 +460,7 @@ func _process(delta: float) -> void:
 		_haeuser = welt.haus_grenzen()
 		_ampeln_setzen()
 		_schranken_setzen()
+		sperren_setzen()
 	_ampeln_schalten(delta)
 	_schranken_schalten()
 	var ab: Dictionary = {}   # Kachel -> Fahrzeuge, die von dort losgefahren sind
@@ -667,6 +668,37 @@ func _schranken_setzen() -> void:
 			get_parent().add_child(sch)
 			neue.append(sch)
 		_schranken[k] = neue
+
+const SperreScript = preload("res://scripts/Strassensperre.gd")
+var _sperren_bild := {}   # Kachel -> Knoten
+
+# Richtungen, in die die Strasse hier weitergeht
+func strassen_arme(k: Vector2i) -> Array:
+	return SEITEN.filter(func(s): return welt.strassen.has(k + s) and not welt.ist_parkplatz(k + s) and _geht(k, s, false))
+
+func sperren_setzen() -> void:
+	for k in welt.sperren.keys():
+		if not welt.strassen.has(k):   # Strasse ist weg, dann auch die Sperre
+			welt.sperren.erase(k)
+	for k in _sperren_bild.keys():
+		if not welt.sperren.has(k):
+			_sperren_bild[k].queue_free()
+			_sperren_bild.erase(k)
+	for k in welt.sperren:
+		var arme: Array = strassen_arme(k)
+		var in_x: bool = not arme.is_empty() and arme[0].x != 0
+		if not _sperren_bild.has(k):
+			_sperren_bild[k] = SperreScript.new()
+			get_parent().add_child(_sperren_bild[k])
+		var bild = _sperren_bild[k]
+		var mitte: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
+		var ab: Vector2 = Vector2(0, 0.27) if in_x else Vector2(0.27, 0)
+		var ort: Vector2 = welt.iso(mitte)
+		var sortier: float = _vor_haeusern(mitte, ort.x, ort.y)
+		bild.position = Vector2(ort.x, sortier)
+		bild.hoehe = ort.y - sortier
+		bild.quer = welt.iso(mitte + ab) - welt.iso(mitte - ab)
+		bild.queue_redraw()
 
 func _schranken_schalten() -> void:
 	for k in _schranken:

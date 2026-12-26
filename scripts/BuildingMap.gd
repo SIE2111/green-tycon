@@ -1632,7 +1632,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["prellbock", "⛔ Prellbock"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -6093,6 +6093,11 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 			text += " Mit Gehsteig und Radweg: Wer radelt oder zu Fuß geht, macht kein CO2."
 		if not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
 			knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
+		if _welt.sperren.has(k):
+			text = "Gesperrt: Autos drehen hier um, Leute und Räder kommen vorbei."
+			knoepfe.append(["🚧 Sperre wegnehmen", func(): _info_zu(); _sperre_tippen(k)])
+		elif _sperre_geht(k):
+			knoepfe.append(["🚧 Für Autos sperren", func(): _info_zu(); _sperre_tippen(k)])
 		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
 	elif _welt.boden.get(k, "gras") == "wasser" and _year() < BRUECKE_AB:   # sagen, ab wann es geht (Wunsch des Nutzers)
 		titel = "🌊 Der Fluss"
@@ -6650,6 +6655,12 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		if _welt.strassen.has(k) and not _welt.ist_parkplatz(k) and not _welt._doppelt(k):
 			return   # beim Ziehen ueber eine Strasse bleibt die Strasse
+	if _plan_tool == "sperre":   # Antippen setzt sie, noch einmal antippen nimmt sie weg
+		if not _plan_painting or k != _prell_letzt:
+			_prell_letzt = k
+			_sperre_tippen(k)
+		_plan_painting = false
+		return
 	if _plan_tool == "prellbock":   # Antippen setzt ihn, noch einmal antippen nimmt ihn weg
 		if not _plan_painting or k != _prell_letzt:
 			_prell_letzt = k
@@ -6694,6 +6705,26 @@ func _prellbock_tippen(k: Vector2i) -> void:
 		_show_toast("⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.")
 	_welt._schienen_bild.queue_redraw()
 	_welt.speichern()
+
+# Strassensperre setzen oder wegnehmen (Wunsch des Nutzers 27.12.2026)
+func _sperre_tippen(k: Vector2i) -> void:
+	if _welt.sperren.has(k):
+		_welt.sperren.erase(k)
+		_show_toast("Straßensperre entfernt.")
+	elif not _sperre_geht(k):
+		_show_toast("Die Sperre kommt auf ein gerades Stück Straße, nicht auf Kreuzung, Brücke, Autobahn oder Bahnübergang.")
+		return
+	else:
+		_welt.sperren[k] = true
+		_show_toast("🚧 Straße gesperrt: Autos drehen hier um, Leute und Räder kommen vorbei.")
+	_welt.verkehr.sperren_setzen()
+	_welt.speichern()
+
+func _sperre_geht(k: Vector2i) -> bool:
+	if not _welt.strassen.has(k) or _welt.ist_parkplatz(k) or _welt._ist_autobahn(k) or _welt.schienen.has(k) or _welt.boden.get(k, "gras") == "wasser" or (_welt.bahn != null and k.x == _welt.bahn.spalte):
+		return false
+	var arme: Array = _welt.verkehr.strassen_arme(k)
+	return arme.size() == 1 or arme.size() == 2 and arme[0] == -arme[1]
 
 # Eine Strasse quert man nur gerade: quer zur Fahrtrichtung d geht die Strasse, laengs nicht
 func _uebergang_passt(t: Vector2i, d: Vector2i) -> bool:

@@ -426,12 +426,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -442,6 +442,9 @@ func plan_setze(stand: Dictionary) -> void:
 	land = stand["land"].duplicate(true)
 	schraeg = stand["schraeg"].duplicate(true)
 	prellbock = stand["prellbock"].duplicate()
+	sperren = stand["sperren"].duplicate()
+	if verkehr != null:
+		verkehr.sperren_setzen()
 	queue_redraw()
 	if _schienen_bild != null:
 		_schienen_bild.queue_redraw()
@@ -472,6 +475,7 @@ func laden() -> void:
 		radwege = d.get("radwege", {})
 		schienen = d.get("schienen", {})
 		prellbock = d.get("prellbock", {})
+		sperren = d.get("sperren", {})
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
 		if sg is Dictionary:
@@ -835,6 +839,7 @@ func bahnhof_richtung(k: Vector2i) -> Vector2i:
 				return Vector2i(0, -1)
 	return Vector2i.ZERO
 
+var sperren: Dictionary = {}     # Strassensperren: hier drehen Autos um (Wunsch des Nutzers 27.12.2026)
 var prellbock: Dictionary = {}   # Gleisende mit Prellbock (Wunsch des Nutzers 26.12.2026)
 var gleis_trenn: Dictionary = {}   # Kachel -> Nachbar, mit dem sich das Gleis nicht verbindet (Abzweig am Schienenkreis)
 
