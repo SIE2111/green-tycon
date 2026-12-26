@@ -57,9 +57,9 @@ Preis ist der Grundpreis 1980. Alle laufen von allein, brauchen keine Erfindung 
 | flohmarkt | Flohmarkt | Freizeit | 1981 | 2x2 | 3000 € | 30 Tage | 58 € | 3 | Restmüll -7 kg, Zufriedenheit +1 |
 | zisterne | Regenwasser-Speicher | Versorgung | 1981 | 2x2 | 4500 € | 45 Tage | 37 € | 1 | Wasser +4 % |
 | busbahnhof | Busbahnhof | Umwelt und Verkehr | 1982 | 3x3 | 9000 € | 90 Tage | 150 € | 20 | CO2 -5 t, Feinstaub -4 µg |
-| froschteich | Froschteich | Freizeit | 1982 | 3x3 | 3500 € | 35 Tage | 0 € | 1 | Zufriedenheit +1 |
-| luftmess | Luftmessstation | Umwelt und Verkehr | 1983 | 2x2 | 6000 € | 60 Tage | 50 € | 3 | Zufriedenheit +1 |
-| energieberatung | Energieberatung | Energie | 1984 | 2x2 | 7000 € | 70 Tage | 70 € | 5 | CO2 -4 t |
+| froschteich | Froschteich | Freizeit | 1989 | 3x3 | 3500 € | 35 Tage | 0 € | 1 | Zufriedenheit +1 |
+| luftmess | Luftmessstation | Umwelt und Verkehr | 1988 | 2x2 | 6000 € | 60 Tage | 50 € | 3 | Zufriedenheit +1 |
+| energieberatung | Energieberatung | Energie | 1987 | 2x2 | 7000 € | 70 Tage | 70 € | 5 | CO2 -4 t |
 | fischzucht | Fischzucht | Versorgung | 1982 | 3x3 | 6000 € | 60 Tage | 90 € | 3 | CO2 -1 t, Fische für den Fluss kosten die Hälfte |
 | dachgartenblock | Wohnblock mit Dachgarten | Wohnen | 1980 | 3x3 | 22000 € | 220 Tage | 330 € | 0 | Wohnungen für 100 Menschen, Wasser +2 % |
 
