@@ -155,3 +155,8 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Lachs ganzjährig geschützt: Landesfischereiverordnung Baden-Württemberg (Fassung 2010), https://www.portal-fischerei.de/fileadmin/SITE_MASTER/content/Dokumente/Bundeslaender/Baden-Wuerttemberg/LFischVOBW20101229.pdf. Im Rhein war er Ende der 1950er Jahre verschwunden und wird seit dem Programm „Lachs 2000“ (1987) wieder angesiedelt: https://www.iksr.org/fileadmin/user_upload/DKDM/Dokumente/Fachberichte/DE/rp_De_0166.pdf
 - Fische mit nassen Händen anfassen, sonst leidet die Schleimhaut (Gefahr von Pilzen), und ins Wasser gleiten lassen, nicht werfen: Kanton Tessin, https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/DE_sachkunde-informationfischerei.pdf, und WWF, https://wwf.de/fileadmin/fm-wwf/Publikationen-PDF/Deutschland/WWF-Fische-angeln-und-wieder-zuruecksetzen.pdf
 - Barbe mit vier Bartfäden, Äsche mit hoher Rückenflosse, Barsch mit dunklen Querbinden: https://so.ch/fileadmin/internet/vwd/vwd-awjf-jagd/pdf/fischarten_erkennen__a4-format_.pdf
+
+## Jause und Mittagessen beim Greißler (26.12.2026)
+- Leitungswasser macht viel weniger CO2 als Flaschenwasser: https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/essen-trinken/trinkwasser-aus-der-leitung-nachhaltig-gesund
+- Pflanzliches Essen macht viel weniger CO2 als Fleisch: https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/essen-trinken/klima-umweltfreundliche-ernaehrung
+- Preise und wie lange ein warmes Essen satt macht (1,5-mal so lang wie eine Jause), sind Spielwerte.

@@ -3524,8 +3524,16 @@ const HUNGER_TAGE := Vector2(45.0, 75.0)   # so viele Spieltage haelt eine Jause
 const JAUSE := {   # code: [Zeichen und Name, Preis, was Max dazu sagt]
 	"apfel": ["🍎 Äpfel vom Bauern in der Nähe", 2, "Knackig! Obst aus der Nähe, das gerade reif ist, braucht keine weite Reise und kein langes Kühlen."],
 	"brot": ["🍞 Brot mit Butter", 4, "Gut! Das Brot kommt ohne Plastik in meine Tasche. Weniger Verpackung heißt weniger Müll."],
-	"suppe": ["🍲 Gemüsesuppe vom Feld", 6, "Das wärmt! Gemüse aus dem Freiland braucht kein geheiztes Glashaus und spart so CO2."],
+	"wasser": ["🚰 Wasser in die eigene Flasche", 1, "Frisch! Leitungswasser braucht keine Lastwagen und keine Einwegflasche. Das spart viel CO2."],
+	"joghurt": ["🥛 Joghurt im Pfandglas", 3, "Fein! Das Glas bringe ich zurück, es wird gewaschen und neu gefüllt. So entsteht weniger Müll."],
 }
+const MITTAG := {   # warmes Essen haelt laenger satt (MITTAG_SATT)
+	"suppe": ["🍲 Gemüsesuppe vom Feld", 6, "Das wärmt! Gemüse aus dem Freiland braucht kein geheiztes Glashaus und spart so CO2."],
+	"linsen": ["🥣 Linseneintopf", 7, "Stark! Linsen haben viel Eiweiß, ähnlich wie Fleisch, machen aber viel weniger CO2."],
+	"erdaepfel": ["🍲 Erdäpfelgulasch", 8, "Herrlich! Erdäpfel wachsen in der Nähe und lassen sich gut ohne Heizen lagern."],
+	"laibchen": ["🍲 Fleischlaibchen mit Erdäpfeln", 10, "Lecker! Aber Fleisch macht viel mehr CO2 als Gemüse. Darum gibt es das nicht jeden Tag."],
+}
+const MITTAG_SATT := 1.5
 var _hunger_in: float = 60.0
 
 func _hungrig() -> bool:
@@ -3544,20 +3552,22 @@ func _hunger_satz() -> String:
 func _zum_greissler() -> void:
 	_walk_max_to("greissler", func(): _open_room_now("greissler"))
 
-func _jause_liste() -> Array:
+func _jause_liste(karte: Dictionary = JAUSE) -> Array:
 	var l: Array = []
-	for code in JAUSE:
-		l.append([code, "%s · %d €" % [JAUSE[code][0], JAUSE[code][1]], true])
+	for code in karte:
+		l.append([code, "%s · %d €" % [karte[code][0], karte[code][1]], true])
 	return l
 
 func _jause(code: String) -> String:
-	if not JAUSE.has(code):
+	var warm: bool = MITTAG.has(code)
+	var karte: Dictionary = MITTAG if warm else JAUSE
+	if not karte.has(code):
 		return ""
-	var preis: float = float(JAUSE[code][1])
+	var preis: float = float(karte[code][1])
 	if not _pay(preis):
 		return "Dafür reicht das Geld noch nicht. %s" % GeldFehltScript.satz(preis, float(dash.player_capital) if dash != null else 0.0)
-	_hunger_in = randf_range(HUNGER_TAGE.x, HUNGER_TAGE.y)
-	return "%s Jetzt kann ich wieder denken." % JAUSE[code][2]
+	_hunger_in = randf_range(HUNGER_TAGE.x, HUNGER_TAGE.y) * (MITTAG_SATT if warm else 1.0)
+	return "%s Jetzt kann ich wieder denken." % karte[code][2]
 
 # Dom, Rathaus und Studentenbude sind jetzt doppelt so gross (Kantenlaenge), die Alte Fabrik hat eine zweite Halle (6x3).
 # Alte Karten: Sie wachsen nach dem Laden und ziehen dafuer an die naechste freie Stelle mit Strasse.
@@ -10719,6 +10729,8 @@ func _raum_angebote(id: String) -> Array:
 	if id == "greissler":
 		res.append({"label": "🧺 Jause kaufen", "intro": "Was darf es sein? Alles frisch aus der Gegend.",
 			"list_cb": func(): return _jause_liste(), "buy_cb": func(c): return _jause(String(c))})
+		res.append({"label": "🍲 Mittagessen kaufen", "intro": "Heute warm gekocht. Das hält länger satt.",
+			"list_cb": func(): return _jause_liste(MITTAG), "buy_cb": func(c): return _jause(String(c))})
 	elif _hungrig() and id in ["altstadt_l", "altstadt_r", "wohnzimmer", "geheimlabor", "forschungshalle", "maxlabor"]:
 		res.append({"label": "🍽️ Ich habe Hunger: zum Greißler", "fenster": func(raum):
 			raum._leave.call_deferred()
