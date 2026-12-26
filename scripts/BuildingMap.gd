@@ -8541,6 +8541,15 @@ func _build_visible(t: String) -> bool:
 	return _decade(by) == _decade(_year()) and by <= _year()
 
 # Erfindungen: aktuelles Jahrzehnt, nicht Erledigtes aus frueheren Jahrzehnten bleibt verfuegbar
+# Aus einem Raum hinaus zur Erfindung: ins Labor damit; fehlt noch etwas, zeigt das Fenster „Erfinden“ was
+func zum_erfinden(pid: String) -> void:
+	if is_instance_valid(_raum_offen):
+		_raum_offen._leave.call_deferred()
+	if _missing(pid).is_empty():
+		_card_invent.call_deferred(pid)
+	else:
+		_katalog_auf.call_deferred("erfinden")
+
 func _prod_visible(pid: String) -> bool:
 	if ideen.gesperrt_erf(pid):
 		return false   # fällt Max erst in der Bude ein

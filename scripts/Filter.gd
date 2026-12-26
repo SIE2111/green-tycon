@@ -157,6 +157,23 @@ func _genug(id: String) -> String:
 func _name(id: String) -> String:
 	return String(map.PRODUCTS[id][0])
 
+# Steht kein Filter zum Bauen da, sagt die Halle warum und was als Naechstes geht (Wunsch des Nutzers 26.12.2026)
+func _warum_nicht() -> Array:
+	var l: Array = []
+	var erfunden: Array = FILTER.keys().filter(func(id): return id in map.researched)
+	for id in erfunden:   # zu jedem: warum gerade nicht (was schon in Arbeit ist, steht darunter)
+		if not map.prod.auftraege.any(func(a): return a["pid"] == id):
+			l.append(["info", _genug(id), false])
+	if erfunden.is_empty():
+		l.append(["info", "Noch kein Filter erfunden.", false])
+	elif l.is_empty():
+		l.append(["info", "✔ Mehr Filter brauchen die Werke gerade nicht.", false])
+	for id in FILTER.keys():   # der naechste neue Filter, den ein Werk brauchen kann
+		if not (id in map.researched) and map._prod_visible(id) and WERKE.keys().any(func(w): return platz(w, id) > 0):
+			l.append(["erfinden|" + id, "💡 Neuen Filter erfinden: %s" % _name(id), true])
+			break
+	return l
+
 # ---- In der Halle bauen ----
 # Eigene Hallen, in denen Max Filter baut: Lagerhalle und Montagewerk (Wunsch des Nutzers 22.12.2026)
 func bauen_liste(werk: String = "lagerhalle") -> Array:
@@ -178,13 +195,16 @@ func bauen_liste(werk: String = "lagerhalle") -> Array:
 		var m: float = FILTER[id]["material"]
 		var vorrat: int = int(map.prod.lager.get(id, 0))
 		l.append([id, "🔧 %s bauen · Material %d EUR (im Lager: %d)" % [_name(id), int(m), vorrat], map._money_ok(m)])
-	if l.is_empty() and unten.is_empty():
-		l.append(["info", "Noch nichts zu bauen: Erfinde zuerst einen Filter (Reiter „Erfinden“).", false])
+	if l.is_empty():
+		l = _warum_nicht()
 	return l + unten
 
 func bauen(id: String, werk: String = "lagerhalle") -> String:
 	if id == "halle|erweitern":
 		return map.halle_erweitern(werk)
+	if id.begins_with("erfinden|"):
+		map.zum_erfinden(id.get_slice("|", 1))
+		return ""
 	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll(werk):
 		return "Eins nach dem anderen, Chef."
 	if map.prod.lager_belegt() >= map.prod.lager_platz():
@@ -218,9 +238,14 @@ func fremd_liste() -> Array:
 			continue   # nur zeigen, was gebaut werden kann
 		else:
 			l.append([id, "🔧 %s bauen lassen · %d EUR, %d Tage" % [_name(id), int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT / map.prod.TEMPO)], map._money_ok(fremd_preis(id))])
+	if l.all(func(z): return String(z[0]).begins_with("info") or z[0] == "halle|erweitern"):
+		l = _warum_nicht() + l
 	return l
 
 func fremd_bauen(id: String) -> String:
+	if id.begins_with("erfinden|"):
+		map.zum_erfinden(id.get_slice("|", 1))
+		return ""
 	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll("gewerbe"):
 		return "Eins nach dem anderen, Max. Mehr Hände habe ich nicht."
 	if not map._pay(fremd_preis(id)):

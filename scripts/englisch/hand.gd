@@ -78,4 +78,7 @@ const T := {
 	"Gut! Das Brot kommt ohne Plastik in meine Tasche. Weniger Verpackung heißt weniger Müll.": "Good! The bread goes into my bag without plastic. Less packaging means less rubbish.",
 	"Das wärmt! Gemüse aus dem Freiland braucht kein geheiztes Glashaus und spart so CO2.": "That warms me up! Outdoor vegetables need no heated greenhouse and so save CO2.",
 	"%s Jetzt kann ich wieder denken.": "%s Now I can think again.",
+	"Noch kein Filter erfunden.": "No filter invented yet.",
+	"✔ Mehr Filter brauchen die Werke gerade nicht.": "✔ The plants do not need more filters right now.",
+	"💡 Neuen Filter erfinden: %s": "💡 Invent a new filter: %s",
 }
