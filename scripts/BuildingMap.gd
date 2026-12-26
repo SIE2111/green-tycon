@@ -2858,7 +2858,7 @@ func _build_hud() -> void:
 	_area.add_child(_rund_box)
 	_rund_box.add_child(_skip)
 	aicoins.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))
-	auftraege.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))   # Auftragsbrett (Wunsch des Nutzers 23.12.2026)
+	auftraege.baue_knopf(_area, Vector2(0, 40))   # Auftragsbrett: gross, ueber dem Tagesplan (Wunsch des Nutzers 26.12.2026)
 
 	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
 	_clock = Control.new()
@@ -7914,6 +7914,8 @@ func _update_tasks_panel() -> void:
 	rolle.custom_minimum_size.y = clampf(box.get_combined_minimum_size().y, 0.0, maxf(40.0, platz))
 	_tasks_panel.reset_size()
 	_tasks_panel.position = Vector2(vp.x - _tasks_panel.size.x - 10.0, oben)
+	if auftraege.knopf != null:   # Knopf "Auftraege" direkt ueber dem Tagesplan (Wunsch des Nutzers 26.12.2026)
+		auftraege.knopf.position = _tasks_panel.position - Vector2(0, auftraege.knopf.size.y + 4.0)
 
 # sprung = die Verlaengerung endet mitten im Jahr. Geld gibt es jeden Monat (_monatsabrechnung), nicht hier.
 func _next_year(sprung: bool = false) -> void:

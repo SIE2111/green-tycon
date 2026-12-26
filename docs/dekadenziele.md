@@ -7,16 +7,18 @@ Jedes Jahrzehnt hat drei Umweltziele. Erst wenn alle drei geschafft sind, beginn
 
 ## Die Ziele
 
+**Stand 26.12.2026 (Wunsch des Nutzers: ein Jahrzehnt soll wirklich zehn Jahre dauern):** Alle Ziele sind viel strenger, so wie der Testspieler sie im achten oder neunten Jahr erreicht (Kalender doppelt so schnell, Stadt-Projekte mitgespielt, drei Zufallsstädte). Die letzten Ziele waren 1988 und 1998 geschafft, ohne Verlängerung. In den 2000ern ist das CO2-Ziel mild, weil Brachvogels neue Werke 130 t dazubringen und viel Geld kosten; danach sinkt es schnell (CO2_REST). Die 2030er brauchten im letzten Lauf noch 2 Jahre Verlängerung, sie werden noch nachgestellt. Ältere Zahlen weiter unten sind Geschichte.
+
 Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. Es braucht keine neuen Bilder.
 
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 | Ziel 4 |
 |---|---|---|---|---|---|
-| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 80 µg | Restmüll höchstens 200 kg | CO2 höchstens 540 t | Wasser 35 % |
-| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 70 µg | Restmüll höchstens 175 kg | CO2 höchstens 400 t | Sauberer Strom 15 % |
-| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 68 µg | Restmüll höchstens 150 kg | CO2 höchstens 300 t | Sauberer Strom 40 % |
-| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 55 µg | Restmüll höchstens 130 kg | CO2 höchstens 200 t | Sauberer Strom 60 % |
-| 2020er | Natur und Kreislauf | Feinstaub höchstens 45 µg | Restmüll höchstens 110 kg | CO2 höchstens 100 t | Wasser 70 % |
-| 2030er | Klimaneutrale Stadt | Feinstaub höchstens 35 µg | Restmüll höchstens 100 kg | CO2 höchstens 0 t | Sauberer Strom 90 % |
+| 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 40 µg | Restmüll höchstens 130 kg | CO2 höchstens 480 t | Wasser 65 % |
+| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 12 µg | Restmüll höchstens 75 kg | CO2 höchstens 375 t | Strom 40 % |
+| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 60 kg | CO2 höchstens 490 t | Strom 75 % |
+| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 300 t | Strom 92 % |
+| 2020er | Natur und Kreislauf | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 150 t | Wasser 70 % |
+| 2030er | Klimaneutrale Stadt | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 0 t | Strom 95 % |
 
 **Ab den 1990ern zählt der Stand zu Beginn des Jahrzehnts (16.12.2026):** Am Anfang ist nichts geschafft, alle Balken stehen bei 0. Die Zahl aus der Tabelle gilt, solange sie strenger ist. Ist die Stadt schon weiter, muss sie noch besser werden: CO2 15 % weniger, Feinstaub 10 µg weniger, Restmüll 25 kg weniger, Wasser und Strom 10 % mehr. Mehr als CO2 5 t, Feinstaub 35 µg, Restmüll 80 kg, Wasser 70 % und Strom 90 % wird nie verlangt. Diese Regel ist noch nicht durchgespielt.
 
@@ -38,12 +40,12 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
-| 1980er | 5.200 | 65 % | 22 von 28 (23.12.2026 zehn neue dazu; 20.12.2026: Kino, Sportplatz, Radnetz und zwei Filteranlagen in die 1990er) | 23 von 26 |
-| 1990er | 5.800 | 75 % | 47 von 69 | 44 von 46 |
-| 2000er | 6.500 | 80 % | 64 von 92 | 64 von 66 |
-| 2010er | 7.200 | 85 % | 81 von 115 | 85 von 87 |
-| 2020er | 8.000 | 88 % | 98 von 135 | 105 von 107 |
-| 2030er | 9.000 | 90 % | 115 von 154 | 125 von 127 |
+| 1980er | 5.600 | 82 % | 35 | 23 |
+| 1990er | 7.000 | 95 % | 72 | 44 |
+| 2000er | 8.600 | 95 % | 95 | 64 |
+| 2010er | 10.000 | 95 % | 112 | 85 |
+| 2020er | 11.200 | 95 % | 122 | 105 |
+| 2030er | 12.400 | 95 % | 138 | 125 |
 
 **Wegzug wegen der Luft:** Über 60 µg Feinstaub ziehen Menschen weg, bei 115 µg (Anfang 1980) etwa 2,5 % im Jahr, und niemand kommt dazu. Unter 3.500 Einwohner sinkt die Stadt deswegen nie.
 

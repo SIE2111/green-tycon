@@ -136,7 +136,7 @@ const T := {
 	"Tipp oben rechts auf das Auftragsbrett 📋. Dafür gibt es AI-Coins ⚡, damit wird Bauen schneller fertig.": "Tap the job board 📋 at the top right. You get AI Coins ⚡ for it, they make building finish faster.",
 	"Du findest es am Auftragsbrett 📋 oben rechts.": "You find it on the job board 📋 at the top right.",
 	"🌊️ Max, unser Fluss ist fast tot. Wollen wir ihn retten? Das große Projekt „Der Fluss lebt wieder“ startest du am Auftragsbrett 📋 oben rechts. Der erste Schritt kostet einmalig %s €.": "🌊️ Max, our river is almost dead. Shall we save it? You start the big project “The river lives again” on the job board 📋 at the top right. The first step costs %s € once.",
-	"Aufträge startest du am Auftragsbrett 📋 oben rechts neben dem Jahr-Knopf. ": "You start jobs on the job board 📋 at the top right next to the year button. ",
+	"Aufträge startest du am Auftragsbrett 📋 rechts über dem Tagesplan. ": "You start jobs on the job board 📋 on the right above the day plan. ",
 	"Gerade offen: %s. ": "Open right now: %s. ",
 	"Neue Aufträge gibt es %s. ": "There are new jobs %s. ",
 	"Am Fluss läuft: %s%s. Deine Hilfe: %d von %d.": "Under way on the river: %s%s. Your help: %d of %d.",

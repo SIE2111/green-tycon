@@ -6,24 +6,24 @@ extends RefCounted
 # Feinstaub, Restmuell und CO2 zaehlen in jedem Jahrzehnt, dazu Wasser oder Strom (Wunsch des Nutzers).
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 80.0], ["muell", 200.0], ["co2", 540.0], ["wasser", 35.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
-	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 70.0], ["muell", 175.0], ["co2", 400.0], ["strom", 15.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 68.0], ["muell", 150.0], ["co2", 300.0], ["strom", 40.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
-	2010: ["Strom speichern, CO2 einfangen", [["staub", 55.0], ["muell", 130.0], ["co2", 200.0], ["strom", 60.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
-	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 45.0], ["muell", 110.0], ["co2", 100.0], ["wasser", 70.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
-	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 35.0], ["muell", 100.0], ["co2", 0.0], ["strom", 90.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 40.0], ["muell", 130.0], ["co2", 480.0], ["wasser", 65.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
+	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 12.0], ["muell", 75.0], ["co2", 375.0], ["strom", 40.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
+	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 60.0], ["co2", 490.0], ["strom", 75.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2010: ["Strom speichern, CO2 einfangen", [["staub", 12.0], ["muell", 42.0], ["co2", 300.0], ["strom", 92.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
+	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 150.0], ["wasser", 70.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
+	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 0.0], ["strom", 95.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus."],
 }
 # Die Stadt muss wachsen und gebaut werden. Ziel am Ende des Jahrzehnts, immer mindestens.
 # "bauwerke" = verschiedene neue Bauwerke, die stehen; "ideen" = Erfindungen (beides zusammen seit 1980)
 # Erfindungen-Ziel knapp unter allem, was es im Jahrzehnt gibt: erst gegen Ende geschafft (Wunsch des Nutzers 22.12.2026)
 # Bauwerke: hoechstens drei Baustellen gleichzeitig (BAU_GLEICHZEITIG), das sind etwa 17 bis 22 neue Arten je Jahrzehnt
 const STADT_ZIELE := {
-	1980: {"einwohner": 5200, "zufrieden": 65, "bauwerke": 24, "ideen": 23},
-	1990: {"einwohner": 5800, "zufrieden": 75, "bauwerke": 47, "ideen": 44},
-	2000: {"einwohner": 6500, "zufrieden": 80, "bauwerke": 64, "ideen": 64},
-	2010: {"einwohner": 7200, "zufrieden": 85, "bauwerke": 81, "ideen": 85},
-	2020: {"einwohner": 8000, "zufrieden": 88, "bauwerke": 98, "ideen": 105},
-	2030: {"einwohner": 9000, "zufrieden": 90, "bauwerke": 115, "ideen": 125},
+	1980: {"einwohner": 5600, "zufrieden": 82, "bauwerke": 35, "ideen": 23},
+	1990: {"einwohner": 7000, "zufrieden": 95, "bauwerke": 72, "ideen": 44},
+	2000: {"einwohner": 8600, "zufrieden": 95, "bauwerke": 95, "ideen": 64},
+	2010: {"einwohner": 10000, "zufrieden": 95, "bauwerke": 112, "ideen": 85},
+	2020: {"einwohner": 11200, "zufrieden": 95, "bauwerke": 122, "ideen": 105},
+	2030: {"einwohner": 12400, "zufrieden": 95, "bauwerke": 138, "ideen": 125},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."
@@ -131,17 +131,21 @@ func _merke_stadt() -> void:
 func _start(k: String) -> float:
 	return float(anfang.get(k, -1.0))
 
+# So viel CO2 darf vom Stand zu Beginn des Jahrzehnts hoechstens bleiben. In den 2000ern bauen Brachvogels neue Werke
+# viel CO2 dazu und kosten viel Geld, danach geht es schneller (mit der Simulation abgestimmt, 26.12.2026)
+const CO2_REST := {1980: 1.0, 1990: 0.9, 2000: 1.0, 2010: 0.86, 2020: 0.7, 2030: 0.6}
+
 func _ziel_wert(k: String, fest: float) -> float:
 	var s: float = _start(k)
 	if dek() == 1980 or s < 0.0:
 		return fest
 	var p: float = float(PROBLEME.get(k, 0.0)) if anfang.has("probleme") else 0.0
 	if map.klima.HAUPT.has(k):
-		var weniger: float = s * (0.85 if dek() < 2000 else 0.75) if k == "co2" else s - p - float(SCHRITT[k])   # ab 2000 ein Viertel weniger CO2 je Jahrzehnt
+		var weniger: float = s * float(CO2_REST[dek()]) if k == "co2" else s - p - float(SCHRITT[k])
 		return minf(fest, floorf(maxf(_grenze(k), weniger)))
 	# immer ueber dem Stand zu Beginn, aber nicht mehr als ohne die neuen Probleme moeglich ist
 	var mehr: float = maxf(fest, ceilf(minf(float(GRENZE[k]), s + p + float(SCHRITT[k]))))
-	if p > 0.0:
+	if p > 0.0 and k == "wasser":
 		mehr = maxf(minf(mehr, floorf(s + p)), floorf(s) + 1.0)
 	return mehr
 

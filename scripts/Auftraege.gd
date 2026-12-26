@@ -345,7 +345,7 @@ func ki_tipp() -> String:
 
 # Kurzer Satz fuer Fragen an K.I.
 func antwort() -> String:
-	var t: String = stadt.antwort() + "\nAufträge startest du am Auftragsbrett 📋 oben rechts neben dem Jahr-Knopf. "
+	var t: String = stadt.antwort() + "\nAufträge startest du am Auftragsbrett 📋 rechts über dem Tagesplan. "
 	if not angebot.is_empty():
 		t += "Gerade offen: %s. " % ", ".join(angebot.map(func(i): return "%s (%s)" % [KLEIN[i][0], map.aicoins.text(int(KLEIN[i][3]))]))
 	else:
@@ -421,26 +421,47 @@ func _verteilt(l: Array, n: int) -> Array:
 	return []
 
 # ---- Knopf und Fenster ----
+var _knopf_zahl: Label = null
+
 func baue_knopf(eltern: Control, groesse: Vector2) -> void:
 	knopf = Button.new()
 	knopf.tooltip_text = "Auftragsbrett: den Leuten helfen und große Projekte"
 	knopf.focus_mode = Control.FOCUS_NONE
 	knopf.custom_minimum_size = groesse
-	knopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	knopf.add_theme_font_size_override("font_size", 11)
-	knopf.add_theme_constant_override("line_spacing", -4)
-	var rand_f := Color(0.93, 0.87, 0.70)
-	knopf.add_theme_stylebox_override("normal", map._rund_kasten(Color(0.16, 0.36, 0.55), rand_f))
-	knopf.add_theme_stylebox_override("hover", map._rund_kasten(Color(0.22, 0.46, 0.68), rand_f))
-	knopf.add_theme_stylebox_override("pressed", map._rund_kasten(Color(0.1, 0.27, 0.42), rand_f))
+	knopf.text = "📋 Aufträge"
+	knopf.z_index = 55
+	knopf.add_theme_font_size_override("font_size", 18)
+	var farben := {"normal": Color(0.16, 0.36, 0.55), "hover": Color(0.22, 0.46, 0.68), "pressed": Color(0.1, 0.27, 0.42)}
+	for f in farben:
+		var st: StyleBoxFlat = map._rund_kasten(farben[f], Color(0.93, 0.87, 0.70))
+		st.set_corner_radius_all(12)
+		st.content_margin_left = 12
+		st.content_margin_right = 12
+		knopf.add_theme_stylebox_override(f, st)
+	for f in ["font_color", "font_hover_color", "font_pressed_color"]:
+		knopf.add_theme_color_override(f, Color(1.0, 0.97, 0.86))
 	knopf.pressed.connect(oeffne)
 	eltern.add_child(knopf)
-	eltern.move_child(knopf, 0)
+	_knopf_zahl = Label.new()   # rote Zahl an der Ecke: so viel liegt gerade am Brett
+	_knopf_zahl.add_theme_font_size_override("font_size", 14)
+	_knopf_zahl.add_theme_color_override("font_color", Color.WHITE)
+	_knopf_zahl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_knopf_zahl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var rot := StyleBoxFlat.new()
+	rot.bg_color = Color(0.82, 0.16, 0.12)
+	rot.set_corner_radius_all(11)
+	_knopf_zahl.add_theme_stylebox_override("normal", rot)
+	_knopf_zahl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_knopf_zahl.size = Vector2(22, 22)
+	_knopf_zahl.position = Vector2(-9, -9)
+	knopf.add_child(_knopf_zahl)
 	auffrischen()
 
 func auffrischen() -> void:
 	if knopf != null and is_instance_valid(knopf):
-		knopf.text = "📋\n%d" % (angebot.size() + (1 if fluss_offen() or laeuft and int(stand.get("f%d" % schritt, 0)) < ziel("f%d" % schritt) else 0))
+		var n: int = angebot.size() + (1 if fluss_offen() or laeuft and int(stand.get("f%d" % schritt, 0)) < ziel("f%d" % schritt) else 0)
+		_knopf_zahl.text = str(n)
+		_knopf_zahl.visible = n > 0
 
 func schliesse() -> void:
 	if _fenster != null and is_instance_valid(_fenster):

@@ -346,4 +346,5 @@ const T := {
 	"%s %s: Monat %d von %d · +%s € jeden Monat": "%s %s: month %d of %d · +€%s every month",
 	"⏳ Verzögert: gerade kein Geld": "⏳ Delayed: no money right now",
 	"⚠️ Ins Rathaus gehen": "⚠️ Go to the town hall",
+	"📋 Aufträge": "📋 Jobs",
 }

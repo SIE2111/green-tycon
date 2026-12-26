@@ -173,7 +173,7 @@ func _jahrzehnt() -> void:
 		if c.ziel.geschafft(z):
 			start_erfuellt.append(z[0])
 	_zug()
-	while c.ziel.dek() == dek and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250 and not _abbruch:
+	while c.ziel.dek() == dek and c.ziel.jahre <= MAX_VERLAENGERUNG and monate < 250 and not _abbruch and not c._ended:   # 2040 ist das Spiel zu Ende
 		var bauen: bool = c._wird_gebaut() or not c.prod.auftraege.is_empty()
 		var tempo: float = c.ARBEITS_UHR if bauen or c._etwas_laeuft() else c.LEERLAUF
 		var m: float = SCHRITT * c.YEAR_SECONDS / c.DAYS_PER_YEAR / tempo / 60.0
