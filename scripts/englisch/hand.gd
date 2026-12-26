@@ -143,4 +143,6 @@ const T := {
 	"Ein Bahnübergang geht nur im rechten Winkel über eine gerade Straße.": "A level crossing only works at a right angle over a straight road.",
 	"Große Recyclinganlage": "Large recycling plant",
 	"Ein Sortierband trennt Papier, Glas, Metall und Kunststoff. Nur sortierter Müll kann wieder zu Neuem werden.": "A sorting belt separates paper, glass, metal and plastic. Only sorted rubbish can become something new.",
+	"Die Rechte gehören jetzt der Alten Fabrik, du hast einmalig %s € bekommen. Damit verdienst du nichts mehr.": "The rights now belong to the Old Factory, you got %s € once. You earn nothing more with it.",
+	"✔ Rechte verkauft": "✔ Rights sold",
 }

@@ -10026,6 +10026,9 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 	var bild: Texture2D = _karten_bild(pfad) if ResourceLoader.exists(pfad) else null
 	var zeilen: Array = ([] if bild != null else [[String(KatalogScript.NUTZEN[pid][0]), 32]]) + [[String(PRODUCTS[pid][0]), 15], [String(KatalogScript.NUTZEN[pid][1]), 12]]
 	if pid in researched:
+		if sold.has(pid):   # nie nur „erfunden“ ohne zu sagen, warum es nichts mehr zu tun gibt
+			zeilen.append(["Die Rechte gehören jetzt der Alten Fabrik, du hast einmalig %s € bekommen. Damit verdienst du nichts mehr." % projekte.punkte(float(sold[pid])), 11])
+			return _katalog_karte(zeilen, "fertig", "✔ Rechte verkauft", false, Callable(), bild)
 		if filt.FILTER.has(pid):
 			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
 			zeilen.append([filt.noch_platz(pid), 11])
