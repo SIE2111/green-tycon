@@ -174,5 +174,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Nasse Moore halten Kohlenstoff, entwässerte geben CO2 ab: https://www.umweltbundesamt.de/themen/boden-flaeche/bodenschutz-in-der-praxis/moore
 - Schwammstadt: Regenwasser vor Ort versickern und speichern: https://www.umweltbundesamt.de/themen/klima-energie/klimafolgen-anpassung
 - Quecksilberlampen und Akkus gehören zur Sammelstelle, nicht in den Restmüll: https://www.umweltbundesamt.de/themen/abfall-ressourcen
+- Neuer Straßenbelag: Pflaster ist beim Befahren lauter als Asphalt (Bayerisches Landesamt für Umwelt): https://www.lfu.bayern.de/laerm/doc/pflaster.pdf
+- Saubere Mauern: Ruß, Staub und Gips bilden schwarze Krusten auf Stein (https://journals.ub.uni-heidelberg.de/index.php/nbdpfbw/article/view/13800/7686); am Kölner Dom wurden sie 2019 mit feinem Strahlmittel und wenig Druck entfernt (https://www.kaercher.com/ch/de/inside-kaercher/folgen-sie-uns/koelner-dom-koeln-deutschland-c927)
 - Alle Zahlen (CO2, Punkte, Geld, Dauer) und die Entscheidungen im Rathaus sind Spielwerte bzw. erfunden.
 - Straßenbahnen in Deutschland und Österreich fahren meist mit 600 bis 750 Volt Gleichstrom, die Eisenbahn mit 15.000 Volt Wechselstrom (16,7 Hz): https://de.wikipedia.org/wiki/Bahnstrom

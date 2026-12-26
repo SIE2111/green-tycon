@@ -157,6 +157,8 @@ func wiese(rand: float = 0.05) -> void:
 	gruen(raute(Vector2(rand, rand), Vector2(breit - rand, tief - rand)), Color(0.42, 0.66, 0.28, 0.75))
 
 # Wiesenstueck mit unregelmaessigem, weichem Rand und Grasbuescheln statt gerader Kante (Wunsch des Nutzers 25.12.2026)
+const GRAS := preload("res://assets/boden/gras.png")
+
 func gruen(ecken_l: PackedVector2Array, farbe: Color) -> void:
 	var innen := PackedVector2Array()
 	var halme: Array = []
@@ -176,11 +178,20 @@ func gruen(ecken_l: PackedVector2Array, farbe: Color) -> void:
 			innen.append(p)
 			if h % 3 == 0:
 				halme.append(p)
-	var weich := PackedVector2Array()
+	# gemaltes Gras statt einer glatten Farbe, der Rand laeuft weich aus (Wunsch des Nutzers 27.12.2026)
+	var ton := Color(minf(1.0, farbe.r * 1.95), minf(1.0, farbe.g * 1.4), minf(1.0, farbe.b * 2.3), minf(1.0, farbe.a))
+	var uv := func(p: Vector2) -> Vector2: return (p + position) / Vector2(420.0, 300.0)
+	var uvs := PackedVector2Array()
 	for p in innen:
-		weich.append(p + (p - m).normalized() * 6.0)
-	draw_colored_polygon(weich, Color(farbe, farbe.a * 0.4))
-	draw_colored_polygon(innen, farbe)
+		uvs.append(uv.call(p))
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	draw_colored_polygon(innen, ton, uvs, GRAS)
+	for i in innen.size():
+		var a: Vector2 = innen[i]
+		var b: Vector2 = innen[(i + 1) % innen.size()]
+		var c: Vector2 = b + (b - m).normalized() * 16.0
+		var d: Vector2 = a + (a - m).normalized() * 16.0
+		draw_polygon(PackedVector2Array([a, b, c, d]), PackedColorArray([ton, ton, Color(ton, 0.0), Color(ton, 0.0)]), PackedVector2Array([uv.call(a), uv.call(b), uv.call(c), uv.call(d)]), GRAS)
 	for p in halme:
 		for x in [-3.0, 0.0, 3.0]:
 			draw_line(p + Vector2(x * 0.5, 2), p + Vector2(x * 1.6, -6.0 - absf(3.0 - absf(x))), Color(farbe.darkened(0.25), 0.9), 1.6)

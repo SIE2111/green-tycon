@@ -527,6 +527,8 @@ func _process(delta: float) -> void:
 
 # Faehrt dicht davor ein anderes Fahrzeug in meine Richtung? Dann warten.
 func _zu_nah(t, ab: Dictionary) -> bool:
+	if is_instance_valid(welt.strassenbahn) and welt.strassenbahn.im_weg(t):
+		return true
 	for a in ab.get(t.von, []):
 		if a != t and a.nach == t.nach and a.anteil > t.anteil and a.anteil - t.anteil < (a.laenge() + t.laenge()) / 2.0 + 0.1:
 			return true

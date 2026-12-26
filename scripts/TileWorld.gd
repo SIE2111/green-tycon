@@ -169,6 +169,7 @@ const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var verkehr: Node2D = null
+var strassenbahn: Node2D = null   # Strassenbahn.gd, sobald das Projekt laeuft
 var _gleis: Node2D = null
 var _knoten: Dictionary = {}   # id -> Node2D
 var boote: Node2D = null       # Boote.gd
@@ -774,10 +775,20 @@ func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
 
 var asphalt := false
 
-func setze_asphalt(an: bool) -> void:
-	if an != asphalt:
-		asphalt = an
+# Stadt-Projekt "Neuer Strassenbelag" (Wunsch des Nutzers 27.12.2026): von der Innenstadt nach aussen, 0 bis 1 fertig.
+# In der Innenstadt bleibt das Pflaster.
+const INNENSTADT := Rect2i(-7, 0, 18, 17)
+var asphalt_weite := 0.0
+
+func setze_asphalt(anteil: float) -> void:
+	var weit: float = 0.0 if anteil <= 0.0 else (999.0 if anteil >= 1.0 else 12.0 + 45.0 * anteil)
+	if weit != asphalt_weite:
+		asphalt_weite = weit
+		asphalt = weit > 0.0
 		queue_redraw()
+
+func asphalt_hier(k: Vector2i) -> bool:
+	return asphalt and not _pflaster(k) and not INNENSTADT.has_point(k) and Vector2(k).distance_to(Vector2(INNENSTADT.get_center())) <= asphalt_weite
 
 # Weisse Striche in der Mitte; an Kreuzungen bleibt die Flaeche frei
 func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
@@ -1178,7 +1189,7 @@ func _draw() -> void:
 				bruecken.append(k)
 			continue
 		var nur_schraeg: bool = not schraeg_von("strasse", k).is_empty() and arme_von(k).is_empty()
-		var bel: String = "strasse" if _pflaster(k) else belag
+		var bel: String = belag if asphalt_hier(k) else "strasse"
 		var kurve: Array = _strassen_kurve(k)
 		if not kurve.is_empty() and (not _modern(k) or not schraeg_von("strasse", k).is_empty()):
 			_fuelle_bogen(m, kurve[0], kurve[1], r + 0.04, "bordstein")
@@ -1462,7 +1473,8 @@ func _stich_fuer(k: Vector2i, g: int, voll: Dictionary, einzug: float = 0.0) -> 
 	var kante: float = float(k.x if achse == 0 else k.y) + (g if vorn else 0) # Grundstuecksrand
 	var ende_l: float = kante + vz * beste[0]                                # Anfang der Ziel-Kachel
 	if beste[2] == "strasse":
-		ende_l += vz * (0.02 if asphalt and strassen_stil == 1 else (1.0 - STRASSE_BREITE) / 2.0)   # bis an den Strassen- oder Gehsteigrand
+		var dort := Vector2(ende_l + vz * 0.5, mitte_q) if achse == 0 else Vector2(mitte_q, ende_l + vz * 0.5)
+		ende_l += vz * (0.02 if _modern(Vector2i(dort.floor())) else (1.0 - STRASSE_BREITE) / 2.0)   # bis an den Strassen- oder Gehsteigrand
 	else:
 		ende_l += vz * 0.5                              # bis zur Mitte des Wegs
 	var start_l: float = kante - vz * (0.15 + einzug)  # bis unter das Gebaeudebild
@@ -2060,8 +2072,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			spr.flip_h = spiegeln.has(oid)   # Gleise im Bild laufen dann in x-Richtung
 			knoten.add_child(spr)
 			bilder.append(spr)
-			if farbstufe > 0 or mit_rand.has(oid):
-				spr.material = _stufen_material(farbstufe, mit_rand.has(oid))
+			if farbstufe > 0 or mit_rand.has(oid) or geputzt.has(oid):
+				spr.material = _stufen_material(farbstufe, mit_rand.has(oid), geputzt.has(oid))
 			if WindradDaten.NABEN.has(bild_id):   # nach _sprite(), damit Groesse und Lage vom ganzen Bild stammen
 				_raeder_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
 			if KirmesDaten.RAD.has(bild_id) and art != "baustelle":   # Riesenrad und Achterbahn bewegen sich
@@ -2126,11 +2138,14 @@ shader_type canvas_item;
 uniform float saettigung = 1.0;
 uniform float helligkeit = 1.0;
 uniform vec3 toenung = vec3(1.0);
+uniform float putz = 0.0; // gereinigte Mauern: dunkler Russ wird heller
 uniform vec4 rand = vec4(0.0); // zarter farbiger Umriss: hier kann Max hinein
 void fragment() {
 	vec4 c = COLOR; // enthaelt in Godot 4 schon die Bildfarbe
 	float grau = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	c.rgb = mix(vec3(grau), c.rgb, saettigung) * helligkeit * toenung;
+	c.rgb = mix(vec3(dot(c.rgb, vec3(0.299, 0.587, 0.114))), c.rgb, 1.0 + 0.35 * putz);
+	c.rgb = pow(max(c.rgb, vec3(0.0)), vec3(1.0 - 0.27 * putz)) * mix(vec3(1.0), vec3(1.04, 1.01, 0.95), putz);
 	if (rand.a > 0.0) {
 		vec2 d = fwidth(UV) * 2.2; // immer gleich duenn, egal wie weit gezoomt
 		float m = 1.0;
@@ -2206,13 +2221,26 @@ func setze_rand(oid: String, an: bool) -> bool:
 		return false
 	var stufe: int = kn.get_meta("farbstufe")
 	for spr in kn.get_meta("bilder"):
-		spr.material = _stufen_material(stufe, an) if an or stufe > 0 else null
+		spr.material = _stufen_material(stufe, an, geputzt.has(oid)) if an or stufe > 0 or geputzt.has(oid) else null
 	return true
 
+# Stadt-Projekt "Saubere Mauern": diese Gebaeude sind schon vom Russ befreit und heller
+var geputzt: Dictionary = {}
+
+func setze_geputzt(ids: Array) -> void:
+	for oid in ids + geputzt.keys():
+		if ids.has(oid) == geputzt.has(oid):
+			continue
+		if ids.has(oid):
+			geputzt[oid] = true
+		else:
+			geputzt.erase(oid)
+		setze_rand(oid, mit_rand.has(oid))
+
 # Stufe 0 = Bildfarben unveraendert
-func _stufen_material(stufe: int, umriss: bool = false) -> ShaderMaterial:
+func _stufen_material(stufe: int, umriss: bool = false, putz: bool = false) -> ShaderMaterial:
 	stufe = clampi(stufe, 0, 4)
-	var key: int = stufe + (10 if umriss else 0)
+	var key: int = stufe + (10 if umriss else 0) + (100 if putz else 0)
 	if not _materialien.has(key):
 		var sh := Shader.new()
 		sh.code = STUFEN_SHADER
@@ -2221,6 +2249,7 @@ func _stufen_material(stufe: int, umriss: bool = false) -> ShaderMaterial:
 		m.set_shader_parameter("saettigung", STUFEN_WERTE[stufe][0])
 		m.set_shader_parameter("helligkeit", STUFEN_WERTE[stufe][1])
 		m.set_shader_parameter("toenung", STUFEN_WERTE[stufe][2])
+		m.set_shader_parameter("putz", 1.0 if putz else 0.0)
 		if umriss:
 			m.set_shader_parameter("rand", RAND_FARBE)
 		_materialien[key] = m
@@ -2786,7 +2815,7 @@ func _rad_hier(k: Vector2i) -> bool:
 	return m.distance_to(Vector2(N, N) / 2.0) <= radweg_weite or radweg_orte.any(func(o): return m.distance_to(o) <= RADWEG_UM)
 
 func _modern(k: Vector2i) -> bool:
-	return asphalt and strassen_stil == 1 and _normale_strasse(k) and not _pflaster(k) \
+	return strassen_stil == 1 and _normale_strasse(k) and asphalt_hier(k) \
 		and VIER.any(func(n): return _fahrbar(k + n))
 
 # Umriss eines Weges (Mittelquadrat und Arme, halbe Breite h): [[von, bis, nach aussen], ...]

@@ -806,7 +806,7 @@ func beitraege(k: String) -> Array:
 			var w_sp: float = float(sp["werte"].get(roh_k, 0.0))
 			_dazu(l, sp["emoji"], sp["name"], w_sp if k in ["co2", roh_k] else _umrechnen(k, w_sp), not map.auftraege.stadt.fertig(sp["id"]))
 	if k == "zufrieden":
-		_dazu(l, "🌊️", "Der Fluss lebt wieder", map.auftraege.freude())
+		_dazu(l, "🌊️", "Der Fluss lebt wieder", map.auftraege.FLUSS_FREUDE * map.auftraege.schritt)
 		for w in map.handel.fair:
 			_dazu(l, map.handel.emoji_von("import", w), "%s (noch %s)" % [map.handel.name_von("import", w), map._tage_text(float(map.handel.fair[w]))], map.handel.FAIR_FREUDE)
 	if k == "co2":

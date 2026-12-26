@@ -85,6 +85,21 @@ func _draw() -> void:
 		var p: Vector2 = punkt(Vector2(k) + Vector2(0.5, 0.5))
 		var a: String = beete[k]
 		alle.append([p.y, ding.bind(a, p + Vector2(0, 12), PFLANZEN[a][3])])
+	if not spiel:   # fertig: eine echte Blumenwiese, dichte Wildblumen mit Luecken und Klee dazwischen (Wunsch des Nutzers 27.12.2026)
+		for x in breit * 2 - 1:
+			for y in tief * 2 - 1:
+				var h: int = absi(hash(Vector3i(x, y, 5)))
+				var o := Vector2(x, y) * 0.5 + Vector2(0.5, 0.5) + Vector2(h % 7 - 3, h / 7 % 7 - 3) * 0.05
+				var p: Vector2 = punkt(o)
+				if beete.keys().any(func(k): return o.distance_to(Vector2(k) + Vector2(0.5, 0.5)) < 0.62):
+					continue   # Max' Pflanzen bleiben gut sichtbar
+				match h / 49 % 6:
+					0, 1, 2:
+						alle.append([p.y, ding.bind("wildblumen", p + Vector2(0, 26), 104.0 + h % 24, h % 2 == 0)])
+					3:
+						alle.append([p.y, ding.bind("klee", p + Vector2(0, 8), 30.0, h % 2 == 0)])
+					4:
+						alle.append([p.y, ding.bind("loewenzahn", p + Vector2(0, 8), 26.0, h % 2 == 0)])
 	if not spiel or MONATE.keys().all(func(m): return sorten(m) >= 2):
 		for x in [1.2, 2.4]:
 			var p: Vector2 = punkt(Vector2(x, -0.1))

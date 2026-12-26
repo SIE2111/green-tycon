@@ -13,12 +13,16 @@ const LISTE := [
 		"satz": "Gelbe Natriumlampen statt alter Quecksilberlampen: gleich hell, viel weniger Strom und CO2."},
 	{"id": "tram", "geld": 8000.0, "ab": 1986, "emoji": "🚋", "name": "Elektrische Straßenbahn", "bild": "res://assets/verkehr/strassenbahn_v.png", "werte": {"co2": 10.0, "luft": 4.0},
 		"satz": "In eine Straßenbahn passen so viele Leute wie in sehr viele Autos: weniger Abgase und CO2."},
+	{"id": "belag", "geld": 7000.0, "ab": 1990, "emoji": "🛣️", "name": "Neuer Straßenbelag", "bild": "", "werte": {"co2": 4.0, "luft": 1.0},
+		"satz": "Auf glattem Asphalt rollen Autos und Räder leiser und leichter als auf Pflaster. In der Innenstadt bleiben die Pflastersteine."},
 	{"id": "solar", "geld": 6000.0, "ab": 1991, "emoji": "☀️", "name": "Solardächer auf Schulen", "bild": "", "werte": {"co2": 6.0, "strom": 3.0},
 		"satz": "Solarzellen auf den Schulen machen Strom aus Sonnenlicht, ganz ohne Rauch."},
 	{"id": "fernwaerme", "geld": 10000.0, "ab": 1996, "emoji": "♨️", "name": "Fernwärme", "bild": "res://assets/landschaft/heizzentrale.png", "werte": {"co2": 12.0, "luft": 3.0},
 		"satz": "Abwärme aus dem Werk heizt Wohnungen: Viele kleine Öfen werden überflüssig."},
 	{"id": "biogas", "geld": 8000.0, "ab": 2001, "emoji": "🍂", "name": "Biotonne und Biogas", "bild": "res://assets/landschaft/biotonne.png", "werte": {"co2": 6.0, "recycling": 4.0, "strom": 2.0},
 		"satz": "Aus Küchenabfall wird Biogas für Strom und guter Kompost statt Müll."},
+	{"id": "mauern", "geld": 7000.0, "ab": 2003, "emoji": "🏛️", "name": "Saubere Mauern", "bild": "res://assets/gebaeude_klein/rathaus.png", "werte": {"zufrieden": 3.0},
+		"satz": "Kohlerauch hat Dom, Rathaus und Altbauten geschwärzt. Jetzt kommt der Ruß herunter, und in sauberer Luft bleiben sie hell."},
 	{"id": "led", "geld": 6000.0, "ab": 2006, "emoji": "💡", "name": "LED-Straßenlampen", "bild": "res://assets/landschaft/led_lampe.png", "werte": {"co2": 5.0},
 		"satz": "LED-Lampen brauchen noch einmal viel weniger Strom als die gelben Lampen."},
 	{"id": "laden", "geld": 8000.0, "ab": 2011, "emoji": "🔌", "name": "Ladestationen", "bild": "res://assets/landschaft/ladestation.png", "werte": {"co2": 6.0, "luft": 3.0},
@@ -41,6 +45,8 @@ const STRAFE_GELD := [1000.0, 1500.0, 2000.0, 3000.0]
 const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"lampen": ["Die alten Quecksilberlampen stapeln sich im Lager. Wohin damit?", "Als Sondermüll abgeben", "In den Restmüll werfen", "Quecksilber ist giftig. Als Sondermüll wird es sicher gesammelt."],
 	"tram": ["Die Straßenbahn quietscht laut in der Kurve.", "Schienen schmieren und schleifen lassen", "Die Fahrgäste sollen sich die Ohren zuhalten", "Gepflegte Schienen sind leise. Dann fahren auch mehr Leute gern mit."],
+	"belag": ["Wohin mit den alten Pflastersteinen?", "In der Innenstadt wieder verwenden", "Auf die Deponie kippen", "Natursteine halten sehr lange. Wer sie wieder verwendet, spart Geld und neues Material."],
+	"mauern": ["Womit sollen die alten Steine gereinigt werden?", "Sanft, mit feinem Strahl und wenig Druck", "Mit starker Säure", "Säure greift den Stein an. Sanft gereinigt hält er noch viele Jahre."],
 	"solar": ["Ein Schuldach ist alt und undicht.", "Zuerst das Dach reparieren, dann die Solarzellen", "Die Solarzellen trotzdem gleich drauf", "Solarzellen bleiben viele Jahre oben. Das Dach darunter muss halten."],
 	"fernwaerme": ["Die Rohre verlieren unterwegs viel Wärme.", "Die Rohre dick dämmen", "Dünn dämmen, das ist billiger", "Gute Dämmung bringt die Wärme bis in die Wohnung, Jahr für Jahr."],
 	"biogas": ["In den Biotonnen liegen Plastiksäcke.", "Den Leuten erklären: Plastik gehört nicht hinein", "Alles zusammen vergären", "Plastik verrottet nicht und verschmutzt den Kompost."],
@@ -54,6 +60,8 @@ const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erklaerung, falsch]
 	"lampen": ["Wie viel Licht macht eine Natriumlampe aus gleich viel Strom wie eine Quecksilberlampe?", "Etwa doppelt so viel", "Nur halb so viel", "Darum spart die Stadt damit Strom.", "Genau gleich viel"],
 	"tram": ["Welche Spannung braucht eine Straßenbahn aus der Oberleitung?", "Etwa 600 bis 750 Volt Gleichstrom", "230 Volt wie aus der Steckdose", "Die meisten Straßenbahnen fahren mit 600 bis 750 Volt, die große Eisenbahn bei uns mit 15.000 Volt.", "15.000 Volt wie die Eisenbahn"],
+	"belag": ["Auf welcher Straße sind Autos am lautesten?", "Auf Kopfsteinpflaster", "Auf glattem Asphalt", "Auf Pflaster rumpeln die Reifen über jede Fuge. Glatter Asphalt ist leiser.", "Auf allen gleich laut"],
+	"mauern": ["Woher kommt der schwarze Belag auf alten Mauern?", "Aus Ruß und Abgasen", "Stein wird im Alter von selbst schwarz", "Ruß, Staub und Abgase bilden auf dem Stein dunkle Krusten.", "Die Baumeister haben ihn schwarz gestrichen"],
 	"solar": ["Liefert eine Solarzelle auch bei Wolken Strom?", "Ja, aber weniger", "Nein, gar nicht", "Auch das Licht durch die Wolken lässt sich nutzen.", "Sogar mehr als bei Sonne"],
 	"fernwaerme": ["Woher kann die Wärme für Fernwärme kommen?", "Aus der Abwärme von Werken", "Aus dem Gefrierschrank im Laden", "So heizt Wärme, die sonst verloren geht.", "Aus dem Mondlicht"],
 	"biogas": ["Welches Gas entsteht, wenn Küchenabfall ohne Luft vergärt?", "Methan, damit macht man Strom", "Sauerstoff", "Methan muss gut eingefangen werden: In der Luft heizt es das Klima stark auf.", "Helium"],
@@ -90,7 +98,7 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"stand": stand, "aktiv": aktiv, "offen": offen, "verzug": verzug, "plan": plan}
+	return {"stand": stand, "aktiv": aktiv, "offen": offen, "verzug": verzug, "plan": plan, "v": 2}
 
 func laden(d: Dictionary, alt_lampen: int = -1) -> void:
 	stand = {}
@@ -100,10 +108,24 @@ func laden(d: Dictionary, alt_lampen: int = -1) -> void:
 	offen = int(d.get("offen", 0))
 	verzug = int(d.get("verzug", 0))
 	plan = (d.get("plan", []) as Array).duplicate(true)
+	if int(d.get("v", 1)) < 2 and map._year() >= 1990:   # in alten Staenden liegt der Asphalt schon
+		stand["belag"] = MONATE
 	if alt_lampen >= 0 and not stand.has("lampen"):   # erster Stand mit nur den Lampen
 		stand["lampen"] = alt_lampen
 		aktiv = "lampen" if alt_lampen < MONATE else ""
 	_weg()
+	if tram != null and is_instance_valid(tram):   # anderer Stand, andere Stadt
+		tram.queue_free()
+		tram = null
+
+# So weit ist der neue Strassenbelag, 0 bis 1
+func belag() -> float:
+	return clampf(float(stand.get("belag", 0)) / MONATE, 0.0, 1.0)
+
+# Gebaeude der Stadt, die beim Projekt "Saubere Mauern" gereinigt werden, der Reihe nach
+func _putzen(w, teil: float) -> void:
+	var ids: Array = ["rathaus", "dom", "uni"] + map.objs.map(func(o): return o["id"]).filter(func(i): return String(i).begins_with("altbau_") or i in ["altstadt_w", "altstadt_r"])
+	w.setze_geputzt(ids.slice(0, int(ceil(ids.size() * teil))))
 
 func eintrag(id: String) -> Dictionary:
 	for p in LISTE:
@@ -293,7 +315,7 @@ func auffrischen() -> void:
 	if w == null or w._ebene == null or w.boden.is_empty():
 		return
 	_zeit = Time.get_ticks_msec() + 8000
-	var neu: String = str([stand, map._year() < 1990, map.objs.size(), w.strassen.size()])
+	var neu: String = str([stand, map._year() < 1990, map.objs.size(), w.strassen.size(), w.sperren.keys()])
 	if neu == _bilder_stand:
 		return
 	_weg()
@@ -309,8 +331,8 @@ func auffrischen() -> void:
 			continue
 		match id:
 			"lampen":
-				if map._year() < 1990:   # danach haben die neuen Strassen eigene Laternen
-					_reihe(strassen, teil, 3, 0, -1, 0.0, "natriumlampe", 52.0, 40)
+				# die neuen Strassen haben eigene Laternen
+				_reihe(strassen.filter(func(k): return not w._modern(k)), teil, 3, 0, -1, 0.0, "natriumlampe", 52.0, 40)
 			"led":
 				_reihe(strassen, teil, 6, 1, 1, 0.0, "led_lampe", 56.0, 24)
 			"laden":
@@ -319,8 +341,10 @@ func auffrischen() -> void:
 				_reihe(strassen, teil, 4, 2, 1, -0.25, "biotonne", 17.0, 24)
 			"schwamm":
 				_reihe(strassen, teil, 5, 3, 1, 0.25, "regenbeet", 26.0, 20)
+			"mauern":
+				_putzen(w, teil)
 			"tram":
-				_tram(w, teil, mitte)
+				_tram(w, teil, mitte, belegt)
 			"moor":
 				for i in int(ceil(6 * teil)):
 					_frei_setzen(w, belegt, Vector2(1.0, w.N - 2.0), 1, "res://assets/landschaft/moor.png", 70.0)
@@ -431,66 +455,15 @@ func _panel(w, belegt: Dictionary, bei: Vector2) -> void:
 	w._ebene.add_child(n)
 	_bilder.append(n)
 
-# Die Strassenbahn faehrt auf der laengsten geraden Strasse nahe der Mitte hin und her
-func _tram_strecke(w, mitte: Vector2) -> Array:
-	var beste: Array = []
-	var wert := -1e9
-	for dir in [Vector2i(1, 0), Vector2i(0, 1)]:
-		for k in w.strassen:
-			if not _fahrbar(w, k) or _fahrbar(w, k - dir):
-				continue
-			var lauf: Array = [k]
-			while lauf.size() < 18 and _fahrbar(w, lauf[-1] + dir):
-				lauf.append(lauf[-1] + dir)
-			var v: float = lauf.size() * 2.0 - Vector2(lauf[lauf.size() / 2]).distance_to(mitte)
-			if v > wert:
-				wert = v
-				beste = lauf
-	return beste
+# Strassenbahn: Strecke, Oberleitung, Haltestellen und Fahrt stehen in Strassenbahn.gd
+const Tram := preload("res://scripts/Strassenbahn.gd")
+var tram: Node2D = null
 
-func _fahrbar(w, k: Vector2i) -> bool:
-	return w.strassen.has(k) and w.im_kern(k) and str(w.strassen[k]) in ["true", "pflaster"]
-
-func _tram(w, teil: float, mitte: Vector2) -> void:
-	var lauf: Array = _tram_strecke(w, mitte)
-	if lauf.size() < 4:
-		return
-	var schienen := Node2D.new()   # liegt ganz unten in der Ebene (y = 0), also unter Fahrzeugen und Haeusern
-	var bis: int = maxi(2, int(ceil(lauf.size() * teil)))
-	var a: Vector2 = w.iso(Vector2(lauf[0]) + Vector2(0.5, 0.5))
-	var z: Vector2 = w.iso(Vector2(lauf[bis - 1]) + Vector2(0.5, 0.5))
-	var quer: Vector2 = (z - a).normalized().orthogonal() * 7.0
-	for seite in [-1.0, 1.0]:
-		var l := Line2D.new()
-		l.points = PackedVector2Array([a + quer * seite, z + quer * seite])
-		l.width = 2.5
-		l.default_color = Color(0.27, 0.27, 0.3)
-		schienen.add_child(l)
-	w._ebene.add_child(schienen)
-	_bilder.append(schienen)
-	if teil < 0.5:   # zuerst die Schienen, dann kommt die Bahn
-		return
-	var ende: Vector2 = w.iso(Vector2(lauf[-1]) + Vector2(0.5, 0.5)) if fertig("tram") else z
-	var wagen := Node2D.new()
-	wagen.position = a
-	var s := Sprite2D.new()
-	var vorn: Texture2D = load("res://assets/verkehr/strassenbahn_v.png")
-	var hinten: Texture2D = load("res://assets/verkehr/strassenbahn_h.png")
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	wagen.add_child(s)
-	var richtung := func(d: Vector2) -> void:   # v faehrt nach rechts unten, h nach rechts oben; links ist gespiegelt
-		s.texture = vorn if d.y > 0.0 else hinten
-		s.flip_h = d.x < 0.0
-		s.scale = Vector2.ONE * 150.0 / s.texture.get_width()
-		s.position = Vector2(0, -26)
-	richtung.call(ende - a)
-	w._ebene.add_child(wagen)
-	_bilder.append(wagen)
-	var dauer: float = a.distance_to(ende) / 70.0
-	var t: Tween = wagen.create_tween().set_loops()
-	t.tween_property(wagen, "position", ende, dauer)
-	t.tween_interval(2.0)
-	t.tween_callback(richtung.bind(a - ende))
-	t.tween_property(wagen, "position", a, dauer)
-	t.tween_interval(2.0)
-	t.tween_callback(richtung.bind(ende - a))
+func _tram(w, teil: float, mitte: Vector2, belegt: Dictionary) -> void:
+	if tram == null or not is_instance_valid(tram):
+		tram = Tram.new(w)
+		w._ebene.add_child(tram)
+		w.strassenbahn = tram
+	if not tram.passt_noch():   # die Strecke bleibt, solange alle Strassen da sind
+		tram.suche(_bei("rathaus", mitte))
+	tram.setze(teil, belegt)

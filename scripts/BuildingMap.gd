@@ -1034,10 +1034,6 @@ func _ki_bauhinweise(dt: float) -> void:
 		_ki_gesagt["demo"] = true
 		_ki.zeige("📢 Max, vor Brachvogels Werken marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk ohne Filter etwas). Kaufe die Werke oder bring Brachvogel dazu, Filter einzubauen.")
 		return
-	if _year() >= 1990 and not _ki_gesagt.has("asphalt"):   # einmal: die neuen Strassen erklaeren
-		_ki_gesagt["asphalt"] = true
-		_ki.zeige("🛣️ Max, gute Nachricht: Der Bürgermeister hat die Straßen erneuern lassen, weil die Stadt aufblüht! Jetzt liegt dort glatter Asphalt, die kleinen Wege zu den Häusern bleiben aus Pflastersteinen.")
-		return
 	var brett: String = auftraege.ki_tipp() if _ki._nachricht == "" else ""
 	if brett != "":
 		_ki.zeige(brett)
@@ -3109,7 +3105,7 @@ func _process(delta: float) -> void:
 			_welt.bahn.elektrifiziert()
 		steg.tick()
 		_welt.verkehr.setze(population, _year())
-		_welt.setze_asphalt(_year() >= 1990)
+		_welt.setze_asphalt(auftraege.stadt.belag() if auftraege != null else 0.0)
 		_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
 		_welt.verkehr.fabriken = _laster_ziele()
 		_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
@@ -3400,10 +3396,13 @@ func _draw_clock() -> void:
 		_clock.draw_string(font, c + Vector2(-pw / 2.0, -14.0), tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.75, 0.35))
 	# Plan-Ampel unter der Uhr
 	var py: float = CLOCK_D + 2.0
-	_clock.draw_rect(Rect2(0, py, CLOCK_D, 26), Color(0.08, 0.07, 0.06, 0.88), true)
-	_clock.draw_circle(Vector2(14, py + 13), 8.0, scol[stt])
 	var lbl: String = "⏳ Verlängerung" if ziel.aktiv else stxt[stt]
-	_clock.draw_string(font, Vector2(28, py + 18), tr(lbl), HORIZONTAL_ALIGNMENT_LEFT, CLOCK_D - 30.0, 13, Color(0.95, 0.95, 0.9))
+	# klein und ganz rechts, damit der Knopf "Auftraege" frei bleibt (Wunsch des Nutzers 27.12.2026)
+	var lb: float = font.get_string_size(tr(lbl), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var lx: float = CLOCK_D - lb - 24.0
+	_clock.draw_rect(Rect2(lx, py + 3, lb + 24.0, 20), Color(0.08, 0.07, 0.06, 0.88), true)
+	_clock.draw_circle(Vector2(lx + 9.0, py + 13), 5.0, scol[stt])
+	_clock.draw_string(font, Vector2(lx + 18.0, py + 17), tr(lbl), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.95, 0.95, 0.9))
 
 const ZOOM_MAX := 11.0   # am Handy weit hineinzoomen, damit die Bilder gross werden (Wunsch des Nutzers, vorher 4.7)
 
@@ -12456,7 +12455,7 @@ func _on_co2_changed(_co2: float) -> void:
 	_welt.setze_gruen(_gruen_anteil())
 	_welt.setze_randbaeume(_year())
 	_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())
-	_welt.setze_asphalt(_year() >= 1990)   # gleich beim Start, sonst zeichnet sich der ganze Boden spaeter noch einmal (ca. 0,5 s)
+	_welt.setze_asphalt(auftraege.stadt.belag() if auftraege != null else 0.0)   # gleich beim Start, sonst zeichnet sich der ganze Boden spaeter noch einmal (ca. 0,5 s)
 	_dunstschleier()
 	if _ki != null:
 		if k >= 0.9 and not _ki_smog_gemeldet:

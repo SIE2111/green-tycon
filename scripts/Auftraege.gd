@@ -240,7 +240,7 @@ func wasser() -> float:
 	return s
 
 func freude() -> float:
-	return FLUSS_FREUDE * schritt
+	return FLUSS_FREUDE * schritt + stadt.umwelt("zufrieden")
 
 func fluss_offen() -> bool:
 	return (map._year() >= FLUSS_AB or map._ist_admin()) and schritt < FLUSS.size() and not laeuft   # Admin: zum Durchspielen schon frueher
