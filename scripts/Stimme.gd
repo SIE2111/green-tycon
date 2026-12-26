@@ -212,7 +212,9 @@ const _AUSSPRACHE := [
 	["(\\d)\\s*Min\\b\\.?", "$1 Minuten"],
 	["\\bMax['’](?!\\p{L})", "Max"],
 	# Rechenzeichen
+	["(?<![\\d.,])1\\s*[x×](?!\\p{L})", "einmal"],   # "1x" und "1 ×" heisst einmal, nicht "eins x"
 	["(\\d)\\s*[x×]\\s*(?=\\d)", "$1 mal "],
+	["(\\d)\\s*x(?!\\p{L})", "$1 mal"],
 	["×", " mal "],
 	["(^|[\\s(])[−-](?=\\d)", "$1minus "],
 	["(^|[\\s(])\\+(?=\\d)", "$1plus "],
