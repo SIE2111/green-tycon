@@ -235,9 +235,119 @@ func _angleichen() -> void:
 		if t.art in Teilnehmer.FAHRZEUGE and _jahr - int(t.baujahr) > 14:
 			t.richte_ein(t.art, _jahr)
 
+# ---- Auf der Bank ausruhen (Wunsch des Nutzers 26.12.2026): hingehen, eine Weile sitzen, weitergehen ----
+const BANK_WEIT := 8     # hoechstens so viele Kacheln vom Weg bis zur Bank
+var _baenke: Array = []  # {k, bild = Knoten der Bank, weg = Kacheln vom Weg bis zur Bank, wer}
+var _bank_takt := 0.0
+
+func _baenke_suchen() -> void:
+	var alt := {}
+	for b in _baenke:
+		alt[b.k] = b
+	_baenke = []
+	var orte: Array = []
+	for i in welt.land.size():
+		if welt.land[i][0] == "bank" and i < welt._land_knoten.size():
+			orte.append([welt.land[i][1], welt._land_knoten[i]])
+	for i in welt._gruen_stand.size():
+		if welt._gruen_stand[i][0] == "bank":
+			orte.append([welt._gruen_stand[i][1], welt._gruen_knoten[i]])
+	var zu := {}
+	for e in welt._gruen_stand:
+		zu[e[1]] = true
+	for o in orte:
+		var weg: Array = _bank_weg(o[0], zu)
+		if weg.is_empty():
+			continue
+		var b: Dictionary = alt.get(o[0], {"k": o[0], "wer": null})
+		b.bild = o[1]
+		b.weg = weg
+		_baenke.append(b)
+
+# Kuerzester Weg ueber freie Wiese vom naechsten Weg oder Gehsteig, [Weg, ..., Bank]
+func _bank_weg(bank: Vector2i, zu: Dictionary) -> Array:
+	var vorher := {bank: bank}
+	var rand: Array = [bank]
+	for schritt in BANK_WEIT:
+		var neu: Array = []
+		for k in rand:
+			for s in SEITEN:
+				var u: Vector2i = k + s
+				if vorher.has(u):
+					continue
+				vorher[u] = k
+				if _ist_weg(u, false):
+					var l: Array = [u]
+					while l.back() != bank:
+						l.append(vorher[l.back()])
+					return l
+				if zu.has(u) or welt.boden.get(u, "gras") == "wasser" or welt.schienen.has(u) or (welt.bahn != null and u.x == welt.bahn.spalte) or welt.land_index_bei(u) >= 0 or (welt.rand_belegt.is_valid() and welt.rand_belegt.call(u)):
+					continue
+				neu.append(u)
+		rand = neu
+	return []
+
+# Angekommen auf t.von. true = er ist auf dem Weg zur Bank, sitzt oder geht zurueck
+func _bank_schritt(t) -> bool:
+	if t.bank == null:
+		if t.sitz_bild == null or randf() > 0.5:
+			return false
+		for b in _baenke:
+			if b.weg[0] == t.von and not is_instance_valid(b.wer):
+				t.bank = b
+				b.wer = t
+				t.bank_weg = b.weg.slice(1)
+				break
+		if t.bank == null:
+			return false
+	if t.von == t.bank.k and t.sitzt <= 0.0 and t.bank_weg.is_empty():
+		t.sitzt = randf_range(15.0, 40.0)
+		t.bank_weg = t.bank.weg.duplicate()
+		t.bank_weg.reverse()
+		t.bank_weg.pop_front()
+		t.nach = t.von
+		t.anteil = 0.0
+		return true
+	if t.bank_weg.is_empty():   # wieder auf dem Weg
+		t.bank.wer = null
+		t.bank = null
+		return false
+	t.nach = t.bank_weg.pop_front()
+	return true
+
+# Steht die Bank noch? Sonst zurueck auf die Strasse
+func _bank_pruefen(t) -> void:
+	if not is_instance_valid(t.bank.bild):
+		_bank_takt = 0.0
+	if not t.bank in _baenke:
+		t.von = t.bank.weg[0]
+		t.nach = _naechste(t.von, t.von, false)
+		t.anteil = 0.0
+		t.sitzt = 0.0
+		t.bank_weg = []
+		t.bank = null
+
+func _sitzen(t, delta: float) -> void:
+	t.sitzt -= delta
+	if t.sitzt <= 0.0:
+		t.nach = t.bank_weg.pop_front()
+		return
+	var b = t.bank.bild
+	if is_instance_valid(b):
+		t.position = b.position + Vector2(0, 1.0)
+		t.position.x += SITZ.x * b.scale.x
+		t.hoehe = SITZ.y * b.scale.y
+	t.queue_redraw()
+
+const SITZ := Vector2(42.0, -78.0)   # die Fuesse im Bild der Bank, von ihrem unteren Punkt aus (Bildpunkte)
+
 func _process(delta: float) -> void:
 	if welt == null:
 		return
+	_bank_takt -= delta
+	if _bank_takt <= 0.0:
+		_bank_takt = 20.0
+		_baenke_suchen()
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 2.0
@@ -256,6 +366,11 @@ func _process(delta: float) -> void:
 			ab[t.von].append(t)
 	for t in _teile:
 		var fahrzeug: bool = t.art in Teilnehmer.FAHRZEUGE
+		if t.bank != null:
+			_bank_pruefen(t)
+		if t.sitzt > 0.0:
+			_sitzen(t, delta)
+			continue
 		if t.pause > 0.0:
 			t.pause -= delta
 			if t.pause <= 0.0:
@@ -275,9 +390,11 @@ func _process(delta: float) -> void:
 					t.anteil = 0.0
 			elif t.art == "demo":
 				t.nach = _naechste_demo(t.von, vorher, t.tor)
+			elif t.art == "mensch" and _bank_schritt(t):
+				pass
 			else:
 				t.nach = _naechste(t.von, vorher, fahrzeug)
-		if not _ist_weg(t.nach, fahrzeug):   # Strasse wurde entfernt
+		if t.bank == null and not _ist_weg(t.nach, fahrzeug):   # Strasse wurde entfernt
 			if t.art == "demo":
 				t.fertig = true
 				continue
@@ -517,6 +634,8 @@ func _setze_ort(t, delta: float) -> void:
 		if hub <= 0.0 and Rect2(b.x + 3.0, b.y - 1.0, 1.5, 3.0).has_point(kachel):
 			sortier = maxf(sortier, welt.bruecken_tiefe + 7.0 + ort.y * 0.001)
 	sortier = _vor_haeusern(kachel, ort.x, sortier)
+	if t.bank != null and is_instance_valid(t.bank.bild) and (t.von == t.bank.k or t.nach == t.bank.k):   # vor der Bank, nicht dahinter
+		sortier = maxf(sortier, t.bank.bild.position.y + 1.0)
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier
 	t.schritt += delta

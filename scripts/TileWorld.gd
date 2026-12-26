@@ -172,6 +172,7 @@ var verkehr: Node2D = null
 var _gleis: Node2D = null
 var _knoten: Dictionary = {}   # id -> Node2D
 var boote: Node2D = null       # Boote.gd
+var tiere: Node2D = null       # Tiere.gd
 var _smoke_scene: PackedScene = null
 
 func welt_groesse() -> Vector2:
@@ -220,6 +221,10 @@ func _init() -> void:
 	boote = load("res://scripts/Boote.gd").new()   # Boote auf dem Fluss
 	boote.welt = self
 	_ebene.add_child(boote)
+	if not SIM:
+		tiere = load("res://scripts/Tiere.gd").new()   # Tiere auf Wiese und im Wald, Voegel am Himmel
+		tiere.welt = self
+		_ebene.add_child(tiere)
 	_baue_dunst()
 	if land.is_empty():
 		for l in LANDSCHAFT:

@@ -38,6 +38,10 @@ const BILDER := {
 var bild_v: Texture2D = null
 var bild_h: Texture2D = null
 var bild_mass := 0.0
+var sitz_bild: Texture2D = null   # auf der Bank (docs/sitzende_bogen.md); ohne Bild setzt sich niemand
+var bank = null              # Verkehr._baenke: dorthin geht er oder dort sitzt er
+var bank_weg: Array = []     # Kacheln, die noch vor ihm liegen
+var sitzt := 0.0             # Sekunden, die er noch sitzen bleibt
 var ansichten := {"_vorn": null, "_hinten": null}
 var rollt := false   # Rollstuhl: kein Wippen
 
@@ -119,6 +123,7 @@ func _waehle_bild() -> void:
 	rollt = name_id == "mensch_rollstuhl"
 	if name_id == "mensch_jogger":
 		tempo = randf_range(0.5, 0.6)
+	sitz_bild = load(BILD_PFAD % (name_id + "_sitzt")) if ResourceLoader.exists(BILD_PFAD % (name_id + "_sitzt")) else null
 	var lack: int = randi() % int(BILDER[name_id][5])
 	if lack > 0:
 		name_id += "_f%d" % lack
@@ -139,6 +144,12 @@ func _auspuff(l: float) -> void:
 		draw_circle(ort, 3.0 + p * (8.0 if alt else 5.0), Color(0.32, 0.31, 0.3, (0.55 if alt else 0.32) * (1.0 - p)))
 
 func _zeichne_bild() -> void:
+	if sitzt > 0.0 and sitz_bild != null:
+		var h: float = bild_mass * 0.8
+		var b: float = h * sitz_bild.get_width() / sitz_bild.get_height()
+		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+		draw_texture_rect(sitz_bild, Rect2(-b / 2.0, -h, b, h), false)
+		return
 	var fahrzeug: bool = art in FAHRZEUGE
 	if fahrzeug and blick != Vector2.ZERO:
 		richtung = blick
