@@ -310,15 +310,15 @@ func auffrischen() -> void:
 		match id:
 			"lampen":
 				if map._year() < 1990:   # danach haben die neuen Strassen eigene Laternen
-					_reihe(strassen, teil, 3, 0, Vector2(0.5, 0.1), "natriumlampe", 52.0, 40)
+					_reihe(strassen, teil, 3, 0, -1, 0.0, "natriumlampe", 52.0, 40)
 			"led":
-				_reihe(strassen, teil, 6, 1, Vector2(0.5, 0.9), "led_lampe", 56.0, 24)
+				_reihe(strassen, teil, 6, 1, 1, 0.0, "led_lampe", 56.0, 24)
 			"laden":
-				_reihe(strassen, teil, 7, 2, Vector2(0.15, 0.5), "ladestation", 30.0, 12)
+				_reihe(strassen, teil, 7, 2, -1, 0.25, "ladestation", 30.0, 12)
 			"biogas":
-				_reihe(strassen, teil, 4, 2, Vector2(0.88, 0.5), "biotonne", 17.0, 24)
+				_reihe(strassen, teil, 4, 2, 1, -0.25, "biotonne", 17.0, 24)
 			"schwamm":
-				_reihe(strassen, teil, 5, 3, Vector2(0.5, 0.95), "regenbeet", 26.0, 20)
+				_reihe(strassen, teil, 5, 3, 1, 0.25, "regenbeet", 26.0, 20)
 			"tram":
 				_tram(w, teil, mitte)
 			"moor":
@@ -339,11 +339,35 @@ func _bei(id: String, sonst: Vector2) -> Vector2:
 	var o: Dictionary = map._find(id)
 	return Vector2(o["kachel"]) if o.has("kachel") else sonst
 
-# Jede n-te Strassenkachel von der Mitte nach aussen, am Rand der Fahrbahn
-func _reihe(strassen: Array, teil: float, schritt: int, versatz: int, rand: Vector2, bild: String, hoehe: float, hoechstens: int) -> void:
-	var orte: Array = strassen.filter(func(k): return posmod(k.x + k.y, schritt) == versatz % schritt).slice(0, hoechstens)
+# Jede n-te gerade Strassenkachel von der Mitte nach aussen, immer am Strassenrand, egal wohin die Strasse laeuft.
+# seite: -1 = hinterer Rand, 1 = vorderer Rand; laengs: ein Stueck die Strasse entlang
+func _reihe(strassen: Array, teil: float, schritt: int, versatz: int, seite: int, laengs: float, bild: String, hoehe: float, hoechstens: int) -> void:
+	var orte: Array = []
+	for k in strassen:
+		if orte.size() >= hoechstens:
+			break
+		var quer := _quer(k)
+		if quer != Vector2i.ZERO and posmod(k.x + k.y, schritt) == versatz % schritt:
+			orte.append(Vector2(k) + Vector2(0.5, 0.5) + Vector2(quer) * RAND * seite + Vector2(quer.y, quer.x) * laengs)
 	for i in int(ceil(orte.size() * teil)):
-		_bild("res://assets/landschaft/%s.png" % bild, map._welt.iso(Vector2(orte[i]) + rand), hoehe)
+		_bild("res://assets/landschaft/%s.png" % bild, map._welt.iso(orte[i]), hoehe)
+
+const RAND := 0.4   # Abstand von der Strassenmitte; die Fahrbahn reicht bis 0.28
+
+# Quer zur Strasse. ZERO an Kreuzungen, Kurven und Enden: dort steht nichts
+func _quer(k: Vector2i) -> Vector2i:
+	var w = map._welt
+	if not w.schraeg_von("strasse", k).is_empty():
+		return Vector2i.ZERO
+	var x: bool = w.strassen.has(k + Vector2i(1, 0)) and w.strassen.has(k - Vector2i(1, 0))
+	var y: bool = w.strassen.has(k + Vector2i(0, 1)) and w.strassen.has(k - Vector2i(0, 1))
+	var x_eins: bool = w.strassen.has(k + Vector2i(1, 0)) or w.strassen.has(k - Vector2i(1, 0))
+	var y_eins: bool = w.strassen.has(k + Vector2i(0, 1)) or w.strassen.has(k - Vector2i(0, 1))
+	if x and not y_eins:
+		return Vector2i(0, 1)
+	if y and not x_eins:
+		return Vector2i(1, 0)
+	return Vector2i.ZERO
 
 func _bild(pfad: String, ort: Vector2, hoehe: float) -> Sprite2D:
 	var s := Sprite2D.new()
