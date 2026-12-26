@@ -10955,7 +10955,7 @@ func _refresh_all() -> void:
 			b.text = "🏠 Max"
 			b.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
 		if o["id"] == "werkzeugladen":
-			b.text = "🛒 Laden"
+			b.text = "🛒 Werkzeug-Laden"
 			b.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
 			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 			b.add_theme_constant_override("outline_size", 6)
@@ -11324,7 +11324,7 @@ func _eintritt_auffrischen() -> void:
 		if b.text != zeichen:
 			b.text = zeichen
 			b.reset_size()
-		b.position = p - b.size / 2.0 - Vector2(0, b.size.y if oid == _heim_id() else 0.0)   # das Schild "Max" bleibt frei
+		b.position = p - b.size / 2.0 - Vector2(0, b.size.y if oid == _heim_id() or oid == "werkzeugladen" else 0.0)   # die Schilder "Max" und "Werkzeug-Laden" bleiben frei
 		b.visible = true
 		da[oid] = true
 	for oid in _eintritt:
