@@ -58,6 +58,10 @@ func _lokal_info() -> Dictionary:
 		return {"da": false, "uid": "", "saved_at": 0.0}
 	return {"da": true, "uid": String(d.get("uid", "")), "saved_at": float(d.get("saved_at", 0.0))}
 
+# Liegt auf diesem Geraet ein Stand dieses Spielers (gerade geladen oder weggelegt)?
+func hat_stand(wem: String) -> bool:
+	return wem != "" and (_lokal_info()["uid"] == wem or FileAccess.file_exists(_weggelegt(SPIELSTAND, wem)))
+
 # Legt einen fremden lokalen Stand zur Seite (nicht loeschen: er kann dem Nutzer noch gehoeren), weg vom Spiel
 func _fremden_stand_weglegen(wem: String) -> void:
 	for pfad in [SPIELSTAND, KARTE]:

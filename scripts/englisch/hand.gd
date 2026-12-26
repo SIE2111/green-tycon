@@ -99,4 +99,5 @@ const T := {
 	"Du ziehst die Brücke. Lass los, wo der Rahmen grün ist.": "You are dragging the bridge. Let go where the frame is green.",
 	"Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.": "The bridge is here now. Press “Done” below to save.",
 	"Dort geht keine Brücke: Sie braucht freies Wasser und freie Ufer.": "No bridge there: it needs open water and free banks.",
+	"📴 Ohne Internet weiterspielen": "📴 Keep playing without internet",
 }

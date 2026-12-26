@@ -79,6 +79,7 @@ func _meldung(text: String, fehler: bool = false) -> void:
 	status_label.add_theme_color_override("font_color", FEHLER if fehler else DUNKEL)
 
 var _bleiben: CheckBox
+var _offline: Button = null
 var _mail: LineEdit   # E-Mail: nur beim Registrieren, jede Adresse nur einmal
 
 func _ready() -> void:
@@ -159,6 +160,21 @@ func _merken_wie_gewaehlt() -> void:
 
 func _on_auth_error(message: String) -> void:
 	_meldung(message, true)
+	if NetworkManager.offline_moeglich() and _offline == null:
+		_offline = Button.new()
+		_offline.text = "📴 Ohne Internet weiterspielen"
+		_offline.add_theme_font_size_override("font_size", 20)
+		for f in ["font_color", "font_hover_color", "font_pressed_color"]:
+			_offline.add_theme_color_override(f, GRUEN)
+		for z in ["normal", "hover", "pressed"]:
+			_offline.add_theme_stylebox_override(z, _box(Color(0.93, 0.9, 0.74), Color(0.18, 0.5, 0.28), 2, 12))
+		_offline.pressed.connect(func():
+			_offline.disabled = true
+			NetworkManager.offline_weiter())
+		status_label.add_sibling(_offline)
+	elif _offline != null and not NetworkManager.offline_moeglich():   # doch wieder Netz, aber neu anmelden
+		_offline.queue_free()
+		_offline = null
 
 func _on_profile_loaded(profile: Dictionary) -> void:
 	if not profile.get("test_modus", false):

@@ -25,12 +25,13 @@ var merken := true
 func gemerkt() -> Dictionary:
 	var c := ConfigFile.new()
 	c.load(ANMELDUNG)
-	return {"name": String(c.get_value("anmeldung", "name", "")), "sitzung": String(c.get_value("anmeldung", "sitzung", ""))}
+	return {"name": String(c.get_value("anmeldung", "name", "")), "sitzung": String(c.get_value("anmeldung", "sitzung", "")), "id": String(c.get_value("anmeldung", "id", ""))}
 
 func _anmeldung_speichern() -> void:
 	var c := ConfigFile.new()
 	c.set_value("anmeldung", "name", user_name)
 	c.set_value("anmeldung", "sitzung", access_token)
+	c.set_value("anmeldung", "id", user_id)   # damit es auch ohne Internet weitergeht
 	c.save(ANMELDUNG)
 
 func anmeldung_vergessen() -> void:
@@ -68,7 +69,25 @@ func sign_in(name: String, password: String) -> void:
 func anmeldung_fortsetzen() -> void:
 	_angemeldet(await rufe("spiel_fortsetzen", {"p_sitzung": gemerkt()["sitzung"]}))
 
+# Ohne Internet weiterspielen (Wunsch des Nutzers 26.12.2026): nur wer auf diesem Geraet angemeldet bleibt und
+# hier schon einen eigenen Spielstand hat (sonst ueberschriebe ein leeres Spiel spaeter die Cloud)
+var netz_fehlt := false
+
+func offline_moeglich() -> bool:
+	var g := gemerkt()
+	return netz_fehlt and g["sitzung"] != "" and g["id"] != "" and CloudSpeicher.hat_stand(g["id"])
+
+func offline_weiter() -> void:
+	var g := gemerkt()
+	access_token = g["sitzung"]
+	user_id = g["id"]
+	user_name = g["name"]
+	emit_signal("auth_success", user_id)
+	emit_signal("profile_loaded", {"username": user_name, "city_name": ""})
+
 func _angemeldet(a: Dictionary) -> void:
+	var fehler := String(a.get("fehler", ""))
+	netz_fehlt = not a.get("ok", false) and (fehler == "netz" or fehler.begins_with("server"))
 	if not a.get("ok", false):
 		if a.get("fehler", "") == "sitzung":
 			anmeldung_vergessen()
