@@ -515,42 +515,42 @@ func oeffne() -> void:
 		_text(v, "%s %s · +%s" % [d[1], d[0], map.aicoins.text(int(d[3]))], 16)
 		_text(v, d[4], 14, Color(0.8, 0.85, 0.8))
 		_ziel_knopf(v, id, start.bind(wer))
-	_text(v, "🔴 Großes Projekt: Der Fluss lebt wieder", 18, Color(1.0, 0.75, 0.6))
-	for i in FLUSS.size():
-		var s: Array = FLUSS[i]
-		if i < schritt:
-			_text(v, "✔ %s" % s[0], 14, Color(0.7, 1.0, 0.7))
-		elif i > schritt:
-			_text(v, "%d. %s" % [i + 1, s[0]], 14, Color(0.7, 0.72, 0.7))
-		else:
-			_text(v, "%d. %s: %s" % [i + 1, s[0], s[4]], 15)
-			if laeuft:
-				_text(v, "🚜 Die Bagger arbeiten noch %s." % map._tage_lang(rest) if rest > 0.0 else "🚜 Die Bagger sind fertig.", 14)
-				if rest > 0.0 and map._ist_admin():
-					_knopf(v, "🔑 Admin: Bagger sofort fertig", func():
-						rest = 0.0
-						_schritt_pruefen(true)
-						oeffne())
-				var fid := "f%d" % i
-				if int(stand.get(fid, 0)) >= ziel(fid):
-					_text(v, "✔ Deine Hilfe: %s, geschafft!" % FLUSS_TUN[i][0], 14, Color(0.7, 1.0, 0.7))
-				else:
-					_text(v, "🤝 Deine Hilfe: %s · +%s" % [FLUSS_TUN[i][0], map.aicoins.text(FLUSS_COINS)], 15)
-					_ziel_knopf(v, fid, _einsatz.bind(fid))
-			elif map._year() < FLUSS_AB and not map._ist_admin():
-				_text(v, "🔒 Ab %d. Der erste Schritt kostet einmalig %s €." % [FLUSS_AB, map.projekte.punkte(s[1])], 14)
-			elif map._free_hours() < float(s[3]):
-				_knopf(v, "⏳ Zu wenig Zeit: %d h am Tag nötig" % int(s[3]), func(): map._show_toast(_keine_zeit()))
+	# Erst ab 1985 zeigen (Wunsch des Nutzers 26.12.2026): vorher steht nur da, was Max jetzt tun kann
+	if map._year() >= FLUSS_AB or map._ist_admin():
+		_text(v, "🔴 Großes Projekt: Der Fluss lebt wieder", 18, Color(1.0, 0.75, 0.6))
+		for i in FLUSS.size():
+			var s: Array = FLUSS[i]
+			if i < schritt:
+				_text(v, "✔ %s" % s[0], 14, Color(0.7, 1.0, 0.7))
+			elif i > schritt:
+				_text(v, "%d. %s" % [i + 1, s[0]], 14, Color(0.7, 0.72, 0.7))
 			else:
-				var text: String = "Starten · einmalig %s € · %d Tage, %d h am Tag" % [map.projekte.punkte(kosten(i)), int(s[2]), int(s[3])]
-				var los := func():
-					if schritt_start():
-						oeffne()
-				var b := _knopf(v, text, Callable())
-				if map._money_ok(kosten(i)) or map._ist_admin():
-					_gruen(b).pressed.connect(los)
+				_text(v, "%d. %s: %s" % [i + 1, s[0], s[4]], 15)
+				if laeuft:
+					_text(v, "🚜 Die Bagger arbeiten noch %s." % map._tage_lang(rest) if rest > 0.0 else "🚜 Die Bagger sind fertig.", 14)
+					if rest > 0.0 and map._ist_admin():
+						_knopf(v, "🔑 Admin: Bagger sofort fertig", func():
+							rest = 0.0
+							_schritt_pruefen(true)
+							oeffne())
+					var fid := "f%d" % i
+					if int(stand.get(fid, 0)) >= ziel(fid):
+						_text(v, "✔ Deine Hilfe: %s, geschafft!" % FLUSS_TUN[i][0], 14, Color(0.7, 1.0, 0.7))
+					else:
+						_text(v, "🤝 Deine Hilfe: %s · +%s" % [FLUSS_TUN[i][0], map.aicoins.text(FLUSS_COINS)], 15)
+						_ziel_knopf(v, fid, _einsatz.bind(fid))
+				elif map._free_hours() < float(s[3]):
+					_knopf(v, "⏳ Zu wenig Zeit: %d h am Tag nötig" % int(s[3]), func(): map._show_toast(_keine_zeit()))
 				else:
-					map._zu_teuer(b, kosten(i), los)
+					var text: String = "Starten · einmalig %s € · %d Tage, %d h am Tag" % [map.projekte.punkte(kosten(i)), int(s[2]), int(s[3])]
+					var los := func():
+						if schritt_start():
+							oeffne()
+					var b := _knopf(v, text, Callable())
+					if map._money_ok(kosten(i)) or map._ist_admin():
+						_gruen(b).pressed.connect(los)
+					else:
+						map._zu_teuer(b, kosten(i), los)
 
 # Balken bis zum Ziel und der Knopf fuer den naechsten Einsatz
 func _ziel_knopf(v: Control, id: String, tu: Callable) -> void:
