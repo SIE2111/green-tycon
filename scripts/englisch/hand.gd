@@ -111,4 +111,6 @@ const T := {
 	"🏭 Jetzt bauen lassen": "🏭 Have it built now",
 	"🔧 Jetzt bauen": "🔧 Build it now",
 	"🏗️ Erst %s bauen": "🏗️ Build the %s first",
+	"Du bist wieder am Anfang.": "You are back at the start.",
+	"Ein Schritt zurück.": "One step back.",
 }

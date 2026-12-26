@@ -1640,7 +1640,12 @@ const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
 # Natur bindet CO2: Tonnen pro Jahr je Objekt (Baeume, Wald, See ...)
 const NATUR_CO2 := {"baum_laub": 0.03, "baum_nadel": 0.03, "wald": 0.15, "huegel_wald": 0.5, "see": 0.4, "teich": 0.1, "bauernhof_felder": 0.3, "brunnen": 0.02}
-var _plan_pos: Dictionary = {}   # Platz aller Gebaeude beim Start des Planens (fuer Verwerfen)
+# "↩ Zurueck" nimmt immer nur den letzten Schritt zurueck, bis alles wie am Anfang ist (Wunsch des Nutzers 26.12.2026)
+var _schritte: Array = []          # [{"stand": Stand davor, "geld": dabei bezahlt}]
+var _schritt_letzt: Dictionary = {}
+var _schritt_geld: float = 0.0     # seit dem letzten Schritt bezahlt
+var _schritt_uhr: float = 0.0
+var _schritt_getan: bool = false  # hat der Spieler etwas angetippt? Was das Spiel selbst aendert, ist kein Schritt
 var _plan_grab: Dictionary = {}   # {"art": "obj"|"land", "id"/"i", "g", "off": Vector2i}
 const CARD_H := 150.0
 const MAX_IDEEN := 10   # so viele Erfindungs-Ideen zeigt Max gleichzeitig
@@ -3044,6 +3049,7 @@ func _process(delta: float) -> void:
 	_pfeil_auffrischen()
 	_kreis_auffrischen()
 	_rand_schieben(delta)
+	_schritt_achten(delta)
 	_eintritt_auffrischen()
 	auftraege.marken_lage()
 	_fertig_vor()
@@ -5160,6 +5166,8 @@ func _weg_automatisch(o: Dictionary, preis_je_kachel: float, lang: bool = false)
 	if preis_je_kachel > 0.0 and not _pay(preis_je_kachel * kette.size()):
 		_geld_fehlt(preis_je_kachel * kette.size())
 		return 0
+	if _plan_mode and preis_je_kachel > 0.0:
+		_schritt_geld += preis_je_kachel * kette.size()
 	for t in kette:
 		_welt.male(t, "strasse" if lang and kette.size() > 40 and not _welt.zu_nah_am_wasser(t) else "pfad")
 	_welt.speichern()
@@ -5549,10 +5557,10 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_toggle.visible = false   # ersetzt durch das grosse Fenster unten
 	_zeige_fertig_fenster(an)
 	if an:
-		_welt.plan_merken()
-		_plan_pos = {}
-		for o in objs:
-			_plan_pos[o["id"]] = o["kachel"]
+		_schritte = []
+		_schritt_geld = 0.0
+		_schritt_getan = false
+		_schritt_letzt = _schritt_stand()
 		_close()
 		_redraw_rings()
 		_plan_box.move_to_front()   # Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index
@@ -5570,6 +5578,55 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	# Gebaeude-Klickflaechen sperren, solange geplant wird
 	for k in _buttons:
 		_buttons[k].mouse_filter = Control.MOUSE_FILTER_IGNORE if an else Control.MOUSE_FILTER_STOP
+
+func _schritt_stand() -> Dictionary:
+	var pos: Dictionary = {}
+	for o in objs:
+		pos[o["id"]] = o["kachel"]
+	return {"welt": _welt.plan_stand(), "pos": pos, "box": _box_bau.duplicate(true)}
+
+# Hat sich seit dem letzten Mal etwas geaendert? Dann ist das ein Schritt.
+func _schritt_merken() -> void:
+	var neu: Dictionary = _schritt_stand()
+	var alt_pos: Dictionary = _schritt_letzt["pos"]
+	var anders: bool = neu["welt"] != _schritt_letzt["welt"] or neu["pos"].keys().any(func(id): return alt_pos.has(id) and alt_pos[id] != neu["pos"][id])
+	if anders and _schritt_getan:
+		_schritt_getan = false
+		_schritte.append({"stand": _schritt_letzt, "geld": _schritt_geld})
+		_schritt_geld = 0.0
+		if _schritte.size() > 100:
+			_schritte.pop_front()
+	_schritt_letzt = neu
+
+# Erst merken, wenn der Finger weg ist: ein Zug mit dem Finger ist ein Schritt
+func _schritt_achten(delta: float) -> void:
+	if not _plan_mode or _plan_painting or not _plan_grab.is_empty() or not _finger.is_empty() or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	_schritt_uhr += delta
+	if _schritt_uhr >= 0.25:
+		_schritt_uhr = 0.0
+		_schritt_merken()
+
+func _schritt_zurueck() -> void:
+	_schritt_merken()
+	if _schritte.is_empty():
+		_show_toast("Du bist wieder am Anfang.")
+		return
+	var s: Dictionary = _schritte.pop_back()
+	var stand: Dictionary = s["stand"]
+	for o in objs:   # verschobene Gebaeude zurueck an ihren Platz
+		if stand["pos"].has(o["id"]) and stand["pos"][o["id"]] != o["kachel"]:
+			_obj_verschiebe(o, stand["pos"][o["id"]])
+	_welt.plan_setze(stand["welt"])
+	_welt._rechne_zufahrten()
+	_box_bau = (stand["box"] as Array).duplicate(true)
+	if float(s["geld"]) > 0.0 and dash != null:
+		dash.player_capital += float(s["geld"])
+	_schritt_geld = 0.0
+	_schritt_getan = false
+	_schritt_letzt = _schritt_stand()
+	_fertig_stelle.call_deferred()
+	_show_toast("Ein Schritt zurück.")
 
 # Planungsmodus oeffnen und gleich ein Werkzeug waehlen (von den Bauen-Karten aus)
 # Grosses Fenster unten in der Mitte, solange Max etwas aufstellt oder plant
@@ -5630,17 +5687,7 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		weg.add_theme_font_size_override("font_size", 17)
 		weg.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.25, 0.2), Color(0.93, 0.87, 0.70), 2))
 		weg.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.32, 0.26), Color(0.93, 0.87, 0.70), 2))
-		weg.pressed.connect(func():
-			var weg_n: int = 0
-			for o in objs:   # verschobene Gebaeude zurueck an ihren Platz
-				if _plan_pos.has(o["id"]) and _plan_pos[o["id"]] != o["kachel"]:
-					_obj_verschiebe(o, _plan_pos[o["id"]])
-					weg_n += 1
-			if _welt.plan_geaendert():
-				_welt.plan_zurueck()
-				weg_n += 1
-			_show_toast("Alles ist wieder wie vorher." if weg_n > 0 else "Du hast noch nichts geändert.")
-			_set_plan_mode(false))
+		weg.pressed.connect(_schritt_zurueck)
 		reihe.add_child(weg)
 		reihe.add_child(knopf)
 		_area.add_child(_fertig_fenster)
@@ -5837,6 +5884,8 @@ func _bruecke_bauen(k: Vector2i) -> void:
 	_confirm_buy("Eine moderne Brücke über den Fluss, mit Radweg. Kürzere Wege sparen Sprit und CO2.", "%d € einmalig" % int(preis), func():
 		if not _pay(preis):
 			return
+		if _plan_mode:
+			_schritt_geld += preis
 		_bruecke_setzen(reihe)
 		_show_toast("Die Brücke steht! Endet an einem Ufer die Straße, zieh sie bis zum nächsten Weg."), "🛤 Brücke bauen", "Ja, bauen")
 
@@ -6355,6 +6404,7 @@ func _plan_press(k: Vector2i) -> void:
 		elif _aufsteller_anzahl(bpid) >= MAX_AUFSTELLER:
 			_show_toast("Mehr als %d davon passen nicht in die Stadt." % MAX_AUFSTELLER)
 		elif _pay(_aufsteller_preis(bpid)):
+			_schritt_geld += _aufsteller_preis(bpid)
 			_welt.land_neu(_plan_tool, k, 1)
 			_box_bau.append([bpid, 0.4 / ARBEIT_TEMPO])
 			_fertig_stelle.call_deferred()   # Zaehler im Fenster
@@ -6549,6 +6599,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 				_geld_fehlt(AUTOBAHN_PREIS)
 				_plan_painting = false
 				return
+			_schritt_geld += AUTOBAHN_PREIS
 			if not _autobahn_hinweis:
 				_autobahn_hinweis = true
 				_show_toast("Autobahn: %d € je Kachel, einmalig. Schnell für Autos, aber mehr Verkehr heißt mehr CO2. Elektroautos und Bahn sind besser fürs Klima." % int(AUTOBAHN_PREIS))
@@ -6597,6 +6648,8 @@ var _grund_druck := Vector2(-999, -999)   # wo der Finger beim Grundstueck-Waehl
 func _plan_input(event: InputEvent) -> bool:
 	# true = Ereignis wurde vom Planungsmodus verarbeitet
 	var mp: Vector2 = _zeiger_pos()
+	if event is InputEventMouseButton and event.pressed and not (_fertig_fenster != null and _fertig_fenster.visible and _fertig_fenster.get_global_rect().has_point(mp)):
+		_schritt_getan = true
 	if _plan_box != null and _plan_box.get_global_rect().has_point(mp):
 		return false
 	if _info_box != null and _info_box.visible and _info_box.get_global_rect().has_point(mp):

@@ -422,25 +422,18 @@ func speichern() -> void:
 		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg})
 		f.close()
 
-# Stand vor dem Malen merken, damit "Verwerfen" alles Gemalte zuruecknehmen kann
-var _plan_stand: Dictionary = {}
+# Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
+func plan_stand() -> Dictionary:
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true)}
 
-func plan_merken() -> void:
-	_plan_stand = {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true)}
-
-func plan_geaendert() -> bool:
-	return not _plan_stand.is_empty() and (boden != _plan_stand["boden"] or strassen != _plan_stand["strassen"] or wege != _plan_stand["wege"] or radwege != _plan_stand["radwege"] or schienen != _plan_stand["schienen"] or land != _plan_stand["land"])
-
-func plan_zurueck() -> void:
-	if _plan_stand.is_empty():
-		return
-	boden = _plan_stand["boden"].duplicate(true)
-	strassen = _plan_stand["strassen"].duplicate(true)
-	wege = _plan_stand["wege"].duplicate(true)
-	radwege = _plan_stand["radwege"].duplicate(true)
-	schienen = _plan_stand["schienen"].duplicate(true)
-	land = _plan_stand["land"].duplicate(true)
-	schraeg = _plan_stand.get("schraeg", schraeg).duplicate(true)
+func plan_setze(stand: Dictionary) -> void:
+	boden = stand["boden"].duplicate(true)
+	strassen = stand["strassen"].duplicate(true)
+	wege = stand["wege"].duplicate(true)
+	radwege = stand["radwege"].duplicate(true)
+	schienen = stand["schienen"].duplicate(true)
+	land = stand["land"].duplicate(true)
+	schraeg = stand["schraeg"].duplicate(true)
 	queue_redraw()
 	if _schienen_bild != null:
 		_schienen_bild.queue_redraw()

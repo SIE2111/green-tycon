@@ -80,6 +80,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Vergnügungspark bewegt sich (scripts/Kirmes.gd): Riesenrad-Gondeln fahren im Kreis, ein Zug fährt die Achterbahn ab; Bild ohne Gondeln und Zug in assets/kirmes/, erzeugt mit `python tools/kirmes_bewegung.py` (Punkte dort neu ablesen, wenn das Bild ersetzt wird).
 - Windraeder drehen sich (scripts/Rotor.gd): Bilder ohne Fluegel und Fluegel in assets/windrad/, erzeugt mit `python tools/windrad_fluegel.py` (Naben und Spitzen dort eintragen, wenn ein Windrad-Bild neu oder ersetzt ist).
 
+- Stadt planen (26.12.2026, Wunsch des Nutzers): „↩ Zurück“ nimmt immer nur den letzten Schritt zurück, bis alles wie am Anfang ist, und gibt das dabei bezahlte Geld wieder (BuildingMap._schritt_zurueck, _schritte). Neue bezahlte Aktionen im Planen dort in _schritt_geld mitzählen.
 - Ab 2020 (scripts/Buergermeister.gd): Max wird gewählt, Lindner ist weg, Frau Sommer im Rathaus, Brachvogel pleite (Alte Fabrik 150.000 €); umgebaut wird sie "Grünes Stahlwerk" (liefert Stahl grün), der Kohleplatz eine Energiewiese. Bilder: docs/gebaeude_prompts.md Abschnitt S (fabrikwerk_4, kohlelager_neu_1, zimmer_rathaus_max, npc_sommer).
 - Ab 1990 moderne Brücken (BRUECKE_AB): doppelt auf den Fluss tippen oder im Planmodus "Brücke" (ganze Breite auf einmal, 20.000 € je Feld, strassen[k]="bruecke", _bruecke_bauen).
 - Knöpfe oben: "Meine Objekte" (grüner Rahmen), "Heim" (Max sofort zu Hause). Das Haus mit Max' Büro hat eine rote Tür (tools/rote_tuer.py, läuft beim Freistellen mit).
