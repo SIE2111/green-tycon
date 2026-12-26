@@ -342,4 +342,7 @@ const T := {
 	"✖ Das ging schief: %s ohne Geld, bis alles repariert ist. %s": "✖ That went wrong: %s without money until it is repaired. %s",
 	"Ein Monat Verzögerung": "One month of delay",
 	"Zwei Monate Verzögerung": "Two months of delay",
+	"%s %s: Monat %d von %d · +%s € jeden Monat": "%s %s: month %d of %d · +€%s every month",
+	"⏳ Verzögert: gerade kein Geld": "⏳ Delayed: no money right now",
+	"⚠️ Ins Rathaus gehen": "⚠️ Go to the town hall",
 }

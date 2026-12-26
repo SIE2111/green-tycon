@@ -3018,7 +3018,7 @@ func _job_vor(tage: float) -> void:
 	_rebuild_hand(true)
 
 # Alles ausser Kursen und Erfindungen, das gerade Zeit braucht: [Text, Rest-Tage, Tage insgesamt (0 = unbekannt)]
-func _laufende_arbeiten() -> Array:
+func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	var l: Array = []
 	for o in objs:
 		var rest: float = float(o.get("bau_left", 0.0))
@@ -3032,7 +3032,7 @@ func _laufende_arbeiten() -> Array:
 			l.append(["🔧 %s %s" % ["Modernisieren:" if o["modern"] == "stufe" else "Umbau:", String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])], float(o["modern_left"]), float(o["modern_ganz"])])
 	if not _job.is_empty():
 		l.append(["👷 Fabrikarbeit", float(_job["rest"]), float(_job["ganz"])])
-	if auftraege.stadt.laeuft():
+	if mit_stadt and auftraege.stadt.laeuft():   # der Tagesplan zeigt es eigens in Blau
 		var sp: Dictionary = auftraege.stadt.eintrag(auftraege.stadt.aktiv)
 		l.append(["%s %s" % [sp["emoji"], sp["name"]], auftraege.stadt.rest_tage(), auftraege.stadt.MONATE * TAGE_MONAT])
 	if _lab_left > 0.0:
@@ -7701,6 +7701,38 @@ func _mit_turbo(box: VBoxContainer, l: Label, titel: String) -> void:
 		break
 	box.add_child(reihe)
 
+const STADT_BLAU := Color(0.3, 0.62, 1.0)
+
+# Das laufende Stadt-Projekt steht oben im Tagesplan, in Blau (Wunsch des Nutzers 26.12.2026)
+func _stadt_zeile(box: VBoxContainer) -> void:
+	var st = auftraege.stadt
+	var p: Dictionary = st.eintrag(st.aktiv)
+	var monate: int = int(st.stand.get(st.aktiv, 0))
+	var l := Label.new()
+	l.text = "%s %s: Monat %d von %d · +%s € jeden Monat" % [p["emoji"], p["name"], monate, st.MONATE, projekte.punkte(p["geld"])]
+	if st.verzug > 0:
+		l.text += "\n⏳ Verzögert: gerade kein Geld"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(250, 0)
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", STADT_BLAU.lightened(0.25))
+	box.add_child(l)
+	var pb := ProgressBar.new()
+	pb.custom_minimum_size = Vector2(0, 10)
+	pb.show_percentage = false
+	pb.max_value = st.MONATE
+	pb.value = monate
+	var voll := StyleBoxFlat.new()
+	voll.bg_color = STADT_BLAU
+	pb.add_theme_stylebox_override("fill", voll)
+	box.add_child(pb)
+	if st.offen != 0:
+		var b := Button.new()
+		b.text = "⚠️ Ins Rathaus gehen"
+		b.add_theme_font_size_override("font_size", 13)
+		b.pressed.connect(func(): _hinein(["rathaus"]))
+		box.add_child(b)
+
 const MAX_ZEITZEILEN := 9   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
 
 func _update_tasks_panel() -> void:
@@ -7736,12 +7768,19 @@ func _update_tasks_panel() -> void:
 		ls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ls.size_flags_stretch_ratio = lehre.stunden()
 		bar.add_child(ls)
-	if auftraege.stunden() > 0.0:   # Hilfe fuer die Leute und Flussprojekt
+	if auftraege.stadt.stunden() > 0.0:   # Stadt-Projekt: blau
+		var ps := ColorRect.new()
+		ps.color = STADT_BLAU
+		ps.custom_minimum_size = Vector2(0, 12)
+		ps.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ps.size_flags_stretch_ratio = auftraege.stadt.stunden()
+		bar.add_child(ps)
+	if auftraege.stunden() - auftraege.stadt.stunden() > 0.0:   # Hilfe fuer die Leute und Flussprojekt
 		var hs := ColorRect.new()
 		hs.color = Color(0.3, 0.75, 0.85)
 		hs.custom_minimum_size = Vector2(0, 12)
 		hs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hs.size_flags_stretch_ratio = auftraege.stunden()
+		hs.size_flags_stretch_ratio = auftraege.stunden() - auftraege.stadt.stunden()
 		bar.add_child(hs)
 	if not _job.is_empty():
 		var js := ColorRect.new()
@@ -7767,6 +7806,8 @@ func _update_tasks_panel() -> void:
 		gs.size_flags_stretch_ratio = rest_free
 		bar.add_child(gs)
 	box.add_child(bar)
+	if auftraege.stadt.laeuft():
+		_stadt_zeile(box)
 	for sid in _learning.keys():
 		var l := Label.new()
 		var sd: Array = SKILLS[sid]
@@ -7802,7 +7843,7 @@ func _update_tasks_panel() -> void:
 			pb.value = tot - rest
 			box.add_child(pb)
 		nr += 1
-	var arbeiten: Array = _laufende_arbeiten()
+	var arbeiten: Array = _laufende_arbeiten(false)
 	for i in mini(arbeiten.size(), MAX_ZEITZEILEN):
 		var la := Label.new()
 		var wo: String = String(arbeiten[i][3]) if arbeiten[i].size() > 3 else ""   # wer baut (nur bei Auftraegen nach draussen)
