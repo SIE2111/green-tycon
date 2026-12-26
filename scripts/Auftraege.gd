@@ -656,6 +656,8 @@ func abbrechen() -> void:
 		_leiste.queue_free()
 	_leiste = null
 
+const Ziehen = preload("res://scripts/Ziehen.gd")
+var _leiste_zug: RefCounted = null
 var _ganz: int = 0           # so viele Stuecke hat dieser Einsatz
 var _zahl: int = 0           # davon geschafft
 var _weg: int = 0            # weggeschwommen oder Ente erschreckt
@@ -698,6 +700,7 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 		_marke(orte[i], zeichen[i], i, int(arten[i]) if not arten.is_empty() else 0)
 	_leiste = PanelContainer.new()
 	_leiste.z_index = 60
+	_leiste_zug = Ziehen.new(_leiste, "spiel")   # Fenster mit dem Finger wegschieben (Wunsch des Nutzers 26.12.2026)
 	_leiste.add_theme_stylebox_override("panel", map._leisten_kasten(Color(0.13, 0.17, 0.15, 0.95), Color(0.95, 0.72, 0.1), 3))
 	var spalte := VBoxContainer.new()
 	spalte.add_theme_constant_override("separation", 6)
@@ -779,6 +782,7 @@ func marken_lage() -> void:
 		_leiste.position = Vector2(maxf(8.0, f.get_center().x - _leiste.size.x / 2.0), minf(f.end.y + 14.0, map.get_viewport().get_visible_rect().size.y - map._hand_height() - _leiste.size.y - 6.0))
 		if _wiese != null and is_instance_valid(_wiese) and _wiese.get("seitlich") == true:
 			_leiste.position = Vector2(8.0, maxf(62.0, map.get_viewport().get_visible_rect().size.y - map._hand_height() - _leiste.size.y - 6.0))
+		_leiste_zug.anwenden()
 
 func _getippt(b: Button) -> void:
 	var m: Array = []

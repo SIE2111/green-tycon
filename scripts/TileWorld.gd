@@ -1710,9 +1710,9 @@ func _mauerfeld(a: Vector2, b: Vector2, c: Vector2, d: Vector2, farbe: Color) ->
 # Gemaltes Brueckenstueck (tools/deko_schneiden.py). Im Bild laeuft es von links unten nach rechts oben; hier wird
 # es so verzerrt, dass seine Fahrbahn genau auf den Kacheln liegt. Lange Bruecken bestehen aus mehreren Stuecken.
 const BRUECKE_NEU := preload("res://assets/landschaft/bruecke_1990.png")
-const BRUECKE_MITTE := Vector2(258, 240.5)      # Mitte der Fahrbahn im Bild
-const BRUECKE_LAENGS := Vector2(350, -191)    # von Ende zu Ende
-const BRUECKE_QUER := Vector2(82, 51.5)       # von Gelaender zu Gelaender
+const BRUECKE_MITTE := Vector2(258, 242)        # Mitte der Fahrbahn im Bild
+const BRUECKE_LAENGS := Vector2(350, -201)    # von Ende zu Ende
+const BRUECKE_QUER := Vector2(82, 47.5)         # von Gelaender zu Gelaender
 const BRUECKE_BREIT := 0.96                   # Kacheln
 
 func _bruecke_bild(z: CanvasItem, r: Array) -> void:
@@ -1720,14 +1720,14 @@ func _bruecke_bild(z: CanvasItem, r: Array) -> void:
 	var vor: int = r[3] if int(r[2]) >= 3 else 0
 	var start: Vector2i = (r[0] as Vector2i) - d * vor
 	var n: int = int(r[2]) + vor + (int(r[4]) if int(r[2]) >= 3 else 0)
-	var stuecke: int = maxi(1, roundi(n / 4.0))
+	var stuecke: int = 1   # ein durchgehendes Stueck: aneinandergesetzte Bilder gaben eine Kante in der Mitte (Wunsch des Nutzers 26.12.2026)
 	var lang: float = float(n) / stuecke
 	var dv := Vector2(d)
 	var laengs: Vector2 = iso(-dv * lang) - iso(Vector2.ZERO)   # nach hinten
 	var quer: Vector2 = iso(Vector2(d.y, d.x) * BRUECKE_BREIT) - iso(Vector2.ZERO)   # nach vorne
 	var anfang: Vector2 = Vector2(start) + Vector2(0.5, 0.5) - dv * 0.5
 	var mass: Vector2 = BRUECKE_NEU.get_size()
-	const STREIFEN := 24   # in schmalen Streifen, damit sich die Fahrbahn an den Ufern hebt
+	const STREIFEN := 48   # in schmalen Streifen, damit sich die Fahrbahn an den Ufern hebt
 	for i in stuecke:   # von hinten nach vorn
 		var mitte: Vector2 = iso(anfang + dv * lang * (i + 0.5))
 		for j in STREIFEN:
