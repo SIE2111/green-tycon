@@ -2920,10 +2920,17 @@ func _etwas_laeuft() -> bool:
 # ---- Max geht in einer Fabrik arbeiten: feste Tage, 8 Stunden am Tag, Lohn am Ende ----
 const FABRIKJOB_ORTE := ["fabrik", "giesserei", "zementwerk", "glashuette", "kraftwerk"]
 const FABRIKJOB_STUNDEN := 8.0
-const FABRIKJOB := {"woche": ["1 Woche", 7, 200.0], "monat": ["1 Monat", 30, 1000.0], "quartal": ["3 Monate", 90, 3300.0]}   # [Name, Tage, Lohn]
+const FABRIKJOB := {"woche": ["1 Woche", 7, 450.0], "monat": ["1 Monat", 30, 2000.0], "quartal": ["3 Monate", 90, 6000.0]}   # [Name, Tage, Lohn]; 2.000 € im Monat (Wunsch des Nutzers 26.12.2026)
+const FABRIKJOB_ALTE_FABRIK := 0.75   # in der Alten Fabrik nur 1.500 € im Monat
+
+func _job_grundlohn(ort: String, k: String) -> float:
+	var lohn: float = float(FABRIKJOB[k][2])
+	if ort == "fabrik":
+		return roundf(lohn * FABRIKJOB_ALTE_FABRIK / 50.0) * 50.0
+	return lohn
 var _job: Dictionary = {}   # {"ort", "rest", "ganz", "lohn"}; leer = keine Fabrikarbeit
 
-func _job_liste() -> Array:
+func _job_liste(ort: String) -> Array:
 	if not _job.is_empty():
 		return [["info", "⏳ Max arbeitet schon: %s, noch %s" % [_find(_job["ort"])["name"], _tage_text(float(_job["rest"]))], false],
 			["ende", "🚪 Früher aufhören · Lohn bis heute +%s €" % projekte.punkte(_job_rest_lohn()), true]]
@@ -2932,7 +2939,7 @@ func _job_liste() -> Array:
 	var l: Array = []
 	for k in FABRIKJOB:
 		var d: Array = FABRIKJOB[k]
-		l.append([k, "👷 %s (%d Tage) · Lohn %s €" % [d[0], d[1], projekte.punkte(float(d[2]) * gewinn_faktor())], true])
+		l.append([k, "👷 %s (%d Tage) · Lohn %s €" % [d[0], d[1], projekte.punkte(_job_grundlohn(ort, k) * gewinn_faktor())], true])
 	return l
 
 # Frueher aufhoeren (Wunsch des Nutzers 24.12.2026): Max bekommt den Lohn fuer die Tage, die er schon gearbeitet hat
@@ -2976,7 +2983,7 @@ func _job_start(ort: String, k: String) -> String:
 	if not FABRIKJOB.has(k) or not _job.is_empty() or _free_hours() < FABRIKJOB_STUNDEN:
 		return "Das geht gerade nicht."
 	var d: Array = FABRIKJOB[k]
-	_job = {"ort": ort, "rest": float(d[1]), "ganz": float(d[1]), "lohn": float(d[2]) * gewinn_faktor()}
+	_job = {"ort": ort, "rest": float(d[1]), "ganz": float(d[1]), "lohn": _job_grundlohn(ort, k) * gewinn_faktor()}
 	_rebuild_hand(true)
 	return "Abgemacht: %d Tage lang jeden Tag %d Stunden. Lohn zusammen %s Euro, ausbezahlt jeden Monat." % [d[1], int(FABRIKJOB_STUNDEN), projekte.punkte(_job["lohn"])]
 
@@ -4003,9 +4010,7 @@ const ANFANG_CONTAINER := 6
 
 # Wie und wo verdient Max Geld? (Wunsch des Nutzers 22.12.2026: K.I. sagt es, zum Beispiel in der Fabrik)
 func _geld_tipp() -> String:
-	var j: Dictionary = FABRIKJOB
-	return "So verdienst du Geld: 1. In der Alten Fabrik oder bei Sepp im Sägewerk arbeiten (dort gibt es Holz dazu): Tür antippen, dann „Hier arbeiten und Geld verdienen“. %s bringt %d €, %s %d €, %s %d €. 2. Erfindungen herstellen lassen und verkaufen. 3. Eigene Gebäude und Wohnhäuser bringen jeden Monat Einnahmen." % [
-		String(j["woche"][0]), int(j["woche"][2]), String(j["monat"][0]), int(j["monat"][2]), String(j["quartal"][0]), int(j["quartal"][2])]
+	return "So verdienst du Geld: 1. Arbeiten gehen: Tür antippen, dann „Hier arbeiten und Geld verdienen“. Bei Sepp im Sägewerk gibt es %d € im Monat und Holz dazu, in der Alten Fabrik %d €. 2. Erfindungen herstellen lassen und verkaufen. 3. Eigene Gebäude und Wohnhäuser bringen jeden Monat Einnahmen." % [int(_job_grundlohn("saegewerk", "monat")), int(_job_grundlohn("fabrik", "monat"))]
 
 func _ki_anfang() -> String:
 	if _year() >= 1990:
@@ -10837,7 +10842,7 @@ func _raum_angebote(id: String) -> Array:
 	if job_ort != "" and String(_find(job_ort)["owner"]) != "player":
 		res.append({"label": "👷 Hier arbeiten und Geld verdienen",
 			"intro": "Arbeit gibt es hier genug: %d Stunden am Tag. Lohn gibt es jeden Monat und am Ende.%s Erfinden geht nebenher, nur langsamer. Wie lange?" % [int(FABRIKJOB_STUNDEN), " Dazu Holz: Damit baust du billiger." if id == "saegewerk" else ""],
-			"list_cb": _job_liste, "buy_cb": func(k): return _job_start(job_ort, String(k))})
+			"list_cb": _job_liste.bind(job_ort), "buy_cb": func(k): return _job_start(job_ort, String(k))})
 	if id == "uni":
 		res.append({"label": "📚 Kurs belegen",
 			"intro": "Ein Kurs kostet Geld und täglich ein paar Stunden Ihrer Zeit. Dafür bleibt das Wissen für immer. Was möchten Sie lernen?",

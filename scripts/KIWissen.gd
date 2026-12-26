@@ -471,7 +471,7 @@ func _thema_text(t: String) -> String:
 		"einwohner":
 			return map._zuzug_erklaerung()
 		"arbeit":
-			return "Max kann in einer Fabrik arbeiten: 1 Woche für 200 €, 1 Monat für 1.000 € oder 3 Monate für 3.300 €. Geh dazu in die Alte Fabrik, das Stahlwerk, das Zementwerk, die Glashütte oder das Kraftwerk.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
+			return "Max kann arbeiten gehen: im Sägewerk, Stahlwerk, Zementwerk, in der Glashütte oder im Kraftwerk für 2.000 € im Monat, in der Alten Fabrik für 1.500 €.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
 		"grund":
 			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.")
 		"bauen", "neu":
