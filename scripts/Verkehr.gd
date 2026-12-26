@@ -255,6 +255,7 @@ func _baenke_suchen() -> void:
 	var zu := {}
 	for e in welt._gruen_stand:
 		zu[e[1]] = true
+	zu.merge(welt.haus_felder())
 	for o in orte:
 		var weg: Array = _bank_weg(o[0], zu)
 		if weg.is_empty():
@@ -281,7 +282,7 @@ func _bank_weg(bank: Vector2i, zu: Dictionary) -> Array:
 					while l.back() != bank:
 						l.append(vorher[l.back()])
 					return l
-				if zu.has(u) or welt.boden.get(u, "gras") == "wasser" or welt.schienen.has(u) or (welt.bahn != null and u.x == welt.bahn.spalte) or welt.land_index_bei(u) >= 0 or (welt.rand_belegt.is_valid() and welt.rand_belegt.call(u)):
+				if zu.has(u) or welt.boden.get(u, "gras") == "wasser" or welt.schienen.has(u) or (welt.bahn != null and u.x == welt.bahn.spalte) or welt.land_index_bei(u) >= 0:
 					continue
 				neu.append(u)
 		rand = neu
@@ -314,6 +315,108 @@ func _bank_schritt(t) -> bool:
 		return false
 	t.nach = t.bank_weg.pop_front()
 	return true
+
+# ---- Spaziergang durch Gaerten und Parks auf den gemalten Wegen (Gartenwege.gd) ----
+const GARTEN_LEUTE := 3      # hoechstens so viele Besucher zugleich
+var _eingaenge: Dictionary = {}   # Strassenkachel -> [id des Gartens, Kachel am Ausgang]
+
+func _gaerten_suchen() -> void:
+	_eingaenge = {}
+	for oid in welt.gaerten:
+		var p: Array = welt.Gartenwege.punkte(welt, oid)
+		if p.is_empty() or welt.gaerten[oid] in welt.Gartenwege.NUR_TIERE:
+			continue
+		var rein = _weg_bei(p[0], oid)
+		var raus = _weg_bei(p.back(), oid)
+		if rein == null and raus == null:
+			continue
+		if rein != null:
+			_eingaenge[rein] = [oid, raus, false]
+		if raus != null and not _eingaenge.has(raus):
+			_eingaenge[raus] = [oid, rein, true]   # andersherum
+
+# Naechste Kachel mit Weg oder Strasse am Eingang, ohne durch ein anderes Haus zu gehen
+func _weg_bei(p: Vector2, oid: String):
+	var best = null
+	var nah := 2.6
+	var h: Array = welt.haus_flaechen[oid]
+	var eigen := Rect2i(h[0], Vector2i(h[1], h[2]))
+	var felder: Dictionary = welt.haus_felder()
+	for x in range(-3, 4):
+		for y in range(-3, 4):
+			var k: Vector2i = Vector2i(p.floor()) + Vector2i(x, y)
+			var m: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
+			if eigen.has_point(k) or not _ist_weg(k, false) or m.distance_to(p) >= nah:
+				continue
+			var ok := true
+			for i in range(1, 8):
+				var z := Vector2i(p.lerp(m, i / 8.0).floor())
+				ok = ok and (eigen.has_point(z) or not felder.has(z)) and welt.boden.get(z, "gras") != "wasser"
+			if ok:
+				best = k
+				nah = m.distance_to(p)
+	return best
+
+func _garten_beginn(t) -> bool:
+	if not _eingaenge.has(t.von) or t.bild_v == null or randf() > 0.5:
+		return false
+	var e: Array = _eingaenge[t.von]
+	if _teile.filter(func(x): return x.garten == e[0]).size() >= GARTEN_LEUTE:
+		return false
+	var p: Array = welt.Gartenwege.punkte(welt, e[0])
+	if p.is_empty():
+		return false
+	if e[2]:
+		p.reverse()
+	var ende: Vector2i = e[1] if e[1] != null else t.von
+	if e[1] == null:   # nur ein Eingang: denselben Weg zurueck
+		var zurueck: Array = p.duplicate()
+		zurueck.reverse()
+		p += zurueck.slice(1)
+	t.garten = e[0]
+	t.pfad = [Vector2(t.von) + Vector2(0.5, 0.5)] + p + [Vector2(ende) + Vector2(0.5, 0.5)]
+	t.nach = ende
+	t.anteil = 0.0
+	t.warten = 0.0
+	return true
+
+func _spazieren(t, delta: float) -> void:
+	if not welt.gaerten.has(t.garten) or t.pfad.size() < 2:   # fertig (oder der Garten ist weg): wieder auf dem Weg
+		t.pfad = []
+		t.garten = ""
+		t.von = t.nach
+		t.nach = _naechste(t.von, t.von, false)
+		t.anteil = 0.0
+		return
+	var a: Vector2 = t.pfad[0]
+	var b: Vector2 = t.pfad[1]
+	if t.warten > 0.0:
+		t.warten -= delta
+	else:
+		t.anteil += delta * t.tempo / maxf(0.05, a.distance_to(b))
+		t.schritt += delta
+	if a.distance_to(b) > 0.01:
+		t.richtung = (b - a).normalized()
+	var k: Vector2 = a.lerp(b, minf(1.0, t.anteil))
+	if t.anteil >= 1.0:
+		t.pfad.pop_front()
+		t.anteil = 0.0
+		if t.pfad.size() > 2 and randf() < 0.6:   # stehen bleiben und schauen
+			t.warten = randf_range(2.0, 8.0)
+	setze_auf_garten(t, k, t.garten)
+	t.hoehe = t.hub_garten
+	t.queue_redraw()
+
+# Vor das Bild des Gartens, aber hinter allem, was davor steht
+func setze_auf_garten(n: Node2D, k: Vector2, oid: String) -> void:
+	var ort: Vector2 = welt.iso(k)
+	var h: Array = welt.haus_flaechen[oid]
+	var y: float = _vor_haeusern(k, ort.x, ort.y)
+	if Rect2(h[0], Vector2(h[1], h[2])).grow(0.01).has_point(k):
+		var haus = welt._knoten.get(oid)
+		y = maxf(ort.y, (haus.position.y if haus != null else ort.y) + 1.0 + ort.y * 0.0001)
+	n.position = Vector2(ort.x, y)
+	n.hub_garten = ort.y - y
 
 # Steht die Bank noch? Sonst zurueck auf die Strasse
 func _bank_pruefen(t) -> void:
@@ -348,6 +451,7 @@ func _process(delta: float) -> void:
 	if _bank_takt <= 0.0:
 		_bank_takt = 20.0
 		_baenke_suchen()
+		_gaerten_suchen()
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 2.0
@@ -368,6 +472,9 @@ func _process(delta: float) -> void:
 		var fahrzeug: bool = t.art in Teilnehmer.FAHRZEUGE
 		if t.bank != null:
 			_bank_pruefen(t)
+		if not t.pfad.is_empty():
+			_spazieren(t, delta)
+			continue
 		if t.sitzt > 0.0:
 			_sitzen(t, delta)
 			continue
@@ -392,8 +499,12 @@ func _process(delta: float) -> void:
 				t.nach = _naechste_demo(t.von, vorher, t.tor)
 			elif t.art == "mensch" and _bank_schritt(t):
 				pass
+			elif t.art == "mensch" and _garten_beginn(t):
+				break
 			else:
 				t.nach = _naechste(t.von, vorher, fahrzeug)
+		if not t.pfad.is_empty():
+			continue
 		if t.bank == null and not _ist_weg(t.nach, fahrzeug):   # Strasse wurde entfernt
 			if t.art == "demo":
 				t.fertig = true

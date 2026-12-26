@@ -18,6 +18,7 @@ const PFAD := "res://assets/tiere/%s_%d.png"
 
 var welt = null            # TileWorld
 var _takt := 1.0
+var _haus: Dictionary = {}
 var _da: Dictionary = {}   # id -> Array von Tier
 
 func _init() -> void:
@@ -32,30 +33,61 @@ func _process(delta: float) -> void:
 	if _takt > 0.0 or welt == null or welt.boden.is_empty():
 		return
 	_takt = 2.5
+	_haus = welt.haus_felder()
 	for id in ARTEN:   # hoechstens eines je Art und Takt: Sie kommen und gehen nach und nach
 		var l: Array = _da.get_or_add(id, [])
 		for t in l.duplicate():   # Hier wurde gebaut: das Tier zieht um
-			if not ARTEN[id][0] and not frei(t.von):
+			if t.garten != "":
+				if not welt.gaerten.has(t.garten):
+					l.erase(t)
+					t.queue_free()
+			elif not ARTEN[id][0] and not frei(t.von):
 				l.erase(t)
 				t.queue_free()
 		var soll: int = zahl(id, welt.luft)
 		if l.size() > soll:
 			l.pop_back().queue_free()
 		elif l.size() < soll:
-			var k = _ort(id)
+			var k = Vector2i(baum_ort()) if ARTEN[id][0] else _ort(id)
+			var garten := _garten_fuer(id)
+			if garten != "":
+				k = Vector2i(welt.Gartenwege.punkte(welt, garten)[0].floor())
 			if k != null:
 				var t := Tier.new()
 				t.richte_ein(id, k, self)
+				t.garten = garten
 				add_child(t)
 				l.append(t)
 
+# Kleine Tiere kommen auch in Gaerten, Hase, Reh und Fuchs auf die Felder, ueberall hoechstens zwei
+func _garten_fuer(id: String) -> String:
+	if ARTEN[id][0] or randf() < 0.45:
+		return ""
+	var orte: Array = welt.gaerten.keys().filter(func(o):
+		var feld: bool = welt.gaerten[o] in welt.Gartenwege.FELDER
+		if not id in (["hase", "reh", "fuchs"] if feld else ["hase", "igel", "eichhoernchen"]):
+			return false
+		return welt.haus_flaechen.has(o) and _da.values().reduce(func(n, l): return n + l.filter(func(t): return t.garten == o).size(), 0) < 2)
+	return orte.pick_random() if not orte.is_empty() else ""
+
 func frei(k: Vector2i) -> bool:
 	var w = welt
-	if w.boden.get(k, "gras") != "gras" or w.strassen.has(k) or w.wege.has(k) or w.schienen.has(k) or w.radwege.has(k) or w.land_index_bei(k) >= 0:
+	if not w.boden.get(k, "gras") in ["gras", "feld"] or w.strassen.has(k) or w.wege.has(k) or w.schienen.has(k) or w.radwege.has(k):
+		return false
+	var i: int = w.land_index_bei(k)   # zwischen Baeumen und im Wald geht es, durch Teich, Bank oder Beet nicht
+	if i >= 0 and not (str(w.land[i][0]).begins_with("baum") or w.land[i][0] == "wald"):
 		return false
 	if w.bahn != null and k.x == w.bahn.spalte:
 		return false
-	return absi(k.x - w.N / 2) < w.N / 2 + w.RAND - 1 and absi(k.y - w.N / 2) < w.N / 2 + w.RAND - 1 and not (w.rand_belegt.is_valid() and w.rand_belegt.call(k))
+	return absi(k.x - w.N / 2) < w.N / 2 + w.RAND - 1 and absi(k.y - w.N / 2) < w.N / 2 + w.RAND - 1 and not _haus.has(k)
+
+# Irgendein Baum: dort kreisen die Voegel (Wunsch des Nutzers). Am liebsten nicht weit weg von der Stadt
+func baum_ort() -> Vector2:
+	var l: Array = welt.land.filter(func(e): return str(e[0]).begins_with("baum") or e[0] == "wald")
+	if l.is_empty():
+		return Vector2(randf_range(0, welt.N), randf_range(0, welt.N))
+	var e: Array = l.pick_random()
+	return Vector2(e[1]) + Vector2.ONE * int(e[2]) / 2.0
 
 func _am_wald(k: Vector2i) -> bool:
 	for x in range(-2, 3):
@@ -83,6 +115,9 @@ class Tier extends Node2D:
 	var pause := 0.0
 	var uhr := 0.0
 	var links := false
+	var garten := ""             # id des Gartens, in dem es lebt
+	var ziel_nr := 1
+	var hub_garten := 0.0
 	var hub := 0.0               # Zeichnung gegen den Sortierpunkt verschoben
 	var mitte := Vector2.ZERO    # Voegel: Mittelpunkt des Kreises
 	var ziel := Vector2.ZERO
@@ -100,7 +135,7 @@ class Tier extends Node2D:
 		uhr = randf() * 10.0
 		mitte = Vector2(k)
 		ziel = mitte
-		weite = {"spatz": 1.6, "schwalbe": 3.0, "bussard": 3.5, "storch": 4.0}.get(id, 1.0)
+		weite = {"spatz": 1.2, "schwalbe": 1.8, "bussard": 2.2, "storch": 2.6}.get(id, 1.0)
 		if id in ["spatz", "schwalbe"]:
 			for i in 4:
 				schwarm.append(Vector2(randf_range(-34, 34), randf_range(-20, 20)))
@@ -118,9 +153,13 @@ class Tier extends Node2D:
 
 	func _flieg(d: float) -> void:
 		var w = chef.welt
-		if mitte.distance_to(ziel) < 0.5:
-			ziel = Vector2(randf_range(-w.RAND + 4, w.N + w.RAND - 4), randf_range(-w.RAND + 4, w.N + w.RAND - 4))
-		mitte = mitte.move_toward(ziel, d * float(art[2]) * 0.35)
+		if mitte.distance_to(ziel) < 0.3:   # eine Weile ueber den Baeumen kreisen, dann weiter zum naechsten Baum
+			pause -= d
+			if pause <= 0.0:
+				ziel = chef.baum_ort()
+				pause = randf_range(12.0, 30.0)
+		else:
+			mitte = mitte.move_toward(ziel, d * float(art[2]) * 0.35)
 		var a: float = uhr * float(art[2]) / weite
 		var ort: Vector2 = w.iso(mitte) + Vector2(cos(a), sin(a) * 0.5) * weite * 64.0
 		links = -sin(a) < 0.0
@@ -128,8 +167,32 @@ class Tier extends Node2D:
 		hub = -20000.0
 		queue_redraw()
 
+	# Im Garten auf den Wegen hin und her
+	func _im_garten(d: float) -> void:
+		var p: Array = chef.welt.Gartenwege.punkte(chef.welt, garten)
+		if p.is_empty():
+			return
+		if pause > 0.0:
+			pause -= d
+			if pause <= 0.0:
+				ziel_nr = randi() % p.size()
+				if mitte.distance_to(p[0]) > 12.0 or mitte == Vector2(von):
+					mitte = p[0]
+			queue_redraw()
+			return
+		links = chef.welt.iso(p[ziel_nr]).x < chef.welt.iso(mitte).x
+		mitte = mitte.move_toward(p[ziel_nr], d * float(art[2]) * 0.6)
+		if mitte.distance_to(p[ziel_nr]) < 0.02:
+			pause = randf_range(1.5, 7.0)
+		chef.welt.verkehr.setze_auf_garten(self, mitte, garten)
+		hub = hub_garten
+		queue_redraw()
+
 	func _lauf(d: float) -> void:
 		var w = chef.welt
+		if garten != "":
+			_im_garten(d)
+			return
 		if pause > 0.0:
 			pause -= d
 			if pause > 0.0:
@@ -158,12 +221,14 @@ class Tier extends Node2D:
 		var g: float = art[1]
 		var spiegel: float = -1.0 if links else 1.0
 		if art[0]:
-			var hoch: float = {"spatz": 70.0, "schwalbe": 110.0, "bussard": 170.0, "storch": 140.0}[id]
+			var hoch: float = {"spatz": 75.0, "schwalbe": 95.0, "bussard": 125.0, "storch": 115.0}[id]
 			for i in schwarm.size():
 				var o: Vector2 = schwarm[i] + Vector2(0, hub)
 				draw_set_transform(o, 0.0, Vector2(1.0, 0.5))
 				draw_circle(Vector2.ZERO, g * 0.22, Color(0, 0, 0, 0.12))
-				var takt: float = uhr * {"spatz": 16.0, "schwalbe": 11.0, "bussard": 1.5, "storch": 4.0}[id] + i * 1.7
+				var takt: float = uhr * {"spatz": 16.0, "schwalbe": 13.0, "bussard": 6.0, "storch": 6.0}[id] + i * 1.7
+				if fmod(uhr + i * 0.9, 6.0) > {"spatz": 3.0, "schwalbe": 2.0, "bussard": 1.0, "storch": 1.4}[id]:
+					takt = PI / 2.0   # gleiten: die Fluegel bleiben ausgebreitet
 				o.y -= hoch + sin(uhr * 1.3 + i) * 5.0
 				draw_set_transform(o, 0.0, Vector2(spiegel, 1.0))
 				if bilder.size() == 2:
@@ -180,8 +245,8 @@ class Tier extends Node2D:
 		draw_set_transform(Vector2(0, hub - huepf), 0.0, Vector2(spiegel, 1.0))
 		if bilder.size() == 2:
 			var b: Texture2D = bilder[1 if geht else 0]
-			var br: float = g * b.get_width() / b.get_height()
-			draw_texture_rect(b, Rect2(-br / 2.0, -g + 1.0, br, g), false)
+			var m: Vector2 = b.get_size() * g / float(bilder[1].get_height())   # beide Bilder im selben Massstab
+			draw_texture_rect(b, Rect2(-m.x / 2.0, -m.y + 1.0, m.x, m.y), false)
 		else:
 			_vierbeiner(g, sin(uhr * 9.0) if geht else 0.0)
 

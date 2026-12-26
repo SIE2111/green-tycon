@@ -173,6 +173,8 @@ var _gleis: Node2D = null
 var _knoten: Dictionary = {}   # id -> Node2D
 var boote: Node2D = null       # Boote.gd
 var tiere: Node2D = null       # Tiere.gd
+const Gartenwege := preload("res://scripts/Gartenwege.gd")
+var gaerten: Dictionary = {}   # fertige Gaerten und Parks mit gemalten Wegen: id -> Bild
 var _smoke_scene: PackedScene = null
 
 func welt_groesse() -> Vector2:
@@ -589,7 +591,7 @@ func _welle(t: float, linie: float) -> float:
 const GRUENSTREIFEN := Rect2i(11, -1, 1, 18)
 const GRUEN_OST := Rect2i(16, -1, 2, 29)   # drueben zwei Kacheln breit, bis zur Ostufer-Strasse
 const GRUEN_FOLGE := ["baum_laub", "beet_wildblumen", "bank", "", "baum_laub", "beet_tulpen", ""]
-const GRUEN_MASS := {"baum_laub": 0.8, "bank": 0.6, "beet_wildblumen": 0.75, "beet_tulpen": 0.75}
+const GRUEN_MASS := {"baum_laub": 0.8, "bank": 1.0, "beet_wildblumen": 0.75, "beet_tulpen": 0.75}
 var _gruen_knoten: Array = []
 var _gruen_stand := []
 
@@ -2004,6 +2006,10 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		else:
 			klein_wehre.erase(oid)
 		queue_redraw()
+	if Gartenwege.WEGE.has(bild_id) and art != "leer" and transparenz >= 1.0:
+		gaerten[oid] = bild_id
+	else:
+		gaerten.erase(oid)
 	if leere_plaetze.has(oid) != (art == "leer"):
 		if art == "leer":
 			leere_plaetze[oid] = true
@@ -2469,6 +2475,18 @@ func dach_punkt(oid: String) -> Vector2:
 	return Vector2.INF if bilder.is_empty() else Vector2(summe / bilder.size(), oben)
 
 # Fuer den Verkehr: Flaeche, Breite auf dem Bild und Sortierhoehe jedes Gebaeudes
+# Alle Kacheln, auf denen ein Gebaeude steht (leere Grundstuecke nicht)
+func haus_felder() -> Dictionary:
+	var l := {}
+	for oid in haus_flaechen:
+		if leere_plaetze.has(oid):
+			continue
+		var h: Array = haus_flaechen[oid]
+		for x in int(h[1]):
+			for y in int(h[2]):
+				l[h[0] + Vector2i(x, y)] = true
+	return l
+
 func haus_grenzen() -> Array:
 	var l: Array = []
 	for oid in haus_flaechen:
@@ -3402,6 +3420,9 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.scale *= BOX_MASS
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - BOX_MASS)
 		knoten.set_meta("klein", true)
+	if MOEBEL_MASS.has(id):   # so gross, dass ein Mensch darauf sitzen kann
+		knoten.scale *= MOEBEL_MASS[id]
+		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - MOEBEL_MASS[id])
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
 	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
@@ -3410,6 +3431,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	return knoten
 
 const DORFHAUS_MASS := 1.8   # Einfamilienhaus im Vergleich zu einer Kachel
+const MOEBEL_MASS := {"bank": 0.38, "liege": 0.42, "gartentisch": 0.5}   # im Vergleich zur Kachel (Menschen sind 36 Pixel hoch)
 const BOX_MASS := 0.65   # Groesse der Container und Boxen im Vergleich zur Kachel
 
 const KLOTZ_FARBE := {
