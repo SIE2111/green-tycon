@@ -43,6 +43,9 @@ const LINDNER := [
 
 var map                          # BuildingMap
 var eingebaut: Dictionary = {}   # Werk -> Liste der eingebauten Filter
+# Der Einbau ist eine Baustelle (Wunsch des Nutzers 27.12.2026): bezahlt wird sofort, die Luft wird erst am Ende sauberer
+const EINBAU_TAGE := 14.0
+var einbau: Array = []           # {werk, id, alt, rest}
 var aerger: int = 0              # wie sauer Brachvogel und Lindner sind
 var _angebot_jahr: int = 0       # Brachvogel zaehlt nur einmal im Jahr neu mit
 
@@ -50,10 +53,11 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"eingebaut": eingebaut, "aerger": aerger, "angebot_jahr": _angebot_jahr}
+	return {"eingebaut": eingebaut, "einbau": einbau, "aerger": aerger, "angebot_jahr": _angebot_jahr}
 
 func laden(d: Dictionary) -> void:
 	eingebaut = {}
+	einbau = (d.get("einbau", []) as Array).duplicate(true)
 	var alt: Dictionary = d.get("eingebaut", {})
 	for k in alt:
 		if alt[k] is Array:
@@ -96,6 +100,49 @@ func staubt(w: String) -> bool:
 func drin(werk: String) -> Array:
 	return eingebaut.get(werk, [])
 
+# So sieht es aus, wenn alle laufenden Einbauten fertig sind: danach richten sich die freien Plaetze
+func geplant(werk: String) -> Array:
+	var l: Array = drin(werk).duplicate()
+	for e in einbau:
+		if e["werk"] == werk:
+			l.erase(e["alt"])
+			l.append(e["id"])
+	return l
+
+# Wird in diesem Gebaeude gerade ein Filter eingebaut?
+func baut(o: Dictionary) -> bool:
+	return einbau.any(func(e): return werk_obj(e["werk"]).get("id", "") == o["id"])
+
+# [Text, Rest-Tage, Tage insgesamt, Eintrag]
+func arbeiten() -> Array:
+	return einbau.map(func(e): return ["👷 %s: %s" % [_name(e["id"]), werk_obj(e["werk"]).get("name", "")], float(e["rest"]), EINBAU_TAGE, e])
+
+func vor(tage: float) -> void:
+	for e in einbau.duplicate():
+		e["rest"] = float(e["rest"]) - tage
+		if float(e["rest"]) <= 0.0:
+			einbau.erase(e)
+			_eingebaut(e)
+
+func _eingebaut(e: Dictionary) -> void:
+	var werk: String = e["werk"]
+	var nutzen: String = _nutzen(werk, e["id"], e["alt"])
+	var weniger: float = _weniger_co2(werk, e["id"])
+	var l: Array = drin(werk)
+	l.erase(e["alt"])
+	l.append(e["id"])
+	eingebaut[werk] = l
+	var w: Dictionary = werk_obj(werk)
+	map._cut_co2(weniger)
+	if not w.is_empty():
+		w["emission"] = float(w["emission"]) - weniger
+		map._place_bau_img(w)   # der Rauch wird gleich schwaecher
+		map._zeige_fertig(String(w["id"]))
+	map._restzeiten()
+	map._show_toast("🧯 %s ist eingebaut: %s. Das bringt: %s." % [_name(e["id"]), w.get("name", ""), nutzen])
+	map._rebuild_hand(true)
+	map._save_game.call_deferred()
+
 func _wirkung(id: String) -> float:
 	return float(FILTER[id]["wirkung"])
 
@@ -103,7 +150,7 @@ func _ist_co2(id: String) -> bool:
 	return FILTER[id].has("co2")
 
 func _rauchfilter(werk: String) -> Array:
-	return drin(werk).filter(func(f): return not _ist_co2(f))
+	return geplant(werk).filter(func(f): return not _ist_co2(f))
 
 func _frei(werk: String) -> int:
 	return int(WERKE[werk]["plaetze"]) - _rauchfilter(werk).size()
@@ -137,7 +184,7 @@ func platz(werk: String, id: String) -> int:
 	if not staubt(werk) or (WERKE[werk].has("nur") and not id in WERKE[werk]["nur"]):
 		return 0
 	if _ist_co2(id):
-		return 1 if werk in FILTER[id]["nur"] and not (id in drin(werk)) and not _rauchfilter(werk).is_empty() else 0
+		return 1 if werk in FILTER[id]["nur"] and not (id in geplant(werk)) and not _rauchfilter(werk).is_empty() else 0
 	return _frei(werk) + _rauchfilter(werk).filter(func(f): return _wirkung(f) < _wirkung(id)).size()
 
 func anzahl(id: String) -> int:
@@ -280,7 +327,11 @@ func fremd_bauen(id: String) -> String:
 func verkauf_liste(werk: String) -> Array:
 	var l: Array = []
 	var namen: String = ", ".join(drin(werk).map(_name))
-	l.append(["info", "Filter eingebaut: %d von %d%s" % [_rauchfilter(werk).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
+	for e in einbau:
+		if e["werk"] == werk:
+			l.append(["info", "👷 %s wird eingebaut, noch %s." % [_name(e["id"]), map._tage_text(float(e["rest"]))], false])
+	var arbeiten_n: int = l.size()
+	l.append(["info", "Filter eingebaut: %d von %d%s" % [drin(werk).filter(func(f): return not _ist_co2(f)).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
 	if not staubt(werk):
 		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
 		return l
@@ -292,7 +343,7 @@ func verkauf_liste(werk: String) -> Array:
 		else:
 			var alt: String = _ersetzt(werk, id)
 			l.append([id, "🧯 %s einbauen%s · %s · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", _nutzen(werk, id, alt), int(_preis(id, alt))], true])
-	if l.size() == 1:
+	if l.size() == 1 and arbeiten_n == 0:
 		l.append(["info", "Noch kein Filter im Lager: erst erfinden, dann bauen lassen.", false])
 	return l
 
@@ -348,23 +399,16 @@ func verkaufen(werk: String, id: String) -> String:
 	var weniger: float = _weniger_co2(werk, id)
 	var geld: float = _preis(id, alt)
 	map.projekte.buche(id, 1, geld, geld - gekostet, weniger)
-	var erster: bool = drin(werk).is_empty()
-	var l: Array = drin(werk)
-	l.erase(alt)
-	l.append(id)
-	eingebaut[werk] = l
-	var w: Dictionary = werk_obj(werk)
-	w["emission"] = float(w["emission"]) - weniger
-	map._cut_co2(weniger)
-	if not w.is_empty():
-		map._place_bau_img(w)   # der Rauch wird gleich schwaecher
+	var erster: bool = geplant(werk).is_empty()
+	einbau.append({"werk": werk, "id": id, "alt": alt, "rest": EINBAU_TAGE})
+	map._restzeiten()
 	if map.dash != null:
 		map.dash.player_capital += geld
 		map.dash.update_dashboard_ui()
 	if erster and werk != "saegewerk":   # Sepp gehoert nicht zu Brachvogel; beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
 		_aergern()
 	map._rebuild_hand(true)
-	return "Abgemacht! Der %s wird eingebaut%s. Das bringt: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
+	return "Abgemacht! Der %s wird eingebaut%s. Das dauert %d Tage. Dann bringt er: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", int(EINBAU_TAGE), nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
 
 # ---- Brachvogel ----
 func anbieten_brachvogel() -> String:

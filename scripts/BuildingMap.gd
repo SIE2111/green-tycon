@@ -3032,6 +3032,8 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	for o in objs:
 		if _im_umbau(o):
 			l.append(["🔧 %s %s" % ["Modernisieren:" if o["modern"] == "stufe" else "Umbau:", String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])], float(o["modern_left"]), float(o["modern_ganz"])])
+	for e in filt.arbeiten():
+		l.append(e.slice(0, 3))
 	if not _job.is_empty():
 		l.append(["👷 Fabrikarbeit", float(_job["rest"]), float(_job["ganz"])])
 	if mit_stadt and auftraege.stadt.laeuft():   # der Tagesplan zeigt es eigens in Blau
@@ -4185,7 +4187,7 @@ func _pfeil_auffrischen() -> void:
 
 # Der naechste Schritt bis zum ersten verkauften Filter ("" = schon einer eingebaut)
 func _ki_filter_schritt() -> String:
-	if not filt.eingebaut.is_empty():
+	if not filt.eingebaut.is_empty() or not filt.einbau.is_empty():
 		return ""
 	var erloes: int = int(float(PRODUCTS["russfilter"][1]) * gewinn_faktor())
 	var t := "Filter bringen Geld: Für einen Zyklonfilter zahlt eine Fabrik %d €, und aus dem Schornstein kommt weniger Staub. Nächster Schritt: " % erloes
@@ -11284,8 +11286,8 @@ func _place_bau_img(o: Dictionary) -> void:
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
 	if t == "baustelle":
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
-	elif float(o.get("modern_left", 0.0)) > 0.0:
-		_welt.setze_umbau(String(o["id"]), true, o["modern"] == "extra" and o["type"] != "anlegestelle")
+	elif _im_umbau(o) or filt.baut(o):
+		_welt.setze_umbau(String(o["id"]), true, _mit_zaun(o))
 	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
 
 # Wie weit ist der Bau? 0 = gerade begonnen, 1 = fertig
@@ -11295,13 +11297,16 @@ func _bau_anteil(o: Dictionary) -> float:
 		o["bau_ganz"] = maxf(rest, 1.0)
 	return clampf(1.0 - rest / float(o["bau_ganz"]), 0.0, 1.0)
 
+func _mit_zaun(o: Dictionary) -> bool:   # im Wasser kein Bauzaun
+	return filt.baut(o) or String(o.get("modern", "")) == "extra" and o["type"] != "anlegestelle"
+
 # Restzeit an Baustellen und Umbauten laufend zeigen
 func _restzeiten() -> void:
 	for o in objs:
 		if o["type"] == "baustelle" and _welt != null:
 			_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 		elif _welt != null and o["type"] != "leer":
-			_welt.setze_umbau(String(o["id"]), _im_umbau(o), String(o.get("modern", "")) == "extra" and o["type"] != "anlegestelle")   # im Wasser kein Bauzaun
+			_welt.setze_umbau(String(o["id"]), _im_umbau(o) or filt.baut(o), _mit_zaun(o))
 		var b: Button = _buttons[o["id"]]
 		var neu: String = b.text
 		if b.text.begins_with("🚧"):
@@ -11713,7 +11718,7 @@ func _eintritt_auffrischen() -> void:
 # Wird in diesem Gebaeude gerade etwas gebaut, umgebaut, hergestellt oder erfunden? (Wunsch des Nutzers 22.12.2026)
 func _arbeitet_hier(o: Dictionary, erf: String, heim: String) -> bool:
 	var oid: String = o["id"]
-	if float(o.get("bau_left", 0.0)) > 0.0 or _im_umbau(o):
+	if float(o.get("bau_left", 0.0)) > 0.0 or _im_umbau(o) or filt.baut(o):
 		return true
 	for a in prod.auftraege:
 		if a["werk"] == oid or (o["owner"] == "player" and a["werk"] == o["type"]):
@@ -11766,6 +11771,9 @@ func _build_actions_roh(o: Dictionary) -> void:
 		kohle.aktionen()
 		_gleich_kaufen_knopf(o)
 		return
+	for e in filt.einbau:
+		if filt.werk_obj(e["werk"]).get("id", "") == o["id"]:
+			_info.text += "\n\n👷 %s wird eingebaut, noch %s." % [filt._name(e["id"]), _tage_text(float(e["rest"]))]
 	var werk_t: String = String(o["type"]) if MaterialScript.HERSTELLT.has(o["type"]) else String(o["id"])
 	if MaterialScript.HERSTELLT.has(werk_t) and not o["type"] in ["leer", "baustelle", "abriss"]:
 		_info.text += "\n\n🏭 Stellt her: %s." % ("Stahl aus Schrott und Kunststoff" if _current.get("name", "") == buerger.WERK_NAME else MaterialScript.HERSTELLT[werk_t])
@@ -12382,6 +12390,7 @@ func _baustellen_vor(tage: float) -> void:
 	var mat_fertig: Array = []
 	var fertig := false
 	_job_vor(tage)
+	filt.vor(tage)
 	_labor_einzug()
 	if _lab_left > 0.0:
 		_lab_left -= tage

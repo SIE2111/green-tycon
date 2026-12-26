@@ -92,6 +92,9 @@ func _arbeiten() -> Array:
 	for b in m._box_bau:
 		var kiste: Array = b
 		l.append(["📦 Aufbau " + m._aufsteller_name(String(kiste[0])), float(kiste[1]), func(): kiste[1] = 0.0005])
+	for e in m.filt.arbeiten():
+		var stueck: Dictionary = e[3]
+		l.append([e[0], float(e[1]), func(): stueck["rest"] = 0.0005])
 	if not m._job.is_empty():
 		l.append(["👷 Fabrikarbeit", float(m._job["rest"]), func(): m._job["rest"] = 0.0005])
 	for f in m.auftraege.arbeiten():

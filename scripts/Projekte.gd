@@ -314,7 +314,7 @@ func auffrischen() -> void:
 		_fuellen()
 
 func _hash() -> int:
-	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch, map.handel.fair.size(), int(map.population)]
+	var l: Array = [sorte, str(verkauft), map.ziel.aktiv, map.klima.WERTE.keys().map(func(k): return int(map.klima.wert(k))), int(map.population / 50.0), map.researched.size(), map.licenses.size(), map.laden_art.gekauft.size(), map.werkstatt.size(), map.sold.size(), map.mat.steht, map._year(), int(map.dash.current_co2), map.mitarbeiter, ceilf(map._lab_left), map.lab_level, map.prod.lager, map.mat.bestand, str(map.filt.eingebaut), str(map.filt.einbau.map(func(e): return [e["werk"], e["id"], ceilf(e["rest"])])), map._welt.land.size(), map._box_bau.size(), map.prod.hat_lager(), int(summe(einnahmen())), int(summe(ausgaben())), map._pending.size(), map.ideen.fertig.size(), map.objs.filter(func(o): return o["type"] == "baustelle" or map._im_umbau(o)).size(), map.bahnstrom.elektrisch, map.handel.fair.size(), int(map.population)]
 	for h in map.handel.reisen:
 		l.append(ceilf(h["rest"]))
 	for a in map.prod.auftraege:
@@ -483,6 +483,8 @@ func _baustellen(liste: VBoxContainer) -> void:
 		if map._im_umbau(o):
 			l.append(["🔧 %s (%s)" % [map.NEW_BUILDINGS[o["type"]][0] if map.NEW_BUILDINGS.has(o["type"]) else o["name"], "wird Stufe %d" % (int(o["level"]) + 1) if o["modern"] == "stufe" else "wird sauber umgebaut"],
 				1.0 - float(o["modern_left"]) / maxf(0.1, float(o["modern_ganz"])), "noch " + map._tage_text(float(o["modern_left"]))])
+	for e in map.filt.arbeiten():
+		l.append([e[0], 1.0 - float(e[1]) / float(e[2]), "noch " + map._tage_text(float(e[1]))])
 	if not map._job.is_empty():
 		l.append(["👷 Fabrikarbeit: " + String(map._find(map._job["ort"])["name"]), 1.0 - float(map._job["rest"]) / float(map._job["ganz"]), "noch " + map._tage_text(float(map._job["rest"]))])
 	for f in map.auftraege.arbeiten():
@@ -782,6 +784,8 @@ func beitraege(k: String) -> Array:
 		elif mein:
 			_dazu(l, zeichen, nm, _umrechnen(k, map.klima.punkte_von(o, roh)))
 	if k == "staub":
+		for e in map.filt.einbau:
+			_dazu(l, "👷", "Filter-Einbau: %s" % map.filt.werk_obj(e["werk"]).get("name", ""), _umrechnen(k, map.filt._luft_plus(e["werk"], e["id"], e["alt"])), true)
 		for w in map.klima.ABSAUGUNG:
 			if map.filt.reinigung(w) > 0.0:
 				_dazu(l, "🧯", "Filter in: %s" % map.filt.werk_obj(w)["name"], _umrechnen(k, float(map.klima.ABSAUGUNG[w]) * map.filt.reinigung(w)))
