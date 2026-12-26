@@ -10,7 +10,7 @@ const T := {
 	"Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume und gieß jeden gleich, sonst vertrocknet er.": "The streets are bare and hot in summer. Plant 20 trees and water each one straight away, or it will dry out.",
 	"Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.": "Young trees still have short roots. That's why towns water them in the first years.",
 	"Sepps Wald aufforsten": "Reforest Sepp's wood",
-	"Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Nach je 20 Bäumen bekommst du AI-Coins.": "Sepp from the sawmill has felled lots of trees. Plant new ones, each kind where it feels at home. After every 20 trees you get AI Coins.",
+	"Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Die Setzlinge gibt dir Sepp, sie kosten nichts. Nach je 20 Bäumen bekommst du AI-Coins.": "Sepp from the sawmill has felled lots of trees. Plant new ones, each kind where it feels at home. Sepp gives you the saplings, they cost nothing. After every 20 trees you get AI Coins.",
 	"Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.": "A mixed forest copes better with storms, drought and beetles than a forest with only one kind of tree.",
 	"Müll aus dem Fluss fischen": "Fish rubbish out of the river",
 	"Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!": "After the flood the river is full of small rubbish. Collect 80 pieces. What is drifting first, or it's gone. Leave the ducks alone!",
