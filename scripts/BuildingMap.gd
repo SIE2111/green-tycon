@@ -5817,6 +5817,49 @@ func _bruecke_setzen(reihe: Array) -> void:
 	_welt.speichern()
 	_welt._rechne_zufahrten()
 
+# ---- Moderne Bruecken verschieben oder entfernen (Wunsch des Nutzers 26.12.2026) ----
+const KEINE_BRUECKE := Vector2i(-9999, -9999)
+
+func _ist_bruecke(t: Vector2i) -> bool:
+	var v = _welt.strassen.get(t, false)
+	return typeof(v) == TYPE_STRING and String(v) == "bruecke"
+
+# Die Bruecke liegt ueber dem Wasser: Wer auf die Fahrbahn tippt, trifft oft die Kachel dahinter
+func _bruecke_bei(k: Vector2i) -> Vector2i:
+	for d in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1)]:
+		if _ist_bruecke(k + d):
+			return k + d
+	return KEINE_BRUECKE
+
+func _bruecke_felder(k: Vector2i) -> Array:
+	var d: Vector2i = Vector2i(1, 0) if _ist_bruecke(k + Vector2i(1, 0)) or _ist_bruecke(k - Vector2i(1, 0)) else Vector2i(0, 1)
+	var a: Vector2i = k
+	while _ist_bruecke(a - d):
+		a -= d
+	var l: Array = []
+	while _ist_bruecke(a):
+		l.append(a)
+		a += d
+	return l
+
+# Wo die Bruecke nach dem Ziehen um "weg" Kacheln stuende (nur quer zur Fahrbahn); leer = dort geht es nicht
+func _bruecke_ziel(felder: Array, weg: Vector2i) -> Array:
+	var quer: Vector2i = Vector2i(0, weg.y) if felder.size() < 2 or (felder[0] as Vector2i).y == (felder[1] as Vector2i).y else Vector2i(weg.x, 0)
+	if quer == Vector2i.ZERO:
+		return felder
+	for t in felder:
+		_welt.strassen.erase(t)
+	var ziel: Array = _bruecke_reihe((felder[0] as Vector2i) + quer)
+	for t in felder:
+		_welt.strassen[t] = "bruecke"
+	return ziel
+
+func _bruecke_weg(felder: Array) -> void:
+	for t in felder:
+		_welt.male(t, "strasse_weg")
+	_welt.speichern()
+	_welt._rechne_zufahrten()
+
 func _plan_oeffne(tid: String) -> void:
 	_plan_tool = tid
 	_set_plan_mode(true)
@@ -5869,7 +5912,17 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	var i: int = box if box >= 0 else _welt.land_index_bei(k)
 	if i < 0 and not _welt.strassen.has(k) and not _welt.wege.has(k) and not _welt.radwege.has(k):
 		i = _welt.land_index_nah(k)   # Baeume sind hoch: auch ein Klick auf die Krone trifft
-	if i >= 0:
+	var br: Vector2i = _bruecke_bei(k) if box < 0 else KEINE_BRUECKE
+	if br != KEINE_BRUECKE:
+		i = -1
+		var felder: Array = _bruecke_felder(br)
+		titel = "🛤 Brücke"
+		text = "Die Brücke spart lange Wege, das spart Sprit und CO2."
+		knoepfe.append(["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh die Brücke flussauf oder flussab. Wenn du fertig bist, drück „Fertig“.")])
+		knoepfe.append(["🗑️ Brücke entfernen", func():
+			_info_zu()
+			_confirm_buy("Die Brücke wird entfernt. Das Geld dafür ist weg.", "", func(): _bruecke_weg(felder), "Wirklich entfernen?", "Ja, entfernen")])
+	elif i >= 0:
 		var lid: String = str(_welt.land[i][0])
 		var pid: String = lid.trim_prefix("box_")
 		if lid.begins_with("box_"):
@@ -6198,6 +6251,11 @@ func _plan_press(k: Vector2i) -> void:
 			_plan_grab = {"art": "land", "i": vorne, "g": int(_welt.land[vorne][2]), "off": k - (_welt.land[vorne][1] as Vector2i)}
 			return
 		var o := _obj_unter_maus()
+		var br: Vector2i = _bruecke_bei(k)
+		if br != KEINE_BRUECKE and o.is_empty():
+			_plan_grab = {"art": "bruecke", "felder": _bruecke_felder(br), "k": k}
+			_show_toast("Du ziehst die Brücke. Lass los, wo der Rahmen grün ist.")
+			return
 		if o.is_empty():
 			for d in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(2, 2)]:
 				o = _obj_bei(k + d)
@@ -6276,6 +6334,18 @@ func _plan_press(k: Vector2i) -> void:
 func _plan_release(k: Vector2i) -> void:
 	if _plan_grab.is_empty():
 		return
+	if _plan_grab["art"] == "bruecke":
+		var alt: Array = _plan_grab["felder"]
+		var neu: Array = _bruecke_ziel(alt, k - (_plan_grab["k"] as Vector2i))
+		_plan_grab = {}
+		_welt.markiere(Vector2i(-9999, -9999))
+		if neu.is_empty():
+			_show_toast("Dort geht keine Brücke: Sie braucht freies Wasser und freie Ufer.")
+		elif neu != alt:
+			_bruecke_weg(alt)
+			_bruecke_setzen(neu)
+			_show_toast("Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.")
+		return
 	var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
 	var g: int = int(_plan_grab["g"])
 	if _plan_grab["art"] == "obj":
@@ -6315,7 +6385,17 @@ func _plan_release(k: Vector2i) -> void:
 	_plan_grab = {}
 
 func _plan_vorschau(k: Vector2i) -> void:
-	if not _plan_grab.is_empty():
+	if not _plan_grab.is_empty() and _plan_grab["art"] == "bruecke":
+		var alt: Array = _plan_grab["felder"]
+		var neu: Array = _bruecke_ziel(alt, k - (_plan_grab["k"] as Vector2i))
+		var l: Array = neu if not neu.is_empty() else alt.map(func(t): return t + k - (_plan_grab["k"] as Vector2i))
+		var lo: Vector2i = l[0]
+		var hi: Vector2i = l[0]
+		for t in l:
+			lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
+			hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
+		_welt.markiere_flaeche(lo, hi.x - lo.x + 1, not neu.is_empty(), hi.y - lo.y + 1)
+	elif not _plan_grab.is_empty():
 		var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
 		var ausser: String = String(_plan_grab["id"]) if _plan_grab["art"] == "obj" else ""
 		var gt: int = int(_plan_grab.get("t", _plan_grab["g"]))

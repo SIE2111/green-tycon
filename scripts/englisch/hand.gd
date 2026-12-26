@@ -91,4 +91,12 @@ const T := {
 	"%s: Brachvogel nimmt das nicht. Geh %s und wähle „%s“.": "%s: Brachvogel won't take it. Go %s and choose “%s”.",
 	"Erfindungen bauen": "Build inventions",
 	"Erfindung fertigen lassen": "Have invention made",
+	"🛤 Brücke": "🛤 Bridge",
+	"Die Brücke spart lange Wege, das spart Sprit und CO2.": "The bridge saves long detours, which saves fuel and CO2.",
+	"🗑️ Brücke entfernen": "🗑️ Remove bridge",
+	"Die Brücke wird entfernt. Das Geld dafür ist weg.": "The bridge will be removed. The money for it is gone.",
+	"Zieh die Brücke flussauf oder flussab. Wenn du fertig bist, drück „Fertig“.": "Drag the bridge up or down the river. When you are done, press “Done”.",
+	"Du ziehst die Brücke. Lass los, wo der Rahmen grün ist.": "You are dragging the bridge. Let go where the frame is green.",
+	"Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.": "The bridge is here now. Press “Done” below to save.",
+	"Dort geht keine Brücke: Sie braucht freies Wasser und freie Ufer.": "No bridge there: it needs open water and free banks.",
 }
