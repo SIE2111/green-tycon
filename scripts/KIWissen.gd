@@ -49,6 +49,7 @@ const THEMEN := {
 	"ki": ["wer bist du", "wie heisst du", "bist du", "roboter", "wie alt bist"],
 	"max": ["wer bin ich", "wie heisse ich"],
 	"stadt": ["smogville"],
+	"bruecke": ["bruecke", "ueber den fluss"],
 	"gruss": ["hallo", "guten tag", "guten morgen", "servus", "moin"],
 	"gefuehl": ["wie geht es dir", "wie gehts dir", "wie geht s"],
 	"danke": ["danke", "super", "toll", "gut gemacht", "cool"],
@@ -73,7 +74,7 @@ const FRAGEN := ["Wie verdiene ich Geld?", "Was bringt ein Windrad?", "Wie werde
 const ALLGEMEIN := ["gebaeude", "anlage", "stadt", "grosse", "grosser", "grosses", "kleine", "kleines", "alter", "altes", "werkzeug", "labor", "energie", "strom", "fabrik", "muell", "wasser", "papier", "fenster", "recycling", "bauen", "programm", "gruene", "gruenes", "solar", "material", "bauplatz", "acker", "wiese", "kohle", "grundstueck", "sammelstelle"]
 
 # Englisch gestellt: englische Fragewoerter auf die deutschen Stichwoerter abbilden
-const ENGLISCH := [["what should i", "was soll ich"], ["what do i do", "was tun"], ["what now", "was jetzt"], ["what next", "als naechstes"], ["help", "hilfe"], ["job board", "auftragsbrett"],
+const ENGLISCH := [["bridge", "bruecke"], ["what should i", "was soll ich"], ["what do i do", "was tun"], ["what now", "was jetzt"], ["what next", "als naechstes"], ["help", "hilfe"], ["job board", "auftragsbrett"],
 	["how much", "wie viel"], ["when can", "ab wann"], ["where can i", "wo kann ich"], ["where do i", "wo kann ich"], ["where", "wo"], ["how do i use", "was mache ich mit"],
 	["cost", "kostet"], ["expensive", "teuer"], ["price", "kostet"], ["buy", "kaufe"], ["build", "bauen"], ["invent", "erfinden"], ["research", "forschen"], ["need", "brauche"],
 	["earn", "verdien"], ["money", "geld"], ["income", "einkommen"], ["profit", "gewinn"], ["bankrupt", "pleite"], ["loss", "verlust"], ["spending", "ausgaben"],
@@ -496,6 +497,8 @@ func _thema_text(t: String) -> String:
 		"lernen":
 			var offen: Array = map.SKILLS.keys().filter(func(i): return not (i in map.skills) and int(map.SKILLS[i][2]) <= map._year())
 			return "Skills lernst du in der Universität mit „Uni-Kurs“, " + ("manche auch gratis als Praktikum in der Alten Fabrik." if map._year() < 1990 else "dort gibt es alles.") + (" Noch offen: %s." % ", ".join(offen.map(func(i): return String(map.SKILLS[i][0]))) if not offen.is_empty() else " Du kannst schon alles, was es gerade gibt!")
+		"bruecke":
+			return "Eigene Brücken kannst du ab 1990 bauen. Bis dahin führt nur die alte Steinbrücke über den Fluss." if map._year() < map.BRUECKE_AB else "Tippe doppelt auf den Fluss, dann kannst du dort eine Brücke bauen. Kürzere Wege sparen Sprit und CO2."
 		"felder":
 			return "Felder und Bauern sind wichtig für die Umwelt: Sie machen unser Essen und pflegen die Landschaft. Guter Boden hält Wasser fest, Klee spart Dünger, Hecken und Blühwiesen helfen Tieren. Bau zuerst einen Bauernhof, dann findest du die Felder unter „Bauen“."
 		"shop":

@@ -347,4 +347,7 @@ const T := {
 	"⏳ Verzögert: gerade kein Geld": "⏳ Delayed: no money right now",
 	"⚠️ Ins Rathaus gehen": "⚠️ Go to the town hall",
 	"📋 Aufträge": "📋 Jobs",
+	"Eigene Brücken kannst du ab 1990 bauen. Bis dahin führt nur die alte Steinbrücke über den Fluss.": "You can build your own bridges from 1990. Until then, only the old stone bridge crosses the river.",
+	"Straßen halten zwei Felder Abstand zum Wasser. Eigene Brücken gibt es ab 1990.": "Roads keep two squares away from the water. You can build your own bridges from 1990.",
+	"Tippe doppelt auf den Fluss, dann kannst du dort eine Brücke bauen. Kürzere Wege sparen Sprit und CO2.": "Double-tap the river to build a bridge there. Shorter ways save fuel and CO2.",
 }

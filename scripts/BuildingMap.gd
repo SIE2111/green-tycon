@@ -6091,7 +6091,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		if not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
 			knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
-	elif _welt.boden.get(k, "gras") == "wasser" and _year() >= BRUECKE_AB:
+	elif _welt.boden.get(k, "gras") == "wasser" and _year() < BRUECKE_AB:   # sagen, ab wann es geht (Wunsch des Nutzers)
+		titel = "🌊 Der Fluss"
+		text = "Eigene Brücken kannst du ab 1990 bauen. Bis dahin führt nur die alte Steinbrücke über den Fluss."
+	elif _welt.boden.get(k, "gras") == "wasser":
 		titel = "🌊 Der Fluss"
 		text = "Hier kannst du eine moderne Brücke bauen."
 		knoepfe.append(["🛤 Brücke hier bauen", func(): _info_zu(); _bruecke_bauen(k)])
@@ -6666,7 +6669,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_plan_painting = false
 		return
 	if _plan_tool in ["strasse", "strasse_alt"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
-		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
+		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Eigene Brücken gibt es ab 1990." if _year() < BRUECKE_AB else "Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
 		return
 	_welt.male(k, _plan_tool)
 
