@@ -24,6 +24,7 @@ func tick() -> void:
 		if map._raum_offen != null and is_instance_valid(map._raum_offen):
 			return
 		map._awards["buergermeister"] = true
+		map.brach._preise(map._year())   # die Alte Fabrik ist ab sofort billig, nicht erst im naechsten Jahr
 		_wahlabend.call_deferred()
 		return
 	_stahlwerk()
