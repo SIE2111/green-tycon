@@ -48,20 +48,39 @@ func _lokal_loeschen(pfad: String) -> void:
 
 # Wer und wann steht im lokalen Spielstand: {"da": bool, "uid": String, "saved_at": float}
 func _lokal_info() -> Dictionary:
-	var b := _lokal_lesen(SPIELSTAND)
-	if b.is_empty():
+	var f := FileAccess.open(SPIELSTAND, FileAccess.READ) if FileAccess.file_exists(SPIELSTAND) else null
+	if f == null:
 		return {"da": false, "uid": "", "saved_at": 0.0}
-	var d = bytes_to_var(b)   # ohne Objekte, also unbedenklich
+	# Mit get_var lesen wie geschrieben: store_var setzt die Laenge davor, bytes_to_var verstand das nicht (nie hochgeladen)
+	var d = f.get_var()   # ohne Objekte, also unbedenklich
+	f.close()
 	if not (d is Dictionary):
 		return {"da": false, "uid": "", "saved_at": 0.0}
 	return {"da": true, "uid": String(d.get("uid", "")), "saved_at": float(d.get("saved_at", 0.0))}
 
 # Legt einen fremden lokalen Stand zur Seite (nicht loeschen: er kann dem Nutzer noch gehoeren), weg vom Spiel
-func _fremden_stand_weglegen() -> void:
-	var z: String = str(int(Time.get_unix_time_from_system()))
+func _fremden_stand_weglegen(wem: String) -> void:
 	for pfad in [SPIELSTAND, KARTE]:
 		if FileAccess.file_exists(pfad):
-			DirAccess.rename_absolute(ProjectSettings.globalize_path(pfad), ProjectSettings.globalize_path(pfad.get_basename() + "_fremd_" + z + ".sicherung"))
+			var ziel: String = ProjectSettings.globalize_path(_weggelegt(pfad, wem))
+			if FileAccess.file_exists(ziel):
+				DirAccess.remove_absolute(ziel)
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(pfad), ziel)
+
+# Je Spieler eine Ablage; Staende ohne Kennung bekommen die Uhrzeit
+func _weggelegt(pfad: String, wem: String) -> String:
+	var z: String = wem.validate_filename() if wem != "" else str(int(Time.get_unix_time_from_system()))
+	return pfad.get_basename() + "_fremd_" + z + ".sicherung"
+
+# Kommt ein Spieler auf dasselbe Geraet zurueck, holt er seinen weggelegten Stand wieder
+func _eigenen_holen(wem: String) -> void:
+	if wem == "" or FileAccess.file_exists(SPIELSTAND):
+		return
+	for pfad in [SPIELSTAND, KARTE]:
+		var ab: String = _weggelegt(pfad, wem)
+		if FileAccess.file_exists(ab):
+			_lokal_loeschen(pfad)
+			DirAccess.rename_absolute(ProjectSettings.globalize_path(ab), ProjectSettings.globalize_path(pfad))
 
 # Beim Abmelden: ist alles gesichert, bleibt auf dem Geraet nichts vom Spieler zurueck
 func nach_abmeldung_aufraeumen() -> void:
@@ -81,7 +100,10 @@ func herunterladen() -> void:
 	# Ein Stand gehoert nur dem Spieler mit seiner Kennung (Wunsch des Nutzers 22.12.2026). Auch Staende ohne Kennung
 	# bekommt kein neues Konto: sie werden zur Seite gelegt (user://sicherung_*.save) statt uebernommen.
 	if lok["da"] and lok["uid"] != NetworkManager.user_id:
-		_fremden_stand_weglegen()
+		_fremden_stand_weglegen(lok["uid"])
+		lok = _lokal_info()
+	if not lok["da"]:
+		_eigenen_holen(NetworkManager.user_id)
 		lok = _lokal_info()
 	var meins: bool = lok["uid"] == NetworkManager.user_id
 	var a: Dictionary = await NetworkManager.rufe("spiel_laden", {"p_sitzung": NetworkManager.access_token})
