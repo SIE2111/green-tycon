@@ -282,6 +282,39 @@ func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
 func gewinn(werk: String, pid: String) -> float:
 	return auftrag_gewinn(werk, pid, stueckzahl(werk))
 
+# Seit 1990 hat jede Erfindung ihr Werk: Lagerhalle und Gewerbehalle sagen, welches (Wunsch des Nutzers 26.12.2026)
+func wer_liste() -> Array:
+	var l: Array = []
+	for pid in map.researched:
+		if pid == "stahl" or map.filt.FILTER.has(pid) or map.sold.has(pid) or not map._aktiv(pid) or not map._nur_produktion(pid):
+			continue
+		var nm: String = String(map.PRODUCTS[pid][0])
+		if auftraege.any(func(a): return a["pid"] == pid):
+			l.append(["info|info", "⏳ %s: wird gerade gebaut" % nm, false])
+			continue
+		var werke: Array = werke_fuer(pid)
+		if werke.is_empty():   # das geht nur in einem eigenen Werk, das noch fehlt
+			var eigen: Array = EIGENE.filter(func(w): return kann(w, pid) and map.NEW_BUILDINGS.has(w))
+			if not eigen.is_empty():
+				l.append(["bauen|" + String(eigen[0]), "🔒 %s: erst %s bauen" % [nm, werk_name(eigen[0])], true])
+			continue
+		var frei: Array = werke.filter(func(w): return not voll(w))
+		var w: String = werke[0] if frei.is_empty() else frei[0]
+		var o: Dictionary = map._find(werk_ziel(w))
+		var ort: String = werk_name(w) if w in EIGENE else String(o.get("name", werk_name(w)))
+		l.append(["geh|" + w, ("🏭 %s: %s (ausgebucht)" if frei.is_empty() else "🏭 %s: %s") % [nm, ort], true])
+	if l.is_empty():
+		l.append(["info|info", "Noch keine Erfindung zum Herstellen.", false])
+	return l
+
+func wer_geh(code: String) -> String:
+	var teile: PackedStringArray = code.split("|")
+	if teile[0] == "geh":
+		map.zum_werk(werk_ziel(teile[1]))
+	elif teile[0] == "bauen":
+		map.zum_bauen(teile[1])
+	return ""
+
 # Liste fuer den Dialog im Werk: [id, Text, waehlbar]
 func liste(werk: String) -> Array:
 	var unten: Array = in_arbeit(werk)   # steht unter den Bestellungen

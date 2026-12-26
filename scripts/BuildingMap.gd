@@ -8541,6 +8541,16 @@ func _build_visible(t: String) -> bool:
 	return _decade(by) == _decade(_year()) and by <= _year()
 
 # Erfindungen: aktuelles Jahrzehnt, nicht Erledigtes aus frueheren Jahrzehnten bleibt verfuegbar
+func zum_werk(oid: String) -> void:
+	if is_instance_valid(_raum_offen):
+		_raum_offen._leave.call_deferred()
+	_ansehen.call_deferred(oid)
+
+func zum_bauen(typ: String) -> void:
+	if is_instance_valid(_raum_offen):
+		_raum_offen._leave.call_deferred()
+	_katalog_auf.call_deferred("bauen", String(NEW_BUILDINGS[typ][0]))
+
 # Aus einem Raum hinaus zur Erfindung: ins Labor damit; fehlt noch etwas, zeigt das Fenster „Erfinden“ was
 func zum_erfinden(pid: String) -> void:
 	if is_instance_valid(_raum_offen):
@@ -10673,7 +10683,12 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Alles, was in deiner Lagerhalle liegt, steht hier in den Regalen. Im Monat verkaufen wir bis zu %d Stück je Ware." % prod.absatz(),
 			"list_cb": func(): return prod.regal(),
 			"buy_cb": func(_x): return ""})
-	if id == "gewerbe" or id == "saegewerk":
+	if (id == "gewerbe" or id == "lagerhalle") and _year() >= 1990:
+		res.append({"label": "🏭 Wer baut meine Erfindungen?",
+			"intro": "Jede Erfindung hat ihr Werk. Tippe auf eine, dann zeige ich dir, wo sie gebaut wird.",
+			"list_cb": func(): return prod.wer_liste(),
+			"buy_cb": func(code): return prod.wer_geh(String(code))})
+	if (id == "gewerbe" or id == "saegewerk") and (_year() < 1990 or not _wk_liste(id).is_empty()):   # ab 1990 nur noch fuer alte Erfindungen
 		res.append({"label": "🔧 Erfindung fertigen lassen",
 			"intro": "Ich baue, was die Fabrik nicht anfasst: Dinge, die man mit Händen macht. Ich nehme Material, Arbeit und Halle, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?" if id == "gewerbe" else "Aus Holz baue ich dir das gern. Ich nehme Holz, Arbeit und Werkstatt, du bekommst einen Anteil vom Verkauf. Was hast du erfunden?",
 			"list_cb": func():

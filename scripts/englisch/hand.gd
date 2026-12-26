@@ -81,4 +81,10 @@ const T := {
 	"Noch kein Filter erfunden.": "No filter invented yet.",
 	"✔ Mehr Filter brauchen die Werke gerade nicht.": "✔ The plants do not need more filters right now.",
 	"💡 Neuen Filter erfinden: %s": "💡 Invent a new filter: %s",
+	"🏭 Wer baut meine Erfindungen?": "🏭 Who builds my inventions?",
+	"Jede Erfindung hat ihr Werk. Tippe auf eine, dann zeige ich dir, wo sie gebaut wird.": "Every invention has its own plant. Tap one and I will show you where it is built.",
+	"⏳ %s: wird gerade gebaut": "⏳ %s: being built right now",
+	"🔒 %s: erst %s bauen": "🔒 %s: build the %s first",
+	"🏭 %s: %s (ausgebucht)": "🏭 %s: %s (fully booked)",
+	"Noch keine Erfindung zum Herstellen.": "No invention to produce yet.",
 }
