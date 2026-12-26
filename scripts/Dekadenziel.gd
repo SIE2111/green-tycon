@@ -23,7 +23,7 @@ const STADT_ZIELE := {
 	2000: {"einwohner": 8600, "zufrieden": 95, "bauwerke": 95, "ideen": 64},
 	2010: {"einwohner": 10000, "zufrieden": 95, "bauwerke": 112, "ideen": 85},
 	2020: {"einwohner": 11200, "zufrieden": 95, "bauwerke": 120, "ideen": 105},
-	2030: {"einwohner": 12400, "zufrieden": 95, "bauwerke": 138, "ideen": 125},
+	2030: {"einwohner": 12400, "zufrieden": 95, "bauwerke": 133, "ideen": 125},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."

@@ -35,6 +35,8 @@ const LISTE := [
 		"satz": "Beete statt Beton saugen Regen auf wie ein Schwamm: weniger Überschwemmung, kühlere Stadt."},
 	{"id": "wasserstoff", "geld": 15000.0, "ab": 2031, "emoji": "💧", "name": "Grüner Wasserstoff", "bild": "res://assets/landschaft/elektrolyseur.png", "werte": {"co2": 15.0},
 		"satz": "Mit Sonnen- und Windstrom wird aus Wasser Wasserstoff. Er kann im Stahlwerk die Kohle ersetzen."},
+	{"id": "autofrei", "geld": 15000.0, "ab": 2036, "emoji": "🚶", "name": "Autofreie Innenstadt", "bild": "res://assets/landschaft/baum_laub.png", "werte": {"co2": 6.0, "luft": 3.0, "zufrieden": 3.0},
+		"satz": "In der Innenstadt haben jetzt Leute, Räder und Straßenbahn Platz. Die Autos fahren außen herum: weniger Abgase, weniger Lärm."},
 ]
 
 # Unterwegs muss Max im Rathaus entscheiden (Wunsch des Nutzers 26.12.2026), bis dahin ruht die Zahlung. Nicht immer
@@ -56,6 +58,7 @@ const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"moor": ["Ein Bauer sorgt sich um seine Wiese am Moor.", "Gemeinsam planen und ihm für die nasse Fläche Geld geben", "Die Wiese einfach fluten", "Klimaschutz klappt auf Dauer nur, wenn die Betroffenen mitmachen."],
 	"schwamm": ["Für ein Regenbeet sollen Parkplätze weichen.", "Mit den Anwohnern reden und gemeinsam eine Lösung suchen", "Alles wieder zubetonieren", "Offener Boden nimmt Regen auf, Beton nicht."],
 	"wasserstoff": ["Woher soll der Strom für den Wasserstoff kommen?", "Nur aus Sonne und Wind", "Aus dem Kohlekraftwerk", "Grün ist Wasserstoff nur mit Strom aus erneuerbaren Quellen."],
+	"autofrei": ["Die Ladenbesitzer sorgen sich: Wie kommt ohne Autos die Ware herein?", "Lieferwagen dürfen früh am Morgen kurz hinein", "Dann gibt es eben keine Ware", "So bleiben die Läden voll, und tagsüber gehört die Straße den Leuten."],
 }
 const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erklaerung, falsch]
 	"lampen": ["Wie viel Licht macht eine Natriumlampe aus gleich viel Strom wie eine Quecksilberlampe?", "Etwa doppelt so viel", "Nur halb so viel", "Darum spart die Stadt damit Strom.", "Genau gleich viel"],
@@ -71,6 +74,7 @@ const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erkl
 	"moor": ["Woraus besteht der Boden in einem Moor?", "Aus Torf: alten Pflanzen voller Kohlenstoff", "Aus reinem Sand", "Bleibt der Torf nass, bleibt der Kohlenstoff im Boden.", "Aus Kalkstein"],
 	"schwamm": ["Was nimmt bei starkem Regen am meisten Wasser auf?", "Eine Wiese mit Beeten", "Ein Parkplatz aus Asphalt", "Was versickert, überschwemmt keine Keller.", "Ein Dach aus Blech"],
 	"wasserstoff": ["Woraus wird grüner Wasserstoff gemacht?", "Aus Wasser, mit Strom aus Sonne und Wind", "Aus Kohle", "Strom teilt das Wasser in Wasserstoff und Sauerstoff.", "Aus Erdöl"],
+	"autofrei": ["Wie viele Fahrräder passen auf einen einzigen Autoparkplatz?", "Etwa 6 bis 10", "Nur eines", "Räder brauchen viel weniger Platz als Autos. So bleibt Platz für Bäume und Bänke.", "Etwa 50"],
 }
 const PROBLEME := [   # [Problem, gute Antwort, schlechte Antwort, Erklaerung]
 	["Starker Frost: Auf der Baustelle friert alles ein.", "Arbeiten verlegen, die bei Kälte gehen", "Trotz Frost weiterbauen", "Bei Frost wird manches Material brüchig und muss später neu gemacht werden."],
@@ -307,6 +311,8 @@ func _weg() -> void:
 	_bilder = []
 	_bilder_stand = ""
 	_zeit = 0
+	if map._welt != null:
+		map._welt.setze_autofrei([])
 
 func auffrischen() -> void:
 	if stand.is_empty() or Time.get_ticks_msec() < _zeit:
@@ -325,6 +331,8 @@ func auffrischen() -> void:
 	var strassen: Array = w.strassen.keys().filter(func(k): return w.im_kern(k) and str(w.strassen[k]) in ["true", "pflaster"])
 	strassen.sort_custom(func(a, b): return Vector2(a).distance_squared_to(mitte) < Vector2(b).distance_squared_to(mitte))
 	var belegt: Dictionary = map._belegte_kacheln()
+	var zone: Array = _autofrei_zone(w, clampf(float(stand.get("autofrei", 0)) / MONATE, 0.0, 1.0))
+	w.setze_autofrei(zone)
 	for id in stand:
 		var teil: float = clampf(float(stand[id]) / MONATE, 0.0, 1.0)
 		if teil <= 0.0:
@@ -336,11 +344,11 @@ func auffrischen() -> void:
 			"led":
 				_reihe(strassen, teil, 6, 1, 1, 0.0, "led_lampe", 56.0, 24)
 			"laden":
-				_reihe(strassen, teil, 7, 2, -1, 0.25, "ladestation", 30.0, 12)
+				_reihe(strassen.filter(func(k): return not k in zone), teil, 7, 2, -1, 0.25, "ladestation", 30.0, 12)
 			"biogas":
-				_reihe(strassen, teil, 4, 2, 1, -0.25, "biotonne", 17.0, 24)
+				_reihe(strassen.filter(func(k): return not k in zone), teil, 4, 2, 1, -0.25, "biotonne", 17.0, 24)
 			"schwamm":
-				_reihe(strassen, teil, 5, 3, 1, 0.25, "regenbeet", 26.0, 20)
+				_reihe(strassen.filter(func(k): return not k in zone), teil, 5, 3, 1, 0.25, "regenbeet", 26.0, 20)
 			"mauern":
 				_putzen(w, teil)
 			"tram":
@@ -357,6 +365,91 @@ func auffrischen() -> void:
 			"solar":
 				for i in int(ceil(3 * teil)):
 					_panel(w, belegt, Vector2((map._find("uni")).get("kachel", mitte)))
+
+	_autofrei_moebel(w, zone)
+
+# ---- Autofreie Innenstadt: die Strassen im Strassenring rund ums Rathaus. Der Ring selbst bleibt offen, sonst kaemen
+# die Autos nicht mehr zur Bruecke und zu den Werken. Strasse fuer Strasse, die kurze zuerst. ----
+const ZONE := Rect2i(-7, 0, 14, 16)
+
+func _autofrei_zone(w, teil: float) -> Array:
+	if teil <= 0.0:
+		return []
+	var rest: Array = w.strassen.keys().filter(func(k): return ZONE.has_point(k) and w.boden.get(k, "gras") != "wasser")
+	var stuecke: Array = []
+	while not rest.is_empty():
+		var stueck: Array = [rest.pop_back()]
+		for k in stueck:   # waechst beim Durchgehen
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if k + d in rest:
+					rest.erase(k + d)
+					stueck.append(k + d)
+		stuecke.append(stueck)
+	stuecke.sort_custom(func(a, b): return a.size() < b.size())
+	var zone: Array = []
+	for i in int(ceil(stuecke.size() * teil)):
+		if _bleibt_verbunden(w, zone + stuecke[i]):   # selbst gebaute Strassen duerfen nicht abgeschnitten werden
+			zone += stuecke[i]
+	return zone
+
+# Kommen Autos ohne diese Felder noch ueberall hin, wo sie vorher hinkamen?
+func _bleibt_verbunden(w, ohne: Array) -> bool:
+	var start = null
+	for k in w.strassen:
+		if not k in ohne and ohne.any(func(z): return absi(z.x - k.x) + absi(z.y - k.y) == 1):
+			start = k
+			break
+	if start == null:
+		return false
+	var vorher: Dictionary = _netz(w, start, {})
+	var zu := {}
+	for k in ohne:
+		zu[k] = true
+	return _netz(w, start, zu).size() == vorher.keys().filter(func(k): return not zu.has(k)).size()
+
+func _netz(w, start: Vector2i, zu: Dictionary) -> Dictionary:
+	var da := {start: true}
+	var liste: Array = [start]
+	for k in liste:
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)] + w.schraeg_von("strasse", k):
+			if w.strassen.has(k + d) and not da.has(k + d) and not zu.has(k + d):
+				da[k + d] = true
+				liste.append(k + d)
+	return da
+
+# Baeume, Baenke und Blumen am Strassenrand, auf der Seite ohne Strassenbahn; Schilder an den Eingaengen
+func _autofrei_moebel(w, zone: Array) -> void:
+	var folge: Array = [["baum_laub", 74.0], ["bank", 24.0], ["blumenkuebel", 24.0], ["fahrradstaender", 22.0]]
+	for k in zone:
+		var quer := Vector2(_quer(k))
+		if quer == Vector2.ZERO:
+			continue
+		var m: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
+		var bahn: bool = tram != null and is_instance_valid(tram) and k in tram.kacheln
+		for seite in [1, -1]:
+			if bahn and (tram.kurve.get_closest_point(m) - m).dot(quer) * seite > 0.0:
+				continue   # hier faehrt die Bahn
+			if seite == -1 and not bahn and posmod(k.x + k.y, 3) == 0 or seite == 1 and posmod(k.x + k.y, 6) == 1:
+				continue   # hier steht eine Lampe
+			var f: Array = folge[posmod(k.x + k.y + (2 if seite == 1 else 0), 4)]
+			_bild("res://assets/landschaft/%s.png" % f[0], w.iso(m + quer * 0.36 * seite), f[1])
+	for k in zone:
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if w.strassen.has(k + d) and not k + d in zone:
+				var s := Schild.new()
+				s.position = w.iso(Vector2(k) + Vector2(0.5, 0.5) + Vector2(d) * 0.42 + Vector2(absi(d.y), absi(d.x)) * 0.42)
+				w._ebene.add_child(s)
+				_bilder.append(s)
+
+class Schild extends Node2D:   # blaues Schild "Fussgaengerzone"
+	func _draw() -> void:
+		draw_line(Vector2.ZERO, Vector2(0, -34), Color(0.42, 0.44, 0.46), 2.4, true)
+		var m := Vector2(0, -40)
+		draw_circle(m, 10.0, Color.WHITE, true, -1.0, true)
+		draw_circle(m, 8.8, Color(0.08, 0.34, 0.72), true, -1.0, true)
+		draw_circle(m + Vector2(0, -4.6), 1.7, Color.WHITE, true, -1.0, true)
+		for l in [[0, -3, 0, 1.2], [0, 1, -2.4, 6], [0, 1, 2.4, 6], [0, -2, -3, 1], [0, -2, 3, 1]]:
+			draw_line(m + Vector2(l[0], l[1]), m + Vector2(l[2], l[3]), Color.WHITE, 1.7, true)
 
 # Neben welchem Werk steht es?
 func _bei(id: String, sonst: Vector2) -> Vector2:

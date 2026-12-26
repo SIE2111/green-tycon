@@ -61,7 +61,7 @@ func setze(einwohner: float, jahr: int) -> void:
 
 func _ist_weg(k: Vector2i, fahrzeug: bool) -> bool:
 	if welt.strassen.has(k):
-		return not fahrzeug or not welt.ist_parkplatz(k) and not welt.sperren.has(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
+		return not fahrzeug or not welt.ist_parkplatz(k) and not welt.sperren.has(k) and not welt.autofrei.has(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
 	return not fahrzeug and welt.wege.has(k)
 
 # Kacheln, auf denen neue Teilnehmer starten koennen (nur dort, wo es weitergeht)
@@ -151,7 +151,7 @@ func _tor(fabrik: Array) -> Vector2i:
 	var best := Vector2i(-99, -99)
 	var note := INF
 	for k in welt.strassen:
-		if welt.ist_parkplatz(k) or welt.sperren.has(k):
+		if welt.ist_parkplatz(k) or welt.sperren.has(k) or welt.autofrei.has(k):
 			continue
 		var d: float = Vector2(k).distance_to(mitte) - (0.6 if k.x >= fabrik[0].x + int(fabrik[1]) or k.y >= fabrik[0].y + int(fabrik[1]) else 0.0)   # vorne sind die Tore
 		if d < note:

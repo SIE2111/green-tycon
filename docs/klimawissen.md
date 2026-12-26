@@ -176,5 +176,6 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Quecksilberlampen und Akkus gehören zur Sammelstelle, nicht in den Restmüll: https://www.umweltbundesamt.de/themen/abfall-ressourcen
 - Neuer Straßenbelag: Pflaster ist beim Befahren lauter als Asphalt (Bayerisches Landesamt für Umwelt): https://www.lfu.bayern.de/laerm/doc/pflaster.pdf
 - Saubere Mauern: Ruß, Staub und Gips bilden schwarze Krusten auf Stein (https://journals.ub.uni-heidelberg.de/index.php/nbdpfbw/article/view/13800/7686); am Kölner Dom wurden sie 2019 mit feinem Strahlmittel und wenig Druck entfernt (https://www.kaercher.com/ch/de/inside-kaercher/folgen-sie-uns/koelner-dom-koeln-deutschland-c927)
+- Autofreie Innenstadt (2036, Zukunft, erfunden): Auf einen Autoparkplatz passen je nach Quelle 6 bis 8 Räder (https://www.radfahren.de/?p=98837) oder etwa 10 (https://lra-ebe.de/hostedmedia/5212/bplusr_-mit-dem-rad-zum-bahnhof_16-11.pdf)
 - Alle Zahlen (CO2, Punkte, Geld, Dauer) und die Entscheidungen im Rathaus sind Spielwerte bzw. erfunden.
 - Straßenbahnen in Deutschland und Österreich fahren meist mit 600 bis 750 Volt Gleichstrom, die Eisenbahn mit 15.000 Volt Wechselstrom (16,7 Hz): https://de.wikipedia.org/wiki/Bahnstrom

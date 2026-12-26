@@ -779,6 +779,7 @@ var asphalt := false
 # In der Innenstadt bleibt das Pflaster.
 const INNENSTADT := Rect2i(-7, 0, 18, 17)
 var asphalt_weite := 0.0
+const AUTOFREI_HELL := 1.7
 
 func setze_asphalt(anteil: float) -> void:
 	var weit: float = 0.0 if anteil <= 0.0 else (999.0 if anteil >= 1.0 else 12.0 + 45.0 * anteil)
@@ -786,6 +787,17 @@ func setze_asphalt(anteil: float) -> void:
 		asphalt_weite = weit
 		asphalt = weit > 0.0
 		queue_redraw()
+
+# Stadt-Projekt "Autofreie Innenstadt": hier fahren nur Raeder und die Strassenbahn, helleres Pflaster
+var autofrei: Dictionary = {}
+
+func setze_autofrei(felder: Array) -> void:
+	if felder.size() == autofrei.size() and autofrei.has_all(felder):
+		return
+	autofrei = {}
+	for k in felder:
+		autofrei[k] = true
+	queue_redraw()
 
 func asphalt_hier(k: Vector2i) -> bool:
 	return asphalt and not _pflaster(k) and not INNENSTADT.has_point(k) and Vector2(k).distance_to(Vector2(INNENSTADT.get_center())) <= asphalt_weite
@@ -1204,7 +1216,7 @@ func _draw() -> void:
 			continue
 		if not nur_schraeg:   # schraege Stuecke brauchen kein eckiges Mittelstueck, sonst stehen Zacken heraus
 			_fuelle(m - Vector2(r + 0.04, r + 0.04), m + Vector2(r + 0.04, r + 0.04), "bordstein")
-			_fuelle(m - Vector2(r, r), m + Vector2(r, r), bel)
+			_fuelle(m - Vector2(r, r), m + Vector2(r, r), bel, AUTOFREI_HELL if autofrei.has(k) else 1.0)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not verbunden(k, n):
 				continue
@@ -1215,7 +1227,7 @@ func _draw() -> void:
 			var lo := Vector2(minf(a.x, b.x), minf(a.y, b.y))
 			var hi := Vector2(maxf(a.x, b.x), maxf(a.y, b.y))
 			_fuelle(lo - quer * 0.04, hi + quer * 0.04, "bordstein")
-			_fuelle(lo, hi, bel)
+			_fuelle(lo, hi, bel, AUTOFREI_HELL if autofrei.has(k) else 1.0)
 		for d in schraeg_von("strasse", k):
 			if boden.get(k + d, "gras") != "wasser":
 				_fuelle_schraeg(m, d, r + 0.04, "bordstein")
