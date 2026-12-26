@@ -124,8 +124,9 @@ func lager_kurz() -> String:
 	for pid in lager:
 		if int(lager[pid]) > 0:
 			l.append("%d × %s" % [int(lager[pid]), map.PRODUCTS[pid][0]])
+	var kommt: int = lager_belegt() - lager_summe()   # bestellt, aber noch nicht da
 	if l.is_empty():
-		return "📦 Lager: leer (%d Plätze)" % lager_platz()
+		return "📦 Lager: noch leer, %d Stück kommen (%d Plätze)" % [kommt, lager_platz()] if kommt > 0 else "📦 Lager: leer (%d Plätze)" % lager_platz()
 	var mehr: String = " und mehr" if l.size() > 2 else ""
 	return "📦 Lager %d/%d: %s%s" % [lager_summe(), lager_platz(), ", ".join(l.slice(0, 2)), mehr]
 
@@ -151,7 +152,7 @@ func in_arbeit(werk: String) -> Array:
 	if werk in AUSBAU:
 		l.append(["info|info", "🔧 Gleichzeitig gehen %s, gerade %s." % [auftraege_text(plaetze(werk)), "läuft keiner" if laufende(werk).is_empty() else "laufen %d" % laufende(werk).size()], false])
 		if werk == "lagerhalle":
-			l.append(["info|info", "📦 Ins Lager passen %d Stück, belegt oder bestellt sind %d." % [lager_platz(), lager_belegt()], false])
+			l.append(["info|info", "📦 Ins Lager passen %d Stück: %d liegen da, %d sind bestellt." % [lager_platz(), lager_summe(), lager_belegt() - lager_summe()], false])
 		if voll(werk):
 			l.append(["info|info", "⛔ Mehr geht gerade nicht. Warte, bis etwas fertig ist, oder erweitere die Halle.", false])
 		var o: Dictionary = map._owned_of_type(werk)
@@ -342,6 +343,8 @@ func liste(werk: String) -> Array:
 			l.append([pid + "|auftrag", "📋 Auftrag: %d × %s · Gewinn %d EUR" % [n, nm, int(gewinn(werk, pid))], true])
 		if not hat_lager():
 			l.append([pid + "|info", "🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle" % nm, false])
+		elif vorrat_stueck(werk) <= 0 and lager_summe() < lager_platz():   # noch nicht voll, aber schon verplant
+			l.append([pid + "|info", "🔒 %s auf Vorrat: der Platz ist schon bestellt. Warte, bis die Ware da und verkauft ist." % nm, false])
 		elif vorrat_stueck(werk) <= 0:
 			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle, baue einen Verkaufsladen oder warte." % nm, false])
 		else:

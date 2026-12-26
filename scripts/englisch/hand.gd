@@ -126,4 +126,7 @@ const T := {
 	"🍲 Mittagessen kaufen": "🍲 Buy lunch",
 	"Heute warm gekocht. Das hält länger satt.": "Cooked fresh today. It keeps you full longer.",
 	"Die Alte Fabrik baut sie schon, du bekommst jeden Monat einen Anteil.": "The Old Factory already builds it, you get a share every month.",
+	"📦 Lager: noch leer, %d Stück kommen (%d Plätze)": "📦 Storage: still empty, %d items coming (%d spaces)",
+	"📦 Ins Lager passen %d Stück: %d liegen da, %d sind bestellt.": "📦 Storage holds %d items: %d are there, %d are ordered.",
+	"🔒 %s auf Vorrat: der Platz ist schon bestellt. Warte, bis die Ware da und verkauft ist.": "🔒 %s for stock: the space is already taken by an order. Wait until the goods arrive and are sold.",
 }
