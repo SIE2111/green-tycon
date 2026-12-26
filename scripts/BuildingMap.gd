@@ -1002,6 +1002,22 @@ func _halle_plaetze() -> int:
 func _halle_aktiv() -> bool:
 	return not _halle().is_empty() and mitarbeiter >= 1
 
+# Einmal je Geraet: Am iPhone klingt K.I. mit einer nachgeladenen Stimme viel schoener (Wunsch des Nutzers 26.12.2026).
+# Apple laesst Apps Stimmen nicht selbst laden.
+var _stimme_tipp_geprueft := false
+func _stimme_tipp() -> void:
+	if _stimme_tipp_geprueft or _ki._nachricht != "" or einfuehrung.offen():
+		return
+	_stimme_tipp_geprueft = true
+	var stimme = load("res://scripts/Stimme.gd")
+	var c := ConfigFile.new()
+	c.load("user://einstellungen.cfg")
+	if not stimme.an() or bool(c.get_value("spiel", "stimme_tipp", false)) or not stimme.nur_einfach():
+		return
+	c.set_value("spiel", "stimme_tipp", true)
+	c.save("user://einstellungen.cfg")
+	_ki.zeige(stimme.TIPP)
+
 # K.I. sagt, wann Max etwas bauen soll
 var _ki_takt: float = 0.0
 
@@ -1009,6 +1025,8 @@ func _ki_bauhinweise(dt: float) -> void:
 	if _ki == null or dash == null:
 		return
 	_ki_takt += dt
+	if _ki_takt >= 3.0:
+		_stimme_tipp()
 	if _ki_takt < 3.0:
 		return
 	_ki_takt = 0.0
@@ -1865,6 +1883,15 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		einfuehrung.zeige())
 	v.add_child(erklaeren)
+	var stimmen := Button.new()
+	stimmen.text = "🔊 Stimme von K.I. wählen"
+	stimmen.focus_mode = Control.FOCUS_NONE
+	stimmen.custom_minimum_size = Vector2(0, 52)
+	stimmen.pressed.connect(func():
+		layer.queue_free()
+		_einst_layer = null
+		load("res://scripts/StimmenFenster.gd").oeffne(self))
+	v.add_child(stimmen)
 	var sprache := Button.new()   # Deutsch oder Englisch (Wunsch des Nutzers 25.12.2026)
 	sprache.text = "🌐 Sprache: Deutsch (auf English wechseln)" if not Sprache.an else "🌐 Language: English (switch to Deutsch)"
 	sprache.focus_mode = Control.FOCUS_NONE

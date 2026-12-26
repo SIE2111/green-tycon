@@ -6,9 +6,9 @@ const Sprache_ = preload("res://scripts/Sprache.gd")
 # Name -> [bevorzugte Stimme, Tonhoehe, Tempo]
 # Tonhoehen nah an 1.0: stark verstellte Stimmen klingen blechern
 const SPRECHER := {
-	"K.I.": [["Stefan", "Michael"], 1.2, 1.05],
-	"Max": [["Michael", "Stefan"], 1.3, 1.08],
-	"Viktor Brachvogel": [["Stefan", "Michael"], 0.8, 0.95],
+	"K.I.": [["Stefan", "Michael"], 1.08, 1.03],
+	"Max": [["Michael", "Stefan"], 1.12, 1.05],
+	"Viktor Brachvogel": [["Stefan", "Michael"], 0.9, 0.95],
 	"Erzähler": [["Stefan", "Michael"], 0.95, 1.0],
 }
 
@@ -36,11 +36,72 @@ static func sprich(text: String, wer: String = "K.I.") -> void:
 	if not an():
 		return
 	var s: Array = SPRECHER.get(wer, SPRECHER["Erzähler"])
-	var liste: Array = waehle(s[0], false)
-	if liste.is_empty():
+	var stimmen: Array = waehle(s[0], false)
+	if stimmen.is_empty():
 		return
+	var id: String = stimmen[0]
+	if wer in ["K.I.", "Erzähler"] and gewaehlt() != "":
+		id = gewaehlt()
 	var ton: float = MAX_TON_HANDY if wer == "Max" and am_handy() else float(s[1])
-	DisplayServer.tts_speak(sprechtext(text), liste[0], 85, ton, float(s[2]))
+	DisplayServer.tts_speak(sprechtext(text), id, 85, ton, float(s[2]))
+
+# ---- Stimme selbst waehlen (scripts/StimmenFenster.gd) ----
+const TIPP := "Ich kann schöner sprechen! Lade am iPhone unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen eine deutsche Stimme in „Erweitert“ oder „Premium“."
+
+static func _sprachkurz() -> String:
+	return "en" if Sprache_.an else "de"
+
+# [[Kennung, Name], ...] der Stimmen in der Spielsprache, die natuerlichsten zuerst; Spassstimmen bleiben weg
+static func liste() -> Array:
+	var ids: PackedStringArray = DisplayServer.tts_get_voices_for_language(_sprachkurz())
+	var namen := {}
+	for v in DisplayServer.tts_get_voices():
+		namen[v["id"]] = v["name"]
+	var res: Array = []
+	for id in ids:
+		var voll: String = (String(namen.get(id, "")) + " " + id).to_lower()
+		var g: int = guete(voll)
+		if g < 0:
+			continue
+		var name: String = String(namen.get(id, id))
+		for art in [["premium", " (Premium)"], ["enhanced", " (Erweitert)"]]:
+			if voll.contains(art[0]) and not name.to_lower().contains(art[0]):
+				name += art[1]
+		res.append([id, name, g])
+	res.sort_custom(func(a, b): return a[2] > b[2] or (a[2] == b[2] and a[1] < b[1]))
+	return res.map(func(e): return [e[0], e[1]])
+
+static func gewaehlt() -> String:
+	var cfg := ConfigFile.new()
+	cfg.load("user://einstellungen.cfg")
+	var id: String = String(cfg.get_value("spiel", "stimme_wahl_" + _sprachkurz(), ""))
+	return id if id != "" and DisplayServer.tts_get_voices_for_language(_sprachkurz()).has(id) else ""
+
+static func waehle_fest(id: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load("user://einstellungen.cfg")
+	cfg.set_value("spiel", "stimme_wahl_" + _sprachkurz(), id)
+	cfg.save("user://einstellungen.cfg")
+
+# Anhoeren, auch wenn die Stimme im Spiel ausgeschaltet ist
+static func probe(id: String, satz: String) -> void:
+	stopp()
+	if id == "":
+		var auto: Array = waehle(SPRECHER["K.I."][0], false)
+		if auto.is_empty():
+			return
+		id = auto[0]
+	DisplayServer.tts_speak(sprechtext(load("res://scripts/Stadt.gd").t(satz)), id, 85, float(SPRECHER["K.I."][1]), float(SPRECHER["K.I."][2]))
+
+# Nur am iPhone: Ist fuer die Spielsprache bloss die einfache Stimme geladen?
+static func nur_einfach() -> bool:
+	if not OS.has_feature("ios"):
+		return false
+	var ids: PackedStringArray = DisplayServer.tts_get_voices_for_language(_sprachkurz())
+	for id in ids:
+		if guete(id.to_lower()) >= 3:
+			return false
+	return not ids.is_empty()
 
 # Auf Englisch: erst uebersetzen, ohne die deutschen Ausspracheregeln
 static func sprechtext(text: String) -> String:

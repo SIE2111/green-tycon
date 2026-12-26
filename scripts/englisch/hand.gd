@@ -100,4 +100,12 @@ const T := {
 	"Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.": "The bridge is here now. Press “Done” below to save.",
 	"Dort geht keine Brücke: Sie braucht freies Wasser und freie Ufer.": "No bridge there: it needs open water and free banks.",
 	"📴 Ohne Internet weiterspielen": "📴 Keep playing without internet",
+	"🔊 Stimme von K.I. wählen": "🔊 Choose K.I.'s voice",
+	"🔊 Stimme von K.I.": "🔊 K.I.'s voice",
+	"Automatisch (die beste)": "Automatic (the best one)",
+	"✔ Automatisch (die beste)": "✔ Automatic (the best one)",
+	"▶ Anhören": "▶ Listen",
+	"Dieses Gerät meldet keine Stimmen zum Auswählen.": "This device offers no voices to choose from.",
+	"Hallo Max, ich bin K.I.! Gemeinsam machen wir die Stadt wieder grün.": "Hello Max, I am K.I.! Together we will make the city green again.",
+	"Ich kann schöner sprechen! Lade am iPhone unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen eine deutsche Stimme in „Erweitert“ oder „Premium“.": "I can sound nicer! On your iPhone, go to Settings → Accessibility → Spoken Content → Voices and download an English voice in “Enhanced” or “Premium”.",
 }
