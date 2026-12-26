@@ -6,7 +6,7 @@ extends RefCounted
 # Feinstaub, Restmuell und CO2 zaehlen in jedem Jahrzehnt, dazu Wasser oder Strom (Wunsch des Nutzers).
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 40.0], ["muell", 130.0], ["co2", 480.0], ["wasser", 65.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 40.0], ["muell", 130.0], ["co2", 480.0], ["wasser", 65.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 12.0], ["muell", 75.0], ["co2", 375.0], ["strom", 40.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
 	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 60.0], ["co2", 490.0], ["strom", 75.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 12.0], ["muell", 42.0], ["co2", 300.0], ["strom", 92.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
@@ -22,7 +22,7 @@ const STADT_ZIELE := {
 	1990: {"einwohner": 7000, "zufrieden": 95, "bauwerke": 72, "ideen": 44},
 	2000: {"einwohner": 8600, "zufrieden": 95, "bauwerke": 95, "ideen": 64},
 	2010: {"einwohner": 10000, "zufrieden": 95, "bauwerke": 112, "ideen": 85},
-	2020: {"einwohner": 11200, "zufrieden": 95, "bauwerke": 122, "ideen": 105},
+	2020: {"einwohner": 11200, "zufrieden": 95, "bauwerke": 120, "ideen": 105},
 	2030: {"einwohner": 12400, "zufrieden": 95, "bauwerke": 138, "ideen": 125},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}

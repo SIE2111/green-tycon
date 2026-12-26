@@ -161,6 +161,7 @@ const T := {
 	"Natriumdampflampen machen aus Strom etwa doppelt so viel Licht. Heute sind LED-Lampen noch besser.": "Sodium lamps make about twice as much light from power. Today LED lamps are even better.",
 	"Neue Straßenlampen": "New street lamps",
 	"Elektrische Straßenbahn": "Electric tram",
+	"Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei.": "Filters clean the air and earn money. For less CO2: save up for the trade hall and convert it to clean technology. You have until 1989, and the money from the city project helps.",
 	"Neuer Straßenbelag": "New road surface",
 	"Saubere Mauern": "Clean walls",
 	"Auf glattem Asphalt rollen Autos und Räder leiser und leichter als auf Pflaster. In der Innenstadt bleiben die Pflastersteine.": "On smooth asphalt, cars and bikes roll more quietly and easily than on cobbles. The city centre keeps its cobblestones.",
