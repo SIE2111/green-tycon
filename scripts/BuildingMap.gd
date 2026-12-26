@@ -5840,8 +5840,8 @@ const LAND_NAMEN := {
 }
 
 # Container oder Box unter dem Zeiger; steht ein Gebaeude davor, gilt das Gebaeude (-1 = keine)
-func _box_unter_maus() -> int:
-	var i: int = _welt.box_unter(_zeiger_pos(), _plan_tile_at_mouse())
+func _box_unter_maus(auch_baeume: bool = false) -> int:
+	var i: int = _welt.box_unter(_zeiger_pos(), _plan_tile_at_mouse(), auch_baeume)
 	if i < 0:
 		return -1
 	var o: Dictionary = _obj_unter_maus()
@@ -6193,7 +6193,7 @@ func _obj_unter_maus() -> Dictionary:
 func _plan_press(k: Vector2i) -> void:
 	_plan_grab = {}
 	if _plan_tool == "bewegen":
-		var vorne: int = _box_unter_maus()   # Container, Boxen und der Brunnen gehen vor dem Haus dahinter
+		var vorne: int = _box_unter_maus(true)   # Container, Boxen, Brunnen und Baeume gehen vor dem Haus dahinter
 		if vorne >= 0:
 			_plan_grab = {"art": "land", "i": vorne, "g": int(_welt.land[vorne][2]), "off": k - (_welt.land[vorne][1] as Vector2i)}
 			return
@@ -6215,6 +6215,10 @@ func _plan_press(k: Vector2i) -> void:
 		else:
 			_show_toast("Hier ist nichts zum Verschieben.")
 	elif _plan_tool == "weg":
+		var vorne: int = _box_unter_maus(true)
+		if vorne >= 0 and not _welt.land_fest(vorne):
+			_welt.land_loesche(vorne)
+			return
 		var o := _obj_bei(k)
 		if not o.is_empty():
 			_plan_abreissen(o)
@@ -6318,6 +6322,9 @@ func _plan_vorschau(k: Vector2i) -> void:
 		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser, gt), gt)
 		if _plan_grab["art"] == "obj":
 			_welt.geist(ausser, ziel, int(_plan_grab["g"]), gt)
+	elif _plan_tool == "bewegen" and _box_unter_maus(true) >= 0:
+		var vorne: int = _box_unter_maus(true)   # zeigt, welchen Baum man greift
+		_welt.markiere_flaeche(_welt.land[vorne][1], int(_welt.land[vorne][2]))
 	elif _plan_tool == "bewegen" and not _obj_unter_maus().is_empty():
 		var ob: Dictionary = _obj_unter_maus()   # zeigt, welches Gebaeude man greift
 		_welt.markiere_flaeche(ob["kachel"], int(ob["groesse"]), true, _tiefe(ob))
@@ -6576,7 +6583,7 @@ func _lang_pruefen() -> void:
 		return
 	_dragging = false
 	_zeiger_letzt = ort
-	var box: int = _box_unter_maus()
+	var box: int = _box_unter_maus(true)
 	var haus: Dictionary = {} if box >= 0 else _obj_unter_maus()
 	if not haus.is_empty() and _knopf_trifft(haus, _buttons[haus["id"]], ort):
 		_lang_offen = String(haus["id"])
@@ -6707,7 +6714,7 @@ func _input(event: InputEvent) -> void:
 	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
 	if not _plan_mode and not (auftraege._spiel in ["zaun", "platz"] or auftraege.SPIELE.has(auftraege._spiel)) and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
-		var box: int = _box_unter_maus()
+		var box: int = _box_unter_maus(doppelt)   # ein einzelner Tipp durch die Baumkrone oeffnet weiter das Haus
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
 		var haus: Dictionary = {} if box >= 0 else _obj_unter_maus()

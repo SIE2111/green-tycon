@@ -102,7 +102,7 @@ func _weg_sichtbar(i: int, ende: Vector2) -> bool:
 	return true
 
 func _gueltig(i: int) -> bool:
-	return i >= 0 and i < welt._land_knoten.size() and is_instance_valid(welt._land_knoten[i])
+	return i >= 0 and i < welt.land.size() and i < welt._land_knoten.size() and is_instance_valid(welt._land_knoten[i])   # ein entfernter Baum verschiebt die Nummern
 
 func _process(d: float) -> void:
 	if welt == null:

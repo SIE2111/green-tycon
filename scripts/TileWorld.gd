@@ -3251,11 +3251,13 @@ func land_index_nah(k: Vector2i) -> int:
 	return -1
 
 # Container, Box, Brunnen oder Teich, deren Bild unter dieser Bildschirmstelle liegt; das vorderste gewinnt (-1 = keins)
-func box_unter(stelle: Vector2, kachel: Vector2i) -> int:
+# auch_baeume: zum Verschieben und Entfernen zaehlen auch Baeume, Baenke, Felsen usw. (Wunsch des Nutzers 26.12.2026)
+func box_unter(stelle: Vector2, kachel: Vector2i, auch_baeume: bool = false) -> int:
 	var beste := -1
 	var tiefe := -INF
 	for i in mini(land.size(), _land_knoten.size()):
-		if not (str(land[i][0]).begins_with("box_") or str(land[i][0]) in ["brunnen", "teich"]) or not is_instance_valid(_land_knoten[i]):
+		var kiste: bool = str(land[i][0]).begins_with("box_") or str(land[i][0]) in ["brunnen", "teich"]
+		if not (kiste or (auch_baeume and int(land[i][2]) < 3 and not land_fest(i))) or not is_instance_valid(_land_knoten[i]) or not _land_knoten[i].visible:
 			continue
 		var k: Vector2i = land[i][1]
 		var n: Node2D = _land_knoten[i]
@@ -3267,7 +3269,11 @@ func box_unter(stelle: Vector2, kachel: Vector2i) -> int:
 			var b: Vector2 = t * sr.end
 			r = Rect2(a.min(b), (b - a).abs())
 		var g: int = int(land[i][2])
-		var drauf: bool = Rect2i(k, Vector2i(g, g)).has_point(kachel) or (r.size != Vector2.ZERO and r.grow(6.0).has_point(stelle))
+		var am_bild: bool = r.size != Vector2.ZERO and r.grow(6.0).has_point(stelle)
+		if not kiste and n is Sprite2D:   # Baumbilder haben viel durchsichtigen Rand: nur das Sichtbare zaehlt
+			var lokal: Vector2 = n.get_global_transform().affine_inverse() * stelle
+			am_bild = (n as Sprite2D).get_rect().has_point(lokal) and (n as Sprite2D).is_pixel_opaque(lokal)
+		var drauf: bool = Rect2i(k, Vector2i(g, g)).has_point(kachel) or am_bild
 		if drauf and k.x + k.y + g > tiefe:
 			tiefe = k.x + k.y + g
 			beste = i
