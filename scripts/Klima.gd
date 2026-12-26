@@ -191,11 +191,11 @@ func freude(o: Dictionary) -> float:
 	return 0.25 * punkte_von(o, "luft") + 0.1 * punkte_von(o, "wasser") + 0.1 * punkte_von(o, "recycling") + 0.05 * punkte_von(o, "strom")
 
 func _luft_roh() -> float:
-	return 100.0 - SMOG * _schmutz() + _punkte("luft")
+	return 100.0 - SMOG * _schmutz() + _punkte("luft") + (map.auftraege.stadt.umwelt("luft") if map.auftraege != null else 0.0)
 
 func wert(k: String) -> float:
 	var minus: float = map.kohle.wasser_minus() - map.auftraege.wasser() if k == "wasser" else 0.0   # Kohlelager am Fluss, Flussprojekt
-	var v: float = clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) - minus, 0.0, 100.0)
+	var v: float = clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) + map.auftraege.stadt.umwelt(k) - minus, 0.0, 100.0)
 	return maxf(0.0, v - _problem(k))   # neue Probleme des Jahrzehnts (Dekadenziel.PROBLEME)
 
 func _problem(k: String) -> float:

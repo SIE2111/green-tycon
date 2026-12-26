@@ -484,6 +484,8 @@ var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhande
 var _gehandelt: Dictionary = {}
 var werk_titel: String = ""   # Werkhalle: welches Werk und was dort entsteht
 var werk_satz: String = ""
+var problem_cb: Callable = Callable()     # Problem beim Stadt-Projekt: [Text, gut, schlecht, warum] oder []
+var entscheid_cb: Callable = Callable()   # (gut: bool) -> Antwort
 var buergermeister := false   # ab 2020: Max ist Buergermeister (Buergermeister.gd)
 var pleite := false
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
@@ -520,6 +522,9 @@ func open_room(building_id: String, dashboard) -> void:
 			_room["bild"] = "rathaus_max"
 		_room["greeting"] = "Guten Morgen, Herr Bürgermeister! Ihr Schreibtisch ist aufgeräumt. Was nehmen wir uns vor?"
 		_room["options"] = [{"label": "Wie geht es der Stadt?", "reply": "Die Luft ist viel besser als früher. Jetzt müssen CO2 und Müll weiter runter."}, {"label": "Wo ist Herr Lindner?", "reply": "Abgewählt. Er hat seine Sachen gepackt."}]
+	if building_id == "rathaus" and problem_cb.is_valid() and not (problem_cb.call() as Array).is_empty():
+		_room = _room.duplicate()
+		_room["greeting"] = "Gut, dass Sie da sind: Beim Stadt-Projekt gibt es ein Problem. Sie müssen entscheiden."
 	if pleite and building_id == "fabrik":
 		_room = _room.duplicate()
 		_room["greeting"] = "Alle Kunden sind weg. Ich bin pleite. Kaufen Sie das Ding halt."
@@ -928,10 +933,29 @@ func _next_step_text() -> String:
 
 func _rathaus_menu() -> void:
 	var entries: Array = _angebot_entries()
+	if problem_cb.is_valid() and not (problem_cb.call() as Array).is_empty():
+		entries.push_front(["⚠️ Problem beim Projekt", _problem_menu])
 	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
 	for o in _room["options"]:
 		var reply: String = o["reply"]
 		entries.append([String(o["label"]), func(): _say(_fill(reply))])
+	_set_options(entries)
+
+func _problem_menu() -> void:
+	var p: Array = problem_cb.call()
+	if p.is_empty():
+		_home_menu_back()
+		return
+	_say(String(p[0]) + (" Was meinen Sie?" if p.size() > 4 else " Was tun wir?"))
+	var entries: Array = []
+	for i in [1, 2, 4]:
+		if i >= p.size():
+			continue
+		var gut: bool = i == 1
+		entries.append([String(p[i]), func():
+			_say(String(entscheid_cb.call(gut)))
+			_set_options([["« Zurück", _home_menu_back]])])
+	entries.shuffle()
 	_set_options(entries)
 
 func _kauf_menu() -> void:

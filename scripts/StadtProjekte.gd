@@ -1,0 +1,472 @@
+extends RefCounted
+# Stadt-Projekte (Wunsch des Nutzers 26.12.2026): alle fuenf Jahre eines, jedes ein Jahr lang,
+# je groesser, desto mehr Geld jeden Monat (5.000 bis 15.000 €, fest, ohne gewinn_faktor), Max arbeitet 2 h am Tag,
+# immer nur eines zur Zeit.
+# Werte sind Spielwerte, Quellen zum Umwelt-Bezug: docs/klimawissen.md
+
+const MONATE := 12
+const STUNDEN := 2.0
+
+# co2 in Tonnen (einmal am Ende), luft/wasser/recycling/strom in Punkten wie in Klima.BAUWERK
+const LISTE := [
+	{"id": "lampen", "geld": 5000.0, "ab": 1981, "emoji": "💡", "name": "Neue Straßenlampen", "bild": "res://assets/landschaft/natriumlampe.png", "werte": {"co2": 8.0},
+		"satz": "Gelbe Natriumlampen statt alter Quecksilberlampen: gleich hell, viel weniger Strom und CO2."},
+	{"id": "tram", "geld": 8000.0, "ab": 1986, "emoji": "🚋", "name": "Elektrische Straßenbahn", "bild": "res://assets/verkehr/strassenbahn_v.png", "werte": {"co2": 10.0, "luft": 4.0},
+		"satz": "In eine Straßenbahn passen so viele Leute wie in sehr viele Autos: weniger Abgase und CO2."},
+	{"id": "solar", "geld": 6000.0, "ab": 1991, "emoji": "☀️", "name": "Solardächer auf Schulen", "bild": "", "werte": {"co2": 6.0, "strom": 3.0},
+		"satz": "Solarzellen auf den Schulen machen Strom aus Sonnenlicht, ganz ohne Rauch."},
+	{"id": "fernwaerme", "geld": 10000.0, "ab": 1996, "emoji": "♨️", "name": "Fernwärme", "bild": "res://assets/landschaft/heizzentrale.png", "werte": {"co2": 12.0, "luft": 3.0},
+		"satz": "Abwärme aus dem Werk heizt Wohnungen: Viele kleine Öfen werden überflüssig."},
+	{"id": "biogas", "geld": 8000.0, "ab": 2001, "emoji": "🍂", "name": "Biotonne und Biogas", "bild": "res://assets/landschaft/biotonne.png", "werte": {"co2": 6.0, "recycling": 4.0, "strom": 2.0},
+		"satz": "Aus Küchenabfall wird Biogas für Strom und guter Kompost statt Müll."},
+	{"id": "led", "geld": 6000.0, "ab": 2006, "emoji": "💡", "name": "LED-Straßenlampen", "bild": "res://assets/landschaft/led_lampe.png", "werte": {"co2": 5.0},
+		"satz": "LED-Lampen brauchen noch einmal viel weniger Strom als die gelben Lampen."},
+	{"id": "laden", "geld": 8000.0, "ab": 2011, "emoji": "🔌", "name": "Ladestationen", "bild": "res://assets/landschaft/ladestation.png", "werte": {"co2": 6.0, "luft": 3.0},
+		"satz": "Mit Ladestationen können mehr Leute elektrisch fahren: kein Auspuff in der Stadt."},
+	{"id": "speicher", "geld": 12000.0, "ab": 2016, "emoji": "🔋", "name": "Großer Stromspeicher", "bild": "res://assets/gebaeude/speicher_1.png", "werte": {"co2": 4.0, "strom": 6.0},
+		"satz": "Der Speicher hebt Sonnenstrom für die Nacht auf."},
+	{"id": "moor", "geld": 10000.0, "ab": 2021, "emoji": "🌾", "name": "Moor wieder nass machen", "bild": "res://assets/landschaft/moor.png", "werte": {"co2": 10.0, "wasser": 3.0},
+		"satz": "Ein nasses Moor hält viel CO2 im Boden fest. Trocken gibt es das CO2 wieder ab."},
+	{"id": "schwamm", "geld": 12000.0, "ab": 2026, "emoji": "🌳", "name": "Schwammstadt", "bild": "res://assets/landschaft/regenbeet.png", "werte": {"wasser": 5.0},
+		"satz": "Beete statt Beton saugen Regen auf wie ein Schwamm: weniger Überschwemmung, kühlere Stadt."},
+	{"id": "wasserstoff", "geld": 15000.0, "ab": 2031, "emoji": "💧", "name": "Grüner Wasserstoff", "bild": "res://assets/landschaft/elektrolyseur.png", "werte": {"co2": 15.0},
+		"satz": "Mit Sonnen- und Windstrom wird aus Wasser Wasserstoff. Er kann im Stahlwerk die Kohle ersetzen."},
+]
+
+# Unterwegs muss Max im Rathaus entscheiden (Wunsch des Nutzers 26.12.2026), bis dahin ruht die Zahlung. Nicht immer
+# gleich: 2 oder 3 Mal zu zufaelligen Monaten, immer eine Quizfrage dabei, andere Probleme und andere Folgen.
+# Die erste Antwort ist die gute (wird gemischt angezeigt).
+const BONUS_COINS := 2
+const STRAFE_GELD := [1000.0, 1500.0, 2000.0, 3000.0]
+const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
+	"lampen": ["Die alten Quecksilberlampen stapeln sich im Lager. Wohin damit?", "Als Sondermüll abgeben", "In den Restmüll werfen", "Quecksilber ist giftig. Als Sondermüll wird es sicher gesammelt."],
+	"tram": ["Die Straßenbahn quietscht laut in der Kurve.", "Schienen schmieren und schleifen lassen", "Die Fahrgäste sollen sich die Ohren zuhalten", "Gepflegte Schienen sind leise. Dann fahren auch mehr Leute gern mit."],
+	"solar": ["Ein Schuldach ist alt und undicht.", "Zuerst das Dach reparieren, dann die Solarzellen", "Die Solarzellen trotzdem gleich drauf", "Solarzellen bleiben viele Jahre oben. Das Dach darunter muss halten."],
+	"fernwaerme": ["Die Rohre verlieren unterwegs viel Wärme.", "Die Rohre dick dämmen", "Dünn dämmen, das ist billiger", "Gute Dämmung bringt die Wärme bis in die Wohnung, Jahr für Jahr."],
+	"biogas": ["In den Biotonnen liegen Plastiksäcke.", "Den Leuten erklären: Plastik gehört nicht hinein", "Alles zusammen vergären", "Plastik verrottet nicht und verschmutzt den Kompost."],
+	"led": ["Welches Licht sollen die neuen Lampen haben?", "Warmweiß und nur nach unten", "Grellweiß in alle Richtungen", "Warmes Licht nach unten stört Insekten und den Schlaf weniger."],
+	"laden": ["Wo sollen die Ladestationen hin?", "Zu Wohnblocks, Schule und Bahnhof", "Alle vor das Rathaus", "Geladen wird dort, wo die Autos lange stehen."],
+	"speicher": ["Ein paar Akkus sind kaputt. Wohin damit?", "Zum Batterie-Recycling", "Auf die Mülldeponie", "In Akkus stecken wertvolle Metalle, die man wieder verwenden kann."],
+	"moor": ["Ein Bauer sorgt sich um seine Wiese am Moor.", "Gemeinsam planen und ihm für die nasse Fläche Geld geben", "Die Wiese einfach fluten", "Klimaschutz klappt auf Dauer nur, wenn die Betroffenen mitmachen."],
+	"schwamm": ["Für ein Regenbeet sollen Parkplätze weichen.", "Mit den Anwohnern reden und gemeinsam eine Lösung suchen", "Alles wieder zubetonieren", "Offener Boden nimmt Regen auf, Beton nicht."],
+	"wasserstoff": ["Woher soll der Strom für den Wasserstoff kommen?", "Nur aus Sonne und Wind", "Aus dem Kohlekraftwerk", "Grün ist Wasserstoff nur mit Strom aus erneuerbaren Quellen."],
+}
+const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erklaerung, falsch]
+	"lampen": ["Wie viel Licht macht eine Natriumlampe aus gleich viel Strom wie eine Quecksilberlampe?", "Etwa doppelt so viel", "Nur halb so viel", "Darum spart die Stadt damit Strom.", "Genau gleich viel"],
+	"tram": ["Welche Spannung braucht eine Straßenbahn aus der Oberleitung?", "Etwa 600 bis 750 Volt Gleichstrom", "230 Volt wie aus der Steckdose", "Die meisten Straßenbahnen fahren mit 600 bis 750 Volt, die große Eisenbahn bei uns mit 15.000 Volt.", "15.000 Volt wie die Eisenbahn"],
+	"solar": ["Liefert eine Solarzelle auch bei Wolken Strom?", "Ja, aber weniger", "Nein, gar nicht", "Auch das Licht durch die Wolken lässt sich nutzen.", "Sogar mehr als bei Sonne"],
+	"fernwaerme": ["Woher kann die Wärme für Fernwärme kommen?", "Aus der Abwärme von Werken", "Aus dem Gefrierschrank im Laden", "So heizt Wärme, die sonst verloren geht.", "Aus dem Mondlicht"],
+	"biogas": ["Welches Gas entsteht, wenn Küchenabfall ohne Luft vergärt?", "Methan, damit macht man Strom", "Sauerstoff", "Methan muss gut eingefangen werden: In der Luft heizt es das Klima stark auf.", "Helium"],
+	"led": ["Warum sparen LED-Lampen Strom?", "Sie machen mehr Licht und weniger Wärme", "Sie leuchten nur jede zweite Nacht", "Weniger Strom für gleich viel Licht heißt weniger CO2.", "Sie brennen mit Gas"],
+	"laden": ["Wann ist ein Elektro-Auto am besten für das Klima?", "Mit Strom aus Sonne und Wind", "Mit Strom aus Kohle", "Wie sauber das Auto ist, hängt auch vom Strom ab.", "Wenn es den ganzen Tag lädt und nie fährt"],
+	"speicher": ["Wozu braucht man große Stromspeicher?", "Damit Sonnenstrom auch am Abend da ist", "Damit die Sonne länger scheint", "Sonne und Wind liefern nicht immer gleich viel.", "Um Strom loszuwerden"],
+	"moor": ["Woraus besteht der Boden in einem Moor?", "Aus Torf: alten Pflanzen voller Kohlenstoff", "Aus reinem Sand", "Bleibt der Torf nass, bleibt der Kohlenstoff im Boden.", "Aus Kalkstein"],
+	"schwamm": ["Was nimmt bei starkem Regen am meisten Wasser auf?", "Eine Wiese mit Beeten", "Ein Parkplatz aus Asphalt", "Was versickert, überschwemmt keine Keller.", "Ein Dach aus Blech"],
+	"wasserstoff": ["Woraus wird grüner Wasserstoff gemacht?", "Aus Wasser, mit Strom aus Sonne und Wind", "Aus Kohle", "Strom teilt das Wasser in Wasserstoff und Sauerstoff.", "Aus Erdöl"],
+}
+const PROBLEME := [   # [Problem, gute Antwort, schlechte Antwort, Erklaerung]
+	["Starker Frost: Auf der Baustelle friert alles ein.", "Arbeiten verlegen, die bei Kälte gehen", "Trotz Frost weiterbauen", "Bei Frost wird manches Material brüchig und muss später neu gemacht werden."],
+	["Eine Zeitung schreibt, das Projekt bringt nichts.", "Die Zahlen zeigen und zur Besichtigung einladen", "Die Zeitung beschimpfen", "Gute Gründe und echte Zahlen überzeugen am besten."],
+	["Vom alten Material bleibt viel übrig.", "Trennen und zum Recycling bringen", "Alles in eine Grube kippen", "Getrenntes Material wird wieder zu neuen Dingen."],
+	["Die Lieferung der Teile verspätet sich um Wochen.", "Arbeiten umplanen und ehrlich Bescheid sagen", "Billige Teile ohne Prüfung einbauen", "Ungeprüfte Teile gehen schnell kaputt und werden zu Müll."],
+	["Die Leute beschweren sich über den Baulärm.", "Zur Versammlung einladen und nur am Tag bauen", "Nachts durcharbeiten", "Wer gefragt wird, macht eher mit."],
+	["Ein Arbeiter ist ohne Helm unterwegs.", "Arbeit stoppen und Helm aufsetzen lassen", "Wegschauen", "Sicherheit geht immer vor."],
+	["Die Kosten laufen davon.", "Nachrechnen und dem Stadtrat offen berichten", "Die Rechnungen verstecken", "Offene Zahlen schaffen Vertrauen. Versteckte Kosten kommen doch ans Licht."],
+	["Beim Graben steht ein großer alter Baum im Weg.", "Um den Baum herum planen", "Den Baum fällen", "Ein alter Baum speichert CO2 und kühlt im Sommer."],
+	["Brachvogel bietet billiges Material ohne Herkunftsnachweis an.", "Ablehnen und bei einer geprüften Firma kaufen", "Sofort zugreifen", "Ohne Nachweis weiß niemand, ob Schadstoffe darin sind."],
+]
+
+var map                        # BuildingMap
+var stand: Dictionary = {}     # id -> bezahlte Monate
+var aktiv: String = ""
+var offen: int = 0             # Monat, dessen Problem noch nicht entschieden ist (0 = keines)
+var plan: Array = []           # [[Monat, "eigen"|"frage"|"allg", Nummer]] fuer das laufende Projekt
+var verzug: int = 0            # Monate Verzoegerung nach falscher Antwort: kein Geld
+var _bilder: Array = []        # Schmuck auf der Karte
+var _bilder_stand: String = ""
+var _zeit: int = 0
+
+func _init(karte = null) -> void:
+	map = karte
+
+func speichern() -> Dictionary:
+	return {"stand": stand, "aktiv": aktiv, "offen": offen, "verzug": verzug, "plan": plan}
+
+func laden(d: Dictionary, alt_lampen: int = -1) -> void:
+	stand = {}
+	for k in d.get("stand", {}):
+		stand[k] = int(d["stand"][k])
+	aktiv = String(d.get("aktiv", ""))
+	offen = int(d.get("offen", 0))
+	verzug = int(d.get("verzug", 0))
+	plan = (d.get("plan", []) as Array).duplicate(true)
+	if alt_lampen >= 0 and not stand.has("lampen"):   # erster Stand mit nur den Lampen
+		stand["lampen"] = alt_lampen
+		aktiv = "lampen" if alt_lampen < MONATE else ""
+	_weg()
+
+func eintrag(id: String) -> Dictionary:
+	for p in LISTE:
+		if p["id"] == id:
+			return p
+	return {}
+
+func fertig(id: String) -> bool:
+	return int(stand.get(id, 0)) >= MONATE
+
+# Das laufende Projekt, sonst das naechste, das schon dran ist; {} = gerade keines
+func naechstes() -> Dictionary:
+	if aktiv != "":
+		return eintrag(aktiv)
+	for p in LISTE:
+		if not fertig(p["id"]) and (map._year() >= int(p["ab"]) or map._ist_admin()):
+			return p
+	return {}
+
+func laeuft() -> bool:
+	return aktiv != "" and not eintrag(aktiv).is_empty()
+
+func stunden() -> float:
+	return STUNDEN if laeuft() else 0.0
+
+func geld_monat() -> float:
+	return float(eintrag(aktiv)["geld"]) if laeuft() and offen == 0 and verzug == 0 else 0.0
+
+func rest_tage() -> float:
+	return (MONATE - int(stand.get(aktiv, 0))) * map.TAGE_MONAT
+
+func start() -> bool:
+	var p: Dictionary = naechstes()
+	if p.is_empty() or laeuft() or map._free_hours() < STUNDEN:
+		return false
+	aktiv = p["id"]
+	stand[aktiv] = 0
+	offen = 0
+	verzug = 0
+	plan = _neuer_plan()
+	_zeit = 0
+	map._rebuild_hand(true)
+	map.auftraege.auffrischen()
+	return true
+
+func _neuer_plan() -> Array:
+	var monate: Array = []
+	var n: int = randi_range(2, 3)
+	while monate.size() < n:
+		var m: int = randi_range(2, 10)
+		if monate.all(func(x): return absi(x - m) >= 2):
+			monate.append(m)
+	monate.sort()
+	var arten: Array = ["eigen", "allg", "allg"]
+	arten.shuffle()
+	arten = arten.slice(0, n - 1) + ["frage"]
+	arten.shuffle()
+	var nummern: Array = range(PROBLEME.size())
+	nummern.shuffle()
+	var l: Array = []
+	for i in n:
+		l.append([monate[i], arten[i], nummern[i]])
+	return l
+
+func _anlass() -> Array:   # der Eintrag im Plan zum offenen Monat
+	for e in plan:
+		if int(e[0]) == offen:
+			return e
+	return []
+
+# nach der Monatsabrechnung: ein Monat ist bezahlt
+func monat() -> void:
+	if not laeuft() or offen != 0:
+		return
+	if verzug > 0:
+		verzug -= 1
+		return
+	stand[aktiv] = int(stand.get(aktiv, 0)) + 1
+	_zeit = 0
+	if fertig(aktiv):
+		_abschluss(eintrag(aktiv))
+	elif plan.any(func(e): return int(e[0]) == int(stand[aktiv])):
+		offen = int(stand[aktiv])
+		if map._ki != null:
+			map._ki.zeige("⚠️ Max, beim Projekt %s gibt es %s! Geh ins Rathaus. Bis dahin kommt kein Geld." % [eintrag(aktiv)["name"], "eine Frage an dich" if String(_anlass()[1]) == "frage" else "ein Problem"])
+
+# ---- Entscheidungen im Rathaus ----
+func problem() -> Array:   # [Problem, gute Antwort, schlechte Antwort, Erklaerung], beim Quiz eine fuenfte Antwort; [] = keines
+	if not laeuft() or offen == 0 or _anlass().is_empty():
+		return []
+	match String(_anlass()[1]):
+		"eigen":
+			return PROBLEM_EIGEN[aktiv]
+		"frage":
+			return FRAGEN[aktiv]
+	return PROBLEME[int(_anlass()[2]) % PROBLEME.size()]
+
+# Liefert die Antwort, die Max im Buero hoert
+func entscheide(gut: bool) -> String:
+	var p: Array = problem()
+	if p.is_empty():
+		return ""
+	var quiz: bool = p.size() > 4
+	offen = 0
+	map._rebuild_hand(true)
+	if quiz and not gut:   # falsche Antwort: ein Monat Verzoegerung ohne Geld (Wunsch des Nutzers)
+		verzug = 1
+		return "✖ Leider falsch: Das Projekt verzögert sich um einen Monat, so lange kommt kein Geld. %s" % p[3]
+	if gut:
+		map.aicoins.dazu(BONUS_COINS)
+		return "✔ Gut entschieden! %s Dafür gibt es %s." % [p[3], map.aicoins.text(BONUS_COINS)]
+	if randf() < 0.4:   # mal kostet es Zeit, mal Geld
+		verzug = randi_range(1, 2)
+		return "✖ Das ging schief: %s ohne Geld, bis alles repariert ist. %s" % ["Ein Monat Verzögerung" if verzug == 1 else "Zwei Monate Verzögerung", p[3]]
+	var weg: float = 0.0
+	if map.dash != null:
+		weg = minf(STRAFE_GELD.pick_random() * map.gewinn_faktor(), float(map.dash.player_capital))
+		map.dash.player_capital -= weg
+		map.dash.update_dashboard_ui()
+	return "✖ Das ging schief und musste repariert werden. Das kostet einmalig %s €. %s" % [map.projekte.punkte(weg), p[3]]
+
+func _abschluss(p: Dictionary) -> void:
+	aktiv = ""
+	var co2: float = float(p["werte"].get("co2", 0.0))
+	if co2 > 0.0:
+		_werk_weniger(co2, "giesserei" if p["id"] == "wasserstoff" else "kraftwerk")
+	map._rebuild_hand(true)
+	map._show_toast("%s %s: geschafft!%s" % [p["emoji"], p["name"], " %d t weniger CO2 im Jahr." % int(co2) if co2 > 0.0 else ""])
+
+# Weniger Strom oder Kohle heisst: ein Werk stoesst weniger aus (sonst hielte Klima den Wert am Boden fest)
+func _werk_weniger(t: float, lieber: String) -> void:
+	var werk: Dictionary = map._find(lieber)
+	if werk.is_empty() or float(werk["emission"]) < t:
+		werk = {}
+		for o in map.objs:
+			if float(o["emission"]) >= t and (werk.is_empty() or float(o["emission"]) > float(werk["emission"])):
+				werk = o
+	if not werk.is_empty():
+		werk["emission"] = float(werk["emission"]) - t
+	map._cut_co2(t)
+
+# Punkte der fertigen Projekte fuer Klima.wert
+func umwelt(k: String) -> float:
+	var s := 0.0
+	for p in LISTE:
+		if fertig(p["id"]):
+			s += float(p["werte"].get(k, 0.0))
+	return s
+
+# ---- K.I. ----
+func ki_tipp() -> String:
+	if offen != 0:
+		return ""
+	var p: Dictionary = naechstes()
+	if p.is_empty() or laeuft() or map._year() < int(p["ab"]) or map._walking or map._fuehrung_text() != "" or map._ki_gesagt.has("projekt_" + String(p["id"])):
+		return ""
+	map._ki_gesagt["projekt_" + String(p["id"])] = true
+	return "%s Max, neues Stadt-Projekt: %s. Ein Jahr lang %s € jeden Monat. Starte es am Auftragsbrett 📋 oben rechts." % [p["emoji"], p["name"], map.projekte.punkte(p["geld"])]
+
+func antwort() -> String:
+	if laeuft() and offen != 0:
+		return "⚠️ Beim Projekt %s wartet ein Problem auf dich. Geh ins Rathaus und entscheide, dann kommt wieder Geld." % eintrag(aktiv)["name"]
+	if laeuft():
+		var p: Dictionary = eintrag(aktiv)
+		return "%s Dein Stadt-Projekt: %s, %d von %d Monaten bezahlt. %s" % [p["emoji"], p["name"], int(stand.get(aktiv, 0)), MONATE, p["satz"]]
+	var n: Dictionary = naechstes()
+	if not n.is_empty():
+		return "%s Stadt-Projekt am Auftragsbrett 📋: %s, %s € jeden Monat, ein Jahr lang, %d h am Tag. %s" % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), int(STUNDEN), n["satz"]]
+	for q in LISTE:
+		if not fertig(q["id"]):
+			return "%s Das nächste Stadt-Projekt kommt %d: %s." % [q["emoji"], q["ab"], q["name"]]
+	return "Alle Stadt-Projekte sind geschafft!"
+
+# ---- Schmuck auf der Karte: waechst Monat fuer Monat ----
+func _weg() -> void:
+	for n in _bilder:
+		if is_instance_valid(n):
+			n.queue_free()
+	_bilder = []
+	_bilder_stand = ""
+	_zeit = 0
+
+func auffrischen() -> void:
+	if stand.is_empty() or Time.get_ticks_msec() < _zeit:
+		return
+	var w = map._welt
+	if w == null or w._ebene == null or w.boden.is_empty():
+		return
+	_zeit = Time.get_ticks_msec() + 8000
+	var neu: String = str([stand, map._year() < 1990, map.objs.size(), w.strassen.size()])
+	if neu == _bilder_stand:
+		return
+	_weg()
+	_zeit = Time.get_ticks_msec() + 8000
+	_bilder_stand = neu
+	var mitte := Vector2(w.N, w.N) / 2.0
+	var strassen: Array = w.strassen.keys().filter(func(k): return w.im_kern(k) and str(w.strassen[k]) in ["true", "pflaster"])
+	strassen.sort_custom(func(a, b): return Vector2(a).distance_squared_to(mitte) < Vector2(b).distance_squared_to(mitte))
+	var belegt: Dictionary = map._belegte_kacheln()
+	for id in stand:
+		var teil: float = clampf(float(stand[id]) / MONATE, 0.0, 1.0)
+		if teil <= 0.0:
+			continue
+		match id:
+			"lampen":
+				if map._year() < 1990:   # danach haben die neuen Strassen eigene Laternen
+					_reihe(strassen, teil, 3, 0, Vector2(0.5, 0.1), "natriumlampe", 52.0, 40)
+			"led":
+				_reihe(strassen, teil, 6, 1, Vector2(0.5, 0.9), "led_lampe", 56.0, 24)
+			"laden":
+				_reihe(strassen, teil, 7, 2, Vector2(0.15, 0.5), "ladestation", 30.0, 12)
+			"biogas":
+				_reihe(strassen, teil, 4, 2, Vector2(0.88, 0.5), "biotonne", 17.0, 24)
+			"schwamm":
+				_reihe(strassen, teil, 5, 3, Vector2(0.5, 0.95), "regenbeet", 26.0, 20)
+			"tram":
+				_tram(w, teil, mitte)
+			"moor":
+				for i in int(ceil(6 * teil)):
+					_frei_setzen(w, belegt, Vector2(1.0, w.N - 2.0), 1, "res://assets/landschaft/moor.png", 70.0)
+			"fernwaerme":
+				_frei_setzen(w, belegt, _bei("kraftwerk", mitte), 2, "res://assets/landschaft/heizzentrale.png", 100.0)
+			"speicher":
+				_frei_setzen(w, belegt, _bei("kraftwerk", mitte), 2, "res://assets/gebaeude/speicher_1.png", 110.0)
+			"wasserstoff":
+				_frei_setzen(w, belegt, _bei("giesserei", mitte), 2, "res://assets/landschaft/elektrolyseur.png", 90.0)
+			"solar":
+				for i in int(ceil(3 * teil)):
+					_panel(w, belegt, Vector2((map._find("uni")).get("kachel", mitte)))
+
+# Neben welchem Werk steht es?
+func _bei(id: String, sonst: Vector2) -> Vector2:
+	var o: Dictionary = map._find(id)
+	return Vector2(o["kachel"]) if o.has("kachel") else sonst
+
+# Jede n-te Strassenkachel von der Mitte nach aussen, am Rand der Fahrbahn
+func _reihe(strassen: Array, teil: float, schritt: int, versatz: int, rand: Vector2, bild: String, hoehe: float, hoechstens: int) -> void:
+	var orte: Array = strassen.filter(func(k): return posmod(k.x + k.y, schritt) == versatz % schritt).slice(0, hoechstens)
+	for i in int(ceil(orte.size() * teil)):
+		_bild("res://assets/landschaft/%s.png" % bild, map._welt.iso(Vector2(orte[i]) + rand), hoehe)
+
+func _bild(pfad: String, ort: Vector2, hoehe: float) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(pfad)
+	s.centered = false
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.scale = Vector2.ONE * hoehe / s.texture.get_height()
+	s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height() * 0.92)
+	s.position = ort
+	map._welt._ebene.add_child(s)
+	_bilder.append(s)
+	return s
+
+# Freie Wiese moeglichst nah an "bei"; belegt wird gemerkt, damit nichts uebereinander steht
+func _platz(w, belegt: Dictionary, bei: Vector2, g: int):
+	var best = null
+	var weit := 1e9
+	for x in range(-8, w.N + 8):
+		for y in range(-8, w.N + 8):
+			var k := Vector2i(x, y)
+			var d: float = Vector2(k).distance_squared_to(bei)
+			if d >= weit or not w.flaeche_frei(k, g):
+				continue
+			var ok := true
+			for i in g:
+				for j in g:
+					ok = ok and not belegt.has(k + Vector2i(i, j))
+			if ok:
+				best = k
+				weit = d
+	if best != null:
+		for i in range(-1, g + 1):
+			for j in range(-1, g + 1):
+				belegt[best + Vector2i(i, j)] = true
+	return best
+
+func _frei_setzen(w, belegt: Dictionary, bei: Vector2, g: int, pfad: String, hoehe: float) -> void:
+	var k = _platz(w, belegt, bei, g)
+	if k != null:
+		_bild(pfad, w.iso(Vector2(k) + Vector2(g, g) * 0.8), hoehe)
+
+# Solarzellen als kleine schraege Flaechen neben der Uni (ohne eigenes Bild)
+func _panel(w, belegt: Dictionary, bei: Vector2) -> void:
+	var k = _platz(w, belegt, bei, 1)
+	if k == null:
+		return
+	var n := Node2D.new()
+	n.position = w.iso(Vector2(k) + Vector2(0.7, 0.7))
+	for i in 3:
+		var p := Polygon2D.new()
+		var o := Vector2(i * 22.0 - 30.0, i * 11.0 - 18.0)
+		p.polygon = PackedVector2Array([o + Vector2(0, -8), o + Vector2(18, 1), o + Vector2(2, 10), o + Vector2(-16, 1)])
+		p.color = Color(0.13, 0.24, 0.45)
+		n.add_child(p)
+		var l := Line2D.new()
+		l.points = p.polygon
+		l.closed = true
+		l.width = 1.5
+		l.default_color = Color(0.8, 0.85, 0.9)
+		n.add_child(l)
+	w._ebene.add_child(n)
+	_bilder.append(n)
+
+# Die Strassenbahn faehrt auf der laengsten geraden Strasse nahe der Mitte hin und her
+func _tram_strecke(w, mitte: Vector2) -> Array:
+	var beste: Array = []
+	var wert := -1e9
+	for dir in [Vector2i(1, 0), Vector2i(0, 1)]:
+		for k in w.strassen:
+			if not _fahrbar(w, k) or _fahrbar(w, k - dir):
+				continue
+			var lauf: Array = [k]
+			while lauf.size() < 18 and _fahrbar(w, lauf[-1] + dir):
+				lauf.append(lauf[-1] + dir)
+			var v: float = lauf.size() * 2.0 - Vector2(lauf[lauf.size() / 2]).distance_to(mitte)
+			if v > wert:
+				wert = v
+				beste = lauf
+	return beste
+
+func _fahrbar(w, k: Vector2i) -> bool:
+	return w.strassen.has(k) and w.im_kern(k) and str(w.strassen[k]) in ["true", "pflaster"]
+
+func _tram(w, teil: float, mitte: Vector2) -> void:
+	var lauf: Array = _tram_strecke(w, mitte)
+	if lauf.size() < 4:
+		return
+	var schienen := Node2D.new()   # liegt ganz unten in der Ebene (y = 0), also unter Fahrzeugen und Haeusern
+	var bis: int = maxi(2, int(ceil(lauf.size() * teil)))
+	var a: Vector2 = w.iso(Vector2(lauf[0]) + Vector2(0.5, 0.5))
+	var z: Vector2 = w.iso(Vector2(lauf[bis - 1]) + Vector2(0.5, 0.5))
+	var quer: Vector2 = (z - a).normalized().orthogonal() * 7.0
+	for seite in [-1.0, 1.0]:
+		var l := Line2D.new()
+		l.points = PackedVector2Array([a + quer * seite, z + quer * seite])
+		l.width = 2.5
+		l.default_color = Color(0.27, 0.27, 0.3)
+		schienen.add_child(l)
+	w._ebene.add_child(schienen)
+	_bilder.append(schienen)
+	if teil < 0.5:   # zuerst die Schienen, dann kommt die Bahn
+		return
+	var ende: Vector2 = w.iso(Vector2(lauf[-1]) + Vector2(0.5, 0.5)) if fertig("tram") else z
+	var wagen := Node2D.new()
+	wagen.position = a
+	var s := Sprite2D.new()
+	var vorn: Texture2D = load("res://assets/verkehr/strassenbahn_v.png")
+	var hinten: Texture2D = load("res://assets/verkehr/strassenbahn_h.png")
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	wagen.add_child(s)
+	var richtung := func(d: Vector2) -> void:   # v faehrt nach rechts unten, h nach rechts oben; links ist gespiegelt
+		s.texture = vorn if d.y > 0.0 else hinten
+		s.flip_h = d.x < 0.0
+		s.scale = Vector2.ONE * 150.0 / s.texture.get_width()
+		s.position = Vector2(0, -26)
+	richtung.call(ende - a)
+	w._ebene.add_child(wagen)
+	_bilder.append(wagen)
+	var dauer: float = a.distance_to(ende) / 70.0
+	var t: Tween = wagen.create_tween().set_loops()
+	t.tween_property(wagen, "position", ende, dauer)
+	t.tween_interval(2.0)
+	t.tween_callback(richtung.bind(a - ende))
+	t.tween_property(wagen, "position", a, dauer)
+	t.tween_interval(2.0)
+	t.tween_callback(richtung.bind(ende - a))

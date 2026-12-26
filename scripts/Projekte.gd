@@ -107,7 +107,7 @@ func einnahmen() -> Array:
 				werk += geld_monat(o)[0]
 			else:
 				haus += geld_monat(o)[0]
-	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["💭 Max' Ideen", map.ideen.geld_monat()], ["🎓 Lehrauftrag an der Uni", map.lehre.geld_monat()], ["💡 Straßenlampen-Projekt", map.auftraege.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
+	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["💭 Max' Ideen", map.ideen.geld_monat()], ["🎓 Lehrauftrag an der Uni", map.lehre.geld_monat()], ["🏙️ Stadt-Projekt", map.auftraege.stadt.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
 		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
 
 # Alles, was im Monat bezahlt wird: [Name, Euro]
@@ -795,8 +795,11 @@ func beitraege(k: String) -> Array:
 		_dazu(l, "🌊️", "Der Fluss lebt wieder (%d von 4)" % map.auftraege.schritt, map.auftraege.wasser())
 		if map.auftraege.laeuft:
 			_dazu(l, "🌊️", "Am Fluss: %s" % map.auftraege.FLUSS[map.auftraege.schritt][0], float(map.auftraege.FLUSS[map.auftraege.schritt][6]), true)
-	if k == "co2" and map.auftraege.lampen >= 0:
-		_dazu(l, "💡", "Neue Straßenlampen", map.auftraege.LAMPEN_CO2, map.auftraege.lampen_laeuft())
+	for sp in map.auftraege.stadt.LISTE:
+		if map.auftraege.stadt.stand.has(sp["id"]):
+			var roh_k: String = String(map.klima.ROH.get(k, k))
+			var w_sp: float = float(sp["werte"].get(roh_k, 0.0))
+			_dazu(l, sp["emoji"], sp["name"], w_sp if k in ["co2", roh_k] else _umrechnen(k, w_sp), not map.auftraege.stadt.fertig(sp["id"]))
 	if k == "zufrieden":
 		_dazu(l, "🌊️", "Der Fluss lebt wieder", map.auftraege.freude())
 		for w in map.handel.fair:

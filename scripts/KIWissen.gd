@@ -9,7 +9,7 @@ const Mat := preload("res://scripts/Material.gd")
 
 # Thema -> Wortteile (klein, ae/oe/ue). Das Thema mit den laengsten Treffern gewinnt.
 const THEMEN := {
-	"brett": ["auftraege", "auftragsbrett", "stadtprojekt", "projekt starten", "projekt start", "ein projekt", "grosses projekt", "flussprojekt", "leuten helfen"],
+	"brett": ["auftraege", "auftragsbrett", "stadtprojekt", "projekt starten", "projekt start", "ein projekt", "grosses projekt", "flussprojekt", "stadt-projekt", "projekte", "problem beim projekt", "leuten helfen"],
 	"naechstes": ["was soll ich", "was muss ich", "was jetzt", "als naechstes", "was tun", "was mache ich", "auftrag", "aufgabe", "hilfe", "hilf mir", "weiss nicht weiter", "wie geht es weiter", "wie gehts weiter", "wie fange ich an", "tipp"],
 	"dekade": ["umweltziel", "jahrzehnt", "verlaengerung", "dekade"],
 	"feinstaub": ["feinstaub", "mikrogramm"],

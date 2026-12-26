@@ -168,3 +168,11 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 ## Neue Straßenlampen (26.12.2026)
 - Natriumdampf-Hochdrucklampen machen aus Strom deutlich mehr Licht als Quecksilberdampflampen (etwa doppelt so viel); beim Umrüsten sind bis etwa 40 % Stromersparnis möglich: https://www.stmuv.bayern.de/themen/ressourcenschutz/ressourceneffizienz/doc/leitfaden_modernisierung_strassenbeleuchtung.pdf
 - 8 t CO2, 5.000 € im Monat und ein Jahr Dauer sind Spielwerte.
+
+## Stadt-Projekte alle fünf Jahre (26.12.2026)
+- Fernwärme, Biogas aus Bioabfall, Ladestationen, Stromspeicher, grüner Wasserstoff (nur mit erneuerbarem Strom): Erklärungen nach allgemeinem Wissen des Umweltbundesamtes, https://www.umweltbundesamt.de/themen/klima-energie
+- Nasse Moore halten Kohlenstoff, entwässerte geben CO2 ab: https://www.umweltbundesamt.de/themen/boden-flaeche/bodenschutz-in-der-praxis/moore
+- Schwammstadt: Regenwasser vor Ort versickern und speichern: https://www.umweltbundesamt.de/themen/klima-energie/klimafolgen-anpassung
+- Quecksilberlampen und Akkus gehören zur Sammelstelle, nicht in den Restmüll: https://www.umweltbundesamt.de/themen/abfall-ressourcen
+- Alle Zahlen (CO2, Punkte, Geld, Dauer) und die Entscheidungen im Rathaus sind Spielwerte bzw. erfunden.
+- Straßenbahnen in Deutschland und Österreich fahren meist mit 600 bis 750 Volt Gleichstrom, die Eisenbahn mit 15.000 Volt Wechselstrom (16,7 Hz): https://de.wikipedia.org/wiki/Bahnstrom
