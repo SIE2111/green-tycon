@@ -160,3 +160,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Leitungswasser macht viel weniger CO2 als Flaschenwasser: https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/essen-trinken/trinkwasser-aus-der-leitung-nachhaltig-gesund
 - Pflanzliches Essen macht viel weniger CO2 als Fleisch: https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/essen-trinken/klima-umweltfreundliche-ernaehrung
 - Preise und wie lange ein warmes Essen satt macht (1,5-mal so lang wie eine Jause), sind Spielwerte.
+
+## Holzstaub im Sägewerk (26.12.2026)
+- Holzstaub schadet Atemwegen und Haut, er wird direkt an der Maschine abgesaugt: https://www.suva.ch/de-ch/praevention/nach-branchen/arbeitssicherheit-in-gewerbe-und-industrie/sicherheit-bei-der-holzverarbeitung/holzstaub
+- Wie viel Feinstaub die Absaugung in der Stadt spart, ist ein Spielwert.

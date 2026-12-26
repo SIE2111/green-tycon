@@ -331,6 +331,7 @@ const ROOMS := {
 		"options": [
 			{"label": "Kann ich dir helfen?", "reply": "Gern! Arbeite bei mir mit, oder pflanz Bäume nach, der Auftrag hängt am Auftragsbrett 📋 oben rechts. Dafür schenke ich dir Holz. Damit baust du zum Beispiel die Fahrrad-Werkstatt oder den Flohmarkt billiger."},
 			{"label": "Woher kommt das Holz?", "reply": "Aus nachhaltiger Forstwirtschaft: Für jeden gefällten Baum pflanzen die Förster einen neuen. Der Wald wächst so nach und speichert weiter CO2."},
+			{"label": "Wozu ein Filter im Sägewerk?", "reply": "Beim Sägen fliegt feiner Holzstaub herum. Er schadet Lunge und Haut. Eine Absaugung fängt ihn gleich an der Säge ein."},
 			{"label": "Was passiert mit den Sägespänen?", "reply": "Die pressen wir zu Pellets. Damit heizen viele Häuser, und das Heizöl bleibt im Boden."},
 			{"label": "Warum Holz statt Beton?", "reply": "Ein Baum nimmt beim Wachsen CO2 auf, das bleibt im Holz gespeichert, solange das Haus steht. Zement dagegen setzt beim Brennen viel CO2 frei."},
 		],

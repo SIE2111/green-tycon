@@ -22,6 +22,8 @@ const WERKE := {
 	"kraftwerk": {"plaetze": 4},
 	"grosskraftwerk": {"plaetze": 4},
 	"chemiewerk": {"plaetze": 2},
+	# Holzstaub beim Saegen: nur Zyklon- oder Gewebefilter (Wunsch des Nutzers 26.12.2026)
+	"saegewerk": {"plaetze": 1, "nur": ["russfilter", "staubfang"]},
 }
 const ALT_WERK := {"russfilter": "giesserei", "staubfang": "zementwerk", "ofenfilter": "glashuette", "kraftfilter": "kraftwerk"}
 const REST := 0.95    # ganz ohne Schmutz geht es nie: 5 % kommen immer durch
@@ -82,6 +84,15 @@ func _aergern() -> void:
 	if aerger <= LINDNER.size() and map._year() < 2020:
 		map._show_toast(LINDNER[aerger - 1])
 
+# Das Saegewerk hat im Spiel eine andere Kennung als seinen Namen hier
+func werk_obj(w: String) -> Dictionary:
+	return map.auftraege._saege() if w == "saegewerk" else map._find(w)
+
+# Staubt es dort noch? Das Saegewerk hat kein CO2, aber Holzstaub
+func staubt(w: String) -> bool:
+	var o: Dictionary = werk_obj(w)
+	return not o.is_empty() and (w == "saegewerk" or float(o["emission"]) > 0.0)
+
 func drin(werk: String) -> Array:
 	return eingebaut.get(werk, [])
 
@@ -109,7 +120,7 @@ func reinigung(werk: String) -> float:
 # So viel Prozent sauberer wird die Luft in der Stadt
 func _luft_plus(werk: String, id: String, alt: String) -> float:
 	var mehr: float = _wirkung(id) - (_wirkung(alt) if alt != "" else 0.0)
-	return mehr * REST / float(WERKE[werk]["plaetze"]) * float(map.klima.SCHMUTZ.get(werk, 0.0)) / 100.0 * map.klima.SMOG
+	return mehr * REST / float(WERKE[werk]["plaetze"]) * map.klima.staub_wert(werk)
 
 # So viel Prozent sauberer ist die Luft durch alle eingebauten Filter dieser Art
 func luft_von(id: String) -> float:
@@ -117,13 +128,13 @@ func luft_von(id: String) -> float:
 	if not FILTER.has(id):
 		return s
 	for w in eingebaut:
-		if float(map._find(w)["emission"]) > 0.0:
+		if staubt(w):
 			s += eingebaut[w].count(id) * _luft_plus(w, id, "")
 	return s
 
 # So viele Filter dieser Art kann das Werk brauchen: freie Plaetze und solche mit einem schwaecheren Filter
 func platz(werk: String, id: String) -> int:
-	if map._find(werk).is_empty() or float(map._find(werk)["emission"]) <= 0.0:
+	if not staubt(werk) or (WERKE[werk].has("nur") and not id in WERKE[werk]["nur"]):
 		return 0
 	if _ist_co2(id):
 		return 1 if werk in FILTER[id]["nur"] and not (id in drin(werk)) and not _rauchfilter(werk).is_empty() else 0
@@ -137,10 +148,19 @@ func anzahl(id: String) -> int:
 
 # In diesen Werken steckt der Filter
 func orte(id: String) -> String:
-	return ", ".join(eingebaut.keys().filter(func(w): return id in eingebaut[w]).map(func(w): return String(map._find(w)["name"])))
+	return ", ".join(eingebaut.keys().filter(func(w): return id in eingebaut[w]).map(func(w): return String(werk_obj(w)["name"])))
 
 func stand(id: String) -> String:
 	return "%d-mal eingebaut: %s." % [anzahl(id), orte(id)]
+
+# Wo man ihn noch einbauen kann (freier Platz oder ein schwaecherer Filter)
+func noch_platz(id: String) -> String:
+	var l: Array = []
+	for w in WERKE:
+		var n: int = platz(w, id)
+		if n > 0:
+			l.append(String(werk_obj(w)["name"]) + (" (%d×)" % n if n > 1 else ""))
+	return "Noch Platz in: %s." % ", ".join(l) if not l.is_empty() else "Gerade hat kein Werk Platz dafür."
 
 # So viele werden noch gebraucht (fertige und laufende sind abgezogen)
 func offen(id: String) -> int:
@@ -261,7 +281,7 @@ func verkauf_liste(werk: String) -> Array:
 	var l: Array = []
 	var namen: String = ", ".join(drin(werk).map(_name))
 	l.append(["info", "Filter eingebaut: %d von %d%s" % [_rauchfilter(werk).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
-	if map._find(werk).is_empty() or float(map._find(werk)["emission"]) <= 0.0:
+	if not staubt(werk):
 		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
 		return l
 	for id in FILTER.keys():
@@ -279,7 +299,7 @@ func verkauf_liste(werk: String) -> Array:
 func _nutzen(werk: String, id: String, alt: String) -> String:
 	if _ist_co2(id):
 		return "CO2 -%d t" % int(_weniger_co2(werk, id))
-	if not map.klima.SCHMUTZ.has(werk):
+	if map.klima.staub_wert(werk) <= 0.0:
 		return "keine Demonstranten mehr"
 	return "Feinstaub -%s µg" % String.num(_luft_plus(werk, id, alt) * map.klima.STAUB_JE_PUNKT, 1).replace(".", ",")
 
@@ -308,13 +328,13 @@ func wo_verkaufen(id: String) -> String:
 	var orte_: Array = []
 	for w in WERKE:
 		if platz(w, id) > 0:
-			orte_.append("%s (%d €)" % [String(map._find(w)["name"]), int(_preis(id, _ersetzt(w, id)))])
+			orte_.append("%s (%d €)" % [String(werk_obj(w)["name"]), int(_preis(id, _ersetzt(w, id)))])
 	if orte_.is_empty():
 		return "Gerade hat kein Werk Platz für %s. Brauchen die Werke später mehr, sage ich es dir. Bis dahin kann Marco ihn ins Ausland verkaufen (Import-Export-Firma)." % _name(id)
 	return "Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“." % [_name(id), ", ".join(orte_)]
 
 func _weniger_co2(werk: String, id: String) -> float:
-	return roundf(float(map._find(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))
+	return roundf(float(werk_obj(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))
 
 func verkaufen(werk: String, id: String) -> String:
 	if not FILTER.has(id) or platz(werk, id) <= 0 or int(map.prod.lager.get(id, 0)) <= 0:
@@ -333,7 +353,7 @@ func verkaufen(werk: String, id: String) -> String:
 	l.erase(alt)
 	l.append(id)
 	eingebaut[werk] = l
-	var w: Dictionary = map._find(werk)
+	var w: Dictionary = werk_obj(werk)
 	w["emission"] = float(w["emission"]) - weniger
 	map._cut_co2(weniger)
 	if not w.is_empty():
@@ -341,7 +361,7 @@ func verkaufen(werk: String, id: String) -> String:
 	if map.dash != null:
 		map.dash.player_capital += geld
 		map.dash.update_dashboard_ui()
-	if erster:   # beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
+	if erster and werk != "saegewerk":   # Sepp gehoert nicht zu Brachvogel; beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
 		_aergern()
 	map._rebuild_hand(true)
 	return "Abgemacht! Der %s wird eingebaut%s. Das bringt: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]

@@ -769,6 +769,10 @@ func beitraege(k: String) -> Array:
 				_dazu(l, "🧯", "Filter in: %s" % o["name"], _umrechnen(k, float(map.klima.SCHMUTZ[o["id"]]) / 100.0 * map.klima.SMOG * map.filt.reinigung(o["id"])))
 		elif mein:
 			_dazu(l, zeichen, nm, _umrechnen(k, map.klima.punkte_von(o, roh)))
+	if k == "staub":
+		for w in map.klima.ABSAUGUNG:
+			if map.filt.reinigung(w) > 0.0:
+				_dazu(l, "🧯", "Filter in: %s" % map.filt.werk_obj(w)["name"], _umrechnen(k, float(map.klima.ABSAUGUNG[w]) * map.filt.reinigung(w)))
 	# Erfindungen wirken von selbst, sobald sie fertig sind
 	if map.klima.ERFINDUNG.has(roh):
 		for pid in map.klima.ERFINDUNG[roh]:

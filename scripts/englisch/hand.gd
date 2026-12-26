@@ -129,4 +129,9 @@ const T := {
 	"📦 Lager: noch leer, %d Stück kommen (%d Plätze)": "📦 Storage: still empty, %d items coming (%d spaces)",
 	"📦 Ins Lager passen %d Stück: %d liegen da, %d sind bestellt.": "📦 Storage holds %d items: %d are there, %d are ordered.",
 	"🔒 %s auf Vorrat: der Platz ist schon bestellt. Warte, bis die Ware da und verkauft ist.": "🔒 %s for stock: the space is already taken by an order. Wait until the goods arrive and are sold.",
+	"Noch Platz in: %s.": "Still room in: %s.",
+	"Gerade hat kein Werk Platz dafür.": "No plant has room for it right now.",
+	"Wozu ein Filter im Sägewerk?": "Why a filter in the sawmill?",
+	"Beim Sägen fliegt feiner Holzstaub herum. Er schadet Lunge und Haut. Eine Absaugung fängt ihn gleich an der Säge ein.": "Sawing throws up fine wood dust. It harms lungs and skin. An extractor catches it right at the saw.",
+	"Beim Sägen staubt es ordentlich. Eine Absaugung mit Filter schützt unsere Lungen. Was hast du?": "Sawing makes a lot of dust. An extractor with a filter protects our lungs. What have you got?",
 }

@@ -39,6 +39,7 @@ var ERFINDUNG := {
 # So viel vom Luftschmutz kommt aus den alten Werken (Punkte, zusammen gut 100). Der Rest: Oefen und Autos.
 # Die Alte Fabrik hat zwei Hallen und vier Schornsteine und keinen Filter: Brachvogel will keinen.
 const SCHMUTZ := {"kraftwerk": 40.0, "zementwerk": 14.0, "fabrik": 24.0, "giesserei": 12.0, "glashuette": 4.0}
+const ABSAUGUNG := {"saegewerk": 4.0}   # so viele Punkte Luft bringt die Staubabsaugung im Saegewerk hoechstens
 const SCHMUTZ_REST := 18.0
 const SMOG := 70.0   # so viele Prozent saubere Luft fehlen 1980
 
@@ -135,6 +136,10 @@ func _schmutz() -> float:
 			s += float(SCHMUTZ[w]) * (1.0 - map.filt.reinigung(w))
 	return s / 100.0
 
+# So viele Punkte Luft haengen an den Filtern dieses Werks
+func staub_wert(w: String) -> float:
+	return float(SCHMUTZ[w]) / 100.0 * SMOG if SCHMUTZ.has(w) else float(ABSAUGUNG.get(w, 0.0))
+
 # Recycling-Punkte aller aufgestellten Container (hoechstens 10)
 func container_punkte() -> float:
 	var p := 0.0
@@ -161,6 +166,9 @@ func _punkte(k: String) -> float:
 			p += float(BAUWERK[k][o["type"]]) * stufe_mal(o["type"], int(o["level"]))
 	if k == "recycling":
 		p += container_punkte()
+	if k == "luft":
+		for w in ABSAUGUNG:
+			p += float(ABSAUGUNG[w]) * map.filt.reinigung(w)
 	# Eine groessere Stadt braucht mehr davon
 	p *= sqrt(minf(1.0, map.START_POP / maxf(1.0, map.population)))
 	for e in ERFINDUNG[k]:

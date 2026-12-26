@@ -9838,13 +9838,13 @@ func _werke_karten() -> void:
 # Werke, die einen Filter nehmen: ein Klick fuehrt zum naechsten Schritt (erfinden, bauen, anbieten)
 func _filter_karten() -> void:
 	for id in filt.WERKE:
-		var o: Dictionary = _find(id)
-		if o.is_empty() or float(o.get("emission", 0.0)) <= 0.0:
+		var o: Dictionary = filt.werk_obj(id)
+		if not filt.staubt(id):
 			continue
 		var passt: Array = filt.FILTER.keys().filter(func(f): return filt.platz(id, f) > 0)
 		var text: String = "Eingebaut: %d von %d Filtern." % [filt._rauchfilter(id).size(), int(filt.WERKE[id]["plaetze"])]
 		var knopf := "👁 Ansehen"
-		var cb: Callable = _ansehen.bind(String(id))
+		var cb: Callable = _ansehen.bind(String(o["id"]))
 		if passt.is_empty():
 			text += " Hier ist schon alles Passende drin."
 		elif passt.any(func(f): return int(prod.lager.get(f, 0)) > 0):
@@ -9973,6 +9973,7 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 	if pid in researched:
 		if filt.FILTER.has(pid):
 			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Lagerhalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
+			zeilen.append([filt.noch_platz(pid), 11])
 		else:
 			zeilen.append([(("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _rest_jahre(pid) < 100 else "Bleibt gefragt, Verkauf %d €." % int(PRODUCTS[pid][1])) if _aktiv(pid) else "Verkauft sich nicht mehr: " + _veraltet_grund(pid), 11])
 		if _fabrik_satz(pid) != "":
@@ -10838,7 +10839,7 @@ func _raum_angebote(id: String) -> Array:
 			"buy_cb": func(code): return _bau_tat(wk, String(code))})
 	if filt.WERKE.has(id):
 		res.append({"label": "🧯 Filter anbieten",
-			"intro": "Ein Filter? Lass hören. Was hast du dabei?",
+			"intro": "Beim Sägen staubt es ordentlich. Eine Absaugung mit Filter schützt unsere Lungen. Was hast du?" if id == "saegewerk" else "Ein Filter? Lass hören. Was hast du dabei?",
 			"list_cb": func(): return filt.verkauf_liste(id),
 			"buy_cb": func(fid): return filt.verkaufen(id, String(fid))})
 	if id == "fabrik" and String(_find("fabrik")["owner"]) != "player":
