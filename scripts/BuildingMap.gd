@@ -9984,8 +9984,12 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 					orte.push_front(w)
 			return _bau_orte_karte(zeilen, orte, "🏭 Jetzt bauen lassen" if orte == ["gewerbe"] else "🔧 Jetzt bauen", bild)
 		var werke: Array = prod.werke_fuer(pid)
+		if licenses.has(pid):
+			zeilen.append(["Die Alte Fabrik baut sie schon, du bekommst jeden Monat einen Anteil.", 11])
 		if _aktiv(pid) and not sold.has(pid) and not werke.is_empty():
 			zeilen.append(["Herstellen und verkaufen: %s." % prod.werk_text(pid), 11])
+			if _fabrik_satz(pid) != "":   # auch die Alte Fabrik bekommt einen Knopf (Wunsch des Nutzers 26.12.2026)
+				werke = werke + ["fabrik"]
 			return _bau_orte_karte(zeilen, werke, "🏭 Jetzt herstellen lassen", bild)
 		var eigen: Array = prod.EIGENE.filter(func(w): return prod.kann(w, pid) and NEW_BUILDINGS.has(w))
 		if _nur_produktion(pid) and _aktiv(pid) and not sold.has(pid) and werke.is_empty() and not eigen.is_empty():

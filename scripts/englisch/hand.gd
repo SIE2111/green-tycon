@@ -125,4 +125,5 @@ const T := {
 	"Lecker! Aber Fleisch macht viel mehr CO2 als Gemüse. Darum gibt es das nicht jeden Tag. Jetzt kann ich wieder denken.": "Tasty! But meat causes far more CO2 than vegetables. So not every day. Now I can think again.",
 	"🍲 Mittagessen kaufen": "🍲 Buy lunch",
 	"Heute warm gekocht. Das hält länger satt.": "Cooked fresh today. It keeps you full longer.",
+	"Die Alte Fabrik baut sie schon, du bekommst jeden Monat einen Anteil.": "The Old Factory already builds it, you get a share every month.",
 }

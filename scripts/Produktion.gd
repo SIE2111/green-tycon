@@ -256,9 +256,7 @@ func werk_ziel(werk: String) -> String:
 func werk_text(pid: String) -> String:
 	if werke_fuer(pid).is_empty() and pid in GROSS:
 		return "dein Technikwerk (erst bauen: Bauen, ab 1990)"
-	return " oder ".join(werke_fuer(pid).map(func(w):
-		var o: Dictionary = map._find(werk_ziel(w))
-		return String(o.get("name", werk_name(w))) if not (w in EIGENE) else werk_name(w)))
+	return " oder ".join(werke_fuer(pid).map(ort_name))   # immer das Gebaeude, nie der Name des Grundstuecks
 
 func stueckzahl(werk: String) -> int:
 	return int(WERKE[werk]["frei"]) / 2
