@@ -383,6 +383,11 @@ func holz_zeile(t: String) -> String:
 		return ""
 	return " (🪵 mit Sepps Holz %d %% billiger)" % int(HOLZ_RABATT * 100.0) if holz_da(t) else "\n🪵 Arbeite bei Sepp im Sägewerk, dann wird es %d %% billiger." % int(HOLZ_RABATT * 100.0)
 
+# Zeile im Lager: was der Holzvorrat ist und wofuer er gut ist
+func holz_vorrat() -> String:
+	var wofuer: Array = HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0])
+	return "🪵 Holz von Sepp: %d %s. Beim Bauen macht jede ein Holz-Haus %d %% billiger, von selbst. Zum Beispiel: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", int(HOLZ_RABATT * 100.0), ", ".join(wofuer)]
+
 # Freie Wiese am Rand von Sepps Wald
 func wald_orte(n: int) -> Array:
 	var o: Dictionary = _saege()
@@ -511,8 +516,6 @@ func oeffne() -> void:
 	map._katalog_zu()
 	map._close()
 	var v := _neues_fenster("📋 Auftragsbrett", 620.0)
-	if holz > 0:
-		_text(v, "🪵 Holz von Sepp: %d %s. Damit bauen: %s." % [holz, "Ladung" if holz == 1 else "Ladungen", ", ".join(HOLZBAU.filter(func(t): return map._build_ok(t) and map._owned_of_type(t).is_empty()).slice(0, 4).map(func(t): return map.NEW_BUILDINGS[t][0]))], 14, Color(1.0, 0.86, 0.6))
 	_stadt_teil(v)
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
 	if _am_brett().is_empty():

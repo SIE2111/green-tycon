@@ -512,6 +512,11 @@ func _produkte(liste: VBoxContainer) -> void:
 	if lager_modus:
 		liste.add_child(_text("👆 Doppelklick auf eine Zeile mit Werk geht gleich hinein.", 13, Color(0.78, 0.86, 0.76)))
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
+	if map.auftraege.holz > 0:   # Holzvorrat gehoert ins Lager (Wunsch des Nutzers 26.12.2026)
+		var h := _text(map.auftraege.holz_vorrat(), 14, Color(1.0, 0.86, 0.6))
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_zeile(liste).add_child(h)
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if l.is_empty() and material.is_empty():
 		liste.add_child(_text("Noch nichts gefertigt. Erfinde etwas und lass es in einem Werk bauen!", 14))
 		return
