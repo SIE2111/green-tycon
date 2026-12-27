@@ -272,7 +272,8 @@ func _wall(y: int) -> Array:
 # Ein Stueck Deich: oben die Krone, vorne die bewachsene Boeschung, an beiden Enden laeuft er flach aus. Gemalte
 # Boeschung (docs/deich_bogen.md): assets/spiele/deich_wasser.png und deich_land.png, bis dahin die Gras-Textur.
 const HOCH := 26.0
-const BILD_LANG := 3.0        # so viele Kacheln ist ein Bild lang, danach geht es gespiegelt weiter
+const BILD_LANG := 2.2        # so viele Kacheln ist ein Bild lang, danach wiederholt es sich nahtlos
+const KRONE := 0.32           # so viel vom Bild (oben) ist der Weg auf der Krone
 
 # Hoehe des Deichs an der Stelle y (0 bis 1): faellt am Anfang und am Ende weich ab
 func _hoch(x: float, y: float) -> float:
@@ -298,9 +299,13 @@ func _deich(x: float, y: int, r: float) -> void:
 		var a: Array = _schnitt(x, y + float(i) / teile, r)
 		var b: Array = _schnitt(x, y + float(i + 1) / teile, r)
 		if bild != null:
-			var ua: float = pingpong((y + float(i) / teile) / BILD_LANG, 1.0)
-			var ub: float = pingpong((y + float(i + 1) / teile) / BILD_LANG, 1.0)
-			_flicken(a[0], b[0], b[3], a[3], Color.WHITE, bild, PackedVector2Array([Vector2(ua, 0.01), Vector2(ub, 0.01), Vector2(ub, 0.99), Vector2(ua, 0.99)]))
+			var ua: float = -(y + float(i) / teile) / BILD_LANG
+			var ub: float = -(y + float(i + 1) / teile) / BILD_LANG
+			var ton: Color = Color.WHITE.lerp(Color(0.74, 0.8, 0.84), staub)
+			var ta := Color(ton, clampf(_hoch(x, y + float(i) / teile) * 4.0, 0.0, 1.0))   # an den Enden weich ausblenden
+			var tb := Color(ton, clampf(_hoch(x, y + float(i + 1) / teile) * 4.0, 0.0, 1.0))
+			_flicken(a[1], b[1], b[2], a[2], ta, bild, PackedVector2Array([Vector2(ua, 0.01), Vector2(ub, 0.01), Vector2(ub, KRONE), Vector2(ua, KRONE)]), tb)
+			_flicken(a[2], b[2], b[3], a[3], ta, bild, PackedVector2Array([Vector2(ua, KRONE), Vector2(ub, KRONE), Vector2(ub, 0.99), Vector2(ua, 0.99)]), tb)
 			continue
 		_flicken(a[0], b[0], b[1], a[1], Color(0.7, 0.92, 0.52), GRAS)    # Boeschung hinten
 		_flicken(a[1], b[1], b[2], a[2], Color(0.98, 1.0, 0.74), GRAS)    # Krone
@@ -324,13 +329,14 @@ func _schnitt(x: float, y: float, r: float) -> Array:
 	var auf := Vector2(0, -HOCH * h)
 	return [punkt(Vector2(x - 0.55 * lerpf(0.25, 1.0, h) + welle, y)), punkt(Vector2(x - 0.14, y)) + auf, punkt(Vector2(x + 0.14, y)) + auf, punkt(Vector2(x + fuss, y))]
 
-func _flicken(a: Vector2, b: Vector2, c: Vector2, d: Vector2, f: Color, t: Texture2D, uv := PackedVector2Array()) -> void:
+func _flicken(a: Vector2, b: Vector2, c: Vector2, d: Vector2, f: Color, t: Texture2D, uv := PackedVector2Array(), f2 = null) -> void:   # f2 = Farbe an b und c
 	if uv.is_empty():
 		for p in [a, b, c, d]:
 			uv.append((p + position) / Vector2(420.0, 300.0))
 	for e in [[0, 1, 2], [0, 2, 3]]:   # zwei Dreiecke: ein flaches Viereck laesst sich sonst nicht fuellen
 		var p := PackedVector2Array([[a, b, c, d][e[0]], [a, b, c, d][e[1]], [a, b, c, d][e[2]]])
-		draw_primitive(p, PackedColorArray([f, f, f]), PackedVector2Array([uv[e[0]], uv[e[1]], uv[e[2]]]), t)
+		var farben_l: Array = [f, f if f2 == null else f2, f if f2 == null else f2, f]
+		draw_primitive(p, PackedColorArray([farben_l[e[0]], farben_l[e[1]], farben_l[e[2]]]), PackedVector2Array([uv[e[0]], uv[e[1]], uv[e[2]]]), t)
 
 func _nest(q: Vector2) -> void:
 	oval(q, Vector2(13, 7), Color(0.45, 0.32, 0.16))

@@ -1,7 +1,7 @@
-# Deich am Fluss: gemalte Böschung (Bogen D1)
+# Deich am Fluss: gemalte Böschung (Bogen Deich1)
 
 Der Code baut den Deich aus Stücken zusammen, darum braucht er kein ganzes Deich-Bild, sondern zwei lange Streifen:
-die Böschung von vorne gesehen. Bild nach `assets/bogen_roh/bogen_D1.png` legen oder an Claude schicken.
+die Böschung von vorne gesehen. Bild nach `assets/bogen_roh/bogen_Deich1.png` legen oder an Claude schicken.
 Bis dahin zeichnet der Code Gras (scripts/spiele/Deich.gd).
 
 | Streifen | id | im Spiel |
