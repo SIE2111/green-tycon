@@ -154,3 +154,19 @@ The buildings:
 2. middle: the same school carefully renovated in the year 2000: clean bright red brick, new wooden triple-glazed arched windows, new roof tiles, a few solar panels on the back of the roof, school yard with benches and bicycle racks
 3. right: the same school in the 2020s: clean red brick with climbing plants, solar roof tiles, a light timber and glass annex with a flower roof beside it, heat pump, school garden with vegetable beds, rain barrel, chestnut tree
 ```
+
+## Bogen 36: Friedhof beim Dom
+
+Ergibt: `friedhof_1` (seit 27.12.2026 im Spiel). Nach einem neuen Bild die Punkte in `scripts/Gartenwege.gd` prüfen.
+
+```
+One square image, 1:1, with exactly ONE isometric game plot in the middle: a small old town cemetery.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+The cemetery fills its whole square plot, shown as a diamond. A low old stone wall runs along the two back edges, the two front edges have a low hedge. In the middle of the front left edge and in the middle of the front right edge there is a wide open gate without a door.
+Two straight light gravel paths, wide enough for two people, run from these two gates parallel to the plot edges, cross in the middle of the plot and are completely empty.
+Between the paths: peaceful green lawn with neat rows of small old gravestones, some with flowers and small lanterns, a few simple stone crosses, two old lime trees near the back wall, a small stone chapel with a slate roof in the back corner, one bench, a watering can beside a stone water basin.
+Mood: quiet, friendly and well cared for, suitable for children, not spooky. No open graves, no people, no animals.
+Plain pure white background with wide empty space all around, no shadow outside the plot, no grid lines, no frames, no text, no letters, no numbers, no logo.
+```

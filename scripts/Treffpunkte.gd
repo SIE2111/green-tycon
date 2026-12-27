@@ -6,6 +6,8 @@ extends Node2D
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
 const HAEUSER := ["altschule", "kindergarten", "feuerwehr", "krankenhaus", "schule", "supermarkt", "bankhaus", "polizei", "arzt", "rettung"]   # sucht in dieser Reihe seinen Platz, die grossen eher zuerst
+const PLAETZE := ["friedhof"] + HAEUSER   # der Friedhof zuerst: nah am Dom, gehoert immer der Stadt (Wunsch des Nutzers 27.12.2026)
+const AM_DOM := Vector2(4, 3)
 const IMMER := ["feuerwehr", "rettung", "polizei", "krankenhaus"]   # Tag und Nacht im Einsatz
 # Alle nah am Zentrum (Wunsch des Nutzers): Diese drei bekommen den Platz eines Altbaus, der nur Schmuck war
 const STATT := {"altschule": "altbau_5", "kindergarten": "altbau_6", "feuerwehr": "altbau_1"}
@@ -34,7 +36,7 @@ func _init(karte = null) -> void:
 # ---- Platz in der Stadt ----
 # Neue Stadt: gleich beim Aufbau, bevor die Grundstuecke zum Kaufen verteilt werden
 func setzen() -> void:
-	for id in HAEUSER:
+	for id in PLAETZE:
 		var o: Dictionary = map._find(id)
 		if not o.is_empty() and not map._welt.objekt_pos.has(id):
 			var k: Vector2i = _platz(o)
@@ -48,7 +50,7 @@ func setzen() -> void:
 
 # Nach "Stadt neu wuerfeln": alle zehn suchen sich noch einmal ihren Platz
 func neu_setzen() -> void:
-	var da: Array = HAEUSER.map(func(id): return map._find(id)).filter(func(o): return not o.is_empty())
+	var da: Array = PLAETZE.map(func(id): return map._find(id)).filter(func(o): return not o.is_empty())
 	for o in da:
 		map._welt.objekt_pos.erase(o["id"])
 		o["kachel"] = Vector2i(-90, -90)
@@ -75,7 +77,7 @@ func _platz(o: Dictionary) -> Vector2i:
 		var fest: Vector2i = map.StadtGenerator.FEST[STATT[o["id"]]]
 		if not map.objs.any(func(x): return Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(fest, Vector2i(3, 3)))) and map._welt.flaeche_frei(fest, 3):
 			return fest
-	return _suche(int(o["groesse"]))
+	return _suche(int(o["groesse"]), AM_DOM if o["id"] == "friedhof" else MITTE)
 
 func _weg(o: Dictionary) -> void:
 	if map._buttons.has(o["id"]):
@@ -96,7 +98,7 @@ func nachholen() -> void:
 	if _gesucht or fehlen.is_empty():
 		return
 	_gesucht = true
-	fehlen.sort_custom(func(a, b): return HAEUSER.find(a["id"]) < HAEUSER.find(b["id"]))
+	fehlen.sort_custom(func(a, b): return PLAETZE.find(a["id"]) < PLAETZE.find(b["id"]))
 	for o in fehlen:
 		var k: Vector2i = _platz(o)
 		if k.x < -90:
@@ -130,7 +132,7 @@ func _angebote_weg(k: Vector2i, g: int) -> void:
 			_weg(x)
 
 # Der naechste freie Platz an der Innenstadt, bei dem eine der beiden vorderen Seiten an der Strasse liegt
-func _suche(g: int) -> Vector2i:
+func _suche(g: int, mitte: Vector2 = MITTE) -> Vector2i:
 	var w = map._welt
 	var zu: Dictionary = {}
 	for o in map.objs:
@@ -155,7 +157,7 @@ func _suche(g: int) -> Vector2i:
 	for x in range(-24, 34):
 		for y in range(-16, 36):
 			var k := Vector2i(x, y)
-			var weit: float = (Vector2(k) + Vector2.ONE * g / 2.0).distance_to(MITTE)
+			var weit: float = (Vector2(k) + Vector2.ONE * g / 2.0).distance_to(mitte)
 			if weit >= note:
 				continue
 			var vorne := 0

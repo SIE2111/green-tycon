@@ -40,6 +40,7 @@ const LehreScript = preload("res://scripts/Lehre.gd")
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
+var einsatz = preload("res://scripts/Einsatz.gd").new(self)   # Feuerwehr, Polizei, Rettung und der Brand alle zwei Jahre
 var treff = preload("res://scripts/Treffpunkte.gd").new(self)   # Kindergarten, Schule, Bank, Supermarkt und die Leute davor
 var busbahnhof = preload("res://scripts/Busbahnhof.gd").new(self)   # Busse fahren hinein und wieder hinaus
 var steg = preload("res://scripts/Anlegestelle.gd").new(self)   # Ausflugsschiff und Boote
@@ -50,7 +51,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
+	"dom": "dom", "friedhof": "friedhof", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden", "greissler": "greissler",
 	"altbau_1": "wohnblock_ost", "altbau_2": "wohnblock_west", "altbau_3": "wohnblock_ost", "altbau_4": "wohnblock_west", "altbau_5": "wohnblock_ost", "altbau_6": "wohnblock_west",
@@ -1557,6 +1558,7 @@ var objs: Array = [
 	{"id": "arzt", "name": "Arztpraxis", "kachel": Vector2i(-40, -40), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "arzt", "level": 1, "emission": 0.0, "price": 16000.0, "forsale": true, "hint": ""},
 	{"id": "polizei", "name": "Polizei", "kachel": Vector2i(-40, -40), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "polizei", "level": 1, "emission": 0.0, "price": 26000.0, "forsale": true, "hint": ""},
 	{"id": "altschule", "name": "Alte Schule", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "altschule", "level": 1, "emission": 0.0, "price": 22000.0, "forsale": true, "hint": ""},
+	{"id": "friedhof", "name": "Friedhof", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Ein stiller Ort neben dem Dom. Alte Friedhöfe sind auch grüne Inseln: In Mauern, Hecken und alten Bäumen leben viele Tiere."},
 	{"id": "altbau_1", "name": "Altstadt-Haus 1", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "altbau_2", "name": "Altstadt-Haus 2", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "altbau_3", "name": "Altstadt-Haus 3", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
@@ -1740,7 +1742,7 @@ func _save_game() -> void:
 	var d: Dictionary = {
 		"v": 1, "tempo_v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
-		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
+		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
@@ -1836,6 +1838,7 @@ func _load_game() -> bool:
 	steg.laden(d.get("steg", {}))
 	lehre.laden(d.get("lehre", {}))
 	erftest.laden(d.get("erftest", {}))
+	einsatz.laden(d.get("einsatz", {}))
 	auftraege.laden(d.get("auftraege", {}))
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
 	aicoins.auffrischen()
@@ -2279,7 +2282,7 @@ func _ready() -> void:
 	for o in objs.duplicate():   # die Altstadt-Haeuser rund um den Dom gibt es nur in neuen Staedten (24.12.2026)
 		if String(o["id"]).begins_with("altbau_") and not _welt.objekt_pos.has(o["id"]):
 			objs.erase(o)
-		elif alte_karte and o["id"] in treff.HAEUSER and not _welt.objekt_pos.has(o["id"]) and not _welt.entfernt.has(o["id"]):
+		elif alte_karte and o["id"] in treff.PLAETZE and not _welt.objekt_pos.has(o["id"]) and not _welt.entfernt.has(o["id"]):
 			objs.erase(o)
 			treff.fehlen.append(o)   # kommt dazu, sobald Bahn und Kohlelager stehen
 	for o in objs:
@@ -2953,7 +2956,7 @@ func _wird_gebaut() -> bool:
 	return _lab_left > 0.0 or objs.any(func(o): return o["type"] == "baustelle" or o["type"] == "abriss" or _im_umbau(o))
 
 func _etwas_laeuft() -> bool:
-	return not _ended and (not _learning.is_empty() or not _pending.is_empty() or not _laufende_arbeiten().is_empty())
+	return not _ended and (einsatz.arbeitet() or not _learning.is_empty() or not _pending.is_empty() or not _laufende_arbeiten().is_empty())
 
 # ---- Max geht in einer Fabrik arbeiten: feste Tage, 8 Stunden am Tag, Lohn am Ende ----
 const FABRIKJOB_ORTE := ["fabrik", "giesserei", "zementwerk", "glashuette", "kraftwerk"]
@@ -3104,6 +3107,7 @@ func _process(delta: float) -> void:
 	auftraege.marken_lage()
 	_fest_vor()
 	_fertig_vor()
+	einsatz.tick(delta)
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit

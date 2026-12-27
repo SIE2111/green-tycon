@@ -1918,6 +1918,9 @@ const MASSSTAB := {
 	"minirecycling": 1.1,   # Schuppen und Tonnen sollen neben Haeusern klein sein (Wunsch des Nutzers 25.12.2026)
 	"laden": 1.95, "greissler": 1.7, "einfamilienhaus": 1.8, "einfamilienhaus_fachwerk": 1.8, "einfamilienhaus_bungalow": 1.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
 	"forschungshalle": 3.5, "klimahaus": 3.4, "bibliothek": 2.6,
+	# staedtische Haeuser: Stockwerke so hoch wie bei Altbau und Universitaet (Wunsch des Nutzers 27.12.2026)
+	"schule": 2.8, "schule_2020": 3.1, "kindergarten": 2.0, "kindergarten_2020": 2.4, "supermarkt": 2.3, "supermarkt_2020": 2.5,
+	"krankenhaus": 3.4, "feuerwehr": 2.5, "bankhaus": 1.7, "bankhaus_2020": 1.8,
 }
 
 static func massstab(bild_id: String, groesse: int) -> float:

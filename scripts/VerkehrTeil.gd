@@ -5,7 +5,7 @@ extends Node2D
 
 const GROESSE := 1.5   # alles etwas groesser, damit man es gut sieht
 
-const FAHRZEUGE := ["auto", "bus", "laster"]
+const FAHRZEUGE := ["auto", "bus", "laster", "einsatz"]
 const BILD_PFAD := "res://assets/verkehr/%s.png"
 # id -> [Art, Baujahr von, bis, Breite in Pixeln (Menschen und Raeder: Hoehe), Haeufigkeit, Lackfarben]
 const BILDER := {
@@ -22,6 +22,11 @@ const BILDER := {
 	"sattel_00": ["laster", 2000, 2012, 124.0, 1, 1], "sattel_10": ["laster", 2012, 2025, 124.0, 1, 1],
 	"sattel_20": ["laster", 2020, 2035, 124.0, 1, 1], "sattel_e20": ["elaster", 2022, 2035, 124.0, 1, 1],
 	"sattel_h30": ["laster", 2030, 2100, 124.0, 1, 1], "sattel_e30": ["elaster", 2032, 2100, 124.0, 1, 1],
+	# Bogen V17 und V18, Art = Dienst (Einsatz.gd)
+	"einsatz_feuer_alt": ["feuer", 1900, 2000, 82.0, 1, 1], "einsatz_tank": ["tank", 1900, 2100, 82.0, 1, 1],
+	"einsatz_polizei_alt": ["polizei", 1900, 2000, 52.0, 1, 1], "einsatz_rettung_alt": ["rettung", 1900, 2000, 60.0, 1, 1],
+	"einsatz_feuer": ["feuer", 2000, 2020, 86.0, 1, 1], "einsatz_feuer_e": ["feuer", 2020, 2100, 86.0, 1, 1],
+	"einsatz_polizei": ["polizei", 2000, 2100, 54.0, 1, 1], "einsatz_rettung": ["rettung", 2000, 2100, 66.0, 1, 1],
 	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2015, 90.0, 1, 1], "ebus": ["bus", 2015, 2100, 90.0, 1, 1],
 	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
@@ -66,6 +71,10 @@ var schritt := 0.0
 var farbe := Color.WHITE
 var haar := Color(0.3, 0.2, 0.1)
 var elektro := false
+var dienst := ""              # nur Einsatzfahrzeuge: feuer, tank, polizei, rettung
+var blaulicht := false
+var halte: Array = []         # [Strassenkachel, Sekunden, Blaulicht], danach heim in die Station
+var halt_ort: Array = []
 # nur Lastwagen
 var tor := Vector2i.ZERO      # nur Demonstranten: hier vor dem Werk gehen sie auf und ab
 var fahrt: Array = []         # Strassenkacheln bis zum Werk, danach wieder hinaus
@@ -111,6 +120,10 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 			tempo = randf_range(0.75, 0.9)
 			elektro = baujahr >= 2022 and randf() < clampf((baujahr - 2020) / 15.0, 0.15, 1.0)
 			farbe = Color(0.35, 0.7, 0.45) if elektro else [Color(0.2, 0.36, 0.55), Color(0.62, 0.22, 0.16), Color(0.3, 0.42, 0.28)][randi() % 3]
+		"einsatz":
+			baujahr = jahr
+			elektro = jahr >= 2020 and dienst == "feuer"
+			farbe = {"polizei": Color(0.25, 0.55, 0.32) if jahr < 2000 else Color(0.2, 0.4, 0.75), "rettung": Color(0.93, 0.9, 0.78)}.get(dienst, Color(0.8, 0.13, 0.1))
 		"bus":
 			tempo = randf_range(0.7, 0.9)
 			elektro = baujahr >= 2015
@@ -138,6 +151,8 @@ func _waehle_bild() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	bild_v = null
 	var gruppe: String = "e" + art if art in ["auto", "laster"] and elektro else art
+	if art == "einsatz":
+		gruppe = "feuer" if dienst == "tank" and not ResourceLoader.exists(BILD_PFAD % "einsatz_tank_v") else dienst
 	var wahl: Array = []
 	for id in BILDER:
 		var b: Array = BILDER[id]
@@ -261,7 +276,7 @@ func _von_vorn(g: Vector2, t: Texture2D, vorn: bool) -> void:
 	var col: Color = _lack(t)
 	var tinte := Color(0.13, 0.11, 0.12)
 	var glas := Color(0.55, 0.7, 0.78)
-	var gross: bool = art != "auto"
+	var gross: bool = art != "auto" and dienst != "polizei"
 	var b: float = g.x * (0.3 if gross else 0.42)      # Breite auf dem Bildschirm
 	var h: float = g.y * (0.5 if gross else 0.5)      # Hoehe der Front
 	var tief: float = g.x * (0.3 if gross else 0.3)    # so weit reicht das Dach nach hinten
@@ -299,6 +314,7 @@ func _draw() -> void:
 	if bild_v != null:
 		_zeichne_bild()
 		_ladezeichen()
+		_blaulicht()
 		return
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(GROESSE, GROESSE))
 	match art:
@@ -309,6 +325,47 @@ func _draw() -> void:
 		_:
 			_fahrzeug()
 			_ladezeichen()
+			_blaulicht()
+
+# Blaulichter im Bild (Anteil von Breite und Hoehe); neues Bild: Punkte neu ablesen
+const LAMPEN := {
+	"einsatz_feuer_alt_v": [Vector2(0.819, 0.309), Vector2(0.643, 0.4)], "einsatz_feuer_alt_h": [Vector2(0.674, 0.027), Vector2(0.845, 0.116)],
+	"einsatz_polizei_alt_v": [Vector2(0.468, 0.095)], "einsatz_polizei_alt_h": [Vector2(0.492, 0.074)],
+	"einsatz_rettung_alt_v": [Vector2(0.59, 0.201)], "einsatz_rettung_alt_h": [Vector2(0.61, 0.037)],
+	"einsatz_tank_v": [Vector2(0.77, 0.252), Vector2(0.579, 0.343)], "einsatz_tank_h": [Vector2(0.594, 0.059), Vector2(0.781, 0.145)],
+}
+
+func _blitz(p: Vector2, i: int, gross: float) -> void:
+	var an: bool = int(schritt * 7.0) % 2 == i
+	if an:
+		draw_circle(p, 17.0 * gross, Color(0.25, 0.5, 1.0, 0.22))
+		draw_circle(p, 9.0 * gross, Color(0.35, 0.6, 1.0, 0.5))
+	draw_circle(p, 3.6 * gross, Color(0.75, 0.9, 1.0) if an else Color(0.1, 0.25, 0.7))
+
+# Zwei blaue Lichter auf dem Dach, die abwechselnd blitzen (Wunsch des Nutzers 27.12.2026)
+func _blaulicht() -> void:
+	if art != "einsatz" or not blaulicht:
+		return
+	if bild_v != null:
+		var v: Vector2 = _iso(richtung)
+		var t: Texture2D = bild_v if v.y > 0.0 else bild_h
+		var g: Vector2 = t.get_size() * bild_mass / t.get_width()
+		var name_da: String = t.resource_path.get_file().get_basename()
+		if LAMPEN.has(name_da):
+			draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
+			var lampen: Array = LAMPEN[name_da]
+			for i in lampen.size():
+				_blitz(lampen[i] * g + Vector2(-g.x / 2.0, g.x * 0.25 - g.y), i, 0.75)
+			return
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+	var l: float = laenge()
+	var vorn: Vector2 = _iso(richtung.normalized() * l * (0.02 if dienst == "polizei" else 0.27))
+	var hoch: float = 30.0 if dienst == "polizei" else (46.0 if dienst == "rettung" else 52.0)
+	if bild_v != null:
+		hoch = bild_mass * (0.36 if dienst == "polizei" else 0.5)
+	var quer: Vector2 = _iso(Vector2(-richtung.y, richtung.x).normalized() * 0.055)
+	for i in 2:
+		_blitz(vorn + Vector2(0, -hoch) + quer * (1.0 if i == 0 else -1.0), i, 1.0)
 
 # Ueber dem haltenden Lastwagen: Kiste mit Pfeil. Gruen nach unten = Material kommt, blau nach oben = Ware wird abgeholt.
 func _ladezeichen() -> void:
@@ -384,7 +441,7 @@ func _raeder(l: float, b: float) -> void:
 func _fahrzeug() -> void:
 	var l: float = 0.34
 	var b: float = 0.17
-	if art != "auto":
+	if art != "auto" and dienst != "polizei":
 		l = 0.64
 		b = 0.19
 	var schatten := PackedVector2Array()
@@ -398,8 +455,8 @@ func _fahrzeug() -> void:
 		_quader(0.0, l, b, 4.0, 12.0, farbe)
 		_quader(0.0, l * 0.96, b * 0.98, 12.0, 19.0, glas)
 		_quader(0.0, l, b, 19.0, 23.0, farbe)
-	elif art == "laster":   # hinten der Aufbau, vorne die Fahrerkabine; gezeichnet wird von hinten nach vorne
-		var teile := [[-0.09, 0.44, 24.0, Color(0.86, 0.8, 0.66)], [0.23, 0.17, 18.0, farbe]]
+	elif art == "laster" or dienst in ["feuer", "tank", "rettung"]:   # hinten der Aufbau, vorne die Fahrerkabine; gezeichnet wird von hinten nach vorne
+		var teile := [[-0.09, 0.44, 24.0, farbe if art == "einsatz" else Color(0.86, 0.8, 0.66)], [0.23, 0.17, 18.0, farbe]]
 		if _iso(richtung).y < 0.0:
 			teile.reverse()
 		for q in teile:

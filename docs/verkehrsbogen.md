@@ -279,6 +279,56 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V17: Einsatzfahrzeuge 1980er und 1990er
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Löschfahrzeug | `einsatz_feuer_alt` | 1980 bis 2000 |
+| 2 | Polizeiauto | `einsatz_polizei_alt` | 1980 bis 2000 |
+| 3 | Rettungswagen | `einsatz_rettung_alt` | 1980 bis 2000 |
+| 4 | Tanklöschfahrzeug für Waldbrände | `einsatz_tank` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: 1970s fire engine, bright red paint, white bumper, rounded cab, folded ladder on the roof, hose reels and roller shutters on the side, two small blue beacon lights on the cab roof, not lit
+Column 2: boxy 1980s police sedan, white body with green doors and green bonnet, one blue beacon light on the roof, not lit, no writing
+Column 3: 1970s ambulance van, cream white paint with one red stripe along the side, high roof, frosted rear windows, one blue beacon light on the roof, not lit, no cross and no writing
+Column 4: off-road forest fire truck, red cab, big silver-red water tank body, high ground clearance, large wheels, water cannon on the roof, blue beacon light on the cab roof, not lit
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V18: Einsatzfahrzeuge ab 2000
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Löschfahrzeug | `einsatz_feuer` | 2000 bis 2020 |
+| 2 | Polizeiauto | `einsatz_polizei` | 2000 bis 2040 |
+| 3 | Rettungswagen | `einsatz_rettung` | 2000 bis 2040 |
+| 4 | Elektro-Löschfahrzeug | `einsatz_feuer_e` | 2020 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different vehicles, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+All wheels stand on the ground. The windows are light blue glass, no driver visible. No licence plate text, no brand logo, no exhaust smoke. All four vehicles are drawn equally long, no matter how big they are in reality.
+Column 1: modern 2000s fire engine, bright red paint with bright yellow reflective stripes, square cab with big windscreen, aluminium ladder on the roof, blue light bar on the cab roof, not lit
+Column 2: modern police station wagon, silver white paint with a wide blue stripe along the side, blue light bar on the roof, not lit, no writing
+Column 3: modern ambulance with a square box body, white paint with bright orange-red stripes, blue light bar on the cab roof, not lit, no cross and no writing
+Column 4: modern electric fire engine, smooth rounded design, red and white paint with a thin leaf green line, very big windscreen, slim blue light strip on the roof edge, not lit, no exhaust pipe
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen V12: Boote ab 1980 und 1990
 
 | Spalte | Name | id | im Spiel |

@@ -197,6 +197,11 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Vier autofreie Sonntage 1973: https://www.bpb.de/kurz-knapp/hintergrund-aktuell/172918/vor-40-jahren-erster-autofreier-sonntag-in-deutschland/
 - Übrige Geschichts- und Geografie-Fragen: Allgemeinwissen, nicht einzeln nachgeschlagen. Dass andere Firmen halb so viel für die Umwelt bringen, ist ein Spielwert.
 
+## Brände (27.12.2026)
+- Waldbrände 2024: 45 % Fahrlässigkeit und Brandstiftung, 3 % natürliche Ursachen, 43 % unbekannt; Wetter und Klima bestimmen, wie leicht es brennt: https://www.umweltbundesamt.de/daten/land-forstwirtschaft/waldbraende
+- Brandrauch ist gefährlicher als das Feuer, Rauchmelder wecken rechtzeitig (Feuerwehr Hannover): https://www.hannover.de/Leben-in-der-Region-Hannover/Sicherheit-Ordnung/Feuerwehr-Hannover/Service-und-Downloads2/Merkbl%C3%A4tter,-Tipps,-Formulare,-Hinweise/Rauchmelder.%C2%ADRetten.%C2%ADLeben
+- Ein Brand alle zwei Jahre ist ein Spielwert. Notruf 112: Allgemeinwissen.
+
 ## Fenstertausch (27.12.2026)
 - U-Werte ganzer Fenster: eine Scheibe etwa 4,7, altes Isolierglas 2,7, zwei Scheiben mit Wärmeschutz etwa 1,3, drei Scheiben 0,7 bis 0,9: https://www.energie-experten.org/bauen-und-sanieren/fenster/u-wert-fenster, https://fenstico.de/blog/dreifachverglasung-lohnt-sich
 - Neue Fenster sind dichter, darum kurz und kräftig lüften: https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/fenster-modernisieren-wann-ist-eine-sanierung-sinnvoll-13878

@@ -77,6 +77,18 @@ BOGEN = {
         ("etraktor", "Elektro-Traktor (ausgedacht)", 2025, 2040, "future electric farm tractor, white and leaf green, rounded closed cabin, dark blue solar cells on the cabin roof, no exhaust pipe"),
         ("maehdrescher", "Mähdrescher", 1980, 2040, "combine harvester, warm yellow paint, wide cutting header with a reel at the front, glass cabin, grain tank on top"),
     ]),
+    "V17": ("Einsatzfahrzeuge 1980er und 1990er", "auto", [
+        ("einsatz_feuer_alt", "Löschfahrzeug", 1980, 2000, "1970s fire engine, bright red paint, white bumper, rounded cab, folded ladder on the roof, hose reels and roller shutters on the side, two small blue beacon lights on the cab roof, not lit"),
+        ("einsatz_polizei_alt", "Polizeiauto", 1980, 2000, "boxy 1980s police sedan, white body with green doors and green bonnet, one blue beacon light on the roof, not lit, no writing"),
+        ("einsatz_rettung_alt", "Rettungswagen", 1980, 2000, "1970s ambulance van, cream white paint with one red stripe along the side, high roof, frosted rear windows, one blue beacon light on the roof, not lit, no cross and no writing"),
+        ("einsatz_tank", "Tanklöschfahrzeug für Waldbrände", 1980, 2040, "off-road forest fire truck, red cab, big silver-red water tank body, high ground clearance, large wheels, water cannon on the roof, blue beacon light on the cab roof, not lit"),
+    ]),
+    "V18": ("Einsatzfahrzeuge ab 2000", "auto", [
+        ("einsatz_feuer", "Löschfahrzeug", 2000, 2020, "modern 2000s fire engine, bright red paint with bright yellow reflective stripes, square cab with big windscreen, aluminium ladder on the roof, blue light bar on the cab roof, not lit"),
+        ("einsatz_polizei", "Polizeiauto", 2000, 2040, "modern police station wagon, silver white paint with a wide blue stripe along the side, blue light bar on the roof, not lit, no writing"),
+        ("einsatz_rettung", "Rettungswagen", 2000, 2040, "modern ambulance with a square box body, white paint with bright orange-red stripes, blue light bar on the cab roof, not lit, no cross and no writing"),
+        ("einsatz_feuer_e", "Elektro-Löschfahrzeug", 2020, 2040, "modern electric fire engine, smooth rounded design, red and white paint with a thin leaf green line, very big windscreen, slim blue light strip on the roof edge, not lit, no exhaust pipe"),
+    ]),
     "V12": ("Boote ab 1980 und 1990", "boot", [
         ("boot_kohle", "Kohlekahn (Brachvogel)", 1980, 2020, "long flat old river barge, rusty dark red and black hull, open hold full of black coal, small wheelhouse and a short black chimney at the back"),
         ("boot_ruder", "Ruderboot", 1980, 2040, "small brown wooden rowing boat, a man and a child inside, two oars in the water"),

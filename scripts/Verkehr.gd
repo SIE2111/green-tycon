@@ -14,6 +14,7 @@ var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen o
 var demo_orte: Array = []     # [Kachel, Groesse] der Werke, vor denen Demonstranten marschieren (ab 2000)
 var saege_orte: Array = []    # [Kachel, Groesse] der Saegewerke: dort arbeiten zwei Holzfaeller (Holzfaeller.gd)
 var _holz: Array = []
+var einsatz = null           # Einsatz.gd: Feuerwehr, Polizei und Rettung
 var parken = preload("res://scripts/Parken.gd").new(self)
 var _holz_stand: Array = []
 
@@ -267,7 +268,7 @@ func _angleichen() -> void:
 	_holz_angleichen()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
-		if t.art in Teilnehmer.FAHRZEUGE and _jahr - int(t.baujahr) > 14:
+		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and _jahr - int(t.baujahr) > 14:
 			t.richte_ein(t.art, _jahr)
 
 # ---- Auf der Bank ausruhen (Wunsch des Nutzers 26.12.2026): hingehen, eine Weile sitzen, weitergehen ----
@@ -523,9 +524,11 @@ func _process(delta: float) -> void:
 			t.pause -= delta
 			if t.pause <= 0.0 and t.art == "laster":
 				_laster_weiter(t)
+			elif t.pause <= 0.0 and t.art == "einsatz":
+				einsatz.naechster_halt(t)
 		elif not (fahrzeug and _zu_nah(t, ab)):
 			var weiter: float = t.anteil + delta * t.tempo
-			if fahrzeug and _rot(t):   # vor der Kreuzung an der Haltelinie warten
+			if fahrzeug and not t.blaulicht and _rot(t):   # vor der Kreuzung an der Haltelinie warten
 				weiter = minf(weiter, _haltelinie(t))
 			t.anteil = weiter
 		while t.anteil >= 1.0:
@@ -536,6 +539,10 @@ func _process(delta: float) -> void:
 				break
 			if t.art == "laster":
 				_laster_weiter(t)
+				if t.pause > 0.0:
+					t.anteil = 0.0
+			elif t.art == "einsatz":
+				einsatz.weiter(t)
 				if t.pause > 0.0:
 					t.anteil = 0.0
 			elif t.art == "bus" and _bus_schritt(t, vorher):
@@ -557,7 +564,7 @@ func _process(delta: float) -> void:
 			if t.art == "demo":
 				t.fertig = true
 				continue
-			if t.art == "laster":
+			if t.art in ["laster", "einsatz"]:
 				t.fertig = true
 				continue
 			t.fahrt = []

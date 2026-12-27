@@ -74,6 +74,7 @@ const MASSE := {
 	"forschungshalle_1": [19.0, 0.91866],
 	"forschungszentrum_1": [7.0, 0.87844],
 	"freibad_1": [7.0, 0.86652],
+	"friedhof_1": [57.0, 0.91429],
 	"froschteich_1": [7.0, 0.90141],
 	"fusion_1": [5.0, 0.86818],
 	"gaertnerei_1": [6.0, 0.86818],
