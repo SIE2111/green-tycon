@@ -30,7 +30,7 @@ const T := {
 	"Bauen, Lernen, Erfinden: 1 Coin für je %d Tage, die noch fehlen.": "Building, learning, inventing: 1 coin for every %d days that are left.",
 	"Jahr überspringen": "Skip a year",
 	"%d Coins": "%d coins",
-	"Mit dem runden Knopf „Jahr“ oben rechts.": "With the round “Year” button at the top right.",
+	"Tipp auf die Uhr oben rechts.": "Tap the clock at the top right.",
 	"Geld tauschen": "Swap for money",
 	"%d Coins = %s €": "%d coins = %s €",
 	"Das geht einmal im Monat.": "You can do this once a month.",

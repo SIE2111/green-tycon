@@ -55,7 +55,7 @@ func _seiten() -> Array:
 		["AI-Coins ⚡", "Mit AI-Coins geht alles schneller. Du startest mit %d Stück. Wie viele du hast, zeigt der runde Knopf ⚡ oben rechts. Tipp darauf, um sie zu benutzen. Sie kosten kein echtes Geld." % map.aicoins.START, [
 			["🏆", "Verdienen", "+%d bis +5" % map.klima.QUIZ_COINS, "Quizfrage gleich richtig: %d. Auftrag vom Brett 📋: bis zu 5." % map.klima.QUIZ_COINS],
 			["🚧", "Sofort fertig", "ab 1 Coin", "Bauen, Lernen, Erfinden: 1 Coin für je %d Tage, die noch fehlen." % int(map.aicoins.TAGE_JE_COIN)],
-			["⏩", "Jahr überspringen", "%d Coins" % map.aicoins.SPRUNG, "Mit dem runden Knopf „Jahr“ oben rechts."],
+			["⏩", "Jahr überspringen", "%d Coins" % map.aicoins.SPRUNG, "Tipp auf die Uhr oben rechts."],
 			["💶", "Geld tauschen", "%d Coins = %s €" % [map.aicoins.TAUSCH[1][0], map.projekte.punkte(map.aicoins.geld_fuer(map.aicoins.TAUSCH[1][0]))], "Das geht einmal im Monat."]]],
 		["Am Handy und im Web", "Du kannst Green Tycoon in der App am Handy spielen und auch im Web, also im Browser am Computer.\n\nDen Link zum Spiel kannst du dir direkt an deine E-Mail-Adresse schicken: Öffne die Einstellungen, gib deine Adresse ein und tippe auf „Link schicken“.", [
 			["📱", "App", "Green Tycoon", "Für unterwegs am Handy."],

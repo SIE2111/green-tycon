@@ -2692,7 +2692,7 @@ func _layout() -> void:
 		rg.position = b.position
 		rg.size = b.size
 		rg.queue_redraw()
-	if _skip != null:   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
+	if _rund_box != null:   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
 		_rund_platz.call_deferred()
 		_skip.visible = not _plan_mode
 		aicoins.knopf.visible = not _plan_mode
@@ -2843,27 +2843,10 @@ func _build_hud() -> void:
 
 	_build_plan_ui()
 
-	_skip = Button.new()
-	_skip.text = "⏩\nJahr"
-	_skip.tooltip_text = "Jahr überspringen (%d AI-Coins)" % aicoins.SPRUNG
-	_skip.focus_mode = Control.FOCUS_NONE
-	_skip.custom_minimum_size = Vector2(RUND_D, RUND_D)
-	_skip.size = _skip.custom_minimum_size
-	_skip.z_index = 0   # Ebene kommt von _rund_box (55), Gebaeude-Fenster (70) liegt darueber
-	_skip.add_theme_font_size_override("font_size", 11)
-	_skip.add_theme_constant_override("line_spacing", -4)
-	var rand_f := Color(0.93, 0.87, 0.70)
-	_skip.add_theme_stylebox_override("normal", _rund_kasten(Color(0.2, 0.45, 0.28), rand_f))
-	_skip.add_theme_stylebox_override("hover", _rund_kasten(Color(0.27, 0.56, 0.35), rand_f))
-	_skip.add_theme_stylebox_override("pressed", _rund_kasten(Color(0.14, 0.34, 0.2), rand_f))
-	for fn in ["font_color", "font_hover_color", "font_pressed_color"]:
-		_skip.add_theme_color_override(fn, Color(1.0, 0.97, 0.86))
-	_skip.pressed.connect(_skip_year)
 	_rund_box = HBoxContainer.new()   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
 	_rund_box.z_index = 55
 	_rund_box.add_theme_constant_override("separation", 6)
 	_area.add_child(_rund_box)
-	_rund_box.add_child(_skip)
 	aicoins.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))
 	auftraege.baue_knopf(_area, Vector2(0, 40))   # Auftragsbrett: gross, ueber dem Tagesplan (Wunsch des Nutzers 26.12.2026)
 
@@ -2875,9 +2858,16 @@ func _build_hud() -> void:
 	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clock.draw.connect(_draw_clock)
 	_area.add_child(_clock)
+	_skip = Button.new()   # die ganze Uhr ist antippbar (Wunsch des Nutzers 27.12.2026, vorher ein eigener Knopf "Jahr")
+	_skip.flat = true
+	_skip.focus_mode = Control.FOCUS_NONE
+	_skip.size = Vector2(CLOCK_D, CLOCK_D)
+	for st_n in ["normal", "hover", "pressed", "disabled"]:
+		_skip.add_theme_stylebox_override(st_n, StyleBoxEmpty.new())
+	_skip.pressed.connect(_uhr_fenster)
+	_clock.add_child(_skip)
 
 const CLOCK_D := 150.0
-const SKIP_H := 40.0   # Knopf "Naechstes Jahr" unter der Uhr
 const RUND_D := 44.0
 var _rund_box: HBoxContainer = null
 
@@ -3401,9 +3391,12 @@ func _draw_clock() -> void:
 	var fs := 22
 	var w: float = font.get_string_size(ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	_clock.draw_string(font, c + Vector2(-w / 2.0, 8.0), tr(ys), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.98, 0.92, 0.7))
-	var st2: String = "Soll %d t" % int(_plan_target())
-	var w2: float = font.get_string_size(st2, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	_clock.draw_string(font, c + Vector2(-w2 / 2.0, 26.0), tr(st2), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.85, 0.85, 0.8))
+	if not _plan_mode:   # Zeichen "vorspulen": Antippen oeffnet _uhr_fenster
+		var m2: Vector2 = c + Vector2(0, 23.0)
+		_clock.draw_circle(m2, 10.5, Color(0.93, 0.87, 0.70), true, -1.0, true)
+		_clock.draw_circle(m2, 9.2, Color(0.2, 0.45, 0.28), true, -1.0, true)
+		for dx in [-5.0, 0.5]:
+			_clock.draw_colored_polygon(PackedVector2Array([m2 + Vector2(dx, -4.5), m2 + Vector2(dx + 5.5, 0), m2 + Vector2(dx, 4.5)]), Color(1.0, 0.97, 0.86))
 	if not _etwas_laeuft() and LEERLAUF < 1.0:
 		var pw: float = font.get_string_size(tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		_clock.draw_string(font, c + Vector2(-pw / 2.0, -14.0), tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.75, 0.35))
@@ -7069,16 +7062,34 @@ func _input(event: InputEvent) -> void:
 			_pan += rel
 			_layout()
 
-func _skip_year() -> void:
-	if _ended:
+const MONATE := ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+
+# Uhr angetippt: Datum, Rest des Jahres, CO2-Soll und "Jahr ueberspringen" (Wunsch des Nutzers 27.12.2026)
+func _uhr_fenster() -> void:
+	if _ended or _plan_mode or dash == null:
 		return
-	if aicoins.coins < aicoins.SPRUNG:
-		aicoins.zahle(aicoins.SPRUNG)   # sagt nur, wie viele fehlen
-		return
-	var jahr: int = _year()   # erst fragen (Wunsch des Nutzers 27.12.2026)
-	_confirm_buy("Der Rest von %d läuft auf einmal durch. Das kannst du nicht zurücknehmen. Du hast %d AI-Coins." % [jahr, aicoins.coins], "%d AI-Coins" % aicoins.SPRUNG, func():
-		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):
-			_next_year(), "⏩ Jahr überspringen?", "Ja, überspringen")
+	var jahr: int = _year()
+	var tage := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	var tag: int = clampi(int(_days_done), 0, 364)
+	var rest: int = 365 - tag
+	var mon := 0
+	while tag >= tage[mon]:
+		tag -= tage[mon]
+		mon += 1
+	var zeilen: Array = [
+		"Heute ist der letzte Tag im Jahr." if rest == 1 else "Das Jahr hat noch %d Tage." % rest,
+		"CO2 jetzt: %d t, höchstens: %d t" % [int(ceil(float(dash.current_co2))), int(_plan_target())],
+		"Übersprungene Tage kommen nicht zurück.",
+		"Du hast %d AI-Coins." % aicoins.coins]
+	_confirm_buy("\n".join(zeilen.map(func(z): return tr(z))), "", func():
+		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):   # sagt sonst, wie viele fehlen
+			_next_year(), "📅 %d. %s %d" % [tag + 1, tr(MONATE[mon]), jahr], "⏩ Jahr überspringen (%d ⚡)" % aicoins.SPRUNG)
+	for b in _confirm_layer.find_children("*", "Button", true, false):
+		if b.text == "Abbrechen":
+			b.text = "Schließen"
+		elif aicoins.coins < aicoins.SPRUNG:   # zu wenig: rot, ein Klick sagt, wie viele fehlen
+			for fn in ["font_color", "font_hover_color", "font_pressed_color"]:
+				b.add_theme_color_override(fn, Color(1.0, 0.5, 0.42))
 
 func _show_toast(text: String) -> void:
 	text = Stadt.t(text)
@@ -7108,8 +7119,8 @@ func _toast_stelle() -> void:
 	var oben: float = 12.0
 	if _zoom_box != null and _zoom_box.visible:   # unter die Knoepfe, nicht darueber
 		oben = _zoom_box.get_global_rect().end.y + 8.0
-	if _skip != null and _skip.visible:
-		oben = maxf(oben, _skip.get_global_rect().end.y + 8.0)
+	if _rund_box != null and _rund_box.is_visible_in_tree() and aicoins.knopf.visible:
+		oben = maxf(oben, aicoins.knopf.get_global_rect().end.y + 8.0)
 	oben = maxf(oben, sim_leiste + 8.0)   # waehrend der Simulation unter deren Leiste
 	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, oben)
 	_zieh_toast.anwenden()
