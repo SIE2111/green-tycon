@@ -398,7 +398,21 @@ func _abschluss(p: Dictionary) -> void:
 	if co2 > 0.0:
 		_werk_weniger(co2, "giesserei" if p["id"] == "wasserstoff" else "kraftwerk")
 	map._rebuild_hand(true)
-	map._show_toast("%s %s: geschafft!%s" % [p["emoji"], p["name"], " %d t weniger CO2 im Jahr." % int(co2) if co2 > 0.0 else ""])
+	map.projekt_fest("%s %s" % [p["emoji"], p["name"]], p["satz"], _wirkung(p))
+
+func _wirkung(p: Dictionary) -> String:
+	var l: Array = []
+	var werte := {}
+	for k in p["werte"]:
+		if k == "co2":
+			l.append("🌍 CO2 -%d t" % int(p["werte"][k]))
+		elif k == "zufrieden":
+			l.append("😊 Zufriedenheit +%d %%" % int(p["werte"][k]))
+		else:
+			werte[k] = {p["id"]: p["werte"][k]}
+	if not werte.is_empty():
+		l.append(map.klima.wirkung_text(p["id"], werte))
+	return ", ".join(l)
 
 # Weniger Strom oder Kohle heisst: ein Werk stoesst weniger aus (sonst hielte Klima den Wert am Boden fest)
 func _werk_weniger(t: float, lieber: String) -> void:

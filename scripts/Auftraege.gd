@@ -266,8 +266,11 @@ func _schritt_fertig() -> void:
 	laeuft = false
 	var s: Array = FLUSS[schritt]
 	schritt += 1
-	var weiter: String = " Nächster Schritt am Auftragsbrett 📋: %s." % FLUSS[schritt][0] if schritt < FLUSS.size() else " Das ganze Projekt ist geschafft!"
-	map._show_toast("🌊️ %s Wasser +%d %%, Zufriedenheit +%d.%s" % [s[5], int(s[6]), int(FLUSS_FREUDE), weiter])
+	var weiter: String = " Nächster Schritt am Auftragsbrett 📋: %s." % FLUSS[schritt][0] if schritt < FLUSS.size() else ""
+	if schritt >= FLUSS.size():
+		map.projekt_fest("🌊 Der Fluss lebt wieder", s[5], "💧 Wasser +%d %%, 😊 Zufriedenheit +%d %%" % [int(FLUSS.reduce(func(a, x): return a + float(x[6]), 0.0)), int(FLUSS_FREUDE * FLUSS.size())])
+	else:
+		map._show_toast("🌊️ %s Wasser +%d %%, Zufriedenheit +%d.%s" % [s[5], int(s[6]), int(FLUSS_FREUDE), weiter])
 	auffrischen()
 
 # Aus der eigenen Fischzucht kommen die jungen Fische guenstiger

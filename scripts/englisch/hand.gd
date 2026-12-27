@@ -555,4 +555,9 @@ const T := {
 	"Übersprungene Tage kommen nicht zurück.": "Skipped days do not come back.",
 	"Du hast %d AI-Coins.": "You have %d AI Coins.",
 	"⏩ Jahr überspringen (%d ⚡)": "⏩ Skip the year (%d ⚡)",
+	"🎉 Projekt geschafft!": "🎉 Project complete!",
+	"🌍 CO2 -%d t": "🌍 CO2 -%d t",
+	"😊 Zufriedenheit +%d %%": "😊 Happiness +%d %%",
+	"🌊 Der Fluss lebt wieder": "🌊 The river is alive again",
+	"Projekt geschafft! %s. %s": "Project complete! %s. %s",
 }

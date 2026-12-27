@@ -3064,6 +3064,7 @@ func _process(delta: float) -> void:
 	_schritt_achten(delta)
 	_eintritt_auffrischen()
 	auftraege.marken_lage()
+	_fest_vor()
 	_fertig_vor()
 	if _clock != null:
 		_clock.queue_redraw()
@@ -11486,6 +11487,21 @@ func _zeige_fertig(oid: String) -> void:
 func _karte_frei() -> bool:
 	return _katalog == null and projekte.fenster == null and not _popup.visible and not _plan_mode and not _walking and not einfuehrung.offen() and not get_children().any(func(k): return k.get_script() == InteriorScript and not k.is_queued_for_deletion())
 
+# Fertiges Projekt feiern (ProjektFest.gd): erst wenn kein Fenster und kein Spiel offen ist
+var _feste: Array = []
+
+func projekt_fest(kopf: String, satz: String, wirkung: String) -> void:
+	if not _ohne_umweg():   # die Simulation feiert nicht
+		_feste.append([kopf, satz, wirkung])
+
+func _fest_vor() -> void:
+	if _feste.is_empty() or _confirm_layer != null or auftraege._spiel != "" or not _karte_frei() or _area.has_node("ProjektFest"):
+		return
+	var f = load("res://scripts/ProjektFest.gd").new()
+	f.name = "ProjektFest"
+	_area.add_child(f)
+	f.zeige.callv([self] + _feste.pop_front())
+
 func _fertig_vor() -> void:
 	if _fertig_id != "":
 		if _rings.has(_fertig_id):
@@ -11493,7 +11509,7 @@ func _fertig_vor() -> void:
 		if Time.get_ticks_msec() >= _fertig_bis:
 			_fertig_id = ""
 		return
-	if _fertig_warte.is_empty() or not _karte_frei() or auftraege._spiel != "":   # nie vom Spielfeld wegfahren
+	if _fertig_warte.is_empty() or _area.has_node("ProjektFest") or not _karte_frei() or auftraege._spiel != "":   # nie vom Spielfeld wegfahren
 		return
 	var oid: String = _fertig_warte.pop_front()
 	var o: Dictionary = _find(oid)
