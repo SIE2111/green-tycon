@@ -41,6 +41,7 @@ var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbret
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var einsatz = preload("res://scripts/Einsatz.gd").new(self)   # Feuerwehr, Polizei, Rettung und der Brand alle zwei Jahre
+var marktplatz = preload("res://scripts/Marktplatz.gd").new(self)   # Leute am Brunnen, Samstagsmarkt
 var treff = preload("res://scripts/Treffpunkte.gd").new(self)   # Kindergarten, Schule, Bank, Supermarkt und die Leute davor
 var busbahnhof = preload("res://scripts/Busbahnhof.gd").new(self)   # Busse fahren hinein und wieder hinaus
 var steg = preload("res://scripts/Anlegestelle.gd").new(self)   # Ausflugsschiff und Boote
@@ -2317,6 +2318,7 @@ func _ready() -> void:
 	_greissler_setzen()
 	treff.setzen()
 	_welt._ebene.add_child(treff)
+	_welt._ebene.add_child(marktplatz)
 	for o in objs:
 		if _welt.objekt_pos.has(o["id"]):
 			o["kachel0"] = o["kachel"]
@@ -2737,7 +2739,7 @@ func _layout() -> void:
 		b.size = r.size * _scale
 		if "welt_scale" in b:
 			b.welt_scale = _scale
-			b.flach = o["type"] == "leer"
+			b.flach = _ist_flach(o)
 		var rg: Control = _rings[o["id"]]
 		rg.position = b.position
 		rg.size = b.size
@@ -3106,6 +3108,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	return l
 
 func _process(delta: float) -> void:
+	_zeit_laden()
 	_lang_pruefen()
 	_pfeil_auffrischen()
 	_kreis_auffrischen()
@@ -3119,7 +3122,7 @@ func _process(delta: float) -> void:
 	if _clock != null:
 		_clock.queue_redraw()
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
-		var tempo: float = ARBEITS_UHR if _etwas_laeuft() else LEERLAUF
+		var tempo: float = (ARBEITS_UHR if _etwas_laeuft() else LEERLAUF) * zeit_faktor
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
 		if _days_done + tage >= DAYS_PER_YEAR:
 			_next_year()
@@ -3380,9 +3383,9 @@ func _bahn_anlegen() -> void:
 	for o in objs:
 		for x in range(-1, int(o["groesse"]) + 1):
 			eng[(o["kachel"] as Vector2i).x + x] = true
-	for abstand in [true, false]:   # geht es nur dicht an Haeusern vorbei, ruecken die danach weg (_gleis_abstand)
+	for stufe in [2, 1, 0]:   # 2: nicht durch den Wald, in den das Saegewerk zieht. Geht es nur dicht an Haeusern vorbei, ruecken die danach weg (_gleis_abstand)
 		for k in alle:
-			if not (abstand and eng.has(k.x + 3)) and _bahn_passt(k):
+			if not (stufe > 0 and eng.has(k.x + 3)) and not (stufe == 2 and k.x + 4 > SAEGE_ORT.x - 3 and k.x < SAEGE_ORT.x + 7) and _bahn_passt(k):
 				_bahn_ort = [k.x, k.y]
 				_welt.lege_bahn(k)
 				_welt.speichern()
@@ -3452,6 +3455,9 @@ func _draw_clock() -> void:
 	var zb: float = font.get_string_size(zeit, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	_clock.draw_rect(Rect2(c + Vector2(-zb / 2.0 - 5.0, -27.0), Vector2(zb + 10.0, 16.0)), Color(0.05, 0.16, 0.09))
 	_clock.draw_string(font, c + Vector2(-zb / 2.0, -14.5), zeit, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 1.0, 0.6) if _etwas_laeuft() else Color(1.0, 0.75, 0.35))   # orange: Die Zeit laeuft langsam (steht im Tagesplan)
+	_clock.draw_string(font, c + Vector2(-30.0, 21.5), tr(treff.TAGE[treff.tag]), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 11, Color(1.0, 0.85, 0.35) if treff.tag == marktplatz.SAMSTAG else Color(0.85, 0.85, 0.8))   # Wochentag, Samstag ist Markt
+	if zeit_faktor < 1.0:   # Max hat die Zeit langsamer gestellt
+		_clock.draw_string(font, c + Vector2(12.0, 21.5), "½" if zeit_faktor > 0.4 else "¼", HORIZONTAL_ALIGNMENT_CENTER, 18.0, 12, Color(1.0, 0.75, 0.35))
 	if not _plan_mode:   # Zeichen "vorspulen": Antippen oeffnet _uhr_fenster
 		var m2: Vector2 = c + Vector2(0, 23.0)
 		_clock.draw_circle(m2, 10.5, Color(0.93, 0.87, 0.70), true, -1.0, true)
@@ -3558,7 +3564,7 @@ func _greissler_setzen() -> void:
 	var g: int = int(haus["groesse"])
 	var belegt: Dictionary = {}
 	for o in objs:
-		if o["id"] == gid:
+		if o["id"] == gid or treff._weicht(o) and _buttons.has(o["id"]) or o["id"] == "gewerbegrund_1" and not _buttons.has(o["id"]):   # beim Umzug weichen leere Angebote; das Saegewerk zieht gleich in den Wald
 			continue
 		var a: Vector2i = _welt.objekt_pos.get(o["id"], o["kachel"])
 		for x in int(o["groesse"]):
@@ -3573,13 +3579,19 @@ func _greissler_setzen() -> void:
 	var mitte: Vector2i = _welt.objekt_pos.get("werkzeugladen", laden.get("kachel", haus["kachel"]))
 	var neu := Vector2i(-99, -99)
 	var best := 9999.0
+	var schule: Dictionary = _find("altschule")
+	var vor_schule := Rect2i(3, 12, 2, 3)   # der kleine Park vor der Alten Schule bleibt frei
+	if not schule.is_empty() and schule["kachel"].x > -40:
+		vor_schule = Rect2i(schule["kachel"] + Vector2i(int(schule["groesse"]), 0), Vector2i(2, 3))
 	for dx in range(-14, 15):
 		for dy in range(-14, 15):
 			var k: Vector2i = mitte + Vector2i(dx, dy)
 			var weit: float = Vector2(dx, dy).length()
-			if weit < best and StadtGenerator.zufahrt(_welt, k, g, "xy") > 0 and StadtGenerator._frei(_welt, belegt, k, g):
+			if weit < best and not Rect2i(treff.PARK_ORT, Vector2i(7, 5)).intersects(Rect2i(k, Vector2i(g, g))) and not vor_schule.intersects(Rect2i(k, Vector2i(g, g))) and StadtGenerator.zufahrt(_welt, k, g, "xy") > 0 and StadtGenerator._frei(_welt, belegt, k, g):
 				best = weit
 				neu = k
+	if StadtGenerator._frei(_welt, belegt, StadtGenerator.GREISSLER, g) and StadtGenerator.zufahrt(_welt, StadtGenerator.GREISSLER, g, "alle") > 0:
+		neu = StadtGenerator.GREISSLER
 	if neu.x < -90:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 1981
@@ -5138,7 +5150,7 @@ func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
 	var g: int = int(o["groesse"])
 	if RautenKnopfScript.trifft(lokal, b.size, g, TileWorldScript.KACHEL_H, _scale, true, _tiefe(o)):
 		return true
-	if o["type"] == "leer":
+	if _ist_flach(o):
 		return false   # leere Plaetze liegen flach: Sie fangen keine Klicks von den Plaetzen dahinter ab
 	var bild: int = _welt.bild_trifft(String(o["id"]), gpunkt)
 	if bild >= 0:
@@ -5146,9 +5158,13 @@ func _knopf_trifft(o: Dictionary, b: Button, gpunkt: Vector2) -> bool:
 	return RautenKnopfScript.trifft(lokal, b.size, g, TileWorldScript.KACHEL_H, _scale, false, _tiefe(o))
 
 # Liegt dieser Knopf an der Stelle ganz vorne? (Gebaeude weiter vorne verdecken die hinteren)
+# Leere Plaetze, Unipark und Friedhof liegen flach: Sie fangen keine Klicks von den Haeusern dahinter ab
+func _ist_flach(o: Dictionary) -> bool:
+	return o["type"] == "leer" or o["id"] in ["unipark", "friedhof"]
+
 func _knopf_vorne(knopf: Button, gpunkt: Vector2) -> bool:
 	var beste: Button = null
-	var tiefe := -1.0
+	var tiefe := -INF   # links oben auf der Karte sind die Werte negativ
 	for o in objs:
 		var b: Button = _buttons.get(o["id"])
 		if b == null or not b.visible:
@@ -7185,6 +7201,59 @@ func _input(event: InputEvent) -> void:
 const MONATE := ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 
 # Uhr angetippt: Datum, Rest des Jahres, CO2-Soll und "Jahr ueberspringen" (Wunsch des Nutzers 27.12.2026)
+# Die Zeit darf langsamer laufen, nie schneller als normal (Wunsch des Nutzers 27.12.2026); gemerkt in einstellungen.cfg
+const ZEIT_STUFEN := [["Normal", 1.0, ""], ["Langsam", 0.5, " ½"], ["Sehr langsam", 0.25, " ¼"]]
+var zeit_faktor := 1.0
+var _zeit_geladen := false
+
+func _zeit_laden() -> void:
+	if _zeit_geladen:
+		return
+	_zeit_geladen = true
+	var c := ConfigFile.new()
+	if c.load("user://einstellungen.cfg") == OK:
+		zeit_faktor = clampf(float(c.get_value("spiel", "zeit_faktor", 1.0)), 0.25, 1.0)
+
+func _zeit_setzen(f: float) -> void:
+	zeit_faktor = f
+	var c := ConfigFile.new()
+	c.load("user://einstellungen.cfg")
+	c.set_value("spiel", "zeit_faktor", f)
+	c.save("user://einstellungen.cfg")
+
+func _zeit_wahl() -> Control:
+	var reihe := HFlowContainer.new()
+	reihe.add_theme_constant_override("h_separation", 8)
+	var l := Label.new()
+	l.text = "Die Zeit läuft:"
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05))
+	reihe.add_child(l)
+	var knoepfe: Array = []
+	var faerben := func():
+		for i in knoepfe.size():
+			var an: bool = is_equal_approx(zeit_faktor, ZEIT_STUFEN[i][1])
+			var st := StyleBoxFlat.new()
+			st.bg_color = Color(0.25, 0.52, 0.3) if an else Color(0.8, 0.73, 0.58)
+			st.set_corner_radius_all(8)
+			st.set_content_margin_all(8)
+			for n in ["normal", "hover", "pressed"]:
+				knoepfe[i].add_theme_stylebox_override(n, st)
+			for n in ["font_color", "font_hover_color", "font_pressed_color"]:
+				knoepfe[i].add_theme_color_override(n, Color.WHITE if an else Color(0.2, 0.13, 0.06))
+	for z in ZEIT_STUFEN:
+		var b := Button.new()
+		b.text = z[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func():
+			_zeit_setzen(z[1])
+			faerben.call())
+		knoepfe.append(b)
+		reihe.add_child(b)
+	faerben.call()
+	return reihe
+
 func _uhr_fenster() -> void:
 	if _ended or _plan_mode or dash == null:
 		return
@@ -7204,7 +7273,13 @@ func _uhr_fenster() -> void:
 	_confirm_buy("\n".join(zeilen.map(func(z): return tr(z))), "", func():
 		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):   # sagt sonst, wie viele fehlen
 			_next_year(), "📅 %d. %s %d" % [tag + 1, tr(MONATE[mon]), jahr], "⏩ Jahr überspringen (%d ⚡)" % aicoins.SPRUNG)
+	var box: Array = _confirm_layer.find_children("*", "VBoxContainer", true, false)
+	var wahl: Control = _zeit_wahl()
+	box[0].add_child(wahl)
+	box[0].move_child(wahl, 2)
 	for b in _confirm_layer.find_children("*", "Button", true, false):
+		if wahl.is_ancestor_of(b):
+			continue
 		if b.text == "Abbrechen":
 			b.text = "Schließen"
 		elif aicoins.coins < aicoins.SPRUNG:   # zu wenig: rot, ein Klick sagt, wie viele fehlen

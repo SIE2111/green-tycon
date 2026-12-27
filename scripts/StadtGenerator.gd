@@ -34,6 +34,7 @@ const FEST := {
 	"altstadt_l": Vector2i(5, 11), "werkzeugladen": Vector2i(5, 14),   # Max und der Laden gleich am Platz
 }
 const VOR_PARK := Rect2i(-9, 16, 9, 6)
+const GREISSLER := Vector2i(5, 18)   # gegenueber vom Werkzeugladen, an der Hauptstrasse
 const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
 const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r", "wohnblock_nord", "wohnblock_sued", "wohnblock_industrie"]
 
@@ -70,6 +71,8 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 	for x in 7:   # der Unipark vor der Universitaet
 		for y in 5:
 			belegt[load("res://scripts/Treffpunkte.gd").PARK_ORT + Vector2i(x, y)] = true
+	for i in 4:
+		belegt[GREISSLER + Vector2i(i % 2, i / 2)] = true
 	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
 		var g: int = int(o["groesse"])

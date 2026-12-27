@@ -5,7 +5,7 @@ extends Node2D
 # Die Uhrzeit gibt es nur hier: Ein Spieltag dauert 8 Sekunden, darin koennte niemand herumstehen.
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
-const HAEUSER := ["altschule", "kindergarten", "feuerwehr", "krankenhaus", "schule", "supermarkt", "bankhaus", "polizei", "arzt", "apotheke", "rettung"]   # sucht in dieser Reihe seinen Platz, die grossen eher zuerst
+const HAEUSER := ["altschule", "apotheke", "bankhaus", "kindergarten", "feuerwehr", "krankenhaus", "schule", "supermarkt", "polizei", "arzt", "rettung"]   # sucht in dieser Reihe seinen Platz, die grossen eher zuerst
 const PARK_ORT := Vector2i(-7, 11)     # Unipark 7x5 (wo etwas steht, 4x5), ohne Strasse dazwischen gleich vor der Universitaet (Wunsch des Nutzers 27.12.2026)
 const PARK_KERN := Vector2i(-7, 12)    # die 4x4 Kacheln ohne die fruehere Strasse
 const PLAETZE := ["unipark", "friedhof"] + HAEUSER   # der Friedhof zuerst: nah am Dom, gehoert immer der Stadt (Wunsch des Nutzers 27.12.2026)
@@ -28,6 +28,8 @@ const RAND_AB := 0.17                 # so weit vor dem Grundstueck: am Gehsteig
 
 var map                               # BuildingMap
 var uhr := 7.8
+const TAGE := ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+var tag := 4                           # Wochentag zur Uhrzeit (nicht zum Kalendertag), jedes Spiel beginnt am Freitag; Samstag ist Markt (Marktplatz.gd)
 var _leute: Array = []                # {t, id, s, ziel, warten, geht, alpha}
 var _orte: Dictionary = {}            # id -> {k, g, tief, von, bis, tuer, art}
 var _takt := 0.0
@@ -100,7 +102,7 @@ func _platz(o: Dictionary) -> Vector2i:
 	if o["id"] == "friedhof":
 		return _suche(3, AM_DOM)
 	var k: Vector2i = _suche(int(o["groesse"]))
-	if o["type"] in KLEIN and int(o["groesse"]) == 3 and _note > 17.0:   # volle Stadt: lieber kleiner und dafuer zentral
+	if o["type"] in KLEIN and int(o["groesse"]) == 3 and _note > 12.0:   # volle Stadt: lieber kleiner und dafuer zentral
 		var weit: float = _note
 		var eng: Vector2i = _suche(2)
 		if _note < weit - 3.0:
@@ -162,9 +164,11 @@ var fehlen: Array = []
 func nachholen() -> void:
 	_nachholen()
 	_abstaende()
+	_greissler_weg()
 	_hauptstrasse_breiter()
 	_park_groesser()
 	_naeher_zum_dom()
+	_huette_raus()
 	if not map._ki_gesagt.has("gassen2"):
 		map._ki_gesagt["gassen2"] = true
 		_gassen_nachholen()
@@ -276,6 +280,94 @@ func _naeher_zum_dom() -> void:
 		_stelle_um(o, k)
 	_fertig()
 
+# Aeltere Stadt: Der Greissler steht vor dem Eingang der Alten Schule. Er zieht um, damit dort der kleine Park Platz hat.
+func _greissler_weg() -> void:
+	if map._ki_gesagt.has("greissler_platz"):
+		return
+	map._ki_gesagt["greissler_platz"] = true
+	var g: Dictionary = map._find("greissler")
+	var o: Dictionary = map._find("altschule")
+	if g.is_empty() or o.is_empty() or g["owner"] != "city" or map._im_umbau(g) or map._max_loc == "greissler" \
+			or not Rect2i(o["kachel"] + Vector2i(int(o["groesse"]), 0), Vector2i(2, 3)).intersects(Rect2i(g["kachel"], Vector2i.ONE * int(g["groesse"]))):
+		return
+	var alt: Vector2i = g["kachel"]
+	map._welt.objekt_pos.erase("greissler")
+	g["kachel"] = Vector2i(-90, -90)
+	map._greissler_setzen()
+	var neu: Vector2i = map._welt.objekt_pos.get("greissler", alt)
+	if map._find("greissler").is_empty():
+		map.objs.append(g)
+	_stelle_um(g, neu)
+	_fertig()
+
+# Die Glashuette gehoert nicht in die Innenstadt: Sie zieht zu den anderen Werken am Ostufer, die Apotheke rueckt naeher
+# ans Zentrum (Wunsch des Nutzers 27.12.2026). Einmal je Stadt.
+func _huette_raus() -> void:
+	if map._ki_gesagt.has("huette_raus"):
+		return
+	map._ki_gesagt["huette_raus"] = true
+	var w = map._welt
+	var o: Dictionary = map._find("glashuette")
+	if not o.is_empty() and o["owner"] != "player" and not map._im_umbau(o) and map._max_loc != "glashuette" and o["kachel"].x < 12 and Vector2(o["kachel"]).distance_to(MITTE) < 34.0:
+		var g: int = int(o["groesse"])
+		var werk: Dictionary = map._find("giesserei")
+		var ziel: Vector2 = Vector2(werk["kachel"]) if not werk.is_empty() else Vector2(26, 15)
+		var alt: Vector2i = o["kachel"]
+		var neu := Vector2i(-99, -99)
+		var note := INF
+		for x in range(20, 48):
+			for y in range(-20, 48):
+				var k := Vector2i(x, y)
+				var weit: float = Vector2(k).distance_to(ziel)
+				if weit >= note or Vector2(k).distance_to(MITTE) < 20.0 or not w.kachel_gueltig(k + Vector2i(g, g)) or not w.flaeche_frei(k, g):
+					continue
+				if not range(g).any(func(i): return w.strassen.has(k + Vector2i(g, i))) or not _im_weg(k, g).is_empty():
+					continue
+				var frei := true
+				for i in g * g:
+					var t := k + Vector2i(i % g, i / g)
+					var li: int = w.land_index_bei(t)
+					frei = frei and w.boden.get(t, "gras") == "gras" and not w.wege.has(t) and not w.radwege.has(t) and (li < 0 or not w.land_fest(li))
+				if frei:
+					note = weit
+					neu = k
+		if neu.x > -90:
+			var tor: Array = map._tore(o)
+			_stelle_um(o, neu)
+			for t in tor:   # das kurze Strassenstueck zum alten Tor
+				for i in 12:
+					var nachbarn: Array = w.VIER.filter(func(d): return w.strassen.has(t + d))
+					if not w.strassen.has(t) or nachbarn.size() > 1:
+						break
+					w.strassen.erase(t)
+					if nachbarn.is_empty():
+						break
+					t += nachbarn[0]
+			for x in range(alt.x - 1, alt.x + g + 1):   # der Sandplatz wird wieder Wiese
+				for y in range(alt.y - 1, alt.y + g + 1):
+					if w.boden.get(Vector2i(x, y), "gras") == "sand" and _im_weg(Vector2i(x, y), 1).is_empty():
+						w.boden.erase(Vector2i(x, y))
+	# Apotheke und Stadtbank zuerst: Sie bekommen die Plaetze, die dem Zentrum am naechsten sind
+	var ziehen: Array = ["apotheke", "bankhaus", "polizei", "arzt", "rettung"].map(func(id): return map._find(id)).filter(func(h): return not h.is_empty() and h["owner"] == "city" and not map._im_umbau(h))
+	var alt_platz: Array = ziehen.map(func(h): return [h["kachel"], int(h["groesse"])])
+	for h in ziehen:
+		h["kachel"] = Vector2i(-90, -90)
+		w.objekt_pos.erase(h["id"])
+	for i in ziehen.size():
+		var k: Vector2i = _suche(3)
+		var weit: float = _note if k.x > -90 else INF
+		var eng: Vector2i = _suche(2)
+		var g := 3
+		if eng.x > -90 and _note < weit - 2.0:
+			k = eng
+			g = 2
+		if k.x < -90:
+			k = alt_platz[i][0]
+			g = alt_platz[i][1]
+		ziehen[i]["groesse"] = g
+		_stelle_um(ziehen[i], k)
+	_fertig()
+
 # Aeltere Stadt: zweite Fahrbahn fuer die Hauptstrasse. Was dort steht, rueckt ein paar Felder nach unten, wenn Platz ist.
 func _hauptstrasse_breiter() -> void:
 	var w = map._welt
@@ -314,6 +406,22 @@ func _hauptstrasse_breiter() -> void:
 		if Rect2i(von, y, breit, 1).intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
 			w.land.remove_at(i)
 	w.hauptstrasse()
+	_fertig()
+
+# Wo der kleine Park vor der Alten Schule hinkommt, stehen keine anderen Baeume; Angebote der Stadt weichen
+func _schulpark_raeumen() -> void:
+	var w = map._welt
+	var o: Dictionary = map._find("altschule")
+	if o.is_empty() or map._ki_gesagt.get("schulpark", Vector2i(-99, -99)) == o["kachel"]:
+		return
+	map._ki_gesagt["schulpark"] = o["kachel"]
+	_angebote_weg(o["kachel"] + Vector2i(int(o["groesse"]), 0), 2, map._tiefe(o))
+	var p: Rect2i = w.vorgarten.schulpark(true)
+	if p.size.y == 0:
+		return
+	for i in range(w.land.size() - 1, -1, -1):
+		if p.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
+			w.land.remove_at(i)
 	_fertig()
 
 # Parkplatz beim Supermarkt (Wunsch des Nutzers 27.12.2026): 2 x 3 Kacheln daneben, mit Einfahrt von der Strasse
@@ -587,6 +695,8 @@ func ki_hinweis() -> bool:
 
 # ---- Uhrzeit ----
 func offen(id_typ: String) -> bool:
+	if tag == 6 and not id_typ in IMMER or tag == 5 and id_typ in SCHULEN:   # Sonntag alles zu, Samstag schulfrei
+		return false
 	return uhr >= 8.0 and uhr < (13.5 if id_typ in SCHULEN else 18.0)
 
 func text(o: Dictionary) -> String:
@@ -597,8 +707,8 @@ func text(o: Dictionary) -> String:
 		return "\n🕙 Tag und Nacht im Einsatz."
 	var zeit: String = "🕙 %d Uhr" % int(uhr)
 	if typ in SCHULEN:
-		return "\n" + zeit + (": Die Kinder sind da." if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr.")
-	return "\n" + zeit + (": offen bis 18 Uhr." if offen(typ) else ": geschlossen. Ab 8 Uhr ist wieder offen.")
+		return "\n" + zeit + (": Die Kinder sind da." if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr." if tag < 5 else ": Am Wochenende ist keine Schule.")
+	return "\n" + zeit + (": offen bis 18 Uhr." if offen(typ) else ": geschlossen. Ab 8 Uhr ist wieder offen." if tag < 6 else ": Am Sonntag ist geschlossen.")
 
 func _soll(art: String) -> int:
 	if not offen(art):
@@ -692,11 +802,15 @@ func _dazu(id: String, art: String, gleich: bool) -> void:
 func _process(delta: float) -> void:
 	if map == null or map._welt == null:
 		return
-	uhr = fposmod(uhr + delta / (STUNDE if uhr >= 8.0 and uhr < 18.0 else NACHTSTUNDE), 24.0)
+	var vorher := uhr
+	uhr = fposmod(uhr + delta * map.zeit_faktor / (STUNDE if uhr >= 8.0 and uhr < 18.0 else NACHTSTUNDE), 24.0)
+	if uhr < vorher:
+		tag = (tag + 1) % 7
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 1.0
 		_markt_parkplatz()
+		_schulpark_raeumen()
 		_orte_suchen()
 		for id in _orte:
 			var da: Array = _leute.filter(func(l): return l["id"] == id and not l["geht"])

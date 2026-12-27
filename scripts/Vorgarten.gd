@@ -30,6 +30,12 @@ const SEE_DINGE := [["baum_laub", Vector2(4.25, 0.75), 0.75], ["baum_laub", Vect
 	["beet_tulpen", Vector2(5.45, 0.8), 0.5], ["beet_rosen", Vector2(6.3, 0.8), 0.45], ["laterne", Vector2(4.1, 2.3), 0.45], ["laterne", Vector2(6.8, 4.15), 0.45]]
 const SEE_BAENKE := [Vector2i(4, 1), Vector2i(4, 4), Vector2i(6, 4), Vector2i(5, 1)]
 
+# Kleiner Park vor dem Eingang der Alten Schule, 2 Kacheln breit (Wunsch des Nutzers 27.12.2026). Masse ab seiner hinteren Ecke,
+# y zaehlt ab dem hinteren Rand, bei [.., true] ab dem vorderen.
+const SCHULE := "altschule"
+const SCHULPARK := [["baum_laub", Vector2(0.45, 0.3), 0.62, false], ["baum_laub", Vector2(1.68, 0.42), 0.68, false], ["baum_laub", Vector2(1.7, -0.3), 0.66, true],
+	["baum_laub", Vector2(0.45, -0.22), 0.55, true], ["beet_tulpen", Vector2(1.62, 1.02), 0.42, false], ["laterne", Vector2(1.32, 0.2), 0.42, false]]
+
 var w                         # TileWorld
 var baenke: Array = []        # [Kachel, Knoten]: darauf setzen sich Leute (Verkehr._baenke_suchen)
 var _knoten: Array = []
@@ -42,6 +48,55 @@ func _init(welt = null) -> void:
 func _voll(k: Vector2i, haeuser: Dictionary) -> bool:
 	return haeuser.has(k) or w.strassen.has(k) or w.wege.has(k) or w.radwege.has(k) or w.schienen.has(k) or w.land_index_bei(k) >= 0 \
 		or w.boden.get(k, "gras") != "gras" or w.bahn != null and k.x == w.bahn.spalte
+
+# Wo der kleine Schulpark liegt (leer = kein Platz). alles = auch Baeume und Beete duerfen dort noch stehen
+func schulpark(alles: bool = false) -> Rect2i:
+	if not w.haus_flaechen.has(SCHULE) or w.leere_plaetze.has(SCHULE):
+		return Rect2i()
+	var haeuser := {}
+	for oid in w.haus_flaechen:
+		var x: Array = w.haus_flaechen[oid]
+		for i in int(x[1]) * int(x[2]):
+			haeuser[x[0] + Vector2i(i % int(x[1]), i / int(x[1]))] = true
+	var h: Array = w.haus_flaechen[SCHULE]
+	var ecke: Vector2i = h[0] + Vector2i(int(h[1]), 0)
+	var tief := 0
+	while tief < int(h[2]):
+		for x in 2:
+			var t: Vector2i = ecke + Vector2i(x, tief)
+			var land: int = w.land_index_bei(t)
+			if _voll(t, haeuser) and not (alles and land >= 0 and not w.land_fest(land) and not (haeuser.has(t) or w.strassen.has(t) or w.wege.has(t) or w.radwege.has(t) or w.schienen.has(t)) and w.boden.get(t, "gras") == "gras"):
+				return Rect2i(ecke, Vector2i(2, tief)) if tief >= 2 else Rect2i()
+		tief += 1
+	return Rect2i(ecke, Vector2i(2, tief))
+
+func _schulpark_boden() -> void:
+	var p: Rect2i = schulpark()
+	if p.size.y == 0:
+		return
+	var a := Vector2(p.position)
+	var e := Vector2(p.end)
+	var h: Array = w.haus_flaechen[SCHULE]
+	w._fuelle(a, e, "hecke_rand")
+	_rasen(a + Vector2(0, 0.03), e - Vector2.ONE * 0.03)
+	var tor: float = h[0].y + h[2] * 0.5
+	for art in [["pfad_rand", 0.03], ["pfad", 0.0]]:   # von der Schultuer in den Park und nach hinten zur Strasse
+		var r: float = 0.2 + art[1]
+		w._fuelle(Vector2(a.x + 1.0 - r, a.y - 0.05), Vector2(a.x + 1.0 + r, tor + r), art[0])
+		w._fuelle(Vector2(a.x - float(w.haus_einzug.get(SCHULE, 0.0)) - 0.05, tor - r), Vector2(a.x + 1.0 + r, tor + r), art[0])
+	w._stapel_zeichnen()
+	_hecke(Vector2(e.x - 0.08, a.y + 0.08), Vector2(e.x - 0.08, e.y - 0.08))
+	_hecke(Vector2(a.x + 0.1, e.y - 0.08), Vector2(e.x - 0.08, e.y - 0.08))
+	w._stapel_zeichnen()
+
+func _schulpark_dinge() -> void:
+	var p: Rect2i = schulpark()
+	if p.size.y == 0:
+		return
+	for d in SCHULPARK:
+		_ding(d[0], Vector2(p.position) + Vector2(d[1].x, d[1].y + (p.size.y if d[3] else 0)), d[2])
+	for b in [Vector2i(1, p.size.y - 1), Vector2i(0, 0)]:
+		baenke.append([p.position + b, _ding("bank", Vector2(p.position + b) + (Vector2(0.55, 0.35) if b.x == 1 else Vector2(0.4, 0.82)), 1.0)])
 
 # Alle Haeuser mit Streifen: [id, hintere Ecke, vordere Ecke, Rand bis zum gezeichneten Haus]
 func _flaechen() -> Array:
@@ -65,6 +120,8 @@ func _flaechen() -> Array:
 				for i in int(h[2] if d.x != 0 else h[1]):
 					var t: Vector2i = k + (Vector2i(int(h[1]) if d.x > 0 else -1, i) if d.x != 0 else Vector2i(i, int(h[2]) if d.y > 0 else -1))
 					frei = frei and not _voll(t, haeuser)
+				if d.x > 0 and oid == SCHULE and schulpark().size.y > 0:
+					continue
 				if frei and d.x + d.y > 0:
 					e += Vector2(d) * AUSSEN
 				elif frei:
@@ -79,7 +136,7 @@ func zeichne_boden() -> void:
 		var e: Vector2 = f[2]
 		if f[0] in PFLASTER:
 			w._fuelle(a, e, "bordstein")
-			w._fuelle(a + Vector2.ONE * 0.04, e - Vector2.ONE * 0.04, "platz")
+			w._fuelle(a + Vector2.ONE * 0.04, e - Vector2.ONE * 0.04, "platz", 1.45)   # heller als die Strasse
 			continue
 		w._fuelle(a, e, "hecke_rand")
 		_rasen(a + Vector2.ONE * 0.03, e - Vector2.ONE * 0.03)
@@ -111,7 +168,11 @@ func zeichne_boden() -> void:
 					w._fuelle(Vector2(x - f[3] - 0.1, h[0].y + f[3] + 0.04), Vector2(bis, h[0].y + int(h[2]) - f[3] - 0.04), "platz")
 				w._stapel_zeichnen()
 				continue
-			_hecke(Vector2(j.x, i.y), j)
+			if f[0] == SCHULE and schulpark().size.y > 0:
+				w._stapel_zeichnen()
+				_schulpark_boden()
+			else:
+				_hecke(Vector2(j.x, i.y), j)
 			_hecke(Vector2(i.x, j.y), j)
 		w._stapel_zeichnen()
 
@@ -184,7 +245,7 @@ func auffrischen() -> void:
 	var jahr: int = w.verkehr._jahr if w.verkehr != null else 1980
 	var stufe: String = "_2020" if jahr >= 2020 else "_2000" if jahr >= 2000 else ""
 	var allee: Array = _allee()
-	var stand: int = hash([f, allee, w.stiche, stufe, f.map(func(x): return w._knoten[x[0]].get_instance_id())])
+	var stand: int = hash([f, allee, schulpark(), w.stiche, stufe, f.map(func(x): return w._knoten[x[0]].get_instance_id())])
 	if stand == _stand:
 		return
 	_stand = stand
@@ -196,6 +257,7 @@ func auffrischen() -> void:
 	_grenzen = []
 	for p in allee:
 		_ding("baum_laub", p, 0.6)
+	_schulpark_dinge()
 	for x in f:
 		if x[0] == PARK:
 			_park(Vector2i(x[1]), stufe, int(x[2].y - x[1].y) - 4, x[2].x - x[1].x > 5.0)

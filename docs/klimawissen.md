@@ -215,3 +215,6 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - 6 und 10 t CO2 weniger durch einen Neubau sind Spielwerte.
 - Parks sind an heißen Tagen kühler als Straßen (Unipark): Bäume geben Schatten und verdunsten Wasser, Quelle wie bei Kleingärten und Dachgarten oben (Verdunstung kühlt).
 - Alte Medikamente nie in Toilette oder Spüle, Kläranlagen halten nicht alle Stoffe zurück (Alte Apotheke). Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umweltbewusste-entsorgung-von-medikamentenresten
+
+## Samstagsmarkt (27.12.2026)
+- Regional UND Saison zusammen zählt: Obst und Gemüse der Saison aus der Gegend sparen lange Transporte, Regionales aus dem beheizten Gewächshaus dagegen nicht. Wochenmärkte sind ein guter Ort dafür. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umweltatlas/umwelt-landwirtschaft/mein-handeln/nachhaltige-ernaehrung/woher-bekomme-ich-regionale-saisonale-lebensmittel
