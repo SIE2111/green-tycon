@@ -230,11 +230,105 @@ func _punkt(p: Vector2) -> Vector2:
 func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([_punkt(a), _punkt(Vector2(b.x, a.y)), _punkt(b), _punkt(Vector2(a.x, b.y))])
 
+# Fertiger Platz ohne Kachelkanten (Wunsch des Nutzers 27.12.2026): Die Wiese laeuft weich in die Umgebung aus,
+# der Weg ist rund, uneben und am Rand mit Gras bewachsen.
+func _natur_boden() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var m := Vector2(BREIT, TIEF) / 2.0
+	var rand: Array = []
+	for i in 48:
+		var w: float = TAU * i / 48.0
+		var r: float = 0.97 + 0.05 * sin(w * 3.0 + kachel.x) + 0.03 * sin(w * 7.0 + kachel.y)
+		# zwischen Ellipse und Rechteck, damit alles darauf Platz hat
+		var v := Vector2(signf(cos(w)) * pow(absf(cos(w)), 0.6), signf(sin(w)) * pow(absf(sin(w)), 0.6)) * r
+		rand.append(v * m * 1.04)
+	for i in rand.size():
+		var a: Vector2 = rand[i]
+		var b: Vector2 = rand[(i + 1) % rand.size()]
+		_dreieck([m, m + a * 0.75, m + b * 0.75], [0.7, 0.6, 0.6], BODEN["wiese"], Color(0.72, 1.0, 0.5))
+		_dreieck([m + a * 0.75, m + a, m + b], [0.6, 0.0, 0.0], BODEN["wiese"], Color(0.72, 1.0, 0.5))
+		_dreieck([m + a * 0.75, m + b, m + b * 0.75], [0.6, 0.0, 0.6], BODEN["wiese"], Color(0.72, 1.0, 0.5))
+	for form in _weg_formen():
+		var n: int = form.size()
+		var innen := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var aussen := PackedVector2Array()
+		for i in n:
+			var quer: Vector2 = ((form[(i + 1) % n] as Vector2) - form[(i - 1 + n) % n]).orthogonal().normalized()
+			if Geometry2D.is_point_in_polygon(form[i] + quer * 0.05, form):
+				quer = -quer
+			innen.append(_punkt(form[i]))
+			uvs.append(form[i] / 3.0)
+			aussen.append(form[i] + quer * 0.16)
+		if Geometry2D.triangulate_polygon(innen).is_empty():
+			continue
+		draw_colored_polygon(innen, Color.WHITE, uvs, BODEN["weg"])
+		for i in n:   # weicher Rand
+			var j: int = (i + 1) % n
+			_dreieck([form[i], aussen[i], aussen[j]], [1.0, 0.0, 0.0], BODEN["weg"], Color.WHITE)
+			_dreieck([form[i], aussen[j], form[j]], [1.0, 0.0, 1.0], BODEN["weg"], Color.WHITE)
+		for i in n:   # Grasbueschel wachsen vom Rand herein
+			var z: int = absi(hash(Vector2i(i, kachel.x)))
+			if z % 5 < 2:
+				var q: Vector2 = _punkt(form[i].lerp(aussen[i], float(z % 7) / 7.0))
+				for d in [-4.0, 0.0, 4.0]:
+					draw_line(q + Vector2(d * 0.5, 2), q + Vector2(d * 1.5, -6.0 - float(z % 5)), Color(0.3, 0.5, 0.18, 0.9), 2.0)
+
+func _dreieck(p: Array, deckung: Array, t: Texture2D, f: Color) -> void:
+	var o := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var c := PackedColorArray()
+	for i in 3:
+		o.append(_punkt(p[i]))
+		uv.append((p[i] as Vector2) / 3.0)
+		c.append(Color(f, deckung[i]))
+	draw_primitive(o, c, uv, t)
+
+# Umrisse der Wege in Kacheln: Weg-Kacheln verbunden, etwas schmaler, Ecken rund, Rand uneben
+func _weg_formen() -> Array:
+	var wege: Array = dinge.keys().filter(func(o): return dinge[o] == "weg")
+	var formen: Array = []
+	for o in wege:
+		var k := Vector2(o)
+		var teile: Array = [Rect2(k + Vector2(0.17, 0.17), Vector2(0.66, 0.66))]
+		for r in [Vector2(1, 0), Vector2(0, 1)]:   # Verbindung zur naechsten Weg-Kachel
+			if wege.any(func(p): return Vector2(p) == k + r):
+				teile.append(Rect2(k + Vector2(0.17, 0.17), Vector2(0.66, 0.66) + r))
+		for t in teile:
+			var neu := PackedVector2Array([t.position, Vector2(t.end.x, t.position.y), t.end, Vector2(t.position.x, t.end.y)])
+			var rest: Array = []
+			for f in formen:   # alles, was sich beruehrt, wird ein Stueck
+				var eins: Array = Geometry2D.merge_polygons(neu, f)
+				var stuecke: Array = eins.filter(func(e): return not Geometry2D.is_polygon_clockwise(e))
+				if Geometry2D.intersect_polygons(neu, f).is_empty() or stuecke.size() != 1:
+					rest.append(f)
+				else:
+					neu = stuecke[0]
+			rest.append(neu)
+			formen = rest
+	var fertige: Array = []
+	for f in formen:
+		for klein_f in Geometry2D.offset_polygon(f, -0.28, Geometry2D.JOIN_ROUND):
+			for rund in Geometry2D.offset_polygon(klein_f, 0.28, Geometry2D.JOIN_ROUND):
+				var l := PackedVector2Array()
+				for i in rund.size():
+					var a: Vector2 = rund[i]
+					var b: Vector2 = rund[(i + 1) % rund.size()]
+					var n: int = maxi(1, int(a.distance_to(b) / 0.14))
+					for j in n:
+						var p: Vector2 = a.lerp(b, float(j) / n)
+						var welle: float = sin(p.x * 5.3 + p.y * 3.1) * 0.035 + sin(p.x * 11.0 - p.y * 13.0) * 0.02
+						l.append(p + Vector2(welle, -welle))
+				fertige.append(l)
+	return fertige
+
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var voll: bool = spiel or dinge.values().any(func(a): return BODEN.has(a))   # alte Plaetze sind ganz gruen
-	draw_colored_polygon(_flaeche(Vector2(0.1, 0.1), Vector2(BREIT - 0.1, TIEF - 0.1)), ERDE if voll else Color(0.42, 0.66, 0.28, 0.8))
-	if voll:
+	if not spiel:
+		_natur_boden()
+	else:
+		draw_colored_polygon(_flaeche(Vector2(0.1, 0.1), Vector2(BREIT - 0.1, TIEF - 0.1)), ERDE)
+	if spiel:
 		for o in dinge:   # unter den Dingen ist immer Wiese
 			var u := Vector2(o) / 3.0
 			var s := 1.0 / 3.0

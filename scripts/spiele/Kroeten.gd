@@ -54,6 +54,15 @@ func _suche(zu: Dictionary, draussen: bool) -> bool:
 	quer = gut[2]
 	return true
 
+func umziehen(ziel: Vector2i, zu: Dictionary) -> bool:
+	for r in [[laengs, quer], [laengs, -quer], [quer.abs(), laengs], [quer.abs(), -laengs]]:
+		if _passt(ziel + r[1] * 3, r[0], r[1], zu):
+			kachel = ziel
+			laengs = r[0]
+			quer = r[1]
+			return true
+	return false
+
 func _passt(r: Vector2i, l: Vector2i, q: Vector2i, zu: Dictionary) -> bool:
 	for u in LANG:
 		if not welt.strassen.has(r + l * u):

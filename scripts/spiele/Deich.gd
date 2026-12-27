@@ -50,6 +50,15 @@ func _suche(zu: Dictionary, draussen: bool) -> bool:
 func _passt(k: Vector2i, zu: Dictionary) -> bool:
 	return not _wiese_bei(k, zu).is_empty()
 
+func umziehen(k: Vector2i, zu: Dictionary) -> bool:
+	for n in [3, 2]:
+		reihen = n
+		if _passt(k, zu):
+			kachel = k
+			_boden(zu)
+			return true
+	return false
+
 # Wiesenkacheln (ab k gezaehlt) auf der Flussseite, die passt; leer, wenn keine passt
 func _wiese_bei(k: Vector2i, zu: Dictionary) -> Array:
 	for r in [-1, 1]:   # Wiese links oder rechts vom Fluss
@@ -260,19 +269,68 @@ func _wall(y: int) -> Array:
 	var dahinter: Array = wiese_x.filter(func(x): return x > wasser.max())
 	return [] if dahinter.is_empty() else [dahinter.min(), -1]
 
-# Ein Stueck Deich: flache Boeschung zur Wiese, steile zum Wasser, oben die Krone, beidseitig bewachsen
+# Ein Stueck Deich: oben die Krone, vorne die bewachsene Boeschung, an beiden Enden laeuft er flach aus. Gemalte
+# Boeschung (docs/deich_bogen.md): assets/spiele/deich_wasser.png und deich_land.png, bis dahin die Gras-Textur.
+const HOCH := 26.0
+const BILD_LANG := 3.0        # so viele Kacheln ist ein Bild lang, danach geht es gespiegelt weiter
+
+# Hoehe des Deichs an der Stelle y (0 bis 1): faellt am Anfang und am Ende weich ab
+func _hoch(x: float, y: float) -> float:
+	var h := 1.0
+	for r in [-1, 1]:
+		var n: int = floori(y - 0.001 if y == floorf(y) and r > 0 else y)
+		n = clampi(n, 0, tief - 1)
+		for i in 2:   # die naechsten zwei Reihen: hoert der Deich dort auf?
+			var w: Array = _wall(n + r * (i + 1)) if n + r * (i + 1) >= 0 and n + r * (i + 1) < tief else []
+			if w.is_empty() or absf(float(w[0]) - x) > 0.1:
+				var ende: float = float(n + i + 1) if r > 0 else float(n - i)
+				h = minf(h, smoothstep(0.0, 1.5, absf(ende - y)))
+				break
+	return h
+
 func _deich(x: float, y: int, r: float) -> void:
-	var hoch := Vector2(0, -22)
-	var innen_a: Vector2 = punkt(Vector2(x - r * 0.45, y))
-	var innen_b: Vector2 = punkt(Vector2(x - r * 0.45, y + 1))
-	var aussen_a: Vector2 = punkt(Vector2(x + r * 0.3, y))
-	var aussen_b: Vector2 = punkt(Vector2(x + r * 0.3, y + 1))
-	var krone_a: Vector2 = punkt(Vector2(x, y)) + hoch
-	var krone_b: Vector2 = punkt(Vector2(x, y + 1)) + hoch
-	draw_colored_polygon(PackedVector2Array([aussen_a, aussen_b, krone_b, krone_a]), Color(0.27, 0.42, 0.18))
-	draw_colored_polygon(PackedVector2Array([innen_a, innen_b, krone_b, krone_a]), Color(0.36, 0.53, 0.24))
-	draw_line(krone_a, krone_b, Color(0.45, 0.63, 0.29), 9.0)
-	draw_colored_polygon(PackedVector2Array([innen_b, krone_b, aussen_b]), Color(0.42, 0.34, 0.19))
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var bild: Texture2D = textur("deich_wasser" if r > 0.0 else "deich_land")
+	var teile := 6
+	# Russ und Staub machen auch dieses Gras graugruen, genau wie die Wiese daneben
+	var staub: float = float((welt.material as ShaderMaterial).get_shader_parameter("staub")) if welt.material is ShaderMaterial and (welt.material as ShaderMaterial).get_shader_parameter("staub") != null else 0.0
+	for i in teile:
+		var a: Array = _schnitt(x, y + float(i) / teile, r)
+		var b: Array = _schnitt(x, y + float(i + 1) / teile, r)
+		if bild != null:
+			var ua: float = pingpong((y + float(i) / teile) / BILD_LANG, 1.0)
+			var ub: float = pingpong((y + float(i + 1) / teile) / BILD_LANG, 1.0)
+			_flicken(a[0], b[0], b[3], a[3], Color.WHITE, bild, PackedVector2Array([Vector2(ua, 0.01), Vector2(ub, 0.01), Vector2(ub, 0.99), Vector2(ua, 0.99)]))
+			continue
+		_flicken(a[0], b[0], b[1], a[1], Color(0.7, 0.92, 0.52), GRAS)    # Boeschung hinten
+		_flicken(a[1], b[1], b[2], a[2], Color(0.98, 1.0, 0.74), GRAS)    # Krone
+		_flicken(a[2], b[2], b[3], a[3], Color(0.6, 0.8, 0.44), GRAS)     # Boeschung vorn
+		if staub > 0.0:
+			for t in 3:
+				_flicken(a[t], b[t], b[t + 1], a[t + 1], Color([Color(0.4, 0.48, 0.37), Color(0.5, 0.57, 0.44), Color(0.31, 0.39, 0.28)][t], staub * 0.75), null)
+	if bild == null:
+		for i in 9:   # Grasbueschel, damit die Kanten nicht wie mit dem Lineal gezogen sind
+			var g: int = absi(hash(Vector3i(y, i, 5)))
+			var s: Array = _schnitt(x, y + (i + 0.5) / 9.0, r)
+			var q: Vector2 = (s[2] as Vector2).lerp(s[3], [0.0, 1.0, float(g % 100) / 100.0][i % 3])
+			for d in [-3.0, 0.0, 3.0]:
+				draw_line(q + Vector2(d * 0.5, 1), q + Vector2(d * 1.5, -4.0 - float(g % 4)), Color(0.27, 0.45, 0.17, 0.9), 1.5)
+
+# Vier Punkte quer durch den Deich: Fuss hinten, Krone hinten, Krone vorn, Fuss vorn (vorn = zum Betrachter)
+func _schnitt(x: float, y: float, r: float) -> Array:
+	var h: float = _hoch(x, y)
+	var welle: float = sin(y * 2.3) * 0.05 + sin(y * 5.1) * 0.03
+	var fuss: float = (0.75 if r > 0.0 else 0.6) * lerpf(0.25, 1.0, h) + welle
+	var auf := Vector2(0, -HOCH * h)
+	return [punkt(Vector2(x - 0.55 * lerpf(0.25, 1.0, h) + welle, y)), punkt(Vector2(x - 0.14, y)) + auf, punkt(Vector2(x + 0.14, y)) + auf, punkt(Vector2(x + fuss, y))]
+
+func _flicken(a: Vector2, b: Vector2, c: Vector2, d: Vector2, f: Color, t: Texture2D, uv := PackedVector2Array()) -> void:
+	if uv.is_empty():
+		for p in [a, b, c, d]:
+			uv.append((p + position) / Vector2(420.0, 300.0))
+	for e in [[0, 1, 2], [0, 2, 3]]:   # zwei Dreiecke: ein flaches Viereck laesst sich sonst nicht fuellen
+		var p := PackedVector2Array([[a, b, c, d][e[0]], [a, b, c, d][e[1]], [a, b, c, d][e[2]]])
+		draw_primitive(p, PackedColorArray([f, f, f]), PackedVector2Array([uv[e[0]], uv[e[1]], uv[e[2]]]), t)
 
 func _nest(q: Vector2) -> void:
 	oval(q, Vector2(13, 7), Color(0.45, 0.32, 0.16))

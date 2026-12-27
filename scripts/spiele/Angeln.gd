@@ -76,6 +76,12 @@ func _suche(zu: Dictionary, draussen: bool) -> bool:
 				weit = d
 	return weit < 1e9
 
+func umziehen(k: Vector2i, zu: Dictionary) -> bool:
+	if zu.has(k) or not _ufer(k, zu):
+		return false
+	kachel = k
+	return true
+
 func _ufer(k: Vector2i, zu: Dictionary) -> bool:
 	if welt.boden.get(k, "gras") == "wasser" or welt.strassen.has(k) or welt.wege.has(k) or welt.schienen.has(k):
 		return false

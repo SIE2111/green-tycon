@@ -119,6 +119,8 @@ var _bauten_bild: Dictionary = {}
 var _bauten_zeit: int = 0
 var platz: Dictionary = {}   # Max' Lieblingsplatz: {"k": [x, y], "d": [[x, y, Kennung]]}, nur Schmuck
 var _platz_bild: Node2D = null
+const Orte = preload("res://scripts/OrteSchieben.gd")
+var orte = Orte.new(self)     # fertige Orte im Planen verschieben
 var _platz_zeit: int = 0
 
 func _init(karte = null) -> void:
@@ -1314,14 +1316,13 @@ func _weiden_zu(besetzt: Dictionary) -> void:
 			for k in n.kacheln():
 				besetzt[k] = true
 	for w in weiden:
-		for k in w["g"]:
-			besetzt[Vector2i(int(k[0]), int(k[1]))] = true
+		for k in Orte.weide_kacheln(w):
+			besetzt[k] = true
 
 func _platz_zu(besetzt: Dictionary) -> void:
 	if platz.has("k"):
-		for x in KartePlatz.BREIT:
-			for y in KartePlatz.TIEF:
-				besetzt[Vector2i(int(platz["k"][0]) + x, int(platz["k"][1]) + y)] = true
+		for k in Orte.platz_kacheln(Vector2i(int(platz["k"][0]), int(platz["k"][1])), KartePlatz.BREIT, KartePlatz.TIEF):
+			besetzt[k] = true
 
 # --- Lieblingsplatz: direkt auf der Karte, Regeln und Zeichnen in Lieblingsplatz.gd ---
 var _platz_knoepfe: Dictionary = {}
@@ -1486,18 +1487,22 @@ func _flaeche_leer(k: Vector2i, zu: Dictionary) -> bool:
 
 # Alle paar Sekunden: Wurde dort gebaut, zieht der Platz um
 func _platz_auffrischen() -> void:
-	if platz.is_empty() or _spiel == "platz" or Time.get_ticks_msec() < _platz_zeit:
+	if orte.zieht != "" or platz.is_empty() or _spiel == "platz" or Time.get_ticks_msec() < _platz_zeit:
 		return
 	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
 		return
 	_platz_zeit = Time.get_ticks_msec() + 4000
 	var k := Vector2i(int(platz["k"][0]), int(platz["k"][1]))
-	if not _platz_frei(k) or not _draussen(k):   # ein Platz mitten in der Stadt zieht nach draussen
+	var zu: Dictionary = map._belegte_kacheln()
+	_weiden_zu(zu)
+	var passt: bool = Orte.platz_kacheln(k, KartePlatz.BREIT, KartePlatz.TIEF).all(func(t): return not zu.has(t) and map._welt.flaeche_frei(t, 1))
+	if not passt or not (platz.get("fest", false) or _draussen(k)):   # mitten in der Stadt zieht er nach draussen, ausser Max hat ihn dorthin gestellt
 		var anders = _platz_ort()
 		if anders == null:
 			return
 		k = anders
 		platz["k"] = [k.x, k.y]
+		platz.erase("fest")
 	if _platz_bild != null and is_instance_valid(_platz_bild):
 		if _platz_bild.kachel == k:
 			return
@@ -1509,13 +1514,13 @@ func _platz_auffrischen() -> void:
 
 # Alle paar Sekunden: Wurde auf einer Weide gebaut, ziehen die Kuehe fort
 func _weiden_auffrischen() -> void:
-	if weiden.is_empty() or Time.get_ticks_msec() < _weiden_zeit:
+	if orte.zieht != "" or weiden.is_empty() or Time.get_ticks_msec() < _weiden_zeit:
 		return
 	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
 		return
 	_weiden_zeit = Time.get_ticks_msec() + 4000
 	var zu: Dictionary = map._belegte_kacheln()
-	var frei := func(w): return w["g"].all(func(k): return not zu.has(Vector2i(int(k[0]), int(k[1]))) and map._welt.flaeche_frei(Vector2i(int(k[0]), int(k[1])), 1))
+	var frei := func(w): return Orte.weide_kacheln(w).all(func(k): return not zu.has(k) and map._welt.flaeche_frei(k, 1))
 	var bleiben: Array = weiden.filter(frei)
 	if bleiben.size() != weiden.size() or _weiden_bild.size() != weiden.size():
 		weiden = bleiben
@@ -1689,7 +1694,7 @@ func _bild_neu(id: String) -> void:
 
 # Alle paar Sekunden: fehlende Bilder zeigen; wurde dort gebaut, verschwindet der Ort
 func _bauten_auffrischen() -> void:
-	if bauten.is_empty() or Time.get_ticks_msec() < _bauten_zeit:
+	if orte.zieht != "" or bauten.is_empty() or Time.get_ticks_msec() < _bauten_zeit:
 		return
 	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
 		return

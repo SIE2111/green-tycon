@@ -1412,7 +1412,9 @@ var _home_lab_seen: int = 0
 var _besuche: Dictionary = {}   # Raum -> {"n": Besuche, "stand": was Max beim letzten Mal hatte}
 var _tasks_panel: PanelContainer = null
 var _ui_acc: float = 0.0
-const DAY_HOURS := 10.0
+const DAY_HOURS := 24.0       # Max' Tag: 24 Stunden, davon 10 fix Schlaf (Wunsch des Nutzers 27.12.2026)
+const SCHLAF := 10.0
+const ARBEITSTAG := 10.0      # Handwerker und Forscher: So viele Stunden arbeiten sie am Tag
 const DAYS_PER_YEAR := 365.0
 
 # Benoetigte Labor-Stufe nach Zeitalter der Erfindung
@@ -5611,13 +5613,13 @@ func _schritt_stand() -> Dictionary:
 	var pos: Dictionary = {}
 	for o in objs:
 		pos[o["id"]] = o["kachel"]
-	return {"welt": _welt.plan_stand(), "pos": pos, "box": _box_bau.duplicate(true)}
+	return {"welt": _welt.plan_stand(), "pos": pos, "box": _box_bau.duplicate(true), "orte": auftraege.orte.stand()}
 
 # Hat sich seit dem letzten Mal etwas geaendert? Dann ist das ein Schritt.
 func _schritt_merken() -> void:
 	var neu: Dictionary = _schritt_stand()
 	var alt_pos: Dictionary = _schritt_letzt["pos"]
-	var anders: bool = neu["welt"] != _schritt_letzt["welt"] or neu["pos"].keys().any(func(id): return alt_pos.has(id) and alt_pos[id] != neu["pos"][id])
+	var anders: bool = neu["welt"] != _schritt_letzt["welt"] or neu["orte"] != _schritt_letzt["orte"] or neu["pos"].keys().any(func(id): return alt_pos.has(id) and alt_pos[id] != neu["pos"][id])
 	if anders and _schritt_getan:
 		_schritt_getan = false
 		_schritte.append({"stand": _schritt_letzt, "geld": _schritt_geld})
@@ -5648,6 +5650,7 @@ func _schritt_zurueck() -> void:
 	_welt.plan_setze(stand["welt"])
 	_welt._rechne_zufahrten()
 	_box_bau = (stand["box"] as Array).duplicate(true)
+	auftraege.orte.stelle(stand["orte"])
 	if float(s["geld"]) > 0.0 and dash != null:
 		dash.player_capital += float(s["geld"])
 	_schritt_geld = 0.0
@@ -6034,6 +6037,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	var verkehr_hier: bool = _welt.schienen.has(k) or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k)
 	if not _welt.kachel_gueltig(k) or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
 		return   # Gebaeude haben ihr eigenes Fenster
+	var ort: String = auftraege.orte.unter(k) if box < 0 else ""
+	if ort != "":   # fertiger Ort aus einem Spiel
+		_info_zeigen("%s %s" % [auftraege.orte.zeichen(ort), tr(auftraege.orte.name_von(ort))], "Das hast du selbst gemacht.", [["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh es an die neue Stelle. Wenn du fertig bist, drück „Fertig“.")]], pos)
+		return
 	var titel: String = ""
 	var text: String = ""
 	var knoepfe: Array = []   # [Text, Callable]
@@ -6396,6 +6403,12 @@ func _plan_press(k: Vector2i) -> void:
 			_plan_grab = {"art": "bruecke", "felder": _bruecke_felder(br), "k": k}
 			_show_toast("Du ziehst die Brücke. Lass los, wo der Rahmen grün ist.")
 			return
+		var ort: String = auftraege.orte.unter(k)   # fertiger Ort aus einem Spiel (Wunsch des Nutzers 27.12.2026)
+		if ort != "" and (o.is_empty() or not _knopf_trifft(o, _buttons[o["id"]], _zeiger_pos())):
+			auftraege.orte.greife(ort)
+			_plan_grab = {"art": "ort", "ort": ort, "k": k}
+			_show_toast("Du ziehst: %s." % auftraege.orte.name_von(ort))
+			return
 		if o.is_empty():
 			for d in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, -1), Vector2i(2, 2)]:
 				o = _obj_bei(k + d)
@@ -6487,6 +6500,13 @@ func _plan_release(k: Vector2i) -> void:
 			_bruecke_setzen(neu)
 			_show_toast("Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.")
 		return
+	if _plan_grab["art"] == "ort":
+		var satz: String = auftraege.orte.setze(k - (_plan_grab["k"] as Vector2i))
+		_plan_grab = {}
+		_welt.markiere(Vector2i(-9999, -9999))
+		if satz != "":
+			_show_toast(satz)
+		return
 	var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
 	var g: int = int(_plan_grab["g"])
 	if _plan_grab["art"] == "obj":
@@ -6526,7 +6546,10 @@ func _plan_release(k: Vector2i) -> void:
 	_plan_grab = {}
 
 func _plan_vorschau(k: Vector2i) -> void:
-	if not _plan_grab.is_empty() and _plan_grab["art"] == "bruecke":
+	if not _plan_grab.is_empty() and _plan_grab["art"] == "ort":
+		auftraege.orte.folge(k - (_plan_grab["k"] as Vector2i))
+		_welt.markiere(Vector2i(-9999, -9999))
+	elif not _plan_grab.is_empty() and _plan_grab["art"] == "bruecke":
 		var alt: Array = _plan_grab["felder"]
 		var neu: Array = _bruecke_ziel(alt, k - (_plan_grab["k"] as Vector2i))
 		var l: Array = neu if not neu.is_empty() else alt.map(func(t): return t + k - (_plan_grab["k"] as Vector2i))
@@ -7535,7 +7558,7 @@ func _zeit_grund() -> String:
 # Forschungsstunden an einem freien Tag, mit Mitarbeitern
 func _forsch_voll() -> float:
 	var bonus: float = MA_BONUS_STUNDEN * mitarbeiter if not _halle().is_empty() else 0.0
-	return DAY_HOURS * RESEARCH_SHARE + bonus
+	return ARBEITSTAG * RESEARCH_SHARE + bonus
 
 func _research_hours() -> float:
 	return minf(_free_hours(), _forsch_voll())
@@ -7546,7 +7569,7 @@ func _free_hours() -> float:
 		used += float(_learn_hpd.get(sid, 0.0))
 	if not _job.is_empty():
 		used += FABRIKJOB_STUNDEN
-	return maxf(0.0, DAY_HOURS - used)
+	return maxf(0.0, DAY_HOURS - SCHLAF - used)
 
 # Zeit laeuft: Lernen und Erfinden verbrauchen taeglich Stunden. Gibt Fertig-Meldungen zurueck.
 # Jeden Monat: Lohn, Gebaeude, Erfindungen rein, Miete und Essen raus. Reicht das Geld nicht, bleibt es bei 0 (Max schiebt Extra-Schichten).
@@ -7797,6 +7820,12 @@ func _update_tasks_panel() -> void:
 	box.add_child(head)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 1)
+	var schlaf := ColorRect.new()   # die Nacht: immer 10 Stunden
+	schlaf.color = Color(0.2, 0.2, 0.42)
+	schlaf.custom_minimum_size = Vector2(0, 12)
+	schlaf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	schlaf.size_flags_stretch_ratio = SCHLAF
+	bar.add_child(schlaf)
 	for sid in _learning.keys():
 		var seg := ColorRect.new()
 		seg.color = Color(0.35, 0.55, 0.95)
@@ -7849,6 +7878,11 @@ func _update_tasks_panel() -> void:
 		gs.size_flags_stretch_ratio = rest_free
 		bar.add_child(gs)
 	box.add_child(bar)
+	var nacht := Label.new()
+	nacht.text = "🌙 %d h Schlaf · noch %d h frei" % [int(SCHLAF), int(_free_hours() - (fr if not _pending.is_empty() else 0.0))]
+	nacht.add_theme_font_size_override("font_size", 13)
+	nacht.add_theme_color_override("font_color", Color(0.78, 0.8, 0.95))
+	box.add_child(nacht)
 	if auftraege.stadt.laeuft():
 		_stadt_zeile(box)
 	for sid in _learning.keys():
@@ -12424,7 +12458,7 @@ func _tage_lang(d: float) -> String:
 
 func _tage_text(d: float) -> String:
 	if d < 1.0:
-		return "%d Std." % maxi(1, int(ceil(d * DAY_HOURS)))
+		return "%d Std." % maxi(1, int(ceil(d * ARBEITSTAG)))
 	if d < 60.0:
 		return "%d Tage" % int(ceil(d))
 	if d < 330.0:

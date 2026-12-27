@@ -16,6 +16,7 @@ var fehler: Callable         # falsch gemacht
 var fertig: Callable         # geschafft
 
 const KLEIN := 0.55          # fertige Orte im Massstab der Stadt
+const Orte = preload("res://scripts/OrteSchieben.gd")
 const Drehen = preload("res://scripts/spiele/Drehen.gd")
 var drehen = Drehen.new()     # Doppeltipp dreht ein Ding
 
@@ -26,7 +27,11 @@ func kacheln() -> Array:
 	for x in breit:
 		for y in tief:
 			l.append(kachel + Vector2i(x, y))
-	return l
+	return l if spiel or not klein() else Orte.schrumpf(l, mitte(), KLEIN)
+
+# Fertigen Ort im Planen verschieben: geht es ab Kachel k? Nur Orte an Fluss oder Strasse (OrteSchieben.FEST)
+func umziehen(_k: Vector2i, _zu: Dictionary) -> bool:
+	return false
 
 # Kacheln zum Antippen: Schluessel -> Kachel der Karte
 func felder() -> Dictionary:
