@@ -1,4 +1,4 @@
-# Fragen fuer die Ausschreibung der Stadt-Projekte. Je Projekt 24: T Technik 6, U Umwelt 4, V Verkehr 2, S Soziales 2, M Mathe 4, D Deutsch 2, G Geschichte 2, E Geografie 2. Gezogen werden 10, rein zufaellig
+# Alle 24 Fragen kommen in zufaelliger Reihenfolge, 20 muessen richtig sein; beim zweiten Versuch dieselben Fragen
 # Thema | Frage | richtig | falsch | falsch | falsch | Erklaerung (nur nach einer falschen Antwort)
 == lampen | 1981 | Neue Straßenlampen
 T|Viele Straßenlampen hängen an einer Leitung. Wie schaltet man sie?|Parallel|In Reihe|Im Kurzschluss|Abwechselnd in Reihe und parallel|Parallel bekommt jede Lampe die volle Spannung. Fällt eine aus, leuchten die anderen weiter.
@@ -73,7 +73,7 @@ D|Welches Wort ist richtig geschrieben?|Asphalt|Asfaldt|Aspahlt|Asphald|Das f sc
 D|Was ist das Gegenteil von „holprig“?|eben|laut|steil|schmal|Eine ebene Straße hat keine Löcher und Buckel.
 G|Welches Volk baute vor 2.000 Jahren gepflasterte Straßen durch halb Europa?|Die Römer|Die Wikinger|Die Azteken|Die Hunnen|Manche dieser Straßen kann man heute noch sehen.
 G|Wer meldete 1886 sein Automobil mit Benzinmotor zum Patent an?|Carl Benz|Henry Ford|Thomas Edison|Ferdinand Porsche|Sein Wagen hatte drei Räder. Bald brauchte man bessere Straßen.
-E|Welche Stadt war das Ziel der berühmten Straße „Via Appia“?|Rom|Paris|Athen|Köln|Daher kommt auch der Spruch „Alle Wege führen nach Rom“.
+E|Zu welcher Stadt gehörte die berühmte Straße „Via Appia“?|Rom|Paris|Athen|Köln|Daher kommt auch der Spruch „Alle Wege führen nach Rom“.
 E|Auf welchem Doppelkontinent liegt die sehr lange Straße „Panamericana“?|Amerika|Asien|Afrika|Europa|Sie führt von Alaska bis nach Südamerika. Nur im Urwald bei Panama fehlt ein Stück.
 == solar | 1991 | Solardächer auf Schulen
 T|Was macht eine Solarzelle?|Sie macht aus Licht Strom|Sie macht aus Wind Strom|Sie speichert Regen|Sie macht aus Strom Licht|Trifft Licht auf die Zelle, fließt Strom, ganz ohne bewegte Teile.
@@ -349,4 +349,4 @@ D|Welche Wortart ist „autofrei“?|Adjektiv (Eigenschaftswort)|Verb (Zeitwort)
 G|Warum durfte in Westdeutschland 1973 an vier Sonntagen fast niemand Auto fahren?|Das Erdöl war knapp|Alle Straßen waren kaputt|Es gab zu viel Schnee|Es war Fußball-WM|Während der Ölkrise gingen die Leute auf der Autobahn spazieren.
 G|Wer fuhr 1817 mit der ersten Laufmaschine, dem Vorläufer des Fahrrads?|Karl Drais|Carl Benz|Otto Lilienthal|Werner von Siemens|Sie hatte zwei Räder und noch keine Pedale.
 E|In welcher Altstadt fahren Boote statt Autos?|In Venedig|In Prag|In Wien|In Madrid|Die Stadt steht auf vielen kleinen Inseln.
-E|In welcher Hauptstadt gibt es mehr Fahrräder als Einwohner?|Amsterdam|Rom|Moskau|Kairo|Sie liegt in den Niederlanden, dort ist es flach und es gibt überall Radwege.
+E|Welche Hauptstadt ist für ihre vielen Fahrräder berühmt?|Amsterdam|Rom|Moskau|Kairo|Sie liegt in den Niederlanden, dort ist das Land flach und überall gibt es Radwege.

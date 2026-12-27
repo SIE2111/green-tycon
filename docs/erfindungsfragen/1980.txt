@@ -1,0 +1,250 @@
+== taschenlampe
+Woher bekommt die Solar-Taschenlampe ihre Energie?|Von der Sonne|Aus der Steckdose|Vom Schütteln|Aus Benzin|Eine kleine Solarzelle lädt am Tag den Akku.
+Wozu braucht sie einen Akku?|Damit sie auch im Dunkeln leuchtet|Damit sie schwerer ist|Damit sie wärmt|Damit sie schwimmt|Der Akku hebt die Energie vom Tag für die Nacht auf.
+Was spart sie am meisten?|Wegwerf-Batterien|Wasser|Papier|Farbe|Leere Batterien sind Sondermüll.
+Wo lädt sie am schnellsten?|In der prallen Sonne|In der Schublade|Unter dem Bett|Im Keller|Je mehr Licht, desto mehr Strom.
+--
+Where does the solar torch get its energy?|From the sun|From the socket|From shaking|From petrol|A small solar cell charges the battery by day.
+Why does it need a rechargeable battery?|So it shines in the dark too|To make it heavier|To keep you warm|So it floats|The battery keeps the day's energy for the night.
+What does it save most?|Throw-away batteries|Water|Paper|Paint|Empty batteries are hazardous waste.
+Where does it charge fastest?|In bright sunshine|In a drawer|Under the bed|In the cellar|More light means more electricity.
+== dynamo
+Was macht ein Dynamo?|Aus Bewegung Strom|Aus Strom Bewegung|Aus Licht Strom|Aus Luft Wasser|Er ist ein kleiner Generator.
+Was steckt in jedem Dynamo?|Ein Magnet und eine Spule|Eine Batterie|Ein Tropfen Öl als Brennstoff|Eine Solarzelle|Dreht sich der Magnet an der Spule, fließt Strom.
+Wann leuchtet ein einfaches Dynamo-Licht heller?|Wenn du schneller fährst|Wenn du stehst|Wenn es regnet|Wenn du klingelst|Schneller drehen heißt mehr Strom.
+Warum tritt es sich mit Dynamo etwas schwerer?|Die Energie fürs Licht kommt von dir|Das Rad wird schwerer|Der Wind wird stärker|Der Reifen verliert Luft|Energie entsteht nie aus dem Nichts.
+--
+What does a dynamo do?|Turns motion into electricity|Turns electricity into motion|Turns light into electricity|Turns air into water|It is a small generator.
+What is inside every dynamo?|A magnet and a coil|A battery|A drop of oil as fuel|A solar cell|When the magnet turns at the coil, current flows.
+When does a simple dynamo light shine brighter?|When you ride faster|When you stand still|When it rains|When you ring the bell|Turning faster makes more electricity.
+Why is pedalling a bit harder with a dynamo?|You supply the energy for the light|The bike gets heavier|The wind gets stronger|The tyre loses air|Energy never comes from nothing.
+== russfilter
+Wie trennt ein Zyklonfilter den Staub ab?|Er wirbelt den Rauch im Kreis|Er friert ihn ein|Er färbt ihn weiß|Er verbrennt ihn noch einmal|Der schwere Staub wird nach außen gedrückt und fällt heraus.
+Welche Kraft drückt den Staub an die Wand?|Die Fliehkraft|Die Magnetkraft|Die Schwerkraft des Mondes|Die Wasserkraft|Du spürst sie auch im Karussell.
+Welchen Staub fängt er am besten?|Groben Staub|Den allerfeinsten Staub|Nur weißen Staub|Gase|Feiner Staub ist zu leicht und fliegt mit hinaus.
+Was kann ein Staubfilter nicht zurückhalten?|CO2|Ruß|Asche|Sandkörner|CO2 ist ein Gas und geht durch jeden Staubfilter.
+--
+How does a cyclone filter separate the dust?|It whirls the smoke in a circle|It freezes it|It dyes it white|It burns it again|The heavy dust is pushed outwards and falls out.
+Which force pushes the dust to the wall?|Centrifugal force|Magnetic force|The moon's gravity|Water power|You feel it on a merry-go-round too.
+Which dust does it catch best?|Coarse dust|The very finest dust|Only white dust|Gases|Fine dust is too light and flies out with the smoke.
+What can a dust filter not hold back?|CO2|Soot|Ash|Grains of sand|CO2 is a gas and passes through any dust filter.
+== staubfang
+Woraus sind die Schläuche im Gewebefilter?|Aus dichtem Stoff|Aus Glas|Aus Schokoladenpapier|Aus Blei|Der Rauch geht durch den Stoff, der Staub bleibt hängen.
+Welches Gerät zu Hause arbeitet ähnlich?|Der Staubsauger|Der Toaster|Der Wecker|Das Bügeleisen|Auch im Staubsaugerbeutel bleibt der Staub im Gewebe.
+Wie wird der Stoff wieder sauber?|Mit einem Stoß Druckluft|Mit Farbe|Mit Feuer|Gar nicht|Der Staub fällt dann unten in einen Behälter.
+Warum ist feiner Staub besonders gefährlich?|Er kommt tief in die Lunge|Er ist laut|Er ist schwer|Er leuchtet|Je feiner der Staub, desto tiefer dringt er ein.
+--
+What are the bags in a fabric filter made of?|Dense cloth|Glass|Chocolate paper|Lead|Smoke passes through the cloth, dust stays behind.
+Which device at home works in a similar way?|The vacuum cleaner|The toaster|The alarm clock|The iron|Dust stays in the cloth of the vacuum bag too.
+How is the cloth cleaned again?|With a blast of compressed air|With paint|With fire|Not at all|The dust then falls into a container below.
+Why is fine dust especially dangerous?|It gets deep into the lungs|It is loud|It is heavy|It glows|The finer the dust, the deeper it goes.
+== wasserspar
+Was mischt ein Perlator ins Wasser?|Luft|Seife|Salz|Zucker|Der Strahl fühlt sich voll an, braucht aber weniger Wasser.
+Wo schraubt man ihn an?|Vorne am Wasserhahn|Am Fenster|An der Steckdose|An der Tür|Er passt auf fast jeden Hahn.
+Was spart man bei warmem Wasser noch dazu?|Energie|Licht|Luft|Seife im Schrank|Weniger warmes Wasser muss auch nicht geheizt werden.
+Aus einem Hahn kommen 12 Liter in der Minute, mit Perlator 6. Wie viel sparst du in 5 Minuten?|30 Liter|6 Liter|60 Liter|11 Liter|6 Liter weniger, mal 5 Minuten.
+--
+What does an aerator mix into the water?|Air|Soap|Salt|Sugar|The jet feels full but needs less water.
+Where do you screw it on?|To the end of the tap|To the window|To the socket|To the door|It fits almost any tap.
+What else do you save with warm water?|Energy|Light|Air|Soap in the cupboard|Less warm water means less heating.
+A tap gives 12 litres a minute, with an aerator 6. How much do you save in 5 minutes?|30 litres|6 litres|60 litres|11 litres|6 litres less, times 5 minutes.
+== kompostbox
+Was gehört in den Kompost?|Gemüsereste|Glasscherben|Alufolie|Plastiktüten|Nur was verrottet, wird zu Erde.
+Wer macht aus Abfall Erde?|Würmer, Pilze und Bakterien|Katzen|Mücken|Die Sonne allein|Die kleinen Helfer fressen die Reste.
+Warum hat die Box Schlitze?|Damit Luft hineinkommt|Damit Regen draußen bleibt|Damit sie leichter ist|Nur zum Anschauen|Ohne Luft fault alles und stinkt.
+Wozu nimmt man fertigen Kompost?|Als Dünger im Garten|Zum Heizen|Zum Putzen|Als Farbe|Er gibt den Pflanzen Nährstoffe zurück.
+--
+What belongs on the compost?|Vegetable scraps|Broken glass|Aluminium foil|Plastic bags|Only what rots becomes soil.
+Who turns waste into soil?|Worms, fungi and bacteria|Cats|Mosquitoes|The sun alone|The little helpers eat the scraps.
+Why does the box have slits?|To let air in|To keep rain out|To make it lighter|Just for looks|Without air everything goes foul and smells.
+What is finished compost used for?|As fertiliser in the garden|For heating|For cleaning|As paint|It gives nutrients back to the plants.
+== ofenfilter
+Wie hält ein Elektrofilter Staub fest?|Er lädt ihn elektrisch auf|Er klebt ihn mit Honig|Er kühlt ihn|Er bläst ihn weg|Der geladene Staub haftet an Metallplatten.
+Was ziehen sich elektrisch an?|Plus und Minus|Plus und Plus|Minus und Minus|Nichts|Gleiche Ladungen stoßen sich ab.
+Woran merkst du Ladung zu Hause?|Ein geriebener Luftballon zieht Haare an|Ein Glas Wasser wird warm|Ein Ball springt|Eine Tür quietscht|Durch Reiben wird der Ballon geladen.
+Wie kommt der Staub von den Platten?|Man klopft sie ab|Man malt sie an|Man wirft sie weg|Man heizt sie zum Glühen|Der Staub fällt in einen Trichter.
+--
+How does an electrostatic filter hold dust?|It charges it electrically|It sticks it with honey|It cools it|It blows it away|The charged dust clings to metal plates.
+What attracts each other electrically?|Plus and minus|Plus and plus|Minus and minus|Nothing|Like charges push each other away.
+Where do you notice charge at home?|A rubbed balloon attracts hair|A glass of water warms up|A ball bounces|A door squeaks|Rubbing charges the balloon.
+How does the dust come off the plates?|They are tapped|They are painted|They are thrown away|They are heated red hot|The dust falls into a funnel.
+== recyclingpapier
+Woraus macht man Recyclingpapier?|Aus Altpapier|Aus Plastik|Aus Stoffresten|Aus Glas|Altpapier wird in Wasser zu Brei und neu gepresst.
+Was schont es besonders?|Wälder|Berge|Wüsten|Das Meer|Aus Altpapier braucht man kein frisches Holz.
+Warum kann man Papier nicht endlos recyceln?|Die Fasern werden immer kürzer|Es wird zu schwer|Es wird durchsichtig|Es löst sich in Luft auf|Man mischt darum etwas frische Fasern dazu.
+Was gehört nicht ins Altpapier?|Ein fettiger Pizzakarton|Eine Zeitung|Ein Heft|Ein Prospekt|Fett und Essensreste stören beim Papiermachen.
+--
+What is recycled paper made from?|Waste paper|Plastic|Cloth scraps|Glass|Waste paper becomes pulp in water and is pressed again.
+What does it protect most?|Forests|Mountains|Deserts|The sea|Waste paper needs no fresh wood.
+Why can paper not be recycled forever?|The fibres get shorter each time|It gets too heavy|It turns see-through|It vanishes into air|So some fresh fibres are mixed in.
+What does not belong with waste paper?|A greasy pizza box|A newspaper|An exercise book|A brochure|Grease and food spoil the papermaking.
+== miniwind
+Was treibt ein Windrad an?|Bewegte Luft|Regen|Wärme aus dem Boden|Ein Motor|Der Wind drückt auf die schrägen Flügel.
+Wo steht ein kleines Windrad am besten?|Hoch und frei|Zwischen hohen Häusern|Im Keller|Dicht am Wald|Oben und ohne Hindernisse weht mehr Wind.
+Was macht das Windrad bei Windstille?|Keinen Strom|Doppelt so viel Strom|Wärme|Es dreht sich rückwärts|Darum hilft eine Batterie oder das Stromnetz.
+Wer nutzte den Wind schon vor Hunderten Jahren?|Müller mit Windmühlen|Taxifahrer|Piloten|Taucher|Windmühlen mahlten Getreide.
+--
+What drives a wind turbine?|Moving air|Rain|Heat from the ground|An engine|The wind pushes on the slanted blades.
+Where does a small wind turbine stand best?|High up and in the open|Between tall houses|In the cellar|Close to a forest|Up high without obstacles there is more wind.
+What does it do when there is no wind?|It makes no electricity|It makes twice as much|It makes heat|It turns backwards|So a battery or the grid helps out.
+Who already used the wind hundreds of years ago?|Millers with windmills|Taxi drivers|Pilots|Divers|Windmills ground grain.
+== fahrradanhaenger
+Was ersetzt der Anhänger auf kurzen Wegen?|Das Auto|Das Boot|Den Zug|Das Flugzeug|Ein Wocheneinkauf passt gut hinein.
+Was braucht ein Anhänger bei Dunkelheit?|Rücklicht und Reflektoren|Eine Hupe|Ein Radio|Blaulicht|Andere müssen ihn rechtzeitig sehen.
+Wie bremst man mit vollem Anhänger?|Früher und sanft|Später und hart|Gar nicht|Nur mit den Füßen|Mehr Gewicht heißt längerer Bremsweg.
+Wie viel CO2 stößt das Rad beim Fahren aus?|Keines aus einem Auspuff|So viel wie ein Auto|Doppelt so viel wie ein Bus|Mehr als ein Mofa|Es fährt mit deiner Muskelkraft.
+--
+What does the trailer replace on short trips?|The car|The boat|The train|The plane|A week's shopping fits in easily.
+What does a trailer need in the dark?|A rear light and reflectors|A horn|A radio|A blue light|Others must see it in time.
+How do you brake with a full trailer?|Earlier and gently|Later and hard|Not at all|Only with your feet|More weight means a longer stopping distance.
+How much CO2 does a bike emit while riding?|None, it has no exhaust|As much as a car|Twice as much as a bus|More than a moped|It runs on your muscle power.
+== waermetauscher
+Was macht ein Wärmetauscher?|Er gibt Wärme weiter, ohne die Stoffe zu mischen|Er mischt heiß und kalt|Er macht Strom|Er misst Temperatur|Die Wärme geht durch eine dünne Wand.
+In welche Richtung fließt Wärme von selbst?|Von warm nach kalt|Von kalt nach warm|Immer nach oben|Immer nach Norden|Darum kühlt heißer Tee ab.
+Welches Material passt für die Wände?|Kupfer|Holz|Styropor|Wolle|Kupfer leitet Wärme sehr gut.
+Warum hat er viele dünne Platten?|Mehr Fläche überträgt mehr Wärme|Damit er lauter ist|Damit er leichter fällt|Als Schmuck|Große Fläche heißt schneller Tausch.
+--
+What does a heat exchanger do?|It passes heat on without mixing the fluids|It mixes hot and cold|It makes electricity|It measures temperature|The heat passes through a thin wall.
+Which way does heat flow by itself?|From warm to cold|From cold to warm|Always upwards|Always north|That is why hot tea cools down.
+Which material suits its walls?|Copper|Wood|Polystyrene|Wool|Copper conducts heat very well.
+Why does it have many thin plates?|More surface passes on more heat|To make it louder|To make it fall more easily|As decoration|A large surface means faster exchange.
+== windpumpe
+Was macht eine Windpumpe?|Sie hebt Wasser mit Windkraft|Sie bläst Wind|Sie kühlt Häuser|Sie macht Regen|Sie braucht keinen Diesel und keinen Strom.
+Wo ist sie besonders nützlich?|Auf Weiden weit weg vom Stromnetz|Im Hochhaus|In der U-Bahn|Im Kino|Dort tränkt sie das Vieh.
+Wo hebt man das Wasser für Tage ohne Wind auf?|In einem Tank|Im Wind|Im Kabel|Im Motor|Der Tank ist der Speicher.
+Welches Land wurde mit Windmühlen trockengelegt?|Die Niederlande|Österreich|Ägypten|Die Schweiz|Dort pumpten Mühlen das Wasser aus tiefem Land.
+--
+What does a wind pump do?|It lifts water with wind power|It blows wind|It cools houses|It makes rain|It needs no diesel and no electricity.
+Where is it especially useful?|On pastures far from the grid|In a tower block|In the underground|In the cinema|It waters the cattle there.
+Where is water kept for days without wind?|In a tank|In the wind|In the cable|In the engine|The tank is the store.
+Which country was drained with windmills?|The Netherlands|Austria|Egypt|Switzerland|Mills pumped water out of low land there.
+== katalysator
+Wo sitzt der Katalysator im Auto?|Im Auspuff|Im Lenkrad|Im Kofferraum|Im Radio|Dort strömen die Abgase hindurch.
+Was macht er mit giftigen Abgasen?|Er wandelt sie in weniger schädliche um|Er sammelt sie in Flaschen|Er färbt sie|Er kühlt sie nur|Aus Kohlenmonoxid wird zum Beispiel CO2.
+Welches Benzin braucht ein Katalysator?|Bleifreies|Verbleites|Salziges|Gefrorenes|Blei zerstört die Oberfläche im Katalysator.
+Was bleibt trotz Katalysator im Abgas?|CO2|Nur frische Luft|Gar nichts|Reiner Sauerstoff|Gegen CO2 hilft nur, weniger Sprit zu verbrennen.
+--
+Where is the catalytic converter in a car?|In the exhaust|In the steering wheel|In the boot|In the radio|The fumes flow through it there.
+What does it do with poisonous fumes?|It turns them into less harmful ones|It collects them in bottles|It dyes them|It only cools them|Carbon monoxide becomes CO2, for example.
+Which petrol does it need?|Unleaded|Leaded|Salty|Frozen|Lead destroys the surface inside.
+What stays in the fumes despite the converter?|CO2|Only fresh air|Nothing at all|Pure oxygen|Only burning less fuel helps against CO2.
+== kraftfilter
+Womit reinigt ein Nasswäscher den Rauch?|Mit Wassertropfen|Mit Sand|Mit Stoff|Mit Licht|Die Tropfen nehmen Staub und Gase mit.
+Was in der Natur wäscht die Luft auch?|Regen|Nebelhörner|Mondlicht|Ebbe|Nach dem Regen ist die Luft klarer.
+Was passiert mit dem schmutzigen Wasser?|Es muss gereinigt werden|Es kommt in den Fluss|Man trinkt es|Es verschwindet|Sonst wäre der Dreck nur im Wasser statt in der Luft.
+Was kann er besser als ein Staubfilter?|Auch manche Gase zurückhalten|Lauter sein|Strom machen|Kohle sparen|Einige Gase lösen sich im Wasser.
+--
+What does a wet scrubber clean smoke with?|Drops of water|Sand|Cloth|Light|The drops carry dust and gases away.
+What in nature washes the air too?|Rain|Foghorns|Moonlight|Low tide|The air is clearer after rain.
+What happens to the dirty water?|It has to be cleaned|It goes into the river|People drink it|It disappears|Otherwise the dirt would just be in the water.
+What can it do better than a dust filter?|Hold back some gases too|Be louder|Make electricity|Save coal|Some gases dissolve in water.
+== windrad
+Was dreht sich im Windrad und macht Strom?|Der Generator|Der Turm|Das Fundament|Die Leiter|Er verwandelt die Drehung in Strom.
+Warum stehen Windräder auf hohen Türmen?|Oben weht mehr Wind|Damit Vögel darauf sitzen|Damit man sie hört|Damit sie wärmer sind|Nahe am Boden bremsen Bäume und Häuser den Wind.
+Wo weht meist der stärkste Wind?|An der Küste|Im engen Tal|Mitten im Wald|Im Innenhof|Über dem Meer bremst ihn nichts.
+Was tut ein Windrad bei schwerem Sturm?|Es schaltet zum Schutz ab|Es dreht sich doppelt so schnell|Es fliegt weg|Es klappt um|Zu viel Wind könnte die Flügel zerstören.
+--
+What turns inside a wind turbine and makes electricity?|The generator|The tower|The foundation|The ladder|It turns rotation into electricity.
+Why do wind turbines stand on tall towers?|There is more wind up there|So birds can sit on them|So you can hear them|So they are warmer|Near the ground trees and houses slow the wind.
+Where is the wind usually strongest?|On the coast|In a narrow valley|In the middle of a forest|In a courtyard|Nothing slows it down over the sea.
+What does a turbine do in a severe storm?|It shuts down for safety|It turns twice as fast|It flies away|It folds over|Too much wind could destroy the blades.
+== solarwasser
+Was heizt hier das Duschwasser?|Die Sonne|Ein Ölofen|Der Wind|Der Mond|Auf dem Dach wird Wasser in Rohren warm.
+Welche Farbe sammelt am meisten Sonnenwärme?|Schwarz|Weiß|Silber|Gelb|Schwarz schluckt fast das ganze Licht.
+Warum ist der Speicher dick eingepackt?|Damit das Wasser warm bleibt|Damit er schön aussieht|Damit er leise ist|Damit er nicht rostet|Dämmung hält die Wärme bis zum Abend.
+Wann hilft oft eine zweite Heizung mit?|An trüben Wintertagen|Im Hochsommer|Mittags im Juli|Nie|Im Winter reicht die Sonne oft nicht ganz.
+--
+What heats the shower water here?|The sun|An oil stove|The wind|The moon|Water gets warm in pipes on the roof.
+Which colour collects most solar heat?|Black|White|Silver|Yellow|Black swallows almost all the light.
+Why is the tank thickly wrapped?|To keep the water warm|To look nice|To be quiet|So it does not rust|Insulation keeps the heat until evening.
+When does a second heater often help?|On gloomy winter days|In midsummer|At noon in July|Never|In winter the sun is often not quite enough.
+== solarkocher
+Wie macht ein Solarkocher das Essen heiß?|Spiegel lenken Sonnenlicht auf den Topf|Mit Kohle|Mit einem Föhn|Mit Reibung|Viel Licht auf einem Punkt wird heiß.
+Welche Topffarbe ist am besten?|Schwarz|Weiß|Glänzend silber|Hellblau|Schwarz nimmt das Licht auf.
+Was spart er in Dörfern ohne Strom?|Brennholz|Wasser|Salz|Töpfe|So bleiben Bäume stehen und die Küche rauchfrei.
+Warum muss man den Spiegel nachdrehen?|Die Sonne wandert am Himmel|Er wird müde|Das Essen dreht sich|Der Wind will es so|Sonst trifft das Licht den Topf nicht mehr.
+--
+How does a solar cooker heat food?|Mirrors direct sunlight onto the pot|With coal|With a hairdryer|With friction|A lot of light on one spot gets hot.
+Which pot colour is best?|Black|White|Shiny silver|Light blue|Black takes in the light.
+What does it save in villages without electricity?|Firewood|Water|Salt|Pots|Trees stay standing and the kitchen stays free of smoke.
+Why must the mirror be turned now and then?|The sun moves across the sky|It gets tired|The food turns|The wind wants it|Otherwise the light misses the pot.
+== rauchfilter
+Welchen Stoff holt dieser Filter aus dem Rauch?|Schwefeldioxid|Sauerstoff|Stickstoff|Helium|Er entsteht, wenn Kohle mit Schwefel verbrennt.
+Was wird dadurch weniger?|Saurer Regen|Schnee|Wind|Hitze|Schwefeldioxid macht Regen sauer.
+Womit wäscht man den Schwefel meist heraus?|Mit Kalk und Wasser|Mit Zucker|Mit Seife|Mit Essig|Kalk bindet den Schwefel.
+Was entsteht dabei, das man am Bau braucht?|Gips|Glas|Gold|Holz|Daraus macht man Gipsplatten.
+--
+Which substance does this filter take out of smoke?|Sulphur dioxide|Oxygen|Nitrogen|Helium|It forms when coal containing sulphur burns.
+What becomes less because of it?|Acid rain|Snow|Wind|Heat|Sulphur dioxide makes rain acid.
+What usually washes the sulphur out?|Lime and water|Sugar|Soap|Vinegar|Lime binds the sulphur.
+Which useful building material is made this way?|Plaster (gypsum)|Glass|Gold|Wood|It is made into plasterboard.
+== abwasserfilter
+Wohin gehört schmutziges Wasser aus der Fabrik?|Erst in die Reinigung|Direkt in den Fluss|In den Brunnen|Auf die Wiese|Gifte schaden Fischen und Menschen.
+Was hält ein feines Sieb zurück?|Feste Teilchen|Gelöstes Salz|Wärme|Farbe des Himmels|Gelöste Stoffe brauchen andere Verfahren.
+Wer hilft in der Kläranlage beim Putzen?|Bakterien|Hunde|Möwen|Fliegen|Sie fressen den Schmutz im Wasser.
+Was brauchen Fische im Wasser zum Atmen?|Sauerstoff|Seife|Öl|Kohle|In dreckigem Wasser fehlt er oft.
+--
+Where does dirty factory water belong?|First to treatment|Straight into the river|Into the well|On the meadow|Poisons harm fish and people.
+What does a fine sieve hold back?|Solid particles|Dissolved salt|Heat|The colour of the sky|Dissolved substances need other methods.
+Who helps with cleaning at the sewage works?|Bacteria|Dogs|Seagulls|Flies|They eat the dirt in the water.
+What do fish need in the water to breathe?|Oxygen|Soap|Oil|Coal|It is often missing in dirty water.
+== solarrechner
+Warum reicht dem Rechner eine winzige Solarzelle?|Er braucht sehr wenig Strom|Er rechnet langsam|Er ist aus Holz|Er hat einen Motor|Schon Zimmerlicht genügt.
+Was passiert, wenn du die Solarzelle zuhältst?|Die Anzeige wird schwach|Er rechnet schneller|Er wird heiß|Er klingelt|Ohne Licht kommt kein Strom.
+Wie viel ist 15 Prozent von 200?|30|15|35|3|Ein Zehntel ist 20, die Hälfte davon 10, zusammen 30.
+Was muss man bei ihm nie tauschen?|Die Batterie|Die Hülle|Die Zahlen|Die Tasten|Licht ersetzt die Knopfzelle.
+--
+Why is a tiny solar cell enough for the calculator?|It needs very little electricity|It calculates slowly|It is made of wood|It has an engine|Even room light is enough.
+What happens if you cover the solar cell?|The display fades|It calculates faster|It gets hot|It rings|No light, no electricity.
+How much is 15 per cent of 200?|30|15|35|3|A tenth is 20, half of that is 10, together 30.
+What never has to be changed?|The battery|The case|The numbers|The keys|Light replaces the button cell.
+== solarkollektor
+Was liefert ein Solarkollektor?|Wärme|Strom|Kälte|Licht|Strom machen die Solarzellen.
+Was liegt außen auf dem Kollektor?|Eine Glasscheibe|Ein Teppich|Eine Holzplatte|Ein Netz|Das Glas lässt Licht hinein und hält Wärme fest.
+Wie nennt man diesen Effekt?|Treibhauseffekt|Echo|Magnetismus|Ebbe|Im Gewächshaus wird es genauso warm.
+Was fließt durch die Rohre?|Wasser mit Frostschutz|Benzin|Sand|Luftballongas|Ohne Frostschutz würden die Rohre im Winter platzen.
+--
+What does a solar collector supply?|Heat|Electricity|Cold|Light|Electricity comes from solar cells.
+What covers the outside of the collector?|A pane of glass|A carpet|A wooden board|A net|Glass lets light in and holds the heat.
+What is this effect called?|Greenhouse effect|Echo|Magnetism|Low tide|A greenhouse warms up the same way.
+What flows through the pipes?|Water with antifreeze|Petrol|Sand|Balloon gas|Without antifreeze the pipes would burst in winter.
+== denox
+Woraus entstehen Stickoxide?|Bei sehr heißer Verbrennung in der Luft|Beim Gießen|Beim Backen von Eis|Beim Lesen|Stickstoff und Sauerstoff aus der Luft verbinden sich.
+Wozu macht der Katalysator die Stickoxide?|Zu Stickstoff und Wasser|Zu Gold|Zu Kohle|Zu Säure|Stickstoff ist harmlos, er ist der größte Teil der Luft.
+Woraus besteht Luft zum größten Teil?|Aus Stickstoff|Aus Sauerstoff|Aus CO2|Aus Wasserdampf|Etwa 78 Prozent sind Stickstoff.
+Was tut ein Katalysator?|Er beschleunigt eine Reaktion und wird nicht verbraucht|Er brennt selbst|Er kühlt den Rauch|Er sammelt Staub|Darum hält er viele Jahre.
+--
+How do nitrogen oxides form?|During very hot burning in air|While watering plants|While making ice|While reading|Nitrogen and oxygen from the air combine.
+What does the catalyst turn them into?|Nitrogen and water|Gold|Coal|Acid|Nitrogen is harmless, it is most of the air.
+What is air mostly made of?|Nitrogen|Oxygen|CO2|Water vapour|About 78 per cent is nitrogen.
+What does a catalyst do?|It speeds up a reaction and is not used up|It burns itself|It cools the smoke|It collects dust|That is why it lasts many years.
+== fermenter
+Was kommt in den Biogas-Fermenter?|Mist und Pflanzenreste|Steine|Altglas|Alte Reifen|Bakterien machen daraus Gas.
+Warum muss er luftdicht sein?|Die Bakterien arbeiten ohne Sauerstoff|Damit er nicht nass wird|Damit er schwimmt|Damit er leiser ist|Mit Luft entsteht kein Biogas.
+Welches Gas im Biogas kann brennen?|Methan|CO2|Stickstoff|Wasserdampf|Auch Erdgas besteht vor allem aus Methan.
+Was mag der Fermenter für eine Temperatur?|Etwa 40 Grad|0 Grad|Minus 20 Grad|300 Grad|Dann sind die Bakterien besonders fleißig.
+--
+What goes into the biogas digester?|Manure and plant scraps|Stones|Waste glass|Old tyres|Bacteria turn it into gas.
+Why must it be airtight?|The bacteria work without oxygen|So it does not get wet|So it floats|So it is quieter|With air no biogas forms.
+Which gas in biogas can burn?|Methane|CO2|Nitrogen|Water vapour|Natural gas is mostly methane too.
+What temperature does the digester like?|About 40 degrees|0 degrees|Minus 20 degrees|300 degrees|Then the bacteria work hardest.
+== daemmplatte
+Was macht eine Dämmplatte?|Sie hält die Wärme im Haus|Sie heizt|Sie macht Strom|Sie lüftet|Dann braucht man weniger Heizung.
+Was in der Platte hält die Wärme auf?|Viele kleine Luftbläschen|Metall|Wasser|Magnete|Ruhende Luft leitet Wärme schlecht.
+Wann hilft Dämmung noch?|Auch bei Sommerhitze|Nur bei Regen|Nur bei Wind|Nur nachts|Sie hält die Hitze draußen.
+Was arbeitet ähnlich wie eine Dämmplatte?|Eine Daunenjacke|Ein Löffel aus Metall|Ein nasses Hemd|Ein Spiegel|Auch die Jacke hält Luft fest.
+--
+What does an insulation board do?|It keeps heat in the house|It heats|It makes electricity|It airs the room|Then you need less heating.
+What in the board stops the heat?|Many tiny air bubbles|Metal|Water|Magnets|Still air conducts heat badly.
+When else does insulation help?|In summer heat too|Only in rain|Only in wind|Only at night|It keeps the heat outside.
+What works like an insulation board?|A down jacket|A metal spoon|A wet shirt|A mirror|The jacket holds air too.
+== fckwfrei
+Was zerstört FCKW?|Die Ozonschicht|Die Berge|Das Meereis allein|Den Mond|Die Stoffe steigen hoch in die Luft und bauen Ozon ab.
+Wovor schützt die Ozonschicht?|Vor UV-Strahlen der Sonne|Vor Regen|Vor Lärm|Vor Kälte|UV-Strahlen schaden Haut und Pflanzen.
+Wo steckte FCKW früher?|In Kühlschränken und Spraydosen|In Brot|In Büchern|In Fahrrädern|Heute ist es fast überall verboten.
+Wie heißt der Vertrag von 1987 zum Schutz der Ozonschicht?|Montrealer Protokoll|Berliner Vertrag|Pariser Brief|Wiener Walzer|Fast alle Länder der Welt machen mit.
+--
+What do CFCs destroy?|The ozone layer|The mountains|Only the sea ice|The moon|They rise high into the air and break down ozone.
+What does the ozone layer protect us from?|The sun's UV rays|Rain|Noise|Cold|UV rays harm skin and plants.
+Where were CFCs used in the past?|In fridges and spray cans|In bread|In books|In bicycles|Today they are banned almost everywhere.
+What is the 1987 treaty to protect the ozone layer called?|Montreal Protocol|Berlin Treaty|Paris Letter|Vienna Waltz|Almost all countries of the world take part.

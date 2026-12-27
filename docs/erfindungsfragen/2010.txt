@@ -1,0 +1,210 @@
+== smartmeter
+Was ist ein Smart-Meter?|Ein digitaler Stromzähler|Ein kluges Lineal|Ein Thermometer|Eine Waage|Er zeigt den Verbrauch fast in Echtzeit.
+Wann ist Solarstrom meist reichlich da?|Mittags|Um Mitternacht|Bei Sonnenaufgang im Winter|Bei dichtem Nebel|Dann läuft die Waschmaschine am günstigsten.
+Was misst man in Kilowattstunden?|Energie|Länge|Gewicht|Lautstärke|1 Kilowatt, eine Stunde lang.
+Was muss gut geschützt sein?|Die Daten der Leute|Die Farbe des Zählers|Der Teppich|Die Klingel|Der Verbrauch verrät, wann jemand zu Hause ist.
+--
+What is a smart meter?|A digital electricity meter|A clever ruler|A thermometer|A pair of scales|It shows consumption almost live.
+When is there usually plenty of solar power?|At midday|At midnight|At sunrise in winter|In thick fog|That is the cheapest time for the washing machine.
+What is measured in kilowatt-hours?|Energy|Length|Weight|Loudness|1 kilowatt for one hour.
+What must be well protected?|People's data|The meter's colour|The carpet|The doorbell|Consumption reveals when someone is at home.
+== betonspeicher
+Warum speichert Beton gut Wärme?|Er ist schwer und dicht|Er ist grau|Er ist flüssig|Er ist leicht|Viel Masse nimmt viel Wärme auf.
+Was macht er in der Nacht?|Er gibt die Wärme langsam ab|Er kühlt auf 0 Grad|Er leuchtet|Er macht Strom|So bleibt das Haus warm.
+Welches Haus hat dicke Mauern, die ähnlich wirken?|Eine alte Burg|Ein Zelt|Ein Wohnwagen|Ein Glashaus|Darum ist es dort im Sommer lange kühl.
+Was ist an Beton schlecht fürs Klima?|Zement macht viel CO2|Er ist zu schwer|Er ist zu alt|Er macht Lärm|Darum nutzt man Beton, der schon da ist, möglichst lange.
+--
+Why does concrete store heat well?|It is heavy and dense|It is grey|It is liquid|It is light|A lot of mass takes in a lot of heat.
+What does it do at night?|It slowly gives off the heat|It cools to 0 degrees|It glows|It makes electricity|That keeps the house warm.
+Which building has thick walls that act in a similar way?|An old castle|A tent|A caravan|A glasshouse|That is why it stays cool there in summer.
+What is bad for the climate about concrete?|Cement causes a lot of CO2|It is too heavy|It is too old|It makes noise|So use existing concrete for as long as possible.
+== heimspeicher
+Wozu dient ein Heimspeicher?|Solarstrom für den Abend aufheben|Wasser sammeln|Möbel lagern|Musik speichern|Mittags lädt er, abends gibt er Strom ab.
+Er fasst 10 kWh. Du brauchst am Abend 2 kWh je Stunde. Wie lange reicht er?|5 Stunden|2 Stunden|10 Stunden|20 Stunden|10 : 2 = 5.
+Wo steht er am besten?|Kühl und trocken|In der Sonne|Im Regen|Neben dem Ofen|Hitze lässt Akkus schneller altern.
+Was geht beim Speichern immer verloren?|Ein kleiner Teil als Wärme|Die Hälfte des Hauses|Nichts|Alles|Kein Speicher ist perfekt.
+--
+What is a home battery for?|Keeping solar power for the evening|Collecting water|Storing furniture|Saving music|It charges at noon and supplies power in the evening.
+It holds 10 kWh. In the evening you need 2 kWh an hour. How long does it last?|5 hours|2 hours|10 hours|20 hours|10 : 2 = 5.
+Where is the best place for it?|Cool and dry|In the sun|In the rain|Next to the stove|Heat makes batteries age faster.
+What is always lost when storing?|A small part as heat|Half of the house|Nothing|Everything|No store is perfect.
+== thermostat
+Was macht ein Smart-Thermostat?|Er heizt nur, wenn es nötig ist|Er kocht|Er lüftet das Auto|Er misst den Regen|Ist keiner da, wird es etwas kühler.
+Was soll man beim Lüften tun?|Die Heizung abdrehen|Die Heizung voll aufdrehen|Das Licht löschen|Die Tür streichen|Sonst heizt man nach draußen.
+Wie lüftet man richtig?|Kurz und mit weit offenem Fenster|Den ganzen Tag gekippt|Nie|Nur nachts im Sturm|So bleiben die Wände warm.
+Was darf nicht vor dem Heizkörper stehen?|Ein Sofa|Nichts|Luft|Ein freier Platz|Möbel halten die Wärme auf.
+--
+What does a smart thermostat do?|It heats only when needed|It cooks|It airs the car|It measures rain|If nobody is in, it gets a bit cooler.
+What should you do while airing?|Turn the heating off|Turn the heating up full|Switch off the light|Paint the door|Otherwise you heat the outdoors.
+How do you air a room properly?|Briefly with the window wide open|Tilted all day|Never|Only at night in a storm|That keeps the walls warm.
+What should not stand in front of the radiator?|A sofa|Nothing|Air|Free space|Furniture holds back the heat.
+== batteriezelle
+Was ist eine Batteriezelle?|Der kleinste Baustein eines Akkus|Ein Gefängnis|Ein Motor|Ein Kabel|Viele Zellen zusammen ergeben den Akku.
+Wie heißen die zwei Pole?|Plus und Minus|Nord und Süd|Oben und unten|Rechts und links|Zwischen ihnen fließt der Strom.
+Was wandert in der Zelle hin und her?|Ionen|Mäuse|Sandkörner|Luftblasen|Das sind geladene Teilchen.
+100 Zellen mit je 4 Volt in Reihe geben wie viel Volt?|400 Volt|104 Volt|25 Volt|4 Volt|100 × 4 = 400.
+--
+What is a battery cell?|The smallest building block of a battery|A prison|A motor|A cable|Many cells together make the battery.
+What are the two ends called?|Plus and minus|North and south|Top and bottom|Right and left|The current flows between them.
+What moves back and forth inside?|Ions|Mice|Grains of sand|Air bubbles|These are charged particles.
+100 cells of 4 volts each in series give how many volts?|400 volts|104 volts|25 volts|4 volts|100 × 4 = 400.
+== kwk
+Was heißt Kraft-Wärme-Kopplung?|Strom und Wärme zugleich erzeugen|Kochen mit Wasser|Kaltes mit Warmem mischen|Kräftig heizen|Die Abwärme heizt das Haus.
+Was machen große Kraftwerke oft mit Abwärme?|Sie geht durch den Kühlturm verloren|Sie wird zu Gold|Sie wird gegessen|Sie wird zu Eis|Das ist verschenkte Energie.
+Von 100 Teilen Energie werden 30 Strom und 60 Wärme. Wie viel wird genutzt?|90 Prozent|30 Prozent|60 Prozent|10 Prozent|30 + 60 = 90.
+Wann ist so ein Gerät gut fürs Klima?|Mit Biogas oder grünem Gas|Mit Kohle|Mit Altöl|Mit Reifen|Mit Erdgas entsteht weiter CO2.
+--
+What does combined heat and power mean?|Making electricity and heat together|Cooking with water|Mixing cold and warm|Heating hard|The waste heat warms the house.
+What do big power stations often do with waste heat?|It is lost through the cooling tower|It turns to gold|It is eaten|It turns to ice|That is wasted energy.
+Of 100 parts of energy 30 become electricity and 60 heat. How much is used?|90 per cent|30 per cent|60 per cent|10 per cent|30 + 60 = 90.
+When is such a device good for the climate?|With biogas or green gas|With coal|With waste oil|With tyres|With natural gas CO2 still forms.
+== wallbox
+Was ist eine Wallbox?|Eine Ladestation an der Hauswand|Ein Briefkasten|Ein Boxring|Ein Lautsprecher|Sie lädt schneller und sicherer als die Steckdose.
+Wer darf sie anschließen?|Nur ein Elektriker|Jedes Kind|Der Briefträger|Niemand|Hoher Strom ist gefährlich.
+Sie lädt mit 11 kW. Wie viel ist das in 4 Stunden?|44 kWh|15 kWh|11 kWh|4 kWh|11 × 4 = 44.
+Wann lädt man am klügsten?|Wenn viel Sonne oder Wind da ist|Immer um 18 Uhr|Nur bei Regen|Nie|Um 18 Uhr brauchen schon viele andere Strom.
+--
+What is a wallbox?|A charging station on the wall of a house|A letterbox|A boxing ring|A loudspeaker|It charges faster and more safely than a socket.
+Who may connect it?|Only an electrician|Any child|The postman|Nobody|High current is dangerous.
+It charges at 11 kW. How much is that in 4 hours?|44 kWh|15 kWh|11 kWh|4 kWh|11 × 4 = 44.
+When is charging smartest?|When there is plenty of sun or wind|Always at 6 pm|Only in rain|Never|Many others already need electricity at 6 pm.
+== etaxi
+Warum lohnt sich gerade beim Taxi der E-Antrieb?|Es fährt sehr viele Kilometer in der Stadt|Es steht immer|Es ist gelb|Es hat vier Türen|Viel Fahren heißt viel eingesparte Abgase.
+Wann kann ein Taxi laden?|Beim Warten am Taxistand|Während der Fahrt am Baum|Im Fluss|Nie|Darum gehören Ladesäulen an den Stand.
+Was merken die Menschen an der Straße?|Es ist leiser und die Luft ist besser|Es wird dunkler|Es regnet mehr|Die Häuser wachsen|Vor allem in engen Straßen.
+Wie wird eine Taxifahrt noch sparsamer?|Mehrere Leute fahren zusammen|Jeder nimmt sein eigenes|Man fährt Umwege|Man fährt schneller|Teilen spart Fahrten.
+--
+Why does electric drive pay off for taxis?|They drive very many kilometres in town|They always stand still|They are yellow|They have four doors|A lot of driving means a lot of fumes saved.
+When can a taxi charge?|While waiting at the rank|At a tree while driving|In the river|Never|So charging points belong at the rank.
+What do people along the street notice?|It is quieter and the air is better|It gets darker|It rains more|The houses grow|Especially in narrow streets.
+How does a taxi ride become even greener?|Several people share it|Everyone takes their own|You take detours|You drive faster|Sharing saves trips.
+== co2waesche
+Was macht ein CO2-Wäscher?|Er holt CO2 aus dem Rauch|Er wäscht Autos|Er färbt Rauch weiß|Er macht mehr CO2|Eine Flüssigkeit bindet das CO2.
+Warum reicht ein Staubfilter dafür nicht?|CO2 ist ein Gas|CO2 ist zu schwer|CO2 ist zu bunt|CO2 ist zu laut|Es geht durch jeden Stoff hindurch.
+Was ist der Nachteil?|Er braucht selbst viel Energie|Er ist unsichtbar|Er macht Musik|Er rostet nie|Darum ist es besser, CO2 gar nicht erst zu machen.
+Wo ist er besonders sinnvoll?|Im Zementwerk|In der Schule|Auf dem Spielplatz|Im Kino|Beim Brennen von Kalk entsteht immer CO2.
+--
+What does a CO2 scrubber do?|It takes CO2 out of the smoke|It washes cars|It dyes smoke white|It makes more CO2|A liquid binds the CO2.
+Why is a dust filter not enough for this?|CO2 is a gas|CO2 is too heavy|CO2 is too colourful|CO2 is too loud|It passes through any cloth.
+What is the drawback?|It needs a lot of energy itself|It is invisible|It plays music|It never rusts|So it is better not to make CO2 at all.
+Where does it make most sense?|In a cement works|At school|On the playground|At the cinema|Heating limestone always releases CO2.
+== eroller
+Was gehört beim E-Roller auf den Kopf?|Ein Helm|Ein Hut|Kopfhörer|Nichts|Stürze passieren schnell.
+Wie viele Leute dürfen auf einen kleinen Tretroller mit Motor?|Einer|Zwei|Drei|Vier|Zu zweit wird das Bremsen gefährlich.
+Wo stellt man ihn ab?|So, dass niemand darüber stolpert|Quer auf dem Gehweg|Auf dem Blindenstreifen|Im Fluss|Blinde und Rollstuhlfahrer brauchen freien Weg.
+Wann hilft er dem Klima?|Wenn er Autofahrten ersetzt|Wenn er Fußwege ersetzt|Wenn er herumliegt|Immer|Zu Fuß gehen braucht gar keinen Akku.
+--
+What belongs on your head on an e-scooter?|A helmet|A hat|Headphones|Nothing|Falls happen quickly.
+How many people may ride a small e-kick-scooter?|One|Two|Three|Four|Braking gets dangerous with two.
+Where do you park it?|Where nobody trips over it|Across the pavement|On the strip for blind people|In the river|Blind people and wheelchair users need a clear path.
+When does it help the climate?|If it replaces car trips|If it replaces walking|If it lies around|Always|Walking needs no battery at all.
+== dachwindrad
+Wovon hängt der Ertrag am meisten ab?|Von der Windgeschwindigkeit|Von der Dachfarbe|Vom Namen|Von der Uhrzeit|Doppelter Wind bringt achtmal so viel Leistung.
+Was sollte man vor dem Bau tun?|Den Wind messen|Das Dach bemalen|Die Nachbarn wecken|Den Keller fluten|In vielen Städten weht zu wenig Wind.
+Was stört am Dach oft?|Wirbel hinter anderen Häusern|Die Sterne|Der Schatten der Nacht|Das Moos|Unruhiger Wind bringt wenig Strom.
+Was ergänzt den Wind gut?|Solarstrom|Diesel|Kohle|Nichts|Im Winter weht oft mehr Wind, im Sommer scheint mehr Sonne.
+--
+What does the yield depend on most?|The wind speed|The roof colour|The name|The time|Double the wind gives eight times the power.
+What should you do before building?|Measure the wind|Paint the roof|Wake the neighbours|Flood the cellar|Many towns have too little wind.
+What often disturbs on the roof?|Swirls behind other houses|The stars|The shadow of the night|The moss|Unsteady wind gives little electricity.
+What goes well with wind?|Solar power|Diesel|Coal|Nothing|Winter is often windier, summer is sunnier.
+== schnelllader
+Was kann eine Schnellladesäule?|Einen Akku in weniger als einer Stunde weit laden|Autos waschen|Benzin kühlen|Reifen wechseln|Sie liefert sehr viel Leistung.
+Wo braucht man sie am meisten?|An der Autobahn|Im Wohnzimmer|Im Park|Auf dem Berg|Auf langen Reisen zählt die Pause.
+Warum lädt der Akku am Ende langsamer?|Um ihn zu schonen|Weil er müde ist|Weil es dunkel wird|Weil er schwerer ist|Ab etwa 80 Prozent wird die Leistung gesenkt.
+150 kW laden 20 Minuten lang. Wie viel Energie ist das?|50 kWh|150 kWh|20 kWh|3.000 kWh|20 Minuten sind ein Drittel einer Stunde.
+--
+What can a fast charger do?|Charge most of a battery in under an hour|Wash cars|Cool petrol|Change tyres|It supplies very high power.
+Where is it needed most?|On the motorway|In the living room|In the park|On the mountain|On long trips the break counts.
+Why does charging slow down at the end?|To protect the battery|Because it is tired|Because it gets dark|Because it is heavier|Above about 80 per cent the power is reduced.
+150 kW charge for 20 minutes. How much energy is that?|50 kWh|150 kWh|20 kWh|3,000 kWh|20 minutes are a third of an hour.
+== solarradweg
+Was ist die Idee des Solar-Radwegs?|Die Fläche macht nebenbei Strom|Räder fahren von selbst|Er ist weicher|Er schmilzt|So braucht man keine Wiese dafür.
+Warum liefert er weniger als ein Dach?|Er liegt flach und wird schmutzig|Er ist zu lang|Er ist zu bunt|Er ist zu leise|Schräg zur Sonne ginge es besser.
+Was müssen die Platten aushalten?|Gewicht, Regen und Streusalz|Meerestiefe|Weltraumkälte|Lava|Das macht sie teuer.
+Was darf der Weg auf keinen Fall sein?|Rutschig|Gerade|Lang|Breit|Sicherheit geht vor.
+--
+What is the idea of the solar cycle path?|The surface makes electricity on the side|Bikes ride by themselves|It is softer|It melts|No meadow is needed for it.
+Why does it supply less than a roof?|It lies flat and gets dirty|It is too long|It is too colourful|It is too quiet|Tilted to the sun would be better.
+What must the panels withstand?|Weight, rain and road salt|Deep sea|The cold of space|Lava|That makes them expensive.
+What must the path never be?|Slippery|Straight|Long|Wide|Safety comes first.
+== ebus
+Wo lädt ein Elektro-Bus oft nach?|Im Depot über Nacht|Im Wald|Auf der Brücke|Beim Bäcker|Manche laden auch kurz an der Endstation.
+Was spart ein voller Bus vor allem?|Viele einzelne Autos|Haltestellen|Fahrgäste|Schilder|Und damit Platz, Lärm und Abgase.
+Er braucht 1,2 kWh je Kilometer. Wie viel sind das auf 200 Kilometer?|240 kWh|120 kWh|200 kWh|24 kWh|1,2 × 200 = 240.
+Was verbraucht im Winter besonders viel Strom?|Die Heizung|Die Hupe|Der Blinker|Die Klingel|Darum hilft auch hier eine Wärmepumpe.
+--
+Where does an electric bus often charge?|In the depot overnight|In the forest|On the bridge|At the baker's|Some also charge briefly at the terminus.
+What does a full bus save most?|Many single cars|Stops|Passengers|Signs|And so space, noise and fumes.
+It needs 1.2 kWh per kilometre. How much is that for 200 kilometres?|240 kWh|120 kWh|200 kWh|24 kWh|1.2 × 200 = 240.
+What uses a lot of electricity in winter?|The heating|The horn|The indicator|The bell|A heat pump helps here too.
+== plusenergie
+Was ist ein Plusenergiehaus?|Es macht mehr Energie, als es braucht|Es hat ein Plus an der Tür|Es hat viele Batterien im Garten|Es ist sehr groß|Der Rest geht ins Stromnetz oder ins Auto.
+Es macht 6.000 kWh und braucht 4.500. Wie viel bleibt?|1.500 kWh|10.500 kWh|2.500 kWh|500 kWh|6.000 − 4.500.
+Was ist der erste Schritt dahin?|Weniger verbrauchen|Mehr heizen|Größer bauen|Mehr Lampen|Gut gedämmt braucht es wenig.
+Wann hat es zu wenig Strom?|In dunklen Winterwochen|Im Juni mittags|Im Mai|Im August|Dann hilft das Netz aus.
+--
+What is an energy-plus house?|It makes more energy than it needs|It has a plus on the door|It has many batteries in the garden|It is very big|The rest goes to the grid or the car.
+It makes 6,000 kWh and needs 4,500. How much is left?|1,500 kWh|10,500 kWh|2,500 kWh|500 kWh|6,000 − 4,500.
+What is the first step?|Use less|Heat more|Build bigger|More lamps|Well insulated, it needs little.
+When does it have too little electricity?|In dark winter weeks|At noon in June|In May|In August|Then the grid helps out.
+== lastenrad
+Was ersetzt das E-Lastenrad in der Stadt?|Den Lieferwagen|Das Schiff|Den Bagger|Den Zug|Pakete kommen oft sogar schneller an.
+Warum ist es in der Stadt so schnell?|Es steht nicht im Stau|Es kann fliegen|Es hat Vorfahrt vor allen|Es hat einen Raketenmotor|Und Parkplätze braucht es auch kaum.
+Wo gehört die schwerste Ladung hin?|Möglichst tief|Ganz oben|An den Lenker|Auf den Kopf|So kippt das Rad nicht.
+Ein Rad trägt 100 kg. Wie oft muss es für 750 kg fahren?|8-mal|7-mal|75-mal|10-mal|7 Fahrten schaffen nur 700 kg.
+--
+What does the electric cargo bike replace in town?|The delivery van|The ship|The digger|The train|Parcels often arrive even faster.
+Why is it so fast in town?|It does not get stuck in traffic|It can fly|It always has right of way|It has a rocket engine|And it hardly needs parking spaces.
+Where does the heaviest load belong?|As low as possible|Right at the top|On the handlebars|On your head|Then the bike does not tip over.
+A bike carries 100 kg. How many trips are needed for 750 kg?|8|7|75|10|7 trips only manage 700 kg.
+== power2gas
+Was macht Power-to-Gas?|Aus übrigem Ökostrom Gas|Aus Gas Benzin|Aus Luft Gold|Aus Rauch Schnee|So lässt sich Strom lange speichern.
+Welches Gas entsteht zuerst?|Wasserstoff|Helium|Sauerstoffmangel|Ozon|Strom spaltet Wasser in Wasserstoff und Sauerstoff.
+Wann lohnt es sich?|Wenn mehr Wind da ist als gebraucht wird|Bei Windstille nachts|Nie|Wenn Strom knapp ist|Sonst müssten Windräder stillstehen.
+Was ist der Nachteil?|Bei jedem Schritt geht Energie verloren|Es ist zu bunt|Es ist geruchlos|Es braucht Kohle|Strom direkt zu nutzen ist immer sparsamer.
+--
+What does power-to-gas do?|Turns spare green electricity into gas|Turns gas into petrol|Turns air into gold|Turns smoke into snow|Electricity can be stored for a long time that way.
+Which gas forms first?|Hydrogen|Helium|Ammonia|Ozone|Electricity splits water into hydrogen and oxygen.
+When is it worthwhile?|When there is more wind than needed|On a calm night|Never|When electricity is short|Otherwise wind turbines would have to stop.
+What is the drawback?|Energy is lost at every step|It is too colourful|It has no smell|It needs coal|Using electricity directly always saves more.
+== smarthome
+Was verbindet eine Smart-Home-Zentrale?|Licht, Heizung und Geräte im Haus|Alle Häuser der Welt|Wasser und Feuer|Hund und Katze|Sie schaltet aus, was keiner braucht.
+Was macht sie, wenn das Fenster offen ist?|Sie dreht die Heizung ab|Sie heizt stärker|Sie ruft Oma an|Sie macht Musik|Ein Sensor am Fenster meldet es.
+Was ist wichtig für die Sicherheit?|Ein gutes Passwort|Eine bunte Farbe|Ein lauter Ton|Ein kurzes Kabel|Sonst können Fremde mitlesen.
+Wann spart sie wirklich?|Wenn sie mehr einspart, als sie selbst braucht|Immer|Wenn viele Geräte dazukommen|Wenn alles an bleibt|Auch die Zentrale braucht Strom.
+--
+What does a smart home hub connect?|Lights, heating and appliances in the house|All houses in the world|Water and fire|Dog and cat|It switches off what nobody needs.
+What does it do when a window is open?|It turns the heating off|It heats more|It rings grandma|It plays music|A sensor on the window reports it.
+What matters for security?|A good password|A bright colour|A loud sound|A short cable|Otherwise strangers can read along.
+When does it really save?|When it saves more than it uses itself|Always|When many devices are added|When everything stays on|The hub needs electricity too.
+== sortierkamera
+Woran erkennt die Kamera den Müll?|An Form, Farbe und Material|Am Geruch|Am Klang|Am Preis|Sie hat mit Tausenden Bildern gelernt.
+Wie bläst die Anlage ein Teil vom Band?|Mit einem Stoß Druckluft|Mit einem Hammer|Mit Feuer|Mit Wasserballons|Das geht in Sekundenbruchteilen.
+Warum ist sauber sortierter Müll wertvoll?|Man kann neue Dinge daraus machen|Er riecht besser|Er ist leichter|Er glänzt|Gemischtes wird oft nur verbrannt.
+Was hilft der Anlage am meisten?|Wenn zu Hause gut getrennt wird|Wenn alles in eine Tüte kommt|Wenn der Müll nass ist|Wenn er bemalt ist|Trennen beginnt daheim.
+--
+How does the camera recognise the waste?|By shape, colour and material|By smell|By sound|By price|It learned from thousands of pictures.
+How does the plant blow a piece off the belt?|With a blast of compressed air|With a hammer|With fire|With water balloons|It takes a fraction of a second.
+Why is cleanly sorted waste valuable?|New things can be made from it|It smells better|It is lighter|It shines|Mixed waste is often just burnt.
+What helps the plant most?|Good sorting at home|Everything in one bag|Wet waste|Painted waste|Sorting starts at home.
+== turbine8
+Wie steht ein Windrad im flachen Meer?|Auf einem Fundament im Meeresboden|Es schwimmt an einem Ballon|Auf einem Fisch|Auf Eis|Im tiefen Wasser gibt es auch schwimmende.
+Was schützt Schweinswale beim Rammen der Pfähle?|Ein Vorhang aus Luftblasen|Musik|Licht|Farbe|Die Blasen dämpfen den Lärm.
+Wie viele 8-MW-Turbinen ersetzen die Leistung von 800 MW?|100|10|8|1.000|800 : 8 = 100. Weil der Wind nicht immer weht, braucht man in Wahrheit mehr.
+Was ist auf dem Meer schwieriger?|Bauen und Reparieren|Wind finden|Platz finden|Sonne sehen|Schiffe können nur bei ruhiger See arbeiten.
+--
+How does a turbine stand in shallow sea?|On a foundation in the seabed|It hangs from a balloon|On a fish|On ice|In deep water there are floating ones too.
+What protects porpoises when the piles are driven in?|A curtain of air bubbles|Music|Light|Paint|The bubbles dampen the noise.
+How many 8 MW turbines match a power of 800 MW?|100|10|8|1,000|800 : 8 = 100. As the wind does not always blow, you really need more.
+What is harder at sea?|Building and repairing|Finding wind|Finding room|Seeing the sun|Ships can only work in calm seas.
+== lithiumrecycling
+Was holt man aus alten Akkus?|Lithium, Kobalt, Nickel und Kupfer|Holz|Milch|Sand|Daraus entstehen neue Akkus.
+Was macht man vor dem Zerlegen?|Den Akku ganz entladen|Ihn anmalen|Ihn volladen|Ihn wiegen und essen|Ein voller Akku kann brennen.
+Was kann ein alter Auto-Akku noch werden?|Ein Stromspeicher im Haus|Ein Blumentopf|Ein Buch|Ein Reifen|Dafür reicht seine Kraft oft noch viele Jahre.
+Warum ist Recycling hier so wichtig?|Der Abbau der Metalle belastet Mensch und Natur|Metalle wachsen nach|Akkus sind schön|Es macht Lärm|Viele Bergwerke brauchen viel Wasser und Land.
+--
+What is recovered from old batteries?|Lithium, cobalt, nickel and copper|Wood|Milk|Sand|New batteries are made from it.
+What is done before taking them apart?|The battery is fully discharged|It is painted|It is fully charged|It is weighed and eaten|A full battery can burn.
+What can an old car battery still become?|A power store for a house|A flowerpot|A book|A tyre|It is often strong enough for many more years.
+Why is recycling so important here?|Mining the metals harms people and nature|Metals grow back|Batteries are pretty|It makes noise|Many mines need a lot of water and land.

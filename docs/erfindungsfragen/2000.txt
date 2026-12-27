@@ -1,0 +1,200 @@
+== waermepumpe
+Woher holt eine Wärmepumpe die meiste Wärme?|Aus Luft, Erde oder Wasser|Aus Kohle|Aus Benzin|Aus dem Fernseher|Den Rest liefert der Strom für den Antrieb.
+Welches Gerät arbeitet nach demselben Prinzip?|Der Kühlschrank|Der Toaster|Die Kerze|Der Mixer|Er schafft Wärme von innen nach außen.
+Aus 1 Teil Strom werden 4 Teile Wärme. Wie viele Teile kommen aus der Umwelt?|3|1|4|5|4 − 1 = 3.
+Wo arbeitet sie am sparsamsten?|In einem gut gedämmten Haus|In einem Haus mit offenen Fenstern|In einem Zelt|Im Freien|Dann reicht wenig Temperatur zum Heizen.
+--
+Where does a heat pump get most of its heat?|From air, ground or water|From coal|From petrol|From the television|The rest comes from the electricity that drives it.
+Which appliance works on the same principle?|The fridge|The toaster|The candle|The mixer|It moves heat from inside to outside.
+1 part of electricity becomes 4 parts of heat. How many parts come from nature?|3|1|4|5|4 − 1 = 3.
+Where does it work most economically?|In a well-insulated house|In a house with open windows|In a tent|Outdoors|Then low temperatures are enough for heating.
+== pelletkessel
+Womit heizt ein Pelletkessel?|Mit gepressten Holzresten|Mit Kohle|Mit Öl|Mit Plastik|Eine Schnecke schiebt die Pellets hinein.
+Warum gilt Holz als nachwachsend?|Neue Bäume nehmen wieder CO2 auf|Holz brennt nicht|Es wächst im Kessel|Es ist aus Stein|Das dauert aber viele Jahre.
+Was braucht der Kessel trotzdem?|Einen guten Staubfilter|Benzin|Salz|Eine Antenne|Auch Holz macht beim Verbrennen Feinstaub.
+Wo lagert man Pellets?|An einem trockenen Ort|Im Regen|Im Teich|Im Kühlschrank|Feuchte Pellets zerfallen.
+--
+What does a pellet boiler burn?|Pressed wood leftovers|Coal|Oil|Plastic|A screw pushes the pellets in.
+Why does wood count as renewable?|New trees take in CO2 again|Wood does not burn|It grows in the boiler|It is made of stone|But that takes many years.
+What does the boiler still need?|A good dust filter|Petrol|Salt|An aerial|Burning wood makes fine dust too.
+Where are pellets stored?|In a dry place|In the rain|In the pond|In the fridge|Damp pellets fall apart.
+== fairlampe
+Was ersetzt die Solar-Lampe in vielen Dörfern?|Petroleumlampen|Straßenbahnen|Kühlschränke|Fahrräder|Petroleum raucht und kann Feuer auslösen.
+Warum hilft Licht am Abend den Kindern?|Sie können lernen und lesen|Sie wachsen schneller|Sie brauchen kein Essen|Es wird wärmer|Am Äquator wird es schon gegen 18 Uhr dunkel.
+Was ist gut, wenn die Lampe kaputtgeht?|Man kann sie im Dorf reparieren|Man wirft sie in den Fluss|Man verbrennt sie|Man vergräbt sie|Reparieren spart Geld und Müll.
+Was braucht die Lampe zum Laden?|Nur Sonnenschein|Eine Steckdose|Diesel|Kohle|Darum geht es auch ohne Stromnetz.
+--
+What does the solar lamp replace in many villages?|Paraffin lamps|Trams|Fridges|Bicycles|Paraffin makes smoke and can start fires.
+Why does light in the evening help children?|They can study and read|They grow faster|They need no food|It gets warmer|Near the equator it is dark by about 6 pm.
+What is good if the lamp breaks?|It can be repaired in the village|It is thrown into the river|It is burnt|It is buried|Repairing saves money and waste.
+What does the lamp need to charge?|Only sunshine|A socket|Diesel|Coal|So it works without a power grid.
+== vakuumroehre
+Was ist in der Vakuumröhre?|Fast nichts, auch keine Luft|Wasser|Sand|Rauch|Ohne Luft kann kaum Wärme entweichen.
+Was zu Hause nutzt denselben Trick?|Die Thermoskanne|Der Kochtopf|Die Pfanne|Der Eimer|Auch dort hält ein Vakuum den Tee warm.
+Wann ist sie besser als ein flacher Kollektor?|An kalten Wintertagen|Nur im Hochsommer|In der Nacht|Im Keller|Sie verliert weniger Wärme nach außen.
+Wie kommt Sonnenwärme durch ein Vakuum?|Als Strahlung|Durch Wind|Durch Wasser|Durch Schall|So kommt sie auch durchs Weltall zu uns.
+--
+What is inside the vacuum tube?|Almost nothing, not even air|Water|Sand|Smoke|Without air hardly any heat escapes.
+What at home uses the same trick?|The thermos flask|The saucepan|The frying pan|The bucket|A vacuum keeps the tea warm there too.
+When is it better than a flat collector?|On cold winter days|Only in midsummer|At night|In the cellar|It loses less heat to the outside.
+How does solar heat cross a vacuum?|As radiation|By wind|By water|By sound|That is also how it reaches us through space.
+== led
+Wofür steht LED?|Leuchtdiode|Lampe eines Dorfes|Licht einer Dampfmaschine|Langes Elektrodrahtseil|Auf Englisch: light-emitting diode.
+Was macht eine LED kaum?|Wärme|Licht|Farbe|Helligkeit|Fast die ganze Glühbirnen-Energie wurde früher zu Wärme.
+Eine LED hält 20.000 Stunden, eine Glühbirne 1.000. Wie viele Birnen spart das?|20|2|200|19.000|20.000 : 1.000 = 20.
+Was sollte man trotz LED tun?|Licht ausmachen, wenn keiner da ist|Alles brennen lassen|Mehr Lampen aufhängen|Lampen in die Sonne stellen|Nicht verbrauchter Strom ist der beste.
+--
+What does LED stand for?|Light-emitting diode|Lamp every day|Long electric drive|Light engine device|It is a tiny piece of semiconductor that shines.
+What does an LED hardly make?|Heat|Light|Colour|Brightness|Almost all the energy of old bulbs became heat.
+An LED lasts 20,000 hours, a bulb 1,000. How many bulbs does that save?|20|2|200|19,000|20,000 : 1,000 = 20.
+What should you do even with LEDs?|Switch off the light when nobody is there|Leave everything on|Hang more lamps|Put lamps in the sun|Electricity not used is the best kind.
+== biogasmodul
+Was liefert ein Biogas-Kraftmodul?|Strom und Wärme|Nur Lärm|Milch|Benzin|Ein Motor treibt den Generator an, die Abwärme heizt.
+Woher kommt das Gas?|Aus Mist und Abfällen vom Bauernhof|Aus dem Erdölfeld|Aus der Sonne|Aus dem Reifen|Bakterien machen es im Fermenter.
+Was wird aus dem Rest im Fermenter?|Dünger für die Felder|Sondermüll|Plastik|Zement|So schließt sich der Kreislauf.
+Warum darf kein Biogas entweichen?|Methan heizt das Klima stark auf|Es riecht nach Rosen|Es ist zu schwer|Es ist blau|Methan wirkt viel stärker als CO2.
+--
+What does a biogas power module supply?|Electricity and heat|Only noise|Milk|Petrol|An engine drives the generator, its waste heat warms houses.
+Where does the gas come from?|From manure and farm waste|From an oil field|From the sun|From the tyre|Bacteria make it in the digester.
+What becomes of the leftovers in the digester?|Fertiliser for the fields|Hazardous waste|Plastic|Cement|That closes the cycle.
+Why must no biogas escape?|Methane heats the climate strongly|It smells of roses|It is too heavy|It is blue|Methane acts much more strongly than CO2.
+== energierouter
+Was macht der Router, wenn keiner surft?|Er schläft und spart Strom|Er wird schneller|Er spielt Musik|Er heizt|Er wacht auf, sobald ihn jemand braucht.
+Wie lange läuft ein normaler Router am Tag?|24 Stunden|1 Stunde|5 Minuten|12 Stunden|Darum lohnt sich Sparen besonders.
+Ein Gerät braucht 10 Watt und läuft 100 Stunden. Wie viel ist das?|1 Kilowattstunde|10 Kilowattstunden|100 Kilowattstunden|1 Watt|10 × 100 = 1.000 Wattstunden.
+Wie heißt der Verbrauch von Geräten in Wartestellung?|Standby|Handicap|Playback|Feedback|Viele Geräte ziehen auch im Standby Strom.
+--
+What does the router do when nobody is online?|It sleeps and saves electricity|It gets faster|It plays music|It heats|It wakes up as soon as someone needs it.
+How long does a normal router run each day?|24 hours|1 hour|5 minutes|12 hours|That is why saving is worth it here.
+A device needs 10 watts and runs for 100 hours. How much is that?|1 kilowatt-hour|10 kilowatt-hours|100 kilowatt-hours|1 watt|10 × 100 = 1,000 watt-hours.
+What is it called when devices wait and still use power?|Standby|Handicap|Playback|Feedback|Many devices draw electricity even on standby.
+== duennschicht
+Was ist an Dünnschicht-Modulen besonders?|Sie brauchen sehr wenig Material|Sie sind aus Holz|Sie sind sehr schwer|Sie brauchen keine Sonne|Die Schicht ist dünner als ein Haar.
+Was können manche davon?|Sich biegen|Sprechen|Schwimmen wie Fische|Wachsen|Sie passen auch auf runde Dächer.
+Was ist ihr Nachteil?|Sie brauchen mehr Fläche für gleich viel Strom|Sie machen Rauch|Sie sind laut|Sie rosten im Mondlicht|Ihr Wirkungsgrad ist meist kleiner.
+Ein Modul macht aus 100 Teilen Licht 10 Teile Strom. Wie hoch ist der Wirkungsgrad?|10 Prozent|90 Prozent|100 Prozent|1 Prozent|10 von 100.
+--
+What is special about thin-film panels?|They need very little material|They are made of wood|They are very heavy|They need no sun|The layer is thinner than a hair.
+What can some of them do?|Bend|Talk|Swim like fish|Grow|They fit on round roofs too.
+What is their drawback?|They need more area for the same electricity|They make smoke|They are loud|They rust in moonlight|Their efficiency is usually lower.
+A panel turns 100 parts of light into 10 parts of electricity. What is its efficiency?|10 per cent|90 per cent|100 per cent|1 per cent|10 out of 100.
+== fussbodenheizung
+Warum reicht beim Fußboden laues Wasser?|Die Fläche ist sehr groß|Der Boden ist aus Eis|Wasser wird von selbst heiß|Füße heizen mit|Große Fläche gibt auch mit wenig Temperatur genug Wärme ab.
+Welche Heizung passt besonders gut dazu?|Die Wärmepumpe|Der Kohleofen|Der Kamin|Das Lagerfeuer|Sie arbeitet mit niedrigen Temperaturen am besten.
+Wie warm ist das Wasser etwa?|35 Grad|90 Grad|5 Grad|150 Grad|Alte Heizkörper brauchen oft 60 Grad oder mehr.
+Was bringt 1 Grad weniger im Zimmer ungefähr?|6 Prozent weniger Heizenergie|Gar nichts|60 Prozent weniger|Mehr Verbrauch|Schon ein Grad lohnt sich.
+--
+Why is lukewarm water enough for floor heating?|The surface is very large|The floor is made of ice|Water heats up by itself|Feet help with heating|A large surface gives enough heat even at low temperature.
+Which heater suits it especially well?|The heat pump|The coal stove|The fireplace|The campfire|It works best at low temperatures.
+About how warm is the water?|35 degrees|90 degrees|5 degrees|150 degrees|Old radiators often need 60 degrees or more.
+What does 1 degree less in the room save roughly?|6 per cent of heating energy|Nothing|60 per cent|It uses more|Even one degree is worth it.
+== turbine5
+Was heißt 5 MW?|5 Megawatt Leistung|5 Meter Weite|5 Monate Wartung|5 Mal Wind|Das sind 5 Millionen Watt.
+Wie viele Kilowatt sind 5 Megawatt?|5.000|500|50|50.000|1 Megawatt sind 1.000 Kilowatt.
+Wo baut man so große Windräder oft?|Auf dem Meer|Im Hinterhof|Unter der Erde|Auf Brücken|Dort weht der Wind stark und gleichmäßig.
+Wie kommt der Strom vom Meer an Land?|Durch ein Kabel am Meeresboden|Mit der Fähre|Als Blitz|In Flaschen|Seekabel liegen im Boden vergraben.
+--
+What does 5 MW mean?|5 megawatts of power|5 metres wide|5 months of work|5 times wind|That is 5 million watts.
+How many kilowatts are 5 megawatts?|5,000|500|50|50,000|1 megawatt is 1,000 kilowatts.
+Where are such big turbines often built?|At sea|In a backyard|Underground|On bridges|The wind there is strong and steady.
+How does the electricity get ashore?|Through a cable on the seabed|By ferry|As lightning|In bottles|Sea cables are buried in the bottom.
+== eauto
+Wann fährt ein E-Auto am saubersten?|Mit Strom aus Sonne und Wind|Mit Kohlestrom|Mit Diesel|Mit Rauch|Es kommt auf die Quelle des Stroms an.
+Was hat ein E-Auto nicht?|Einen Auspuff|Räder|Bremsen|Sitze|Beim Fahren entstehen keine Abgase.
+Welcher Teil macht bei der Herstellung viel CO2?|Der Akku|Der Blinker|Der Schlüssel|Die Hupe|Fährt es lange, ist der Vorsprung wieder da.
+Was ist auf kurzen Wegen noch besser?|Zu Fuß oder mit dem Rad|Ein größeres Auto|Zwei Autos|Ein Flugzeug|Auch E-Autos brauchen Platz und Material.
+--
+When is an electric car cleanest?|With electricity from sun and wind|With coal power|With diesel|With smoke|It depends on where the electricity comes from.
+What does an electric car not have?|An exhaust|Wheels|Brakes|Seats|Driving makes no fumes.
+Which part causes a lot of CO2 when it is made?|The battery|The indicator|The key|The horn|If it drives long enough, it still comes out ahead.
+What is even better for short trips?|Walking or cycling|A bigger car|Two cars|A plane|Electric cars need space and material too.
+== windfern
+Was macht die Fernüberwachung?|Sie misst ständig, ob alles gut läuft|Sie macht Wind|Sie dreht die Flügel von Hand|Sie malt den Turm an|Fehler fallen früh auf.
+Welches Zeichen verrät ein kaputtes Lager?|Es zittert und wird heiß|Es wird grün|Es singt schön|Es wird kleiner|Sensoren merken das vor den Menschen.
+Was ist ein Sensor?|Ein Messfühler|Ein Lastwagen|Ein Flügel|Ein Kabelrest|Er misst zum Beispiel Temperatur oder Schwingung.
+Wann repariert man ein Windrad am besten?|Bei wenig Wind|Im Sturm|Bei Gewitter|Nie|Dann geht kaum Strom verloren und es ist sicherer.
+--
+What does remote monitoring do?|It constantly measures whether all is well|It makes wind|It turns the blades by hand|It paints the tower|Faults are noticed early.
+Which sign gives away a broken bearing?|It shakes and gets hot|It turns green|It sings nicely|It shrinks|Sensors notice before people do.
+What is a sensor?|A measuring device|A lorry|A blade|A piece of cable|It measures temperature or vibration, for example.
+When is the best time to repair a turbine?|When there is little wind|In a storm|During thunder|Never|Hardly any electricity is lost and it is safer.
+== steckdose
+Was macht die Stromspar-Steckdose?|Sie trennt Geräte ganz vom Strom|Sie macht mehr Strom|Sie lädt Autos|Sie kühlt|So verbrauchen sie auch heimlich nichts.
+Woran erkennst du oft einen Standby-Fresser?|Ein kleines Licht leuchtet|Er riecht süß|Er ist blau|Er ist leicht|Auch warme Netzteile verbrauchen Strom.
+5 Watt Standby laufen das ganze Jahr. Wie viel ist das etwa?|44 Kilowattstunden|5 Kilowattstunden|500 Kilowattstunden|1 Kilowattstunde|5 Watt × 8.760 Stunden = 43.800 Wattstunden.
+Welches Gerät sollte man nicht einfach trennen?|Den Kühlschrank|Den Fernseher|Die Spielkonsole|Den Drucker|Sonst verdirbt das Essen.
+--
+What does the power-saving socket do?|It cuts devices off completely|It makes more electricity|It charges cars|It cools|Then they use nothing in secret.
+What often gives away a standby waster?|A small light is on|It smells sweet|It is blue|It is light|Warm power adapters use electricity too.
+5 watts of standby run all year. About how much is that?|44 kilowatt-hours|5 kilowatt-hours|500 kilowatt-hours|1 kilowatt-hour|5 watts × 8,760 hours = 43,800 watt-hours.
+Which appliance should you not simply cut off?|The fridge|The television|The games console|The printer|Otherwise the food goes off.
+== co2app
+Was rechnet die App aus?|Wie viel CO2 dein Alltag macht|Wie alt du bist|Wie das Wetter wird|Wie viel du wiegst|So siehst du, wo sich Sparen lohnt.
+Was macht meist am meisten CO2?|Ein langer Flug|Eine Woche Radfahren|Ein Buch lesen|Zähneputzen|Ein Flug kann so viel machen wie ein Jahr Autofahren.
+Welches Essen hat den größten CO2-Abdruck?|Rindfleisch|Kartoffeln|Äpfel|Brot|Rinder stoßen Methan aus und brauchen viel Futter.
+Ein Auto macht 150 g CO2 je Kilometer. Wie viel sind das auf 10 Kilometer?|1,5 kg|15 kg|150 kg|15 g|150 × 10 = 1.500 Gramm.
+--
+What does the app work out?|How much CO2 your daily life makes|How old you are|What the weather will be|How much you weigh|It shows where saving pays off.
+What usually causes most CO2?|A long flight|A week of cycling|Reading a book|Brushing your teeth|One flight can equal a year of driving.
+Which food has the biggest CO2 footprint?|Beef|Potatoes|Apples|Bread|Cattle give off methane and need a lot of feed.
+A car makes 150 g of CO2 per kilometre. How much is that for 10 kilometres?|1.5 kg|15 kg|150 kg|15 g|150 × 10 = 1,500 grams.
+== hanfdaemm
+Wie schnell wächst Hanf ungefähr?|In etwa 100 Tagen|In 100 Jahren|In einer Stunde|In 10 Jahren|So kann man jedes Jahr ernten.
+Was hält im Hanf die Wärme auf?|Luft zwischen den Fasern|Metall|Wasser|Glas|Ruhende Luft dämmt gut.
+Was braucht Hanf auf dem Feld kaum?|Spritzmittel|Sonne|Erde|Wasser|Er wächst dicht und lässt Unkraut keinen Platz.
+Was passiert mit dem CO2, das der Hanf aufnimmt?|Es bleibt in der Dämmung im Haus gespeichert|Es wird zu Gold|Es fällt aufs Feld|Es wird zu Wasser|Pflanzen bauen aus CO2 ihre Fasern.
+--
+About how fast does hemp grow?|In about 100 days|In 100 years|In an hour|In 10 years|So it can be harvested every year.
+What in hemp stops the heat?|Air between the fibres|Metal|Water|Glass|Still air insulates well.
+What does hemp hardly need in the field?|Pesticides|Sun|Soil|Water|It grows densely and leaves weeds no room.
+What happens to the CO2 the hemp takes in?|It stays stored in the insulation|It turns to gold|It falls on the field|It turns to water|Plants build their fibres from CO2.
+== solarlader
+Wo legt man das Solar-Ladegerät am besten hin?|Schräg in die volle Sonne|Unter den Tisch|In den Rucksack|Hinter den Vorhang|Am meisten kommt, wenn die Sonne gerade draufscheint.
+Was schadet dem Handy beim Laden?|Große Hitze|Musik|Ein sauberer Bildschirm|Schatten|Das Handy selbst also in den Schatten legen.
+Wo ist es besonders praktisch?|Beim Zelten|In der U-Bahn|Im Kino|Im Keller|Dort gibt es keine Steckdose.
+Es liefert 5 Watt. Der Akku braucht 15 Wattstunden. Wie lange dauert das?|3 Stunden|5 Stunden|15 Stunden|1 Stunde|15 : 5 = 3.
+--
+Where is the best place for the solar charger?|Tilted in full sun|Under the table|In the rucksack|Behind the curtain|Most comes when the sun shines straight on it.
+What harms the phone while charging?|Great heat|Music|A clean screen|Shade|So put the phone itself in the shade.
+Where is it especially handy?|When camping|In the underground|At the cinema|In the cellar|There is no socket there.
+It supplies 5 watts. The battery needs 15 watt-hours. How long does it take?|3 hours|5 hours|15 hours|1 hour|15 : 5 = 3.
+== liion
+Was ist der Vorteil von Lithium-Ionen-Akkus?|Viel Energie bei wenig Gewicht|Sie sind aus Holz|Sie brauchen Wasser|Sie halten ewig|Darum stecken sie in Handys und E-Autos.
+Was ist Lithium?|Das leichteste Metall|Ein Gas|Ein Holz|Eine Säure|Es wird aus Salzseen und Gestein gewonnen.
+Wie behandelt man den Akku gut?|Nicht zu heiß und nicht immer ganz voll|Immer auf 0 leeren|In den Backofen legen|Ins Wasser legen|So hält er viele Jahre länger.
+Was tun mit einem aufgeblähten Akku?|Nicht mehr benutzen und abgeben|Weiterladen|Aufstechen|In den Hausmüll werfen|Er könnte zu brennen beginnen.
+--
+What is the advantage of lithium-ion batteries?|Lots of energy at little weight|They are made of wood|They need water|They last forever|That is why they are in phones and electric cars.
+What is lithium?|The lightest metal|A gas|A wood|An acid|It comes from salt lakes and rock.
+How do you treat the battery well?|Not too hot and not always completely full|Always empty it to 0|Put it in the oven|Put it in water|Then it lasts many years longer.
+What do you do with a swollen battery?|Stop using it and hand it in|Keep charging|Pierce it|Put it in the household waste|It could catch fire.
+== solartasche
+Was hat die Tasche außen?|Eine dünne Solarzelle|Einen Motor|Ein Windrad|Einen Kamin|Unterwegs sammelt sie Strom.
+Warum lädt sie eher langsam?|Die Fläche ist klein|Sie ist zu bunt|Sie ist zu weich|Der Reißverschluss bremst|Kleine Fläche heißt wenig Strom.
+Wie trägt man sie richtig?|Mit der Zelle zur Sonne|Mit der Zelle zum Rücken|Unter der Jacke|Im Koffer|Im Schatten kommt fast nichts an.
+Was macht eine Tasche nachhaltig?|Sie hält lange und lässt sich reparieren|Sie ist jede Saison neu|Sie ist sehr billig|Sie ist aus Papier|Lange nutzen spart am meisten.
+--
+What does the bag have on the outside?|A thin solar cell|A motor|A wind turbine|A chimney|It collects electricity on the way.
+Why does it charge rather slowly?|The surface is small|It is too colourful|It is too soft|The zip slows it|A small surface means little electricity.
+How do you carry it properly?|With the cell facing the sun|With the cell facing your back|Under your jacket|In a suitcase|In the shade almost nothing arrives.
+What makes a bag sustainable?|It lasts long and can be repaired|It is new every season|It is very cheap|It is made of paper|Using things for a long time saves most.
+== aerogel
+Woraus besteht Aerogel fast ganz?|Aus Luft|Aus Eisen|Aus Wasser|Aus Zucker|Oft sind es über 95 Prozent Luft.
+Wie fühlt es sich an?|Ganz leicht|Schwer wie Blei|Nass|Heiß|Es ist einer der leichtesten festen Stoffe.
+Wo hilft so dünne Dämmung besonders?|Wo wenig Platz ist|Auf dem Acker|Im See|In der Wüste allein|Zum Beispiel innen an alten Hauswänden.
+Wer nutzte Aerogel schon früh?|Die Raumfahrt|Die Ritter|Die Römer|Die Fischer|Es dämmte zum Beispiel Fahrzeuge auf dem Mars.
+--
+What is aerogel almost entirely made of?|Air|Iron|Water|Sugar|Often it is more than 95 per cent air.
+How does it feel?|Extremely light|Heavy as lead|Wet|Hot|It is one of the lightest solid materials.
+Where does such thin insulation help most?|Where there is little room|In a field|In a lake|Only in the desert|Inside old house walls, for example.
+Who used aerogel early on?|Space travel|The knights|The Romans|The fishermen|It insulated vehicles on Mars, for example.
+== pluginhybrid
+Was unterscheidet ihn vom einfachen Hybrid?|Man kann ihn an der Steckdose laden|Er hat Flügel|Er hat nur drei Räder|Er braucht nie Strom|Darum schafft er kurze Wege elektrisch.
+Wann ist er wirklich sparsam?|Wenn man ihn oft lädt|Wenn man nie lädt|Wenn der Akku leer bleibt|Wenn er rot ist|Ohne Laden fährt er nur mit Benzin und ist schwerer.
+Er fährt 50 km elektrisch. Dein Weg ist 12 km hin und 12 km zurück. Reicht das?|Ja, 24 km|Nein, 62 km|Nein, 144 km|Nur bergab|12 + 12 = 24.
+Was ist bei diesem Auto doppelt?|Der Antrieb|Das Lenkrad|Das Dach|Der Fahrer|Zwei Antriebe heißt auch mehr Material.
+--
+What makes it different from a simple hybrid?|You can charge it at a socket|It has wings|It has only three wheels|It never needs electricity|So it covers short trips electrically.
+When is it really economical?|If you charge it often|If you never charge it|If the battery stays empty|If it is red|Without charging it runs on petrol and is heavier.
+It drives 50 km electrically. Your trip is 12 km there and 12 km back. Is that enough?|Yes, 24 km|No, 62 km|No, 144 km|Only downhill|12 + 12 = 24.
+What does this car have two of?|Drives|Steering wheels|Roofs|Drivers|Two drives also means more material.

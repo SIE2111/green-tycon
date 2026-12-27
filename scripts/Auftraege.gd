@@ -179,6 +179,7 @@ func stunden() -> float:
 	return (float(FLUSS[schritt][3]) if rest > 0.0 else 0.0) + stadt.stunden()
 
 func vor(tage: float) -> void:
+	stadt.vor(tage)
 	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
 	naechstes = maxf(0.0, naechstes - tage)
 	# Am Brett liegt immer ein Spiel (Wunsch des Nutzers 26.12.2026), nach der Pause kommt das naechste. Angefangenes bleibt.
@@ -611,6 +612,13 @@ func _stadt_teil(v: Control) -> void:
 	_text(v, p["satz"], 14, Color(0.8, 0.85, 0.8))
 	if map._free_hours() < stadt.STUNDEN:
 		_knopf(v, "⏳ Zu wenig Zeit: %d h am Tag nötig" % int(stadt.STUNDEN), func(): map._show_toast(_keine_zeit()))
+	elif stadt.wartezeit() > 0.0:
+		_text(v, "⏳ Diesmal hat es nicht gereicht. Zweite Chance %s, mit denselben Fragen." % stadt.wann(), 15)
+	elif stadt.ausschreibung_offen():
+		_text(v, "%s € jeden Monat, 1 Jahr lang, %d h am Tag. Dafür musst du %d von %d Fragen richtig haben." % [map.projekte.punkte(p["geld"]), int(stadt.STUNDEN), stadt.NOETIG, stadt.Fragen.DE[p["id"]].size()], 15)
+		_gruen(_knopf(v, "🏛️ Zur Ausschreibung ins Rathaus", Callable())).pressed.connect(func():
+			schliesse()
+			map._hinein(["rathaus"]))
 	else:
 		var los := func():
 			if stadt.start():

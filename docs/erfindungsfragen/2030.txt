@@ -1,0 +1,200 @@
+== co2modul
+Wie viel von der Luft ist CO2?|Weniger als 1 Prozent|21 Prozent|50 Prozent|78 Prozent|Etwa 0,04 Prozent, darum ist das Filtern so mühsam.
+Wohin kann man das CO2 bringen?|Tief in passendes Gestein|In den Keller der Schule|In Luftballons|Ins Trinkwasser|In Island wird es dort zu Stein.
+Was braucht die Anlage viel?|Energie|Schatten|Musik|Holz|Nur mit Ökostrom lohnt es sich.
+Was bleibt trotzdem am wichtigsten?|Weniger CO2 ausstoßen|Mehr Rauch machen|Größere Schornsteine|Abwarten|Vermeiden ist viel leichter als Zurückholen.
+--
+How much of the air is CO2?|Less than 1 per cent|21 per cent|50 per cent|78 per cent|About 0.04 per cent, so filtering is hard work.
+Where can the CO2 be put?|Deep into suitable rock|Into the school cellar|Into balloons|Into drinking water|In Iceland it turns to stone there.
+What does the plant need a lot of?|Energy|Shade|Music|Wood|It only pays off with green electricity.
+What stays most important anyway?|Emitting less CO2|Making more smoke|Bigger chimneys|Waiting|Avoiding is much easier than getting it back.
+== raumluft
+Woher kommt das CO2 im Klassenzimmer?|Vom Ausatmen|Von der Tafel|Vom Licht|Von den Büchern|In einer vollen Klasse steigt es schnell.
+Was merkt man bei zu viel CO2 im Raum?|Man wird müde|Man wächst|Man hört besser|Man friert sofort|Man kann sich schlechter konzentrieren.
+Was hilft sofort und kostet nichts?|Fenster weit öffnen|Türen abschließen|Lauter reden|Licht ausmachen|Fünf Minuten Stoßlüften reichen oft.
+Wo kann man das gefangene CO2 brauchen?|Im Gewächshaus|Im Kinderzimmer|Im Aquarium mit Fischen|Im Bett|Pflanzen wachsen damit schneller.
+--
+Where does the CO2 in a classroom come from?|From breathing out|From the board|From the light|From the books|In a full class it rises quickly.
+What do you notice with too much CO2 in the room?|You get tired|You grow|You hear better|You freeze at once|It is harder to concentrate.
+What helps at once and costs nothing?|Opening the windows wide|Locking the doors|Talking louder|Switching off the light|Five minutes of airing is often enough.
+Where can the captured CO2 be used?|In a greenhouse|In a nursery|In a fish tank|In bed|Plants grow faster with it.
+== algenkraft
+Was brauchen Algen zum Wachsen?|Licht, Wasser und CO2|Benzin|Dunkelheit|Sand allein|Dazu ein paar Nährstoffe.
+Was ist ihr Vorteil gegenüber Raps?|Sie brauchen kein Ackerland|Sie sind süß|Sie bellen|Sie wachsen langsam|Sie wachsen in Becken oder Röhren.
+Welcher Teil der Alge wird zu Treibstoff?|Ihr Öl|Ihre Farbe|Ihr Geruch|Ihr Schatten|Manche Algen bestehen fast zur Hälfte aus Öl.
+Warum gibt es ihn heute kaum zu kaufen?|Er ist noch sehr teuer|Er ist verboten|Er ist unsichtbar|Er schmeckt schlecht|Ernten und Trocknen kosten viel Energie.
+--
+What do algae need to grow?|Light, water and CO2|Petrol|Darkness|Only sand|Plus a few nutrients.
+What is their advantage over rapeseed?|They need no farmland|They are sweet|They bark|They grow slowly|They grow in tanks or tubes.
+Which part of the alga becomes fuel?|Its oil|Its colour|Its smell|Its shadow|Some algae are almost half oil.
+Why can you hardly buy it today?|It is still very expensive|It is forbidden|It is invisible|It tastes bad|Harvesting and drying take a lot of energy.
+== solarroboter
+Warum putzt man Solarmodule?|Staub hält Licht ab|Sie sollen duften|Vögel mögen es|Damit sie leiser sind|Bei uns wäscht der Regen oft schon genug weg.
+Womit putzt der Roboter am besten?|Mit Regenwasser und weicher Bürste|Mit Sand|Mit Hammer|Mit Säure|Kratzer würden das Glas trüben.
+Welche Tiere pflegen Solarparks auch?|Schafe|Löwen|Krokodile|Haie|Sie halten das Gras kurz.
+Wann soll die Blumenwiese gemäht werden?|Nach der Blüte|Jeden Tag|Mitten in der Blüte|Bei Schnee|Dann finden Bienen lange Futter und Samen fallen aus.
+--
+Why are solar panels cleaned?|Dust blocks light|To smell nice|Birds like it|To make them quieter|In many places rain already washes off enough.
+What does the robot clean best with?|Rainwater and a soft brush|Sand|A hammer|Acid|Scratches would cloud the glass.
+Which animals look after solar parks too?|Sheep|Lions|Crocodiles|Sharks|They keep the grass short.
+When should the flower meadow be mown?|After flowering|Every day|In full bloom|In snow|Then bees find food for long and seeds can fall.
+== algenduenger
+Was gibt Dünger den Pflanzen?|Nährstoffe|Licht|Wärme|Farbe|Vor allem Stickstoff, Phosphor und Kalium.
+Was passiert bei zu viel Dünger?|Nitrat kommt ins Grundwasser|Es schneit|Die Erde leuchtet|Nichts|Dann muss Trinkwasser teuer gereinigt werden.
+Warum ist Algendünger gut fürs Klima?|Kunstdünger braucht viel Erdgas|Algen sind grün|Algen sind klein|Er ist nass|Beim Herstellen von Kunstdünger entsteht viel CO2.
+Ein Feld braucht 80 kg je Hektar. Wie viel für 5 Hektar?|400 kg|85 kg|16 kg|4.000 kg|80 × 5 = 400.
+--
+What does fertiliser give plants?|Nutrients|Light|Warmth|Colour|Above all nitrogen, phosphorus and potassium.
+What happens with too much fertiliser?|Nitrate gets into the groundwater|It snows|The soil glows|Nothing|Then drinking water needs costly cleaning.
+Why is algae fertiliser good for the climate?|Artificial fertiliser needs a lot of natural gas|Algae are green|Algae are small|It is wet|Making artificial fertiliser causes a lot of CO2.
+A field needs 80 kg per hectare. How much for 5 hectares?|400 kg|85 kg|16 kg|4,000 kg|80 × 5 = 400.
+== nanosolar
+Wie klein ist ein Nanometer?|Ein Millionstel Millimeter|Ein Zentimeter|Ein Zehntel Meter|Ein halber Millimeter|Ein Haar ist etwa 80.000 Nanometer dick.
+Was ist an der Folie praktisch?|Sie ist leicht und biegsam|Sie ist aus Beton|Sie ist schwer|Sie ist aus Eis|Sie klebt auch auf Zelten.
+Warum macht eine durchsichtige Folie weniger Strom?|Ein Teil des Lichts geht hindurch|Sie ist zu glatt|Sie ist zu warm|Sie ist zu neu|Nur geschlucktes Licht wird zu Strom.
+Woran muss man bei Nanoteilchen denken?|Sie dürfen nicht in die Umwelt gelangen|Sie sind laut|Sie sind zu groß|Sie rollen weg|Darum müssen sie fest in der Folie sitzen.
+--
+How small is a nanometre?|A millionth of a millimetre|A centimetre|A tenth of a metre|Half a millimetre|A hair is about 80,000 nanometres thick.
+What is handy about the film?|It is light and bendy|It is made of concrete|It is heavy|It is made of ice|It even sticks to tents.
+Why does a see-through film make less electricity?|Part of the light passes through|It is too smooth|It is too warm|It is too new|Only light that is absorbed becomes electricity.
+What must be kept in mind with nanoparticles?|They must not get into the environment|They are loud|They are too big|They roll away|So they must sit firmly in the film.
+== bioplastik
+Woraus kann man Bioplastik machen?|Aus Maisstärke|Aus Eisen|Aus Erdöl allein|Aus Glas|Auch Zuckerrohr oder Algen gehen.
+Verrottet jedes Bioplastik im Garten?|Nein, manches nur in heißen Anlagen|Ja, über Nacht|Ja, im Wasser sofort|Ja, im Kühlschrank|Darum genau auf die Kennzeichnung schauen.
+Was ist besser als eine Tüte aus Bioplastik?|Ein Stoffbeutel, den man oft nutzt|Zwei Tüten|Eine Tüte aus Alu|Eine neue Tüte jeden Tag|Mehrfach nutzen schlägt jedes Einweg.
+Was soll dafür nicht verbraucht werden?|Felder, die wir für Essen brauchen|Luft|Sonne|Abfall|Am besten nimmt man Reste.
+--
+What can bioplastic be made from?|Maize starch|Iron|Only crude oil|Glass|Sugar cane or algae work too.
+Does every bioplastic rot in the garden?|No, some only in hot plants|Yes, overnight|Yes, at once in water|Yes, in the fridge|So look closely at the label.
+What is better than a bioplastic bag?|A cloth bag used many times|Two bags|An aluminium bag|A new bag every day|Reuse beats any single-use item.
+What should not be used up for it?|Fields we need for food|Air|Sun|Waste|It is best to use leftovers.
+== wasserrecycler
+Wie heißt Wasser aus Dusche und Waschbecken?|Grauwasser|Weißwasser|Blauwasser|Mineralwasser|Es ist nur leicht schmutzig.
+Wofür nimmt man es nach dem Reinigen?|Für die Toilettenspülung|Zum Trinken für Babys|Für die Suppe|Für die Augen|Dafür braucht man kein Trinkwasser.
+Eine Spülung braucht 6 Liter. 4 Leute spülen je 5-mal am Tag. Wie viel ist das?|120 Liter|30 Liter|24 Liter|15 Liter|6 × 4 × 5 = 120.
+Wie bleibt das Grauwasser am saubersten?|Mit milder Seife und wenig Chemie|Mit Farbe|Mit Altöl|Mit viel Chlor|Dann hat der Filter weniger zu tun.
+--
+What is water from shower and basin called?|Grey water|White water|Blue water|Mineral water|It is only slightly dirty.
+What is it used for after cleaning?|Flushing the toilet|Drinks for babies|Soup|Your eyes|No drinking water is needed for that.
+A flush needs 6 litres. 4 people flush 5 times a day each. How much is that?|120 litres|30 litres|24 litres|15 litres|6 × 4 × 5 = 120.
+How does grey water stay cleanest?|With mild soap and few chemicals|With paint|With waste oil|With lots of chlorine|Then the filter has less to do.
+== quanten
+Was sucht der Optimierer im Stromnetz?|Den besten von sehr vielen Wegen|Den längsten Weg|Einen Kurzschluss|Einen Schatz|So geht weniger Strom verloren.
+Was ist bei Quantencomputern anders?|Sie rechnen mit Qubits|Sie rechnen mit Murmeln|Sie haben Dampf|Sie sind aus Holz|Ein Qubit kann 0 und 1 zugleich sein.
+Warum kühlt man viele von ihnen so stark?|Wärme stört die Qubits|Damit sie schneien|Damit sie nicht rosten|Damit sie leiser sind|Oft ist es kälter als im Weltall.
+Für 3 Orte gibt es 6 Reihenfolgen. Wie viele für 4 Orte?|24|8|12|7|4 × 3 × 2 × 1 = 24. Es werden rasend schnell mehr.
+--
+What does the optimiser look for in the grid?|The best of very many routes|The longest route|A short circuit|A treasure|So less electricity is lost.
+What is different about quantum computers?|They calculate with qubits|They calculate with marbles|They run on steam|They are made of wood|A qubit can be 0 and 1 at once.
+Why are many of them cooled so strongly?|Heat disturbs the qubits|So that they snow|So they do not rust|So they are quieter|It is often colder than in space.
+For 3 places there are 6 orders. How many for 4 places?|24|8|12|7|4 × 3 × 2 × 1 = 24. The number grows incredibly fast.
+== fusionsmagnet
+Was hält der Magnet fest?|Heißes Plasma|Kühlschrankzettel|Wasser|Holz|Keine Wand hält diese Hitze aus.
+Wie heiß ist das Plasma etwa?|Über 100 Millionen Grad|100 Grad|1.000 Grad|Minus 100 Grad|Das ist heißer als im Inneren der Sonne.
+Was ist Plasma?|Ein Gas aus geladenen Teilchen|Ein Metall|Eine Flüssigkeit zum Trinken|Ein Eis|Auch in Blitzen gibt es Plasma.
+Warum nimmt man Spulen aus Supraleitern?|Der Strom fließt ohne Verlust|Sie sind bunt|Sie sind billig wie Holz|Sie sind weich|So werden die Magnete sehr stark.
+--
+What does the magnet hold?|Hot plasma|Fridge notes|Water|Wood|No wall withstands this heat.
+About how hot is the plasma?|Over 100 million degrees|100 degrees|1,000 degrees|Minus 100 degrees|That is hotter than the inside of the sun.
+What is plasma?|A gas of charged particles|A metal|A drink|An ice|There is plasma in lightning too.
+Why are superconducting coils used?|Current flows without loss|They are colourful|They are as cheap as wood|They are soft|That makes the magnets very strong.
+== fusionproto
+Was passiert bei der Fusion?|Leichte Atomkerne verschmelzen|Schwere Kerne zerbrechen|Kohle verbrennt|Wasser kocht|Dabei wird sehr viel Energie frei.
+Wo läuft Fusion seit Milliarden Jahren?|In der Sonne|Im Vulkan|Im Mond|Im Meer|Von dort kommt unser Licht.
+Was nimmt man als Brennstoff?|Schwere Sorten von Wasserstoff|Uran|Erdöl|Holz|Eine davon steckt in ganz normalem Wasser.
+Was ist in Wirklichkeit noch nicht geschafft?|Ein Kraftwerk, das dauernd Strom liefert|Der Bau eines Magneten|Das Messen der Hitze|Der Name|Hier im Spiel ist es erfunden, daran wird noch geforscht.
+--
+What happens in fusion?|Light atomic nuclei merge|Heavy nuclei break apart|Coal burns|Water boils|A huge amount of energy is released.
+Where has fusion been running for billions of years?|In the sun|In a volcano|In the moon|In the sea|Our light comes from there.
+What is used as fuel?|Heavy kinds of hydrogen|Uranium|Crude oil|Wood|One of them is in ordinary water.
+What has not really been achieved yet?|A power station that supplies electricity all the time|Building a magnet|Measuring the heat|The name|It is invented for this game, research is still going on.
+== wetterki
+Warum hilft eine gute Vorhersage dem Stromnetz?|Man weiß, wann Wind und Sonne kommen|Man braucht keine Jacke|Der Wind wird stärker|Es regnet nie|Speicher und Autos laden dann zur richtigen Zeit.
+Woraus lernt die KI?|Aus alten Wetterdaten|Aus Märchen|Aus Kochbüchern|Aus Träumen|Je mehr gute Daten, desto besser.
+Was sieht das Wetter von oben?|Satelliten|U-Boote|Maulwürfe|Bagger|Sie schicken ständig Bilder zur Erde.
+Was ist der Unterschied zwischen Wetter und Klima?|Klima ist das Wetter über viele Jahre|Es gibt keinen|Klima ist nur Regen|Wetter dauert 30 Jahre|Man rechnet meist mit 30 Jahren.
+--
+Why does a good forecast help the grid?|You know when wind and sun will come|You need no jacket|The wind gets stronger|It never rains|Stores and cars then charge at the right time.
+What does the AI learn from?|Old weather data|Fairy tales|Cookbooks|Dreams|The more good data, the better.
+What sees the weather from above?|Satellites|Submarines|Moles|Diggers|They constantly send pictures to earth.
+What is the difference between weather and climate?|Climate is the weather over many years|There is none|Climate is only rain|Weather lasts 30 years|Usually 30 years are used.
+== salzbatterie
+Was ist der Vorteil von Salz?|Es ist billig und überall zu finden|Es ist selten|Es ist süß|Es ist giftig|Das Meer ist voll davon.
+Welches Metall steckt im Kochsalz?|Natrium|Lithium|Gold|Eisen|Kochsalz heißt chemisch Natriumchlorid.
+Wo passt eine schwere Salzbatterie gut hin?|Neben einen Windpark|In die Armbanduhr|In die Drohne|Ins Handy|Dort stört das Gewicht nicht.
+Der Speicher hält 600 MWh und gibt 50 MW ab. Wie lange reicht er?|12 Stunden|50 Stunden|6 Stunden|650 Stunden|600 : 50 = 12.
+--
+What is the advantage of salt?|It is cheap and found everywhere|It is rare|It is sweet|It is poisonous|The sea is full of it.
+Which metal is in table salt?|Sodium|Lithium|Gold|Iron|Its chemical name is sodium chloride.
+Where does a heavy salt battery fit well?|Next to a wind farm|In a wristwatch|In a drone|In a phone|The weight does not matter there.
+The store holds 600 MWh and supplies 50 MW. How long does it last?|12 hours|50 hours|6 hours|650 hours|600 : 50 = 12.
+== photosynthese
+Was macht ein echtes Blatt aus Licht, Wasser und CO2?|Zucker und Sauerstoff|Benzin|Rauch|Salz|Das heißt Photosynthese.
+Was macht Blätter grün?|Chlorophyll|Farbe vom Maler|Rost|Öl|Es fängt das Licht ein.
+Was soll das künstliche Blatt liefern?|Treibstoff|Holz|Schatten|Blumen|Es ahmt die Natur nach.
+Was ist ein Vorteil davon?|Es braucht CO2 als Rohstoff|Es wächst im Garten|Es ist essbar|Es macht Musik|Aus einem Problem wird ein Rohstoff.
+--
+What does a real leaf make from light, water and CO2?|Sugar and oxygen|Petrol|Smoke|Salt|That is called photosynthesis.
+What makes leaves green?|Chlorophyll|Paint|Rust|Oil|It catches the light.
+What should the artificial leaf supply?|Fuel|Wood|Shade|Flowers|It copies nature.
+What is an advantage of it?|It uses CO2 as raw material|It grows in the garden|It can be eaten|It makes music|A problem becomes a raw material.
+== supraleiter
+Was ist ein Supraleiter?|Ein Stoff ohne elektrischen Widerstand|Ein sehr langer Draht|Ein Blitz|Ein Akku|Strom fließt darin ganz ohne Verlust.
+Was brauchen heutige Supraleiter?|Starke Kühlung|Viel Sonne|Benzin|Regen|Manche kühlt man mit flüssigem Stickstoff.
+Was wird aus dem Strom, der im normalen Kabel verloren geht?|Wärme|Wasser|Licht vom Mond|Holz|Darum werden Kabel warm.
+Ein Netz verliert 6 von 100 Teilen Strom. Wie viel kommt an?|94 Prozent|6 Prozent|106 Prozent|60 Prozent|100 − 6 = 94.
+--
+What is a superconductor?|A material without electrical resistance|A very long wire|Lightning|A battery|Current flows in it with no loss at all.
+What do today's superconductors need?|Strong cooling|Lots of sun|Petrol|Rain|Some are cooled with liquid nitrogen.
+What becomes of the electricity lost in a normal cable?|Heat|Water|Moonlight|Wood|That is why cables get warm.
+A grid loses 6 parts in 100. How much arrives?|94 per cent|6 per cent|106 per cent|60 per cent|100 − 6 = 94.
+== meeresplastik
+Woher kommt das meiste Plastik im Meer?|Vom Land, oft über Flüsse|Vom Mond|Von Fischen|Aus Vulkanen|Darum fängt man es am besten schon im Fluss ab.
+Was ist Mikroplastik?|Winzige Plastikteilchen|Ein Spielzeug|Ein kleiner Fisch|Ein Sieb|Fische fressen sie mit.
+Warum ist Plastik für Schildkröten gefährlich?|Sie halten Tüten für Quallen|Sie rutschen aus|Sie werden nass|Sie schlafen ein|Dann verhungern sie mit vollem Bauch.
+Was hilft am meisten?|Dass weniger Müll entsteht|Mehr Tüten|Größere Schiffe|Wegschauen|Was nie im Meer landet, muss keiner fischen.
+--
+Where does most plastic in the sea come from?|From land, often via rivers|From the moon|From fish|From volcanoes|So it is best caught in the river.
+What is microplastic?|Tiny plastic particles|A toy|A small fish|A sieve|Fish swallow them.
+Why is plastic dangerous for turtles?|They mistake bags for jellyfish|They slip|They get wet|They fall asleep|They then starve with a full stomach.
+What helps most?|Making less waste|More bags|Bigger ships|Looking away|What never reaches the sea need not be fished out.
+== heilbeton
+Wer schließt die Risse im Beton?|Bakterien, die Kalk bilden|Ameisen|Maurer in der Nacht|Der Wind|Sie wachen auf, wenn Wasser eindringt.
+Warum sind Risse gefährlich?|Wasser lässt den Stahl innen rosten|Sie sind laut|Sie leuchten|Sie riechen|Rost macht den Beton kaputt.
+Was spart Beton, der länger hält?|Neuen Zement und CO2|Sonne|Wind|Regen|Brücken müssen seltener neu gebaut werden.
+Wer baute schon vor 2.000 Jahren haltbaren Beton?|Die Römer|Die Wikinger|Die Ritter|Die Astronauten|Die Kuppel des Pantheons in Rom steht noch heute.
+--
+Who closes the cracks in the concrete?|Bacteria that form limestone|Ants|Bricklayers at night|The wind|They wake up when water gets in.
+Why are cracks dangerous?|Water makes the steel inside rust|They are loud|They glow|They smell|Rust breaks the concrete.
+What does longer-lasting concrete save?|New cement and CO2|Sun|Wind|Rain|Bridges need rebuilding less often.
+Who already made durable concrete 2,000 years ago?|The Romans|The Vikings|The knights|The astronauts|The dome of the Pantheon in Rome still stands.
+== plasmaverwerter
+Wie zerlegt die Anlage den Müll?|Mit extrem heißem Plasma|Mit Wasser|Mit Eis|Mit der Hand|Wie in einem künstlichen Blitz.
+Welcher Müll soll nur hinein?|Der Rest, den man nicht recyceln kann|Altglas|Altpapier|Kompost|Alles andere ist als Rohstoff wertvoller.
+Was ist die richtige Reihenfolge?|Vermeiden, wiederverwenden, recyceln, verwerten|Verbrennen, kaufen, wegwerfen|Vergraben, vergessen|Kaufen, kaufen, kaufen|Je früher in der Reihe, desto besser.
+Was braucht die Anlage in großer Menge?|Strom|Schnee|Blumen|Papier|Darum ist weniger Müll immer noch das Beste.
+--
+How does the plant break down waste?|With extremely hot plasma|With water|With ice|By hand|Like artificial lightning.
+Which waste should go in?|Only what cannot be recycled|Waste glass|Waste paper|Compost|Everything else is worth more as raw material.
+What is the right order?|Avoid, reuse, recycle, recover|Burn, buy, throw away|Bury, forget|Buy, buy, buy|The earlier in the list, the better.
+What does the plant need in large amounts?|Electricity|Snow|Flowers|Paper|So less waste is still the best.
+== raumsolarantenne
+Warum gibt es im All fast immer Sonne?|Dort sind keine Wolken und kaum Nacht|Dort ist es wärmer|Dort gibt es zwei Sonnen|Dort weht Wind|Hoch oben liegt ein Satellit nur selten im Erdschatten.
+Wie käme der Strom zur Erde?|Als Mikrowellen zur Antenne|Mit einem Kabel|In Dosen|Mit Regen|Die Antenne macht daraus wieder Strom.
+Was ist daran so teuer?|Die Raketen ins All|Das Sonnenlicht|Die Luft|Der Name|Jedes Kilo muss hinaufgebracht werden.
+Gibt es solche Kraftwerke heute schon?|Nein, nur erste Versuche|Ja, Tausende|Ja, auf jedem Dach|Ja, seit 1900|Hier im Spiel ist es eine Idee für die Zukunft.
+--
+Why is there almost always sun in space?|There are no clouds and hardly any night|It is warmer there|There are two suns|There is wind|High up a satellite is rarely in the earth's shadow.
+How would the electricity reach the earth?|As microwaves to the antenna|With a cable|In tins|With rain|The antenna turns them back into electricity.
+What is so expensive about it?|The rockets into space|The sunlight|The air|The name|Every kilo has to be carried up.
+Do such power stations exist today?|No, only first experiments|Yes, thousands|Yes, on every roof|Yes, since 1900|In this game it is an idea for the future.
+== fassadenmodul
+Wie kühlen Pflanzen eine Hauswand?|Sie verdunsten Wasser und geben Schatten|Sie blasen Luft|Sie machen Eis|Sie schlafen|Im Sommer ist die Wand viel kühler.
+Warum ist es in der Stadt oft heißer als am Land?|Stein und Asphalt speichern Hitze|Die Sonne ist näher|Es gibt mehr Uhren|Die Leute laufen schneller|Man nennt das Hitzeinsel.
+Wo macht eine Wand auch im Winter gut Strom?|An der Südseite|An der Nordseite|Im Keller|Innen|Dann steht die Sonne tief und scheint fast gerade darauf.
+Wer freut sich noch über grüne Wände?|Vögel und Insekten|Haie|Kamele|Maulwürfe|Sie finden dort Futter und Nistplätze.
+--
+How do plants cool a house wall?|They evaporate water and give shade|They blow air|They make ice|They sleep|In summer the wall is much cooler.
+Why is it often hotter in town than in the country?|Stone and asphalt store heat|The sun is closer|There are more clocks|People walk faster|It is called a heat island.
+Where does a wall in Europe make good electricity in winter too?|On the south side|On the north side|In the cellar|Inside|The sun is low then and shines almost straight on it.
+Who else likes green walls?|Birds and insects|Sharks|Camels|Moles|They find food and nesting places there.

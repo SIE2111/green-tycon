@@ -486,6 +486,7 @@ var werk_titel: String = ""   # Werkhalle: welches Werk und was dort entsteht
 var werk_satz: String = ""
 var problem_cb: Callable = Callable()     # Problem beim Stadt-Projekt: [Text, gut, schlecht, warum] oder []
 var entscheid_cb: Callable = Callable()   # (gut: bool) -> Antwort
+var ausschreibung = null      # StadtProjekte.gd: Fragen zur Ausschreibung
 var buergermeister := false   # ab 2020: Max ist Buergermeister (Buergermeister.gd)
 var pleite := false
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
@@ -525,6 +526,9 @@ func open_room(building_id: String, dashboard) -> void:
 	if building_id == "rathaus" and problem_cb.is_valid() and not (problem_cb.call() as Array).is_empty():
 		_room = _room.duplicate()
 		_room["greeting"] = "Gut, dass Sie da sind: Beim Stadt-Projekt gibt es ein Problem. Sie müssen entscheiden."
+	elif building_id == "rathaus" and ausschreibung != null and ausschreibung.ausschreibung_offen():
+		_room = _room.duplicate()
+		_room["greeting"] = "Die Stadt vergibt ein Projekt: %s. Wollen Sie an der Ausschreibung teilnehmen?" % ausschreibung.naechstes()["name"]
 	if pleite and building_id == "fabrik":
 		_room = _room.duplicate()
 		_room["greeting"] = "Alle Kunden sind weg. Ich bin pleite. Kaufen Sie das Ding halt."
@@ -816,7 +820,7 @@ func _set_options(entries: Array) -> void:
 		laengste = maxi(laengste, String(e[0]).length())
 	_options.columns = 2 if laengste <= 30 else 1
 	var zeilen: int = ceili(entries.size() / float(_options.columns))
-	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(270.0, zeilen * 37.0)
+	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(270.0, zeilen * 41.0)
 
 const LAB_TALK := {
 	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir erfinden.",
@@ -935,11 +939,69 @@ func _rathaus_menu() -> void:
 	var entries: Array = _angebot_entries()
 	if problem_cb.is_valid() and not (problem_cb.call() as Array).is_empty():
 		entries.push_front(["⚠️ Problem beim Projekt", _problem_menu])
+	if ausschreibung != null and ausschreibung.ausschreibung_offen():
+		entries.push_front(["📝 Ausschreibung " + ("fortsetzen" if ausschreibung.angefangen() else "starten"), _ausschreibung_menu])
 	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
 	for o in _room["options"]:
 		var reply: String = o["reply"]
 		entries.append([String(o["label"]), func(): _say(_fill(reply))])
 	_set_options(entries)
+
+# Ausschreibung fuer ein Stadt-Projekt (Wunsch des Nutzers 27.12.2026): Projekt und Arbeiten erklaeren, Regeln, dann Frage um Frage
+func _ausschreibung_menu() -> void:
+	var f: Dictionary = ausschreibung.frage()
+	if f.is_empty():
+		_home_menu_back()
+		return
+	if ausschreibung.angefangen():
+		_ausschreibung_frage("")
+		return
+	_say(String(ausschreibung.AUFTRAG[f["projekt"]["id"]][0]))
+	_set_options([["▶ Was ist zu tun?", _ausschreibung_arbeit], ["« Zurück", _home_menu_back]])
+
+func _ausschreibung_arbeit() -> void:
+	var t: String = tr("Das ist zu tun:")
+	var i := 0
+	for a in ausschreibung.AUFTRAG[ausschreibung.frage()["projekt"]["id"]][1]:
+		i += 1
+		t += "\n%d. %s%s" % [i, tr(a), "" if a.ends_with("?") else "."]
+	_say(t)
+	_set_options([["▶ Weiter", _ausschreibung_regeln], ["« Zurück", _home_menu_back]])
+
+func _ausschreibung_regeln() -> void:
+	var f: Dictionary = ausschreibung.frage()
+	var wer: String = "Auch der Bürgermeister muss sich bewerben. " if buergermeister else ""
+	_say(wer + "%s: Ich stelle %d Fragen, %d müssen richtig sein. Dann gehört das Projekt Ihnen." % [f["projekt"]["name"], f["von"], f["noetig"]] + (" Das ist Ihre letzte Chance." if int(f["versuch"]) > 1 else ""))
+	_set_options([["▶ Los geht's", _ausschreibung_frage.bind("")], ["« Zurück", _home_menu_back]])
+
+func _ausschreibung_frage(vorweg: String) -> void:
+	var f: Dictionary = ausschreibung.frage()
+	if f.is_empty():
+		_home_menu_back()
+		return
+	_say(vorweg + tr("Frage %d von %d") % [f["nr"], f["von"]] + "  ·  " + tr(f["thema"]) + "  ·  " + tr("%d richtig") % f["gut"] + "\n" + f["frage"])
+	var entries: Array = []
+	for i in f["antworten"].size():
+		var gut: bool = i == 0
+		entries.append([String(f["antworten"][i]), func(): _ausschreibung_antwort(f, gut)])
+	entries.shuffle()
+	if ausschreibung.joker_geht():
+		entries.append([ausschreibung.map.erftest.JOKER, func():
+			ausschreibung.joker()
+			_ausschreibung_frage("")])
+	_set_options(entries)
+
+func _ausschreibung_antwort(f: Dictionary, gut: bool) -> void:
+	var ende: String = ausschreibung.antworte(gut)
+	var hinweis: String = "" if gut else tr("Falsch. Richtig ist: %s.") % String(f["antworten"][0]).trim_suffix(".") + " " + String(f["warum"])
+	if ende != "":
+		_say((hinweis + "\n" if hinweis != "" else "") + tr(ende))
+		_set_options([["« Zurück", _home_menu_back]])
+	elif gut:
+		_ausschreibung_frage(tr("Richtig!") + " ")
+	else:
+		_say(hinweis)
+		_set_options([["▶ Nächste Frage", _ausschreibung_frage.bind("")]])
 
 func _problem_menu() -> void:
 	var p: Array = problem_cb.call()

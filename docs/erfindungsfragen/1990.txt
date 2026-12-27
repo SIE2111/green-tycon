@@ -1,0 +1,200 @@
+== solarmodul
+Was ist ein Solarmodul?|Viele Solarzellen in einem Rahmen|Ein Spiegel|Ein Ofen|Ein Akku|Zusammen liefern die Zellen mehr Strom.
+Wie viele Volt liefern 36 Zellen mit je 0,5 Volt in Reihe?|18 Volt|36 Volt|72 Volt|5 Volt|36 × 0,5 = 18.
+Was schützt die Zellen vor Hagel?|Glas|Papier|Schaum|Farbe|Es ist gehärtet und durchsichtig.
+Welche Module liefern bei gleicher Sonne mehr?|Kühle|Heiße|Staubige|Beschattete|Bei Hitze sinkt die Leistung etwas.
+--
+What is a solar panel?|Many solar cells in one frame|A mirror|An oven|A battery|Together the cells supply more electricity.
+How many volts do 36 cells of 0.5 volts give in series?|18 volts|36 volts|72 volts|5 volts|36 × 0.5 = 18.
+What protects the cells from hail?|Glass|Paper|Foam|Paint|It is toughened and clear.
+Which panels supply more in the same sun?|Cool ones|Hot ones|Dusty ones|Shaded ones|Heat lowers the power a little.
+== waermerueck
+Was macht das Gerät mit der verbrauchten Luft?|Es holt die Wärme heraus|Es atmet sie wieder ein|Es färbt sie|Es friert sie ein|Die Wärme geht an die frische Luft über.
+Mischen sich alte und frische Luft dabei?|Nein, nur die Wärme wechselt|Ja, ganz|Nur sonntags|Nur bei Regen|Dünne Wände trennen die beiden.
+Warum braucht ein dichtes Haus Lüftung?|Sonst werden die Wände feucht|Sonst wird es zu hell|Sonst fällt es um|Sonst wird es zu leise|Feuchte Wände bekommen Schimmel.
+Was sollte man regelmäßig wechseln?|Den Luftfilter|Das Dach|Die Tür|Den Strom|Ein voller Filter bremst die Luft.
+--
+What does the device do with used air?|It takes the heat out|It breathes it back in|It dyes it|It freezes it|The heat passes to the fresh air.
+Do old and fresh air mix?|No, only the heat changes over|Yes, completely|Only on Sundays|Only in rain|Thin walls keep them apart.
+Why does an airtight house need ventilation?|Otherwise the walls get damp|Otherwise it gets too bright|Otherwise it falls over|Otherwise it gets too quiet|Damp walls grow mould.
+What should be changed regularly?|The air filter|The roof|The door|The electricity|A full filter slows the air.
+== plastikrecycler
+Was macht der Recycler aus alten Flaschen?|Kleine Körner für neues Plastik|Glas|Holz|Papier|Man nennt die Körner Granulat.
+Was muss vorher passieren?|Sortieren und waschen|Verbrennen|Bemalen|Vergraben|Gemischtes Plastik gibt schlechtes Material.
+Woraus macht man neues Plastik meist?|Aus Erdöl|Aus Sand|Aus Eisen|Aus Milch|Recycling spart also Erdöl.
+Was ist noch besser als Recycling?|Mehrweg benutzen|Mehr Verpackung|Verbrennen|Wegwerfen|Eine Mehrwegflasche ersetzt viele Einwegflaschen.
+--
+What does the recycler make from old bottles?|Small grains for new plastic|Glass|Wood|Paper|The grains are called granulate.
+What must happen first?|Sorting and washing|Burning|Painting|Burying|Mixed plastic makes poor material.
+What is new plastic mostly made from?|Crude oil|Sand|Iron|Milk|So recycling saves oil.
+What is even better than recycling?|Reusing|More packaging|Burning|Throwing away|One reusable bottle replaces many single-use ones.
+== sparlampe
+Wie viel Strom spart eine Sparlampe etwa gegenüber der Glühbirne?|Bis zu 80 Prozent|Gar nichts|2 Prozent|100 Prozent|Sie macht mehr Licht und weniger Wärme.
+Wohin gehört eine kaputte Sparlampe?|Zur Sammelstelle|In den Restmüll|Ins Altglas|In den Kompost|Sie enthält etwas Quecksilber.
+Was leuchtet in der Sparlampe?|Ein Leuchtstoff an der Glaswand|Ein glühender Draht|Eine Kerze|Ein Glühwürmchen|Gas im Rohr bringt ihn zum Leuchten.
+Eine Lampe mit 60 Watt wird durch eine mit 12 Watt ersetzt. Wie viel spart das?|48 Watt|72 Watt|12 Watt|5 Watt|60 − 12 = 48.
+--
+About how much electricity does an energy-saving lamp save compared with a bulb?|Up to 80 per cent|Nothing|2 per cent|100 per cent|It makes more light and less heat.
+Where does a broken energy-saving lamp belong?|At the collection point|In the residual waste|In the glass bank|On the compost|It contains a little mercury.
+What glows in the lamp?|A coating on the glass|A hot wire|A candle|A glow-worm|Gas in the tube makes it shine.
+A 60-watt lamp is replaced by a 12-watt one. How much is saved?|48 watts|72 watts|12 watts|5 watts|60 − 12 = 48.
+== biodieselmotor
+Woraus macht man Biodiesel oft?|Aus Raps|Aus Kohle|Aus Sand|Aus Eisen|Die gelben Rapsfelder liefern Öl.
+Welches alte Öl kann man dafür auch nehmen?|Frittieröl|Motoröl|Sonnencreme|Farbe|So wird aus Abfall Treibstoff.
+Warum gilt er als klimafreundlicher als Diesel?|Die Pflanzen haben das CO2 vorher aufgenommen|Er macht gar keine Abgase|Er ist grün gefärbt|Er brennt nicht|Anbau und Dünger machen aber auch CO2.
+Welches Problem gibt es bei viel Biodiesel?|Die Felder fehlen für Essen|Er ist zu leise|Er ist zu leicht|Es gibt keines|Darum nimmt man am besten Reste.
+--
+What is biodiesel often made from?|Rapeseed|Coal|Sand|Iron|The yellow rapeseed fields supply oil.
+Which old oil can be used too?|Frying oil|Engine oil|Sun cream|Paint|Waste becomes fuel that way.
+Why is it seen as kinder to the climate than diesel?|The plants took in the CO2 before|It makes no fumes at all|It is dyed green|It does not burn|But farming and fertiliser make CO2 too.
+What is the problem with a lot of biodiesel?|Fields are missing for food|It is too quiet|It is too light|There is none|So it is best to use leftovers.
+== brennwert
+Was nutzt ein Brennwertkessel zusätzlich?|Die Wärme im Abgas|Das Licht der Flamme|Den Lärm|Den Wind|Früher ging sie durch den Kamin verloren.
+Was wird aus dem Wasserdampf im Abgas?|Er wird flüssig und gibt Wärme ab|Er wird zu Eis|Er verschwindet|Er wird zu Gas zum Kochen|Beim Kondensieren wird Wärme frei.
+Wo siehst du Kondensieren zu Hause?|Am beschlagenen Spiegel im Bad|Am Toaster|An der Lampe|Am Teppich|Warmer Dampf trifft auf kaltes Glas.
+Was verbrennt er trotzdem?|Gas oder Öl|Sonnenlicht|Wasser|Nichts|Darum sind Wärmepumpen später noch besser.
+--
+What does a condensing boiler use as well?|The heat in the fumes|The light of the flame|The noise|The wind|It used to be lost up the chimney.
+What happens to the water vapour in the fumes?|It turns liquid and gives off heat|It turns to ice|It vanishes|It turns into cooking gas|Condensing releases heat.
+Where do you see condensing at home?|On a steamed-up bathroom mirror|On the toaster|On the lamp|On the carpet|Warm steam meets cold glass.
+What does it still burn?|Gas or oil|Sunlight|Water|Nothing|That is why heat pumps are even better later.
+== dreifachglas
+Was ist zwischen den drei Scheiben?|Ein Gas, das Wärme schlecht leitet|Wasser|Klebstoff|Sand|Meist ist es das Edelgas Argon.
+Was bringt eine dritte Scheibe?|Weniger Wärme geht verloren|Mehr Wind im Zimmer|Weniger Licht vom Mond|Mehr Lärm|Es bleibt länger warm.
+Was wird durch das Fenster noch besser?|Es ist leiser|Es riecht gut|Es wird größer|Es putzt sich selbst|Drei Scheiben halten auch Lärm ab.
+Wo kommt im Winter oft kalte Luft herein?|An undichten Fensterrahmen|Durch die Glühbirne|Durch den Teppich|Durch das Bild|Neue Dichtungen helfen sofort.
+--
+What is between the three panes?|A gas that conducts heat badly|Water|Glue|Sand|It is usually the noble gas argon.
+What does a third pane do?|Less heat is lost|More wind in the room|Less light from the moon|More noise|It stays warm for longer.
+What else is better with this window?|It is quieter|It smells nice|It gets bigger|It cleans itself|Three panes keep out noise too.
+Where does cold air often get in during winter?|At leaky window frames|Through the light bulb|Through the carpet|Through the picture|New seals help at once.
+== ebike
+Was treibt den Elektro-Lieferwagen an?|Ein Elektromotor|Ein Dieselmotor|Ein Segel|Eine Dampfmaschine|Den Strom liefert der Akku.
+Warum passt er so gut zur Stadt?|Kurze Wege und viele Stopps|Er kann fliegen|Er braucht keine Straße|Er ist unsichtbar|Beim Bremsen gewinnt er Energie zurück.
+Wann lädt man ihn am besten?|Nachts oder mittags im Hof|Während der Fahrt am Baum|Nie|Nur an der Tankstelle für Diesel|Da steht er ohnehin.
+Der Akku reicht für 80 Kilometer. Eine Runde hat 16. Wie viele Runden schafft er?|5|4|6|8|80 : 16 = 5.
+--
+What drives the electric delivery van?|An electric motor|A diesel engine|A sail|A steam engine|The battery supplies the electricity.
+Why does it suit the city so well?|Short trips and many stops|It can fly|It needs no road|It is invisible|It gets energy back when braking.
+When is it best charged?|At night or at noon in the yard|At a tree while driving|Never|Only at a diesel station|It is standing there anyway.
+The battery lasts 80 kilometres. One round is 16. How many rounds can it do?|5|4|6|8|80 : 16 = 5.
+== pelletpresse
+Woraus sind Pellets?|Aus gepressten Sägespänen|Aus Plastik|Aus Kohle|Aus Sand|Es sind Reste aus dem Sägewerk.
+Was hält die Späne zusammen?|Druck und das Holz selbst|Zement|Nägel|Kaugummi|Beim Pressen wird der Holzstoff Lignin weich und klebt.
+Warum müssen die Späne trocken sein?|Nasses Holz heizt schlecht|Sonst werden sie blau|Sonst sind sie zu laut|Damit sie duften|Wasser verdampfen kostet Wärme.
+Wann ist Holz ein nachhaltiger Brennstoff?|Wenn genug Bäume nachwachsen|Wenn der ganze Wald gefällt wird|Immer|Nie|Man darf nur so viel nehmen, wie nachwächst.
+--
+What are pellets made of?|Pressed sawdust|Plastic|Coal|Sand|They are leftovers from the sawmill.
+What holds the sawdust together?|Pressure and the wood itself|Cement|Nails|Chewing gum|Pressing softens lignin in the wood and it sticks.
+Why must the sawdust be dry?|Wet wood heats badly|Otherwise it turns blue|Otherwise it is too loud|So it smells nice|Evaporating water costs heat.
+When is wood a sustainable fuel?|When enough trees grow back|When the whole forest is cut|Always|Never|You may only take as much as grows back.
+== mehrwegbecher
+Was spart die Spülanlage auf einem Fest?|Berge von Einweg-Bechern|Musik|Gäste|Licht|Jeder Becher wird viele Male benutzt.
+Warum zahlt man Pfand auf den Becher?|Damit er zurückkommt|Damit das Getränk besser schmeckt|Als Eintritt|Damit er schwerer wird|Wer ihn bringt, bekommt sein Geld wieder.
+1.000 Gäste trinken je 3 Getränke. Wie viele Einweg-Becher wären das?|3.000|1.003|300|30.000|1.000 × 3 = 3.000.
+Wie spült die Anlage umweltfreundlich?|Voll beladen und mit wenig Wasser|Jeden Becher einzeln|Mit offenem Hahn|Mit Benzin|Volle Maschinen sparen Wasser und Strom.
+--
+What does the washing unit save at a festival?|Heaps of single-use cups|Music|Guests|Light|Each cup is used many times.
+Why do you pay a deposit on the cup?|So that it comes back|So the drink tastes better|As an entrance fee|To make it heavier|If you return it, you get your money back.
+1,000 guests have 3 drinks each. How many single-use cups would that be?|3,000|1,003|300|30,000|1,000 × 3 = 3,000.
+How does the unit wash in a green way?|Fully loaded and with little water|Each cup on its own|With the tap running|With petrol|Full machines save water and electricity.
+== akku
+Was ist der Unterschied zwischen Akku und Batterie?|Den Akku kann man wieder laden|Der Akku ist immer größer|Die Batterie ist aus Holz|Es gibt keinen|Ein Akku ersetzt sehr viele Batterien.
+Wohin gehört ein kaputter Akku?|In die Sammelbox im Laden|In den Restmüll|Ins Feuer|In den Garten|Akkus im Restmüll können brennen.
+Was passiert beim Laden im Akku?|Stoffe verändern sich chemisch|Luft wird hineingepumpt|Er wird größer|Wasser kocht|Beim Entladen läuft es rückwärts.
+Ein Akku hält 500 Ladungen. Wie viele Wegwerf-Batterien ersetzt er ungefähr?|Etwa 500|Etwa 5|Eine|Etwa 50.000|Jede Ladung ersetzt etwa eine Batterie.
+--
+What is the difference between a rechargeable and a normal battery?|You can charge it again|It is always bigger|The normal one is made of wood|There is none|One rechargeable replaces very many batteries.
+Where does a broken battery belong?|In the collection box in the shop|In the residual waste|In the fire|In the garden|Batteries in the waste can catch fire.
+What happens inside while charging?|Substances change chemically|Air is pumped in|It grows|Water boils|Discharging runs it backwards.
+A battery lasts 500 charges. About how many throw-away batteries does it replace?|About 500|About 5|One|About 50,000|Each charge replaces about one battery.
+== wechselrichter
+Was macht ein Wechselrichter?|Aus Gleichstrom Wechselstrom|Aus Wechselstrom Licht|Aus Wärme Strom|Er wechselt Module aus|Solarzellen liefern Gleichstrom, das Netz braucht Wechselstrom.
+Wie oft schwingt der Strom bei uns in der Sekunde?|50-mal|Einmal|500-mal|Gar nicht|Das sind 50 Hertz.
+Wo sitzt er meistens?|Zwischen Modulen und Stromnetz|Im Kühlschrank|Auf dem Mond|Im Wasserhahn|Der ganze Solarstrom läuft durch ihn.
+Er verliert 4 von 100 Kilowattstunden. Wie gut ist er?|96 Prozent|4 Prozent|104 Prozent|50 Prozent|100 − 4 = 96. Das nennt man Wirkungsgrad.
+--
+What does an inverter do?|Turns direct current into alternating current|Turns alternating current into light|Turns heat into electricity|It swaps panels|Solar cells supply direct current, the grid needs alternating current.
+How often does the current swing per second in Europe?|50 times|Once|500 times|Not at all|That is 50 hertz.
+Where is it usually placed?|Between the panels and the grid|In the fridge|On the moon|In the tap|All the solar power runs through it.
+It loses 4 out of 100 kilowatt-hours. How good is it?|96 per cent|4 per cent|104 per cent|50 per cent|100 − 4 = 96. That is called efficiency.
+== gearless
+Was fehlt dieser Windturbine?|Das Getriebe|Der Turm|Die Flügel|Der Generator|Der Generator dreht sich direkt mit den Flügeln.
+Was ist der Vorteil?|Weniger Teile gehen kaputt|Sie ist bunter|Sie braucht keinen Wind|Sie ist unsichtbar|Auch das viele Getriebeöl fällt weg.
+Wozu ist ein Getriebe sonst da?|Es macht aus langsamer Drehung schnelle|Es kühlt die Luft|Es zählt den Wind|Es hält Vögel fern|Am Fahrrad machen das Kette und Zahnräder.
+Warum ist ein kaputtes Teil oben so teuer?|Man braucht einen riesigen Kran|Oben ist es wärmer|Die Schrauben sind aus Gold|Es regnet mehr|Darum sind einfache Maschinen gut.
+--
+What is missing in this wind turbine?|The gearbox|The tower|The blades|The generator|The generator turns directly with the blades.
+What is the advantage?|Fewer parts break|It is more colourful|It needs no wind|It is invisible|A lot of gear oil is saved as well.
+What is a gearbox normally for?|It turns slow rotation into fast|It cools the air|It counts the wind|It keeps birds away|On a bike the chain and cogs do that.
+Why is a broken part up there so expensive?|You need a huge crane|It is warmer up there|The screws are made of gold|It rains more|That is why simple machines are good.
+== partikelfilter
+Was fängt der Partikelfilter im Auspuff?|Rußteilchen|CO2|Wasser|Sauerstoff|Der feine Ruß bleibt in winzigen Kanälen hängen.
+Für welche Motoren wurde er vor allem gebaut?|Für Dieselmotoren|Für Elektromotoren|Für Segelboote|Für Fahrräder|Dieselmotoren machen besonders viel Ruß.
+Wie wird er wieder frei?|Der Ruß wird bei großer Hitze verbrannt|Man wäscht ihn mit Milch|Man klopft ans Auto|Gar nicht|Bei etwa 600 Grad verbrennt der Ruß.
+Wie groß ist Feinstaub etwa im Vergleich zu einem Haar?|Viel kleiner|Gleich groß|Doppelt so groß|So groß wie eine Erbse|Darum sieht man ihn einzeln nicht.
+--
+What does the particle filter catch in the exhaust?|Soot particles|CO2|Water|Oxygen|Fine soot stays in tiny channels.
+Which engines was it mainly built for?|Diesel engines|Electric motors|Sailing boats|Bicycles|Diesel engines make especially much soot.
+How is it cleared again?|The soot is burnt off at great heat|It is washed with milk|You knock on the car|Not at all|Soot burns at about 600 degrees.
+How big is fine dust compared with a hair?|Much smaller|The same size|Twice as big|As big as a pea|That is why you cannot see single grains.
+== niedrigenergiehaus
+Was braucht dieses Haus sehr wenig?|Heizwärme|Fenster|Türen|Möbel|Dicke Dämmung hält die Wärme drin.
+Wohin zeigen die großen Fenster am besten?|Nach Süden|Nach Norden|Zum Boden|Zur Garage|Die Wintersonne heizt dann mit.
+Was gehört zu so einem Haus?|Dämmung, dichte Fenster und Lüftung|Offene Fenster im Winter|Ein Kohleofen in jedem Zimmer|Dünne Wände|Alles zusammen spart die Energie.
+Ein altes Haus braucht 2.000 Liter Öl, das neue 500. Welcher Anteil ist das?|Ein Viertel|Die Hälfte|Ein Drittel|Ein Zehntel|500 ist ein Viertel von 2.000.
+--
+What does this house need very little of?|Heating|Windows|Doors|Furniture|Thick insulation keeps the heat in.
+Which way should the big windows face in Europe?|South|North|To the ground|To the garage|The winter sun then helps with heating.
+What belongs to a house like this?|Insulation, tight windows and ventilation|Open windows in winter|A coal stove in every room|Thin walls|All of it together saves the energy.
+An old house needs 2,000 litres of oil, the new one 500. What share is that?|A quarter|Half|A third|A tenth|500 is a quarter of 2,000.
+== hybridauto
+Welche zwei Antriebe hat ein Hybrid-Auto?|Benzinmotor und Elektromotor|Dampf und Segel|Zwei Dieselmotoren|Pedale und Wind|Beide helfen einander.
+Woher kommt der Strom beim einfachen Hybrid?|Vom Bremsen und vom Motor|Aus der Steckdose|Vom Dach|Vom Radio|Man muss ihn nicht anstecken.
+Wo spart er am meisten?|In der Stadt|Auf dem Schiff|Im Stand mit laufendem Motor|Nirgends|Dort bremst man oft und gewinnt Energie zurück.
+Warum ist er noch nicht ganz sauber?|Er verbrennt noch Benzin|Er ist zu leise|Er hat vier Räder|Er ist zu leicht|Mit reinem Ökostrom geht es noch besser.
+--
+Which two drives does a hybrid car have?|Petrol engine and electric motor|Steam and sail|Two diesel engines|Pedals and wind|They help each other.
+Where does a simple hybrid get its electricity?|From braking and the engine|From the socket|From the roof|From the radio|You do not have to plug it in.
+Where does it save most?|In town|On a ship|Standing with the engine running|Nowhere|You brake a lot there and win energy back.
+Why is it not completely clean yet?|It still burns petrol|It is too quiet|It has four wheels|It is too light|Pure green electricity is even better.
+== aplusfridge
+Was sagt das Energie-Etikett am Kühlschrank?|Wie viel Strom er braucht|Wie laut die Milch ist|Wie alt der Verkäufer ist|Wie schwer er ist|So kann man Geräte vergleichen.
+Wo steht ein Kühlschrank am besten?|An einem kühlen Platz|Neben dem Herd|In der Sonne|Neben der Heizung|Neben Wärmequellen braucht er mehr Strom.
+Welche Temperatur reicht im Kühlschrank?|Etwa 7 Grad|Minus 10 Grad|0 Grad|20 Grad|Kälter kostet nur mehr Strom.
+Was erhöht den Verbrauch?|Heißes Essen hineinstellen|Die Tür schnell schließen|Vorher abkühlen lassen|Ihn abtauen|Er muss die Wärme erst wieder hinausschaffen.
+--
+What does the energy label on a fridge tell you?|How much electricity it uses|How loud the milk is|How old the seller is|How heavy it is|That lets you compare appliances.
+Where does a fridge stand best?|In a cool place|Next to the cooker|In the sun|Next to the radiator|Near heat it needs more electricity.
+Which temperature is enough in a fridge?|About 7 degrees|Minus 10 degrees|0 degrees|20 degrees|Colder only costs more electricity.
+What raises the consumption?|Putting hot food inside|Closing the door quickly|Letting food cool first|Defrosting it|It has to carry the heat out again.
+== hybridbus
+Warum passt der Hybrid gut zum Bus?|Er bremst an jeder Haltestelle|Er fährt nie|Er ist rot|Er hat viele Sitze|Jedes Bremsen lädt den Akku.
+40 Leute fahren im Bus statt einzeln im Auto. Wie viele Autos spart das?|Etwa 40|Etwa 4|Eines|Etwa 400|Dazu wird viel Platz auf der Straße frei.
+Was macht der Bus an der Haltestelle leiser?|Er fährt elektrisch an|Er hupt weniger|Er steht länger|Er hat Teppiche|Der Dieselmotor kann dort ausgehen.
+Was hilft, damit mehr Leute Bus fahren?|Oft, pünktlich und günstig|Selten und teuer|Ohne Fahrplan|Nur nachts|Ein guter Takt macht das Auto oft überflüssig.
+--
+Why does hybrid drive suit a bus?|It brakes at every stop|It never drives|It is red|It has many seats|Every braking charges the battery.
+40 people take the bus instead of a car each. How many cars does that save?|About 40|About 4|One|About 400|It also frees a lot of road space.
+What makes the bus quieter at the stop?|It starts off electrically|It hoots less|It stands longer|It has carpets|The diesel engine can switch off there.
+What gets more people onto the bus?|Frequent, punctual and cheap|Rare and expensive|No timetable|Only at night|Good service often makes the car unnecessary.
+== rotorblatt
+Woraus sind moderne Rotorblätter?|Aus Kunststoff mit Glasfasern|Aus Blei|Aus Beton|Aus Papier|Das ist leicht und trotzdem sehr fest.
+Was bringen längere Flügel?|Sie ernten mehr Wind|Sie machen den Wind stärker|Sie sparen den Turm|Nichts|Doppelte Länge überstreicht die vierfache Fläche.
+Welche Form haben sie?|Ähnlich wie ein Flugzeugflügel|Wie ein Löffel|Wie ein Ball|Wie ein Würfel|Der Auftrieb zieht den Flügel herum.
+Wie viele Flügel haben die meisten großen Windräder?|3|2|5|8|Drei laufen ruhig und nutzen den Wind gut.
+--
+What are modern rotor blades made of?|Plastic with glass fibres|Lead|Concrete|Paper|It is light and still very strong.
+What do longer blades do?|They harvest more wind|They make the wind stronger|They save the tower|Nothing|Double the length sweeps four times the area.
+What shape do they have?|Similar to an aeroplane wing|Like a spoon|Like a ball|Like a cube|Lift pulls the blade round.
+How many blades do most big turbines have?|3|2|5|8|Three run smoothly and use the wind well.
+== dreiliter
+Was heißt „Drei-Liter-Auto“?|3 Liter Sprit auf 100 Kilometer|3 Liter Platz im Kofferraum|Ein Tank mit 3 Litern|3 Liter Wasser zum Kühlen|Viele andere Autos brauchten mehr als doppelt so viel.
+Wie viel braucht es für 300 Kilometer?|9 Liter|3 Liter|6 Liter|30 Liter|3 Liter × 3.
+Wie wird ein Auto sparsam?|Leicht und windschnittig|Schwer und eckig|Mit Dachkoffer|Mit wenig Luft im Reifen|Weniger Gewicht und Luftwiderstand sparen Sprit.
+Wie fährt man sparsam?|Gleichmäßig und vorausschauend|Mit Vollgas und Vollbremsung|Im ersten Gang|Mit offenen Türen|Jedes unnötige Bremsen kostet Energie.
+--
+What does “three-litre car” mean here?|3 litres of fuel per 100 kilometres|3 litres of boot space|A tank of 3 litres|3 litres of cooling water|Many other cars needed more than twice as much.
+How much does it need for 300 kilometres?|9 litres|3 litres|6 litres|30 litres|3 litres × 3.
+What makes a car economical?|Being light and streamlined|Being heavy and square|A roof box|Little air in the tyres|Less weight and air drag save fuel.
+How do you drive economically?|Steadily and looking ahead|Full throttle and hard braking|In first gear|With open doors|Every needless braking costs energy.

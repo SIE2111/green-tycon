@@ -263,8 +263,15 @@ func _projekt() -> void:
 	if st.offen != 0:
 		st.entscheide(randf() < 0.75)
 	var p: Dictionary = st.naechstes()
-	if not st.laeuft() and not p.is_empty() and c._year() >= int(p["ab"]) and st.start():
+	if st.laeuft() or p.is_empty() or c._year() < int(p["ab"]) or c._free_hours() < st.STUNDEN:
+		return
+	st.roboter("verlieren" in OS.get_cmdline_user_args())   # "-- verlieren": alle Ausschreibungen gehen an Brachvogel
+	if st.bereit != "":
+		st.start()
+	if st.laeuft():
 		gebaut.append("%d Projekt %s" % [c._year(), p["name"]])
+	elif st.verloren.has(p["id"]):
+		gebaut.append("%d Projekt verloren: %s" % [c._year(), p["name"]])
 
 # Jedes Gebaeude bekommt Strasse oder Weg: kurze Wege wie im Spiel, weite als Strasse (Wunsch des Nutzers 22.12.2026)
 var wege_gebaut := 0

@@ -1,0 +1,351 @@
+# English questions for the tenders, same order as ausschreibung_fragen.txt (D = English language)
+== lampen
+T|Many street lamps hang on one cable. How are they connected?|In parallel|In series|As a short circuit|Alternately in series and parallel|In parallel every lamp gets the full voltage. If one fails, the others stay on.
+T|Three lamps are connected in series. One burns out. What happens?|All three go out|Only that one goes out|The other two shine brighter|Nothing at all|In series the current flows through all lamps. If one is broken, no current flows.
+T|Which unit is used for the power of a lamp?|Watt|Volt|Ampere|Ohm|Watt is power, volt is voltage, ampere is current, ohm is resistance.
+T|What switches a street lamp on by itself in the evening?|A light sensor|A thermometer|A compass|A smoke detector|The light sensor notices that it is getting dark.
+T|Three lamps are connected in parallel to 230 volts. How many volts does each get?|230 volts|About 77 volts|690 volts|115 volts|In parallel every lamp gets the full voltage.
+T|What do you do first before repairing a lamp?|Switch off the power and check that it is really off|Put on gloves and work fast|Cool the lamp with water|Fit a stronger fuse|Electricity can kill. So switch off, lock it off, then test.
+U|Which animals often fly in swarms around bright lamps at night?|Moths|Bees|Swallows|Dragonflies|Many moths circle the light until they are exhausted.
+U|What do we call it when too many lamps keep the night from getting dark?|Light pollution|Sunburn|Northern lights|Smog|Too much light disturbs animals, plants and our sleep.
+U|Why does CO2 go down when the lamps use less electricity?|The power station burns less coal|The lamps suck up CO2|Dark air contains no CO2|The poles are made of steel|In 1981 our electricity comes mainly from coal. Less electricity means less coal.
+U|Where should a good street lamp shine?|Down onto the path|Up into the sky|Into the treetops|Equally in all directions|Light in the sky helps nobody and only wastes electricity.
+V|Where is good street lighting most important?|At a pedestrian crossing|On an empty farm track|Behind the garage|Under the river bridge|Drivers must see people crossing in time.
+V|Which lights does a bicycle need in the dark?|White in front, red behind|Red in front, white behind|Blue in front and behind|Only yellow behind|This way everyone sees at once which way the bike is going.
+S|Why do many people prefer lit paths in the evening?|They see early who and what is coming|It is warmer there|The path is shorter there|It rains less there|If you see well, you feel safer and stumble less.
+S|A new lamp shines right into a family's bedroom. What do you do?|Fit a shield so the light falls on the path|Tell the family to move|Leave the whole street dark|Nothing, light is always good|With a shield both are happy: a bright street and a dark bedroom.
+M|100 lamps use 80 watts each. How much is that together?|8 kilowatts|80 kilowatts|800 watts|18 kilowatts|100 × 80 = 8,000 watts, which is 8 kilowatts.
+M|An old lamp uses 125 watts, the new one 70 watts. How much do you save per lamp?|55 watts|45 watts|65 watts|195 watts|125 − 70 = 55 watts.
+M|A street is 300 metres long. There is a lamp every 30 metres, also at the start and the end. How many are there?|11|10|9|30|300 : 30 = 10 gaps. Add the lamp at the start, that makes 11.
+M|All lamps together use 8 kilowatts and shine for 10 hours. How much energy is that?|80 kilowatt-hours|18 kilowatt-hours|0.8 kilowatt-hours|800 kilowatt-hours|8 kilowatts × 10 hours = 80 kilowatt-hours.
+D|Which word is spelled correctly?|brightness|brightnes|britness|brihgtness|It comes from “bright” plus “-ness”.
+D|What is the opposite of “bright”?|dark|loud|tall|new|A dark street needs a lamp.
+G|Who was granted a US patent for his light bulb in 1880?|Thomas Edison|Albert Einstein|Carl Benz|Isaac Newton|His lamp of 1879 burned for many hours. Others, like Joseph Swan in England, worked on it too.
+G|What lit many street lamps in the 19th century, before electricity?|Gas|Petrol|Batteries|Solar cells|A lamplighter went from lamp to lamp every evening.
+E|In which city did the first gas lamps light a street in 1807?|London|Rome|Moscow|Vienna|They stood in the street called Pall Mall.
+E|Which city is also called the “City of Light”?|Paris|Berlin|Madrid|Oslo|Paris had many street lamps very early.
+== tram
+T|Why is there a wire above the rails?|It brings electricity to the tram|It keeps the tram on track|It protects from lightning|The tram hangs on it|The overhead wire supplies the electric motor.
+T|What is the frame on the roof of a tram called?|Current collector|Lightning rod|Roof rack|Aerial|It presses against the wire from below and picks up the electricity.
+T|The current enters the tram from above. How does it flow back?|Through wheels and rails|Through the air|Through the windows|It stays in the tram|Electricity always needs a closed circuit. The rail is the way back.
+T|What is the place called where the tram changes to another track?|Points|Barrier|Clutch|Sleeper|At the points, two pieces of rail move sideways.
+T|What can an electric motor do when braking?|Generate electricity|Save petrol|Cool water|Clean the rails|It then works as a generator and turns motion back into electricity.
+T|What are tram rails and wheels mainly made of?|Steel|Aluminium|Copper|Rubber|Steel is hard and carries the heavy load for many years.
+U|Why does a tram need little energy per passenger?|Many people ride along and steel wheels roll easily|It only goes downhill|The passengers pedal|It is lighter than a car|Steel on steel has little friction, and all passengers share the energy.
+U|What comes out of an electric tram's exhaust?|Nothing, it has none|Steam|Soot|Carbon monoxide|There are no fumes in the street. What matters is how cleanly the electricity is made.
+U|Which electricity makes the tram cleanest?|Electricity from water and wind|Electricity from brown coal|Electricity from oil|Electricity from hard coal|Water and wind make electricity without smoke.
+U|What can grow between the rails and cool the city?|Grass|Oak trees|Wheat|Nothing, it is forbidden|Grass tracks are quieter, soak up rain and stay cool in summer.
+V|Why must you be especially careful near a tram?|It brakes slowly and cannot swerve|It is faster than any car|It has no brakes|The driver only looks back|Heavy tram, smooth rail: it needs much longer to stop than a car.
+V|You stand at the track and the tram rings its bell. What do you do?|Step back and wait|Run across quickly|Wave back|Stay on the track|The bell means: look out, clear the track!
+S|Who does a tram with a low floor help most?|People with wheelchairs or prams|People with big feet|Only the driver|Nobody|Without steps everyone can get in on their own.
+S|Who does a cheap monthly ticket help most?|Families with little money|People with three cars|Visitors who stay an hour|People who never go out|So everyone gets to work and school, even without a car.
+M|The tram holds 150 people, a car carries 1.5 on average. How many cars does a full tram replace?|100|75|150|225|150 : 1.5 = 100 cars.
+M|A tram comes every 10 minutes. How many come in 2 hours?|12|6|20|10|6 in one hour, 12 in two hours.
+M|The line is 6 kilometres long and the tram averages 18 km/h. How long does it take?|20 minutes|3 minutes|30 minutes|12 minutes|6 : 18 = one third of an hour, which is 20 minutes.
+M|One ride costs 2 euros. What do 4 people pay for there and back?|16 euros|8 euros|12 euros|24 euros|4 people × 2 rides × 2 euros = 16 euros.
+D|What is the plural of “tram”?|trams|trames|tramies|tram's|Most English nouns simply take an s.
+D|Which word is missing? “The tram, ___ is new, runs every day.”|which|who|whose|what|“Which” stands for things, “who” for people.
+G|Who built the first electric tram for passengers in 1881?|Werner von Siemens|Rudolf Diesel|Gottlieb Daimler|James Watt|The line was 2.5 kilometres long and the tram ran at about 20 km/h.
+G|What pulled trams before they were electric?|Horses|Oxen|Dogs|Camels|Horse trams already ran on rails, because wagons roll more easily there.
+E|Near which city did the first electric tram run in 1881?|Berlin|Munich|London|New York|It ran in Lichterfelde, which is part of Berlin today.
+E|Which city has one of the largest tram networks in the world?|Melbourne in Australia|Reykjavik in Iceland|Venice in Italy|Cairo in Egypt|About 250 kilometres of line are in use there.
+== belag
+T|What glues the little stones in asphalt together?|Bitumen|Sugar|Plaster|Cement|Bitumen is black and sticky. Cement is the glue in concrete.
+T|What is bitumen made from?|Crude oil|Wood|Sand|Coal|It is left over when crude oil is processed in a refinery.
+T|Why is a road often slightly higher in the middle?|So rainwater runs off to the side|So cars drive slower|Because it must be thicker there|So you can see the middle|Water on the road makes it slippery and cracks it in winter.
+T|What lies under the asphalt?|A firmly pressed layer of gravel|Loose garden soil|A layer of wood|Nothing at all|The gravel carries the weight and lets water drain away.
+T|Which machine presses the asphalt flat?|A road roller|A crane|A concrete mixer|A combine harvester|The heavy roller makes the surface smooth and dense.
+T|Why is asphalt laid hot?|When hot it is soft and easy to spread|To kill germs|To make it lighter|To boil off water that was mixed in|It becomes hard as it cools.
+U|What happens to rain on an asphalt road?|It runs into the drain|It soaks in at once|It becomes drinking water|It stays in the asphalt|Asphalt is sealed. That is why a town also needs meadows and flower beds.
+U|What happens to dark asphalt on a hot summer day?|It gets very hot and heats up the town|It stays as cool as grass|It turns white|It cools the air|Dark surfaces take in a lot of heat and give it off at night.
+U|What is the best use for old asphalt?|Crush it and mix it into new asphalt|Burn it|Dump it in the forest|Tip it into the river|Old asphalt can be reused well. That saves oil and stone.
+U|Why plant trees along the new road?|They give shade and cool the air|They hold the asphalt in place|They make the road wider|They show cars the way|In summer it is much cooler under trees.
+V|How is the new road safest for cyclists?|With its own cycle path|With more parking spaces|With a higher speed limit|With less light|Separate paths prevent many accidents.
+V|How does the braking distance change on a wet road?|It gets longer|It gets shorter|It stays the same|It halves|Tyres grip less on wet roads. So drive slower and keep your distance.
+S|Why is the kerb lowered at a crossing?|For wheelchairs, prams and walking frames|So cars can park on the pavement|So children learn to jump|To save stones|For some people a high kerb is like a wall.
+S|The road will be closed for two weeks. What is fair?|Tell the residents early and keep a path open|Just close it|Only tell the mayor|People should go on holiday|If you know in time, you can plan.
+M|The road is 200 metres long and 6 metres wide. What is its area?|1,200 square metres|206 square metres|412 square metres|12,000 square metres|Length × width: 200 × 6 = 1,200.
+M|1,200 square metres of surface cost 40 euros per square metre. What is the total?|48,000 euros|4,800 euros|30,000 euros|480,000 euros|1,200 × 40 = 48,000 euros.
+M|1,200 square metres get a layer 10 centimetres thick. How much asphalt is that?|120 cubic metres|12 cubic metres|1,200 cubic metres|12,000 cubic metres|10 centimetres are 0.1 metres: 1,200 × 0.1 = 120.
+M|400 metres of road must be finished in 5 days. How much per day?|80 metres|100 metres|60 metres|40 metres|400 : 5 = 80 metres.
+D|Which word is spelled correctly?|asphalt|asfalt|ashphalt|asphald|The f sound is written “ph”, as in “physics”.
+D|What is the opposite of “bumpy”?|smooth|loud|steep|narrow|A smooth road has no holes or bumps.
+G|Which people built paved roads across half of Europe 2,000 years ago?|The Romans|The Vikings|The Aztecs|The Huns|You can still see some of these roads today.
+G|Who applied for a patent for his petrol car in 1886?|Carl Benz|Henry Ford|Thomas Edison|Ferdinand Porsche|His car had three wheels. Soon better roads were needed.
+E|To which city did the famous road “Via Appia” belong?|Rome|Paris|Athens|Cologne|That is also why we say “All roads lead to Rome”.
+E|On which double continent is the very long road “Pan-American Highway”?|America|Asia|Africa|Europe|It leads from Alaska to South America. Only a piece in the jungle near Panama is missing.
+== solar
+T|What does a solar cell do?|It turns light into electricity|It turns wind into electricity|It stores rain|It turns electricity into light|When light hits the cell, current flows, with no moving parts.
+T|What are most solar cells made of?|Silicon|Iron|Copper|Rubber|Silicon is made from quartz sand.
+T|Which kind of current does a solar cell supply?|Direct current|Alternating current|Three-phase current|Lightning|Batteries supply direct current too. Sockets supply alternating current.
+T|Why does a solar system need an inverter?|It turns direct current into alternating current|It turns the panels to the sun|It cleans the panels|It measures the weather|Devices at the socket need alternating current.
+T|Which way does a solar roof in Europe face to make the most electricity?|South|North|East|North-west|At noon the sun stands in the south here.
+T|What weakens a solar system most?|Shade from a tree or chimney|Cold air|A light breeze|Moonlight|Even a little shade costs a lot of power. Cold does no harm, cool cells even work better.
+U|Which fumes does a solar roof make while producing electricity?|None|Nitrogen oxides|Soot|Sulphur dioxide|CO2 is only made when the panels are manufactured, not while they run.
+U|How long do good solar panels supply electricity?|About 25 years or longer|About 1 year|About 3 years|Just one summer|They only get weaker very slowly.
+U|In which season is there most solar power?|In summer|In winter|In autumn|Always the same|The days are longer and the sun is higher.
+U|What does “renewable energy” mean?|It is not used up, like sun and wind|You have to buy it new every year|It is made from new coal|It comes from new devices|Sun, wind and water keep giving new energy.
+V|How can solar power help on the way to school?|It can charge electric bikes|It makes the way shorter|It clears the snow|Not at all|Then you ride to school on solar energy.
+V|A crane has to stand in front of the school. When is it safest?|In the holidays|At the long break|At eight in the morning|On the day of the school party|Then no children are on their way to school.
+S|A board in the school shows how much power the roof is making. What is it good for?|Everyone sees the benefit and learns from it|It makes the sun shine longer|The current flows faster|Nothing, it is forbidden|What you can see is easier to understand.
+S|There is only money for one of three schools at first. How do you decide fairly?|By clear rules that apply to all|My old school gets it|Whoever shouts loudest|Whoever gives me a present|Anyone can check clear rules. Presents would be bribery.
+M|There are 20 panels of 50 watts each on the roof. What is their total power?|1 kilowatt|10 kilowatts|70 watts|100 watts|20 × 50 = 1,000 watts, which is 1 kilowatt.
+M|The school uses 12,000 kilowatt-hours a year, the roof supplies 3,000. What percentage is that?|25 per cent|30 per cent|40 per cent|12 per cent|3,000 is a quarter of 12,000, so 25 per cent.
+M|A school roof is 10 metres long and 8 metres wide. How many panels of 2 square metres fit at most?|40|80|18|160|10 × 8 = 80 square metres, divided by 2 is 40.
+M|A system costs 10,000 euros and saves 500 euros a year. After how many years has it paid for itself?|20 years|5 years|50 years|2 years|10,000 : 500 = 20 years.
+D|Which word is spelled correctly?|energy|enerjy|energie|enirgy|In English it ends with a y.
+D|Which word is made from “sun” and “light”?|sunlight|sunslight|sunnylight|lightsun|Two words are simply joined: sunlight, sunshine, sunrise.
+G|Where were solar cells first badly needed from 1958?|On satellites in space|In submarines|In mines|On farms|There are no sockets up there, but lots of sun.
+G|Which scientist explained in 1905 how light frees electrons from metal?|Albert Einstein|Alexander Graham Bell|Christopher Columbus|Johannes Gutenberg|He later received the Nobel Prize for it.
+E|What is the largest hot desert on Earth?|Sahara|Gobi|Namib|Atacama|It lies in North Africa. The sun shines there almost every day.
+E|Why does the sun give so much energy at the equator?|At noon it stands almost straight overhead|The Earth is closer to the moon there|There is no night there|There is more sand there|Steep rays bring more energy to each square metre.
+== fernwaerme
+T|What flows through district heating pipes?|Hot water|Hot oil|Smoke|Warm sand|Water can carry a lot of heat and is not poisonous.
+T|What passes the heat from the network to the heating in a house?|A heat exchanger|A fan|A fridge|A tap|The heat passes through thin plates, but the water does not mix.
+T|Why are there always two pipes side by side?|One brings hot water, one takes cool water back|One is just a spare|One is for drinking water|It looks better|So the water goes round in a circle and is heated again and again.
+T|What pushes the water through the network?|Pumps|The wind|Gravity alone|Magnets|The warm water has to get uphill too.
+T|Which material keeps heat in the pipe best?|Foam|Steel|Copper|Glass|Foam traps a lot of air, which conducts heat badly. Metal conducts it well.
+T|What does a combined heat and power station make?|Electricity and heat together|Only electricity|Only heat|Electricity and drinking water|Much more of the fuel is used that way.
+U|What gets better in town when many coal stoves disappear?|Less soot and fine dust in the air|The river gets wider|It rains less|The nights get shorter|Many small stoves without filters make more dirt than one plant with filters.
+U|What is waste heat?|Heat left over from work|Heat from the water bill|Cold in winter|Heat from the sun|It often just goes into the air. District heating uses it to warm homes.
+U|How do you air a room properly in winter?|Open the window fully for a short time|Leave the window tilted all day|Never air it|Heating on and window open|The air is fresh quickly, but walls and furniture stay warm.
+U|About how much heating energy do you save if the room is 1 degree cooler?|About 6 per cent|About 50 per cent|Nothing|About 90 per cent|You hardly notice one degree, but you see it on the bill.
+V|A road is dug up for the pipes. What does the traffic need?|A well-signed diversion|No information|A higher speed limit|A light that is always green|People on foot and bikes need a safe way past too.
+V|Which trips are no longer needed when homes have district heating?|Lorries delivering coal and oil|School buses|Rubbish collection|Ambulances|Fewer lorries mean less noise and fumes.
+S|Mrs Huber is 80 and heats with coal. What does district heating save her?|Carrying coal up from the cellar|Airing the room|Cooking|Shopping|With district heating she simply turns up the radiator.
+S|The tenants ask what the new heating costs. What do you do?|Show and explain all prices openly|Say it is secret|Not answer|Give a number that is too low|People trust those who are honest.
+M|The line is 1 kilometre long and has two pipes. How many metres of pipe do you need?|2,000 metres|1,000 metres|200 metres|500 metres|1 kilometre is 1,000 metres, times 2 pipes.
+M|300 homes are to be connected in 10 months. How many is that per month?|30|3|10|290|300 : 10 = 30 homes.
+M|The water leaves at 90 degrees and returns at 50 degrees. By how much has it cooled?|40 degrees|50 degrees|140 degrees|70 degrees|90 − 50 = 40 degrees. That heat stayed in the homes.
+M|Heating cost 800 euros a year. With district heating it is 25 per cent less. What does it cost now?|600 euros|775 euros|200 euros|700 euros|25 per cent of 800 is 200. 800 − 200 = 600 euros.
+D|Which word is spelled correctly?|temperature|temprature|temperatur|tempereture|You do not always hear the middle e, but you write it.
+D|Which word is a verb?|to heat|hot|radiator|warmth|Verbs say what someone does: I heat, you heat.
+G|Who already had underfloor heating 2,000 years ago?|The Romans|The Vikings|Stone Age people|The knights|Hot air from a fire flowed under the floor.
+G|Which machine did James Watt improve in the 18th century?|The steam engine|The fridge|The computer|The bicycle|The unit watt is named after him.
+E|Which country heats almost all homes with heat from the ground?|Iceland|Spain|Poland|Hungary|Volcanoes and hot springs lie close under the ground there.
+E|In which country do about two thirds of homes have district heating?|Denmark|Portugal|Greece|Malta|In the 1920s they already heated with waste heat from power stations there.
+== biogas
+T|Who turns waste into gas in a biogas plant?|Bacteria|Ants|Earthworms|Forest mushrooms|Tiny bacteria eat the waste and give off gas.
+T|What is the big tank called in which the waste ferments?|Digester|Container|Safe|Chimney|Inside it is warm and dark, and no air gets in.
+T|What do the bacteria need for this?|Warmth and no air|Frost and sun|Lots of fresh air|Salt and light|With air the waste would rot and no biogas would form.
+T|How does biogas become electricity?|It drives an engine that turns a generator|It flows straight into the socket|It is frozen|It is passed through a solar cell|The heat of the engine can warm homes as well.
+T|What does a generator do?|Turns motion into electricity|Turns electricity into light|Turns gas into water|Turns electricity into gas|A bicycle dynamo works the same way.
+T|Why are open flames forbidden at a biogas plant?|The gas can explode|The waste would dry out|It gets too bright|The bacteria do not like light|Methane and air together can explode.
+U|What belongs in the organic waste bin?|Apple peel|Old batteries|A glass bottle|A plastic bag|Put in what rots: fruit, vegetables, coffee grounds.
+U|What is left after the process?|Good fertiliser for the fields|Pure sand|Glass|Nothing at all|All the nutrients for new plants are still in it.
+U|Why must methane not escape into the air?|It heats the climate much more than CO2|It turns the sky green|It makes the air cold|It is heavier than water|That is why tanks and pipes must be sealed.
+U|What helps most against food waste?|Only buy as much as you eat|Put up bigger bins|Throw it in the residual waste more often|Wrap everything twice|The best waste is waste that is never made.
+V|What is the best route for the bin lorry?|As short as possible, with no empty trips|A separate trip for every bin|In the middle of the rush hour|Round and round the cathedral|That saves fuel, time and fumes.
+V|What else can cleaned biogas do?|Power buses|Glue tyres|Tar roads|Paint traffic lights|Once cleaned, it is almost the same as natural gas.
+S|People complain that the organic bin smells in summer. What helps?|Empty it more often and put it in the shade|Put it in the sun|Pour perfume in|Laugh at the people|Everything rots faster in the heat. Newspaper in the bin helps too.
+S|People in the block speak many languages. How do you explain the organic bin?|With pictures on the bin|Only with a long letter|Not at all|With a fine for every mistake|Everyone understands pictures at once.
+M|A bin holds 120 litres. A household fills 8 litres a week. How many households can share it if it is emptied weekly?|15|12|20|8|120 : 8 = 15 households.
+M|A household collects 3 kilos of organic waste a week. How much is that in a year of 52 weeks?|156 kilos|55 kilos|165 kilos|1,560 kilos|3 × 52 = 156 kilos.
+M|1 tonne of waste makes about 100 cubic metres of biogas. How much do 5 tonnes make?|500 cubic metres|105 cubic metres|20 cubic metres|5,000 cubic metres|5 × 100 = 500 cubic metres.
+M|40 per cent of 130 kilos of residual waste is organic. How much is left if that is sorted out?|78 kilos|52 kilos|90 kilos|40 kilos|40 per cent of 130 is 52. 130 − 52 = 78 kilos.
+D|Which word is spelled correctly?|rubbish|rubish|rubbisch|rubbich|With a double b and “sh” at the end.
+D|Which word is missing? “The bin is in the shade ___ it smells less.”|so that|although|but|until|“So that” tells you the purpose.
+G|Which Italian discovered methane in marsh gas around 1776?|Alessandro Volta|Galileo Galilei|Marco Polo|Leonardo da Vinci|He stirred the mud of a lake and caught the bubbles. The unit volt is named after him.
+G|What did farmers use on their fields before artificial fertiliser?|Manure and compost|Salt|Only sawdust|Crude oil|Leftovers from stable and kitchen always went back to the field.
+E|On which continent are most small biogas plants of farming families?|Asia|Australia|Europe|North America|In China and India millions of families cook with their own biogas.
+E|Where do leaves rot fastest?|In the warm, wet rainforest|In the Arctic|In the dry desert|On top of Mount Everest|Warmth and moisture make the tiny decomposers fast.
+== mauern
+T|Why do you clean just a small spot first?|To see whether the stone can take it|To save water|So it takes longer|Because the scaffold is so small|Every stone is different. A mistake on the whole wall would be bad.
+T|Which stone dissolves fastest in acid?|Marble|Granite|Basalt|Quartz|Marble is made of lime, and lime dissolves in acid.
+T|Why are the joints between the stones filled with mortar?|It holds the stones and keeps the rain out|Just as decoration|So the wall can swing|So birds can nest|If the joints are broken, water gets into the wall.
+T|Water sits in a crack in the stone and freezes. What happens?|The ice expands and splits the stone|The crack closes|The ice glues the stone together|Nothing|Ice needs more room than water. So cracks are closed before winter.
+T|What matters most about scaffolding on the tall cathedral?|It stands firmly and is anchored to the building|It is painted in bright colours|It is as light as possible|It has a radio|The workers must not be in danger even in a storm.
+T|Why do the workers wear a mask while blasting?|Fine dust harms the lungs|So nobody recognises them|Because of the cold|So they talk more quietly|Fine stone dust gets deep into the lungs.
+U|What do we call rain that contains acid from fumes?|Acid rain|Freezing rain|Sweet rain|Drizzle|It harms forests, lakes and old walls.
+U|Where did most of the sulphur dioxide come from that made rain acid?|From burning coal and oil|From bakeries|From cows|From the sea|Coal and oil contain sulphur. Filters in power stations hold it back.
+U|Cleaning makes black dirty water. Where does it go?|Collect it and take it to the sewage works|Into the river|Into the fountain|Onto the playground|Soot contains poisons that must not reach the river.
+U|Birds are nesting on the cathedral. What do you do?|Work there only after the nesting season|Remove the nests|Work louder so they fly away|Paint over the nests|Nests with young must not be disturbed.
+V|The scaffolding stands on the pavement. What do people on foot need?|A protected way past it|A helmet from home|Nothing, they should jump|A sign saying “Bad luck”|Nobody should have to step onto the road.
+V|Why do houses on a main road get dirty faster?|Because of car fumes and dust|Because it rains more there|Because they are older|Because more people live there|Fewer cars mean the walls stay clean longer.
+S|Why does a town keep its old buildings?|They tell the story of the town|Because new houses are forbidden|Because nobody can knock them down|So that it stays dark|And reusing old material saves new raw materials.
+S|There are weddings in the cathedral and noisy work outside. What do you do?|Agree on times together|Just carry on|Ban the weddings|Turn up the music|Talking beforehand solves most problems.
+M|A wall is 20 metres long and 12 metres high. How big is it?|240 square metres|32 square metres|64 square metres|2,400 square metres|20 × 12 = 240 square metres.
+M|The team does 30 square metres a day. How long does it need for 240?|8 days|6 days|7 days|80 days|240 : 30 = 8 days.
+M|Of 240 square metres, 40 are windows. Cleaning costs 50 euros per square metre of wall. What is the total?|10,000 euros|12,000 euros|2,000 euros|14,000 euros|240 − 40 = 200 square metres, times 50 euros = 10,000 euros.
+M|A house was built in 1893. How old is it in 2003?|110 years|100 years|90 years|120 years|2003 − 1893 = 110 years.
+D|Which word is spelled correctly?|building|bilding|buildding|builting|You do not hear the u, but you write it.
+D|What is the plural of “church”?|churches|churchs|churchies|church's|After “ch” the plural takes “es”.
+G|In which age did people begin to build churches in the Gothic style?|In the Middle Ages|In the Stone Age|In ancient Egypt|In the 20th century|You can tell them by their pointed arches and tall windows.
+G|What took place in the Roman Colosseum?|Gladiator fights|School lessons|Horse breeding|The fish market|It is almost 2,000 years old. Dirt from cars has blackened its stones too.
+E|In which city is the Acropolis?|Athens|Rome|Istanbul|Cairo|Its white marble has suffered badly from acid fumes.
+E|On which river does Cologne Cathedral stand?|The Rhine|The Danube|The Elbe|The Thames|A team works there all year just to preserve the stones.
+== led
+T|What is an LED?|A light-emitting diode|A small gas burner|A lamp with a glowing wire|A mirror|A tiny piece of semiconductor lights up when current flows.
+T|What is special about a diode?|It lets current through in one direction only|It stores electricity|It makes electricity from wind|It is magnetic|Connect an LED the wrong way round and it stays dark.
+T|Which lamp turns most of its electricity into heat?|The old light bulb|The LED|The fluorescent tube|The sodium lamp|An old bulb turns more than 90 per cent of the electricity into heat.
+T|Why do strong LED lamps have metal cooling fins?|They last longer when cool|To make them heavier|To protect them from birds|To make them look brighter|A little heat is made here too. The fins pass it to the air.
+T|An LED is dimmed. What happens to its power use?|It goes down|It goes up|It stays the same|It doubles|Less light needs less electricity.
+T|Which LED colour was missing for a long time for making white light?|Blue|Red|Green|Yellow|The bright blue LED only came around 1993. Its three inventors received the Nobel Prize in 2014.
+U|An LED lamp is broken. Where does it go?|To the collection point for electrical devices|In the residual waste|In the glass bank|In the organic bin|It contains electronics with valuable materials.
+U|Why are street lamps dimmed late at night?|It saves electricity and protects animals|To warm up the stars|Because electricity is banned at night|So the lamps rust|When hardly anyone is out, less light is enough.
+U|LED lamps last very long. How does that help the environment?|Less waste and fewer new lamps|More rain|More packaging|Not at all|What lasts long does not have to be made again so often.
+U|Which light attracts most insects?|Cold white light with a lot of blue|Warm yellowish light|Red light|A dark path|That is why streets get warm light.
+V|The lamps on a cycle path have motion sensors. What do they do?|They get brighter when someone comes|They count cars|They slow the bikes down|They photograph everyone|It is safe and still saves electricity.
+V|A lamp dazzles the drivers. What is the result?|They see people on foot less well|They drive more safely|The car uses less fuel|Nothing|Glaring light is dangerous. The lamp must be aimed properly.
+S|Some people fear the new light will be too harsh. What do you do?|Set up a test street and ask for opinions|Not listen|Change all lamps in secret|Stop the project for ever|People decide better when they can try it.
+S|How do you find out which paths are too dark at night?|Ask people who walk there in the evening|Guess|Only look by day|Toss a coin|They know the dark corners best.
+M|The old lamp uses 70 watts, the LED 30 watts. 500 lamps are changed. How much does that save?|20 kilowatts|40 kilowatts|2 kilowatts|50 kilowatts|70 − 30 = 40 watts, times 500 = 20,000 watts = 20 kilowatts.
+M|An LED lasts 50,000 hours and shines 4,000 hours a year. How long does it last?|12.5 years|20 years|5 years|46 years|50,000 : 4,000 = 12.5 years.
+M|A lamp costs 100 euros and saves 25 euros of electricity a year. When has it paid for itself?|After 4 years|After 25 years|After 2 years|After 75 years|100 : 25 = 4 years.
+M|At night 30 watts are dimmed to half for 6 hours. How much energy does the lamp use in that time?|90 watt-hours|180 watt-hours|36 watt-hours|15 watt-hours|Half of 30 is 15 watts, times 6 hours = 90 watt-hours.
+D|How do you write the plural of LED correctly?|LEDs|LED's|LED`s|LEDes|The plural takes no apostrophe.
+D|Which word is missing? “The new lamp is brighter ___ the old one.”|than|then|as|from|We compare with “than”. “Then” is about time.
+G|How did people make light in the evening 2,000 years ago?|With oil lamps|With gas lamps|With light bulbs|With paraffin lamps|A wick in a little bowl of oil, that was all.
+G|What colour was the first clearly visible LED in 1962?|Red|Blue|White|Violet|For a long time LEDs were just little lights on devices.
+E|Which country do the three inventors of the bright blue LED come from?|Japan|Brazil|Norway|Egypt|They are called Akasaki, Amano and Nakamura.
+E|In which desert do giant telescopes stand because of the dark sky?|In the Atacama in Chile|In the Sahara in Egypt|In the Gobi in China|In the Kalahari in Africa|The air is dry there and there is hardly any light from cities.
+== laden
+T|Which unit tells you how much energy fits into a car battery?|Kilowatt-hours|Volts|Litres|Kilograms|For petrol cars you count litres, for electric cars kilowatt-hours.
+T|What does an electric car do when braking?|It charges the battery a little|It uses the most electricity|It cools the battery|It switches to petrol|The motor becomes a generator. With brake discs alone the energy would be lost as heat.
+T|Why does a fast charger charge faster?|It has more power|The electricity is younger|The cable is shorter|It has a brighter display|More kilowatts mean more energy gets into the battery in an hour.
+T|Which kind of current does a battery store?|Direct current|Alternating current|Three-phase current|Both in turn|That is why the car or the station contains a rectifier.
+T|A thin cable gets hot while charging. What is right?|Use a thicker cable|Put the cable in water|Coil up the cable|Just carry on charging|A thick cable has less resistance and does not get so warm.
+T|What does a residual-current switch in the charger do?|It cuts the power in a flash if there is a fault|It makes electricity cheaper|It charges faster|It shows the time|It saves lives when current takes a wrong path, such as through a person.
+U|Which fine dust does an electric car make too?|Dust from its tyres|Soot from the exhaust|Ash from the engine|Battery dust|That is why bus, train and bike are even better.
+U|A car battery is too weak for driving. What is best?|Use it as power storage, then recycle it|Bury it|Burn it|Throw it in the residual waste|It is often good enough for home storage for years.
+U|When is the best time to charge with solar power?|At noon in the sun|At midnight|On a winter evening|In thick fog|Solar roofs supply most around noon.
+U|What is best for the climate for 2 kilometres to the bakery?|The bicycle|The electric car|The petrol car|The taxi|A bike needs no electricity and hardly any space.
+V|What is car sharing?|Many people share one car|A car with two engines|A race|A car park for lorries|The town then needs fewer cars and parking spaces.
+V|A petrol car parks in the charging bay. Why is that a problem?|Those who need to charge cannot|It gets too warm there|The petrol goes bad|It is no problem|Charging bays should be free for cars that really charge.
+S|Who needs public chargers most?|People without their own garage|People with a solar roof and garage|People without a car|Only visitors from abroad|In a block of flats hardly anyone has a socket at the parking space.
+S|How should people be able to pay at the station?|Easily and at a clear price|Only with a secret code|Only with a ten-year contract|The price comes a month later|It should be easy for everyone, also for older people and guests.
+M|An empty battery holds 40 kilowatt-hours, the station charges at 10 kilowatts. How long does it take?|4 hours|30 hours|40 minutes|10 hours|40 : 10 = 4 hours.
+M|A car uses 15 kilowatt-hours for 100 kilometres. How much for 40 kilometres?|6 kilowatt-hours|4 kilowatt-hours|9 kilowatt-hours|15 kilowatt-hours|40 per cent of 15 is 6.
+M|One kilowatt-hour costs 30 cents. What do 30 kilowatt-hours cost?|9 euros|90 euros|3 euros|6 euros|30 × 0.30 euros = 9 euros.
+M|There are 12 stations for 2 cars each. Every bay is used three times a day. How many cars charge per day?|72|24|36|17|12 × 2 × 3 = 72 cars.
+D|Which word is spelled correctly?|vehicle|vehical|veicle|vehicel|You hardly hear the h, but you write it.
+D|Which punctuation mark goes at the end? “Where can I charge my car”|Question mark|Full stop|Comma|Colon|“Where” is a question word, so it is a question.
+G|When did the first electric cars appear?|As early as the 19th century|Only around 1950|Only around 1990|Only after 2005|Around 1900 some cities had more electric than petrol cars.
+G|Who made the first long car journey in 1888?|Bertha Benz|Marie Curie|Rudolf Diesel|Amelia Earhart|She drove about 100 kilometres to Pforzheim and bought petrol at a pharmacy.
+E|Which country became known early for a great many electric cars?|Norway|Greece|Egypt|Argentina|Almost all its electricity comes from hydropower.
+E|What is the capital of Norway?|Oslo|Stockholm|Helsinki|Bergen|Stockholm is in Sweden, Helsinki in Finland.
+== speicher
+T|In what form does a battery store energy?|Chemically|As light|As sound|As compressed air|Charging changes substances in the battery, discharging changes them back.
+T|Two 12-volt batteries are connected in series. How many volts is that?|24 volts|12 volts|6 volts|144 volts|In series the voltages add up: 12 + 12.
+T|Two equal 12-volt batteries are connected in parallel. What is true?|12 volts, but they last twice as long|24 volts|6 volts|0 volts|In parallel the voltage stays the same, but there is more energy.
+T|How does a pumped-storage plant store electricity?|It pumps water into a higher lake|It pumps air into tyres|It heats water in a boiler|It freezes water|When power is needed, the water flows down again and drives turbines.
+T|Why is the temperature of the batteries measured all the time?|Batteries that are too hot can catch fire|To keep the room cosy|Because cold electricity costs more|Just for statistics|If a battery gets too warm, the system switches it off.
+T|What are the two terminals of a battery called?|Positive and negative|North and south pole|Top and bottom|On and off|Magnets and the Earth have a north and a south pole.
+U|Which metal is in most modern rechargeable batteries?|Lithium|Gold|Lead|Tin|Lithium is very light. Mining it often needs a lot of water, so recycling matters.
+U|When should the storage be charged?|When there is a lot of solar and wind power|When electricity is scarce|Only on public holidays|When the coal plant runs at full power|Then clean electricity is not lost.
+U|Which power stations are needed less in the evening when the storage is full?|Coal and gas power stations|Wind turbines|Hydropower stations|Solar systems|The stored solar power replaces power from coal and gas.
+U|What is greenest for a remote control?|Batteries you can recharge|New batteries every week|Its own diesel engine|Batteries thrown away half full|One rechargeable battery replaces very many throw-away ones.
+V|The heavy batteries come from far away. Which way makes the least CO2?|By train|By lorry|By plane|In many small cars|A train moves a lot of weight with little energy.
+V|How can parked electric cars help the power grid?|They give some electricity back in the evening|They hoot in a power cut|They push the wind turbines|Not at all|Many car batteries together are one big store.
+S|There is a power cut and the storage is not enough for everyone. Who comes first?|The hospital|The cinema|The neon signs|The amusement park|Lives depend on electricity there.
+S|Neighbours are afraid the storage could burn. What helps?|Show the safety plan together with the fire brigade|Tell them they have no idea|Build it in secret|Say nothing|Take fear seriously and answer questions honestly.
+M|The storage holds 1,000 kilowatt-hours. A household needs 10 a day. How many households can it supply for one day?|100|10|1,000|990|1,000 : 10 = 100 households.
+M|You get 90 per cent back from 1,000 kilowatt-hours charged. How many are lost?|100|90|900|10|10 per cent of 1,000 is 100.
+M|There are 500 kilowatt-hours in the storage. It supplies 100 kilowatts. How long does it last?|5 hours|50 hours|6 hours|Half an hour|500 : 100 = 5 hours.
+M|The storage holds 1,000 kilowatt-hours and is 80 per cent full. How much more fits in?|200 kilowatt-hours|80 kilowatt-hours|800 kilowatt-hours|20 kilowatt-hours|20 per cent are free, which is 200.
+D|Which word is spelled correctly?|battery|batery|battry|batterie|With a double t and a y at the end.
+D|Which word is missing? “The electricity ___ stored.”|is|are|be|am|“Electricity” is singular, so we say “is”.
+G|Who built the first battery around 1800?|Alessandro Volta|Thomas Edison|Nikola Tesla|Benjamin Franklin|He stacked discs of copper and zinc with damp cloths in between.
+G|On which animals did Luigi Galvani discover that electricity makes muscles twitch?|On frogs|On cats|On chickens|On fish|His experiments gave Volta the idea for the battery.
+E|In which country is the world's largest salt flat, with lots of lithium?|Bolivia|Sweden|France|Kenya|It is called Salar de Uyuni and lies high in the Andes.
+E|Which mountains have many pumped-storage plants?|The Alps|The Teutoburg Forest|Heligoland|The Lüneburg Heath|You need two lakes with a big difference in height.
+== moor
+T|How does a dry bog get wet again?|By closing the ditches that drain it|By watering it with a garden hose|By laying plastic over it|By drilling drain holes|Then the rain stays in the bog.
+T|What are simple dams in a bog built from?|Wood and peat|Glass|Paper|Salt|That suits the bog and brings in nothing foreign.
+T|How do you measure how high the water stands in the bog?|With a measuring pipe in the ground|With a thermometer|With scales|With a wind gauge|In the pipe you see exactly how deep the water is below the ground.
+T|Why does the digger have extra wide tracks in the bog?|So it does not sink in|So it goes faster|So it can swim|So it is quieter|Wide tracks spread the weight over a larger area.
+T|Why do plants hardly rot in a wet bog?|There is no oxygen in the water|It is too loud there|The water is too sweet|The sun is too strong|Without oxygen the tiny decomposers work very slowly. That is how peat forms.
+T|What happens to the ground when a bog dries out?|It sinks|It grows taller|It turns to stone|It turns to glass|The peat breaks down and the land gets a little lower every year.
+U|Which plant builds up most of the peat in a bog?|Peat moss|Dandelion|Wheat|Cactus|It keeps growing at the top and dies off below, layer by layer.
+U|Which bog plant catches insects?|Sundew|Daisy|Snowdrop|Clover|There are few nutrients in the bog. Sundew gets them from flies.
+U|Where is most carbon stored in the ground per hectare?|In a bog|In a field|Under a car park|On a sandy beach|Plant remains have collected there over thousands of years.
+U|Which potting soil protects bogs?|Soil without peat|Soil with lots of peat|The cheapest with peat|It does not matter|Bogs are dug up to get peat for potting soil.
+V|How can people visit the bog without trampling it?|On a wooden walkway|In an off-road car|Straight through the moss|By motorbike|The walkway protects the plants and keeps visitors dry.
+V|Toads cross the road to reach the bog. What helps them?|A small tunnel with a fence|Driving faster|Loud hooting|A brighter road|The fence leads them to the tunnel under the road.
+S|How can a farmer still earn money with wet bog land?|With reeds or water buffalo|With potatoes|With maize|Not at all|Reeds become insulation and roofs, and buffalo like wet meadows.
+S|A school class asks why you are making the bog wet. What do you do?|Invite them on a guided tour|Have no time|Say children do not understand|Send a bill|Those who know the bog will protect it.
+M|Peat grows about 1 millimetre a year. How long does 1 metre take?|1,000 years|100 years|10 years|10,000 years|1 metre has 1,000 millimetres.
+M|How many square metres are in 1 hectare?|10,000|1,000|100|100,000|A hectare is a square of 100 by 100 metres.
+M|There are 5 ditches, each needs 4 dams. One dam takes 2 days. How long do you work?|40 days|20 days|11 days|80 days|5 × 4 = 20 dams, times 2 days = 40 days.
+M|The water is 60 centimetres below the ground and rises 5 centimetres a week. When is it only 10 centimetres below?|After 10 weeks|After 12 weeks|After 6 weeks|After 50 weeks|60 − 10 = 50 centimetres, divided by 5 = 10 weeks.
+D|What is the plural of “marsh”?|marshes|marshs|marshies|marsh's|After “sh” the plural takes “es”.
+D|Which word belongs to the same family as “wet”?|wetland|weather|wed|west|Wet, wetter, wetland: all one word family.
+G|What did people use peat from the bog for in the past?|For heating|For eating|For writing|For colouring glass|Dried peat burns well, but gives off a lot of CO2.
+G|What did scientists find in bogs that was over 2,000 years old?|Well-preserved people from ancient times|Old cars|Dinosaurs with skin|A spaceship|Without oxygen almost nothing decays in a bog.
+E|Which German state has the most bogs?|Lower Saxony|Saxony|Hesse|Saarland|The Teufelsmoor near Bremen is one of them.
+E|Which rainy island is known for its bogs and for heating with peat?|Ireland|Mallorca|Crete|Cyprus|Bogs form best where it is cool and often rains.
+== schwamm
+T|What is a cistern?|A tank that collects rainwater|A petrol pump|A radio tower|A drinking fountain|You can water plants with it on dry days.
+T|What is special about grass paving stones in a car park?|Rain soaks away through the holes|They glow at night|They charge electric cars|They hold cars in place|Cars can park on them and water still gets into the ground.
+T|What is a green roof?|A roof with plants growing on it|A roof painted green|A roof made of glass|A roof made of copper|It holds back rain and cools the house.
+T|Why is there a layer of gravel under a rain garden?|So water can soak away easily|To make the bed heavier|So nothing grows|As food for birds|There is a lot of room for water between the stones.
+T|What does a backwater valve in the cellar prevent?|Sewer water pushing into the house|The cellar getting too warm|Mice coming in|Power cuts|If the sewer is full in heavy rain, the valve closes.
+T|How do you measure how much rain has fallen?|With a rain gauge|With a barometer|With a compass|With a stopwatch|1 millimetre of rain means 1 litre on every square metre.
+U|How does a tree cool the city?|With shade and evaporating water|It blows out cold air|It freezes at night|Not at all|A big tree can evaporate hundreds of litres on hot days.
+U|How warm are summer nights in the city compared with the countryside?|Warmer|Colder|Always the same|Ten times as warm|Concrete and asphalt store the heat of the day.
+U|Why does climate change make heavy rain more frequent?|Warm air can hold more water vapour|The clouds get heavier|The moon is coming closer|The rivers flow faster|For each degree of warming it is about 7 per cent more vapour.
+U|What is rainwater best used for?|Watering plants and flushing toilets|Drinking without testing|Baby food|Nothing at all|That saves precious drinking water.
+V|After a storm the underpass is flooded. What do you do?|Turn round and take another way|Drive through fast|Cycle through|Wade through|You cannot see how deep it is. Even a little water can push a car away.
+V|Where does the city find space for new trees?|On wide roads and parking strips|On the playground|In the forest|On the cathedral roof|One parking space less, one big tree more.
+S|Who suffers most in great heat?|Old people, the sick and small children|People with sunglasses|Athletes in winter|Nobody|You can help them: ask how they are, bring water, offer a cool room.
+S|Why does the city put up drinking fountains?|So everyone can drink for free|So pigeons can bathe|So there is more rain|To sell bottles|It helps in the heat and saves plastic bottles.
+M|30 litres of rain fall on every square metre. How much falls on a roof of 100 square metres?|3,000 litres|130 litres|300 litres|30,000 litres|30 × 100 = 3,000 litres.
+M|How many litres are 1 cubic metre of water?|1,000|100|10|10,000|A cube with sides of 1 metre holds 1,000 litres.
+M|There are 5,000 litres in the cistern. The park needs 250 litres a day. How long does it last?|20 days|25 days|50 days|12 days|5,000 : 250 = 20 days.
+M|A square has 60 square metres of concrete. Two thirds become flower beds. How much is that?|40 square metres|20 square metres|30 square metres|45 square metres|One third of 60 is 20, two thirds are 40.
+D|Which word is spelled correctly?|flood|flud|floud|flodd|It is written with “oo”, as in “blood”.
+D|Which word is missing? “It is raining hard, ___ the cellar stays dry.”|but|because|if|or|“But” joins two things you would not expect together.
+G|What were the Roman water channels on tall arches called?|Aqueducts|Pyramids|Obelisks|Catacombs|They brought clean water from the mountains to the towns.
+G|Which disease broke out in Hamburg in 1892 because of dirty water?|Cholera|A cold|Measles|Malaria|After that the water supply was quickly rebuilt.
+E|Which country has been turning many cities into “sponge cities” since 2015?|China|Iceland|Morocco|Cuba|After severe floods, 30 cities were chosen there to try it out.
+E|About a quarter of which country lies below sea level?|The Netherlands|Switzerland|Austria|Norway|Dykes and pumps keep the land dry.
+== wasserstoff
+T|What is water made of?|Hydrogen and oxygen|Hydrogen and nitrogen|Oxygen and carbon|Helium and salt|That is why it is called H2O: two parts hydrogen, one part oxygen.
+T|What does an electrolyser do?|It splits water with electricity|It cleans the air|It boils steel|It stores wind|It makes hydrogen and oxygen.
+T|What does a fuel cell do?|Turns hydrogen into electricity|Turns coal into gas|Turns electricity into petrol|Turns water into salt|It works the other way round from an electrolyser.
+T|What forms when hydrogen burns?|Water|Carbon dioxide|Soot|Sulphur|Hydrogen joins with oxygen to make water again.
+T|How do you get a lot of hydrogen into a tank?|Under high pressure|With a funnel|With magnets|By mixing it with sand|Hydrogen is the lightest gas and otherwise needs a huge amount of space.
+T|What does coal do in a blast furnace that hydrogen can do too?|Take the oxygen out of the iron ore|Colour the steel black|Seal the furnace|Dampen the noise|With hydrogen this makes water instead of CO2.
+U|What is “grey” hydrogen made from?|Natural gas|Rain|Ash|Grey sand|That makes a lot of CO2. That is why we need green hydrogen.
+U|Why is green hydrogen used sparingly?|A lot of electricity is lost making it|It is poisonous|It quickly turns sour|It smells|Where electricity works directly, that is better.
+U|Where does green hydrogen make most sense?|In a steelworks|In a toaster|In a torch|In a fridge|Coal is hard to replace there with electricity alone.
+U|The plant needs a lot of water. What do you look out for?|That people and nature keep enough water|That the water is warm|That it is mineral water|Nothing|In dry regions the plant must not take anyone's water.
+V|Where is hydrogen most useful in transport?|For ships on long routes|For a trip to the bakery|For a scooter|For a bicycle|For short trips batteries and muscle power are far more efficient.
+V|What comes out of the back of a fuel cell bus?|Water vapour|Soot|Nitrogen oxides|Petrol fumes|The cell turns hydrogen and air into electricity and water.
+S|A furnace worker is afraid of losing his job. What do you do?|Offer him training for the new plant|Send him away|Tell him nothing|Keep the change secret from him|His knowledge of steel is still needed.
+S|The new plant is to stand next to homes. What does that need?|A safe distance and an evening for all questions|A high fence and not a word|Just a “Keep out” sign|People should move away|Hydrogen can burn. People have a right to know how they are protected.
+M|1 kilo of hydrogen needs about 50 kilowatt-hours of electricity. How much do 20 kilos need?|1,000 kilowatt-hours|100 kilowatt-hours|70 kilowatt-hours|2,500 kilowatt-hours|20 × 50 = 1,000 kilowatt-hours.
+M|50 kilowatt-hours go in, 33 end up in the hydrogen. About how much is that?|Two thirds|One third|Half|Nine tenths|33 : 50 = 66 per cent, about two thirds.
+M|1 kilo of hydrogen needs about 9 litres of pure water. How much do 100 kilos need?|900 litres|109 litres|90 litres|9,000 litres|100 × 9 = 900 litres.
+M|A bus uses 20 kilos of hydrogen a day and runs 5 days a week. How much do 2 buses need per week?|200 kilos|100 kilos|140 kilos|27 kilos|20 × 5 × 2 = 200 kilos.
+D|How many syllables does “hydrogen” have?|3|2|4|5|Hy-dro-gen: three syllables.
+D|Which word is missing? “___ too late to build more coal plants.”|It's|Its|Its'|It|“It's” is short for “it is”. “Its” means that something belongs to it.
+G|Which hydrogen airship burned in the USA in 1937?|The Hindenburg|The Titanic|The Santa Maria|Apollo 11|Since then airships have been filled with helium, which does not burn.
+G|Which writer said as early as 1874 that water is the coal of the future?|Jules Verne|Karl May|William Shakespeare|The Brothers Grimm|You find the idea in his novel “The Mysterious Island”.
+E|In which sea off Germany do a great many wind turbines turn?|The North Sea|The Mediterranean|The Black Sea|The Red Sea|Their electricity can make green hydrogen.
+E|Which region in Germany is known for coal and steel?|The Ruhr area|The Black Forest|The island of Rügen|The Allgäu|Cities like Duisburg, Essen and Dortmund lie there.
+== autofrei
+T|Why are there bollards that sink into the ground?|To let ambulances and fire engines in|So children can sit on them|So rain drains away|To ring a bell|They stop cars and go down at once in an emergency.
+T|Which paving is best for wheelchairs?|Flat with narrow joints|Round and bumpy|Deep gravel|Loose stones|Prams and suitcases roll easily on it too.
+T|Why are there slabs with ridges and bumps in the ground?|They show blind people the way|So cars brake|As decoration|So rain stays on them|You can feel them with a cane and with your feet.
+T|Why use light paving instead of dark?|It heats up less in the sun|It is lighter to carry|It sounds better|It grows back|Light surfaces reflect sunlight.
+T|How do heavy parcels reach the shops without cars?|With an electric cargo bike|With a village wheelbarrow|By sailing boat|Not at all|Many cargo bikes carry 100 kilos and more.
+T|What makes a good bike stand?|You can lock the frame to it|It only holds the front wheel|It is as low as possible|It is made of paper|A bike is only safe from thieves when the frame is locked.
+U|What do you notice first without cars?|It is much quieter|It is much darker|It rains more often|It is windier|Noise makes people ill in the long run. Quiet is environmental protection too.
+U|Which pollutant from diesel exhausts goes down in the centre?|Nitrogen oxides|Oxygen|Water vapour|Helium|Nitrogen oxides irritate the airways, especially in children.
+U|A parking space is broken up and planted. What does that do?|Rain soaks in and the air gets cooler|The ground gets harder|It gets dustier|Nothing|Experts call this unsealing the ground.
+U|Which tree suits the hot city centre best?|One that can stand heat and drought|One that only grows by a stream|One made of plastic|One that needs a lot of water|Climate change makes summers drier.
+V|Where is it best for visitors to leave their car?|At the edge of town, then take the tram|Right in front of the cathedral|On the pavement|In the pedestrian zone|That is called park-and-ride.
+V|Bikes are allowed in the pedestrian zone. How do you ride there?|Slowly and with care|As fast as possible|No hands|Ringing so everyone jumps aside|People on foot come first there.
+S|An old lady cannot walk far and must see a doctor in the centre. What do you do?|Allow a special transport service|Tell her to walk|Close the doctor's surgery|Nothing|A good rule allows exceptions for those who need them.
+S|A café puts out so many tables that no wheelchair can pass. What do you do?|Talk to the owner: a wide path must stay free|Close the café|Look away|Take the tables away at night|The square belongs to everyone.
+M|A parking space takes 12 square metres. 50 are removed. How much space is freed?|600 square metres|62 square metres|60 square metres|6,000 square metres|50 × 12 = 600 square metres.
+M|You walk 5 kilometres in an hour. How long do 500 metres take?|6 minutes|10 minutes|5 minutes|30 minutes|500 metres are a tenth of 5 kilometres, so 6 minutes.
+M|1,200 visitors used to come each day, now it is 25 per cent more. How many is that?|1,500|1,225|1,300|1,600|25 per cent of 1,200 is 300. Together 1,500.
+M|600 square metres are free. One third becomes flower beds, the rest is for people. How big is that part?|400 square metres|200 square metres|300 square metres|450 square metres|One third is 200. 600 − 200 = 400 square metres.
+D|Which word is spelled correctly?|pedestrian|pedestrien|pedastrian|pedestrain|It comes from the Latin word for “foot”, like “pedal”.
+D|What kind of word is “quiet” in “a quiet street”?|Adjective|Verb|Noun|Article|It says what something is like.
+G|Why was almost nobody in West Germany allowed to drive on four Sundays in 1973?|Oil was scarce|All roads were broken|There was too much snow|It was the World Cup|During the oil crisis people went for walks on the motorway.
+G|Who rode the first running machine, the ancestor of the bicycle, in 1817?|Karl Drais|Carl Benz|Otto Lilienthal|Werner von Siemens|It had two wheels and no pedals yet.
+E|In which old town do boats run instead of cars?|In Venice|In Prague|In Vienna|In Madrid|The city stands on many small islands.
+E|Which capital is especially famous for its many bicycles?|Amsterdam|Rome|Moscow|Cairo|It is in the Netherlands, where the land is flat and cycle paths are everywhere.

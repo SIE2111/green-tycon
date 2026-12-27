@@ -1,0 +1,200 @@
+== brennstoffzelle
+Was kommt hinten aus einer Brennstoffzelle?|Wasser|Ruß|CO2|Benzin|Wasserstoff und Sauerstoff werden zu Wasser.
+Was braucht sie als Treibstoff?|Wasserstoff|Diesel|Kohle|Zucker|Dazu kommt Sauerstoff aus der Luft.
+Was macht sie aus dem Wasserstoff?|Strom und Wärme|Licht und Schall|Eis|Gas zum Kochen|Es brennt dabei keine Flamme.
+Wann ist sie wirklich sauber?|Wenn der Wasserstoff mit Ökostrom gemacht ist|Immer|Mit Wasserstoff aus Kohle|Nur nachts|Aus Erdgas gemacht entsteht CO2.
+--
+What comes out of a fuel cell?|Water|Soot|CO2|Petrol|Hydrogen and oxygen become water.
+What fuel does it need?|Hydrogen|Diesel|Coal|Sugar|Plus oxygen from the air.
+What does it make from the hydrogen?|Electricity and heat|Light and sound|Ice|Cooking gas|No flame burns in it.
+When is it really clean?|When the hydrogen is made with green electricity|Always|With hydrogen from coal|Only at night|Made from natural gas it causes CO2.
+== elektrolyseur
+Was macht ein Elektrolyseur?|Er spaltet Wasser mit Strom|Er kocht Wasser|Er filtert Wasser|Er friert Wasser ein|Es entstehen Wasserstoff und Sauerstoff.
+Wie lautet die Formel von Wasser?|H2O|CO2|O3|NaCl|Zwei Teile Wasserstoff, ein Teil Sauerstoff.
+Wie nennt man Wasserstoff aus Ökostrom?|Grün|Grau|Schwarz|Rot|Grauer kommt aus Erdgas.
+Aus 100 kWh Strom werden 70 kWh Wasserstoff. Wie viel geht verloren?|30 kWh|70 kWh|170 kWh|3 kWh|100 − 70 = 30.
+--
+What does an electrolyser do?|It splits water with electricity|It boils water|It filters water|It freezes water|Hydrogen and oxygen form.
+What is the formula of water?|H2O|CO2|O3|NaCl|Two parts hydrogen, one part oxygen.
+What is hydrogen from green electricity called?|Green|Grey|Black|Red|Grey hydrogen comes from natural gas.
+100 kWh of electricity become 70 kWh of hydrogen. How much is lost?|30 kWh|70 kWh|170 kWh|3 kWh|100 − 70 = 30.
+== schwimmpv
+Wo schwimmen die Module am besten?|Auf einem Baggersee|Im Wildbach|Auf hoher See im Sturm|Im Schwimmbad|Dort verbrauchen sie kein Ackerland.
+Was hilft den Modulen auf dem Wasser?|Das Wasser kühlt sie|Die Fische putzen sie|Der Mond|Die Wellen laden sie|Kühle Module liefern mehr Strom.
+Was muss für die Tiere frei bleiben?|Ein großer Teil des Sees|Nur eine Pfütze|Nichts|Der Parkplatz|Pflanzen und Fische brauchen Licht.
+Was hält die Plattform an ihrem Platz?|Anker und Seile|Der Wind|Kleber|Enten|Trotzdem kann sie mit dem Wasserstand steigen.
+--
+Where do the panels float best?|On a quarry lake|In a mountain stream|On the high seas in a storm|In a swimming pool|They use up no farmland there.
+What helps the panels on the water?|The water cools them|The fish clean them|The moon|The waves charge them|Cool panels supply more electricity.
+What must stay free for animals?|A large part of the lake|Only a puddle|Nothing|The car park|Plants and fish need light.
+What holds the platform in place?|Anchors and ropes|The wind|Glue|Ducks|It can still rise with the water level.
+== h2tank
+Warum presst man Wasserstoff zusammen?|Er braucht sonst sehr viel Platz|Er ist zu schwer|Er wird sonst grün|Er friert sonst|Es ist das leichteste Gas.
+Was muss der Tank unbedingt sein?|Dicht und sehr stabil|Bunt|Eckig|Offen|In Autos hält er 700 bar aus.
+Wie kalt ist flüssiger Wasserstoff etwa?|Minus 253 Grad|0 Grad|Minus 10 Grad|Plus 100 Grad|Nur wenig wärmer als der absolute Nullpunkt.
+Wozu taugt er besser als ein Akku?|Zum Speichern über viele Monate|Für die Taschenlampe|Für die Uhr|Für die Fernbedienung|Sommerstrom hilft so im Winter.
+--
+Why is hydrogen compressed?|Otherwise it needs a lot of space|It is too heavy|It would turn green|It would freeze|It is the lightest gas.
+What must the tank be?|Tight and very strong|Colourful|Square|Open|In cars it withstands 700 bar.
+About how cold is liquid hydrogen?|Minus 253 degrees|0 degrees|Minus 10 degrees|Plus 100 degrees|Only a little warmer than absolute zero.
+What is it better for than a battery?|Storing for many months|A torch|A watch|A remote control|Summer power helps in winter that way.
+== altbauwp
+Was macht man im Altbau am besten zuerst?|Dämmen und Lücken abdichten|Alle Fenster öffnen|Einen Pool bauen|Das Dach abnehmen|Dann reicht eine kleinere Wärmepumpe.
+Was hilft den alten Heizkörpern?|Größere einbauen|Sie anmalen|Sie zudecken|Sie ausbauen und weglassen|Größere Fläche heizt auch mit weniger Temperatur.
+Was hört man draußen von der Pumpe?|Den Ventilator|Einen Motor mit Auspuff|Eine Glocke|Einen Hund|Sie sollte nicht direkt am Fenster der Nachbarn stehen.
+Sie macht aus 1 kWh Strom 3 kWh Wärme. Wie viel Strom braucht sie für 12.000 kWh?|4.000 kWh|36.000 kWh|12.000 kWh|3.000 kWh|12.000 : 3 = 4.000.
+--
+What is best done first in an old building?|Insulating and sealing gaps|Opening all windows|Building a pool|Taking the roof off|Then a smaller heat pump is enough.
+What helps the old radiators?|Fitting larger ones|Painting them|Covering them|Taking them out|A larger surface heats even at lower temperature.
+What can be heard of the pump outside?|The fan|An engine with an exhaust|A bell|A dog|It should not stand right by the neighbours' window.
+It turns 1 kWh of electricity into 3 kWh of heat. How much electricity for 12,000 kWh?|4,000 kWh|36,000 kWh|12,000 kWh|3,000 kWh|12,000 : 3 = 4,000.
+== solarziegel
+Was kann ein Solarziegel zugleich?|Das Dach decken und Strom machen|Kochen und backen|Singen und tanzen|Heizen und kühlen|Er ersetzt den normalen Ziegel.
+Für welche Häuser passt er besonders?|Für schöne alte Häuser|Für Zelte|Für Boote|Für Tunnel|Man sieht ihn von unten kaum.
+Welche Dachseite bringt bei uns mittags am meisten?|Süden|Norden|Innen|Unten|Ost und West sind auch gut, für morgens und abends.
+Was ist sein Nachteil?|Er kostet mehr als normale Module|Er macht Rauch|Er schmilzt im Regen|Er ist unsichtbar|Viele kleine Teile müssen verbunden werden.
+--
+What can a solar tile do at once?|Cover the roof and make electricity|Cook and bake|Sing and dance|Heat and cool|It replaces the normal tile.
+Which houses does it suit especially?|Beautiful old houses|Tents|Boats|Tunnels|You hardly notice it from below.
+Which side of a roof in Europe brings most at noon?|South|North|Inside|Below|East and west are good too, for mornings and evenings.
+What is its drawback?|It costs more than normal panels|It makes smoke|It melts in the rain|It is invisible|Many small parts have to be connected.
+== wasserstoffzug
+Wo ist der Wasserstoffzug sinnvoll?|Wo es keine Oberleitung gibt|In der U-Bahn|Auf der Straße|Im Schwimmbad|Mit Oberleitung ist Strom direkt sparsamer.
+Was ersetzt er?|Die Diesellok|Das Fahrrad|Die Straßenbahn|Den Bus im Wasser|Viele Nebenstrecken fahren noch mit Diesel.
+Was macht im Zug aus Wasserstoff Strom?|Die Brennstoffzelle|Der Schaffner|Die Bremse|Das Rad|Der Strom treibt dann die Motoren an.
+Warum ist Bahnfahren so sparsam?|Stahlräder rollen sehr leicht|Züge sind bunt|Züge sind kurz|Schienen sind heiß|Stahl auf Stahl hat wenig Reibung.
+--
+Where does the hydrogen train make sense?|Where there is no overhead line|In the underground|On the road|In the pool|With an overhead line, direct electricity saves more.
+What does it replace?|The diesel engine|The bicycle|The tram|The bus in the water|Many branch lines still run on diesel.
+What on the train turns hydrogen into electricity?|The fuel cell|The conductor|The brake|The wheel|The electricity then drives the motors.
+Why is rail travel so economical?|Steel wheels roll very easily|Trains are colourful|Trains are short|Rails are hot|Steel on steel has little friction.
+== balkonkraft
+Wer kann ein Balkonkraftwerk nutzen?|Auch Mieter in einer Wohnung|Nur Bauern|Nur Firmen|Nur Piloten|Man braucht kein eigenes Dach.
+Wie kommt der Strom in die Wohnung?|Über eine Steckdose|Durchs Fenster als Licht|Mit dem Aufzug|Mit der Post|Ein kleiner Wechselrichter macht ihn passend.
+Was muss man gut festmachen?|Die Module am Geländer|Den Teppich|Die Blumen am Himmel|Den Wecker|Ein Sturm darf sie nicht herunterreißen.
+Es spart 400 kWh im Jahr, 1 kWh kostet 0,30 €. Wie viel Geld ist das?|120 €|1.200 €|40 €|430 €|400 × 0,30 = 120.
+--
+Who can use a balcony power plant?|Tenants in a flat too|Only farmers|Only companies|Only pilots|You need no roof of your own.
+How does the electricity get into the flat?|Through a socket|Through the window as light|By lift|By post|A small inverter makes it suitable.
+What must be fixed firmly?|The panels on the railing|The carpet|The flowers in the sky|The alarm clock|A storm must not tear them down.
+It saves 400 kWh a year, 1 kWh costs €0.30. How much money is that?|€120|€1,200|€40|€430|400 × 0.30 = 120.
+== festkoerper
+Was ist im Festkörperakku anders?|Er enthält keine brennbare Flüssigkeit|Er ist aus Holz|Er braucht Benzin|Er ist hohl|Innen ist alles fest.
+Was ist der große Vorteil?|Er ist sicherer und fasst mehr Energie|Er ist lauter|Er ist schwerer|Er wächst|Autos kämen damit weiter.
+Ein Auto fährt mit altem Akku 400 km. Mit doppelter Energie fährt es etwa …|800 km|402 km|200 km|4.000 km|2 × 400 = 800.
+Was ist noch schwierig?|Ihn günstig in großer Zahl zu bauen|Ihn anzumalen|Ihn zu wiegen|Ihn zu benennen|Daran arbeiten viele Firmen.
+--
+What is different in a solid-state battery?|It contains no flammable liquid|It is made of wood|It needs petrol|It is hollow|Everything inside is solid.
+What is the big advantage?|It is safer and holds more energy|It is louder|It is heavier|It grows|Cars would get further with it.
+A car drives 400 km with its old battery. With twice the energy it drives about …|800 km|402 km|200 km|4,000 km|2 × 400 = 800.
+What is still difficult?|Building it cheaply in large numbers|Painting it|Weighing it|Naming it|Many companies are working on it.
+== hanfbeton
+Woraus besteht Hanfbeton?|Aus Hanfstücken und Kalk|Aus Stahl|Aus Plastik|Aus Teer|Er ist leicht und atmet.
+Warum ist er gut fürs Klima?|Der Hanf hat CO2 aufgenommen|Er ist grün gefärbt|Er ist schwer|Er ist nass|Das CO2 bleibt in der Wand.
+Was kann er nicht so gut?|Große Lasten tragen|Dämmen|Feuchtigkeit ausgleichen|Leicht sein|Darum braucht das Haus noch ein Gerüst aus Holz.
+Was tut er mit feuchter Luft?|Er nimmt sie auf und gibt sie wieder ab|Er macht Regen|Er rostet|Er löst sich auf|So bleibt das Zimmer angenehm.
+--
+What is hempcrete made of?|Pieces of hemp and lime|Steel|Plastic|Tar|It is light and breathes.
+Why is it good for the climate?|The hemp has taken in CO2|It is dyed green|It is heavy|It is wet|The CO2 stays in the wall.
+What is it not so good at?|Carrying heavy loads|Insulating|Balancing moisture|Being light|So the house still needs a wooden frame.
+What does it do with damp air?|It takes it in and gives it back|It makes rain|It rusts|It dissolves|That keeps the room pleasant.
+== balkonspeicher
+Wozu braucht das Balkonkraftwerk einen Speicher?|Mittags ist oft keiner zu Hause|Damit es schöner ist|Damit es regnet|Damit es schwerer wird|Abends wird der Strom dann gebraucht.
+Was läuft auch nachts und passt gut zum Speicher?|Der Kühlschrank|Die Sonne|Der Rasenmäher|Das Bügeleisen|Er braucht dauernd ein wenig Strom.
+Er fasst 1,6 kWh. Der Kühlschrank braucht 0,4 kWh am Tag. Wie lange reicht das?|4 Tage|1 Tag|2 Tage|16 Tage|1,6 : 0,4 = 4.
+Was verträgt der Speicher im Winter schlecht?|Laden bei Frost|Dunkelheit|Stille|Schatten|Viele Akkus darf man unter 0 Grad nicht laden.
+--
+Why does a balcony power plant need a store?|Often nobody is home at midday|To make it prettier|So that it rains|To make it heavier|The electricity is then needed in the evening.
+What runs at night too and suits the store?|The fridge|The sun|The lawnmower|The iron|It constantly needs a little electricity.
+It holds 1.6 kWh. The fridge needs 0.4 kWh a day. How long does that last?|4 days|1 day|2 days|16 days|1.6 : 0.4 = 4.
+What does the store tolerate badly in winter?|Charging in frost|Darkness|Silence|Shade|Many batteries must not be charged below 0 degrees.
+== perowskit
+Was heißt Tandem bei der Solarzelle?|Zwei Zellen liegen übereinander|Zwei Leute tragen sie|Sie hat zwei Räder|Sie wird doppelt bezahlt|Jede nutzt einen anderen Teil des Lichts.
+Was bringt das?|Mehr Strom auf gleicher Fläche|Mehr Schatten|Weniger Licht|Mehr Gewicht|Das ist gut, wo Platz knapp ist.
+Welches Licht steckt in weißem Sonnenlicht?|Alle Farben|Nur Weiß|Nur Gelb|Nur Blau|Der Regenbogen zeigt sie.
+Was schadet Perowskit noch?|Feuchtigkeit|Musik|Stille|Dunkelheit|Darum muss die Zelle gut verpackt sein.
+--
+What does tandem mean for a solar cell?|Two cells lie on top of each other|Two people carry it|It has two wheels|You pay twice|Each one uses a different part of the light.
+What does that bring?|More electricity from the same area|More shade|Less light|More weight|That is good where space is short.
+Which light is in white sunlight?|All colours|Only white|Only yellow|Only blue|The rainbow shows them.
+What still harms perovskite?|Moisture|Music|Silence|Darkness|So the cell must be packed well.
+== agritracker
+Was macht ein Tracker?|Er dreht die Module mit der Sonne|Er pflückt Tomaten|Er zählt Kühe|Er macht Regen|So kommt mehr Licht darauf.
+Was wächst unter den Modulen gut?|Salat und Beeren|Nur Steine|Nichts|Palmen|Sie mögen an heißen Tagen etwas Schatten.
+Was sparen die Pflanzen im Halbschatten?|Wasser|Farbe|Wurzeln|Blätter|Die Erde trocknet langsamer aus.
+Was muss unter den Modulen noch durchpassen?|Der Traktor|Ein Flugzeug|Ein Schiff|Ein Zug|Darum stehen sie hoch oder weit auseinander.
+--
+What does a tracker do?|It turns the panels with the sun|It picks tomatoes|It counts cows|It makes rain|More light reaches them that way.
+What grows well under the panels?|Lettuce and berries|Only stones|Nothing|Palm trees|They like some shade on hot days.
+What do plants save in half shade?|Water|Colour|Roots|Leaves|The soil dries out more slowly.
+What must still fit under the panels?|The tractor|A plane|A ship|A train|So they stand high or far apart.
+== kinetz
+Was muss im Stromnetz immer gleich sein?|Erzeugung und Verbrauch|Farbe und Form|Tag und Nacht|Länge und Breite|Sonst droht ein Stromausfall.
+Was sagt die KI voraus?|Wie viel Strom gleich gebraucht wird|Lottozahlen|Träume|Den Namen des Windes|Sie lernt aus Wetter und alten Daten.
+Was tut man bei zu viel Wind?|Speicher und Autos laden|Fenster zumachen|Kohle nachlegen|Lampen zerschlagen|So geht kein Strom verloren.
+Was braucht eine KI selbst?|Strom und Rechner|Wasser zum Trinken|Schlaf|Futter|Darum soll sie mehr sparen, als sie verbraucht.
+--
+What must always match in the power grid?|Generation and consumption|Colour and shape|Day and night|Length and width|Otherwise there may be a power cut.
+What does the AI predict?|How much electricity is needed soon|Lottery numbers|Dreams|The name of the wind|It learns from weather and old data.
+What is done when there is too much wind?|Charging stores and cars|Closing windows|Adding coal|Breaking lamps|Then no electricity is lost.
+What does an AI need itself?|Electricity and computers|Drinking water|Sleep|Food|So it should save more than it uses.
+== plastikenzym
+Was ist ein Enzym?|Ein Eiweiß, das Stoffe zerlegt oder umbaut|Ein kleines Tier|Ein Metall|Eine Maschine|Auch dein Magen arbeitet mit Enzymen.
+Was entsteht aus dem Plastik?|Seine Bausteine für neues Plastik|Rauch|Steine|Benzin für Autos|Daraus wird es wieder wie neu.
+Welches Plastik knacken sie besonders gut?|PET aus Flaschen|Alle Sorten|Autoreifen|Fensterglas|Für andere Sorten sucht man noch.
+Wo fand man 2016 Bakterien, die PET fressen?|In Japan|Auf dem Mond|In Island|Am Nordpol|Vor einer Recyclinganlage in Sakai.
+--
+What is an enzyme?|A protein that breaks down or rebuilds substances|A small animal|A metal|A machine|Your stomach works with enzymes too.
+What does the plastic turn into?|Its building blocks for new plastic|Smoke|Stones|Petrol for cars|It becomes as good as new.
+Which plastic do they crack especially well?|PET from bottles|All kinds|Car tyres|Window glass|For other kinds the search goes on.
+Where were PET-eating bacteria reported in 2016?|In Japan|On the moon|In Iceland|At the North Pole|Near a recycling plant in Sakai.
+== recyclingroboter
+Was rettet der Roboter aus alten Handys?|Gold, Kupfer und seltene Metalle|Fotos|Klingeltöne|Luft|In einer Tonne Handys steckt mehr Gold als in einer Tonne Golderz.
+Wohin gehört ein altes Handy?|Zur Sammelstelle|In den Restmüll|In den Fluss|Ins Feuer|Dort kommen die Rohstoffe zurück.
+Was ist noch besser als Zerlegen?|Reparieren und weiter nutzen|Wegwerfen|Verstecken|Verbrennen|Das meiste CO2 entsteht beim Herstellen.
+Er zerlegt 1 Handy in 20 Sekunden. Wie viele in einer Stunde?|180|20|60|3.600|3.600 Sekunden : 20 = 180.
+--
+What does the robot rescue from old phones?|Gold, copper and rare metals|Photos|Ringtones|Air|A tonne of phones holds more gold than a tonne of gold ore.
+Where does an old phone belong?|At the collection point|In the residual waste|In the river|In the fire|The raw materials come back from there.
+What is even better than taking apart?|Repairing and using on|Throwing away|Hiding|Burning|Most CO2 comes from making the phone.
+It takes 1 phone apart in 20 seconds. How many in an hour?|180|20|60|3,600|3,600 seconds : 20 = 180.
+== efuel
+Woraus macht man E-Fuels?|Aus Ökostrom, Wasser und CO2|Aus Erdöl|Aus Kohle|Aus Sand|Erst Wasserstoff, dann Treibstoff.
+Wo sind sie am sinnvollsten?|Bei Flugzeugen und Schiffen|Beim Fahrrad|Beim Fahrstuhl|Bei der Taschenlampe|Dort sind Akkus oft zu schwer.
+Warum fährt ein Auto besser direkt mit Strom?|Es braucht viel weniger Energie|Es ist bunter|Es ist schwerer|Es riecht besser|Beim Umwandeln geht der größte Teil verloren.
+Wann sind E-Fuels klimafreundlich?|Wenn das CO2 aus der Luft kommt und der Strom grün ist|Immer|Mit Kohlestrom|Nur montags|Dann wird nur frei, was vorher aufgenommen wurde.
+--
+What are e-fuels made from?|Green electricity, water and CO2|Crude oil|Coal|Sand|First hydrogen, then fuel.
+Where do they make most sense?|In planes and ships|On bicycles|In lifts|In torches|Batteries are often too heavy there.
+Why is it better for a car to use electricity directly?|It needs much less energy|It is more colourful|It is heavier|It smells better|Most of the energy is lost in converting.
+When are e-fuels good for the climate?|When the CO2 comes from the air and the power is green|Always|With coal power|Only on Mondays|Then only what was taken in before is released.
+== gruenzement
+Warum macht Zement so viel CO2?|Heißer Kalk gibt CO2 ab|Er ist grau|Er ist staubig|Er wird mit Wasser gemischt|Dazu kommt das Feuer im Ofen.
+Wie viel vom CO2 der Welt kommt ungefähr vom Zement?|Etwa 7 Prozent|0 Prozent|50 Prozent|90 Prozent|Das ist mehr als vom ganzen Flugverkehr.
+Was macht grüner Zement anders?|Er ersetzt einen großen Teil des gebrannten Kalks|Er ist grün angemalt|Er enthält Gras|Er wird nie fest|Zum Beispiel durch gebrannten Ton.
+Was spart außerdem Zement?|Mit Holz bauen und Häuser erhalten|Alles neu bauen|Dickere Wände|Mehr Parkplätze|Was schon steht, braucht keinen neuen Zement.
+--
+Why does cement cause so much CO2?|Hot limestone gives off CO2|It is grey|It is dusty|It is mixed with water|The fire in the kiln adds more.
+Roughly how much of the world's CO2 comes from cement?|About 7 per cent|0 per cent|50 per cent|90 per cent|That is more than all air traffic.
+What does green cement do differently?|It replaces much of the burnt limestone|It is painted green|It contains grass|It never sets|With heated clay, for example.
+What else saves cement?|Building with wood and keeping old houses|Building everything new|Thicker walls|More car parks|What already stands needs no new cement.
+== eflug
+Was ist bei Elektroflugzeugen das größte Problem?|Der Akku ist schwer|Der Himmel ist zu hoch|Die Flügel sind zu lang|Es gibt keine Piloten|Kerosin enthält je Kilo viel mehr Energie.
+Für welche Strecken passen sie zuerst?|Für kurze|Für Flüge um die Welt|Für Flüge zum Mond|Für Tauchfahrten|Zum Beispiel zu Inseln.
+Was ist auf 300 Kilometern meist noch besser?|Der Zug|Zwei Flugzeuge|Der Hubschrauber|Die Rakete|Er braucht viel weniger Energie.
+Was hinterlassen Düsenflugzeuge außer CO2?|Kondensstreifen, die auch aufheizen|Regenbögen|Schnee|Sterne|Sie halten Wärme über der Erde fest.
+--
+What is the biggest problem for electric planes?|The battery is heavy|The sky is too high|The wings are too long|There are no pilots|Kerosene holds far more energy per kilo.
+Which routes suit them first?|Short ones|Flights round the world|Flights to the moon|Dives|To islands, for example.
+What is usually even better for 300 kilometres?|The train|Two planes|The helicopter|The rocket|It needs much less energy.
+What do jets leave behind besides CO2?|Vapour trails that also warm|Rainbows|Snow|Stars|They hold heat above the earth.
+== autobus
+Was heißt autonom?|Fährt ohne Fahrer|Fährt ohne Räder|Fährt ohne Strom|Fährt ohne Straße|Kameras und Computer steuern.
+Was muss der Bus zuerst können?|Menschen erkennen und anhalten|Laut hupen|Schnell fahren|Musik spielen|Sicherheit geht vor.
+Wem hilft er auf dem Land besonders?|Leuten ohne Auto|Fischen|Piloten|Niemandem|Er kommt auch dort, wo sonst kein Bus fährt.
+Was wird in der Stadt frei, wenn weniger Autos da sind?|Parkplätze für Bäume und Spielplätze|Der Himmel|Der Fluss|Die Zeit|Ein Auto steht die meiste Zeit nur herum.
+--
+What does autonomous mean?|Drives without a driver|Drives without wheels|Drives without power|Drives without a road|Cameras and computers do the steering.
+What must the bus be able to do first?|Recognise people and stop|Hoot loudly|Drive fast|Play music|Safety comes first.
+Who does it help most in the country?|People without a car|Fish|Pilots|Nobody|It also comes where no other bus runs.
+What becomes free in town with fewer cars?|Parking spaces for trees and playgrounds|The sky|The river|Time|A car just stands around most of the time.

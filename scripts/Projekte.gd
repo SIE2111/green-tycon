@@ -814,7 +814,7 @@ func beitraege(k: String) -> Array:
 	for sp in map.auftraege.stadt.LISTE:
 		if map.auftraege.stadt.stand.has(sp["id"]):
 			var roh_k: String = String(map.klima.ROH.get(k, k))
-			var w_sp: float = float(sp["werte"].get(roh_k, 0.0))
+			var w_sp: float = float(sp["werte"].get(roh_k, 0.0)) * map.auftraege.stadt.anteil(sp["id"])
 			_dazu(l, sp["emoji"], sp["name"], w_sp if k in ["co2", roh_k] else _umrechnen(k, w_sp), not map.auftraege.stadt.fertig(sp["id"]))
 	if k == "zufrieden":
 		_dazu(l, "🌊️", "Der Fluss lebt wieder", map.auftraege.FLUSS_FREUDE * map.auftraege.schritt)

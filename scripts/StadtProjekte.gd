@@ -94,6 +94,34 @@ var aktiv: String = ""
 var offen: int = 0             # Monat, dessen Problem noch nicht entschieden ist (0 = keines)
 var plan: Array = []           # [[Monat, "eigen"|"frage"|"allg", Nummer]] fuer das laufende Projekt
 var verzug: int = 0            # Monate Verzoegerung nach falscher Antwort: kein Geld
+# Ausschreibung (Wunsch des Nutzers 27.12.2026): Die Stadt vergibt das Projekt. Max beantwortet im Rathaus alle Fragen des
+# Projekts in zufaelliger Reihenfolge. Reicht es nicht, gibt es nach einem Monat dieselben noch einmal, dann baut Brachvogel.
+const Fragen := preload("res://scripts/AusschreibungFragen.gd")
+const Sprache := preload("res://scripts/Sprache.gd")
+# Worum es geht und was zu tun ist, erklaert vor den Fragen (Wunsch des Nutzers 27.12.2026)
+const AUFTRAG := {
+	"lampen": ["Unsere Straßen haben alte Quecksilberlampen. Sie brauchen viel Strom, und Quecksilber ist giftig. Neue Natriumlampen machen aus gleich viel Strom doppelt so viel Licht.", ["Zählen, wo Lampen stehen und wo es zu dunkel ist", "Strom abschalten, alte Lampen abbauen und als Sondermüll abgeben", "Neue Lampen auf die Masten setzen und parallel anschließen", "Prüfen, ob alle leuchten und niemanden blenden"]],
+	"tram": ["Die Stadt bekommt eine elektrische Straßenbahn rund ums Rathaus. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.", ["Die Strecke und die Haltestellen planen", "Schienen in die Straße legen und verschweißen", "Masten setzen und die Oberleitung spannen", "Haltestellen bauen und Probe fahren"]],
+	"belag": ["Die alten Pflasterstraßen sind laut und holprig. Glatter Asphalt ist leiser, und Radfahrer bekommen einen eigenen Weg. In der Innenstadt bleibt das Pflaster.", ["Pflaster aufnehmen und die Steine aufheben", "Schotter einfüllen und fest pressen", "Heißen Asphalt verteilen und walzen", "Radwege, Gehsteige und Zebrastreifen anlegen"]],
+	"solar": ["Auf die Schuldächer kommen Solarzellen. Sie machen aus Sonnenlicht Strom für die Klassenzimmer, ganz ohne Rauch.", ["Dächer prüfen: Sind sie dicht, tragen sie das Gewicht, scheint die Sonne darauf?", "Gestelle montieren und Solarmodule festschrauben", "Kabel legen und den Wechselrichter anschließen", "Alles prüfen und eine Anzeige in den Schulgang hängen"]],
+	"fernwaerme": ["Im Werk geht viel Wärme ungenutzt in die Luft. Mit Rohren bringen wir sie in die Wohnungen. Dann braucht dort niemand mehr einen Kohleofen.", ["Eine Heizzentrale beim Werk bauen", "Straßen aufgraben und gedämmte Rohre verlegen, hin und zurück", "In jedes Haus einen Wärmetauscher einbauen", "Wasser einfüllen, Pumpen starten und die alten Öfen abholen"]],
+	"biogas": ["Küchenabfall ist kein Müll. In einer Anlage machen Bakterien daraus Biogas für Strom, und übrig bleibt guter Dünger.", ["An jedes Haus eine Biotonne stellen", "Den Leuten erklären, was hinein darf", "Den dichten Gärbehälter und den Gasmotor bauen", "Die Abholung planen und den Dünger zu den Bauern bringen"]],
+	"mauern": ["Kohlerauch hat Dom, Rathaus und Altbauten schwarz gemacht. Wir holen den Ruß herunter, ohne den alten Stein zu beschädigen.", ["An einer kleinen Stelle testen, was der Stein verträgt", "Gerüste aufstellen und Wege für Fußgänger sichern", "Die Mauern sanft reinigen und das Schmutzwasser auffangen", "Risse schließen und Fugen neu füllen"]],
+	"led": ["Die gelben Lampen werden durch LED-Lampen ersetzt. Sie brauchen noch weniger Strom, halten viele Jahre und lassen sich in der Nacht dimmen.", ["In einer Probestraße testen, welches Licht den Leuten gefällt", "Alte Lampen abbauen und zur Sammelstelle bringen", "LED-Lampen montieren: warmes Licht, nur nach unten", "Dimmer und Bewegungsmelder einstellen"]],
+	"laden": ["Immer mehr Leute wollen elektrisch fahren, aber viele haben keine eigene Steckdose am Parkplatz. Darum bekommt die Stadt Ladestationen für alle.", ["Plätze aussuchen, wo Autos lange stehen: Wohnblocks, Schule, Bahnhof", "Starke Stromkabel im Boden verlegen", "Stationen aufstellen und den FI-Schutzschalter prüfen", "Parkplätze markieren und das Bezahlen einfach machen"]],
+	"speicher": ["Mittags gibt es viel Sonnenstrom, am Abend fehlt er. Ein großer Speicher aus Akkus hebt ihn auf, dann läuft das Kohlekraftwerk seltener.", ["Einen sicheren Platz mit Abstand zu Häusern vorbereiten", "Akkus aufstellen und in Reihen und Gruppen verschalten", "Kühlung, Brandschutz und Temperaturfühler einbauen", "Ans Stromnetz anschließen und mit der Feuerwehr üben"]],
+	"moor": ["Das Moor am Stadtrand wurde früher entwässert. Trocken gibt der Torf viel CO2 ab. Wird es wieder nass, bleibt der Kohlenstoff im Boden.", ["Mit den Bauern reden und eine gute Lösung finden", "Die Gräben mit Dämmen aus Holz und Torf verschließen", "Messrohre setzen und den Wasserstand prüfen", "Einen Holzsteg für Besucher bauen"]],
+	"schwamm": ["Bei Starkregen laufen Keller voll, im Sommer ist es zu heiß. Beete, Bäume und Speicher saugen den Regen auf wie ein Schwamm und kühlen die Stadt.", ["Beton und Asphalt aufbrechen, wo man sie nicht braucht", "Regenbeete mit einer Schicht Kies anlegen", "Bäume pflanzen, die Hitze vertragen", "Zisternen einbauen und Dächer begrünen"]],
+	"wasserstoff": ["Unser Stahlwerk braucht Kohle, um Eisen aus Erz zu holen. Grüner Wasserstoff kann das auch, und dabei entsteht Wasser statt CO2.", ["Strom aus Sonne und Wind und genug Wasser sichern", "Den Elektrolyseur bauen, der Wasser mit Strom teilt", "Drucktanks und dichte Leitungen zum Stahlwerk bauen", "Die Arbeiter schulen und alles auf Sicherheit prüfen"]],
+	"autofrei": ["Rund um Rathaus und Dom sollen die Straßen den Leuten gehören. Autos fahren außen herum, Straßenbahn und Räder dürfen hinein.", ["Mit Anwohnern und Läden Regeln für Lieferungen ausmachen", "Helles, ebenes Pflaster legen", "Bäume, Bänke und Radständer aufstellen", "Poller einbauen, die für Rettung und Feuerwehr versinken"]],
+}
+const NOETIG := 20             # von 24
+const FREMD_WERT := 0.5        # baut es ein anderer, bringt es der Stadt nur die Haelfte
+const THEMEN := {"T": "🔧 Technik", "U": "🌿 Umwelt", "V": "🚦 Verkehr", "S": "👥 Soziales", "M": "🔢 Mathe", "D": "📖 Sprache", "G": "🏺 Geschichte", "E": "🌍 Geografie"}
+var bewerb: Dictionary = {}    # {"id", "liste": [Nummern], "nr", "gut", "versuch", "warte": Tage bis zum 2. Versuch}
+var bereit: String = ""        # Ausschreibung gewonnen, Projekt noch nicht gestartet
+var verloren: Dictionary = {}  # id -> true: baut ein anderer
+var fremd: String = ""         # daran baut der andere gerade
 var _bilder: Array = []        # Schmuck auf der Karte
 var _bilder_stand: String = ""
 var _zeit: int = 0
@@ -102,7 +130,7 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"stand": stand, "aktiv": aktiv, "offen": offen, "verzug": verzug, "plan": plan, "v": 2}
+	return {"stand": stand, "aktiv": aktiv, "offen": offen, "verzug": verzug, "plan": plan, "bewerb": bewerb, "bereit": bereit, "verloren": verloren, "fremd": fremd, "v": 2}
 
 func laden(d: Dictionary, alt_lampen: int = -1) -> void:
 	stand = {}
@@ -112,6 +140,10 @@ func laden(d: Dictionary, alt_lampen: int = -1) -> void:
 	offen = int(d.get("offen", 0))
 	verzug = int(d.get("verzug", 0))
 	plan = (d.get("plan", []) as Array).duplicate(true)
+	bewerb = (d.get("bewerb", {}) as Dictionary).duplicate(true)
+	bereit = String(d.get("bereit", ""))
+	verloren = (d.get("verloren", {}) as Dictionary).duplicate()
+	fremd = String(d.get("fremd", ""))
 	if int(d.get("v", 1)) < 2 and map._year() >= 1990:   # in alten Staenden liegt der Asphalt schon
 		stand["belag"] = MONATE
 	if alt_lampen >= 0 and not stand.has("lampen"):   # erster Stand mit nur den Lampen
@@ -145,7 +177,7 @@ func naechstes() -> Dictionary:
 	if aktiv != "":
 		return eintrag(aktiv)
 	for p in LISTE:
-		if not fertig(p["id"]) and (map._year() >= int(p["ab"]) or map._ist_admin()):
+		if not fertig(p["id"]) and not verloren.has(p["id"]) and (map._year() >= int(p["ab"]) or map._ist_admin()):
 			return p
 	return {}
 
@@ -163,9 +195,10 @@ func rest_tage() -> float:
 
 func start() -> bool:
 	var p: Dictionary = naechstes()
-	if p.is_empty() or laeuft() or map._free_hours() < STUNDEN:
+	if p.is_empty() or laeuft() or bereit != String(p["id"]) or map._free_hours() < STUNDEN:
 		return false
 	aktiv = p["id"]
+	bereit = ""
 	stand[aktiv] = 0
 	offen = 0
 	verzug = 0
@@ -174,6 +207,113 @@ func start() -> bool:
 	map._rebuild_hand(true)
 	map.auftraege.auffrischen()
 	return true
+
+# ---- Ausschreibung im Rathaus ----
+func _fragen(id: String) -> Array:
+	return Fragen.EN[id] if Sprache.an else Fragen.DE[id]
+
+# Kann Max jetzt im Rathaus antreten?
+func ausschreibung_offen() -> bool:
+	var p: Dictionary = naechstes()
+	return not p.is_empty() and not laeuft() and bereit != String(p["id"]) and float(bewerb.get("warte", 0.0)) <= 0.0
+
+# Tage bis zum zweiten Versuch, 0 = keine Wartezeit
+func wartezeit() -> float:
+	return float(bewerb.get("warte", 0.0))
+
+func wann() -> String:
+	return "morgen" if wartezeit() <= 1.0 else "in %d Tagen" % int(ceil(wartezeit()))
+
+func angefangen() -> bool:
+	return int(bewerb.get("nr", 0)) > 0
+
+# Die naechste Frage: {projekt, nr, von, noetig, versuch, gut, thema, frage, antworten, warum}; antworten[0] ist richtig
+func frage() -> Dictionary:
+	if not ausschreibung_offen():
+		return {}
+	var p: Dictionary = naechstes()
+	if String(bewerb.get("id", "")) != String(p["id"]):
+		bewerb = {"id": p["id"], "liste": [], "nr": 0, "gut": 0, "versuch": 1, "warte": 0.0}
+	if (bewerb["liste"] as Array).is_empty():
+		var l: Array = range(_fragen(p["id"]).size())
+		l.shuffle()
+		bewerb["liste"] = l
+	var f: Array = _fragen(p["id"])[int(bewerb["liste"][int(bewerb["nr"])])]
+	return {"projekt": p, "nr": int(bewerb["nr"]) + 1, "von": bewerb["liste"].size(), "noetig": NOETIG, "versuch": int(bewerb["versuch"]), "gut": int(bewerb["gut"]),
+		"thema": THEMEN[f[0]], "frage": f[1], "antworten": f.slice(2, 4 if bewerb.has("joker") else 6), "warum": f[6]}
+
+# Joker: zwei falsche Antworten verschwinden, kostet einen AI-Coin (je Frage einmal)
+func joker_geht() -> bool:
+	return not bewerb.has("joker") and map.aicoins.coins >= map.erftest.JOKER_COINS
+
+func joker() -> void:
+	if joker_geht() and map.aicoins.zahle(map.erftest.JOKER_COINS):
+		bewerb["joker"] = true
+
+# Eine Antwort zaehlt sofort. "" = es geht weiter, sonst das Ergebnis der Ausschreibung
+func antworte(gut: bool) -> String:
+	if frage().is_empty():
+		return ""
+	bewerb["nr"] = int(bewerb["nr"]) + 1
+	bewerb.erase("joker")
+	bewerb["gut"] = int(bewerb["gut"]) + (1 if gut else 0)
+	if int(bewerb["nr"]) < bewerb["liste"].size():
+		return ""
+	var p: Dictionary = eintrag(bewerb["id"])
+	var n: int = int(bewerb["gut"])
+	var von: int = bewerb["liste"].size()
+	if n >= NOETIG:
+		bewerb = {}
+		bereit = p["id"]
+		var text: String = "%d von %d richtig: Das Projekt gehört Ihnen!" % [n, von]
+		if start():
+			return text + " %s € jeden Monat, ein Jahr lang." % map.projekte.punkte(p["geld"])
+		return text + " Starten Sie es am Auftragsbrett, sobald Sie %d Stunden am Tag Zeit haben." % int(STUNDEN)
+	if int(bewerb["versuch"]) < 2:
+		bewerb = {"id": p["id"], "liste": [], "nr": 0, "gut": 0, "versuch": 2, "warte": map.TAGE_MONAT}
+		map.auftraege.auffrischen()
+		return "%d von %d richtig, nötig sind %d. In einem Monat bekommen Sie eine zweite Chance mit denselben Fragen." % [n, von, NOETIG]
+	bewerb = {}
+	verloren[p["id"]] = true
+	fremd = p["id"]
+	stand[fremd] = 0
+	_zeit = 0
+	map.auftraege.auffrischen()
+	return "%d von %d richtig, nötig sind %d. Das Projekt bekommt jetzt %s." % [n, von, NOETIG, _wer()]
+
+func _wer() -> String:
+	return "eine fremde Firma" if map.buerger.aktiv() else "Herr Brachvogel"
+
+func vor(tage: float) -> void:
+	if wartezeit() <= 0.0:
+		return
+	bewerb["warte"] = maxf(0.0, wartezeit() - tage)
+	if wartezeit() <= 0.0:
+		map.auftraege.auffrischen()
+		if map._ki != null:
+			map._ki.zeige("🏛️ Max, deine zweite Chance für das Projekt %s ist da! Geh ins Rathaus, es kommen dieselben Fragen." % eintrag(bewerb["id"])["name"])
+
+# Der andere baut auch ein Jahr lang, Max bekommt dafuer nichts
+func _fremd_monat() -> void:
+	if fremd == "":
+		return
+	stand[fremd] = int(stand.get(fremd, 0)) + 1
+	_zeit = 0
+	if not fertig(fremd):
+		return
+	var p: Dictionary = eintrag(fremd)
+	fremd = ""
+	var co2: float = float(p["werte"].get("co2", 0.0)) * FREMD_WERT
+	if co2 > 0.0:
+		_werk_weniger(co2, "giesserei" if p["id"] == "wasserstoff" else "kraftwerk")
+	map._show_toast("%s %s ist fertig, aber schlampig gebaut. Der Umwelt hilft es nur halb so viel." % [p["emoji"], p["name"]])
+
+# Fuer die Simulation: ein Spieler, der etwa 85 % weiss und beim zweiten Mal mehr
+func roboter(verliert: bool = false) -> void:
+	while not frage().is_empty():
+		var wert: float = 0.0 if verliert else (0.85 if int(bewerb["versuch"]) < 2 else 0.93)
+		if antworte(randf() < wert) != "":
+			return
 
 func _neuer_plan() -> Array:
 	var monate: Array = []
@@ -202,6 +342,7 @@ func _anlass() -> Array:   # der Eintrag im Plan zum offenen Monat
 
 # nach der Monatsabrechnung: ein Monat ist bezahlt
 func monat() -> void:
+	_fremd_monat()
 	if not laeuft() or offen != 0:
 		return
 	if verzug > 0:
@@ -276,8 +417,11 @@ func umwelt(k: String) -> float:
 	var s := 0.0
 	for p in LISTE:
 		if fertig(p["id"]):
-			s += float(p["werte"].get(k, 0.0))
+			s += float(p["werte"].get(k, 0.0)) * anteil(p["id"])
 	return s
+
+func anteil(id: String) -> float:
+	return FREMD_WERT if verloren.has(id) else 1.0
 
 # ---- K.I. ----
 func ki_tipp() -> String:
@@ -287,7 +431,7 @@ func ki_tipp() -> String:
 	if p.is_empty() or laeuft() or map._year() < int(p["ab"]) or map._walking or map._fuehrung_text() != "" or map._ki_gesagt.has("projekt_" + String(p["id"])):
 		return ""
 	map._ki_gesagt["projekt_" + String(p["id"])] = true
-	return "%s Max, neues Stadt-Projekt: %s. Ein Jahr lang %s € jeden Monat. Starte es am Auftragsbrett 📋 oben rechts." % [p["emoji"], p["name"], map.projekte.punkte(p["geld"])]
+	return "%s Max, neues Stadt-Projekt: %s. Ein Jahr lang %s € jeden Monat. Geh ins Rathaus und nimm an der Ausschreibung teil: %d von %d Fragen musst du richtig haben." % [p["emoji"], p["name"], map.projekte.punkte(p["geld"]), NOETIG, _fragen(p["id"]).size()]
 
 func antwort() -> String:
 	if laeuft() and offen != 0:
@@ -297,11 +441,15 @@ func antwort() -> String:
 		return "%s Dein Stadt-Projekt: %s, %d von %d Monaten bezahlt. %s" % [p["emoji"], p["name"], int(stand.get(aktiv, 0)), MONATE, p["satz"]]
 	var n: Dictionary = naechstes()
 	if not n.is_empty():
+		if wartezeit() > 0.0:
+			return "🏛️ Deine zweite Chance für das Projekt %s kommt %s. Es sind dieselben Fragen." % [n["name"], wann()]
+		if ausschreibung_offen():
+			return "%s Die Stadt vergibt ein Projekt: %s, %s € jeden Monat, ein Jahr lang. Geh ins Rathaus zur Ausschreibung, %d von %d Fragen musst du richtig haben." % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), NOETIG, _fragen(n["id"]).size()]
 		return "%s Stadt-Projekt am Auftragsbrett 📋: %s, %s € jeden Monat, ein Jahr lang, %d h am Tag. %s" % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), int(STUNDEN), n["satz"]]
 	for q in LISTE:
-		if not fertig(q["id"]):
+		if not fertig(q["id"]) and not verloren.has(q["id"]):
 			return "%s Das nächste Stadt-Projekt kommt %d: %s." % [q["emoji"], q["ab"], q["name"]]
-	return "Alle Stadt-Projekte sind geschafft!"
+	return "Alle Stadt-Projekte sind vergeben!"
 
 # ---- Schmuck auf der Karte: waechst Monat fuer Monat ----
 func _weg() -> void:

@@ -179,3 +179,20 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Autofreie Innenstadt (2036, Zukunft, erfunden): Auf einen Autoparkplatz passen je nach Quelle 6 bis 8 Räder (https://www.radfahren.de/?p=98837) oder etwa 10 (https://lra-ebe.de/hostedmedia/5212/bplusr_-mit-dem-rad-zum-bahnhof_16-11.pdf)
 - Alle Zahlen (CO2, Punkte, Geld, Dauer) und die Entscheidungen im Rathaus sind Spielwerte bzw. erfunden.
 - Straßenbahnen in Deutschland und Österreich fahren meist mit 600 bis 750 Volt Gleichstrom, die Eisenbahn mit 15.000 Volt Wechselstrom (16,7 Hz): https://de.wikipedia.org/wiki/Bahnstrom
+
+## Fragen der Ausschreibung (27.12.2026)
+- Gaslaternen Pall Mall 1807: https://www.londonmuseum.org.uk/collections/london-stories/gas-lamps-illuminated-london/
+- Glühlampen-Patent von Edison, 27. Januar 1880: https://www.archives.gov/milestone-documents/thomas-edisons-patent-application-for-the-light-bulb
+- Erste elektrische Straßenbahn 1881, 2,5 km, 20 km/h: https://www.bvg.de/de/unternehmen/medienportal/pressemitteilungen/140-jahre-unter-strom
+- Straßenbahnnetz Melbourne, 250 km: https://www.guinnessworldrecords.com/world-records/62650-most-extensive-tram-system
+- Solarzellen auf Vanguard 1 (1958): https://www.nasa.gov/content/vanguard-satellite-1958
+- Fernwärme in Dänemark, 64 bis 69 % der Haushalte: https://ens.dk/en/node/2812
+- Volta, Methan 1776 und Batterie 1800: https://en.wikipedia.org/wiki/Alessandro_Volta
+- Erste sichtbare rote LED 1962: https://spectrum.ieee.org/led-pioneer-nick-holonyak-obituary
+- Bertha Benz 1888: https://www.dpma.de/dpma/veroeffentlichungen/patentefrauen/berthabenz/index.html
+- Moore in Niedersachsen: https://www.boell.de/de/2023/01/10/diese-bundeslaender-sind-reich-mooren
+- Schwammstädte in China, 30 Städte: https://www.weforum.org/stories/2017/11/china-is-building-30-sponge-cities-to-combat-climate-change/
+- Niederlande, ein Viertel unter dem Meeresspiegel: https://www.planet-wissen.de/kultur/westeuropa/niederlande_land_und_leute/index.html
+- Jules Verne, Wasser als Kohle der Zukunft: https://www.dlr.de/de/next/energie/brennstoffzellen/wie-eine-alte-erfindung-neu-entdeckt-wurde
+- Vier autofreie Sonntage 1973: https://www.bpb.de/kurz-knapp/hintergrund-aktuell/172918/vor-40-jahren-erster-autofreier-sonntag-in-deutschland/
+- Übrige Geschichts- und Geografie-Fragen: Allgemeinwissen, nicht einzeln nachgeschlagen. Dass andere Firmen halb so viel für die Umwelt bringen, ist ein Spielwert.

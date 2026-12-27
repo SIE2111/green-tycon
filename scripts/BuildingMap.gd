@@ -38,6 +38,7 @@ var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
 const LehreScript = preload("res://scripts/Lehre.gd")
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
+var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var steg = preload("res://scripts/Anlegestelle.gd").new(self)   # Ausflugsschiff und Boote
 var bahnstrom = BahnstromScript.new(self)   # Oberleitung ab 1990
@@ -1702,7 +1703,7 @@ func _save_game() -> void:
 	var d: Dictionary = {
 		"v": 1, "tempo_v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
-		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
+		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
@@ -1797,6 +1798,7 @@ func _load_game() -> bool:
 	bahnstrom.elektrisch = bool(d.get("bahnstrom", false))
 	steg.laden(d.get("steg", {}))
 	lehre.laden(d.get("lehre", {}))
+	erftest.laden(d.get("erftest", {}))
 	auftraege.laden(d.get("auftraege", {}))
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
 	aicoins.auffrischen()
@@ -3078,6 +3080,7 @@ func _process(delta: float) -> void:
 			_days_done += tage
 			_advance_days(tage)
 			_hunger_tick(tage)
+			erftest.vor(tage)
 	_ui_acc += delta
 	if _ui_acc >= 0.25:
 		_ui_acc = 0.0
@@ -7504,8 +7507,8 @@ func _inv_hours(pid: String) -> int:
 	return int(ceil(maxf(std, ERFIND_MIN_TAGE * _forsch_voll())))
 
 # Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): eigenes Tempo, nicht ARBEIT_TEMPO
-const ERFIND_TEMPO := 2.5   # 26.12.2026: 3-mal laenger (Wunsch des Nutzers, vorher 15)
-const ERFIND_MIN_TAGE := 10.0   # keine Erfindung ist in weniger Tagen fertig (Wunsch des Nutzers 26.12.2026)
+const ERFIND_TEMPO := 1.25   # 27.12.2026: doppelt so lange (Wunsch des Nutzers, vorher 2,5)
+const ERFIND_MIN_TAGE := 20.0   # keine Erfindung ist in weniger Tagen fertig (27.12.2026 verdoppelt, Wunsch des Nutzers)
 
 # Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
 func _inv_tage(pid: String) -> int:
@@ -10165,6 +10168,8 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 	if not s.is_empty():
 		return _katalog_karte(zeilen, "offen", s[0], true, s[1], bild)
 	var mk: float = _mat_preis(pid)
+	if erftest.tage(pid) > 0:
+		return _katalog_karte(zeilen, "offen", "⏳ Fragen wieder in %d Tagen" % erftest.tage(pid), true, func(): _show_toast(erftest.warte_satz(pid)), bild)
 	var los := func() -> void:
 		_close_sel()
 		_card_invent(pid)
@@ -10725,6 +10730,9 @@ func _card_invent(pid: String) -> void:
 	var d: Array = PRODUCTS[pid]
 	if pid in researched or pid in _pending:
 		return
+	if erftest.tage(pid) > 0:
+		_show_toast(erftest.warte_satz(pid))
+		return
 	var grund: String = _zeit_grund()
 	if grund != "":
 		_show_toast(grund)
@@ -10744,6 +10752,16 @@ func _card_invent(pid: String) -> void:
 		_show_toast("🔬 Max geht in sein Labor (%s). Dort steht „%s“ ganz oben." % [String(ort["name"]), PRODUCTS[pid][0]])
 		_current = ort
 		_enter()
+		return
+	if not erftest.frei(pid):
+		if not _money_ok(_mat_preis(pid)):
+			_geld_fehlt(_mat_preis(pid))
+			return
+		erftest.oeffne(pid, func():
+			_labor_hier = true
+			_card_invent(pid)
+			_labor_hier = false
+			_erf_test_zu(pid))
 		return
 	if not _mat_zahlen(pid):
 		return
@@ -10833,7 +10851,9 @@ func _labor_ideen() -> Array:
 	for pid in _erf_offen():
 		var miss: Array = _missing(pid)
 		var mk: float = _mat_preis(pid)
-		if miss.is_empty():
+		if erftest.tage(pid) > 0:
+			fehlt.push_front([pid, "⏳ %s · Fragen wieder in %d Tagen" % [PRODUCTS[pid][0], erftest.tage(pid)], true])
+		elif miss.is_empty():
 			geht.append([pid, "💡 %s · %s%s" % [PRODUCTS[pid][0], _tage_kurz(_inv_tage(pid)), " · Material %d EUR" % int(mk) if mk > 0.0 else ""], _money_ok(mk)])
 		else:
 			fehlt.append([pid, "🔒 %s · fehlt: %s" % [PRODUCTS[pid][0], ", ".join(miss)], true])
@@ -10847,9 +10867,21 @@ func _labor_ideen() -> Array:
 
 var _labor_hier := false
 
+# Das Fragen-Fenster ist zu: Steht Max noch im Raum, sagt er, wie es weitergeht
+func _erf_test_zu(pid: String = "") -> void:
+	if not is_instance_valid(_raum_offen):
+		_rebuild_hand(true)
+		return
+	_erfind_liste_setzen(_raum_offen)
+	_raum_offen._main_menu()
+	if pid in _pending:
+		_raum_offen._say("Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0])
+
 func _labor_start(pid: String) -> String:
 	if not PRODUCTS.has(pid):
 		return ""
+	if erftest.tage(pid) > 0 and not (pid in _pending or pid in researched):
+		return erftest.warte_satz(pid)
 	if pid in researched:
 		return "%s ist schon erfunden." % PRODUCTS[pid][0]
 	if pid in _pending:
@@ -10869,6 +10901,8 @@ func _labor_start(pid: String) -> String:
 	_labor_hier = true   # Max steht schon in einem Labor: nicht erst hinlaufen
 	_card_invent(pid)
 	_labor_hier = false
+	if not (pid in _pending) and not erftest.frei(pid):
+		return "Zuerst die Fragen zu %s." % PRODUCTS[pid][0]
 	return "Los geht's: %s ist in Arbeit. Du siehst es im Tagesplan." % PRODUCTS[pid][0] if pid in _pending else (_zeit_grund() if _zeit_grund() != "" else "Das Material für %s ließ sich nicht bezahlen. Schau ins Geld oben links." % PRODUCTS[pid][0])
 
 # ---- Angebote im Raum: Laden, Uni-Kurse, Praktikum, Forschung (erst reden, dann auswaehlen) ----
@@ -10965,7 +10999,7 @@ func _raum_angebote(id: String) -> Array:
 					return l,
 				"buy_cb": func(pid):
 					_do_research(String(pid))
-					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else "Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas."})
+					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else erftest.warte_satz(pid) if erftest.tage(pid) > 0 else "Zuerst die Fragen zu %s." % PRODUCTS[pid][0] if erftest.stand.has(pid) else "Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas."})
 	if prod.WERKE.has(id) and (id != "fabrik" or not prod.laufende(id).is_empty()):   # alte Auftraege noch zeigen
 		# ab 1990 eine einzige Liste fuer alle Erfindungen, auch die alten Vertraege (Wunsch des Nutzers 26.12.2026)
 		var satz_w: String = "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % int(prod.WERKE[id]["frei"])
@@ -12019,6 +12053,7 @@ func _open_room_now(id: String) -> void:
 	if id == "rathaus":
 		room.problem_cb = auftraege.stadt.problem
 		room.entscheid_cb = auftraege.stadt.entscheide
+		room.ausschreibung = auftraege.stadt
 	if id == "fabrik":
 		room.lic_list_cb = func(): return _license_list()
 		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
@@ -12059,6 +12094,8 @@ func _open_room_now(id: String) -> void:
 				return "Das Material kostet %s €. %s" % [projekte.punkte(_mat_preis(pid)), GeldFehltScript.satz(_mat_preis(pid), float(dash.player_capital) if dash != null else 0.0)]
 			_card_invent(pid)
 			_erfind_liste_setzen(room)   # damit Max gleich weiss, was in Arbeit ist
+			if not (pid in _pending) and not erftest.frei(pid):
+				return erftest.warte_satz(pid) if erftest.tage(pid) > 0 else "Zuerst die Fragen zu %s." % PRODUCTS[pid][0]
 			return "" if pid in _pending else "Das klappt gerade nicht."
 		room.zeit_cb = func(): return _zeit_grund()
 		room.lic_list_cb = func(): return _license_list()
@@ -12107,6 +12144,15 @@ func _do_research(pid: String) -> void:
 		_show_popup(grund)
 		return
 	if not _missing(pid).is_empty():
+		return
+	if erftest.tage(pid) > 0:
+		_show_toast(erftest.warte_satz(pid))
+		return
+	if not erftest.frei(pid):
+		if _money_ok(_mat_preis(pid)):
+			erftest.oeffne(pid, func():
+				_do_research(pid)
+				_erf_test_zu(pid))
 		return
 	if not _mat_zahlen(pid):
 		return
