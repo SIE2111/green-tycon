@@ -1,0 +1,352 @@
+# Fragen fuer die Ausschreibung der Stadt-Projekte. Je Projekt 24: T Technik 6, U Umwelt 4, V Verkehr 2, S Soziales 2, M Mathe 4, D Deutsch 2, G Geschichte 2, E Geografie 2. Gezogen werden 10, rein zufaellig
+# Thema | Frage | richtig | falsch | falsch | falsch | Erklaerung (nur nach einer falschen Antwort)
+== lampen | 1981 | Neue Straßenlampen
+T|Viele Straßenlampen hängen an einer Leitung. Wie schaltet man sie?|Parallel|In Reihe|Im Kurzschluss|Abwechselnd in Reihe und parallel|Parallel bekommt jede Lampe die volle Spannung. Fällt eine aus, leuchten die anderen weiter.
+T|Drei Lampen hängen in Reihe. Eine brennt durch. Was passiert?|Alle drei gehen aus|Nur die eine geht aus|Die zwei anderen leuchten heller|Gar nichts|In der Reihe fließt der Strom durch alle Lampen. Ist eine unterbrochen, fließt keiner mehr.
+T|In welcher Einheit gibt man die Leistung einer Lampe an?|Watt|Volt|Ampere|Ohm|Watt ist die Leistung, Volt die Spannung, Ampere der Strom, Ohm der Widerstand.
+T|Womit schaltet sich eine Straßenlampe am Abend von selbst ein?|Mit einem Lichtfühler|Mit einem Thermometer|Mit einem Kompass|Mit einem Rauchmelder|Der Lichtfühler merkt, dass es dunkel wird. Man nennt ihn Dämmerungsschalter.
+T|Drei Lampen hängen parallel an 230 Volt. Wie viel Volt bekommt jede?|230 Volt|Rund 77 Volt|690 Volt|115 Volt|Parallel liegt an jeder Lampe die ganze Spannung an.
+T|Was tut man zuerst, bevor man eine Lampe repariert?|Strom abschalten und prüfen, ob er wirklich weg ist|Handschuhe anziehen und schnell arbeiten|Die Lampe mit Wasser kühlen|Eine stärkere Sicherung einbauen|Strom kann töten. Darum: abschalten, gegen Einschalten sichern, prüfen.
+U|Welche Tiere fliegen nachts oft in Schwärmen um helle Lampen?|Nachtfalter|Bienen|Schwalben|Libellen|Viele Nachtfalter kreisen um das Licht, bis sie erschöpft sind.
+U|Wie nennt man es, wenn die Nacht durch zu viele Lampen nie richtig dunkel wird?|Lichtverschmutzung|Sonnenbrand|Polarlicht|Smog|Zu viel Licht stört Tiere, Pflanzen und unseren Schlaf.
+U|Warum sinkt das CO2, wenn die Lampen weniger Strom brauchen?|Das Kraftwerk verbrennt weniger Kohle|Die Lampen saugen CO2 auf|Dunkle Luft enthält kein CO2|Die Masten bestehen aus Stahl|Unser Strom kommt 1981 vor allem aus Kohle. Weniger Strom heißt weniger Kohle.
+U|Wohin soll eine gute Straßenlampe leuchten?|Nach unten auf den Weg|Nach oben in den Himmel|In die Baumkronen|In alle Richtungen gleich|Licht am Himmel nützt niemandem und kostet nur Strom.
+V|Wo ist gutes Licht auf der Straße am wichtigsten?|Am Zebrastreifen|Auf dem leeren Feldweg|Hinter der Garage|Unter der Brücke am Fluss|Dort müssen Autofahrer die Fußgänger rechtzeitig sehen.
+V|Welche Lichter braucht ein Fahrrad im Dunkeln?|Vorne weiß, hinten rot|Vorne rot, hinten weiß|Vorne und hinten blau|Nur hinten gelb|So erkennt jeder sofort, in welche Richtung das Rad fährt.
+S|Warum gehen viele Leute am Abend lieber auf beleuchteten Wegen?|Sie sehen früh, wer und was ihnen entgegenkommt|Dort ist es wärmer|Dort ist der Weg kürzer|Dort regnet es weniger|Wer gut sieht, fühlt sich sicherer und stolpert seltener.
+S|Eine neue Lampe scheint einer Familie genau ins Schlafzimmer. Was tust du?|Eine Blende einbauen, damit das Licht auf den Weg fällt|Der Familie sagen, sie soll umziehen|Die ganze Straße dunkel lassen|Nichts, Licht ist immer gut|Mit einer Blende sind beide zufrieden: die Straße hell, das Zimmer dunkel.
+M|100 Lampen brauchen je 80 Watt. Wie viel ist das zusammen?|8 Kilowatt|80 Kilowatt|800 Watt|18 Kilowatt|100 × 80 = 8.000 Watt, das sind 8 Kilowatt.
+M|Eine alte Lampe braucht 125 Watt, die neue 70 Watt. Wie viel sparst du je Lampe?|55 Watt|45 Watt|65 Watt|195 Watt|125 − 70 = 55 Watt.
+M|Eine Straße ist 300 Meter lang. Alle 30 Meter steht eine Lampe, auch am Anfang und am Ende. Wie viele sind es?|11|10|9|30|300 : 30 = 10 Abstände. Dazu kommt die Lampe am Anfang, also 11.
+M|Alle Lampen zusammen brauchen 8 Kilowatt und leuchten 10 Stunden. Wie viel Energie ist das?|80 Kilowattstunden|18 Kilowattstunden|0,8 Kilowattstunden|800 Kilowattstunden|8 Kilowatt × 10 Stunden = 80 Kilowattstunden.
+D|Welches Wort ist richtig geschrieben?|Straßenbeleuchtung|Strasenbeleuchtung|Straßenbeläuchtung|Straßenbeleuchtunk|„Beleuchtung“ kommt von „leuchten“, darum mit eu.
+D|Wie heißt die Mehrzahl von „der Mast“ bei Straßenlampen?|die Masten|die Mäste|die Masts|die Mastes|Ein Mast, viele Masten.
+G|Wer ließ sich 1880 in den USA seine Glühlampe patentieren?|Thomas Edison|Albert Einstein|Carl Benz|Isaac Newton|Seine Lampe von 1879 brannte viele Stunden. Auch andere, wie Joseph Swan in England, haben daran gebaut.
+G|Womit leuchteten viele Straßenlaternen im 19. Jahrhundert, bevor es Strom gab?|Mit Gas|Mit Benzin|Mit Batterien|Mit Solarzellen|Ein Laternenanzünder ging am Abend von Lampe zu Lampe.
+E|In welcher Stadt leuchteten 1807 die ersten Gaslaternen in einer Straße?|London|Rom|Moskau|Wien|Sie standen in der Straße Pall Mall.
+E|Welche Stadt heißt auch „Stadt des Lichts“?|Paris|Berlin|Madrid|Oslo|Paris hatte schon sehr früh viele Straßenlaternen.
+== tram | 1986 | Elektrische Straßenbahn
+T|Wozu hängt über den Schienen eine Leitung?|Sie bringt den Strom zur Bahn|Sie hält die Bahn in der Spur|Sie schützt vor Blitzen|Daran hängt die Bahn|Die Oberleitung versorgt den Elektromotor.
+T|Wie heißt der Bügel auf dem Dach der Straßenbahn?|Stromabnehmer|Blitzableiter|Dachträger|Antenne|Er drückt von unten an die Leitung und holt sich den Strom.
+T|Der Strom kommt von oben in die Bahn. Wo fließt er zurück?|Über Räder und Schienen|Durch die Luft|Durch die Fenster|Er bleibt in der Bahn|Strom braucht immer einen geschlossenen Kreis. Die Schiene ist der Rückweg.
+T|Wie heißt die Stelle, an der die Bahn auf ein anderes Gleis wechselt?|Weiche|Schranke|Kupplung|Schwelle|An der Weiche bewegen sich zwei Schienenzungen zur Seite.
+T|Was kann ein Elektromotor beim Bremsen tun?|Strom erzeugen|Sprit sparen|Wasser kühlen|Die Schienen reinigen|Er arbeitet dann als Generator und macht aus Schwung wieder Strom.
+T|Aus welchem Material sind Schienen und Räder der Straßenbahn vor allem?|Stahl|Aluminium|Kupfer|Gummi|Stahl ist hart und hält das große Gewicht viele Jahre aus.
+U|Warum braucht die Straßenbahn wenig Energie je Fahrgast?|Viele fahren mit, und Stahlräder rollen leicht|Sie fährt nur bergab|Die Fahrgäste treten mit|Sie ist leichter als ein Auto|Stahl auf Stahl hat wenig Reibung, und die Energie teilen sich alle Fahrgäste.
+U|Was kommt bei einer elektrischen Straßenbahn aus dem Auspuff?|Nichts, sie hat keinen|Wasserdampf|Ruß|Kohlenmonoxid|In der Straße entstehen keine Abgase. Wichtig ist, wie sauber der Strom gemacht wird.
+U|Welcher Strom macht die Straßenbahn am saubersten?|Strom aus Wasser und Wind|Strom aus Braunkohle|Strom aus Erdöl|Strom aus Steinkohle|Wasser und Wind machen Strom ohne Rauch.
+U|Was kann zwischen den Schienen wachsen und die Stadt kühlen?|Gras|Eichen|Weizen|Nichts, das ist verboten|Rasengleise sind leiser, nehmen Regen auf und bleiben im Sommer kühl.
+V|Warum muss man vor einer Straßenbahn besonders aufpassen?|Sie bremst langsam und kann nicht ausweichen|Sie fährt schneller als jedes Auto|Sie hat keine Bremsen|Der Fahrer sieht nur nach hinten|Schwere Bahn, glatte Schiene: Der Bremsweg ist viel länger als beim Auto.
+V|Du stehst am Gleis und die Bahn klingelt. Was tust du?|Zurücktreten und warten|Schnell noch hinüberlaufen|Zurückwinken|Auf dem Gleis stehen bleiben|Das Klingeln heißt: Achtung, Gleis frei!
+S|Wem hilft eine Bahn mit niedrigem Einstieg am meisten?|Leuten mit Rollstuhl oder Kinderwagen|Leuten mit großen Füßen|Nur dem Fahrer|Niemandem|Ohne Stufen kommen alle selbst hinein.
+S|Wem hilft eine günstige Monatskarte besonders?|Familien mit wenig Geld|Leuten mit drei Autos|Besuchern für eine Stunde|Leuten, die nie wegfahren|So kommen alle zur Arbeit und zur Schule, auch ohne Auto.
+M|In die Bahn passen 150 Leute, in einem Auto sitzen im Schnitt 1,5. Wie viele Autos ersetzt eine volle Bahn?|100|75|150|225|150 : 1,5 = 100 Autos.
+M|Alle 10 Minuten kommt eine Bahn. Wie viele sind das in 2 Stunden?|12|6|20|10|In einer Stunde sind es 6, in zwei Stunden 12.
+M|Die Strecke ist 6 Kilometer lang, die Bahn fährt im Schnitt 18 km/h. Wie lange braucht sie?|20 Minuten|3 Minuten|30 Minuten|12 Minuten|6 : 18 = ein Drittel Stunde, das sind 20 Minuten.
+M|Eine Fahrt kostet 2 Euro. Was zahlen 4 Leute für hin und zurück?|16 Euro|8 Euro|12 Euro|24 Euro|4 Leute × 2 Fahrten × 2 Euro = 16 Euro.
+D|Welcher Artikel passt zu „Straßenbahnhaltestelle“?|die|der|das|den|Das letzte Wort zählt: die Stelle, also die Straßenbahnhaltestelle.
+D|Welches Wort fehlt? „Die Bahn, ___ dort steht, ist neu.“|die|das|dass|der|Das Wort bezieht sich auf „die Bahn“.
+G|Wer baute 1881 die erste elektrische Straßenbahn für Fahrgäste?|Werner von Siemens|Rudolf Diesel|Gottlieb Daimler|James Watt|Die Strecke war 2,5 Kilometer lang, und die Bahn fuhr rund 20 km/h.
+G|Wer zog die Straßenbahnen, bevor sie elektrisch fuhren?|Pferde|Ochsen|Hunde|Kamele|Die Pferdebahn fuhr schon auf Schienen, denn da rollt der Wagen leichter.
+E|Bei welcher Stadt fuhr 1881 die erste elektrische Straßenbahn?|Berlin|München|London|New York|Sie fuhr in Lichterfelde, das heute zu Berlin gehört.
+E|Welche Stadt hat eines der größten Straßenbahnnetze der Welt?|Melbourne in Australien|Reykjavik in Island|Venedig in Italien|Kairo in Ägypten|Dort sind rund 250 Kilometer Strecke in Betrieb.
+== belag | 1990 | Neuer Straßenbelag
+T|Welcher Stoff klebt im Asphalt die Steinchen zusammen?|Bitumen|Zucker|Gips|Zement|Bitumen ist schwarz und zäh. Zement ist der Kleber im Beton.
+T|Woraus wird Bitumen gemacht?|Aus Erdöl|Aus Holz|Aus Sand|Aus Kohle|Es bleibt übrig, wenn man Erdöl in der Raffinerie verarbeitet.
+T|Warum ist eine Straße in der Mitte oft etwas höher?|Damit das Regenwasser zur Seite abläuft|Damit die Autos langsamer fahren|Weil sie dort dicker sein muss|Damit man die Mitte sieht|Wasser auf der Fahrbahn macht sie rutschig und lässt sie im Winter aufbrechen.
+T|Was liegt unter dem Asphalt?|Eine fest gepresste Schicht aus Schotter|Lose Gartenerde|Eine Schicht Holz|Gar nichts|Der Schotter trägt das Gewicht und lässt Wasser ablaufen.
+T|Mit welcher Maschine drückt man den Asphalt fest?|Mit einer Walze|Mit einem Kran|Mit einem Betonmischer|Mit einem Mähdrescher|Die schwere Walze macht den Belag glatt und dicht.
+T|Warum wird Asphalt heiß eingebaut?|Heiß ist er weich und lässt sich verteilen|Damit er Keime tötet|Damit er heller wird|Damit das Wasser verdampft, das man hineinmischt|Beim Abkühlen wird er fest.
+U|Was passiert mit Regen auf einer Asphaltstraße?|Er läuft in den Kanal|Er versickert sofort|Er wird zu Trinkwasser|Er bleibt im Asphalt|Asphalt ist dicht. Darum braucht eine Stadt auch Wiesen und Beete.
+U|Was passiert mit dunklem Asphalt an einem heißen Sommertag?|Er wird sehr heiß und heizt die Stadt auf|Er bleibt kühl wie Gras|Er wird weiß|Er kühlt die Luft|Dunkle Flächen nehmen viel Sonnenwärme auf und geben sie nachts wieder ab.
+U|Was macht man am besten mit altem Asphalt?|Zerkleinern und in neuen Asphalt mischen|Verbrennen|Im Wald ablagern|In den Fluss kippen|Alter Asphalt lässt sich gut wieder verwenden. Das spart Erdöl und Steine.
+U|Wozu pflanzt man Bäume neben die neue Straße?|Sie geben Schatten und kühlen|Sie halten den Asphalt fest|Sie machen die Straße breiter|Sie zeigen den Autos den Weg|Unter Bäumen ist es im Sommer deutlich kühler.
+V|Wie wird die neue Straße für Radfahrer am sichersten?|Mit einem eigenen Radweg|Mit mehr Parkplätzen|Mit höherem Tempo für Autos|Mit weniger Licht|Getrennte Wege verhindern viele Unfälle.
+V|Wie ändert sich der Bremsweg auf nasser Straße?|Er wird länger|Er wird kürzer|Er bleibt gleich|Er halbiert sich|Auf Nässe haften die Reifen schlechter. Darum langsamer fahren und Abstand halten.
+S|Wozu senkt man am Übergang die Gehsteigkante ab?|Für Rollstühle, Kinderwagen und Rollatoren|Damit Autos auf dem Gehsteig parken|Damit Kinder springen lernen|Um Steine zu sparen|Eine hohe Kante ist für manche wie eine Mauer.
+S|Die Straße wird zwei Wochen gesperrt. Was ist fair?|Die Anwohner früh informieren und einen Weg frei halten|Einfach sperren|Nur den Bürgermeister informieren|Die Leute sollen so lange verreisen|Wer rechtzeitig Bescheid weiß, kann planen.
+M|Die Straße ist 200 Meter lang und 6 Meter breit. Wie groß ist die Fläche?|1.200 Quadratmeter|206 Quadratmeter|412 Quadratmeter|12.000 Quadratmeter|Länge × Breite: 200 × 6 = 1.200.
+M|1.200 Quadratmeter Belag kosten je Quadratmeter 40 Euro. Was kostet alles?|48.000 Euro|4.800 Euro|30.000 Euro|480.000 Euro|1.200 × 40 = 48.000 Euro.
+M|Auf 1.200 Quadratmeter kommt eine 10 Zentimeter dicke Schicht. Wie viel Asphalt ist das?|120 Kubikmeter|12 Kubikmeter|1.200 Kubikmeter|12.000 Kubikmeter|10 Zentimeter sind 0,1 Meter: 1.200 × 0,1 = 120.
+M|400 Meter Straße sollen in 5 Tagen fertig sein. Wie viel schaffst du am Tag?|80 Meter|100 Meter|60 Meter|40 Meter|400 : 5 = 80 Meter.
+D|Welches Wort ist richtig geschrieben?|Asphalt|Asfaldt|Aspahlt|Asphald|Das f schreibt man hier „ph“, wie in „Physik“.
+D|Was ist das Gegenteil von „holprig“?|eben|laut|steil|schmal|Eine ebene Straße hat keine Löcher und Buckel.
+G|Welches Volk baute vor 2.000 Jahren gepflasterte Straßen durch halb Europa?|Die Römer|Die Wikinger|Die Azteken|Die Hunnen|Manche dieser Straßen kann man heute noch sehen.
+G|Wer meldete 1886 sein Automobil mit Benzinmotor zum Patent an?|Carl Benz|Henry Ford|Thomas Edison|Ferdinand Porsche|Sein Wagen hatte drei Räder. Bald brauchte man bessere Straßen.
+E|Welche Stadt war das Ziel der berühmten Straße „Via Appia“?|Rom|Paris|Athen|Köln|Daher kommt auch der Spruch „Alle Wege führen nach Rom“.
+E|Auf welchem Doppelkontinent liegt die sehr lange Straße „Panamericana“?|Amerika|Asien|Afrika|Europa|Sie führt von Alaska bis nach Südamerika. Nur im Urwald bei Panama fehlt ein Stück.
+== solar | 1991 | Solardächer auf Schulen
+T|Was macht eine Solarzelle?|Sie macht aus Licht Strom|Sie macht aus Wind Strom|Sie speichert Regen|Sie macht aus Strom Licht|Trifft Licht auf die Zelle, fließt Strom, ganz ohne bewegte Teile.
+T|Aus welchem Stoff sind die meisten Solarzellen?|Silizium|Eisen|Kupfer|Gummi|Silizium gewinnt man aus Quarzsand.
+T|Welche Art Strom liefert eine Solarzelle?|Gleichstrom|Wechselstrom|Drehstrom|Blitzstrom|Auch Batterien liefern Gleichstrom. Aus der Steckdose kommt Wechselstrom.
+T|Wozu braucht eine Solaranlage einen Wechselrichter?|Er macht aus Gleichstrom Wechselstrom|Er dreht die Module zur Sonne|Er reinigt die Module|Er misst das Wetter|Geräte an der Steckdose brauchen Wechselstrom.
+T|In welche Himmelsrichtung zeigt bei uns ein Solardach, das am meisten Strom liefert?|Süden|Norden|Osten|Nordwesten|Mittags steht die Sonne bei uns im Süden.
+T|Was schwächt eine Solaranlage am meisten?|Schatten von einem Baum oder Kamin|Kalte Luft|Leiser Wind|Mondlicht|Schon wenig Schatten kann viel Strom kosten. Kälte schadet nicht, kühle Zellen arbeiten sogar besser.
+U|Welche Abgase entstehen, wenn ein Solardach Strom macht?|Keine|Stickoxide|Ruß|Schwefeldioxid|Nur beim Herstellen der Module entsteht CO2, im Betrieb keines.
+U|Wie lange liefern gute Solarmodule Strom?|Etwa 25 Jahre oder länger|Etwa 1 Jahr|Etwa 3 Jahre|Nur einen Sommer|Mit den Jahren werden sie nur langsam schwächer.
+U|In welcher Jahreszeit gibt es am meisten Solarstrom?|Im Sommer|Im Winter|Im Herbst|Immer gleich viel|Die Tage sind länger und die Sonne steht höher.
+U|Was heißt „erneuerbare Energie“?|Sie wird nicht aufgebraucht, wie Sonne und Wind|Man muss sie jedes Jahr neu kaufen|Sie wird aus neuer Kohle gemacht|Sie kommt aus neuen Geräten|Sonne, Wind und Wasser liefern immer wieder neue Energie.
+V|Wie hilft der Solarstrom auch auf dem Schulweg?|Man kann damit Elektro-Räder laden|Er macht den Weg kürzer|Er räumt den Schnee weg|Gar nicht|So fährt man mit Sonnenenergie zur Schule.
+V|Ein Kran muss vor die Schule. Wann ist das am sichersten?|In den Ferien|In der großen Pause|Morgens um acht|Am Tag des Schulfests|Dann sind keine Kinder auf dem Schulweg unterwegs.
+S|Im Schulgang zeigt eine Tafel, wie viel Strom das Dach gerade macht. Was bringt das?|Alle sehen den Nutzen und lernen dabei|Dadurch scheint die Sonne länger|Der Strom fließt schneller|Nichts, das ist verboten|Was man sieht, versteht man leichter.
+S|Das Geld reicht zuerst nur für eine von drei Schulen. Wie entscheidest du gerecht?|Nach klaren Regeln, die für alle gelten|Meine alte Schule bekommt es|Wer am lautesten ruft|Wer mir etwas schenkt|Klare Regeln kann jeder nachprüfen. Geschenke wären Bestechung.
+M|Auf dem Dach liegen 20 Module mit je 50 Watt. Welche Leistung ist das zusammen?|1 Kilowatt|10 Kilowatt|70 Watt|100 Watt|20 × 50 = 1.000 Watt, das ist 1 Kilowatt.
+M|Die Schule braucht 12.000 Kilowattstunden im Jahr, das Dach liefert 3.000. Wie viel Prozent sind das?|25 Prozent|30 Prozent|40 Prozent|12 Prozent|3.000 ist ein Viertel von 12.000, also 25 Prozent.
+M|Ein Schuldach ist 10 Meter lang und 8 Meter breit. Wie viele Module mit 2 Quadratmetern passen höchstens darauf?|40|80|18|160|10 × 8 = 80 Quadratmeter, geteilt durch 2 sind 40.
+M|Eine Anlage kostet 10.000 Euro und spart 500 Euro im Jahr. Nach wie vielen Jahren hat sie sich bezahlt gemacht?|20 Jahre|5 Jahre|50 Jahre|2 Jahre|10.000 : 500 = 20 Jahre.
+D|Welches Wort ist richtig geschrieben?|Energie|Enärgie|Energi|Enerkie|Das lange i am Ende schreibt man „ie“.
+D|Welches Wort entsteht aus „Sonne“ und „Strom“?|Sonnenstrom|Sonnestrom|Sonnerstrom|Sonnsstrom|Dazwischen kommt ein n, wie bei „Sonnenschein“.
+G|Wo wurden Solarzellen ab 1958 zuerst dringend gebraucht?|Auf Satelliten im Weltall|In U-Booten|In Bergwerken|Auf Bauernhöfen|Dort oben gibt es keine Steckdose, aber viel Sonne.
+G|Welcher Forscher erklärte 1905, wie Licht Elektronen aus Metall löst?|Albert Einstein|Alexander Graham Bell|Christoph Kolumbus|Johannes Gutenberg|Dafür bekam er später den Nobelpreis.
+E|Wie heißt die größte heiße Wüste der Erde?|Sahara|Gobi|Namib|Atacama|Sie liegt in Nordafrika. Dort scheint die Sonne fast jeden Tag.
+E|Warum liefert die Sonne am Äquator so viel Energie?|Sie steht dort mittags fast senkrecht am Himmel|Die Erde ist dort näher am Mond|Dort gibt es keine Nacht|Dort liegt mehr Sand|Steile Strahlen bringen mehr Energie auf jeden Quadratmeter.
+== fernwaerme | 1996 | Fernwärme
+T|Was fließt durch die Rohre der Fernwärme?|Heißes Wasser|Heißes Öl|Rauch|Warmer Sand|Wasser kann sehr viel Wärme tragen und ist ungiftig.
+T|Womit kommt die Wärme vom Fernwärmenetz in die Heizung im Haus?|Mit einem Wärmetauscher|Mit einem Ventilator|Mit einem Kühlschrank|Mit einem Wasserhahn|Die Wärme geht durch dünne Platten hindurch, das Wasser vermischt sich nicht.
+T|Warum liegen immer zwei Rohre nebeneinander?|Eines bringt heißes Wasser, eines führt kühles zurück|Eines ist nur Ersatz|Eines ist für Trinkwasser|Damit es besser aussieht|So läuft das Wasser im Kreis und wird immer wieder erwärmt.
+T|Was treibt das Wasser durch das Netz?|Pumpen|Der Wind|Die Schwerkraft allein|Magnete|Auch bergauf muss das warme Wasser ankommen.
+T|Welches Material hält Wärme am besten im Rohr?|Schaumstoff|Stahl|Kupfer|Glas|Im Schaumstoff ist viel Luft eingeschlossen. Sie leitet Wärme schlecht. Metall leitet sie gut.
+T|Was macht ein Kraftwerk mit Kraft-Wärme-Kopplung?|Strom und Wärme zugleich|Nur Strom|Nur Wärme|Strom und Trinkwasser|So wird viel mehr vom Brennstoff genutzt.
+U|Was wird in der Stadt besser, wenn viele Kohleöfen wegfallen?|Weniger Ruß und Feinstaub in der Luft|Der Fluss wird breiter|Es regnet weniger|Die Nächte werden kürzer|Viele kleine Öfen ohne Filter machen mehr Schmutz als eine Anlage mit Filter.
+U|Was ist Abwärme?|Wärme, die bei der Arbeit übrig bleibt|Wärme aus der Abwasserrechnung|Kälte im Winter|Wärme von der Sonne|Oft geht sie einfach in die Luft. Mit Fernwärme heizt sie Wohnungen.
+U|Wie lüftet man im Winter richtig?|Fenster kurz ganz öffnen|Fenster den ganzen Tag kippen|Nie lüften|Nur mit laufender Heizung und offenem Fenster|Die Luft ist schnell frisch, aber Wände und Möbel bleiben warm.
+U|Wie viel Heizenergie spart man etwa, wenn es im Zimmer 1 Grad kühler ist?|Etwa 6 Prozent|Etwa 50 Prozent|Gar nichts|Etwa 90 Prozent|Ein Grad merkt man kaum, auf der Rechnung schon.
+V|Für die Rohre wird eine Straße aufgegraben. Was braucht der Verkehr?|Eine gut beschilderte Umleitung|Keine Hinweise|Höheres Tempo|Eine Ampel, die immer grün ist|Auch Fußgänger und Räder brauchen einen sicheren Weg vorbei.
+V|Welche Fahrten fallen weg, wenn die Häuser Fernwärme haben?|Die Lastwagen, die Kohle und Öl liefern|Die Schulbusse|Die Müllabfuhr|Die Rettung|Weniger Lastwagen heißt weniger Lärm und Abgase.
+S|Frau Huber ist 80 und heizt mit Kohle. Was erspart ihr die Fernwärme?|Das Kohleschleppen aus dem Keller|Das Lüften|Das Kochen|Das Einkaufen|Mit Fernwärme dreht sie einfach die Heizung auf.
+S|Die Mieter fragen, was die neue Heizung kostet. Was tust du?|Alle Preise offen zeigen und erklären|Sagen, das ist geheim|Nicht antworten|Eine zu niedrige Zahl nennen|Wer ehrlich ist, dem vertrauen die Leute.
+M|Die Leitung ist 1 Kilometer lang und hat zwei Rohre. Wie viel Meter Rohr brauchst du?|2.000 Meter|1.000 Meter|200 Meter|500 Meter|1 Kilometer sind 1.000 Meter, mal 2 Rohre.
+M|300 Wohnungen sollen in 10 Monaten angeschlossen werden. Wie viele sind das je Monat?|30|3|10|290|300 : 10 = 30 Wohnungen.
+M|Das Wasser fließt mit 90 Grad hin und kommt mit 50 Grad zurück. Um wie viel hat es sich abgekühlt?|40 Grad|50 Grad|140 Grad|70 Grad|90 − 50 = 40 Grad. Diese Wärme blieb in den Wohnungen.
+M|Heizen kostete 800 Euro im Jahr. Mit Fernwärme sind es 25 Prozent weniger. Was kostet es jetzt?|600 Euro|775 Euro|200 Euro|700 Euro|25 Prozent von 800 sind 200. 800 − 200 = 600 Euro.
+D|Welches Wort ist richtig geschrieben?|Fernwärme|Fernwerme|Färnwärme|Fernwährme|„Wärme“ kommt von „warm“, darum mit ä.
+D|Welches Wort ist ein Verb (Zeitwort)?|heizen|Heizung|heiß|Hitze|Verben sagen, was jemand tut: ich heize, du heizt.
+G|Wer hatte schon vor 2.000 Jahren Fußbodenheizungen?|Die Römer|Die Wikinger|Die Steinzeitmenschen|Die Ritter|Heiße Luft von einem Feuer strömte unter dem Boden durch.
+G|Welche Maschine verbesserte James Watt im 18. Jahrhundert?|Die Dampfmaschine|Den Kühlschrank|Den Computer|Das Fahrrad|Nach ihm heißt die Einheit Watt.
+E|Welches Land heizt fast alle Häuser mit Wärme aus der Erde?|Island|Spanien|Polen|Ungarn|Dort liegen Vulkane und heiße Quellen dicht unter dem Boden.
+E|In welchem Land haben rund zwei Drittel der Haushalte Fernwärme?|Dänemark|Portugal|Griechenland|Malta|Schon in den 1920er-Jahren heizte man dort mit der Abwärme der Kraftwerke.
+== biogas | 2001 | Biotonne und Biogas
+T|Wer macht in der Biogasanlage aus Abfall Gas?|Bakterien|Ameisen|Regenwürmer|Pilze aus dem Wald|Winzige Bakterien fressen den Abfall und geben dabei Gas ab.
+T|Wie heißt der große Behälter, in dem der Abfall vergärt?|Fermenter|Container|Tresor|Kamin|Im Fermenter ist es warm und dunkel, und es kommt keine Luft hinein.
+T|Was brauchen die Bakterien zum Vergären?|Wärme und keine Luft|Frost und Sonne|Viel frische Luft|Salz und Licht|Mit Luft würde der Abfall verrotten, dann entsteht kein Biogas.
+T|Wie wird aus Biogas Strom?|Es treibt einen Motor an, der einen Generator dreht|Es fließt direkt in die Steckdose|Es wird gefroren|Man leitet es durch eine Solarzelle|Die Wärme vom Motor heizt dabei gleich noch Häuser.
+T|Was macht ein Generator?|Aus Bewegung Strom|Aus Strom Licht|Aus Gas Wasser|Aus Strom Gas|Beim Fahrraddynamo ist es genauso.
+T|Warum ist offenes Feuer bei einer Biogasanlage verboten?|Das Gas kann explodieren|Der Abfall wird sonst trocken|Es wird zu hell|Die Bakterien mögen kein Licht|Methan und Luft können zusammen explodieren.
+U|Was gehört in die Biotonne?|Apfelschalen|Alte Batterien|Eine Glasflasche|Eine Plastiktüte|Hinein darf, was verrottet: Obst, Gemüse, Kaffeesatz.
+U|Was bleibt nach dem Vergären übrig?|Guter Dünger für die Felder|Reiner Sand|Glas|Gar nichts|Darin stecken noch alle Nährstoffe für neue Pflanzen.
+U|Warum darf Methan nicht in die Luft entweichen?|Es heizt das Klima viel stärker als CO2|Es färbt den Himmel grün|Es macht die Luft kalt|Es ist schwerer als Wasser|Darum müssen Behälter und Rohre dicht sein.
+U|Was hilft am meisten gegen Küchenabfall?|Nur so viel kaufen, wie man isst|Größere Tonnen aufstellen|Öfter im Restmüll entsorgen|Alles doppelt verpacken|Am besten ist Abfall, der gar nicht entsteht.
+V|Wie plant man die Runde des Müllwagens am besten?|Möglichst kurz und ohne leere Fahrten|Jede Tonne mit einer eigenen Fahrt|Mitten im Morgenverkehr|Immer im Kreis um den Dom|Das spart Sprit, Zeit und Abgase.
+V|Was kann man mit gereinigtem Biogas noch machen?|Busse damit antreiben|Reifen daraus kleben|Straßen damit teeren|Ampeln damit bemalen|Gereinigt ist es fast das Gleiche wie Erdgas.
+S|Die Leute klagen: Die Biotonne stinkt im Sommer. Was hilft?|Öfter leeren und in den Schatten stellen|Die Tonne in die Sonne stellen|Parfüm hineinschütten|Die Leute auslachen|Bei Hitze verrottet alles schneller. Zeitungspapier in der Tonne hilft auch.
+S|Im Wohnblock sprechen die Leute viele Sprachen. Wie erklärst du die Biotonne?|Mit Bildern auf der Tonne|Nur mit einem langen deutschen Brief|Gar nicht|Mit einer Strafe für jeden Fehler|Bilder versteht jeder sofort.
+M|In eine Tonne passen 120 Liter. Ein Haushalt füllt 8 Liter in der Woche. Für wie viele Haushalte reicht sie bei einer Leerung je Woche?|15|12|20|8|120 : 8 = 15 Haushalte.
+M|Ein Haushalt sammelt 3 Kilo Bioabfall in der Woche. Wie viel ist das in einem Jahr mit 52 Wochen?|156 Kilo|55 Kilo|165 Kilo|1.560 Kilo|3 × 52 = 156 Kilo.
+M|Aus 1 Tonne Abfall werden rund 100 Kubikmeter Biogas. Wie viel wird aus 5 Tonnen?|500 Kubikmeter|105 Kubikmeter|20 Kubikmeter|5.000 Kubikmeter|5 × 100 = 500 Kubikmeter.
+M|Von 130 Kilo Restmüll sind 40 Prozent Bioabfall. Wie viel bleibt, wenn der getrennt wird?|78 Kilo|52 Kilo|90 Kilo|40 Kilo|40 Prozent von 130 sind 52. 130 − 52 = 78 Kilo.
+D|Welches Wort ist richtig geschrieben?|Kompost|Kompohst|Komposst|Combost|Es kommt vom lateinischen Wort für „zusammengesetzt“.
+D|Welches Wort fehlt? „Wegen ___ Geruchs kommt die Tonne in den Schatten.“|des|dem|den|die|Nach „wegen“ steht der Genitiv: wegen des Geruchs.
+G|Welcher Italiener entdeckte um 1776 Methan im Sumpfgas?|Alessandro Volta|Galileo Galilei|Marco Polo|Leonardo da Vinci|Er stocherte im Schlamm eines Sees und fing die Blasen auf. Nach ihm heißt die Einheit Volt.
+G|Womit düngten Bauern ihre Felder, bevor es Kunstdünger gab?|Mit Mist und Kompost|Mit Salz|Mit Sägemehl allein|Mit Erdöl|Die Reste aus Stall und Küche kamen immer schon zurück auf das Feld.
+E|Auf welchem Kontinent stehen die meisten kleinen Biogasanlagen von Bauernfamilien?|Asien|Australien|Europa|Nordamerika|In China und Indien kochen Millionen Familien mit eigenem Biogas.
+E|Wo verrottet Laub am schnellsten?|Im warmen, feuchten Regenwald|In der Arktis|In der trockenen Wüste|Auf dem Gipfel des Mount Everest|Wärme und Feuchte machen die kleinen Zersetzer schnell.
+== mauern | 2003 | Saubere Mauern
+T|Warum reinigt man zuerst nur eine kleine Stelle?|Um zu sehen, ob der Stein es verträgt|Um Wasser zu sparen|Damit es länger dauert|Weil das Gerüst so klein ist|Jeder Stein ist anders. Ein Fehler an der ganzen Wand wäre schlimm.
+T|Welcher Stein löst sich in Säure am schnellsten auf?|Marmor|Granit|Basalt|Quarz|Marmor besteht aus Kalk, und Kalk löst sich in Säure.
+T|Wozu sind die Fugen zwischen den Steinen mit Mörtel gefüllt?|Sie halten die Steine und den Regen draußen|Nur als Schmuck|Damit die Mauer schwingt|Damit Vögel nisten|Sind die Fugen kaputt, dringt Wasser in die Mauer ein.
+T|Wasser ist in einem Riss im Stein und gefriert. Was passiert?|Das Eis dehnt sich aus und sprengt den Stein|Der Riss wächst zu|Das Eis klebt den Stein zusammen|Nichts|Eis braucht mehr Platz als Wasser. Darum schließt man Risse vor dem Winter.
+T|Was ist bei einem Gerüst am hohen Dom am wichtigsten?|Es steht fest und ist am Bau verankert|Es ist bunt gestrichen|Es ist möglichst leicht|Es hat ein Radio|Auch bei Sturm dürfen die Arbeiter nicht in Gefahr kommen.
+T|Warum tragen die Arbeiter beim Strahlen eine Maske?|Feiner Staub schadet der Lunge|Damit man sie nicht erkennt|Wegen der Kälte|Damit sie leiser reden|Feiner Steinstaub kommt tief in die Lunge.
+U|Wie nennt man Regen, der durch Abgase Säure enthält?|Saurer Regen|Eisregen|Süßer Regen|Nieselregen|Er schadet Wäldern, Seen und alten Mauern.
+U|Woher kam das meiste Schwefeldioxid, das den Regen sauer machte?|Vom Verbrennen von Kohle und Öl|Aus den Backstuben|Von den Kühen|Aus dem Meer|In Kohle und Öl steckt Schwefel. Filter in Kraftwerken halten ihn zurück.
+U|Beim Reinigen entsteht schwarzes Schmutzwasser. Wohin damit?|Auffangen und in die Kläranlage bringen|In den Fluss|In den Brunnen|Auf den Spielplatz|Im Ruß stecken Giftstoffe, die nicht in den Fluss dürfen.
+U|Am Dom brüten gerade Vögel. Was tust du?|Dort erst nach der Brutzeit arbeiten|Die Nester wegräumen|Lauter arbeiten, damit sie wegfliegen|Die Nester übermalen|Nester mit Jungen darf man nicht stören.
+V|Das Gerüst steht auf dem Gehsteig. Was brauchen die Fußgänger?|Einen geschützten Weg daran vorbei|Einen Helm von zu Hause|Nichts, sie sollen springen|Ein Schild „Pech gehabt“|Niemand soll auf die Straße ausweichen müssen.
+V|Warum werden Häuser an einer Hauptstraße schneller schmutzig?|Wegen Abgasen und Staub der Autos|Weil dort mehr Regen fällt|Weil sie älter sind|Weil dort mehr Leute wohnen|Weniger Autos heißt: Die Mauern bleiben länger sauber.
+S|Warum erhält eine Stadt ihre alten Gebäude?|Sie erzählen die Geschichte der Stadt|Weil neue Häuser verboten sind|Weil niemand sie abreißen kann|Damit es dunkel bleibt|Und wer altes Material weiter nutzt, spart auch neue Rohstoffe.
+S|Im Dom sind Hochzeiten, draußen wird laut gearbeitet. Was tust du?|Die Zeiten miteinander absprechen|Einfach weiterarbeiten|Die Hochzeiten verbieten|Die Musik lauter drehen|Ein Gespräch vorher löst die meisten Probleme.
+M|Eine Mauer ist 20 Meter lang und 12 Meter hoch. Wie groß ist sie?|240 Quadratmeter|32 Quadratmeter|64 Quadratmeter|2.400 Quadratmeter|20 × 12 = 240 Quadratmeter.
+M|Am Tag schafft das Team 30 Quadratmeter. Wie lange braucht es für 240?|8 Tage|6 Tage|7 Tage|80 Tage|240 : 30 = 8 Tage.
+M|Von 240 Quadratmetern sind 40 Fenster. Die Reinigung kostet 50 Euro je Quadratmeter Mauer. Was kostet alles?|10.000 Euro|12.000 Euro|2.000 Euro|14.000 Euro|240 − 40 = 200 Quadratmeter, mal 50 Euro = 10.000 Euro.
+M|Ein Haus wurde 1893 gebaut. Wie alt ist es im Jahr 2003?|110 Jahre|100 Jahre|90 Jahre|120 Jahre|2003 − 1893 = 110 Jahre.
+D|Wie heißt die Mehrzahl von „das Denkmal“?|die Denkmäler|die Denkmals|die Denkmalen|die Denkmal|Ein Denkmal, viele Denkmäler.
+D|Welches Wort ist richtig geschrieben?|Fassade|Fasade|Fassahde|Vassade|Es hat ein doppeltes s und kommt aus dem Französischen.
+G|In welcher Zeit begann man, Kirchen im gotischen Stil zu bauen?|Im Mittelalter|In der Steinzeit|Im alten Ägypten|Im 20. Jahrhundert|Man erkennt sie an den spitzen Bögen und hohen Fenstern.
+G|Was fand im Kolosseum der Römer statt?|Kämpfe von Gladiatoren|Schulunterricht|Pferdezucht|Der Fischmarkt|Es ist fast 2.000 Jahre alt. Auch seine Steine hat der Schmutz der Autos geschwärzt.
+E|In welcher Stadt steht die Akropolis?|Athen|Rom|Istanbul|Kairo|Ihr weißer Marmor hat durch saure Abgase stark gelitten.
+E|An welchem Fluss steht der Kölner Dom?|Am Rhein|An der Donau|An der Elbe|An der Themse|Dort arbeitet das ganze Jahr ein Team nur daran, die Steine zu erhalten.
+== led | 2006 | LED-Straßenlampen
+T|Was ist eine LED?|Eine Leuchtdiode|Ein kleiner Gasbrenner|Eine Lampe mit Glühdraht|Ein Spiegel|In ihr leuchtet ein winziges Stück Halbleiter, wenn Strom fließt.
+T|Was ist das Besondere an einer Diode?|Sie lässt Strom nur in eine Richtung durch|Sie speichert Strom|Sie macht Strom aus Wind|Sie ist magnetisch|Schließt man eine LED verkehrt an, bleibt sie dunkel.
+T|Welche Lampe macht aus dem meisten Strom nur Wärme?|Die Glühlampe|Die LED|Die Leuchtstoffröhre|Die Natriumlampe|Bei der Glühlampe werden mehr als 90 Prozent des Stroms zu Wärme.
+T|Warum haben starke LED-Lampen Kühlrippen aus Metall?|Kühl halten sie länger|Damit sie schwerer sind|Als Schutz vor Vögeln|Damit sie heller aussehen|Ein bisschen Wärme entsteht auch hier. Die Rippen geben sie an die Luft ab.
+T|Eine LED wird gedimmt. Was passiert mit dem Stromverbrauch?|Er sinkt|Er steigt|Er bleibt gleich|Er verdoppelt sich|Weniger Licht braucht weniger Strom.
+T|Welche LED-Farbe fehlte lange, um weißes Licht zu machen?|Blau|Rot|Grün|Gelb|Die helle blaue LED kam erst um 1993. Ihre drei Erfinder bekamen 2014 den Nobelpreis.
+U|Eine LED-Lampe ist kaputt. Wohin damit?|Zur Sammelstelle für Elektrogeräte|In den Restmüll|Zum Altglas|In die Biotonne|Darin steckt Elektronik mit wertvollen Stoffen.
+U|Warum dimmt man Straßenlampen spät in der Nacht?|Das spart Strom und schont die Tiere|Damit die Sterne wärmer werden|Weil Strom nachts verboten ist|Damit die Lampen rosten|Wenn kaum jemand unterwegs ist, genügt weniger Licht.
+U|LED-Lampen halten sehr lange. Was bringt das der Umwelt?|Weniger Müll und weniger neue Lampen|Mehr Regen|Mehr Verpackung|Nichts|Was lange hält, muss nicht so oft neu gemacht werden.
+U|Welches Licht lockt die meisten Insekten an?|Kaltweißes Licht mit viel Blau|Warmes gelbliches Licht|Rotes Licht|Ein dunkler Weg|Darum nimmt man für Straßen warmes Licht.
+V|Auf einem Radweg haben die Lampen Bewegungsmelder. Was tun sie?|Sie werden hell, wenn jemand kommt|Sie zählen die Autos|Sie bremsen die Räder|Sie fotografieren jeden|So ist es sicher und spart trotzdem Strom.
+V|Eine Lampe blendet die Autofahrer. Was ist die Folge?|Sie sehen Fußgänger schlechter|Sie fahren sicherer|Das Auto braucht weniger Sprit|Keine|Zu grelles Licht ist gefährlich. Die Lampe muss richtig ausgerichtet sein.
+S|Einige Leute fürchten, das neue Licht wird zu grell. Was tust du?|Eine Probestraße einrichten und nach der Meinung fragen|Nicht zuhören|Alle Lampen heimlich tauschen|Das Projekt für immer stoppen|Wer es ausprobieren kann, entscheidet besser.
+S|Wie findest du heraus, welche Wege nachts zu dunkel sind?|Leute fragen, die dort abends gehen|Raten|Nur bei Tag nachsehen|Eine Münze werfen|Sie kennen die dunklen Ecken am besten.
+M|Die alte Lampe braucht 70 Watt, die LED 30 Watt. 500 Lampen werden getauscht. Wie viel spart das?|20 Kilowatt|40 Kilowatt|2 Kilowatt|50 Kilowatt|70 − 30 = 40 Watt, mal 500 = 20.000 Watt = 20 Kilowatt.
+M|Eine LED hält 50.000 Stunden und leuchtet 4.000 Stunden im Jahr. Wie lange hält sie?|12,5 Jahre|20 Jahre|5 Jahre|46 Jahre|50.000 : 4.000 = 12,5 Jahre.
+M|Eine Lampe kostet 100 Euro und spart 25 Euro Strom im Jahr. Wann hat sie sich bezahlt gemacht?|Nach 4 Jahren|Nach 25 Jahren|Nach 2 Jahren|Nach 75 Jahren|100 : 25 = 4 Jahre.
+M|Nachts werden 30 Watt auf die Hälfte gedimmt, 6 Stunden lang. Wie viel Energie braucht die Lampe in dieser Zeit?|90 Wattstunden|180 Wattstunden|36 Wattstunden|15 Wattstunden|Die Hälfte von 30 sind 15 Watt, mal 6 Stunden = 90 Wattstunden.
+D|Wie schreibt man die Mehrzahl von LED richtig?|die LEDs|die LED's|die LED`s|die Leds'|Die Mehrzahl bekommt im Deutschen keinen Apostroph.
+D|Welches Wort fehlt? „Die neue Lampe ist heller ___ die alte.“|als|wie|denn wie|wo|Beim Vergleich mit einem Unterschied heißt es „als“.
+G|Womit machten die Leute vor 2.000 Jahren am Abend Licht?|Mit Öllampen|Mit Gaslaternen|Mit Glühbirnen|Mit Petroleumlampen|Ein Docht in einem Schälchen mit Öl, das war alles.
+G|Welche Farbe hatte 1962 die erste gut sichtbare LED?|Rot|Blau|Weiß|Violett|Lange gab es LEDs nur als kleine Lämpchen an Geräten.
+E|Aus welchem Land stammen die drei Erfinder der hellen blauen LED?|Japan|Brasilien|Norwegen|Ägypten|Sie heißen Akasaki, Amano und Nakamura.
+E|In welcher Wüste stehen wegen des dunklen Himmels riesige Teleskope?|In der Atacama in Chile|In der Sahara in Ägypten|In der Gobi in China|In der Kalahari in Afrika|Dort ist die Luft trocken und es gibt kaum Licht von Städten.
+== laden | 2011 | Ladestationen
+T|In welcher Einheit gibt man an, wie viel Energie in einen Auto-Akku passt?|Kilowattstunden|Volt|Liter|Kilogramm|Beim Benzinauto zählt man Liter, beim Elektroauto Kilowattstunden.
+T|Was macht das Elektroauto beim Bremsen?|Es lädt den Akku ein wenig auf|Es verbraucht am meisten Strom|Es kühlt den Akku ab|Es schaltet auf Benzin|Der Motor wird zum Generator. Bei Bremsscheiben allein ginge die Energie als Wärme verloren.
+T|Warum lädt eine Schnellladestation schneller?|Sie hat mehr Leistung|Der Strom ist jünger|Das Kabel ist kürzer|Sie hat eine hellere Anzeige|Mehr Kilowatt heißt: In einer Stunde kommt mehr Energie in den Akku.
+T|Welche Art Strom speichert ein Akku?|Gleichstrom|Wechselstrom|Drehstrom|Beide abwechselnd|Darum steckt im Auto oder in der Station ein Gleichrichter.
+T|Ein dünnes Kabel wird beim Laden heiß. Was ist richtig?|Ein dickeres Kabel nehmen|Das Kabel in Wasser legen|Das Kabel aufwickeln|Einfach weiterladen|Ein dickes Kabel hat weniger Widerstand und wird nicht so warm.
+T|Was tut ein FI-Schutzschalter in der Ladestation?|Er schaltet bei einem Fehler blitzschnell ab|Er macht den Strom billiger|Er lädt schneller|Er zeigt die Uhrzeit|Er rettet Leben, wenn Strom einen falschen Weg nimmt, etwa durch einen Menschen.
+U|Welcher Feinstaub entsteht auch beim Elektroauto?|Der Abrieb der Reifen|Ruß aus dem Auspuff|Asche aus dem Motor|Staub vom Akku|Darum sind Bus, Bahn und Rad noch besser.
+U|Ein Auto-Akku ist fürs Fahren zu schwach. Was macht man am besten?|Als Stromspeicher weiter nutzen, danach recyceln|Vergraben|Verbrennen|In den Restmüll werfen|Für einen Speicher im Haus reicht er oft noch Jahre.
+U|Wann lädt man am besten mit Solarstrom?|Mittags bei Sonne|Um Mitternacht|Am Abend im Winter|Bei dichtem Nebel|Mittags liefern die Solardächer am meisten.
+U|Was ist für 2 Kilometer zum Bäcker am besten für das Klima?|Das Fahrrad|Das Elektroauto|Das Benzinauto|Das Taxi|Das Rad braucht keinen Strom und kaum Platz.
+V|Was ist Carsharing?|Viele Leute teilen sich ein Auto|Ein Auto mit zwei Motoren|Ein Rennen|Ein Parkhaus für Lastwagen|So braucht die Stadt weniger Autos und Parkplätze.
+V|Ein Benzinauto parkt auf dem Ladeplatz. Warum ist das ein Problem?|Wer laden muss, kann nicht laden|Es wird dort zu warm|Das Benzin wird schlecht|Es ist kein Problem|Ladeplätze sollen frei sein für Autos, die wirklich laden.
+S|Wer braucht öffentliche Ladestationen am dringendsten?|Leute ohne eigene Garage|Leute mit eigenem Solardach und Garage|Leute ohne Auto|Nur Besucher aus dem Ausland|Im Wohnblock hat kaum jemand eine eigene Steckdose am Parkplatz.
+S|Wie soll man an der Station bezahlen können?|Einfach und mit einem klaren Preis|Nur mit einem geheimen Code|Nur mit einem Vertrag für zehn Jahre|Der Preis kommt erst einen Monat später|Es soll für alle leicht sein, auch für Ältere und Gäste.
+M|Ein leerer Akku fasst 40 Kilowattstunden, die Station lädt mit 10 Kilowatt. Wie lange dauert es?|4 Stunden|30 Stunden|40 Minuten|10 Stunden|40 : 10 = 4 Stunden.
+M|Ein Auto braucht 15 Kilowattstunden für 100 Kilometer. Wie viel braucht es für 40 Kilometer?|6 Kilowattstunden|4 Kilowattstunden|9 Kilowattstunden|15 Kilowattstunden|40 Prozent von 15 sind 6.
+M|Eine Kilowattstunde kostet 30 Cent. Was kosten 30 Kilowattstunden?|9 Euro|90 Euro|3 Euro|6 Euro|30 × 0,30 Euro = 9 Euro.
+M|Es gibt 12 Stationen für je 2 Autos. Jeder Platz wird dreimal am Tag benutzt. Wie viele Autos laden am Tag?|72|24|36|17|12 × 2 × 3 = 72 Autos.
+D|Wovon ist „Akku“ die Kurzform?|Akkumulator|Akkurat|Akkordeon|Akustik|Es kommt aus dem Lateinischen: „accumulare“ heißt anhäufen.
+D|Welches Satzzeichen gehört ans Ende? „Wo kann ich mein Auto laden“|Fragezeichen|Punkt|Komma|Doppelpunkt|„Wo“ ist ein Fragewort, also ist es eine Frage.
+G|Wann gab es die ersten Elektroautos?|Schon im 19. Jahrhundert|Erst um 1950|Erst um 1990|Erst nach 2005|Um 1900 fuhren in manchen Städten mehr Elektroautos als Benzinautos.
+G|Wer machte 1888 die erste lange Fahrt mit einem Auto?|Bertha Benz|Marie Curie|Rudolf Diesel|Amelia Earhart|Sie fuhr rund 100 Kilometer nach Pforzheim. Benzin kaufte sie in der Apotheke.
+E|Welches Land wurde früh bekannt für besonders viele Elektroautos?|Norwegen|Griechenland|Ägypten|Argentinien|Fast der ganze Strom kommt dort aus Wasserkraft.
+E|Wie heißt die Hauptstadt von Norwegen?|Oslo|Stockholm|Helsinki|Bergen|Stockholm liegt in Schweden, Helsinki in Finnland.
+== speicher | 2016 | Großer Stromspeicher
+T|In welcher Form speichert ein Akku die Energie?|Chemisch|Als Licht|Als Schall|Als Druckluft|Beim Laden verändern sich Stoffe im Akku, beim Entladen geht es zurück.
+T|Zwei Batterien mit je 12 Volt sind in Reihe geschaltet. Wie viel Volt sind das?|24 Volt|12 Volt|6 Volt|144 Volt|In der Reihe zählen die Spannungen zusammen: 12 + 12.
+T|Zwei gleiche 12-Volt-Batterien sind parallel geschaltet. Was gilt?|12 Volt, aber sie halten doppelt so lange|24 Volt|6 Volt|0 Volt|Parallel bleibt die Spannung gleich, dafür ist mehr Energie da.
+T|Wie speichert ein Pumpspeicher-Kraftwerk Strom?|Es pumpt Wasser in einen höheren See|Es pumpt Luft in Reifen|Es heizt Wasser im Kessel|Es friert Wasser ein|Braucht man Strom, fließt das Wasser wieder herunter und treibt Turbinen an.
+T|Warum wird die Temperatur der Akkus ständig gemessen?|Zu heiße Akkus können brennen|Damit es im Raum gemütlich ist|Weil kalter Strom teurer ist|Nur für die Statistik|Wird ein Akku zu warm, schaltet die Anlage ihn ab.
+T|Wie heißen die zwei Anschlüsse einer Batterie?|Pluspol und Minuspol|Nordpol und Südpol|Oben und unten|Ein und aus|Nordpol und Südpol gibt es bei Magneten und bei der Erde.
+U|Welches Metall steckt in den meisten modernen Akkus?|Lithium|Gold|Blei|Zinn|Lithium ist sehr leicht. Der Abbau braucht oft viel Wasser, darum ist Recycling wichtig.
+U|Wann soll der Speicher geladen werden?|Wenn viel Sonnen- und Windstrom da ist|Wenn der Strom knapp ist|Nur an Feiertagen|Wenn das Kohlekraftwerk voll läuft|So geht sauberer Strom nicht verloren.
+U|Welche Kraftwerke braucht man am Abend weniger, wenn der Speicher voll ist?|Kohle- und Gaskraftwerke|Windräder|Wasserkraftwerke|Solaranlagen|Der gespeicherte Sonnenstrom ersetzt Strom aus Kohle und Gas.
+U|Was ist für eine Fernbedienung am umweltfreundlichsten?|Batterien, die man wieder aufladen kann|Jede Woche neue Batterien|Ein eigener Dieselmotor|Batterien, die man halb voll wegwirft|Ein Akku ersetzt sehr viele Wegwerf-Batterien.
+V|Die schweren Akkus kommen von weit her. Welcher Weg macht am wenigsten CO2?|Mit dem Zug|Mit dem Lastwagen|Mit dem Flugzeug|Mit vielen kleinen Autos|Der Zug schafft viel Gewicht mit wenig Energie.
+V|Wie können parkende Elektroautos dem Stromnetz helfen?|Sie geben am Abend etwas Strom zurück|Sie hupen bei Stromausfall|Sie schieben die Windräder an|Gar nicht|Viele Auto-Akkus zusammen sind ein großer Speicher.
+S|Der Strom fällt aus, der Speicher reicht nicht für alle. Wer kommt zuerst?|Das Krankenhaus|Das Kino|Die Leuchtreklame|Der Vergnügungspark|Dort hängen Menschenleben am Strom.
+S|Nachbarn haben Angst, der Speicher könnte brennen. Was hilft?|Mit der Feuerwehr den Schutzplan zeigen|Sagen, dass sie keine Ahnung haben|Den Speicher heimlich bauen|Nichts sagen|Angst nimmt man ernst und beantwortet Fragen ehrlich.
+M|Der Speicher fasst 1.000 Kilowattstunden. Ein Haushalt braucht 10 am Tag. Für wie viele Haushalte reicht er einen Tag?|100|10|1.000|990|1.000 : 10 = 100 Haushalte.
+M|Von 1.000 geladenen Kilowattstunden bekommt man 90 Prozent zurück. Wie viele gehen verloren?|100|90|900|10|10 Prozent von 1.000 sind 100.
+M|Im Speicher sind 500 Kilowattstunden. Er gibt 100 Kilowatt ab. Wie lange reicht er?|5 Stunden|50 Stunden|6 Stunden|Eine halbe Stunde|500 : 100 = 5 Stunden.
+M|Der Speicher fasst 1.000 Kilowattstunden und ist zu 80 Prozent voll. Wie viel passt noch hinein?|200 Kilowattstunden|80 Kilowattstunden|800 Kilowattstunden|20 Kilowattstunden|20 Prozent sind frei, das sind 200.
+D|Welches Wort ist richtig geschrieben?|Batterie|Baterie|Batteri|Badderie|Mit doppeltem t und langem „ie“ am Ende.
+D|Welches Wort fehlt? „Der Strom ___ gespeichert.“|wird|wirt|wierd|würd|„Wird“ kommt von „werden“, darum mit d. „Wirt“ ist der Chef vom Gasthaus.
+G|Wer baute um 1800 die erste Batterie?|Alessandro Volta|Thomas Edison|Nikola Tesla|Benjamin Franklin|Er stapelte Scheiben aus Kupfer und Zink mit feuchten Lappen dazwischen.
+G|An welchen Tieren entdeckte Luigi Galvani, dass Strom Muskeln zucken lässt?|An Fröschen|An Katzen|An Hühnern|An Fischen|Seine Versuche brachten Volta auf die Idee mit der Batterie.
+E|In welchem Land liegt der größte Salzsee der Welt mit viel Lithium im Boden?|Bolivien|Schweden|Frankreich|Kenia|Er heißt Salar de Uyuni und liegt hoch in den Anden.
+E|In welchem Gebirge gibt es viele Pumpspeicher-Kraftwerke?|In den Alpen|Im Teutoburger Wald|Auf Helgoland|In der Lüneburger Heide|Dafür braucht man zwei Seen mit großem Höhenunterschied.
+== moor | 2021 | Moor wieder nass machen
+T|Wie wird ein trockenes Moor wieder nass?|Man verschließt die Gräben, die es entwässern|Man gießt es mit dem Gartenschlauch|Man legt eine Folie darüber|Man bohrt Löcher zum Ablaufen|Dann bleibt der Regen im Moor.
+T|Womit baut man im Moor einfache Dämme?|Mit Holz und Torf|Mit Glas|Mit Papier|Mit Salz|Das passt zum Moor und bringt keine fremden Stoffe hinein.
+T|Womit misst man, wie hoch das Wasser im Moor steht?|Mit einem Messrohr im Boden|Mit einem Thermometer|Mit einer Waage|Mit einem Windmesser|Im Rohr sieht man genau, wie tief das Wasser unter dem Boden steht.
+T|Warum hat der Bagger im Moor besonders breite Ketten?|Damit er nicht einsinkt|Damit er schneller fährt|Damit er schwimmen kann|Damit er leiser ist|Breite Ketten verteilen das Gewicht auf mehr Fläche.
+T|Warum verrotten Pflanzen im nassen Moor kaum?|Im Wasser fehlt der Sauerstoff|Es ist dort zu laut|Das Wasser ist zu süß|Die Sonne scheint zu stark|Ohne Sauerstoff arbeiten die kleinen Zersetzer sehr langsam. So entsteht Torf.
+T|Was passiert mit dem Boden, wenn ein Moor austrocknet?|Er sackt ab|Er wächst in die Höhe|Er wird zu Stein|Er wird zu Glas|Der Torf zersetzt sich, und das Land wird jedes Jahr etwas niedriger.
+U|Welche Pflanze baut im Moor den meisten Torf auf?|Torfmoos|Löwenzahn|Weizen|Kaktus|Es wächst oben weiter und stirbt unten ab, Schicht für Schicht.
+U|Welche Moorpflanze fängt Insekten?|Sonnentau|Gänseblümchen|Schneeglöckchen|Klee|Im Moor gibt es wenig Nährstoffe. Der Sonnentau holt sie sich von Fliegen.
+U|Wo steckt je Hektar am meisten Kohlenstoff im Boden?|Im Moor|Im Acker|Unter dem Parkplatz|Im Sandstrand|Dort haben sich über Tausende Jahre Pflanzenreste gesammelt.
+U|Welche Blumenerde schützt die Moore?|Erde ohne Torf|Erde mit viel Torf|Die billigste mit Torf|Das ist egal|Für Torf in der Blumenerde werden Moore abgebaut.
+V|Wie besuchen Leute das Moor, ohne es zu zertreten?|Auf einem Holzsteg|Mit dem Geländewagen|Quer durch das Moos|Mit dem Motorrad|Der Steg schützt die Pflanzen und die Besucher bleiben trocken.
+V|Kröten wandern über die Straße zum Moor. Was hilft ihnen?|Ein kleiner Tunnel mit Zaun|Schnelleres Fahren|Lautes Hupen|Eine hellere Straße|Der Zaun führt sie zum Tunnel unter der Straße.
+S|Wie kann ein Bauer mit nassem Moorboden noch Geld verdienen?|Mit Schilf oder Wasserbüffeln|Mit Kartoffeln|Mit Mais|Gar nicht|Schilf wird zu Dämmstoff und Dächern, Büffel mögen nasse Wiesen.
+S|Eine Schulklasse fragt: Warum macht ihr das Moor nass? Was tust du?|Sie zu einer Führung einladen|Keine Zeit haben|Sagen, das verstehen Kinder nicht|Eine Rechnung schicken|Wer das Moor kennt, schützt es auch.
+M|Torf wächst etwa 1 Millimeter im Jahr. Wie lange dauert 1 Meter?|1.000 Jahre|100 Jahre|10 Jahre|10.000 Jahre|1 Meter hat 1.000 Millimeter.
+M|Wie viele Quadratmeter hat 1 Hektar?|10.000|1.000|100|100.000|Ein Hektar ist ein Quadrat mit 100 mal 100 Metern.
+M|Es gibt 5 Gräben, jeder braucht 4 Dämme. Ein Damm dauert 2 Tage. Wie lange arbeitest du?|40 Tage|20 Tage|11 Tage|80 Tage|5 × 4 = 20 Dämme, mal 2 Tage = 40 Tage.
+M|Das Wasser steht 60 Zentimeter unter dem Boden und steigt 5 Zentimeter je Woche. Wann steht es nur noch 10 Zentimeter darunter?|Nach 10 Wochen|Nach 12 Wochen|Nach 6 Wochen|Nach 50 Wochen|60 − 10 = 50 Zentimeter, geteilt durch 5 = 10 Wochen.
+D|Wie heißt die Mehrzahl von „das Moor“?|die Moore|die Möre|die Moors|die Mooren|Ein Moor, viele Moore.
+D|Welches Wort ist mit „nass“ verwandt?|Nässe|Nase|Nest|Nuss|Nass, Nässe, durchnässt: alles eine Wortfamilie.
+G|Wozu stachen die Leute früher Torf aus dem Moor?|Zum Heizen|Zum Essen|Zum Schreiben|Zum Färben von Glas|Getrockneter Torf brennt gut, gibt dabei aber viel CO2 ab.
+G|Was fanden Forscher im Moor, das über 2.000 Jahre alt war?|Gut erhaltene Menschen aus alter Zeit|Alte Autos|Dinosaurier mit Haut|Ein Raumschiff|Ohne Sauerstoff verwest im Moor fast nichts.
+E|In welchem deutschen Bundesland liegen die meisten Moore?|In Niedersachsen|In Sachsen|In Hessen|Im Saarland|Auch das Teufelsmoor bei Bremen gehört dazu.
+E|Welche regenreiche Insel ist für ihre Moore und das Heizen mit Torf bekannt?|Irland|Mallorca|Kreta|Zypern|Wo es oft regnet und kühl ist, entstehen Moore besonders gut.
+== schwamm | 2026 | Schwammstadt
+T|Was ist eine Zisterne?|Ein Behälter, der Regenwasser sammelt|Eine Pumpe für Benzin|Ein Turm für Funk|Ein Brunnen mit Trinkwasser|Mit dem Wasser kann man an trockenen Tagen gießen.
+T|Was ist das Besondere an Rasengittersteinen auf einem Parkplatz?|Durch die Löcher versickert Regen|Sie leuchten nachts|Sie laden Elektroautos|Sie halten Autos fest|Autos können darauf stehen, und trotzdem kommt Wasser in den Boden.
+T|Was ist ein Gründach?|Ein Dach, auf dem Pflanzen wachsen|Ein grün gestrichenes Dach|Ein Dach aus Glas|Ein Dach aus Kupfer|Es hält Regen zurück und kühlt das Haus.
+T|Warum liegt unter einem Regenbeet eine Schicht Kies?|Damit das Wasser gut versickern kann|Damit das Beet schwerer wird|Damit nichts wächst|Als Futter für Vögel|Zwischen den Steinen ist viel Platz für Wasser.
+T|Was verhindert eine Rückstauklappe im Keller?|Dass Kanalwasser ins Haus drückt|Dass der Keller zu warm wird|Dass Mäuse kommen|Dass der Strom ausfällt|Ist der Kanal bei Starkregen voll, macht die Klappe zu.
+T|Womit misst man, wie viel Regen gefallen ist?|Mit einem Regenmesser|Mit einem Barometer|Mit einem Kompass|Mit einer Stoppuhr|1 Millimeter Regen heißt: 1 Liter auf jeden Quadratmeter.
+U|Wie kühlt ein Baum die Stadt?|Mit Schatten und verdunstendem Wasser|Er bläst kalte Luft aus|Er friert nachts ein|Gar nicht|Ein großer Baum kann an heißen Tagen Hunderte Liter Wasser verdunsten.
+U|Wie warm ist es in Sommernächten in der Stadt im Vergleich zum Umland?|Wärmer|Kälter|Immer gleich|Zehnmal so warm|Beton und Asphalt speichern die Hitze des Tages.
+U|Warum wird Starkregen durch den Klimawandel häufiger?|Warme Luft kann mehr Wasserdampf aufnehmen|Die Wolken werden schwerer|Der Mond kommt näher|Die Flüsse fließen schneller|Je Grad Erwärmung sind es rund 7 Prozent mehr Wasserdampf.
+U|Wofür nimmt man Regenwasser am besten?|Zum Gießen und für die WC-Spülung|Zum Trinken ohne Prüfung|Für Babynahrung|Für gar nichts|So spart man wertvolles Trinkwasser.
+V|Nach einem Gewitter ist die Unterführung überflutet. Was tust du?|Umkehren und einen anderen Weg nehmen|Schnell durchfahren|Mit dem Rad durchfahren|Durchwaten|Man sieht nicht, wie tief es ist. Schon wenig Wasser kann ein Auto wegdrücken.
+V|Woher nimmt die Stadt Platz für neue Bäume?|Von breiten Straßen und Parkstreifen|Vom Spielplatz|Vom Wald|Vom Dach des Doms|Ein Parkplatz weniger, ein großer Baum mehr.
+S|Wer leidet unter großer Hitze am meisten?|Alte Leute, Kranke und kleine Kinder|Leute mit Sonnenbrille|Sportler im Winter|Niemand|Man kann ihnen helfen: nachfragen, Wasser bringen, einen kühlen Raum anbieten.
+S|Warum stellt die Stadt Trinkbrunnen auf?|Damit alle kostenlos trinken können|Damit die Tauben baden|Damit der Regen mehr wird|Um Flaschen zu verkaufen|Das hilft bei Hitze und spart Plastikflaschen.
+M|Es fallen 30 Liter Regen auf jeden Quadratmeter. Wie viel fällt auf ein Dach mit 100 Quadratmetern?|3.000 Liter|130 Liter|300 Liter|30.000 Liter|30 × 100 = 3.000 Liter.
+M|Wie viele Liter sind 1 Kubikmeter Wasser?|1.000|100|10|10.000|Ein Würfel mit 1 Meter Kantenlänge fasst 1.000 Liter.
+M|In der Zisterne sind 5.000 Liter. Der Park braucht 250 Liter am Tag. Wie lange reicht das?|20 Tage|25 Tage|50 Tage|12 Tage|5.000 : 250 = 20 Tage.
+M|Ein Platz hat 60 Quadratmeter Beton. Zwei Drittel davon werden zu Beeten. Wie viel ist das?|40 Quadratmeter|20 Quadratmeter|30 Quadratmeter|45 Quadratmeter|Ein Drittel von 60 ist 20, zwei Drittel sind 40.
+D|Welches Wort ist richtig geschrieben?|Überschwemmung|Überschwämmung|Überschwemung|Überschwehmung|Es kommt von „schwemmen“, mit e und doppeltem m.
+D|Welches Wort fehlt? „Es regnet stark, ___ bleibt der Keller trocken.“|trotzdem|weil|damit|obwohl|„Trotzdem“ passt, weil danach gleich das Verb „bleibt“ kommt.
+G|Wie hießen die Wasserleitungen der Römer auf hohen Bögen?|Aquädukte|Pyramiden|Obelisken|Katakomben|Sie brachten sauberes Wasser aus den Bergen in die Städte.
+G|Welche Krankheit brach 1892 in Hamburg durch schmutziges Wasser aus?|Cholera|Schnupfen|Masern|Malaria|Danach baute man die Wasserversorgung schnell um.
+E|Welches Land baut seit 2015 viele Städte zu „Schwammstädten“ um?|China|Island|Marokko|Kuba|Nach schweren Überschwemmungen wurden dort 30 Städte zum Ausprobieren ausgewählt.
+E|Von welchem Land liegt etwa ein Viertel tiefer als das Meer?|Von den Niederlanden|Von der Schweiz|Von Österreich|Von Norwegen|Deiche und Pumpen halten das Land trocken.
+== wasserstoff | 2031 | Grüner Wasserstoff
+T|Woraus besteht Wasser?|Aus Wasserstoff und Sauerstoff|Aus Wasserstoff und Stickstoff|Aus Sauerstoff und Kohlenstoff|Aus Helium und Salz|Darum heißt es H2O: zwei Teile Wasserstoff, ein Teil Sauerstoff.
+T|Was macht ein Elektrolyseur?|Er teilt Wasser mit Strom|Er reinigt die Luft|Er kocht Stahl|Er speichert Wind|Es entstehen Wasserstoff und Sauerstoff.
+T|Was macht eine Brennstoffzelle?|Aus Wasserstoff Strom|Aus Kohle Gas|Aus Strom Benzin|Aus Wasser Salz|Sie arbeitet umgekehrt wie der Elektrolyseur.
+T|Was entsteht, wenn Wasserstoff verbrennt?|Wasser|Kohlendioxid|Ruß|Schwefel|Wasserstoff verbindet sich mit Sauerstoff wieder zu Wasser.
+T|Wie bringt man viel Wasserstoff in einen Tank?|Mit hohem Druck|Mit einem Trichter|Mit Magneten|Man mischt ihn mit Sand|Wasserstoff ist das leichteste Gas und braucht sonst sehr viel Platz.
+T|Was tut die Kohle im Hochofen, das auch Wasserstoff kann?|Dem Eisenerz den Sauerstoff nehmen|Den Stahl schwarz färben|Den Ofen abdichten|Den Lärm dämpfen|Mit Wasserstoff entsteht dabei Wasser statt CO2.
+U|Woraus wird „grauer“ Wasserstoff gemacht?|Aus Erdgas|Aus Regen|Aus Asche|Aus grauem Sand|Dabei entsteht viel CO2. Darum brauchen wir grünen.
+U|Warum geht man mit grünem Wasserstoff sparsam um?|Beim Herstellen geht viel Strom verloren|Er ist giftig|Er wird schnell sauer|Er stinkt|Wo Strom direkt geht, ist das besser.
+U|Wo ist grüner Wasserstoff am sinnvollsten?|Im Stahlwerk|Im Toaster|In der Taschenlampe|Im Kühlschrank|Dort kann man die Kohle mit Strom allein nur schwer ersetzen.
+U|Die Anlage braucht viel Wasser. Worauf achtest du?|Dass Menschen und Natur genug Wasser behalten|Dass das Wasser warm ist|Dass es Mineralwasser ist|Auf nichts|In trockenen Gegenden darf die Anlage niemandem das Wasser wegnehmen.
+V|Wofür passt Wasserstoff im Verkehr am ehesten?|Für Schiffe auf langen Strecken|Für die Fahrt zum Bäcker|Für den Tretroller|Für das Fahrrad|Für kurze Wege sind Akku und Muskelkraft viel sparsamer.
+V|Was kommt bei einem Bus mit Brennstoffzelle hinten heraus?|Wasserdampf|Ruß|Stickoxide|Benzindampf|Die Zelle macht aus Wasserstoff und Luft Strom und Wasser.
+S|Ein Arbeiter am Hochofen hat Angst um seine Stelle. Was tust du?|Ihm eine Schulung für die neue Anlage anbieten|Ihn wegschicken|Ihm nichts sagen|Den Umbau vor ihm verheimlichen|Sein Wissen über Stahl wird weiter gebraucht.
+S|Die neue Anlage soll neben ein Wohnviertel. Was gehört dazu?|Sicherer Abstand und ein Abend für alle Fragen|Ein hoher Zaun und kein Wort|Nur ein Schild „Betreten verboten“|Die Leute sollen wegziehen|Wasserstoff ist brennbar. Die Leute haben ein Recht zu wissen, wie sie geschützt sind.
+M|Für 1 Kilo Wasserstoff braucht man rund 50 Kilowattstunden Strom. Wie viel braucht man für 20 Kilo?|1.000 Kilowattstunden|100 Kilowattstunden|70 Kilowattstunden|2.500 Kilowattstunden|20 × 50 = 1.000 Kilowattstunden.
+M|50 Kilowattstunden Strom gehen hinein, 33 stecken danach im Wasserstoff. Wie viel ist das etwa?|Zwei Drittel|Ein Drittel|Die Hälfte|Neun Zehntel|33 : 50 = 66 Prozent, also etwa zwei Drittel.
+M|Für 1 Kilo Wasserstoff braucht man rund 9 Liter reines Wasser. Wie viel braucht man für 100 Kilo?|900 Liter|109 Liter|90 Liter|9.000 Liter|100 × 9 = 900 Liter.
+M|Ein Bus braucht 20 Kilo Wasserstoff am Tag und fährt 5 Tage in der Woche. Wie viel brauchen 2 Busse in der Woche?|200 Kilo|100 Kilo|140 Kilo|27 Kilo|20 × 5 × 2 = 200 Kilo.
+D|Wie viele Silben hat „Wasserstoff“?|3|2|4|5|Was-ser-stoff: drei Silben.
+D|Welches Wort fehlt? „Wir wissen, ___ Kohle dem Klima schadet.“|dass|das|daß|dessen|Kann man „dieses“ oder „welches“ einsetzen, schreibt man „das“, sonst „dass“.
+G|Welches Luftschiff mit Wasserstoff verbrannte 1937 in den USA?|Die Hindenburg|Die Titanic|Die Santa Maria|Die Apollo 11|Seither füllt man Luftschiffe mit Helium. Das brennt nicht.
+G|Welcher Schriftsteller schrieb schon 1874: „Wasser ist die Kohle der Zukunft“?|Jules Verne|Karl May|William Shakespeare|Die Brüder Grimm|Der Satz steht sinngemäß in seinem Roman „Die geheimnisvolle Insel“.
+E|In welchem Meer vor Deutschland drehen sich besonders viele Windräder?|In der Nordsee|Im Mittelmeer|Im Schwarzen Meer|Im Roten Meer|Mit ihrem Strom kann man grünen Wasserstoff machen.
+E|Welche Gegend in Deutschland ist für Kohle und Stahl bekannt?|Das Ruhrgebiet|Der Schwarzwald|Die Insel Rügen|Das Allgäu|Dort liegen Städte wie Duisburg, Essen und Dortmund.
+== autofrei | 2036 | Autofreie Innenstadt
+T|Wozu gibt es Poller, die im Boden versinken?|Damit Rettung und Feuerwehr hineinkommen|Damit Kinder darauf sitzen|Damit der Regen abläuft|Damit es klingelt|Sie halten Autos auf und gehen im Notfall sofort hinunter.
+T|Welches Pflaster ist für Rollstühle am besten?|Eben und mit schmalen Fugen|Rund und holprig|Tiefer Kies|Lose Steine|So rollen auch Kinderwagen und Koffer leicht.
+T|Wozu sind Platten mit Rillen und Noppen im Boden?|Sie zeigen blinden Menschen den Weg|Damit Autos bremsen|Als Schmuck|Damit Regen stehen bleibt|Man spürt sie mit dem Stock und mit den Füßen.
+T|Warum nimmt man helles statt dunkles Pflaster?|Es heizt sich in der Sonne weniger auf|Es ist leichter|Es klingt besser|Es wächst nach|Helle Flächen werfen das Sonnenlicht zurück.
+T|Womit kommen schwere Pakete ohne Auto in die Läden?|Mit einem Lastenrad mit Elektromotor|Mit einem Schubkarren vom Dorf|Mit dem Segelboot|Gar nicht|Viele Lastenräder tragen 100 Kilo und mehr.
+T|Was macht einen guten Fahrradständer aus?|Man kann den Rahmen daran anschließen|Er hält nur das Vorderrad|Er ist möglichst niedrig|Er ist aus Papier|Nur am Rahmen ist das Rad gut gegen Diebe geschützt.
+U|Was merkt man ohne Autos zuerst?|Es ist viel leiser|Es ist viel dunkler|Es regnet öfter|Es ist windiger|Lärm macht auf Dauer krank. Ruhe ist auch Umweltschutz.
+U|Welcher Schadstoff aus dem Auspuff von Dieselautos nimmt in der Innenstadt ab?|Stickoxide|Sauerstoff|Wasserdampf|Helium|Stickoxide reizen die Atemwege, besonders bei Kindern.
+U|Ein Parkplatz wird aufgebrochen und bepflanzt. Was bringt das?|Regen versickert und die Luft wird kühler|Der Boden wird härter|Es wird staubiger|Nichts|Fachleute nennen das Entsiegeln.
+U|Welcher Baum passt am besten in die heiße Innenstadt?|Einer, der Hitze und Trockenheit verträgt|Einer, der nur am Bach wächst|Einer aus Plastik|Einer, der sehr viel Wasser braucht|Der Klimawandel macht die Sommer trockener.
+V|Wo lassen Besucher ihr Auto am besten?|Am Stadtrand, und dann mit der Straßenbahn weiter|Direkt vor dem Dom|Auf dem Gehsteig|In der Fußgängerzone|Das nennt man Park-and-ride.
+V|In der Fußgängerzone sind Räder erlaubt. Wie fährt man dort?|Langsam und mit Rücksicht|So schnell wie möglich|Freihändig|Klingelnd, damit alle ausweichen|Wer zu Fuß geht, hat dort Vorrang.
+S|Eine alte Dame kann nicht weit gehen und muss zum Arzt in der Innenstadt. Was tust du?|Einen Fahrdienst mit Ausnahme erlauben|Ihr sagen, sie soll laufen|Den Arzt schließen|Nichts|Eine gute Regel lässt Ausnahmen für Leute zu, die sie brauchen.
+S|Ein Café stellt so viele Tische hinaus, dass kein Rollstuhl mehr durchkommt. Was tust du?|Mit dem Wirt reden: Ein breiter Weg muss frei bleiben|Das Café schließen|Wegschauen|Die Tische nachts mitnehmen|Der Platz gehört allen.
+M|Ein Parkplatz braucht 12 Quadratmeter. 50 fallen weg. Wie viel Platz wird frei?|600 Quadratmeter|62 Quadratmeter|60 Quadratmeter|6.000 Quadratmeter|50 × 12 = 600 Quadratmeter.
+M|Zu Fuß schafft man 5 Kilometer in der Stunde. Wie lange braucht man für 500 Meter?|6 Minuten|10 Minuten|5 Minuten|30 Minuten|500 Meter sind ein Zehntel von 5 Kilometern, also 6 Minuten.
+M|Früher kamen 1.200 Besucher am Tag, jetzt sind es 25 Prozent mehr. Wie viele sind das?|1.500|1.225|1.300|1.600|25 Prozent von 1.200 sind 300. Zusammen 1.500.
+M|600 Quadratmeter sind frei. Ein Drittel wird Beet, der Rest wird Platz für Leute. Wie groß ist dieser Platz?|400 Quadratmeter|200 Quadratmeter|300 Quadratmeter|450 Quadratmeter|Ein Drittel sind 200. 600 − 200 = 400 Quadratmeter.
+D|Welches Wort ist richtig geschrieben?|Fußgängerzone|Fussgengerzone|Fußgengerzone|Fußgängerzohne|„Gänger“ kommt von „Gang“, darum mit ä.
+D|Welche Wortart ist „autofrei“?|Adjektiv (Eigenschaftswort)|Verb (Zeitwort)|Substantiv (Hauptwort)|Artikel (Begleiter)|Es sagt, wie etwas ist: eine autofreie Straße.
+G|Warum durfte in Westdeutschland 1973 an vier Sonntagen fast niemand Auto fahren?|Das Erdöl war knapp|Alle Straßen waren kaputt|Es gab zu viel Schnee|Es war Fußball-WM|Während der Ölkrise gingen die Leute auf der Autobahn spazieren.
+G|Wer fuhr 1817 mit der ersten Laufmaschine, dem Vorläufer des Fahrrads?|Karl Drais|Carl Benz|Otto Lilienthal|Werner von Siemens|Sie hatte zwei Räder und noch keine Pedale.
+E|In welcher Altstadt fahren Boote statt Autos?|In Venedig|In Prag|In Wien|In Madrid|Die Stadt steht auf vielen kleinen Inseln.
+E|In welcher Hauptstadt gibt es mehr Fahrräder als Einwohner?|Amsterdam|Rom|Moskau|Kairo|Sie liegt in den Niederlanden, dort ist es flach und es gibt überall Radwege.
