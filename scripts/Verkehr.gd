@@ -14,6 +14,7 @@ var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen o
 var demo_orte: Array = []     # [Kachel, Groesse] der Werke, vor denen Demonstranten marschieren (ab 2000)
 var saege_orte: Array = []    # [Kachel, Groesse] der Saegewerke: dort arbeiten zwei Holzfaeller (Holzfaeller.gd)
 var _holz: Array = []
+var parken = preload("res://scripts/Parken.gd").new(self)
 var _holz_stand: Array = []
 
 func _holz_angleichen() -> void:
@@ -252,7 +253,7 @@ func _laster_weiter(t) -> void:
 func _angleichen() -> void:
 	for art in _soll.keys():
 		var da: Array = _teile.filter(func(t): return t.art == art)
-		var fehlt: int = int(_soll[art]) - da.size()
+		var fehlt: int = int(_soll[art]) - da.size() - (parken.saldo if art == "auto" else 0)
 		if fehlt > 0:
 			var plaetze := _startplaetze(art in Teilnehmer.FAHRZEUGE)
 			for i in mini(fehlt, 20):
@@ -490,6 +491,8 @@ func _process(delta: float) -> void:
 	if _takt <= 0.0:
 		_takt = 2.0
 		_angleichen()
+		parken.auffrischen()
+		parken.erneuern()
 		welt.land_sortieren(welt.haus_grenzen())
 		_haeuser = welt.haus_grenzen()
 		_ampeln_setzen()
@@ -497,6 +500,7 @@ func _process(delta: float) -> void:
 		sperren_setzen()
 	_ampeln_schalten(delta)
 	_schranken_schalten()
+	parken.tick(delta)
 	var ab: Dictionary = {}   # Kachel -> Fahrzeuge, die von dort losgefahren sind
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE:
@@ -528,6 +532,8 @@ func _process(delta: float) -> void:
 			t.anteil -= 1.0
 			var vorher: Vector2i = t.von
 			t.von = t.nach
+			if t.art == "auto" and parken.hinein(t):
+				break
 			if t.art == "laster":
 				_laster_weiter(t)
 				if t.pause > 0.0:
@@ -535,6 +541,8 @@ func _process(delta: float) -> void:
 			elif t.art == "bus" and _bus_schritt(t, vorher):
 				if t.pause > 0.0:
 					break
+			elif t.art == "auto" and not t.fahrt.is_empty():   # unterwegs zum Parkplatz
+				t.nach = t.fahrt.pop_front()
 			elif t.art == "demo":
 				t.nach = _naechste_demo(t.von, vorher, t.tor)
 			elif t.art == "mensch" and _bank_schritt(t):
@@ -543,7 +551,7 @@ func _process(delta: float) -> void:
 				break
 			else:
 				t.nach = _naechste(t.von, vorher, fahrzeug)
-		if not t.pfad.is_empty():
+		if not t.pfad.is_empty() or not t.pfad_park.is_empty():
 			continue
 		if t.bank == null and not _ist_weg(t.nach, fahrzeug) and not (t.art == "bus" and _bus_spur.has(t.nach)):   # Strasse wurde entfernt
 			if t.art == "demo":
@@ -553,6 +561,7 @@ func _process(delta: float) -> void:
 				t.fertig = true
 				continue
 			t.fahrt = []
+			t.ziel_park = Vector2i(-9999, -9999)
 			t.pause = 0.0
 			var plaetze := _startplaetze(fahrzeug)
 			if plaetze.is_empty():
@@ -562,6 +571,7 @@ func _process(delta: float) -> void:
 			t.nach = _naechste(t.von, t.von, fahrzeug)
 		t.visible = true
 		_setze_ort(t, delta)
+	_teile = _teile.filter(func(x): return x.pfad_park.is_empty())   # auf den Parkplatz abgebogen: faehrt jetzt Parken.gd
 	for t in _teile.filter(func(x): return x.fertig):
 		_teile.erase(t)
 		t.queue_free()
@@ -569,6 +579,8 @@ func _process(delta: float) -> void:
 # Faehrt dicht davor ein anderes Fahrzeug in meine Richtung? Dann warten.
 func _zu_nah(t, ab: Dictionary) -> bool:
 	if is_instance_valid(welt.strassenbahn) and welt.strassenbahn.im_weg(t):
+		return true
+	if t.nach != t.von and parken.gesperrt.has(t.nach):   # dort faehrt gerade eines auf den oder vom Parkplatz
 		return true
 	for a in ab.get(t.von, []):
 		if a != t and a.nach == t.nach and a.anteil > t.anteil and a.anteil - t.anteil < (a.laenge() + t.laenge()) / 2.0 + 0.1:

@@ -73,6 +73,14 @@ var takt := 0.0               # nur Busse: so lange faehrt er noch durch die Sta
 var pause := 0.0              # steht gerade am Werk
 var bringt := true            # true = bringt Material, false = holt fertige Ware
 var fertig := false
+# nur Autos auf Parkplaetzen (Parken.gd)
+var parkt := false            # Motor aus
+var ziel_park := Vector2i(-9999, -9999)   # Strassenkachel vor der Einfahrt, zu der es faehrt
+var pfad_park: Array = []
+var ort_park := Vector2.ZERO
+var bucht := Vector3i.ZERO
+var kommt := false
+var rueck := 0
 
 const KLEIDUNG := [Color(0.75, 0.22, 0.2), Color(0.2, 0.4, 0.7), Color(0.25, 0.55, 0.3), Color(0.85, 0.65, 0.15), Color(0.5, 0.3, 0.55), Color(0.35, 0.35, 0.4), Color(0.9, 0.5, 0.2)]
 const HAARE := [Color(0.2, 0.13, 0.08), Color(0.45, 0.28, 0.12), Color(0.85, 0.7, 0.35), Color(0.55, 0.55, 0.55), Color(0.1, 0.08, 0.07)]
@@ -140,7 +148,7 @@ func _waehle_bild() -> void:
 
 # Rauch nur bei alten Verbrennern. Vor 1990 ohne Katalysator ist er dicker und dunkler
 func _auspuff(l: float) -> void:
-	if elektro or baujahr >= 2000:
+	if parkt or elektro or baujahr >= 2000:
 		return
 	var alt: bool = baujahr < 1990
 	var heck: Vector2 = _iso(-richtung * (l / 2.0 + 0.04)) + Vector2(0, hoehe - 7.0)
