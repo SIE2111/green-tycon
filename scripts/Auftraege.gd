@@ -597,6 +597,7 @@ func oeffne() -> void:
 						map._zu_teuer(b, kosten(i), los)
 
 func _stadt_teil(v: Control) -> void:
+	_erfindung_fehlt(v)
 	var p: Dictionary = stadt.naechstes()
 	if p.is_empty():
 		return
@@ -633,6 +634,21 @@ func _stadt_teil(v: Control) -> void:
 			if stadt.start():
 				oeffne()
 		_gruen(_knopf(v, "Starten · %s € jeden Monat, 1 Jahr lang, %d h am Tag" % [map.projekte.punkte(p["geld"]), int(stadt.STUNDEN)], Callable())).pressed.connect(los)
+
+# Ein Stadt-Projekt wartet auf eine Erfindung von Max: sagen, welche, und hinfuehren
+func _erfindung_fehlt(v: Control) -> void:
+	var p: Dictionary = stadt.wartet_auf_erfindung()
+	if p.is_empty():
+		return
+	var pid: String = p["braucht"]
+	_text(v, "%s Stadt-Projekt: %s" % [p["emoji"], p["name"]], 18, Color(1.0, 0.9, 0.55))
+	if pid in map._pending:
+		_text(v, "⏳ Du erfindest gerade, was dafür noch fehlt. Danach vergibt die Stadt das Projekt.", 15)
+		return
+	_text(v, "%s € jeden Monat, 1 Jahr lang. Zuerst musst du dafür etwas erfinden:" % map.projekte.punkte(p["geld"]), 15)
+	_gruen(_knopf(v, "💡 %s" % map.PRODUCTS[pid][0], Callable())).pressed.connect(func():
+		schliesse()
+		map.zum_erfinden(pid))
 
 # Balken bis zum Ziel und der Knopf fuer den naechsten Einsatz
 func _ziel_knopf(v: Control, id: String, tu: Callable) -> void:

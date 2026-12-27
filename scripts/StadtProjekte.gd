@@ -17,6 +17,8 @@ const LISTE := [
 		"satz": "Auf glattem Asphalt rollen Autos und Räder leiser und leichter als auf Pflaster. In der Innenstadt bleiben die Pflastersteine."},
 	{"id": "solar", "geld": 6000.0, "ab": 1991, "emoji": "☀️", "name": "Solardächer auf Schulen", "bild": "", "werte": {"co2": 6.0, "strom": 3.0},
 		"satz": "Solarzellen auf den Schulen machen Strom aus Sonnenlicht, ganz ohne Rauch."},
+	{"id": "fenster", "geld": 6000.0, "ab": 1993, "braucht": "dreifachglas", "emoji": "🪟", "name": "Fenstertausch", "bild": "", "werte": {"co2": 8.0, "luft": 1.0},
+		"satz": "Fenster mit drei Scheiben halten die Wärme im Haus: weniger heizen, weniger Rauch und CO2."},
 	{"id": "fernwaerme", "geld": 10000.0, "ab": 1996, "emoji": "♨️", "name": "Fernwärme", "bild": "res://assets/landschaft/heizzentrale.png", "werte": {"co2": 12.0, "luft": 3.0},
 		"satz": "Abwärme aus dem Werk heizt Wohnungen: Viele kleine Öfen werden überflüssig."},
 	{"id": "biogas", "geld": 8000.0, "ab": 2001, "emoji": "🍂", "name": "Biotonne und Biogas", "bild": "res://assets/landschaft/biotonne.png", "werte": {"co2": 6.0, "recycling": 4.0, "strom": 2.0},
@@ -50,6 +52,7 @@ const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"belag": ["Wohin mit den alten Pflastersteinen?", "In der Innenstadt wieder verwenden", "Auf die Deponie kippen", "Natursteine halten sehr lange. Wer sie wieder verwendet, spart Geld und neues Material."],
 	"mauern": ["Womit sollen die alten Steine gereinigt werden?", "Sanft, mit feinem Strahl und wenig Druck", "Mit starker Säure", "Säure greift den Stein an. Sanft gereinigt hält er noch viele Jahre."],
 	"solar": ["Ein Schuldach ist alt und undicht.", "Zuerst das Dach reparieren, dann die Solarzellen", "Die Solarzellen trotzdem gleich drauf", "Solarzellen bleiben viele Jahre oben. Das Dach darunter muss halten."],
+	"fenster": ["In den neuen Zimmern beschlagen die Wände.", "Den Leuten zeigen, wie man kurz und kräftig lüftet", "Löcher in die neuen Fenster bohren", "Neue Fenster sind dicht. Kurz ganz öffnen bringt die feuchte Luft hinaus."],
 	"fernwaerme": ["Die Rohre verlieren unterwegs viel Wärme.", "Die Rohre dick dämmen", "Dünn dämmen, das ist billiger", "Gute Dämmung bringt die Wärme bis in die Wohnung, Jahr für Jahr."],
 	"biogas": ["In den Biotonnen liegen Plastiksäcke.", "Den Leuten erklären: Plastik gehört nicht hinein", "Alles zusammen vergären", "Plastik verrottet nicht und verschmutzt den Kompost."],
 	"led": ["Welches Licht sollen die neuen Lampen haben?", "Warmweiß und nur nach unten", "Grellweiß in alle Richtungen", "Warmes Licht nach unten stört Insekten und den Schlaf weniger."],
@@ -66,6 +69,7 @@ const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erkl
 	"belag": ["Auf welcher Straße sind Autos am lautesten?", "Auf Kopfsteinpflaster", "Auf glattem Asphalt", "Auf Pflaster rumpeln die Reifen über jede Fuge. Glatter Asphalt ist leiser.", "Auf allen gleich laut"],
 	"mauern": ["Woher kommt der schwarze Belag auf alten Mauern?", "Aus Ruß und Abgasen", "Stein wird im Alter von selbst schwarz", "Ruß, Staub und Abgase bilden auf dem Stein dunkle Krusten.", "Die Baumeister haben ihn schwarz gestrichen"],
 	"solar": ["Liefert eine Solarzelle auch bei Wolken Strom?", "Ja, aber weniger", "Nein, gar nicht", "Auch das Licht durch die Wolken lässt sich nutzen.", "Sogar mehr als bei Sonne"],
+	"fenster": ["Welches Fenster hält die Wärme am besten im Haus?", "Eines mit drei Scheiben", "Eines mit einer dicken Scheibe", "Das Gas zwischen den Scheiben hält die Wärme zurück, nicht das Glas selbst.", "Eines ohne Rahmen"],
 	"fernwaerme": ["Woher kann die Wärme für Fernwärme kommen?", "Aus der Abwärme von Werken", "Aus dem Gefrierschrank im Laden", "So heizt Wärme, die sonst verloren geht.", "Aus dem Mondlicht"],
 	"biogas": ["Welches Gas entsteht, wenn Küchenabfall ohne Luft vergärt?", "Methan, damit macht man Strom", "Sauerstoff", "Methan muss gut eingefangen werden: In der Luft heizt es das Klima stark auf.", "Helium"],
 	"led": ["Warum sparen LED-Lampen Strom?", "Sie machen mehr Licht und weniger Wärme", "Sie leuchten nur jede zweite Nacht", "Weniger Strom für gleich viel Licht heißt weniger CO2.", "Sie brennen mit Gas"],
@@ -104,6 +108,7 @@ const AUFTRAG := {
 	"tram": ["Die Stadt bekommt eine elektrische Straßenbahn rund ums Rathaus. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.", ["Die Strecke und die Haltestellen planen", "Schienen in die Straße legen und verschweißen", "Masten setzen und die Oberleitung spannen", "Haltestellen bauen und Probe fahren"]],
 	"belag": ["Die alten Pflasterstraßen sind laut und holprig. Glatter Asphalt ist leiser, und Radfahrer bekommen einen eigenen Weg. In der Innenstadt bleibt das Pflaster.", ["Pflaster aufnehmen und die Steine aufheben", "Schotter einfüllen und fest pressen", "Heißen Asphalt verteilen und walzen", "Radwege, Gehsteige und Zebrastreifen anlegen"]],
 	"solar": ["Auf die Schuldächer kommen Solarzellen. Sie machen aus Sonnenlicht Strom für die Klassenzimmer, ganz ohne Rauch.", ["Dächer prüfen: Sind sie dicht, tragen sie das Gewicht, scheint die Sonne darauf?", "Gestelle montieren und Solarmodule festschrauben", "Kabel legen und den Wechselrichter anschließen", "Alles prüfen und eine Anzeige in den Schulgang hängen"]],
+	"fenster": ["Schulen, Ämter und alte Wohnhäuser haben noch Fenster mit nur einer Scheibe. Dort geht viel Wärme verloren. Deine Dreifach-Verglasung hält sie drinnen.", ["Alle Fenster genau ausmessen", "Die neuen Fenster in der Glashütte bestellen", "Alte Fenster ausbauen und Glas und Holz getrennt sammeln", "Neue Fenster einsetzen, rundherum dämmen und das Lüften erklären"]],
 	"fernwaerme": ["Im Werk geht viel Wärme ungenutzt in die Luft. Mit Rohren bringen wir sie in die Wohnungen. Dann braucht dort niemand mehr einen Kohleofen.", ["Eine Heizzentrale beim Werk bauen", "Straßen aufgraben und gedämmte Rohre verlegen, hin und zurück", "In jedes Haus einen Wärmetauscher einbauen", "Wasser einfüllen, Pumpen starten und die alten Öfen abholen"]],
 	"biogas": ["Küchenabfall ist kein Müll. In einer Anlage machen Bakterien daraus Biogas für Strom, und übrig bleibt guter Dünger.", ["An jedes Haus eine Biotonne stellen", "Den Leuten erklären, was hinein darf", "Den dichten Gärbehälter und den Gasmotor bauen", "Die Abholung planen und den Dünger zu den Bauern bringen"]],
 	"mauern": ["Kohlerauch hat Dom, Rathaus und Altbauten schwarz gemacht. Wir holen den Ruß herunter, ohne den alten Stein zu beschädigen.", ["An einer kleinen Stelle testen, was der Stein verträgt", "Gerüste aufstellen und Wege für Fußgänger sichern", "Die Mauern sanft reinigen und das Schmutzwasser auffangen", "Risse schließen und Fugen neu füllen"]],
@@ -172,12 +177,24 @@ func eintrag(id: String) -> Dictionary:
 func fertig(id: String) -> bool:
 	return int(stand.get(id, 0)) >= MONATE
 
+# Manche Projekte brauchen eine Erfindung von Max (Wunsch des Nutzers 27.12.2026: Fenstertausch erst mit Dreifach-Verglasung).
+# Solange sie fehlt, ist das naechste Projekt dran, das ohne geht.
+func _hat_erfindung(p: Dictionary) -> bool:
+	return not p.has("braucht") or p["braucht"] in map.researched
+
+# Dieses Projekt wartet nur noch auf die Erfindung; {} = keines
+func wartet_auf_erfindung() -> Dictionary:
+	for p in LISTE:
+		if not _hat_erfindung(p) and not fertig(p["id"]) and not verloren.has(p["id"]) and map._year() >= int(p["ab"]):
+			return p
+	return {}
+
 # Das laufende Projekt, sonst das naechste, das schon dran ist; {} = gerade keines
 func naechstes() -> Dictionary:
 	if aktiv != "":
 		return eintrag(aktiv)
 	for p in LISTE:
-		if not fertig(p["id"]) and not verloren.has(p["id"]) and (map._year() >= int(p["ab"]) or map._ist_admin()):
+		if not fertig(p["id"]) and not verloren.has(p["id"]) and _hat_erfindung(p) and (map._year() >= int(p["ab"]) or map._ist_admin()):
 			return p
 	return {}
 
@@ -441,6 +458,10 @@ func anteil(id: String) -> float:
 func ki_tipp() -> String:
 	if offen != 0:
 		return ""
+	var g: Dictionary = wartet_auf_erfindung()
+	if not g.is_empty() and not g["braucht"] in map._pending and not map._walking and map._fuehrung_text() == "" and not map._ki_gesagt.has("glas_" + String(g["id"])):
+		map._ki_gesagt["glas_" + String(g["id"])] = true
+		return "%s Max, die Stadt plant das Projekt %s, %s € jeden Monat. Dafür musst du zuerst das hier erfinden: %s. Am Auftragsbrett 📋 führt dich ein Knopf dorthin." % [g["emoji"], g["name"], map.projekte.punkte(g["geld"]), map.PRODUCTS[g["braucht"]][0]]
 	var p: Dictionary = naechstes()
 	if p.is_empty() or laeuft() or map._year() < int(p["ab"]) or map._walking or map._fuehrung_text() != "" or map._ki_gesagt.has("projekt_" + String(p["id"])):
 		return ""
@@ -511,6 +532,8 @@ func auffrischen() -> void:
 				_reihe(strassen.filter(func(k): return not k in zone), teil, 4, 2, 1, -0.25, "biotonne", 17.0, 24)
 			"schwamm":
 				_reihe(strassen.filter(func(k): return not k in zone), teil, 5, 3, 1, 0.25, "regenbeet", 26.0, 20)
+			"fenster":
+				_fenster(w, teil)
 			"mauern":
 				_putzen(w, teil)
 			"tram":
@@ -612,6 +635,60 @@ class Schild extends Node2D:   # blaues Schild "Fussgaengerzone"
 		draw_circle(m + Vector2(0, -4.6), 1.7, Color.WHITE, true, -1.0, true)
 		for l in [[0, -3, 0, 1.2], [0, 1, -2.4, 6], [0, 1, 2.4, 6], [0, -2, -3, 1], [0, -2, 3, 1]]:
 			draw_line(m + Vector2(l[0], l[1]), m + Vector2(l[2], l[3]), Color.WHITE, 1.7, true)
+
+# ---- Fenstertausch: Haus fuer Haus; davor lehnen die neuen Scheiben, an fertigen Haeusern blitzt das Glas ----
+func _fenster(w, teil: float) -> void:
+	var ids: Array = ["schule", "kindergarten", "altschule", "rathaus", "uni", "krankenhaus", "altstadt_w", "altstadt_r"]
+	ids += map.objs.map(func(o): return String(o["id"])).filter(func(i): return i.begins_with("altbau_") or i.begins_with("wohnblock") or i in map.treff.HAEUSER and not i in ids)
+	ids = ids.filter(func(i): return map._find(i).has("kachel"))
+	var n: int = int(ceil(ids.size() * teil))
+	for i in n:
+		var o: Dictionary = map._find(ids[i])
+		var g: float = float(o["groesse"])
+		var f := Scheiben.new()
+		f.fertig = teil >= 1.0 or i < n - 2
+		f.breit = g
+		# steht in der Tiefe an der vorderen Ecke des Hauses: davor sichtbar, hinter dem naechsten Haus verdeckt
+		f.position = w.iso(Vector2(o["kachel"]) + Vector2(g, g)) + Vector2(0, 2)
+		f.weg = w.iso(Vector2(o["kachel"]) + (Vector2(g, g) * 0.55 if f.fertig else Vector2(g * 0.95, g * 0.7))) - f.position
+		w._ebene.add_child(f)
+		_bilder.append(f)
+
+class Scheiben extends Node2D:
+	var fertig: bool = true
+	var breit: float = 3.0
+	var weg := Vector2.ZERO   # vom Sortierpunkt zum Bild
+	var _t: float = randf_range(0.0, 6.0)
+	var _ort := Vector2.ZERO
+
+	func _process(d: float) -> void:
+		if not fertig or not is_visible_in_tree():
+			return
+		var vorher: float = _t
+		_t += d
+		if _t > 6.0:
+			_t = randf_range(-2.0, 0.0)
+			_ort = Vector2(randf_range(-20.0, 20.0) * breit, randf_range(-24.0, -4.0) * breit)
+		if _t > 0.0 and _t < 1.0 or vorher < 1.0 and _t >= 1.0:
+			queue_redraw()
+
+	func _draw() -> void:
+		draw_set_transform(weg)
+		if fertig:
+			if _t > 0.0 and _t < 1.0:   # kurzer Lichtblitz auf dem neuen Glas
+				var r: float = sin(_t * PI) * 13.0
+				for v in [Vector2(r, 0), Vector2(0, r)]:
+					var q: Vector2 = Vector2(v.y, v.x) * 0.14
+					draw_colored_polygon(PackedVector2Array([_ort - v, _ort - q, _ort + v, _ort + q]), Color(1, 1, 0.94, 0.9))
+			return
+		draw_line(Vector2(-19, 6), Vector2(17, -12), Color(0, 0, 0, 0.2), 6.0, true)   # Holzgestell mit drei Scheiben
+		for i in 3:
+			var u := Vector2(-5.0 * i + 5.0, -2.5 * i + 1.0)
+			var e := PackedVector2Array([u + Vector2(-15, 4), u + Vector2(13, -10), u + Vector2(13, -40), u + Vector2(-15, -26)])
+			draw_colored_polygon(e, Color(0.66, 0.86, 0.93, 0.55))
+			draw_line(e[3].lerp(e[2], 0.25), e[0].lerp(e[1], 0.6), Color(1, 1, 1, 0.55), 3.0, true)
+			e.append(e[0])
+			draw_polyline(e, Color(0.45, 0.29, 0.16), 2.4, true)
 
 # Neben welchem Werk steht es?
 func _bei(id: String, sonst: Vector2) -> Vector2:

@@ -197,6 +197,12 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Vier autofreie Sonntage 1973: https://www.bpb.de/kurz-knapp/hintergrund-aktuell/172918/vor-40-jahren-erster-autofreier-sonntag-in-deutschland/
 - Übrige Geschichts- und Geografie-Fragen: Allgemeinwissen, nicht einzeln nachgeschlagen. Dass andere Firmen halb so viel für die Umwelt bringen, ist ein Spielwert.
 
+## Fenstertausch (27.12.2026)
+- U-Werte ganzer Fenster: eine Scheibe etwa 4,7, altes Isolierglas 2,7, zwei Scheiben mit Wärmeschutz etwa 1,3, drei Scheiben 0,7 bis 0,9: https://www.energie-experten.org/bauen-und-sanieren/fenster/u-wert-fenster, https://fenstico.de/blog/dreifachverglasung-lohnt-sich
+- Neue Fenster sind dichter, darum kurz und kräftig lüften: https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/fenster-modernisieren-wann-ist-eine-sanierung-sinnvoll-13878
+- Floatglas von Alastair Pilkington, vorgestellt am 20.1.1959: https://en.wikipedia.org/wiki/Alastair_Pilkington; Murano ab 1291: https://en.wikipedia.org/wiki/Murano_glass
+- Argon, Glas aus Quarzsand, römische Fenster: Allgemeinwissen, nicht einzeln nachgeschlagen. 8 t CO2 weniger ist ein Spielwert.
+
 ## Städtische Gebäude (27.12.2026)
 - Glastüren vor Kühlregalen sparen bis zu 40 % der Energie fürs Kühlen (Fachzeitschrift): https://lebensmittelpraxis.de/zentrale-management/3741-den-deckel-drauf.html; Schweizer Bundesamt für Energie: bis zu 30 % bei geschlossenen Kühlmöbeln: https://pubdb.bfe.admin.ch/de/publication/download/6479
 - Alte Schulen brauchen viel Heizenergie, der Verbrauch öffentlicher Gebäude kann bis 2045 um rund 60 % sinken (dena): https://www.presseportal.de/download/document/647eee62270000fd2c8bcf68-23-06-06-pm-fit-f-r-ude-im-bestand.pdf

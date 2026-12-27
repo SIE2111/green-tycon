@@ -99,6 +99,31 @@ G|Where were solar cells first badly needed from 1958?|On satellites in space|In
 G|Which scientist explained in 1905 how light frees electrons from metal?|Albert Einstein|Alexander Graham Bell|Christopher Columbus|Johannes Gutenberg|He later received the Nobel Prize for it.
 E|What is the largest hot desert on Earth?|Sahara|Gobi|Namib|Atacama|It lies in North Africa. The sun shines there almost every day.
 E|Why does the sun give so much energy at the equator?|At noon it stands almost straight overhead|The Earth is closer to the moon there|There is no night there|There is more sand there|Steep rays bring more energy to each square metre.
+== fenster
+T|What keeps triple glazing so warm?|Two layers of gas between the panes|A heater in the frame|Extra thick glass|Black paint on the edge|Still gas conducts heat badly. Three panes make two such layers.
+T|Which gas is usually filled in between the panes?|Argon|Natural gas|Oxygen|Chlorine|Argon is a noble gas. It is not poisonous and conducts heat worse than air.
+T|The U-value tells how much heat a window loses. Which window is best?|U-value 0.8|U-value 1.3|U-value 2.7|U-value 5|The smaller the U-value, the less heat is lost.
+T|What is glass mainly made of?|Quartz sand|Clay|Chalk|Resin|Sand, soda and lime are melted together.
+T|The gap between frame and wall is open. What do you do?|Insulate it and seal it tight|Leave it open for a draught|Hang newspaper in front|Fill it with water|Open gaps lose a lot of heat, and damp gets into the wall.
+T|What do you do first, before ordering new windows?|Measure every opening exactly|Throw out all the old windows|Paint the walls|Take out the heating|Old houses are often crooked. No window is exactly like the next.
+U|Why does CO2 go down with better windows?|People need less heating|The glass soaks up CO2|It rains more|Trees grow faster|Less heating means burning less coal, oil and gas.
+U|Where does the glass of the old windows go?|Separately to the recycling yard|Into the bottle bank|Into the river|Into the general waste|Window glass has a different mix from bottle glass. That is why it is collected separately.
+U|New windows are very tight. How do you prevent mould?|Open them wide for a short time several times a day|Never air the room again|Dry the washing indoors|Always leave the window tilted|Short, strong airing takes damp air out, and the walls stay warm.
+U|The frames should be made of wood. Which is best?|Wood from a sustainable forest nearby|Tropical wood from the rainforest|Old wood with poisonous paint|Any, wood is wood|In a sustainable forest as much grows back as is cut down.
+V|What is the safest way to carry large panes of glass?|Standing up and tied down well|Flat on top of each other with no protection|Loose on the roof|On your lap|Standing on a rack, the panes do not bend.
+V|A school is waiting for 60 windows. How do you save trips?|Plan well and bring them in a few full loads|Fetch every window on its own|Drive back and forth empty in the evening|Use the biggest lorry for one window|Full loads save fuel, fumes and time.
+S|Windows are being replaced in the kindergarten. When do you work there?|In the holidays or room by room|While the children play in the room|Only at night|Not at all|That way no child is near glass and tools.
+S|A tenant is afraid that her rent will rise a lot. What helps?|Show her what she saves on heating and talk openly|Tell her nothing|Nail up her old window|She should move out|Climate protection must stay affordable for everyone.
+M|A school has 3 floors with 24 windows each. How many is that?|72 windows|27 windows|48 windows|96 windows|3 × 24 = 72 windows.
+M|A window has 3 panes. How many panes are needed for 40 windows?|120 panes|43 panes|80 panes|160 panes|40 × 3 = 120 panes.
+M|Heating costs 2,000 euros a year. New windows save 15 per cent. How much money is that?|300 euros|150 euros|15 euros|1,500 euros|10 per cent is 200 euros, 5 per cent is 100 euros, together 300 euros.
+M|A window is 120 centimetres wide and 150 centimetres high. How big is it?|1.8 square metres|2.7 square metres|18 square metres|5.4 square metres|1.2 metres × 1.5 metres = 1.8 square metres.
+D|Which of these words for glass in windows is spelled correctly?|glazing|glasing|glaizing|glazeing|The verb is “to glaze”. The e disappears before “ing”.
+D|What does “People in glass houses should not throw stones” mean?|Do not criticise faults you have yourself|Glass houses are forbidden|Stones are expensive|It is too warm in a glass house|If you have faults yourself, you are easy to hit.
+G|Which ancient people put glass in windows almost 2,000 years ago?|The Romans|The Vikings|The Neanderthals|The Aztecs|The panes were small, thick and not quite clear.
+G|Known since 1959: what does glass float on to become perfectly smooth?|Molten tin|Oil|Ice|Honey|The Englishman Alastair Pilkington made this float glass process known.
+E|On which island near Venice have glassblowers made glass for over 700 years?|Murano|Sicily|Crete|Mallorca|In 1291 the glass furnaces had to move there, partly for fear of fires in the city.
+E|Which of these countries needs the warmest windows?|Finland|Egypt|Brazil|India|The further north, the longer and colder the winter.
 == fernwaerme
 T|What flows through district heating pipes?|Hot water|Hot oil|Smoke|Warm sand|Water can carry a lot of heat and is not poisonous.
 T|What passes the heat from the network to the heating in a house?|A heat exchanger|A fan|A fridge|A tap|The heat passes through thin plates, but the water does not mix.

@@ -27,7 +27,7 @@ o = ["""<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewpor
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:720px;margin:auto;padding:14px;color:#1d2b22;background:#f6faf5}
 summary{font-weight:700;font-size:18px;padding:12px 4px;cursor:pointer}details{background:#fff;border:1px solid #cfe0d2;border-radius:10px;margin:8px 0;padding:0 12px}
 h3{margin:14px 0 4px;color:#2d6a3e;font-size:15px}.f{margin:0 0 14px}.f b{display:block}.r{color:#14702f;font-weight:600}.e{color:#5b6b60;font-size:14px}ul{margin:2px 0;padding-left:20px}</style>
-<h1>Fragen zur Ausschreibung</h1><p>14 Projekte mit je 24 Fragen, alle kommen in zufälliger Reihenfolge, 20 müssen richtig sein. Beim zweiten Versuch sind es dieselben Fragen. Die richtige Antwort ist grün, im Spiel werden die vier Antworten gemischt. Der graue Satz kommt nur, wenn Max falsch lag. Zum Öffnen auf ein Projekt tippen.</p>"""]
+<h1>Fragen zur Ausschreibung</h1><p>15 Projekte mit je 24 Fragen, alle kommen in zufälliger Reihenfolge, 20 müssen richtig sein. Beim zweiten Versuch sind es dieselben Fragen. Die richtige Antwort ist grün, im Spiel werden die vier Antworten gemischt. Der graue Satz kommt nur, wenn Max falsch lag. Zum Öffnen auf ein Projekt tippen.</p>"""]
 for k, f in pro:
     o.append(f"<details><summary>{k[1]}: {e(k[2])}</summary>")
     alt, nr = "", 0
