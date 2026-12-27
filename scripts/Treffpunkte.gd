@@ -94,6 +94,7 @@ func _platz(o: Dictionary) -> Vector2i:
 	return k
 
 const KLEIN := ["bankhaus", "arzt", "polizei", "rettung"]
+const VOR_PARK = preload("res://scripts/StadtGenerator.gd").VOR_PARK
 const NAH := 8.0              # zentral, aber mit etwas Abstand zur Mitte (Wunsch des Nutzers 27.12.2026)
 const HOCH := ["schule", "krankenhaus", "altschule"]
 var _note := INF              # wie gut der zuletzt gefundene Platz ist, klein = gut
@@ -108,6 +109,8 @@ func _ist_hoch(o: Dictionary) -> bool:
 # "Dahinter" heisst: Auf dem Bildschirm steht es darunter und ragt davor hoch. 0 = frei zu sehen.
 func _verdeckt(k: Vector2i, g: int, ausser: String = "") -> float:
 	var strafe := 0.0
+	if ausser != "unipark" and not map._find("unipark").is_empty() and VOR_PARK.intersects(Rect2i(k, Vector2i.ONE * g)):
+		strafe += 14.0   # die Sicht auf den Unipark bleibt frei
 	for o in map.objs:
 		var fabrik: bool = _ist_fabrik(o)
 		if o["id"] == ausser or _weicht(o) or not fabrik and not _ist_hoch(o):
@@ -143,8 +146,8 @@ func _weicht(o: Dictionary) -> bool:   # leere Angebote der Stadt machen Platz
 var fehlen: Array = []
 func nachholen() -> void:
 	_nachholen()
-	if not map._ki_gesagt.has("treff_lage"):
-		map._ki_gesagt["treff_lage"] = true
+	if not map._ki_gesagt.has("treff_lage2"):
+		map._ki_gesagt["treff_lage2"] = true
 		_umzug()
 
 # Einmal je Stadt: Was hinter einer Fabrik oder einem hohen Haus steht und noch der Stadt gehoert, zieht um

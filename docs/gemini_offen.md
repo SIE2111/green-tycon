@@ -1,46 +1,6 @@
-# Offene Bilder für Gemini: 8
+# Offene Bilder für Gemini: 6
 
 Vorlage in Gemini hochladen, Prompt kopieren und einfügen, das fertige Bild mit der Bogen-Nummer an Claude schicken.
-
-## Bogen 33: Ganz modern ab 2020: Feuerwehr, Krankenhaus, Polizei, Rettung
-
-Vorlage: `wuerstelbude_1.png` (Ordner `assets/gebaeude`)
-
-```
-One image, 1:1 square, with exactly FOUR separate isometric game buildings arranged in a grid of 2 columns and 2 rows.
-Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
-Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
-Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building is big and fills most of its own square plot, shown as a diamond. The two front edges of the plot are open pavement without any fence, so that people can walk in. All four diamonds have exactly the same size.
-Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps. Plain pure white background, no grid lines, no frames, no text, no numbers, no logo, no people.
-All four are very modern green buildings from the 2020s: timber construction, green roofs full of flowers combined with many solar panels, plants climbing on the facades, heat pump beside the house, rainwater pond.
-The buildings:
-1. top left: fire station, curved timber hall with three glass gates, an electric red fire engine at a charging post, timber tower with climbing plants, large rainwater tank for fire-fighting water
-2. top right: hospital, terraced timber building with roof gardens on every level and big windows, a round helicopter landing pad on the roof, a big plain green cross on the wall, park with a pond in front
-3. bottom left: police station, timber and blue glass building with a green facade, one small electric police car at a charging post, two police bicycles
-4. bottom right: ambulance station, timber hall with a flower roof and two glass gates, a big plain blue six-pointed star on the wall, one electric ambulance at a charging post
-```
-
-## Bogen 37: Stadtcafé in drei Zeiten, Pavillon und Kiosk für den Unipark
-
-Vorlage: `wuerstelbude_1.png` (Ordner `assets/gebaeude`)
-
-```
-One wide image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
-Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
-Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
-Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
-Each building is big and fills most of its own square plot, shown as a diamond. The two front edges of the plot are open pavement without any fence, so that people can walk in. All six diamonds have exactly the same size.
-Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps. Plain pure white background, no grid lines, no frames, no text, no numbers, no logo, no people.
-They stand in a city park in front of an old university.
-The buildings:
-1. top row, left: small city cafe around 1980, one-storey pavilion of old red brick with a green copper roof, tall arched windows, dark green awnings, terrace with four small round tables, wooden chairs and cream coloured parasols, two flower boxes
-2. top row, middle: the same city cafe in the year 2000: clean bright brick, large glass front, new awnings, a few solar panels on the roof, terrace with modern tables and white parasols, bicycle rack
-3. top row, right: the same city cafe in the 2020s: brick and timber with a flower roof and solar panels, climbing plants, glass winter garden, terrace with wooden tables, herb pots, a drinking water fountain
-4. bottom row, left: elegant open round garden pavilion (bandstand) with eight slim white wooden columns, a low white railing, three wooden steps at the front, a curved green copper roof with a small golden ball on top, climbing roses on two columns, round stone base. No furniture inside, small lawn around it
-5. bottom row, middle: small park kiosk around 1980, eight-sided wooden hut painted dark green and cream, pointed copper roof, large open sales window with a wooden counter and a red and white striped awning, newspapers, magazines, fruit and glass bottles on display, all without any writing, one high round table in front
-6. bottom row, right: the same park kiosk after the year 2000: clean light wood and glass, solar panels on the roof, mint green awning, baskets with fresh fruit, a shelf with reusable cups and refillable glass bottles, a small recycling bin beside it
-```
 
 ## Bogen A11: Erfindungen 1986 bis 1989
 
