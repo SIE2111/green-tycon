@@ -3,7 +3,9 @@
 import os
 from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-LOECHER = {"schule_1": [(637, 358), (595, 341)], "kindergarten_2020_1": [(559, 195)], "supermarkt_2020_1": [(684, 277)]}
+LOECHER = {"schule_1": [(637, 358), (595, 341)], "kindergarten_2020_1": [(559, 195)], "supermarkt_2020_1": [(684, 277)],
+           "altschule_1": [(617, 513), (298, 136), (634, 482), (343, 137)], "altschule_2000_1": [(651, 533), (304, 142), (587, 495)],
+           "altschule_2020_1": [(300, 144)], "schule_2000_1": [(147, 279)], "supermarkt_2000_1": [(690, 258)]}
 for name, punkte in LOECHER.items():
     pfad = "assets/gebaeude/%s.png" % name
     bild = Image.open(pfad)

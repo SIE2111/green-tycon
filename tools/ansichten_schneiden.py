@@ -3,6 +3,8 @@
 
 Prompts in docs/verkehr_ansichten.md. Aufruf (im Projektordner):  python tools/ansichten_schneiden.py
 """
+import sys
+
 from PIL import Image
 
 import weide_schneiden as weide
@@ -15,6 +17,8 @@ BOEGEN = {
 
 if __name__ == "__main__":
     for nr, ids in BOEGEN.items():
+        if len(sys.argv) > 1 and nr not in sys.argv[1:]:   # nur die genannten Boegen
+            continue
         quelle = [p for p in (ROOT / "assets/bogen_roh").glob(f"bogen_{nr}.*") if p.suffix != ".import"]
         if not quelle:
             continue

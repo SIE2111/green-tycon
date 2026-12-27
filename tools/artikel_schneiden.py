@@ -25,7 +25,9 @@ frei.MAX_BREITE = 10 ** 6   # erst hier verkleinern, sonst bekommen breite Bilde
 # weisse Luecken (z. B. unter Tischen) ab dieser Pixelzahl entfernen, siehe gebaeude_freistellen.py
 frei.MIN_LOCH_JE_BILD.update({"windkanal_1": 400, "pruefstand_1": 150, "messgeraet_1": 150, "reinraum_1": frei.NIE})
 # weisse Gegenstaende: innen nie etwas entfernen
-for _i in ["dichtband", "oekostrom", "drohne", "luftsensor", "materialpass", "waermeplan", "stadtzwilling", "bim", "baumdrohnen", "gps", "carsharing", "bewegungsmelder"]:
+for _i in ["dichtband", "oekostrom", "drohne", "luftsensor", "materialpass", "waermeplan", "stadtzwilling", "bim", "baumdrohnen", "gps", "carsharing", "bewegungsmelder",
+           "brennwert", "dreifachglas", "led", "sparlampe", "energierouter", "smartmeter", "heimspeicher", "wallbox", "schnelllader", "festkoerper",
+           "raumluft", "solarkocher", "nanosolar", "plastikenzym", "salzbatterie", "photosynthese", "perowskit", "autobus", "windrad", "thermostat"]:
     frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
 # viele kleine Durchblicke: auch kleine Luecken entfernen
 for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebagger", "regentonne", "dynamo"]:

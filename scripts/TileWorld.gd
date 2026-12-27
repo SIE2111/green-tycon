@@ -1921,6 +1921,8 @@ const MASSSTAB := {
 	# staedtische Haeuser: Stockwerke so hoch wie bei Altbau und Universitaet (Wunsch des Nutzers 27.12.2026)
 	"schule": 2.8, "schule_2020": 3.1, "kindergarten": 2.0, "kindergarten_2020": 2.4, "supermarkt": 2.3, "supermarkt_2020": 2.5,
 	"krankenhaus": 3.4, "feuerwehr": 2.5, "bankhaus": 1.7, "bankhaus_2020": 1.8,
+	"altschule": 2.0, "altschule_2000": 2.0, "altschule_2020": 2.0, "arzt": 1.8, "arzt_2000": 1.7, "arzt_2020": 1.7, "bankhaus_2000": 1.8, "schule_2000": 2.7,
+	"kindergarten_2000": 2.2, "krankenhaus_2000": 3.4, "polizei_2000": 1.9, "feuerwehr_2000": 2.5, "rettung_2000": 2.3, "supermarkt_2000": 2.5,
 }
 
 static func massstab(bild_id: String, groesse: int) -> float:

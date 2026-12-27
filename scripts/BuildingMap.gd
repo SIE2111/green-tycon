@@ -9780,6 +9780,14 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 # damit das Spiel nicht stehen bleibt. Beim Auffrischen bleibt die alte Liste bis zum Schluss stehen.
 const HAEPPCHEN_MS := 30
 
+# Lange Knopf-Texte ("Erst erfinden: ...") auf Karten umbrechen, sonst wird das Fenster breiter als der Schirm
+func _knoepfe_umbrechen(liste: Control, breite: float) -> void:
+	for g in liste.find_children("*", "GridContainer", true, false):
+		var platz: float = breite / maxi(1, g.columns) - 34.0
+		for b in g.find_children("*", "Button", true, false):
+			if b.get_combined_minimum_size().x > platz:
+				b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
 func _fuelle_liste(sc: ScrollContainer, schritte: Callable) -> void:
 	var nr: int = int(sc.get_meta("nr", 0)) + 1
 	sc.set_meta("nr", nr)
@@ -9812,6 +9820,7 @@ func _fuelle_liste(sc: ScrollContainer, schritte: Callable) -> void:
 	if not is_instance_valid(sc) or sc.is_queued_for_deletion() or int(sc.get_meta("nr")) != nr:
 		neu.free()
 		return
+	_knoepfe_umbrechen(neu, sc.size.x)
 	var stelle: int = sc.scroll_vertical
 	var eltern: Node = alt.get_parent()
 	var platz: int = alt.get_index()

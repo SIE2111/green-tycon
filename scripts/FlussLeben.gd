@@ -4,6 +4,8 @@ extends Node2D
 
 const FischBild = preload("res://scripts/FischBild.gd")
 const FISCH_LANG := 46.0
+const SCHILF_BILD = preload("res://assets/spiele/schilf.png")
+const KIES_BILD = preload("res://assets/spiele/kies.png")
 const SPRUNG := 1.1        # Sekunden in der Luft
 
 var art := "schilf"
@@ -32,28 +34,23 @@ func _process(d: float) -> void:
 func _neuer_fisch() -> void:
 	fisch = FischBild.ARTEN.keys().pick_random()
 
+# Bild mit der Mitte der Unterkante bei "unten"
+func _bild(b: Texture2D, unten: Vector2, hoch: float, spiegeln: bool) -> void:
+	var breit: float = hoch * b.get_width() / b.get_height()
+	draw_set_transform(unten, 0.0, Vector2(-1.0 if spiegeln else 1.0, 1.0))
+	draw_texture_rect(b, Rect2(-breit / 2.0, -hoch, breit, hoch), false)
+	draw_set_transform(Vector2.ZERO)
+
 func _draw() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = zufall
 	match art:
 		"schilf":
-			for i in 9:
-				var x: float = rng.randf_range(-20.0, 20.0)
-				var h: float = rng.randf_range(20.0, 40.0)
-				var spitze := Vector2(x + rng.randf_range(-7.0, 7.0), -h)
-				draw_line(Vector2(x, rng.randf_range(-3.0, 4.0)), spitze, Color(0.30 + rng.randf() * 0.15, 0.55, 0.22), 2.6, true)
-				if i % 3 == 0:
-					draw_line(spitze, spitze + Vector2(0, 11), Color(0.42, 0.26, 0.12), 5.0, true)
-			for i in 3:
-				var p := Vector2(rng.randf_range(-24.0, 24.0), rng.randf_range(-8.0, 5.0))
-				draw_circle(p, 3.6, [Color(0.95, 0.8, 0.2), Color(0.75, 0.45, 0.85), Color(0.98, 0.98, 0.95)][rng.randi() % 3])
-				draw_circle(p, 1.4, Color(0.9, 0.55, 0.1))
+			for i in 2:   # zwei Buesche, einer gespiegelt, damit nicht jeder gleich aussieht
+				var h: float = rng.randf_range(38.0, 50.0)
+				_bild(SCHILF_BILD, Vector2(-11.0 + i * 22.0 + rng.randf_range(-4.0, 4.0), 2.0 + i * 5.0), h, rng.randf() < 0.5)
 		"kies":
-			for i in 14:
-				var g: float = rng.randf_range(0.55, 0.8)
-				draw_set_transform(Vector2(rng.randf_range(-26.0, 26.0), rng.randf_range(-9.0, 9.0)), 0.0, Vector2(1.0, 0.6))
-				draw_circle(Vector2.ZERO, rng.randf_range(3.0, 6.0), Color(g, g * 0.97, g * 0.88))
-			draw_set_transform(Vector2.ZERO)
+			_bild(KIES_BILD, Vector2(0, 16), rng.randf_range(28.0, 33.0), rng.randf() < 0.5)
 		"fisch":
 			if uhr < 0.0:
 				return

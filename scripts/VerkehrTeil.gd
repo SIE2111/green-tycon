@@ -333,6 +333,10 @@ const LAMPEN := {
 	"einsatz_polizei_alt_v": [Vector2(0.468, 0.095)], "einsatz_polizei_alt_h": [Vector2(0.492, 0.074)],
 	"einsatz_rettung_alt_v": [Vector2(0.59, 0.201)], "einsatz_rettung_alt_h": [Vector2(0.61, 0.037)],
 	"einsatz_tank_v": [Vector2(0.77, 0.252), Vector2(0.579, 0.343)], "einsatz_tank_h": [Vector2(0.594, 0.059), Vector2(0.781, 0.145)],
+	"einsatz_feuer_v": [Vector2(0.885, 0.42), Vector2(0.73, 0.51)], "einsatz_feuer_h": [Vector2(0.725, 0.055), Vector2(0.87, 0.125)],
+	"einsatz_polizei_v": [Vector2(0.53, 0.14), Vector2(0.395, 0.23)], "einsatz_polizei_h": [Vector2(0.405, 0.055), Vector2(0.55, 0.155)],
+	"einsatz_rettung_v": [Vector2(0.7, 0.315), Vector2(0.56, 0.385)], "einsatz_rettung_h": [Vector2(0.57, 0.035), Vector2(0.71, 0.125)],
+	"einsatz_feuer_e_v": [Vector2(0.93, 0.4), Vector2(0.7, 0.505)], "einsatz_feuer_e_h": [Vector2(0.675, 0.02), Vector2(0.895, 0.15)],
 }
 
 func _blitz(p: Vector2, i: int, gross: float) -> void:
