@@ -25,6 +25,8 @@ const BILDER := {
 	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2015, 90.0, 1, 1], "ebus": ["bus", 2015, 2100, 90.0, 1, 1],
 	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
+	"mensch_maedchen": ["mensch", 1900, 2100, 28.0, 1, 1], "mensch_junge": ["mensch", 1900, 2100, 28.0, 1, 1],
+	"mensch_kitakind_1": ["mensch", 9999, 9999, 23.0, 1, 1], "mensch_kitakind_2": ["mensch", 9999, 9999, 23.0, 1, 1],   # nie allein unterwegs, nur beim Kindergarten
 	"mensch_buero": ["mensch", 1900, 2100, 36.0, 2, 1], "mensch_studentin": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_kinderwagen": ["mensch", 1900, 2100, 35.0, 1, 1], "mensch_hund": ["mensch", 1900, 2100, 36.0, 1, 1],
 	"mensch_jogger": ["mensch", 2000, 2100, 35.0, 2, 1], "mensch_jute": ["mensch", 2000, 2100, 36.0, 2, 1],
@@ -116,6 +118,18 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 	_waehle_bild()
 	queue_redraw()
 
+# Eine bestimmte Figur (Treffpunkte.gd)
+var figur_id := ""
+func figur(id: String) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art = "mensch"
+	figur_id = id
+	tempo = randf_range(0.2, 0.32)
+	bild_mass = float(BILDER[id][3])
+	if ResourceLoader.exists(BILD_PFAD % (id + "_v")):
+		bild_v = load(BILD_PFAD % (id + "_v"))
+		bild_h = load(BILD_PFAD % (id + "_h"))
+
 # Laenge in Kacheln, fuer den Abstand zum Vordermann
 func laenge() -> float:
 	return bild_mass / 64.0 * 0.68 if bild_v != null else (0.51 if art == "auto" else 0.96)
@@ -179,7 +193,10 @@ func _zeichne_bild() -> void:
 	var faktor: float = bild_mass / float(t.get_width() if fahrzeug else t.get_height())
 	var g: Vector2 = t.get_size() * faktor
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, 0.5))
-	if fahrzeug:   # weicher Schatten in Raute-Form, laengs zur Fahrt
+	if steil:   # von vorn oder hinten: runder Schatten unter den Raedern
+		draw_set_transform(Vector2(0, hoehe + g.x * 0.12), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, g.x * (0.24 if art == "auto" else 0.2), Color(0, 0, 0, 0.3))
+	elif fahrzeug:   # weicher Schatten in Raute-Form, laengs zur Fahrt
 		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
 		var quer := Vector2(-zeigt.y, zeigt.x)
 		var l: float = g.x / 64.0 * 0.68

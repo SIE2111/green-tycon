@@ -110,6 +110,12 @@ BOGEN = {
         ("mensch_rollstuhl", "Frau im Rollstuhl", 2000, 2040, "smiling woman in a light modern wheelchair, purple jacket"),
         ("mensch_gaertner", "Gärtnerin", 2000, 2040, "woman gardener with a straw hat, green apron, small potted plant in both hands"),
     ]),
+    "M12": ("Kinder", "mensch", [
+        ("mensch_maedchen", "Schulmädchen", 1980, 2040, "schoolgirl, about 9 years old, two braids, red jacket, blue trousers, green school bag"),
+        ("mensch_junge", "Schuljunge", 1980, 2040, "schoolboy, about 10 years old, dark curly hair, blue pullover, brown trousers, orange school bag"),
+        ("mensch_kitakind_1", "Kindergartenkind mit Regenmantel", 1980, 2040, "kindergarten girl, about 5 years old, green raincoat, yellow rubber boots, small round lunch bag"),
+        ("mensch_kitakind_2", "Kindergartenkind mit Teddy", 1980, 2040, "kindergarten boy, about 5 years old, striped pullover, dungarees, holding a teddy bear"),
+    ]),
     "M10": ("Demonstranten", "mensch", [
         ("demo_1", "Demonstrantin mit Blattschild", 2000, 2040, "young woman with a green knitted hat holding a leaf sign on a stick above her head"),
         ("demo_2", "Alter Mann mit Sonnenschild", 2000, 2040, "old man with a flat cap holding a smiling sun sign on a stick above his head"),

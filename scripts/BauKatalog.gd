@@ -172,6 +172,16 @@ const NUTZEN := {
 	"fischzucht": "Karpfen leben hier vor allem von dem, was im Teich wächst: Wasserflöhe und Larven. Im Nebenbecken wachsen junge Fische für unseren Fluss.",
 	"froschteich": "Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur.",
 	"luftmess": "Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere.",
+	"feuerwehr": "Sie löscht Feuer und pumpt Keller aus. Starker Regen kommt mit dem Klimawandel öfter, dann ist sie besonders gefragt.",
+	"rettung": "An heißen Tagen brauchen mehr Leute Hilfe. Bäume und Schatten halten die Stadt kühler.",
+	"krankenhaus": "Schmutzige Luft macht Lunge und Herz krank. Je sauberer die Stadt, desto gesünder die Leute.",
+	"arzt": "Sein bester Rat: zu Fuß gehen und Rad fahren. Das hält gesund und spart CO2.",
+	"polizei": "Sie passt auch auf die Natur auf: Wer Müll in den Wald oder in den Fluss kippt, muss Strafe zahlen.",
+	"altschule": "Sie steht seit etwa 1890. Ein altes Haus zu sanieren braucht viel weniger neues Material als Abreißen und Neubauen.",
+	"kindergarten": "Hier lernen schon die Kleinsten, Müll zu trennen und Pflanzen zu pflegen. Der Weg zu Fuß spart jeden Tag eine Autofahrt.",
+	"schule": "Alte Schulen verheizen viel. Mit dichten Fenstern und gedämmten Wänden brauchen sie viel weniger.",
+	"bankhaus": "Eine Bank verleiht Geld. Leiht sie es für Solardächer und gedämmte Häuser, hilft das dem Klima.",
+	"supermarkt": "Kühlregale brauchen im Supermarkt den meisten Strom. Mit Glastüren davor sind es bis zu 40 % weniger.",
 	"energieberatung": "Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld.",
 	"gasthaus": "Gutes Essen aus der Region und ein schattiger Gastgarten.",
 	"spielplatz": "Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.",
@@ -199,6 +209,9 @@ const ARTEN := {
 }
 # Was hier nicht steht, ist "umwelt"
 const ART := {
+	"altschule": "versorgung",
+	"feuerwehr": "versorgung", "rettung": "versorgung", "krankenhaus": "versorgung", "arzt": "versorgung", "polizei": "versorgung",
+	"kindergarten": "versorgung", "schule": "versorgung", "bankhaus": "einkauf", "supermarkt": "einkauf",
 	"getreidefeld": "versorgung", "kartoffelacker": "versorgung", "kleefeld": "versorgung", "sonnenblumen": "versorgung", "heckenacker": "versorgung",
 	"anlegestelle": "freizeit", "schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "fischzucht": "versorgung", "energieberatung": "energie",
 	"wuerstelbude": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",

@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-172 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+181 Bauwerke, 9 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (38)

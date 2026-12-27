@@ -3,6 +3,9 @@ extends RefCounted
 # und im Bauen-Fenster. Gefunden wird ueber den Namen und ueber andere Woerter dafuer.
 
 const WOERTER := {
+	"altschule": "schule kinder alt lernen",
+	"feuerwehr": "feuer löschen brand", "rettung": "krankenwagen notarzt sanitäter", "krankenhaus": "spital klinik arzt krank", "arzt": "doktor ordination praxis krank", "polizei": "wache polizist",
+	"kindergarten": "kinder kiga kita spielen", "schule": "kinder lernen lehrer klasse", "bankhaus": "bank geld sparkasse", "supermarkt": "einkaufen lebensmittel laden geschäft",
 	"muelltrennung": "mülltrennanlage sortieranlage müll trennen recycling",
 	"bauernhof": "bauer hof kuh kühe milch landwirt traktor stall", "biohof": "bauer hof kuh kühe milch landwirt bio",
 	"getreidefeld": "getreide weizen korn acker feld bauer brot", "kartoffelacker": "kartoffel erdapfel acker feld bauer", "kleefeld": "klee acker feld dünger bienen", "bluehwiese": "blumen wiese bienen insekten blühen", "sonnenblumen": "sonnenblume öl acker feld", "heckenacker": "hecke acker feld erosion vögel", "sender": "sender radio antenne funk warnung smog wetter berg mast",

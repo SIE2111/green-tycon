@@ -422,6 +422,31 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen M12: Kinder
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Schulmädchen | `mensch_maedchen` | 1980 bis 2040 |
+| 2 | Schuljunge | `mensch_junge` | 1980 bis 2040 |
+| 3 | Kindergartenkind mit Regenmantel | `mensch_kitakind_1` | 1980 bis 2040 |
+| 4 | Kindergartenkind mit Teddy | `mensch_kitakind_2` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: schoolgirl, about 9 years old, two braids, red jacket, blue trousers, green school bag
+Column 2: schoolboy, about 10 years old, dark curly hair, blue pullover, brown trousers, orange school bag
+Column 3: kindergarten girl, about 5 years old, green raincoat, yellow rubber boots, small round lunch bag
+Column 4: kindergarten boy, about 5 years old, striped pullover, dungarees, holding a teddy bear
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen M10: Demonstranten
 
 | Spalte | Name | id | im Spiel |

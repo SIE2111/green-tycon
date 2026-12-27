@@ -171,3 +171,12 @@ smartcity;Smart-City-Zentrale;Umwelt und Verkehr;2037;3x3;30500;122;-6;610;0;0;5
 raumsolar;Weltraum-Solar-Empfang;Energie;2038;4x4;76500;306;-13;1530;0;0;128;läuft allein;;;;ja;Empfängt Sonnenstrom aus dem Weltall.
 energieinsel;Bürger-Energie-Insel;Energie;2039;4x4;34000;136;-6;680;0;0;57;läuft allein;;;;ja;Das Viertel versorgt sich komplett selbst.
 saegewerk;Sägewerk mit Holzplatz;Fabriken und Gewerbe;9999;4x4;24000;96;-2;250;0;0;25;kann hinein;;Holz;;ja;Holz nur aus nachhaltigem Wald: für jeden gefällten Baum wächst einer nach. Aus den Sägespänen werden Pellets statt Heizöl.
+kindergarten;Kindergarten;Versorgung;9999;3x3;18000;72;0;187;0;0;8;läuft allein;;;;fehlt;Hier lernen schon die Kleinsten, Müll zu trennen und Pflanzen zu pflegen. Der Weg zu Fuß spart jeden Tag eine Autofahrt.
+schule;Schule;Versorgung;9999;4x4;30000;120;0;312;0;0;25;läuft allein;;;;fehlt;Alte Schulen verheizen viel. Mit dichten Fenstern und gedämmten Wänden brauchen sie viel weniger.
+bankhaus;Stadtbank;Einkaufen;9999;2x2;36000;144;0;375;0;0;12;läuft allein;;;;fehlt;Eine Bank verleiht Geld. Leiht sie es für Solardächer und gedämmte Häuser, hilft das dem Klima.
+supermarkt;Supermarkt;Einkaufen;9999;3x3;28000;112;0;291;0;0;20;läuft allein;;;;fehlt;Kühlregale brauchen im Supermarkt den meisten Strom. Mit Glastüren davor sind es bis zu 40 % weniger.
+feuerwehr;Feuerwehr;Versorgung;9999;3x3;32000;128;0;333;0;0;20;läuft allein;;;;fehlt;Sie löscht Feuer und pumpt Keller aus. Starker Regen kommt mit dem Klimawandel öfter, dann ist sie besonders gefragt.
+rettung;Rettung;Versorgung;9999;2x2;20000;80;0;208;0;0;10;läuft allein;;;;fehlt;An heißen Tagen brauchen mehr Leute Hilfe. Bäume und Schatten halten die Stadt kühler.
+krankenhaus;Krankenhaus;Versorgung;9999;4x4;60000;240;0;625;0;0;80;läuft allein;;;;fehlt;Schmutzige Luft macht Lunge und Herz krank. Je sauberer die Stadt, desto gesünder die Leute.
+arzt;Arztpraxis;Versorgung;9999;2x2;16000;64;0;166;0;0;4;läuft allein;;;;fehlt;Sein bester Rat: zu Fuß gehen und Rad fahren. Das hält gesund und spart CO2.
+polizei;Polizei;Versorgung;9999;2x2;26000;104;0;270;0;0;15;läuft allein;;;;fehlt;Sie passt auch auf die Natur auf: Wer Müll in den Wald oder in den Fluss kippt, muss Strafe zahlen.

@@ -196,3 +196,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Jules Verne, Wasser als Kohle der Zukunft: https://www.dlr.de/de/next/energie/brennstoffzellen/wie-eine-alte-erfindung-neu-entdeckt-wurde
 - Vier autofreie Sonntage 1973: https://www.bpb.de/kurz-knapp/hintergrund-aktuell/172918/vor-40-jahren-erster-autofreier-sonntag-in-deutschland/
 - Übrige Geschichts- und Geografie-Fragen: Allgemeinwissen, nicht einzeln nachgeschlagen. Dass andere Firmen halb so viel für die Umwelt bringen, ist ein Spielwert.
+
+## Städtische Gebäude (27.12.2026)
+- Glastüren vor Kühlregalen sparen bis zu 40 % der Energie fürs Kühlen (Fachzeitschrift): https://lebensmittelpraxis.de/zentrale-management/3741-den-deckel-drauf.html; Schweizer Bundesamt für Energie: bis zu 30 % bei geschlossenen Kühlmöbeln: https://pubdb.bfe.admin.ch/de/publication/download/6479
+- Alte Schulen brauchen viel Heizenergie, der Verbrauch öffentlicher Gebäude kann bis 2045 um rund 60 % sinken (dena): https://www.presseportal.de/download/document/647eee62270000fd2c8bcf68-23-06-06-pm-fit-f-r-ude-im-bestand.pdf
+- Hitze, Starkregen und Gesundheit: https://www.bundesumweltministerium.de/themen/gesundheit-chemikalien/gesundheit/gesundheit-im-klimawandel
+- 6 und 10 t CO2 weniger durch einen Neubau sind Spielwerte.

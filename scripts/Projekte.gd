@@ -136,7 +136,7 @@ func co2_spart(o: Dictionary) -> float:
 	if t == "umgebaut":
 		return float(map.start_emission.get(o["id"], 0.0)) * (1.0 - map.UMBAU_REST)
 	if map.NEW_BUILDINGS.has(t):
-		return float(map.NEW_BUILDINGS[t][2]) + map.modern_co2(t) * maxi(0, int(o["level"]) - 1)
+		return float(map.NEW_BUILDINGS[t][2]) + map.treff.co2_neubau(o) + map.modern_co2(t) * maxi(0, int(o["level"]) - 1)
 	return 0.0
 
 # Anteil an der Zufriedenheit in Punkten: Freizeit, Luft, Wasser, Recycling und Arbeitsplaetze
@@ -481,7 +481,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 			l.append(["🚧 " + String(d[0]), 1.0 - float(o["bau_left"]) / ganz, "noch " + map._tage_text(float(o["bau_left"]))])
 	for o in map.objs:
 		if map._im_umbau(o):
-			l.append(["🔧 %s (%s)" % [map.NEW_BUILDINGS[o["type"]][0] if map.NEW_BUILDINGS.has(o["type"]) else o["name"], "wird Stufe %d" % (int(o["level"]) + 1) if o["modern"] == "stufe" else "wird sauber umgebaut"],
+			l.append(["🔧 %s (%s)" % [map.NEW_BUILDINGS[o["type"]][0] if map.NEW_BUILDINGS.has(o["type"]) else o["name"], "wird Stufe %d" % (int(o["level"]) + 1) if o["modern"] == "stufe" else "modernes Gebäude" if String(o["modern"]).begins_with("neu_") else "wird sauber umgebaut"],
 				1.0 - float(o["modern_left"]) / maxf(0.1, float(o["modern_ganz"])), "noch " + map._tage_text(float(o["modern_left"]))])
 	for e in map.filt.arbeiten():
 		l.append([e[0], 1.0 - float(e[1]) / float(e[2]), "noch " + map._tage_text(float(e[1]))])
@@ -759,11 +759,14 @@ func beitraege(k: String) -> Array:
 		elif mein and map._im_umbau(o):
 			var w := 0.0
 			var umbau: bool = String(o.get("modern", "")) == "umbau"
-			if k == "co2":
+			var neubau: bool = String(o.get("modern", "")).begins_with("neu_")
+			if neubau:
+				w = map.treff.co2_dazu(o) if k == "co2" else 0.0
+			elif k == "co2":
 				w = float(o["emission"]) + 10.0 if umbau else map.modern_co2(t)
 			elif not umbau and k != "zufrieden":
 				w = _umrechnen(k, float(map.klima.BAUWERK[roh].get(t, 0.0)) * 0.25 * stadt)
-			_dazu(l, "🏗️", "%s: %s" % ["Umbau" if umbau else "Modernisieren", nm], w, true)
+			_dazu(l, "🏗️", "%s: %s" % ["Umbau" if umbau else "Neubau" if neubau else "Modernisieren", nm], w, true)
 		var umgebaut: bool = t == "umgebaut"
 		var zeichen: String = "♻️" if umgebaut else "🏗️"
 		if umgebaut:

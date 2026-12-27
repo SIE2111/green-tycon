@@ -162,7 +162,7 @@ func stand(k: String) -> float:
 					eigene[o["type"]] = true
 			var anzahl := 0
 			for t in map.NEW_BUILDINGS:
-				if eigene.has(t):
+				if eigene.has(t) and not t in map.treff.HAEUSER:   # Schule, Bank ... sind gekauft, nicht gebaut
 					anzahl += 1
 			return float(anzahl)
 		"ideen":

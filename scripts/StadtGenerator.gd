@@ -62,12 +62,16 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 			for x in int(o["groesse"]):
 				for y in int(o.get("tiefe", o["groesse"])):
 					belegt[(FEST[o["id"]] as Vector2i) + Vector2i(x, y)] = true
+	for id in load("res://scripts/Treffpunkte.gd").STATT.values():   # dort stehen Alte Schule, Kindergarten und Feuerwehr
+		for x in 3:
+			for y in 3:
+				belegt[(FEST[id] as Vector2i) + Vector2i(x, y)] = true
 	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
 		var g: int = int(o["groesse"])
 		var tief: int = int(o.get("tiefe", g))
 		var id: String = o["id"]
-		if FEST.has(id) or id == "greissler":   # der Greissler kommt danach neben den Laden (BuildingMap._greissler_setzen)
+		if FEST.has(id) or id == "greissler" or id in load("res://scripts/Treffpunkte.gd").HAEUSER:   # der Greissler kommt danach neben den Laden (BuildingMap._greissler_setzen)
 			continue
 		if id.begins_with("bauplatz_wehr") or id in ["bauplatz_berg", "bauplatz_berg2", "bauplatz_steg"]:   # Plaetze im Fluss und am Berg liegen fest
 			pos[id] = o["kachel"]

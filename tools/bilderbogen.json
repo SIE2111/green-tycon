@@ -24,5 +24,13 @@
  "23": {"spalten": 2, "reihen": 2, "ids": ["busbahnhof", "froschteich", "luftmess", "energieberatung"]},
   "24": {"spalten": 3, "reihen": 2, "ids": ["getreidefeld", "kartoffelacker", "kleefeld", "bluehwiese", "sonnenblumen", "heckenacker"]},
   "25": {"spalten": 1, "reihen": 1, "ids": ["sender"]},
-  "26": {"spalten": 1, "reihen": 1, "ids": ["anlegestelle"]}
+  "26": {"spalten": 1, "reihen": 1, "ids": ["anlegestelle"]},
+ "28": {"spalten": 2, "reihen": 2, "ids": ["kindergarten", "schule", "bankhaus", "supermarkt"]},
+ "29": {"spalten": 2, "reihen": 2, "ids": ["kindergarten_2000", "schule_2000", "bankhaus_2000", "supermarkt_2000"]},
+ "30": {"spalten": 2, "reihen": 2, "ids": ["kindergarten_2020", "schule_2020", "bankhaus_2020", "supermarkt_2020"]},
+ "31": {"spalten": 2, "reihen": 2, "ids": ["feuerwehr", "krankenhaus", "polizei", "rettung"]},
+ "32": {"spalten": 2, "reihen": 2, "ids": ["feuerwehr_2000", "krankenhaus_2000", "polizei_2000", "rettung_2000"]},
+ "33": {"spalten": 2, "reihen": 2, "ids": ["feuerwehr_2020", "krankenhaus_2020", "polizei_2020", "rettung_2020"]},
+ "34": {"spalten": 2, "reihen": 2, "ids": ["arzt", "arzt_2000", "arzt_2020", "muelltrennung"]},
+ "35": {"spalten": 3, "reihen": 1, "ids": ["altschule", "altschule_2000", "altschule_2020"]}
 }
