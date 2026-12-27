@@ -384,6 +384,8 @@ func _fuellen() -> void:
 			_hilft(liste)
 		"jahr":
 			map.ziel.uebersicht(liste)
+		"leute":
+			_menschen(liste)
 		"waren":
 			_baustellen(liste)
 			_container(liste)
@@ -399,8 +401,42 @@ func _fuellen() -> void:
 		liste.add_child(_text("Hier ist noch nichts.", 14))
 	sc.set_deferred("scroll_vertical", weite)
 
+# Die Menschen der Stadt (Wunsch des Nutzers 27.12.2026, vorher ein eigenes Fenster)
+func _menschen(liste: VBoxContainer) -> void:
+	var l: Dictionary = map._leute()
+	var ziele := {}
+	for z in map.ziel.stadtziele():
+		ziele[z[0]] = float(z[1])
+	var menschen: float = map.population
+	var frei: float = maxf(0.0, map._wohnraum() - menschen)
+	var froh: float = map._zufrieden()
+	var ohne: int = int(l["ohne"])
+	for z in [
+		["👥", "Einwohner", punkte(menschen), "Ziel: %s" % punkte(ziele["einwohner"]), menschen / maxf(1.0, ziele["einwohner"]), menschen >= ziele["einwohner"]],
+		["😊", "Zufriedenheit", "%d %%" % int(froh), "Ziel: %d %%" % int(ziele["zufrieden"]), froh / 100.0, froh >= ziele["zufrieden"]],
+		["🏘️", "Freie Wohnplätze", punkte(frei), "Neue Wohnhäuser bringen neue Leute.", -1.0, frei > 0.0],
+		["👷", "Arbeit", "%s arbeiten" % punkte(l["arbeit"]), "%d suchen eine Stelle. Neue Betriebe bringen Arbeitsplätze." % ohne, float(l["arbeit"]) / maxf(1.0, float(l["erwerb"])), ohne == 0],
+		["🧒", "Kinder", punkte(l["kinder"]), "", -1.0, true],
+		["🧓", "Rentner und Studenten", punkte(l["rentner"]), "", -1.0, true],
+		["🚚", "Letztes Jahr", "+%d / -%d" % [map._zuzug, map._wegzug], "So viele sind zugezogen und weggezogen.", -1.0, map._zuzug >= map._wegzug]]:
+		var r := _zeile(liste)
+		r.custom_minimum_size.y = 34.0
+		r.add_child(_fest(z[0], 34.0, 20))
+		r.add_child(_links(z[1], 200.0, Color(0.97, 0.96, 0.9), 16))
+		r.add_child(_links(z[2], 130.0, GRUEN if z[5] else GELB, 16))
+		if z[4] >= 0.0:
+			var b := _balken(clampf(z[4], 0.0, 1.0), GRUEN if z[5] else GELB, 12.0)
+			b.custom_minimum_size.x = 180.0
+			r.add_child(b)
+		else:
+			r.add_child(_fest("", 180.0, 13))
+		var t := _text(z[3], 14, Color(0.78, 0.86, 0.76))
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.add_child(t)
+
 # Ein Reiter je Gruppe, ueber der Liste
-const REITER := [["ziel", "🎯 Ziele"], ["jahr", "📊 Jahrzehnte"], ["waren", "📦 Waren"], ["haus", "🏠 Gebäude"], ["erf", "💡 Erfindungen"], ["shop", "🛒 Einkäufe"]]
+const REITER := [["ziel", "🎯 Ziele"], ["jahr", "📊 Jahrzehnte"], ["leute", "👥 Einwohner"], ["waren", "📦 Waren"], ["haus", "🏠 Gebäude"], ["erf", "💡 Erfindungen"], ["shop", "🛒 Einkäufe"]]
 var reiter: String = "ziel"
 
 func _reiter_leiste(vb: VBoxContainer, sc: ScrollContainer) -> void:

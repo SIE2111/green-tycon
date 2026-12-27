@@ -23,7 +23,7 @@ const AUSSEN_BIS := N + 19    # Sueden
 const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
-const BILD_ERSATZ := {"altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
+const BILD_ERSATZ := {"apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
@@ -275,6 +275,11 @@ func _lege_karte_an() -> void:
 	for x in range(RING_VON, 8):
 		strassen[Vector2i(x, 16)] = true    # Suedstrasse (endet an der Nord-Sued-Strasse) (Zufahrt fuer die Suedstadt)
 	_platz_stempel()
+	park_boden(true)
+	gassen()
+	hauptstrasse()
+	for x in [5, 6]:   # hier steht Max' Bude, mit Abstand zum Werkzeugladen
+		boden.erase(Vector2i(x, 11))
 	for x in range(0, 7):   # Rathaus (4 x 4) links, daneben der Brunnenplatz
 		for y in range(7, 11):
 			if x >= 4:
@@ -303,6 +308,65 @@ func _lege_karte_an() -> void:
 		if i <= 9 or i >= UFER_OST:
 			strassen[Vector2i(i, AUSSEN_VON)] = true
 			strassen[Vector2i(i, AUSSEN_BIS)] = true
+
+# Zwischen Universitaet und Unipark liegt keine Strasse, der Rathausplatz reicht bis zum Park (Wunsch des Nutzers 27.12.2026)
+func park_boden(gross: bool) -> void:
+	for x in range(-7, 0):
+		var t := Vector2i(x, 11)
+		strassen.erase(t)
+		sperren.erase(t)
+		if x >= -3:
+			if gross:
+				boden.erase(t)
+			elif boden.get(t, "gras") == "gras":
+				boden[t] = "platz"
+
+# Die Hauptstrasse vor Unipark und Laeden hat zwei Fahrbahnen, jede nur in eine Richtung, und auf beiden Seiten eine
+# Allee (Vorgarten._allee; Wunsch des Nutzers 27.12.2026)
+const HAUPT_Y := 16
+const HAUPT_VON := -8
+const HAUPT_BIS := 7
+
+func hauptstrasse() -> void:
+	for x in range(HAUPT_VON + 1, HAUPT_BIS):
+		strassen[Vector2i(x, HAUPT_Y + 1)] = strassen.get(Vector2i(x, HAUPT_Y), true)
+
+func ist_doppelt(x: int) -> bool:
+	return x >= HAUPT_VON and x <= HAUPT_BIS and _fahrbar(Vector2i(x, HAUPT_Y)) and _fahrbar(Vector2i(x, HAUPT_Y + 1))
+
+# Faehrt man hier gegen die Einbahn?
+func gegen_einbahn(k: Vector2i, s: Vector2i) -> bool:
+	if s.y != 0 or absi(s.x) != 1 or k.y != HAUPT_Y and k.y != HAUPT_Y + 1:
+		return false
+	return ist_doppelt(k.x) and ist_doppelt(k.x + s.x) and s.x != (1 if k.y > HAUPT_Y else -1)
+
+# Beide Fahrbahnen sind eine Flaeche mit weisser Mittellinie, mit Radweg und Gehsteig (Asphalt) liegt ein Gruenstreifen dazwischen
+func _zeichne_hauptstrasse() -> void:
+	for x in range(HAUPT_VON, HAUPT_BIS):
+		if not ist_doppelt(x) or not ist_doppelt(x + 1):
+			continue
+		var y: float = HAUPT_Y + 1.0
+		if _modern(Vector2i(x, HAUPT_Y)) or _modern(Vector2i(x + 1, HAUPT_Y)):
+			if x > HAUPT_VON and x + 1 < HAUPT_BIS:
+				_fuelle(Vector2(x + 0.5, y - 0.1), Vector2(x + 1.5, y + 0.1), "gras_schoen", 1.2)
+			continue
+		var bel: String = "asphalt" if asphalt_hier(Vector2i(x, HAUPT_Y)) else "strasse"
+		_fuelle(Vector2(x + 0.5, y - 0.5), Vector2(x + 1.5, y + 0.5), bel)
+		_stapel_zeichnen()
+		for i in 2:
+			draw_colored_polygon(_flaeche(Vector2(x + 0.58 + i * 0.5, y - 0.02), Vector2(x + 0.86 + i * 0.5, y + 0.02)), Color(0.86, 0.85, 0.78, 0.8))
+	_stapel_zeichnen()
+
+# Gassen zwischen den Wohnbloecken am Fluss (Wunsch des Nutzers 27.12.2026)
+func gassen() -> void:
+	for x in range(8, 11):
+		for y in [10, 14]:
+			strassen[Vector2i(x, y)] = true
+
+# Durch die Mitte des Unipark geht Max zur Universitaet
+func park_weg(t: Vector2i) -> bool:
+	var h: Array = haus_flaechen.get("unipark", [])
+	return not h.is_empty() and int(h[2]) == 5 and t.y >= h[0].y and t.y < h[0].y + 5 and (t.x == h[0].x + 2 or t.y == h[0].y and t.x >= h[0].x and t.x < h[0].x + int(h[1]))
 
 # Liegt die Kachel in der Stadt von 1980 (und nicht im Umland)?
 func im_kern(k: Vector2i) -> bool:
@@ -1207,6 +1271,7 @@ func _draw() -> void:
 				_fuelle_arm(m, n, r, bel)
 	_stapel_zeichnen()
 	_zeichne_modern(modern, belag)
+	_zeichne_hauptstrasse()
 	_zeichne_autobahn_parkplatz(r, belag)
 	_zeichne_bruecken(bruecken)
 	_zeichne_moderne_bruecken(neue_bruecken)
@@ -1932,7 +1997,7 @@ const MASSSTAB := {
 	# staedtische Haeuser: Stockwerke so hoch wie bei Altbau und Universitaet (Wunsch des Nutzers 27.12.2026)
 	"schule": 2.8, "schule_2020": 3.1, "kindergarten": 2.0, "kindergarten_2020": 2.4, "supermarkt": 2.3, "supermarkt_2020": 2.5,
 	"krankenhaus": 3.4, "feuerwehr": 2.5, "bankhaus": 1.7, "bankhaus_2020": 1.8,
-	"altschule": 2.0, "altschule_2000": 2.0, "altschule_2020": 2.0, "arzt": 1.8, "arzt_2000": 1.7, "arzt_2020": 1.7, "bankhaus_2000": 1.8, "schule_2000": 2.7,
+	"altschule": 2.0, "altschule_2000": 2.0, "altschule_2020": 2.0, "arzt": 1.8, "arzt_2000": 1.7, "arzt_2020": 1.7, "apotheke": 1.8, "apotheke_2000": 1.8, "apotheke_2020": 1.8, "bankhaus_2000": 1.8, "schule_2000": 2.7,
 	"kindergarten_2000": 2.2, "krankenhaus_2000": 3.4, "polizei_2000": 1.9, "feuerwehr_2000": 2.5, "rettung_2000": 2.3, "supermarkt_2000": 2.5,
 	"polizei": 2.0, "polizei_2020": 2.0, "rettung": 2.0, "rettung_2020": 2.3,
 }

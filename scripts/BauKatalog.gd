@@ -175,6 +175,7 @@ const NUTZEN := {
 	"feuerwehr": "Sie löscht Feuer und pumpt Keller aus. Starker Regen kommt mit dem Klimawandel öfter, dann ist sie besonders gefragt.",
 	"rettung": "An heißen Tagen brauchen mehr Leute Hilfe. Bäume und Schatten halten die Stadt kühler.",
 	"krankenhaus": "Schmutzige Luft macht Lunge und Herz krank. Je sauberer die Stadt, desto gesünder die Leute.",
+	"apotheke": "Alte Medikamente gehören nie ins WC: Die Kläranlage hält nicht alles zurück, und Reste kommen in den Fluss.",
 	"arzt": "Sein bester Rat: zu Fuß gehen und Rad fahren. Das hält gesund und spart CO2.",
 	"polizei": "Sie passt auch auf die Natur auf: Wer Müll in den Wald oder in den Fluss kippt, muss Strafe zahlen.",
 	"altschule": "Sie steht seit etwa 1890. Ein altes Haus zu sanieren braucht viel weniger neues Material als Abreißen und Neubauen.",
@@ -210,7 +211,7 @@ const ARTEN := {
 # Was hier nicht steht, ist "umwelt"
 const ART := {
 	"altschule": "versorgung",
-	"feuerwehr": "versorgung", "rettung": "versorgung", "krankenhaus": "versorgung", "arzt": "versorgung", "polizei": "versorgung",
+	"feuerwehr": "versorgung", "rettung": "versorgung", "krankenhaus": "versorgung", "arzt": "versorgung", "apotheke": "versorgung", "polizei": "versorgung",
 	"kindergarten": "versorgung", "schule": "versorgung", "bankhaus": "einkauf", "supermarkt": "einkauf",
 	"getreidefeld": "versorgung", "kartoffelacker": "versorgung", "kleefeld": "versorgung", "sonnenblumen": "versorgung", "heckenacker": "versorgung",
 	"anlegestelle": "freizeit", "schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "fischzucht": "versorgung", "energieberatung": "energie",

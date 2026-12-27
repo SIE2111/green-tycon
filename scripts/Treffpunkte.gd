@@ -5,13 +5,14 @@ extends Node2D
 # Die Uhrzeit gibt es nur hier: Ein Spieltag dauert 8 Sekunden, darin koennte niemand herumstehen.
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
-const HAEUSER := ["altschule", "kindergarten", "feuerwehr", "krankenhaus", "schule", "supermarkt", "bankhaus", "polizei", "arzt", "rettung"]   # sucht in dieser Reihe seinen Platz, die grossen eher zuerst
-const PARK_ORT := Vector2i(-7, 12)     # Unipark 4x4, gleich vor der Universitaet (Wunsch des Nutzers 27.12.2026)
+const HAEUSER := ["altschule", "kindergarten", "feuerwehr", "krankenhaus", "schule", "supermarkt", "bankhaus", "polizei", "arzt", "apotheke", "rettung"]   # sucht in dieser Reihe seinen Platz, die grossen eher zuerst
+const PARK_ORT := Vector2i(-7, 11)     # Unipark 7x5 (wo etwas steht, 4x5), ohne Strasse dazwischen gleich vor der Universitaet (Wunsch des Nutzers 27.12.2026)
+const PARK_KERN := Vector2i(-7, 12)    # die 4x4 Kacheln ohne die fruehere Strasse
 const PLAETZE := ["unipark", "friedhof"] + HAEUSER   # der Friedhof zuerst: nah am Dom, gehoert immer der Stadt (Wunsch des Nutzers 27.12.2026)
 const AM_DOM := Vector2(4, 3)
 const IMMER := ["feuerwehr", "rettung", "polizei", "krankenhaus"]   # Tag und Nacht im Einsatz
-# Alle nah am Zentrum (Wunsch des Nutzers): Diese zwei bekommen den Platz eines Altbaus, der nur Schmuck war
-const STATT := {"altschule": "altbau_5", "kindergarten": "altbau_6"}
+# Alle nah am Zentrum (Wunsch des Nutzers): Sie bekommt den Platz eines Altbaus, der nur Schmuck war
+const STATT := {"altschule": "altbau_5"}   # auf dem von altbau_6 liegt der See im Unipark
 const MITTE := Vector2(3, 9)          # Innenstadt: moeglichst nah dabei
 const STUNDE := 10.0                  # so viele Sekunden dauert eine Stunde am Tag
 const NACHTSTUNDE := 2.0              # von 18 bis 8 Uhr geht es schneller
@@ -21,6 +22,8 @@ const LEUTE := ["mensch_einkauf", "mensch_opa", "mensch_buero", "mensch_studenti
 const SCHULKINDER := ["mensch_schulkind", "mensch_maedchen", "mensch_junge"]
 const KITAKINDER := ["mensch_kitakind_1", "mensch_kitakind_2"]
 const SCHULEN := ["altschule", "schule", "kindergarten", "niedrigschule"]
+const WAGEN := preload("res://assets/verkehr/einkaufswagen.png")   # tools/einkaufswagen.py
+const WAGEN_HOCH := 15.0
 const RAND_AB := 0.17                 # so weit vor dem Grundstueck: am Gehsteig
 
 var map                               # BuildingMap
@@ -37,6 +40,8 @@ func _init(karte = null) -> void:
 # ---- Platz in der Stadt ----
 # Neue Stadt: gleich beim Aufbau, bevor die Grundstuecke zum Kaufen verteilt werden
 func setzen() -> void:
+	if not map._welt.hat_karte():   # neue Stadt: gleich mit dem dichteren Strassennetz
+		_netz_dichter()
 	for id in PLAETZE:
 		var o: Dictionary = map._find(id)
 		if not o.is_empty() and not map._welt.objekt_pos.has(id):
@@ -44,12 +49,12 @@ func setzen() -> void:
 			if k.x < -90:
 				map.objs.erase(o)
 			else:
-				_angebote_weg(k, int(o["groesse"]))
+				_angebote_weg(k, int(o["groesse"]), map._tiefe(o))
 				_hinstellen(o, k)
 	map._welt.baue_landschaft()
 	map._welt.speichern()
 
-# Nach "Stadt neu wuerfeln": alle zehn suchen sich noch einmal ihren Platz
+# Nach "Stadt neu wuerfeln": alle suchen sich noch einmal ihren Platz
 func neu_setzen() -> void:
 	var da: Array = PLAETZE.map(func(id): return map._find(id)).filter(func(o): return not o.is_empty())
 	for o in da:
@@ -59,9 +64,9 @@ func neu_setzen() -> void:
 		var k: Vector2i = _platz(o)
 		if k.x < -90:
 			continue
-		_angebote_weg(k, int(o["groesse"]))
+		_angebote_weg(k, int(o["groesse"]), map._tiefe(o))
 		_hinstellen(o, k)
-		o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), int(o["groesse"]))
+		o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), map._tiefe(o))
 		map._place_bau_img(o)
 	map._welt.baue_landschaft()
 	map._welt.speichern()
@@ -69,8 +74,18 @@ func neu_setzen() -> void:
 # Der Platz des Altbaus, sonst der naechste freie
 func _platz(o: Dictionary) -> Vector2i:
 	if o["id"] == "unipark":
-		if map._welt.flaeche_frei(PARK_ORT, 4) and _im_weg(PARK_ORT, 4).is_empty():
-			return PARK_ORT
+		var alt6: Dictionary = map._find("altbau_6")
+		if not alt6.is_empty() and Rect2i(PARK_ORT, Vector2i(7, 5)).intersects(Rect2i(_ort(alt6), Vector2i(3, 3))):
+			_weg(alt6)
+			map._welt.objekt_pos.erase("altbau_6")
+		for breit in [7, 4]:
+			if map._welt.flaeche_frei(PARK_KERN, breit, 4) and _im_weg(PARK_ORT, breit, 5).is_empty():
+				map._welt.park_boden(breit == 7)
+				o["groesse"] = breit
+				o["tiefe"] = 5
+				return PARK_ORT
+		o["groesse"] = 4
+		o["tiefe"] = 4
 		return _suche(4, Vector2(PARK_ORT) + Vector2(2, 0))
 	if STATT.has(o["id"]):
 		var alt: Dictionary = map._find(STATT[o["id"]])
@@ -93,7 +108,7 @@ func _platz(o: Dictionary) -> Vector2i:
 			return eng
 	return k
 
-const KLEIN := ["bankhaus", "arzt", "polizei", "rettung"]
+const KLEIN := ["bankhaus", "arzt", "apotheke", "polizei", "rettung"]
 const VOR_PARK = preload("res://scripts/StadtGenerator.gd").VOR_PARK
 const NAH := 8.0              # zentral, aber mit etwas Abstand zur Mitte (Wunsch des Nutzers 27.12.2026)
 const HOCH := ["schule", "krankenhaus", "altschule"]
@@ -126,8 +141,8 @@ func _verdeckt(k: Vector2i, g: int, ausser: String = "") -> float:
 	return strafe
 
 # Was steht hier, das nicht einfach weicht?
-func _im_weg(k: Vector2i, g: int) -> Array:
-	return map.objs.filter(func(x): return not _weicht(x) and not (x["id"] == "gewerbegrund_1" and not map._buttons.has(x["id"])) and Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(k, Vector2i(g, g))))
+func _im_weg(k: Vector2i, g: int, tief: int = 0) -> Array:
+	return map.objs.filter(func(x): return not _weicht(x) and not (x["id"] == "gewerbegrund_1" and not map._buttons.has(x["id"])) and Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(k, Vector2i(g, tief if tief > 0 else g))))
 
 func _weg(o: Dictionary) -> void:
 	if map._buttons.has(o["id"]):
@@ -146,9 +161,235 @@ func _weicht(o: Dictionary) -> bool:   # leere Angebote der Stadt machen Platz
 var fehlen: Array = []
 func nachholen() -> void:
 	_nachholen()
+	_abstaende()
+	_hauptstrasse_breiter()
+	_park_groesser()
+	_naeher_zum_dom()
+	if not map._ki_gesagt.has("gassen2"):
+		map._ki_gesagt["gassen2"] = true
+		_gassen_nachholen()
 	if not map._ki_gesagt.has("treff_lage2"):
 		map._ki_gesagt["treff_lage2"] = true
 		_umzug()
+
+# Stadt mit dem frueheren Park (4x4): Die Strasse vor der Universitaet kommt weg, der Park wird groesser
+func _park_groesser() -> void:
+	var o: Dictionary = map._find("unipark")
+	if o.is_empty() or not o["kachel"] in [PARK_KERN, PARK_ORT] or int(o["groesse"]) == 7:
+		return
+	for breit in [7, 4]:
+		if breit == 4 and o["kachel"] == PARK_ORT:
+			return
+		var da: Array = _im_weg(PARK_ORT, breit, 5).filter(func(x): return x["id"] != "unipark")
+		if not da.all(func(x): return x["type"] in HAEUSER and x["owner"] == "city" and not map._im_umbau(x)) or not map._welt.flaeche_frei(PARK_KERN, breit, 4):
+			continue
+		map._welt.park_boden(breit == 7)
+		o["groesse"] = breit
+		o["tiefe"] = 5
+		_stelle_um(o, PARK_ORT)
+		for x in da:   # der Kindergarten macht dem See Platz
+			x["kachel"] = Vector2i(-90, -90)
+			_stelle_um(x, _suche(int(x["groesse"])))
+		_fertig()
+		return
+
+# Aeltere Stadt: Max' Bude und die Alte Schule ruecken ein Feld zurueck, fuer Abstand zum Laden und zur Strasse
+func _abstaende() -> void:
+	for z in [["altstadt_l", Vector2i(5, 12), 2], ["altschule", Vector2i(0, 13), 3]]:
+		var o: Dictionary = map._find(z[0])
+		if o.is_empty() or o["kachel"] != z[1] or int(o["groesse"]) != z[2] or map._im_umbau(o):
+			continue
+		var neu: Vector2i = z[1] + Vector2i(0, -1)
+		var frei: bool = _im_weg(neu, z[2]).all(func(x): return x["id"] == z[0])
+		for i in z[2]:
+			var t: Vector2i = neu + Vector2i(i, 0)
+			frei = frei and not map._welt.strassen.has(t) and not map._welt.schienen.has(t) and map._welt.boden.get(t, "gras") in ["gras", "platz"]
+		if not frei:
+			continue
+		for i in z[2]:
+			map._welt.boden.erase(neu + Vector2i(i, 0))
+			map._welt.wege.erase(neu + Vector2i(i, 0))
+		_stelle_um(o, neu)
+		_fertig()
+
+# Mehr Strassen (Wunsch des Nutzers 27.12.2026): Querstrassen hinter dem Dom und im Sueden. Jedes Stueck nur, wenn dort nichts steht;
+# sonst wird der naechste Platz daneben probiert. [von, bis, Richtung zum Ausweichen]
+const NETZ := [[Vector2i(-7, -1), Vector2i(6, -1), Vector2i(0, -1)], [Vector2i(7, -7), Vector2i(7, -1), Vector2i.ZERO], [Vector2i(0, -7), Vector2i(0, -2), Vector2i(-1, 0)],
+	[Vector2i(7, -13), Vector2i(7, -9), Vector2i.ZERO], [Vector2i(0, -13), Vector2i(0, -9), Vector2i.ZERO], [Vector2i(-8, -13), Vector2i(-8, -9), Vector2i.ZERO],
+	[Vector2i(-8, -14), Vector2i(7, -14), Vector2i.ZERO], [Vector2i(-7, 22), Vector2i(6, 22), Vector2i(0, 1)], [Vector2i(0, 18), Vector2i(0, 26), Vector2i(-1, 0)]]
+
+func _netz_dichter() -> void:
+	var w = map._welt
+	if map._ki_gesagt.has("netz_dichter"):
+		return
+	map._ki_gesagt["netz_dichter"] = true
+	for z in NETZ:
+		for versuch in [0, 1, -1, 2, -2]:
+			var von: Vector2i = z[0] + z[2] * versuch
+			var bis: Vector2i = z[1] + z[2] * versuch
+			var feld := Rect2i(von, bis - von + Vector2i.ONE)
+			if versuch != 0 and z[2] == Vector2i.ZERO:
+				break
+			if not _im_weg(feld.position, feld.size.x, feld.size.y).is_empty():
+				continue
+			var frei := true
+			for x in range(feld.position.x, feld.end.x):
+				for y in range(feld.position.y, feld.end.y):
+					var t := Vector2i(x, y)
+					var quer: Vector2i = Vector2i(0, 1) if feld.size.x > 1 else Vector2i(1, 0)
+					frei = frei and (w.strassen.has(t) or w.flaeche_frei(t, 1) and w.boden.get(t, "gras") == "gras" and not w.zu_nah_am_wasser(t) and not (w.strassen.has(t + quer) and w.strassen.has(t + quer * 2) == false and w.strassen.has(t + quer + Vector2i(quer.y, quer.x))))
+			for i in w.land.size():
+				frei = frei and not (w.land_fest(i) and feld.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))))
+			if not frei:
+				continue
+			_angebote_weg(feld.position, feld.size.x, feld.size.y)
+			for i in range(w.land.size() - 1, -1, -1):
+				if feld.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
+					w.land.remove_at(i)
+			for x in range(feld.position.x, feld.end.x):
+				for y in range(feld.position.y, feld.end.y):
+					w.strassen[Vector2i(x, y)] = true
+					w.wege.erase(Vector2i(x, y))
+			break
+
+# Aeltere Stadt: staedtische Haeuser weit draussen ziehen an die neuen Strassen rechts und hinter dem Dom
+func _naeher_zum_dom() -> void:
+	if map._ki_gesagt.has("netz_dichter"):
+		return
+	_netz_dichter()
+	_fertig()
+	for id in HAEUSER + ["friedhof"]:
+		var o: Dictionary = map._find(id)
+		if o.is_empty() or o["owner"] != "city" or map._im_umbau(o) or STATT.has(id):
+			continue
+		var alt: Vector2i = o["kachel"]
+		var weit: float = (Vector2(alt) + Vector2.ONE * int(o["groesse"]) / 2.0).distance_to(MITTE)
+		if id != "friedhof":
+			weit += _vorne_fehlt(alt, int(o["groesse"]))
+		if weit < 15.0:
+			continue
+		o["kachel"] = Vector2i(-90, -90)
+		var k: Vector2i = _suche(int(o["groesse"]))
+		if k.x < -90 or _note > weit - 2.0:
+			o["kachel"] = alt
+			continue
+		_stelle_um(o, k)
+	_fertig()
+
+# Aeltere Stadt: zweite Fahrbahn fuer die Hauptstrasse. Was dort steht, rueckt ein paar Felder nach unten, wenn Platz ist.
+func _hauptstrasse_breiter() -> void:
+	var w = map._welt
+	if map._ki_gesagt.has("hauptstrasse"):
+		return
+	map._ki_gesagt["hauptstrasse"] = true
+	var y: int = w.HAUPT_Y + 1
+	var von: int = w.HAUPT_VON + 1
+	var breit: int = w.HAUPT_BIS - von
+	for x in range(von, von + breit):
+		var t := Vector2i(x, y)
+		if not w.strassen.has(t - Vector2i(0, 1)) or w.strassen.has(t) or w.schienen.has(t) or w.reserviert.has(t) or not w.boden.get(t, "gras") in ["gras", "sand"]:
+			return
+	var ziele: Array = []
+	for o in _im_weg(Vector2i(von, y), breit, 1):
+		var g: int = int(o["groesse"])
+		var neu := Vector2i(-99, -99)
+		for d in range(1, 5):
+			var k: Vector2i = o["kachel"] + Vector2i(0, d)
+			if k.y > y and _im_weg(k, g, map._tiefe(o)).all(func(x): return x["id"] == o["id"]) and w.flaeche_frei(k, g, map._tiefe(o)) \
+					and not ziele.any(func(z): return Rect2i(z[1], Vector2i(int(z[0]["groesse"]), map._tiefe(z[0]))).intersects(Rect2i(k, Vector2i(g, map._tiefe(o))))):
+				neu = k
+				break
+		if neu.x < -90 or map._im_umbau(o) or o["type"] == "baustelle":
+			return
+		ziele.append([o, neu])
+	_angebote_weg(Vector2i(von, y), breit, 1)
+	for z in ziele:
+		_stelle_um(z[0], z[1])
+	for x in range(von, von + breit):
+		var t := Vector2i(x, y)
+		w.boden.erase(t)
+		w.wege.erase(t)
+		w.radwege.erase(t)
+	for i in range(w.land.size() - 1, -1, -1):
+		if Rect2i(von, y, breit, 1).intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
+			w.land.remove_at(i)
+	w.hauptstrasse()
+	_fertig()
+
+# Parkplatz beim Supermarkt (Wunsch des Nutzers 27.12.2026): 2 x 3 Kacheln daneben, mit Einfahrt von der Strasse
+func _markt_parkplatz() -> void:
+	var w = map._welt
+	var o: Dictionary = map._find("supermarkt")
+	if o.is_empty() or not map._buttons.has("supermarkt") or map._ki_gesagt.get("markt_parkplatz", Vector2i(-99, -99)) == o["kachel"]:
+		return
+	map._ki_gesagt["markt_parkplatz"] = o["kachel"]
+	var k: Vector2i = o["kachel"]
+	var g: int = int(o["groesse"])
+	var beste := Rect2i()
+	var note := 0
+	for f in [Rect2i(k.x - 2, k.y, 2, g), Rect2i(k.x + g, k.y, 2, g), Rect2i(k.x, k.y - 2, g, 2), Rect2i(k.x, k.y + g, g, 2),
+			Rect2i(k.x - 3, k.y, 2, g), Rect2i(k.x + g + 1, k.y, 2, g), Rect2i(k.x, k.y - 3, g, 2), Rect2i(k.x, k.y + g + 1, g, 2)]:
+		if not w.flaeche_frei(f.position, f.size.x, f.size.y) or not _im_weg(f.position, f.size.x, f.size.y).is_empty():
+			continue
+		var frei := true
+		var strasse := 0
+		for x in range(f.position.x, f.end.x):
+			for y in range(f.position.y, f.end.y):
+				var t := Vector2i(x, y)
+				frei = frei and w.kachel_gueltig(t) and w.boden.get(t, "gras") == "gras" and not w.wege.has(t) and not w.zufahrten.has(t)
+				for d in w.VIER:
+					strasse += int(w._fahrbar(t + d))
+		if frei and strasse > note:
+			note = strasse
+			beste = f
+	if note == 0:
+		return
+	_angebote_weg(beste.position, beste.size.x, beste.size.y)
+	for i in range(w.land.size() - 1, -1, -1):
+		if beste.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
+			if w.land_fest(i):
+				return
+			w.land.remove_at(i)
+	for x in range(beste.position.x, beste.end.x):
+		for y in range(beste.position.y, beste.end.y):
+			w.strassen[Vector2i(x, y)] = "parkplatz"
+	_fertig()
+
+# Aeltere Stadt: Die Wohnbloecke am Fluss ruecken auseinander, wenn dahinter Platz ist
+func _gassen_nachholen() -> void:
+	var w = map._welt
+	var a3: Dictionary = map._find("altbau_3")
+	var a4: Dictionary = map._find("altbau_4")
+	if a3.is_empty() or a4.is_empty() or a3["kachel"] != Vector2i(8, 13) or a4["kachel"] != Vector2i(8, 10):
+		return
+	var feld := Rect2i(8, 16, 3, 6)
+	for x in range(8, 11):
+		for y in range(16, 22):
+			var t := Vector2i(x, y)
+			if w.strassen.has(t) or w.schienen.has(t) or w.reserviert.has(t) or not w.boden.get(t, "gras") in ["gras", "sand"]:
+				return
+	var da: Array = map.objs.filter(func(x): return not _weicht(x) and feld.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), map._tiefe(x)))))
+	if not da.all(func(x): return x["id"] == "gewerbe" and int(x["groesse"]) == 3 or x["type"] in HAEUSER and x["owner"] == "city" and not map._im_umbau(x)):
+		return
+	_angebote_weg(feld.position, 3, 6)
+	var ziehen: Array = da.filter(func(x): return x["id"] != "gewerbe")
+	for x in ziehen:
+		x["kachel"] = Vector2i(-90, -90)
+	for x in da:
+		if x["id"] == "gewerbe":
+			_stelle_um(x, Vector2i(8, 19))
+	_stelle_um(a3, Vector2i(8, 15))
+	_stelle_um(a4, Vector2i(8, 11))
+	w.gassen()
+	for x in ziehen:
+		_stelle_um(x, _suche(int(x["groesse"])))
+	_fertig()
+
+func _fertig() -> void:
+	map._welt.baue_landschaft()
+	map._welt.speichern()
+	map._refresh_all()
+	map._layout()
 
 # Einmal je Stadt: Was hinter einer Fabrik oder einem hohen Haus steht und noch der Stadt gehoert, zieht um
 func _umzug() -> void:
@@ -158,7 +399,7 @@ func _umzug() -> void:
 		if o.is_empty() or STATT.has(id) or o["owner"] != "city" or map._im_umbau(o):
 			continue
 		var alt: Vector2i = o["kachel"]
-		var strafe: float = _verdeckt(alt, int(o["groesse"]), id)
+		var strafe: float = _verdeckt(alt, int(o["groesse"]), id) + _vorne_fehlt(alt, int(o["groesse"]))
 		if strafe <= 0.0:
 			continue
 		o["kachel"] = Vector2i(-90, -90)
@@ -175,9 +416,9 @@ func _umzug() -> void:
 		map._layout()
 
 func _stelle_um(o: Dictionary, k: Vector2i) -> void:
-	_angebote_weg(k, int(o["groesse"]))
+	_angebote_weg(k, int(o["groesse"]), map._tiefe(o))
 	_hinstellen(o, k)
-	o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), int(o["groesse"]))
+	o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), map._tiefe(o))
 	map._place_bau_img(o)
 
 func _nachholen() -> void:
@@ -186,8 +427,8 @@ func _nachholen() -> void:
 	_gesucht = true
 	fehlen.sort_custom(func(a, b): return PLAETZE.find(a["id"]) < PLAETZE.find(b["id"]))
 	var ziehen: Array = []   # aeltere Stadt: staedtische Haeuser machen dem Unipark Platz und ziehen um
-	if fehlen[0]["id"] == "unipark" and map._welt.flaeche_frei(PARK_ORT, 4):
-		var da: Array = _im_weg(PARK_ORT, 4)
+	if fehlen[0]["id"] == "unipark" and map._welt.flaeche_frei(PARK_KERN, 4):
+		var da: Array = _im_weg(PARK_KERN, 4)
 		if da.all(func(x): return x["type"] in HAEUSER and x["owner"] == "city" and not map._im_umbau(x)):
 			for x in da:
 				ziehen.append([x, x["kachel"]])
@@ -197,10 +438,10 @@ func _nachholen() -> void:
 		var k: Vector2i = _platz(o)
 		if k.x < -90:
 			continue
-		_angebote_weg(k, int(o["groesse"]))
+		_angebote_weg(k, int(o["groesse"]), map._tiefe(o))
 		_hinstellen(o, k)
 		o["kachel"] = k
-		o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), int(o["groesse"]))
+		o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), map._tiefe(o))
 		map.objs.append(o)
 		map._objekt_ui(o)
 		map._place_bau_img(o)
@@ -221,17 +462,23 @@ func _hinstellen(o: Dictionary, k: Vector2i) -> void:
 	map._welt.objekt_pos[o["id"]] = k
 	map._welt.objekt_groesse[o["id"]] = g
 	o["kachel"] = k
-	var feld := Rect2i(k, Vector2i(g, g))
+	var feld := Rect2i(k, Vector2i(g, map._tiefe(o)))
 	for i in range(map._welt.land.size() - 1, -1, -1):
 		if not map._welt.land_fest(i) and feld.intersects(Rect2i(map._welt.land[i][1], Vector2i.ONE * int(map._welt.land[i][2]))):
 			map._welt.land.remove_at(i)
 
-func _angebote_weg(k: Vector2i, g: int) -> void:
+func _angebote_weg(k: Vector2i, g: int, tief: int = 0) -> void:
 	for x in map.objs.duplicate():
-		if _weicht(x) and Rect2i(k, Vector2i(g, g)).intersects(Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x)))):
+		if _weicht(x) and Rect2i(k, Vector2i(g, tief if tief > 0 else g)).intersects(Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x)))):
 			_weg(x)
 
 # Der naechste freie Platz an der Innenstadt, bei dem eine der beiden vorderen Seiten an der Strasse liegt
+# Die Einfahrten und Eingaenge sind in allen Bildern rechts vorne: Dort muss auf ganzer Breite die Strasse liegen
+# (Wunsch des Nutzers 27.12.2026)
+const OHNE_STRASSE := 25.0
+func _vorne_fehlt(k: Vector2i, g: int) -> float:
+	return 0.0 if range(g).all(func(i): return map._welt._fahrbar(k + Vector2i(g, i))) else OHNE_STRASSE
+
 func _suche(g: int, mitte: Vector2 = MITTE) -> Vector2i:
 	var w = map._welt
 	var zu: Dictionary = {}
@@ -260,12 +507,20 @@ func _suche(g: int, mitte: Vector2 = MITTE) -> Vector2i:
 			var weit: float = (Vector2(k) + Vector2.ONE * g / 2.0).distance_to(mitte)
 			if mitte == MITTE and weit < NAH:
 				weit = NAH + (NAH - weit) * 0.5
+			if mitte == MITTE and x >= 1 and y < 0:   # gern auch rechts und hinter dem Dom (Wunsch des Nutzers 27.12.2026)
+				weit -= 4.0
 			if weit >= note:
 				continue
 			var vorne := 0
 			for i in g:
 				vorne += int(w.strassen.has(k + Vector2i(i, g))) + int(w.strassen.has(k + Vector2i(g, i)))
 			if vorne < 2 or not w.flaeche_frei(k, g):
+				continue
+			if mitte == MITTE:
+				weit += _vorne_fehlt(k, g)
+			elif mitte == AM_DOM and _vorne_fehlt(k, g) == 0.0:
+				weit += 6.0   # diese Plaetze brauchen Feuerwehr, Schule und die anderen
+			if weit >= note:
 				continue
 			if range(g * g).any(func(i): return zu.has(k + Vector2i(i % g, i / g))):
 				continue
@@ -351,7 +606,9 @@ func _soll(art: String) -> int:
 	var n: int = int((KINDER if art in SCHULEN else KUNDEN).get(int(uhr), 0))
 	if art in ["feuerwehr", "rettung", "polizei"]:   # nur ein, zwei Leute mit einem Anliegen
 		return mini(2, n - 1)
-	return maxi(2, n - 1) if art in ["kindergarten", "bankhaus", "arzt"] else n
+	if art == "supermarkt":   # hier ist immer viel los, die meisten schieben einen Einkaufswagen
+		return n * 2 + 1
+	return maxi(2, n - 1) if art in ["kindergarten", "bankhaus", "arzt", "apotheke"] else n
 
 # ---- Leute vor dem Haus ----
 # Die beiden vorderen Seiten sind eine Linie: s = 0 links unten, g an der vorderen Ecke, g + tief rechts oben
@@ -405,8 +662,8 @@ func _orte_suchen() -> void:
 	_orte = neu
 
 func _stelle(o: Dictionary) -> float:
-	var s: float = randf_range(maxf(o["von"], o["tuer"] - 2.0), minf(o["bis"], o["tuer"] + 2.0))
-	return s
+	var um: float = 5.0 if o["art"] == "supermarkt" else 2.0   # hier ist mehr los: die Leute verteilen sich
+	return randf_range(maxf(o["von"], o["tuer"] - um), minf(o["bis"], o["tuer"] + um))
 
 func _dazu(id: String, art: String, gleich: bool) -> void:
 	var t = Teilnehmer.new()
@@ -421,8 +678,14 @@ func _dazu(id: String, art: String, gleich: bool) -> void:
 		var wahl: Array = LEUTE.filter(func(f): return not f in da)
 		t.figur(wahl.pick_random() if not wahl.is_empty() else LEUTE.pick_random())
 	add_child(t)
+	var wagen: Sprite2D = null
+	if art == "supermarkt" and t.figur_id != "mensch_kinderwagen" and randf() < 0.75:
+		wagen = Sprite2D.new()
+		wagen.texture = WAGEN
+		wagen.scale = Vector2.ONE * WAGEN_HOCH / WAGEN.get_height()
+		t.add_child(wagen)
 	var o: Dictionary = _orte[id]
-	var l := {"t": t, "id": id, "s": _stelle(o) if gleich else float(o["tuer"]), "ziel": 0.0, "warten": 0.0, "geht": false, "alpha": 1.0 if gleich else 0.0, "wer": t.figur_id}
+	var l := {"t": t, "id": id, "s": _stelle(o) if gleich else float(o["tuer"]), "ziel": 0.0, "warten": 0.0, "geht": false, "alpha": 1.0 if gleich else 0.0, "wer": t.figur_id, "wagen": wagen}
 	l["ziel"] = _stelle(o)
 	_leute.append(l)
 
@@ -433,6 +696,7 @@ func _process(delta: float) -> void:
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 1.0
+		_markt_parkplatz()
 		_orte_suchen()
 		for id in _orte:
 			var da: Array = _leute.filter(func(l): return l["id"] == id and not l["geht"])
@@ -477,4 +741,9 @@ func _schritt(l: Dictionary, delta: float) -> void:
 	var sortier: float = w.verkehr._vor_haeusern(kachel, ort.x, ort.y)
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier
+	if l.get("wagen") != null:   # der Einkaufswagen rollt vor den Fuessen her
+		var vorn: Vector2 = w.iso(kachel + t.richtung * 0.17) - ort
+		l["wagen"].position = Vector2(vorn.x, t.hoehe + vorn.y - WAGEN_HOCH * 0.42)
+		l["wagen"].flip_h = vorn.x < 0.0
+		l["wagen"].show_behind_parent = vorn.y < 0.0
 	t.queue_redraw()

@@ -76,6 +76,8 @@ func suche(mitte: Vector2) -> void:
 	for a in r:
 		for b in range(5, int(r[a]) + 1):
 			for h in range(5, mini(int(u[a]), int(u.get(a + Vector2i(b, 0), 0))) + 1):
+				if welt.gegen_einbahn(a + Vector2i(0, h), Vector2i(1, 0)) or welt.gegen_einbahn(a + Vector2i(b, 0), Vector2i(-1, 0)):   # nie gegen die Einbahn der Hauptstrasse
+					continue
 				if int(r.get(a + Vector2i(0, h), 0)) < b or 2 * (b + h) > 64:
 					continue
 				var v: float = -absf(2.0 * (b + h) - 42.0) * 0.35 - (Vector2(a) + Vector2(b, h) / 2.0).distance_to(mitte)

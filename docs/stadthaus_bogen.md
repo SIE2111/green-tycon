@@ -191,3 +191,21 @@ The buildings:
 5. bottom row, middle: small park kiosk around 1980, eight-sided wooden hut painted dark green and cream, pointed copper roof, large open sales window with a wooden counter and a red and white striped awning, newspapers, magazines, fruit and glass bottles on display, all without any writing, one high round table in front
 6. bottom row, right: the same park kiosk after the year 2000: clean light wood and glass, solar panels on the roof, mint green awning, baskets with fresh fruit, a shelf with reusable cups and refillable glass bottles, a small recycling bin beside it
 ```
+
+## Bogen 38: Apotheke in drei Zeiten
+
+Ergibt: `apotheke_1`, `apotheke_2000_1`, `apotheke_2020_1`. Bis dahin steht dort das Bild der Arztpraxis.
+
+```
+One wide image, 16:9 landscape, with exactly THREE separate isometric game buildings side by side in one row.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+Each building is big and fills most of its own square plot, shown as a diamond. The two front edges of the plot are open pavement without any fence, so that people can walk in. All three diamonds have exactly the same size.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps. Plain pure white background, no grid lines, no frames, no text, no letters, no numbers, no logo, no people.
+All three show the same pharmacy in an old European town at different times. The sign is always a big plain green cross.
+The buildings:
+1. left: old pharmacy, historic two-storey corner house around 1900, dark red brick with sandstone corners, steep slate roof with one small dormer, carved dark wooden shop front with two tall display windows full of old glass jars and brown medicine bottles, a big plain green cross hanging on an iron bracket beside the door, two stone steps, one flower tub, slightly sooty walls
+2. middle: the same old pharmacy in the year 2000: cleaned bright brick, new windows, glass sliding door with a wheelchair ramp, a few solar panels on the slate roof, a bright plain green cross beside the door, bicycle rack
+3. right: the same old pharmacy in the 2020s: cleaned brick, solar panels covering the roof, climbing plants on one wall, a small raised medicinal herb garden with lavender and sage in front, a collection box for old medicines beside the door, a cargo bicycle for deliveries, a bright plain green cross beside the door
+```

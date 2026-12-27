@@ -27,7 +27,8 @@ frei.MIN_LOCH_JE_BILD.update({"windkanal_1": 400, "pruefstand_1": 150, "messgera
 # weisse Gegenstaende: innen nie etwas entfernen
 for _i in ["dichtband", "oekostrom", "drohne", "luftsensor", "materialpass", "waermeplan", "stadtzwilling", "bim", "baumdrohnen", "gps", "carsharing", "bewegungsmelder",
            "brennwert", "dreifachglas", "led", "sparlampe", "energierouter", "smartmeter", "heimspeicher", "wallbox", "schnelllader", "festkoerper",
-           "raumluft", "solarkocher", "nanosolar", "plastikenzym", "salzbatterie", "photosynthese", "perowskit", "autobus", "windrad", "thermostat"]:
+           "raumluft", "solarkocher", "nanosolar", "plastikenzym", "salzbatterie", "photosynthese", "perowskit", "autobus", "windrad", "thermostat",
+           "solarrechner", "fckwfrei", "aplusfridge", "hybridbus", "dreiliter", "wechselrichter", "steckdose", "turbine8", "smarthome", "h2tank", "power2gas", "sortierkamera", "lithiumrecycling", "gearless", "rotorblatt", "co2app", "windfern"]:
     frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
 # viele kleine Durchblicke: auch kleine Luecken entfernen
 for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebagger", "regentonne", "dynamo"]:

@@ -4,13 +4,14 @@ extends RefCounted
 # Stadtcafe (Wunsch des Nutzers 27.12.2026). Nur gezeichnet: Der Boden kommt in TileWorld._draw, alles andere sind Knoten.
 
 const GRUEN := ["altschule", "kindergarten", "schule", "krankenhaus", "feuerwehr", "polizei", "rettung", "supermarkt"]
-const PFLASTER := ["arzt", "bankhaus"]
+const PFLASTER := ["arzt", "apotheke", "bankhaus"]
 const PARK := "unipark"
 const AUSSEN := 0.42          # so weit reicht der Streifen ueber das Grundstueck hinaus, wo Platz ist
 const SEITEN := [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]
 const BLATT := [Color(0.24, 0.4, 0.2), Color(0.31, 0.49, 0.25), Color(0.4, 0.58, 0.31)]
 
-# Unipark, 4x4 Kacheln, Masse ab der hinteren Ecke. Die Wege kreuzen sich bei 2.5/2.5.
+# Unipark, 7x5 Kacheln: links wie unten beschrieben, rechts ein kleiner See mit Rundweg. Links: hinten 1 Kachel Vorplatz der Universitaet, davor 4x4, Masse ab deren hinterer Ecke.
+# Die Wege kreuzen sich bei 2.5/2.5. Wo der feste Platz schon belegt war, ist er nur 4x4.
 const WEG := 2.5
 const CAFE := [Vector2(0.88, 0.88), 1.65]
 const PAVILLON := [Vector2(3.4, 0.95), 1.1]
@@ -20,6 +21,14 @@ const DINGE := [["gartentisch", Vector2(0.4, 1.98), 0.9], ["gartentisch", Vector
 	["beet_rosen", Vector2(0.75, 3.1), 0.6], ["beet_wildblumen", Vector2(3.35, 1.98), 0.6], ["beet_tulpen", Vector2(2.0, 3.75), 0.45],
 	["baum_laub", Vector2(0.4, 3.6), 0.75], ["baum_laub", Vector2(3.75, 0.25), 0.8], ["baum_laub", Vector2(2.0, 0.2), 0.7],
 	["laterne", Vector2(1.95, 3.05), 0.45], ["laterne", Vector2(3.05, 1.95), 0.45]]
+
+# auf dem Vorplatz, Masse ab der hinteren Ecke des ganzen Parks
+const VORPLATZ := [["beet_wildblumen", Vector2(1.45, 0.72), 0.55], ["beet_rosen", Vector2(3.0, 0.8), 0.45], ["laterne", Vector2(2.02, 0.62), 0.45], ["laterne", Vector2(3.9, 0.62), 0.45]]
+const VORBAENKE := [Vector2i(0, 0), Vector2i(3, 0)]
+const SEE := Vector2(5.45, 3.2)      # Mitte des Sees ab der hinteren Ecke des ganzen Parks
+const SEE_DINGE := [["baum_laub", Vector2(4.25, 0.75), 0.75], ["baum_laub", Vector2(6.75, 1.45), 0.8], ["baum_laub", Vector2(6.8, 4.8), 0.7], ["baum_laub", Vector2(3.95, 4.7), 0.65],
+	["beet_tulpen", Vector2(5.45, 0.8), 0.5], ["beet_rosen", Vector2(6.3, 0.8), 0.45], ["laterne", Vector2(4.1, 2.3), 0.45], ["laterne", Vector2(6.8, 4.15), 0.45]]
+const SEE_BAENKE := [Vector2i(4, 1), Vector2i(4, 4), Vector2i(6, 4), Vector2i(5, 1)]
 
 var w                         # TileWorld
 var baenke: Array = []        # [Kachel, Knoten]: darauf setzen sich Leute (Verkehr._baenke_suchen)
@@ -76,19 +85,30 @@ func zeichne_boden() -> void:
 		_rasen(a + Vector2.ONE * 0.03, e - Vector2.ONE * 0.03)
 		w._stapel_zeichnen()
 		if f[0] == PARK:
-			_wege(a)
+			var s: float = e.y - a.y - 4.0   # 1 = mit Vorplatz
+			_wege(a, s, e.x - a.x)
 			w._stapel_zeichnen()
-			for y in [[0.05, WEG - 0.4], [WEG + 0.4, 3.95]]:   # offen an den vier Eingaengen
-				_hecke(a + Vector2(0.08, y[0]), a + Vector2(0.08, y[1]))
-				_hecke(a + Vector2(3.92, y[0]), a + Vector2(3.92, y[1]))
-				_hecke(a + Vector2(y[0], 0.08), a + Vector2(y[1], 0.08))
-				_hecke(a + Vector2(y[0], 3.92), a + Vector2(y[1], 3.92))
+			for y in [[0.05 if s < 0.5 else -0.5, WEG - 0.4], [WEG + 0.4, 3.95]]:   # offen an den Eingaengen und zur Universitaet
+				_hecke(a + Vector2(0.08, y[0] + s), a + Vector2(0.08, y[1] + s))
+				if e.x - a.x < 5.0:
+					_hecke(a + Vector2(3.92, y[0] + s), a + Vector2(3.92, y[1] + s))
+				if s < 0.5:
+					_hecke(a + Vector2(y[0], 0.08), a + Vector2(y[1], 0.08))
+				_hecke(a + Vector2(maxf(0.05, y[0]), 3.92 + s), a + Vector2(y[1], 3.92 + s))
+			if e.x - a.x > 5.0:   # mit See
+				_hecke(a + Vector2(3.95, 4.92), a + Vector2(6.92, 4.92))
+				_hecke(a + Vector2(6.92, 0.5), a + Vector2(6.92, 4.92))
 		else:
 			var i: Vector2 = a + Vector2.ONE * 0.08
 			var j: Vector2 = e - Vector2.ONE * 0.08
 			_hecke(i, Vector2(j.x, i.y))
 			_hecke(i, Vector2(i.x, j.y))
-			if f[0] in ["feuerwehr", "rettung", "polizei"]:   # vorne frei: dort fahren die Wagen hinaus
+			if f[0] in ["feuerwehr", "rettung", "polizei", "krankenhaus"]:   # vorne frei und gepflastert: dort fahren die Wagen hinaus
+				var h: Array = w.haus_flaechen[f[0]]
+				var x: float = h[0].x + h[1]
+				if w.strassen.has(Vector2i(int(x), h[0].y + int(h[2]) / 2)):
+					var bis: float = x + (0.02 if w._modern(Vector2i(int(x), h[0].y + int(h[2]) / 2)) else 0.24)
+					w._fuelle(Vector2(x - f[3] - 0.1, h[0].y + f[3] + 0.04), Vector2(bis, h[0].y + int(h[2]) - f[3] - 0.04), "platz")
 				w._stapel_zeichnen()
 				continue
 			_hecke(Vector2(j.x, i.y), j)
@@ -105,10 +125,18 @@ func _rasen(a: Vector2, e: Vector2) -> void:
 		x = bis
 		i += 1
 
-func _wege(a: Vector2) -> void:
+func _wege(ecke: Vector2, s: float, breit: float) -> void:
+	var a: Vector2 = ecke + Vector2(0, s)
 	for art in [["pfad_rand", 0.03], ["pfad", 0.0]]:
 		var r: float = 0.22 + art[1]
-		w._fuelle(a + Vector2(WEG - r, 0), a + Vector2(WEG + r, 4), art[0])
+		w._fuelle(ecke + Vector2(WEG - r, 0), a + Vector2(WEG + r, 4), art[0])
+		if s > 0.5:
+			w._fuelle(ecke, ecke + Vector2(breit, 0.42 + art[1]), art[0])
+		if breit > 5.0:   # Rundweg um den See
+			var ring := PackedVector2Array()
+			for i in 40:
+				ring.append(w.iso(ecke + SEE + Vector2.from_angle(TAU * i / 40.0) * (1.42 + art[1])))
+			w._form(ring, w.BODEN_FARBE[art[0]])
 		w._fuelle(a + Vector2(0, WEG - r), a + Vector2(4, WEG + r), art[0])
 		var rund := PackedVector2Array()   # kleiner runder Platz in der Mitte
 		for i in 24:
@@ -131,12 +159,32 @@ func _hecke(a: Vector2, b: Vector2) -> void:
 				punkte.append(m + Vector2.from_angle(TAU * j / 8.0) * Vector2(r, r * 0.8))
 			w._form(punkte, BLATT[lage])
 
+# Allee (Wunsch des Nutzers 27.12.2026): Baeume zu beiden Seiten der Strasse vor Unipark, Kindergarten und Schule.
+# Sie stehen am Strassenrand und nehmen keinen Baugrund weg.
+const ALLEE_Y := 16
+const ALLEE_X := [-7, 7]      # von, bis (Kacheln)
+
+func _allee() -> Array:
+	var orte: Array = []
+	var x: float = ALLEE_X[0] + 0.25
+	while x < ALLEE_X[1]:
+		for seite in [[0.02, -1], [0.98, 1]]:
+			var unten: int = 1 if int(seite[1]) > 0 and w.ist_doppelt(int(floor(x))) else 0
+			var k := Vector2i(int(floor(x)), ALLEE_Y + unten)
+			var p := Vector2(x, k.y + float(seite[0]))
+			var n: Vector2i = k + Vector2i(0, int(seite[1]))
+			if w.strassen.has(k) and not (w.strassen.has(n) or w.wege.has(n) or w.radwege.has(n) or w.schienen.has(k)) and _platz(p, 0.2):
+				orte.append(p)
+		x += 1.25
+	return orte
+
 # ---- Baeume, Blumen, Baenke, Cafe ----
 func auffrischen() -> void:
 	var f: Array = _flaechen()
 	var jahr: int = w.verkehr._jahr if w.verkehr != null else 1980
 	var stufe: String = "_2020" if jahr >= 2020 else "_2000" if jahr >= 2000 else ""
-	var stand: int = hash([f, w.stiche, stufe, f.map(func(x): return w._knoten[x[0]].get_instance_id())])
+	var allee: Array = _allee()
+	var stand: int = hash([f, allee, w.stiche, stufe, f.map(func(x): return w._knoten[x[0]].get_instance_id())])
 	if stand == _stand:
 		return
 	_stand = stand
@@ -146,9 +194,11 @@ func auffrischen() -> void:
 	_knoten = []
 	baenke = []
 	_grenzen = []
+	for p in allee:
+		_ding("baum_laub", p, 0.6)
 	for x in f:
 		if x[0] == PARK:
-			_park(Vector2i(x[1]), stufe)
+			_park(Vector2i(x[1]), stufe, int(x[2].y - x[1].y) - 4, x[2].x - x[1].x > 5.0)
 		else:
 			_schmuck(x)
 	if w.verkehr != null:
@@ -232,7 +282,22 @@ func _grenze(mitte: Vector2, g: float, y: float) -> void:
 	var e: Vector2 = mitte + Vector2.ONE * g / 2.0
 	_grenzen.append([a, e, w.iso(Vector2(a.x, e.y)).x, w.iso(Vector2(e.x, a.y)).x, y])
 
-func _park(k: Vector2i, stufe: String) -> void:
+func _park(ecke: Vector2i, stufe: String, s: int, see: bool) -> void:
+	var k: Vector2i = ecke + Vector2i(0, s)
+	if s > 0:
+		for d in VORPLATZ:
+			_ding(d[0], Vector2(ecke) + d[1], d[2])
+		for b in VORBAENKE:
+			baenke.append([ecke + b, _ding("bank", Vector2(ecke + b) + Vector2(0.5, 0.62), 1.0)])
+	if see:
+		var n: Node2D = _ding("teich", Vector2(ecke) + SEE, 2.3)
+		if n is Sprite2D:   # liegt flach: alle Leute gehen davor
+			n.offset.y += 150.0 / n.scale.y
+			n.position.y -= 150.0
+		for d in SEE_DINGE:
+			_ding(d[0], Vector2(ecke) + d[1], d[2])
+		for b in SEE_BAENKE:
+			baenke.append([ecke + b, _ding("bank", Vector2(ecke + b) + (Vector2(0.5, 0.45) if b.y < 3 else Vector2(0.5, 0.75)), 1.0)])
 	_haus(["stadtcafe" + stufe, "stadtcafe", "eiscafe"], CAFE, k)
 	if not _haus(["pavillon"], PAVILLON, k):   # bis das Bild da ist: die Pergola
 		var n: Node2D = _ding("pergola", Vector2(k) + PAVILLON[0], PAVILLON[1])

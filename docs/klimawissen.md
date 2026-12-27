@@ -214,3 +214,4 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Hitze, Starkregen und Gesundheit: https://www.bundesumweltministerium.de/themen/gesundheit-chemikalien/gesundheit/gesundheit-im-klimawandel
 - 6 und 10 t CO2 weniger durch einen Neubau sind Spielwerte.
 - Parks sind an heißen Tagen kühler als Straßen (Unipark): Bäume geben Schatten und verdunsten Wasser, Quelle wie bei Kleingärten und Dachgarten oben (Verdunstung kühlt).
+- Alte Medikamente nie in Toilette oder Spüle, Kläranlagen halten nicht alle Stoffe zurück (Alte Apotheke). Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umweltbewusste-entsorgung-von-medikamentenresten

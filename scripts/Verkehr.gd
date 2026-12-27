@@ -75,14 +75,14 @@ func _startplaetze(fahrzeug: bool) -> Array:
 
 # Von einer Strasse nicht quer auf die Strasse daneben wechseln
 func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
-	if not _ist_weg(k + s, fahrzeug):
+	if not _ist_weg(k + s, fahrzeug) or fahrzeug and welt.gegen_einbahn(k, s):
 		return false
 	return not welt._fahrbar(k) or not welt._fahrbar(k + s) or absi(s.x) + absi(s.y) != 1 or welt.verbunden(k, s)
 
 const EIS_WEIT := 9.0
 func _eis_mitte() -> Vector2:
 	var h: Array = welt.haus_flaechen.get("unipark", [Vector2i(-5, 12), 4, 4])
-	return Vector2(h[0]) + Vector2(2, 2)
+	return Vector2(h[0]) + Vector2(h[1], h[2]) / 2.0
 
 func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool, eis: bool = false) -> Vector2i:
 	var wahl: Array = []
@@ -281,6 +281,7 @@ func _angleichen() -> void:
 		_neuer_laster()
 	_demo_angleichen()
 	_holz_angleichen()
+	_park_leute()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and _jahr - int(t.baujahr) > 14:
@@ -372,6 +373,30 @@ func _bank_schritt(t) -> bool:
 
 # ---- Spaziergang durch Gaerten und Parks auf den gemalten Wegen (Gartenwege.gd) ----
 const GARTEN_LEUTE := 3      # hoechstens so viele Besucher zugleich
+const PARK_LEUTE := 14       # im Unipark ist immer etwas los (Wunsch des Nutzers 27.12.2026)
+
+# Wer gerade weit weg spaziert, kommt stattdessen aus der Universitaet und geht durch den Park
+func _park_leute() -> void:
+	var oid: String = welt.vorgarten.PARK
+	if not welt.gaerten.has(oid):
+		return
+	var da: int = _teile.filter(func(x): return x.garten == oid).size()
+	var p: Array = welt.Gartenwege.punkte(welt, oid)
+	if da >= PARK_LEUTE or p.is_empty():
+		return
+	var ende = _weg_bei(p.back(), oid)
+	if ende == null:
+		return
+	var mitte: Vector2 = _eis_mitte()
+	var frei: Array = _teile.filter(func(x): return x.art == "mensch" and x.bild_v != null and x.garten == "" and x.bank == null and x.pfad.is_empty() and x.sitzt <= 0.0 and Vector2(x.von).distance_to(mitte) > 10.0)
+	frei.shuffle()
+	for t in frei.slice(0, 5 if da == 0 else 1):
+		t.garten = oid
+		t.pfad = p.slice(randi_range(1, 9) if da == 0 else 3) + [Vector2(ende) + Vector2(0.5, 0.5)]
+		t.nach = ende
+		t.anteil = 0.0
+		t.warten = 0.0
+
 var _eingaenge: Dictionary = {}   # Strassenkachel -> [id des Gartens, Kachel am Ausgang]
 
 func _gaerten_suchen() -> void:
@@ -412,10 +437,13 @@ func _weg_bei(p: Vector2, oid: String):
 	return best
 
 func _garten_beginn(t) -> bool:
-	if not _eingaenge.has(t.von) or t.bild_v == null or randf() > 0.5:
+	if not _eingaenge.has(t.von) or t.bild_v == null:
 		return false
 	var e: Array = _eingaenge[t.von]
-	if _teile.filter(func(x): return x.garten == e[0]).size() >= GARTEN_LEUTE:
+	var park: bool = e[0] == welt.vorgarten.PARK
+	if randf() > (0.9 if park else 0.5):
+		return false
+	if _teile.filter(func(x): return x.garten == e[0]).size() >= (PARK_LEUTE + 3 if park else GARTEN_LEUTE):
 		return false
 	var p: Array = welt.Gartenwege.punkte(welt, e[0])
 	if p.is_empty():

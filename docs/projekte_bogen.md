@@ -23,7 +23,7 @@ Bild nach `assets/bogen_roh/bogen_P2.png`. Reihenfolge: 4 Spalten, 2 Reihen. Zie
 
 | Nr | id | Projekt |
 |---|---|---|
-| 1 | natriumlampe | 1981 Neue Straßenlampen |
+| 1 | natriumlampe | 1982 Neue Straßenlampen |
 | 2 | led_lampe | 2006 LED-Straßenlampen |
 | 3 | ladestation | 2011 Ladestationen |
 | 4 | biotonne | 2001 Biotonne und Biogas |

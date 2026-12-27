@@ -27,11 +27,11 @@ const EINGANG := {
 }
 # Innenstadt (Wunsch des Nutzers 24.12.2026): Altbauten Reihe an Reihe rund um den Dom, Rathaus und Brunnenplatz in der Mitte
 const FEST := {
-	"dom": Vector2i(1, 0), "rathaus": Vector2i(0, 7),
+	"dom": Vector2i(1, 0), "rathaus": Vector2i(0, 7), "uni": Vector2i(-7, 7),   # davor der Unipark
 	"altstadt_w": Vector2i(-2, 3), "altbau_1": Vector2i(-5, 3), "wohnblock_nord": Vector2i(8, 3), "altbau_2": Vector2i(8, 0),
-	"altstadt_r": Vector2i(-3, 8), "wohnblock_sued": Vector2i(8, 7), "altbau_4": Vector2i(8, 10), "altbau_3": Vector2i(8, 13),
-	"altbau_5": Vector2i(0, 13), "altbau_6": Vector2i(-3, 13),
-	"altstadt_l": Vector2i(5, 12), "werkzeugladen": Vector2i(5, 14),   # Max und der Laden gleich am Platz
+	"altstadt_r": Vector2i(-3, 8), "wohnblock_sued": Vector2i(8, 7), "altbau_4": Vector2i(8, 11), "altbau_3": Vector2i(8, 15), "gewerbe": Vector2i(8, 19),   # dazwischen Gassen (TileWorld.gassen)
+	"altbau_5": Vector2i(0, 12), "altbau_6": Vector2i(-3, 13),
+	"altstadt_l": Vector2i(5, 11), "werkzeugladen": Vector2i(5, 14),   # Max und der Laden gleich am Platz
 }
 const VOR_PARK := Rect2i(-9, 16, 9, 6)
 const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
@@ -67,8 +67,8 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 		for x in 3:
 			for y in 3:
 				belegt[(FEST[id] as Vector2i) + Vector2i(x, y)] = true
-	for x in 4:   # der Unipark vor der Universitaet
-		for y in 4:
+	for x in 7:   # der Unipark vor der Universitaet
+		for y in 5:
 			belegt[load("res://scripts/Treffpunkte.gd").PARK_ORT + Vector2i(x, y)] = true
 	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
