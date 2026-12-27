@@ -560,4 +560,5 @@ const T := {
 	"😊 Zufriedenheit +%d %%": "😊 Happiness +%d %%",
 	"🌊 Der Fluss lebt wieder": "🌊 The river is alive again",
 	"Projekt geschafft! %s. %s": "Project complete! %s. %s",
+	"🔍 Baustelle am Fluss zeigen": "🔍 Show the river works",
 }

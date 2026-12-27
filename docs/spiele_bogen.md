@@ -42,3 +42,18 @@ Flat pure magenta (#FF00FF) background everywhere. No ground, no grass patch, no
 Hand-drawn ink outlines, soft watercolour shading, light from the upper left, natural slightly muted colours, for children aged 12 and up.
 No animals unless listed, no people, no text, no numbers, no labels, no frames, no logo.
 ```
+
+## Bogen S7: Bagger am Fluss (in Teilen, damit sich Arm und Schaufel bewegen)
+Vorlage zum Hochladen: `assets/verkehr/laster_pritsche_v.png`, speichern als `assets/bogen_roh/bogen_S7.png`. Bis dahin zeichnet scripts/FlussBau.gd den Bagger selbst.
+
+```
+Nine separate game objects in a grid of 3 columns and 3 rows. Use the uploaded truck only as a reference for camera angle, drawing style and line width. Do not draw the truck.
+The first six objects are the separate parts of ONE yellow crawler excavator from the 1980s, like a construction kit for an animation. All parts have the same yellow paint, the same scale and the same light. The parts are NOT assembled.
+Row 1, three-quarter view from above (isometric 2:1): (1) only the lower part of the excavator: two dark steel crawler tracks and the round turntable between them, the tracks run from the lower left to the upper right, nothing on top; (2) only the upper body, without tracks and without any arm: yellow engine housing, dark counterweight, driver's cab with windows and a driver with a white helmet, turned so that its front points to the upper left and we see its back and right side; (3) exactly the same upper body, without tracks and without any arm, turned so that its front points to the lower left and we see its front and its left side.
+Row 2, exact flat side view, no perspective: (4) only the main boom, a long yellow slightly bent steel arm lying horizontally, a round joint at each end, one hydraulic cylinder along it; (5) only the dipper stick, a shorter straight yellow steel arm lying horizontally, a round joint at each end; (6) only the empty digging bucket, dark steel with teeth, opening to the left, joint at the top.
+Row 3, three-quarter view from above (isometric 2:1): (7) a heap of river scrap: old car tyres, rusty barrels, a bent bicycle, wet and muddy; (8) a heap of broken grey concrete slabs with bent steel bars; (9) a diver in a black wetsuit with yellow mask and air tank, visible only from the chest upwards, waving, no water.
+Every object isolated, centred in its own cell, nothing touches or crosses a cell, wide empty space between them.
+Flat pure magenta (#FF00FF) background everywhere. No ground, no water, no base plate, no shadow on the background. No bright magenta inside the objects.
+Hand-drawn ink outlines, soft watercolour shading, light from the upper left, natural slightly muted colours, for children aged 12 and up.
+No text, no numbers, no labels, no frames, no logo, no brand name on the excavator.
+```

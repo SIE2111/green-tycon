@@ -24,6 +24,8 @@ BOEGEN = {
                         "unterstand_hinten", "sandbad", "napf", "fuchs", "bienenstock",
                         "jakobskreuzkraut", "herbstzeitlose", "loewenzahn", "salweide", "apfelbaum",
                         "klee", "lavendel", "fetthenne", "efeu", "geranie"]),
+    "bogen_S7": (3, 3, ["bagger_kette", "bagger_haus_hinten", "bagger_haus_vorn", "bagger_arm", "bagger_stiel",
+                        "bagger_schaufel", "schrott", "betonbruch", "taucher"]),
     "bogen_S2": (2, 1, ["bank_hinten", "gartentisch_hinten"]),
     # Blumen fuer die Bienenweide, siehe docs/blumen_bogen.md (ersetzt die Blumen aus bogen_S1)
     "bogen_S3": (4, 3, ["krokus", "salweide", "loewenzahn", "apfelbaum", "klee", "lavendel",

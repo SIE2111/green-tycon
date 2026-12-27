@@ -568,6 +568,10 @@ func oeffne() -> void:
 				_text(v, "%d. %s: %s" % [i + 1, s[0], s[4]], 15)
 				if laeuft:
 					_text(v, "🚜 Die Bagger arbeiten noch %s." % map._tage_lang(rest) if rest > 0.0 else "🚜 Die Bagger sind fertig.", 14)
+					if rest > 0.0 and not _bagger.is_empty():
+						_knopf(v, "🔍 Baustelle am Fluss zeigen", func():
+							schliesse()
+							map._center_on(_bagger[0].position))
 					if rest > 0.0 and map._ist_admin():
 						_knopf(v, "🔑 Admin: Bagger sofort fertig", func():
 							rest = 0.0
@@ -845,6 +849,7 @@ func _hinschwenken(punkte: Array = []) -> void:
 # jedes Bild: Knoepfe bleiben an ihrer Stelle auf der Karte
 func marken_lage() -> void:
 	_leben_auffrischen()
+	_bagger_auffrischen()
 	_bauten_auffrischen()
 	_weiden_auffrischen()
 	stadt.auffrischen()
@@ -1809,6 +1814,70 @@ func _leben_auffrischen() -> void:
 		for i in 4:
 			var f := _pflanze("fisch", Vector2(mitte[rng.randi() % mitte.size()]) + Vector2(0.5, 0.5), i)
 			f.orte = mitte
+
+# ---- Bagger am Fluss, solange ein Schritt laeuft (FlussBau.gd, Wunsch des Nutzers 27.12.2026) ----
+var _bagger: Array = []
+var _bagger_zeit := 0
+
+func _bagger_auffrischen() -> void:
+	if Time.get_ticks_msec() < _bagger_zeit:
+		return
+	_bagger_zeit = Time.get_ticks_msec() + 1000
+	var w = map._welt
+	if w == null or w._ebene == null or w.boden.is_empty():
+		return
+	var soll: Array = _bagger_orte() if laeuft and rest > 0.0 else []
+	var felder := {}
+	for o in soll:
+		for i in range(-1, 3):
+			for d in [1, 2]:
+				felder[(o[0] as Vector2i) + Vector2i(int(o[1]) * (d - 1), i)] = true
+	if felder != w.bagger_felder:
+		w.bagger_felder = felder
+		w._setze_gruenstreifen()
+	if soll.size() != _bagger.size() or range(soll.size()).any(func(i): return _bagger[i].get_meta("ort") != soll[i] or _bagger[i].schritt != schritt):
+		for n in _bagger:
+			n.queue_free()
+		_bagger = []
+		for o in soll:
+			var n: Node2D = load("res://scripts/FlussBau.gd").new()
+			n.schritt = schritt
+			n.seite = o[1]
+			n.zufall = _bagger.size()
+			n.set_meta("ort", o)
+			n.position = w.iso(Vector2(o[0]) + Vector2(0.5, 0.5))
+			w._ebene.add_child(n)
+			_bagger.append(n)
+	for n in _bagger:
+		n.fertig = clampf(1.0 - rest / float(FLUSS[schritt][2]), 0.0, 1.0)
+
+# Zwei freie Stellen am Ufer nahe der Stadtmitte: [Uferkachel, 1 = Ostufer oder -1 = Westufer]
+func _bagger_orte() -> Array:
+	var w = map._welt
+	var l: Array = []
+	var reihen: Dictionary = _fluss_reihen()
+	for y in reihen:
+		for seite in [1, -1]:
+			var rand: int = reihen[y].map(func(k): return k.x * seite).max() * seite
+			if range(-2, 3).all(func(i): return _ufer_frei(Vector2i(rand + seite, y + i), seite)):
+				l.append([Vector2i(rand + seite, y), seite])
+	var mitte: float = w.N / 2.0
+	l.sort_custom(func(a, b): return absf(a[0].y - mitte) + (0.0 if a[1] == 1 else 6.0) < absf(b[0].y - mitte) + (0.0 if b[1] == 1 else 6.0))
+	var gut: Array = []
+	for o in l:
+		if gut.size() < 2 and gut.all(func(g): return absi(g[0].y - o[0].y) >= 6):
+			gut.append(o)
+	return gut
+
+func _ufer_frei(k: Vector2i, seite: int) -> bool:
+	var w = map._welt
+	if w.boden.get(k, "gras") == "wasser" or w.boden.get(k - Vector2i(seite, 0), "gras") != "wasser":
+		return false
+	for x in range(-2, 1):   # Ufer und zwei Felder Wasser: keine Bruecke, kein Steg, kein Kraftwerk
+		var t: Vector2i = k + Vector2i(seite * x, 0)
+		if w.strassen.has(t) or w.wege.has(t) or w.schienen.has(t) or w.radwege.has(t) or not map._obj_bei(t).is_empty() or w.land_index_bei(t) >= 0:
+			return false
+	return true
 
 func _pflanze(art: String, ort: Vector2, z: int) -> Node2D:
 	var n: Node2D = load("res://scripts/FlussLeben.gd").new()

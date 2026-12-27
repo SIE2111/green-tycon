@@ -599,6 +599,7 @@ const GRUEN_OST := Rect2i(16, -1, 2, 29)   # drueben zwei Kacheln breit, bis zur
 const GRUEN_FOLGE := ["baum_laub", "beet_wildblumen", "bank", "", "baum_laub", "beet_tulpen", ""]
 const GRUEN_MASS := {"baum_laub": 0.8, "bank": 1.0, "beet_wildblumen": 0.75, "beet_tulpen": 0.75}
 var _gruen_knoten: Array = []
+var bagger_felder: Dictionary = {}   # hier arbeiten gerade die Bagger am Fluss (Auftraege.gd): keine Baeume und Baenke
 var _gruen_stand := []
 
 func _im_gruenstreifen(k: Vector2i) -> bool:
@@ -611,7 +612,7 @@ func _setze_gruenstreifen() -> void:
 	for f in felder:
 		var k: Vector2i = f[0]
 		var was: String = GRUEN_FOLGE[int(f[1]) % GRUEN_FOLGE.size()]
-		if was == "" or not _im_gruenstreifen(k) or strassen.has(k) or wege.has(k) or radwege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
+		if was == "" or bagger_felder.has(k) or not _im_gruenstreifen(k) or strassen.has(k) or wege.has(k) or radwege.has(k) or schienen.has(k) or land_index_bei(k) >= 0:
 			continue
 		if (rand_belegt.is_valid() and rand_belegt.call(k)) or strassen.has(k + Vector2i(0, 1)) or strassen.has(k + Vector2i(0, -1)):
 			continue
