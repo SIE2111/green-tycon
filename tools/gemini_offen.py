@@ -1,4 +1,4 @@
-"""Baut docs/gemini_offen.html: alle Bilder, die noch fehlen, mit Prompt zum Kopieren.
+"""Baut docs/gemini_offen.html und docs/gemini_offen.md: alle Bilder, die noch fehlen, mit Prompt zum Kopieren.
 
 Offen ist ein Bogen aus docs/bilderbogen.md, solange assets/bogen_roh/bogen_<nr>.* fehlt.
 Dazu kommt der Roboter K.I. aus docs/ki_roboter.md, solange assets/ki_roboter_freut.png fehlt,
@@ -117,4 +117,8 @@ karten = "".join(f"""<section><h2>{html.escape(a)}</h2>
 <style>body{{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;background:#f6f1e2;color:#2b2116}}section{{background:#fff;border:2px solid #6fb9a0;border-radius:12px;padding:16px;margin:18px 0}}h2{{margin:0;font-size:20px}}img{{height:130px;border:1px solid #ccc;border-radius:8px}}button{{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:#2f7a5f;color:#fff;cursor:pointer}}pre{{white-space:pre-wrap;font-size:13px;max-height:180px;overflow:auto;background:#f3f3ee;padding:10px;border-radius:8px}}code{{background:#eee6cf;padding:1px 5px;border-radius:4px}}</style>
 <h1>Offene Bilder für Gemini: {len(offen)}</h1>{karten}
 <script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{{const p=b.nextElementSibling;try{{await navigator.clipboard.writeText(p.textContent)}}catch(e){{const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}}b.textContent="Kopiert ✔";setTimeout(()=>b.textContent="Prompt kopieren",2000)}})</script></html>""", encoding="utf-8")
+md = [f"# Offene Bilder für Gemini: {len(offen)}\n\nVorlage in Gemini hochladen, Prompt kopieren und einfügen, das fertige Bild mit der Bogen-Nummer an Claude schicken.\n"]
+for a, b, c in offen:
+    md.append(f"## {a}\n\nVorlage: {f'`{Path(b).name}` (Ordner `{Path(b).parent.as_posix()}`)' if b else 'keine'}\n\n```\n{c.strip()}\n```\n")
+(ROOT / "docs/gemini_offen.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
 print(len(offen), "offen:", *[o[0] for o in offen], sep="\n  ")
