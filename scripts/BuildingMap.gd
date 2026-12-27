@@ -7070,9 +7070,15 @@ func _input(event: InputEvent) -> void:
 			_layout()
 
 func _skip_year() -> void:
-	if _ended or not aicoins.zahle(aicoins.SPRUNG):
+	if _ended:
 		return
-	_next_year()
+	if aicoins.coins < aicoins.SPRUNG:
+		aicoins.zahle(aicoins.SPRUNG)   # sagt nur, wie viele fehlen
+		return
+	var jahr: int = _year()   # erst fragen (Wunsch des Nutzers 27.12.2026)
+	_confirm_buy("Der Rest von %d läuft auf einmal durch. Das kannst du nicht zurücknehmen. Du hast %d AI-Coins." % [jahr, aicoins.coins], "%d AI-Coins" % aicoins.SPRUNG, func():
+		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):
+			_next_year(), "⏩ Jahr überspringen?", "Ja, überspringen")
 
 func _show_toast(text: String) -> void:
 	text = Stadt.t(text)

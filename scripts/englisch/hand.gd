@@ -541,4 +541,7 @@ const T := {
 	"🚌 In den Busbahnhof passt links oder rechts keine Straße. Verschieb ihn auf einen freieren Platz, dann fahren die Busse hinein.": "🚌 There is no room for a road on the left or right of the bus station. Move it to a freer spot and the buses will drive in.",
 	"🔍 Zum Spielfeld": "🔍 To the playing field",
 	"Der Krötenzaun gehört an ein gerades Stück Straße mit Wiese daneben.": "The toad fence belongs on a straight piece of road with meadow beside it.",
+	"Der Rest von %d läuft auf einmal durch. Das kannst du nicht zurücknehmen. Du hast %d AI-Coins.": "The rest of %d will pass all at once. You cannot undo this. You have %d AI Coins.",
+	"⏩ Jahr überspringen?": "⏩ Skip the year?",
+	"Ja, überspringen": "Yes, skip",
 }
