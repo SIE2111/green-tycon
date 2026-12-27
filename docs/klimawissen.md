@@ -167,7 +167,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 
 ## Neue Straßenlampen (26.12.2026)
 - Natriumdampf-Hochdrucklampen machen aus Strom deutlich mehr Licht als Quecksilberdampflampen (etwa doppelt so viel); beim Umrüsten sind bis etwa 40 % Stromersparnis möglich: https://www.stmuv.bayern.de/themen/ressourcenschutz/ressourceneffizienz/doc/leitfaden_modernisierung_strassenbeleuchtung.pdf
-- 8 t CO2, 5.000 € im Monat und ein Jahr Dauer sind Spielwerte.
+- 8 t CO2, 3.000 € im Monat und ein Jahr Dauer sind Spielwerte.
 
 ## Stadt-Projekte alle fünf Jahre (26.12.2026)
 - Fernwärme, Biogas aus Bioabfall, Ladestationen, Stromspeicher, grüner Wasserstoff (nur mit erneuerbarem Strom): Erklärungen nach allgemeinem Wissen des Umweltbundesamtes, https://www.umweltbundesamt.de/themen/klima-energie

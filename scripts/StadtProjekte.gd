@@ -1,6 +1,6 @@
 extends RefCounted
 # Stadt-Projekte (Wunsch des Nutzers 26.12.2026): alle fuenf Jahre eines, jedes ein Jahr lang,
-# je groesser, desto mehr Geld jeden Monat (5.000 bis 15.000 €, fest, ohne gewinn_faktor), Max arbeitet 2 h am Tag,
+# je groesser, desto mehr Geld jeden Monat (3.000 bis 15.000 €, fest, ohne gewinn_faktor), Max arbeitet 2 h am Tag,
 # immer nur eines zur Zeit.
 # Werte sind Spielwerte, Quellen zum Umwelt-Bezug: docs/klimawissen.md
 
@@ -9,7 +9,7 @@ const STUNDEN := 2.0
 
 # co2 in Tonnen (einmal am Ende), luft/wasser/recycling/strom in Punkten wie in Klima.BAUWERK
 const LISTE := [
-	{"id": "lampen", "geld": 5000.0, "ab": 1982, "emoji": "💡", "name": "Neue Straßenlampen", "bild": "res://assets/landschaft/natriumlampe.png", "werte": {"co2": 8.0},
+	{"id": "lampen", "geld": 3000.0, "ab": 1982, "emoji": "💡", "name": "Neue Straßenlampen", "bild": "res://assets/landschaft/natriumlampe.png", "werte": {"co2": 8.0},
 		"satz": "Gelbe Natriumlampen statt alter Quecksilberlampen: gleich hell, viel weniger Strom und CO2."},
 	{"id": "tram", "geld": 8000.0, "ab": 1986, "emoji": "🚋", "name": "Elektrische Straßenbahn", "bild": "res://assets/verkehr/strassenbahn_v.png", "werte": {"co2": 10.0, "luft": 4.0},
 		"satz": "In eine Straßenbahn passen so viele Leute wie in sehr viele Autos: weniger Abgase und CO2."},

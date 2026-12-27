@@ -3162,6 +3162,8 @@ func _process(delta: float) -> void:
 		steg.tick()
 		busbahnhof.tick()
 		treff.nachholen()
+		if not _plan_mode:
+			_tor_strassen()
 		_welt.verkehr.setze(population, _year())
 		_welt.setze_asphalt(auftraege.stadt.belag() if auftraege != null else 0.0)
 		_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
@@ -3863,6 +3865,61 @@ func _saege_nach_draussen() -> void:
 
 # Jedes fremde Gebaeude braucht eine richtige Strasse: entweder direkt daneben oder vorne (dort sind im
 # Bild die Tore) hoechstens 2 Felder weit weg. Sonst wird von der Vorderseite aus eine Strasse gebaut.
+# Zur Einfahrt jeder Fabrik fuehrt eine Strasse, dort wo im Bild das Tor ist (Wunsch des Nutzers 27.12.2026). Die meisten haben
+# Tore an beiden vorderen Seiten, dann reicht eine davon. Je Fabrik und Platz nur einmal, danach darf Max alles umbauen.
+const TOR_LINKS := ["fabrik", "montagewerk"]          # nur links vorne
+const TOR_RECHTS := ["glashuette", "recycling", "kompost"]   # nur rechts vorne
+const TOR_WEIT := 12                                  # laengere Strassen baut das Spiel nicht von selbst
+
+func _tore(o: Dictionary) -> Array:
+	var k: Vector2i = o["kachel"]
+	var g: int = int(o["groesse"])
+	var t: int = _tiefe(o)
+	var links: Array = [k + Vector2i(g / 2, t), k + Vector2i((g - 1) / 2, t)]
+	var rechts: Array = [k + Vector2i(g, t / 2), k + Vector2i(g, (t - 1) / 2)]
+	var art: String = o["id"] if o["id"] in TOR_LINKS + TOR_RECHTS else o["type"]
+	return links if art in TOR_LINKS else rechts if art in TOR_RECHTS else links + rechts
+
+func _tor_strassen() -> void:
+	var fertig: Dictionary = _ki_gesagt.get_or_add("tore", {})
+	var offen: Array = objs.filter(func(o): return fertig.get(o["id"]) != o["kachel"] and _buttons.has(o["id"]) and (treff._ist_fabrik(o) or o["type"] in ["recycling", "muelltrennung"]) \
+		and not o["type"] in ["leer", "baustelle", "abriss", "saegewerk"] and o["id"] != kohle.ID)
+	if offen.is_empty():
+		return
+	_welt._rechne_netz()
+	var neu := false
+	for o in offen:
+		fertig[o["id"]] = o["kachel"]
+		var tore: Array = _tore(o)
+		if tore.any(func(t): return _welt._an_strasse(t)):
+			continue
+		for angebote in [false, true]:   # zuerst ohne, dann ueber leere Angebote der Stadt
+			var zu: Dictionary = {}
+			for x in objs:
+				if not (angebote and treff._weicht(x)):
+					for i in int(x["groesse"]) * _tiefe(x):
+						zu[(x["kachel"] as Vector2i) + Vector2i(i % int(x["groesse"]), i / int(x["groesse"]))] = true
+			for l in _welt.land:
+				if not (str(l[0]).begins_with("baum") or str(l[0]) == "felsen"):
+					for i in int(l[2]) * int(l[2]):
+						zu[(l[1] as Vector2i) + Vector2i(i % int(l[2]), i / int(l[2]))] = true
+			var weg: Array = _strasse_suchen(tore, zu, true)
+			if weg.is_empty() or weg.size() > TOR_WEIT:
+				continue
+			for t in weg:
+				treff._angebote_weg(t, 1)
+				_welt.strassen[t] = true
+				_welt.boden.erase(t)
+				_welt.wege.erase(t)
+				var li: int = _welt.land_index_bei(t)
+				if li >= 0:
+					_welt.land.remove_at(li)
+			_welt._rechne_netz()
+			neu = true
+			break
+	if neu:
+		treff._fertig()
+
 func _strassen_zu_gebaeuden() -> void:
 	_welt._rechne_netz()
 	var zu: Dictionary = {}
@@ -3905,11 +3962,11 @@ func _strassen_zu_gebaeuden() -> void:
 		_welt.speichern()
 
 # Kuerzester Weg ueber freie Felder bis zur naechsten Strasse: Felder fuer die neue Strasse, [] = geht nicht
-func _strasse_suchen(start: Array, zu: Dictionary) -> Array:
+func _strasse_suchen(start: Array, zu: Dictionary, sand: bool = false) -> Array:
 	var vorher: Dictionary = {}
 	var schlange: Array = []
 	for t in start:
-		if not zu.has(t) and _welt.flaeche_frei(t, 1) and _welt.kachel_gueltig(t) and not _welt.zu_nah_am_wasser(t):
+		if not zu.has(t) and _strasse_geht(t, sand) and _welt.kachel_gueltig(t) and not _welt.zu_nah_am_wasser(t):
 			vorher[t] = t
 			schlange.append(t)
 	var i := 0
@@ -3924,10 +3981,16 @@ func _strasse_suchen(start: Array, zu: Dictionary) -> Array:
 					t = vorher[t]
 					weg.append(t)
 				return weg
-			if not vorher.has(u) and not zu.has(u) and _welt.kachel_gueltig(u) and _welt.flaeche_frei(u, 1):
+			if not vorher.has(u) and not zu.has(u) and _welt.kachel_gueltig(u) and _strasse_geht(u, sand):
 				vorher[u] = t
 				schlange.append(u)
 	return []
+
+func _strasse_geht(t: Vector2i, sand: bool) -> bool:   # der Sand um die Werke ist kein Hindernis
+	if _welt.flaeche_frei(t, 1):
+		return true
+	return sand and _welt.boden.get(t, "gras") == "sand" and not _welt.zu_nah_am_wasser(t) and not (_welt.strassen.has(t) or _welt.schienen.has(t) or _welt.reserviert.has(t)) \
+		and (_welt.bahn == null or absi(t.x - _welt.bahn.spalte) > 1)
 
 # Naechste Stelle fuer g x g mit Strasse vor dem Eingang. Baeume und unverkaufte Grundstuecke der Stadt weichen.
 func _gross_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
