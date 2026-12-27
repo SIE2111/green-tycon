@@ -1896,6 +1896,30 @@ func _raeder_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 		kappe.use_parent_material = faerben
 		spr.add_child(kappe)
 
+# Busbahnhof: Bild ohne den gemalten Bus vorn, echte Busse fahren durch (Busbahnhof.gd, Verkehr.gd). Baum und Schild
+# stehen vor der Fahrspur: eigenes Bild, einsortiert zwischen den Bussen und dem Verkehr vor dem Haus.
+func _bus_spur_frei(knoten: Node2D) -> void:
+	var spr: Sprite2D = knoten.get_meta("bilder")[0]
+	spr.texture = load("res://assets/busbahnhof/leer.png")
+	var vorn := Node2D.new()
+	var b := Sprite2D.new()
+	b.texture = load("res://assets/busbahnhof/vorn.png")
+	b.centered = false
+	b.offset = spr.offset
+	b.scale = spr.scale
+	b.material = spr.material
+	b.position = Vector2(0, -BUS_VORN)
+	vorn.add_child(b)
+	vorn.modulate = knoten.modulate
+	_ebene.add_child(vorn)
+	var mit := RemoteTransform2D.new()   # wandert beim Verschieben mit
+	mit.position = Vector2(0, BUS_VORN)
+	knoten.add_child(mit)
+	mit.remote_path = mit.get_path_to(vorn)
+	knoten.tree_exiting.connect(vorn.queue_free)
+
+const BUS_VORN := 0.8    # Sortierhoehe vor den Bussen (0.5), hinter dem Verkehr auf der Strasse (1)
+
 # Vergnuegungspark: Bild ohne Gondeln und Zug, Kirmes.gd zeichnet sie bewegt darueber (tools/kirmes_bewegung.py)
 const KirmesDaten = preload("res://scripts/KirmesDaten.gd")
 const KirmesScript = preload("res://scripts/Kirmes.gd")
@@ -2127,6 +2151,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	knoten.set_meta("alpha0", transparenz)
 	_ebene.add_child(knoten)
 	_knoten[oid] = knoten
+	if bild_id == "busbahnhof" and art != "baustelle" and not orte.is_empty():
+		_bus_spur_frei(knoten)
 	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird.
 	# Je hoeher die Stufe, desto weniger Rauch (Faktor wird mit dem CO2-Wert verrechnet).
 	# Stufe 1: viel schwarzer Russ. Stufe 2 und 3: weniger und heller. Stufe 4: gar kein Rauch.

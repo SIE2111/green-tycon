@@ -40,6 +40,7 @@ const LehreScript = preload("res://scripts/Lehre.gd")
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
+var busbahnhof = preload("res://scripts/Busbahnhof.gd").new(self)   # Busse fahren hinein und wieder hinaus
 var steg = preload("res://scripts/Anlegestelle.gd").new(self)   # Ausflugsschiff und Boote
 var bahnstrom = BahnstromScript.new(self)   # Oberleitung ab 1990
 const PRIVAT := ["maxvilla", "maxhaus"]   # Max' eigenes Zuhause: keine Arbeitsplaetze, kein Stadt-Projekt
@@ -1701,7 +1702,7 @@ func _save_game() -> void:
 		return
 	var od: Dictionary = {}
 	for o in objs:
-		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", "")}
+		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", ""), "bus_ort": o.get("bus_ort", []), "bus_feld": o.get("bus_feld", [])}
 	var d: Dictionary = {
 		"v": 1, "tempo_v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
@@ -1831,6 +1832,8 @@ func _load_game() -> bool:
 			o["modern_ganz"] = float(s.get("modern_ganz", 0.0))
 			o["alt_t"] = s.get("alt_t", "")
 			o["look"] = s.get("look", "")
+			o["bus_ort"] = s.get("bus_ort", [])
+			o["bus_feld"] = s.get("bus_feld", [])
 			_sync_property(o)
 	return true
 
@@ -3083,6 +3086,7 @@ func _process(delta: float) -> void:
 			_advance_days(tage)
 			_hunger_tick(tage)
 			erftest.vor(tage)
+	TileWorldScript.FeldFahrzeug.jahr = _year_progress()
 	_ui_acc += delta
 	if _ui_acc >= 0.25:
 		_ui_acc = 0.0
@@ -3112,6 +3116,7 @@ func _process(delta: float) -> void:
 		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
 			_welt.bahn.elektrifiziert()
 		steg.tick()
+		busbahnhof.tick()
 		_welt.verkehr.setze(population, _year())
 		_welt.setze_asphalt(auftraege.stadt.belag() if auftraege != null else 0.0)
 		_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen

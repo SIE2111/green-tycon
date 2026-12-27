@@ -538,6 +538,7 @@ const T := {
 	"Zieh es an die neue Stelle. Wenn du fertig bist, drück „Fertig“.": "Drag it to the new spot. When you're done, press “Done”.",
 	"Der Deich gehört an den Fluss: Zieh ihn am Ufer entlang.": "The dyke belongs by the river: drag it along the bank.",
 	"Der Angler braucht das Ufer: Zieh ihn am Fluss entlang.": "The angler needs the bank: drag them along the river.",
+	"🚌 In den Busbahnhof passt links oder rechts keine Straße. Verschieb ihn auf einen freieren Platz, dann fahren die Busse hinein.": "🚌 There is no room for a road on the left or right of the bus station. Move it to a freer spot and the buses will drive in.",
 	"🔍 Zum Spielfeld": "🔍 To the playing field",
 	"Der Krötenzaun gehört an ein gerades Stück Straße mit Wiese daneben.": "The toad fence belongs on a straight piece of road with meadow beside it.",
 }

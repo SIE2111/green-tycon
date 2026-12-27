@@ -68,6 +68,8 @@ var elektro := false
 var tor := Vector2i.ZERO      # nur Demonstranten: hier vor dem Werk gehen sie auf und ab
 var fahrt: Array = []         # Strassenkacheln bis zum Werk, danach wieder hinaus
 var rueckfahrt: Array = []
+var halt := Vector2i(-99, -99)   # nur Busse: hier am Bussteig bleibt er stehen
+var takt := 0.0               # nur Busse: so lange faehrt er noch durch die Stadt
 var pause := 0.0              # steht gerade am Werk
 var bringt := true            # true = bringt Material, false = holt fertige Ware
 var fertig := false
@@ -278,7 +280,7 @@ func _draw() -> void:
 
 # Ueber dem haltenden Lastwagen: Kiste mit Pfeil. Gruen nach unten = Material kommt, blau nach oben = Ware wird abgeholt.
 func _ladezeichen() -> void:
-	if pause <= 0.0:
+	if pause <= 0.0 or art != "laster":
 		return
 	draw_set_transform(Vector2(0, hoehe - 66.0 - absf(sin(schritt * 3.0)) * 4.0), 0.0, Vector2(1.3, 1.3))
 	draw_circle(Vector2.ZERO, 15.0, Color(0.2, 0.15, 0.1))

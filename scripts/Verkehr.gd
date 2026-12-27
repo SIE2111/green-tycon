@@ -55,7 +55,7 @@ func setze(einwohner: float, jahr: int) -> void:
 	_soll["rad"] = int(fuss * rad_anteil)
 	_soll["mensch"] = fuss - int(_soll["rad"])
 	_soll["auto"] = clampi(int(einwohner * _autos_je_1000(jahr) / 1000.0), 3, 45)
-	_soll["bus"] = clampi(int(einwohner / 4000.0) + (1 if jahr >= 2000 else 0), 1, 5)
+	_soll["bus"] = clampi(int(einwohner / 4000.0) + (1 if jahr >= 2000 else 0), 1, 5) + mini(2 * bus_orte.size(), 3)
 	if _teile.is_empty():
 		_takt = 0.0   # zu Spielbeginn gleich losfahren
 
@@ -69,7 +69,7 @@ func _startplaetze(fahrzeug: bool) -> Array:
 	var l: Array = welt.strassen.keys()
 	if not fahrzeug:
 		l += welt.wege.keys()
-	return l.filter(func(k): return _ist_weg(k, fahrzeug) and SEITEN.any(func(s): return _geht(k, s, fahrzeug)))
+	return l.filter(func(k): return _ist_weg(k, fahrzeug) and not (fahrzeug and nur_bus.has(k)) and SEITEN.any(func(s): return _geht(k, s, fahrzeug)))
 
 # Von einer Strasse nicht quer auf die Strasse daneben wechseln
 func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
@@ -81,6 +81,8 @@ func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool) -> Vector2i:
 	var wahl: Array = []
 	var schraeg: Array = welt.schraeg_von("strasse", k) + ([] if fahrzeug else welt.schraeg_von("pfad", k))
 	for s in SEITEN + schraeg:
+		if fahrzeug and nur_bus.has(k + s) and not nur_bus.has(k):   # dort nur mit Ziel Busbahnhof
+			continue
 		if _geht(k, s, fahrzeug) and k + s != vorher:
 			wahl.append(k + s)
 	if wahl.is_empty():
@@ -139,6 +141,38 @@ func _neu(art: String, plaetze: Array) -> void:
 	add_child(t)
 	_teile.append(t)
 
+# ---- Busse fahren in den Busbahnhof, halten am Bussteig und fahren wieder hinaus (Busbahnhof.gd) ----
+const HALTEZEIT := 7.0
+const BUS_RUNDE := Vector2(12.0, 35.0)   # Sekunden in der Stadt bis zur naechsten Fahrt in den Busbahnhof
+var bus_orte: Array = []       # [{id, ein, aus, halt, spur}]
+var nur_bus: Dictionary = {}   # Strassenfelder, auf denen nur Busse fahren
+var _bus_spur: Dictionary = {} # Kachel im Busbahnhof -> Kennung des Gebaeudes
+
+func setze_busse(orte: Array, nur: Dictionary) -> void:
+	bus_orte = orte
+	nur_bus = nur
+	_bus_spur = {}
+	for o in orte:
+		for k in o["spur"]:
+			_bus_spur[k] = o["id"]
+
+func _bus_schritt(t, vorher: Vector2i) -> bool:
+	if t.fahrt.is_empty():
+		if t.takt > 0.0 or bus_orte.is_empty() or not welt.strassen.has(t.von):
+			return false
+		var o: Dictionary = bus_orte.pick_random()
+		var weg: Array = _fahrt(t.von, o["ein"], true)
+		if (weg.is_empty() and t.von != o["ein"]) or (not weg.is_empty() and weg[0] == vorher):   # nicht mitten auf der Strasse wenden
+			return false
+		t.fahrt = weg + o["spur"] + [o["aus"]]
+		t.halt = o["halt"]
+		t.takt = randf_range(BUS_RUNDE.x, BUS_RUNDE.y)
+	if t.von == t.halt:
+		t.pause = HALTEZEIT
+		t.anteil = 0.0
+	t.nach = t.fahrt.pop_front()
+	return true
+
 # ---- Lastwagen: kommen vom Kartenrand, halten an einem Werk und fahren wieder hinaus ----
 const LADEZEIT := 5.0   # Sekunden am Werk
 
@@ -151,7 +185,7 @@ func _tor(fabrik: Array) -> Vector2i:
 	var best := Vector2i(-99, -99)
 	var note := INF
 	for k in welt.strassen:
-		if welt.ist_parkplatz(k) or welt.sperren.has(k) or welt.autofrei.has(k):
+		if nur_bus.has(k) or welt.ist_parkplatz(k) or welt.sperren.has(k) or welt.autofrei.has(k):
 			continue
 		var d: float = Vector2(k).distance_to(mitte) - (0.6 if k.x >= fabrik[0].x + int(fabrik[1]) or k.y >= fabrik[0].y + int(fabrik[1]) else 0.0)   # vorne sind die Tore
 		if d < note:
@@ -165,14 +199,14 @@ func _kartenrand() -> Array:
 	return welt.strassen.keys().filter(func(k): return (k.x == lo or k.y == lo or k.x == hi or k.y == hi) and not welt.ist_parkplatz(k))
 
 # Kuerzeste Fahrt ueber Strassen, ohne die Startkachel; [] = keine Verbindung
-func _fahrt(a: Vector2i, b: Vector2i) -> Array:
+func _fahrt(a: Vector2i, b: Vector2i, bus: bool = false) -> Array:
 	var vorher := {a: a}
 	var schlange: Array = [a]
 	var i := 0
 	while i < schlange.size() and not vorher.has(b):
 		for s in SEITEN + welt.schraeg_von("strasse", schlange[i]):   # auch schraege 45-Grad-Stuecke
 			var u: Vector2i = schlange[i] + s
-			if _geht(schlange[i], s, true) and not vorher.has(u):
+			if _geht(schlange[i], s, true) and not vorher.has(u) and (bus or not nur_bus.has(u)):
 				vorher[u] = schlange[i]
 				schlange.append(u)
 		i += 1
@@ -473,6 +507,8 @@ func _process(delta: float) -> void:
 		var fahrzeug: bool = t.art in Teilnehmer.FAHRZEUGE
 		if t.bank != null:
 			_bank_pruefen(t)
+		if t.takt > 0.0 and t.fahrt.is_empty():
+			t.takt -= delta
 		if not t.pfad.is_empty():
 			_spazieren(t, delta)
 			continue
@@ -481,7 +517,7 @@ func _process(delta: float) -> void:
 			continue
 		if t.pause > 0.0:
 			t.pause -= delta
-			if t.pause <= 0.0:
+			if t.pause <= 0.0 and t.art == "laster":
 				_laster_weiter(t)
 		elif not (fahrzeug and _zu_nah(t, ab)):
 			var weiter: float = t.anteil + delta * t.tempo
@@ -496,6 +532,9 @@ func _process(delta: float) -> void:
 				_laster_weiter(t)
 				if t.pause > 0.0:
 					t.anteil = 0.0
+			elif t.art == "bus" and _bus_schritt(t, vorher):
+				if t.pause > 0.0:
+					break
 			elif t.art == "demo":
 				t.nach = _naechste_demo(t.von, vorher, t.tor)
 			elif t.art == "mensch" and _bank_schritt(t):
@@ -506,13 +545,15 @@ func _process(delta: float) -> void:
 				t.nach = _naechste(t.von, vorher, fahrzeug)
 		if not t.pfad.is_empty():
 			continue
-		if t.bank == null and not _ist_weg(t.nach, fahrzeug):   # Strasse wurde entfernt
+		if t.bank == null and not _ist_weg(t.nach, fahrzeug) and not (t.art == "bus" and _bus_spur.has(t.nach)):   # Strasse wurde entfernt
 			if t.art == "demo":
 				t.fertig = true
 				continue
 			if t.art == "laster":
 				t.fertig = true
 				continue
+			t.fahrt = []
+			t.pause = 0.0
 			var plaetze := _startplaetze(fahrzeug)
 			if plaetze.is_empty():
 				t.visible = false
@@ -755,7 +796,12 @@ func _setze_ort(t, delta: float) -> void:
 		t.richtung = richtung
 	var rechts := Vector2(-t.richtung.y, t.richtung.x)   # Rechtsverkehr
 	var seite: float = 0.13 if t.pause <= 0.0 else 0.3   # zum Laden rechts an den Rand
-	if t.art == "rad":
+	var im_busbahnhof = null   # auf der gemalten Spur: Kennung des Gebaeudes
+	if t.art == "bus":
+		im_busbahnhof = _bus_spur.get(t.nach, _bus_spur.get(t.von))
+	if im_busbahnhof != null:
+		seite = 0.0
+	elif t.art == "rad":
 		seite = 0.22
 	elif t.art == "mensch":
 		seite = 0.33 if welt.strassen.has(t.von) else 0.09
@@ -779,6 +825,8 @@ func _setze_ort(t, delta: float) -> void:
 		if hub <= 0.0 and Rect2(b.x + 3.0, b.y - 1.0, 1.5, 3.0).has_point(kachel):
 			sortier = maxf(sortier, welt.bruecken_tiefe + 7.0 + ort.y * 0.001)
 	sortier = _vor_haeusern(kachel, ort.x, sortier)
+	if im_busbahnhof != null and welt._knoten.has(im_busbahnhof):   # vor dem Bussteig, hinter Baum und Schild
+		sortier = welt._knoten[im_busbahnhof].position.y + 0.5
 	if t.bank != null and is_instance_valid(t.bank.bild) and (t.von == t.bank.k or t.nach == t.bank.k):   # vor der Bank, nicht dahinter
 		sortier = maxf(sortier, t.bank.bild.position.y + 1.0)
 	t.position = Vector2(ort.x, sortier)

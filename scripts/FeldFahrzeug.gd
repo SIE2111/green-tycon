@@ -2,19 +2,22 @@ extends Node2D
 # Traktor und Maehdrescher fahren auf den Feldern Bahn fuer Bahn (Wunsch des Nutzers 23.12.2026).
 # Nur Schmuck: am Spielstand aendert sich nichts. Haengt am Bild des Feldes (TileWorld.zeige).
 # Getreide, Sonnenblumen, Kartoffeln und Klee stehen Pflanze fuer Pflanze (Wunsch des Nutzers 25.12.2026):
-# der Maehdrescher maeht seine Spur ab, hinter dem Traktor wird gesaet und es waechst nach.
+# der Maehdrescher maeht seine Spur ab, hinter dem Traktor wird gesaet.
 # Die Pflanzen (assets/felder) schneidet tools/feld_pflanzen.py aus den Feldbildern.
 # Bilder: assets/verkehr/<id>_v.png (faehrt nach rechts unten) und _h.png (nach rechts oben), Bogen V11.
 # Ohne Bild zeichnet der Code ein einfaches Fahrzeug.
 
-# Feld -> ob dort auch geerntet wird (dann wechseln sich Traktor und Maehdrescher ab)
+# Feld -> ob der Maehdrescher erntet (sonst faehrt auch zur Ernte der Traktor)
 const FELDER := {"getreidefeld": true, "sonnenblumen": true, "heckenacker": true, "kartoffelacker": false, "kleefeld": false}
 const BREITE := {"traktor_alt": 60.0, "traktor": 64.0, "etraktor": 64.0, "maehdrescher": 92.0}
 const TEMPO := 0.35       # Kacheln je Sekunde
 const RAND := 0.45        # so weit bleibt das Fahrzeug vom Feldrand weg
 const BAHN := 0.55        # Abstand der Bahnen
-const WACHSEN := 125.0    # Sekunden, bis nach dem Saeen alles wieder gross ist (27.12.2026 fuenfmal so lang, Wunsch des Nutzers)
-const PAUSE := 4.0        # nach dem Saeen bleibt das Feld so viele Fahrten lang leer: zusammen fuenfmal so lang bis zum Maehen
+# Monate ab Jahresanfang (2.0 = 1. Maerz)
+const SAAT := 2.3
+const REIF := 6.5         # ab Mitte Juli steht alles gross und reif da
+const ERNTE := {"getreidefeld": 8.1, "sonnenblumen": 8.5, "heckenacker": 8.3, "kartoffelacker": 8.9, "kleefeld": 8.6}
+const FRIST := 1.5        # so lange darf die Fahrt noch beginnen, spaeter ist sie schon vorbei
 # Feld -> Pflanze, Reihen je Bahn, Abstand in der Reihe (Kacheln), Boden, Ernterest
 const PFLANZEN := {
 	"getreidefeld": ["weizen", [-0.16, 0.02, 0.2], 0.17, Color(0.79, 0.66, 0.34), Color(0.66, 0.5, 0.2), 0.4],
@@ -30,7 +33,10 @@ var _wege: Array = []     # Punkte in Kacheln, ab der oberen Ecke des Feldes
 var _i := 0
 var _ort := Vector2.ZERO
 var _richtung := Vector2.RIGHT
-var _runde := 0
+static var jahr := 0.0     # wie weit das Spieljahr ist, 0 bis 1 (BuildingMap)
+var _voll := false        # gesaet und noch nicht geerntet
+var _faehrt := false      # gerade ist ein Fahrzeug auf dem Feld
+var _spaet := 0.0         # nicht alle Felder am selben Tag
 var _id := ""
 var _v: Texture2D
 var _h: Texture2D
@@ -39,7 +45,6 @@ var _pflanze: Texture2D
 var _schmuck: Texture2D
 var _skala := 1.0
 var _takt := 0.0
-var _pause := 0.0         # so lange waechst es noch, kein Fahrzeug auf dem Feld
 var _wartet := false      # das Feldbild dahinter wird im naechsten Bild ausgeblendet
 
 func _ready() -> void:
@@ -50,15 +55,14 @@ func _ready() -> void:
 		_wege.append(Vector2(groesse - RAND if hin else RAND, y))
 		y += BAHN
 		hin = not hin
-	_runde = 1   # zuerst ernten, dann saeen
 	_waehle()
-	_i = (randi() % (_wege.size() / 2)) * 2   # nicht alle Felder starten gleich
-	_ort = _wege[_i]
+	_spaet = randf() * 0.4
+	_ort = _wege[0]
 	if PFLANZEN.has(feld):
 		_pflanzen_setzen()
 		_wartet = true
 
-# Die Pflanzen in Reihen entlang der Bahnen. Bahnen, die schon hinter dem Fahrzeug liegen, sind schon bearbeitet.
+# Die Pflanzen in Reihen entlang der Bahnen.
 func _pflanzen_setzen() -> void:
 	var d: Array = PFLANZEN[feld]
 	_pflanze = _bild_feld(d[0])
@@ -73,8 +77,7 @@ func _pflanzen_setzen() -> void:
 			var x: float = 0.22 + zufall.randf() * 0.08
 			while x <= groesse - 0.2:
 				var ort := Vector2(x, y + float(versatz)) + Vector2(zufall.randf_range(-0.04, 0.04), zufall.randf_range(-0.03, 0.03))
-				var fertig: bool = bahn < _i / 2
-				_p.append([ort, (0.0 if _id == "maehdrescher" else 1.0) if fertig else 1.0, false, zufall.randf_range(0.9, 1.08), bahn])
+				_p.append([ort, 0.0, false, zufall.randf_range(0.9, 1.08), bahn])
 				x += float(d[2])
 		y += BAHN
 		bahn += 1
@@ -84,7 +87,7 @@ func _bild_feld(n: String) -> Texture2D:
 	var p: String = "res://assets/felder/%s.png" % n
 	return load(p) if n != "" and ResourceLoader.exists(p) else null
 
-# Was die Spur trifft: der Maehdrescher maeht ab, der Traktor saet neu
+# Was die Spur trifft: im Herbst wird geerntet, im Fruehling gesaet
 func _spur(von: Vector2, bis: Vector2) -> void:
 	if absf(von.y - bis.y) > 0.001:   # Wenden am Rand
 		return
@@ -97,17 +100,12 @@ func _spur(von: Vector2, bis: Vector2) -> void:
 	var bahn: int = int(round((bis.y - RAND) / BAHN))
 	for q in _p:
 		if q[4] == bahn and q[0].x >= x0 and q[0].x < x1:
-			if _id == "maehdrescher":
-				q[1] = 0.0
-				q[2] = false
-			else:
-				q[1] = 0.12
-				q[2] = true
+			q[1] = 0.12 if _voll else 0.0
 
 func _waehle() -> void:
-	var jahr: int = int(TimelineManager.current_year)
-	_id = "traktor_alt" if jahr < 2000 else ("traktor" if jahr < 2025 else "etraktor")
-	if FELDER.get(feld, false) and _runde % 2 == 1:
+	var j: int = int(TimelineManager.current_year)
+	_id = "traktor_alt" if j < 2000 else ("traktor" if j < 2025 else "etraktor")
+	if FELDER.get(feld, false) and not _voll:
 		_id = "maehdrescher"
 	_v = _bild(_id + "_v")
 	_h = _bild(_id + "_h")
@@ -121,47 +119,58 @@ func _punkt(k: Vector2) -> Vector2:
 	var r: Vector2 = k - Vector2(groesse, groesse)
 	return Vector2((r.x - r.y) * 64.0, (r.x + r.y) * 32.0)
 
+# Kreislauf wie auf einem echten Feld (Wunsch des Nutzers 27.12.2026), nach dem Kalender des Spiels:
+# Fruehling saeen, wachsen, reif stehen bleiben, Herbst ernten, dann leer bis zum naechsten Fruehling.
 func _process(d: float) -> void:
 	if _wartet and _pflanze != null:   # erst jetzt haengt das Feldbild sicher an seinem Platz
 		_wartet = false
 		for spr in get_parent().get_meta("bilder", []):
 			(spr as CanvasItem).self_modulate.a = 0.0
-	for q in _p:
-		if q[1] > 0.0 and q[1] < 1.0:
-			q[1] = minf(1.0, q[1] + d / WACHSEN)
-	if _pause > 0.0:
-		_pause -= d
-		if _pause <= 0.0:
-			_waehle()
+	var m: float = jahr * 12.0 - _spaet
+	if not _faehrt:
+		var soll: bool = m >= SAAT and m < float(ERNTE[feld])
+		if soll != _voll:
+			_voll = soll
+			var seit: float = m - (SAAT if soll else float(ERNTE[feld]))
+			if seit >= 0.0 and seit < FRIST:
+				_losfahren()
+			else:   # Jahr uebersprungen oder gerade erst gebaut: gleich so, wie es jetzt aussieht
+				for q in _p:
+					q[1] = 1.0 if soll else 0.0
+	var w: float = lerpf(0.12, 1.0, clampf((m - SAAT) / (REIF - SAAT), 0.0, 1.0))
+	if _voll:
+		for q in _p:
+			if q[1] > 0.0:
+				q[1] = w
+	if _faehrt:
+		_fahren(d)
 		_zeichnen(d)
-		return
-	var ziel: Vector2 = _wege[(_i + 1) % _wege.size()]
+	else:
+		_zeichnen(d * 0.05)   # ohne Fahrzeug reicht ein Bild je Sekunde
+
+func _losfahren() -> void:
+	_faehrt = true
+	_waehle()
+	_i = 0
+	_ort = _wege[0]
+
+func _fahren(d: float) -> void:
+	var ziel: Vector2 = _wege[_i + 1]
 	var weg: Vector2 = ziel - _ort
 	var schritt: float = TEMPO * d
 	var vorher: Vector2 = _ort
 	if weg.length() <= schritt:
 		_spur(vorher, ziel)
 		_ort = ziel
-		_i = (_i + 1) % _wege.size()
-		if _i == _wege.size() - 1:   # Feld fertig: Bahnen rueckwaerts, ein anderes Fahrzeug
+		_i += 1
+		if _i == _wege.size() - 1:   # Feld fertig: das naechste Mal von der anderen Seite
 			_wege.reverse()
-			_i = 0
-			_runde += 1
-			if _id == "maehdrescher":
-				_waehle()
-			else:   # gesaet: jetzt muss es erst wachsen
-				_pause = maxf(PAUSE * _fahrzeit(), WACHSEN)
+			_faehrt = false
+			queue_redraw()
 	else:
 		_richtung = weg.normalized()
 		_ort += _richtung * schritt
 		_spur(vorher, _ort)
-	_zeichnen(d)
-
-func _fahrzeit() -> float:   # Sekunden fuer einmal ueber das ganze Feld
-	var lang := 0.0
-	for i in _wege.size() - 1:
-		lang += (_wege[i] as Vector2).distance_to(_wege[i + 1])
-	return lang / TEMPO
 
 func _zeichnen(d: float) -> void:
 	_takt += d
@@ -183,7 +192,7 @@ func _draw() -> void:
 		_eine(q)
 	if not gemalt:
 		_fahrzeug()
-	if _schmuck != null:
+	if _schmuck != null and (feld == "kleefeld" or not _voll):   # Strohballen und Kisten erst nach der Ernte
 		var g: Vector2 = _schmuck.get_size() * _skala
 		var ort: Vector2 = _punkt(Vector2(groesse - 0.35, groesse - 0.3))
 		draw_set_transform(Vector2.ZERO)
@@ -220,7 +229,7 @@ func _eine(q: Array) -> void:
 	draw_texture_rect(_pflanze, Rect2(ort.x - g.x / 2.0, ort.y - g.y + fuss, g.x, g.y), false, ton)
 
 func _fahrzeug() -> void:
-	if _pause > 0.0:
+	if not _faehrt:
 		return
 	var an: Vector2 = _punkt(_ort)
 	var v := Vector2((_richtung.x - _richtung.y) * 64.0, (_richtung.x + _richtung.y) * 32.0)
