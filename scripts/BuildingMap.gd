@@ -51,7 +51,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "friedhof": "friedhof", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
+	"dom": "dom", "friedhof": "friedhof", "unipark": "unipark", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden", "greissler": "greissler",
 	"altbau_1": "wohnblock_ost", "altbau_2": "wohnblock_west", "altbau_3": "wohnblock_ost", "altbau_4": "wohnblock_west", "altbau_5": "wohnblock_ost", "altbau_6": "wohnblock_west",
@@ -1550,14 +1550,15 @@ var objs: Array = [
 	{"id": "wohnblock_ind10", "name": "Arbeiter-Wohnblock 10", "kachel": Vector2i(32, 3), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "wohn", "level": 1, "emission": 3.5, "price": 48000.0, "forsale": true, "hint": "Hier wohnen die Arbeiter der Fabriken, mitten im Ruß."},
 	{"id": "kindergarten", "name": "Kindergarten", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "kindergarten", "level": 1, "emission": 0.0, "price": 18000.0, "forsale": true, "hint": ""},
 	{"id": "schule", "name": "Schule", "kachel": Vector2i(-40, -40), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "schule", "level": 1, "emission": 0.0, "price": 30000.0, "forsale": true, "hint": ""},
-	{"id": "bankhaus", "name": "Stadtbank", "kachel": Vector2i(-40, -40), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "bankhaus", "level": 1, "emission": 0.0, "price": 36000.0, "forsale": true, "hint": ""},
+	{"id": "bankhaus", "name": "Stadtbank", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "bankhaus", "level": 1, "emission": 0.0, "price": 36000.0, "forsale": true, "hint": ""},
 	{"id": "supermarkt", "name": "Supermarkt", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "supermarkt", "level": 1, "emission": 0.0, "price": 28000.0, "forsale": true, "hint": ""},
 	{"id": "feuerwehr", "name": "Feuerwehr", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "feuerwehr", "level": 1, "emission": 0.0, "price": 32000.0, "forsale": true, "hint": ""},
-	{"id": "rettung", "name": "Rettung", "kachel": Vector2i(-40, -40), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "rettung", "level": 1, "emission": 0.0, "price": 20000.0, "forsale": true, "hint": ""},
+	{"id": "rettung", "name": "Rettung", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "rettung", "level": 1, "emission": 0.0, "price": 20000.0, "forsale": true, "hint": ""},
 	{"id": "krankenhaus", "name": "Krankenhaus", "kachel": Vector2i(-40, -40), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "krankenhaus", "level": 1, "emission": 0.0, "price": 60000.0, "forsale": true, "hint": ""},
-	{"id": "arzt", "name": "Arztpraxis", "kachel": Vector2i(-40, -40), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "arzt", "level": 1, "emission": 0.0, "price": 16000.0, "forsale": true, "hint": ""},
-	{"id": "polizei", "name": "Polizei", "kachel": Vector2i(-40, -40), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "polizei", "level": 1, "emission": 0.0, "price": 26000.0, "forsale": true, "hint": ""},
+	{"id": "arzt", "name": "Arztpraxis", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "arzt", "level": 1, "emission": 0.0, "price": 16000.0, "forsale": true, "hint": ""},
+	{"id": "polizei", "name": "Polizei", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "polizei", "level": 1, "emission": 0.0, "price": 26000.0, "forsale": true, "hint": ""},
 	{"id": "altschule", "name": "Alte Schule", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "altschule", "level": 1, "emission": 0.0, "price": 22000.0, "forsale": true, "hint": ""},
+	{"id": "unipark", "name": "Unipark", "kachel": Vector2i(-40, -40), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Der Park vor der Universität, mit Pavillon, Kiosk und Stadtcafé. Große Bäume geben Schatten und verdunsten Wasser. Darum ist es an heißen Tagen im Park kühler als auf der Straße."},
 	{"id": "friedhof", "name": "Friedhof", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Ein stiller Ort neben dem Dom. Alte Friedhöfe sind auch grüne Inseln: In Mauern, Hecken und alten Bäumen leben viele Tiere."},
 	{"id": "altbau_1", "name": "Altstadt-Haus 1", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
 	{"id": "altbau_2", "name": "Altstadt-Haus 2", "kachel": Vector2i(-40, -40), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Dieses alte Haus in der Innenstadt gehört der Stadt und steht unter Denkmalschutz."},
@@ -3436,15 +3437,16 @@ func _draw_clock() -> void:
 	var fs := 22
 	var w: float = font.get_string_size(ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	_clock.draw_string(font, c + Vector2(-w / 2.0, 8.0), tr(ys), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.98, 0.92, 0.7))
+	var zeit: String = "%02d:%d0" % [int(treff.uhr), int(fmod(treff.uhr, 1.0) * 6.0)]   # Uhrzeit digital (Wunsch des Nutzers 27.12.2026)
+	var zb: float = font.get_string_size(zeit, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	_clock.draw_rect(Rect2(c + Vector2(-zb / 2.0 - 5.0, -27.0), Vector2(zb + 10.0, 16.0)), Color(0.05, 0.16, 0.09))
+	_clock.draw_string(font, c + Vector2(-zb / 2.0, -14.5), zeit, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 1.0, 0.6) if _etwas_laeuft() else Color(1.0, 0.75, 0.35))   # orange: Die Zeit laeuft langsam (steht im Tagesplan)
 	if not _plan_mode:   # Zeichen "vorspulen": Antippen oeffnet _uhr_fenster
 		var m2: Vector2 = c + Vector2(0, 23.0)
 		_clock.draw_circle(m2, 10.5, Color(0.93, 0.87, 0.70), true, -1.0, true)
 		_clock.draw_circle(m2, 9.2, Color(0.2, 0.45, 0.28), true, -1.0, true)
 		for dx in [-5.0, 0.5]:
 			_clock.draw_colored_polygon(PackedVector2Array([m2 + Vector2(dx, -4.5), m2 + Vector2(dx + 5.5, 0), m2 + Vector2(dx, 4.5)]), Color(1.0, 0.97, 0.86))
-	if not _etwas_laeuft() and LEERLAUF < 1.0:
-		var pw: float = font.get_string_size(tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		_clock.draw_string(font, c + Vector2(-pw / 2.0, -14.0), tr("langsam"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.75, 0.35))
 	# Plan-Ampel unter der Uhr
 	var py: float = CLOCK_D + 2.0
 	var lbl: String = "⏳ Verlängerung" if ziel.aktiv else stxt[stt]

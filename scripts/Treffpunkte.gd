@@ -6,11 +6,12 @@ extends Node2D
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
 const HAEUSER := ["altschule", "kindergarten", "feuerwehr", "krankenhaus", "schule", "supermarkt", "bankhaus", "polizei", "arzt", "rettung"]   # sucht in dieser Reihe seinen Platz, die grossen eher zuerst
-const PLAETZE := ["friedhof"] + HAEUSER   # der Friedhof zuerst: nah am Dom, gehoert immer der Stadt (Wunsch des Nutzers 27.12.2026)
+const PARK_ORT := Vector2i(-7, 12)     # Unipark 4x4, gleich vor der Universitaet (Wunsch des Nutzers 27.12.2026)
+const PLAETZE := ["unipark", "friedhof"] + HAEUSER   # der Friedhof zuerst: nah am Dom, gehoert immer der Stadt (Wunsch des Nutzers 27.12.2026)
 const AM_DOM := Vector2(4, 3)
 const IMMER := ["feuerwehr", "rettung", "polizei", "krankenhaus"]   # Tag und Nacht im Einsatz
-# Alle nah am Zentrum (Wunsch des Nutzers): Diese drei bekommen den Platz eines Altbaus, der nur Schmuck war
-const STATT := {"altschule": "altbau_5", "kindergarten": "altbau_6", "feuerwehr": "altbau_1"}
+# Alle nah am Zentrum (Wunsch des Nutzers): Diese zwei bekommen den Platz eines Altbaus, der nur Schmuck war
+const STATT := {"altschule": "altbau_5", "kindergarten": "altbau_6"}
 const MITTE := Vector2(3, 9)          # Innenstadt: moeglichst nah dabei
 const STUNDE := 10.0                  # so viele Sekunden dauert eine Stunde am Tag
 const NACHTSTUNDE := 2.0              # von 18 bis 8 Uhr geht es schneller
@@ -67,6 +68,10 @@ func neu_setzen() -> void:
 
 # Der Platz des Altbaus, sonst der naechste freie
 func _platz(o: Dictionary) -> Vector2i:
+	if o["id"] == "unipark":
+		if map._welt.flaeche_frei(PARK_ORT, 4) and _im_weg(PARK_ORT, 4).is_empty():
+			return PARK_ORT
+		return _suche(4, Vector2(PARK_ORT) + Vector2(2, 0))
 	if STATT.has(o["id"]):
 		var alt: Dictionary = map._find(STATT[o["id"]])
 		if not alt.is_empty() and alt["type"] == "denkmal":
@@ -77,7 +82,49 @@ func _platz(o: Dictionary) -> Vector2i:
 		var fest: Vector2i = map.StadtGenerator.FEST[STATT[o["id"]]]
 		if not map.objs.any(func(x): return Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(fest, Vector2i(3, 3)))) and map._welt.flaeche_frei(fest, 3):
 			return fest
-	return _suche(int(o["groesse"]), AM_DOM if o["id"] == "friedhof" else MITTE)
+	if o["id"] == "friedhof":
+		return _suche(3, AM_DOM)
+	var k: Vector2i = _suche(int(o["groesse"]))
+	if o["type"] in KLEIN and int(o["groesse"]) == 3 and _note > 17.0:   # volle Stadt: lieber kleiner und dafuer zentral
+		var weit: float = _note
+		var eng: Vector2i = _suche(2)
+		if _note < weit - 3.0:
+			o["groesse"] = 2
+			return eng
+	return k
+
+const KLEIN := ["bankhaus", "arzt", "polizei", "rettung"]
+const NAH := 8.0              # zentral, aber mit etwas Abstand zur Mitte (Wunsch des Nutzers 27.12.2026)
+const HOCH := ["schule", "krankenhaus", "altschule"]
+var _note := INF              # wie gut der zuletzt gefundene Platz ist, klein = gut
+
+func _ist_fabrik(o: Dictionary) -> bool:
+	return o["type"] == "industrie" or o["type"] in map.BETRIEBE or map.MaterialScript.FABRIKEN.has(o["type"]) or o["id"] in ["fabrik", "giesserei", "zementwerk", "glashuette", "kraftwerk", "gewerbe", "kohlelager", "grosskraftwerk", "chemiewerk"]
+
+func _ist_hoch(o: Dictionary) -> bool:
+	return o["type"] == "denkmal" and not o["id"] in ["friedhof", "unipark"] or o["type"] in HOCH or o["id"] in ["uni", "altstadt_w", "altstadt_r"] or String(o["id"]).begins_with("wohnblock") or map.WOHNPLAETZE.has(o["type"]) and int(o["groesse"]) >= 3
+
+# Nie hinter einer Fabrik und moeglichst nicht hinter einem hohen Haus (Wunsch des Nutzers 27.12.2026).
+# "Dahinter" heisst: Auf dem Bildschirm steht es darunter und ragt davor hoch. 0 = frei zu sehen.
+func _verdeckt(k: Vector2i, g: int, ausser: String = "") -> float:
+	var strafe := 0.0
+	for o in map.objs:
+		var fabrik: bool = _ist_fabrik(o)
+		if o["id"] == ausser or _weicht(o) or not fabrik and not _ist_hoch(o):
+			continue
+		var a: Vector2i = _ort(o)
+		var b: int = int(o["groesse"])
+		var t: int = map._tiefe(o)
+		var breit: int = mini(k.x + g - k.y, a.x + b - a.y) - maxi(k.x - k.y - g, a.x - a.y - t)   # so weit liegen sie am Bildschirm uebereinander
+		if breit <= 1 or a.x + a.y + b + t <= k.x + k.y + 2 * g or a.x + b <= k.x or a.y + t <= k.y:
+			continue
+		if a.x + a.y - (k.x + k.y + 2 * g) < b * (1.3 if fabrik else 0.6):
+			strafe += 200.0 if fabrik else 12.0
+	return strafe
+
+# Was steht hier, das nicht einfach weicht?
+func _im_weg(k: Vector2i, g: int) -> Array:
+	return map.objs.filter(func(x): return not _weicht(x) and not (x["id"] == "gewerbegrund_1" and not map._buttons.has(x["id"])) and Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(k, Vector2i(g, g))))
 
 func _weg(o: Dictionary) -> void:
 	if map._buttons.has(o["id"]):
@@ -95,10 +142,54 @@ func _weicht(o: Dictionary) -> bool:   # leere Angebote der Stadt machen Platz
 # Aelterer Spielstand: erst wenn Bahn und Kohlelager stehen, damit nichts uebereinander liegt
 var fehlen: Array = []
 func nachholen() -> void:
+	_nachholen()
+	if not map._ki_gesagt.has("treff_lage"):
+		map._ki_gesagt["treff_lage"] = true
+		_umzug()
+
+# Einmal je Stadt: Was hinter einer Fabrik oder einem hohen Haus steht und noch der Stadt gehoert, zieht um
+func _umzug() -> void:
+	var neu := false
+	for id in HAEUSER:
+		var o: Dictionary = map._find(id)
+		if o.is_empty() or STATT.has(id) or o["owner"] != "city" or map._im_umbau(o):
+			continue
+		var alt: Vector2i = o["kachel"]
+		var strafe: float = _verdeckt(alt, int(o["groesse"]), id)
+		if strafe <= 0.0:
+			continue
+		o["kachel"] = Vector2i(-90, -90)
+		var k: Vector2i = _suche(int(o["groesse"]))
+		if k.x < -90 or _note >= (Vector2(alt) + Vector2.ONE * int(o["groesse"]) / 2.0).distance_to(MITTE) + strafe:
+			o["kachel"] = alt
+			continue
+		_stelle_um(o, k)
+		neu = true
+	if neu:
+		map._welt.baue_landschaft()
+		map._welt.speichern()
+		map._refresh_all()
+		map._layout()
+
+func _stelle_um(o: Dictionary, k: Vector2i) -> void:
+	_angebote_weg(k, int(o["groesse"]))
+	_hinstellen(o, k)
+	o["rect"] = map._welt.flaeche_rect(k, int(o["groesse"]), int(o["groesse"]))
+	map._place_bau_img(o)
+
+func _nachholen() -> void:
 	if _gesucht or fehlen.is_empty():
 		return
 	_gesucht = true
 	fehlen.sort_custom(func(a, b): return PLAETZE.find(a["id"]) < PLAETZE.find(b["id"]))
+	var ziehen: Array = []   # aeltere Stadt: staedtische Haeuser machen dem Unipark Platz und ziehen um
+	if fehlen[0]["id"] == "unipark" and map._welt.flaeche_frei(PARK_ORT, 4):
+		var da: Array = _im_weg(PARK_ORT, 4)
+		if da.all(func(x): return x["type"] in HAEUSER and x["owner"] == "city" and not map._im_umbau(x)):
+			for x in da:
+				ziehen.append([x, x["kachel"]])
+				map._welt.objekt_pos.erase(x["id"])
+				x["kachel"] = Vector2i(-90, -90)
 	for o in fehlen:
 		var k: Vector2i = _platz(o)
 		if k.x < -90:
@@ -110,6 +201,12 @@ func nachholen() -> void:
 		map.objs.append(o)
 		map._objekt_ui(o)
 		map._place_bau_img(o)
+		for z in ziehen if o["id"] == "unipark" else []:
+			var x: Dictionary = z[0]
+			var neu: Vector2i = _platz(x)
+			if neu.x < -90:   # nirgends Platz: dann bleibt es am Rand der Stadt, wo noch etwas frei ist
+				neu = _suche(int(x["groesse"]), Vector2(z[1]))
+			_stelle_um(x, neu)
 	fehlen = []
 	map._welt.baue_landschaft()
 	map._welt.speichern()
@@ -158,6 +255,8 @@ func _suche(g: int, mitte: Vector2 = MITTE) -> Vector2i:
 		for y in range(-16, 36):
 			var k := Vector2i(x, y)
 			var weit: float = (Vector2(k) + Vector2.ONE * g / 2.0).distance_to(mitte)
+			if mitte == MITTE and weit < NAH:
+				weit = NAH + (NAH - weit) * 0.5
 			if weit >= note:
 				continue
 			var vorne := 0
@@ -171,8 +270,13 @@ func _suche(g: int, mitte: Vector2 = MITTE) -> Vector2i:
 				weit += 8.0   # direkt davor steht etwas: nur, wenn sonst nichts frei ist
 				if weit >= note:
 					continue
+			if mitte != Vector2(PARK_ORT) + Vector2(2, 0):
+				weit += _verdeckt(k, g)
+				if weit >= note:
+					continue
 			note = weit
 			bester = k
+	_note = note
 	return bester
 
 # ---- Moderne Gebaeude ab 2000 und ab 2020 (Wunsch des Nutzers 27.12.2026): am Anfang stehen Haeuser der 1960er ----

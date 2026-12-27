@@ -6,7 +6,7 @@ extends RefCounted
 # Bilder: docs/brand_bogen.md (Bogen B1) und Bogen V17/V18 in docs/verkehrsbogen.md; V18 fehlt noch, bis dahin gezeichnete Wagen ab 2000.
 
 const STATION := {"feuer": "feuerwehr", "tank": "feuerwehr", "polizei": "polizei", "rettung": "rettung"}
-const PAUSE := {"feuer": Vector2(90, 200), "polizei": Vector2(20, 50), "rettung": Vector2(35, 80)}   # Sekunden daheim
+const PAUSE := {"feuer": Vector2(480, 900), "polizei": Vector2(150, 300), "rettung": Vector2(240, 480)}   # Sekunden daheim; seltener (Wunsch des Nutzers 27.12.2026), nie zwei zugleich
 const ABSTAND := Vector2(1.8, 2.2)   # Jahre zwischen zwei Braenden
 const LOESCHEN := 14.0
 const HOECHSTENS := 120.0            # kommt die Feuerwehr nicht durch, geht das Feuer von selbst aus
@@ -74,8 +74,8 @@ func _streifen() -> void:
 		if not _teile([d]).is_empty():
 			_daheim[d] = randf_range(PAUSE[d].x, PAUSE[d].y)
 			continue
-		_daheim[d] = float(_daheim.get(d, randf_range(3.0, PAUSE[d].x))) - 1.0
-		if _daheim[d] > 0.0 or d == "feuer" and not brand.is_empty():
+		_daheim[d] = float(_daheim.get(d, randf_range(PAUSE[d].x * 0.15, PAUSE[d].x))) - 1.0
+		if _daheim[d] > 0.0 or not brand.is_empty() or not _teile(["feuer", "tank", "polizei", "rettung"]).is_empty():
 			continue
 		_daheim[d] = randf_range(PAUSE[d].x, PAUSE[d].y)
 		var v = map._welt.verkehr

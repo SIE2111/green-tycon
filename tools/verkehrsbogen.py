@@ -134,6 +134,12 @@ BOGEN = {
         ("demo_3", "Junge mit Himmel-Schild", 2000, 2040, "boy with a backpack holding a clean blue sky sign on a stick above his head"),
         ("demo_4", "Mutter mit Baby und Gasmaske-Schild", 2000, 2040, "mother with a baby in a carrier holding a gas mask sign on a stick above her head"),
     ]),
+    "V19": ("Eisverkäufer für den Unipark", "mensch", [
+        ("eis_alt", "Eisverkäufer mit Dreirad", 1980, 2000, "friendly ice cream seller, white jacket and white paper cap, riding an old cargo tricycle with a cream and pink cooling box in front, red and white striped parasol above the box, one big painted ice cream cone on the box, no writing"),
+        ("eis_rad", "Eisverkäuferin mit E-Lastenrad", 2000, 2040, "friendly ice cream seller woman, mint green apron, riding a modern electric cargo bicycle with a white and mint green cooling box in front, mint green and white striped parasol with small solar cells on top, no writing"),
+        ("mensch_eiskind", "Kind mit Eis", 1980, 2040, "happy child, about 8 years old, striped T-shirt and shorts, licking a big ice cream cone"),
+        ("mensch_eisfrau", "Frau mit Eisbecher", 1980, 2040, "woman in a light yellow summer dress and a sun hat, holding a small ice cream cup and a spoon"),
+    ]),
     "R1": ("Radfahrer", "rad", [
         ("rad_mann", "Radfahrer", 1980, 2040, "man in a brown jacket riding a simple black city bicycle"),
         ("rad_frau", "Radfahrerin mit Korb", 1980, 2040, "woman in an orange dress riding a green bicycle with a flower basket in front"),

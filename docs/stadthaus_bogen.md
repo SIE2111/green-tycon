@@ -170,3 +170,24 @@ Between the paths: peaceful green lawn with neat rows of small old gravestones, 
 Mood: quiet, friendly and well cared for, suitable for children, not spooky. No open graves, no people, no animals.
 Plain pure white background with wide empty space all around, no shadow outside the plot, no grid lines, no frames, no text, no letters, no numbers, no logo.
 ```
+
+## Bogen 37: Stadtcafé in drei Zeiten, Pavillon und Kiosk für den Unipark
+
+Ergibt: `stadtcafe_1`, `stadtcafe_2000_1`, `stadtcafe_2020_1`, `pavillon_1`, `kiosk_1`, `kiosk_2000_1`. Bis dahin stehen dort Eiscafé, Pergola und Würstelbude. Platz und Größe: `scripts/Vorgarten.gd` (CAFE, PAVILLON, KIOSK).
+
+```
+One wide image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+Each building is big and fills most of its own square plot, shown as a diamond. The two front edges of the plot are open pavement without any fence, so that people can walk in. All six diamonds have exactly the same size.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps. Plain pure white background, no grid lines, no frames, no text, no numbers, no logo, no people.
+They stand in a city park in front of an old university.
+The buildings:
+1. top row, left: small city cafe around 1980, one-storey pavilion of old red brick with a green copper roof, tall arched windows, dark green awnings, terrace with four small round tables, wooden chairs and cream coloured parasols, two flower boxes
+2. top row, middle: the same city cafe in the year 2000: clean bright brick, large glass front, new awnings, a few solar panels on the roof, terrace with modern tables and white parasols, bicycle rack
+3. top row, right: the same city cafe in the 2020s: brick and timber with a flower roof and solar panels, climbing plants, glass winter garden, terrace with wooden tables, herb pots, a drinking water fountain
+4. bottom row, left: elegant open round garden pavilion (bandstand) with eight slim white wooden columns, a low white railing, three wooden steps at the front, a curved green copper roof with a small golden ball on top, climbing roses on two columns, round stone base. No furniture inside, small lawn around it
+5. bottom row, middle: small park kiosk around 1980, eight-sided wooden hut painted dark green and cream, pointed copper roof, large open sales window with a wooden counter and a red and white striped awning, newspapers, magazines, fruit and glass bottles on display, all without any writing, one high round table in front
+6. bottom row, right: the same park kiosk after the year 2000: clean light wood and glass, solar panels on the roof, mint green awning, baskets with fresh fruit, a shelf with reusable cups and refillable glass bottles, a small recycling bin beside it
+```

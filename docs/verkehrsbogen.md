@@ -522,6 +522,31 @@ Very important: wide empty pure white space between all eight drawings and aroun
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
+## Bogen V19: Eisverkäufer für den Unipark
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Eisverkäufer mit Dreirad | `eis_alt` | 1980 bis 2000 |
+| 2 | Eisverkäuferin mit E-Lastenrad | `eis_rad` | 2000 bis 2040 |
+| 3 | Kind mit Eis | `mensch_eiskind` | 1980 bis 2040 |
+| 4 | Frau mit Eisbecher | `mensch_eisfrau` | 1980 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: friendly ice cream seller, white jacket and white paper cap, riding an old cargo tricycle with a cream and pink cooling box in front, red and white striped parasol above the box, one big painted ice cream cone on the box, no writing
+Column 2: friendly ice cream seller woman, mint green apron, riding a modern electric cargo bicycle with a white and mint green cooling box in front, mint green and white striped parasol with small solar cells on top, no writing
+Column 3: happy child, about 8 years old, striped T-shirt and shorts, licking a big ice cream cone
+Column 4: woman in a light yellow summer dress and a sun hat, holding a small ice cream cup and a spoon
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
 ## Bogen R1: Radfahrer
 
 | Spalte | Name | id | im Spiel |

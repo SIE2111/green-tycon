@@ -33,5 +33,6 @@
  "33": {"spalten": 2, "reihen": 2, "ids": ["feuerwehr_2020", "krankenhaus_2020", "polizei_2020", "rettung_2020"]},
  "34": {"spalten": 2, "reihen": 2, "ids": ["arzt", "arzt_2000", "arzt_2020", "muelltrennung"]},
  "35": {"spalten": 3, "reihen": 1, "ids": ["altschule", "altschule_2000", "altschule_2020"]},
- "36": {"spalten": 1, "reihen": 1, "ids": ["friedhof"]}
+ "36": {"spalten": 1, "reihen": 1, "ids": ["friedhof"]},
+ "37": {"spalten": 3, "reihen": 2, "ids": ["stadtcafe", "stadtcafe_2000", "stadtcafe_2020", "pavillon", "kiosk", "kiosk_2000"]}
 }

@@ -1,4 +1,4 @@
-# Offene Bilder für Gemini: 6
+# Offene Bilder für Gemini: 8
 
 Vorlage in Gemini hochladen, Prompt kopieren und einfügen, das fertige Bild mit der Bogen-Nummer an Claude schicken.
 
@@ -19,6 +19,27 @@ The buildings:
 2. top right: hospital, terraced timber building with roof gardens on every level and big windows, a round helicopter landing pad on the roof, a big plain green cross on the wall, park with a pond in front
 3. bottom left: police station, timber and blue glass building with a green facade, one small electric police car at a charging post, two police bicycles
 4. bottom right: ambulance station, timber hall with a flower roof and two glass gates, a big plain blue six-pointed star on the wall, one electric ambulance at a charging post
+```
+
+## Bogen 37: Stadtcafé in drei Zeiten, Pavillon und Kiosk für den Unipark
+
+Vorlage: `wuerstelbude_1.png` (Ordner `assets/gebaeude`)
+
+```
+One wide image, 3:2 landscape, with exactly SIX separate isometric game buildings arranged in a grid of 3 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style, camera angle and plot shape.
+Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
+Camera for every building: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left.
+Each building is big and fills most of its own square plot, shown as a diamond. The two front edges of the plot are open pavement without any fence, so that people can walk in. All six diamonds have exactly the same size.
+Very important: wide empty pure white space between all buildings and around them. Nothing touches or overlaps. Plain pure white background, no grid lines, no frames, no text, no numbers, no logo, no people.
+They stand in a city park in front of an old university.
+The buildings:
+1. top row, left: small city cafe around 1980, one-storey pavilion of old red brick with a green copper roof, tall arched windows, dark green awnings, terrace with four small round tables, wooden chairs and cream coloured parasols, two flower boxes
+2. top row, middle: the same city cafe in the year 2000: clean bright brick, large glass front, new awnings, a few solar panels on the roof, terrace with modern tables and white parasols, bicycle rack
+3. top row, right: the same city cafe in the 2020s: brick and timber with a flower roof and solar panels, climbing plants, glass winter garden, terrace with wooden tables, herb pots, a drinking water fountain
+4. bottom row, left: elegant open round garden pavilion (bandstand) with eight slim white wooden columns, a low white railing, three wooden steps at the front, a curved green copper roof with a small golden ball on top, climbing roses on two columns, round stone base. No furniture inside, small lawn around it
+5. bottom row, middle: small park kiosk around 1980, eight-sided wooden hut painted dark green and cream, pointed copper roof, large open sales window with a wooden counter and a red and white striped awning, newspapers, magazines, fruit and glass bottles on display, all without any writing, one high round table in front
+6. bottom row, right: the same park kiosk after the year 2000: clean light wood and glass, solar panels on the roof, mint green awning, baskets with fresh fruit, a shelf with reusable cups and refillable glass bottles, a small recycling bin beside it
 ```
 
 ## Bogen A11: Erfindungen 1986 bis 1989
@@ -133,6 +154,26 @@ Column 1: long semi-trailer truck with three trailer axles, 1980s flat fronted t
 Column 2: long semi-trailer truck with three trailer axles, 1990s tractor unit in dark red with a small roof spoiler, grey box trailer with side guards
 Column 3: long semi-trailer truck with three trailer axles, 2000s aerodynamic tractor unit in deep blue, trailer covered with a light grey tarpaulin
 Column 4: long semi-trailer truck with three trailer axles, 2010s streamlined tractor unit in white, white box trailer with side skirts and a small rear spoiler
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
+
+## Bogen V19: Eisverkäufer für den Unipark
+
+Vorlage: `wuerstelbude_1.png` (Ordner `assets/gebaeude`)
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different people, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the person walks towards the lower right corner of the picture: you see the face and the front.
+Bottom row: the same person walks towards the upper right corner of the picture: you see the back and the back of the head. Same design, same colours and same size as the drawing above it.
+Full body from head to shoes, in the middle of a step, both feet visible. Slightly big head and simple strong colours, so that the figure stays readable at only 40 pixels height. Friendly and dignified. All four are drawn equally high.
+Column 1: friendly ice cream seller, white jacket and white paper cap, riding an old cargo tricycle with a cream and pink cooling box in front, red and white striped parasol above the box, one big painted ice cream cone on the box, no writing
+Column 2: friendly ice cream seller woman, mint green apron, riding a modern electric cargo bicycle with a white and mint green cooling box in front, mint green and white striped parasol with small solar cells on top, no writing
+Column 3: happy child, about 8 years old, striped T-shirt and shorts, licking a big ice cream cone
+Column 4: woman in a light yellow summer dress and a sun hat, holding a small ice cream cup and a spoon
 Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```

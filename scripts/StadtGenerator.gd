@@ -33,6 +33,7 @@ const FEST := {
 	"altbau_5": Vector2i(0, 13), "altbau_6": Vector2i(-3, 13),
 	"altstadt_l": Vector2i(5, 12), "werkzeugladen": Vector2i(5, 14),   # Max und der Laden gleich am Platz
 }
+const VOR_PARK := Rect2i(-9, 16, 9, 6)
 const VORNE := ["altstadt_l", "werkzeugladen"]   # kleine Haeuser: immer vorne an der Strasse, nie verdeckt
 const REIHENFOLGE := ["dom", "rathaus", "kraftwerk", "uni", "fabrik", "gewerbe", "altstadt_w", "altstadt_r", "wohnblock_nord", "wohnblock_sued", "wohnblock_industrie"]
 
@@ -62,10 +63,13 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 			for x in int(o["groesse"]):
 				for y in int(o.get("tiefe", o["groesse"])):
 					belegt[(FEST[o["id"]] as Vector2i) + Vector2i(x, y)] = true
-	for id in load("res://scripts/Treffpunkte.gd").STATT.values():   # dort stehen Alte Schule, Kindergarten und Feuerwehr
+	for id in load("res://scripts/Treffpunkte.gd").STATT.values():   # dort stehen Alte Schule und Kindergarten
 		for x in 3:
 			for y in 3:
 				belegt[(FEST[id] as Vector2i) + Vector2i(x, y)] = true
+	for x in 4:   # der Unipark vor der Universitaet
+		for y in 4:
+			belegt[load("res://scripts/Treffpunkte.gd").PARK_ORT + Vector2i(x, y)] = true
 	var geschuetzt: Array = []   # schon gesetzte kleine Haeuser, die nichts mehr verdecken darf
 	for o in reihe:
 		var g: int = int(o["groesse"])
@@ -174,6 +178,8 @@ static func _waehle(welt, belegt: Dictionary, id: String, g: int, rng: RandomNum
 					continue    # muss an einer Strasse oder am Platz liegen
 				if durchgang < 2 and id in VORNE and _verdeckt(belegt, k, g):
 					continue
+				if id in ["fabrik", "gewerbe", "kraftwerk"] and VOR_PARK.intersects(Rect2i(k, Vector2i(g, tief))):
+					continue    # keine Fabrik vor dem Unipark (Wunsch des Nutzers 27.12.2026)
 				if durchgang < 2 and _verdeckt_schon(k, g, geschuetzt):
 					continue
 				var zu := zufahrt(welt, k, g, String(EINGANG.get(id, "xy")), tief)

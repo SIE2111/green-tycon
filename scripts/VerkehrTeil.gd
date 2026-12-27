@@ -30,6 +30,7 @@ const BILDER := {
 	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2015, 90.0, 1, 1], "ebus": ["bus", 2015, 2100, 90.0, 1, 1],
 	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
+	"mensch_eiskind": ["mensch", 1900, 2100, 28.0, 1, 1], "mensch_eisfrau": ["mensch", 1900, 2100, 35.0, 1, 1],   # Bogen V19
 	"mensch_maedchen": ["mensch", 1900, 2100, 28.0, 1, 1], "mensch_junge": ["mensch", 1900, 2100, 28.0, 1, 1],
 	"mensch_kitakind_1": ["mensch", 9999, 9999, 23.0, 1, 1], "mensch_kitakind_2": ["mensch", 9999, 9999, 23.0, 1, 1],   # nie allein unterwegs, nur beim Kindergarten
 	"mensch_buero": ["mensch", 1900, 2100, 36.0, 2, 1], "mensch_studentin": ["mensch", 1900, 2100, 35.0, 2, 1],
@@ -38,6 +39,7 @@ const BILDER := {
 	"mensch_rollstuhl": ["mensch", 2000, 2100, 30.0, 1, 1], "mensch_gaertner": ["mensch", 2000, 2100, 35.0, 1, 1],
 	"demo_1": ["demo", 1900, 2100, 52.0, 1, 1], "demo_2": ["demo", 1900, 2100, 52.0, 1, 1],
 	"demo_3": ["demo", 1900, 2100, 52.0, 1, 1], "demo_4": ["demo", 1900, 2100, 52.0, 1, 1],
+	"eis_alt": ["eis", 1900, 2000, 50.0, 1, 1], "eis_rad": ["eis", 2000, 2100, 50.0, 1, 1],   # Eisverkaeufer, Bogen V19
 	"rad_mann": ["rad", 1900, 2100, 40.0, 2, 1], "rad_frau": ["rad", 1900, 2100, 40.0, 2, 1],
 	"rad_kind": ["rad", 1990, 2100, 33.0, 1, 1], "rad_lasten": ["rad", 2010, 2100, 40.0, 1, 1],
 }
@@ -109,6 +111,9 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 			tempo = randf_range(0.22, 0.36)
 		"demo":
 			tempo = randf_range(0.14, 0.2)
+		"eis":
+			baujahr = jahr
+			tempo = 0.38
 		"rad":
 			tempo = randf_range(0.6, 0.8)
 		"auto":
@@ -322,6 +327,8 @@ func _draw() -> void:
 			_mensch()
 		"rad":
 			_rad()
+		"eis":
+			_eis()
 		_:
 			_fahrzeug()
 			_ladezeichen()
@@ -396,6 +403,28 @@ func _mensch() -> void:
 	draw_rect(Rect2(-3.5, -16, 7, 10), farbe)
 	draw_circle(Vector2(0, -19.5), 3.6, Color(0.95, 0.78, 0.62))
 	draw_circle(Vector2(0, -21.0), 3.0, haar)
+
+# Eisverkaeufer mit Dreirad, Kuehlkiste und Sonnenschirm, bis es das Bild gibt
+func _eis() -> void:
+	var v: Vector2 = _iso(richtung).normalized()
+	var kiste: Vector2 = v * 9.0
+	draw_circle(Vector2(0, 0), 9.0, Color(0, 0, 0, 0.18))
+	for r in [kiste - v * 4.0, kiste + v * 4.0, -v * 11.0]:
+		draw_arc(r + Vector2(0, -3), 3.6, 0.0, TAU, 12, Color(0.12, 0.12, 0.12), 1.5)
+	draw_line(-v * 11.0 + Vector2(0, -4), kiste + Vector2(0, -5), Color(0.2, 0.45, 0.6), 1.8)
+	var s: float = sin(schritt * 8.0) * 1.8 if pause <= 0.0 else 0.0
+	var mann: Vector2 = -v * 6.0
+	draw_line(mann + Vector2(0, -10), mann + Vector2(s, -2), Color(0.2, 0.2, 0.28), 2.6)
+	draw_line(mann + Vector2(0, -9), mann + Vector2(0, -18), Color(0.96, 0.96, 0.93), 6.0)
+	draw_circle(mann + Vector2(0, -21.5), 3.4, Color(0.95, 0.78, 0.62))
+	draw_rect(Rect2(mann + Vector2(-3, -26.5), Vector2(6, 3)), Color(0.96, 0.96, 0.93))
+	_kasten(Rect2(kiste + Vector2(-7, -14), Vector2(14, 10)), Color(0.97, 0.94, 0.86), Color(0.3, 0.25, 0.2), 2.0)
+	draw_rect(Rect2(kiste + Vector2(-7, -10), Vector2(14, 2.5)), Color(0.9, 0.45, 0.5))
+	draw_line(kiste + Vector2(0, -14), kiste + Vector2(0, -34), Color(0.4, 0.3, 0.2), 1.4)
+	for i in 6:   # rot-weisser Schirm
+		var a := kiste + Vector2(-13.0 + 26.0 * i / 6.0, -30.0 + sin(PI * i / 6.0) * 3.0)
+		var b := kiste + Vector2(-13.0 + 26.0 * (i + 1) / 6.0, -30.0 + sin(PI * (i + 1) / 6.0) * 3.0)
+		draw_colored_polygon(PackedVector2Array([kiste + Vector2(0, -38), a, b]), Color(0.85, 0.25, 0.25) if i % 2 == 0 else Color(0.98, 0.96, 0.9))
 
 func _rad() -> void:
 	var v: Vector2 = _iso(richtung).normalized()

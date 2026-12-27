@@ -7,7 +7,7 @@ const SEITEN := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1
 
 var welt: Control = null      # TileWorld
 var _teile: Array = []
-var _soll := {"mensch": 0, "rad": 0, "auto": 0, "bus": 0}
+var _soll := {"mensch": 0, "rad": 0, "auto": 0, "bus": 0, "eis": 1}
 var _jahr := 1980
 var _takt := 0.0
 var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen oder abholen lassen
@@ -79,7 +79,12 @@ func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
 		return false
 	return not welt._fahrbar(k) or not welt._fahrbar(k + s) or absi(s.x) + absi(s.y) != 1 or welt.verbunden(k, s)
 
-func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool) -> Vector2i:
+const EIS_WEIT := 9.0
+func _eis_mitte() -> Vector2:
+	var h: Array = welt.haus_flaechen.get("unipark", [Vector2i(-5, 12), 4, 4])
+	return Vector2(h[0]) + Vector2(2, 2)
+
+func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool, eis: bool = false) -> Vector2i:
 	var wahl: Array = []
 	var schraeg: Array = welt.schraeg_von("strasse", k) + ([] if fahrzeug else welt.schraeg_von("pfad", k))
 	for s in SEITEN + schraeg:
@@ -90,6 +95,11 @@ func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool) -> Vector2i:
 	if wahl.is_empty():
 		return vorher if _ist_weg(vorher, fahrzeug) else k
 	# meistens geradeaus
+	if eis:   # der Eiswagen bleibt in der Naehe des Parks
+		var park: Vector2 = _eis_mitte()
+		var nah: Array = wahl.filter(func(x): return Vector2(x).distance_to(park) < EIS_WEIT or Vector2(x).distance_to(park) < Vector2(k).distance_to(park))
+		if not nah.is_empty():
+			wahl = nah
 	var gerade: Vector2i = k + (k - vorher)
 	if gerade in wahl and randf() < 0.7:
 		return gerade
@@ -137,6 +147,11 @@ func _neu(art: String, plaetze: Array) -> void:
 	var t = Teilnehmer.new()
 	var k: Vector2i = plaetze[randi() % plaetze.size()]
 	t.richte_ein(art, _jahr)
+	if art == "eis":   # beginnt gleich beim Park
+		var park: Vector2 = _eis_mitte()
+		for p in plaetze:
+			if Vector2(p).distance_to(park) < Vector2(k).distance_to(park):
+				k = p
 	t.von = k
 	t.nach = _naechste(k, k, art in Teilnehmer.FAHRZEUGE)
 	t.anteil = randf()
@@ -270,6 +285,8 @@ func _angleichen() -> void:
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and _jahr - int(t.baujahr) > 14:
 			t.richte_ein(t.art, _jahr)
+		elif t.art == "eis" and _jahr >= 2000 and t.baujahr < 2000:   # ab 2000 mit E-Lastenrad
+			t.richte_ein("eis", _jahr)
 
 # ---- Auf der Bank ausruhen (Wunsch des Nutzers 26.12.2026): hingehen, eine Weile sitzen, weitergehen ----
 const BANK_WEIT := 8     # hoechstens so viele Kacheln vom Weg bis zur Bank
@@ -288,6 +305,7 @@ func _baenke_suchen() -> void:
 	for i in welt._gruen_stand.size():
 		if welt._gruen_stand[i][0] == "bank":
 			orte.append([welt._gruen_stand[i][1], welt._gruen_knoten[i]])
+	orte.append_array(welt.vorgarten.baenke)   # im Unipark
 	var zu := {}
 	for e in welt._gruen_stand:
 		zu[e[1]] = true
@@ -448,7 +466,7 @@ func setze_auf_garten(n: Node2D, k: Vector2, oid: String) -> void:
 	var ort: Vector2 = welt.iso(k)
 	var h: Array = welt.haus_flaechen[oid]
 	var y: float = _vor_haeusern(k, ort.x, ort.y)
-	if Rect2(h[0], Vector2(h[1], h[2])).grow(0.01).has_point(k):
+	if oid != welt.vorgarten.PARK and Rect2(h[0], Vector2(h[1], h[2])).grow(0.01).has_point(k):   # im Unipark steht alles einzeln
 		var haus = welt._knoten.get(oid)
 		y = maxf(ort.y, (haus.position.y if haus != null else ort.y) + 1.0 + ort.y * 0.0001)
 	n.position = Vector2(ort.x, y)
@@ -492,6 +510,7 @@ func _process(delta: float) -> void:
 	if _takt <= 0.0:
 		_takt = 2.0
 		_angleichen()
+		welt.vorgarten.auffrischen()
 		parken.auffrischen()
 		parken.erneuern()
 		welt.land_sortieren(welt.haus_grenzen())
@@ -557,7 +576,11 @@ func _process(delta: float) -> void:
 			elif t.art == "mensch" and _garten_beginn(t):
 				break
 			else:
-				t.nach = _naechste(t.von, vorher, fahrzeug)
+				t.nach = _naechste(t.von, vorher, fahrzeug, t.art == "eis")
+				if t.art == "eis" and randf() < 0.16:   # stehen bleiben und Eis verkaufen
+					t.pause = randf_range(8.0, 15.0)
+					t.anteil = 0.0
+					break
 		if not t.pfad.is_empty() or not t.pfad_park.is_empty():
 			continue
 		if t.bank == null and not _ist_weg(t.nach, fahrzeug) and not (t.art == "bus" and _bus_spur.has(t.nach)):   # Strasse wurde entfernt
@@ -820,7 +843,7 @@ func _setze_ort(t, delta: float) -> void:
 		im_busbahnhof = _bus_spur.get(t.nach, _bus_spur.get(t.von))
 	if im_busbahnhof != null:
 		seite = 0.0
-	elif t.art == "rad":
+	elif t.art in ["rad", "eis"]:
 		seite = 0.22
 	elif t.art == "mensch":
 		seite = 0.33 if welt.strassen.has(t.von) else 0.09

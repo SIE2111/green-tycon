@@ -176,6 +176,7 @@ var _knoten: Dictionary = {}   # id -> Node2D
 var boote: Node2D = null       # Boote.gd
 var tiere: Node2D = null       # Tiere.gd
 const Gartenwege := preload("res://scripts/Gartenwege.gd")
+var vorgarten = preload("res://scripts/Vorgarten.gd").new(self)   # Gruenstreifen um staedtische Haeuser, Unipark
 var gaerten: Dictionary = {}   # fertige Gaerten und Parks mit gemalten Wegen: id -> Bild
 var _smoke_scene: PackedScene = null
 
@@ -887,6 +888,11 @@ func _strassen_kurve(k: Vector2i) -> Array:
 	var l: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return verbunden(k, n)) + schraeg_von("strasse", k)
 	return l if l.size() == 2 and l[0] != -(l[1] as Vector2i) and not _ist_autobahn(k) else []
 
+func _fuelle_arm(m: Vector2, n: Vector2i, halb: float, art: String) -> void:
+	var quer := Vector2(absi(n.y), absi(n.x)) * halb
+	var ende: Vector2 = m + Vector2(n) * 0.5
+	_fuelle(_min2(m, ende) - quer, _max2(m, ende) + quer, art)
+
 # Weicher Bogen durch eine Kachel, von einer Seite zur anderen (Wunsch des Nutzers 26.12.2026: keine Ecken)
 func _fuelle_bogen(m: Vector2, a: Vector2i, b: Vector2i, halb: float, art: String) -> void:
 	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
@@ -1195,6 +1201,10 @@ func _draw() -> void:
 				_fuelle_schraeg(m, d, r, bel)
 		if asphalt and bel != "strasse":
 			_mittelstreifen(k, m)
+		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:   # bis an den gepflasterten Platz, ohne Wiese dazwischen
+			if boden.get(k + n, "gras") == "platz" and not strassen.has(k + n) and strassen.has(k - n):
+				_fuelle_arm(m, n, r + 0.04, "bordstein")
+				_fuelle_arm(m, n, r, bel)
 	_stapel_zeichnen()
 	_zeichne_modern(modern, belag)
 	_zeichne_autobahn_parkplatz(r, belag)
@@ -1215,7 +1225,7 @@ func _draw() -> void:
 		if _modern(k):
 			continue   # der Gehsteig reicht schon bis an die Kachelkante
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			if not belegt.has(k + n):
+			if not belegt.has(k + n) and not (boden.get(k + n, "gras") == "platz" and not strassen.has(k + n) and not strassen.has(k - n)):
 				continue
 			var hv := Vector2(n)
 			var hq := Vector2(abs(hv.y), abs(hv.x))
@@ -1224,6 +1234,7 @@ func _draw() -> void:
 			_fuelle(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(maxf(p1.x, p2.x), maxf(p1.y, p2.y)), "platz")
 	_stapel_zeichnen()
 	_zeichne_radwege(belegt)   # nach dem Pflaster vor den Haeusern, sonst waere der Radweg darunter
+	vorgarten.zeichne_boden()
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
 	var fransen: Array = []   # unregelmaessiger Rand, nach allen Wegen gezeichnet
@@ -1923,6 +1934,7 @@ const MASSSTAB := {
 	"krankenhaus": 3.4, "feuerwehr": 2.5, "bankhaus": 1.7, "bankhaus_2020": 1.8,
 	"altschule": 2.0, "altschule_2000": 2.0, "altschule_2020": 2.0, "arzt": 1.8, "arzt_2000": 1.7, "arzt_2020": 1.7, "bankhaus_2000": 1.8, "schule_2000": 2.7,
 	"kindergarten_2000": 2.2, "krankenhaus_2000": 3.4, "polizei_2000": 1.9, "feuerwehr_2000": 2.5, "rettung_2000": 2.3, "supermarkt_2000": 2.5,
+	"polizei": 2.0, "polizei_2020": 2.0, "rettung": 2.0, "rettung_2020": 2.3,
 }
 
 static func massstab(bild_id: String, groesse: int) -> float:
@@ -2092,6 +2104,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 		knoten.set_meta("bilder", bilder)
 		knoten.set_meta("farbstufe", farbstufe)
+	elif bild_id == "unipark":
+		pass   # alles einzeln: Vorgarten.gd
 	elif art == "leer":
 		knoten.add_child(_bauplatz(groesse, tiefe, name_text))
 	elif bild_id == "anlegestelle":   # gezeichneter Steg, bis es das Bild gibt
@@ -2525,7 +2539,7 @@ func dach_punkt(oid: String) -> Vector2:
 func haus_felder() -> Dictionary:
 	var l := {}
 	for oid in haus_flaechen:
-		if leere_plaetze.has(oid):
+		if leere_plaetze.has(oid) or oid == vorgarten.PARK:   # durch den Park darf man gehen
 			continue
 		var h: Array = haus_flaechen[oid]
 		for x in int(h[1]):
@@ -2534,10 +2548,10 @@ func haus_felder() -> Dictionary:
 	return l
 
 func haus_grenzen() -> Array:
-	var l: Array = []
+	var l: Array = vorgarten.grenzen().duplicate()
 	for oid in haus_flaechen:
 		var n: Node2D = _knoten.get(oid)
-		if n == null or leere_plaetze.has(oid):
+		if n == null or leere_plaetze.has(oid) or oid == vorgarten.PARK:
 			continue
 		var a := Vector2(haus_flaechen[oid][0])
 		var e: Vector2 = a + Vector2(haus_flaechen[oid][1], haus_flaechen[oid][2])

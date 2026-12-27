@@ -192,6 +192,8 @@ const T := {
 	"Etwa 50": "About 50",
 	"Neuer Straßenbelag": "New road surface",
 	"Friedhof": "Cemetery",
+	"Unipark": "University Park",
+	"Der Park vor der Universität, mit Pavillon, Kiosk und Stadtcafé. Große Bäume geben Schatten und verdunsten Wasser. Darum ist es an heißen Tagen im Park kühler als auf der Straße.": "The park in front of the university, with a pavilion, a kiosk and a city café. Big trees give shade and evaporate water. That is why the park is cooler than the street on hot days.",
 	"Ein stiller Ort neben dem Dom. Alte Friedhöfe sind auch grüne Inseln: In Mauern, Hecken und alten Bäumen leben viele Tiere.": "A quiet place near the cathedral. Old cemeteries are green islands too: many animals live in their walls, hedges and old trees.",
 	"🔥 Max, ein Haus brennt! Die Feuerwehr ist schon unterwegs. Merk dir den Notruf 112 und sag zuerst, wo es brennt.": "🔥 Max, a house is on fire! The fire brigade is on its way. Remember the emergency number 112 and first say where the fire is.",
 	"🚒 Das Feuer ist aus, und alle sind gesund. Ein Rauchmelder hat sie geweckt. Er gehört in jedes Schlafzimmer, denn der Rauch ist gefährlicher als die Flammen.": "🚒 The fire is out and everyone is well. A smoke alarm woke them up. Every bedroom needs one, because the smoke is more dangerous than the flames.",
