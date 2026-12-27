@@ -168,25 +168,32 @@ func _zeichne_bild() -> void:
 	if fahrzeug and blick != Vector2.ZERO:
 		richtung = blick
 	var v: Vector2 = _iso(richtung)
+	var zeigt: Vector2 = richtung
 	var t: Texture2D = bild_v if v.y > 0.0 else bild_h
+	var steil: bool = fahrzeug and absf(v.y) > absf(v.x) * STEIL   # gerade auf den Betrachter zu oder von ihm weg
+	if steil and ansichten["_vorn" if v.y > 0.0 else "_hinten"] == null and (von.x == nach.x or von.y == nach.y):
+		# Nur kurz in einer Kurve und kein Bild von vorn: das schraege Bild bleibt, statt eines gezeichneten Kastens
+		steil = false
+		v.x = (-1.0 if v.x < 0.0 else 1.0) * absf(v.y) / 0.9
+		zeigt = Vector2(v.x / 64.0 + v.y / 32.0, v.y / 32.0 - v.x / 64.0).normalized()
 	var faktor: float = bild_mass / float(t.get_width() if fahrzeug else t.get_height())
 	var g: Vector2 = t.get_size() * faktor
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, 0.5))
 	if fahrzeug:   # weicher Schatten in Raute-Form, laengs zur Fahrt
 		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
-		var quer := Vector2(-richtung.y, richtung.x)
+		var quer := Vector2(-zeigt.y, zeigt.x)
 		var l: float = g.x / 64.0 * 0.68
 		var b: float = g.x / 64.0 * 0.34
 		var rand := PackedVector2Array()
 		for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
-			rand.append(_iso(richtung * (e[0] * l / 2.0) + quer * (e[1] * b / 2.0)))
+			rand.append(_iso(zeigt * (e[0] * l / 2.0) + quer * (e[1] * b / 2.0)))
 		draw_colored_polygon(rand, Color(0, 0, 0, 0.3))
 	else:
 		draw_circle(Vector2.ZERO, g.x * 0.36, Color(0, 0, 0, 0.28))
 	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" and not rollt else 0.0
 	# Fahrzeuge stehen mit der Mitte auf dem Punkt, Figuren mit den Fuessen
 	var unten: float = g.x * 0.25 if fahrzeug else 2.0
-	if fahrzeug and absf(v.y) > absf(v.x) * STEIL:   # gerade auf den Betrachter zu oder von ihm weg
+	if steil:
 		_von_vorn(g, t, v.y > 0.0)
 	elif fahrzeug:
 		# Das Bild zeigt schraeg (Steigung 1:2). Fuer jede andere Richtung wird es passend geschert und gestaucht
