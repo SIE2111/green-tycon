@@ -9,6 +9,8 @@ const WACHS_MAX := 1.6          # ... bis zu diesem Vielfachen
 const LINDNER_JAHR := 2005
 const LINDNER_MINUS := 0.4      # so viel weniger CO2 durch Lindners Filter-Initiative
 const PREIS_BODEN := 500000.0   # ab 2000 kostet ein Werk mindestens so viel (vorher 1 Mio., Nutzer: zu teuer)
+const BILLIG_AB := 2030          # Kohle will niemand mehr: die letzten alten Werke werden billiger (27.12.2026, mit der Simulation abgestimmt)
+const BILLIG := 0.5
 const PREIS_DECKE := 800000.0   # ... und hoechstens so viel, damit Max es sich leisten kann
 const PREIS_IDS := ["fabrik", "giesserei", "zementwerk", "glashuette", "kraftwerk", "gewerbe", "grosskraftwerk", "chemiewerk"]
 const FILTER_IDS := ["giesserei", "zementwerk", "glashuette", "kraftwerk", "gewerbe", "grosskraftwerk", "chemiewerk"]   # die Alte Fabrik nimmt keinen Filter
@@ -85,6 +87,8 @@ func _preise(j: int) -> void:
 		for n in NEUE:
 			if id == n["id"]:
 				p = float(n["preis"])   # fester Preis, auch wenn ein alter Spielstand noch den alten hat
+		if j >= BILLIG_AB:
+			p = roundf(p * BILLIG / 1000.0) * 1000.0
 		if id == "fabrik" and map.buerger.aktiv():   # pleite: billig zu haben
 			p = map.buerger.FABRIK_PREIS
 		o["price"] = p
@@ -95,6 +99,8 @@ func jahr() -> void:
 	if j < AB or j == _letztes_jahr:
 		return
 	_letztes_jahr = j
+	if j == BILLIG_AB and map._ki != null and map.objs.any(func(o): return String(o["id"]) in PREIS_IDS and String(o["owner"]) != "player"):
+		map._ki.zeige("🏭 Max, Kohle will niemand mehr! Die letzten alten Werke kosten nur noch die Hälfte. Kaufe sie und baue sie um, dann sinkt das CO2 auf null.")
 	if map.buerger.aktiv():   # keine Auftraege mehr: die Fabrik qualmt nicht noch mehr
 		return
 	var o: Dictionary = map._find("fabrik")

@@ -163,6 +163,7 @@ const T := {
 	"Elektrische Straßenbahn": "Electric tram",
 	"Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei.": "Filters clean the air and earn money. For less CO2: save up for the trade hall and convert it to clean technology. You have until 1989, and the money from the city project helps.",
 	"Autofreie Innenstadt": "Car-free city centre",
+	"🏭 Max, Kohle will niemand mehr! Die letzten alten Werke kosten nur noch die Hälfte. Kaufe sie und baue sie um, dann sinkt das CO2 auf null.": "🏭 Max, nobody wants coal any more! The last old plants now cost only half. Buy them and convert them, then CO2 drops to zero.",
 	"Abgemacht! Der %s wird eingebaut%s. Das dauert %d Tage. Dann bringt er: %s. Du bekommst %d Euro.%s": "Done! The %s is being fitted%s. It takes %d days. Then it brings: %s. You get %d euros.%s",
 	"👷 %s wird eingebaut, noch %s.": "👷 %s is being fitted, %s left.",
 	"\n\n👷 %s wird eingebaut, noch %s.": "\n\n👷 %s is being fitted, %s left.",

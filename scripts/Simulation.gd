@@ -504,7 +504,8 @@ func _umbauen() -> void:
 	if best.is_empty():
 		return
 	if _geld() < best_kosten + RESERVE:
-		if c._year() >= dek + 6:   # erst verdienen lassen, dann sparen
+		# erst verdienen lassen, dann sparen; in den 2030ern gleich, wenn genug Bauwerke stehen und nur noch das CO2 fehlt
+		if c._year() >= dek + 6 or dek >= 2030 and c.ziel.ziele().all(func(z): return z[0] != "bauwerke" or c.ziel.geschafft(z)):
 			_sparen = best_kosten
 		return
 	if best["owner"] != "player":

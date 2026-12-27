@@ -7,7 +7,7 @@ Jedes Jahrzehnt hat drei Umweltziele. Erst wenn alle drei geschafft sind, beginn
 
 ## Die Ziele
 
-**Stand 26.12.2026 (Wunsch des Nutzers: ein Jahrzehnt soll wirklich zehn Jahre dauern):** Alle Ziele sind viel strenger, so wie der Testspieler sie im achten oder neunten Jahr erreicht (Kalender doppelt so schnell, Stadt-Projekte mitgespielt, drei Zufallsstädte). Die letzten Ziele waren 1988 und 1998 geschafft, ohne Verlängerung. In den 2000ern ist das CO2-Ziel mild, weil Brachvogels neue Werke 130 t dazubringen und viel Geld kosten; danach sinkt es schnell (CO2_REST). Die 2030er brauchten im letzten Lauf noch 2 Jahre Verlängerung, sie werden noch nachgestellt. Ältere Zahlen weiter unten sind Geschichte.
+**Stand 26.12.2026 (Wunsch des Nutzers: ein Jahrzehnt soll wirklich zehn Jahre dauern):** Alle Ziele sind viel strenger, so wie der Testspieler sie im achten oder neunten Jahr erreicht (Kalender doppelt so schnell, Stadt-Projekte mitgespielt, drei Zufallsstädte). Die letzten Ziele waren 1988 und 1998 geschafft, ohne Verlängerung. In den 2000ern ist das CO2-Ziel mild, weil Brachvogels neue Werke 130 t dazubringen und viel Geld kosten; danach sinkt es schnell (CO2_REST). Stand 27.12.2026: Die Alte Fabrik kostet ab der Pleite 2020 sofort 150.000 €, ab 2030 kosten die letzten alten Werke nur noch die Hälfte (Brachvogel.BILLIG), Strom-Ziel der 2010er 90 % (92 % lag auf der Kippe). Drei Zufallsstädte schaffen damit die 1980er bis 2020er ohne Verlängerung, die 2030er in zwei Städten ohne und in einer mit einem Jahr. Ab den 1990ern verlangt das Spiel mindestens 10 Bauwerke mehr als zu Beginn (STADT_SCHRITT). Ältere Zahlen weiter unten sind Geschichte.
 
 Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. Es braucht keine neuen Bilder.
 
@@ -16,7 +16,7 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 | 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 40 µg | Restmüll höchstens 130 kg | CO2 höchstens 480 t | Wasser 65 % |
 | 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 12 µg | Restmüll höchstens 75 kg | CO2 höchstens 375 t | Strom 40 % |
 | 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 60 kg | CO2 höchstens 490 t | Strom 75 % |
-| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 300 t | Strom 92 % |
+| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 300 t | Strom 90 % |
 | 2020er | Natur und Kreislauf | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 150 t | Wasser 70 % |
 | 2030er | Klimaneutrale Stadt | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 0 t | Strom 95 % |
 
