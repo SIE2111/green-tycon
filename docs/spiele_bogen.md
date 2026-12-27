@@ -44,7 +44,7 @@ No animals unless listed, no people, no text, no numbers, no labels, no frames, 
 ```
 
 ## Bogen S7: Bagger am Fluss (in Teilen, damit sich Arm und Schaufel bewegen)
-Vorlage zum Hochladen: `assets/verkehr/laster_pritsche_v.png`, speichern als `assets/bogen_roh/bogen_S7.png`. Bis dahin zeichnet scripts/FlussBau.gd den Bagger selbst.
+Vorlage zum Hochladen: `assets/verkehr/laster_pritsche_v.png`, speichern als `assets/bogen_roh/bogen_S7.png`. Seit 27.12.2026 im Spiel (`python tools/bagger_teile.py`, scripts/FlussBau.gd).
 
 ```
 Nine separate game objects in a grid of 3 columns and 3 rows. Use the uploaded truck only as a reference for camera angle, drawing style and line width. Do not draw the truck.

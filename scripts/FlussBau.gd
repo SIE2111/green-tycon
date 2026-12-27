@@ -1,14 +1,28 @@
 extends Node2D
 # Baustelle am Fluss, solange beim Projekt "Der Fluss lebt wieder" gearbeitet wird (Wunsch des Nutzers 27.12.2026):
 # Ein Bagger holt Schrott oder Beton heraus oder schuettet Kies hinein, beim letzten Schritt kommen die Fische.
-# Nur Schmuck. Nullpunkt ist die Mitte der Uferkachel, auf der der Bagger steht. Gezeichnet ohne Bilder.
+# Nur Schmuck. Nullpunkt ist die Mitte der Uferkachel, auf der der Bagger steht.
+# Der Bagger besteht aus gemalten Teilen (Bogen S7, tools/bagger_teile.py), damit sich Arm und Schaufel bewegen.
+# Die Punkte im Bild (Drehkranz, Gelenke) stehen unten: nach einem neuen Bild neu ablesen.
 
 const FischBild = preload("res://scripts/FischBild.gd")
 const RUNDE := 9.0            # Sekunden: baggern, schwenken, abladen, zurueck
-const GELB := Color(0.96, 0.72, 0.15)
 const TINTE := Color(0.16, 0.12, 0.1)
-const STAHL := Color(0.45, 0.44, 0.43)
-const BETON := Color(0.68, 0.67, 0.64)
+const KETTE = preload("res://assets/spiele/bagger_kette.png")
+const HAUS_HINTEN = preload("res://assets/spiele/bagger_haus_hinten.png")
+const HAUS_VORN = preload("res://assets/spiele/bagger_haus_vorn.png")
+const ARM = preload("res://assets/spiele/bagger_arm.png")
+const STIEL = preload("res://assets/spiele/bagger_stiel.png")
+const SCHAUFEL = preload("res://assets/spiele/bagger_schaufel.png")
+const SCHROTT = preload("res://assets/spiele/schrott.png")
+const BRUCH = preload("res://assets/spiele/betonbruch.png")
+const TAUCHER = preload("res://assets/spiele/taucher.png")
+const MASS := 0.39            # Groesse der Ketten, die anderen Teile passend dazu
+const KRANZ := 17.0           # so hoch liegt der Drehkranz ueber dem Boden
+const EINHEIT := 71.0         # Punkte je Kachel entlang des Arms
+const FUSS := Vector2(28, 32) # hier sitzt der Arm am Haus: nach vorn, nach oben
+const L_ARM := 86.0
+const L_STIEL := 67.0
 
 var schritt := 0
 var seite := 1                # 1 = Ostufer, -1 = Westufer: dort steht der Bagger
@@ -42,31 +56,9 @@ func _flaeche(punkte: Array, farbe: Color) -> void:
 	pp.append(pp[0])
 	draw_polyline(pp, TINTE, 1.3, true)
 
-# Kasten um m, gedreht um w: halbe Laenge l, halbe Breite b, von z0 bis z1; vor = nach vorn verschoben
-func _kasten(m: Vector2, w: float, vor: float, l: float, b: float, z0: float, z1: float, farbe: Color) -> void:
-	var r := Vector2.from_angle(w)
-	var q := r.orthogonal()
-	var c: Vector2 = m + r * vor
-	var e: Array = [c - r * l - q * b, c + r * l - q * b, c + r * l + q * b, c - r * l + q * b]
-	for i in 4:
-		var a: Vector2 = e[i]
-		var o: Vector2 = e[(i + 1) % 4]
-		var aus: Vector2 = (a + o) / 2.0 - c
-		if aus.x + aus.y > 0.001:   # zeigt zum Betrachter
-			_flaeche([_p(a.x, a.y, z0), _p(o.x, o.y, z0), _p(o.x, o.y, z1), _p(a.x, a.y, z1)], farbe.darkened(0.22 if aus.x > aus.y else 0.06))
-	_flaeche(e.map(func(x): return _p(x.x, x.y, z1)), farbe.lightened(0.16))
-
-func _balken(a: Vector2, b: Vector2, breit: float, farbe: Color) -> void:
-	draw_line(a, b, TINTE, breit + 2.6, true)
-	draw_circle(a, breit / 2.0 + 1.3, TINTE)
-	draw_circle(b, breit / 2.0 + 1.3, TINTE)
-	draw_line(a, b, farbe, breit, true)
-	draw_circle(a, breit / 2.0, farbe)
-	draw_circle(b, breit / 2.0, farbe)
-
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))   # aufgewuehlte Erde
-	for e in [Vector3(0, 0, 58), Vector3(-34, 40, 46), Vector3(-66, 64, 50), Vector3(26, -44, 40)]:
+	for e in [Vector3(0, 0, 58), Vector3(-34, 40, 46), Vector3(-92, 92, 56), Vector3(26, -44, 40)]:
 		draw_circle(Vector2(e.x, e.y), e.z, Color(0.50, 0.39, 0.27, 0.55))
 	draw_set_transform(Vector2.ZERO)
 	_huetchen(Vector2(0.42 * seite, -0.5))
@@ -76,10 +68,10 @@ func _draw() -> void:
 		_fischsprung()
 	else:
 		if schritt == 0:
-			_taucher(Vector2(-1.5 * seite, -1.15))
+			_taucher(Vector2(-1.45 * seite, -1.75))
 		_bagger()
 	_huetchen(Vector2(0.42 * seite, 0.55))
-	_huetchen(Vector2(0.38 * seite, 1.5))
+	_huetchen(Vector2(0.4 * seite, 2.1))
 
 # ---- Bagger ----
 func _bagger() -> void:
@@ -98,86 +90,105 @@ func _bagger() -> void:
 	var z: float = lerpf(44.0, -7.0 if im_wasser else 12.0, tief)
 	z = lerpf(z, 30.0, ab)
 	var voll: bool = t > 0.15 and t < 0.57
-	var weit: float = lerpf(1.45, 1.05, absf(sin(w)))
 	if not hinein or fertig < 0.97:
-		_haufen(Vector2(0.0, 1.12))
-	for s in [-1.0, 1.0]:                      # Ketten laengs zum Ufer
-		_kasten(Vector2(s * 0.17, 0), PI / 2.0, 0.0, 0.34, 0.07, 0.0, 10.0, Color(0.27, 0.26, 0.26))
-	_kasten(Vector2.ZERO, PI / 2.0, 0.0, 0.14, 0.12, 8.0, 14.0, STAHL)
+		_haufen(Vector2(0.0, 1.62))
+	draw_texture_rect(KETTE, Rect2(Vector2(-127, -50) * MASS - Vector2(0, KRANZ), KETTE.get_size() * MASS), false)
 	var r := Vector2.from_angle(w)
 	var hinten: bool = r.x + r.y < 0.0         # der Arm zeigt vom Betrachter weg
 	if hinten:
-		_arm(r, weit, z, voll, ab, im_wasser, tief)
-	_haus(w)
+		_arm(r, z, voll, ab, im_wasser, tief)
+	_haus(r, hinten)
 	if not hinten:
-		_arm(r, weit, z, voll, ab, im_wasser, tief)
+		_arm(r, z, voll, ab, im_wasser, tief)
 
-func _haus(w: float) -> void:
-	var teile: Array = [[-0.2, 0.11, 0.19, 30.0, Color(0.33, 0.32, 0.32)], [0.03, 0.16, 0.19, 27.0, GELB]]   # Gewicht hinten, Motor
-	if Vector2.from_angle(w).dot(Vector2.ONE) < 0.0:
-		teile.reverse()
-	for e in teile:
-		_kasten(Vector2.ZERO, w, e[0], e[1], e[2], 14.0, e[3], e[4])
-	# Kabine neben dem Arm, die Scheiben sind heller
-	var q := Vector2.from_angle(w).orthogonal() * 0.1
-	_kasten(-q, w, 0.08, 0.11, 0.085, 27.0, 34.0, GELB)
-	_kasten(-q, w, 0.08, 0.11, 0.085, 34.0, 50.0, Color(0.55, 0.76, 0.86))
-	_kasten(-q, w, 0.08, 0.12, 0.095, 50.0, 53.0, GELB)
+func _haus(r: Vector2, hinten: bool) -> void:
+	var tex: Texture2D = HAUS_HINTEN if hinten else HAUS_VORN
+	var mitte := Vector2(133, 124) if hinten else Vector2(131, 125)
+	var f: float = -1.0 if r.x > r.y else 1.0  # nach rechts: gespiegelt
+	draw_set_transform(Vector2(0, -KRANZ), 0.0, Vector2(f, 1.0) * MASS * 0.88)
+	draw_texture(tex, -mitte)
+	draw_set_transform(Vector2.ZERO)
 
-func _arm(r: Vector2, weit: float, z: float, voll: bool, ab: float, im_wasser: bool, tief: float) -> void:
-	var q: Vector2 = r.orthogonal() * 0.08
-	var o := func(l: float, h: float) -> Vector2: return _p(r.x * l + q.x, r.y * l + q.y, h)
-	var fuss: Vector2 = o.call(0.16, 26.0)
-	var knie: Vector2 = o.call(weit * 0.58, 78.0 + z * 0.25)
-	var hand: Vector2 = o.call(weit, z + 16.0)
-	var nah: Vector2 = o.call(weit - 0.2, z + 9.0)
-	var spitze: Vector2 = o.call(weit - 0.17, z - 3.0)
-	var boden: Vector2 = o.call(weit + 0.05, z - 5.0)
-	# Schaufel
-	var schaufel: Array = [hand, nah.lerp(hand + Vector2(0, 14), ab), spitze.lerp(hand + Vector2(2, 24), ab), boden]
+# Bild so legen, dass die Gelenke p und q auf a und b liegen; f = -1: gespiegelt
+func _zwischen(p: Vector2, q: Vector2, a: Vector2, b: Vector2, dick: float, f: float) -> Transform2D:
+	var e: Vector2 = (q - p).normalized()
+	var d: Vector2 = (b - a).normalized()
+	var laengs: Vector2 = d * a.distance_to(b) / p.distance_to(q)
+	var quer: Vector2 = Vector2(-d.y, d.x) * dick * f
+	var t := Transform2D(laengs * e.x - quer * e.y, laengs * e.y + quer * e.x, Vector2.ZERO)
+	t.origin = a - t * p
+	return t
+
+func _arm(r: Vector2, z: float, voll: bool, ab: float, im_wasser: bool, tief: float) -> void:
+	# Ellbogen in der Ebene des Arms ausrechnen (nach vorn, nach oben), dann schraeg von oben zeigen
+	var ziel := Vector2(1.65 * EINHEIT, z + 22.0)
+	var weg: Vector2 = ziel - FUSS
+	var d: float = clampf(weg.length(), 25.0, L_ARM + L_STIEL - 2.0)
+	var winkel: float = weg.angle() + acos(clampf((L_ARM * L_ARM + d * d - L_STIEL * L_STIEL) / (2.0 * L_ARM * d), -1.0, 1.0))
+	var ellbogen: Vector2 = FUSS + Vector2.from_angle(winkel) * L_ARM
+	# beim Schwenken bleibt der Arm vorn am gemalten Haus sitzen
+	var rueck := Vector2.ZERO
+	if r.x + r.y >= 0.0:
+		rueck = Vector2(26.0 if r.x > r.y else -26.0, -19.0) - _p(r.x * FUSS.x / EINHEIT, r.y * FUSS.x / EINHEIT, FUSS.y)
+	var o := func(e: Vector2) -> Vector2: return _p(r.x * e.x / EINHEIT, r.y * e.x / EINHEIT, e.y) + rueck
+	var fuss: Vector2 = o.call(FUSS)
+	var knie: Vector2 = o.call(ellbogen)
+	var hand: Vector2 = o.call(ziel)
+	var f: float = 1.0 if r.x > r.y else -1.0
+	# Schaufel: beim Tragen eingerollt, beim Abladen offen
+	var t: float = fmod(uhr, RUNDE) / RUNDE
+	var rolle: float = lerpf(-0.25, 0.75, smoothstep(0.08, 0.2, t)) - 1.45 * smoothstep(0.52, 0.57, t) + 0.45 * smoothstep(0.62, 0.9, t)
+	var ts := Transform2D(Vector2(f, 0), Vector2(0, 1), hand) * Transform2D(rolle, Vector2.ZERO).scaled_local(Vector2.ONE * 0.16)
 	if voll and ab < 0.5:
-		var last: Vector2 = (nah + spitze) / 2.0 + Vector2(0, -4)
+		var last: Vector2 = ts * Vector2(-70, 95)
 		match schritt:
 			0:
-				_reifen(last + Vector2(0, -3), 9.0)
+				_stueck(SCHROTT, Vector2(68, 113), Vector2(36, 37), last, 0.4)
 			1:
-				_flaeche([last + Vector2(-9, 1), last + Vector2(-3, -9), last + Vector2(9, -6), last + Vector2(8, 4)], BETON)
+				_stueck(BRUCH, Vector2(158, 138), Vector2(27, 18), last, 0.55)
 			2:
-				for i in 5:
-					draw_circle(last + Vector2(i * 4 - 8, -absf(i - 2.0) * -1.5 - 5), 3.6, Color(0.7, 0.67, 0.6).darkened(0.06 * (i % 3)))
-	if schaufel[1].distance_to(schaufel[2]) > 3.0:
-		var pp := PackedVector2Array(schaufel)
-		if not Geometry2D.triangulate_polygon(pp).is_empty():
-			_flaeche(schaufel, STAHL.darkened(0.15))
-	_balken(knie, hand, 6.0, GELB.darkened(0.08))
-	_balken(fuss, knie, 8.0, GELB)
-	draw_line(fuss.lerp(knie, 0.25) + Vector2(0, 7), fuss.lerp(knie, 0.68) + Vector2(0, 5), Color(0.75, 0.76, 0.78), 2.5, true)   # Zylinder
+				for i in 7:
+					draw_circle(last + Vector2(i * 3 - 9, absf(i - 3.0) * 1.6 - 4), 3.6, Color(0.7, 0.67, 0.6).darkened(0.07 * (i % 3)))
+	draw_set_transform_matrix(ts)
+	draw_texture(SCHAUFEL, Vector2(-140, -20))
+	var t2: Transform2D = _zwischen(Vector2(54, 52), Vector2(245, 42), knie, hand, 0.35, f)
+	draw_set_transform_matrix(t2)
+	draw_texture(STIEL, Vector2.ZERO)
+	var t1: Transform2D = _zwischen(Vector2(7.5, 93), Vector2(228, 40), fuss, knie, 0.38, f)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_line(t1 * Vector2(192, 7), t2 * Vector2(8, 27), TINTE, 3.4, true)      # Kolbenstange
+	draw_line(t1 * Vector2(192, 7), t2 * Vector2(8, 27), Color(0.78, 0.8, 0.82), 1.8, true)
+	draw_set_transform_matrix(t1)
+	draw_texture(ARM, Vector2.ZERO)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	var unten: Vector2 = ts * Vector2(-60, 190)
 	if im_wasser and tief > 0.5:               # Ringe und Spritzer
-		var m: Vector2 = o.call(weit - 0.05, 0.0)
+		var m: Vector2 = _p(r.x * 1.6, r.y * 1.6)
 		for i in 3:
 			var a: float = fmod(uhr * 0.9 + i / 3.0, 1.0)
 			draw_set_transform(m, 0.0, Vector2(1.0, 0.5))
-			draw_arc(Vector2.ZERO, 8.0 + a * 24.0, 0.0, TAU, 22, Color(1, 1, 1, 0.75 * (1.0 - a)), 2.4, true)
+			draw_arc(Vector2.ZERO, 10.0 + a * 26.0, 0.0, TAU, 22, Color(1, 1, 1, 0.75 * (1.0 - a)), 2.4, true)
 			draw_set_transform(Vector2.ZERO)
 	elif voll and schritt < 2 and ab < 0.5 and im_wasser:   # es tropft
 		for i in 4:
 			var a: float = fmod(uhr * 1.8 + i * 0.27, 1.0)
-			draw_circle(boden.lerp(spitze, i / 3.0) + Vector2(0, a * 34.0), 1.8, Color(0.75, 0.88, 0.95, 0.9 * (1.0 - a)))
+			draw_circle(unten + Vector2(i * 5 - 8, a * 34.0), 1.8, Color(0.75, 0.88, 0.95, 0.9 * (1.0 - a)))
 	if im_wasser and schritt == 2 and ab > 0.1:   # Kies rieselt hinein
 		for i in 9:
 			var a: float = fmod(uhr * 2.0 + i * 0.13, 1.0)
-			draw_circle(hand + Vector2((i % 3) * 5 - 5, 20.0 + a * 26.0), 2.6, Color(0.7, 0.67, 0.6))
+			draw_circle(ts * Vector2(-90, 130) + Vector2((i % 3) * 5 - 5, a * 26.0), 2.6, Color(0.7, 0.67, 0.6))
+
+# Rundes Stueck aus einem Haufen-Bild: das haengt in der Schaufel
+func _stueck(tex: Texture2D, mitte: Vector2, halb: Vector2, ort: Vector2, g: float) -> void:
+	var pp := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for i in 20:
+		var a: Vector2 = Vector2.from_angle(TAU * i / 20.0) * halb
+		pp.append(ort + a * g)
+		uv.append((mitte + a) / tex.get_size())
+	draw_colored_polygon(pp, Color.WHITE, uv, tex)
 
 # ---- Was daneben liegt ----
-func _reifen(m: Vector2, g: float) -> void:
-	draw_set_transform(m, 0.0, Vector2(1.0, 0.62))
-	draw_circle(Vector2(0, 5), g + 1.2, TINTE)
-	draw_circle(Vector2.ZERO, g + 1.2, TINTE)
-	draw_circle(Vector2.ZERO, g, Color(0.27, 0.27, 0.29))
-	draw_circle(Vector2.ZERO, g * 0.52, TINTE)
-	draw_circle(Vector2(0, 1.5), g * 0.42, Color(0.44, 0.36, 0.27))
-	draw_set_transform(Vector2.ZERO)
-
 func _fass(m: Vector2, farbe: Color) -> void:
 	draw_rect(Rect2(m.x - 8.2, m.y - 20, 16.4, 20), TINTE)
 	draw_rect(Rect2(m.x - 7, m.y - 20, 14, 20), farbe)
@@ -197,21 +208,11 @@ func _haufen(k: Vector2) -> void:
 	var voll: float = 1.0 - fertig if schritt == 2 else fertig
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7 + zufall
+	if schritt < 2:
+		var tex: Texture2D = SCHROTT if schritt == 0 else BRUCH
+		var gr: Vector2 = tex.get_size() * lerpf(0.26, 0.44, sqrt(voll))
+		draw_texture_rect(tex, Rect2(m - gr * Vector2(0.5, 0.62), gr), false)
 	match schritt:
-		0:
-			var dinge := [["r", -24, -8], ["f", 14, -10, Color(0.62, 0.3, 0.18)], ["r", -4, -4], ["f", 32, 0, Color(0.25, 0.42, 0.55)], ["r", -30, 6], ["f", -12, 12, Color(0.72, 0.5, 0.2)], ["r", 12, 11], ["r", 5, 0]]
-			for i in clampi(3 + int(voll * 6.0), 3, dinge.size()):
-				var o: Vector2 = m + Vector2(dinge[i][1], dinge[i][2])
-				if dinge[i][0] == "r":
-					_reifen(o, 10.0)
-				else:
-					_fass(o + Vector2(0, 5), dinge[i][3])
-		1:
-			for i in 4 + int(voll * 9.0):
-				var o: Vector2 = m + Vector2(rng.randf_range(-34, 34), rng.randf_range(-11, 11) - i * 1.3)
-				var b: float = rng.randf_range(8, 14)
-				var s: float = rng.randf_range(-3, 3)
-				_flaeche([o + Vector2(-b, 0), o + Vector2(0, 6), o + Vector2(b, s), o + Vector2(b, s - 6), o + Vector2(0, -8), o + Vector2(-b, -6)], BETON.darkened(rng.randf() * 0.18))
 		2:
 			var g: float = lerpf(0.45, 1.0, voll)
 			var berg: Array = []
@@ -247,12 +248,11 @@ func _taucher(k: Vector2) -> void:
 		draw_arc(Vector2.ZERO, 8.0 + a * 16.0, 0.0, TAU, 20, Color(1, 1, 1, 0.6 * (1.0 - a)), 1.8, true)
 		draw_set_transform(Vector2.ZERO)
 	if hoch > -0.4:
-		var o: Vector2 = m + Vector2(0, -7.0 * (hoch + 0.4) / 1.4)
-		draw_circle(o, 8.2, TINTE)
-		draw_circle(o, 7.0, Color(0.2, 0.22, 0.26))
-		draw_rect(Rect2(o.x - 5, o.y - 3, 10, 6), Color(0.95, 0.7, 0.15))
-		draw_rect(Rect2(o.x - 3.8, o.y - 1.9, 7.6, 3.8), Color(0.55, 0.8, 0.9))
-		draw_colored_polygon(PackedVector2Array([m + Vector2(-9, 2), m + Vector2(9, 2), m + Vector2(6, 6), m + Vector2(-6, 6)]), Color(0.75, 0.88, 0.95, 0.8))
+		var teil: float = TAUCHER.get_height() * lerpf(0.35, 0.92, (hoch + 0.4) / 1.4)   # nur was aus dem Wasser schaut
+		draw_texture_rect_region(TAUCHER, Rect2(m + Vector2(-18, -teil * 0.14), Vector2(256, teil) * 0.14), Rect2(0, 0, 256, teil))
+		draw_set_transform(m + Vector2(2, 1), 0.0, Vector2(1.0, 0.3))
+		draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 24, Color(0.85, 0.94, 0.98, 0.85), 3.0, true)
+		draw_set_transform(Vector2.ZERO)
 	else:
 		for i in 5:
 			var a: float = fmod(uhr * 1.3 + i * 0.21, 1.0)
