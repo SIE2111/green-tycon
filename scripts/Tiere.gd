@@ -14,12 +14,23 @@ const ARTEN := {
 	"bussard": [true, 34.0, 0.9, 0.6, 2, false],
 	"storch": [true, 44.0, 1.0, 0.45, 2, false],
 }
+# Weidetiere gibt es nur draussen rund um das Spielfeld (Bilder assets/weide): id -> [Bild im Gehen, Bild beim Fressen]
+const WEIDE := {"schaf": ["schaf", "schaf_grast"], "kuh": ["kuh_schwarz", "kuh_schwarz_grast"], "pferd": ["pferd", "pferd_grast"], "ziege": ["ziege", "ziege_grast"]}
+const WEIDE_ART := {
+	"schaf": [false, 24.0, 0.3, 1.0, 0, false],
+	"kuh": [false, 38.0, 0.25, 1.0, 0, false],
+	"pferd": [false, 44.0, 0.5, 1.0, 0, false],
+	"ziege": [false, 25.0, 0.4, 1.0, 0, false],
+}
+# So viele leben draussen ausserhalb der Karte (Wunsch des Nutzers 27.12.2026), bei Smog die Haelfte
+const DRAUSSEN := {"schaf": 10, "kuh": 6, "pferd": 5, "ziege": 5, "hase": 6, "reh": 7, "fuchs": 3, "igel": 2, "spatz": 3, "schwalbe": 3, "bussard": 2, "storch": 2}
 const PFAD := "res://assets/tiere/%s_%d.png"
 
 var welt = null            # TileWorld
 var _takt := 1.0
 var _haus: Dictionary = {}
 var _da: Dictionary = {}   # id -> Array von Tier
+var _da_draussen: Dictionary = {}
 
 func _init() -> void:
 	y_sort_enabled = true
@@ -34,6 +45,7 @@ func _process(delta: float) -> void:
 		return
 	_takt = 2.5
 	_haus = welt.haus_felder()
+	_draussen_fuellen()
 	for id in ARTEN:   # hoechstens eines je Art und Takt: Sie kommen und gehen nach und nach
 		var l: Array = _da.get_or_add(id, [])
 		for t in l.duplicate():   # Hier wurde gebaut: das Tier zieht um
@@ -58,6 +70,42 @@ func _process(delta: float) -> void:
 				t.garten = garten
 				add_child(t)
 				l.append(t)
+
+func _draussen_fuellen() -> void:
+	for id in DRAUSSEN:
+		var l: Array = _da_draussen.get_or_add(id, [])
+		var soll: int = ceili(int(DRAUSSEN[id]) * clampf(1.2 - 0.7 * welt.luft, 0.5, 1.0))
+		if l.size() > soll:
+			l.pop_back().queue_free()
+		elif l.size() < soll:
+			var k = ort_draussen(l)
+			if k != null:
+				var t := Tier.new()
+				t.draussen = true
+				t.richte_ein(id, k, self)
+				add_child(t)
+				l.append(t)
+
+# Ein Platz ausserhalb; Tiere einer Art stehen gern beisammen
+func ort_draussen(herde: Array = []):
+	for i in 60:
+		var k := Vector2i(randi_range(-welt.RAND - 40, welt.N + welt.RAND + 40), randi_range(-welt.RAND - 40, welt.N + welt.RAND + 40))
+		if not herde.is_empty() and randf() < 0.6:
+			k = herde.pick_random().von + Vector2i(randi_range(-3, 3), randi_range(-3, 3))
+		if aussen(k):
+			return k
+	return null
+
+# Wiese hinter dem Gleis rund um die Karte: im Bild, nicht im Fluss und nicht auf dem grossen Gleis
+func aussen(k: Vector2i) -> bool:
+	var w = welt
+	var letzte: int = w.N + w.RAND - 1
+	var weit: int = maxi(maxi(-w.RAND - k.x, k.x - letzte), maxi(-w.RAND - k.y, k.y - letzte))
+	if weit < 4 or not Rect2(Vector2.ZERO, w.welt_groesse()).grow(-70.0).has_point(w.iso(Vector2(k) + Vector2(0.5, 0.5))):
+		return false
+	if w.bahn != null and absi(k.x - w.bahn.spalte) <= 1:
+		return false
+	return w.boden.get(Vector2i(k.x, clampi(k.y, -w.RAND, letzte)), "gras") in ["gras", "feld"] or (k.y >= -w.RAND and k.y <= letzte)
 
 # Kleine Tiere kommen auch in Gaerten, Hase, Reh und Fuchs auf die Felder, ueberall hoechstens zwei
 func _garten_fuer(id: String) -> String:
@@ -115,6 +163,7 @@ class Tier extends Node2D:
 	var pause := 0.0
 	var uhr := 0.0
 	var links := false
+	var draussen := false        # lebt ausserhalb der Karte
 	var garten := ""             # id des Gartens, in dem es lebt
 	var ziel_nr := 1
 	var hub_garten := 0.0
@@ -128,7 +177,7 @@ class Tier extends Node2D:
 	func richte_ein(neu: String, k: Vector2i, c) -> void:
 		id = neu
 		chef = c
-		art = c.ARTEN[id]
+		art = c.WEIDE_ART.get(id, c.ARTEN.get(id))
 		von = k
 		nach = k
 		pause = randf_range(0.5, 3.0)
@@ -139,7 +188,9 @@ class Tier extends Node2D:
 		if id in ["spatz", "schwalbe"]:
 			for i in 4:
 				schwarm.append(Vector2(randf_range(-34, 34), randf_range(-20, 20)))
-		for n in [1, 2]:
+		for n in c.WEIDE.get(id, []):
+			bilder.push_front(load("res://assets/weide/%s.png" % n))   # [frisst, geht]
+		for n in ([1, 2] if bilder.is_empty() else []):
 			if ResourceLoader.exists(c.PFAD % [id, n]):
 				bilder.append(load(c.PFAD % [id, n]))
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -156,7 +207,8 @@ class Tier extends Node2D:
 		if mitte.distance_to(ziel) < 0.3:   # eine Weile ueber den Baeumen kreisen, dann weiter zum naechsten Baum
 			pause -= d
 			if pause <= 0.0:
-				ziel = chef.baum_ort()
+				var neu = chef.ort_draussen() if draussen else null
+				ziel = Vector2(neu) if neu != null else (mitte if draussen else chef.baum_ort())
 				pause = randf_range(12.0, 30.0)
 		else:
 			mitte = mitte.move_toward(ziel, d * float(art[2]) * 0.35)
@@ -197,7 +249,7 @@ class Tier extends Node2D:
 			pause -= d
 			if pause > 0.0:
 				return
-			var wahl: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(s): return chef.frei(von + s))
+			var wahl: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(s): return chef.aussen(von + s) if draussen else chef.frei(von + s))
 			if wahl.is_empty():
 				pause = 4.0
 				return
@@ -212,7 +264,7 @@ class Tier extends Node2D:
 		var ort: Vector2 = w.iso(k)
 		if nach != von:
 			links = w.iso(Vector2(nach)).x < w.iso(Vector2(von)).x
-		var y: float = w.verkehr.vor_haeusern_y(k, ort.x, ort.y, w.verkehr._haeuser, 40.0)
+		var y: float = ort.y if draussen else w.verkehr.vor_haeusern_y(k, ort.x, ort.y, w.verkehr._haeuser, 40.0)
 		position = Vector2(ort.x, y)
 		hub = ort.y - y
 		queue_redraw()

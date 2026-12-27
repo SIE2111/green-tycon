@@ -35,6 +35,11 @@ BOEGEN = {
     # Riesenrad und Achterbahn im Vergnuegungspark, siehe docs/kirmes_bogen.md (Ziel assets/kirmes)
     "bogen_K2": (3, 2, ["gondel_rot", "gondel_orange", "gondel_gelb", "bahn_vorn", "bahn_mitte", ""]),
     "bogen_S4": (2, 1, ["truhe", "loch"]),   # Schatzsuche
+    # was in den Spielen noch gezeichnete Formen sind (27.12.2026), ersetzt S1, S2 und S4
+    "bogen_S5": (3, 3, ["stall", "stall_hinten", "sandbad", "napf", "unterstand", "unterstand_hinten",
+                        "kroete", "eimer", "truhe"]),
+    "bogen_S6": (3, 3, ["loch", "bank_hinten", "gartentisch_hinten", "jakobskreuzkraut", "herbstzeitlose",
+                        "gaensebluemchen", "wiesenklee", "schilf", "kies"]),
 }
 
 

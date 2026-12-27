@@ -118,7 +118,7 @@ func _draw() -> void:
 			var p: Vector2 = punkt(Vector2(-0.5, y + 0.5))
 			alle.append([p.y, ding.bind("baum_nadel" if y % 2 == 0 else "baum_laub", p + Vector2(0, 12), 80.0)])
 		var f: Vector2 = punkt(Vector2(-0.1, tief * 0.55))
-		alle.append([f.y + 30.0, ding.bind("fuchs", f + Vector2(0, 10), 44.0)])
+		alle.append([f.y + 30.0, ding.bind("fuchs_1", f + Vector2(0, 10), 40.0)])
 	for k in dinge:
 		var d: Array = DINGE[dinge[k]]
 		var p: Vector2 = punkt(Vector2(k) + Vector2(0.5, 0.5))

@@ -216,7 +216,7 @@ static var _bilder: Dictionary = {}
 static func textur(id: String) -> Texture2D:
 	if not _bilder.has(id):
 		var t: Texture2D = null
-		for ordner in ["spiele", "weide", "landschaft", "fluss"]:
+		for ordner in ["spiele", "weide", "landschaft", "fluss", "tiere"]:
 			var p := "res://assets/%s/%s.png" % [ordner, id]
 			if ResourceLoader.exists(p):
 				t = load(p)

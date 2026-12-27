@@ -129,6 +129,7 @@ var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
 var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
 var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
+var aussenring = null              # Aussenring.gd: Gleis rund um das Spielfeld
 var ring_zug = null               # Zug auf dem Schienenkreis (RingZug.gd)
 var ring_pfad: Dictionary = {}    # Weg fuer den Ausflug des grossen Zugs in den Kreis (Netz.ring_zug, Bahn.gd)
 var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
@@ -1165,6 +1166,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras_schoen"] * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
 	var bis := N + RAND + 2
+	_fuelle(Vector2(-RAND - 60, -RAND - 60), Vector2(N + RAND + 60, N + RAND + 60), "gras_schoen")   # dieselbe Wiese bis zum Bildrand
 	for x in range(von, bis):
 		for y in range(von, bis):
 			var k := Vector2i(x, y)
@@ -2618,6 +2620,10 @@ func lege_bahn(k: Vector2i) -> void:
 	_gleis.add_child(b)
 	b.starte(self, k)
 	bahn = b
+	if not SIM:
+		aussenring = load("res://scripts/Aussenring.gd").new()   # Gleis rund um das ganze Spielfeld
+		_gleis.add_child(aussenring)
+		aussenring.starte(self)
 	_schienen_bild.queue_redraw()
 	var strecke := Rect2i(b.spalte, -RAND, 1, N + 2 * RAND)
 	for i in range(land.size() - 1, -1, -1):

@@ -8,7 +8,8 @@ const WAGEN_BREITE := 165.0
 const ABSTAND := 2.15      # Kacheln von Wagen zu Wagen
 const TEMPO := 3.0         # Kacheln pro Sekunde
 const HALT := 6.0          # Sekunden am Bahnhof
-const PAUSE := 9.0         # Sekunden bis zum naechsten Zug
+const PAUSE := 4.0         # Sekunden bis zum naechsten Zug
+const HINAUS := 21.0       # so viele Kacheln laeuft das Gleis noch ueber die Karte hinaus, bis zum Bildrand
 
 var welt
 var bahnhof := Vector2i.ZERO   # Ecke des 4x4-Grundstuecks
@@ -50,8 +51,8 @@ func _draw() -> void:
 	if welt == null:
 		return
 	var x: float = bahnhof.x + GLEIS
-	var von: float = -welt.RAND
-	var bis: float = welt.N + welt.RAND
+	var von: float = -welt.RAND - HINAUS
+	var bis: float = welt.N + welt.RAND + HINAUS
 	draw_colored_polygon(PackedVector2Array([_punkt(x - 0.36, von), _punkt(x + 0.36, von), _punkt(x + 0.36, bis), _punkt(x - 0.36, bis)]), Color(0.56, 0.52, 0.47))
 	var y: float = von + 0.1
 	while y < bis:   # Schwellen
@@ -91,7 +92,7 @@ func _neuer_zug(_jahr: int) -> void:
 			s.add_child(welt.rauchfahne())
 		# der hintere Triebkopf schaut zurueck
 		_wagen.append([s, folge[i], folge[i] == "zug_elektro" and i == folge.size() - 1])
-	_ort = welt.N + welt.RAND + 1.0 if _richtung < 0 else -welt.RAND - 1.0
+	_ort = welt.N + welt.RAND + HINAUS if _richtung < 0 else -welt.RAND - HINAUS
 	_gehalten = false
 
 # Der Zug biegt in den Schienenkreis ab. Dort fahren gezeichnete Wagen (sie koennen jede Richtung), danach geht es weiter.
@@ -153,6 +154,13 @@ func zug_nah(zeile: int) -> bool:
 	var ende: float = _ort - _richtung * ABSTAND * (_wagen.size() - 1)
 	return zeile + 0.5 > minf(_ort, ende) - 2.5 and zeile + 0.5 < maxf(_ort, ende) + 2.5
 
+# Ist der Zug hoechstens so viele Kacheln vor dieser Zeile oder noch darauf? (Kreuzung mit dem Aussenring)
+func zug_kommt(zeile: float, voraus: float) -> bool:
+	if _wagen.is_empty() or _ausflug:
+		return false
+	var bis: float = (zeile - _ort) * _richtung
+	return bis < voraus and bis > -ABSTAND * _wagen.size() - 1.0
+
 func _process(delta: float) -> void:
 	if welt == null or welt.verkehr == null:
 		return
@@ -185,7 +193,7 @@ func _process(delta: float) -> void:
 	for i in _wagen.size():
 		var y: float = _ort - _richtung * ABSTAND * i
 		var s: Sprite2D = _wagen[i][0]
-		s.visible = y > -welt.RAND + 0.8 and y < welt.N + welt.RAND - 0.8
+		s.visible = y > -welt.RAND - HINAUS + 0.8 and y < welt.N + welt.RAND + HINAUS - 0.8
 		sichtbar = sichtbar or s.visible
 		var blick: int = -_richtung if _wagen[i][2] else _richtung
 		s.texture = load(BILD % (String(_wagen[i][1]) + ("_h" if blick < 0 else "_v")))
@@ -205,7 +213,7 @@ func _process(delta: float) -> void:
 		var rauch: Node2D = s.get_node_or_null("Rauch")
 		if rauch != null:   # ueber dem Dach der Lok
 			rauch.position = s.offset + Vector2(tex.x * 0.5, tex.y * 0.28)
-	var weg: bool = _ort < -welt.RAND - ABSTAND * 5 if _richtung < 0 else _ort > welt.N + welt.RAND + ABSTAND * 5
+	var weg: bool = _ort < -welt.RAND - HINAUS - ABSTAND * 3 if _richtung < 0 else _ort > welt.N + welt.RAND + HINAUS + ABSTAND * 3
 	if weg and not sichtbar:
 		for w in _wagen:
 			w[0].queue_free()
