@@ -115,7 +115,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 ## Regeln vom Nutzer (immer einhalten)
 - Greißler (25.12.2026, Wunsch des Nutzers): zweiter Laden beim Werkzeug-Laden (greissler; BuildingMap._greissler_setzen, auch in alten Ständen). Max hat alle 45 bis 75 Spieltage Hunger (_hungrig, Spielstand "hunger"); dann keine Ideen und keine neue Erfindung, bis er dort eine Jause kauft (JAUSE). Simulation hat nie Hunger. Häuser, Raum und Person sind eingebaut (Prompts in docs/laden_bogen.md).
-- Felder leben (25.12.2026): der Mähdrescher mäht seine Spur ab, hinter dem Traktor wächst es nach (FeldFahrzeug.PFLANZEN: Getreide, Sonnenblumen, Kartoffeln, Klee; Pflanzen aus `python tools/feld_pflanzen.py`).
+- Felder leben (25.12.2026): der Mähdrescher mäht seine Spur ab, hinter dem Traktor wächst es nach (FeldFahrzeug.PFLANZEN: Getreide, Sonnenblumen, Kartoffeln, Klee; Pflanzen aus `python tools/feld_pflanzen.py`). Zwischen Säen und Mähen vergeht seit 27.12.2026 fünfmal so viel Zeit (Wunsch des Nutzers; WACHSEN, PAUSE), solange ist kein Fahrzeug auf dem Feld.
 - In den 1980ern wird alles höchstens ein Drittel des Wegs grün, auch bei sauberer Luft (25.12.2026, TileWorld.setze_grenze).
 - Möglichst viel aus Holz baut das Sägewerk (25.12.2026): jede Erfindung und große Idee mit Material „holz“ (Produktion.STOFF, AUS_STOFF); auch den Anteil-Vertrag dafür macht Sepp (_wk_ort), Komposter-Boxen nur dort.
 - Jedes Objekt sagt in seinem Fenster, was es bringt (25.12.2026, statt des Worts „Bringt“ nur das Zeichen ➕; BuildingMap._bringt: Geld im Monat, CO2, Umwelt-Werte, Satz aus BauKatalog.NUTZEN). Neue Gebäude brauchen einen NUTZEN-Satz.

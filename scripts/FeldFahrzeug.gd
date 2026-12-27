@@ -13,7 +13,8 @@ const BREITE := {"traktor_alt": 60.0, "traktor": 64.0, "etraktor": 64.0, "maehdr
 const TEMPO := 0.35       # Kacheln je Sekunde
 const RAND := 0.45        # so weit bleibt das Fahrzeug vom Feldrand weg
 const BAHN := 0.55        # Abstand der Bahnen
-const WACHSEN := 25.0     # Sekunden, bis nach dem Saeen alles wieder gross ist
+const WACHSEN := 125.0    # Sekunden, bis nach dem Saeen alles wieder gross ist (27.12.2026 fuenfmal so lang, Wunsch des Nutzers)
+const PAUSE := 4.0        # nach dem Saeen bleibt das Feld so viele Fahrten lang leer: zusammen fuenfmal so lang bis zum Maehen
 # Feld -> Pflanze, Reihen je Bahn, Abstand in der Reihe (Kacheln), Boden, Ernterest
 const PFLANZEN := {
 	"getreidefeld": ["weizen", [-0.16, 0.02, 0.2], 0.17, Color(0.79, 0.66, 0.34), Color(0.66, 0.5, 0.2), 0.4],
@@ -38,6 +39,7 @@ var _pflanze: Texture2D
 var _schmuck: Texture2D
 var _skala := 1.0
 var _takt := 0.0
+var _pause := 0.0         # so lange waechst es noch, kein Fahrzeug auf dem Feld
 var _wartet := false      # das Feldbild dahinter wird im naechsten Bild ausgeblendet
 
 func _ready() -> void:
@@ -88,6 +90,10 @@ func _spur(von: Vector2, bis: Vector2) -> void:
 		return
 	var x0: float = minf(von.x, bis.x)
 	var x1: float = maxf(von.x, bis.x)
+	if x0 <= RAND + 0.01:   # am Ende der Bahn auch die Pflanzen ganz am Feldrand
+		x0 = 0.0
+	if x1 >= groesse - RAND - 0.01:
+		x1 = groesse
 	var bahn: int = int(round((bis.y - RAND) / BAHN))
 	for q in _p:
 		if q[4] == bahn and q[0].x >= x0 and q[0].x < x1:
@@ -123,6 +129,12 @@ func _process(d: float) -> void:
 	for q in _p:
 		if q[1] > 0.0 and q[1] < 1.0:
 			q[1] = minf(1.0, q[1] + d / WACHSEN)
+	if _pause > 0.0:
+		_pause -= d
+		if _pause <= 0.0:
+			_waehle()
+		_zeichnen(d)
+		return
 	var ziel: Vector2 = _wege[(_i + 1) % _wege.size()]
 	var weg: Vector2 = ziel - _ort
 	var schritt: float = TEMPO * d
@@ -135,11 +147,23 @@ func _process(d: float) -> void:
 			_wege.reverse()
 			_i = 0
 			_runde += 1
-			_waehle()
+			if _id == "maehdrescher":
+				_waehle()
+			else:   # gesaet: jetzt muss es erst wachsen
+				_pause = maxf(PAUSE * _fahrzeit(), WACHSEN)
 	else:
 		_richtung = weg.normalized()
 		_ort += _richtung * schritt
 		_spur(vorher, _ort)
+	_zeichnen(d)
+
+func _fahrzeit() -> float:   # Sekunden fuer einmal ueber das ganze Feld
+	var lang := 0.0
+	for i in _wege.size() - 1:
+		lang += (_wege[i] as Vector2).distance_to(_wege[i + 1])
+	return lang / TEMPO
+
+func _zeichnen(d: float) -> void:
 	_takt += d
 	if _takt >= 0.05:   # 20-mal je Sekunde reicht und schont das Handy
 		_takt = 0.0
@@ -196,6 +220,8 @@ func _eine(q: Array) -> void:
 	draw_texture_rect(_pflanze, Rect2(ort.x - g.x / 2.0, ort.y - g.y + fuss, g.x, g.y), false, ton)
 
 func _fahrzeug() -> void:
+	if _pause > 0.0:
+		return
 	var an: Vector2 = _punkt(_ort)
 	var v := Vector2((_richtung.x - _richtung.y) * 64.0, (_richtung.x + _richtung.y) * 32.0)
 	var breit: float = BREITE[_id]
