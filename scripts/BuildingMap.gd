@@ -11470,7 +11470,7 @@ func _fertig_vor() -> void:
 		if Time.get_ticks_msec() >= _fertig_bis:
 			_fertig_id = ""
 		return
-	if _fertig_warte.is_empty() or not _karte_frei():
+	if _fertig_warte.is_empty() or not _karte_frei() or auftraege._spiel != "":   # nie vom Spielfeld wegfahren
 		return
 	var oid: String = _fertig_warte.pop_front()
 	var o: Dictionary = _find(oid)

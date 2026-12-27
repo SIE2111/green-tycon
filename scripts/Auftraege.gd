@@ -775,6 +775,8 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 		_marke(orte[i], zeichen[i], i, int(arten[i]) if not arten.is_empty() else 0)
 	_leiste = PanelContainer.new()
 	_leiste.z_index = 60
+	Ziehen.gemerkt.erase("spiel")   # jedes Spiel beginnt mit dem Fenster am gewohnten Platz, sonst verdeckt es das Feld
+	_zurueck = _hinschwenken
 	_leiste_zug = Ziehen.new(_leiste, "spiel")   # Fenster mit dem Finger wegschieben (Wunsch des Nutzers 26.12.2026)
 	_leiste.add_theme_stylebox_override("panel", map._leisten_kasten(Color(0.13, 0.17, 0.15, 0.95), Color(0.95, 0.72, 0.1), 3))
 	var spalte := VBoxContainer.new()
@@ -794,6 +796,7 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 			k.custom_minimum_size = Vector2(120, 46)
 			_hand_knoepfe.append(k)
 		_nimm(0)
+	_zurueck_knopf(r)
 	_knopf(r, "Aufhören" if ziel(id) > 0 else "Abbrechen", abbrechen)
 	map._area.add_child(_leiste)
 	if map._toast != null:
@@ -1257,6 +1260,7 @@ func _zaun_start() -> void:
 
 # Karte auf die Wiese, ueber der Leiste; am Handy lieber naeher heran (dann schiebt man) als winzige Felder
 func _wiese_schwenken(a: Vector2, g: Vector2) -> void:
+	_zurueck = _wiese_schwenken.bind(a, g)
 	_hinschwenken([a, a + Vector2(g.x, 0), a + Vector2(0, g.y), a + g])
 	var kante: float = map._welt.iso(a + Vector2(1, 0)).distance_to(map._welt.iso(a)) * map._scale / map._zoom
 	map._set_zoom(maxf(map._zoom, 32.0 / kante))
@@ -1585,6 +1589,7 @@ func _spiel_start(id: String) -> void:
 
 # Karte auf das Spielfeld, ueber der Leiste. Erst einen Moment warten: Vorher stimmt die Hoehe der Leiste nicht.
 func _auf_feld(z, ecken: Array) -> void:
+	_zurueck = _auf_feld.bind(z, ecken)
 	for i in 2:
 		await map.get_tree().process_frame
 		if _wiese != z or _leiste == null or not is_instance_valid(_leiste):
@@ -1643,8 +1648,17 @@ func _spiel_zeigen(z) -> void:
 		var b := _knopf(r, a[0], a[1])
 		if a[2]:
 			_gruen(b)
+	_zurueck_knopf(r)
 	_knopf(r, "Abbrechen", abbrechen)
 	_leiste.reset_size()
+
+# Hat Max die Karte verschoben, fuehrt der Knopf wieder zum Spiel (Wunsch des Nutzers 27.12.2026)
+var _zurueck: Callable
+
+func _zurueck_knopf(r: Control) -> void:
+	_knopf(r, "🔍 Zum Spielfeld", func():
+		Ziehen.gemerkt.erase("spiel")
+		_zurueck.call())
 
 # Farbkaestchen mit Erklaerung
 func _legende(eltern: Control, liste: Array, breit: float) -> HFlowContainer:
