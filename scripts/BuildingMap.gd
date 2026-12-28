@@ -8677,6 +8677,10 @@ func _build_hand() -> void:
 	sc.add_child(_hand_rows)
 	_neue_zeile()
 	_area.add_child(_sel_win)
+	_sel_win.visibility_changed.connect(func():   # sonst faengt die Uhr das Antippen von ✖ ab (28.12.2026)
+		if _sel_win.visible:
+			_sel_win.move_to_front()
+			_toast.move_to_front())   # Meldungen liegen auch darueber
 	_rebuild_hand(true)
 
 func _set_cat(cid: String) -> void:
