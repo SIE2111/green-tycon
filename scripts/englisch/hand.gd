@@ -178,6 +178,8 @@ const T := {
 	"🔁 Weiche stellen: Zug fährt aufs große Gleis": "🔁 Set points: train drives onto the main line",
 	"Weiche gestellt: Dein Zug bleibt auf deinem Gleis.": "Points set: your train stays on your track.",
 	"Weiche gestellt: Dein Zug darf aufs große Gleis. Er wartet, wenn dort ein Zug kommt.": "Points set: your train may use the main line. It waits if a train is coming.",
+	" Unter „Erfinden“ siehst du auch, wer noch einen Filter braucht.": " Under “Invent” you can also see who still needs a filter.",
+	"Unter „Erfinden“ siehst du auch, wer noch einen Filter braucht.": "Under “Invent” you can also see who still needs a filter.",
 	"🚆 Zug wegnehmen": "🚆 Remove the train",
 	"🚆 Gleis fertig: Zug aufstellen": "🚆 Track is finished: put a train on it",
 	"Für einen Zug ist das Gleis noch zu kurz. Er braucht mindestens 4 Felder.": "The track is still too short for a train. It needs at least 4 fields.",

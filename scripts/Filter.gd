@@ -412,6 +412,7 @@ func wo_verkaufen(id: String) -> String:
 	if orte_.is_empty():
 		return "Gerade hat kein Werk Platz für %s. Brauchen die Werke später mehr, sage ich es dir. Bis dahin kann Marco ihn ins Ausland verkaufen (Import-Export-Firma)." % _name(id)
 	var t: String = "Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“." % [_name(id), ", ".join(orte_)]
+	t += " Unter „Erfinden“ siehst du auch, wer noch einen Filter braucht."
 	return t if einbau.is_empty() else t + " " + warte_satz()
 
 func _weniger_co2(werk: String, id: String) -> float:
