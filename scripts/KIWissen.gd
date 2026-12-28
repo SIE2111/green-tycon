@@ -258,7 +258,7 @@ func _weiter(art: String, id: String) -> String:
 	if id in map.SMALL_ORDER and not alt and not map._nur_produktion(id):
 		s.append("Nebenbei baut Max selbst kleine Stückzahlen. Das Geld kommt jeden Monat von allein.")
 	if id in map.WERKSTATT_OK:
-		s.append("Du kannst die Sachen auch in der Stadt aufstellen und jeden Monat Miete bekommen.")
+		s.append("Du kannst die Sachen auch in der Stadt aufstellen und jeden Monat Miete bekommen: Fenster „Bauen & Kaufen“, bei „Überall aufstellen“.")
 	var werke: Array = []
 	for w in map.prod.WERKE:
 		if _baut(w, id):
@@ -485,7 +485,7 @@ func _thema_text(t: String) -> String:
 		"arbeit":
 			return "Max kann arbeiten gehen: im Sägewerk, Stahlwerk, Zementwerk, in der Glashütte oder im Kraftwerk für 2.000 € im Monat, in der Alten Fabrik für 1.500 €.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
 		"grund":
-			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.")
+			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.") + (" Für Wohnhäuser gibt es im Norden geförderten Baugrund, der kostet nur 30 %." if map.objs.any(func(o): return map._gefoerdert(o) and map._stadt_angebot(o)) else "")
 		"bauen", "neu":
 			var b := _moeglich(map.NEW_BUILDINGS.keys(), map.BUILD_YEAR, [])
 			var e := _moeglich(map.PRODUCT_ORDER, map.PRODUCT_YEAR, map.researched + map._pending + ["stahl"])

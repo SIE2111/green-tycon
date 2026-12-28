@@ -218,3 +218,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 
 ## Samstagsmarkt (27.12.2026)
 - Regional UND Saison zusammen zählt: Obst und Gemüse der Saison aus der Gegend sparen lange Transporte, Regionales aus dem beheizten Gewächshaus dagegen nicht. Wochenmärkte sind ein guter Ort dafür. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/umweltatlas/umwelt-landwirtschaft/mein-handeln/nachhaltige-ernaehrung/woher-bekomme-ich-regionale-saisonale-lebensmittel
+
+## Wohnviertel (28.12.2026)
+- Ein Wohnblock braucht je Bewohner weniger Boden als einzelne Häuser: Je Wohnung wird in Einfamilienhaus-Gebieten samt Straßen und Stellplätzen wesentlich mehr Fläche versiegelt als im Geschosswohnungsbau. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/system/files/medien/378/dokumente/urban-kompakt_durchgruent_penn-bressel.pdf und https://www.umweltbundesamt.de/system/files/medien/publikation/long/3576.pdf
+- 30 % vom Preis ist ein Spielwert.

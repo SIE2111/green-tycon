@@ -185,11 +185,14 @@ func _bild(n: Node2D) -> Sprite2D:
 		n.add_child(sp)
 	return sp
 
+func _wagen_name(nr: int) -> String:
+	return "zug_diesellok" if nr == 0 else "zug_wagen_alt"
+
 # Ohne Oberleitung: Diesellok und Personenwagen wie beim grossen Zug. Die Bilder gibt es schraeg nach unten (_v)
 # und nach oben (_h), nach links gespiegelt.
 func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 	var d: Vector2 = welt.iso(a) - welt.iso(b)
-	var pfad := "res://assets/verkehr/%s_%s.png" % ["zug_diesellok" if nr == 0 else "zug_wagen_alt", "v" if d.y > 0.0 else "h"]
+	var pfad := "res://assets/verkehr/%s_%s.png" % [_wagen_name(nr), "v" if d.y > 0.0 else "h"]
 	if not ResourceLoader.exists(pfad):
 		return false
 	var sp: Sprite2D = _bild(n)

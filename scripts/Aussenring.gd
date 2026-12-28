@@ -1,49 +1,82 @@
 extends Node2D
-# Ein Gleis rund um das ganze Spielfeld, ohne Weichen (Wunsch des Nutzers 27.12.2026). Es liegt auf der Wiese gleich
-# ausserhalb der Karte: dort stoert es keine Strasse und kein Haus. Ueber den Fluss gehen zwei Bruecken, das grosse
-# Gleis kreuzt es einmal oben und einmal unten. Nur Schmuck. Darauf faehrt ein Zug immer im Kreis (RundZug.gd).
+# Das grosse Gleis als Kreis (Wunsch des Nutzers 28.12.2026): vier Geraden und vier Kurven zu 90 Grad. Eine Gerade ist die Strecke
+# am alten Bahnhof quer ueber die Karte (Bahn.gd), die anderen drei liegen draussen auf der Wiese. Keine Weichen, keine Kreuzung.
+# Ueber den Fluss gehen zwei Bruecken. Darauf faehrt der grosse Zug immer im Kreis.
 
-const ABSTAND := 1.2      # Kacheln ausserhalb des Kartenrands
+const ABSTAND := 1.2      # so weit neben der Karte liegt die Gerade gegenueber vom Bahnhof (in Kacheln)
 const RADIUS := 8.0       # so weich sind die Ecken
+const LUFT := 0.6         # erst so weit hinter dem Kartenrand beginnt die Kurve
 const HOCH := Vector2(0, -105)
 
 var welt
 var elektrisch := false
-var _linie: Array = []    # Punkte in Kacheln, geschlossen
+var anfang := 0.0         # y der Geraden am Bahnhof: von ...
+var ende := 0.0           # ... bis; dazwischen faehrt der Zug auf der Karte
+var laenge := 0.0         # so lang ist der Rest des Kreises
+var _aussen: Array = []   # Punkte vom Anfang der Geraden aussen herum bis zu ihrem Ende
+var _summe: Array = []    # Laenge bis zum Punkt i
+var _linie: Array = []    # der ganze Kreis, geschlossen
 var _fluss: Array = []    # [x von, x bis] des Wassers am oberen und am unteren Rand, [] = keins
-var zug = null
+var _oben := 0.0
+var _unten := 0.0
 
 func starte(w) -> void:
 	welt = w
-	var a: float = -welt.RAND - ABSTAND
-	var b: float = welt.N + welt.RAND + ABSTAND
-	_linie = []
-	var ecken := [Vector2(a, a), Vector2(b, a), Vector2(b, b), Vector2(a, b)]
-	for i in 4:
-		var p: Vector2 = ecken[i]
-		var rein: Vector2 = (p - (ecken[(i + 3) % 4] as Vector2)).normalized()
-		var raus: Vector2 = ((ecken[(i + 1) % 4] as Vector2) - p).normalized()
-		var m: Vector2 = p - rein * RADIUS + raus * RADIUS
-		for s in 25:   # Viertelkreis
+	var xh: float = w.bahn.bahnhof.x + w.bahn.GLEIS
+	anfang = -w.RAND - LUFT
+	ende = w.N + w.RAND + LUFT
+	_oben = anfang - RADIUS
+	_unten = ende + RADIUS
+	# rundherum auf der groesseren Seite, dort liegt die Stadt
+	var fern: float = w.N + w.RAND + ABSTAND if xh < w.N / 2.0 else -w.RAND - ABSTAND
+	var p := [Vector2(xh, anfang), Vector2(xh, _oben), Vector2(fern, _oben), Vector2(fern, _unten), Vector2(xh, _unten), Vector2(xh, ende)]
+	_aussen = [p[0]]
+	for i in range(1, 5):
+		var rein: Vector2 = ((p[i] as Vector2) - p[i - 1]).normalized()
+		var raus: Vector2 = ((p[i + 1] as Vector2) - p[i]).normalized()
+		var m: Vector2 = p[i] - rein * RADIUS + raus * RADIUS
+		_gerade(m - raus * RADIUS)
+		for s in range(1, 25):   # Viertelkreis
 			var t: float = s / 24.0 * PI / 2.0
-			_linie.append(m - raus * RADIUS * cos(t) + rein * RADIUS * sin(t))
-		var lang: float = b - a - 2.0 * RADIUS
-		for s in range(1, int(lang)):
-			_linie.append(p + raus * (RADIUS + lang * s / float(int(lang))))
-	for y in [-welt.RAND, welt.N + welt.RAND - 1]:
-		var xs: Array = range(-welt.RAND, welt.N + welt.RAND).filter(func(x): return welt.boden.get(Vector2i(x, y), "gras") == "wasser")
+			_aussen.append(m - raus * RADIUS * cos(t) + rein * RADIUS * sin(t))
+	_gerade(p[5])
+	_summe = [0.0]
+	for i in _aussen.size() - 1:
+		_summe.append(float(_summe[i]) + (_aussen[i] as Vector2).distance_to(_aussen[i + 1]))
+	laenge = _summe[-1]
+	_linie = _aussen.duplicate()
+	var stuecke: int = int(ende - anfang)
+	for i in range(1, stuecke):
+		_linie.append(Vector2(xh, lerpf(ende, anfang, float(i) / stuecke)))
+	for y in [-w.RAND, w.N + w.RAND - 1]:
+		var xs: Array = range(-w.RAND, w.N + w.RAND).filter(func(x): return w.boden.get(Vector2i(x, y), "gras") == "wasser")
 		_fluss.append([xs.min(), xs.max() + 1] if not xs.is_empty() else [])
-	zug = load("res://scripts/RundZug.gd").new()
-	zug.welt = welt
-	zug.weg = _linie
-	zug.kreuzungen = [a, b]
-	add_child(zug)
 	queue_redraw()
 
+func _gerade(bis: Vector2) -> void:   # etwa ein Punkt je Kachel
+	var von: Vector2 = _aussen[-1]
+	var n: int = int(von.distance_to(bis))
+	for i in range(1, n):
+		_aussen.append(von.lerp(bis, float(i) / n))
+	if n > 0:
+		_aussen.append(bis)
+
+# Ort auf dem Kreis: zwischen anfang und ende liegt y auf der Geraden am Bahnhof, darueber hinaus geht es aussen herum weiter
+func punkt(y: float) -> Vector2:
+	if y >= anfang and y <= ende:
+		return Vector2(welt.bahn.bahnhof.x + welt.bahn.GLEIS, y)
+	var d: float = clampf(anfang - y if y < anfang else laenge - (y - ende), 0.0, laenge)
+	var i: int = clampi(_summe.bsearch(d, false) - 1, 0, _aussen.size() - 2)
+	return (_aussen[i] as Vector2).lerp(_aussen[i + 1], (d - float(_summe[i])) / maxf(0.001, float(_summe[i + 1]) - float(_summe[i])))
+
+# Liegt das Gleis draussen dicht an dieser Kachel? (Tiere.gd)
+func nah(k: Vector2i) -> bool:
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	return _linie.any(func(p): return p.distance_squared_to(m) < 2.3)
+
 func _process(_d: float) -> void:
-	if welt != null and welt.bahn != null and welt.bahn.elektrisch != elektrisch:   # die Oberleitung gilt auch hier
+	if welt != null and welt.bahn != null and welt.bahn.elektrisch != elektrisch:
 		elektrisch = welt.bahn.elektrisch
-		zug.elektrisch = elektrisch
 		queue_redraw()
 
 func _versetzt(ab: float) -> PackedVector2Array:
@@ -59,15 +92,13 @@ func _draw() -> void:
 		return
 	for i in 2:
 		if not _fluss[i].is_empty():
-			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, -welt.RAND - ABSTAND if i == 0 else welt.N + welt.RAND + ABSTAND)
-	var xh: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS
+			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, _oben if i == 0 else _unten)
 	var innen := _versetzt(0.36)
 	var aussen := _versetzt(-0.36)
 	var n: int = _linie.size()
 	for i in n:
-		if absf(_linie[i].x - xh) > 1.0 or absf(_linie[(i + 1) % n].x - xh) > 1.0:
-			if not (_ueber_fluss(_linie[i]) and _ueber_fluss(_linie[(i + 1) % n])):
-				draw_colored_polygon(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
+		if not (_ueber_fluss(_linie[i]) and _ueber_fluss(_linie[(i + 1) % n])):
+			draw_colored_polygon(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
 	var schwellen := PackedVector2Array()
 	var rest := 0.13
 	for i in n:
@@ -78,9 +109,8 @@ func _draw() -> void:
 		while rest < laenge:
 			var p: Vector2 = von.lerp(bis, rest / laenge)
 			rest += 0.27
-			if absf(p.x - xh) > 0.4:   # an der Kreuzung liegen die Schwellen vom grossen Gleis
-				schwellen.append(welt.iso(p - quer))
-				schwellen.append(welt.iso(p + quer))
+			schwellen.append(welt.iso(p - quer))
+			schwellen.append(welt.iso(p + quer))
 		rest -= laenge
 	draw_multiline(schwellen, Color(0.36, 0.25, 0.17), 5.0)
 	for ab in [-0.17, 0.17]:
@@ -94,7 +124,7 @@ func _draw() -> void:
 		for i in draht.size():
 			draht[i] += HOCH
 		draw_polyline(draht, Color(0.15, 0.15, 0.17), 2.0, true)
-		var mast := _versetzt(-0.55)
+		var mast := _versetzt(0.55)
 		for i in range(0, n, 3):
 			if not _ueber_fluss(_linie[i]):
 				draw_line(mast[i], mast[i] + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0, true)

@@ -421,7 +421,15 @@ func vor(tage: float) -> void:
 			if map.filt.FILTER.has(pid):
 				map._show_toast("%s ist fertig und liegt im Lager." % nm)
 				if map._ki != null:   # K.I. sagt immer, wo er sich verkauft (Wunsch des Nutzers 22.12.2026)
-					map._ki.zeige("🧯 Max, %d × %s ist fertig! %s" % [n, nm, map.filt.wo_verkaufen(pid)])
+					var satz: String = "🧯 Max, %d × %s ist fertig! %s" % [n, nm, map.filt.wo_verkaufen(pid)]
+					var ziel_werk: Dictionary = map.filt.bestes_werk(pid)
+					if ziel_werk.is_empty():
+						map._ki.zeige(satz)
+					else:   # die Meldung bleibt, bis Max sie liest, und fuehrt zum Werk (Wunsch des Nutzers 28.12.2026)
+						map._ki.wichtig(satz, "📍 Zeig mir: %s" % ziel_werk["name"], map._ansehen.bind(String(ziel_werk["id"])))
+						if not map._ki_gesagt.has("filter_fertig"):   # beim ersten Filter spricht K.I. von selbst
+							map._ki_gesagt["filter_fertig"] = true
+							map._ki_oeffnen = true
 			else:
 				map._show_toast("Im Lager angekommen: %d × %s." % [n, nm])
 				# K.I. sagt gleich alles: was jetzt passiert und wo es sich verkauft (Wunsch des Nutzers)

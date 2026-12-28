@@ -129,8 +129,8 @@ var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
 var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
 var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
-const AUSSENRING := false         # vorerst nur das eine gerade Gleis (Wunsch des Nutzers 28.12.2026); true = Kreis rund ums Spielfeld
-var aussenring = null              # Aussenring.gd: Gleis rund um das Spielfeld
+const AUSSENRING := true          # das grosse Gleis ist ein Kreis mit vier Kurven (Wunsch des Nutzers 28.12.2026); false = eine Gerade quer ueber die Karte
+var aussenring = null              # Aussenring.gd: der Kreis, zu dem das grosse Gleis gehoert
 var ring_zug = null               # Zug auf dem Schienenkreis (RingZug.gd)
 var ring_pfad: Dictionary = {}    # Weg fuer den Ausflug des grossen Zugs in den Kreis (Netz.ring_zug, Bahn.gd)
 var neue_plots: Array = []       # [{id, name, kachel, groesse}] (vom Spieler angelegte Bauplaetze)
@@ -2665,9 +2665,12 @@ func lege_bahn(k: Vector2i) -> void:
 	b.starte(self, k)
 	bahn = b
 	if AUSSENRING and not SIM:
-		aussenring = load("res://scripts/Aussenring.gd").new()   # Gleis rund um das ganze Spielfeld
-		_gleis.add_child(aussenring)
+		aussenring = load("res://scripts/Aussenring.gd").new()
+		b.add_child(aussenring)
 		aussenring.starte(self)
+		b.kreis = aussenring
+	if not _rand_stand.is_empty():   # Randbaeume, die schon standen, machen dem Gleis Platz
+		setze_randbaeume(_rand_jahr)
 	_schienen_bild.queue_redraw()
 	var strecke := Rect2i(b.spalte, -RAND, 1, N + 2 * RAND)
 	for i in range(land.size() - 1, -1, -1):
@@ -2732,9 +2735,11 @@ func land_bereinigen() -> void:
 # Nur Schmuck (nicht im Spielstand, nicht verschiebbar).
 var _rand_knoten: Array = []
 var _rand_stand := []
+var _rand_jahr := 1980
 var rand_belegt := Callable()   # BuildingMap: steht hier ein Gebaeude oder Grundstueck?
 
 func setze_randbaeume(jahr: int) -> void:
+	_rand_jahr = jahr
 	_setze_gruenstreifen()
 	var frei := {}   # neu gesetzt nur, wenn sich Jahr oder Bebauung am Rand geaendert haben
 	var von := -RAND
@@ -3669,7 +3674,7 @@ func _bauplatz(groesse: int, tiefe: int, name_text: String) -> Node2D:
 	return n
 
 # Kleine Tafel "Zu verkaufen" vorne auf jedem Grundstueck, das man kaufen kann (Wunsch des Nutzers 22.12.2026)
-func setze_verkauf(oid: String, an: bool) -> void:
+func setze_verkauf(oid: String, an: bool, wohnbau: bool = false) -> void:
 	var kn = _knoten.get(oid)
 	if kn == null or not is_instance_valid(kn):
 		return
@@ -3693,9 +3698,9 @@ func setze_verkauf(oid: String, an: bool) -> void:
 	_poly(t, [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -22), Vector2(-1.5, -22)], Color(0.36, 0.25, 0.15))
 	_poly(t, [Vector2(-21, -40), Vector2(21, -40), Vector2(21, -18), Vector2(-21, -18)], Color(0.3, 0.2, 0.12))
 	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -20), Vector2(-19, -20)], Color(0.97, 0.94, 0.82))
-	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], Color(0.78, 0.2, 0.15))
+	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], Color(0.2, 0.55, 0.25) if wohnbau else Color(0.78, 0.2, 0.15))
 	var l := Label.new()
-	l.text = "ZU VERKAUFEN"
+	l.text = "WOHNBAU" if wohnbau else "ZU VERKAUFEN"
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 14)   # gross gesetzt und klein gezeichnet, sonst bleibt die Schrift leer; 14 passt auf die Tafel
 	l.clip_text = true

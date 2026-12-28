@@ -103,7 +103,7 @@ func aussen(k: Vector2i) -> bool:
 	var weit: int = maxi(maxi(-w.RAND - k.x, k.x - letzte), maxi(-w.RAND - k.y, k.y - letzte))
 	if weit < 4 or not Rect2(Vector2.ZERO, w.welt_groesse()).grow(-70.0).has_point(w.iso(Vector2(k) + Vector2(0.5, 0.5))):
 		return false
-	if w.bahn != null and absi(k.x - w.bahn.spalte) <= 1:
+	if w.bahn != null and absi(k.x - w.bahn.spalte) <= 1 or w.aussenring != null and w.aussenring.nah(k):
 		return false
 	return w.boden.get(Vector2i(k.x, clampi(k.y, -w.RAND, letzte)), "gras") in ["gras", "feld"] or (k.y >= -w.RAND and k.y <= letzte)
 

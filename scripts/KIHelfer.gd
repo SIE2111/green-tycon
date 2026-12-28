@@ -321,7 +321,46 @@ func _server(prompt: String, gedrosselt: bool, direkt: bool = false, spielwissen
 			zeige(reply, _gesicht if _nachricht != "" else ROBOTER_NEU))
 
 # Nachricht der K.I.: wird nicht aufgedraengt, der Roboter wackelt, bis Max fragt
+# Wichtige Meldung mit Knopf: Sie bleibt, bis Max sie liest, neue Meldungen warten dahinter
+var _wichtig: Array = []   # [Text auf dem Knopf, was er tut]
+var _danach: Array = []    # die letzte Meldung, die warten musste
+var _tat_knopf := false
+
+func wichtig(t: String, knopf: String, tat: Callable) -> void:
+	_wichtig = []
+	zeige(t)
+	_wichtig = [knopf, tat]
+
+# Die gerade gezeigte Meldung bekommt einen Knopf
+func knopf_dazu(knopf: String, tat: Callable) -> void:
+	if _nachricht != "" and _wichtig.is_empty():
+		_wichtig = [knopf, tat]
+
+func aufmachen() -> void:
+	if _nachricht != "":
+		_knopf_klick()
+
+func _tat_zeigen(w: Array) -> void:
+	var b := Button.new()
+	b.text = w[0]
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 16)
+	for n in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(n, _kasten(Color(0.16, 0.45, 0.34) if n == "hover" else Color(0.11, 0.37, 0.31), Color(0.07, 0.25, 0.2), 8))
+	b.pressed.connect(func():
+		Stimme.stopp()
+		_tat_knopf = false
+		_blase_zu()
+		(w[1] as Callable).call())
+	_antworten.add_child(b)
+	_antworten.visible = true
+	_tat_knopf = true
+	platziere.call_deferred()
+
 func zeige(t: String, gesicht: String = ROBOTER_NEU, quiz: Array = []) -> void:
+	if not _wichtig.is_empty() and _nachricht != "":
+		_danach = [t, gesicht, quiz]
+		return
 	_nachricht = Stadt.t(t)
 	_quiz = quiz
 	_gesicht = gesicht
@@ -351,6 +390,14 @@ func _knopf_klick() -> void:
 		frag_quiz(q, t, gesicht)
 		return
 	_blase(t, gesicht)
+	if not _wichtig.is_empty():
+		var w: Array = _wichtig
+		_wichtig = []
+		_tat_zeigen(w)
+		if not _danach.is_empty():
+			var d: Array = _danach
+			_danach = []
+			zeige(d[0], d[1], d[2])
 	_frage.visible = not hatte_nachricht
 	if _frage.visible:
 		_frage.grab_focus()
@@ -387,7 +434,7 @@ func _quiz_klick(q: Array, a: Array, b: Button) -> void:
 		platziere.call_deferred()
 
 func _antippen() -> void:
-	if _antworten.visible:   # offene Quizfrage nicht wegtippen
+	if _antworten.visible and not _tat_knopf:   # offene Quizfrage nicht wegtippen
 		return
 	Stimme.stopp()
 	_blase_zu()
@@ -404,6 +451,7 @@ func _blase(t: String, gesicht: String = ROBOTER_BILD) -> void:
 		_antworten.remove_child(c)
 		c.queue_free()
 	_antworten.visible = false
+	_tat_knopf = false
 	_text.text = t
 	Stimme.sprich(t)
 	if _blase_bild != null:

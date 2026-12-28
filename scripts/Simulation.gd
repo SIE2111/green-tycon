@@ -448,9 +448,9 @@ func _platz_holen(t: String) -> bool:
 					c._kauf_handel(id, "kaufen")
 				break
 		return not c._plot_fuer(t).is_empty()
-	if not c._zusammen_platz(g).is_empty():
+	if not c._zusammen_platz(g, t).is_empty():
 		return true
-	var a: Dictionary = c._bestes_angebot(g)
+	var a: Dictionary = c._bestes_angebot(g, t)
 	if a.is_empty() and c._year() >= c.GRUND_WAHL_AB:
 		return _grund_suchen(t, g)
 	if a.is_empty() or not _leisten(float(a["kosten"]) + c._bau_preis(t)):
@@ -459,7 +459,7 @@ func _platz_holen(t: String) -> bool:
 	c._kauf_handel(oid, "kaufen")
 	if int(a["wiese"]) > 0:
 		c._nebenan_kaufen(oid, g)
-	return not c._plot_fuer(t).is_empty() or not c._zusammen_platz(g).is_empty()
+	return not c._plot_fuer(t).is_empty() or not c._zusammen_platz(g, t).is_empty()
 
 # Ab 1990: die billigste freie Stelle auf der Karte kaufen
 func _grund_suchen(t: String, g: int) -> bool:

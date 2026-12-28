@@ -367,6 +367,14 @@ func _preis(id: String, alt: String) -> float:
 	return roundf(float(map.PRODUCTS[id][1]) * VERKAUF_FAKTOR * (TAUSCH if alt != "" else 1.0) * map.gewinn_faktor())
 
 # Wo baut Max diesen Filter zuerst? Erst bauen, dann verkaufen (fuer K.I., Wunsch des Nutzers 22.12.2026)
+# Das Werk, das am meisten fuer ihn zahlt
+func bestes_werk(id: String) -> Dictionary:
+	var best := ""
+	for w in WERKE:
+		if platz(w, id) > 0 and (best == "" or _preis(id, _ersetzt(w, id)) > _preis(id, _ersetzt(best, id))):
+			best = w
+	return werk_obj(best) if best != "" else {}
+
 func wo_bauen(id: String) -> String:
 	var mat_: int = int(FILTER[id]["material"])
 	for w in ["lagerhalle", "montagewerk"]:

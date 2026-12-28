@@ -1123,6 +1123,16 @@ func _ki_monatstipp() -> void:
 		_ki_gesagt["dunst_aus"] = true
 		_ki.zeige("☁ Max, stört dich der Dunst über der Stadt? " + KIWissenScript.DUNST_AUS)
 		return
+	if _recyclinghof_fertig() and _ki_container():   # die Station stand schon, bevor es den Hinweis gab
+		return
+	if not _ki_gesagt.has("wohnbau_tipp") and _fuehrung_text() == "":   # Wunsch des Nutzers 28.12.2026
+		var gruende: Array = objs.filter(func(o): return _gefoerdert(o) and _stadt_angebot(o))
+		if not gruende.is_empty():
+			_ki_gesagt["wohnbau_tipp"] = true
+			gruende.sort_custom(func(a, b): return int(a["groesse"]) > int(b["groesse"]))
+			var gid: String = String(gruende[0]["id"])
+			_ki.wichtig("🏘️ Max, hinter dem Dom entsteht ein Wohnviertel. Der Baugrund kostet dort nur 30 %, wenn du Wohnhäuser baust. Ein Wohnblock braucht je Bewohner viel weniger Boden als einzelne Häuser: So bleibt mehr Wiese übrig.", "📍 Grund ansehen", func(): _ansehen(gid))
+			return
 	_ki_monat += 1
 	if _ki_monat % 3 != 0:
 		return
@@ -4422,7 +4432,7 @@ func _belegte_kacheln(ohne_angebote: bool = false) -> Dictionary:
 			for q in [Vector2(-0.3, -0.3), Vector2(0.3, 0.3)]:
 				zu[Vector2i((p + q).floor())] = true
 	for o in objs:
-		if ohne_angebote and _stadt_angebot(o):
+		if ohne_angebote and _stadt_angebot(o) and not _gefoerdert(o):
 			continue
 		for x in int(o["groesse"]):
 			for y in _tiefe(o):
@@ -4461,19 +4471,22 @@ var _zusammen_merk: Dictionary = {}   # Groesse -> Ergebnis, gilt nur waehrend d
 
 # Lage g x g, die ganz aus eigenen leeren Grundstuecken besteht: {"k": Kachel} oder {}. Fehlende Wiese
 # kommt beim Bauen nicht heimlich dazu, die kauft Max vorher ("Nebenan dazukaufen").
-func _zusammen_platz(g: int) -> Dictionary:
-	if _zusammen_merk.has(g):
-		return _zusammen_merk[g]
-	if not _zusammen_merk.has("eigen"):
+func _zusammen_platz(g: int, t: String = "") -> Dictionary:
+	var wohn: bool = WOHNPLAETZE.has(t)   # gefoerderter Grund zaehlt nur fuer Wohnhaeuser mit
+	var merk: String = "%d%s" % [g, "w" if wohn else ""]
+	var topf: String = "eigen_w" if wohn else "eigen"
+	if _zusammen_merk.has(merk):
+		return _zusammen_merk[merk]
+	if not _zusammen_merk.has(topf):
 		var alle: Dictionary = {}
 		for o in objs:
-			if _eigen_leer(o):
+			if _eigen_leer(o) and (wohn or not _gefoerdert(o)):
 				for x in int(o["groesse"]):
 					for y in _tiefe(o):
 						alle[(o["kachel"] as Vector2i) + Vector2i(x, y)] = String(o["id"])
-		_zusammen_merk["eigen"] = alle
+		_zusammen_merk[topf] = alle
 		_zusammen_merk_leeren.call_deferred()
-	var eigen: Dictionary = _zusammen_merk["eigen"]
+	var eigen: Dictionary = _zusammen_merk[topf]
 	var best: Dictionary = {}
 	var geprueft: Dictionary = {}
 	for e in eigen:
@@ -4485,14 +4498,14 @@ func _zusammen_platz(g: int) -> Dictionary:
 				geprueft[k] = true
 				var ids: Dictionary = {}
 				for i in g * g:
-					var t := k + Vector2i(i % g, i / g)
-					if not eigen.has(t):
+					var feld := k + Vector2i(i % g, i / g)
+					if not eigen.has(feld):
 						ids = {}
 						break
-					ids[eigen[t]] = true
+					ids[eigen[feld]] = true
 				if not ids.is_empty() and (best.is_empty() or ids.has(_bau_wunsch)):   # gewaehltes Grundstueck zuerst
 					best = {"k": k}
-	_zusammen_merk[g] = best
+	_zusammen_merk[merk] = best
 	return best
 
 func _eigen_leer(o: Dictionary) -> bool:
@@ -4511,7 +4524,7 @@ func _groesser_platz(o: Dictionary, ziel: int = 0) -> Dictionary:
 	var zu: Dictionary = _belegte_kacheln(true)
 	var eigen: Dictionary = {}
 	for e in objs:
-		if _eigen_leer(e):
+		if _eigen_leer(e) and (_gefoerdert(o) or not _gefoerdert(e)):
 			for x in int(e["groesse"]):
 				for y in _tiefe(e):
 					eigen[(e["kachel"] as Vector2i) + Vector2i(x, y)] = true
@@ -4570,12 +4583,12 @@ func _zusammenlegen(k: Vector2i, g: int) -> Dictionary:
 					if r.intersects(flaeche) or voll.keys().any(func(v): return r.intersects(v)):
 						continue
 					voll[r] = true
-					_plot_anlegen("start_%d_r%d" % [stempel, nr], String(o["name"]).trim_suffix(" (Rest)") + " (Rest)", r.position, tg, tg)
+					_plot_anlegen("start_%d_%sr%d" % [stempel, "wohnbau_" if _gefoerdert(o) else "", nr], String(o["name"]).trim_suffix(" (Rest)") + " (Rest)", r.position, tg, tg)
 					objs[-1]["owner"] = o["owner"]
 					objs[-1]["forsale"] = o["forsale"]
 					nr += 1
 	alte.sort_custom(func(x, y): return x["owner"] == "player" and y["owner"] != "player")
-	_plot_anlegen("start_%d_z" % stempel, "Mein Grundstück" if alte.is_empty() else String(alte[0]["name"]).trim_suffix(" (Rest)"), k, g, g)
+	_plot_anlegen("start_%d_%sz" % [stempel, "wohnbau_" if alte.any(_gefoerdert) else ""], "Mein Grundstück" if alte.is_empty() else String(alte[0]["name"]).trim_suffix(" (Rest)"), k, g, g)
 	_welt.neue_plots[-1]["aus"] = aus   # damit die alten Grundstuecke nach dem Zuruecksetzen nicht wiederkommen
 	var neu: Dictionary = objs[-1]
 	neu["owner"] = "player"
@@ -4586,17 +4599,17 @@ func _zusammenlegen(k: Vector2i, g: int) -> Dictionary:
 
 # Guenstigstes Angebot, auf dem ein g x g grosses Gebaeude Platz findet (notfalls mit Wiese daneben):
 # {"o": Grundstueck, "wiese": Felder, die Max danach dazukauft} oder {}
-func _bestes_angebot(g: int) -> Dictionary:
+func _bestes_angebot(g: int, t: String = "") -> Dictionary:
 	var zu: Dictionary = _belegte_kacheln(true)
 	var best: Dictionary = {}
 	for o in objs:
-		if o["type"] != "leer" or o["owner"] == "player" or not o["forsale"] or _ist_wehr(String(o["id"])):
+		if o["type"] != "leer" or o["owner"] == "player" or not o["forsale"] or _ist_wehr(String(o["id"])) or _nur_fuer(o, t):
 			continue
 		var feld := Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o)))
 		var wiese := 9999
 		if mini(feld.size.x, feld.size.y) >= g:
 			wiese = 0
-		elif _stadt_angebot(o):
+		elif _stadt_angebot(o) and not _gefoerdert(o):
 			for x in range(feld.position.x - g + 1, feld.end.x):
 				for y in range(feld.position.y - g + 1, feld.end.y):
 					var n := 0
@@ -4629,7 +4642,7 @@ func _vergroessern(t: String) -> Dictionary:
 		return _dazu_merk[t]
 	var best: Dictionary = {}
 	for o in objs:
-		if _eigen_leer(o) and (o["id"] == _bau_wunsch or _grund_fuer.get(o["id"], "") == t):
+		if _eigen_leer(o) and not _nur_fuer(o, t) and (o["id"] == _bau_wunsch or _grund_fuer.get(o["id"], "") == t):
 			var gr: Dictionary = _groesser_platz(o, g)
 			if not gr.is_empty() and (best.is_empty() or o["id"] == _bau_wunsch):
 				best = {"id": o["id"], "kosten": gr["kosten"]}
@@ -4637,11 +4650,13 @@ func _vergroessern(t: String) -> Dictionary:
 		_dazu_merk[t] = best
 		return best
 	for o in objs:
+		if _nur_fuer(o, t):
+			continue
 		var gr: Dictionary = _groesser_platz(o, g)
 		if not gr.is_empty() and (best.is_empty() or float(gr["kosten"]) < float(best["kosten"])):
 			best = {"id": o["id"], "kosten": gr["kosten"]}
 	if not best.is_empty():
-		var neu: float = _grund_preis(g) if _year() >= GRUND_WAHL_AB else float(_bestes_angebot(g).get("kosten", INF))
+		var neu: float = _grund_preis(g) if _year() >= GRUND_WAHL_AB else float(_bestes_angebot(g, t).get("kosten", INF))
 		if neu < float(best["kosten"]):
 			best = {}
 	_dazu_merk[t] = best
@@ -4670,7 +4685,7 @@ func _grundstueck_fuer_bau(t: String) -> void:
 		elif _year() >= GRUND_WAHL_AB:
 			_grund_waehlen(_bau_g(t), t)
 		else:
-			var a: Dictionary = _bestes_angebot(_bau_g(t))
+			var a: Dictionary = _bestes_angebot(_bau_g(t), t)
 			if a.is_empty():
 				_set_cat("kaufen")
 				_show_toast("Gerade ist kein Grundstück groß genug. Ab %d suchst du dir die Stelle selbst aus." % GRUND_WAHL_AB)
@@ -4698,7 +4713,7 @@ func _blaetter_liste(t: String) -> Array:
 			continue
 		if not (o["owner"] == "player" or (o["forsale"] and not _unverkaeuflich(o))):
 			continue
-		if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_bahn(o, t):
+		if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_fuer(o, t):
 			continue
 		l.append(o)
 	# eigene zuerst, dann die billigsten
@@ -4852,6 +4867,7 @@ func _feldblock() -> bool:
 	return false
 
 func _startplots_anlegen() -> void:
+	treff.wohnviertel()   # der gefoerderte Baugrund hat seinen festen Platz
 	_feldblock()   # zuerst, solange noch viel Platz ist
 	var zu: Dictionary = _belegte_kacheln()
 	var felder: Array = _strassennahe_kacheln()
@@ -4923,7 +4939,7 @@ var _grund_pruefung: int = 0
 # Ein grosses Grundstueck ist immer zu haben (3x3 und 4x4), sonst koennen manche Bauwerke nirgends stehen
 func _grosse_nachlegen() -> void:
 	for g in [4, 3]:
-		if objs.any(func(o): return _stadt_angebot(o) and int(o["groesse"]) >= g and _tiefe(o) >= g):
+		if objs.any(func(o): return _stadt_angebot(o) and not _gefoerdert(o) and int(o["groesse"]) >= g and _tiefe(o) >= g):
 			continue
 		var zu: Dictionary = _belegte_kacheln()
 		for f in _strassennahe_kacheln():
@@ -4942,7 +4958,7 @@ func _grund_nachschub() -> void:
 	var frei := 0
 	var alle := 0
 	for o in objs:
-		if String(o["id"]).begins_with("start_") and not String(o["id"]).contains("_feld"):
+		if String(o["id"]).begins_with("start_") and not String(o["id"]).contains("_feld") and not _gefoerdert(o):
 			alle += 1
 			if _stadt_angebot(o):
 				frei += 1
@@ -5026,6 +5042,7 @@ func _startplots_weg() -> void:
 		if String(o["id"]).begins_with("start_") and String(o["owner"]) != "player":
 			_obj_entferne(o)
 	_welt.startplots = false
+	_ki_gesagt.erase("wohnviertel")
 
 # Kantenlaenge in y-Richtung; leere Grundstuecke duerfen rechteckig sein (groesse x tiefe)
 func _tiefe(o: Dictionary) -> int:
@@ -5066,7 +5083,7 @@ func _grundpreise_neu() -> void:
 	for o in objs:
 		if o["type"] != "leer" or String(o["owner"]) == "player" or not o["forsale"]:
 			continue
-		o["price"] = _grund_kachelpreis(o["kachel"], int(o["groesse"]), _tiefe(o))
+		o["price"] = snappedf(_grund_kachelpreis(o["kachel"], int(o["groesse"]), _tiefe(o)) * (FOERDERUNG if _gefoerdert(o) else 1.0), 100.0)
 		if float(_kauf_preis.get(o["id"], 0.0)) > float(o["price"]):
 			_kauf_preis.erase(o["id"])
 
@@ -5077,6 +5094,8 @@ func _plot_dict(id: String, nm: String, k: Vector2i, g: int, tiefe: int = 0) -> 
 	preis = snappedf(preis * _lage_faktor(k, g, tiefe), 100.0)
 	if _year() >= GRUND_KACHEL_AB:
 		preis = _grund_kachelpreis(k, g, tiefe)
+	if _gefoerdert({"id": id}):
+		preis = snappedf(preis * FOERDERUNG, 100.0)
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": preis, "forsale": true, "hint": ""}
 
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
@@ -5382,15 +5401,21 @@ func _plot_neu(k: Vector2i, g: int, tiefe: int) -> void:
 	if mini(g, tiefe) < BAU_STANDARD:
 		_show_toast("Bauplatz %dx%d angelegt. Für ein Gebäude braucht es mindestens %dx%d." % [g, tiefe, BAU_STANDARD, BAU_STANDARD])
 
+# Gefoerderter Baugrund im Wohnviertel (Wunsch des Nutzers 28.12.2026): kostet nur 30 %, dafuer nur fuer Wohnhaeuser
+const FOERDERUNG := 0.3
+
+static func _gefoerdert(o: Dictionary) -> bool:
+	return String(o.get("id", "")).contains("_wohnbau_")
+
 # Der Bahnhofsgrund am Schienenkreis (Netz.gd) ist nur fuer Bahnhof und Park-and-ride: dort laufen die Gleise hindurch
-func _nur_bahn(o: Dictionary, t: String) -> bool:
-	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS)
+func _nur_fuer(o: Dictionary, t: String) -> bool:
+	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t)
 
 # ---- Feste Gebaeudegroessen: Grundstueck teilen, wenn das Gebaeude kleiner ist ----
 func _passt_auf(t: String, o: Dictionary) -> bool:
 	if BAU_PLOT.has(t) or _ist_wehr(String(o["id"])):
 		return BAU_PLOT.has(t) and _platz_passt(t, o)
-	if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_bahn(o, t):
+	if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_fuer(o, t):
 		return false
 	return mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t)
 
@@ -5972,6 +5997,15 @@ func _recyclinghof_fertig() -> bool:
 		if o["owner"] == "player" and (o["type"] == "recycling" or o["type"] == "minirecycling") and float(o.get("bau_left", 0.0)) <= 0.0:
 			return true
 	return false
+
+# K.I. sagt, dass jetzt Container gehen, solange noch keiner steht (Wunsch des Nutzers 28.12.2026)
+func _ki_container() -> bool:
+	if _ki == null or _ohne_umweg() or _ki_gesagt.has("container_tipp") or CONTAINER.keys().any(func(c): return _aufsteller_anzahl(c) > 0):
+		return false
+	_ki_gesagt["container_tipp"] = true
+	_ki.wichtig("♻️ Max, deine Recycling-Station steht! Stell jetzt Container in der Stadt auf: Altglas (%d €) und Altpapier (%d €), einmalig je Stück. Was dort landet, ist kein Restmüll mehr. Am besten dort, wo viele Leute wohnen." % [int(_aufsteller_preis("altglas")), int(_aufsteller_preis("altpapier"))], "🍾 Container aufstellen", _aufsteller_starten.bind("altglas"))
+	_ki_oeffnen = true
+	return true
 
 func _container_sperre() -> String:
 	if _recyclinghof_fertig():
@@ -7959,6 +7993,8 @@ func _advance_days(days: float) -> String:
 					msg += _fabrik_satz(pid) + " "
 				if _ki != null:
 					_ki.sage("erfindung_fertig", {"produkt": PRODUCTS[pid][0], "verkauf": _verkauf_rat(pid)})
+					if pid in WERKSTATT_OK and not _ohne_umweg():   # Boxen kann Max gleich in der Stadt aufstellen
+						_ki.knopf_dazu("%s In der Stadt aufstellen" % AUFSTELLER_EMOJI[pid], _aufsteller_starten.bind(pid))
 					if _ki.wissen != null:
 						_ki.wissen.merke_erfindung(pid)
 				break
@@ -8724,8 +8760,9 @@ func _set_cat(cid: String) -> void:
 		_close_sel()
 		# Ist auf der Karte ein eigenes leeres Grundstueck markiert, wird darauf gebaut
 		_bau_wunsch = String(_current["id"]) if _popup.visible and not _current.is_empty() and _eigen_leer(_current) else ""
-		if _bau_filter == "kauf" or _bau_filter.begins_with("z_"):
-			_bau_filter = "alle"
+		if _bau_filter == "kauf" or _bau_filter.begins_with("z_") or _nur_wohnen:
+			_bau_filter = "wohnen" if _gefoerdert(_find(_bau_wunsch)) else "alle"
+			_nur_wohnen = _bau_filter == "wohnen"
 		if not war_offen:
 			_katalog_auf(cid)
 		return
@@ -9354,7 +9391,7 @@ func _plot_fuer(t: String) -> Dictionary:
 			if _platz_passt(t, o) and o["owner"] == "player" and o["type"] == "leer":
 				return o
 			continue
-		if _ist_wehr(String(o["id"])) or (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_bahn(o, t):
+		if _ist_wehr(String(o["id"])) or (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_fuer(o, t):
 			continue
 		if o["owner"] == "player" and o["type"] == "leer" and mini(int(o["groesse"]), _tiefe(o)) >= need:
 			# Grund am Gleis heben sich andere Gebaeude bis zuletzt auf
@@ -9538,9 +9575,11 @@ func _erst_in_laden(id: String, preis: float) -> bool:
 func _kauf_karten(leer: bool) -> void:
 	var list: Array = objs.filter(func(o): return o["owner"] != "player" and o["forsale"] and not _unverkaeuflich(o) and (o["type"] == "leer") == leer)
 	list.sort_custom(func(x, y): return float(x["price"]) < float(y["price"]))
+	if leer:   # gefoerderte sind die billigsten: drei davon reichen in der Liste
+		list = list.filter(_gefoerdert).slice(0, 3) + list.filter(func(o): return not _gefoerdert(o))
 	for o in list.slice(0, GRUND_SICHTBAR if leer else NEU_SICHTBAR):
 		var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
-		_hand_cards.add_child(_card({"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ("Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
+		_hand_cards.add_child(_card("🏘️" if leer and _gefoerdert(o) else {"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), (("Nur für Wohnhäuser. " if _gefoerdert(o) else "") + "Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
 	if list.is_empty():
 		_hand_cards.add_child(_card("🎉", "Alles verkauft", "", "Hier gibt es gerade nichts zu kaufen.", true, Callable()))
 
@@ -9596,7 +9635,7 @@ func anzahl_siedlungshaeuser_oder_null() -> int:
 # Vor jedem Bau noch einmal fragen, auch wenn Max schon auf einem Grundstueck steht
 func _bau_fragen(t: String) -> void:
 	var plot: Dictionary = _plot_fuer(t)
-	var zusammen: bool = plot.is_empty() and not BAU_PLOT.has(t) and not (t in BAU_GLEIS) and not _zusammen_platz(_bau_g(t)).is_empty()
+	var zusammen: bool = plot.is_empty() and not BAU_PLOT.has(t) and not (t in BAU_GLEIS) and not _zusammen_platz(_bau_g(t), t).is_empty()
 	if not _build_ok(t) or _bau_sperre(t) != "" or (plot.is_empty() and not zusammen):
 		_card_build(t)   # sagt, was noch fehlt
 		return
@@ -9638,7 +9677,7 @@ func _card_build(t: String) -> void:
 		return
 	var plot: Dictionary = _plot_fuer(t)
 	if plot.is_empty() and not BAU_PLOT.has(t) and not (t in BAU_GLEIS):
-		var z: Dictionary = _zusammen_platz(_bau_g(t))
+		var z: Dictionary = _zusammen_platz(_bau_g(t), t)
 		if not z.is_empty():
 			if not _money_ok(_bau_preis(t)):
 				_geld_fehlt(_bau_preis(t))
@@ -10709,9 +10748,9 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		return _katalog_karte(zeilen, "offen", _sperre_knopf(t), true, _sperre_hilfe.bind(t), bild)
 	var plaetze: Array = _plaetze_fuer(t)
 	var markiert: bool = _bau_wunsch != "" and not _find(_bau_wunsch).is_empty()
-	if plaetze.is_empty() and (BAU_PLOT.has(t) or _zusammen_platz(_bau_g(t)).is_empty()):
+	if plaetze.is_empty() and (BAU_PLOT.has(t) or _zusammen_platz(_bau_g(t), t).is_empty()):
 		var g: int = _bau_g(t)
-		var frei: Array = [] if BAU_PLOT.has(t) else objs.filter(func(o): return _eigen_leer(o))
+		var frei: Array = [] if BAU_PLOT.has(t) else objs.filter(func(o): return _eigen_leer(o) and not _nur_fuer(o, t))
 		if BAU_PLOT.has(t):
 			zeilen.append(["Du hast noch keinen Bauplatz %s." % _platz_wo(t), 11])
 		elif frei.is_empty():
@@ -10739,7 +10778,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		zeilen.append(["✔ Dein Grundstück „%s“ passt." % plaetze[0]["name"], 11])
 	else:
 		waehlen = true
-		zeilen.append([("Das markierte Grundstück ist zu klein. " if markiert else "") + "✔ %d %s. Den Platz wählst du gleich aus." % [plaetze.size(), "anderes passt" if plaetze.size() == 1 else "deiner Grundstücke passen"], 11])
+		zeilen.append([(("Auf dem markierten Grundstück dürfen nur Wohnhäuser stehen. " if _nur_fuer(_find(_bau_wunsch), t) else "Das markierte Grundstück ist zu klein. ") if markiert else "") + "✔ %d %s. Den Platz wählst du gleich aus." % [plaetze.size(), "anderes passt" if plaetze.size() == 1 else "deiner Grundstücke passen"], 11])
 	if _bau_voll():
 		return _katalog_karte(zeilen, "offen", "⏳ Schon %d Baustellen" % BAU_GLEICHZEITIG, true, func(): _show_toast(_bau_voll_satz()), bild)
 	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), func():
@@ -10754,7 +10793,7 @@ func _plaetze_fuer(t: String) -> Array:
 	var l: Array = objs.filter(func(o): return o["owner"] == "player" and o["type"] == "leer" and (_platz_passt(t, o) if BAU_PLOT.has(t) else (not _ist_wehr(String(o["id"])) and mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t))))
 	if t in BAU_GLEIS:
 		l = l.filter(func(o): return _am_gleis(o["kachel"], int(o["groesse"])))
-	l = l.filter(func(o): return not _nur_bahn(o, t))
+	l = l.filter(func(o): return not _nur_fuer(o, t))
 	l.sort_custom(func(a, b): return int(a["groesse"]) * _tiefe(a) < int(b["groesse"]) * _tiefe(b))
 	return l
 
@@ -11595,7 +11634,7 @@ func _place_bau_img(o: Dictionary) -> void:
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 	elif _im_umbau(o) or filt.baut(o):
 		_welt.setze_umbau(String(o["id"]), true, _mit_zaun(o))
-	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)))
+	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)), _gefoerdert(o))
 
 # Wie weit ist der Bau? 0 = gerade begonnen, 1 = fertig
 func _bau_anteil(o: Dictionary) -> float:
@@ -11709,7 +11748,13 @@ func projekt_fest(kopf: String, satz: String, wirkung: String) -> void:
 	if not _ohne_umweg():   # die Simulation feiert nicht
 		_feste.append([kopf, satz, wirkung])
 
+var _ki_oeffnen := false   # K.I. macht ihre Sprechblase selbst auf, sobald die Karte frei ist
+
 func _fest_vor() -> void:
+	if _ki_oeffnen and _ki != null and _confirm_layer == null and auftraege._spiel == "" and _karte_frei() and not _area.has_node("ProjektFest"):
+		_ki_oeffnen = false
+		if not _ki._wichtig.is_empty():
+			_ki.aufmachen()
 	if _feste.is_empty() or _confirm_layer != null or auftraege._spiel != "" or not _karte_frei() or _area.has_node("ProjektFest"):
 		return
 	var f = load("res://scripts/ProjektFest.gd").new()
@@ -12110,6 +12155,8 @@ func _build_actions_roh(o: Dictionary) -> void:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])
+		if o["type"] == "leer" and _gefoerdert(o):
+			_info.text += "\n\n🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen."
 		if _aus_liste:
 			_add_action("↩ Zurück zur Kaufen-Liste", 0.0, func():
 				_close()
@@ -12153,6 +12200,10 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if o["type"] == "leer":
 		var gt: String = _grund_fuer.get(o["id"], "")
 		var gid2: String = o["id"]
+		if _gefoerdert(o):
+			_info.text += "\n\n🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen."
+		if gt != "" and _nur_fuer(o, gt):
+			gt = ""
 		if gt != "" and (not _build_ok(gt) or (not _mehrmals(gt) and not _bau_objekt(gt).is_empty()) or _bau_sperre(gt) != ""):
 			gt = ""
 		var passt: bool = gt != "" and _plaetze_fuer(gt).any(func(x): return x["id"] == gid2)
@@ -12452,11 +12503,16 @@ func _do_research(pid: String) -> void:
 		dash.update_dashboard_ui()
 	_show_popup("Max erfindet: %s dauert etwa %s. Siehe Tagesplan rechts oben." % [d[0], _tage_kurz(_inv_tage(pid))])
 
+var _nur_wohnen := false   # Filter kam vom gefoerderten Grund
+
 func _start_new() -> void:
 	var wunsch: String = _current["id"]
 	_close()
 	_close_sel()
 	_bau_wunsch = wunsch
+	if _gefoerdert(_find(wunsch)):   # hier duerfen nur Wohnhaeuser stehen: gleich nur die zeigen
+		_bau_filter = "wohnen"
+		_nur_wohnen = true
 	_katalog_auf("bauen")
 
 func _pay(cost: float) -> bool:
@@ -12786,6 +12842,8 @@ func _baustellen_vor(tage: float) -> void:
 		_show_toast("%s ist fertig gebaut!%s%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else "", " Platz für %d Menschen: Sie ziehen nach und nach ein." % WOHNPLAETZE[bt] if WOHNPLAETZE.has(bt) else (" 😊 Die Leute freuen sich!" if BauKatalogScript.FREUDE.has(bt) else "")])
 		if _ki != null:
 			_ki.sage("gebaut", {"gebaeude": d[0]})
+			if bt in ["minirecycling", "recycling"]:
+				_ki_container()
 	# Aufsteller-Kisten: aufbauen dauert 4 Stunden
 	for i in range(_box_bau.size() - 1, -1, -1):
 		_box_bau[i][1] = float(_box_bau[i][1]) - tage

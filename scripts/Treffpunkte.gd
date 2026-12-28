@@ -173,6 +173,10 @@ func nachholen() -> void:
 	if not map._ki_gesagt.has("treff_lage2"):
 		map._ki_gesagt["treff_lage2"] = true
 		_umzug()
+	if not map._ki_gesagt.has("wohnviertel"):
+		map._ki_gesagt["wohnviertel"] = true
+		wohnviertel()   # in neuen Staedten zum zweiten Mal: jetzt liegen alle Strassen, der Rest kommt dazu
+		_fertig()
 
 # Stadt mit dem frueheren Park (4x4): Die Strasse vor der Universitaet kommt weg, der Park wird groesser
 func _park_groesser() -> void:
@@ -221,11 +225,40 @@ const NETZ := [[Vector2i(-7, -1), Vector2i(6, -1), Vector2i(0, -1)], [Vector2i(7
 	[Vector2i(-8, -14), Vector2i(7, -14), Vector2i.ZERO], [Vector2i(-7, 22), Vector2i(6, 22), Vector2i(0, 1)], [Vector2i(0, 18), Vector2i(0, 26), Vector2i(-1, 0)]]
 
 func _netz_dichter() -> void:
-	var w = map._welt
 	if map._ki_gesagt.has("netz_dichter"):
 		return
 	map._ki_gesagt["netz_dichter"] = true
-	for z in NETZ:
+	_strassen_legen(NETZ)
+
+# Wohnviertel hinter dem Dom (Wunsch des Nutzers 28.12.2026): gefoerderter Baugrund, nur fuer Wohnhaeuser, zum Preis von 30 %.
+# [Kachel, Groesse]; was besetzt ist, faellt weg. Vier 3x3 liegen nah beieinander, damit auch grosse Bauten Platz finden.
+const VIERTEL_STRASSEN := [[Vector2i(0, -21), Vector2i(0, -15), Vector2i.ZERO], [Vector2i(7, -21), Vector2i(7, -15), Vector2i.ZERO]]
+const VIERTEL := [[Vector2i(1, -17), 3], [Vector2i(4, -17), 3], [Vector2i(1, -21), 3], [Vector2i(4, -21), 3], [Vector2i(-7, -21), 3], [Vector2i(-3, -21), 3],
+	[Vector2i(-7, -16), 2], [Vector2i(-4, -16), 2], [Vector2i(-2, -16), 2]]
+
+func wohnviertel() -> void:
+	var w = map._welt
+	_strassen_legen(VIERTEL_STRASSEN)
+	for v in VIERTEL:
+		for i in range(w.land.size() - 1, -1, -1):
+			if not w.land_fest(i) and Rect2i(v[0], Vector2i.ONE * int(v[1])).intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
+				w.land.remove_at(i)
+		if _im_weg(v[0], v[1]).is_empty():
+			_angebote_weg(v[0], v[1])
+	var zu: Dictionary = map._belegte_kacheln()
+	var nr: int = map.objs.filter(map._gefoerdert).size()
+	for v in VIERTEL:
+		var k: Vector2i = v[0]
+		var g: int = v[1]
+		var am_weg: bool = range(g).any(func(i): return w.strassen.has(k + Vector2i(i, -1)) or w.strassen.has(k + Vector2i(i, g)) or w.strassen.has(k + Vector2i(-1, i)) or w.strassen.has(k + Vector2i(g, i)))
+		if not am_weg or not map._startplot_frei(k, g, g, zu):
+			continue
+		nr += 1
+		map._plot_anlegen("start_%d_wohnbau_%d" % [Time.get_ticks_usec(), nr], "Wohnbaugrund %d" % nr, k, g, g)
+
+func _strassen_legen(liste: Array) -> void:
+	var w = map._welt
+	for z in liste:
 		for versuch in [0, 1, -1, 2, -2]:
 			var von: Vector2i = z[0] + z[2] * versuch
 			var bis: Vector2i = z[1] + z[2] * versuch
