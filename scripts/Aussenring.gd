@@ -1,6 +1,6 @@
 extends Node2D
 # Das grosse Gleis als Kreis (Wunsch des Nutzers 28.12.2026): vier Geraden und vier Kurven zu 90 Grad. Eine Gerade ist die Strecke
-# am alten Bahnhof quer ueber die Karte (Bahn.gd), die anderen drei liegen draussen auf der Wiese. Keine Weichen, keine Kreuzung.
+# am alten Bahnhof quer ueber die Karte (Bahn.gd), die anderen drei liegen draussen auf der Wiese. Keine Kreuzung, Weichen nur am Bahnhof (zweites Gleis, Bahn.versatz).
 # Ueber den Fluss gehen zwei Bruecken. Darauf faehrt der grosse Zug immer im Kreis.
 
 const ABSTAND := 1.2      # so weit neben der Karte liegt die Gerade gegenueber vom Bahnhof (in Kacheln)
@@ -79,13 +79,27 @@ func _process(_d: float) -> void:
 		elektrisch = welt.bahn.elektrisch
 		queue_redraw()
 
-func _versetzt(ab: float) -> PackedVector2Array:
+func _versetzt(ab: float, linie: Array = _linie, rund: bool = true) -> PackedVector2Array:
 	var p := PackedVector2Array()
-	var n: int = _linie.size()
-	for i in n + 1:
-		var r: Vector2 = (_linie[(i + 1) % n] - _linie[(i + n - 1) % n]).normalized()
-		p.append(welt.iso(_linie[i % n] + r.orthogonal() * ab))
+	var n: int = linie.size()
+	for i in (n + 1 if rund else n):
+		var vor: Vector2 = linie[(i + n - 1) % n] if rund else linie[maxi(i - 1, 0)]
+		var nach: Vector2 = linie[(i + 1) % n] if rund else linie[mini(i + 1, n - 1)]
+		p.append(welt.iso(linie[i % n] + (nach - vor).normalized().orthogonal() * ab))
 	return p
+
+# Das zweite Gleis am Bahnhof, von Weiche zu Weiche; in derselben Richtung wie _linie (y wird kleiner)
+func _neben_linie() -> Array:
+	var b = welt.bahn
+	if b == null or not b.hat_weiche():
+		return []
+	var l: Array = []
+	var halb: float = b.STAND + b.WEICHE
+	var n: int = int(halb * 6.0)
+	for i in n + 1:
+		var y: float = b.weiche + halb - 2.0 * halb * i / n
+		l.append(Vector2(b.bahnhof.x + b.GLEIS + b.versatz(y), y))
+	return l
 
 func _draw() -> void:
 	if _linie.is_empty():
@@ -93,42 +107,59 @@ func _draw() -> void:
 	for i in 2:
 		if not _fluss[i].is_empty():
 			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, _oben if i == 0 else _unten)
-	var innen := _versetzt(0.36)
-	var aussen := _versetzt(-0.36)
-	var n: int = _linie.size()
-	for i in n:
-		if not (_ueber_fluss(_linie[i]) and _ueber_fluss(_linie[(i + 1) % n])):
-			draw_colored_polygon(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
-	var schwellen := PackedVector2Array()
-	var rest := 0.13
-	for i in n:
-		var von: Vector2 = _linie[i]
-		var bis: Vector2 = _linie[(i + 1) % n]
-		var laenge: float = von.distance_to(bis)
-		var quer: Vector2 = (bis - von).normalized().orthogonal() * 0.28
-		while rest < laenge:
-			var p: Vector2 = von.lerp(bis, rest / laenge)
-			rest += 0.27
-			schwellen.append(welt.iso(p - quer))
-			schwellen.append(welt.iso(p + quer))
-		rest -= laenge
-	draw_multiline(schwellen, Color(0.36, 0.25, 0.17), 5.0)
-	for ab in [-0.17, 0.17]:
-		var s := _versetzt(ab)
-		draw_polyline(s, Color(0.24, 0.24, 0.26), 4.0, true)
-		for i in s.size():
-			s[i] += Vector2(0, -1.5)
-		draw_polyline(s, Color(0.72, 0.73, 0.76), 1.5, true)
-	if elektrisch:
-		var draht := _versetzt(0.0)
+	var gleise: Array = [[_linie, true]]
+	var neben := _neben_linie()
+	if not neben.is_empty():
+		gleise.append([neben, false])
+	for g in gleise:
+		_schotter(g[0], g[1])
+	for g in gleise:
+		_schwellen(g[0], g[1])
+	for g in gleise:
+		for ab in [-0.17, 0.17]:
+			var s := _versetzt(ab, g[0], g[1])
+			draw_polyline(s, Color(0.24, 0.24, 0.26), 4.0, true)
+			for i in s.size():
+				s[i] += Vector2(0, -1.5)
+			draw_polyline(s, Color(0.72, 0.73, 0.76), 1.5, true)
+	if not elektrisch:
+		return
+	for g in gleise:
+		var linie: Array = g[0]
+		var draht := _versetzt(0.0, linie, g[1])
 		for i in draht.size():
 			draht[i] += HOCH
 		draw_polyline(draht, Color(0.15, 0.15, 0.17), 2.0, true)
-		var mast := _versetzt(0.55)
-		for i in range(0, n, 3):
-			if not _ueber_fluss(_linie[i]):
+		var mast := _versetzt(0.55 if g[1] else -0.5, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
+		for i in range(0 if g[1] else 21, linie.size() - (0 if g[1] else 20), 3 if g[1] else 17):
+			if not _ueber_fluss(linie[i]):
 				draw_line(mast[i], mast[i] + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0, true)
 				draw_line(mast[i] + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0, true)
+
+func _schotter(linie: Array, rund: bool) -> void:
+	var innen := _versetzt(0.36, linie, rund)
+	var aussen := _versetzt(-0.36, linie, rund)
+	var n: int = linie.size()
+	for i in innen.size() - 1:
+		if not (_ueber_fluss(linie[i]) and _ueber_fluss(linie[(i + 1) % n])):
+			draw_colored_polygon(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
+
+func _schwellen(linie: Array, rund: bool) -> void:
+	var schwellen := PackedVector2Array()
+	var rest := 0.13
+	var n: int = linie.size()
+	for i in (n if rund else n - 1):
+		var von: Vector2 = linie[i]
+		var bis: Vector2 = linie[(i + 1) % n]
+		var lang: float = von.distance_to(bis)
+		var quer: Vector2 = (bis - von).normalized().orthogonal() * 0.28
+		while rest < lang:
+			var p: Vector2 = von.lerp(bis, rest / lang)
+			rest += 0.27
+			schwellen.append(welt.iso(p - quer))
+			schwellen.append(welt.iso(p + quer))
+		rest -= lang
+	draw_multiline(schwellen, Color(0.36, 0.25, 0.17), 5.0)
 
 func _ueber_fluss(p: Vector2) -> bool:
 	var f: Array = _fluss[0 if p.y < 0.0 else 1]

@@ -3507,6 +3507,8 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0, eigene_ok: bool = false) 
 		var f := Rect2i(k, Vector2i(g, tiefe if tiefe > 0 else g))
 		if f.intersects(Rect2i(bahn.bahnhof, Vector2i(4, 4))) or f.intersects(Rect2i(bahn.spalte, -RAND, 1, N + 2 * RAND)):
 			return false
+		if g == 1 and tiefe <= 1 and bahn.im_weg(k):   # zweites Gleis am Bahnhof
+			return false
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)

@@ -752,7 +752,7 @@ func _uebergaenge() -> Dictionary:
 		var quer_x: bool = welt.strassen.has(k + Vector2i(1, 0)) or welt.strassen.has(k + Vector2i(-1, 0))
 		var quer_y: bool = welt.strassen.has(k + Vector2i(0, 1)) or welt.strassen.has(k + Vector2i(0, -1))
 		if welt.bahn != null and k.x == welt.bahn.spalte and quer_x:
-			l[k] = [welt.bahn.bahnhof.x + welt.bahn.GLEIS, true]
+			l[k] = [welt.bahn.bahnhof.x + welt.bahn.GLEIS, true, welt.bahn.versatz(k.y + 0.5)]   # am Ende: so weit rechts liegt dort noch ein Gleis
 		elif welt.schienen.has(k):
 			var gleis_y: bool = welt.schienen.has(k + Vector2i(0, 1)) or welt.schienen.has(k + Vector2i(0, -1))
 			if gleis_y and quer_x:
@@ -764,7 +764,7 @@ func _uebergaenge() -> Dictionary:
 func _schranken_setzen() -> void:
 	var soll: Dictionary = _uebergaenge()
 	for k in _schranken.keys():
-		if not soll.has(k):
+		if not soll.has(k) or _schranken[k][0].get_meta("lage") != soll[k]:
 			for sch in _schranken[k]:
 				sch.queue_free()
 			_schranken.erase(k)
@@ -779,12 +779,13 @@ func _schranken_setzen() -> void:
 			var pfosten: Vector2
 			var ende: Vector2
 			if in_x:
-				pfosten = Vector2(gleis + seite * 0.66, k.y + (0.92 if seite < 0 else 0.08))
+				pfosten = Vector2(gleis + seite * 0.66 + (float(soll[k][2]) if seite > 0 and soll[k].size() > 2 else 0.0), k.y + (0.92 if seite < 0 else 0.08))
 				ende = Vector2(pfosten.x, k.y + (0.12 if seite < 0 else 0.88))
 			else:
 				pfosten = Vector2(k.x + (0.08 if seite < 0 else 0.92), gleis + seite * 0.66)
 				ende = Vector2(k.x + (0.88 if seite < 0 else 0.12), pfosten.y)
 			var sch = SchrankeScript.new()
+			sch.set_meta("lage", soll[k])
 			var ort: Vector2 = welt.iso(pfosten)
 			var sortier: float = _vor_haeusern(pfosten, ort.x, ort.y)
 			sch.position = Vector2(ort.x, sortier)
@@ -853,8 +854,14 @@ func _haltelinie(t) -> float:
 # Faehrt t auf eine Ampel zu, die nicht gruen ist, und kann noch halten?
 func _rot(t) -> bool:
 	# Bahnuebergang: warten, wenn ein Zug kommt
-	if welt.bahn != null and t.nach.x == welt.bahn.spalte and t.von.x != t.nach.x and t.anteil <= _haltelinie(t) and welt.bahn.zug_nah(t.nach.y):
-		return true
+	if welt.bahn != null and absi(t.nach.x - welt.bahn.spalte) <= 1 and t.anteil <= _haltelinie(t):
+		if welt.bahn.auf_gleis(t.von, t.nach):
+			if welt.bahn.zug_nah(t.nach.y):
+				return true
+			var auf := Vector2i(welt.bahn.spalte, t.nach.y)
+			return _schranken.has(auf) and not _schranken[auf].all(func(sch): return sch.ist_frei())
+		if t.nach.x == welt.bahn.spalte and t.von.x != t.nach.x:   # steht schon auf dem zweiten Gleis: weiterfahren
+			return false
 	# Schranke noch nicht ganz oben: weiter warten
 	if _schranken.has(t.nach) and not _schranken.has(t.von) and t.anteil <= _haltelinie(t) and not _schranken[t.nach].all(func(sch): return sch.ist_frei()):
 		return true

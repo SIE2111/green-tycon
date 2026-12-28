@@ -1937,7 +1937,7 @@ func _einstellungen() -> void:
 	layer.add_child(pc)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
-	v.custom_minimum_size = Vector2(420, 0)
+	v.custom_minimum_size = Vector2(680, 0)
 	var aussen := VBoxContainer.new()   # Kopfzeile bleibt stehen, nur v rollt (Wunsch des Nutzers)
 	aussen.add_theme_constant_override("separation", 10)
 	pc.add_child(aussen)
@@ -1958,7 +1958,7 @@ func _einstellungen() -> void:
 		_einst_layer = null)
 	kopf.add_child(x_oben)
 	var planen := Button.new()
-	planen.text = "🗺️ Stadt planen: Gebäude verschieben und abreißen, Straßen malen"
+	planen.text = "🗺️ Stadt planen"
 	planen.focus_mode = Control.FOCUS_NONE
 	planen.custom_minimum_size = Vector2(0, 52)
 	planen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1966,27 +1966,25 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null
 		_stadt_planen())
-	v.add_child(planen)
 	var erklaeren := Button.new()
-	erklaeren.text = "🤖 Einführung noch einmal ansehen"
+	erklaeren.text = "🤖 Einführung ansehen"
 	erklaeren.focus_mode = Control.FOCUS_NONE
 	erklaeren.custom_minimum_size = Vector2(0, 52)
 	erklaeren.pressed.connect(func():
 		layer.queue_free()
 		_einst_layer = null
 		einfuehrung.zeige())
-	v.add_child(erklaeren)
+	_einst_zeile(v, "🎮 Spiel", [planen, erklaeren])
 	var stimmen := Button.new()
-	stimmen.text = "🔊 Stimme von K.I. wählen"
+	stimmen.text = "🔊 Stimme wählen"
 	stimmen.focus_mode = Control.FOCUS_NONE
 	stimmen.custom_minimum_size = Vector2(0, 52)
 	stimmen.pressed.connect(func():
 		layer.queue_free()
 		_einst_layer = null
 		load("res://scripts/StimmenFenster.gd").oeffne(self))
-	v.add_child(stimmen)
 	var sprache := Button.new()   # Deutsch oder Englisch (Wunsch des Nutzers 25.12.2026)
-	sprache.text = "🌐 Sprache: Deutsch (auf English wechseln)" if not Sprache.an else "🌐 Language: English (switch to Deutsch)"
+	sprache.text = "🌐 Switch to English" if not Sprache.an else "🌐 Auf Deutsch wechseln"
 	sprache.focus_mode = Control.FOCUS_NONE
 	sprache.custom_minimum_size = Vector2(0, 52)
 	sprache.pressed.connect(func():
@@ -1995,21 +1993,13 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		_clock.queue_redraw()
 		_einstellungen())
-	v.add_child(sprache)
+	_einst_zeile(v, "💬 Sprache", [stimmen, sprache])
 	# Name der Stadt aendern (Wunsch des Nutzers 22.12.2026)
-	var name_reihe := HBoxContainer.new()
-	name_reihe.add_theme_constant_override("separation", 8)
-	v.add_child(name_reihe)
-	var name_lbl := Label.new()
-	name_lbl.text = "🏙️ Name der Stadt:"
-	name_lbl.add_theme_font_size_override("font_size", 17)
-	name_reihe.add_child(name_lbl)
 	var name_feld := LineEdit.new()
 	name_feld.text = Stadt.name_der_stadt()
 	name_feld.max_length = 24
 	name_feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_feld.custom_minimum_size = Vector2(0, 44)
-	name_reihe.add_child(name_feld)
 	var name_ok := Button.new()
 	name_ok.text = "✔ Ändern"
 	name_ok.focus_mode = Control.FOCUS_NONE
@@ -2022,18 +2012,14 @@ func _einstellungen() -> void:
 		_show_toast("Die Stadt heißt jetzt %s." % Stadt.name_der_stadt())
 	name_ok.pressed.connect(name_setzen)
 	name_feld.text_submitted.connect(name_setzen)
-	name_reihe.add_child(name_ok)
+	_einst_zeile(v, "🏙️ Stadtname", [name_feld, name_ok])
 	# Link zum Spiel per E-Mail weitergeben: oeffnet das E-Mail-Programm mit fertigem Text, Max drueckt dort auf Senden
-	var mail_reihe := HBoxContainer.new()
-	mail_reihe.add_theme_constant_override("separation", 8)
-	v.add_child(mail_reihe)
 	var mail_feld := LineEdit.new()
 	mail_feld.placeholder_text = "E-Mail-Adresse"
 	mail_feld.text = NetworkManager.user_email   # mit Konto: gleich die eigene Adresse, sonst eintippen
 	mail_feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mail_feld.custom_minimum_size = Vector2(0, 44)
 	mail_feld.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
-	mail_reihe.add_child(mail_feld)
 	var mail_ok := Button.new()
 	mail_ok.text = "📤️ Link schicken"
 	mail_ok.focus_mode = Control.FOCUS_NONE
@@ -2061,31 +2047,31 @@ func _einstellungen() -> void:
 		_show_toast("Dein E-Mail-Programm öffnet sich mit dem Link. Dort nur noch auf Senden drücken. Der Link ist auch kopiert.")
 	mail_ok.pressed.connect(mail_senden)
 	mail_feld.text_submitted.connect(mail_senden)
-	mail_reihe.add_child(mail_ok)
-	var vor_admin: int = v.get_child_count()
+	_einst_zeile(v, "👥 Einladen", [mail_feld, mail_ok])
+	var admin_knoepfe: Array = []   # kommen ganz nach unten
 	if _ist_admin():   # nur fuer den Admin: im Debug-Start oder angemeldet als "admin"
 		for bis in [0, 2030]:
 			var sim := Button.new()
-			sim.text = "🧪 Admin: laufendes Jahrzehnt im Spiel durchspielen" if bis == 0 else "🧪 Admin: im Spiel bis 2040 durchspielen"
+			sim.text = "🤖 Jahrzehnt durchspielen" if bis == 0 else "🤖 Bis 2040 durchspielen"
 			sim.focus_mode = Control.FOCUS_NONE
 			sim.custom_minimum_size = Vector2(0, 52)
 			sim.pressed.connect(func():
 				layer.queue_free()
 				_einst_layer = null
 				_simulation_im_spiel(bis))
-			v.add_child(sim)
+			admin_knoepfe.append(sim)
 		var zuk := Button.new()
-		zuk.text = "🔑 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
+		zuk.text = "🔑 Spätere Jahrzehnte: %s" % ("an" if _admin_zukunft else "aus")
 		zuk.focus_mode = Control.FOCUS_NONE
 		zuk.custom_minimum_size = Vector2(0, 52)
 		zuk.pressed.connect(func():
 			_admin_zukunft = not _admin_zukunft
-			zuk.text = "🔑 Admin: spätere Jahrzehnte offen (%s)" % ("an" if _admin_zukunft else "aus")
+			zuk.text = "🔑 Spätere Jahrzehnte: %s" % ("an" if _admin_zukunft else "aus")
 			_rebuild_hand(true)
 			_show_toast("Spätere Jahrzehnte sind offen: Bauen und Erfinden zeigen alles, Bauen geht ohne Erfindung und Material." if _admin_zukunft else "Wieder wie im normalen Spiel."))
-		v.add_child(zuk)
+		admin_knoepfe.append(zuk)
 		var geld := Button.new()
-		geld.text = "💰 Admin: 500.000 € aufs Konto"
+		geld.text = "💰 500.000 € aufs Konto"
 		geld.focus_mode = Control.FOCUS_NONE
 		geld.custom_minimum_size = Vector2(0, 52)
 		geld.pressed.connect(func():
@@ -2093,12 +2079,9 @@ func _einstellungen() -> void:
 			dash.update_dashboard_ui()
 			_save_game()
 			_show_toast("500.000 € sind auf deinem Konto."))
-		v.add_child(geld)
-	var admin_knoepfe: Array = v.get_children().slice(vor_admin)   # kommen ganz nach unten
+		admin_knoepfe.append(geld)
+	var weg: Array = []   # was etwas loescht, steht zusammen in einer eigenen Zeile
 	if CloudSpeicher.aktiv():   # nur mit Anmeldung
-		var reihe := HBoxContainer.new()
-		reihe.add_theme_constant_override("separation", 8)
-		v.add_child(reihe)
 		var ab := Button.new()
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ab.text = "🚪 Abmelden"
@@ -2110,19 +2093,23 @@ func _einstellungen() -> void:
 			CloudSpeicher.nach_abmeldung_aufraeumen()
 			NetworkManager.abmelden()
 			get_tree().change_scene_to_file("res://scenes/MainScreen.tscn"))
-		reihe.add_child(ab)
+		var wer := Label.new()
+		wer.text = NetworkManager.user_name
+		wer.clip_text = true
+		wer.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_einst_zeile(v, "🧑 Konto", [wer, ab])
 		var konto := Button.new()
 		konto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		konto.text = "🧑 Konto löschen"
+		konto.text = "✖ Konto löschen"
 		konto.focus_mode = Control.FOCUS_NONE
 		konto.custom_minimum_size = Vector2(0, 52)
 		konto.pressed.connect(func():
 			layer.queue_free()
 			_einst_layer = null
 			_confirm_buy("Dein Konto, dein Spielstand in der Cloud und das Spiel auf diesem Gerät werden gelöscht. Das kann niemand zurückholen. Danach musst du dich neu anmelden.", "", _konto_loeschen, "Konto wirklich löschen?", "Ja, Konto löschen"))
-		reihe.add_child(konto)
+		weg.append(konto)
 	var reset := Button.new()
-	reset.text = "🗑️ Komplett zurücksetzen (Zeit, Geld, Karte, alles auf Anfang)"
+	reset.text = "🗑️ Spiel neu anfangen"
 	reset.focus_mode = Control.FOCUS_NONE
 	reset.custom_minimum_size = Vector2(0, 52)
 	reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2130,23 +2117,38 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null
 		_confirm_buy("Alles geht verloren: Jahr, Geld, Gebäude, Erfindungen und die Karte. Das Spiel beginnt wieder im Jahr 1980.", "", _new_game, "Wirklich alles zurücksetzen?", "Ja, ganz neu starten"))
-	v.add_child(reset)
-	var zu := Button.new()
-	zu.text = "Schließen"
-	zu.focus_mode = Control.FOCUS_NONE
-	zu.custom_minimum_size = Vector2(0, 44)
-	zu.pressed.connect(func():
-		layer.queue_free()
-		_einst_layer = null)
-	v.add_child(zu)
-	for n in admin_knoepfe:
-		v.move_child(n, -1)
+	weg.push_front(reset)
+	_einst_zeile(v, "⚠️ Löschen", weg)
+	for b in weg:
+		b.add_theme_color_override("font_color", Color(1.0, 0.62, 0.52))
+	for i in range(0, admin_knoepfe.size(), 2):
+		_einst_zeile(v, "🧪 Admin" if i == 0 else "", admin_knoepfe.slice(i, i + 2))
 	pc.position = (vp - Vector2(460, 390)) / 2.0
 	_einst_layer = layer
 	add_child(layer)
 	pc.reset_size()
 	pc.position = ((vp - pc.get_combined_minimum_size()) / 2.0).max(Vector2(8, 8))
 	fenster_rollbar(pc, true, v)
+
+# Eine Zeile in den Einstellungen: links, worum es geht, rechts zwei gleich breite Felder oder Knoepfe (Wunsch des Nutzers 28.12.2026)
+func _einst_zeile(v: Control, titel: String, dinge: Array) -> void:
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 10)
+	v.add_child(reihe)
+	var l := Label.new()
+	l.text = titel
+	l.custom_minimum_size = Vector2(150, 0)
+	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_color_override("font_color", Color(0.93, 0.87, 0.70))
+	reihe.add_child(l)
+	for d in dinge:
+		d.custom_minimum_size = Vector2(250, 48)
+		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if d is Button:
+			d.autowrap_mode = TextServer.AUTOWRAP_OFF
+			for z in [["normal", Color(0.26, 0.19, 0.12)], ["hover", Color(0.34, 0.25, 0.16)], ["pressed", Color(0.2, 0.14, 0.09)]]:
+				d.add_theme_stylebox_override(z[0], _leisten_kasten(z[1], Color(0.5, 0.38, 0.22), 2))
+		reihe.add_child(d)
 
 # Zu hohe Fenster rollen (Wunsch des Nutzers 22.12.2026, vor allem am Handy): ist das Fenster hoeher als der
 # Bildschirm, kommt sein Inhalt in einen ScrollContainer; mit dem Finger wischen geht ueber Wischen.gd.
@@ -2813,7 +2815,8 @@ func _build_hud() -> void:
 	_zoom_box.z_index = 55
 	for spec in [["−", -0.4], ["+", 0.4]]:
 		var zb := Button.new()
-		zb.text = spec[0]
+		zb.tooltip_text = "Karte kleiner" if spec[1] < 0.0 else "Karte größer"
+		zb.draw.connect(_zeichne_lupe.bind(zb, spec[1] > 0.0))
 		zb.focus_mode = Control.FOCUS_NONE
 		zb.custom_minimum_size = Vector2(56, 44)
 		var d: float = spec[1]
@@ -2888,6 +2891,17 @@ func _build_hud() -> void:
 	heim_b.custom_minimum_size = Vector2(90, 44)
 	heim_b.pressed.connect(_heim_sofort)
 	_zoom_box.add_child(heim_b)
+	_zoom_box.add_theme_constant_override("separation", 6)
+	for b in _zoom_box.get_children():   # gleiche Farben wie die Leiste unten (Wunsch des Nutzers 28.12.2026)
+		for z in [["normal", Color(0.2, 0.14, 0.09, 0.9), Color(0.72, 0.53, 0.25)], ["hover", Color(0.3, 0.21, 0.13, 0.95), Color(0.95, 0.75, 0.35)], ["pressed", Color(0.16, 0.36, 0.16, 0.95), Color(0.6, 0.9, 0.45)], ["hover_pressed", Color(0.2, 0.42, 0.2, 0.95), Color(0.7, 1.0, 0.55)]]:
+			var kasten := _leisten_kasten(z[1], z[2], 2)
+			kasten.set_corner_radius_all(14)
+			kasten.content_margin_left = 12
+			kasten.content_margin_right = 12
+			kasten.shadow_color = Color(0, 0, 0, 0.35)
+			kasten.shadow_size = 4
+			b.add_theme_stylebox_override(z[0], kasten)
+		b.add_theme_color_override("font_color", Color(1.0, 0.95, 0.82))
 	_area.add_child(_zoom_box)
 
 	_tasks_panel = PanelContainer.new()
@@ -3427,8 +3441,11 @@ func _bahn_anlegen() -> void:
 	for o in objs:
 		for x in range(-1, int(o["groesse"]) + 1):
 			eng[(o["kachel"] as Vector2i).x + x] = true
-	for stufe in [2, 1, 0]:   # 2: nicht durch den Wald, in den das Saegewerk zieht. Geht es nur dicht an Haeusern vorbei, ruecken die danach weg (_gleis_abstand)
-		for k in alle:
+	# Aufteilung (Wunsch des Nutzers 28.12.2026): Bahn auf der Stadtseite des Flusses, rechts davon Werke und ganz draussen das Saegewerk im Wald
+	var links: Array = alle.filter(func(k): return k.x + 4 < WASSER_X)
+	for versuch in [[2, links], [0, links], [2, alle], [1, alle], [0, alle]]:   # 2: nicht durch den Wald des Saegewerks. Geht es nur dicht an Haeusern vorbei, ruecken die danach weg (_gleis_abstand)
+		var stufe: int = versuch[0]
+		for k in versuch[1]:
 			if not (stufe > 0 and eng.has(k.x + 3)) and not (stufe == 2 and k.x + 4 > SAEGE_ORT.x - 3 and k.x < SAEGE_ORT.x + 7) and _bahn_passt(k):
 				_bahn_ort = [k.x, k.y]
 				_welt.lege_bahn(k)
@@ -3753,6 +3770,7 @@ func _gross_ziehen() -> void:
 
 # Fabrikgelaende, Kohlelager und Saegewerk an ihren Platz (auch in alten Spielstaenden)
 const SAEGE_ORT := Vector2i(42, 19)   # weit draussen im Osten, mitten in 10 x 10 Kacheln Wald
+const WASSER_X := 12   # erste Kachel des Flusses: links davon die Stadt, rechts die Werke
 var _lage_v: int = 0
 
 # Baeume direkt vor einem Sandweg oder Gleis verdecken ihn mit ihrem Wiesenfleck: dort keinen Baum (Wunsch des Nutzers 22.12.2026)
@@ -3794,7 +3812,7 @@ func _werk_sand() -> void:
 					continue
 				if _welt.boden.get(k, "gras") != "gras" or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k):
 					continue
-				if _welt.bahn != null and k.x == _welt.bahn.spalte:
+				if _welt.bahn != null and (k.x == _welt.bahn.spalte or _welt.bahn.im_weg(k)):
 					continue
 				_welt.male(k, "sand")
 				neu = true
@@ -3809,9 +3827,12 @@ func _werk_lage() -> void:
 	if _lage_v == 1:
 		_saege_lichtung()
 	if _lage_v >= 1:
-		_lage_v = 2
+		if _lage_v < 3 and _saege_falsch():   # aeltere Staende: das Saegewerk stand noch mitten in der Stadt
+			_saege_nach_draussen()
+			_lage_fertig()
+		_lage_v = 3
 		return
-	_lage_v = 2
+	_lage_v = 3
 	_saege_nach_draussen()
 	var k: Dictionary = _find(kohle.ID)
 	var f: Dictionary = _find("fabrik")
@@ -3825,6 +3846,15 @@ func _werk_lage() -> void:
 			kohle.auffrischen()
 	if not k.is_empty():
 		_weg_automatisch(k, 0.0)   # Sandweg zur naechsten Strasse
+	_lage_fertig()
+
+func _saege_falsch() -> bool:
+	var o: Dictionary = _find("gewerbegrund_1")
+	return not o.is_empty() and o["type"] == "saegewerk" and o["owner"] != "player" and not _im_umbau(o) and o["kachel"].x < WASSER_X
+
+func _lage_fertig() -> void:
+	if _max_loc == "gewerbegrund_1":
+		_max_pos = _door_of("gewerbegrund_1")
 	_welt.baue_landschaft()
 	_welt.speichern()
 	_refresh_all()
@@ -3901,24 +3931,57 @@ func _saege_lichtung() -> void:
 	_welt.speichern()
 	_save_game.call_deferred()
 
+# Platz fuer 10 x 10 Kacheln Wald rechts vom Fluss, moeglichst nah an SAEGE_ORT (Wunsch des Nutzers 28.12.2026: immer draussen im Wald)
+func _saege_platz() -> Vector2i:
+	var voll: Dictionary = {}
+	for x in objs:
+		if x["id"] != "gewerbegrund_1" and not _stadt_angebot(x):
+			for i in int(x["groesse"]) * _tiefe(x):
+				voll[(x["kachel"] as Vector2i) + Vector2i(i % int(x["groesse"]), i / int(x["groesse"]))] = true
+	var best := Vector2i(-99, -99)
+	var note := INF
+	for x in range(26, _welt.PLAN_MAX - 7):
+		for y in range(_welt.PLAN_MIN + 3, _welt.PLAN_MAX - 7):
+			var k := Vector2i(x, y)
+			var weit: float = Vector2(k).distance_squared_to(Vector2(SAEGE_ORT))
+			if weit < note and range(100).all(func(i): return _saege_frei(k + Vector2i(i % 10 - 3, i / 10 - 3), voll, k == SAEGE_ORT)):
+				note = weit
+				best = k
+	return best
+
+func _saege_frei(t: Vector2i, voll: Dictionary, stamm: bool) -> bool:
+	if voll.has(t) or _welt.schienen.has(t) or (_welt.bahn != null and absi(t.x - _welt.bahn.spalte) <= 1):
+		return false
+	var li: int = _welt.land_index_bei(t)
+	if stamm:   # der gewohnte Platz: Strasse am Rand stoert nicht
+		return true
+	return not _welt.strassen.has(t) and not _welt.reserviert.has(t) and _welt.boden.get(t, "gras") == "gras" and (li < 0 or not _welt.land_fest(li))
+
 # Das Saegewerk steht draussen im Wald, ein Sandweg fuehrt zur Ringstrasse
 func _saege_nach_draussen() -> void:
 	var o: Dictionary = _find("gewerbegrund_1")
 	if o.is_empty() or String(o["type"]) != "saegewerk":
 		return
-	var wald := Rect2i(SAEGE_ORT - Vector2i(3, 3), Vector2i(10, 10))
-	for x in objs:
-		if x != o and wald.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), _tiefe(x)))):
-			return   # dort steht schon etwas: das Saegewerk bleibt, wo es ist
+	var ort: Vector2i = _saege_platz()
+	if ort.x < -90:
+		return
+	var wald := Rect2i(ort - Vector2i(3, 3), Vector2i(10, 10))
+	for x in objs.duplicate():   # leere Angebote weichen
+		if x != o and _stadt_angebot(x) and wald.intersects(Rect2i(x["kachel"], Vector2i(int(x["groesse"]), _tiefe(x)))):
+			_obj_entferne(x)
 	_land_raeumen(wald)
-	_setze_lage(o, SAEGE_ORT, 4)
-	var weg_y: int = SAEGE_ORT.y + 2
-	for x in range(_welt.RING_OST + 1, SAEGE_ORT.x):
-		_welt.male(Vector2i(x, weg_y), "pfad")
+	_setze_lage(o, ort, 4)
+	var weg_y: int = ort.y + 2
+	if ort == SAEGE_ORT:
+		for x in range(_welt.RING_OST + 1, ort.x):
+			_welt.male(Vector2i(x, weg_y), "pfad")
+	else:
+		_weg_automatisch(o, 0.0)
+	var licht := Rect2i(ort + Vector2i(4, 0), Vector2i(3, 7))
 	for x in range(wald.position.x, wald.end.x):
 		for y in range(wald.position.y, wald.end.y):
 			var t := Vector2i(x, y)
-			if Rect2i(SAEGE_ORT, Vector2i(4, 4)).has_point(t) or _lichtung().has_point(t) or (y == weg_y and x < SAEGE_ORT.x):
+			if Rect2i(ort, Vector2i(4, 4)).has_point(t) or licht.has_point(t) or (y == weg_y and x < ort.x):
 				continue
 			if _welt.kachel_gueltig(t) and not _welt.strassen.has(t) and not _welt.wege.has(t) and _welt.boden.get(t, "gras") == "gras":
 				_welt.land.append(["baum_nadel" if (x * 7 + y * 3) % 5 < 3 else "baum_laub", t, 1])
@@ -6525,7 +6588,7 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 		if andere != art and _welt.menge(andere).has(t) and not (art == "gleis" and andere == "strasse"):   # Uebergang prueft _uebergang_passt
 			return false
 	if art == "gleis":
-		if _welt.bahn != null and t.x == _welt.bahn.spalte:
+		if _welt.bahn != null and (t.x == _welt.bahn.spalte or _welt.bahn.im_weg(t)):
 			return false
 		if _gleis_block(t):
 			return false   # vier Gleisfelder im Quadrat gaeben eine Schleife
@@ -6883,7 +6946,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_show_toast("Tippe auf den Fluss.")
 		return
 	if _plan_tool == "parkplatz":
-		if _welt.schienen.has(k) or (_welt.bahn != null and k.x == _welt.bahn.spalte):
+		if _welt.schienen.has(k) or (_welt.bahn != null and (k.x == _welt.bahn.spalte or _welt.bahn.im_weg(k))):
 			_show_toast("Hier liegt ein Gleis. Ein Parkplatz geht nur daneben.")
 			return
 		if _welt.boden.get(k, "gras") == "wasser":
@@ -6907,7 +6970,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_show_toast("Ein Bahnübergang geht nur im rechten Winkel über eine gerade Straße.")
 		_plan_painting = false
 		return
-	if _plan_tool.begins_with("gleis") and _welt.bahn != null and k.x == _welt.bahn.spalte:
+	if _plan_tool.begins_with("gleis") and _welt.bahn != null and (k.x == _welt.bahn.spalte or _welt.bahn.im_weg(k)):
 		_show_toast("Hier liegt schon das große Gleis. Deine Schienen schließen daneben an.")
 		return
 	if _plan_tool in ["gleis", "gleis_strom"] and _gleis_zu_nah(k):
@@ -8590,6 +8653,19 @@ func _rund_kasten(farbe: Color, rand: Color) -> StyleBoxFlat:
 	sb.corner_detail = 16
 	sb.set_content_margin_all(2)
 	return sb
+
+# Lupe mit Minus oder Plus fuer die Zoom-Knoepfe: klein = Karte kleiner, gross = Karte groesser
+func _zeichne_lupe(b: Button, gross: bool) -> void:
+	var r: float = 11.0 if gross else 8.0
+	var m: Vector2 = b.size / 2.0 - Vector2.ONE * r * 0.3
+	var schraeg := Vector2.ONE.normalized()
+	b.draw_line(m + schraeg * r, m + schraeg * (r * 2.05), Color(0.95, 0.72, 0.3), 5.5 if gross else 4.5, true)
+	b.draw_circle(m, r, Color(0.72, 0.9, 1.0, 0.95), true, -1.0, true)
+	b.draw_circle(m, r, Color(1.0, 0.95, 0.82), false, 2.5, true)
+	var z: float = r * 0.52
+	b.draw_line(m - Vector2(z, 0), m + Vector2(z, 0), Color(0.12, 0.2, 0.3), 3.0)
+	if gross:
+		b.draw_line(m - Vector2(0, z), m + Vector2(0, z), Color(0.12, 0.2, 0.3), 3.0)
 
 func _leisten_kasten(farbe: Color, rand: Color, dicke: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()

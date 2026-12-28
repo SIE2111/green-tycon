@@ -194,7 +194,7 @@ func naechstes() -> Dictionary:
 	if aktiv != "":
 		return eintrag(aktiv)
 	for p in LISTE:
-		if not fertig(p["id"]) and not verloren.has(p["id"]) and _hat_erfindung(p) and (map._year() >= int(p["ab"]) or map._ist_admin()):
+		if not fertig(p["id"]) and not verloren.has(p["id"]) and _hat_erfindung(p) and map._year() >= int(p["ab"]):
 			return p
 	return {}
 

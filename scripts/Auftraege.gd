@@ -247,7 +247,7 @@ func freude() -> float:
 	return FLUSS_FREUDE * schritt + stadt.umwelt("zufrieden")
 
 func fluss_offen() -> bool:
-	return (map._year() >= FLUSS_AB or map._ist_admin()) and schritt < FLUSS.size() and not laeuft   # Admin: zum Durchspielen schon frueher
+	return map._year() >= FLUSS_AB and schritt < FLUSS.size() and not laeuft
 
 func arbeiten() -> Array:   # wie BuildingMap._laufende_arbeiten
 	return [["🌊️ Fluss: " + String(FLUSS[schritt][0]), rest, float(FLUSS[schritt][2])]] if rest > 0.0 else []
@@ -560,7 +560,7 @@ func oeffne() -> void:
 		_text(v, d[4], 14, Color(0.8, 0.85, 0.8))
 		_ziel_knopf(v, id, start.bind(wer))
 	# Erst ab 1985 zeigen (Wunsch des Nutzers 26.12.2026): vorher steht nur da, was Max jetzt tun kann
-	if map._year() >= FLUSS_AB or map._ist_admin():
+	if map._year() >= FLUSS_AB:
 		_text(v, "🔴 Großes Projekt: Der Fluss lebt wieder", 18, Color(1.0, 0.75, 0.6))
 		for i in FLUSS.size():
 			var s: Array = FLUSS[i]
@@ -741,10 +741,12 @@ func _einsatz(id: String) -> void:
 		_text(v, "%s %s: %s" % [w[0], w[1], w[2]], 18)
 		_text(v, w[3], 14, Color(0.8, 0.85, 0.8))
 	if id == "baeume":
-		_text(v, "💧 heißt Durst: gleich gießen, jeden Baum zweimal. 🌱 heißt: warten. Ist die Kanne leer, tipp auf 🚰. Bei mehr als %d Fehlern gibt es nur 1 AI-Coin." % FEHLER_MAX, 16)
+		_text(v, "1. Unten einen Baum wählen und auf seine hellen Stellen tippen.", 16)
+		_text(v, "2. Kommt 💧, hat der Baum Durst: gleich darauf tippen. Jeder Baum braucht zweimal Wasser.", 16)
+		_text(v, "Bei mehr als %d Fehlern gibt es nur 1 AI-Coin." % FEHLER_MAX, 14, Color(0.8, 0.85, 0.8))
 	_gruen(_knopf(v, "Los geht's", func():
 		schliesse()
-		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0]), "💧 gleich gießen!" if id == "baeume" else "Wähl unten aus und tipp auf die passende Stelle", arten)))
+		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0]), "" if id == "baeume" else "Wähl unten aus und tipp auf die passende Stelle", arten)))
 
 # Strassenbaeume: Was passt an welche Stelle? Nah an Haeusern ist es eng, sonst heiss oder viel Platz, von jedem etwa gleich viele
 func _strassen_arten(orte: Array) -> Array:
@@ -840,15 +842,11 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 	if WAHL.has(id):
 		for i in 3:
 			var nr: int = i
-			var k := _knopf(r, String(WAHL[id][i][2]), func(): _nimm(nr))
-			k.custom_minimum_size = Vector2(104 if id == "baeume" else 120, 46)
+			var k := _knopf(r, "%s %s" % [WAHL[id][i][0], WAHL[id][i][2]], func(): _nimm(nr))   # das Zeichen zeigt, wohin es gehoert
+			k.custom_minimum_size = Vector2(120, 46)
 			_hand_knoepfe.append(k)
 		_nimm(0)
 	if id == "baeume":
-		_kanne = KANNE
-		_kanne_knopf = _knopf(r, "", _kanne_fuellen)
-		_kanne_knopf.custom_minimum_size = Vector2(92, 46)
-		_kanne_zeigen()
 		for m in _marken:   # etwas kleiner, damit sie nicht uebereinander liegen
 			var b: Button = m[0]
 			b.add_theme_font_size_override("font_size", 19)
@@ -868,11 +866,29 @@ func _nimm(nr: int) -> void:
 	for i in _hand_knoepfe.size():
 		for z in ["normal", "hover", "pressed"]:
 			_hand_knoepfe[i].add_theme_stylebox_override(z, map._leisten_kasten(Color(0.22, 0.5, 0.28) if i == nr else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if i == nr else Color(0.45, 0.5, 0.45), 3))
+	if _spiel == "baeume":
+		_zaehlen()
+
+# Strassenbaeume: noch leere Stellen fuer diese Art
+func _leere(art: int) -> Array:
+	return _marken.filter(func(m): return int(m[0].get_meta("art")) == art and not m[0].has_meta("bis") and not m[0].has_meta("ruht"))
+
+# Was ist als Naechstes zu tun?
+func _baum_hinweis() -> String:
+	if _marken.any(func(m): return m[0].has_meta("bis")):
+		return "💧 Durst! Tipp schnell auf die Tropfen."
+	if not _leere(_hand).is_empty():
+		return "%s: Tipp auf eine helle Stelle mit %s." % [WAHL["baeume"][_hand][2], WAHL["baeume"][_hand][0]]
+	if [0, 1, 2].any(func(a): return not _leere(a).is_empty()):
+		return "Wähl unten den nächsten Baum."
+	return "🌱 Warte, bis wieder 💧 kommt."
 
 func _zaehlen(satz: String = "") -> void:
 	if _leiste == null or not is_instance_valid(_leiste):
 		return
-	_leiste_text.text = "%d von %d · %s" % [_zahl, _ganz, satz if satz != "" else _auftrag_text]
+	if _spiel == "baeume":   # ein Satz bleibt kurz stehen, dann kommt wieder der naechste Schritt (_bewegen)
+		_satz_bis = Time.get_ticks_msec() + 3500 if satz != "" else 0
+	_leiste_text.text = "%d von %d · %s" % [_zahl, _ganz, satz if satz != "" else (_baum_hinweis() if _spiel == "baeume" else _auftrag_text)]
 	_leiste.reset_size()
 
 # Freier Teil der Karte: links neben Uhr und Tagesplan, unter den Knoepfen, ueber der Leiste
@@ -956,11 +972,6 @@ func _baum_tipp(m: Array) -> void:
 	if b.has_meta("ruht"):
 		_zaehlen("🌱 Der Baum hat noch Wasser, warte auf 💧")
 	elif b.has_meta("bis"):
-		if _kanne <= 0:
-			_zaehlen("Die Kanne ist leer, tipp auf 🚰")
-			return
-		_kanne -= 1
-		_kanne_zeigen()
 		if b.has_meta("einmal"):
 			_stueck(m, "✔ " + String(WAHL["baeume"][int(b.get_meta("art"))][3]))
 			return
@@ -969,24 +980,23 @@ func _baum_tipp(m: Array) -> void:
 		b.modulate = Color.WHITE
 		b.text = "🌱"
 		b.set_meta("ruht", jetzt + randi_range(RUHE_MS[0], RUHE_MS[1]))
+		_zaehlen()
 	elif int(b.get_meta("art")) != _hand:
 		_weg += 1
 		var w: Array = WAHL["baeume"][int(b.get_meta("art"))]
-		_zaehlen("✖ %s %s: %s passt hier nicht. Fehler: %d" % [w[0], w[1], WAHL["baeume"][_hand][2], _weg])
+		_zaehlen("✖ Hier ist %s %s: Nimm %s. Fehler: %d" % [w[0], w[1], w[2], _weg])
 	else:
 		_durst(b)
+		if _leere(_hand).is_empty():   # fertig mit dieser Art: gleich die naechste
+			for a in 3:
+				if not _leere(a).is_empty():
+					_nimm(a)
+					break
+		_zaehlen()
 
 func _durst(b: Button) -> void:
 	b.text = "💧"
 	b.set_meta("bis", Time.get_ticks_msec() + GIESSEN_MS)
-
-func _kanne_fuellen() -> void:
-	_kanne = KANNE
-	_kanne_zeigen()
-
-func _kanne_zeigen() -> void:
-	_kanne_knopf.text = "🚰 %d/%d" % [_kanne, KANNE]
-	_kanne_knopf.modulate = Color(1.0, 0.55, 0.45) if _kanne == 0 else Color.WHITE
 
 # Ein Stueck ist geschafft: Knopf weg, zaehlen, am Ende den Einsatz abschliessen
 func _stueck(m: Array, satz: String) -> void:
@@ -1019,12 +1029,10 @@ func _boden_art(ort: Vector2) -> int:
 	return absi(hash(Vector2i(k.x / 2, k.y / 2))) % 3
 
 # --- Fischen: Muell treibt den Fluss hinunter, dazwischen schwimmen Enten ---
-const KANNE := 6             # so oft kann Max giessen, dann muss er die Kanne fuellen
 const RUHE_MS := [4000, 9000]   # so lange reicht das erste Wasser
 const FEHLER_MAX := 5        # mehr falsch gepflanzte oder vertrocknete Baeume: nur 1 AI-Coin
-var _kanne: int = 0
-var _kanne_knopf: Button = null
-const GIESSEN_MS := 5000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
+var _satz_bis: int = 0       # so lange bleibt ein Satz im Fenster stehen
+const GIESSEN_MS := 12000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
 const STRECKE := 12          # Reihen, die man vom Fluss sieht
 # Wunsch des Nutzers 23.12.2026: viel mehr kleine Dinge. Gut die Haelfte liegt im Wasser fest, der Rest treibt vorbei.
 const LIEGT := 0.55
@@ -1152,7 +1160,8 @@ func _bewegen() -> void:
 			if m[0].has_meta("ruht") and jetzt >= int(m[0].get_meta("ruht")):
 				m[0].remove_meta("ruht")
 				_durst(m[0])
-			if not m[0].has_meta("bis"):
+			if not m[0].has_meta("bis"):   # passende Stellen hell, die anderen blass
+				m[0].modulate = Color(1, 1, 1, 1.0 if m[0].has_meta("ruht") or int(m[0].get_meta("art")) == _hand else 0.45)
 				continue
 			var uebrig: float = (int(m[0].get_meta("bis")) - jetzt) / float(GIESSEN_MS)
 			m[0].modulate = Color(1, 1, 1).lerp(Color(0.8, 0.5, 0.25), 1.0 - clampf(uebrig, 0.0, 1.0))
@@ -1163,6 +1172,10 @@ func _bewegen() -> void:
 				m[0].text = WAHL["baeume"][int(m[0].get_meta("art"))][0]
 				_weg += 1
 				_zaehlen("🍂 Ein Baum ist vertrocknet, pflanz ihn neu. Fehler: %d" % _weg)
+		if jetzt >= _satz_bis and _leiste != null and is_instance_valid(_leiste):
+			var neu: String = "%d von %d · %s" % [_zahl, _ganz, _baum_hinweis()]
+			if _leiste_text.text != neu:
+				_zaehlen()
 
 # --- Orte auf der Karte ---
 # Der grosse Fluss (nicht Teiche): Reihe -> Kacheln. Das Wasser fliesst in Richtung groesser werdender Reihe.

@@ -12,7 +12,8 @@ const PLAETZE := ["unipark", "friedhof"] + HAEUSER   # der Friedhof zuerst: nah 
 const AM_DOM := Vector2(4, 3)
 const IMMER := ["feuerwehr", "rettung", "polizei", "krankenhaus"]   # Tag und Nacht im Einsatz
 # Alle nah am Zentrum (Wunsch des Nutzers): Sie bekommt den Platz eines Altbaus, der nur Schmuck war
-const STATT := {"altschule": "altbau_5"}   # auf dem von altbau_6 liegt der See im Unipark
+const STATT := {"altschule": "altbau_5", "apotheke": "altbau_1"}   # Apotheke zwischen die Altstadt-Haeuser am Dom (Wunsch des Nutzers 28.12.2026)
+#   # auf dem von altbau_6 liegt der See im Unipark
 const MITTE := Vector2(3, 9)          # Innenstadt: moeglichst nah dabei
 const STUNDE := 10.0                  # so viele Sekunden dauert eine Stunde am Tag
 const NACHTSTUNDE := 2.0              # von 18 bis 8 Uhr geht es schneller
@@ -167,6 +168,7 @@ func nachholen() -> void:
 	_park_groesser()
 	_naeher_zum_dom()
 	_huette_raus()
+	_apotheke_altstadt()
 	if not map._ki_gesagt.has("gassen2"):
 		map._ki_gesagt["gassen2"] = true
 		_gassen_nachholen()
@@ -333,6 +335,28 @@ func _greissler_weg() -> void:
 
 # Die Glashuette gehoert nicht in die Innenstadt: Sie zieht zu den anderen Werken am Ostufer, die Apotheke rueckt naeher
 # ans Zentrum (Wunsch des Nutzers 27.12.2026). Einmal je Stadt.
+# Aeltere Stadt: Die Apotheke zieht einmal auf den Platz eines Altstadt-Hauses
+func _apotheke_altstadt() -> void:
+	if map._ki_gesagt.has("apotheke_altstadt"):
+		return
+	map._ki_gesagt["apotheke_altstadt"] = true
+	var o: Dictionary = map._find("apotheke")
+	if o.is_empty() or o["owner"] != "city" or map._im_umbau(o):
+		return
+	for id in ["altbau_1", "altbau_2", "altbau_4", "altbau_3"]:
+		var alt: Dictionary = map._find(id)
+		if alt.is_empty():
+			if map.StadtGenerator.FEST[id] == o["kachel"]:   # neue Stadt: steht schon dort
+				return
+			continue
+		var k: Vector2i = alt["kachel"]
+		_weg(alt)
+		map._welt.objekt_pos.erase(id)
+		o["groesse"] = 3
+		_stelle_um(o, k)
+		_fertig()
+		return
+
 func _huette_raus() -> void:
 	if map._ki_gesagt.has("huette_raus"):
 		return
@@ -379,7 +403,7 @@ func _huette_raus() -> void:
 					if w.boden.get(Vector2i(x, y), "gras") == "sand" and _im_weg(Vector2i(x, y), 1).is_empty():
 						w.boden.erase(Vector2i(x, y))
 	# Apotheke und Stadtbank zuerst: Sie bekommen die Plaetze, die dem Zentrum am naechsten sind
-	var ziehen: Array = ["apotheke", "bankhaus", "polizei", "arzt", "rettung"].map(func(id): return map._find(id)).filter(func(h): return not h.is_empty() and h["owner"] == "city" and not map._im_umbau(h))
+	var ziehen: Array = ["bankhaus", "polizei", "arzt", "rettung"].map(func(id): return map._find(id)).filter(func(h): return not h.is_empty() and h["owner"] == "city" and not map._im_umbau(h))
 	var alt_platz: Array = ziehen.map(func(h): return [h["kachel"], int(h["groesse"])])
 	for h in ziehen:
 		h["kachel"] = Vector2i(-90, -90)
@@ -496,6 +520,8 @@ func _markt_parkplatz() -> void:
 
 # Vor dem Tor des alten Bahnhofs (im Bild links vorne) liegt eine Strasse bis zur naechsten Strasse, am liebsten ueber das
 # Gleis zur Stadt, und davor ein Parkplatz (Wunsch des Nutzers 28.12.2026). Je Platz des Bahnhofs nur einmal.
+# Neuer Wunsch vom selben Tag: Die Strasse kommt von hinten, auf der Seite des Bahnhofs und nicht ueber das Gleis. Nur wenn das
+# nicht geht, bleibt es beim Bahnuebergang.
 const BAHN_WEIT := 16
 
 func _bau_frei(t: Vector2i, gleis: bool = false) -> bool:
@@ -503,8 +529,66 @@ func _bau_frei(t: Vector2i, gleis: bool = false) -> bool:
 	if w.strassen.has(t):
 		return not w.ist_parkplatz(t)
 	var li: int = w.land_index_bei(t)
-	return w.kachel_gueltig(t) and w.boden.get(t, "gras") in ["gras", "feld", "pfad"] and not w.schienen.has(t) and (gleis or t.x != w.bahn.spalte) \
+	return w.kachel_gueltig(t) and w.boden.get(t, "gras") in ["gras", "feld", "pfad"] and not w.schienen.has(t) and (gleis or t.x != w.bahn.spalte and not w.bahn.im_weg(t)) \
 			and (li < 0 or not w.land_fest(li) and not str(w.land[li][0]).begins_with("box_")) and _im_weg(t, 1).is_empty()
+
+# Kuerzester Weg vom Vorplatz zur naechsten Strasse, ohne das Gleis zu queren; [] = keiner
+func _weg_hinten(vorne: Array) -> Array:
+	var w = map._welt
+	var haus := Rect2i(w.bahn.bahnhof, Vector2i(4, 4))
+	var vorher: Dictionary = {}
+	for t in vorne:
+		vorher[t] = t
+	var schlange: Array = vorne.duplicate()
+	var i := 0
+	while i < schlange.size() and i < 1500:
+		var t: Vector2i = schlange[i]
+		i += 1
+		for d in w.VIER:
+			var u: Vector2i = t + d
+			if vorher.has(u) or u.x >= w.bahn.spalte or haus.has_point(u) or not _bau_frei(u) or w.zu_nah_am_wasser(u):
+				continue
+			vorher[u] = t
+			if w.strassen.has(u):
+				var weg: Array = []
+				while not t in vorne:
+					weg.append(t)
+					t = vorher[t]
+				return weg if not weg.is_empty() else [u]
+			schlange.append(u)
+	return []
+
+# Aeltere Stadt: Die Strasse ueber das Gleis kommt weg, eine von hinten dazu
+func _bahnhof_umlegen() -> void:
+	var w = map._welt
+	if w.bahn == null or map._plan_mode or map._buttons.is_empty() or map._ki_gesagt.get("bahnhof_hinten", Vector2i(-99, -99)) == w.bahn.bahnhof:
+		return
+	var b: Vector2i = w.bahn.bahnhof
+	map._ki_gesagt["bahnhof_hinten"] = b
+	var vorne: Array = range(3).map(func(i): return b + Vector2i(i, 4))
+	var k := Vector2i(w.bahn.spalte, b.y + 4)
+	if not w.strassen.has(k) or not vorne.all(func(t): return w.strassen.has(t) and not w.ist_parkplatz(t)):
+		return
+	var weg: Array = _weg_hinten(vorne)
+	if weg.is_empty():
+		return
+	for t in weg:
+		_strasse_hin(t)
+	while w.strassen.has(k) and not [Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return w.strassen.has(k + d) or w.wege.has(k + d) or not _im_weg(k + d, 1).is_empty()):
+		w.strassen.erase(k)
+		k.x += 1
+	_fertig()
+
+func _strasse_hin(t: Vector2i, art = true) -> void:
+	var w = map._welt
+	_angebote_weg(t, 1)
+	var li: int = w.land_index_bei(t)
+	if li >= 0:
+		w.land.remove_at(li)
+	if not w.strassen.has(t):
+		w.strassen[t] = art
+	w.boden.erase(t)
+	w.wege.erase(t)
 
 func _bahnhof_vorplatz() -> void:
 	var w = map._welt
@@ -515,8 +599,9 @@ func _bahnhof_vorplatz() -> void:
 	var vorne: Array = range(3).map(func(i): return b + Vector2i(i, 4))
 	if not vorne.all(func(t): return _bau_frei(t)):
 		return
-	var weg: Array = []
-	for seite in [1, -1]:   # rechts liegt meist die Stadt
+	map._ki_gesagt["bahnhof_hinten"] = b
+	var weg: Array = _weg_hinten(vorne)
+	for seite in ([1, -1] if weg.is_empty() else []):   # rechts liegt meist die Stadt
 		var t: Vector2i = b + Vector2i(3 if seite > 0 else -1, 4)
 		var stueck: Array = []
 		while stueck.size() < BAHN_WEIT and _bau_frei(t, true) and not w.strassen.has(t):
@@ -542,14 +627,7 @@ func _bahnhof_vorplatz() -> void:
 			park = felder
 			break
 	for t in vorne + weg + park:
-		_angebote_weg(t, 1)
-		var li: int = w.land_index_bei(t)
-		if li >= 0:
-			w.land.remove_at(li)
-		if not w.strassen.has(t):
-			w.strassen[t] = "parkplatz" if t in park else true
-		w.boden.erase(t)
-		w.wege.erase(t)
+		_strasse_hin(t, "parkplatz" if t in park else true)
 	_fertig()
 
 # Aeltere Stadt: Die Wohnbloecke am Fluss ruecken auseinander, wenn dahinter Platz ist
@@ -895,6 +973,9 @@ func _process(delta: float) -> void:
 		_takt = 1.0
 		_markt_parkplatz()
 		_bahnhof_vorplatz()
+		_bahnhof_umlegen()
+		if map._welt.bahn != null and not map._plan_mode and not map._buttons.is_empty():
+			map._welt.bahn.weiche_setzen()
 		_schulpark_raeumen()
 		_orte_suchen()
 		for id in _orte:

@@ -60,6 +60,22 @@ func link_mail() -> Dictionary:
 		return {"ok": false, "fehler": "server"}
 	return json
 
+# Passwort vergessen: Code an die E-Mail des Kontos (Edge Function passwort-mail). "ok" heisst nicht, dass es das Konto gibt
+func passwort_code(wer: String) -> Dictionary:
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/functions/v1/passwort-mail", headers, JSON.stringify({"wer": wer}), 25.0)
+	if not antwort["ok"]:
+		return {"ok": false, "fehler": "netz"}
+	var json = JSON.parse_string(antwort["text"])
+	return json if json is Dictionary else {"ok": false, "fehler": "server"}
+
+# Mit dem Code ein neues Passwort setzen; klappt es, ist man gleich angemeldet
+func passwort_neu(wer: String, code: String, passwort: String) -> Dictionary:
+	var a: Dictionary = await rufe("spiel_passwort_neu", {"p_wer": wer, "p_code": code, "p_passwort": passwort})
+	if a.get("ok", false):
+		_angemeldet(a)
+	return a
+
 func sign_up(name: String, password: String, stadt: String, email: String = "") -> void:
 	_angemeldet(await rufe("spiel_registrieren", {"p_name": name, "p_passwort": password, "p_stadt": stadt, "p_email": email}))
 
@@ -111,6 +127,8 @@ func _deutsch(fehler: String) -> String:
 		"email_vergeben": return "Mit dieser E-Mail gibt es schon ein Konto. Tippe auf „Login“."
 		"name": return "Nimm 3 bis 20 Buchstaben oder Zahlen als Spielername, oder deine E-Mail-Adresse."
 		"passwort": return "Das Passwort braucht mindestens 6 Zeichen."
+		"code": return "Der Code stimmt nicht oder ist abgelaufen. Schau noch einmal in die E-Mail oder hol dir einen neuen."
+		"mail_aus": return "E-Mails kann das Spiel gerade nicht verschicken. Versuche es später noch einmal."
 		"gesperrt": return "Zu oft falsch geraten. Warte 15 Minuten und versuche es noch einmal."
 		"voll": return "Gerade melden sich sehr viele an. Versuche es in einer Stunde noch einmal."
 		"sitzung": return "Bitte melde dich neu an."

@@ -102,6 +102,19 @@ func _ready() -> void:
 	name_input.text_submitted.connect(func(_t): password_input.grab_focus())
 	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer/login_button.pressed.connect(_on_login_pressed)
 	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer/signup_button.pressed.connect(_on_signup_pressed)
+	var vergessen := LinkButton.new()
+	vergessen.text = "Passwort vergessen?"
+	vergessen.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vergessen.add_theme_font_size_override("font_size", 18)
+	for f in ["font_color", "font_hover_color", "font_pressed_color"]:
+		vergessen.add_theme_color_override(f, GRUEN)
+	vergessen.pressed.connect(func():
+		var p = load("res://scripts/PasswortNeu.gd").new()
+		p.schirm = self
+		p.wer = name_input.text.strip_edges()
+		NetworkManager.merken = _bleiben.button_pressed
+		add_child(p))
+	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer.add_sibling(vergessen)
 	NetworkManager.auth_error.connect(_on_auth_error)
 	NetworkManager.profile_loaded.connect(_on_profile_loaded)
 	var g: Dictionary = NetworkManager.gemerkt()

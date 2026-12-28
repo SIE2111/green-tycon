@@ -181,3 +181,41 @@ notify pgrst, 'reload schema';
 -- create unique index spieler_email_klein on greentycoon.spieler (lower(email)) where email is not null;
 -- 24.12.2026: Spielername darf die E-Mail-Adresse sein (dann ist sie auch die E-Mail des Kontos), Anmelden mit Name
 -- oder E-Mail. Siehe Migration greentycoon_name_darf_email_sein.
+
+-- 28.12.2026: Passwort vergessen (Migration greentycoon_passwort_vergessen, Edge Function passwort-mail).
+-- passwort_codes ist von aussen gesperrt; spiel_passwort_vorbereiten darf nur service_role aufrufen, spiel_passwort_neu auch anon.
+CREATE OR REPLACE FUNCTION greentycoon.spiel_passwort_vorbereiten(p_wer text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+declare s greentycoon.spieler;
+declare c greentycoon.passwort_codes;
+declare v_code text := lpad((('x' || encode(extensions.gen_random_bytes(6), 'hex'))::bit(48)::bigint % 100000000)::text, 8, '0');
+begin
+  select * into s from greentycoon.spieler where lower(name) = lower(btrim(coalesce(p_wer,''))) or lower(email) = lower(btrim(coalesce(p_wer,'')))
+   order by (lower(name) = lower(btrim(coalesce(p_wer,'')))) desc limit 1;
+  if s.id is null or coalesce(s.email, '') = '' then return jsonb_build_object('ok', false); end if;
+  insert into greentycoon.passwort_codes (spieler_id) values (s.id) on conflict do nothing;
+  select * into c from greentycoon.passwort_codes where spieler_id = s.id for update;
+  if c.tag = current_date and c.anzahl >= 3 then return jsonb_build_object('ok', false); end if;
+  update greentycoon.passwort_codes set code_hash = extensions.crypt(v_code, extensions.gen_salt('bf', 8)),
+    gueltig_bis = now() + interval '30 minutes', versuche = 0,
+    anzahl = case when tag = current_date then anzahl + 1 else 1 end, tag = current_date where spieler_id = s.id;
+  return jsonb_build_object('ok', true, 'email', s.email, 'name', s.name, 'code', v_code);
+end $function$;
+CREATE OR REPLACE FUNCTION greentycoon.spiel_passwort_neu(p_wer text, p_code text, p_passwort text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
+declare s greentycoon.spieler;
+declare c greentycoon.passwort_codes;
+begin
+  if length(coalesce(p_passwort,'')) < 6 or octet_length(p_passwort) > 72 then return jsonb_build_object('ok', false, 'fehler', 'passwort'); end if;
+  select * into s from greentycoon.spieler where lower(name) = lower(btrim(coalesce(p_wer,''))) or lower(email) = lower(btrim(coalesce(p_wer,'')))
+   order by (lower(name) = lower(btrim(coalesce(p_wer,'')))) desc limit 1;
+  if s.id is null then return jsonb_build_object('ok', false, 'fehler', 'code'); end if;
+  select * into c from greentycoon.passwort_codes where spieler_id = s.id for update;
+  if c.code_hash is null or c.gueltig_bis < now() or c.versuche >= 5 then return jsonb_build_object('ok', false, 'fehler', 'code'); end if;
+  if c.code_hash <> extensions.crypt(btrim(coalesce(p_code,'')), c.code_hash) then
+    update greentycoon.passwort_codes set versuche = versuche + 1 where spieler_id = s.id;
+    return jsonb_build_object('ok', false, 'fehler', 'code');
+  end if;
+  update greentycoon.passwort_codes set code_hash = null where spieler_id = s.id;
+  update greentycoon.spieler set passwort_hash = extensions.crypt(p_passwort, extensions.gen_salt('bf', 10)), fehlversuche = 0, gesperrt_bis = null where id = s.id;
+  delete from greentycoon.sitzungen where spieler_id = s.id;
+  return greentycoon._neue_sitzung(s.id);
+end $function$;

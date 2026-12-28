@@ -47,7 +47,7 @@ func _init(welt = null) -> void:
 
 func _voll(k: Vector2i, haeuser: Dictionary) -> bool:
 	return haeuser.has(k) or w.strassen.has(k) or w.wege.has(k) or w.radwege.has(k) or w.schienen.has(k) or w.land_index_bei(k) >= 0 \
-		or w.boden.get(k, "gras") != "gras" or w.bahn != null and k.x == w.bahn.spalte
+		or w.boden.get(k, "gras") != "gras" or w.bahn != null and (k.x == w.bahn.spalte or w.bahn.im_weg(k))
 
 # Wo der kleine Schulpark liegt (leer = kein Platz). alles = auch Baeume und Beete duerfen dort noch stehen
 func schulpark(alles: bool = false) -> Rect2i:
@@ -249,7 +249,10 @@ func _dom_allee() -> Array:
 	var y: int = int(r[0].y) - 1
 	if int(d[0].y) + int(d[2]) != y:   # die beiden stehen nicht an derselben Strasse
 		return orte
-	var x: float = mini(int(r[0].x), int(d[0].x)) + 0.25
+	var von: int = mini(int(r[0].x), int(d[0].x))
+	if w.haus_flaechen.has("uni") and int(w.haus_flaechen["uni"][0].y) - 1 == y:   # weiter bis zur Universitaet (Wunsch des Nutzers 28.12.2026)
+		von = mini(von, int(w.haus_flaechen["uni"][0].x))
+	var x: float = von + 0.25
 	while x < maxi(int(r[0].x) + int(r[1]), int(d[0].x) + int(d[1])):
 		for seite in [[0.02, -1], [0.98, 1]]:
 			var k := Vector2i(int(floor(x)), y)

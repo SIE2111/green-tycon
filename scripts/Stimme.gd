@@ -188,6 +188,8 @@ const _AUSSPRACHE := [
 	["\\s*[·•|]\\s*", ", "],
 	# Englische Woerter so schreiben, wie man sie spricht (deutsche Stimme liest sonst deutsch)
 	["(?i)\\bSmogville", "Smogwill"],
+	["(?i)\\bSmoke?y?[- ]?vill?e\\b", "Smouk-Will"],
+	["(?i)(\\p{L}{3,})ville\\b", "$1will"],   # selbst gewaehlte Stadtnamen auf -ville
 	["(?i)\\bGreenest\\b", "Grihnest"],
 	["(?i)\\bGreen\\b", "Grihn"],
 	["(?i)\\bTycoon", "Taikuhn"],
@@ -199,8 +201,10 @@ const _AUSSPRACHE := [
 	["\\bShuttle", "Schattel"],
 	# Abkuerzungen und Woerter
 	["K\\.I\\.|\\bKI\\b", "K I"],
-	["\\bAI\\b", "Äi Ei"],
-	["\\bCoin(s?)\\b", "Koin$1"],
+	# "Koin" lesen viele Stimmen als "Ko-in", "Äi" als zwei Buchstaben (Wunsch des Nutzers 28.12.2026: englisch)
+	["\\bAI[- ]?Coin(s?)\\b", "Ey-Ei Keun$1"],
+	["\\bAI\\b", "Ey-Ei"],
+	["\\bCoin(s?)\\b", "Keun$1"],
 	["CO[2₂]", "C O 2"],
 	["\\bFCKW\\b", "F C K W"],
 	["\\bLED\\b", "L E D"],
