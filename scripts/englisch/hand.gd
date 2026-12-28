@@ -659,4 +659,5 @@ const T := {
 	"%s In der Stadt aufstellen": "%s Set up in town",
 	"Du kannst die Sachen auch in der Stadt aufstellen und jeden Monat Miete bekommen: Fenster „Bauen & Kaufen“, bei „Überall aufstellen“.": "You can also set the things up in town and get rent every month: window “Build & Buy”, under “Set up anywhere”.",
 	" Für Wohnhäuser gibt es im Norden geförderten Baugrund, der kostet nur 30 %.": " For homes there is subsidised land in the north that costs only 30 %.",
+	"Sofort fertig: 1 AI-Coin für je %d Tage, die noch fehlen.": "Finish now: 1 AI coin for every %d days still to go.",
 }

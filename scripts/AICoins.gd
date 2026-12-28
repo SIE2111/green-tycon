@@ -4,7 +4,7 @@ extends RefCounted
 
 const START := 20                 # Startguthaben
 const SPRUNG := 20                # ein Jahr ueberspringen (Wunsch des Nutzers 22.12.2026)
-const TAGE_JE_COIN := 60.0        # "sofort fertig": 1 Coin je angefangene 60 Tage Restzeit
+const TAGE_JE_COIN := 10.0        # "sofort fertig": 1 Coin je angefangene 10 Tage Restzeit (Wunsch des Nutzers 28.12.2026, vorher 60)
 const PAKETE := [20, 60, 150]
 # AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird
 const TAUSCH := [[5, 1500], [10, 3000], [20, 7000], [50, 20000]]
@@ -151,7 +151,7 @@ func oeffne() -> void:
 	v.add_theme_constant_override("separation", 8)
 	feld.add_child(v)
 	_text(v, "⚡ Du hast %d AI-Coins" % coins, 22)
-	_text(v, "Mit AI-Coins wird alles sofort fertig.", 14)
+	_text(v, "Sofort fertig: 1 AI-Coin für je %d Tage, die noch fehlen." % int(TAGE_JE_COIN), 14)
 	var liste: Array = _arbeiten()
 	if liste.is_empty():
 		_text(v, "Gerade ist nichts in Arbeit.", 14)
