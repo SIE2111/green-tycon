@@ -31,6 +31,8 @@ const LISTE := [
 		"satz": "Mit Ladestationen können mehr Leute elektrisch fahren: kein Auspuff in der Stadt."},
 	{"id": "speicher", "geld": 12000.0, "ab": 2016, "emoji": "🔋", "name": "Großer Stromspeicher", "bild": "res://assets/gebaeude/speicher_1.png", "werte": {"co2": 4.0, "strom": 6.0},
 		"satz": "Der Speicher hebt Sonnenstrom für die Nacht auf."},
+	{"id": "glasfaser", "geld": 10000.0, "ab": 2020, "emoji": "📡", "name": "Glasfaserkabel", "bild": "", "werte": {"co2": 5.0, "zufrieden": 2.0},
+		"satz": "Daten flitzen als Licht durch Glas. Max bleibt jetzt zu Hause und ruft überall mit dem Bildschirm an: Das spart viele Fahrten."},
 	{"id": "moor", "geld": 10000.0, "ab": 2021, "emoji": "🌾", "name": "Moor wieder nass machen", "bild": "res://assets/landschaft/moor.png", "werte": {"co2": 10.0, "wasser": 3.0},
 		"satz": "Ein nasses Moor hält viel CO2 im Boden fest. Trocken gibt es das CO2 wieder ab."},
 	{"id": "schwamm", "geld": 12000.0, "ab": 2026, "emoji": "🌳", "name": "Schwammstadt", "bild": "res://assets/landschaft/regenbeet.png", "werte": {"wasser": 5.0},
@@ -58,6 +60,7 @@ const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"led": ["Welches Licht sollen die neuen Lampen haben?", "Warmweiß und nur nach unten", "Grellweiß in alle Richtungen", "Warmes Licht nach unten stört Insekten und den Schlaf weniger."],
 	"laden": ["Wo sollen die Ladestationen hin?", "Zu Wohnblocks, Schule und Bahnhof", "Alle vor das Rathaus", "Geladen wird dort, wo die Autos lange stehen."],
 	"speicher": ["Ein paar Akkus sind kaputt. Wohin damit?", "Zum Batterie-Recycling", "Auf die Mülldeponie", "In Akkus stecken wertvolle Metalle, die man wieder verwenden kann."],
+	"glasfaser": ["Beim Graben taucht ein Wasserrohr auf, das in keinem Plan steht.", "Anhalten und das Wasserwerk fragen", "Einfach weiterbaggern", "Ein zerrissenes Rohr macht viel Schaden. Nachfragen kostet nur einen Tag."],
 	"moor": ["Ein Bauer sorgt sich um seine Wiese am Moor.", "Gemeinsam planen und ihm für die nasse Fläche Geld geben", "Die Wiese einfach fluten", "Klimaschutz klappt auf Dauer nur, wenn die Betroffenen mitmachen."],
 	"schwamm": ["Für ein Regenbeet sollen Parkplätze weichen.", "Mit den Anwohnern reden und gemeinsam eine Lösung suchen", "Alles wieder zubetonieren", "Offener Boden nimmt Regen auf, Beton nicht."],
 	"wasserstoff": ["Woher soll der Strom für den Wasserstoff kommen?", "Nur aus Sonne und Wind", "Aus dem Kohlekraftwerk", "Grün ist Wasserstoff nur mit Strom aus erneuerbaren Quellen."],
@@ -75,6 +78,7 @@ const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erkl
 	"led": ["Warum sparen LED-Lampen Strom?", "Sie machen mehr Licht und weniger Wärme", "Sie leuchten nur jede zweite Nacht", "Weniger Strom für gleich viel Licht heißt weniger CO2.", "Sie brennen mit Gas"],
 	"laden": ["Wann ist ein Elektro-Auto am besten für das Klima?", "Mit Strom aus Sonne und Wind", "Mit Strom aus Kohle", "Wie sauber das Auto ist, hängt auch vom Strom ab.", "Wenn es den ganzen Tag lädt und nie fährt"],
 	"speicher": ["Wozu braucht man große Stromspeicher?", "Damit Sonnenstrom auch am Abend da ist", "Damit die Sonne länger scheint", "Sonne und Wind liefern nicht immer gleich viel.", "Um Strom loszuwerden"],
+	"glasfaser": ["Womit schickt eine Glasfaser Nachrichten durch die Leitung?", "Mit Licht", "Mit Wasser", "Ein Laser blitzt viele Milliarden Mal in der Sekunde. Das Licht läuft durch das Glas bis ins Haus.", "Mit Schall"],
 	"moor": ["Woraus besteht der Boden in einem Moor?", "Aus Torf: alten Pflanzen voller Kohlenstoff", "Aus reinem Sand", "Bleibt der Torf nass, bleibt der Kohlenstoff im Boden.", "Aus Kalkstein"],
 	"schwamm": ["Was nimmt bei starkem Regen am meisten Wasser auf?", "Eine Wiese mit Beeten", "Ein Parkplatz aus Asphalt", "Was versickert, überschwemmt keine Keller.", "Ein Dach aus Blech"],
 	"wasserstoff": ["Woraus wird grüner Wasserstoff gemacht?", "Aus Wasser, mit Strom aus Sonne und Wind", "Aus Kohle", "Strom teilt das Wasser in Wasserstoff und Sauerstoff.", "Aus Erdöl"],
@@ -115,6 +119,7 @@ const AUFTRAG := {
 	"led": ["Die gelben Lampen werden durch LED-Lampen ersetzt. Sie brauchen noch weniger Strom, halten viele Jahre und lassen sich in der Nacht dimmen.", ["In einer Probestraße testen, welches Licht den Leuten gefällt", "Alte Lampen abbauen und zur Sammelstelle bringen", "LED-Lampen montieren: warmes Licht, nur nach unten", "Dimmer und Bewegungsmelder einstellen"]],
 	"laden": ["Immer mehr Leute wollen elektrisch fahren, aber viele haben keine eigene Steckdose am Parkplatz. Darum bekommt die Stadt Ladestationen für alle.", ["Plätze aussuchen, wo Autos lange stehen: Wohnblocks, Schule, Bahnhof", "Starke Stromkabel im Boden verlegen", "Stationen aufstellen und den FI-Schutzschalter prüfen", "Parkplätze markieren und das Bezahlen einfach machen"]],
 	"speicher": ["Mittags gibt es viel Sonnenstrom, am Abend fehlt er. Ein großer Speicher aus Akkus hebt ihn auf, dann läuft das Kohlekraftwerk seltener.", ["Einen sicheren Platz mit Abstand zu Häusern vorbereiten", "Akkus aufstellen und in Reihen und Gruppen verschalten", "Kühlung, Brandschutz und Temperaturfühler einbauen", "Ans Stromnetz anschließen und mit der Feuerwehr üben"]],
+	"glasfaser": ["Die alten Kupferkabel sind langsam. Durch Glasfasern laufen Daten als Licht, mit viel weniger Strom. Dann geht vieles per Videoanruf, und wir sparen Fahrten.", ["Mit Wasserwerk und Straßenbau absprechen, wo ohnehin gegraben wird", "Schmale Gräben ziehen und die Leerrohre hineinlegen", "Verteilerkästen aufstellen und die Fasern einblasen", "Gräben schließen und jedes Haus anschließen"]],
 	"moor": ["Das Moor am Stadtrand wurde früher entwässert. Trocken gibt der Torf viel CO2 ab. Wird es wieder nass, bleibt der Kohlenstoff im Boden.", ["Mit den Bauern reden und eine gute Lösung finden", "Die Gräben mit Dämmen aus Holz und Torf verschließen", "Messrohre setzen und den Wasserstand prüfen", "Einen Holzsteg für Besucher bauen"]],
 	"schwamm": ["Bei Starkregen laufen Keller voll, im Sommer ist es zu heiß. Beete, Bäume und Speicher saugen den Regen auf wie ein Schwamm und kühlen die Stadt.", ["Beton und Asphalt aufbrechen, wo man sie nicht braucht", "Regenbeete mit einer Schicht Kies anlegen", "Bäume pflanzen, die Hitze vertragen", "Zisternen einbauen und Dächer begrünen"]],
 	"wasserstoff": ["Unser Stahlwerk braucht Kohle, um Eisen aus Erz zu holen. Grüner Wasserstoff kann das auch, und dabei entsteht Wasser statt CO2.", ["Strom aus Sonne und Wind und genug Wasser sichern", "Den Elektrolyseur bauen, der Wasser mit Strom teilt", "Drucktanks und dichte Leitungen zum Stahlwerk bauen", "Die Arbeiter schulen und alles auf Sicherheit prüfen"]],
@@ -422,6 +427,9 @@ func _abschluss(p: Dictionary) -> void:
 	var co2: float = float(p["werte"].get("co2", 0.0))
 	if co2 > 0.0:
 		_werk_weniger(co2, "giesserei" if p["id"] == "wasserstoff" else "kraftwerk")
+	if p["id"] == "glasfaser":   # ab jetzt sitzt Max zu Hause
+		map._nach_hause()
+		map._place_max()
 	map._rebuild_hand(true)
 	map.projekt_fest("%s %s" % [p["emoji"], p["name"]], p["satz"], _wirkung(p))
 
@@ -546,6 +554,8 @@ func auffrischen() -> void:
 				_putzen(w, teil)
 			"tram":
 				_tram(w, teil, mitte, belegt)
+			"glasfaser":
+				_kabel(strassen.filter(func(k): return not k in zone), teil)
 			"moor":
 				for i in int(ceil(6 * teil)):
 					_frei_setzen(w, belegt, Vector2(1.0, w.N - 2.0), 1, "res://assets/landschaft/moor.png", 70.0)
@@ -715,6 +725,40 @@ func _reihe(strassen: Array, teil: float, schritt: int, versatz: int, seite: int
 			orte.append(Vector2(k) + Vector2(0.5, 0.5) + Vector2(quer) * RAND * seite + Vector2(quer.y, quer.x) * laengs)
 	for i in int(ceil(orte.size() * teil)):
 		_bild("res://assets/landschaft/%s.png" % bild, map._welt.iso(orte[i]), hoehe)
+
+# Glasfaser: graue Verteilerkaesten an den Strassen; dort, wo gerade gebaut wird, liegt der Graben mit dem orangen Kabel offen
+func _kabel(strassen: Array, teil: float) -> void:
+	var w = map._welt
+	var orte: Array = strassen.filter(func(k): return _quer(k) != Vector2i.ZERO).slice(0, 110)
+	var bis: int = int(ceil(orte.size() * teil))
+	for i in bis:
+		var quer := Vector2(_quer(orte[i]))
+		var m: Vector2 = Vector2(orte[i]) + Vector2(0.5, 0.5) - quer * RAND
+		var laengs := Vector2(quer.y, quer.x)
+		if teil < 1.0 and i >= bis - 14:
+			var g := Node2D.new()
+			for z in [[7.0, Color(0.36, 0.25, 0.16)], [2.5, Color(1.0, 0.5, 0.1)]]:
+				var l := Line2D.new()
+				l.points = PackedVector2Array([w.iso(m - laengs * 0.5) - w.iso(m), w.iso(m + laengs * 0.5) - w.iso(m)])
+				l.width = z[0]
+				l.default_color = z[1]
+				g.add_child(l)
+			g.position = w.iso(m)
+			w._ebene.add_child(g)
+			_bilder.append(g)
+		elif posmod(orte[i].x + orte[i].y, 9) == 4:
+			var k := Node2D.new()
+			k.position = w.iso(m)
+			for f in [[[0, 0, 9, -4.5, 9, -20.5, 0, -16], Color(0.5, 0.56, 0.54)], [[0, 0, -7, -3.5, -7, -19.5, 0, -16], Color(0.66, 0.72, 0.69)], [[0, -16, 9, -20.5, 2, -24, -7, -19.5], Color(0.8, 0.85, 0.82)], [[1.5, -12.5, 4, -13.7, 4, -11.7, 1.5, -10.5], Color(0.4, 1.0, 0.5)]]:
+				var p := Polygon2D.new()
+				var e := PackedVector2Array()
+				for j in range(0, f[0].size(), 2):
+					e.append(Vector2(f[0][j], f[0][j + 1]))
+				p.polygon = e
+				p.color = f[1]
+				k.add_child(p)
+			w._ebene.add_child(k)
+			_bilder.append(k)
 
 const RAND := 0.4   # Abstand von der Strassenmitte; die Fahrbahn reicht bis 0.28
 

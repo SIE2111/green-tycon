@@ -487,6 +487,10 @@ var werk_satz: String = ""
 var problem_cb: Callable = Callable()     # Problem beim Stadt-Projekt: [Text, gut, schlecht, warum] oder []
 var entscheid_cb: Callable = Callable()   # (gut: bool) -> Antwort
 var ausschreibung = null      # StadtProjekte.gd: Fragen zur Ausschreibung
+var anruf := false            # Videoanruf: Max sitzt zu Hause und ist hier auf dem Bildschirm zu sehen (Videoanruf.gd)
+var daheim_schirm := false    # zu Hause haengt der eigene Bildschirm an der Wand
+var heim_bild: String = "altstadt_l"   # Zimmer hinter Max im Videoanruf
+var _tv: Control = null
 var buergermeister := false   # ab 2020: Max ist Buergermeister (Buergermeister.gd)
 var pleite := false
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
@@ -606,7 +610,7 @@ func _build() -> void:
 	margin.add_child(vbox)
 
 	var title := Label.new()
-	title.text = String(_room["title"])
+	title.text = ("📹 " if anruf else "") + String(_room["title"])
 	title.add_theme_font_size_override("font_size", 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0))
@@ -656,6 +660,7 @@ func _build() -> void:
 	_max = _make_figure("👔" if chef else "🎓", max_bild, Color(0.45, 0.85, 0.5))
 	_stage_area.add_child(_max)
 	_baue_laufbild()
+	_baue_schirm()
 	# Neubau-Zimmer: Chef/Chefin ist schon im Zimmerbild gemalt, die extra Figur gibt es nur ohne Bild
 	var im_bild: bool = bool(_room.get("im_bild", false)) and ResourceLoader.exists("res://assets/zimmer_%s.png" % _bild_id()) and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id())
 	if String(_room["npc"]) != "Max" and not im_bild:
@@ -705,15 +710,15 @@ func _build() -> void:
 	vbox.add_child(luecke)
 	_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opt_scroll.add_child(_options)
-	vbox.add_child(opt_scroll)
+	vbox.add_child(_neben_schirm(opt_scroll))
 	var leave := Button.new()
-	leave.text = "Zurück zur Stadt"
+	leave.text = "📞 Auflegen" if anruf else "Zurück zur Stadt"
 	leave.focus_mode = Control.FOCUS_NONE
 	leave.custom_minimum_size = Vector2(AUSWAHL_BREITE, 0)
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leave.pressed.connect(_leave)
 	_knopf_lesbar(leave)
-	vbox.add_child(leave)
+	vbox.add_child(_neben_schirm(leave))
 	var unten := Control.new()
 	unten.custom_minimum_size = Vector2(0, 10)
 	unten.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -838,6 +843,60 @@ const GRUSS_EIGEN := {
 	"fabrik": ["Der Student. Was wollen Sie?", "Zeit ist Geld. Reden Sie.", "Haben Sie was für mich? Aber schnell."],
 }
 
+# Im Videoanruf: niemand kommt herein oder nimmt Platz
+const GRUSS_ANRUF_SIE := ["Guten Tag! Ich sehe und höre Sie gut. Worum geht es?", "Schön, dass Sie anrufen. Wie kann ich helfen?", "Das Bild ist ganz scharf. Was haben Sie für mich?"]
+const GRUSS_ANRUF_DU := ["Hallo Max! Ich sehe dich gut. Was gibt's?", "Servus Max! Schön, dass du anrufst.", "Na, Max, gemütlich zu Hause? Was brauchst du?"]
+
+# Bildschirm im Raum; zu Hause haengt er an der Wand (die Villa hat schon gemalte)
+func _baue_schirm() -> void:
+	if not anruf and not (daheim_schirm and SCHIRM_WAND.has(_bild_id())):
+		return
+	_tv = preload("res://scripts/Videoanruf.gd").new()
+	_tv.max_tex = _load_tex(max_bild)
+	_tv.fertig = _load_tex(max_bild.replace("/max_", "/anruf_"))
+	_tv.zimmer = _load_tex("res://assets/zimmer_%s.png" % heim_bild)
+	_tv.an_wand = not anruf
+	_stage_area.add_child(_tv)
+	_stage_area.move_child(_tv, 0)
+	_max.visible = not anruf
+
+const SCHIRM_WAND := {"wohnzimmer": Rect2(0.468, 0.25, 0.112, 0.112)}   # Platz im Zimmerbild
+
+func _schirm_platz() -> void:
+	if _tv == null:
+		return
+	var s: Vector2 = _stage_area.size
+	if _tv.an_wand:   # Zimmerbild fuellt den Schirm (KEEP_ASPECT_COVERED), der Bildschirm haengt mit
+		var bild: Vector2 = _load_tex("res://assets/zimmer_%s.png" % _bild_id()).get_size()
+		var ganz: Vector2 = get_viewport().get_visible_rect().size
+		var m: float = maxf(ganz.x / bild.x, ganz.y / bild.y)
+		var r: Rect2 = SCHIRM_WAND[_bild_id()]
+		_tv.position = (ganz - bild * m) / 2.0 + r.position * bild * m - _stage_area.global_position
+		_tv.size = r.size * bild * m
+		return
+	var b: float = minf(s.x * 0.37, s.y * 0.92)
+	var oben: float = clampf(s.y * 0.94 - b * 9.0 / 16.0 - s.y * 0.17, s.y * 0.2, s.y * 0.6)
+	_tv.position = Vector2(s.x * 0.025, oben)
+	_tv.size = Vector2(b, _fuss_y() - oben)
+	for m in _daneben:
+		m.add_theme_constant_override("margin_left", int(_tv.position.x + b + 14.0 - 24.0))
+
+# Im Videoanruf steht die Auswahl rechts neben dem Bildschirm, sonst verdeckt sie Max
+var _daneben: Array = []
+const ANRUF_BREITE := 510.0
+
+func _neben_schirm(c: Control) -> Control:
+	if not anruf:
+		return c
+	c.custom_minimum_size.x = ANRUF_BREITE
+	c.size_flags_horizontal = Control.SIZE_FILL
+	var m := MarginContainer.new()
+	m.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(c)
+	_daneben.append(m)
+	return m
+
 # Wer Unternehmer ist, wird nicht mehr "Student" genannt
 func _greeting_text() -> String:
 	var s: String = _greeting_roh()
@@ -853,6 +912,10 @@ func _greeting_roh() -> String:
 			return String(_room["greeting"])
 		_begruesst = true
 		return "Was mache ich als Nächstes?"
+	if anruf and not String(_room["greeting"]).begins_with("Gut, dass Sie da sind") and not String(_room["greeting"]).begins_with("Die Stadt vergibt"):
+		var wie: Array = GRUSS_ANRUF_SIE if String(_room["greeting"]).contains(" Sie") or buergermeister and _bid == "rathaus" else GRUSS_ANRUF_DU
+		_begruesst = true
+		return String(wie[int(besuch.get("n", 0)) % wie.size()])
 	if _bid != "altstadt_l":
 		var n: int = int(besuch.get("n", 0))
 		if n == 0 and not _begruesst:
@@ -1536,6 +1599,7 @@ func _place_figures() -> void:
 	if w <= 0.0:
 		return
 	_resize_figures()
+	_schirm_platz()
 	if not _placed:
 		_placed = true
 		_max.position = Vector2(-fig_size.x * 0.5, _ground_y())
@@ -1578,6 +1642,10 @@ func _on_npc_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _walk_to(target_x: float, then_talk: bool) -> void:
+	if anruf:   # Max sitzt zu Hause, hier geht niemand
+		if then_talk:
+			_say(_greeting_text())
+		return
 	var w: float = _stage_area.size.x
 	var tx: float = clampf(target_x - fig_size.x / 2.0, 0.0, w - fig_size.x)
 	var dist: float = absf(tx - _max.position.x)

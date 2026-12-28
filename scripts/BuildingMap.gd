@@ -2430,6 +2430,7 @@ func _place_max() -> void:
 	var t: Texture2D = _max_sprite.texture
 	if t != null:   # breitere Bilder (Laufschritt, ausgestreckte Hand) nicht kleiner zeichnen
 		w = maxf(w, h * t.get_width() / float(t.get_height()))
+	_max_sprite.visible = not _nur_anruf()   # er sitzt zu Hause
 	_max_sprite.size = Vector2(w, h)
 	_max_sprite.pivot_offset = Vector2(w / 2.0, h)
 	var hub: float = _welt.bruecken_hub(_welt.kachel_von(_max_pos)) + _welt.neue_bruecke_hub(_welt.kachel_von(_max_pos)) if _welt != null else 0.0   # oben auf der Bruecke
@@ -2542,7 +2543,30 @@ func _pruefe_anbindung() -> void:
 			var nm: String = String(NEW_BUILDINGS[o["bau_t"]][0]) if o["type"] == "baustelle" and NEW_BUILDINGS.has(o.get("bau_t", "")) else String(o["name"])
 			_show_toast("⚠️ „%s“ hat keine Straße und keinen Weg. Klick das Gebäude an und bau eine Verbindung, sonst kommt Max nicht hinein." % nm)
 
+# Liegt das Glasfaserkabel, bleibt Max zu Hause und ruft an (28.12.2026, Wunsch des Nutzers; Videoanruf.gd)
+func _nur_anruf() -> bool:
+	return auftraege != null and auftraege.stadt.fertig("glasfaser")
+
+func _nach_hause() -> void:
+	var heim: String = _heim_id()
+	if _max_loc == heim and not _walking or _find(heim).is_empty():
+		return
+	for tw in [_max_walk, _max_bob_lauf]:
+		if tw != null:
+			tw.kill()
+	_walking = false
+	_max_bob = 0.0
+	_max_loc = heim
+	_max_steht()
+	_set_max_pos(_door_of(heim))
+	_redraw_rings()
+
 func _walk_max_to(id: String, done: Callable) -> void:
+	if _nur_anruf():
+		_nach_hause()
+		_popup.visible = false
+		done.call()
+		return
 	_welt._rechne_zufahrten()
 	if not _angebunden(id):
 		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung („Einstellungen“, dann „Stadt planen“)." % String(_find(id)["name"]))
@@ -2658,9 +2682,12 @@ func _zeige_tuer(o: Dictionary) -> void:
 	_tuer.visible = raum != ""
 	if raum == "":
 		return
-	var offen: bool = _angebunden(String(o["id"]))
+	var anruf: bool = _nur_anruf() and o["id"] != _heim_id()
+	var offen: bool = anruf or _angebunden(String(o["id"]))
 	_tuer.disabled = not offen
-	if not offen:
+	if anruf:
+		_tuer.text = "📹 Anrufen"
+	elif not offen:
 		_tuer.text = "🚪 Hineingehen: erst einen Weg bauen"
 	elif raum == "werkzeugladen":
 		_tuer.text = "🛒 In den Laden hineingehen"
@@ -9687,7 +9714,7 @@ func _erst_in_laden(id: String, preis: float) -> bool:
 	if not _money_ok(preis):
 		_geld_fehlt(preis)
 		return true
-	_show_toast("🛒 Max geht in den Laden. Dort steht es ganz oben.")
+	_show_toast("🛒 Max ruft im Laden an. Dort steht es ganz oben." if _nur_anruf() else "🛒 Max geht in den Laden. Dort steht es ganz oben.")
 	_zum_werkzeug(id)
 	return true
 
@@ -11189,7 +11216,7 @@ func _card_invent(pid: String) -> void:
 			return
 		_erf_wunsch = pid
 		_close_sel()
-		_show_toast("🔬 Max geht in sein Labor (%s). Dort steht „%s“ ganz oben." % [String(ort["name"]), PRODUCTS[pid][0]])
+		_show_toast(("🔬 Max ruft in seinem Labor an (%s). Dort steht „%s“ ganz oben." if _nur_anruf() else "🔬 Max geht in sein Labor (%s). Dort steht „%s“ ganz oben.") % [String(ort["name"]), PRODUCTS[pid][0]])
 		_current = ort
 		_enter()
 		return
@@ -11574,7 +11601,7 @@ func _kauf_im_buero(oid: String) -> void:
 		return
 	var raum: String = _kauf_raum(o)
 	_popup.visible = false
-	if _angebunden(raum):
+	if _angebunden(raum) and not _nur_anruf():
 		_show_toast("Max geht ins Büro von %s ..." % _kauf_buero_name(o))
 	_kauf_fokus = oid
 	_walk_max_to(raum, func(): _open_room_now(raum))
@@ -12505,6 +12532,9 @@ func _open_room_now(id: String) -> void:
 	room.max_lauf = _max_lauf_muster()
 	room.jahr = _year()
 	room.villa = String(_find(_heim_id()).get("type", "")) == "maxvilla"
+	room.daheim_schirm = _nur_anruf()
+	room.anruf = _nur_anruf() and not id in ["altstadt_l", "wohnzimmer", "geheimlabor"]
+	room.heim_bild = "wohnzimmer_villa" if room.villa else "altstadt_l" if _heim_id() == MAX_HOME else "wohnzimmer"
 	room.lab_title = LAB_NAMES[lab_level] if lab_level > 0 else ""
 	var lt: Array = []
 	for tid in tools:

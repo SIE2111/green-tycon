@@ -229,3 +229,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Sommerlinde: Krone bis 25 m breit. Quelle: Stadt Bonn, https://www.bonn.de/themen-entdecken/umwelt-natur/stadtbaeume/baumlehrpfad-bad-godesberg/baumlehrpfad-3-redoutenpark/baum-38-sommer-linde.php
 - Junge Straßenbäume werden mehrere Jahre lang regelmäßig gegossen (Hannover fünf Jahre). Quelle: https://www.hannover.de/Service/Presse-Medien/Landeshauptstadt-Hannover/Aktuelle-Meldungen-und-Veranstaltungen/Hannovers-B%C3%A4ume-kommen-bislang-gut-durch-den-Sommer
 - Die Sekunden, die Kanne und zweimal Gießen sind Spielwerte.
+
+## Glasfaserkabel (28.12.2026)
+- Eine Stunde HD-Video macht über Glasfaser etwa 2 g CO2, über VDSL 4 g, über das alte Handynetz UMTS (3G) 90 g, ohne das Gerät selbst (Umweltbundesamt 2020): https://www.umweltbundesamt.de/presse/pressemitteilungen/video-streaming-art-der-datenuebertragung
+- Charles Kao 1966, Physik-Nobelpreis 2009: https://physicsworld.com/a/celebrating-the-power-of-glass/; erstes Glasfaserkabel durch den Atlantik TAT-8, 1988: https://www.wikipedia.org/wiki/TAT-8
+- Licht im Glas etwa 200.000 km in der Sekunde (Brechungsindex rund 1,5), Totalreflexion, 1 Byte = 8 Bit, Bell 1876, Reis 1861: Allgemeinwissen, nicht einzeln nachgeschlagen.
+- 5 t CO2 weniger und +2 % Zufriedenheit sind Spielwerte.

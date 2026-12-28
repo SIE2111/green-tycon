@@ -275,6 +275,31 @@ G|Wer baute um 1800 die erste Batterie?|Alessandro Volta|Thomas Edison|Nikola Te
 G|An welchen Tieren entdeckte Luigi Galvani, dass Strom Muskeln zucken lässt?|An Fröschen|An Katzen|An Hühnern|An Fischen|Seine Versuche brachten Volta auf die Idee mit der Batterie.
 E|In welchem Land liegt der größte Salzsee der Welt mit viel Lithium im Boden?|Bolivien|Schweden|Frankreich|Kenia|Er heißt Salar de Uyuni und liegt hoch in den Anden.
 E|In welchem Gebirge gibt es viele Pumpspeicher-Kraftwerke?|In den Alpen|Im Teutoburger Wald|Auf Helgoland|In der Lüneburger Heide|Dafür braucht man zwei Seen mit großem Höhenunterschied.
+== glasfaser | 2020 | Glasfaserkabel
+T|Was läuft durch eine Glasfaser?|Licht|Strom|Wasser|Luft|Die Daten sind winzige Lichtblitze, viele Milliarden in der Sekunde.
+T|Woraus besteht der Kern einer Glasfaser?|Aus sehr reinem Glas|Aus Kupfer|Aus Gummi|Aus Eisen|Das Glas ist so rein, dass Licht viele Kilometer weit kommt.
+T|Warum bleibt das Licht auch in einer Kurve in der Glasfaser?|Es wird innen am Rand zurückgeworfen|Ein Magnet hält es fest|Es klebt am Glas|Der Wind schiebt es|Das heißt Totalreflexion. Nur bei zu scharfen Knicken geht Licht verloren.
+T|Wie dick ist eine einzelne Glasfaser ungefähr?|Etwa wie ein Haar|Wie ein Finger|Wie ein Arm|Wie ein Bleistift|Erst mit den Schutzhüllen wird daraus ein dickeres Kabel.
+T|Was erzeugt die Lichtblitze für lange Glasfaserkabel?|Ein Laser|Eine Kerze|Eine Glühbirne|Die Sonne|Laserlicht lässt sich sehr schnell ein- und ausschalten.
+T|Was ist ein Byte?|Eine Gruppe von 8 Bit|Eine Steckdose|Eine Art von Glas|Ein Maß für Gewicht|Ein Bit ist 0 oder 1. Acht davon reichen für einen Buchstaben.
+U|Über welche Leitung macht ein Video am wenigsten CO2?|Über Glasfaser|Über ein altes Handynetz (3G)|Über alle gleich viel|Über Funk vom Flugzeug|Glasfaser braucht für gleich viele Daten am wenigsten Strom.
+U|Womit spart ein Videoanruf am meisten CO2?|Weil die Fahrt wegfällt|Weil man leiser spricht|Weil der Bildschirm warm wird|Weil man im Dunkeln sitzt|Vor allem weite Reisen mit Auto und Flugzeug machen viel CO2.
+U|Wohin mit einem kaputten Bildschirm?|Zur Sammelstelle für Elektrogeräte|In den Restmüll|In den Wald|In die Papiertonne|Darin stecken wertvolle Metalle, aber auch schädliche Stoffe.
+U|Wann legt man Glasfaserkabel am besten in die Erde?|Wenn die Straße ohnehin offen ist|Gleich nachdem sie neu asphaltiert wurde|Nur bei Gewitter|Jedes Jahr noch einmal|Einmal graben statt zweimal spart Diesel, Lärm und neuen Asphalt.
+V|Was passiert auf den Straßen, wenn viele Leute manchmal zu Hause arbeiten?|Es gibt weniger Stau am Morgen|Es gibt mehr Stau|Die Ampeln fallen aus|Alle Straßen werden enger|Wer nicht fahren muss, macht auch keine Abgase.
+V|Für das Kabel ist der Gehsteig aufgegraben. Was brauchen Fußgänger?|Einen sicheren Ersatzweg|Ein Schild „Pech gehabt“|Gummistiefel|Nichts, sie gehen auf der Fahrbahn|Auch Kinderwagen und Rollstühle müssen sicher vorbeikommen.
+S|Eine alte Nachbarin hat noch nie per Video telefoniert. Was hilft?|Es ihr in Ruhe zeigen|Sagen, dass sie zu alt ist|Ihr Telefon abmelden|Ihr eine lange Anleitung schicken|So kann sie auch ihre Enkel in der Ferne sehen.
+S|Darf man einen Videoanruf heimlich aufnehmen und ins Internet stellen?|Nein, alle müssen einverstanden sein|Ja, immer|Ja, wenn er lustig ist|Ja, aber nur am Wochenende|Jeder hat ein Recht am eigenen Bild und am eigenen Wort.
+M|Ein Film hat 5 Gigabyte. Wie viele Gigabit sind das?|40|5|13|50|1 Byte hat 8 Bit: 5 · 8 = 40.
+M|Eine Datei hat 1.000 Megabit. Die Leitung schafft 100 Megabit in der Sekunde. Wie lange dauert es?|10 Sekunden|100 Sekunden|1 Sekunde|10 Minuten|1.000 : 100 = 10 Sekunden.
+M|Licht schafft im Glas etwa 200.000 Kilometer in der Sekunde. Wie weit kommt es in einer Tausendstel Sekunde?|200 Kilometer|2 Kilometer|20 Kilometer|2.000 Kilometer|200.000 : 1.000 = 200 Kilometer.
+M|Eine Stunde Video macht über Glasfaser 2 Gramm CO2, über ein altes Handynetz 90 Gramm. Wie viel Mal so viel ist das?|45-mal|88-mal|180-mal|9-mal|90 : 2 = 45. Der Bildschirm selbst ist dabei nicht mitgezählt.
+D|Welches Wort ist richtig geschrieben?|Bildschirm|Bilschirm|Bildschierm|Biltschirm|Es kommt von „Bild“ und „Schirm“.
+D|Wie heißt die Mehrzahl von „das Kabel“?|die Kabel|die Kabels|die Kabeln|die Käbel|Viele Wörter auf „-el“ bleiben in der Mehrzahl gleich, wie „der Löffel, die Löffel“.
+G|Wer zeigte 1966, dass Glasfasern Nachrichten sehr weit tragen können?|Charles Kao|Johannes Gutenberg|Rudolf Diesel|Wilhelm Conrad Röntgen|Dafür bekam er 2009 den Nobelpreis für Physik.
+G|Wer bekam 1876 in den USA das Patent auf das Telefon?|Alexander Graham Bell|James Watt|Carl Benz|Alfred Nobel|Schon 1861 hatte Philipp Reis in Deutschland ein Gerät vorgeführt, das Töne übertrug.
+E|Welche Erdteile verband 1988 das erste Glasfaserkabel durch den Atlantik?|Nordamerika und Europa|Asien und Australien|Afrika und Asien|Europa und Australien|Es hieß TAT-8 und führte von den USA nach Großbritannien und Frankreich.
+E|Wie kommen die meisten Daten von Europa nach Amerika?|Durch Kabel auf dem Meeresboden|Mit dem Schiff|Über Satelliten|Mit Brieftauben|Seekabel schaffen viel mehr Daten als Satelliten.
 == moor | 2021 | Moor wieder nass machen
 T|Wie wird ein trockenes Moor wieder nass?|Man verschließt die Gräben, die es entwässern|Man gießt es mit dem Gartenschlauch|Man legt eine Folie darüber|Man bohrt Löcher zum Ablaufen|Dann bleibt der Regen im Moor.
 T|Womit baut man im Moor einfache Dämme?|Mit Holz und Torf|Mit Glas|Mit Papier|Mit Salz|Das passt zum Moor und bringt keine fremden Stoffe hinein.

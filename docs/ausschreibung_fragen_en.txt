@@ -274,6 +274,31 @@ G|Who built the first battery around 1800?|Alessandro Volta|Thomas Edison|Nikola
 G|On which animals did Luigi Galvani discover that electricity makes muscles twitch?|On frogs|On cats|On chickens|On fish|His experiments gave Volta the idea for the battery.
 E|In which country is the world's largest salt flat, with lots of lithium?|Bolivia|Sweden|France|Kenya|It is called Salar de Uyuni and lies high in the Andes.
 E|Which mountains have many pumped-storage plants?|The Alps|The Teutoburg Forest|Heligoland|The Lüneburg Heath|You need two lakes with a big difference in height.
+== glasfaser
+T|What travels through an optical fibre?|Light|Electric current|Water|Air|The data are tiny flashes of light, many billions per second.
+T|What is the core of an optical fibre made of?|Very pure glass|Copper|Rubber|Iron|The glass is so pure that light travels many kilometres.
+T|Why does the light stay in the fibre even in a bend?|It is reflected inside at the edge|A magnet holds it|It sticks to the glass|The wind pushes it|This is called total internal reflection. Only very sharp bends lose light.
+T|About how thick is a single optical fibre?|About as thick as a hair|As thick as a finger|As thick as an arm|As thick as a pencil|Only the protective layers make it a thicker cable.
+T|What makes the flashes of light for long fibre optic cables?|A laser|A candle|A light bulb|The sun|Laser light can be switched on and off very quickly.
+T|What is a byte?|A group of 8 bits|A socket|A kind of glass|A measure of weight|A bit is 0 or 1. Eight of them are enough for one letter.
+U|Which connection makes the least CO2 for a video?|Fibre optic cable|An old mobile network (3G)|All the same|Radio from a plane|Fibre needs the least electricity for the same amount of data.
+U|How does a video call save the most CO2?|Because nobody has to travel|Because you speak more quietly|Because the screen gets warm|Because you sit in the dark|Long trips by car and plane make a lot of CO2.
+U|Where does a broken screen go?|To the collection point for electronics|In the general waste|In the forest|In the paper bin|It contains valuable metals, but also harmful substances.
+U|When is the best time to put fibre cables in the ground?|When the street is open anyway|Right after it got new asphalt|Only in a thunderstorm|Again every year|Digging once instead of twice saves diesel, noise and new asphalt.
+V|What happens on the roads when many people sometimes work at home?|There are fewer traffic jams in the morning|There are more traffic jams|The traffic lights fail|All roads get narrower|If you do not have to drive, you make no exhaust fumes.
+V|The pavement is dug up for the cable. What do pedestrians need?|A safe path around it|A sign saying “bad luck”|Wellington boots|Nothing, they walk on the road|Prams and wheelchairs have to get past safely too.
+S|An old neighbour has never made a video call. What helps?|Showing her calmly how it works|Saying she is too old|Cancelling her telephone|Sending her long instructions|Then she can also see her grandchildren far away.
+S|May you secretly record a video call and put it on the internet?|No, everybody has to agree|Yes, always|Yes, if it is funny|Yes, but only at weekends|Everybody has rights over their own picture and words.
+M|A film has 5 gigabytes. How many gigabits is that?|40|5|13|50|1 byte has 8 bits: 5 · 8 = 40.
+M|A file has 1,000 megabits. The line carries 100 megabits per second. How long does it take?|10 seconds|100 seconds|1 second|10 minutes|1,000 : 100 = 10 seconds.
+M|In glass, light travels about 200,000 kilometres per second. How far does it get in one thousandth of a second?|200 kilometres|2 kilometres|20 kilometres|2,000 kilometres|200,000 : 1,000 = 200 kilometres.
+M|One hour of video makes 2 grams of CO2 over fibre and 90 grams over an old mobile network. How many times as much is that?|45 times|88 times|180 times|9 times|90 : 2 = 45. The screen itself is not counted here.
+D|Which word is spelled correctly?|screen|skreen|screan|sceen|With “scr” at the start and a double e.
+D|What is the plural of “cable”?|cables|cable|cablees|cabels|Most English nouns just add an s.
+G|Who showed in 1966 that glass fibres can carry messages very far?|Charles Kao|Johannes Gutenberg|Rudolf Diesel|Wilhelm Conrad Röntgen|He received the Nobel Prize in Physics for this in 2009.
+G|Who was granted the US patent for the telephone in 1876?|Alexander Graham Bell|James Watt|Carl Benz|Alfred Nobel|In 1861 Philipp Reis in Germany had already shown a device that carried sounds.
+E|Which continents did the first fibre optic cable through the Atlantic connect in 1988?|North America and Europe|Asia and Australia|Africa and Asia|Europe and Australia|It was called TAT-8 and ran from the USA to Great Britain and France.
+E|How does most data get from Europe to America?|Through cables on the sea floor|By ship|By satellite|By carrier pigeon|Undersea cables carry far more data than satellites.
 == moor
 T|How does a dry bog get wet again?|By closing the ditches that drain it|By watering it with a garden hose|By laying plastic over it|By drilling drain holes|Then the rain stays in the bog.
 T|What are simple dams in a bog built from?|Wood and peat|Glass|Paper|Salt|That suits the bog and brings in nothing foreign.
