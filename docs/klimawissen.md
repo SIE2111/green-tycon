@@ -222,3 +222,10 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 ## Wohnviertel (28.12.2026)
 - Ein Wohnblock braucht je Bewohner weniger Boden als einzelne Häuser: Je Wohnung wird in Einfamilienhaus-Gebieten samt Straßen und Stellplätzen wesentlich mehr Fläche versiegelt als im Geschosswohnungsbau. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/system/files/medien/378/dokumente/urban-kompakt_durchgruent_penn-bressel.pdf und https://www.umweltbundesamt.de/system/files/medien/publikation/long/3576.pdf
 - 30 % vom Preis ist ein Spielwert.
+
+## Straßenbäume (28.12.2026, Spiel „Straßenbäume pflanzen“)
+- Säulen-Hainbuche: Sorte Frans Fontaine nur 3 bis 4 m breit, bleibt auch im Alter schmal. Quelle: Stadt Halle, https://halle.de/fileadmin/Binaries/Umwelt/Allgemein_Umwelt/Auswahlhilfe_Ersatzpflanzungen_2011.pdf
+- Feldahorn: widerstandsfähig gegen Hitze und Trockenheit. Quelle: Nordwestdeutsche Forstliche Versuchsanstalt, https://www.nw-fva.de/fileadmin/nwfva/publikationen/pdf/BaEm/feldahorn_nw-fva.pdf
+- Sommerlinde: Krone bis 25 m breit. Quelle: Stadt Bonn, https://www.bonn.de/themen-entdecken/umwelt-natur/stadtbaeume/baumlehrpfad-bad-godesberg/baumlehrpfad-3-redoutenpark/baum-38-sommer-linde.php
+- Junge Straßenbäume werden mehrere Jahre lang regelmäßig gegossen (Hannover fünf Jahre). Quelle: https://www.hannover.de/Service/Presse-Medien/Landeshauptstadt-Hannover/Aktuelle-Meldungen-und-Veranstaltungen/Hannovers-B%C3%A4ume-kommen-bislang-gut-durch-den-Sommer
+- Die Sekunden, die Kanne und zweimal Gießen sind Spielwerte.

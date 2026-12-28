@@ -20,7 +20,7 @@ const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarte
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
 	"trennen": ["Müll trennen", "♻️", 1, 5, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
-	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume und gieß jeden gleich, sonst vertrocknet er.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
+	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume, jede Art dort, wo sie hinpasst, und gieß jeden zweimal.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
 	"wald": ["Sepps Wald aufforsten", "🌲", 4, 2, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Die Setzlinge gibt dir Sepp, sie kosten nichts. Nach je 20 Bäumen bekommst du AI-Coins.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
@@ -36,6 +36,7 @@ const KLEIN := {
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
 const WAHL := {
+	"baeume": [["🏘️", "enge Gasse", "Hainbuche", "Die Säulen-Hainbuche bleibt schmal und stößt nicht an die Häuser."], ["☀️", "heiß und trocken", "Feldahorn", "Der Feldahorn hält Hitze und Trockenheit gut aus."], ["🌳", "viel Platz", "Linde", "Eine Linde wird bis zu 25 Meter breit und gibt viel Schatten."]],
 	"wald": [["💧", "nass", "Erle", "Die Erle mag nasse Füße."], ["🏝️", "trocken und sandig", "Kiefer", "Die Kiefer kommt mit trockenem Sand gut klar."], ["🌱", "guter Waldboden", "Buche", "Die Buche mag es nicht zu nass und nicht zu trocken."]],
 	"f1": [["🌊", "flaches Wasser", "Schilf", "Schilf wächst im flachen Wasser."], ["💧", "nasses Ufer", "Weide", "Weiden halten mit ihren Wurzeln das Ufer fest."], ["☀️", "trockene Böschung", "Blumen", "Blumen am Ufer geben Bienen Futter."]],
 	"f2": [["🌀", "schnell und flach", "Kies", "Im Kies legen Forellen ihre Eier ab."], ["🌊", "tief und ruhig", "Totholz", "Unter alten Stämmen verstecken sich Fische."], ["🧱", "hohe Stufe", "Rampe", "Über eine Rampe aus Steinen kommen Fische nach oben."]],
@@ -316,6 +317,9 @@ func _einsatz_ende(id: String) -> void:
 	else:
 		var coins: int = int(KLEIN[id][3])
 		var vorweg := ""
+		if id == "baeume" and _weg > FEHLER_MAX:
+			coins = 1
+			vorweg = "Zu viele Fehler, darum gibt es weniger. "
 		if id == "muell" and _weg > WEG_MAX:
 			coins = 1
 			vorweg = "Viel Müll ist weggeschwommen, darum gibt es weniger. "
@@ -722,24 +726,45 @@ func _einsatz(id: String) -> void:
 		map._show_toast("Hier ist gerade kein Platz für neue Bäume.")
 		auffrischen()
 		return
-	if id == "baeume":
-		_auf_karte(id, orte, orte.map(func(_o): return "🌱"), "Pflanzen, dann gleich gießen 💧 Wird er braun, hat er Durst.")
-		return
 	var arten: Array = []
-	if id == "wald":
+	if id == "baeume":
+		arten = _strassen_arten(orte)
+	elif id == "wald":
 		arten = orte.map(_boden_art)
 	else:
 		for o in orte:
 			arten.append(int(o[1]))
 		orte = orte.map(func(o): return o[0])
 	# Erst kurz erklaeren, was wohin gehoert
-	var v := _neues_fenster("%s Was passt wohin?" % ("🌲" if id == "wald" else "🌊️"), 560.0)
+	var v := _neues_fenster("%s Was passt wohin?" % ({"wald": "🌲", "baeume": "🌳"}.get(id, "🌊️")), 560.0)
 	for w in WAHL[id]:
 		_text(v, "%s %s: %s" % [w[0], w[1], w[2]], 18)
 		_text(v, w[3], 14, Color(0.8, 0.85, 0.8))
+	if id == "baeume":
+		_text(v, "💧 heißt Durst: gleich gießen, jeden Baum zweimal. 🌱 heißt: warten. Ist die Kanne leer, tipp auf 🚰. Bei mehr als %d Fehlern gibt es nur 1 AI-Coin." % FEHLER_MAX, 16)
 	_gruen(_knopf(v, "Los geht's", func():
 		schliesse()
-		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0]), "Wähl unten aus und tipp auf die passende Stelle", arten)))
+		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0]), "💧 gleich gießen!" if id == "baeume" else "Wähl unten aus und tipp auf die passende Stelle", arten)))
+
+# Strassenbaeume: Was passt an welche Stelle? Nah an Haeusern ist es eng, sonst heiss oder viel Platz, von jedem etwa gleich viele
+func _strassen_arten(orte: Array) -> Array:
+	var haeuser: Array = map._belegte_kacheln().keys()
+	var nah: Array = []
+	for i in orte.size():
+		var weit := INF
+		for k in haeuser:
+			weit = minf(weit, (Vector2(k) + Vector2(0.5, 0.5)).distance_squared_to(orte[i]))
+		nah.append([weit, i])
+	nah.sort_custom(func(a, b): return a[0] < b[0])
+	var rest_: Array = []
+	for j in orte.size() - int(ceil(orte.size() / 3.0)):
+		rest_.append(1 + j % 2)
+	rest_.shuffle()
+	var arten: Array = []
+	arten.resize(orte.size())
+	for j in nah.size():
+		arten[nah[j][1]] = 0 if j < nah.size() - rest_.size() else rest_.pop_back()
+	return arten
 
 func abbrechen() -> void:
 	for m in _marken:
@@ -816,9 +841,19 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 		for i in 3:
 			var nr: int = i
 			var k := _knopf(r, String(WAHL[id][i][2]), func(): _nimm(nr))
-			k.custom_minimum_size = Vector2(120, 46)
+			k.custom_minimum_size = Vector2(104 if id == "baeume" else 120, 46)
 			_hand_knoepfe.append(k)
 		_nimm(0)
+	if id == "baeume":
+		_kanne = KANNE
+		_kanne_knopf = _knopf(r, "", _kanne_fuellen)
+		_kanne_knopf.custom_minimum_size = Vector2(92, 46)
+		_kanne_zeigen()
+		for m in _marken:   # etwas kleiner, damit sie nicht uebereinander liegen
+			var b: Button = m[0]
+			b.add_theme_font_size_override("font_size", 19)
+			b.custom_minimum_size = Vector2(42, 42)
+			b.size = Vector2(42, 42)
 	_zurueck_knopf(r)
 	_knopf(r, "Aufhören" if ziel(id) > 0 else "Abbrechen", abbrechen)
 	map._area.add_child(_leiste)
@@ -906,14 +941,52 @@ func _getippt(b: Button) -> void:
 		_probe(b)
 	elif _spiel in ["muell", "f0"]:
 		_fang(_naechste(m))
-	elif _spiel == "baeume" and not b.has_meta("bis"):   # gepflanzt: jetzt schnell giessen
-		b.text = "💧"
-		b.set_meta("bis", Time.get_ticks_msec() + GIESSEN_MS)
+	elif _spiel == "baeume":
+		_baum_tipp(_naechste(m))
 	elif WAHL.has(_spiel) and int(b.get_meta("art")) != _hand:   # passt nicht: die Stelle bleibt
 		var w: Array = WAHL[_spiel][int(b.get_meta("art"))]
 		_zaehlen("✖ %s %s: %s passt hier nicht." % [w[0], w[1], WAHL[_spiel][_hand][2]])
 	else:
 		_stueck(m, "✔ " + String(WAHL[_spiel][_hand][3]) if WAHL.has(_spiel) else "")
+
+# Strassenbaum (Wunsch des Nutzers 28.12.2026: war zu einfach): passende Art pflanzen, giessen, warten, noch einmal giessen
+func _baum_tipp(m: Array) -> void:
+	var b: Button = m[0]
+	var jetzt: int = Time.get_ticks_msec()
+	if b.has_meta("ruht"):
+		_zaehlen("🌱 Der Baum hat noch Wasser, warte auf 💧")
+	elif b.has_meta("bis"):
+		if _kanne <= 0:
+			_zaehlen("Die Kanne ist leer, tipp auf 🚰")
+			return
+		_kanne -= 1
+		_kanne_zeigen()
+		if b.has_meta("einmal"):
+			_stueck(m, "✔ " + String(WAHL["baeume"][int(b.get_meta("art"))][3]))
+			return
+		b.set_meta("einmal", true)
+		b.remove_meta("bis")
+		b.modulate = Color.WHITE
+		b.text = "🌱"
+		b.set_meta("ruht", jetzt + randi_range(RUHE_MS[0], RUHE_MS[1]))
+	elif int(b.get_meta("art")) != _hand:
+		_weg += 1
+		var w: Array = WAHL["baeume"][int(b.get_meta("art"))]
+		_zaehlen("✖ %s %s: %s passt hier nicht. Fehler: %d" % [w[0], w[1], WAHL["baeume"][_hand][2], _weg])
+	else:
+		_durst(b)
+
+func _durst(b: Button) -> void:
+	b.text = "💧"
+	b.set_meta("bis", Time.get_ticks_msec() + GIESSEN_MS)
+
+func _kanne_fuellen() -> void:
+	_kanne = KANNE
+	_kanne_zeigen()
+
+func _kanne_zeigen() -> void:
+	_kanne_knopf.text = "🚰 %d/%d" % [_kanne, KANNE]
+	_kanne_knopf.modulate = Color(1.0, 0.55, 0.45) if _kanne == 0 else Color.WHITE
 
 # Ein Stueck ist geschafft: Knopf weg, zaehlen, am Ende den Einsatz abschliessen
 func _stueck(m: Array, satz: String) -> void:
@@ -946,6 +1019,11 @@ func _boden_art(ort: Vector2) -> int:
 	return absi(hash(Vector2i(k.x / 2, k.y / 2))) % 3
 
 # --- Fischen: Muell treibt den Fluss hinunter, dazwischen schwimmen Enten ---
+const KANNE := 6             # so oft kann Max giessen, dann muss er die Kanne fuellen
+const RUHE_MS := [4000, 9000]   # so lange reicht das erste Wasser
+const FEHLER_MAX := 5        # mehr falsch gepflanzte oder vertrocknete Baeume: nur 1 AI-Coin
+var _kanne: int = 0
+var _kanne_knopf: Button = null
 const GIESSEN_MS := 5000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
 const STRECKE := 12          # Reihen, die man vom Fluss sieht
 # Wunsch des Nutzers 23.12.2026: viel mehr kleine Dinge. Gut die Haelfte liegt im Wasser fest, der Rest treibt vorbei.
@@ -1071,15 +1149,20 @@ func _bewegen() -> void:
 			m[1] = _fluss_punkt(y, float(m[0].get_meta("quer")))
 	elif _spiel == "baeume":
 		for m in _marken:
+			if m[0].has_meta("ruht") and jetzt >= int(m[0].get_meta("ruht")):
+				m[0].remove_meta("ruht")
+				_durst(m[0])
 			if not m[0].has_meta("bis"):
 				continue
 			var uebrig: float = (int(m[0].get_meta("bis")) - jetzt) / float(GIESSEN_MS)
 			m[0].modulate = Color(1, 1, 1).lerp(Color(0.8, 0.5, 0.25), 1.0 - clampf(uebrig, 0.0, 1.0))
 			if uebrig <= 0.0:
 				m[0].remove_meta("bis")
+				m[0].remove_meta("einmal")
 				m[0].modulate = Color.WHITE
-				m[0].text = "🌱"
-				_zaehlen("🍂 Ein Baum ist vertrocknet, pflanz ihn neu")
+				m[0].text = WAHL["baeume"][int(m[0].get_meta("art"))][0]
+				_weg += 1
+				_zaehlen("🍂 Ein Baum ist vertrocknet, pflanz ihn neu. Fehler: %d" % _weg)
 
 # --- Orte auf der Karte ---
 # Der grosse Fluss (nicht Teiche): Reihe -> Kacheln. Das Wasser fliesst in Richtung groesser werdender Reihe.
@@ -1159,21 +1242,41 @@ func baum_orte(n: int) -> Array:
 			var k: Vector2i = Vector2i(s) + d
 			if not zu.has(k) and not (k in l) and not w.radwege.has(k) and w.flaeche_frei(k, 1):
 				l.append(k)
+	if l.is_empty():
+		return []
+	# Gut verteilt: Auf dem Bildschirm sollen die Knoepfe nicht uebereinander liegen. Je groesser der kleinste Abstand
+	# im Verhaeltnis zum Ausschnitt, desto besser (_hinschwenken holt den Ausschnitt genau ins Bild).
+	var platz_: Vector2 = _frei().size - Vector2(94, 94)
+	var ganz_: Vector2 = platz_ / (map._scale / map._zoom * 1.5)   # mehr passt nicht ins Bild (kleinster Zoom in _hinschwenken)
+	var beste: Array = []
+	var beste_note := 0.0
 	for weite in [8.0, 12.0, 18.0, 30.0]:   # 20 Baeume brauchen mehr Platz
-		for versuch in 8:
-			if l.is_empty():
-				return []
-			var mitte: Vector2 = Vector2(l[randi() % l.size()])
-			var nah: Array = l.filter(func(k): return Vector2(k).distance_to(mitte) < weite)
-			nah.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
-			var res: Array = []
-			for k in nah:
-				var p: Vector2 = Vector2(k) + Vector2(0.5, 0.5)
-				if res.size() < n and res.all(func(q): return q.distance_to(p) >= 1.4):
-					res.append(p)
-			if res.size() == n:
-				return res
-	return []
+		for versuch in 14:
+			var mitte: Vector2 = w.iso(Vector2(l[randi() % l.size()]))
+			var halb: Vector2 = (Vector2(platz_.x / platz_.y, 1.0) * weite * 40.0).min(ganz_ / 2.0)
+			var nah: Array = l.map(func(k): return Vector2(k) + Vector2(0.5, 0.5)).filter(func(p): return Rect2(mitte - halb, halb * 2.0).has_point(w.iso(p)))
+			if nah.size() < n:
+				continue
+			# immer den Platz nehmen, der von allen schon gewaehlten am weitesten weg ist
+			var res: Array = [nah.pick_random()]
+			var ab: Array = nah.map(func(p): return w.iso(p).distance_to(w.iso(res[0])))
+			var kleinster := INF
+			while res.size() < n:
+				var i: int = ab.find(ab.max())
+				kleinster = minf(kleinster, ab[i])
+				res.append(nah[i])
+				for j in nah.size():
+					ab[j] = minf(ab[j], w.iso(nah[j]).distance_to(w.iso(nah[i])))
+			var r := Rect2(w.iso(res[0]), Vector2.ZERO)
+			for p in res:
+				r = r.expand(w.iso(p))
+			var note: float = kleinster * minf(platz_.x / maxf(1.0, r.size.x), platz_.y / maxf(1.0, r.size.y))
+			if r.size.x > ganz_.x or r.size.y > ganz_.y:   # nur, wenn sonst nichts geht
+				note *= 0.01
+			if note > beste_note and res.all(func(p): return res.all(func(q): return p == q or p.distance_to(q) >= 1.4)):
+				beste_note = note
+				beste = res
+	return beste
 
 # --- Wasser pruefen: sieben Messpunkte, nur drei Proben. Ist eine Probe trueb, liegt die Stelle davor, sonst dahinter ---
 const PUNKTE := 7

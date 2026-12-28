@@ -4212,6 +4212,8 @@ func _ki_anfang() -> String:
 var _leitpfeil: Control = null
 
 func _pfeil_ziel() -> Array:
+	if _spiel_an():
+		return []
 	if _year() >= 1990 or _ohne_umweg():
 		return []
 	# Nur drei Schritte mit Pfeil, danach kommt Max allein weiter und K.I. sagt, was als Nächstes geht
@@ -7056,7 +7058,13 @@ func _auf_bedienung(ort: Vector2, ab: Node) -> bool:
 	return false
 
 # Langes Druecken (am Handy viel leichter als ein Doppeltipp): oeffnet Container, Baeume und Gebaeude
+# Laeuft ein Spiel vom Auftragsbrett, ist die Karte dahinter aus: kein Haus, keine Strasse, keine Tuer geht auf (Wunsch des Nutzers 28.12.2026)
+func _spiel_an() -> bool:
+	return auftraege._spiel != "" and not _plan_mode
+
 func _lang_pruefen() -> void:
+	if _spiel_an():
+		_druck = {}
 	if _druck.is_empty() or Time.get_ticks_msec() - int(_druck["zeit"]) < LANG_DRUECKEN:
 		return
 	var ort: Vector2 = _druck["ort"]
@@ -7102,6 +7110,8 @@ var _klick_ort := Vector2.ZERO
 var _tipp_zeit: int = 0
 
 func _antippen(oid: String) -> void:
+	if _spiel_an():
+		return
 	if _lang_offen == oid:   # schon durch langes Druecken geoeffnet
 		_lang_offen = ""
 		return
@@ -7202,7 +7212,7 @@ func _input(event: InputEvent) -> void:
 		_druck = {}   # wer wischt, will die Karte schieben
 	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
-	if not _plan_mode and not (auftraege._spiel in ["zaun", "platz"] or auftraege.SPIELE.has(auftraege._spiel)) and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
+	if not _plan_mode and not _spiel_an() and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
 		var box: int = _box_unter_maus(doppelt)   # ein einzelner Tipp durch die Baumkrone oeffnet weiter das Haus
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
@@ -7213,7 +7223,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:
 			_rechts_ort = zeiger
-		elif zeiger.distance_to(_rechts_ort) < 8.0 and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height():
+		elif not _spiel_an() and zeiger.distance_to(_rechts_ort) < 8.0 and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height():
 			var kr: Vector2i = _welt.kachel_bei((zeiger - _offset) / _scale)
 			if _welt.strassen.has(kr) or _welt.wege.has(kr) or _welt.radwege.has(kr) or _welt.schienen.has(kr):
 				_objekt_info(kr, zeiger)
@@ -12048,7 +12058,7 @@ func _eintritt_auffrischen() -> void:
 	for o in objs:
 		var oid: String = o["id"]
 		var raum: String = _raum_key(o)
-		if raum == "" or _plan_mode or not _angebunden(oid):
+		if raum == "" or _plan_mode or _spiel_an() or not _angebunden(oid):
 			continue
 		var p: Vector2 = _welt.dach_punkt(oid)
 		if p == Vector2.INF:   # Haus ohne Bild: ueber der Mitte des Grundstuecks
