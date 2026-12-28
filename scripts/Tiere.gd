@@ -217,7 +217,7 @@ class Tier extends Node2D:
 		links = -sin(a) < 0.0
 		position = Vector2(ort.x, ort.y + 20000.0)   # Voegel sind ueber allen Haeusern
 		hub = -20000.0
-		queue_redraw()
+		_zeichnen()
 
 	# Im Garten auf den Wegen hin und her
 	func _im_garten(d: float) -> void:
@@ -230,7 +230,7 @@ class Tier extends Node2D:
 				ziel_nr = randi() % p.size()
 				if mitte.distance_to(p[0]) > 12.0 or mitte == Vector2(von):
 					mitte = p[0]
-			queue_redraw()
+			_zeichnen()
 			return
 		links = chef.welt.iso(p[ziel_nr]).x < chef.welt.iso(mitte).x
 		mitte = mitte.move_toward(p[ziel_nr], d * float(art[2]) * 0.6)
@@ -238,7 +238,7 @@ class Tier extends Node2D:
 			pause = randf_range(1.5, 7.0)
 		chef.welt.verkehr.setze_auf_garten(self, mitte, garten)
 		hub = hub_garten
-		queue_redraw()
+		_zeichnen()
 
 	func _lauf(d: float) -> void:
 		var w = chef.welt
@@ -267,7 +267,12 @@ class Tier extends Node2D:
 		var y: float = ort.y if draussen else w.verkehr.vor_haeusern_y(k, ort.x, ort.y, w.verkehr._haeuser, 40.0)
 		position = Vector2(ort.x, y)
 		hub = ort.y - y
-		queue_redraw()
+		_zeichnen()
+
+	# Wer steht, wird noch einmal richtig gezeichnet; wer ausserhalb des Bildschirms laeuft, nur ab und zu
+	func _zeichnen() -> void:
+		if pause > 0.0 and not art[0] or chef.welt.verkehr.dran(self, hub):
+			queue_redraw()
 
 	func _draw() -> void:
 		var g: float = art[1]

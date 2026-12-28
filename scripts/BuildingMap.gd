@@ -1455,6 +1455,8 @@ var _home_lab_seen: int = 0
 var _besuche: Dictionary = {}   # Raum -> {"n": Besuche, "stand": was Max beim letzten Mal hatte}
 var _tasks_panel: PanelContainer = null
 var _ui_acc: float = 0.0
+var _uhr_takt := 0.0
+var _uhr_bogen: Node2D = null
 const DAY_HOURS := 24.0       # Max' Tag: 24 Stunden, davon 10 fix Schlaf (Wunsch des Nutzers 27.12.2026)
 const SCHLAF := 10.0
 const ARBEITSTAG := 10.0      # Handwerker und Forscher: So viele Stunden arbeiten sie am Tag
@@ -2971,6 +2973,12 @@ func _build_hud() -> void:
 	_clock.z_index = 40
 	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clock.draw.connect(_draw_clock)
+	_uhr_bogen = Node2D.new()   # es wird gebaut, gelernt oder erfunden: dunkelgelber Bogen kreist auf dem Rand
+	_uhr_bogen.position = Vector2(CLOCK_D, CLOCK_D) / 2.0
+	_uhr_bogen.draw.connect(func():
+		for i in 2:
+			_uhr_bogen.draw_arc(Vector2.ZERO, CLOCK_D / 2.0 - 3.0, PI * i, PI * i + TAU * 0.3, 24, Color(0.78, 0.56, 0.02), 6.0, true))
+	_clock.add_child(_uhr_bogen)
 	_area.add_child(_clock)
 	_skip = Button.new()   # die ganze Uhr ist antippbar (Wunsch des Nutzers 27.12.2026, vorher ein eigener Knopf "Jahr")
 	_skip.flat = true
@@ -3211,8 +3219,13 @@ func _process(delta: float) -> void:
 	_fest_vor()
 	_fertig_vor()
 	einsatz.tick(delta)
+	_uhr_takt -= delta
 	if _clock != null:
-		_clock.queue_redraw()
+		if _uhr_takt <= 0.0:   # das Zifferblatt einmal je Sekunde, der kreisende Bogen dreht sich als eigener Knoten
+			_uhr_takt = 1.0
+			_clock.queue_redraw()
+			_uhr_bogen.visible = _etwas_laeuft()
+		_uhr_bogen.rotation = fmod(Time.get_ticks_msec() / 1000.0 * 1.6, TAU)
 	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
 		var tempo: float = (ARBEITS_UHR if _etwas_laeuft() else LEERLAUF) * zeit_faktor
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
@@ -3226,44 +3239,67 @@ func _process(delta: float) -> void:
 		_bau_extra_pruefen()
 	TileWorldScript.FeldFahrzeug.uhr += delta * zeit_faktor
 	_ui_acc += delta
-	if _ui_acc >= 0.25:
+	if _arbeiten.is_empty() and _ui_acc >= 0.25:
 		_ui_acc = 0.0
-		if ziel.aktiv and not _ended and ziel.alle():   # letztes Ziel geschafft: sofort ins neue Jahrzehnt
-			_next_year(true)
-		_update_tasks_panel()
-		_update_info_bar()
-		_ki_bauhinweise(0.25)
-		_pruefe_anbindung()
-		for wid in _welt.ohne_weg:   # roter Rand blinkt
-			if _rings.has(wid):
-				_rings[wid].queue_redraw()
-		_restzeiten()
-		projekte.auffrischen()
-		if _welt.bahn == null:
-			_bahn_anlegen()
-		kohle.anlegen()
-		brach.tick()
-		_grund_nachschub()
-		buerger.tick()
-		_gleis_gruende()
-		_gleis_abstand()
-		netz.ring_auffrischen(_welt)
-		bahnstrom.anlegen()
-		_werk_lage()
-		kohle.nah_halten()
-		if bahnstrom.elektrisch and not _welt.bahn.elektrisch:
-			_welt.bahn.elektrifiziert()
-		steg.tick()
-		busbahnhof.tick()
-		treff.nachholen()
-		if not _plan_mode:
-			_tor_strassen()
-		_welt.verkehr.setze(population, _year())
-		_welt.setze_asphalt(auftraege.stadt.belag() if auftraege != null else 0.0)
-		_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
-		_welt.verkehr.fabriken = _laster_ziele()
-		_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
-		_welt.verkehr.saege_orte = objs.filter(func(o): return o["type"] == "saegewerk").map(func(o): return [o["kachel"], int(o["groesse"])])
+		_runde += 1
+		_arbeiten = [_arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
+		if _runde % 2 == 0:
+			_arbeiten.append(_update_info_bar)
+		if _runde % 4 == 1:
+			_arbeiten.append(_update_tasks_panel)
+	elif not _arbeiten.is_empty():
+		(_arbeiten.pop_front() as Callable).call()
+
+# Was mehrmals in der Sekunde nachzusehen ist, laeuft nacheinander, je Bild nur ein Teil: Alles auf einmal ruckelte
+# in grossen Staedten (29.12.2026, gemessen im Jahr 2000)
+var _arbeiten: Array = []
+var _runde := 0
+
+func _arbeit_ziele() -> void:
+	if ziel.aktiv and not _ended and ziel.alle():   # letztes Ziel geschafft: sofort ins neue Jahrzehnt
+		_next_year(true)
+	_ki_bauhinweise(0.25)
+	_pruefe_anbindung()
+	for wid in _welt.ohne_weg:   # roter Rand blinkt
+		if _rings.has(wid):
+			_rings[wid].queue_redraw()
+
+func _arbeit_werke() -> void:
+	_restzeiten()
+	projekte.auffrischen()
+	if _welt.bahn == null:
+		_bahn_anlegen()
+	kohle.anlegen()
+	brach.tick()
+	_grund_nachschub()
+	buerger.tick()
+
+func _arbeit_gleise() -> void:
+	_gleis_gruende()
+	_gleis_abstand()
+	netz.ring_auffrischen(_welt)
+	bahnstrom.anlegen()
+
+func _arbeit_orte() -> void:
+	_werk_lage()
+	kohle.nah_halten()
+	if bahnstrom.elektrisch and _welt.bahn != null and not _welt.bahn.elektrisch:
+		_welt.bahn.elektrifiziert()
+	steg.tick()
+	busbahnhof.tick()
+	treff.nachholen()
+
+func _tor_strassen_vor() -> void:
+	if not _plan_mode:
+		_tor_strassen()
+
+func _arbeit_welt() -> void:
+	_welt.verkehr.setze(population, _year())
+	_welt.setze_asphalt(auftraege.stadt.belag() if auftraege != null else 0.0)
+	_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())   # neues Fahrradweg-Netz: Radwege rundherum gleich zeigen
+	_welt.verkehr.fabriken = _laster_ziele()
+	_welt.verkehr.demo_orte = _demo_werke().map(func(o): return [o["kachel"], int(o["groesse"])])
+	_welt.verkehr.saege_orte = objs.filter(func(o): return o["type"] == "saegewerk").map(func(o): return [o["kachel"], int(o["groesse"])])
 
 # Radwege an den Strassen erst, wenn Max' Fahrradfabrik steht, dann jedes Jahr ein Stueck weiter (Wunsch des Nutzers 22.12.2026)
 func _rad_ab() -> int:
@@ -3518,10 +3554,6 @@ func _draw_clock() -> void:
 		var a0: float = -PI / 2.0 + (float(s) - 0.5) * TAU / 4.0 + PI / 12.0 * 0.0
 		_clock.draw_arc(c, r - 5.0, a0 + TAU * 0.0, a0 + TAU / 4.0, 20, cols[s], 8.0, true)
 	_clock.draw_arc(c, r, 0, TAU, 48, Color(0.93, 0.87, 0.70), 3.0, true)
-	if _etwas_laeuft():   # es wird gebaut, gelernt oder erfunden: dunkelgelber Bogen kreist auf dem Rand
-		var dreh: float = fmod(Time.get_ticks_msec() / 1000.0 * 1.6, TAU)
-		_clock.draw_arc(c, r, dreh, dreh + TAU * 0.3, 24, Color(0.78, 0.56, 0.02), 6.0, true)
-		_clock.draw_arc(c, r, dreh + PI, dreh + PI + TAU * 0.3, 24, Color(0.78, 0.56, 0.02), 6.0, true)
 	var prog: float = _year_progress()
 	var cur_month: int = clampi(int(prog * 12.0), 0, 11)
 	for m in 12:
@@ -12327,7 +12359,32 @@ func _kreis_auffrischen() -> void:
 	if _eintritt.has(_geht_zu):
 		(_eintritt[_geht_zu] as Button).queue_redraw()
 
+# Welche Knoepfe es gibt und ihre Farbe viermal je Sekunde, dazwischen wandern sie nur mit der Karte mit
+var _eintritt_an: Array = []   # [Haus, Knopf, wird dort gearbeitet?, Versatz nach oben]
+var _eintritt_zeit := 0
+var _eintritt_stand := []
+
 func _eintritt_auffrischen() -> void:
+	var stand := [_plan_mode, _spiel_an(), objs.size()]
+	if stand != _eintritt_stand or Time.get_ticks_msec() >= _eintritt_zeit:
+		_eintritt_stand = stand
+		_eintritt_zeit = Time.get_ticks_msec() + 250
+		_eintritt_neu()
+	var schirm: Rect2 = Rect2(Vector2.ZERO, _area.size).grow(60.0)
+	for e in _eintritt_an:
+		var b: Button = e[1]
+		var p: Vector2 = _welt.dach_punkt(e[0]["id"])
+		if p == Vector2.INF:   # Haus ohne Bild: ueber der Mitte des Grundstuecks
+			var r: Rect2 = e[0]["rect"]
+			p = _offset + (r.position + Vector2(r.size.x * 0.5, r.size.y * 0.25)) * _scale
+		b.visible = schirm.has_point(p)
+		if b.visible:
+			b.position = p - b.size / 2.0 - Vector2(0, b.size.y if e[3] else 0.0)
+			if e[2]:
+				b.queue_redraw()   # der kleine Kreis dreht sich
+
+func _eintritt_neu() -> void:
+	_eintritt_an = []
 	if _eintritt_ebene == null:
 		_eintritt_ebene = Control.new()
 		_eintritt_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -12342,10 +12399,6 @@ func _eintritt_auffrischen() -> void:
 		var raum: String = _raum_key(o)
 		if raum == "" or _plan_mode or _spiel_an() or not _angebunden(oid):
 			continue
-		var p: Vector2 = _welt.dach_punkt(oid)
-		if p == Vector2.INF:   # Haus ohne Bild: ueber der Mitte des Grundstuecks
-			var r: Rect2 = o["rect"]
-			p = _offset + (r.position + Vector2(r.size.x * 0.5, r.size.y * 0.25)) * _scale
 		if not _eintritt.has(oid):
 			_eintritt[oid] = _eintritt_knopf(oid)
 		var b: Button = _eintritt[oid]
@@ -12362,14 +12415,11 @@ func _eintritt_auffrischen() -> void:
 		if bool(b.get_meta("arbeit", false)) != arbeit:
 			b.set_meta("arbeit", arbeit)
 			b.queue_redraw()
-		elif arbeit:
-			b.queue_redraw()   # der kleine Kreis dreht sich
 		var zeichen: String = {"werkzeugladen": "🛒", "greissler": "🍎"}.get(raum, "")
 		if b.text != zeichen:
 			b.text = zeichen
 			b.reset_size()
-		b.position = p - b.size / 2.0 - Vector2(0, b.size.y if oid == _heim_id() or oid == "werkzeugladen" else 0.0)   # die Schilder "Max" und "Werkzeug-Laden" bleiben frei
-		b.visible = true
+		_eintritt_an.append([o, b, arbeit, oid == heim or oid == "werkzeugladen"])   # die Schilder "Max" und "Werkzeug-Laden" bleiben frei
 		da[oid] = true
 	for oid in _eintritt:
 		if not da.has(oid):

@@ -308,7 +308,7 @@ func _process(delta: float) -> void:
 		return
 	if _ausflug:
 		return
-	var grenzen: Array = welt.haus_grenzen()
+	var grenzen: Array = welt.verkehr._haeuser if not welt.verkehr._haeuser.is_empty() else welt.haus_grenzen()
 	for i in _zuege.size():
 		var z: Zug = _zuege[i]
 		if i == _dran or not hat_weiche():

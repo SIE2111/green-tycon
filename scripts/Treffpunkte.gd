@@ -980,6 +980,7 @@ func _feld(o: Dictionary, i: int) -> Vector2i:   # Kachel vor dem i-ten Stueck d
 
 func _orte_suchen() -> void:
 	var w = map._welt
+	var voll: Dictionary = w.land_felder()
 	var neu: Dictionary = {}
 	for x in map.objs:
 		var typ: String = x["type"]
@@ -999,7 +1000,7 @@ func _orte_suchen() -> void:
 		var n: int = int(o["g"]) + int(o["tief"])
 		var frei: Array = range(n).map(func(i):
 			var f: Vector2i = _feld(o, i)
-			return map._obj_bei(f).is_empty() and w.boden.get(f, "gras") != "wasser" and not w.schienen.has(f) and w.land_index_bei(f) < 0)
+			return map._obj_bei(f).is_empty() and w.boden.get(f, "gras") != "wasser" and not w.schienen.has(f) and not voll.has(f))
 		var mitte := -1   # Eingang: das Strassenfeld, das der Mitte einer Seite am naechsten liegt
 		var weit := 99.0
 		for i in n:
@@ -1114,6 +1115,8 @@ func _dazu(id: String, art: String, gleich: bool) -> void:
 		l["hof"]["p"] = p
 	_leute.append(l)
 
+var _runde := 0
+
 func _process(delta: float) -> void:
 	if map == null or map._welt == null:
 		return
@@ -1126,8 +1129,11 @@ func _process(delta: float) -> void:
 		_bahnhof_umlegen()
 		if map._welt.bahn != null and not map._plan_mode and not map._buttons.is_empty():
 			map._welt.bahn.weiche_setzen()
-		_schulpark_raeumen()
-		_orte_suchen()
+		_runde = (_runde + 1) % 3   # abwechselnd: Zusammen dauert es zu lange fuer ein Bild (29.12.2026)
+		if _runde == 2:
+			_schulpark_raeumen()
+		elif _runde == 1:
+			_orte_suchen()
 		for id in _orte:
 			var da: Array = _leute.filter(func(l): return l["id"] == id and not l["geht"])
 			var soll: int = _soll(_orte[id]["art"])
@@ -1174,6 +1180,8 @@ func _schritt(l: Dictionary, delta: float) -> void:
 		l["alpha"] = minf(1.0, l["alpha"] + delta * 1.5)
 	t.modulate.a = l["alpha"]
 	var w = map._welt
+	if not w.verkehr.dran(t, t.hoehe):   # nicht im Bild: nur ab und zu versetzen
+		return
 	var kachel: Vector2 = Vector2(o["k"]) + l["hof"]["p"] if l.has("hof") else _punkt(o, l["s"]) + Vector2(l["quer"], 0)   # im Schulpark nicht alle in einer Reihe
 	var ort: Vector2 = w.iso(kachel)
 	var sortier: float = w.verkehr._vor_haeusern(kachel, ort.x, ort.y)

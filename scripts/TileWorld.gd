@@ -659,7 +659,12 @@ func flaeche_rect(kachel: Vector2i, groesse: int, tiefe: int = 0) -> Rect2:
 	return Rect2(u.x - groesse * KACHEL_B / 2.0, u.y - h, b, h)
 
 func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
-	return PackedVector2Array([iso(a), iso(Vector2(b.x, a.y)), iso(b), iso(Vector2(a.x, b.y))])
+	var mx: float = float(N + 2 * RAND) * KACHEL_B / 2.0   # wie iso(), viermal auf einmal
+	var hb: float = KACHEL_B / 2.0
+	var hh: float = KACHEL_H / 2.0
+	var r: float = 2.0 * RAND
+	return PackedVector2Array([Vector2((a.x - a.y) * hb + mx, (a.x + a.y + r) * hh), Vector2((b.x - a.y) * hb + mx, (b.x + a.y + r) * hh),
+		Vector2((b.x - b.y) * hb + mx, (b.x + b.y + r) * hh), Vector2((a.x - b.y) * hb + mx, (a.x + b.y + r) * hh)])
 
 # Natuerliches Ufer: wellige Sandkante ins Wasser und in die Wiese, dazu Schaum, Steine und Schilf.
 # Die Welle haengt nur von der Lage ab, darum passen Nachbarkacheln nahtlos zusammen.
@@ -1132,9 +1137,8 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 	if tex == null:
 		_form(punkte, BODEN_FARBE[art] * Color(hell, hell, hell))
 		return
-	var uvs := PackedVector2Array()
-	for e in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
-		uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
+	var mass: float = float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN))
+	var uvs := PackedVector2Array([a / mass, Vector2(b.x, a.y) / mass, b / mass, Vector2(a.x, b.y) / mass])
 	var farbe := WASSER_MARKE if art == "wasser" else Color(hell, hell, hell)
 	if art == "gras_schoen":
 		farbe = Color(0.82 * hell, 1.18 * hell, 0.78 * hell)   # dieselbe Wiese, satter und gruener
@@ -1147,13 +1151,20 @@ func _fuelle(a: Vector2, b: Vector2, art: String, hell: float = 1.0) -> void:
 # Reihenfolge: zuerst benutzte Textur liegt unten. Was darueber soll, kommt nach _stapel_zeichnen.
 var _stapel: Dictionary = {}   # Textur (oder null) -> [Punkte, Farben, UVs, Index]
 
+var OHNE_UV := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+
 func _form(punkte: PackedVector2Array, farbe: Color, uvs := PackedVector2Array(), tex: Texture2D = null) -> void:
 	if not _stapel.has(tex):
 		_stapel[tex] = [PackedVector2Array(), PackedColorArray(), PackedVector2Array(), PackedInt32Array()]
 	var s: Array = _stapel[tex]
 	var n: int = s[0].size()
+	s[0].append_array(punkte)   # ganze Listen auf einmal: Der Boden hat zehntausende Punkte
+	if punkte.size() == 4:
+		s[1].append_array(PackedColorArray([farbe, farbe, farbe, farbe]))
+		s[2].append_array(uvs if tex != null else OHNE_UV)
+		s[3].append_array(PackedInt32Array([n, n + 1, n + 2, n, n + 2, n + 3]))
+		return
 	for i in punkte.size():
-		s[0].append(punkte[i])
 		s[1].append(farbe)
 		s[2].append(uvs[i] if tex != null else Vector2.ZERO)
 		if i >= 2:
@@ -1221,6 +1232,8 @@ func _draw() -> void:
 				art = "gras_schoen"
 			if art.begins_with("gras") and not _texturen.has(TEXTUR_VON.get(art, art)):
 				hell = 1.0 if (x + y) % 2 == 0 else 0.95
+			elif art == "gras_schoen":
+				continue   # liegt schon als eine grosse Wiese darunter: tausende Felder weniger (29.12.2026, Tempo)
 			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, art, hell)
 	for k in boden.keys():   # Fluss ausserhalb der Wiese
 		if k.x < von or k.y < von or k.x >= bis or k.y >= bis:
@@ -2527,8 +2540,7 @@ func setze_gruen(a: float) -> void:
 	gruen = a
 	if material is ShaderMaterial:
 		(material as ShaderMaterial).set_shader_parameter("klar", a)   # Wasser wird mit der Wiese klarer
-	_dunst_stufe = -1   # Boden neu zeichnen
-	setze_luft(_belastung)
+	setze_luft(_belastung)   # die Farbe macht der Shader, der Boden muss dafuer nicht neu gezeichnet werden (dauert lange)
 
 # In den 1980ern werden Wiese, Baeume und Blumen hoechstens ein Drittel des Wegs gruen, auch bei sauberer Luft (Wunsch des Nutzers 25.12.2026)
 var _matt_min: float = 0.0
@@ -2559,7 +2571,6 @@ func setze_luft(k: float) -> void:
 	var stufe := int(round(_belastung * 10.0))
 	if stufe != _dunst_stufe:
 		_dunst_stufe = stufe
-		queue_redraw()   # Gras neu zeichnen (duerr oder gruen)
 		_dunst.amount = maxi(1, stufe * 2)
 		_dunst.emitting = stufe > 0 and dunst_an   # je mehr Smog, desto mehr Wolken
 
@@ -2759,8 +2770,10 @@ func setze_randbaeume(jahr: int) -> void:
 	var von := -RAND
 	var bis := N + RAND - 1
 	var anteil: float = clampf(float(jahr - 1979) / 51.0, 0.0, 1.0)
+	var voll: Dictionary = land_felder()
 	for x in range(von, bis + 1):
-		for y in range(von, bis + 1):
+		var am_rand: bool = mini(x - von, bis - x) < 7   # in der Mitte nur oben und unten nachsehen
+		for y in (range(von, bis + 1) if am_rand else range(von, von + 7) + range(bis - 6, bis + 1)):
 			var dx: int = mini(x - von, bis - x)
 			var dy: int = mini(y - von, bis - y)
 			var tiefe: int = mini(dx, dy)
@@ -2773,7 +2786,7 @@ func setze_randbaeume(jahr: int) -> void:
 			if float(posmod(x * 61 + y * 17 + x * y * 13, 100)) / 100.0 >= anteil * 0.75:
 				continue
 			var k := Vector2i(x, y)
-			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or _baender.has(k) or radwege.has(k) or land_index_bei(k) >= 0:
+			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or _baender.has(k) or radwege.has(k) or voll.has(k):
 				continue
 			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
 				continue
@@ -3434,6 +3447,15 @@ func _feste_ergaenzen() -> void:
 					e[2] = l[2]
 			if not da:
 				land.append([l[0], l[1], l[2]])
+
+# Alle Felder, auf denen etwas aus land steht: fuer Schleifen, die viele Felder nachsehen (land_index_bei sucht jedes Mal alles durch)
+func land_felder() -> Dictionary:
+	var l := {}
+	for e in land:
+		var g: int = int(e[2])
+		for i in g * g:
+			l[(e[1] as Vector2i) + Vector2i(i % g, i / g)] = true
+	return l
 
 func land_index_bei(k: Vector2i) -> int:
 	for i in range(land.size() - 1, -1, -1):

@@ -46,7 +46,7 @@ func _init(welt = null) -> void:
 	w = welt
 
 func _voll(k: Vector2i, haeuser: Dictionary) -> bool:
-	return haeuser.has(k) or w.strassen.has(k) or w.wege.has(k) or w.radwege.has(k) or w.schienen.has(k) or w.land_index_bei(k) >= 0 \
+	return haeuser.has(k) or w.strassen.has(k) or w.wege.has(k) or w.radwege.has(k) or w.schienen.has(k) or haeuser["land"].has(k) \
 		or w.boden.get(k, "gras") != "gras" or w.bahn != null and (k.x == w.bahn.spalte or w.bahn.im_weg(k))
 
 # Wo der kleine Schulpark liegt (leer = kein Platz). alles = auch Baeume und Beete duerfen dort noch stehen
@@ -58,6 +58,7 @@ func schulpark(alles: bool = false) -> Rect2i:
 		var x: Array = w.haus_flaechen[oid]
 		for i in int(x[1]) * int(x[2]):
 			haeuser[x[0] + Vector2i(i % int(x[1]), i / int(x[1]))] = true
+	haeuser["land"] = w.land_felder()
 	var h: Array = w.haus_flaechen[SCHULE]
 	var ecke: Vector2i = h[0] + Vector2i(int(h[1]), 0)
 	var tief := 0
@@ -106,6 +107,7 @@ func _flaechen() -> Array:
 		for x in int(h[1]):
 			for y in int(h[2]):
 				haeuser[h[0] + Vector2i(x, y)] = true
+	haeuser["land"] = w.land_felder()
 	var l: Array = []
 	for oid in GRUEN + PFLASTER + [PARK]:
 		if not w.haus_flaechen.has(oid) or w.leere_plaetze.has(oid) or not w._knoten.has(oid):

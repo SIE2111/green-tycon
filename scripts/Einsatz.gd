@@ -21,9 +21,9 @@ const RUSS := Color(0.36, 0.33, 0.31)
 const TEXT := {
 	"suche": "🔥 Max, ich rieche Rauch, irgendwo brennt es! Such den Brand auf der Karte und tippe auf die Flammen. Dann rufe ich die Feuerwehr.",
 	"nachbarin": "🚒 Eine Nachbarin hat den Brand gesehen und 112 gerufen. Die Feuerwehr fährt los.",
-	"haus": ["🔥 Max, ein Haus brennt! Die Feuerwehr ist schon unterwegs. Merk dir den Notruf 112 und sag zuerst, wo es brennt.",
+	"haus": ["🚒 Gut gefunden, Max! Die Feuerwehr ist schon unterwegs. Merk dir den Notruf 112 und sag zuerst, wo es brennt.",
 		"🚒 Das Feuer ist aus, und alle sind gesund. Ein Rauchmelder hat sie geweckt. Er gehört in jedes Schlafzimmer, denn der Rauch ist gefährlicher als die Flammen."],
-	"wald": ["🔥 Max, der Wald brennt! Die Feuerwehr fährt los. Es war lange trocken, da reicht eine weggeworfene Zigarette.",
+	"wald": ["🚒 Gut gefunden, Max! Die Feuerwehr ist schon unterwegs. Es war lange trocken, da reicht eine weggeworfene Zigarette.",
 		"🚒 Der Waldbrand ist gelöscht. Kennt man die Ursache, war es fast immer ein Mensch und selten ein Blitz. Der Klimawandel bringt mehr heiße, trockene Tage. Jetzt bist du dran: Tippe auf „Wald räumen“, dann pflanzen wir ihn neu!"],
 }
 
@@ -203,7 +203,14 @@ func melden(satz: String = "") -> void:
 		map._ki_oeffnen = false
 		if not map._ki._wichtig.is_empty() and map._ki._wichtig[0] in [SUCHEN, ZEIGEN]:   # die Suche ist vorbei
 			map._ki._wichtig = []
-		map._ki.zeige(satz if satz != "" else TEXT[a][0])
+		var text: String = satz if satz != "" else TEXT[a][0]
+		if satz != "":
+			map._ki.zeige(text)
+		elif map._ki._wichtig.is_empty():   # Max hat auf die Flammen gedrueckt: das Textfenster geht gleich auf (29.12.2026, Wunsch des Nutzers)
+			map._ki.zeige(text)
+			map._ki.aufmachen()
+		else:   # eine andere wichtige Meldung wartet noch: dann als Meldung oben
+			map._show_toast(text)
 
 # Solange Max sucht: nach und nach mehr Hilfe, in Menues und Spielen steht die Suche still
 func _suche(delta: float) -> void:

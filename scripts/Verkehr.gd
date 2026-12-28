@@ -499,9 +499,10 @@ func _spazieren(t, delta: float) -> void:
 		t.anteil = 0.0
 		if t.pfad.size() > 2 and randf() < 0.6:   # stehen bleiben und schauen
 			t.warten = randf_range(2.0, 8.0)
-	setze_auf_garten(t, k, t.garten)
-	t.hoehe = t.hub_garten
-	t.queue_redraw()
+	if dran(t, t.hoehe):
+		setze_auf_garten(t, k, t.garten)
+		t.hoehe = t.hub_garten
+		t.queue_redraw()
 
 # Vor das Bild des Gartens, aber hinter allem, was davor steht
 func setze_auf_garten(n: Node2D, k: Vector2, oid: String) -> void:
@@ -536,9 +537,32 @@ func _sitzen(t, delta: float) -> void:
 		t.position = b.position + Vector2(0, 1.0)
 		t.position.x += SITZ.x * b.scale.x
 		t.hoehe = SITZ.y * b.scale.y
-	t.queue_redraw()
+	if dran(t):
+		t.queue_redraw()
 
 const SITZ := Vector2(42.0, -78.0)   # die Fuesse im Bild der Bank, von ihrem unteren Punkt aus (Bildpunkte)
+
+var _arbeiten: Array = []    # was noch nachzusehen ist
+var _erstes_mal := true
+var _bild_nr := 0
+var _sicht := Rect2()        # der Teil der Karte, der gerade zu sehen ist
+const FERN := 6              # wer nicht zu sehen ist, wird nur jedes sechste Bild versetzt
+
+func _parken_pruefen() -> void:
+	parken.auffrischen()
+	parken.erneuern()
+
+func _haeuser_pruefen() -> void:
+	_haeuser = welt.haus_grenzen()
+	welt.land_sortieren(_haeuser)
+
+# Ist dieser Punkt der Karte gerade zu sehen?
+func zu_sehen(ort: Vector2) -> bool:
+	return _sicht.size.x <= 0.0 or _sicht.has_point(ort)
+
+# Muss diese Figur jetzt neu gezeichnet werden? Draussen nur ab und zu
+func dran(n: Node2D, hub: float = 0.0) -> bool:
+	return zu_sehen(n.position + Vector2(0, hub)) or (_bild_nr + n.get_index()) % FERN == 0
 
 func _process(delta: float) -> void:
 	if welt == null:
@@ -546,20 +570,20 @@ func _process(delta: float) -> void:
 	_bank_takt -= delta
 	if _bank_takt <= 0.0:
 		_bank_takt = 20.0
-		_baenke_suchen()
-		_gaerten_suchen()
+		_arbeiten.append_array([_baenke_suchen, _gaerten_suchen])
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 2.0
-		_angleichen()
-		welt.vorgarten.auffrischen()
-		parken.auffrischen()
-		parken.erneuern()
-		welt.land_sortieren(welt.haus_grenzen())
-		_haeuser = welt.haus_grenzen()
-		_ampeln_setzen()
-		_schranken_setzen()
-		sperren_setzen()
+		_arbeiten.append_array([_angleichen, welt.vorgarten.auffrischen, _parken_pruefen, _haeuser_pruefen, _ampeln_setzen, _schranken_setzen, sperren_setzen])
+		if _erstes_mal:   # beim Laden gleich alles
+			_erstes_mal = false
+			for a in _arbeiten:
+				a.call()
+			_arbeiten = []
+	if not _arbeiten.is_empty():   # sonst je Bild nur eine Arbeit, damit nichts ruckelt (29.12.2026)
+		(_arbeiten.pop_front() as Callable).call()
+	_bild_nr += 1
+	_sicht = (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(260.0)
 	_ampeln_schalten(delta)
 	_schranken_schalten()
 	parken.tick(delta)
@@ -644,7 +668,8 @@ func _process(delta: float) -> void:
 			t.von = plaetze[randi() % plaetze.size()]
 			t.nach = _naechste(t.von, t.von, fahrzeug, t.art == "eis")
 		t.visible = true
-		_setze_ort(t, delta)
+		if dran(t, t.hoehe):
+			_setze_ort(t, delta)
 	_teile = _teile.filter(func(x): return x.pfad_park.is_empty())   # auf den Parkplatz abgebogen: faehrt jetzt Parken.gd
 	for t in _teile.filter(func(x): return x.fertig):
 		_teile.erase(t)
@@ -693,7 +718,13 @@ var _ampel_uhr := 0.0
 # Seite, von der ein Fahrzeug kommt -> Platz des Masts (rechts von ihm, in Kacheln ab der Kreuzung)
 const AMPEL_ORTE := {Vector2i(-1, 0): Vector2(-0.12, 0.95), Vector2i(1, 0): Vector2(1.12, 0.05), Vector2i(0, -1): Vector2(0.05, -0.12), Vector2i(0, 1): Vector2(0.95, 1.12)}
 
+var _ampel_stand := 0
+
 func _ampeln_setzen() -> void:
+	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB])
+	if stand == _ampel_stand:   # nichts gebaut, nichts verschoben
+		return
+	_ampel_stand = stand
 	var soll: Dictionary = {}
 	if _jahr >= AMPEL_AB:
 		for k in welt.strassen:
