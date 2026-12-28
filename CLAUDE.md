@@ -268,3 +268,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Ziele ab 1990 noch strenger (28.12.2026 abends, Wunsch des Nutzers): Einwohner 8.200, 10.800, 13.000, 16.000, 19.000 (ersetzt die alten Zahlen 7.000 bis 12.400); Tabellen in docs/dekadenziele.md.
 - Spiel-Orte gehen nie verloren (28.12.2026): Auf ihnen kann man nicht bauen oder malen; liegt doch etwas darauf, ziehen sie um (OrteSchieben.ausweichen). Schon verlorene liegen gleich wieder am Auftragsbrett (_verlorenes_anbieten).
 - Leute aufs Grundstück (28.12.2026, Wunsch des Nutzers; Treffpunkte.HOF): Kinder auf Schulhof und Spielplatz, Besucher auf den Vorplatz von Supermarkt, Apotheke, Bank und Krankenhaus. Nach neuen Bildern die Rechtecke prüfen.
+- Vor den Erfindungsfragen steht eine kurze Seite, was die Erfindung kann (ErfindungsKatalog.NUTZEN, 28.12.2026). Neue Erfindungen brauchen dort einen Satz.

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Fragen = preload("res://scripts/ErfindungsFragen.gd")
 const Sprache = preload("res://scripts/Sprache.gd")
+const Katalog = preload("res://scripts/ErfindungsKatalog.gd")
 const NOETIG := 3
 const JOKER_COINS := 2   # Joker bei jeder Frage (Wunsch des Nutzers, seit 28.12.2026 2 statt 1): zwei falsche Antworten verschwinden
 const JOKER := "🃏 Joker: zwei falsche Antworten weg (2 AI-Coins)"
@@ -100,7 +101,19 @@ func oeffne(pid: String, danach: Callable) -> void:
 		_warten(pid, ebene, pc, v, danach)
 		return
 	_anfang(pid)
-	_frage(pid, ebene, pc, v, danach)
+	if int(stand[pid]["nr"]) == 0 and Katalog.NUTZEN.has(pid):
+		_erklaerung(pid, ebene, pc, v, danach)
+	else:
+		_frage(pid, ebene, pc, v, danach)
+
+# Vor den Fragen kurz: Was kann die Erfindung, wofuer braucht man sie (Wunsch des Nutzers 28.12.2026)
+func _erklaerung(pid: String, ebene: Node, pc: Control, v: VBoxContainer, danach: Callable) -> void:
+	_leeren(pc, v)
+	_text(v, "%s %s" % [Katalog.NUTZEN[pid][0], map.tr(map.PRODUCTS[pid][0])], 24, Color(0.85, 1.0, 0.7))
+	_text(v, Katalog.NUTZEN[pid][1], 20)
+	_text(v, "Kennst du dich damit aus? %d von %d Fragen musst du richtig haben, dann fängt Max an." % [NOETIG, _liste(pid).size()], 15, Color(0.85, 0.9, 0.8))
+	_knopf(v, "▶ Zu den Fragen", func(): _frage(pid, ebene, pc, v, danach))
+	_knopf(v, "Schließen", ebene.queue_free)
 
 # Die Fragen haben nicht gereicht: warten oder fuer AI-Coins gleich noch einmal
 func _warten(pid: String, ebene: Node, pc: Control, v: VBoxContainer, danach: Callable) -> void:
@@ -170,8 +183,6 @@ func _frage(pid: String, ebene: Node, pc: Control, v: VBoxContainer, danach: Cal
 	var x := _knopf(kopf, "✖", ebene.queue_free)
 	x.autowrap_mode = TextServer.AUTOWRAP_OFF
 	x.custom_minimum_size = Vector2(48, 44)
-	if int(s["nr"]) == 0:
-		_text(v, "Kennst du dich damit aus? %d von %d Fragen musst du richtig haben, dann fängt Max an." % [NOETIG, alle.size()], 15, Color(0.85, 0.9, 0.8))
 	_text(v, map.tr("Frage %d von %d") % [int(s["nr"]) + 1, alle.size()] + "  ·  " + map.tr("%d richtig") % int(s["gut"]), 14, Color(0.85, 0.9, 0.8))
 	_text(v, f[0], 20)
 	var wahl: Array = range(2 if s.has("joker") else 4)   # mit Joker bleiben die richtige und eine falsche
