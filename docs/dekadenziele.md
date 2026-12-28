@@ -7,6 +7,8 @@ Jedes Jahrzehnt hat drei Umweltziele. Erst wenn alle drei geschafft sind, beginn
 
 ## Die Ziele
 
+**Stand 28.12.2026 abends (Wunsch des Nutzers „Ziele verschärfen“):** Ziele ab 1990 strenger: mehr Einwohner (8.200 bis 19.000), weniger CO2 und Müll, 2020er Wasser 90 %, mehr Bauwerke. Die Tabellen unten zeigen die neuen Zahlen.
+
 **Stand 28.12.2026 (Wunsch des Nutzers: noch zu einfach):** 1980er strenger (Tabellen unten). In fertige Wohnhäuser zieht gleich die Hälfte ein. Der Testspieler stellt jetzt Container auf; drei Zufallsstädte schaffen die 1980er und 1990er ohne Verlängerung.
 
 **Stand 26.12.2026 (Wunsch des Nutzers: ein Jahrzehnt soll wirklich zehn Jahre dauern):** Alle Ziele sind viel strenger, so wie der Testspieler sie im achten oder neunten Jahr erreicht (Kalender doppelt so schnell, Stadt-Projekte mitgespielt, drei Zufallsstädte). Die letzten Ziele waren 1988 und 1998 geschafft, ohne Verlängerung. In den 2000ern ist das CO2-Ziel mild, weil Brachvogels neue Werke 130 t dazubringen und viel Geld kosten; danach sinkt es schnell (CO2_REST). Stand 27.12.2026: Die Alte Fabrik kostet ab der Pleite 2020 sofort 150.000 €, ab 2030 kosten die letzten alten Werke nur noch die Hälfte (Brachvogel.BILLIG), Strom-Ziel der 2010er 90 % (92 % lag auf der Kippe). Drei Zufallsstädte schaffen damit die 1980er bis 2020er ohne Verlängerung, die 2030er in zwei Städten ohne und in einer mit einem Jahr. Ab den 1990ern verlangt das Spiel mindestens 10 Bauwerke mehr als zu Beginn (STADT_SCHRITT). Ältere Zahlen weiter unten sind Geschichte.
@@ -16,10 +18,10 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 | Jahrzehnt | Thema | Ziel 1 | Ziel 2 | Ziel 3 | Ziel 4 |
 |---|---|---|---|---|---|
 | 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 35 µg | Restmüll höchstens 115 kg | CO2 höchstens 450 t | Wasser 67 % |
-| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 12 µg | Restmüll höchstens 75 kg | CO2 höchstens 375 t | Strom 40 % |
-| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 60 kg | CO2 höchstens 490 t | Strom 75 % |
-| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 300 t | Strom 90 % |
-| 2020er | Natur und Kreislauf | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 150 t | Wasser 70 % |
+| 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 12 µg | Restmüll höchstens 68 kg | CO2 höchstens 345 t | Strom 40 % |
+| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 45 kg | CO2 höchstens 490 t | Strom 75 % |
+| 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 275 t | Strom 90 % |
+| 2020er | Natur und Kreislauf | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 110 t | Wasser 90 % |
 | 2030er | Klimaneutrale Stadt | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 0 t | Strom 95 % |
 
 **Ab den 1990ern zählt der Stand zu Beginn des Jahrzehnts (16.12.2026):** Am Anfang ist nichts geschafft, alle Balken stehen bei 0. Die Zahl aus der Tabelle gilt, solange sie strenger ist. Ist die Stadt schon weiter, muss sie noch besser werden: CO2 15 % weniger, Feinstaub 10 µg weniger, Restmüll 25 kg weniger, Wasser und Strom 10 % mehr. Mehr als CO2 5 t, Feinstaub 35 µg, Restmüll 80 kg, Wasser 70 % und Strom 90 % wird nie verlangt. Diese Regel ist noch nicht durchgespielt.
@@ -43,11 +45,11 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
 | 1980er | 6.000 | 84 % | 37 | 24 |
-| 1990er | 7.000 | 95 % | 72 | 44 |
-| 2000er | 8.600 | 95 % | 95 | 64 |
-| 2010er | 10.000 | 95 % | 112 | 85 |
-| 2020er | 11.200 | 95 % | 120 | 105 |
-| 2030er | 12.400 | 95 % | 133 | 125 |
+| 1990er | 8.200 | 95 % | 72 | 44 |
+| 2000er | 10.800 | 95 % | 95 | 64 |
+| 2010er | 13.000 | 95 % | 118 | 85 |
+| 2020er | 16.000 | 95 % | 132 | 105 |
+| 2030er | 19.000 | 95 % | 148 | 125 |
 
 **Wegzug wegen der Luft:** Über 60 µg Feinstaub ziehen Menschen weg, bei 115 µg (Anfang 1980) etwa 2,5 % im Jahr, und niemand kommt dazu. Unter 3.500 Einwohner sinkt die Stadt deswegen nie.
 
