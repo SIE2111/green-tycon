@@ -121,6 +121,8 @@ func antwort(frage: String) -> String:
 	if Sprache.an:   # erst den englischen Namen suchen, dann die Stichwoerter uebertragen
 		ding_en = _finde_ding(q)
 		q = auf_deutsch(q)
+	if _will_dunst_aus(q):
+		return DUNST_AUS if map._welt.dunst_an else DUNST_AN
 	if q.contains("filter ") and (q.contains(" bau") or q.contains("halle") or q.contains("fertig")) and not _fragt_wo(q):
 		return _thema_text("filter")
 	if q.contains("feinstaub") and not q.contains("sensor"):
@@ -159,6 +161,15 @@ func antwort(frage: String) -> String:
 	return "Das weiß ich leider nicht, Max. Ich kenne mich nur mit Smogville und der Umwelt aus. Frag mich zum Beispiel: „%s“ oder „%s“" % [FRAGEN[_n * 2 % FRAGEN.size()], FRAGEN[(_n * 2 + 1) % FRAGEN.size()]]
 
 # "wo", "wohin" oder "an wem" (Nachfrage) in der Frage
+# "Wie schalte ich den Rauch ab?" (Wunsch des Nutzers 28.12.2026)
+const DUNST_AUS := "Tipp oben links auf „☁ aus“, dann siehst du die Stadt ohne Dunst und Wolken. Das ändert nur das Bild: Die Luft wird erst mit Filtern und sauberen Werken besser."
+const DUNST_AN := "Dunst und Wolken sind schon ausgeschaltet. Mit „☁ an“ oben links kommen sie wieder. Was noch raucht, sind die Schornsteine: Dagegen helfen Filter und saubere Werke."
+
+func _will_dunst_aus(q: String) -> bool:
+	var was: Array = ["rauch", "smog", "smok", "dunst", "wolke", "nebel", "qualm", "haze"] + (["cloud"] if Sprache.an else [])
+	return was.any(func(w): return q.contains(w)) and (["abschalt", "ausschalt", "abstell", "ausstell", "ausmach", "wegmach", "ausblend", "turn off", "switch off", "hide", "disable"].any(func(w): return q.contains(w)) \
+			or [" aus ", " ab ", " weg ", " off "].any(func(w): return q.ends_with(w)))
+
 func _fragt_wo(q: String) -> bool:
 	return q.contains(" wo ") or q.contains(" wohin ") or q.contains(" an wem ") or q.contains(" wo kann") or q.contains(" wo geht") or q.contains(" wo gibt")
 

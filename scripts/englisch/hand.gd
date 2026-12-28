@@ -1,5 +1,8 @@
 # Von Hand: einzelne Woerter, die tools/englisch.py als Kennung uebergeht, und zusammengesetzte Stuecke
 const T := {
+	"Tipp oben links auf „☁ aus“, dann siehst du die Stadt ohne Dunst und Wolken. Das ändert nur das Bild: Die Luft wird erst mit Filtern und sauberen Werken besser.": "Tap “☁ off” at the top left to see the city without haze and clouds. This only changes the picture: the air itself only gets better with filters and clean works.",
+	"☁ Max, stört dich der Dunst über der Stadt? Tipp oben links auf „☁ aus“, dann siehst du die Stadt ohne Dunst und Wolken. Das ändert nur das Bild: Die Luft wird erst mit Filtern und sauberen Werken besser.": "☁ Max, does the haze over the city bother you? Tap “☁ off” at the top left to see the city without haze and clouds. This only changes the picture: the air itself only gets better with filters and clean works.",
+	"Dunst und Wolken sind schon ausgeschaltet. Mit „☁ an“ oben links kommen sie wieder. Was noch raucht, sind die Schornsteine: Dagegen helfen Filter und saubere Werke.": "Haze and clouds are already switched off. “☁ on” at the top left brings them back. What still smokes are the chimneys: filters and clean works help against that.",
 	"zufrieden": "happy",
 	"Stahl": "steel",
 	"Glas": "glass",

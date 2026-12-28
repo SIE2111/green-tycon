@@ -1119,6 +1119,10 @@ func _ki_monatstipp() -> void:
 		_ki_gesagt["felder"] = true
 		_ki.zeige("🌾 Max, Felder und Bauern sind wichtig für die Umwelt: Sie machen unser Essen und pflegen die Landschaft. Bau zuerst einen Bauernhof, dann kannst du Felder anlegen.")
 		return
+	if not _ki_gesagt.has("dunst_aus") and _fuehrung_text() == "" and _welt.dunst_an and klima.smog() > 0.5:   # Wunsch des Nutzers 28.12.2026
+		_ki_gesagt["dunst_aus"] = true
+		_ki.zeige("☁ Max, stört dich der Dunst über der Stadt? " + KIWissenScript.DUNST_AUS)
+		return
 	_ki_monat += 1
 	if _ki_monat % 3 != 0:
 		return

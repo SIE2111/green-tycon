@@ -234,6 +234,8 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Brunnenplatz vor dem Rathaus (27.12.2026, Wunsch des Nutzers; scripts/Marktplatz.gd, nur Schmuck): immer Leute rund um den Brunnen, ab 1990 jeden Tag von 9 bis 12 Uhr Markt mit sechs Ständen (Treffpunkte.uhr; Wunsch des Nutzers 28.12.2026, vorher nur Samstag). Bilder: docs/markt_bogen.md, `python tools/markt_schneiden.py`, im Spiel seit 28.12.2026, ab 2000 andere.
 - Vor dem Tor des alten Bahnhofs liegt von selbst eine Straße bis zur Stadt (mit Bahnübergang) und davor ein Parkplatz (28.12.2026, Wunsch des Nutzers; Treffpunkte._bahnhof_vorplatz, auch in alten Ständen, je Platz einmal).
 - Klicks gehen nach der Reihenfolge im Baum, nicht nach z_index: Fenster über der Karte beim Öffnen mit move_to_front() nach vorne holen, sonst fängt die Uhr das ✖ ab (28.12.2026).
+- Krankenhaus: rote Tafel „KRANKENHAUS“ in allen drei Bildern (28.12.2026, Wunsch des Nutzers; `python tools/haus_schilder.py`, je Bild nur einmal). Nie ein rotes Kreuz auf Weiß, das ist gesetzlich geschützt.
+- K.I. erklärt den Knopf „☁ aus“ gegen Dunst und Wolken: einmal von selbst nach der Einführung und auf Fragen wie „Rauch abschalten“ (KIWissen._will_dunst_aus, 28.12.2026).
 - Zeit langsamer stellen (27.12.2026, Wunsch des Nutzers): im Uhr-Fenster Normal, Langsam (½), Sehr langsam (¼), nie schneller als normal (BuildingMap.ZEIT_STUFEN, zeit_faktor, gemerkt in einstellungen.cfg).
 - Unipark und Friedhof haben nur eine flache Klickfläche (_ist_flach), sonst fangen sie Klicks auf die Häuser dahinter ab.
 - Alte Apotheke (27.12.2026, Wunsch des Nutzers; apotheke, 3x3, Bogen 38, moderne Bilder ab 2000 und 2020): wie die anderen städtischen Häuser.
