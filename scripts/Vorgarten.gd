@@ -245,7 +245,7 @@ func auffrischen() -> void:
 	var jahr: int = w.verkehr._jahr if w.verkehr != null else 1980
 	var stufe: String = "_2020" if jahr >= 2020 else "_2000" if jahr >= 2000 else ""
 	var allee: Array = _allee()
-	var stand: int = hash([f, allee, schulpark(), w.stiche, stufe, f.map(func(x): return w._knoten[x[0]].get_instance_id())])
+	var stand: int = hash([f, allee, w.land.filter(func(l): return str(l[0]).begins_with("dorf_haus")), schulpark(), w.stiche, stufe, f.map(func(x): return w._knoten[x[0]].get_instance_id())])
 	if stand == _stand:
 		return
 	_stand = stand
@@ -299,6 +299,11 @@ func _schmuck(f: Array) -> void:
 
 # Nicht auf dem Weg zur Tuer
 func _platz(p: Vector2, weit: float) -> bool:
+	for l in w.land:   # Siedlungshaeuser sind breiter als ihre Kachel: kein Baum und kein Beet vor ihrer Wand
+		if str(l[0]).begins_with("dorf_haus"):
+			var ab: Vector2 = (p - Vector2(l[1]) - Vector2(0.5, 0.5)).abs()
+			if maxf(ab.x, ab.y) < 1.6:
+				return false
 	for s in w.stiche:
 		if Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < weit + 0.1:
 			return false

@@ -3,7 +3,7 @@
 import os
 from PIL import Image, ImageDraw
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-LOECHER = {"schule_1": [(637, 358), (595, 341)], "kindergarten_2020_1": [(559, 195)], "supermarkt_2020_1": [(684, 277)],
+LOECHER = {"kindergarten_1": [(619, 206), (610, 217), (687, 242), (697, 263)], "schule_1": [(637, 358), (595, 341)], "kindergarten_2020_1": [(559, 195)], "supermarkt_2020_1": [(684, 277)],
            "altschule_1": [(617, 513), (298, 136), (634, 482), (343, 137)], "altschule_2000_1": [(651, 533), (304, 142), (587, 495)],
            "altschule_2020_1": [(300, 144)], "schule_2000_1": [(147, 279)], "supermarkt_2000_1": [(690, 258)],
            "feuerwehr_2020_1": [(165, 65), (224, 64), (169, 123), (224, 123), (162, 176)], "stadtcafe_2000_1": [(119, 340), (71, 362)]}

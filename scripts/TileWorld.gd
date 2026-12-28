@@ -3324,7 +3324,7 @@ func baue_landschaft() -> void:
 		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
 	_zeichne_zugaenge()
 
-# Schmaler Zugang vom Sandweg zu jedem Einfamilienhaus (liegt auf dem Rasen des Hausbildes)
+# Schmaler Zugang vom Sandweg zu jedem Einfamilienhaus (liegt unter dem Hausbild, sonst laeuft er ueber Vordach und Waende, 28.12.2026)
 func _zeichne_zugaenge() -> void:
 	for l in land:
 		if not str(l[0]).begins_with("dorf_haus"):
@@ -3340,7 +3340,7 @@ func _zeichne_zugaenge() -> void:
 			var a := mitte + v * (1.0 - PFAD_BREITE / 2.0 + 0.02)
 			var b := mitte + v * innen
 			var ecken := [a - quer, a + quer, b + quer, b - quer]
-			var fuss: Vector2 = unten(k, 1) + Vector2(0, 0.5)   # direkt nach dem Haus gezeichnet
+			var fuss: Vector2 = unten(k, 1) - Vector2(0, 0.5)   # direkt vor dem Haus gezeichnet
 			var pts := PackedVector2Array()
 			var uvs := PackedVector2Array()
 			var tex: Texture2D = _texturen.get("pfad")
