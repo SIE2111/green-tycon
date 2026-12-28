@@ -129,6 +129,7 @@ var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
 var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
 var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
+const AUSSENRING := false         # vorerst nur das eine gerade Gleis (Wunsch des Nutzers 28.12.2026); true = Kreis rund ums Spielfeld
 var aussenring = null              # Aussenring.gd: Gleis rund um das Spielfeld
 var ring_zug = null               # Zug auf dem Schienenkreis (RingZug.gd)
 var ring_pfad: Dictionary = {}    # Weg fuer den Ausflug des grossen Zugs in den Kreis (Netz.ring_zug, Bahn.gd)
@@ -2663,7 +2664,7 @@ func lege_bahn(k: Vector2i) -> void:
 	_gleis.add_child(b)
 	b.starte(self, k)
 	bahn = b
-	if not SIM:
+	if AUSSENRING and not SIM:
 		aussenring = load("res://scripts/Aussenring.gd").new()   # Gleis rund um das ganze Spielfeld
 		_gleis.add_child(aussenring)
 		aussenring.starte(self)
