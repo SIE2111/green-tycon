@@ -212,6 +212,16 @@ func anteil(z: Array) -> float:
 		return 0.0
 	return clampf((stand(z[0]) - s) / (float(z[1]) - s), 0.0, 1.0)
 
+# Sind weniger Leute da als zu Beginn, bleibt der Balken leer: dann steht der Grund auf der Karte (Wunsch des Nutzers 28.12.2026)
+func _leer_grund(k: String) -> String:
+	if k != "einwohner":
+		return ""
+	var von: float = _start(k) if dek() > 1980 else 5000.0
+	if stand(k) >= von:
+		return ""
+	var grund: String = "Feinstaub über 60 µg bremst den Zuzug." if map._luft_not() > 0.05 else "Zufriedene Leute ziehen eher zu."
+	return "Balken zählt ab %s. %s" % [map.projekte.punkte(von), grund]
+
 func fehlt_text() -> String:
 	return ", ".join(ziele().filter(func(z): return not geschafft(z)).map(func(z): return "%s %s" % [name_von(z[0]), stand_text(z)]))
 
@@ -445,7 +455,12 @@ func karte(liste: VBoxContainer) -> void:
 		pc.add_child(v)
 		v.add_child(p._text("%s%s: %s" % ["✔ " if gut else "", name_von(z[0]), stand_text(z)], 15))
 		v.add_child(p._balken(anteil(z), p.GRUEN if gut else p.GELB, 10.0))
-		v.add_child(p._text("geschafft" if gut else "Was hilft? Hier klicken", 12, Color(0.78, 0.86, 0.76)))
+		var warum: String = "" if gut else _leer_grund(z[0])
+		var unten: Label = p._text("geschafft" if gut else (warum if warum != "" else "Was hilft? Hier klicken"), 12, Color(0.78, 0.86, 0.76) if warum == "" else p.GELB)
+		if warum != "":
+			unten.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			unten.custom_minimum_size.x = 170
+		v.add_child(unten)
 		pc.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
 				map._ziel_hilfe(z[0]))

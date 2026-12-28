@@ -16,7 +16,7 @@ const WEG := 2.5
 const CAFE := [Vector2(0.88, 0.88), 1.65]
 const PAVILLON := [Vector2(3.4, 0.95), 1.1]
 const KIOSK := [Vector2(3.4, 3.3), 0.95]
-const BAENKE := [Vector2i(1, 3), Vector2i(3, 2), Vector2i(1, 2)]
+const BAENKE := [Vector2i(1, 3)]   # keine auf dem Querweg am Cafe: dort gingen die Leute durch die Bank (Wunsch des Nutzers 28.12.2026)
 const DINGE := [["gartentisch", Vector2(0.4, 1.98), 0.9], ["gartentisch", Vector2(1.25, 1.98), 0.9], ["gartentisch", Vector2(1.98, 0.7), 0.9],
 	["beet_rosen", Vector2(0.75, 3.1), 0.6], ["beet_wildblumen", Vector2(3.35, 1.98), 0.6], ["beet_tulpen", Vector2(2.0, 3.75), 0.45],
 	["baum_laub", Vector2(0.4, 3.6), 0.75], ["baum_laub", Vector2(3.75, 0.25), 0.8], ["baum_laub", Vector2(2.0, 0.2), 0.7],

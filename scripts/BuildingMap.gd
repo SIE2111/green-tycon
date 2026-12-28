@@ -7962,7 +7962,7 @@ func _research_hours() -> float:
 	return minf(_free_hours(), _forsch_voll())
 
 func _free_hours() -> float:
-	var used: float = lehre.stunden() + auftraege.stunden()
+	var used: float = lehre.stunden() + auftraege.stunden() + filt.stunden()
 	for sid in _learning.keys():
 		used += float(_learn_hpd.get(sid, 0.0))
 	if not _job.is_empty():
@@ -8254,6 +8254,13 @@ func _update_tasks_panel() -> void:
 		hs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hs.size_flags_stretch_ratio = auftraege.stunden() - auftraege.stadt.stunden()
 		bar.add_child(hs)
+	if filt.stunden() > 0.0:   # Filter einbauen: grau-gruen
+		var es := ColorRect.new()
+		es.color = Color(0.55, 0.7, 0.6)
+		es.custom_minimum_size = Vector2(0, 12)
+		es.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		es.size_flags_stretch_ratio = filt.stunden()
+		bar.add_child(es)
 	if not _job.is_empty():
 		var js := ColorRect.new()
 		js.color = Color(0.95, 0.65, 0.3)
@@ -12937,6 +12944,8 @@ func _tage_lang(d: float) -> String:
 func _tage_text(d: float) -> String:
 	if d < 1.0:
 		return "%d Std." % maxi(1, int(ceil(d * ARBEITSTAG)))
+	if d <= 1.0:
+		return "1 Tag"
 	if d < 60.0:
 		return "%d Tage" % int(ceil(d))
 	if d < 330.0:

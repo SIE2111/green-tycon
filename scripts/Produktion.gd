@@ -148,11 +148,15 @@ func voll_satz(werk: String) -> String:
 
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
 func in_arbeit(werk: String) -> Array:
-	var l: Array = laufende(werk).map(func(a): return ["info|info", "⏳ In Arbeit: %d × %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
+	# Kundenauftraege kommen nicht ins Lager, das steht dabei (sonst passen die Stueckzahlen scheinbar nicht)
+	var l: Array = laufende(werk).map(func(a): return ["info|info", ("⏳ In Arbeit für Kunden: %d × %s, noch %s" if a["art"] == "auftrag" else "⏳ In Arbeit: %d × %s, noch %s") % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
 	if werk in AUSBAU:
 		l.append(["info|info", "🔧 Gleichzeitig gehen %s, gerade %s." % [auftraege_text(plaetze(werk)), "läuft keiner" if laufende(werk).is_empty() else "laufen %d" % laufende(werk).size()], false])
 		if werk == "lagerhalle":
 			l.append(["info|info", "📦 Ins Lager passen %d Stück: %d liegen da, %d sind bestellt." % [lager_platz(), lager_summe(), lager_belegt() - lager_summe()], false])
+			for a in auftraege:   # was anderswo fuers Lager gebaut wird (Wunsch des Nutzers 28.12.2026: auf welche Ware wartet man?)
+				if a["art"] == "vorrat" and a["werk"] != werk and not map.filt.FILTER.has(a["pid"]):
+					l.append(["info|info", "🚚 Kommt ins Lager: %d × %s aus %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], ort_name(a["werk"]), map._tage_text(float(a["rest"]))], false])
 		if voll(werk):
 			l.append(["info|info", "⛔ Mehr geht gerade nicht. Warte, bis etwas fertig ist, oder erweitere die Halle.", false])
 		var o: Dictionary = map._owned_of_type(werk)
@@ -273,6 +277,14 @@ func _preis(pid: String) -> float:
 	var p: float = float(map.PRODUCTS[pid][1])
 	return p if p <= map.LICENSE_TEUER else sqrt(map.LICENSE_TEUER * p)
 
+# Worauf der Lagerplatz wartet, z. B. „60 × Dynamos“
+func bestellt_text() -> String:
+	var l: Array = []
+	for a in auftraege:
+		if a["art"] == "vorrat" and not map.filt.FILTER.has(a["pid"]):
+			l.append("%d × %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0]])
+	return ", ".join(l)
+
 # Auf Vorrat geht nur, was noch ins Lager passt
 func vorrat_stueck(werk: String) -> int:
 	return clampi(lager_platz() - lager_belegt(), 0, stueckzahl(werk))
@@ -344,7 +356,7 @@ func liste(werk: String) -> Array:
 		if not hat_lager():
 			l.append([pid + "|info", "🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle" % nm, false])
 		elif vorrat_stueck(werk) <= 0 and lager_summe() < lager_platz():   # noch nicht voll, aber schon verplant
-			l.append([pid + "|info", "🔒 %s auf Vorrat: der Platz ist schon bestellt. Warte, bis die Ware da und verkauft ist." % nm, false])
+			l.append([pid + "|info", "🔒 %s auf Vorrat: kein Platz, er ist reserviert für %s." % [nm, bestellt_text()], false])
 		elif vorrat_stueck(werk) <= 0:
 			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle, baue einen Verkaufsladen oder warte." % nm, false])
 		else:

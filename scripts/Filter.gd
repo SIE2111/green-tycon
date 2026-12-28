@@ -44,7 +44,8 @@ const LINDNER := [
 var map                          # BuildingMap
 var eingebaut: Dictionary = {}   # Werk -> Liste der eingebauten Filter
 # Der Einbau ist eine Baustelle (Wunsch des Nutzers 27.12.2026): bezahlt wird sofort, die Luft wird erst am Ende sauberer
-const EINBAU_TAGE := 14.0
+const EINBAU_TAGE := 1.0      # ein Tag, und Max arbeitet selbst 8 Stunden daran (Wunsch des Nutzers 28.12.2026)
+const EINBAU_STUNDEN := 8.0
 var einbau: Array = []           # {werk, id, alt, rest}
 var aerger: int = 0              # wie sauer Brachvogel und Lindner sind
 var _angebot_jahr: int = 0       # Brachvogel zaehlt nur einmal im Jahr neu mit
@@ -58,6 +59,8 @@ func speichern() -> Dictionary:
 func laden(d: Dictionary) -> void:
 	eingebaut = {}
 	einbau = (d.get("einbau", []) as Array).duplicate(true)
+	for e in einbau:   # alte Staende: da dauerte der Einbau noch 14 Tage
+		e["rest"] = minf(float(e["rest"]), EINBAU_TAGE)
 	var alt: Dictionary = d.get("eingebaut", {})
 	for k in alt:
 		if alt[k] is Array:
@@ -99,6 +102,19 @@ func staubt(w: String) -> bool:
 
 func drin(werk: String) -> Array:
 	return eingebaut.get(werk, [])
+
+# Max baut selbst ein und hat nur zwei Haende: immer nur ein Filter zur Zeit, ueber alle Werke (Wunsch des Nutzers 28.12.2026)
+func warte_satz() -> String:
+	if einbau.is_empty():
+		if map._free_hours() < EINBAU_STUNDEN:
+			return "Zum Einbauen brauchst du 8 freie Stunden am Tag, frei sind nur %d. Warte, bis ein Kurs oder eine Arbeit fertig ist." % int(map._free_hours())
+		return ""
+	var e: Dictionary = einbau[0]
+	return "Du baust gerade einen Filter ein: %s, noch %s. Danach geht der nächste." % [werk_obj(e["werk"]).get("name", ""), map._tage_text(float(e["rest"]))]
+
+# Stunden, die der Einbau Max am Tag kostet
+func stunden() -> float:
+	return 0.0 if einbau.is_empty() else EINBAU_STUNDEN
 
 # So sieht es aus, wenn alle laufenden Einbauten fertig sind: danach richten sich die freien Plaetze
 func geplant(werk: String) -> Array:
@@ -331,9 +347,14 @@ func verkauf_liste(werk: String) -> Array:
 		if e["werk"] == werk:
 			l.append(["info", "👷 %s wird eingebaut, noch %s." % [_name(e["id"]), map._tage_text(float(e["rest"]))], false])
 	var arbeiten_n: int = l.size()
+	var warten: String = warte_satz()
 	l.append(["info", "Filter eingebaut: %d von %d%s" % [drin(werk).filter(func(f): return not _ist_co2(f)).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
 	if not staubt(werk):
 		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
+		return l
+	if warten != "":   # einen zweiten gibt es erst, wenn der erste fertig ist
+		if FILTER.keys().any(func(id): return platz(werk, id) > 0 and int(map.prod.lager.get(id, 0)) > 0):
+			l.append(["info", "⛔ " + warten, false])
 		return l
 	for id in FILTER.keys():
 		if platz(werk, id) <= 0:
@@ -390,7 +411,8 @@ func wo_verkaufen(id: String) -> String:
 			orte_.append("%s (%d €)" % [String(werk_obj(w)["name"]), int(_preis(id, _ersetzt(w, id)))])
 	if orte_.is_empty():
 		return "Gerade hat kein Werk Platz für %s. Brauchen die Werke später mehr, sage ich es dir. Bis dahin kann Marco ihn ins Ausland verkaufen (Import-Export-Firma)." % _name(id)
-	return "Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“." % [_name(id), ", ".join(orte_)]
+	var t: String = "Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“." % [_name(id), ", ".join(orte_)]
+	return t if einbau.is_empty() else t + " " + warte_satz()
 
 func _weniger_co2(werk: String, id: String) -> float:
 	return roundf(float(werk_obj(werk)["emission"]) * float(FILTER[id].get("co2", 0.0)))
@@ -398,6 +420,8 @@ func _weniger_co2(werk: String, id: String) -> float:
 func verkaufen(werk: String, id: String) -> String:
 	if not FILTER.has(id) or platz(werk, id) <= 0 or int(map.prod.lager.get(id, 0)) <= 0:
 		return "Gerade nicht, Max."
+	if warte_satz() != "":
+		return warte_satz()
 	var gekostet: float = map.projekte.entnommen(id, 1)
 	map.prod.lager[id] = int(map.prod.lager[id]) - 1
 	if int(map.prod.lager[id]) <= 0:
@@ -416,7 +440,7 @@ func verkaufen(werk: String, id: String) -> String:
 	if erster and werk != "saegewerk":   # Sepp gehoert nicht zu Brachvogel; beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
 		_aergern()
 	map._rebuild_hand(true)
-	return "Abgemacht! Der %s wird eingebaut%s. Das dauert %d Tage. Dann bringt er: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", int(EINBAU_TAGE), nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
+	return "Abgemacht! Der %s wird eingebaut%s. Das dauert einen Tag, 8 Stunden arbeitest du selbst daran. Dann bringt er: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
 
 # ---- Brachvogel ----
 func anbieten_brachvogel() -> String:
