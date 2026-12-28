@@ -25,8 +25,9 @@ var _zug_nr := 0
 var elektrisch := false   # mit Oberleitung (Bahnstrom.gd)
 var kreis = null          # Aussenring.gd; null = das Gleis endet am Bildrand
 const NEBEN := 1.2        # so weit rechts vom grossen Gleis liegt das zweite (in Kacheln)
-const STAND := 3.3        # halbe Laenge, auf der die Zuege warten
+const STAND := 4.4        # vier Wagen je Zug (Wunsch des Nutzers 28.12.2026): halbe Laenge, auf der die Zuege warten
 const WEICHE := 3.4       # so lang ist der Bogen einer Weiche
+var gast := Vector2.ZERO  # y-Bereich, in dem gerade Max' eigener Zug auf dem grossen Gleis steht; ZERO = frei
 var weiche := -999.0      # y der Mitte des zweiten Gleises; -999 = keines
 
 class Zug:
@@ -89,7 +90,7 @@ func weiche_setzen() -> void:
 	if hat_weiche() and _weiche_geht(weiche):
 		return
 	var neu := -999.0
-	for d in [0.0, -0.5, 0.5, -1.0, 1.0, -1.5, 1.5, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0, -5.0, 5.0]:
+	for d in [0.0, -0.5, 0.5, -1.0, 1.0, -1.5, 1.5, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0, -5.0, 5.0, -6.0, 6.0, -7.0, 7.0, -8.0, 8.0, -9.0, 9.0]:
 		if _weiche_geht(bahnhof.y + 2.0 + d):
 			neu = bahnhof.y + 2.0 + d
 			break
@@ -161,13 +162,11 @@ func _neuer_zug(z: Zug) -> void:
 	_zug_nr += 1
 	if not hat_weiche():   # mit zwei Zuegen behaelt jeder seine Richtung
 		z.richtung = -1 if _zug_nr % 2 == 1 else 1
-	var folge: Array = ["zug_diesellok", "zug_wagen_alt", "zug_wagen_alt"]
+	var folge: Array = ["zug_diesellok", "zug_wagen_alt", "zug_wagen_alt", "zug_wagen_alt"]
 	if elektrisch:
-		folge = ["tw_kopf", "tw_mitte", "tw_ende"]   # Schnellzug (Bogen V9): vorne und hinten ein Fuehrerstand, ein Wagen dazwischen
+		folge = ["tw_kopf", "tw_mitte", "tw_mitte", "tw_ende"]   # Schnellzug (Bogen V9): vorne und hinten ein Fuehrerstand, ein Wagen dazwischen
 	elif _zug_nr % 3 == 0:
 		folge = ["zug_diesellok", "zug_gueter", "zug_gueter", "zug_gueter"]
-		if hat_weiche():   # kuerzer, damit er im Bahnhof neben den Strassen Platz hat
-			folge.pop_back()
 	for i in folge.size():
 		var s := Sprite2D.new()
 		s.centered = false
@@ -324,8 +323,19 @@ func _process(delta: float) -> void:
 			_alle_weg()
 			_warten = PAUSE
 
+# Ist in diesem y-Bereich (samt Abstand) kein Zug?
+func frei(bereich: Vector2) -> bool:
+	for z in _zuege:
+		var ende: float = z.ort - z.richtung * ABSTAND * (z.wagen.size() - 1)
+		if maxf(z.ort, ende) > bereich.x - 6.0 and minf(z.ort, ende) < bereich.y + 6.0:
+			return false
+	return true
+
 func _fahre(z: Zug, delta: float) -> void:
 	var vorher: float = z.ort
+	if gast != Vector2.ZERO:   # vor dem eigenen Zug stehen bleiben
+		if (z.richtung > 0 and z.ort < gast.y and z.ort + 4.0 > gast.x) or (z.richtung < 0 and z.ort > gast.x and z.ort - 4.0 < gast.y):
+			return
 	if z.halt > 0.0:
 		z.halt -= delta
 		return

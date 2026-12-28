@@ -16,6 +16,9 @@ var endlos := false        # true: hin und her ohne Ende
 var halt_idx := -1         # Index in pfad, bei dem der Zug haelt (Bahnhof)
 var anlauf := 0.0          # wo die Spitze beim Start steht (Strecke ab Anfang)
 var pause_ende := 4.0
+var gast_punkt := Vector2.INF       # ab hier faehrt er auf dem grossen Gleis (SchienenZug.gd)
+var gast_bereich := Vector2.ZERO    # y-Bereich, den er dort braucht
+var _gast_s := -1.0
 var tempo := 2.4
 var _s := 0.0              # Lage der Spitze auf der Strecke
 var _dir := 1
@@ -63,6 +66,13 @@ func _weich() -> void:
 	for i in weg.size() - 1:
 		_laenge += (weg[i] as Vector2).distance_to(weg[i + 1])
 		_abschnitte.append(_laenge)
+	if gast_punkt.is_finite():
+		var nah := 1e9
+		for i in weg.size():
+			var ab: float = (weg[i] as Vector2).distance_to(gast_punkt)
+			if ab < nah:
+				nah = ab
+				_gast_s = float(_abschnitte[i])
 	if halt_idx >= 0:
 		var best := 1e9
 		for i in weg.size():
@@ -81,6 +91,24 @@ func _punkt(s: float) -> Vector2:
 	var t: float = (s - float(_abschnitte[i])) / maxf(0.001, a.distance_to(b))
 	return a.lerp(b, clampf(t, 0.0, 1.0))
 
+# Vor der Weiche warten, solange auf dem grossen Gleis ein Zug ist; danach haelt der grosse Zug Abstand (Bahn.gast)
+func _darf_weiter(delta: float) -> bool:
+	if _gast_s < 0.0 or welt.bahn == null:
+		return true
+	var vorn: float = _s if _dir > 0 else _s + _spanne
+	if _dir > 0 and vorn <= _gast_s and vorn + tempo * delta > _gast_s:
+		if not welt.bahn.frei(gast_bereich):
+			return false
+		welt.bahn.gast = gast_bereich
+	elif _dir < 0 and vorn < _gast_s:
+		welt.bahn.gast = Vector2.ZERO
+	return true
+
+func _exit_tree() -> void:
+	super()
+	if _gast_s >= 0.0 and welt != null and welt.bahn != null and is_instance_valid(welt.bahn):
+		welt.bahn.gast = Vector2.ZERO
+
 # Wie lang eine Kachel Gleis hier auf dem Schirm ist, verglichen mit dem geraden Gleis: damit die Wagen nicht auseinanderklaffen
 func _mass() -> float:
 	var d: Vector2 = _punkt(_s - _dir * 0.2) - _punkt(_s - _dir * 1.2)
@@ -94,7 +122,7 @@ func _process(delta: float) -> void:
 		return
 	if _wartet > 0.0:
 		_wartet -= delta
-	else:
+	elif _darf_weiter(delta):
 		_s += _dir * tempo * delta
 		if endlos:
 			if _dir > 0 and _s >= _laenge:

@@ -15,16 +15,39 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _t < 2.0 or welt == null:
 		return
-	_t = 0.0
-	var sig: int = hash([welt.schienen.size(), welt.bahnhoefe]) % 100003
+	pruefen()
+
+# Gleicher Wert fuer dasselbe Gleisnetz, auch nach dem Laden
+func signatur() -> int:
+	var s := 0
 	for k in welt.schienen:
-		sig = sig * 31 + (k.x * 7 + k.y * 13 + int(welt.schienen[k])) % 100003
-	if sig == _sig and (_zug == null or is_instance_valid(_zug)):
+		s = (s + hash("%d/%d/%d" % [k.x, k.y, int(welt.schienen[k])])) % 1000000007
+	return s
+
+func aufgestellt() -> bool:
+	return int(map._ki_gesagt.get("zug_sig", -1)) == signatur()
+
+# Die Weiche stellt Max von Hand: offen = sein Zug darf auf das grosse Gleis
+func weiche_offen() -> bool:
+	return bool(map._ki_gesagt.get("zug_weiche", false))
+
+func hat_anschluss() -> bool:
+	return welt.schienen.keys().any(func(k): return _weiche(k) != Vector2i.ZERO)
+
+func zu_kurz() -> bool:
+	return _strecke().size() < 4
+
+func pruefen() -> void:
+	_t = 0.0
+	var sig: int = signatur() * 2 + int(weiche_offen()) if aufgestellt() else -1
+	if sig == _sig and (sig == -1 or is_instance_valid(_zug)):
 		return
 	_sig = sig
 	if _zug != null and is_instance_valid(_zug):
 		_zug.queue_free()
 	_zug = null
+	if sig == -1:
+		return
 	var strecke: Array = _strecke()
 	if strecke.size() < 4:
 		return
@@ -44,11 +67,41 @@ func _process(delta: float) -> void:
 				if Rect2i(h[0], Vector2i(h[1], h[1])).has_point((strecke[i] + strecke[i + 1]) / 2):
 					z.bahnhof = Rect2(Vector2(h[0]), Vector2(h[1], h[1]))
 					z.bahnhof_id = id
+	if weiche_offen():
+		_aufs_grosse_gleis(z, strecke)
 	z.endlos = true
-	z.anzahl = 2 if strecke.size() >= 6 else 1
+	z.anzahl = clampi(z.pfad.size() / 3, 1, 4)   # bis zu vier Wagen, so lang wie das Gleis es zulaesst
 	z.elektrisch = strom
 	welt.add_child(z)
 	_zug = z
+
+# Richtung der Weiche von dieser Kachel zum grossen Gleis (ZERO = keine)
+func _weiche(k: Vector2i) -> Vector2i:
+	if welt.bahn != null:
+		for d in welt.schraeg_von("gleis", k):
+			if (k + d).x == welt.bahn.spalte and not welt.schienen.has(k + d):
+				return d
+	return Vector2i.ZERO
+
+# Ueber die Weiche hinaus auf das grosse Gleis: derselbe Bogen, den Schienen.gd dort zeichnet, dann ein Stueck geradeaus
+func _aufs_grosse_gleis(z, strecke: Array) -> void:
+	var k: Vector2i = strecke[strecke.size() - 1]
+	var d: Vector2i = _weiche(k)
+	if d == Vector2i.ZERO:
+		return
+	var xh: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS
+	var ecke: Vector2 = Vector2(k) + Vector2(0.5, 0.5) + Vector2(d) * 0.5
+	var dv := Vector2(d).normalized()
+	var spitze: Vector2 = ecke + dv * absf((xh - ecke.x) / dv.x)
+	var ziel := Vector2(xh, spitze.y + signf(dv.y) * 0.6)
+	z.gast_punkt = ecke
+	for i in 9:
+		var t: float = i / 8.0
+		z.pfad.append(ecke.lerp(spitze, t).lerp(spitze.lerp(ziel, t), t))
+	var ende: float = ziel.y + signf(dv.y) * 7.0
+	for i in range(1, 8):
+		z.pfad.append(Vector2(xh, ziel.y + signf(dv.y) * i))
+	z.gast_bereich = Vector2(minf(spitze.y, ende), maxf(spitze.y, ende))
 
 func _nachbarn(k: Vector2i, teile: Dictionary) -> Array:
 	var l: Array = []
@@ -97,6 +150,17 @@ func _strecke() -> Array:
 			teile[k] = true
 	var gesehen := {}
 	var beste: Array = []
+	for k in teile:   # ein Stueck mit Weiche zum grossen Gleis geht vor, die Weiche kommt ans Ende
+		if _weiche(k) == Vector2i.ZERO:
+			continue
+		var w: Dictionary = _bfs(k, teile)
+		var liste: Array = [w["letzt"]]
+		while liste[liste.size() - 1] != k:
+			liste.append(w["vor"][liste[liste.size() - 1]])
+		if liste.size() > beste.size():
+			beste = liste
+	if beste.size() >= 4:
+		return beste
 	for k in teile:
 		if gesehen.has(k):
 			continue

@@ -2372,6 +2372,7 @@ func _ready() -> void:
 	pendel.welt = _welt
 	pendel.map = self
 	_welt.add_child(pendel)
+	_schienenzug = pendel
 	_refresh_all()
 	if not _welt.startplots:
 		_strassen_zu_gebaeuden()   # zuerst die Strassen, dann die Grundstuecke daneben
@@ -6399,10 +6400,12 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🛤️ Großes Gleis"
 		text = "Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab."
 		knoepfe.append(["🔁 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		_zug_knopf(knoepfe)
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		_zug_knopf(knoepfe)
 		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _info_zu(); _welt.male(k, "gleis_weg"); _welt.speichern()])
 	elif _welt.ist_parkplatz(k):
 		titel = "🅿️ Parkplatz"
@@ -6504,13 +6507,15 @@ const STUECKE := [
 # Schritt x.5 = halber Schritt (22,5°, auf den Kacheln ein Rösselsprung wie 2 vor, 1 zur Seite).
 const GLEIS_STUECKE := [
 	["📏 Gerade", [[0, 0, 0, 0]]],
-	["↘️ Kleine Kurve 45° rechts", [[0, 0, 1, 1]]],
-	["↙️ Kleine Kurve 45° links", [[0, 0, -1, -1]]],
-	["〰️ Große Kurve rechts (2 × 22,5°)", [[0, 0, 0.5, 1, 1]]],
-	["〰️ Große Kurve links (2 × 22,5°)", [[0, 0, -0.5, -1, -1]]],
+	["Kleine Kurve 45° rechts", [[0, 0, 1, 1]]],
+	["Kleine Kurve 45° links", [[0, 0, -1, -1]]],
+	["Große Kurve rechts (2 × 22,5°)", [[0, 0, 0.5, 1, 1]]],
+	["Große Kurve links (2 × 22,5°)", [[0, 0, -0.5, -1, -1]]],
 	["🔁 Weiche rechts", [[0, 0, 0, 0, 0], [0, 0.5, 1, 1]]],
 	["🔁 Weiche links", [[0, 0, 0, 0, 0], [0, -0.5, -1, -1]]],
 ]
+
+var _schienenzug = null   # SchienenZug.gd
 
 func _dreh(d: Vector2i, schritte: int) -> Vector2i:
 	return RICHTUNG8[posmod(RICHTUNG8.find(d) + schritte, 8)]
@@ -6528,7 +6533,7 @@ func _stueck_richtungen(k: Vector2i, art: String) -> Array:
 func _pfeil(d: Vector2i) -> String:
 	var v: Vector2 = _welt.iso(Vector2(d)) - _welt.iso(Vector2.ZERO)
 	var w: int = posmod(roundi(v.angle() / (PI / 4.0)), 8)
-	return ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][w]
+	return tr(["rechts", "rechts unten", "unten", "links unten", "links", "links oben", "oben", "rechts oben"][w])   # Pfeil-Zeichen fehlen in der Schrift
 
 func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> void:
 	# Mitten in einem Gleis (Wunsch des Nutzers 22.12.2026): hier eine Weiche einsetzen, die in einer grossen Kurve abzweigt
@@ -6618,8 +6623,35 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 		_show_toast("%s: %d Felder angebaut. Weiter ging es nicht, dort ist etwas im Weg." % [st[0], gebaut])
 	elif pleite:
 		pass   # es steht schon da, wie viel Geld fehlt
+	elif art == "gleis":
+		_show_toast("Angebaut. Gleis fertig? Dann tipp darauf und stell den Zug auf.")
 	else:
 		_show_toast("%s angebaut." % st[0])
+
+# Der eigene Zug kommt erst, wenn Max sagt, dass das Gleis fertig ist (Wunsch des Nutzers 28.12.2026).
+# Wird am Gleis etwas geaendert, ist er wieder weg.
+func _zug_knopf(knoepfe: Array) -> void:
+	if _schienenzug == null or _welt.schienen.is_empty():
+		return
+	if _schienenzug.hat_anschluss():
+		var offen: bool = _schienenzug.weiche_offen()
+		knoepfe.append(["🔁 Weiche stellen: Zug bleibt auf deinem Gleis" if offen else "🔁 Weiche stellen: Zug fährt aufs große Gleis", func():
+			_info_zu()
+			_ki_gesagt["zug_weiche"] = not offen
+			_show_toast("Weiche gestellt: Dein Zug bleibt auf deinem Gleis." if offen else "Weiche gestellt: Dein Zug darf aufs große Gleis. Er wartet, wenn dort ein Zug kommt.")
+			_schienenzug.pruefen()])
+	var da: bool = _schienenzug.aufgestellt()
+	knoepfe.append(["🚆 Zug wegnehmen" if da else "🚆 Gleis fertig: Zug aufstellen", func():
+		_info_zu()
+		if da:
+			_ki_gesagt.erase("zug_sig")
+		elif _schienenzug.zu_kurz():
+			_show_toast("Für einen Zug ist das Gleis noch zu kurz. Er braucht mindestens 4 Felder.")
+			return
+		else:
+			_ki_gesagt["zug_sig"] = _schienenzug.signatur()
+			_show_toast("Der Zug steht auf deinem Gleis.")
+		_schienenzug.pruefen()])
 
 func _stueck_passt(t: Vector2i, art: String) -> bool:
 	if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):

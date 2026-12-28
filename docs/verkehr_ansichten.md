@@ -25,3 +25,15 @@ The camera looks down at 30 degrees from the horizontal, so the front (or back) 
 Columns from left to right: 1) the truck with the dark red cab and the tall cream box body, 2) the old blue truck with wooden crates on an open wooden platform, 3) the red and cream 1960s delivery van, 4) the orange garbage truck, its loading mechanism is at the back.
 Hand-drawn ink outlines, soft watercolour shading, light from the upper left. All vehicles centred in their cell, nothing touches or crosses a cell. No ground, no shadow on the background, no bright magenta inside the objects. No people, no text, no numbers, empty licence plates, no logo, no brand names.
 ```
+
+## Züge auf steilen und waagrechten Gleisen (28.12.2026)
+
+Ohne diese Bilder zeichnet das Spiel dort einfache Wagen. Gebraucht: `zug_diesellok_s_v/_s_h/_o_v/_o_h` und `zug_wagen_alt_s_v/_s_h/_o_v/_o_h`
+(s_v = von vorn, s_h = von hinten, o_v = Seite nach rechts, o_h = Seite nach links), nach `assets/verkehr/`.
+
+Prompt (Bild der alten Diesellok bzw. des Personenwagens als Vorlage mitschicken):
+
+> Same vehicle as in the attached picture, same cartoon style and colours. Draw it four times in a 2x2 grid on a plain magenta background (#FF00FF), seen from a high isometric game camera (looking down at about 30 degrees):
+> top left: seen exactly from the front, driving towards the viewer; top right: exactly from the back, driving away;
+> bottom left: exactly from the side, facing right; bottom right: exactly from the side, facing left.
+> No rails, no ground, no shadow, no text.

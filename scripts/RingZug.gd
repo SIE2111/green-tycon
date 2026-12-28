@@ -193,15 +193,32 @@ func _wagen_name(nr: int) -> String:
 func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 	var d: Vector2 = welt.iso(a) - welt.iso(b)
 	var pfad := "res://assets/verkehr/%s_%s.png" % [_wagen_name(nr), "v" if d.y > 0.0 else "h"]
+	var steil: float = atan(0.5)
+	var lang: float = bild_breite
+	if absf(atan2(absf(d.y), absf(d.x)) - steil) > 0.45:   # genau senkrecht oder waagrecht: eigene Ansicht, sonst gezeichnet
+		if absf(d.x) > absf(d.y):
+			pfad = "res://assets/verkehr/%s_o_%s.png" % [_wagen_name(nr), "v" if d.x > 0.0 else "h"]
+			steil = 0.0
+			lang *= 1.15
+		else:
+			pfad = "res://assets/verkehr/%s_s_%s.png" % [_wagen_name(nr), "v" if d.y > 0.0 else "h"]
+			steil = PI / 2.0
+			lang *= 0.46
 	if not ResourceLoader.exists(pfad):
+		for name in ["bild", "Rauch"]:   # das schraege Bild stuende neben den Schienen
+			var alt = n.get_node_or_null(name)
+			if alt != null:
+				alt.free()
 		return false
 	var sp: Sprite2D = _bild(n)
 	sp.texture = load(pfad)
-	var f: float = bild_breite / sp.texture.get_width()
+	var g: Vector2 = sp.texture.get_size()
+	var f: float = lang / maxf(g.x, g.y * 0.5)
 	sp.scale = Vector2(f, f)
-	sp.flip_h = d.x < 0.0
-	sp.offset = Vector2(-sp.texture.get_width() / 2.0, -sp.texture.get_height() + sp.texture.get_width() / 4.0)
-	_neige(sp, d, atan(0.5))
+	sp.flip_h = d.x < 0.0 and steil > 0.0 and steil < 1.0
+	var fuss: float = g.x / 4.0 if steil > 0.0 and steil < 1.0 else (g.x * 0.05 if steil == 0.0 else g.y * 0.33)
+	sp.offset = Vector2(-g.x / 2.0, -g.y + fuss)
+	_neige(sp, d, steil)
 	if nr == 0:   # die Diesellok raucht wie auf dem grossen Gleis
 		var rauch = n.get_node_or_null("Rauch")
 		if rauch == null:
@@ -220,13 +237,14 @@ func _zeichne(n: Node2D, nr: int) -> void:
 	if not elektrisch and _lok_bild(n, nr, a, b):
 		return
 	var r: Vector2 = (a - b).normalized()
-	var q := Vector2(-r.y, r.x) * BREITE / 2.0
+	var gross: bool = bild_breite > 120.0   # so gross wie die Bilder des grossen Zugs
+	var q := Vector2(-r.y, r.x) * BREITE / 2.0 * (1.5 if gross else 1.0)
 	var boden: Array = [a + q, a - q, b - q, b + q]
 	var unten: Array = []
 	for p in boden:
 		unten.append(welt.iso(p) - n.position)
-	var hoch := Vector2(0, -HOEHE)
-	var farbe := Color(0.82, 0.16, 0.14) if elektrisch else Color(0.22, 0.46, 0.3)
+	var hoch := Vector2(0, -HOEHE * (1.5 if gross else 1.0))
+	var farbe := Color(0.82, 0.16, 0.14) if elektrisch else (Color(0.55, 0.14, 0.12) if nr == 0 else Color(0.22, 0.46, 0.3))
 	n.draw_colored_polygon(PackedVector2Array(unten.map(func(p): return p + Vector2(3, 4))), Color(0, 0, 0, 0.2))   # Schatten
 	for i in 4:   # Seiten, die zum Betrachter zeigen
 		var p0: Vector2 = unten[i]
