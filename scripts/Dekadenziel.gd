@@ -6,7 +6,7 @@ extends RefCounted
 # Feinstaub, Restmuell und CO2 zaehlen in jedem Jahrzehnt, dazu Wasser oder Strom (Wunsch des Nutzers).
 # Jahrzehnt -> [Thema, [[Wert, Ziel], ...], Tipp]. Bei co2 (t), staub (µg) und muell (kg) ist das Ziel die Hoechstmenge.
 const ZIELE := {
-	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 40.0], ["muell", 130.0], ["co2", 480.0], ["wasser", 65.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei."],
+	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 35.0], ["muell", 115.0], ["co2", 450.0], ["wasser", 67.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 12.0], ["muell", 75.0], ["co2", 375.0], ["strom", 40.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
 	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 60.0], ["co2", 490.0], ["strom", 75.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 12.0], ["muell", 42.0], ["co2", 300.0], ["strom", 90.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
@@ -18,7 +18,7 @@ const ZIELE := {
 # Erfindungen-Ziel knapp unter allem, was es im Jahrzehnt gibt: erst gegen Ende geschafft (Wunsch des Nutzers 22.12.2026)
 # Bauwerke: hoechstens drei Baustellen gleichzeitig (BAU_GLEICHZEITIG), das sind etwa 17 bis 22 neue Arten je Jahrzehnt
 const STADT_ZIELE := {
-	1980: {"einwohner": 5600, "zufrieden": 82, "bauwerke": 35, "ideen": 23},
+	1980: {"einwohner": 6000, "zufrieden": 84, "bauwerke": 37, "ideen": 24},
 	1990: {"einwohner": 7000, "zufrieden": 95, "bauwerke": 72, "ideen": 44},
 	2000: {"einwohner": 8600, "zufrieden": 95, "bauwerke": 95, "ideen": 64},
 	2010: {"einwohner": 10000, "zufrieden": 95, "bauwerke": 112, "ideen": 85},

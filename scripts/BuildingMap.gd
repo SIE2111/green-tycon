@@ -1899,6 +1899,7 @@ func _load_game() -> bool:
 	return true
 
 func _after_load() -> void:
+	_einzug_nachholen()
 	_max_pos = _door_of(_max_loc)
 	_place_max()
 	if dash != null:
@@ -7739,6 +7740,29 @@ func _wohn_freude() -> float:
 # Wohnungen: die alten Haeuser der Stadt und alles, was Max dazubaut (jede Modernisierung ein Viertel mehr)
 const WOHNUNGEN_START := 5100.0
 
+# In ein fertiges Wohnhaus zieht gleich die Haelfte ein, soweit es Arbeit gibt; der Rest kommt nach und nach
+# (Wunsch des Nutzers 28.12.2026: nach zwei Wohnbloecken stand der Einwohner-Balken still). Gibt die Zahl zurueck.
+const EINZUG_SOFORT := 0.5
+
+func _einziehen(o: Dictionary) -> int:
+	var n: float = floorf(maxf(0.0, minf(_plaetze_in(o) * EINZUG_SOFORT, minf(_wohnraum() - population, _stellen_frei()))))
+	population += n
+	return int(n)
+
+# Haeuser, die schon vorher standen, zaehlen einmal nach
+func _einzug_nachholen() -> void:
+	if _ki_gesagt.has("einzug_v1"):
+		return
+	_ki_gesagt["einzug_v1"] = true
+	var n := 0
+	for o in objs:
+		if o["owner"] == "player" and WOHNPLAETZE.has(o["type"]):
+			n += _einziehen(o)
+	if n > 0:
+		_show_toast.call_deferred("🏘️ %d Menschen sind in deine Wohnhäuser eingezogen." % n)
+		if dash != null:
+			dash.update_dashboard_ui.call_deferred()
+
 func _wohnraum() -> float:
 	var platz := WOHNUNGEN_START
 	for o in objs:
@@ -13068,7 +13092,8 @@ func _baustellen_vor(tage: float) -> void:
 				_inv_left[p] = float(_inv_left[p]) * FORSCHUNGSZENTRUM_FAKTOR
 		if BauKatalogScript.FELDER.has(bt) and _ki != null and _ki._nachricht == "":
 			_ki.zeige("🚜 %s Die Bauern pflegen damit auch die Landschaft: Boden, Hecken und Wiesen halten Wasser fest und geben Tieren ein Zuhause." % BauKatalogScript.NUTZEN[bt])
-		_show_toast("%s ist fertig gebaut!%s%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else "", " Platz für %d Menschen: Sie ziehen nach und nach ein." % WOHNPLAETZE[bt] if WOHNPLAETZE.has(bt) else (" 😊 Die Leute freuen sich!" if BauKatalogScript.FREUDE.has(bt) else "")])
+		var ein: int = _einziehen(o) if WOHNPLAETZE.has(bt) else 0
+		_show_toast("%s ist fertig gebaut!%s%s" % [d[0], " CO2 -%d t." % int(d[2]) if float(d[2]) > 0.0 else "", " Platz für %d Menschen, %d ziehen gleich ein." % [WOHNPLAETZE[bt], ein] if WOHNPLAETZE.has(bt) else (" 😊 Die Leute freuen sich!" if BauKatalogScript.FREUDE.has(bt) else "")])
 		if _ki != null:
 			_ki.sage("gebaut", {"gebaeude": d[0]})
 			if bt in ["minirecycling", "recycling"]:

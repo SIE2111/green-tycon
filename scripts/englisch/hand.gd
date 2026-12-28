@@ -173,6 +173,8 @@ const T := {
 	"⏳ In Arbeit für Kunden: %d × %s, noch %s": "⏳ Being made for customers: %d × %s, %s left",
 	"🚚 Kommt ins Lager: %d × %s aus %s, noch %s": "🚚 Coming into storage: %d × %s from %s, %s left",
 	"🔒 %s auf Vorrat: kein Platz, er ist reserviert für %s.": "🔒 %s for stock: no room, it is reserved for %s.",
+	" Platz für %d Menschen, %d ziehen gleich ein.": " Room for %d people, %d move in right away.",
+	"🏘️ %d Menschen sind in deine Wohnhäuser eingezogen.": "🏘️ %d people have moved into your homes.",
 	"%d EUR je Feld": "%d EUR per tile",
 	"%d EUR je Stück": "%d EUR each",
 	"%s: %d € je Feld.": "%s: %d € per tile.",

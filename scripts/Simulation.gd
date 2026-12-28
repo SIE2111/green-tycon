@@ -245,6 +245,7 @@ func _zug() -> void:
 	_erfinden()
 	_verkaufen()
 	_bauen()
+	_container()
 	if dek >= 1990 and c.bahnstrom.geld_monat() >= 0.0 and _geld() > 120000.0:
 		c.bahnstrom._bauen()
 	if dek >= 2000 and _geld() > 60000.0:
@@ -256,6 +257,22 @@ func _zug() -> void:
 	for s in c.mat.gebraucht():
 		if not c.mat.vertrag.has(s):
 			c.mat.handeln(String(s) + "|vertrag")
+
+# Container stellt ein Spieler auch auf, sobald der Recyclinghof steht: einen je Zug, abwechselnd die Sorten
+func _container() -> void:
+	if not c._recyclinghof_fertig():
+		return
+	var sorten: Array = c.CONTAINER.keys()
+	sorten.sort_custom(func(a, b): return c._aufsteller_anzahl(a) < c._aufsteller_anzahl(b))
+	var bpid: String = sorten[0]
+	if c._aufsteller_anzahl(bpid) >= c.MAX_AUFSTELLER or not _leisten(c._aufsteller_preis(bpid)):
+		return
+	for i in 400:
+		var k := Vector2i(randi_range(-20, 20), randi_range(-20, 20))
+		if c._box_hindernis(k, "box_" + bpid) == "" and c._pay(c._aufsteller_preis(bpid)):
+			c._welt.land_neu("box_" + bpid, k, 1)
+			c._box_bau.append([bpid, 0.4 / c.ARBEIT_TEMPO])
+			return
 
 # Stadt-Projekte macht der Roboter mit (Wunsch des Nutzers 26.12.2026); drei von vier Fragen beantwortet er richtig
 func _projekt() -> void:
