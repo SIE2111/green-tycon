@@ -461,6 +461,64 @@ func _markt_parkplatz() -> void:
 			w.strassen[Vector2i(x, y)] = "parkplatz"
 	_fertig()
 
+# Vor dem Tor des alten Bahnhofs (im Bild links vorne) liegt eine Strasse bis zur naechsten Strasse, am liebsten ueber das
+# Gleis zur Stadt, und davor ein Parkplatz (Wunsch des Nutzers 28.12.2026). Je Platz des Bahnhofs nur einmal.
+const BAHN_WEIT := 16
+
+func _bau_frei(t: Vector2i, gleis: bool = false) -> bool:
+	var w = map._welt
+	if w.strassen.has(t):
+		return not w.ist_parkplatz(t)
+	var li: int = w.land_index_bei(t)
+	return w.kachel_gueltig(t) and w.boden.get(t, "gras") in ["gras", "feld", "pfad"] and not w.schienen.has(t) and (gleis or t.x != w.bahn.spalte) \
+			and (li < 0 or not w.land_fest(li) and not str(w.land[li][0]).begins_with("box_")) and _im_weg(t, 1).is_empty()
+
+func _bahnhof_vorplatz() -> void:
+	var w = map._welt
+	if w.bahn == null or map._plan_mode or map._buttons.is_empty() or map._ki_gesagt.get("bahnhof_platz", Vector2i(-99, -99)) == w.bahn.bahnhof:
+		return
+	var b: Vector2i = w.bahn.bahnhof
+	map._ki_gesagt["bahnhof_platz"] = b
+	var vorne: Array = range(3).map(func(i): return b + Vector2i(i, 4))
+	if not vorne.all(func(t): return _bau_frei(t)):
+		return
+	var weg: Array = []
+	for seite in [1, -1]:   # rechts liegt meist die Stadt
+		var t: Vector2i = b + Vector2i(3 if seite > 0 else -1, 4)
+		var stueck: Array = []
+		while stueck.size() < BAHN_WEIT and _bau_frei(t, true) and not w.strassen.has(t):
+			stueck.append(t)
+			t.x += seite
+		if w.strassen.has(t) and not w.ist_parkplatz(t) and (weg.is_empty() or stueck.size() < weg.size() - 8):
+			weg = stueck
+	if weg.is_empty() and not vorne.any(func(t): return w._an_strasse(t)):   # nicht geradeaus: aussen herum
+		var zu: Dictionary = {}
+		for x in map.objs:
+			for i in int(x["groesse"]) * map._tiefe(x):
+				zu[(x["kachel"] as Vector2i) + Vector2i(i % int(x["groesse"]), i / int(x["groesse"]))] = true
+		for i in 16:
+			zu[b + Vector2i(i % 4, i / 4)] = true
+		w._rechne_netz()
+		weg = map._strasse_suchen(vorne, zu)
+		if weg.is_empty():
+			return
+	var park: Array = []
+	for f in [Rect2i(b + Vector2i(0, 5), Vector2i(3, 2)), Rect2i(b + Vector2i(-1, 5), Vector2i(3, 2)), Rect2i(b + Vector2i(-3, 5), Vector2i(3, 2)), Rect2i(b + Vector2i(0, 5), Vector2i(3, 1))]:
+		var felder: Array = range(f.size.x * f.size.y).map(func(i): return f.position + Vector2i(i % f.size.x, i / f.size.x))
+		if felder.all(func(t): return _bau_frei(t) and not w.strassen.has(t) and not t in weg):
+			park = felder
+			break
+	for t in vorne + weg + park:
+		_angebote_weg(t, 1)
+		var li: int = w.land_index_bei(t)
+		if li >= 0:
+			w.land.remove_at(li)
+		if not w.strassen.has(t):
+			w.strassen[t] = "parkplatz" if t in park else true
+		w.boden.erase(t)
+		w.wege.erase(t)
+	_fertig()
+
 # Aeltere Stadt: Die Wohnbloecke am Fluss ruecken auseinander, wenn dahinter Platz ist
 func _gassen_nachholen() -> void:
 	var w = map._welt
@@ -803,6 +861,7 @@ func _process(delta: float) -> void:
 	if _takt <= 0.0:
 		_takt = 1.0
 		_markt_parkplatz()
+		_bahnhof_vorplatz()
 		_schulpark_raeumen()
 		_orte_suchen()
 		for id in _orte:
