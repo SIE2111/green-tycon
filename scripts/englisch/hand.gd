@@ -150,6 +150,7 @@ const T := {
 	"Prellbock entfernt.": "Buffer stop removed.",
 	"⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.": "⛔ Buffer stop added. It stops wagons before they roll off the track.",
 	"Der Prellbock kommt an ein Gleisende: Tippe auf das letzte Stück deiner Schienen.": "A buffer stop goes at the end of a track: tap the last piece of your rails.",
+	"Hier ist ein Ort aus deinen Spielen. Zieh ihn zuerst mit „Verschieben“ weg.": "This is a place from your games. Drag it away with “Move” first.",
 	"Ein Bahnübergang geht nur im rechten Winkel über eine gerade Straße.": "A level crossing only works at a right angle over a straight road.",
 	"Große Recyclinganlage": "Large recycling plant",
 	"Ein Sortierband trennt Papier, Glas, Metall und Kunststoff. Nur sortierter Müll kann wieder zu Neuem werden.": "A sorting belt separates paper, glass, metal and plastic. Only sorted rubbish can become something new.",

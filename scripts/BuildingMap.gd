@@ -5358,6 +5358,8 @@ func _plan_platz_frei(k: Vector2i, g: int, ausser: String = "", tiefe: int = 0) 
 		return false
 	for x in g:
 		for y in tiefe:
+			if auftraege.orte.belegt(k + Vector2i(x, y)):   # Spiel-Orte bleiben frei
+				return false
 			if not _obj_bei(k + Vector2i(x, y), ausser).is_empty():
 				return false
 			# Bei Landschaft (Baeume, Kisten ...) darf nichts uebereinander stehen
@@ -6658,7 +6660,7 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 		return false
 	if art == "strasse" and not _welt.strassen.has(t) and _welt.zu_nah_am_wasser(t):
 		return false
-	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)):
+	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)) or auftraege.orte.belegt(t):
 		return false
 	for andere in ["strasse", "pfad", "gleis", "radweg"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
 		if andere != art and _welt.menge(andere).has(t) and not (art == "gleis" and andere == "strasse"):   # Uebergang prueft _uebergang_passt
@@ -6998,6 +7000,10 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "autobahn", "strasse_weg", "pfad", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
+		return
+	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock"] and auftraege.orte.belegt(k):
+		_show_toast("Hier ist ein Ort aus deinen Spielen. Zieh ihn zuerst mit „Verschieben“ weg.")
+		_plan_painting = false
 		return
 	if _plan_tool == "autobahn":
 		if _year() < 2000:

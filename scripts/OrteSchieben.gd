@@ -114,11 +114,45 @@ func greife(ort: String) -> void:
 	zieht = ort
 	_letzt = Vector2i(-9999, -9999)
 	_neu = {}
+	_sperren(ort)
+
+func _sperren(ort: String) -> void:
 	_zu = auf.map._belegte_kacheln()
 	for o in alle():
 		if o != ort:
 			for k in kacheln(o):
 				_zu[k] = true
+
+# Es liegt jetzt etwas auf dem Ort: Er zieht auf den naechsten freien Platz, verloren geht er nie
+# (Wunsch des Nutzers 28.12.2026). false = nirgends Platz, dann bleibt er, wo er ist
+func ausweichen(ort: String) -> bool:
+	_sperren(ort)
+	var neu: Dictionary = {}
+	if FEST.has(ort):
+		var z = auf.SPIELE[ort].new()
+		z.welt = auf.map._welt
+		z.laden(daten(ort))
+		if z.suche(_zu):
+			neu = z.speichern()
+		z.free()
+	else:
+		for r in range(1, 26):
+			for x in range(-r, r + 1):
+				for y in range(-r, r + 1):
+					if neu.is_empty() and maxi(absi(x), absi(y)) == r:
+						neu = _pruefe(ort, Vector2i(x, y))
+			if not neu.is_empty():
+				break
+	if neu.is_empty():
+		return false
+	_setze_daten(ort, neu)
+	bild(ort).zeige(neu)
+	bild(ort).queue_redraw()
+	return true
+
+# Liegt genau diese Kachel auf einem fertigen Ort?
+func belegt(k: Vector2i) -> bool:
+	return alle().any(func(o): return kacheln(o).has(k))
 
 func _verschoben(d: Dictionary, weg: Vector2i) -> Dictionary:
 	var n: Dictionary = d.duplicate(true)

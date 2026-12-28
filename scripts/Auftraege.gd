@@ -176,6 +176,19 @@ func laden(d: Dictionary) -> void:
 		var offen: Array = angebot.filter(func(i): return int(stand.get(i, 0)) > 0)
 		angebot = (offen if not offen.is_empty() else angebot).slice(0, 1)
 	letzte = (d.get("letzte", angebot) as Array).filter(func(i): return KLEIN.has(i))
+	_verlorenes_anbieten()
+
+# Frueher verschwand ein fertiger Ort, wenn ein Weg darueber gebaut wurde: Das Spiel liegt gleich wieder am Brett
+func _verlorenes_anbieten() -> void:
+	if not angebot.is_empty() and int(stand.get(angebot[0], 0)) > 0:
+		return
+	for id in KLEIN:
+		var r: int = int(runden.get(id, 0))
+		var fehlt: bool = SPIELE.has(id) and r > 0 and r < 99 and not bauten.has(id)
+		if fehlt or id == "zaun" and r > weiden.size() and weiden.size() < 3:
+			angebot = [id]
+			woche = 0.0
+			return
 
 # ---- Zeit und Werte ----
 func stunden() -> float:
@@ -1665,10 +1678,13 @@ func _weiden_auffrischen() -> void:
 	_weiden_zeit = Time.get_ticks_msec() + 4000
 	var zu: Dictionary = map._belegte_kacheln()
 	var frei := func(w): return Orte.weide_kacheln(w).all(func(k): return not zu.has(k) and map._welt.flaeche_frei(k, 1))
-	var bleiben: Array = weiden.filter(frei)
-	if bleiben.size() != weiden.size() or _weiden_bild.size() != weiden.size():
-		weiden = bleiben
+	if _weiden_bild.size() != weiden.size():
 		_weiden_neu()
+	if map._plan_mode:
+		return
+	for i in weiden.size():
+		if not frei.call(weiden[i]):
+			orte.ausweichen("weide:%d" % i)
 
 func _weiden_neu() -> void:
 	for n in _weiden_bild:
@@ -1846,7 +1862,7 @@ func _bild_neu(id: String) -> void:
 	map._welt._ebene.add_child(n)
 	_bauten_bild[id] = n
 
-# Alle paar Sekunden: fehlende Bilder zeigen; wurde dort gebaut, verschwindet der Ort
+# Alle paar Sekunden: fehlende Bilder zeigen; wurde dort gebaut, zieht der Ort um
 func _bauten_auffrischen() -> void:
 	if orte.zieht != "" or bauten.is_empty() or Time.get_ticks_msec() < _bauten_zeit:
 		return
@@ -1859,9 +1875,8 @@ func _bauten_auffrischen() -> void:
 			continue
 		if not _bauten_bild.has(id) or not is_instance_valid(_bauten_bild[id]):
 			_bild_neu(id)
-		if _bauten_bild[id].kacheln().any(func(k): return zu.has(k) or map._welt.strassen.has(k)):
-			_weg_mit_bild(id)
-			bauten.erase(id)
+		if not map._plan_mode and _bauten_bild[id].kacheln().any(func(k): return zu.has(k) or map._welt.strassen.has(k)):
+			orte.ausweichen(id)
 
 # --- Muell trennen: 15 Dinge, 12 muessen stimmen, sechs Tonnen (ab dem Gelben Sack fuenf) ---
 var _dinge: Array = []
