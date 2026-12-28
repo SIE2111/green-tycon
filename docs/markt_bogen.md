@@ -1,7 +1,7 @@
-# Samstagsmarkt am Brunnen: Stände und Ständler
+# Markt am Brunnen: Stände und Ständler
 
 Vorlage: ein fertiges Gebäudebild hochladen (zum Beispiel `assets/gebaeude/apotheke_1.png`), Prompt kopieren, das Bild mit der Bogen-Nummer an Claude schicken.
-Die Bilder kommen nach `assets/markt/<name>.png` und werden dort von selbst verwendet (`scripts/Marktplatz.gd`). Bis dahin zeichnet das Spiel einfache Stände. Der Ständler ist gleich mit im Bild. Für Stände, die nach rechts schauen, spiegelt das Spiel das Bild.
+Die Bilder kommen nach `assets/markt/<name>.png` und werden dort von selbst verwendet (`scripts/Marktplatz.gd`). Beide Bögen sind seit 28.12.2026 im Spiel, geschnitten mit `python tools/markt_schneiden.py`. Der Ständler ist gleich mit im Bild. Die lange Theke schaut in den Bildern nach rechts unten; für Stände, die nach links schauen, spiegelt das Spiel das Bild.
 
 ## Bogen 39: Marktstände mit Ständlern, 1980er
 
@@ -11,7 +11,7 @@ Ergibt: `stand_1` bis `stand_6`.
 One wide image, 3:2 landscape, with exactly SIX separate isometric market stalls arranged in a grid of 3 columns and 2 rows. It is a weekly farmers market in an old European town around 1980.
 Use the uploaded picture only as a reference for drawing style and camera angle.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
-Camera for every stall: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left. The long open sales side of every stall faces the lower LEFT of the picture, all six exactly the same way.
+Camera for every stall: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left. The long open sales side of every stall faces the lower RIGHT of the picture, all six exactly the same way.
 Each stall is one compact wooden market stall: a wooden counter with goods, four slim posts and a sloped striped canvas roof. The friendly stallholder stands BEHIND the counter under the roof, clearly visible from the head to the hips, looking at the customers, one hand on the goods. The roof is high enough that it does not cover the face. Nothing stands in front of the counter.
 All six stalls have exactly the same size and the same proportions between person and stall.
 Very important: wide empty pure white space between all stalls and around them. Nothing touches or overlaps. Plain pure white background, no ground, no shadow outside the stall, no grid lines, no frames, no text, no letters, no numbers, no logo, no customers.
@@ -32,7 +32,7 @@ Ergibt: `stand_1_2000` bis `stand_6_2000`.
 One wide image, 3:2 landscape, with exactly SIX separate isometric market stalls arranged in a grid of 3 columns and 2 rows. It is a modern farmers market with regional organic food after the year 2000. Goods lie loose in reusable crates, paper bags and cloth bags, there is no plastic. Every canvas roof has one small solar panel on top.
 Use the uploaded picture only as a reference for drawing style and camera angle.
 Style: hand-drawn ink outlines with soft watercolor and gouache shading, detailed but readable, classic city building game.
-Camera for every stall: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left. The long open sales side of every stall faces the lower LEFT of the picture, all six exactly the same way.
+Camera for every stall: true isometric 2:1 view from the south, 30 degrees from above, light from the upper left. The long open sales side of every stall faces the lower RIGHT of the picture, all six exactly the same way.
 Each stall is one compact wooden market stall: a wooden counter with goods, four slim posts and a sloped striped canvas roof. The friendly stallholder stands BEHIND the counter under the roof, clearly visible from the head to the hips, looking at the customers, one hand on the goods. The roof is high enough that it does not cover the face. Nothing stands in front of the counter.
 All six stalls have exactly the same size and the same proportions between person and stall.
 Very important: wide empty pure white space between all stalls and around them. Nothing touches or overlaps. Plain pure white background, no ground, no shadow outside the stall, no grid lines, no frames, no text, no letters, no numbers, no logo, no customers.

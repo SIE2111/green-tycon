@@ -1,12 +1,12 @@
 extends Node2D
-# Brunnenplatz vor dem Rathaus (Wunsch des Nutzers 27.12.2026): Hier sind immer Leute, und jeden Samstag ist Markt.
-# Der Wochentag gehoert zur Uhrzeit in der Uhr (Treffpunkte.uhr, tag), nicht zum Kalendertag. Nur Schmuck.
+# Brunnenplatz vor dem Rathaus (Wunsch des Nutzers 27.12.2026): Hier sind immer Leute, und ab 1990 ist jeden Tag von 9 bis 12 Uhr Markt
+# (28.12.2026; Uhrzeit wie bei Schule und Laeden, Treffpunkte.uhr, zu sehen am Pfeil im Tagesplan). Nur Schmuck.
 # Bilder: assets/markt/stand_<1..6>.png, ab 2000 stand_<1..6>_2000.png (docs/markt_bogen.md), ohne Bild gezeichnet.
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
-const SAMSTAG := 5
-const VON := 7.0
-const BIS := 16.0
+const AB := 1990       # davor gibt es keinen Markt (Wunsch des Nutzers 28.12.2026)
+const VON := 9.0
+const BIS := 12.0
 const LEUTE_TAG := 11
 const LEUTE_MARKT := 14
 const LEUTE_NACHT := 2
@@ -29,7 +29,7 @@ func _init(karte = null) -> void:
 	y_sort_enabled = true
 
 func markt() -> bool:
-	return map.treff.tag == SAMSTAG and map.treff.uhr >= VON and map.treff.uhr < BIS
+	return map._year() >= AB and map.treff.uhr >= VON and map.treff.uhr < BIS
 
 func _brunnen() -> Vector2:
 	for l in map._welt.land:
@@ -93,7 +93,7 @@ func _ki_sagt() -> void:
 	if map._ki_gesagt.has("samstagsmarkt") or map._fuehrung_text() != "" or map._ki == null:
 		return
 	map._ki_gesagt["samstagsmarkt"] = true
-	map._ki.zeige("🧺 Heute ist Samstag, da ist Markt am Brunnen vor dem Rathaus! Obst und Gemüse der Saison aus der Gegend sparen lange Fahrten und Verpackung.")
+	map._ki.zeige("🧺 Die Luft wird besser und die Stadt blüht wieder etwas auf! Neu ist der Markt am Brunnen vor dem Rathaus, jeden Vormittag von 9 bis 12 Uhr. Obst und Gemüse der Saison aus der Gegend sparen lange Fahrten und Verpackung.")
 
 func _figur(id: String):
 	var t = Teilnehmer.new()
@@ -152,7 +152,7 @@ func _kunde_dazu() -> void:
 	var s: Dictionary = _staende.pick_random()
 	if _kunden.filter(func(k): return k["stand"] == s["nr"]).size() >= 2:
 		return
-	_kunden.append({"t": _figur(_wahl(_kunden)), "stand": s["nr"], "s": randf_range(-0.42, 0.42), "ziel": randf_range(-0.42, 0.42), "warten": 0.0, "bleibt": randf_range(9.0, 22.0), "alpha": 0.0})
+	_kunden.append({"t": _figur(_wahl(_kunden)), "stand": s["nr"], "s": randf_range(-0.32, 0.32), "ziel": randf_range(-0.32, 0.32), "warten": 0.0, "bleibt": randf_range(9.0, 22.0), "alpha": 0.0})
 
 # Vor dem Stand schauen, ein Stueck weitergehen, einkaufen und wieder gehen
 func _kaufen(l: Dictionary, delta: float) -> void:
@@ -169,13 +169,13 @@ func _kaufen(l: Dictionary, delta: float) -> void:
 		l["warten"] -= delta
 		t.richtung = Vector2(-1, 0) if rechts else Vector2(0, -1)   # schaut zum Stand
 	elif absf(weg) < 0.02:
-		l["ziel"] = randf_range(-0.42, 0.42)
+		l["ziel"] = randf_range(-0.32, 0.32)
 		l["warten"] = randf_range(3.0, 8.0)
 	else:
 		l["s"] += signf(weg) * minf(absf(weg), t.tempo * 0.7 * delta)
 		t.schritt += delta
 		t.richtung = Vector2(0, signf(weg)) if rechts else Vector2(signf(weg), 0)
-	var vor := 0.36
+	var vor := 0.3
 	_hinstellen(t, _mitte + STAENDE[l["stand"]][0] + (Vector2(vor, l["s"]) if rechts else Vector2(l["s"], vor)), l["alpha"])
 
 func _aufstellen(i: int, ort: Vector2) -> void:
@@ -220,10 +220,10 @@ class Stand extends Node2D:
 	func _draw() -> void:
 		var breit: float = absf(welt.iso(Vector2(1, 0)).x - welt.iso(Vector2(0, 1)).x)
 		if bild != null:
-			var b: float = breit * 0.82
+			var b: float = breit * 0.58   # der Haendler ist so gross wie die Leute davor
 			var gr := Vector2(b, b * bild.get_height() / bild.get_width())
-			draw_set_transform(Vector2(0, versatz), 0.0, Vector2(-1.0 if rechts else 1.0, 1.0))
-			draw_texture_rect(bild, Rect2(Vector2(-gr.x / 2.0, breit * 0.2 - gr.y), gr), false)
+			draw_set_transform(Vector2(0, versatz), 0.0, Vector2(1.0 if rechts else -1.0, 1.0))
+			draw_texture_rect(bild, Rect2(Vector2(-gr.x / 2.0, breit * 0.14 - gr.y), gr), false)
 			return
 		var holz := Color(0.45, 0.31, 0.2)
 		var tinte := Color(0.16, 0.12, 0.1)

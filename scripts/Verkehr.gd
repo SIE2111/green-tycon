@@ -7,7 +7,7 @@ const SEITEN := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1
 
 var welt: Control = null      # TileWorld
 var _teile: Array = []
-var _soll := {"mensch": 0, "rad": 0, "auto": 0, "bus": 0, "eis": 1}
+var _soll := {"mensch": 0, "rad": 0, "auto": 0, "bus": 0, "eis": 0}
 var _jahr := 1980
 var _takt := 0.0
 var fabriken: Array = []      # [Kachel, Groesse] der Werke, die Ware bekommen oder abholen lassen
@@ -58,6 +58,7 @@ func setze(einwohner: float, jahr: int) -> void:
 	_soll["mensch"] = fuss - int(_soll["rad"])
 	_soll["auto"] = clampi(int(einwohner * _autos_je_1000(jahr) / 1000.0), 3, 45)
 	_soll["bus"] = clampi(int(einwohner / 4000.0) + (1 if jahr >= 2000 else 0), 1, 5) + mini(2 * bus_orte.size(), 3)
+	_soll["eis"] = 1 if jahr >= 1990 else 0   # wie der Markt erst ab 1990 (Wunsch des Nutzers 28.12.2026)
 	if _teile.is_empty():
 		_takt = 0.0   # zu Spielbeginn gleich losfahren
 
@@ -79,7 +80,15 @@ func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
 		return false
 	return not welt._fahrbar(k) or not welt._fahrbar(k + s) or absi(s.x) + absi(s.y) != 1 or welt.verbunden(k, s)
 
-const EIS_WEIT := 9.0
+
+# Der Eisverkaeufer faehrt nur in der Allee und beim Unipark (Wunsch des Nutzers 28.12.2026)
+func _eis_ort(k: Vector2i) -> bool:
+	var vg = welt.vorgarten
+	if (k.y == vg.ALLEE_Y or k.y == vg.ALLEE_Y + 1) and k.x >= vg.ALLEE_X[0] - 1 and k.x <= vg.ALLEE_X[1]:
+		return true
+	var h: Array = welt.haus_flaechen.get(vg.PARK, [])
+	return not h.is_empty() and Rect2i(h[0], Vector2i(h[1], h[2])).grow(1).has_point(k)
+
 func _eis_mitte() -> Vector2:
 	var h: Array = welt.haus_flaechen.get("unipark", [Vector2i(-5, 12), 4, 4])
 	return Vector2(h[0]) + Vector2(h[1], h[2]) / 2.0
@@ -95,9 +104,11 @@ func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool, eis: bool = false)
 	if wahl.is_empty():
 		return vorher if _ist_weg(vorher, fahrzeug) else k
 	# meistens geradeaus
-	if eis:   # der Eiswagen bleibt in der Naehe des Parks
+	if eis:
 		var park: Vector2 = _eis_mitte()
-		var nah: Array = wahl.filter(func(x): return Vector2(x).distance_to(park) < EIS_WEIT or Vector2(x).distance_to(park) < Vector2(k).distance_to(park))
+		var nah: Array = wahl.filter(func(x): return _eis_ort(x) or not _eis_ort(k) and Vector2(x).distance_to(park) < Vector2(k).distance_to(park))
+		if nah.is_empty() and vorher != k and _eis_ort(vorher) and _ist_weg(vorher, false):   # am Ende umdrehen
+			return vorher
 		if not nah.is_empty():
 			wahl = nah
 	var gerade: Vector2i = k + (k - vorher)
@@ -153,7 +164,7 @@ func _neu(art: String, plaetze: Array) -> void:
 			if Vector2(p).distance_to(park) < Vector2(k).distance_to(park):
 				k = p
 	t.von = k
-	t.nach = _naechste(k, k, art in Teilnehmer.FAHRZEUGE)
+	t.nach = _naechste(k, k, art in Teilnehmer.FAHRZEUGE, art == "eis")
 	t.anteil = randf()
 	add_child(t)
 	_teile.append(t)
@@ -467,7 +478,7 @@ func _spazieren(t, delta: float) -> void:
 		t.pfad = []
 		t.garten = ""
 		t.von = t.nach
-		t.nach = _naechste(t.von, t.von, false)
+		t.nach = _naechste(t.von, t.von, false, t.art == "eis")
 		t.anteil = 0.0
 		return
 	var a: Vector2 = t.pfad[0]
@@ -603,6 +614,8 @@ func _process(delta: float) -> void:
 				pass
 			elif t.art == "mensch" and _garten_beginn(t):
 				break
+			elif t.art == "eis" and _eingaenge.has(t.von) and _eingaenge[t.von][0] == welt.vorgarten.PARK and _garten_beginn(t):   # mitten durch den Park
+				break
 			else:
 				t.nach = _naechste(t.von, vorher, fahrzeug, t.art == "eis")
 				if t.art == "eis" and randf() < 0.16:   # stehen bleiben und Eis verkaufen
@@ -626,7 +639,7 @@ func _process(delta: float) -> void:
 				t.visible = false
 				continue
 			t.von = plaetze[randi() % plaetze.size()]
-			t.nach = _naechste(t.von, t.von, fahrzeug)
+			t.nach = _naechste(t.von, t.von, fahrzeug, t.art == "eis")
 		t.visible = true
 		_setze_ort(t, delta)
 	_teile = _teile.filter(func(x): return x.pfad_park.is_empty())   # auf den Parkplatz abgebogen: faehrt jetzt Parken.gd

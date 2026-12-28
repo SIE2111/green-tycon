@@ -28,8 +28,6 @@ const RAND_AB := 0.17                 # so weit vor dem Grundstueck: am Gehsteig
 
 var map                               # BuildingMap
 var uhr := 7.8
-const TAGE := ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
-var tag := 4                           # Wochentag zur Uhrzeit (nicht zum Kalendertag), jedes Spiel beginnt am Freitag; Samstag ist Markt (Marktplatz.gd)
 var _leute: Array = []                # {t, id, s, ziel, warten, geht, alpha}
 var _orte: Dictionary = {}            # id -> {k, g, tief, von, bis, tuer, art}
 var _takt := 0.0
@@ -695,8 +693,6 @@ func ki_hinweis() -> bool:
 
 # ---- Uhrzeit ----
 func offen(id_typ: String) -> bool:
-	if tag == 6 and not id_typ in IMMER or tag == 5 and id_typ in SCHULEN:   # Sonntag alles zu, Samstag schulfrei
-		return false
 	return uhr >= 8.0 and uhr < (13.5 if id_typ in SCHULEN else 18.0)
 
 func text(o: Dictionary) -> String:
@@ -707,8 +703,8 @@ func text(o: Dictionary) -> String:
 		return "\n🕙 Tag und Nacht im Einsatz."
 	var zeit: String = "🕙 %d Uhr" % int(uhr)
 	if typ in SCHULEN:
-		return "\n" + zeit + (": Die Kinder sind da." if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr." if tag < 5 else ": Am Wochenende ist keine Schule.")
-	return "\n" + zeit + (": offen bis 18 Uhr." if offen(typ) else ": geschlossen. Ab 8 Uhr ist wieder offen." if tag < 6 else ": Am Sonntag ist geschlossen.")
+		return "\n" + zeit + (": Die Kinder sind da." if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr.")
+	return "\n" + zeit + (": offen bis 18 Uhr." if offen(typ) else ": geschlossen. Ab 8 Uhr ist wieder offen.")
 
 func _soll(art: String) -> int:
 	if not offen(art):
@@ -802,10 +798,7 @@ func _dazu(id: String, art: String, gleich: bool) -> void:
 func _process(delta: float) -> void:
 	if map == null or map._welt == null:
 		return
-	var vorher := uhr
 	uhr = fposmod(uhr + delta * map.zeit_faktor / (STUNDE if uhr >= 8.0 and uhr < 18.0 else NACHTSTUNDE), 24.0)
-	if uhr < vorher:
-		tag = (tag + 1) % 7
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 1.0

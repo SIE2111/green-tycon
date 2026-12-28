@@ -3451,11 +3451,15 @@ func _draw_clock() -> void:
 	var fs := 22
 	var w: float = font.get_string_size(ys, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	_clock.draw_string(font, c + Vector2(-w / 2.0, 8.0), tr(ys), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.98, 0.92, 0.7))
-	var zeit: String = "%02d:%d0" % [int(treff.uhr), int(fmod(treff.uhr, 1.0) * 6.0)]   # Uhrzeit digital (Wunsch des Nutzers 27.12.2026)
-	var zb: float = font.get_string_size(zeit, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var tag: int = clampi(int(_days_done), 0, 364)   # Datum statt der Uhrzeit (Wunsch des Nutzers 28.12.2026)
+	var mon := 0
+	while tag >= MONATSLAENGE[mon]:
+		tag -= MONATSLAENGE[mon]
+		mon += 1
+	var datum: String = "%d.%d." % [tag + 1, mon + 1]
+	var zb: float = font.get_string_size(datum, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	_clock.draw_rect(Rect2(c + Vector2(-zb / 2.0 - 5.0, -27.0), Vector2(zb + 10.0, 16.0)), Color(0.05, 0.16, 0.09))
-	_clock.draw_string(font, c + Vector2(-zb / 2.0, -14.5), zeit, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 1.0, 0.6) if _etwas_laeuft() else Color(1.0, 0.75, 0.35))   # orange: Die Zeit laeuft langsam (steht im Tagesplan)
-	_clock.draw_string(font, c + Vector2(-30.0, 21.5), tr(treff.TAGE[treff.tag]), HORIZONTAL_ALIGNMENT_CENTER, 18.0, 11, Color(1.0, 0.85, 0.35) if treff.tag == marktplatz.SAMSTAG else Color(0.85, 0.85, 0.8))   # Wochentag, Samstag ist Markt
+	_clock.draw_string(font, c + Vector2(-zb / 2.0, -14.5), datum, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 1.0, 0.6) if _etwas_laeuft() else Color(1.0, 0.75, 0.35))   # orange: Die Zeit laeuft langsam (steht im Tagesplan)
 	if zeit_faktor < 1.0:   # Max hat die Zeit langsamer gestellt
 		_clock.draw_string(font, c + Vector2(12.0, 21.5), "½" if zeit_faktor > 0.4 else "¼", HORIZONTAL_ALIGNMENT_CENTER, 18.0, 12, Color(1.0, 0.75, 0.35))
 	if not _plan_mode:   # Zeichen "vorspulen": Antippen oeffnet _uhr_fenster
@@ -7202,6 +7206,7 @@ const MONATE := ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "
 
 # Uhr angetippt: Datum, Rest des Jahres, CO2-Soll und "Jahr ueberspringen" (Wunsch des Nutzers 27.12.2026)
 # Die Zeit darf langsamer laufen, nie schneller als normal (Wunsch des Nutzers 27.12.2026); gemerkt in einstellungen.cfg
+const MONATSLAENGE := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const ZEIT_STUFEN := [["Normal", 1.0, ""], ["Langsam", 0.5, " ½"], ["Sehr langsam", 0.25, " ¼"]]
 var zeit_faktor := 1.0
 var _zeit_geladen := false
