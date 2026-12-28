@@ -3138,8 +3138,6 @@ func _process(delta: float) -> void:
 		if ziel.aktiv and not _ended and ziel.alle():   # letztes Ziel geschafft: sofort ins neue Jahrzehnt
 			_next_year(true)
 		_update_tasks_panel()
-		if is_instance_valid(_zeit_pfeil):
-			_zeit_pfeil.queue_redraw()
 		_update_info_bar()
 		_ki_bauhinweise(0.25)
 		_pruefe_anbindung()
@@ -8025,7 +8023,6 @@ func _stadt_zeile(box: VBoxContainer) -> void:
 		b.pressed.connect(func(): _hinein(["rathaus"]))
 		box.add_child(b)
 
-var _zeit_pfeil: Control = null
 const MAX_ZEITZEILEN := 9   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
 
 func _update_tasks_panel() -> void:
@@ -8106,17 +8103,6 @@ func _update_tasks_panel() -> void:
 		bar.add_child(gs)
 	box.add_child(bar)
 	var nacht := Label.new()
-	var pfeil := Control.new()   # Uhrzeit wandert unter dem Balken mit: links 22 Uhr, wenn der Schlaf beginnt (Wunsch des Nutzers 27.12.2026)
-	pfeil.custom_minimum_size = Vector2(0, 18)
-	pfeil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pfeil.draw.connect(func():
-		var px: float = fposmod(treff.uhr - 22.0, 24.0) / 24.0 * pfeil.size.x
-		pfeil.draw_colored_polygon(PackedVector2Array([Vector2(px, 0), Vector2(px + 6, 9), Vector2(px - 6, 9)]), Color(1.0, 0.83, 0.35))
-		var zt: String = "%02d:%d0" % [int(treff.uhr), int(fmod(treff.uhr, 1.0) * 6.0)]
-		var rechts: bool = px < pfeil.size.x - 56.0
-		pfeil.draw_string(ThemeDB.fallback_font, Vector2(px + 10.0 if rechts else px - 48.0, 13), zt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.83, 0.35)))
-	box.add_child(pfeil)
-	_zeit_pfeil = pfeil
 	nacht.text = "🌙 %d h Schlaf · noch %d h frei" % [int(SCHLAF), int(_free_hours() - (fr if not _pending.is_empty() else 0.0))]
 	nacht.add_theme_font_size_override("font_size", 13)
 	nacht.add_theme_color_override("font_color", Color(0.78, 0.8, 0.95))

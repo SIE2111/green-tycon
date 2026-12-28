@@ -237,8 +237,7 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Unipark und Friedhof haben nur eine flache Klickfläche (_ist_flach), sonst fangen sie Klicks auf die Häuser dahinter ab.
 - Alte Apotheke (27.12.2026, Wunsch des Nutzers; apotheke, 3x3, Bogen 38, moderne Bilder ab 2000 und 2020): wie die anderen städtischen Häuser.
 - Supermarkt (27.12.2026, Wunsch des Nutzers): doppelt so viele Leute, die meisten schieben einen Einkaufswagen (tools/einkaufswagen.py), daneben ein Parkplatz (Treffpunkte._markt_parkplatz).
-- Tagesplan: unter dem Balken wandert ein Pfeil mit der Uhrzeit mit, links ist 22 Uhr (BuildingMap._zeit_pfeil).
 - Übersicht hat den Reiter „👥 Einwohner“ (Projekte._menschen); die Kennzahlen Einwohner, ohne Arbeit und zufrieden führen dorthin. Das erste Stadt-Projekt (Straßenlampen) beginnt 1981.
 - Einsatzfahrzeuge fahren selten (27.12.2026, Wunsch des Nutzers; Einsatz.PAUSE), nie zwei zugleich, außer bei einem Brand.
-- In der Uhr steht über dem Jahr das Datum (Tag.Monat.), nicht mehr die Uhrzeit (28.12.2026, Wunsch des Nutzers); nur der Pfeil im Tagesplan zeigt sie; ein solcher Tag (Treffpunkte.uhr) dauert gut zwei Minuten und ist nicht der Kalendertag (8 s).
+- In der Uhr steht über dem Jahr das Datum (Tag.Monat.), nicht mehr die Uhrzeit (28.12.2026, Wunsch des Nutzers), auch nicht mehr als Pfeil im Tagesplan; ein solcher Tag (Treffpunkte.uhr) dauert gut zwei Minuten und ist nicht der Kalendertag (8 s).
 - Straßen reichen bis an den gepflasterten Platz (TileWorld._fuelle_arm).

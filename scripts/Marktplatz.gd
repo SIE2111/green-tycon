@@ -1,6 +1,6 @@
 extends Node2D
 # Brunnenplatz vor dem Rathaus (Wunsch des Nutzers 27.12.2026): Hier sind immer Leute, und ab 1990 ist jeden Tag von 9 bis 12 Uhr Markt
-# (28.12.2026; Uhrzeit wie bei Schule und Laeden, Treffpunkte.uhr, zu sehen am Pfeil im Tagesplan). Nur Schmuck.
+# (28.12.2026; Uhrzeit wie bei Schule und Laeden, Treffpunkte.uhr). Nur Schmuck.
 # Bilder: assets/markt/stand_<1..6>.png, ab 2000 stand_<1..6>_2000.png (docs/markt_bogen.md), ohne Bild gezeichnet.
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
