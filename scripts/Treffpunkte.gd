@@ -26,6 +26,10 @@ const SCHULEN := ["altschule", "schule", "kindergarten", "niedrigschule"]
 const WAGEN := preload("res://assets/verkehr/einkaufswagen.png")   # tools/einkaufswagen.py
 const WAGEN_HOCH := 15.0
 const RAND_AB := 0.17                 # so weit vor dem Grundstueck: am Gehsteig
+# Schulhof, Spielplatz, Vorplatz (Wunsch des Nutzers 28.12.2026: die Leute gehen auch aufs Grundstueck). In Kacheln
+# von der Mitte aus, an den Bildern der alten Haeuser abgelesen; neue Bauten nutzen die vordere Ecke (_hof)
+const HOF := {"schule": Rect2(0.6, -0.8, 0.4, 2.0), "kindergarten": Rect2(0.4, -0.5, 0.5, 1.2), "supermarkt": Rect2(0.5, -0.5, 0.4, 1.4),
+	"apotheke": Rect2(0.5, 0.2, 0.3, 0.6), "bankhaus": Rect2(0.5, -0.2, 0.4, 1.0), "krankenhaus": Rect2(0.4, 0.0, 0.7, 0.3)}
 
 var map                               # BuildingMap
 var uhr := 7.8
@@ -982,6 +986,8 @@ func _orte_suchen() -> void:
 		if not (typ in HAEUSER or typ in SCHULEN) or not map._angebunden(String(x["id"])):
 			continue
 		var o := {"k": x["kachel"], "g": int(x["groesse"]), "tief": map._tiefe(x), "art": typ}
+		if HOF.has(typ):
+			o["hof"] = _hof(typ, x, int(o["g"]), int(o["tief"]))
 		if typ == "altschule":   # vor dem Eingang liegt der Schulpark: die Kinder sind dort auf dem Weg (ohne Park gleich vor der Tuer)
 			var park: bool = w.vorgarten.schulpark().size.y > 0
 			o["ab"] = 0.6 if park else RAND_AB
@@ -1020,6 +1026,62 @@ func _orte_suchen() -> void:
 			_leute.erase(l)
 	_orte = neu
 
+func _hof(typ: String, x: Dictionary, g: int, tief: int) -> Rect2:
+	var mitte := Vector2(g, tief) / 2.0
+	if String(x.get("look", "")) == "":
+		return Rect2(mitte + HOF[typ].position, HOF[typ].size)
+	var ecke: float = 0.28 * float(map._welt.MASSSTAB.get(typ + "_" + String(x["look"]), map._welt.MASSSTAB.get(typ, g)))
+	return Rect2(mitte + Vector2(ecke, ecke) - Vector2(0.2, 0.2), Vector2(0.35, 0.35))
+
+func _zufall(r: Rect2) -> Vector2:
+	return r.position + Vector2(randf() * r.size.x, randf() * r.size.y)
+
+# Wo am Gehsteig geht es auf den Hof? [Stelle auf der Linie, Punkt auf dem Hof gleich dahinter]
+func _einstieg(o: Dictionary) -> Array:
+	var r: Rect2 = o["hof"]
+	var m: Vector2 = r.get_center()
+	var g: float = o["g"]
+	if float(o["bis"]) > g:   # rechts liegt die Strasse
+		var s: float = clampf(g + float(o["tief"]) - m.y, float(o["von"]), float(o["bis"]))
+		return [s, Vector2(r.end.x, m.y)]
+	return [clampf(m.x, float(o["von"]), float(o["bis"])), Vector2(m.x, r.end.y)]
+
+# Ab auf den Hof: Kinder laufen dort eine Weile herum, Erwachsene schauen kurz vorbei
+func _auf_den_hof(l: Dictionary, o: Dictionary) -> void:
+	var ein: Array = _einstieg(o)
+	var ziele: Array = [ein[1]]
+	for i in (randi_range(3, 6) if o["art"] in SCHULEN else randi_range(1, 2)):
+		ziele.append(_zufall(o["hof"]))
+	l["s"] = ein[0]
+	l["hof"] = {"p": _punkt(o, ein[0]) - Vector2(o["k"]), "ziele": ziele, "zurueck": ein[1], "raus": false}
+
+# Ein Schritt auf dem Hof; am Schluss zurueck auf den Gehsteig
+func _hof_schritt(l: Dictionary, o: Dictionary, delta: float) -> void:
+	var h: Dictionary = l["hof"]
+	var t = l["t"]
+	if l["geht"] and not h["raus"]:
+		h["ziele"] = []
+		l["warten"] = 0.0
+	if l["warten"] > 0.0:
+		l["warten"] -= delta
+		return
+	if h["ziele"].is_empty() and not h["raus"]:
+		h["raus"] = true
+		h["ziele"] = [h["zurueck"], _punkt(o, l["s"]) - Vector2(o["k"])]
+	if h["ziele"].is_empty():
+		l.erase("hof")
+		l["ziel"] = float(o["tuer"]) if l["geht"] else _stelle(o)
+		return
+	var weg: Vector2 = h["ziele"][0] - h["p"]
+	if weg.length() < 0.03:
+		h["ziele"].pop_front()
+		if not h["raus"]:
+			l["warten"] = randf_range(0.3, 2.5) if o["art"] in SCHULEN else randf_range(1.5, 4.0)
+		return
+	h["p"] += weg.limit_length(t.tempo * delta)
+	t.schritt += delta
+	t.richtung = Vector2(signf(weg.x), 0) if absf(weg.x) > absf(weg.y) else Vector2(0, signf(weg.y))
+
 func _stelle(o: Dictionary) -> float:
 	var um: float = 5.0 if o["art"] == "supermarkt" else 2.0   # hier ist mehr los: die Leute verteilen sich
 	return randf_range(maxf(o["von"], o["tuer"] - um), minf(o["bis"], o["tuer"] + um))
@@ -1046,6 +1108,10 @@ func _dazu(id: String, art: String, gleich: bool) -> void:
 	var o: Dictionary = _orte[id]
 	var l := {"t": t, "id": id, "s": _stelle(o) if gleich else float(o["tuer"]), "ziel": 0.0, "warten": 0.0, "geht": false, "alpha": 1.0 if gleich else 0.0, "wer": t.figur_id, "wagen": wagen, "quer": randf_range(-0.3, 0.3) if o.get("ab", 0.0) > 0.5 else 0.0}
 	l["ziel"] = _stelle(o)
+	if gleich and o.has("hof") and randf() < 0.6:
+		_auf_den_hof(l, o)
+		var p: Vector2 = _zufall(o["hof"])
+		l["hof"]["p"] = p
 	_leute.append(l)
 
 func _process(delta: float) -> void:
@@ -1079,7 +1145,9 @@ func _schritt(l: Dictionary, delta: float) -> void:
 	var t = l["t"]
 	var o: Dictionary = _orte[l["id"]]
 	var weg: float = l["ziel"] - l["s"]
-	if l["warten"] > 0.0:
+	if l.has("hof"):
+		_hof_schritt(l, o, delta)
+	elif l["warten"] > 0.0:
 		l["warten"] -= delta
 	elif absf(weg) < 0.03:
 		if l["geht"]:   # an der Tuer: hinein
@@ -1088,6 +1156,12 @@ func _schritt(l: Dictionary, delta: float) -> void:
 				_leute.erase(l)
 				t.queue_free()
 				return
+		elif l.get("will_hof", false):
+			l["will_hof"] = false
+			_auf_den_hof(l, o)
+		elif o.has("hof") and randf() < (0.7 if o["art"] in SCHULEN else 0.5):
+			l["will_hof"] = true
+			l["ziel"] = _einstieg(o)[0]
 		else:
 			l["ziel"] = _stelle(o)
 			l["warten"] = randf_range(2.0, 7.0)
@@ -1100,9 +1174,11 @@ func _schritt(l: Dictionary, delta: float) -> void:
 		l["alpha"] = minf(1.0, l["alpha"] + delta * 1.5)
 	t.modulate.a = l["alpha"]
 	var w = map._welt
-	var kachel: Vector2 = _punkt(o, l["s"]) + Vector2(l["quer"], 0)   # im Schulpark nicht alle in einer Reihe
+	var kachel: Vector2 = Vector2(o["k"]) + l["hof"]["p"] if l.has("hof") else _punkt(o, l["s"]) + Vector2(l["quer"], 0)   # im Schulpark nicht alle in einer Reihe
 	var ort: Vector2 = w.iso(kachel)
 	var sortier: float = w.verkehr._vor_haeusern(kachel, ort.x, ort.y)
+	if l.has("hof") and kachel.x < o["k"].x + float(o["g"]) and kachel.y < o["k"].y + float(o["tief"]):   # auf dem Grund: vor dem Haus zeichnen
+		sortier = maxf(sortier, w.iso(Vector2(o["k"]) + Vector2(o["g"], o["tief"])).y + 1.0)
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier
 	if l.get("wagen") != null:   # der Einkaufswagen rollt vor den Fuessen her
