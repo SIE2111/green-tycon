@@ -445,6 +445,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 		"strasse_alt":   # alte Pflasterstrasse, bleibt auch nach 1990 Pflaster
 			if boden.get(k, "gras") != "wasser" and (not strassen.has(k) or typeof(strassen[k]) == TYPE_BOOL or ist_parkplatz(k)):
 				strassen[k] = "pflaster"
+				asphalt_neu.erase(k)
 				geaendert = true
 		"bruecke":   # moderne Bruecke ab 2000: Strasse ueber Wasser
 			if boden.get(k, "gras") == "wasser" and not strassen.has(k):
@@ -461,6 +462,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				radwege.erase(k)
 				geaendert = true
 		"strasse_weg":
+			asphalt_neu.erase(k)
 			geaendert = strassen.erase(k)
 		"pfad":
 			if boden.get(k, "gras") != "wasser" and not wege.has(k):
@@ -498,12 +500,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "asphalt_neu": asphalt_neu})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "asphalt_neu": asphalt_neu.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -515,6 +517,7 @@ func plan_setze(stand: Dictionary) -> void:
 	schraeg = stand["schraeg"].duplicate(true)
 	prellbock = stand["prellbock"].duplicate()
 	sperren = stand["sperren"].duplicate()
+	asphalt_neu = stand["asphalt_neu"].duplicate()
 	if verkehr != null:
 		verkehr.sperren_setzen()
 	queue_redraw()
@@ -548,6 +551,7 @@ func laden() -> void:
 		schienen = d.get("schienen", {})
 		prellbock = d.get("prellbock", {})
 		sperren = d.get("sperren", {})
+		asphalt_neu = d.get("asphalt_neu", {})
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
 		if sg is Dictionary:
@@ -846,6 +850,10 @@ func _ufer_kante(k: Vector2i, n: Vector2i, wiese: bool) -> void:
 			_kreis(pos + Vector2(-1, -1), r * 0.6, Color(0.62, 0.60, 0.55))
 
 var asphalt := false
+var asphalt_neu: Dictionary = {}   # selbst gekaufte "Neue Strasse": gleich Asphalt, schon ab 1980 (Wunsch des Nutzers 28.12.2026)
+
+func _belag() -> String:
+	return "asphalt" if asphalt or not asphalt_neu.is_empty() else "strasse"
 
 # Stadt-Projekt "Neuer Strassenbelag" (Wunsch des Nutzers 27.12.2026): von der Innenstadt nach aussen, 0 bis 1 fertig.
 # In der Innenstadt bleibt das Pflaster.
@@ -872,7 +880,9 @@ func setze_autofrei(felder: Array) -> void:
 	queue_redraw()
 
 func asphalt_hier(k: Vector2i) -> bool:
-	return asphalt and not _pflaster(k) and not INNENSTADT.has_point(k) and Vector2(k).distance_to(Vector2(INNENSTADT.get_center())) <= asphalt_weite
+	if _pflaster(k):
+		return false
+	return asphalt_neu.has(k) or asphalt and not INNENSTADT.has_point(k) and Vector2(k).distance_to(Vector2(INNENSTADT.get_center())) <= asphalt_weite
 
 # Weisse Striche in der Mitte; an Kreuzungen bleibt die Flaeche frei
 func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
@@ -1221,7 +1231,7 @@ func _draw() -> void:
 	_stapel_zeichnen()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
-	var belag := "asphalt" if asphalt else "strasse"
+	var belag := _belag()
 	var bruecken: Array = []
 	var neue_bruecken: Array = []
 	var modern: Array = []
@@ -1268,7 +1278,7 @@ func _draw() -> void:
 			if boden.get(k + d, "gras") != "wasser":
 				_fuelle_schraeg(m, d, r + 0.04, "bordstein")
 				_fuelle_schraeg(m, d, r, bel)
-		if asphalt and bel != "strasse":
+		if bel != "strasse":
 			_mittelstreifen(k, m)
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:   # bis an den gepflasterten Platz, ohne Wiese dazwischen
 			if boden.get(k + n, "gras") == "platz" and not strassen.has(k + n) and strassen.has(k - n):
@@ -3019,7 +3029,7 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 
 # Variante B: Strasse und eine Kachel daneben; Fahrbahn auf den inneren Haelften, aussen je Radweg und Gehsteig
 func _zeichne_zweifach() -> void:
-	var belag := "asphalt" if asphalt else "strasse"
+	var belag := _belag()
 	# u = Abstand von der Mitte der Strassenkachel zur Nebenkachel hin; Fahrbahn 0 bis 1
 	var teile := [[-0.5, -0.48, "hecke_rand"], [-0.48, -0.27, "gehweg"], [-0.27, -0.25, "bordstein"], [-0.25, -0.05, "radweg"], [-0.05, 0.0, "bordstein"],
 		[0.0, 1.0, belag], [1.0, 1.05, "bordstein"], [1.05, 1.25, "radweg"], [1.25, 1.27, "bordstein"], [1.27, 1.48, "gehweg"], [1.48, 1.5, "hecke_rand"]]
@@ -3087,7 +3097,7 @@ func _zeichne_radwege(belegt: Dictionary) -> void:
 		_baeume_faellen.call_deferred(faellen)   # nicht mitten im Zeichnen
 	var r := STRASSE_BREITE / 2.0
 	var r0 := BREIT_R + 0.04
-	var belag := "asphalt" if asphalt else "strasse"
+	var belag := _belag()
 	var breit: Dictionary = {}   # Strassen mit Streifen: bekommen eine weisse Mittellinie
 	for t in _baender.keys():
 		var x: Vector2i = _ecke(t)

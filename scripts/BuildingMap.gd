@@ -6603,7 +6603,7 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 				zu_wenig = true
 				break
 			if not _welt.menge(art).has(neu):
-				if not _male_bezahlt(neu, werkzeug):
+				if not _male_bezahlt(neu, werkzeug, art == "strasse" and _welt.asphalt_neu.has(k)):   # an die neue Strasse kommt Asphalt
 					pleite = true
 					break
 				gebaut += 1
@@ -7064,15 +7064,15 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool in ["strasse", "strasse_alt"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
 		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Eigene Brücken gibt es ab 1990." if _year() < BRUECKE_AB else "Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
 		return
-	_male_bezahlt(k, _plan_tool)
+	_male_bezahlt(k, _plan_tool, _plan_tool == "strasse")
 
 # Malt ein Feld und kassiert dafuer. Liegt dort schon eines, kostet nur die Art aendern nichts (Oberleitung: der Unterschied).
 # false = das Geld reicht nicht
-func _male_bezahlt(k: Vector2i, werkzeug: String) -> bool:
+func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:   # neu_belag: "Neue Strasse", gleich mit Asphalt
 	var preis: float = float(PLAN_PREIS.get(werkzeug, 0))
 	match werkzeug:
 		"strasse", "strasse_alt":
-			if _welt.strassen.has(k):
+			if _welt.strassen.has(k) and not (neu_belag and not _welt.asphalt_hier(k)):
 				preis = 0.0
 		"parkplatz":
 			if _welt.ist_parkplatz(k):
@@ -7093,7 +7093,12 @@ func _male_bezahlt(k: Vector2i, werkzeug: String) -> bool:
 		_geld_fehlt(preis)
 		_plan_painting = false
 		return false
-	if _welt.male(k, werkzeug) and preis > 0.0:
+	var geaendert: bool = _welt.male(k, werkzeug)
+	if neu_belag and _welt.strassen.has(k) and not _welt.asphalt_hier(k):
+		_welt.asphalt_neu[k] = true
+		_welt.queue_redraw()
+		geaendert = true
+	if geaendert and preis > 0.0:
 		_plan_bezahlen(preis)
 	return true
 
@@ -9858,7 +9863,7 @@ func _kauf_platzwahl() -> void:
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
-	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]] if _year() >= 1990 else [["strasse", "🛣️", "Straße", "Pflasterstraße für Autos."]]
+	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]]
 	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
