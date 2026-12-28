@@ -269,3 +269,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Spiel-Orte gehen nie verloren (28.12.2026): Auf ihnen kann man nicht bauen oder malen; liegt doch etwas darauf, ziehen sie um (OrteSchieben.ausweichen). Schon verlorene liegen gleich wieder am Auftragsbrett (_verlorenes_anbieten).
 - Leute aufs Grundstück (28.12.2026, Wunsch des Nutzers; Treffpunkte.HOF): Kinder auf Schulhof und Spielplatz, Besucher auf den Vorplatz von Supermarkt, Apotheke, Bank und Krankenhaus. Nach neuen Bildern die Rechtecke prüfen.
 - Vor den Erfindungsfragen steht eine kurze Seite, was die Erfindung kann (ErfindungsKatalog.NUTZEN, 28.12.2026). Neue Erfindungen brauchen dort einen Satz.
+- Fabrikarbeit sofort fertig (28.12.2026, Wunsch des Nutzers; AICoins.JOB_TAGE_JE_COIN): 1 AI-Coin je 15 Tage, nur einmal im Spieljahr; alles andere 1 Coin je 5 Tage.

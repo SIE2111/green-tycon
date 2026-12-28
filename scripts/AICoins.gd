@@ -7,6 +7,10 @@ const SPRUNG := 40                # ein Jahr ueberspringen (Wunsch des Nutzers 2
 const BAU_EXTRA := 10             # ein vierter Bau neben den drei anderen (Wunsch des Nutzers 28.12.2026)
 const TAGE_JE_COIN := 5.0         # "sofort fertig": 1 Coin je angefangene 5 Tage Restzeit (Wunsch des Nutzers 28.12.2026: mehr Verbrauch; vorher 60, dann 10)
 const PAKETE := [20, 60, 150]
+# Fabrikarbeit (Wunsch des Nutzers 28.12.2026): Der Lohn ist schon Geld, darum billiger als sonst, sonst kaeme
+# dasselbe heraus wie beim Tauschen. Dafuer nur einmal im Spieljahr, sonst gaebe es beliebig viel Geld.
+const JOB := "👷 Fabrikarbeit"
+const JOB_TAGE_JE_COIN := 15.0
 # AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird
 const TAUSCH := [[5, 1500], [10, 3000], [20, 7000], [50, 20000]]
 
@@ -20,6 +24,16 @@ func _init(karte) -> void:
 
 func kosten(rest_tage: float) -> int:
 	return maxi(1, ceili(rest_tage / TAGE_JE_COIN))
+
+# Preis, um diese Arbeit sofort fertig zu machen
+func preis_fuer(name_: String, rest_tage: float) -> int:
+	return maxi(1, ceili(rest_tage / JOB_TAGE_JE_COIN)) if name_ == JOB else kosten(rest_tage)
+
+# "" = geht, sonst warum nicht
+func sperre(name_: String) -> String:
+	if name_ == JOB and int(m._ki_gesagt.get("coin_job", 0)) == m._year():
+		return "Arbeit sofort fertig geht nur einmal im Jahr, wieder ab %d." % (m._year() + 1)
+	return ""
 
 func zahle(n: int) -> bool:
 	if coins < n:
@@ -97,7 +111,7 @@ func _arbeiten() -> Array:
 		var stueck: Dictionary = e[3]
 		l.append([e[0], float(e[1]), func(): stueck["rest"] = 0.0005])
 	if not m._job.is_empty():
-		l.append(["👷 Fabrikarbeit", float(m._job["rest"]), func(): m._job["rest"] = 0.0005])
+		l.append([JOB, float(m._job["rest"]), func(): m._job["rest"] = 0.0005])
 	for f in m.auftraege.arbeiten():
 		l.append([f[0], float(f[1]), func(): m.auftraege.rest = 0.0005])
 	if m._anzeige_tage > 0.0:
@@ -109,20 +123,25 @@ func _arbeiten() -> Array:
 func sofort(name_: String) -> bool:
 	for a in _arbeiten():
 		if a[0] == name_:
-			return _mache(a[2], kosten(a[1]))
+			return _mache(name_, a[2], preis_fuer(name_, a[1]))
 	return false
 
-func _mache(tu: Callable, preis: int) -> bool:
+func _mache(name_: String, tu: Callable, preis: int) -> bool:
+	if sperre(name_) != "":
+		m._show_toast(sperre(name_))
+		return false
 	if not zahle(preis):
 		return false
+	if name_ == JOB:
+		m._ki_gesagt["coin_job"] = m._year()
 	tu.call()
 	m._advance_days(0.001)
 	m._rebuild_hand(true)
 	m._update_tasks_panel()
 	return true
 
-func _fertig(tu: Callable, preis: int) -> void:
-	if _mache(tu, preis):
+func _fertig(name_: String, tu: Callable, preis: int) -> void:
+	if _mache(name_, tu, preis):
 		oeffne()
 
 func schliesse() -> void:
@@ -164,9 +183,11 @@ func oeffne() -> void:
 	zeilen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rollen.add_child(zeilen)
 	for a in liste:
-		var preis: int = kosten(a[1])
+		var name_: String = a[0]
+		var preis: int = preis_fuer(name_, a[1])
 		var tu: Callable = a[2]
-		_knopf(zeilen, "%s (noch %s) · ⚡ %d" % [a[0], m._tage_text(a[1]), preis], func(): _fertig(tu, preis))
+		var ende: String = "⚡ %d" % preis if sperre(name_) == "" else "erst nächstes Jahr"
+		_knopf(zeilen, "%s (noch %s) · %s" % [name_, m._tage_text(a[1]), ende], func(): _fertig(name_, tu, preis))
 	_text(v, "Jahr überspringen %d · Vierter Bau %d · Fragen sofort %d · Joker %d" % [SPRUNG, BAU_EXTRA, m.erftest.NOCHMAL_COINS, m.erftest.JOKER_COINS], 14)
 	_text(v, "💶 AI-Coins in Geld tauschen", 16)
 	var tausch := HBoxContainer.new()

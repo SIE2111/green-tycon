@@ -8275,7 +8275,7 @@ func _mit_turbo(box: VBoxContainer, l: Label, titel: String) -> void:
 		if a[0] != titel:
 			continue
 		var k := Button.new()
-		k.text = "⚡%d" % aicoins.kosten(a[1])
+		k.text = "⚡%d" % aicoins.preis_fuer(titel, a[1])
 		k.tooltip_text = "Sofort fertig"
 		k.focus_mode = Control.FOCUS_NONE
 		k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
