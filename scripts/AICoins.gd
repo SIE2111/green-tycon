@@ -4,7 +4,7 @@ extends RefCounted
 
 const START := 20                 # Startguthaben
 const SPRUNG := 20                # ein Jahr ueberspringen (Wunsch des Nutzers 22.12.2026)
-const TAGE_JE_COIN := 10.0        # "sofort fertig": 1 Coin je angefangene 10 Tage Restzeit (Wunsch des Nutzers 28.12.2026, vorher 60)
+const TAGE_JE_COIN := 5.0         # "sofort fertig": 1 Coin je angefangene 5 Tage Restzeit (Wunsch des Nutzers 28.12.2026: mehr Verbrauch; vorher 60, dann 10)
 const PAKETE := [20, 60, 150]
 # AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird
 const TAUSCH := [[5, 1500], [10, 3000], [20, 7000], [50, 20000]]
