@@ -237,6 +237,27 @@ func _allee() -> Array:
 			if w.strassen.has(k) and not (w.strassen.has(n) or w.wege.has(n) or w.radwege.has(n) or w.schienen.has(k)) and _platz(p, 0.2):
 				orte.append(p)
 		x += 1.25
+	return orte + _dom_allee()
+
+# Allee zwischen Rathaus und Dom (Wunsch des Nutzers 28.12.2026): zu beiden Seiten der Strasse dazwischen
+func _dom_allee() -> Array:
+	var orte: Array = []
+	if not w.haus_flaechen.has("rathaus") or not w.haus_flaechen.has("dom"):
+		return orte
+	var r: Array = w.haus_flaechen["rathaus"]
+	var d: Array = w.haus_flaechen["dom"]
+	var y: int = int(r[0].y) - 1
+	if int(d[0].y) + int(d[2]) != y:   # die beiden stehen nicht an derselben Strasse
+		return orte
+	var x: float = mini(int(r[0].x), int(d[0].x)) + 0.25
+	while x < maxi(int(r[0].x) + int(r[1]), int(d[0].x) + int(d[1])):
+		for seite in [[0.02, -1], [0.98, 1]]:
+			var k := Vector2i(int(floor(x)), y)
+			var n: Vector2i = k + Vector2i(0, int(seite[1]))
+			var p := Vector2(x, y + float(seite[0]))
+			if w.strassen.has(k) and not (w.strassen.has(n) or w.wege.has(n) or w.radwege.has(n) or w.schienen.has(k)) and _platz(p, 0.2):
+				orte.append(p)
+		x += 1.25
 	return orte
 
 # ---- Baeume, Blumen, Baenke, Cafe ----
