@@ -1694,6 +1694,10 @@ const PLAN_TOOLS := [
 	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "⛱️ Gartentisch mit Sessel"],
 	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
 ]
+# Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
+# Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
+const PLAN_PREIS := {"pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350,
+	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
 # Natur bindet CO2: Tonnen pro Jahr je Objekt (Baeume, Wald, See ...)
@@ -5747,7 +5751,10 @@ func _build_plan_ui() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.button_pressed = spec[0] == _plan_tool
 		var tid: String = spec[0]
-		b.pressed.connect(func(): _plan_tool = tid)
+		b.pressed.connect(func():
+			_plan_tool = tid
+			if PLAN_PREIS.has(tid):   # beim Waehlen gleich sagen, was es kostet
+				_show_toast(("%s: %d € je Stück." if tid.begins_with("neu_") else "%s: %d € je Feld.") % [tr(spec[1]), int(PLAN_PREIS[tid])]))
 		_plan_buttons[tid] = b
 		_plan_tools.add_child(b)
 		if tid == PLOT_TOOL:
@@ -6574,6 +6581,7 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	var erster: Array = []   # Kacheln des ersten Strangs
 	var gebaut := 0
 	var zu_wenig := false
+	var pleite := false
 	for strang in st[1]:
 		var ab: int = int(strang[0])
 		var t: Vector2i = k if ab == 0 or erster.size() < ab else erster[ab - 1]
@@ -6589,7 +6597,9 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 				zu_wenig = true
 				break
 			if not _welt.menge(art).has(neu):
-				_welt.male(neu, werkzeug)
+				if not _male_bezahlt(neu, werkzeug):
+					pleite = true
+					break
 				gebaut += 1
 			if d.x != 0 and d.y != 0:
 				_welt.schraeg_verbinden(art, t, neu)
@@ -6605,6 +6615,8 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 		_welt._schienen_bild.queue_redraw()
 	if zu_wenig:
 		_show_toast("%s: %d Felder angebaut. Weiter ging es nicht, dort ist etwas im Weg." % [st[0], gebaut])
+	elif pleite:
+		pass   # es steht schon da, wie viel Geld fehlt
 	else:
 		_show_toast("%s angebaut." % st[0])
 
@@ -6770,7 +6782,11 @@ func _plan_press(k: Vector2i) -> void:
 				_show_toast("%s Danach bringt jedes Stück %d EUR Miete im Monat." % [stand, int(_aufsteller_miete(bpid))])
 	elif _plan_tool.begins_with("neu_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
-		if _plan_platz_frei(k, g):
+		var preis: float = float(PLAN_PREIS.get(_plan_tool, 0))
+		if _plan_platz_frei(k, g) and not _money_ok(preis):
+			_geld_fehlt(preis)
+		elif _plan_platz_frei(k, g):
+			_plan_bezahlen(preis)
 			_welt.land_neu(_plan_tool.substr(4), k, g)
 			var bind: float = NATUR_CO2.get(_plan_tool.substr(4), 0.0)
 			if bind > 0.0:
@@ -7015,7 +7031,45 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool in ["strasse", "strasse_alt"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
 		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Eigene Brücken gibt es ab 1990." if _year() < BRUECKE_AB else "Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
 		return
-	_welt.male(k, _plan_tool)
+	_male_bezahlt(k, _plan_tool)
+
+# Malt ein Feld und kassiert dafuer. Liegt dort schon eines, kostet nur die Art aendern nichts (Oberleitung: der Unterschied).
+# false = das Geld reicht nicht
+func _male_bezahlt(k: Vector2i, werkzeug: String) -> bool:
+	var preis: float = float(PLAN_PREIS.get(werkzeug, 0))
+	match werkzeug:
+		"strasse", "strasse_alt":
+			if _welt.strassen.has(k):
+				preis = 0.0
+		"parkplatz":
+			if _welt.ist_parkplatz(k):
+				preis = 0.0
+		"pfad":
+			if _welt.wege.has(k):
+				preis = 0.0
+		"radweg":
+			if _welt.radwege.has(k):
+				preis = 0.0
+		"gleis":
+			if _welt.schienen.has(k):
+				preis = 0.0
+		"gleis_strom":
+			if _welt.schienen.has(k):
+				preis = 0.0 if int(_welt.schienen[k]) == 2 else preis - float(PLAN_PREIS["gleis"])
+	if preis > 0.0 and not _money_ok(preis):
+		_geld_fehlt(preis)
+		_plan_painting = false
+		return false
+	if _welt.male(k, werkzeug) and preis > 0.0:
+		_plan_bezahlen(preis)
+	return true
+
+func _plan_bezahlen(preis: float) -> void:
+	_pay(preis)
+	if _plan_mode:
+		_schritt_geld += preis   # "Zurueck" gibt es wieder
+	if dash != null:
+		dash.update_dashboard_ui()
 
 var _prell_letzt := Vector2i(-9999, -9999)
 
@@ -9751,13 +9805,17 @@ func _bau_katalog_stadtbild() -> void:
 	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]] if _year() >= 1990 else [["strasse", "🛣️", "Straße", "Pflasterstraße für Autos."]]
 	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
-		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", String(spec[3]), true, func(): _plan_oeffne(tid)))
+		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
 		bild += [["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
 	for spec in bild:
 		var tid2: String = spec[0]
-		_hand_cards.add_child(_card(String(spec[1]), String(spec[2]), "gratis", "", true, func(): _plan_oeffne(tid2)))
+		_plan_karte(String(spec[1]), String(spec[2]), "", tid2, "je Stück")
+
+func _plan_karte(emoji: String, titel: String, text: String, tid: String, je: String) -> void:
+	var preis: int = int(PLAN_PREIS.get(tid, 0))
+	_hand_cards.add_child(_card(emoji, titel, ("%d EUR je Feld" if je == "je Feld" else "%d EUR je Stück") % preis, text, _money_ok(preis), func(): _plan_oeffne(tid)))
 
 # Bauen-Reiter: Aufsteller (Erfindungen aus der Werkstatt)
 func _bau_katalog_aufsteller() -> void:
