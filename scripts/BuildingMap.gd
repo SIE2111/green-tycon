@@ -2315,7 +2315,7 @@ func _ready() -> void:
 		if alte_karte and o["id"] == "fabrik":   # die Karte kennt nur die Breite; auf 5 x 5 waechst sie erst nach dem Laden
 			o["tiefe"] = 3
 	for o in objs:   # der Unipark ist nur an seinem festen Platz 5 Kacheln tief
-		if o["id"] == "unipark" and _welt.objekt_pos.has("unipark") and _welt.objekt_pos["unipark"] != treff.PARK_ORT:
+		if o["id"] == "unipark" and _welt.objekt_pos.has("unipark") and _welt.objekt_pos["unipark"] != treff.PARK_ORT + Vector2i(0, 1 if _welt.haupt_y() == 6 else 0):
 			o["tiefe"] = 4
 			o["groesse"] = 4
 	_arbeiterviertel_platzieren()
@@ -5728,8 +5728,10 @@ func _build_plan_ui() -> void:
 	wuerfel.focus_mode = Control.FOCUS_NONE
 	wuerfel.pressed.connect(func():
 		_startplots_weg()
+		treff.allee_schieben(-1)
 		_stadt_wuerfeln(false)
 		treff.neu_setzen()
+		treff.allee_schieben(1)
 		_strassen_zu_gebaeuden()
 		_startplots_anlegen()
 		_refresh_all()

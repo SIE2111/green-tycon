@@ -322,36 +322,40 @@ func park_boden(gross: bool) -> void:
 			elif boden.get(t, "gras") == "gras":
 				boden[t] = "platz"
 
-# Die Hauptstrasse vor Unipark und Laeden hat zwei Fahrbahnen, jede nur in eine Richtung, und auf beiden Seiten eine
-# Allee (Vorgarten._allee; Wunsch des Nutzers 27.12.2026)
-const HAUPT_Y := 16
+# Die Allee hat zwei Fahrbahnen, jede nur in eine Richtung, und auf beiden Seiten Baeume (Vorgarten._allee). Sie liegt auf y 6 und 7
+# zwischen Dom auf der einen, Rathaus und Universitaet auf der anderen Seite (Entscheidung des Nutzers 28.12.2026). Beim Aufbau
+# liegt sie noch vor dem Unipark (y 16 und 17), dann rueckt Treffpunkte.allee_schieben alles dazwischen ein Feld nach vorne.
+func haupt_y() -> int:
+	return 6 if strassen.has(Vector2i(-6, 7)) or strassen.has(Vector2i(3, 7)) else 16
+
 const HAUPT_VON := -8
 const HAUPT_BIS := 7
 
 func hauptstrasse() -> void:
 	for x in range(HAUPT_VON + 1, HAUPT_BIS):
-		strassen[Vector2i(x, HAUPT_Y + 1)] = strassen.get(Vector2i(x, HAUPT_Y), true)
+		strassen[Vector2i(x, 17)] = strassen.get(Vector2i(x, 16), true)
 
 func ist_doppelt(x: int) -> bool:
-	return x >= HAUPT_VON and x <= HAUPT_BIS and _fahrbar(Vector2i(x, HAUPT_Y)) and _fahrbar(Vector2i(x, HAUPT_Y + 1))
+	return x >= HAUPT_VON and x <= HAUPT_BIS and _fahrbar(Vector2i(x, haupt_y())) and _fahrbar(Vector2i(x, haupt_y() + 1))
 
 # Faehrt man hier gegen die Einbahn?
 func gegen_einbahn(k: Vector2i, s: Vector2i) -> bool:
-	if s.y != 0 or absi(s.x) != 1 or k.y != HAUPT_Y and k.y != HAUPT_Y + 1:
+	var y: int = haupt_y()
+	if s.y != 0 or absi(s.x) != 1 or k.y != y and k.y != y + 1:
 		return false
-	return ist_doppelt(k.x) and ist_doppelt(k.x + s.x) and s.x != (1 if k.y > HAUPT_Y else -1)
+	return ist_doppelt(k.x) and ist_doppelt(k.x + s.x) and s.x != (1 if k.y > y else -1)
 
 # Beide Fahrbahnen sind eine Flaeche mit weisser Mittellinie, mit Radweg und Gehsteig (Asphalt) liegt ein Gruenstreifen dazwischen
 func _zeichne_hauptstrasse() -> void:
 	for x in range(HAUPT_VON, HAUPT_BIS):
 		if not ist_doppelt(x) or not ist_doppelt(x + 1):
 			continue
-		var y: float = HAUPT_Y + 1.0
-		if _modern(Vector2i(x, HAUPT_Y)) or _modern(Vector2i(x + 1, HAUPT_Y)):
+		var y: float = haupt_y() + 1.0
+		if _modern(Vector2i(x, haupt_y())) or _modern(Vector2i(x + 1, haupt_y())):
 			if x > HAUPT_VON and x + 1 < HAUPT_BIS:
 				_fuelle(Vector2(x + 0.5, y - 0.1), Vector2(x + 1.5, y + 0.1), "gras_schoen", 1.2)
 			continue
-		var bel: String = "asphalt" if asphalt_hier(Vector2i(x, HAUPT_Y)) else "strasse"
+		var bel: String = "asphalt" if asphalt_hier(Vector2i(x, haupt_y())) else "strasse"
 		_fuelle(Vector2(x + 0.5, y - 0.5), Vector2(x + 1.5, y + 0.5), bel)
 		_stapel_zeichnen()
 		for i in 2:

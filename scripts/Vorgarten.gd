@@ -220,9 +220,8 @@ func _hecke(a: Vector2, b: Vector2) -> void:
 				punkte.append(m + Vector2.from_angle(TAU * j / 8.0) * Vector2(r, r * 0.8))
 			w._form(punkte, BLATT[lage])
 
-# Allee (Wunsch des Nutzers 27.12.2026): Baeume zu beiden Seiten der Strasse vor Unipark, Kindergarten und Schule.
+# Allee (Wunsch des Nutzers): Baeume zu beiden Seiten der doppelten Strasse (TileWorld.haupt_y).
 # Sie stehen am Strassenrand und nehmen keinen Baugrund weg.
-const ALLEE_Y := 16
 const ALLEE_X := [-7, 7]      # von, bis (Kacheln)
 
 func _allee() -> Array:
@@ -231,7 +230,7 @@ func _allee() -> Array:
 	while x < ALLEE_X[1]:
 		for seite in [[0.02, -1], [0.98, 1]]:
 			var unten: int = 1 if int(seite[1]) > 0 and w.ist_doppelt(int(floor(x))) else 0
-			var k := Vector2i(int(floor(x)), ALLEE_Y + unten)
+			var k := Vector2i(int(floor(x)), w.haupt_y() + unten)
 			var p := Vector2(x, k.y + float(seite[0]))
 			var n: Vector2i = k + Vector2i(0, int(seite[1]))
 			if w.strassen.has(k) and not (w.strassen.has(n) or w.wege.has(n) or w.radwege.has(n) or w.schienen.has(k)) and _platz(p, 0.2):

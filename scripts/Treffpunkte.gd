@@ -172,6 +172,7 @@ func nachholen() -> void:
 	if not map._ki_gesagt.has("gassen2"):
 		map._ki_gesagt["gassen2"] = true
 		_gassen_nachholen()
+	allee_schieben(1)
 	if not map._ki_gesagt.has("treff_lage2"):
 		map._ki_gesagt["treff_lage2"] = true
 		_umzug()
@@ -183,7 +184,7 @@ func nachholen() -> void:
 # Stadt mit dem frueheren Park (4x4): Die Strasse vor der Universitaet kommt weg, der Park wird groesser
 func _park_groesser() -> void:
 	var o: Dictionary = map._find("unipark")
-	if o.is_empty() or not o["kachel"] in [PARK_KERN, PARK_ORT] or int(o["groesse"]) == 7:
+	if o.is_empty() or not o["kachel"] in [PARK_KERN, PARK_ORT] or int(o["groesse"]) == 7 or map._welt.haupt_y() == 6:
 		return
 	for breit in [7, 4]:
 		if breit == 4 and o["kachel"] == PARK_ORT:
@@ -203,6 +204,8 @@ func _park_groesser() -> void:
 
 # Aeltere Stadt: Max' Bude und die Alte Schule ruecken ein Feld zurueck, fuer Abstand zum Laden und zur Strasse
 func _abstaende() -> void:
+	if map._welt.haupt_y() == 6:   # dort steht schon alles ein Feld weiter vorne
+		return
 	for z in [["altstadt_l", Vector2i(5, 12), 2], ["altschule", Vector2i(0, 13), 3]]:
 		var o: Dictionary = map._find(z[0])
 		if o.is_empty() or o["kachel"] != z[1] or int(o["groesse"]) != z[2] or map._im_umbau(o):
@@ -429,7 +432,9 @@ func _hauptstrasse_breiter() -> void:
 	if map._ki_gesagt.has("hauptstrasse"):
 		return
 	map._ki_gesagt["hauptstrasse"] = true
-	var y: int = w.HAUPT_Y + 1
+	if w.haupt_y() == 6:
+		return
+	var y := 17
 	var von: int = w.HAUPT_VON + 1
 	var breit: int = w.HAUPT_BIS - von
 	for x in range(von, von + breit):
@@ -461,6 +466,73 @@ func _hauptstrasse_breiter() -> void:
 		if Rect2i(von, y, breit, 1).intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))):
 			w.land.remove_at(i)
 	w.hauptstrasse()
+	_fertig()
+
+# Die Allee mit zwei Fahrbahnen liegt zwischen Dom, Rathaus und Universitaet (Entscheidung des Nutzers 28.12.2026): Alles zwischen der
+# Domstrasse (y 6) und der Strasse vor dem Unipark rueckt ein Feld nach vorne, dort bleibt eine normale Strasse. d = -1 macht es rueckgaengig.
+const ALLEE_FELD := Rect2i(-7, 7, 14, 9)
+
+# Steht dort ein fertiger Ort aus einem Spiel (Lieblingsplatz, Weide ...)?
+func _ort_im_feld(feld: Rect2i) -> bool:
+	var a = map.auftraege
+	if a == null:
+		return false
+	for d in [a.platz] + a.weiden + a.bauten.values():
+		if d is Dictionary and d.values().any(func(v): return v is Vector2i and feld.has_point(v)):
+			return true
+	return false
+
+func allee_schieben(d: int) -> void:
+	var w = map._welt
+	if w.haupt_y() == (6 if d > 0 else 16) or map._walking:
+		return
+	var von := Rect2i(ALLEE_FELD.position + Vector2i(0, 0 if d > 0 else 1), ALLEE_FELD.size)
+	var alles := Rect2i(von.position + Vector2i(0, mini(d, 0)), von.size + Vector2i(0, 1))
+	var mit: Array = []
+	for o in map.objs:
+		var r := Rect2i(o["kachel"], Vector2i(int(o["groesse"]), map._tiefe(o)))
+		if r.intersects(alles):
+			if not von.encloses(r) or map._im_umbau(o) or o["type"] == "baustelle":
+				return
+			mit.append(o)
+	for x in range(von.position.x, von.end.x):
+		if d > 0 and not (w.strassen.has(Vector2i(x, 6)) and w.strassen.has(Vector2i(x, 16)) and w.strassen.has(Vector2i(x, 17))):
+			return
+		for y in range(alles.position.y, alles.end.y):
+			var t := Vector2i(x, y)
+			if w.schienen.has(t) or w.reserviert.has(t) or w.schraeg.values().any(func(s): return s.has(t)):
+				return
+	if d > 0 and _ort_im_feld(alles):
+		return
+	var frei: int = 16 if d > 0 else 7       # diese Strasse verschwindet
+	var neu: int = 7 if d > 0 else 16        # hier entsteht eine
+	for v in [w.strassen, w.boden, w.wege, w.radwege, w.sperren, w.autofrei]:
+		var alt := {}
+		for x in range(von.position.x, von.end.x):
+			v.erase(Vector2i(x, frei))
+			for y in range(von.position.y, von.end.y):
+				var t := Vector2i(x, y)
+				if v.has(t):
+					alt[t] = v[t]
+					v.erase(t)
+		for t in alt:
+			v[t + Vector2i(0, d)] = alt[t]
+	for x in range(von.position.x, von.end.x):
+		w.strassen[Vector2i(x, neu)] = w.strassen.get(Vector2i(x, 6 if d > 0 else 17), true)
+	for l in w.land:
+		if von.has_point(l[1]):
+			l[1] = (l[1] as Vector2i) + Vector2i(0, d)
+	for o in mit:
+		var k: Vector2i = (o["kachel"] as Vector2i) + Vector2i(0, d)
+		for m in ["schulpark", "markt_parkplatz"]:
+			if map._ki_gesagt.get(m) is Vector2i and map._ki_gesagt[m] == o["kachel"]:
+				map._ki_gesagt[m] = k
+		w.objekt_pos[o["id"]] = k
+		w.objekt_groesse[o["id"]] = int(o["groesse"])
+		o["kachel"] = k
+		o["rect"] = w.flaeche_rect(k, int(o["groesse"]), map._tiefe(o))
+	for o in mit:
+		map._place_bau_img(o)
 	_fertig()
 
 # Wo der kleine Park vor der Alten Schule hinkommt, stehen keine anderen Baeume; Angebote der Stadt weichen

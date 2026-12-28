@@ -211,9 +211,9 @@ func _moeglich(id: String) -> bool:
 		return int(runden.get(id, 0)) < (KLEIN[id][6] as Array).size() and not _saege().is_empty()
 	return id != "baeume" or int(runden.get(id, 0)) < (KLEIN[id][6] as Array).size()
 
-# Auftraege am Brett; der Admin sieht immer alle (Wunsch des Nutzers, zum Ausprobieren)
+# Auftraege am Brett, auch fuer den Admin nur, was gerade dran ist (Wunsch des Nutzers 28.12.2026)
 func _am_brett() -> Array:
-	return KLEIN.keys() if map._ist_admin() else angebot
+	return angebot
 
 # Ein neuer Auftrag: in jeder Runde jedes Spiel nur einmal. Angefangenes behaelt seinen Stand und kommt in der naechsten wieder.
 func _neues_angebot() -> void:

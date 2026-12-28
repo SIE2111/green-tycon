@@ -563,7 +563,7 @@ func auffrischen() -> void:
 
 # ---- Autofreie Innenstadt: die Strassen im Strassenring rund ums Rathaus. Der Ring selbst bleibt offen, sonst kaemen
 # die Autos nicht mehr zur Bruecke und zu den Werken. Strasse fuer Strasse, die kurze zuerst. ----
-const ZONE := Rect2i(-7, 0, 14, 16)
+const ZONE := Rect2i(-7, 0, 14, 17)
 
 func _autofrei_zone(w, teil: float) -> Array:
 	if teil <= 0.0:

@@ -84,9 +84,12 @@ func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
 # Der Eisverkaeufer faehrt nur in der Allee und beim Unipark (Wunsch des Nutzers 28.12.2026)
 func _eis_ort(k: Vector2i) -> bool:
 	var vg = welt.vorgarten
-	if (k.y == vg.ALLEE_Y or k.y == vg.ALLEE_Y + 1) and k.x >= vg.ALLEE_X[0] - 1 and k.x <= vg.ALLEE_X[1]:
+	var y: int = welt.haupt_y()
+	if (k.y == y or k.y == y + 1) and k.x >= vg.ALLEE_X[0] - 1 and k.x <= vg.ALLEE_X[1]:
 		return true
 	var h: Array = welt.haus_flaechen.get(vg.PARK, [])
+	if not h.is_empty() and k.x == vg.ALLEE_X[0] - 1 and k.y > y and k.y <= h[0].y:   # an der Universitaet vorbei zum Park
+		return true
 	return not h.is_empty() and Rect2i(h[0], Vector2i(h[1], h[2])).grow(1).has_point(k)
 
 func _eis_mitte() -> Vector2:
