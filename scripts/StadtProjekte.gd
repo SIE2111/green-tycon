@@ -31,7 +31,7 @@ const LISTE := [
 		"satz": "Mit Ladestationen können mehr Leute elektrisch fahren: kein Auspuff in der Stadt."},
 	{"id": "speicher", "geld": 12000.0, "ab": 2016, "emoji": "🔋", "name": "Großer Stromspeicher", "bild": "res://assets/gebaeude/speicher_1.png", "werte": {"co2": 4.0, "strom": 6.0},
 		"satz": "Der Speicher hebt Sonnenstrom für die Nacht auf."},
-	{"id": "glasfaser", "geld": 10000.0, "ab": 2020, "emoji": "📡", "name": "Glasfaserkabel", "bild": "", "werte": {"co2": 5.0, "zufrieden": 2.0},
+	{"id": "glasfaser", "geld": 10000.0, "ab": 2020, "emoji": "📡", "name": "Glasfaserkabel", "bild": "res://assets/landschaft/kabelrolle.png", "werte": {"co2": 5.0, "zufrieden": 2.0},
 		"satz": "Daten flitzen als Licht durch Glas. Max bleibt jetzt zu Hause und ruft überall mit dem Bildschirm an: Das spart viele Fahrten."},
 	{"id": "moor", "geld": 10000.0, "ab": 2021, "emoji": "🌾", "name": "Moor wieder nass machen", "bild": "res://assets/landschaft/moor.png", "werte": {"co2": 10.0, "wasser": 3.0},
 		"satz": "Ein nasses Moor hält viel CO2 im Boden fest. Trocken gibt es das CO2 wieder ab."},
@@ -746,19 +746,10 @@ func _kabel(strassen: Array, teil: float) -> void:
 			g.position = w.iso(m)
 			w._ebene.add_child(g)
 			_bilder.append(g)
+			if posmod(i, 5) == 2:   # Kabelrolle neben dem Graben
+				_bild("res://assets/landschaft/kabelrolle.png", w.iso(m - quer * 0.12), 26.0)
 		elif posmod(orte[i].x + orte[i].y, 9) == 4:
-			var k := Node2D.new()
-			k.position = w.iso(m)
-			for f in [[[0, 0, 9, -4.5, 9, -20.5, 0, -16], Color(0.5, 0.56, 0.54)], [[0, 0, -7, -3.5, -7, -19.5, 0, -16], Color(0.66, 0.72, 0.69)], [[0, -16, 9, -20.5, 2, -24, -7, -19.5], Color(0.8, 0.85, 0.82)], [[1.5, -12.5, 4, -13.7, 4, -11.7, 1.5, -10.5], Color(0.4, 1.0, 0.5)]]:
-				var p := Polygon2D.new()
-				var e := PackedVector2Array()
-				for j in range(0, f[0].size(), 2):
-					e.append(Vector2(f[0][j], f[0][j + 1]))
-				p.polygon = e
-				p.color = f[1]
-				k.add_child(p)
-			w._ebene.add_child(k)
-			_bilder.append(k)
+			_bild("res://assets/landschaft/glasfaser_kasten.png", w.iso(m), 24.0)
 
 const RAND := 0.4   # Abstand von der Strassenmitte; die Fahrbahn reicht bis 0.28
 
