@@ -3,7 +3,8 @@ extends RefCounted
 # Die Pakete sind in der Testphase gratis, es wird nirgends bezahlt.
 
 const START := 20                 # Startguthaben
-const SPRUNG := 20                # ein Jahr ueberspringen (Wunsch des Nutzers 22.12.2026)
+const SPRUNG := 40                # ein Jahr ueberspringen (Wunsch des Nutzers 28.12.2026, vorher 20)
+const BAU_EXTRA := 10             # ein vierter Bau neben den drei anderen (Wunsch des Nutzers 28.12.2026)
 const TAGE_JE_COIN := 5.0         # "sofort fertig": 1 Coin je angefangene 5 Tage Restzeit (Wunsch des Nutzers 28.12.2026: mehr Verbrauch; vorher 60, dann 10)
 const PAKETE := [20, 60, 150]
 # AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird
@@ -157,7 +158,7 @@ func oeffne() -> void:
 		_text(v, "Gerade ist nichts in Arbeit.", 14)
 	var rollen := ScrollContainer.new()
 	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rollen.custom_minimum_size = Vector2(0, mini(liste.size(), 5) * 46)
+	rollen.custom_minimum_size = Vector2(0, mini(liste.size(), 5 if vp.y > 640.0 else 3) * 46)
 	v.add_child(rollen)
 	var zeilen := VBoxContainer.new()
 	zeilen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -166,7 +167,7 @@ func oeffne() -> void:
 		var preis: int = kosten(a[1])
 		var tu: Callable = a[2]
 		_knopf(zeilen, "%s (noch %s) · ⚡ %d" % [a[0], m._tage_text(a[1]), preis], func(): _fertig(tu, preis))
-	_text(v, "Ein Jahr überspringen kostet %d AI-Coins." % SPRUNG, 14)
+	_text(v, "Jahr überspringen %d · Vierter Bau %d · Fragen sofort %d · Joker %d" % [SPRUNG, BAU_EXTRA, m.erftest.NOCHMAL_COINS, m.erftest.JOKER_COINS], 14)
 	_text(v, "💶 AI-Coins in Geld tauschen", 16)
 	var tausch := HBoxContainer.new()
 	v.add_child(tausch)

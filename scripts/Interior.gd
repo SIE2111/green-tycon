@@ -941,6 +941,7 @@ func _rathaus_menu() -> void:
 		entries.push_front(["⚠️ Problem beim Projekt", _problem_menu])
 	if ausschreibung != null and ausschreibung.ausschreibung_offen():
 		entries.push_front(["📝 Ausschreibung " + ("fortsetzen" if ausschreibung.angefangen() else "starten"), _ausschreibung_menu])
+	entries.append_array(_nochmal_eintrag())
 	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
 	for o in _room["options"]:
 		var reply: String = o["reply"]
@@ -958,6 +959,16 @@ func _ausschreibung_menu() -> void:
 		return
 	_say(String(ausschreibung.AUFTRAG[f["projekt"]["id"]][0]))
 	_set_options([["▶ Was ist zu tun?", _ausschreibung_arbeit], ["« Zurück", _home_menu_back]])
+
+# Nicht genug richtig: die zweite Chance gibt es fuer AI-Coins gleich, sonst in einem Monat
+func _nochmal_eintrag() -> Array:
+	if ausschreibung == null or ausschreibung.wartezeit() <= 0.0:
+		return []
+	return [["📝 " + tr("Ausschreibung") + ": " + tr(ausschreibung.map.erftest.NOCHMAL), func():
+		if ausschreibung.gleich_nochmal():
+			_ausschreibung_frage("")
+		else:
+			_say("Dir fehlen %d AI-Coins. Hol dir neue beim Knopf „AI-Coins“." % (ausschreibung.map.erftest.NOCHMAL_COINS - ausschreibung.map.aicoins.coins))]]
 
 func _ausschreibung_arbeit() -> void:
 	var t: String = tr("Das ist zu tun:")
@@ -996,7 +1007,7 @@ func _ausschreibung_antwort(f: Dictionary, gut: bool) -> void:
 	var hinweis: String = "" if gut else tr("Falsch. Richtig ist: %s.") % String(f["antworten"][0]).trim_suffix(".") + " " + String(f["warum"])
 	if ende != "":
 		_say((hinweis + "\n" if hinweis != "" else "") + tr(ende))
-		_set_options([["« Zurück", _home_menu_back]])
+		_set_options(_nochmal_eintrag() + [["« Zurück", _home_menu_back]])
 	elif gut:
 		_ausschreibung_frage(tr("Richtig!") + " ")
 	else:

@@ -1763,7 +1763,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1860,6 +1860,7 @@ func _load_game() -> bool:
 	einsatz.laden(d.get("einsatz", {}))
 	auftraege.laden(d.get("auftraege", {}))
 	aicoins.coins = int(d.get("ai_coins", aicoins.START))
+	_bau_extra = int(d.get("bau_extra", 0))
 	aicoins.auffrischen()
 	matpakete = d.get("matpakete", [])
 	_job = d.get("fabrikjob", {})
@@ -2963,18 +2964,48 @@ const BAU_GLEICHZEITIG := 3
 func _baustellen() -> Array:
 	return objs.filter(func(o): return o["owner"] == "player" and (o["type"] == "baustelle" or _im_umbau(o)))
 
+# Fuer AI-Coins geht ein vierter Bau dazu (Wunsch des Nutzers 28.12.2026): 0 = nein, 1 = bezahlt, 2 = der vierte laeuft
+var _bau_extra := 0
+
 func _bau_voll() -> bool:
-	return _baustellen().size() >= BAU_GLEICHZEITIG
+	return _baustellen().size() >= BAU_GLEICHZEITIG + (1 if _bau_extra > 0 else 0)
+
+# Sobald wieder hoechstens drei Baustellen da sind, ist der bezahlte Platz verbraucht
+func _bau_extra_pruefen() -> void:
+	if _bau_extra == 0:
+		return
+	if _baustellen().size() > BAU_GLEICHZEITIG:
+		_bau_extra = 2
+	elif _bau_extra == 2:
+		_bau_extra = 0
+
+func _bau_voll_knopf() -> String:
+	return "⏳ Schon %d Baustellen" % _baustellen().size() + ("" if _bau_extra > 0 else tr(" · vierter Bau ⚡ %d") % aicoins.BAU_EXTRA)
+
+# Alle Handwerker haben zu tun: den vierten Bau anbieten, danach geht es gleich weiter
+func _bau_voll_fragen(danach: Callable) -> void:
+	if _bau_extra > 0 or _ohne_umweg():
+		_show_toast(_bau_voll_satz())
+		return
+	_confirm_buy("Schon %d Baustellen. Noch %s, dann ist wieder Platz. Oder es kommen gleich mehr Handwerker dazu." % [_baustellen().size(), _tage_text(_bau_frei_in())], "⚡ %d AI-Coins" % aicoins.BAU_EXTRA, func():
+		if _bau_voll() and aicoins.zahle(aicoins.BAU_EXTRA):
+			_bau_extra = 1
+			_rebuild_hand(true)
+			danach.call(), "👷 Vierter Bau?", "Ja, dazunehmen")
 
 # Was gerade gebaut wird und wann der naechste Platz frei ist
 func _bau_voll_satz() -> String:
 	var namen: Array = []
-	var frueh: float = INF
 	for o in _baustellen():
 		var neu: bool = o["type"] == "baustelle"
 		namen.append(String(NEW_BUILDINGS[o["bau_t"]][0]) if neu and NEW_BUILDINGS.has(o.get("bau_t", "")) else String(o["name"]))
-		frueh = minf(frueh, float(o["bau_left"]) if neu else float(o["modern_left"]))
-	return "🚧 Mehr als %d Bauwerke gleichzeitig schaffen die Handwerker nicht: %s. Noch %s, dann ist wieder Platz." % [BAU_GLEICHZEITIG, ", ".join(namen), _tage_text(frueh)]
+	return "🚧 Mehr als %d Bauwerke gleichzeitig schaffen die Handwerker nicht: %s. Noch %s, dann ist wieder Platz." % [namen.size(), ", ".join(namen), _tage_text(_bau_frei_in())]
+
+# Tage, bis wieder ein Platz frei ist; mit bezahltem vierten Bau muessen zwei fertig werden
+func _bau_frei_in() -> float:
+	var l: Array = _baustellen().map(func(o): return float(o["bau_left"]) if o["type"] == "baustelle" else float(o["modern_left"]))
+	l.sort()
+	return 0.0 if l.is_empty() else l[clampi(l.size() - BAU_GLEICHZEITIG, 0, l.size() - 1)]
 
 func _wird_gebaut() -> bool:
 	return _lab_left > 0.0 or objs.any(func(o): return o["type"] == "baustelle" or o["type"] == "abriss" or _im_umbau(o))
@@ -3145,6 +3176,7 @@ func _process(delta: float) -> void:
 			_advance_days(tage)
 			_hunger_tick(tage)
 			erftest.vor(tage)
+		_bau_extra_pruefen()
 	TileWorldScript.FeldFahrzeug.jahr = _year_progress()
 	_ui_acc += delta
 	if _ui_acc >= 0.25:
@@ -9650,7 +9682,7 @@ func _bau_fragen(t: String) -> void:
 		_card_build(t)   # sagt, was noch fehlt
 		return
 	if _bau_voll():
-		_show_toast(_bau_voll_satz())
+		_bau_voll_fragen(_bau_fragen.bind(t))
 		return
 	if not _money_ok(_bau_preis(t)):
 		_geld_fehlt(_bau_preis(t))
@@ -9683,7 +9715,7 @@ func _card_build(t: String) -> void:
 		_show_toast(_bau_sperre(t))
 		return
 	if _bau_voll():
-		_show_toast(_bau_voll_satz())
+		_bau_voll_fragen(_card_build.bind(t))
 		return
 	var plot: Dictionary = _plot_fuer(t)
 	if plot.is_empty() and not BAU_PLOT.has(t) and not (t in BAU_GLEIS):
@@ -10491,7 +10523,9 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 		return _katalog_karte(zeilen, "offen", s[0], true, s[1], bild)
 	var mk: float = _mat_preis(pid)
 	if erftest.tage(pid) > 0:
-		return _katalog_karte(zeilen, "offen", "⏳ Fragen wieder in %d Tagen" % erftest.tage(pid), true, func(): _show_toast(erftest.warte_satz(pid)), bild)
+		return _katalog_karte(zeilen, "offen", "⏳ Fragen wieder in %d Tagen" % erftest.tage(pid), true, func():
+			_close_sel()
+			_card_invent(pid), bild)
 	var los := func() -> void:
 		_close_sel()
 		_card_invent(pid)
@@ -10789,14 +10823,15 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 	else:
 		waehlen = true
 		zeilen.append([(("Auf dem markierten Grundstück dürfen nur Wohnhäuser stehen. " if _nur_fuer(_find(_bau_wunsch), t) else "Das markierte Grundstück ist zu klein. ") if markiert else "") + "✔ %d %s. Den Platz wählst du gleich aus." % [plaetze.size(), "anderes passt" if plaetze.size() == 1 else "deiner Grundstücke passen"], 11])
-	if _bau_voll():
-		return _katalog_karte(zeilen, "offen", "⏳ Schon %d Baustellen" % BAU_GLEICHZEITIG, true, func(): _show_toast(_bau_voll_satz()), bild)
-	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), func():
+	var los := func() -> void:
 		_close_sel()
 		if waehlen:
 			_platz_waehlen(t)
 		else:
-			_bau_fragen(t), bild)
+			_bau_fragen(t)
+	if _bau_voll():
+		return _katalog_karte(zeilen, "offen", _bau_voll_knopf(), true, func(): _bau_voll_fragen(los), bild)
+	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), los, bild)
 
 # Eigene freie Grundstuecke, auf die das Gebaeude passt; das kleinste zuerst
 func _plaetze_fuer(t: String) -> Array:
@@ -11052,8 +11087,13 @@ func _card_invent(pid: String) -> void:
 	var d: Array = PRODUCTS[pid]
 	if pid in researched or pid in _pending:
 		return
-	if erftest.tage(pid) > 0:
-		_show_toast(erftest.warte_satz(pid))
+	if erftest.tage(pid) > 0:   # warten oder fuer AI-Coins gleich noch einmal
+		var hier: bool = _labor_hier
+		erftest.oeffne(pid, func():
+			_labor_hier = hier
+			_card_invent(pid)
+			_labor_hier = false
+			_erf_test_zu(pid))
 		return
 	var grund: String = _zeit_grund()
 	if grund != "":
@@ -11203,6 +11243,9 @@ func _labor_start(pid: String) -> String:
 	if not PRODUCTS.has(pid):
 		return ""
 	if erftest.tage(pid) > 0 and not (pid in _pending or pid in researched):
+		_labor_hier = true
+		_card_invent(pid)
+		_labor_hier = false
 		return erftest.warte_satz(pid)
 	if pid in researched:
 		return "%s ist schon erfunden." % PRODUCTS[pid][0]
@@ -12268,7 +12311,9 @@ func _build_actions_roh(o: Dictionary) -> void:
 	var nur_umbau: bool = o["type"] == "wohn" and String(o["id"]).begins_with("wohnblock_ind")   # Arbeiterbloecke: gleich umbauen
 	var baubar: bool = int(o["level"]) < MAX_LEVEL or o["type"] in ["industrie", "wohn"]
 	if baubar and _bau_voll():   # steht gleich auf dem Knopf, ein Klick sagt, wann es weitergeht
-		_add_action("⏳ Schon %d Baustellen: später modernisieren oder umbauen" % BAU_GLEICHZEITIG, 0.0, func(): _show_toast(_bau_voll_satz()))
+		_add_action(_bau_voll_knopf(), 0.0, func():
+			var oid: String = o["id"]
+			_bau_voll_fragen(func(): _ansehen(oid)))
 	if int(o["level"]) < MAX_LEVEL and not nur_umbau and not _bau_voll():
 		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if turbine else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 	if (o["type"] == "industrie" or o["type"] == "wohn") and not _bau_voll():
@@ -12496,9 +12541,6 @@ func _do_research(pid: String) -> void:
 		return
 	if not _missing(pid).is_empty():
 		return
-	if erftest.tage(pid) > 0:
-		_show_toast(erftest.warte_satz(pid))
-		return
 	if not erftest.frei(pid):
 		if _money_ok(_mat_preis(pid)):
 			erftest.oeffne(pid, func():
@@ -12669,7 +12711,7 @@ func _extra_start(o: Dictionary, preis: float) -> void:
 	if o.is_empty() or _im_umbau(o):
 		return
 	if o["owner"] == "player" and _bau_voll():
-		_show_toast(_bau_voll_satz())
+		_bau_voll_fragen(_extra_start.bind(o, preis))
 		return
 	if not _pay(preis):
 		return

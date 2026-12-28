@@ -259,13 +259,21 @@ func frage() -> Dictionary:
 	return {"projekt": p, "nr": int(bewerb["nr"]) + 1, "von": bewerb["liste"].size(), "noetig": NOETIG, "versuch": int(bewerb["versuch"]), "gut": int(bewerb["gut"]),
 		"thema": THEMEN[f[0]], "frage": f[1], "antworten": f.slice(2, 4 if bewerb.has("joker") else 6), "warum": f[6]}
 
-# Joker: zwei falsche Antworten verschwinden, kostet einen AI-Coin (je Frage einmal)
+# Joker: zwei falsche Antworten verschwinden, kostet AI-Coins (je Frage einmal)
 func joker_geht() -> bool:
 	return not bewerb.has("joker") and map.aicoins.coins >= map.erftest.JOKER_COINS
 
 func joker() -> void:
 	if joker_geht() and map.aicoins.zahle(map.erftest.JOKER_COINS):
 		bewerb["joker"] = true
+
+# Die zweite Chance gleich statt in einem Monat (Wunsch des Nutzers 28.12.2026)
+func gleich_nochmal() -> bool:
+	if wartezeit() <= 0.0 or not map.aicoins.zahle(map.erftest.NOCHMAL_COINS):
+		return false
+	bewerb["warte"] = 0.0
+	map.auftraege.auffrischen()
+	return true
 
 # Eine Antwort zaehlt sofort. "" = es geht weiter, sonst das Ergebnis der Ausschreibung
 func antworte(gut: bool) -> String:

@@ -1,13 +1,15 @@
 extends RefCounted
 # Vor jeder Erfindung vier Fragen zum Thema, drei muessen stimmen (Wunsch des Nutzers 27.12.2026).
-# Sonst kommen dieselben Fragen nach einem Monat noch einmal; solange kann Max etwas anderes erfinden.
+# Sonst kommen dieselben Fragen nach einem Monat noch einmal (fuer NOCHMAL_COINS gleich); solange kann Max etwas anderes erfinden.
 # Fragen: docs/erfindungsfragen/*.txt, daraus macht tools/erfindungsfragen.py scripts/ErfindungsFragen.gd
 
 const Fragen = preload("res://scripts/ErfindungsFragen.gd")
 const Sprache = preload("res://scripts/Sprache.gd")
 const NOETIG := 3
-const JOKER_COINS := 1   # Joker bei jeder Frage (Wunsch des Nutzers 27.12.2026): zwei falsche Antworten verschwinden
-const JOKER := "🃏 Joker: zwei falsche Antworten weg (1 AI-Coin)"
+const JOKER_COINS := 2   # Joker bei jeder Frage (Wunsch des Nutzers, seit 28.12.2026 2 statt 1): zwei falsche Antworten verschwinden
+const JOKER := "🃏 Joker: zwei falsche Antworten weg (2 AI-Coins)"
+const NOCHMAL_COINS := 5 # Fragen gleich wiederholen statt einen Monat warten (Wunsch des Nutzers 28.12.2026)
+const NOCHMAL := "🔁 Gleich noch einmal versuchen (5 AI-Coins)"
 
 var map
 var stand: Dictionary = {}      # Erfindung -> {"reihe", "nr", "gut"}, auch wenn Max das Fenster zwischendurch zumacht
@@ -67,11 +69,13 @@ func ergebnis(pid: String) -> String:
 	return "schlecht"
 
 # ---- Fenster ----
-func oeffne(pid: String, danach: Callable) -> void:
+func _anfang(pid: String) -> void:
 	if not stand.has(pid):
 		var r: Array = range(_liste(pid).size())
 		r.shuffle()
 		stand[pid] = {"reihe": r, "nr": 0, "gut": 0}
+
+func oeffne(pid: String, danach: Callable) -> void:
 	var ebene := CanvasLayer.new()   # liegt ueber Raum und Karte
 	ebene.layer = 60
 	map.add_child(ebene)
@@ -92,7 +96,29 @@ func oeffne(pid: String, danach: Callable) -> void:
 	v.add_theme_constant_override("separation", 8)
 	v.custom_minimum_size = Vector2(620, 0)
 	pc.add_child(v)
+	if tage(pid) > 0:
+		_warten(pid, ebene, pc, v, danach)
+		return
+	_anfang(pid)
 	_frage(pid, ebene, pc, v, danach)
+
+# Die Fragen haben nicht gereicht: warten oder fuer AI-Coins gleich noch einmal
+func _warten(pid: String, ebene: Node, pc: Control, v: VBoxContainer, danach: Callable) -> void:
+	_leeren(pc, v)
+	_text(v, "💡 %s" % map.PRODUCTS[pid][0], 22, Color(0.85, 1.0, 0.7))
+	_text(v, warte_satz(pid), 17)
+	_nochmal_knopf(pid, ebene, pc, v, danach)
+	_knopf(v, "Schließen", ebene.queue_free)
+
+func _nochmal_knopf(pid: String, ebene: Node, pc: Control, v: VBoxContainer, danach: Callable) -> void:
+	if map.aicoins.coins < NOCHMAL_COINS:
+		_text(v, "🔁 Gleich noch einmal versuchen kostet %d AI-Coins. Dir fehlen %d." % [NOCHMAL_COINS, NOCHMAL_COINS - map.aicoins.coins], 15, Color(1.0, 0.6, 0.5))
+		return
+	_knopf(v, NOCHMAL, func():
+		if map.aicoins.zahle(NOCHMAL_COINS):
+			warten.erase(pid)
+			_anfang(pid)
+			_frage(pid, ebene, pc, v, danach)).add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
 
 func _leeren(pc: Control, v: VBoxContainer) -> void:
 	for c in v.get_children():
@@ -179,6 +205,7 @@ func _loesung(pid: String, f: Array, gut: bool, ebene: Node, pc: Control, v: VBo
 			danach.call())
 	else:
 		_text(v, "%d von %d richtig, %d sind nötig. In einem Monat kommen dieselben Fragen noch einmal. Solange kannst du etwas anderes erfinden." % [n, von, NOETIG], 17, Color(1.0, 0.9, 0.5))
+		_nochmal_knopf(pid, ebene, pc, v, danach)
 		_knopf(v, "Schließen", func():
 			ebene.queue_free()
 			map._erf_test_zu())
