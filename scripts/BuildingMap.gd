@@ -5117,6 +5117,8 @@ func _grund_nachschub() -> void:
 func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
 	if k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
 		return false
+	if _welt.vorgarten != null and _welt.vorgarten.schulpark().intersects(Rect2i(k, Vector2i(g, tiefe))):   # der Schulpark bleibt frei
+		return false
 	for x in g:
 		for y in tiefe:
 			var t := k + Vector2i(x, y)

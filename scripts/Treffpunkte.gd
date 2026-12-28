@@ -539,7 +539,11 @@ func allee_schieben(d: int) -> void:
 func _schulpark_raeumen() -> void:
 	var w = map._welt
 	var o: Dictionary = map._find("altschule")
-	if o.is_empty() or map._ki_gesagt.get("schulpark", Vector2i(-99, -99)) == o["kachel"]:
+	if o.is_empty():
+		return
+	var platz := Rect2i(o["kachel"] + Vector2i(int(o["groesse"]), 0), Vector2i(2, map._tiefe(o)))
+	# auch spaeter wieder, falls dort ein Grundstueck zum Kaufen angelegt wurde (28.12.2026: dann fehlten Park und Kinder)
+	if map._ki_gesagt.get("schulpark", Vector2i(-99, -99)) == o["kachel"] and not map.objs.any(func(x): return _weicht(x) and platz.intersects(Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))))):
 		return
 	map._ki_gesagt["schulpark"] = o["kachel"]
 	_angebote_weg(o["kachel"] + Vector2i(int(o["groesse"]), 0), 2, map._tiefe(o))
@@ -964,7 +968,7 @@ func _punkt(o: Dictionary, s: float) -> Vector2:
 	var k := Vector2(o["k"])
 	if s <= g:
 		return k + Vector2(s, float(o["tief"]) + RAND_AB)
-	return k + Vector2(g + RAND_AB, float(o["tief"]) - (s - g))
+	return k + Vector2(g + float(o.get("ab", RAND_AB)), float(o["tief"]) - (s - g))
 
 func _feld(o: Dictionary, i: int) -> Vector2i:   # Kachel vor dem i-ten Stueck der Linie
 	var g: int = o["g"]
@@ -978,6 +982,14 @@ func _orte_suchen() -> void:
 		if not (typ in HAEUSER or typ in SCHULEN) or not map._angebunden(String(x["id"])):
 			continue
 		var o := {"k": x["kachel"], "g": int(x["groesse"]), "tief": map._tiefe(x), "art": typ}
+		if typ == "altschule":   # vor dem Eingang liegt der Schulpark: die Kinder sind dort auf dem Weg (ohne Park gleich vor der Tuer)
+			var park: bool = w.vorgarten.schulpark().size.y > 0
+			o["ab"] = 0.6 if park else RAND_AB
+			o["tuer"] = float(o["g"]) + float(o["tief"]) * 0.5
+			o["von"] = o["tuer"] - 0.5
+			o["bis"] = float(o["g"]) + float(o["tief"]) - 0.1
+			neu[x["id"]] = o
+			continue
 		var n: int = int(o["g"]) + int(o["tief"])
 		var frei: Array = range(n).map(func(i):
 			var f: Vector2i = _feld(o, i)
@@ -1032,7 +1044,7 @@ func _dazu(id: String, art: String, gleich: bool) -> void:
 		wagen.scale = Vector2.ONE * WAGEN_HOCH / WAGEN.get_height()
 		t.add_child(wagen)
 	var o: Dictionary = _orte[id]
-	var l := {"t": t, "id": id, "s": _stelle(o) if gleich else float(o["tuer"]), "ziel": 0.0, "warten": 0.0, "geht": false, "alpha": 1.0 if gleich else 0.0, "wer": t.figur_id, "wagen": wagen}
+	var l := {"t": t, "id": id, "s": _stelle(o) if gleich else float(o["tuer"]), "ziel": 0.0, "warten": 0.0, "geht": false, "alpha": 1.0 if gleich else 0.0, "wer": t.figur_id, "wagen": wagen, "quer": randf_range(-0.3, 0.3) if o.get("ab", 0.0) > 0.5 else 0.0}
 	l["ziel"] = _stelle(o)
 	_leute.append(l)
 
@@ -1088,7 +1100,7 @@ func _schritt(l: Dictionary, delta: float) -> void:
 		l["alpha"] = minf(1.0, l["alpha"] + delta * 1.5)
 	t.modulate.a = l["alpha"]
 	var w = map._welt
-	var kachel: Vector2 = _punkt(o, l["s"])
+	var kachel: Vector2 = _punkt(o, l["s"]) + Vector2(l["quer"], 0)   # im Schulpark nicht alle in einer Reihe
 	var ort: Vector2 = w.iso(kachel)
 	var sortier: float = w.verkehr._vor_haeusern(kachel, ort.x, ort.y)
 	t.position = Vector2(ort.x, sortier)
