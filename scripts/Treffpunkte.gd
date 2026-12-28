@@ -1,7 +1,7 @@
 extends Node2D
 # Kindergarten, Schule, Bank, Supermarkt, Feuerwehr, Rettung, Krankenhaus, Arzt und Polizei (Wunsch des Nutzers 27.12.2026): Sie stehen von Anfang an in der Stadt,
 # gehoeren ihr und sind zu kaufen und zu modernisieren wie das Saegewerk. Davor stehen Leute auf dem Gehsteig:
-# Kinder von 8 bis 13 Uhr (jede Stunde andere), Kunden von 8 bis 18 Uhr.
+# Kinder von 8 bis 13 Uhr (jede Stunde andere), bis 17 Uhr spielen noch zwei, drei (Wunsch des Nutzers 28.12.2026), Kunden von 8 bis 18 Uhr.
 # Die Uhrzeit gibt es nur hier: Ein Spieltag dauert 8 Sekunden, darin koennte niemand herumstehen.
 
 const Teilnehmer := preload("res://scripts/VerkehrTeil.gd")
@@ -17,7 +17,7 @@ const STATT := {"altschule": "altbau_5", "apotheke": "altbau_1"}   # Apotheke zw
 const MITTE := Vector2(3, 9)          # Innenstadt: moeglichst nah dabei
 const STUNDE := 10.0                  # so viele Sekunden dauert eine Stunde am Tag
 const NACHTSTUNDE := 2.0              # von 18 bis 8 Uhr geht es schneller
-const KINDER := {8: 6, 9: 4, 10: 6, 11: 4, 12: 5, 13: 6}   # Schulweg, Pause, Heimweg: da sind es mehr
+const KINDER := {8: 6, 9: 4, 10: 6, 11: 4, 12: 5, 13: 6, 14: 3, 15: 3, 16: 2}   # Schulweg, Pause, Heimweg: da sind es mehr
 const KUNDEN := {8: 2, 9: 3, 10: 4, 11: 3, 12: 4, 13: 2, 14: 3, 15: 3, 16: 4, 17: 4}
 const LEUTE := ["mensch_einkauf", "mensch_opa", "mensch_buero", "mensch_studentin", "mensch_kinderwagen"]
 const SCHULKINDER := ["mensch_schulkind", "mensch_maedchen", "mensch_junge"]
@@ -938,7 +938,7 @@ func ki_hinweis() -> bool:
 
 # ---- Uhrzeit ----
 func offen(id_typ: String) -> bool:
-	return uhr >= 8.0 and uhr < (13.5 if id_typ in SCHULEN else 18.0)
+	return uhr >= 8.0 and uhr < (17.0 if id_typ in SCHULEN else 18.0)
 
 func text(o: Dictionary) -> String:
 	var typ: String = o["type"]
@@ -948,7 +948,7 @@ func text(o: Dictionary) -> String:
 		return "\n🕙 Tag und Nacht im Einsatz."
 	var zeit: String = "🕙 %d Uhr" % int(uhr)
 	if typ in SCHULEN:
-		return "\n" + zeit + (": Die Kinder sind da." if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr.")
+		return "\n" + zeit + ((": Die Kinder sind da." if uhr < 14.0 else ": Die Schule ist aus, ein paar Kinder spielen noch.") if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr.")
 	return "\n" + zeit + (": offen bis 18 Uhr." if offen(typ) else ": geschlossen. Ab 8 Uhr ist wieder offen.")
 
 func _soll(art: String) -> int:

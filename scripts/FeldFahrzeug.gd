@@ -13,11 +13,11 @@ const BREITE := {"traktor_alt": 60.0, "traktor": 64.0, "etraktor": 64.0, "maehdr
 const TEMPO := 0.35       # Kacheln je Sekunde
 const RAND := 0.45        # so weit bleibt das Fahrzeug vom Feldrand weg
 const BAHN := 0.55        # Abstand der Bahnen
-# Monate ab Jahresanfang (2.0 = 1. Maerz)
-const SAAT := 2.3
-const REIF := 6.5         # ab Mitte Juli steht alles gross und reif da
-const ERNTE := {"getreidefeld": 8.1, "sonnenblumen": 8.5, "heckenacker": 8.3, "kartoffelacker": 8.9, "kleefeld": 8.6}
-const FRIST := 1.5        # so lange darf die Fahrt noch beginnen, spaeter ist sie schon vorbei
+# Kreislauf in Sekunden (Wunsch des Nutzers 28.12.2026: nach dem Kalender kamen sie zu selten, nur alle 24 Minuten)
+const KREIS := 360.0      # so lange von einer Saat bis zur naechsten
+const REIF := 170.0       # ab da steht alles gross und reif da
+const ERNTE := 230.0      # danach ist das Feld leer bis zur naechsten Saat
+const FRIST := 5.0        # so lange darf die Fahrt noch beginnen, spaeter ist sie schon vorbei
 # Feld -> Pflanze, Reihen je Bahn, Abstand in der Reihe (Kacheln), Boden, Ernterest
 const PFLANZEN := {
 	"getreidefeld": ["weizen", [-0.16, 0.02, 0.2], 0.17, Color(0.79, 0.66, 0.34), Color(0.66, 0.5, 0.2), 0.4],
@@ -33,10 +33,10 @@ var _wege: Array = []     # Punkte in Kacheln, ab der oberen Ecke des Feldes
 var _i := 0
 var _ort := Vector2.ZERO
 var _richtung := Vector2.RIGHT
-static var jahr := 0.0     # wie weit das Spieljahr ist, 0 bis 1 (BuildingMap)
+static var uhr := 0.0      # laeuft mit dem Spiel mit (BuildingMap)
 var _voll := false        # gesaet und noch nicht geerntet
 var _faehrt := false      # gerade ist ein Fahrzeug auf dem Feld
-var _spaet := 0.0         # nicht alle Felder am selben Tag
+var _spaet := -1.0        # nicht alle Felder zur selben Zeit, je Ort fest
 var _id := ""
 var _v: Texture2D
 var _h: Texture2D
@@ -56,7 +56,6 @@ func _ready() -> void:
 		y += BAHN
 		hin = not hin
 	_waehle()
-	_spaet = randf() * 0.4
 	_ort = _wege[0]
 	if PFLANZEN.has(feld):
 		_pflanzen_setzen()
@@ -119,25 +118,27 @@ func _punkt(k: Vector2) -> Vector2:
 	var r: Vector2 = k - Vector2(groesse, groesse)
 	return Vector2((r.x - r.y) * 64.0, (r.x + r.y) * 32.0)
 
-# Kreislauf wie auf einem echten Feld (Wunsch des Nutzers 27.12.2026), nach dem Kalender des Spiels:
-# Fruehling saeen, wachsen, reif stehen bleiben, Herbst ernten, dann leer bis zum naechsten Fruehling.
+# Kreislauf wie auf einem echten Feld (Wunsch des Nutzers 27.12.2026): saeen, wachsen, reif stehen bleiben, ernten,
+# dann kurz leer. Das geht viel schneller als im Kalender, damit immer wieder ein Fahrzeug zu sehen ist.
 func _process(d: float) -> void:
 	if _wartet and _pflanze != null:   # erst jetzt haengt das Feldbild sicher an seinem Platz
 		_wartet = false
 		for spr in get_parent().get_meta("bilder", []):
 			(spr as CanvasItem).self_modulate.a = 0.0
-	var m: float = jahr * 12.0 - _spaet
+	if _spaet < 0.0:
+		_spaet = float(posmod(hash(Vector2i(get_parent().position)), int(KREIS)))
+	var m: float = fposmod(uhr + _spaet, KREIS)
 	if not _faehrt:
-		var soll: bool = m >= SAAT and m < float(ERNTE[feld])
+		var soll: bool = m < ERNTE
 		if soll != _voll:
 			_voll = soll
-			var seit: float = m - (SAAT if soll else float(ERNTE[feld]))
+			var seit: float = m - (0.0 if soll else ERNTE)
 			if seit >= 0.0 and seit < FRIST:
 				_losfahren()
 			else:   # Jahr uebersprungen oder gerade erst gebaut: gleich so, wie es jetzt aussieht
 				for q in _p:
 					q[1] = 1.0 if soll else 0.0
-	var w: float = lerpf(0.12, 1.0, clampf((m - SAAT) / (REIF - SAAT), 0.0, 1.0))
+	var w: float = lerpf(0.12, 1.0, clampf(m / REIF, 0.0, 1.0))
 	if _voll:
 		for q in _p:
 			if q[1] > 0.0:

@@ -1,6 +1,7 @@
 extends RefCounted
 # Feuerwehr, Polizei und Rettung fahren von ihrer Station los und wieder heim, im Einsatz mit Blaulicht (Wunsch des
-# Nutzers 27.12.2026). Etwa alle zwei Jahre brennt ein Einfamilienhaus oder ein Stueck Wald: die Feuerwehr loescht,
+# Nutzers 27.12.2026). Etwa alle zwei Jahre brennt ein Einfamilienhaus oder ein Stueck Wald: K.I. meldet Rauch, Max sucht
+# den Brand auf der Karte und tippt ihn an, erst dann faehrt die Feuerwehr los (Wunsch des Nutzers 28.12.2026) und loescht;
 # K.I. erklaert, was man daraus lernt. Niemand wird verletzt. Das Haus wird von selbst
 # repariert, den verbrannten Wald raeumt Max und pflanzt ihn neu (Knopf auf der Karte, kostet nichts, nur Zeit).
 # Bilder: docs/brand_bogen.md (Bogen B1) und Bogen V17/V18 in docs/verkehrsbogen.md; V18 fehlt noch, bis dahin gezeichnete Wagen ab 2000.
@@ -10,8 +11,16 @@ const PAUSE := {"feuer": Vector2(480, 900), "polizei": Vector2(150, 300), "rettu
 const ABSTAND := Vector2(1.8, 2.2)   # Jahre zwischen zwei Braenden
 const LOESCHEN := 14.0
 const HOECHSTENS := 120.0            # kommt die Feuerwehr nicht durch, geht das Feuer von selbst aus
+const TIPP_NACH := 40.0              # Sekunden Suche, dann sagt K.I. die Richtung
+const ZEIGEN_NACH := 80.0            # dann bietet sie an, hinzuschauen
+const NACHBARIN_NACH := 200.0        # dann ruft jemand anderer an
+const SUCHEN := "🔍 Ich suche"
+const ZEIGEN := "🔍 Zeig mir den Brand"
+const RICHTUNG := ["rechts", "rechts unten", "unten", "links unten", "links", "links oben", "oben", "rechts oben"]
 const RUSS := Color(0.36, 0.33, 0.31)
 const TEXT := {
+	"suche": "🔥 Max, ich rieche Rauch, irgendwo brennt es! Such den Brand auf der Karte und tippe auf die Flammen. Dann rufe ich die Feuerwehr.",
+	"nachbarin": "🚒 Eine Nachbarin hat den Brand gesehen und 112 gerufen. Die Feuerwehr fährt los.",
 	"haus": ["🔥 Max, ein Haus brennt! Die Feuerwehr ist schon unterwegs. Merk dir den Notruf 112 und sag zuerst, wo es brennt.",
 		"🚒 Das Feuer ist aus, und alle sind gesund. Ein Rauchmelder hat sie geweckt. Er gehört in jedes Schlafzimmer, denn der Rauch ist gefährlicher als die Flammen."],
 	"wald": ["🔥 Max, der Wald brennt! Die Feuerwehr fährt los. Es war lange trocken, da reicht eine weggeworfene Zigarette.",
@@ -154,7 +163,7 @@ func brennt(art: String = "") -> bool:
 		if ort.is_empty():
 			continue
 		naechster = jetzt() + randf_range(ABSTAND.x, ABSTAND.y)
-		brand = {"art": a, "ziele": ort["ziele"], "mitte": ort["mitte"], "stark": 0.15, "zeit": 0.0, "loescht": false, "knoten": [], "wagen": null}
+		brand = {"art": a, "ziele": ort["ziele"], "mitte": ort["mitte"], "stark": 0.15, "zeit": 0.0, "loescht": false, "knoten": [], "wagen": null, "gemeldet": false, "suche": 0.0, "hilfe": 0, "tor": ort["tor"]}
 		for z in ort["ziele"]:
 			var f := Feuer.new()
 			f.haus = a == "haus"
@@ -162,19 +171,84 @@ func brennt(art: String = "") -> bool:
 			f.weg = w.iso(z["mitte"]) - f.position
 			w._ebene.add_child(f)
 			brand["knoten"].append(f)
-		var tor: Vector2i = ort["tor"]
-		brand["wagen"] = _los("tank" if a == "wald" else "feuer", [[tor, 1.0, true]])
-		if a == "haus":   # zur Sicherheit kommt auch die Rettung, sie haelt dahinter
-			var o: Dictionary = map._find("rettung")
-			if o.has("kachel"):
-				var pfad: Array = w.verkehr._fahrt(w.verkehr._tor([o["kachel"], int(o["groesse"])]), tor)
-				if pfad.size() > 2:
-					_los("rettung", [[pfad[-2], 16.0, true]])
-		_hinschauen(w.iso(brand["mitte"]))
-		if map._ki != null:
-			map._ki.zeige(TEXT[a][0])
+		_sagen(TEXT["suche"], SUCHEN, func(): pass)
 		return true
 	return false
+
+# Wichtige Meldung mit Knopf, K.I. macht sie von selbst auf
+func _sagen(text: String, knopf: String, tat: Callable) -> void:
+	if map._ki != null:
+		map._ki.wichtig(text, knopf, tat)
+		map._ki_oeffnen = true
+
+# Max hat den Brand gefunden (oder nach langer Zeit die Nachbarin): Jetzt faehrt die Feuerwehr los
+func melden(satz: String = "") -> void:
+	if brand.is_empty() or brand["gemeldet"]:
+		return
+	brand["gemeldet"] = true
+	brand["zeit"] = 0.0
+	map._druck = {}
+	var w = map._welt
+	var a: String = brand["art"]
+	var tor: Vector2i = brand["tor"]
+	brand["wagen"] = _los("tank" if a == "wald" else "feuer", [[tor, 1.0, true]])
+	if a == "haus":   # zur Sicherheit kommt auch die Rettung, sie haelt dahinter
+		var o: Dictionary = map._find("rettung")
+		if o.has("kachel"):
+			var pfad: Array = w.verkehr._fahrt(w.verkehr._tor([o["kachel"], int(o["groesse"])]), tor)
+			if pfad.size() > 2:
+				_los("rettung", [[pfad[-2], 16.0, true]])
+	_hinschauen(w.iso(brand["mitte"]))
+	if map._ki != null:
+		map._ki_oeffnen = false
+		if not map._ki._wichtig.is_empty() and map._ki._wichtig[0] in [SUCHEN, ZEIGEN]:   # die Suche ist vorbei
+			map._ki._wichtig = []
+		map._ki.zeige(satz if satz != "" else TEXT[a][0])
+
+# Solange Max sucht: nach und nach mehr Hilfe, in Menues und Spielen steht die Suche still
+func _suche(delta: float) -> void:
+	if not map._karte_frei() or map.auftraege._spiel != "":
+		return
+	brand["suche"] += delta
+	if brand["suche"] > NACHBARIN_NACH:
+		melden(TEXT["nachbarin"])
+	elif brand["suche"] > ZEIGEN_NACH and brand["hilfe"] < 2:
+		brand["hilfe"] = 2
+		_sagen("🔥 Es brennt noch immer. Soll ich dir zeigen, wo? Tippe dann auf die Flammen.", ZEIGEN, func():
+			if not brand.is_empty():
+				_hinschauen(map._welt.iso(brand["mitte"])))
+	elif brand["suche"] > TIPP_NACH and brand["hilfe"] < 1:
+		brand["hilfe"] = 1
+		var flaeche := Rect2(Vector2.ZERO, map._area.size)
+		var ort: Vector2 = _am_schirm()
+		if flaeche.grow(-60.0).has_point(ort):
+			_sagen("🔥 Tipp: Der Brand ist schon auf deinem Bildschirm. Achte auf den dunklen Rauch!", SUCHEN, func(): pass)
+		else:
+			var r: int = posmod(roundi((ort - flaeche.get_center()).angle() / (PI / 4.0)), 8)
+			_sagen("🔥 Tipp: Der Rauch kommt von %s. Schieb die Karte dorthin!" % RICHTUNG[r], SUCHEN, func(): pass)
+
+func _am_schirm() -> Vector2:
+	return map._offset + map._welt.iso(brand["mitte"]) * map._scale
+
+# Unsichtbare Klickflaeche ueber den Flammen, fuer den Finger immer gross genug
+var _treffer: Button = null
+func _treffer_lage() -> void:
+	var an: bool = not brand.is_empty() and not brand["gemeldet"] and not map._plan_mode and map.auftraege._spiel == ""
+	if _treffer == null or not is_instance_valid(_treffer):
+		if not an:
+			return
+		_treffer = Button.new()
+		_treffer.flat = true
+		_treffer.focus_mode = Control.FOCUS_NONE
+		_treffer.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_treffer.pressed.connect(func(): melden())
+		map._karten_ebene.add_child(_treffer)
+	_treffer.visible = an
+	if an:
+		if _treffer.get_index() != map._karten_ebene.get_child_count() - 1:   # vor den Haeusern
+			_treffer.move_to_front()
+		_treffer.size = Vector2.ONE * maxf(90.0, (150.0 if brand["art"] == "haus" else 210.0) * map._scale)
+		_treffer.position = _am_schirm() - Vector2(0, 30.0 * map._scale) - _treffer.size / 2.0
 
 # Ein Einfamilienhaus von Max oder eines aus dem Dorf, zu dem eine Strasse fuehrt
 func _haus() -> Dictionary:
@@ -219,17 +293,21 @@ func _waldstueck() -> Dictionary:
 	return {}
 
 func _brand_schritt(delta: float) -> void:
+	_treffer_lage()
 	if brand.is_empty():
 		return
+	if not brand["gemeldet"]:
+		_suche(delta)
 	brand["zeit"] += delta
 	var wagen_da: bool = brand["wagen"] != null and is_instance_valid(brand["wagen"]) and not brand["wagen"].fertig
-	if brand["loescht"] or not wagen_da and brand["zeit"] > 25.0 or brand["zeit"] > HOECHSTENS:
+	if brand["gemeldet"] and (brand["loescht"] or not wagen_da and brand["zeit"] > 25.0 or brand["zeit"] > HOECHSTENS):
 		brand["stark"] -= delta / LOESCHEN
 	else:
 		brand["stark"] = minf(1.0, brand["stark"] + delta / 8.0)
 	for f in brand["knoten"]:
 		if is_instance_valid(f) and f is Feuer:
 			f.stark = brand["stark"]
+			f.hoch = move_toward(f.hoch, 1.0 if brand["gemeldet"] else 2.2, delta * 0.15)
 	if brand["stark"] > 0.0:
 		return
 	var a: String = brand["art"]
@@ -404,6 +482,7 @@ func _baum_bild(n: Sprite2D, id: String, gross: float = 1.0) -> void:
 class Feuer extends Node2D:
 	const PFAD := "res://assets/brand/flamme_%d.png"
 	var haus := false
+	var hoch := 2.2   # Rauchsaeule: gross, solange Max sucht
 	var stark := 0.1
 	var weg := Vector2.ZERO
 	var _t := randf() * 5.0
@@ -421,9 +500,9 @@ class Feuer extends Node2D:
 
 	func _draw() -> void:
 		var s: float = clampf(stark, 0.0, 1.0)
-		for i in 9:   # Rauch
-			var p: float = fmod(_t * 0.28 + i / 9.0, 1.0)
-			draw_circle(weg + Vector2(sin(i * 2.3 + _t) * 9.0 + p * 46.0, -50.0 - p * 130.0), 9.0 + p * 24.0, Color(0.2, 0.19, 0.19, 0.42 * (1.0 - p) * (0.35 + 0.65 * s)))
+		for i in 14:   # Rauch
+			var p: float = fmod(_t * 0.2 + i / 14.0, 1.0)
+			draw_circle(weg + Vector2(sin(i * 2.3 + _t) * 9.0 + p * 46.0 * hoch, -50.0 - p * 130.0 * hoch), 9.0 + p * 24.0 * hoch, Color(0.13, 0.12, 0.12, (0.3 + 0.13 * hoch) * (1.0 - p) * (0.35 + 0.65 * s)))
 		var orte: Array = [Vector2(-24, -30), Vector2(20, -34), Vector2(0, -52), Vector2(-4, -16)] if haus else [Vector2(-9, -12), Vector2(10, -20), Vector2(0, -38)]
 		for i in orte.size():
 			var h: float = (50.0 if haus else 44.0) * s * (0.85 + 0.2 * sin(_t * 9.0 + i * 2.1))

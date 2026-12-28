@@ -3218,7 +3218,7 @@ func _process(delta: float) -> void:
 			_hunger_tick(tage)
 			erftest.vor(tage)
 		_bau_extra_pruefen()
-	TileWorldScript.FeldFahrzeug.jahr = _year_progress()
+	TileWorldScript.FeldFahrzeug.uhr += delta * zeit_faktor
 	_ui_acc += delta
 	if _ui_acc >= 0.25:
 		_ui_acc = 0.0
