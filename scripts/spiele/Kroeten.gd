@@ -111,7 +111,7 @@ func start() -> void:
 	tiere = []
 	abend = false
 	drueben = 0
-	sag("Im Frühling wandern Kröten vom Wald zum Teich, dort legen sie ihre Eier. Auf der Straße werden viele überfahren.\n👉 Tipp auf die gelben Felder, dort kommt ein Zaun hin.")
+	sag("Im Frühling wandern Kröten vom Wald zum Teich, dort legen sie ihre Eier. Auf der Straße werden viele überfahren.\n▶ Tipp auf die gelben Felder, dort kommt ein Zaun hin.")
 
 func kopf() -> String:
 	if abend:
@@ -133,12 +133,12 @@ func tippe(o: Vector2i) -> void:
 		_antippen_abend(o)
 		return
 	if o.y < 1 or o.y > 3:   # ein Feld daneben gilt auch
-		sag("👉 Tipp auf die gelben Felder zwischen Wald und Straße.")
+		sag("▶ Tipp auf die gelben Felder zwischen Wald und Straße.")
 		return
 	if zaun.size() < LANG:
 		zaun[u] = true
 		zaun[u + 1 if u % 2 == 0 else u - 1] = true   # ein Tipp baut zwei Felder
-		sag("Gut, weiter so!" if zaun.size() < LANG else "Der Zaun steht! Die Kröten laufen an ihm entlang und fallen in Eimer.\n👉 Tipp auf den Zaun und grab %d Eimer ein, bis alle Felder grün sind." % EIMER)
+		sag("Gut, weiter so!" if zaun.size() < LANG else "Der Zaun steht! Die Kröten laufen an ihm entlang und fallen in Eimer.\n▶ Tipp auf den Zaun und grab %d Eimer ein, bis alle Felder grün sind." % EIMER)
 		return
 	if eimer.has(u):
 		eimer.erase(u)
@@ -152,9 +152,9 @@ func tippe(o: Vector2i) -> void:
 		abend = true
 		kommen = KROETEN
 		_uhr = 0.0
-		sag("🌙 Es ist Abend, die Kröten kommen!\n👉 Sind Kröten im Eimer, tipp ihn an. Dann trägt Max sie über die Straße zum Teich.")
+		sag("🌙 Es ist Abend, die Kröten kommen!\n▶ Sind Kröten im Eimer, tipp ihn an. Dann trägt Max sie über die Straße zum Teich.")
 		return
-	sag("👉 Noch %d Eimer. Grün heißt: Hier ist ein Eimer nah genug." % (EIMER - eimer.size()))
+	sag("▶ Noch %d Eimer. Grün heißt: Hier ist ein Eimer nah genug." % (EIMER - eimer.size()))
 
 func _antippen_abend(o: Vector2i) -> void:
 	# eine Ausreisserin auf der Strasse einsammeln

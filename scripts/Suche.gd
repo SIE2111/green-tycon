@@ -3,6 +3,7 @@ extends RefCounted
 # und im Bauen-Fenster. Gefunden wird ueber den Namen und ueber andere Woerter dafuer.
 
 const WOERTER := {
+	"kraftwerk": "kohlekraftwerk kohle strom energiepark", "grosskraftwerk": "kohlekraftwerk kohle strom speicherpark",
 	"unipark": "park café cafe pavillon eis bank bäume", "altschule": "schule kinder alt lernen",
 	"feuerwehr": "feuer löschen brand", "rettung": "krankenwagen notarzt sanitäter", "krankenhaus": "spital klinik arzt krank", "apotheke": "medikamente medizin tabletten arznei krank", "arzt": "doktor ordination praxis krank", "polizei": "wache polizist",
 	"kindergarten": "kinder kiga kita spielen", "schule": "kinder lernen lehrer klasse", "bankhaus": "bank geld sparkasse", "supermarkt": "einkaufen lebensmittel laden geschäft",

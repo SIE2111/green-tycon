@@ -417,7 +417,7 @@ func _menschen(liste: VBoxContainer) -> void:
 		["🏘️", "Freie Wohnplätze", punkte(frei), "Neue Wohnhäuser bringen neue Leute.", -1.0, frei > 0.0],
 		["👷", "Arbeit", "%s arbeiten" % punkte(l["arbeit"]), "%d suchen eine Stelle. Neue Betriebe bringen Arbeitsplätze." % ohne, float(l["arbeit"]) / maxf(1.0, float(l["erwerb"])), ohne == 0],
 		["🧒", "Kinder", punkte(l["kinder"]), "", -1.0, true],
-		["🧓", "Rentner und Studenten", punkte(l["rentner"]), "", -1.0, true],
+		["👴", "Rentner und Studenten", punkte(l["rentner"]), "", -1.0, true],
 		["🚚", "Letztes Jahr", "+%d / -%d" % [map._zuzug, map._wegzug], "So viele sind zugezogen und weggezogen.", -1.0, map._zuzug >= map._wegzug]]:
 		var r := _zeile(liste)
 		r.custom_minimum_size.y = 34.0
@@ -860,7 +860,7 @@ func beitraege(k: String) -> Array:
 		for w in map.handel.fair:
 			_dazu(l, map.handel.emoji_von("import", w), "%s (noch %s)" % [map.handel.name_von("import", w), map._tage_text(float(map.handel.fair[w]))], map.handel.FAIR_FREUDE)
 	if k == "co2":
-		_dazu(l, "⛴️", "Ausflugsschiff mit Solar statt Diesel", map.steg.co2_spart())
+		_dazu(l, "🚢", "Ausflugsschiff mit Solar statt Diesel", map.steg.co2_spart())
 		_dazu(l, "⚡", "E-Zug statt Diesellok (jedes Jahr)", map.bahnstrom.co2_spart())
 		_dazu(l, "🌳", "Bäume und Natur (jedes Jahr)", map._natur_co2() - map.bahnstrom.co2_spart() - _container_co2())
 		_dazu(l, "🛒", "Einkäufe aus dem Shop", map.laden_art.co2_gespart())

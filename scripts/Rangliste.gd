@@ -4,14 +4,15 @@ extends RefCounted
 # supabase/anmeldung.sql): dort zaehlt je Jahrzehnt das beste Ergebnis, E-Mail-Adressen zeigt er nie an.
 
 # Zwei Spalten nebeneinander: dieses Jahrzehnt und gesamt. Fuellt sich, sobald der Server antwortet.
-static func spalten(map, dek: int, zeilen: int, farbe: Color, eigene: Color) -> Control:
+static func spalten(map, dek: int, zeilen: int, farbe: Color, eigene: Color, nur_gesamt: bool = false) -> Control:
 	var reihe := HBoxContainer.new()
 	reihe.alignment = BoxContainer.ALIGNMENT_CENTER
 	reihe.add_theme_constant_override("separation", 36)
 	var listen: Array = []
-	for titel in ["🏁 Rangliste %der" % dek, "🏆 Gesamt"]:
+	for titel in ["🏆 Rangliste %der" % dek, "🏆 Gesamt"]:
 		var v := VBoxContainer.new()
-		v.custom_minimum_size = Vector2(240, 0)
+		v.custom_minimum_size = Vector2(420 if nur_gesamt else 240, 0)
+		v.visible = titel == "🏆 Gesamt" or not nur_gesamt
 		reihe.add_child(v)
 		_zeile(v, titel, "", 17, farbe)
 		var l := VBoxContainer.new()
@@ -67,7 +68,8 @@ static func _zeile(v: Control, links: String, rechts: String, groesse: int, farb
 		h.add_child(l)
 
 # Eigenes Fenster (Karte im Reiter "Preise"): Jahrzehnt waehlen, eigene Punkte und Rangliste
-static func oeffne(map, dek: int) -> void:
+# finale = nach dem Siegerbild 2040: nur die Rangliste ueber alle Jahrzehnte
+static func oeffne(map, dek: int, finale: bool = false) -> void:
 	var alt = map.get_node_or_null("RanglisteFenster")
 	if alt != null:
 		alt.name = "weg"
@@ -94,7 +96,7 @@ static func oeffne(map, dek: int) -> void:
 	var hell := Color(1.0, 0.97, 0.86)
 	var kopf := HBoxContainer.new()
 	v.add_child(kopf)
-	_zeile(kopf, "🏁 Wer ist schneller als der Plan?", "", 22, hell)
+	_zeile(kopf, "🏆 Das Gesamtranking" if finale else "🏆 Wer ist schneller als der Plan?", "", 22, hell)
 	kopf.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var zu := Button.new()
 	zu.text = "✖"
@@ -107,13 +109,15 @@ static func oeffne(map, dek: int) -> void:
 	for d in range(1980, map.ziel.dek() + 1, 10):   # je Jahrzehnt ein Knopf mit den eigenen Punkten
 		var b := Button.new()
 		var p = map.ziel.punkte.get(str(d))
-		b.text = "%der\n%s" % [d, zahl(int(p)) if p != null else ("läuft" if d == map.ziel.dek() else "–")]
+		b.text = "%der\n%s" % [d, zahl(int(p)) if p != null else ("läuft" if d == map.ziel.dek() and not map._ended else "–")]
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(0, 52)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
-		b.set_pressed_no_signal(d == dek)
+		b.set_pressed_no_signal(d == dek and not finale)
 		b.pressed.connect(func(): oeffne(map, d))
 		wahl.add_child(b)
-	v.add_child(spalten(map, dek, 8, hell, Color(1.0, 0.79, 0.23)))
+	if finale:
+		_zeile(v, "Deine Punkte zusammen: %s" % zahl(map.ziel.gesamt()), "", 20, Color(1.0, 0.79, 0.23))
+	v.add_child(spalten(map, dek, 8, hell, Color(1.0, 0.79, 0.23), finale))
 	map.add_child(f)

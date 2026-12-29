@@ -770,6 +770,7 @@ func _ampeln_setzen() -> void:
 			a.position = Vector2(ort.x, sortier)
 			a.hoehe = ort.y - sortier
 			a.farbe = _ampel_farbe(a.achse)
+			a.gehen = _ampel_gehen(a.achse)
 			a.queue_redraw()
 
 # ---- Bahnschranken (ab 1990): wo eine Strasse ein Gleis kreuzt, auf beiden Seiten des Gleises ----
@@ -868,10 +869,27 @@ func _schranken_schalten() -> void:
 		for sch in _schranken[k]:
 			sch.zu = zu
 
-# Phase in 12 Sekunden: Achse 0 gruen, gelb, dann Achse 1 gruen, gelb
-func _ampel_farbe(achse: int) -> int:
-	var p: float = fmod(_ampel_uhr + achse * 6.0, 12.0)
-	return 2 if p < 4.5 else (1 if p < 6.0 else 0)
+# Wie in Oesterreich (Wunsch des Nutzers 29.12.2026, StVO § 38): Rot, Rot und Orange zusammen, Gruen, Gruen blinkt viermal
+# (je eine halbe Sekunde an und aus), Orange, Rot. Eine Runde dauert 18 Sekunden, die Achsen sind um die Haelfte versetzt.
+const AMPEL_RUNDE := 18.0
+func _ampel_farbe(achse: int) -> int:   # 0 rot, 1 orange, 2 gruen (auch blinkend), 3 rot und orange
+	var p: float = fmod(_ampel_uhr + achse * AMPEL_RUNDE / 2.0, AMPEL_RUNDE)
+	if p < 7.0:
+		return 2
+	return 1 if p < 8.5 else (3 if p > AMPEL_RUNDE - 1.5 else 0)
+
+func _ampel_dunkel(achse: int) -> bool:   # gerade in der dunklen Haelfte vom Gruenblinken
+	var p: float = fmod(_ampel_uhr + achse * AMPEL_RUNDE / 2.0, AMPEL_RUNDE)
+	return p > 3.0 and p < 7.0 and fmod(p, 1.0) < 0.5
+
+# Fussgaenger und Raeder: Gruen, solange die Autos hier Rot haben, mit etwas Zeit zum Raeumen davor und danach
+func _ampel_gehen(achse: int) -> bool:
+	var p: float = fmod(_ampel_uhr + achse * AMPEL_RUNDE / 2.0, AMPEL_RUNDE)
+	return p > 9.0 and p < 15.0
+
+func _ampel_gehen_dunkel(achse: int) -> bool:
+	var p: float = fmod(_ampel_uhr + achse * AMPEL_RUNDE / 2.0, AMPEL_RUNDE)
+	return p > 11.0 and p < 15.0 and fmod(p, 1.0) < 0.5
 
 func _ampeln_schalten(delta: float) -> void:
 	var alt: Array = [_ampel_farbe(0), _ampel_farbe(1)]
@@ -879,8 +897,14 @@ func _ampeln_schalten(delta: float) -> void:
 	for k in _kreuzungen:
 		for a in _kreuzungen[k]:
 			var f: int = _ampel_farbe(a.achse)
-			if f != a.farbe or f != alt[a.achse]:
+			var g: bool = _ampel_gehen(a.achse)
+			var d: bool = _ampel_dunkel(a.achse)
+			var gd: bool = _ampel_gehen_dunkel(a.achse)
+			if f != a.farbe or f != alt[a.achse] or g != a.gehen or d != a.dunkel or gd != a.gehen_dunkel:
 				a.farbe = f
+				a.gehen = g
+				a.dunkel = d
+				a.gehen_dunkel = gd
 				a.queue_redraw()
 
 func _haltelinie(t) -> float:

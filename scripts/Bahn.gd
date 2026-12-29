@@ -25,10 +25,15 @@ var _zug_nr := 0
 var elektrisch := false   # mit Oberleitung (Bahnstrom.gd)
 var kreis = null          # Aussenring.gd; null = das Gleis endet am Bildrand
 const NEBEN := 1.2        # so weit rechts vom grossen Gleis liegt das zweite (in Kacheln)
-const STAND := 4.4        # vier Wagen je Zug (Wunsch des Nutzers 28.12.2026): halbe Laenge, auf der die Zuege warten
+const WAGEN_MAX := 6      # sechs Wagen je Zug samt Lok (Wunsch des Nutzers 29.12.2026, vorher vier) ...
+const WAGEN_MIN := 4      # ... wo zwischen den Strassen kein Platz ist, bis herunter zu vier
+const WEICHE_WEIT := 28.0 # so weit vom Bahnhof darf das zweite Gleis liegen
 const WEICHE := 3.4       # so lang ist der Bogen einer Weiche
 var gast := Vector2.ZERO  # y-Bereich, in dem gerade Max' eigener Zug auf dem grossen Gleis steht; ZERO = frei
 var weiche := -999.0      # y der Mitte des zweiten Gleises; -999 = keines
+var wagen_zahl := WAGEN_MAX
+var _fuer := 0            # fuer so viele Wagen wurde der Platz zuletzt gesucht
+var _signale: Array = []  # [Bahnsignal, Richtung, "ein" oder "aus", y]
 
 class Zug:
 	var wagen: Array = []      # [Sprite2D, Bildname, rueckwaerts]
@@ -36,6 +41,7 @@ class Zug:
 	var richtung := -1
 	var halt := 0.0
 	var gehalten := false
+	var am_bahnhof := false    # hat am alten Bahnhof gehalten, wenn das zweite Gleis woanders liegt
 	var neben := false         # faehrt im Bahnhof ueber das zweite Gleis
 	var kurve = null           # die Wagen ausserhalb der Geraden und in den Weichen (RundZug.gd)
 
@@ -66,15 +72,23 @@ func _wagen_weg(z: Zug) -> void:
 func hat_weiche() -> bool:
 	return weiche > -900.0
 
+# Ab 2000 ein Wagen mehr (Wunsch des Nutzers 29.12.2026)
+func wagen_max() -> int:
+	return WAGEN_MAX + (1 if welt.verkehr != null and welt.verkehr._jahr >= 2000 else 0)
+
+# Halbe Laenge, auf der die Zuege warten
+func stand(n: int = wagen_zahl) -> float:
+	return ABSTAND * (n - 1) / 2.0 + 1.2
+
 # So weit neben dem grossen Gleis liegt das zweite an dieser Stelle: 0 = keines, in den Weichen dazwischen
 func versatz(y: float) -> float:
 	if not hat_weiche():
 		return 0.0
-	return NEBEN * smoothstep(0.0, 1.0, (STAND + WEICHE - absf(y - weiche)) / WEICHE)
+	return NEBEN * smoothstep(0.0, 1.0, (stand() + WEICHE - absf(y - weiche)) / WEICHE)
 
 # Kachel, durch die das zweite Gleis laeuft: dort steht nichts, nur Strassen kreuzen
 func im_weg(k: Vector2i) -> bool:
-	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < STAND + WEICHE + 0.5
+	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < stand() + WEICHE + 0.5
 
 # Faehrt man hier von aussen auf das Gleis? Mit zweitem Gleis wartet man rechts schon eine Kachel frueher
 func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
@@ -87,31 +101,82 @@ func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
 func weiche_setzen() -> void:
 	if kreis == null or not welt.ring_pfad.is_empty():
 		return
-	if hat_weiche() and _weiche_geht(weiche):
+	if hat_weiche() and _fuer == wagen_max() and _weiche_geht(weiche, wagen_zahl):
 		return
+	_fuer = wagen_max()
 	var neu := -999.0
-	for d in [0.0, -0.5, 0.5, -1.0, 1.0, -1.5, 1.5, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0, -5.0, 5.0, -6.0, 6.0, -7.0, 7.0, -8.0, 8.0, -9.0, 9.0]:
-		if _weiche_geht(bahnhof.y + 2.0 + d):
-			neu = bahnhof.y + 2.0 + d
+	var zahl: int = _fuer
+	for n in range(_fuer, WAGEN_MIN - 1, -1):
+		var d := 0.0
+		while d <= WEICHE_WEIT and neu < -900.0:
+			for s in [-d, d]:
+				if neu < -900.0 and _weiche_geht(bahnhof.y + 2.0 + s, n):
+					neu = bahnhof.y + 2.0 + s
+					zahl = n
+			d += 0.5
+		if neu > -900.0:
 			break
-	if neu == weiche:
+	if neu == weiche and zahl == wagen_zahl:
 		return
 	weiche = neu
+	wagen_zahl = zahl
 	if hat_weiche():
 		for i in range(welt.land.size() - 1, -1, -1):   # Baeume weichen
 			if im_weg(welt.land[i][1]):
 				welt.land_loesche(i)
 	_alle_weg()
+	_signale_weg()
 	kreis.queue_redraw()
 
-func _weiche_geht(m: float) -> bool:
-	if m - STAND - WEICHE < kreis.anfang + 3.0 or m + STAND + WEICHE > kreis.ende - 3.0:
+# ---- Signale (Wunsch des Nutzers 29.12.2026): je Richtung eines vor der Weiche (Einfahrt) und eines am Ende des Wartegleises (Ausfahrt) ----
+func _signale_weg() -> void:
+	for s in _signale:
+		s[0].queue_free()
+	_signale.clear()
+
+func _signale_aufstellen() -> void:
+	var m: float = weiche if hat_weiche() else bahnhof.y + 2.0
+	for r in [1, -1]:
+		for art in ["ein", "aus"]:
+			var x: float = bahnhof.x + GLEIS - r * 0.62   # in Fahrtrichtung rechts
+			if r < 0 and art == "aus" and hat_weiche():
+				x += NEBEN
+			var y: float = m - r * (stand() + WEICHE + 0.3) if art == "ein" else m + r * (stand() + 0.1)
+			for i in 3:   # nicht mitten auf der Strasse
+				if welt.strassen.has(Vector2i(floori(x), floori(y))):
+					y += -r if art == "ein" else r * 0.5
+			var s = load("res://scripts/Bahnsignal.gd").new()
+			s.position = welt.iso(Vector2(x, y))
+			welt._ebene.add_child(s)
+			_signale.append([s, r, art, y])
+
+func _signale_stellen() -> void:
+	if _signale.is_empty():
+		_signale_aufstellen()
+	for s in _signale:
+		var frei := false
+		for i in _zuege.size():
+			var z: Zug = _zuege[i]
+			if z.richtung != s[1] or hat_weiche() and i != _dran:
+				continue
+			var weit: float = (float(s[3]) - z.ort) * z.richtung   # so weit ist das Signal noch vor der Lok
+			if weit < -ABSTAND * z.wagen.size():
+				continue
+			if s[2] == "ein":
+				frei = not z.gehalten and weit < 14.0 and gast == Vector2.ZERO
+			else:
+				frei = z.gehalten and weit < 4.0 and z.halt < 2.5
+		s[0].setze(welt.verkehr._jahr >= 1990, frei)
+
+func _weiche_geht(m: float, n: int) -> bool:
+	var halb: float = stand(n)
+	if m - halb - WEICHE < kreis.anfang + 3.0 or m + halb + WEICHE > kreis.ende - 3.0:
 		return false
-	for y in range(int(floor(m - STAND - WEICHE)), int(ceil(m + STAND + WEICHE))):
+	for y in range(int(floor(m - halb - WEICHE)), int(ceil(m + halb + WEICHE))):
 		var g := Vector2i(spalte, y)
 		var k := Vector2i(spalte + 1, y)
 		var strasse: bool = welt.strassen.has(g)
-		if strasse and absf(y + 0.5 - m) < STAND + 0.5:
+		if strasse and absf(y + 0.5 - m) < halb + 0.5:
 			return false
 		if welt.schienen.has(k) or welt.boden.get(k, "gras") == "wasser" or not strasse and (welt.strassen.has(k) or welt.wege.has(k) or welt.radwege.has(k)):
 			return false
@@ -162,11 +227,11 @@ func _neuer_zug(z: Zug) -> void:
 	_zug_nr += 1
 	if not hat_weiche():   # mit zwei Zuegen behaelt jeder seine Richtung
 		z.richtung = -1 if _zug_nr % 2 == 1 else 1
-	var folge: Array = ["zug_diesellok", "zug_wagen_alt", "zug_wagen_alt", "zug_wagen_alt"]
+	var folge: Array = ["zug_diesellok"]
 	if elektrisch:
-		folge = ["tw_kopf", "tw_mitte", "tw_mitte", "tw_ende"]   # Schnellzug (Bogen V9): vorne und hinten ein Fuehrerstand, ein Wagen dazwischen
-	elif _zug_nr % 3 == 0:
-		folge = ["zug_diesellok", "zug_gueter", "zug_gueter", "zug_gueter"]
+		folge = ["tw_kopf"]   # Schnellzug (Bogen V9): vorne und hinten ein Fuehrerstand, Wagen dazwischen
+	while folge.size() < wagen_zahl:
+		folge.append(("tw_ende" if folge.size() == wagen_zahl - 1 else "tw_mitte") if elektrisch else ("zug_gueter" if _zug_nr % 3 == 0 else "zug_wagen_alt"))
 	for i in folge.size():
 		var s := Sprite2D.new()
 		s.centered = false
@@ -178,6 +243,7 @@ func _neuer_zug(z: Zug) -> void:
 		z.wagen.append([s, folge[i], folge[i] == "zug_elektro" and i == folge.size() - 1])
 	z.ort = welt.N + welt.RAND + HINAUS if z.richtung < 0 else -welt.RAND - HINAUS
 	z.gehalten = false
+	z.am_bahnhof = false
 	if kreis != null:
 		z.ort = kreis.ende if z.richtung < 0 else kreis.anfang
 		z.kurve = load("res://scripts/RundZug.gd").new()
@@ -215,6 +281,7 @@ func _runde(z: Zug, vorher: float) -> void:
 	if weit >= kreis.laenge:
 		z.ort -= z.richtung * ganz
 		z.gehalten = false
+		z.am_bahnhof = false
 	elif weit >= kreis.laenge / 2.0 and weit_vor < kreis.laenge / 2.0 and not elektrisch:
 		var bild: Rect2 = welt.get_viewport().get_visible_rect().grow(250.0)
 		var im_bild := func(y: float) -> bool: return bild.has_point(welt.get_global_transform_with_canvas() * welt.iso(kreis.punkt(y)))
@@ -308,6 +375,7 @@ func _process(delta: float) -> void:
 		return
 	if _ausflug:
 		return
+	_signale_stellen()
 	var grenzen: Array = welt.verkehr._haeuser if not welt.verkehr._haeuser.is_empty() else welt.haus_grenzen()
 	for i in _zuege.size():
 		var z: Zug = _zuege[i]
@@ -343,7 +411,22 @@ func _fahre(z: Zug, delta: float) -> void:
 	var tempo: float = TEMPO
 	if hat_weiche():   # vor und nach dem Bahnhof langsamer
 		tempo *= clampf(0.25 + absf(z.ort - ziel) / 7.0, 0.25, 1.0)
+	# liegt das zweite Gleis nicht vor dem Bahnhof, haelt der Zug auf dem Weg auch dort
+	var bhf: float = bahnhof.y + 2.0 + z.richtung * ABSTAND * (z.wagen.size() - 1) / 2.0
+	var dort: bool = hat_weiche() and absf(weiche - bahnhof.y - 2.0) > 3.0 and not z.am_bahnhof
+	if dort and (bhf - z.ort) * z.richtung >= 0.0:
+		tempo = minf(tempo, TEMPO * clampf(0.25 + absf(z.ort - bhf) / 7.0, 0.25, 1.0))
+	for k in welt.signale:   # Max hat hier ein Signal auf Halt gestellt
+		if not welt.signale[k] and k.x == spalte and not welt.schienen.has(k):
+			var weit: float = (k.y + 0.5 - z.ort) * z.richtung - 1.7
+			if weit >= 0.0 and weit <= tempo * delta:
+				return
 	z.ort += z.richtung * tempo * delta
+	if dort and (vorher - bhf) * z.richtung < 0.0 and (z.ort - bhf) * z.richtung >= 0.0:
+		z.am_bahnhof = true
+		z.ort = bhf
+		z.halt = HALT
+		return
 	# in der Mitte des Zugs am Bahnhof halten
 	if not z.gehalten and (vorher - ziel) * (z.ort - ziel) <= 0.0:
 		z.ort = ziel

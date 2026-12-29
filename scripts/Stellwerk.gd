@@ -1,0 +1,80 @@
+extends Node
+# Eigene Signale (Wunsch des Nutzers 29.12.2026: selbst setzen und von Hand stellen, sie kosten etwas).
+# welt.signale: Kachel mit Gleis -> true (Fahrt) oder false (Halt). Bei Halt bleibt jeder Zug davor stehen, egal woher er
+# kommt: der eigene (PendelZug.gd) und auch die grossen Zuege (Bahn.gd). Antippen stellt es um.
+
+const DANEBEN := 0.62      # so weit neben dem Gleis steht der Mast, in Kacheln
+const VOR := 0.7           # so weit davor haelt der Zug
+
+var welt
+var map
+var _da: Dictionary = {}   # Kachel -> Bahnsignal
+var _t := 0.0
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _t >= 0.5:
+		zeigen()
+
+# Alle Signale so hinstellen, wie sie in welt.signale stehen; ohne Gleis verschwindet auch das Signal
+func zeigen() -> void:
+	_t = 0.0
+	if welt == null or welt.verkehr == null:
+		return
+	for k in welt.signale.keys():
+		if not _gleis(k):
+			welt.signale.erase(k)
+	for k in _da.keys():
+		if not welt.signale.has(k):
+			_da[k].queue_free()
+			_da.erase(k)
+	for k in welt.signale:
+		if not _da.has(k):
+			var neu = load("res://scripts/Bahnsignal.gd").new()
+			welt._ebene.add_child(neu)
+			_da[k] = neu
+		var s = _da[k]
+		s.position = welt.iso(_fuss(k))
+		s.setze(welt.verkehr._jahr >= 1990, welt.signale[k])
+
+func _gleis(k: Vector2i) -> bool:
+	return welt.schienen.has(k) or _gross(k)
+
+func _gross(k: Vector2i) -> bool:
+	return welt.bahn != null and k.x == welt.bahn.spalte and not welt.schienen.has(k)
+
+func _fuss(k: Vector2i) -> Vector2:
+	if _gross(k):
+		return Vector2(welt.bahn.bahnhof.x + welt.bahn.GLEIS - DANEBEN, k.y + 0.5)
+	var n: Array = welt._schienen_bild.anschluesse(k)
+	var r := Vector2(0, 1) if n.is_empty() else Vector2(n[0]).normalized()
+	var q := r.orthogonal()
+	# hinter das Gleis, damit der Zug das Signal nicht verdeckt und das Signal nicht den Zug
+	if q.x + q.y > 0.0:
+		q = -q
+	return Vector2(k) + Vector2(0.5, 0.5) + q * DANEBEN
+
+# "" = hier darf ein Signal stehen, sonst warum nicht
+func sperre(k: Vector2i) -> String:
+	if not _gleis(k):
+		return "Ein Signal steht am Gleis: Tippe auf Schienen."
+	if welt.strassen.has(k):
+		return "Hier fahren Autos übers Gleis. Setz das Signal ein Feld davor."
+	if _gross(k) and (welt.bahn.im_weg(k + Vector2i(1, 0)) or welt.boden.get(k, "gras") == "wasser"):
+		return "Am Ausweichgleis stehen schon Signale, die stellen sich selbst." if welt.bahn.im_weg(k + Vector2i(1, 0)) else "Auf der Brücke ist kein Platz für ein Signal."
+	if welt.schienen.has(k) and welt._schienen_bild.anschluesse(k).size() > 2:
+		return "Das ist eine Weiche. Setz das Signal ein Feld davor."
+	return ""
+
+# Welches Signal steht an dieser Stelle der Karte (Pixel der Welt)? Der ganze Mast zaehlt.
+func unter(p: Vector2) -> Vector2i:
+	for k in _da:
+		if Rect2(_da[k].position + Vector2(-26, -122), Vector2(52, 132)).has_point(p):
+			return k
+	return Vector2i(-9999, -9999)
+
+func stellen(k: Vector2i) -> void:
+	welt.signale[k] = not welt.signale[k]
+	zeigen()
+	welt.speichern()
+	map._show_toast("🟢 Signal auf Fahrt: Der Zug darf weiter." if welt.signale[k] else "🔴 Signal auf Halt: Der Zug bleibt davor stehen.")

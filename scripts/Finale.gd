@@ -97,11 +97,13 @@ func _text_bauen() -> void:
 	zeile.call("🏗️ Bauwerke: %d   💡 Erfindungen: %d" % [int(map.ziel.stand("bauwerke")), int(map.ziel.stand("ideen"))], 18)
 	zeile.call("💶 Geld am Ende: %s €" % p.punkte(map.dash.player_capital), 18)
 	var b := Button.new()
-	b.text = "Weiter geht's!"
+	b.text = "🏆 Zum Gesamtranking"
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 20)
-	b.pressed.connect(queue_free)
+	b.pressed.connect(func():   # zum Schluss die Rangliste ueber alle Jahrzehnte (Wunsch des Nutzers 29.12.2026)
+		queue_free()
+		map.ziel.RanglisteScript.oeffne(map, 2030, true))
 	v.add_child(b)
 	var mitte := func() -> void:
 		if not is_instance_valid(rahmen):

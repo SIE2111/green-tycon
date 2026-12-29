@@ -91,6 +91,8 @@ func _co2_problem() -> void:
 		anfang["co2"] = float(anfang["co2"]) + PROBLEM_CO2
 
 func problem(k: String) -> float:
+	if map._ended:   # 2040 ist Schluss: keine neuen Probleme mehr
+		return 0.0
 	if k == "co2":
 		return float(anfang.get("co2_neu", 0.0)) * problem_rest() if anfang.has("co2_neu") else 0.0
 	if not PROBLEME.has(k) or not anfang.has("probleme"):
@@ -123,7 +125,7 @@ func stadtziele() -> Array:
 	_merke_stadt()
 	return STADT.keys().map(func(k):
 		var ziel: float = float(STADT_ZIELE[dek()][k])
-		if dek() > 1980:
+		if dek() > 1980 and not map._ended:
 			var hoechstens: float = 95.0 if k == "zufrieden" else float(STADT_ZIELE[2030][k])
 			if k == "einwohner":
 				hoechstens = INF   # immer mehr als zu Beginn
@@ -147,7 +149,7 @@ const CO2_REST := {1980: 1.0, 1990: 0.9, 2000: 1.0, 2010: 0.86, 2020: 0.7, 2030:
 
 func _ziel_wert(k: String, fest: float) -> float:
 	var s: float = _start(k)
-	if dek() == 1980 or s < 0.0:
+	if dek() == 1980 or s < 0.0 or map._ended:
 		return fest
 	var p: float = float(PROBLEME.get(k, 0.0)) if anfang.has("probleme") else 0.0
 	if map.klima.HAUPT.has(k):
@@ -188,7 +190,7 @@ func _gehalten(k: String) -> bool:
 	return aktiv and gehalten.has(k)
 
 func geschafft(z: Array) -> bool:
-	return _gehalten(z[0]) or _erreicht(z)
+	return map._ended or _gehalten(z[0]) or _erreicht(z)   # am Ende waren alle geschafft
 
 func _erreicht(z: Array) -> bool:
 	return stand(z[0]) <= float(z[1]) if map.klima.HAUPT.has(z[0]) else stand(z[0]) >= float(z[1])
@@ -359,7 +361,7 @@ func neues_jahrzehnt(alt: int) -> void:
 	for k in map.klima.HAUPT.keys() + map.klima.WERTE.keys() + STADT.keys():
 		anfang[k] = stand(k)
 	_co2_problem()
-	if map._ki != null:
+	if map._ki != null and not map._ended:
 		map._ki.zeige("✨ Max, neues Jahrzehnt, neue Probleme: mehr Autos, mehr Verpackungen, mehr Stromverbrauch und höhere Erwartungen. Jedes neue Bauwerk und jede neue Erfindung hilft. Nach %d Stück ist es geschafft." % int(PROBLEM_WEG))
 	for key in _gebaeude_schluessel():
 		if not gebaut.has(key):
@@ -438,7 +440,7 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	zeile.call("📜 Zeugnis für Smogville: die %der" % alt, 24)
 	zeile.call("⭐".repeat(int(sterne[str(alt)])), 30)
 	var pkt: int = int(punkte.get(str(alt), 0))
-	zeile.call("🏁 %d Tage früher als geplant: +%d Punkte" % [pkt, pkt] if pkt > 0 else ("🏁 Genau nach Plan: 0 Punkte" if pkt == 0 else "🏁 %d Tage später als geplant: %d Punkte" % [-pkt, pkt]), 21, Color(0.1, 0.45, 0.2) if pkt >= 0 else Color(0.7, 0.2, 0.1))
+	zeile.call("🏆 %d Tage früher als geplant: +%d Punkte" % [pkt, pkt] if pkt > 0 else ("🏆 Genau nach Plan: 0 Punkte" if pkt == 0 else "🏆 %d Tage später als geplant: %d Punkte" % [-pkt, pkt]), 21, Color(0.1, 0.45, 0.2) if pkt >= 0 else Color(0.7, 0.2, 0.1))
 	if punkte.size() > 1:
 		zeile.call("Zusammen: %s Punkte" % RanglisteScript.zahl(gesamt()), 17)
 	v.add_child(RanglisteScript.spalten(map, alt, 5, dunkel, Color(0.1, 0.45, 0.2)))
@@ -496,7 +498,9 @@ func karte(liste: VBoxContainer) -> void:
 	var kopf := "🎯 Ziel der %der: %s" % [d, ZIELE[d][0]]
 	if aktiv:
 		kopf += "   ⏳ Verlängerung"
-	kopf += "   🏁 heute fertig: %s Punkte" % RanglisteScript.zahl(punkte_jetzt())
+	kopf += "   🏆 heute fertig: %s Punkte" % RanglisteScript.zahl(punkte_jetzt())
+	if map._ended:
+		kopf = "🏆 2040: Alle Ziele geschafft! Das Spiel ist zu Ende."
 	liste.add_child(p._text(kopf, 17, p.GELB))
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 8)

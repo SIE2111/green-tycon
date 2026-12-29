@@ -46,7 +46,7 @@ func _setup_look() -> void:
 	grow.add_point(Vector2(1.0, 1.6))
 	scale_amount_curve = grow
 
-	local_coords = false
+	local_coords = true   # klebt an der Karte: beim Schieben und Zoomen blieb der Rauch sonst am Bildschirm zurueck
 	z_index = 5
 	lifetime = 4.0
 	preprocess = 4.0

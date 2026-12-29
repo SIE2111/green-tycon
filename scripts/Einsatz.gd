@@ -20,18 +20,18 @@ const RICHTUNG := ["rechts", "rechts unten", "unten", "links unten", "links", "l
 const RUSS := Color(0.36, 0.33, 0.31)
 const TEXT := {
 	"suche": "🔥 Max, ich rieche Rauch, irgendwo brennt es! Such den Brand auf der Karte und tippe auf die Flammen. Dann rufe ich die Feuerwehr.",
-	"nachbarin": "🚒 Eine Nachbarin hat den Brand gesehen und 112 gerufen. Die Feuerwehr fährt los.",
-	"haus": ["🚒 Gut gefunden, Max! Die Feuerwehr ist schon unterwegs. Merk dir den Notruf 112 und sag zuerst, wo es brennt.",
-		"🚒 Das Feuer ist aus, und alle sind gesund. Ein Rauchmelder hat sie geweckt. Er gehört in jedes Schlafzimmer, denn der Rauch ist gefährlicher als die Flammen."],
-	"wald": ["🚒 Gut gefunden, Max! Die Feuerwehr ist schon unterwegs. Es war lange trocken, da reicht eine weggeworfene Zigarette.",
-		"🚒 Der Waldbrand ist gelöscht. Kennt man die Ursache, war es fast immer ein Mensch und selten ein Blitz. Der Klimawandel bringt mehr heiße, trockene Tage. Jetzt bist du dran: Tippe auf „Wald räumen“, dann pflanzen wir ihn neu!"],
+	"nachbarin": "🧯 Eine Nachbarin hat den Brand gesehen und 112 gerufen. Die Feuerwehr fährt los.",
+	"haus": ["🧯 Gut gefunden, Max! Die Feuerwehr ist schon unterwegs. Merk dir den Notruf 112 und sag zuerst, wo es brennt.",
+		"🧯 Das Feuer ist aus, und alle sind gesund. Ein Rauchmelder hat sie geweckt. Er gehört in jedes Schlafzimmer, denn der Rauch ist gefährlicher als die Flammen."],
+	"wald": ["🧯 Gut gefunden, Max! Die Feuerwehr ist schon unterwegs. Es war lange trocken, da reicht eine weggeworfene Zigarette.",
+		"🧯 Der Waldbrand ist gelöscht. Kennt man die Ursache, war es fast immer ein Mensch und selten ein Blitz. Der Klimawandel bringt mehr heiße, trockene Tage. Jetzt bist du dran: Tippe auf „Wald räumen“, dann pflanzen wir ihn neu!"],
 }
 
 var map                      # BuildingMap
 var naechster := 0.0         # Zeitpunkt des naechsten Brandes in Jahren, z. B. 1981.4
 var schaden: Array = []      # [["obj", id] oder ["land", x, y], bis]: verrusst, bis es repariert oder nachgewachsen ist
 var wald: Array = []         # verbrannte Waldstuecke: {orte: [[x, y]], stufe, bis}
-const STUFEN := ["🪓 Wald räumen", "🪓 wird geräumt", "🌱 Neu pflanzen", "🌱 wird gepflanzt", ""]   # 0 verkohlt, 2 leer, 4 waechst
+const STUFEN := ["🔨 Wald räumen", "🔨 wird geräumt", "🌱 Neu pflanzen", "🌱 wird gepflanzt", ""]   # 0 verkohlt, 2 leer, 4 waechst
 const ARBEIT_TAGE := 6.0
 const WACHSEN := 1.5         # Jahre, bis die jungen Baeume gross sind
 var _schilder: Array = []    # Knoepfe auf der Karte, je Waldstueck einer

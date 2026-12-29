@@ -171,44 +171,61 @@ func oeffne() -> void:
 	var feld := PanelContainer.new()
 	feld.add_theme_stylebox_override("panel", m._leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 3))
 	mitte.add_child(feld)
-	# Uebersichtlich (Wunsch des Nutzers 29.12.2026): nur kaufen und tauschen, ohne Erklaerungen und ohne die Liste der
-	# Arbeiten; "sofort fertig" geht ueber die Knoepfe im Tagesplan
+	# Zwei Spalten (Wunsch des Nutzers 29.12.2026: uebersichtlicher und doch mehr Erklaerung): links wofuer, rechts kaufen und tauschen
 	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(620, 0)
-	v.add_theme_constant_override("separation", 12)
+	v.custom_minimum_size = Vector2(minf(960.0, vp.x - 60.0), 0)
+	v.add_theme_constant_override("separation", 10)
 	feld.add_child(v)
 	var kopf := HBoxContainer.new()
 	v.add_child(kopf)
 	var links := Control.new()   # gleich breit wie das x, damit die Zahl in der Mitte steht
 	links.custom_minimum_size = Vector2(44, 0)
 	kopf.add_child(links)
-	_text(kopf, "⚡ %d AI-Coins" % coins, 28).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text(kopf, "⚡ %d AI-Coins" % coins, 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_knopf(kopf, "✖", schliesse).custom_minimum_size = Vector2(44, 44)
-	_text(v, "AI-Coins kaufen (Testphase: gratis)", 17)
+	var spalten := HBoxContainer.new()
+	spalten.add_theme_constant_override("separation", 14)
+	v.add_child(spalten)
+
+	var info: VBoxContainer = _spalte(spalten, "Wofür sind AI-Coins gut?", 0.62)
+	_zeile(info, "⚡", "Sofort fertig", "1 Coin für je %d Tage, die noch fehlen" % int(TAGE_JE_COIN), "ab 1")
+	_zeile(info, "⏩", "Jahr überspringen", "Tipp auf die Uhr", str(SPRUNG))
+	_zeile(info, "⭐", "Joker bei Fragen", "Zwei falsche Antworten verschwinden", str(load("res://scripts/ErfindungsTest.gd").JOKER_COINS))
+	_zeile(info, "🚧", "Vierter Bau", "Sonst gehen nur drei gleichzeitig", str(BAU_EXTRA))
+	info.add_child(HSeparator.new())
+	_links(info, "So verdienst du welche", 17, HELL)
+	_links(info, "Spiele am Auftragsbrett und Quizfragen von K.I.", 14, MATT)
+
+	var tun := VBoxContainer.new()
+	tun.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tun.add_theme_constant_override("separation", 10)
+	spalten.add_child(tun)
+	var kauf: VBoxContainer = _spalte(tun, "1. AI-Coins kaufen", 1.0)
+	_links(kauf, "Paket antippen, dann bezahlen. In der Testphase ist alles gratis.", 14, MATT)
 	var reihe := HBoxContainer.new()
-	reihe.add_theme_constant_override("separation", 10)
-	v.add_child(reihe)
+	reihe.add_theme_constant_override("separation", 8)
+	kauf.add_child(reihe)
 	for i in PAKETE.size():
 		var nr: int = i
 		_karte(reihe, "⚡ %d" % PAKETE[i][0], "%s €" % PAKETE[i][1], Color(0.62, 0.45, 0.06) if i == _paket else Color(0.27, 0.22, 0.10), true, func():
 			_paket = nr
 			oeffne(), i == _paket)
 	# Zahlknopf (Wunsch des Nutzers 29.12.2026); in der Testphase wird nichts bezahlt
-	var zahl := _knopf(v, "Bezahlen · %s €" % PAKETE[_paket][1], _bezahlen)
-	zahl.custom_minimum_size = Vector2(0, 54)
-	zahl.add_theme_font_size_override("font_size", 21)
+	var zahl := _knopf(kauf, "Bezahlen · %s €" % PAKETE[_paket][1], _bezahlen)
+	zahl.custom_minimum_size = Vector2(0, 46)
+	zahl.add_theme_font_size_override("font_size", 19)
 	for art in ["normal", "hover", "pressed"]:
 		var gruen := Color(0.16, 0.55, 0.25)
 		zahl.add_theme_stylebox_override(art, m._leisten_kasten(gruen.lightened(0.12) if art == "hover" else (gruen.darkened(0.2) if art == "pressed" else gruen), Color(0.93, 0.87, 0.70), 2))
-	v.add_child(HSeparator.new())
-	var frei: bool = tausch_frei()
-	_text(v, "In Geld tauschen" if frei else "In Geld tauschen: noch %s warten" % m._tage_text(30.0 - (m._days_done - float(m._ki_gesagt["coin_tausch"]))), 17)
+	# Spielgeld, kein echtes Geld (Wunsch des Nutzers); Warten muss man nicht mehr
+	var tauschen_: VBoxContainer = _spalte(tun, "2. In Spielgeld tauschen", 1.0)
+	_links(tauschen_, "Spielgeld gibt es nur im Spiel. Damit baust und kaufst du. Es kommt sofort auf dein Konto.", 14, MATT)
 	var tausch := HBoxContainer.new()
-	tausch.add_theme_constant_override("separation", 10)
-	v.add_child(tausch)
+	tausch.add_theme_constant_override("separation", 8)
+	tauschen_.add_child(tausch)
 	for t in TAUSCH:
 		var c: int = t[0]
-		_karte(tausch, "%s €" % m.projekte.punkte(geld_fuer(c)), "⚡ %d" % c, Color(0.12, 0.38, 0.32), frei and coins >= c, func(): tauschen(c))
+		_karte(tausch, "%s €" % m.projekte.punkte(geld_fuer(c)), "⚡ %d" % c, Color(0.12, 0.38, 0.32), coins >= c, func(): tauschen(c))
 	m.add_child(_fenster)
 
 # So viel Geld gibt es fuer c Coins: in jedem Jahrzehnt mehr (wie die Neubaupreise)
@@ -220,26 +237,21 @@ func geld_fuer(c: int) -> int:
 	var dek: int = clampi(m._year() / 10 * 10, 1980, 2030)
 	return int(roundf(euro * float(m.DEKADE_PREIS.get(dek, 1.0)) / 100.0) * 100.0)
 
-# Einmal im Spielmonat (die Coins sind in der Testphase gratis, sonst waere Geld nie mehr knapp)
-func tausch_frei() -> bool:
-	return not m._ki_gesagt.has("coin_tausch") or m._days_done - float(m._ki_gesagt["coin_tausch"]) >= 30.0
-
 func tauschen(c: int) -> void:
-	if coins < c or m.dash == null or not tausch_frei():
+	if coins < c or m.dash == null:
 		return
-	m._ki_gesagt["coin_tausch"] = m._days_done
 	var euro: int = geld_fuer(c)
 	coins -= c
 	m.dash.player_capital += euro
 	m.dash.update_dashboard_ui()
 	auffrischen()
-	m._show_toast("💶 %d AI-Coins getauscht: %s € sind auf deinem Konto." % [c, m.projekte.punkte(euro)])
+	m._show_toast("💶 %d AI-Coins getauscht: %s € Spielgeld sind auf deinem Konto." % [c, m.projekte.punkte(euro)])
 	oeffne()
 
 # Eine Karte: gross, was man bekommt, darunter, was es kostet
 func _karte(eltern: Control, gross: String, klein: String, farbe: Color, an: bool, cb: Callable, gewaehlt := false) -> void:
 	var b := _knopf(eltern, "", cb)
-	b.custom_minimum_size = Vector2(0, 84)
+	b.custom_minimum_size = Vector2(0, 66)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.disabled = not an
 	for art in ["normal", "hover", "pressed", "disabled"]:
@@ -253,8 +265,43 @@ func _karte(eltern: Control, gross: String, klein: String, farbe: Color, an: boo
 	v.add_theme_constant_override("separation", 2)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	_text(v, gross, 23)
-	_text(v, klein, 16)
+	_text(v, gross, 21)
+	_text(v, klein, 15)
+
+const HELL := Color(1.0, 0.97, 0.86)
+const MATT := Color(0.80, 0.86, 0.80)
+
+# Dunkleres Feld mit Ueberschrift
+func _spalte(eltern: Control, titel: String, anteil: float) -> VBoxContainer:
+	var k := PanelContainer.new()
+	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	k.size_flags_stretch_ratio = anteil
+	k.add_theme_stylebox_override("panel", m._leisten_kasten(Color(0.07, 0.14, 0.12), Color(0.30, 0.45, 0.38), 1))
+	eltern.add_child(k)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 7)
+	k.add_child(v)
+	_links(v, titel, 18, Color(1.0, 0.82, 0.35))
+	return v
+
+func _links(eltern: Control, t: String, groesse: int, farbe: Color) -> void:
+	var l := _text(eltern, t, groesse)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.add_theme_color_override("font_color", farbe)
+
+# Zeichen, Name mit kurzer Erklaerung, rechts der Preis
+func _zeile(eltern: Control, zeichen: String, titel: String, satz: String, preis: String) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	eltern.add_child(h)
+	_text(h, zeichen, 20).custom_minimum_size = Vector2(28, 0)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", -2)
+	h.add_child(v)
+	_links(v, titel, 16, HELL)
+	_links(v, satz, 13, MATT)
+	_text(h, "⚡ " + m.tr(preis), 16).custom_minimum_size = Vector2(84, 0)
 
 func _text(eltern: Control, t: String, groesse: int) -> Label:
 	var l := Label.new()

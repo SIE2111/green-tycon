@@ -1069,7 +1069,7 @@
 1111|⛔ At a standstill: we are missing %s. %s
 1112|✅ Running. Needs %s every month.
 1113|🛒 Get %s: to %s
-1114|\n\n⛴️ An excursion boat can moor here.
+1114|\n\n🚢 An excursion boat can moor here.
 1115|🏗️ Build landing stage
 1116| The landing stage is available from %d.
 1117|\n\n🌊 This spot is in the middle of the river. Only a hydropower station may be built here.

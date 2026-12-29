@@ -39,7 +39,7 @@ func zu_kurz() -> bool:
 
 func pruefen() -> void:
 	_t = 0.0
-	var sig: int = signatur() * 2 + int(weiche_offen()) if aufgestellt() else -1
+	var sig: int = (signatur() * 2 + int(weiche_offen())) * 2 + int(_lang()) if aufgestellt() else -1
 	if sig == _sig and (sig == -1 or is_instance_valid(_zug)):
 		return
 	_sig = sig
@@ -70,10 +70,14 @@ func pruefen() -> void:
 	if weiche_offen():
 		_aufs_grosse_gleis(z, strecke)
 	z.endlos = true
-	z.anzahl = clampi(z.pfad.size() / 3, 1, 4)   # bis zu vier Wagen, so lang wie das Gleis es zulaesst
+	z.anzahl = clampi(z.pfad.size() / 3, 1, 5 if _lang() else 4)   # bis zu vier Wagen, ab 2000 fuenf, so lang wie das Gleis es zulaesst
 	z.elektrisch = strom
 	welt.add_child(z)
 	_zug = z
+
+# Ab 2000 haben alle Zuege einen Wagen mehr (Wunsch des Nutzers 29.12.2026)
+func _lang() -> bool:
+	return welt.verkehr != null and welt.verkehr._jahr >= 2000
 
 # Richtung der Weiche von dieser Kachel zum grossen Gleis (ZERO = keine)
 func _weiche(k: Vector2i) -> Vector2i:

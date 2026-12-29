@@ -38,7 +38,7 @@ func tick() -> void:
 		if not solar:
 			map._cut_co2(-CO2)
 		if map._ki != null:
-			map._ki.zeige("⛴️ Unser Ausflugsschiff fährt! " + ("Es tankt Sonne: kein Ruß, kein CO2." if solar else "Es hat aber noch einen Dieselmotor: %d t CO2 im Jahr. Ab %d gibt es Schiffe mit Solar." % [int(CO2), SOLAR_AB]))
+			map._ki.zeige("🚢 Unser Ausflugsschiff fährt! " + ("Es tankt Sonne: kein Ruß, kein CO2." if solar else "Es hat aber noch einen Dieselmotor: %d t CO2 im Jahr. Ab %d gibt es Schiffe mit Solar." % [int(CO2), SOLAR_AB]))
 	elif o.is_empty() and faehrt:   # abgerissen
 		if not solar:
 			map._cut_co2(CO2)

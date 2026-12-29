@@ -55,14 +55,14 @@
 54|Pretty, but bees don't get full on it: %s.
 55|🐝 Something blooms from March to October. The bees move in!
 56|%s\n%s   (%d of %d places)
-57|A dyke is a bank of earth. It keeps floods away from the town. Short, thick grass holds the soil, and the sheep see to that.\n👉 Tap a meadow with a green sign!
+57|A dyke is a bank of earth. It keeps floods away from the town. Short, thick grass holds the soil, and the sheep see to that.\n▶ Tap a meadow with a green sign!
 58|🌧 Rain: the grass grows by 2.
 59|🌼 Sun: the grass grows by 1.
 60|The sheep are already there.
 61|Stop! A lapwing is nesting there, that's a bird. The sheep would trample its nest.
 62|The grass is too short there. If the dyke is bare, a flood washes the soil away.
 63|🌾 Done, the dyke is thickly grown!
-64|Well fed! Where next?\n👉 Tap a meadow with a green sign.
+64|Well fed! Where next?\n▶ Tap a meadow with a green sign.
 65|Green: go here
 66|Blue: sheep are here
 67|Orange: bird's nest, don't disturb
@@ -123,7 +123,7 @@
 122|Trough
 123|Rebuild the fence
 124|🌳 Finished, the horses are coming!
-125|In spring toads travel from the forest to the pond, where they lay their eggs. Many are run over on the road.\n👉 Tap the yellow squares, a fence goes there.
+125|In spring toads travel from the forest to the pond, where they lay their eggs. Many are run over on the road.\n▶ Tap the yellow squares, a fence goes there.
 126|Step 3 of 3 · 🐸 %d of %d toads at the pond
 127|Step 1 of 3 · Fence: %d of %d
 128|Step 2 of 3 · Buckets: %d of %d
@@ -133,12 +133,12 @@
 132|Yellow: the fence goes here
 133|Yellow: no bucket nearby yet
 134|Green: bucket near enough
-135|👉 Tap the yellow squares between forest and road.
+135|▶ Tap the yellow squares between forest and road.
 136|Good, carry on!
-137|The fence is up! The toads walk along it and fall into buckets.\n👉 Tap the fence and dig in %d buckets until all squares are green.
+137|The fence is up! The toads walk along it and fall into buckets.\n▶ Tap the fence and dig in %d buckets until all squares are green.
 138|On the yellow squares the next bucket is too far away. Tap a bucket to remove it and place it better.
-139|🌙 It's evening, the toads are coming!\n👉 If there are toads in a bucket, tap it. Then Max carries them across the road to the pond.
-140|👉 %d buckets left. Green means: there is a bucket near enough here.
+139|🌙 It's evening, the toads are coming!\n▶ If there are toads in a bucket, tap it. Then Max carries them across the road to the pond.
+140|▶ %d buckets left. Green means: there is a bucket near enough here.
 141|Saved!
 142|The bucket is still empty.
 143|Well done, they're at the pond! Tap the next bucket with toads.

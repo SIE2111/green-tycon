@@ -94,7 +94,7 @@ func _neben_linie() -> Array:
 	if b == null or not b.hat_weiche():
 		return []
 	var l: Array = []
-	var halb: float = b.STAND + b.WEICHE
+	var halb: float = b.stand() + b.WEICHE
 	var n: int = int(halb * 6.0)
 	for i in n + 1:
 		var y: float = b.weiche + halb - 2.0 * halb * i / n

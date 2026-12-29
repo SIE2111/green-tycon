@@ -11,7 +11,7 @@ const STUNDEN := 2.0
 const LISTE := [
 	{"id": "lampen", "geld": 3000.0, "ab": 1981, "emoji": "💡", "name": "Neue Straßenlampen", "bild": "res://assets/landschaft/natriumlampe.png", "werte": {"co2": 8.0},
 		"satz": "Gelbe Natriumlampen statt alter Quecksilberlampen: gleich hell, viel weniger Strom und CO2."},
-	{"id": "tram", "geld": 8000.0, "ab": 1986, "emoji": "🚋", "name": "Elektrische Straßenbahn", "bild": "res://assets/verkehr/strassenbahn_v.png", "werte": {"co2": 10.0, "luft": 4.0},
+	{"id": "tram", "geld": 8000.0, "ab": 1986, "emoji": "🚃", "name": "Elektrische Straßenbahn", "bild": "res://assets/verkehr/strassenbahn_v.png", "werte": {"co2": 10.0, "luft": 4.0},
 		"satz": "In eine Straßenbahn passen so viele Leute wie in sehr viele Autos: weniger Abgase und CO2."},
 	{"id": "belag", "geld": 7000.0, "ab": 1990, "emoji": "🛣️", "name": "Neuer Straßenbelag", "bild": "", "werte": {"co2": 4.0, "luft": 1.0},
 		"satz": "Auf glattem Asphalt rollen Autos und Räder leiser und leichter als auf Pflaster. In der Innenstadt bleiben die Pflastersteine."},
@@ -127,7 +127,7 @@ const AUFTRAG := {
 }
 const NOETIG := 20             # von 24
 const FREMD_WERT := 0.5        # baut es ein anderer, bringt es der Stadt nur die Haelfte
-const THEMEN := {"T": "🔧 Technik", "U": "🌿 Umwelt", "V": "🚦 Verkehr", "S": "👥 Soziales", "M": "🔢 Mathe", "D": "📖 Sprache", "G": "🏺 Geschichte", "E": "🌍 Geografie"}
+const THEMEN := {"T": "🔧 Technik", "U": "🌿 Umwelt", "V": "🟢 Verkehr", "S": "👥 Soziales", "M": "🔢 Mathe", "D": "📖 Sprache", "G": "🏺 Geschichte", "E": "🌍 Geografie"}
 var bewerb: Dictionary = {}    # {"id", "liste": [Nummern], "nr", "gut", "versuch", "warte": Tage bis zum 2. Versuch}
 var bereit: String = ""        # Ausschreibung gewonnen, Projekt noch nicht gestartet
 var verloren: Dictionary = {}  # id -> true: baut ein anderer
@@ -532,6 +532,9 @@ func auffrischen() -> void:
 	var belegt: Dictionary = map._belegte_kacheln()
 	var zone: Array = _autofrei_zone(w, clampf(float(stand.get("autofrei", 0)) / MONATE, 0.0, 1.0))
 	w.setze_autofrei(zone)
+	if w.led_lampen != fertig("led"):   # auch die Laternen der neuen Strassen
+		w.led_lampen = fertig("led")
+		w.queue_redraw()
 	for id in stand:
 		var teil: float = clampf(float(stand[id]) / MONATE, 0.0, 1.0)
 		if teil <= 0.0:
@@ -541,7 +544,7 @@ func auffrischen() -> void:
 				# die neuen Strassen haben eigene Laternen
 				_reihe(strassen.filter(func(k): return not w._modern(k)), teil, 3, 0, -1, 0.0, "natriumlampe", 52.0, 40)
 			"led":
-				_reihe(strassen, teil, 6, 1, 1, 0.0, "led_lampe", 56.0, 24)
+				_reihe(strassen.filter(func(k): return not w._modern(k)), teil, 6, 1, 1, 0.0, "led_lampe", 56.0, 24)
 			"laden":
 				_reihe(strassen.filter(func(k): return not k in zone), teil, 7, 2, -1, 0.25, "ladestation", 30.0, 12)
 			"biogas":

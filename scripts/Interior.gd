@@ -520,6 +520,7 @@ var werk_satz: String = ""
 var problem_cb: Callable = Callable()     # Problem beim Stadt-Projekt: [Text, gut, schlecht, warum] oder []
 var entscheid_cb: Callable = Callable()   # (gut: bool) -> Antwort
 var ausschreibung = null      # StadtProjekte.gd: Fragen zur Ausschreibung
+var werk_z: Dictionary = {}   # Stand des Werks (WerkTexte.gd): umgebaut, Filter, wem es gehoert
 var anruf := false            # Videoanruf: Max sitzt zu Hause und ist hier auf dem Bildschirm zu sehen (Videoanruf.gd)
 var daheim_schirm := false    # zu Hause haengt der eigene Bildschirm an der Wand
 var heim_bild: String = "altstadt_l"   # Zimmer hinter Max im Videoanruf
@@ -544,6 +545,8 @@ func open_room(building_id: String, dashboard) -> void:
 	dash = dashboard
 	_bid = building_id
 	_room = ROOMS[building_id]
+	if not werk_z.is_empty():
+		_room = preload("res://scripts/WerkTexte.gd").raum(building_id, _room, werk_z)
 	if building_id == "altstadt_r" and int(besuch.get("n", 0)) > 0:   # Frau Huber hat Max das Zimmer ueberlassen: jetzt ist es sein Labor
 		_room = _room.duplicate()
 		_room["title"] = "Max' Labor in der Altstadt"
@@ -643,7 +646,7 @@ func _build() -> void:
 	margin.add_child(vbox)
 
 	var title := Label.new()
-	title.text = ("📹 " if anruf else "") + String(_room["title"])
+	title.text = ("💻 " if anruf else "") + String(_room["title"])
 	title.add_theme_font_size_override("font_size", 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0))
@@ -745,7 +748,7 @@ func _build() -> void:
 	opt_scroll.add_child(_options)
 	vbox.add_child(_neben_schirm(opt_scroll))
 	var leave := Button.new()
-	leave.text = "📞 Auflegen" if anruf else "Zurück zur Stadt"
+	leave.text = "❌ Auflegen" if anruf else "Zurück zur Stadt"
 	leave.focus_mode = Control.FOCUS_NONE
 	leave.custom_minimum_size = Vector2(AUSWAHL_BREITE, 0)
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -939,6 +942,9 @@ func _greeting_text() -> String:
 	return s
 
 func _greeting_roh() -> String:
+	if bool(_room.get("gruss_immer", false)) and not _begruesst:   # umgebautes Werk: man soll merken, dass es jetzt sauber ist
+		_begruesst = true
+		return String(_room["greeting"])
 	if _bid != "altstadt_l" and String(_room["npc"]) == "Max":   # allein zu Hause gruesst man sich nicht selbst
 		if int(besuch.get("n", 0)) == 0 and not _begruesst:
 			_begruesst = true
@@ -955,7 +961,7 @@ func _greeting_roh() -> String:
 			_begruesst = true
 			return String(_room["greeting"])   # die ganze Vorstellung nur beim ersten Mal
 		var satz: Array = GRUSS_SIE if String(_room["greeting"]).contains(" Sie") else GRUSS_DU
-		if GRUSS_EIGEN.has(_bid) and not (buergermeister and _bid == "rathaus") and not (pleite and _bid == "fabrik"):
+		if GRUSS_EIGEN.has(_bid) and not (buergermeister and _bid == "rathaus") and not (_bid == "fabrik" and (pleite or bool(werk_z.get("mein", false)))):
 			satz = GRUSS_EIGEN[_bid]
 		var welcher: int = (n + (1 if _begruesst else 0)) % satz.size()
 		_begruesst = true
@@ -1141,6 +1147,8 @@ func _kauf_menu() -> void:
 	_set_options(entries)
 
 func _kauf_frage() -> String:
+	if _bid == "fabrik" and bool(werk_z.get("mein", false)):
+		return "Brachvogel verkauft jetzt über mich. Das hier ist noch zu haben."
 	if _bid == "fabrik":
 		return "Sie wollen kaufen? Das lässt sich hören. Hier ist, was mir gehört und ich zu verkaufen bereit bin. Alles hat seinen Preis."
 	return "Sie interessieren sich für Grundstücke der Stadt? Das lässt sich einrichten. Hier ist die Liste, die Preise sind amtlich."
@@ -1154,7 +1162,9 @@ func _kauf_pick(kid: String) -> void:
 		_kauf_menu()
 		return
 	var preis: int = int(e[2])
-	if _bid == "fabrik":
+	if _bid == "fabrik" and bool(werk_z.get("mein", false)):
+		_say("%s kostet %d Euro. Sie können gleich zahlen oder verhandeln." % [e[1], preis])
+	elif _bid == "fabrik":
 		_say("%s? Ein feines Stück, das gebe ich nur ungern her. %d Euro. Das ist ein fairer Preis, junger Mann." % [e[1], preis])
 	else:
 		_say("%s gehört der Stadt. Der Preis liegt bei %d Euro. Sie können zahlen oder verhandeln, aber erwarten Sie nicht zu viel." % [e[1], preis])
@@ -1187,7 +1197,15 @@ func _kauf_go(kid: String, mode: String) -> void:
 
 func _fabrik_menu() -> void:
 	var entries: Array = _angebot_entries()
-	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
+	var mein: bool = bool(werk_z.get("mein", false))   # Brachvogel ist weg, das Werk gehoert Max
+	if not mein or (kauf_liste_cb.is_valid() and not (kauf_liste_cb.call() as Array).is_empty()):
+		entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
+	if mein:
+		for o in _room["options"]:
+			var antwort: String = o["reply"]
+			entries.append([String(o["label"]), func(): _say(_fill(antwort))])
+		_set_options(entries)
+		return
 	entries.append(["💡 Erfindung anbieten", _license_menu])
 	entries.append(["Was baut die Fabrik?", func(): _say("Alles mit Metall, Motor, Akku oder Solarzelle: Lampen, Fahrräder, Lader, Kocher und dergleichen, wenn sie sich in Massen verkaufen lassen. Software, Gartenbedarf und Papier nicht.")])
 	for o in _room["options"]:

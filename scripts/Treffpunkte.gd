@@ -949,8 +949,8 @@ func text(o: Dictionary) -> String:
 	if not (typ in HAEUSER or typ in SCHULEN):
 		return ""
 	if typ in IMMER:
-		return "\n🕙 Tag und Nacht im Einsatz."
-	var zeit: String = "🕙 %d Uhr" % int(uhr)
+		return "\n⏱ Tag und Nacht im Einsatz."
+	var zeit: String = "⏱ %d Uhr" % int(uhr)
 	if typ in SCHULEN:
 		return "\n" + zeit + ((": Die Kinder sind da." if uhr < 14.0 else ": Die Schule ist aus, ein paar Kinder spielen noch.") if offen(typ) else ": Die Kinder sind zu Hause. Sie kommen um 8 Uhr.")
 	return "\n" + zeit + (": offen bis 18 Uhr." if offen(typ) else ": geschlossen. Ab 8 Uhr ist wieder offen.")

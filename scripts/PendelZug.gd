@@ -9,6 +9,7 @@ signal fertig
 const SCHRITT := 2.15      # Abstand von Wagen zu Wagen, wie beim grossen Zug (Bahn.ABSTAND)
 const WLAENGE := 1.9
 const HALT_ZEIT := 6.0
+const VOR_SIGNAL := 0.7    # so weit vor einem Signal auf Halt bleibt er stehen
 
 var pfad: Array = []       # Eckpunkte der Strecke (Kachel-Koordinaten)
 var anzahl := 3
@@ -109,6 +110,24 @@ func _exit_tree() -> void:
 	if _gast_s >= 0.0 and welt != null and welt.bahn != null and is_instance_valid(welt.bahn):
 		welt.bahn.gast = Vector2.ZERO
 
+# Steht gleich voraus ein eigenes Signal auf Halt? Wer schon daran vorbei ist, faehrt weiter.
+func _rot_voraus(delta: float) -> bool:
+	for k in welt.signale:
+		if welt.signale[k]:
+			continue
+		var m := Vector2(k) + Vector2(0.5, 0.5)
+		var nah := 0.8
+		var s := -1.0
+		for i in weg.size():
+			var d: float = (weg[i] as Vector2).distance_to(m)
+			if d < nah:
+				nah = d
+				s = float(_abschnitte[i])
+		var weit: float = _dir * (s - _s) - VOR_SIGNAL
+		if s >= 0.0 and weit >= 0.0 and weit <= tempo * delta:
+			return true
+	return false
+
 # Wie lang eine Kachel Gleis hier auf dem Schirm ist, verglichen mit dem geraden Gleis: damit die Wagen nicht auseinanderklaffen
 func _mass() -> float:
 	var d: Vector2 = _punkt(_s - _dir * 0.2) - _punkt(_s - _dir * 1.2)
@@ -122,7 +141,7 @@ func _process(delta: float) -> void:
 		return
 	if _wartet > 0.0:
 		_wartet -= delta
-	elif _darf_weiter(delta):
+	elif not _rot_voraus(delta) and _darf_weiter(delta):
 		_s += _dir * tempo * delta
 		if endlos:
 			if _dir > 0 and _s >= _laenge:

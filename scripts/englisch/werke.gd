@@ -202,7 +202,7 @@ const T := {
 	"\n\n📋 Plan: Oberleitung bauen\n💶 Kosten: einmalig %d €\n💰 Nutzen: jeden Monat %d € von der Bahn, nach gut %d Jahren ist alles bezahlt\n🌍 Jetzt %s t CO2 weniger im Jahr, mit sauberem Strom bis %s t": "\n\n📋 Plan: build an overhead line\n💶 Cost: %d € one-off\n💰 Benefit: %d € every month from the railway, after a good %d years it has all paid off\n🌍 %s t less CO2 a year now, with clean power up to %s t",
 	"⚡ Oberleitung bauen": "⚡ Build overhead line",
 	"⚡ Ab jetzt fährt hier der E-Zug.": "⚡ From now on the electric train runs here.",
-	"⛴️ Unser Ausflugsschiff fährt! ": "⛴️ Our excursion boat is running! ",
+	"🚢 Unser Ausflugsschiff fährt! ": "🚢 Our excursion boat is running! ",
 	"Es tankt Sonne: kein Ruß, kein CO2.": "It fills up on sunshine: no soot, no CO2.",
 	"Es hat aber noch einen Dieselmotor: %d t CO2 im Jahr. Ab %d gibt es Schiffe mit Solar.": "But it still has a diesel engine: %d t of CO2 a year. From %d there are solar boats.",
 	"☀️ In Hamburg fährt jetzt ein Schiff nur mit Sonnenstrom. Rüste unser Ausflugsschiff auch um: Tipp auf die Anlegestelle am Fluss.": "☀️ In Hamburg a boat now runs on solar power alone. Convert our excursion boat too: tap the landing stage on the river.",

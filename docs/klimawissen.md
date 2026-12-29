@@ -251,3 +251,11 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 ## Verkehr in der Stadt ab 2000 (29.12.2026)
 - Das Spiel ist hier schneller als die Wirklichkeit (Spielannahme, Wunsch des Nutzers): ab 2010 nur noch saubere Autos und Busse. In echt war in Norwegen 2025 rund jeder dritte Pkw ein E-Auto: https://www.destatis.de/Europa/DE/Thema/Verkehr/E_PKW_Neuzulassungen.html
 - In Kopenhagen fahren etwa 28 % aller Wege mit dem Rad, zu Arbeit und Ausbildung 49 % (Stadt Kopenhagen 2019, im IASS-Papier): https://publications.iass-potsdam.de/rest/items/item_6000767_1/component/file_6000768/content
+
+## Alte Werke früher und nach dem Umbau (29.12.2026, scripts/WerkTexte.gd)
+- Zement: Etwa 60 bis 65 % vom CO2 kommen aus dem Kalkstein selbst, der Rest vor allem vom Brennstoff; im Spiel „mehr als die Hälfte“. Quellen: KEI Factsheet Zement, https://klimaschutz-industrie.de/fileadmin/kei/Dateien/Publikationen/KEI_Factsheet_Zement.pdf; Umweltbundesamt, https://www.umweltbundesamt.de/sites/default/files/medien/376/dokumente/factsheet_zementindustrie.pdf
+- Glas: 10 % mehr Scherben sparen bis zu 3 % Energie. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/daten/ressourcen-abfall/verwertung-entsorgung-ausgewaehlter-abfallarten/glas-altglas
+- Schwefeldioxid aus dem Energiebereich ist in Deutschland seit 1990 um etwa 95 % gesunken. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/daten/energie/energiebedingte-emissionen
+- Stahl aus Schrott und grünem Strom mit etwa einem Viertel vom CO2: wie beim Grünen Stahlwerk (steht schon länger im Spiel).
+- LED etwa halb so viel Strom wie Leuchtstoffröhren, ein Kohlekessel trieb früher ganze Fabriken an, E-Autos machen Reifenabrieb: Allgemeinwissen, nicht einzeln nachgeschlagen.
+- Kein Rauch mehr aus umgebauten und neuen Werken und dass jeder Filter den Rauch gleich stark verringert, ist die Darstellung im Spiel.

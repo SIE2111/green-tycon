@@ -195,7 +195,7 @@ func _on_auth_error(message: String) -> void:
 	_meldung(message, true)
 	if NetworkManager.offline_moeglich() and _offline == null:
 		_offline = Button.new()
-		_offline.text = "📴 Ohne Internet weiterspielen"
+		_offline.text = "📱 Ohne Internet weiterspielen"
 		_offline.add_theme_font_size_override("font_size", 20)
 		for f in ["font_color", "font_hover_color", "font_pressed_color"]:
 			_offline.add_theme_color_override(f, GRUEN)

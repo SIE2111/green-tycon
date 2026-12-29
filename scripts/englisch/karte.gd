@@ -1072,7 +1072,7 @@ const T := {
 	"⛔ Steht still: Uns fehlt %s. %s": "⛔ At a standstill: we are missing %s. %s",
 	"✅ Läuft. Braucht jeden Monat %s.": "✅ Running. Needs %s every month.",
 	"🛒 %s holen: zu %s": "🛒 Get %s: to %s",
-	"\n\n⛴️ Hier kann ein Ausflugsschiff anlegen.": "\n\n⛴️ An excursion boat can moor here.",
+	"\n\n🚢 Hier kann ein Ausflugsschiff anlegen.": "\n\n🚢 An excursion boat can moor here.",
 	"🏗️ Anlegestelle bauen": "🏗️ Build landing stage",
 	" Die Anlegestelle gibt es ab %d.": " The landing stage is available from %d.",
 	"\n\n🌊 Dieser Platz liegt mitten im Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden.": "\n\n🌊 This spot is in the middle of the river. Only a hydropower station may be built here.",

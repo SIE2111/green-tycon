@@ -180,6 +180,15 @@ func reinigung(werk: String) -> float:
 		s += _wirkung(f)
 	return REST * s / float(WERKE[werk]["plaetze"])
 
+func _drin_rauch(werk: String) -> Array:   # eingebaut, ohne CO2-Waescher
+	return drin(werk).filter(func(f): return not _ist_co2(f))
+
+# So viel weniger Rauch sieht man (0..0.95): jeder eingebaute Filter zaehlt sichtbar (Wunsch des Nutzers 29.12.2026)
+func rauch_weniger(werk: String) -> float:
+	if not WERKE.has(werk):
+		return 0.0
+	return maxf(reinigung(werk), 0.9 * _drin_rauch(werk).size() / float(WERKE[werk]["plaetze"]))
+
 # So viel Prozent sauberer wird die Luft in der Stadt
 func _luft_plus(werk: String, id: String, alt: String) -> float:
 	var mehr: float = _wirkung(id) - (_wirkung(alt) if alt != "" else 0.0)

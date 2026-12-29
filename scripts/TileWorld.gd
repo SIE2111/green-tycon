@@ -439,6 +439,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 		"gleis_weg":
 			geaendert = schienen.erase(k)
+			signale.erase(k)
 		"strasse":   # neue Strasse (ab 1990 Asphalt mit Radweg und Gehsteig); macht auch alte Pflasterstrassen neu
 			if not strassen.has(k) or strassen[k] is String and strassen[k] in ["pflaster", "parkplatz"]:
 				strassen[k] = true
@@ -501,12 +502,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "asphalt_neu": asphalt_neu})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "asphalt_neu": asphalt_neu.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -518,6 +519,7 @@ func plan_setze(stand: Dictionary) -> void:
 	schraeg = stand["schraeg"].duplicate(true)
 	prellbock = stand["prellbock"].duplicate()
 	sperren = stand["sperren"].duplicate()
+	signale = stand["signale"].duplicate()
 	asphalt_neu = stand["asphalt_neu"].duplicate()
 	if verkehr != null:
 		verkehr.sperren_setzen()
@@ -552,6 +554,7 @@ func laden() -> void:
 		schienen = d.get("schienen", {})
 		prellbock = d.get("prellbock", {})
 		sperren = d.get("sperren", {})
+		signale = d.get("signale", {})
 		asphalt_neu = d.get("asphalt_neu", {})
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
@@ -929,6 +932,9 @@ func bahnhof_richtung(k: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 var sperren: Dictionary = {}     # Strassensperren: hier drehen Autos um (Wunsch des Nutzers 27.12.2026)
+var _lampen_bilder: Array = [preload("res://assets/landschaft/strassenlampe.png"), preload("res://assets/landschaft/led_lampe.png")]
+var led_lampen := false          # Stadt-Projekt LED fertig (StadtProjekte.gd)
+var signale: Dictionary = {}     # eigene Signale (Stellwerk.gd): Kachel -> true = Fahrt, false = Halt
 var prellbock: Dictionary = {}   # Gleisende mit Prellbock (Wunsch des Nutzers 26.12.2026)
 var gleis_trenn: Dictionary = {}   # Kachel -> Nachbar, mit dem sich das Gleis nicht verbindet (Abzweig am Schienenkreis)
 
@@ -2221,7 +2227,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			if KirmesDaten.RAD.has(bild_id) and art != "baustelle":   # Riesenrad und Achterbahn bewegen sich
 				_kirmes_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
 			for p in SCHORNSTEINE.get(bild_id, []):
-				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
+				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * _hoehen_faktor(tex) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 		knoten.set_meta("bilder", bilder)
 		knoten.set_meta("farbstufe", farbstufe)
 	elif bild_id == "unipark":
@@ -3058,14 +3064,13 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 			if posmod(k.x + k.y, 2) == 0:
 				laternen.append([m, Vector2(absf(float(arme[0].y)), absf(float(arme[0].x)))])
 	_stapel_zeichnen()
-	var hoch := Vector2(0, -KACHEL_H * 0.8)
-	for l in laternen:
+	var tex: Texture2D = _lampen_bilder[1 if led_lampen else 0]
+	var g: Vector2 = tex.get_size() * KACHEL_H / tex.get_height()
+	for l in laternen:   # gemalte Lampen, der Arm zeigt immer zur Fahrbahn
 		var fuss: Vector2 = iso(l[0] + l[1] * 0.41)
-		var kopf: Vector2 = iso(l[0] + l[1] * 0.3) + hoch
-		draw_line(fuss, fuss + hoch, Color(0.22, 0.23, 0.25), 2.4)
-		draw_line(fuss + hoch, kopf, Color(0.22, 0.23, 0.25), 2.0)
-		draw_circle(kopf + Vector2(0, 1.8), 3.2, Color(0.2, 0.2, 0.22))
-		draw_circle(kopf + Vector2(0, 2.2), 2.4, Color(1.0, 0.9, 0.55))
+		var um: bool = l[1].x > 0.5
+		var mast: float = g.x * [0.335, 0.18][1 if led_lampen else 0]   # der Mast steht im Bild links
+		draw_texture_rect(tex, Rect2(fuss + Vector2(mast - g.x if um else -mast, -g.y + 3.0), Vector2(-g.x if um else g.x, g.y)), false)
 
 # Variante B: Strasse und eine Kachel daneben; Fahrbahn auf den inneren Haelften, aussen je Radweg und Gehsteig
 func _zeichne_zweifach() -> void:

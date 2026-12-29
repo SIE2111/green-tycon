@@ -7,7 +7,7 @@ const PLAN := "user://erinnerung.json"
 const FRAGE := "user://erinnerung_frage"
 const STATUS := "user://erinnerung_status.txt"
 const CFG := "user://einstellungen.cfg"
-const TEXT_FRAGE := "🔔 Max, soll ich mich melden, wenn du drei Tage nicht da warst? Es kommt nur eine einzige Erinnerung. In den Einstellungen kannst du sie jederzeit ausschalten."
+const TEXT_FRAGE := "📣 Max, soll ich mich melden, wenn du drei Tage nicht da warst? Es kommt nur eine einzige Erinnerung. In den Einstellungen kannst du sie jederzeit ausschalten."
 
 static var probe := false   # nur zum Testen am Computer
 

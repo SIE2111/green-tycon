@@ -536,7 +536,7 @@ const TYPE_NAMES := {
 
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
 const BUILD_YEAR := {"apotheke": 9999, "altschule": 9999, "feuerwehr": 9999, "rettung": 9999, "krankenhaus": 9999, "arzt": 9999, "polizei": 9999, "kindergarten": 9999, "schule": 9999, "bankhaus": 9999, "supermarkt": 9999, "anlegestelle": 1990, "getreidefeld": 1980, "kartoffelacker": 1980, "kleefeld": 1981, "bluehwiese": 1983, "sonnenblumen": 1985, "heckenacker": 1986, "sender": 1983, "fischzucht": 1982, "dachgartenblock": 1980, "radwerkstatt": 1980, "schrebergarten": 1980, "baeckerei": 1980, "milchhof": 1981, "flohmarkt": 1981, "zisterne": 1981, "busbahnhof": 1982, "froschteich": 1989, "luftmess": 1988, "energieberatung": 1987, "minirecycling": 1980, "einfamilienhaus": 1980, "saegewerk": 9999, "maxhaus": 1990, "maxvilla": 2000, "gartenblock": 1995, "niedrigblock": 1990, "passivblock": 2000, "klimablock": 2010, "maxlabor": 1990, "handelsfirma": 1990, "verkaufsladen": 1990, "technikwerk": 1990, "recycling": 1981, "altglas": 1980, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1990, "staubfilter": 1991, "klaeranlage": 1986, "fernwaerme": 1990, "parkride": 1991, "radweg": 1990, "solarthermie": 1988, "kleinwasser": 1990, "flusskraft": 1993, "bhkw": 1990, "muelltrennung": 1990, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1996, "lagerhalle": 1980, "montagewerk": 1980, "montage_klein": 1980, "lager_gross": 1980, "zentrallager": 2000, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 2000, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1985, "reihenhaus": 1984, "fahrradfabrik": 1990, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 2000, "windpark": 1997, "gewerbepark": 2001, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1983, "bauernhof": 1980, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 2002, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1989, "kino": 1991, "freibad": 1990, "sportplatz": 1992, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 2000, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
-const BUILD_EMOJI := {"apotheke": "🩺", "altschule": "🔔", "feuerwehr": "🚒", "rettung": "🚑", "krankenhaus": "🏥", "arzt": "🩺", "polizei": "🚓", "kindergarten": "🧸", "schule": "🏫", "bankhaus": "🏦", "supermarkt": "🛒", "anlegestelle": "⛴️", "getreidefeld": "🌾", "kartoffelacker": "🥕", "kleefeld": "🌱", "bluehwiese": "🌼", "sonnenblumen": "🌻", "heckenacker": "🌳", "sender": "📡", "fischzucht": "🐟", "dachgartenblock": "🌿", "radwerkstatt": "🔧", "schrebergarten": "🥕", "baeckerei": "🍞", "milchhof": "🥛", "flohmarkt": "🧺", "zisterne": "💧", "busbahnhof": "🚌", "froschteich": "🐸", "luftmess": "🌫️", "energieberatung": "🌡️", "minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "montage_klein": "🔧", "lager_gross": "📦", "zentrallager": "🤖", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "bauernhof": "🚜", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
+const BUILD_EMOJI := {"apotheke": "➕", "altschule": "📣", "feuerwehr": "🧯", "rettung": "🚐", "krankenhaus": "➕", "arzt": "➕", "polizei": "🚙", "kindergarten": "🧸", "schule": "🏫", "bankhaus": "💶", "supermarkt": "🛒", "anlegestelle": "🚢", "getreidefeld": "🌾", "kartoffelacker": "🥕", "kleefeld": "🌱", "bluehwiese": "🌼", "sonnenblumen": "🌻", "heckenacker": "🌳", "sender": "📡", "fischzucht": "🐟", "dachgartenblock": "🌿", "radwerkstatt": "🔧", "schrebergarten": "🥕", "baeckerei": "🍞", "milchhof": "🥛", "flohmarkt": "🧺", "zisterne": "💧", "busbahnhof": "🚌", "froschteich": "🐸", "luftmess": "🌫️", "energieberatung": "🌡️", "minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "montage_klein": "🔧", "lager_gross": "📦", "zentrallager": "🤖", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "bauernhof": "🚜", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
 var PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "denox": 1988, "co2waesche": 2014, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1990, "plastikrecycler": 1990, "sparlampe": 1990, "biodieselmotor": 1990, "brennwert": 1990, "dreifachglas": 1990, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
@@ -1124,7 +1124,7 @@ func _ki_monatstipp() -> void:
 	# Am iPhone: nach dem ersten fertigen Bauwerk einmal fragen, ob K.I. an das Spiel erinnern darf (Wunsch des Nutzers 29.12.2026)
 	if Erinnerung.geht() and not Erinnerung.gefragt() and objs.any(func(o): return o["owner"] == "player" and NEW_BUILDINGS.has(o["type"])):
 		Erinnerung.gefragt_merken()
-		_ki.wichtig(Erinnerung.TEXT_FRAGE, "🔔 Ja, erinnere mich", func(): _show_toast(Erinnerung.setze(true)))
+		_ki.wichtig(Erinnerung.TEXT_FRAGE, "📣 Ja, erinnere mich", func(): _show_toast(Erinnerung.setze(true)))
 		_ki_oeffnen = true
 		return
 	if not _ki_gesagt.has("felder"):   # Wunsch des Nutzers 23.12.2026
@@ -1702,7 +1702,7 @@ const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
 	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
-	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["prellbock", "⛔ Prellbock"], ["gras", "🌱 Wiese"],
+	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
 	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "⛱️ Gartentisch mit Sessel"],
@@ -1710,7 +1710,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350,
+const PLAN_PREIS := {"pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -1995,7 +1995,7 @@ func _einstellungen() -> void:
 		layer.queue_free()
 		_einst_layer = null
 		einfuehrung.zeige())
-	_einst_zeile(v, "🎮 Spiel", [planen, erklaeren])
+	_einst_zeile(v, "🎲 Spiel", [planen, erklaeren])
 	var stimmen := Button.new()
 	stimmen.text = "🔊 Stimme wählen"
 	stimmen.focus_mode = Control.FOCUS_NONE
@@ -2014,15 +2014,15 @@ func _einstellungen() -> void:
 		_einst_layer = null
 		_clock.queue_redraw()
 		_einstellungen())
-	_einst_zeile(v, "💬 Sprache", [stimmen, sprache])
+	_einst_zeile(v, "💭 Sprache", [stimmen, sprache])
 	if Erinnerung.geht():
 		var erinnern := Button.new()
-		erinnern.text = "🔔 Nach 3 Tagen Pause: %s" % ("an" if Erinnerung.an() else "aus")
+		erinnern.text = "📣 Nach 3 Tagen Pause: %s" % ("an" if Erinnerung.an() else "aus")
 		erinnern.focus_mode = Control.FOCUS_NONE
 		erinnern.pressed.connect(func():
 			_show_toast(Erinnerung.setze(not Erinnerung.an()))
-			erinnern.text = "🔔 Nach 3 Tagen Pause: %s" % ("an" if Erinnerung.an() else "aus"))
-		_einst_zeile(v, "🔔 Erinnerung", [erinnern])
+			erinnern.text = "📣 Nach 3 Tagen Pause: %s" % ("an" if Erinnerung.an() else "aus"))
+		_einst_zeile(v, "📣 Erinnerung", [erinnern])
 	# Name der Stadt aendern (Wunsch des Nutzers 22.12.2026)
 	var name_feld := LineEdit.new()
 	name_feld.text = Stadt.name_der_stadt()
@@ -2408,6 +2408,10 @@ func _ready() -> void:
 	pendel.map = self
 	_welt.add_child(pendel)
 	_schienenzug = pendel
+	_stellwerk = load("res://scripts/Stellwerk.gd").new()   # eigene Signale
+	_stellwerk.welt = _welt
+	_stellwerk.map = self
+	_welt.add_child(_stellwerk)
 	_refresh_all()
 	if not _welt.startplots:
 		_strassen_zu_gebaeuden()   # zuerst die Strassen, dann die Grundstuecke daneben
@@ -2727,7 +2731,7 @@ func _zeige_tuer(o: Dictionary) -> void:
 	var offen: bool = anruf or _angebunden(String(o["id"]))
 	_tuer.disabled = not offen
 	if anruf:
-		_tuer.text = "📹 Anrufen"
+		_tuer.text = "💻 Anrufen"
 	elif not offen:
 		_tuer.text = "🚪 Hineingehen: erst einen Weg bauen"
 	elif raum == "werkzeugladen":
@@ -5851,7 +5855,7 @@ func _build_plan_ui() -> void:
 		b.pressed.connect(func():
 			_plan_tool = tid
 			if PLAN_PREIS.has(tid):   # beim Waehlen gleich sagen, was es kostet
-				_show_toast(("%s: %d € je Stück." if tid.begins_with("neu_") else "%s: %d € je Feld.") % [tr(spec[1]), int(PLAN_PREIS[tid])]))
+				_show_toast(("%s: %d € je Stück." if tid.begins_with("neu_") or tid == "signal" else "%s: %d € je Feld.") % [tr(spec[1]), int(PLAN_PREIS[tid])]))
 		_plan_buttons[tid] = b
 		_plan_tools.add_child(b)
 		if tid == PLOT_TOOL:
@@ -6495,11 +6499,13 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🛤️ Großes Gleis"
 		text = "Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab."
 		knoepfe.append(["🔁 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
 		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _info_zu(); _welt.male(k, "gleis_weg"); _welt.speichern()])
 	elif _welt.ist_parkplatz(k):
@@ -6611,6 +6617,7 @@ const GLEIS_STUECKE := [
 ]
 
 var _schienenzug = null   # SchienenZug.gd
+var _stellwerk = null     # Stellwerk.gd: eigene Signale
 
 func _dreh(d: Vector2i, schritte: int) -> Vector2i:
 	return RICHTUNG8[posmod(RICHTUNG8.find(d) + schritte, 8)]
@@ -7094,7 +7101,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
-	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock"] and auftraege.orte.belegt(k):
+	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock", "signal"] and auftraege.orte.belegt(k):
 		_show_toast("Hier ist ein Ort aus deinen Spielen. Zieh ihn zuerst mit „Verschieben“ weg.")
 		_plan_painting = false
 		return
@@ -7137,6 +7144,15 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		if not _plan_painting or k != _prell_letzt:
 			_prell_letzt = k
 			_sperre_tippen(k)
+		_plan_painting = false
+		return
+	if _plan_tool == "signal":   # Antippen setzt es, noch einmal antippen stellt es um
+		if not _plan_painting or k != _prell_letzt:
+			_prell_letzt = k
+			if _welt.signale.has(k):
+				_stellwerk.stellen(k)
+			else:
+				_signal_setzen(k)
 		_plan_painting = false
 		return
 	if _plan_tool == "prellbock":   # Antippen setzt ihn, noch einmal antippen nimmt ihn weg
@@ -7226,6 +7242,29 @@ func _prellbock_tippen(k: Vector2i) -> void:
 		_show_toast("⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.")
 	_welt._schienen_bild.queue_redraw()
 	_welt.speichern()
+
+# Eigenes Signal setzen (Wunsch des Nutzers 29.12.2026), es steht zuerst auf Fahrt
+func _signal_setzen(k: Vector2i) -> void:
+	var warum: String = _stellwerk.sperre(k)
+	if warum != "":
+		_show_toast(warum)
+		return
+	var preis: float = float(PLAN_PREIS["signal"])
+	if not _money_ok(preis):
+		_geld_fehlt(preis)
+		return
+	_plan_bezahlen(preis)
+	_welt.signale[k] = true
+	_stellwerk.zeigen()
+	_welt.speichern()
+	_show_toast("🟢 Signal steht auf Fahrt. Tippe darauf, dann hält der Zug davor.")
+
+func _signal_knoepfe(k: Vector2i, knoepfe: Array) -> void:
+	if _welt.signale.has(k):
+		knoepfe.append(["🔴 Signal auf Halt stellen" if _welt.signale[k] else "🟢 Signal auf Fahrt stellen", func(): _info_zu(); _stellwerk.stellen(k)])
+		knoepfe.append(["🗑️ Signal entfernen", func(): _info_zu(); _welt.signale.erase(k); _stellwerk.zeigen(); _welt.speichern()])
+	elif _stellwerk.sperre(k) == "":
+		knoepfe.append(["🔴 Signal setzen (%d €)" % int(PLAN_PREIS["signal"]), func(): _info_zu(); _signal_setzen(k)])
 
 # Strassensperre setzen oder wegnehmen (Wunsch des Nutzers 27.12.2026)
 func _sperre_tippen(k: Vector2i) -> void:
@@ -7529,6 +7568,13 @@ func _input(event: InputEvent) -> void:
 	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
 	if not _plan_mode and not _spiel_an() and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
+		var signal_k: Vector2i = _stellwerk.unter((zeiger - _offset) / _scale) if _stellwerk != null else Vector2i(-9999, -9999)
+		if _welt.signale.has(signal_k):   # ein Tipp auf das Signal stellt es um
+			_klick_zeit = -9999
+			_druck = {}
+			get_viewport().set_input_as_handled()
+			_stellwerk.stellen(signal_k)
+			return
 		var box: int = _box_unter_maus(doppelt)   # ein einzelner Tipp durch die Baumkrone oeffnet weiter das Haus
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
@@ -7634,7 +7680,7 @@ func _uhr_fenster() -> void:
 	var zeilen: Array = [
 		"Heute ist der letzte Tag im Jahr." if rest == 1 else "Das Jahr hat noch %d Tage." % rest,
 		"CO2 jetzt: %d t, höchstens: %d t" % [int(ceil(float(dash.current_co2))), int(_plan_target())],
-		"🏁 Alle Ziele heute geschafft: %s Punkte." % ziel.RanglisteScript.zahl(ziel.punkte_jetzt()),
+		"🏆 Alle Ziele heute geschafft: %s Punkte." % ziel.RanglisteScript.zahl(ziel.punkte_jetzt()),
 		"Du hast %d AI-Coins." % aicoins.coins]
 	_confirm_buy("\n".join(zeilen.map(func(z): return tr(z))), "", func():
 		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):   # sagt sonst, wie viele fehlen
@@ -9733,6 +9779,8 @@ const MAX_FIRMEN := ["montage_klein", "montagewerk", "lagerhalle", "lager_gross"
 
 func _max_namen() -> void:
 	for o in objs:
+		if o["type"] == "umgebaut":
+			o["name"] = preload("res://scripts/WerkTexte.gd").NAMEN.get(o["id"], o["name"])
 		if o["id"] == "giesserei" and String(o["name"]) == "Gießerei Eisenhart":
 			o["name"] = "Stahlwerk Eisenhart"
 		# Max' bleibt nur bei Wohnung, Haus und Labor (Wunsch des Nutzers 22.12.2026)
@@ -9850,7 +9898,7 @@ func _rebuild_hand(force: bool = false) -> void:
 				var hat: bool = _awards.has(pr[0])
 				_hand_cards.add_child(_card(pr[1], String(pr[2]), "✔ erhalten" if hat else "%s €" % projekte.punkte(_preis_geld(pr)), String(pr[5]), not hat, Callable()))
 			_neue_zeile()
-			_hand_cards.add_child(_card("🏁", "Rangliste", "%s Punkte" % ziel.RanglisteScript.zahl(ziel.gesamt()), "Jeder Tag früher als geplant ist ein Punkt. Tippen zum Ansehen.", true, func(): ziel.RanglisteScript.oeffne(self, ziel.dek() if ziel.punkte.is_empty() else maxi(1980, ziel.dek() - 10))))
+			_hand_cards.add_child(_card("🏆", "Rangliste", "%s Punkte" % ziel.RanglisteScript.zahl(ziel.gesamt()), "Jeder Tag früher als geplant ist ein Punkt. Tippen zum Ansehen.", true, func(): ziel.RanglisteScript.oeffne(self, ziel.dek() if ziel.punkte.is_empty() else maxi(1980, ziel.dek() - 10))))
 			for sd in ziel.ZIELE:
 				if sd == 2010:
 					_neue_zeile()
@@ -11746,7 +11794,7 @@ func _raum_angebote(id: String) -> Array:
 			"intro_cb": func(): return prod.voll_satz(wk) if prod.voll(wk) else satz,
 			"list_cb": func(): return _bau_liste(wk),
 			"buy_cb": func(code): return _bau_tat(wk, String(code))})
-	if filt.WERKE.has(id):
+	if filt.WERKE.has(id) and filt.staubt(id):   # umgebaut: hier raucht nichts mehr (Wunsch des Nutzers 29.12.2026)
 		res.append({"label": "🧯 Filter anbieten",
 			"intro": "Beim Sägen staubt es ordentlich. Eine Absaugung mit Filter schützt unsere Lungen. Was hast du?" if id == "saegewerk" else "Ein Filter? Lass hören. Was hast du dabei?",
 			"list_cb": func(): return filt.verkauf_liste(id),
@@ -12042,9 +12090,10 @@ func _place_bau_img(o: Dictionary) -> void:
 	if o["id"] in ["altstadt_l", "werkzeugladen"]:
 		name_text = "" # haben schon ein eigenes Schild (Knopf-Text)
 	var rauch: float = _rauch_staerke if float(o["emission"]) > 0.0 else 0.0
-	if rauch <= 0.0 and AUSSTOSS.has(t):
-		rauch = -0.3   # unter null = wenig, heller Rauch
-	var sauber: float = filt.reinigung(String(o["id"]))   # Filter im Werk: weniger und hellerer Rauch (Wunsch des Nutzers)
+	# neue und umgebaute Fabriken rauchen gar nicht mehr (Wunsch des Nutzers 29.12.2026)
+	var sauber: float = filt.rauch_weniger(String(o["id"]))   # jeder Filter im Werk: weniger und hellerer Rauch (Wunsch des Nutzers)
+	if rauch > 0.0 and filt.staubt(String(o["id"])):   # ein altes Werk ohne Filter qualmt immer deutlich
+		rauch = maxf(rauch, 0.6)
 	if sauber > 0.0 and rauch > 0.0:
 		rauch = maxf(0.08, rauch * (1.0 - sauber))
 		if sauber >= 0.5:
@@ -12616,7 +12665,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 				_current = quelle
 				_ansehen(quelle["id"]))
 	if o["type"] == "leer" and o["id"] == steg.PLATZ:
-		_info.text += "\n\n⛴️ Hier kann ein Ausflugsschiff anlegen."
+		_info.text += "\n\n🚢 Hier kann ein Ausflugsschiff anlegen."
 		if _build_ok(steg.TYP):
 			_add_action("🏗️ Anlegestelle bauen", _bau_preis(steg.TYP), func():
 				_bau_wunsch = o["id"]
@@ -12887,10 +12936,18 @@ func _open_room_now(id: String) -> void:
 		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
 		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
 		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
+	room.werk_z = _werk_zustand(id)
 	room.besuch = _besuch_merken(id)
 	add_child(room)
 	room.open_room(id, dash)
 	room.closed.connect(_on_room_closed)
+
+# Umgebaut, Filter, wem es gehoert, welches Jahr: danach richten sich die Texte im Raum (WerkTexte.gd)
+func _werk_zustand(id: String) -> Dictionary:
+	var o: Dictionary = _current if id == "werkhalle" or _find(id).is_empty() else _find(id)
+	return {"umgebaut": String(o.get("type", "")) == "umgebaut", "mein": String(o.get("owner", "")) == "player", "jahr": _year(),
+		"filter": filt._drin_rauch(id).size(), "plaetze": int(filt.WERKE[id]["plaetze"]) if filt.WERKE.has(id) else 0, "typ": String(o.get("type", "")),
+		"sauber": not filt.WERKE.keys().any(func(w): return w != "saegewerk" and filt.staubt(w)) and not filt.staubt("fabrik")}
 
 # Wie oft war Max schon hier, und was ist seitdem neu? (fuer die Begruessung)
 func _besuch_merken(id: String) -> Dictionary:
@@ -13145,6 +13202,7 @@ func _umbau_fertig(o: Dictionary) -> void:
 	elif String(o.get("modern", "stufe")) == "umbau":
 		o["emission"] = 0.0
 		o["type"] = "umgebaut"
+		o["name"] = preload("res://scripts/WerkTexte.gd").NAMEN.get(o["id"], o["name"])
 		_cut_co2(e * (1.0 - UMBAU_REST))   # auch ein sauberes Werk stoesst noch etwas CO2 aus
 		_sync_property(o)
 		var a1: String = _check_awards()

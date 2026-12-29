@@ -128,9 +128,9 @@ func start() -> void:
 	zuege = 0
 	_neue_runde()
 	if gross:
-		sag("Ein Deich ist ein Damm aus Erde gegen Hochwasser. Schafe halten sein Gras kurz und dicht.\n👉 Tipp auf eine Wiese mit mindestens 2 Strichen, wo kein Vogelnest liegt.")
+		sag("Ein Deich ist ein Damm aus Erde gegen Hochwasser. Schafe halten sein Gras kurz und dicht.\n▶ Tipp auf eine Wiese mit mindestens 2 Strichen, wo kein Vogelnest liegt.")
 		return
-	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n👉 Tipp auf eine Wiese mit grünem Schild!")
+	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n▶ Tipp auf eine Wiese mit grünem Schild!")
 
 func blick() -> Vector2:   # die Wiese, nicht der Fluss: So verdeckt das Fenster nichts
 	var m := Vector2.ZERO
@@ -173,7 +173,7 @@ func tippe(k: Vector2i) -> void:
 		geschafft()
 		return
 	_neue_runde()
-	sag("Gut gefressen! Wohin als Nächstes?\n👉 " + ("Mindestens 2 Striche und kein Nest." if gross else "Tipp auf eine Wiese mit grünem Schild."))
+	sag("Gut gefressen! Wohin als Nächstes?\n▶ " + ("Mindestens 2 Striche und kein Nest." if gross else "Tipp auf eine Wiese mit grünem Schild."))
 
 func farben() -> Array:
 	if gross:

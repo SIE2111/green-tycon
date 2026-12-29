@@ -8,7 +8,7 @@ const Sprache = preload("res://scripts/Sprache.gd")
 const Katalog = preload("res://scripts/ErfindungsKatalog.gd")
 const NOETIG := 3
 const JOKER_COINS := 2   # Joker bei jeder Frage (Wunsch des Nutzers, seit 28.12.2026 2 statt 1): zwei falsche Antworten verschwinden
-const JOKER := "🃏 Joker: zwei falsche Antworten weg (2 AI-Coins)"
+const JOKER := "⭐ Joker: zwei falsche Antworten weg (2 AI-Coins)"
 const NOCHMAL_COINS := 5 # Fragen gleich wiederholen statt einen Monat warten (Wunsch des Nutzers 28.12.2026)
 const NOCHMAL := "🔁 Gleich noch einmal versuchen (5 AI-Coins)"
 

@@ -114,7 +114,7 @@ func tippe(k: Vector2i) -> void:
 		geschafft()
 
 func kopf() -> String:
-	var l: Array = MONATE.keys().map(func(m): return "%s %s" % [MONATE[m], ["○○", "●○", "●●"][mini(2, sorten(m))]])
+	var l: Array = MONATE.keys().map(func(m): return "%s %s" % [MONATE[m], ["–", "+", "++"][mini(2, sorten(m))]])
 	return "%s\n%s   (%d von %d Plätzen)" % ["   ".join(l.slice(0, 5)), "   ".join(l.slice(5)), beete.size(), PLAETZE]
 
 func aktionen() -> Array:
