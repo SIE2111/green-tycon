@@ -209,9 +209,9 @@ func voll_satz(werk: String) -> String:
 	var frueh: float = INF
 	for a in l:
 		frueh = minf(frueh, float(a["rest"]))
-	return "Wir sind ausgebucht! %s schon, mehr schaffen wir gerade nicht. %s" % [
+	return "Wir sind ausgebucht! %s schon. %s" % [
 		"1 Auftrag läuft" if l.size() == 1 else "%d Aufträge laufen" % l.size(),
-		("Der erste ist in %s fertig, dann ist wieder Platz." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if not ausbau_zeile(werk).is_empty() else "")
+		("Noch %s, dann kannst du den nächsten starten." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if not ausbau_zeile(werk).is_empty() else "")
 
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
 func in_arbeit(werk: String) -> Array:
@@ -395,8 +395,7 @@ func wer_geh(code: String) -> String:
 func liste(werk: String) -> Array:
 	var unten: Array = in_arbeit(werk)   # steht unter den Bestellungen
 	if voll(werk):
-		var wartet: Array = produkte(werk).map(func(pid): return ["info|info", "🔒 %s: sobald wieder ein Platz frei ist" % map.PRODUCTS[pid][0], false])
-		return [["info|info", "⛔ Ausgebucht: " + voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + wartet + unten
+		return [["info|info", "⛔ Ausgebucht: " + voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + unten   # keine lange Liste von Gesperrtem: ein Satz sagt, wann es weitergeht (Nutzer, 29.12.2026)
 	var l: Array = []
 	var n: int = stueckzahl(werk)
 	for pid in produkte(werk):

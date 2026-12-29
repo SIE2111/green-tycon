@@ -7020,7 +7020,7 @@ func _zug_knopf(knoepfe: Array) -> void:
 		return
 	if _schienenzug.hat_anschluss():
 		var offen: bool = _schienenzug.weiche_offen()
-		knoepfe.append(["🔁 Weiche stellen: Zug bleibt auf deinem Gleis" if offen else "🔁 Weiche stellen: Zug fährt aufs große Gleis", func():
+		knoepfe.append(["🔁 Weiche stellen: geradeaus" if offen else "🔁 Weiche stellen: auf dein Gleis", func():
 			_info_zu()
 			_weiche_umstellen()])
 	var da: bool = _schienenzug.aufgestellt()
@@ -7038,9 +7038,13 @@ func _zug_knopf(knoepfe: Array) -> void:
 
 func _weiche_umstellen() -> void:
 	var offen: bool = _schienenzug.weiche_offen()
+	if offen and _welt.bahn != null and _welt.bahn.auf_eigenem_gleis():
+		_show_toast("Auf deinem Gleis ist gerade ein Zug. Stell die Weiche um, wenn er wieder draußen ist.")
+		return
 	_ki_gesagt["zug_weiche"] = not offen
-	_show_toast("Weiche gestellt: Dein Zug bleibt auf deinem Gleis." if offen else "Weiche gestellt: Dein Zug darf aufs große Gleis. Er wartet, wenn dort ein Zug kommt.")
+	_show_toast("Weiche gestellt: Die Züge fahren geradeaus." if offen else "Weiche gestellt: Züge biegen jetzt auf dein Gleis ab, und dein Zug darf aufs große Gleis.")
 	_schienenzug.pruefen()
+	_schienenzug._wege_neu()
 	_stellwerk.zeigen()
 
 # Wege und Radwege duerfen bis an den Zaun, alles andere haelt den ganzen Platz frei (Wunsch des Nutzers 29.12.2026)

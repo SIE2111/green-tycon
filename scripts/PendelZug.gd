@@ -20,6 +20,7 @@ var pause_ende := 4.0
 var gast_punkt := Vector2.INF       # ab hier faehrt er auf dem grossen Gleis (SchienenZug.gd)
 var gast_bereich := Vector2.ZERO    # y-Bereich, den er dort braucht
 var _gast_s := -1.0
+var halten := false         # hinten am Gleisende warten, der grosse Zug will herein (Bahn.gd)
 var tempo := 2.4
 var _s := 0.0              # Lage der Spitze auf der Strecke
 var _dir := 1
@@ -138,10 +139,19 @@ func _mass() -> float:
 	var hier: float = (welt.iso(d.normalized()) - welt.iso(Vector2.ZERO)).length()
 	return clampf((welt.iso(Vector2(1, 0)) - welt.iso(Vector2.ZERO)).length() / maxf(1.0, hier), 0.75, 1.5)
 
+func steht_hinten() -> bool:
+	return _dir > 0 and _s <= _spanne + 0.01
+
 func _process(delta: float) -> void:
 	if _wagen.is_empty() or _aus:
 		return
-	if _wartet > 0.0:
+	if halten and endlos and _dir > 0 and not steht_hinten():   # gleich zurueck nach hinten
+		_s -= _spanne
+		_dir = -1
+		_wartet = 0.0
+	if halten and steht_hinten():
+		pass
+	elif _wartet > 0.0:
 		_wartet -= delta
 	elif not _rot_voraus(delta) and _darf_weiter(delta):
 		_s += _dir * tempo * delta
