@@ -58,6 +58,8 @@ static void planen() {
 	[[UNUserNotificationCenter currentNotificationCenter] addNotificationRequest:r withCompletionHandler:nil];
 }
 
+void anmeldung_pruefen();   // anmeldung.mm
+
 static void fragen() {
 	NSFileManager *f = [NSFileManager defaultManager];
 	NSString *p = pfad(@"erinnerung_frage");
@@ -86,6 +88,7 @@ void erinnerung_start() {
 	dispatch_source_set_timer(takt, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), NSEC_PER_SEC, NSEC_PER_SEC / 5);
 	dispatch_source_set_event_handler(takt, ^{
 		fragen();
+		anmeldung_pruefen();
 	});
 	dispatch_resume(takt);
 }

@@ -141,6 +141,11 @@ func _deutsch(fehler: String) -> String:
 		"gesperrt": return "Zu oft falsch geraten. Warte 15 Minuten und versuche es noch einmal."
 		"voll": return "Gerade melden sich sehr viele an. Versuche es in einer Stunde noch einmal."
 		"sitzung": return "Bitte melde dich neu an."
+		"abgebrochen": return "Die Anmeldung wurde abgebrochen."
+		"anbieter": return "Die Anmeldung hat dort nicht geklappt. Versuche es noch einmal."
+		"anbieter_abgelaufen": return "Das hat zu lange gedauert. Versuche es noch einmal."
+		"anbieter_email": return "Mit dieser E-Mail gibt es schon ein Konto. Melde dich mit deinem Passwort an und verknüpfe es dann in den Einstellungen."
+		"anbieter_vergeben": return "Damit ist schon ein anderes Konto verknüpft."
 		"netz": return "Keine Verbindung zum Server. Prüfe dein Internet und versuche es noch einmal."
 	return "Das hat nicht geklappt (%s)." % fehler
 
@@ -160,6 +165,7 @@ func abmelden() -> void:
 
 # Loescht Konto und Cloud-Spielstand
 func konto_loeschen() -> bool:
+	await Anbieter.trenne()
 	var a: Dictionary = await rufe("spiel_konto_loeschen", {"p_sitzung": access_token})
 	if not a.get("ok", false):
 		return false

@@ -7,7 +7,7 @@ deinitialization="erinnerung_ende"
 [dependencies]
 linked=[]
 embedded=[]
-system=["UserNotifications.framework"]
+system=["UserNotifications.framework", "AuthenticationServices.framework"]
 capabilities=[]
 files=[]
 linker_flags=[]

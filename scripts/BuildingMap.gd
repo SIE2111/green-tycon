@@ -2159,6 +2159,27 @@ func _einstellungen() -> void:
 		wer.clip_text = true
 		wer.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_einst_zeile(v, "🧑 Konto", [wer, ab])
+		var mit: Array = []   # Apple und Google (Wunsch des Nutzers 29.12.2026), nur was eingerichtet ist
+		for a in Anbieter.liste:
+			var ak := Button.new()
+			ak.icon = load("res://assets/login/%s.svg" % a)
+			ak.add_theme_constant_override("icon_max_width", 22)
+			ak.text = tr("✔ %s ist verknüpft" if Anbieter.verknuepft.has(a) else "Mit %s verknüpfen") % Anbieter.NAMEN[a]
+			ak.focus_mode = Control.FOCUS_NONE
+			ak.disabled = Anbieter.verknuepft.has(a)
+			ak.pressed.connect(func():
+				ak.disabled = true
+				_save_game()   # im Web laedt die Seite neu
+				await CloudSpeicher.hochladen()
+				var satz: String = await Anbieter.verbinde(a)
+				_show_toast(satz)
+				if is_instance_valid(ak):
+					ak.disabled = Anbieter.verknuepft.has(a)
+					if ak.disabled:
+						ak.text = tr("✔ %s ist verknüpft") % Anbieter.NAMEN[a])
+			mit.append(ak)
+		if not mit.is_empty():
+			_einst_zeile(v, "🔑 Anmelden", mit)
 		var konto := Button.new()
 		konto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		konto.text = "✖ Konto löschen"
@@ -2332,6 +2353,8 @@ func _gebaeude_pfade() -> Array:
 	return l
 
 func _ready() -> void:
+	if Anbieter.meldung != "":   # Konto im Web gerade mit Apple oder Google verknuepft
+		get_tree().create_timer(2.5).timeout.connect(func(): _show_toast(Anbieter.nimm_meldung()))
 	_bilder_vorladen(_gebaeude_pfade())
 	for o in objs:
 		start_emission[o["id"]] = float(o["emission"])

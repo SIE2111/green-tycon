@@ -136,6 +136,13 @@ func _ready() -> void:
 	NetworkManager.profile_loaded.connect(_on_profile_loaded)
 	var g: Dictionary = NetworkManager.gemerkt()
 	name_input.text = g["name"]
+	var von_dort: Dictionary = Anbieter.zurueck()   # Web: die Seite kommt gerade von Apple oder Google
+	if not von_dort.is_empty():
+		if await _anbieter_weiter(von_dort):
+			return
+	elif Anbieter.meldung != "":
+		_meldung(Anbieter.nimm_meldung())
+	_anbieter_knoepfe()
 	if g["sitzung"] != "":
 		_meldung("Anmeldung läuft ...")
 		NetworkManager.merken = true
@@ -149,6 +156,49 @@ func _ready() -> void:
 		# Automatisch ueberspringen; Umschalt-Taste (Shift) gedrueckt halten zeigt den Login
 		if not Input.is_key_pressed(KEY_SHIFT) and g["sitzung"] == "":
 			call_deferred("_start_without_login")
+
+# Knoepfe fuer Apple und Google: nur, was auf dem Server eingerichtet ist (Anbieter.gd)
+var _anbieter_da := false
+func _anbieter_knoepfe() -> void:
+	if _anbieter_da:
+		return
+	_anbieter_da = true
+	await Anbieter.lade()
+	if not is_inside_tree() or Anbieter.liste.is_empty():
+		return
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 10)
+	for a in Anbieter.liste:
+		var b: Button = Anbieter.knopf(a, "Mit Apple anmelden" if a == "apple" else "Über Google anmelden")
+		b.pressed.connect(func():
+			_merken_wie_gewaehlt()
+			_meldung("Anmeldung läuft ...")
+			_anbieter_weiter(await Anbieter.starte(a)))
+		reihe.add_child(b)
+	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer.add_sibling(reihe)
+
+# Zurueck von Apple oder Google. true: hier geht es weiter, die gemerkte Anmeldung wird nicht gebraucht
+func _anbieter_weiter(a: Dictionary) -> bool:
+	var e: Dictionary = await Anbieter.hole(a) if a.get("ok", false) else a
+	if not is_inside_tree():
+		return true
+	if e.has("sitzung"):
+		NetworkManager._angemeldet(e)
+		return true
+	if String(e.get("fehler", "")) == "neu":
+		_meldung("")
+		var p = load("res://scripts/AnbieterName.gd").new()
+		p.schirm = self
+		p.gutschein = a
+		add_child(p)
+		_anbieter_knoepfe()
+		return true
+	if e.get("ok", false):   # verknuepft: danach normal weiter, die Karte sagt es
+		Anbieter.meldung = Anbieter.ergebnis(e)
+		_meldung(Anbieter.meldung)
+		return false
+	_meldung(Anbieter.ergebnis(e), true)
+	return false
 
 func _start_without_login() -> void:
 	_on_profile_loaded({"city_name": "Smogville", "test_modus": true})

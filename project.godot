@@ -49,6 +49,7 @@ Netz="*res://scripts/managers/Netz.gd"
 Bildschirm="*res://scripts/Bildschirm.gd"
 Sprache="*res://scripts/Sprache.gd"
 Support="*res://scripts/Support.gd"
+Anbieter="*res://scripts/managers/Anbieter.gd"
 
 [display]
 

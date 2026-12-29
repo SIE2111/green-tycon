@@ -63,10 +63,13 @@ jobs:
       - name: Baustein fuer die Erinnerung uebersetzen
         run: |
           # ios/erinnerung/erinnerung.mm wird zu ios/plugins/erinnerung.a (Godot bindet es ueber die .gdip ein)
+          # anmeldung.mm (Apple und Google) kommt in dieselbe Datei
+          for t in erinnerung anmeldung; do
           xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=14.0 -fobjc-arc -fmodules -fcxx-modules -O2 -Werror \
-            -c ios/erinnerung/erinnerung.mm -o "$RUNNER_TEMP/erinnerung.o" 2>&1 | tee baustein.log
-          test -f "$RUNNER_TEMP/erinnerung.o" || { grep "error" baustein.log | head -8 | while read -r z; do echo "::error::$z"; done; exit 1; }
-          xcrun --sdk iphoneos libtool -static -o ios/plugins/erinnerung.a "$RUNNER_TEMP/erinnerung.o"
+            -c ios/erinnerung/$t.mm -o "$RUNNER_TEMP/$t.o" 2>&1 | tee -a baustein.log
+          done
+          test -f "$RUNNER_TEMP/erinnerung.o" -a -f "$RUNNER_TEMP/anmeldung.o" || { grep "error" baustein.log | head -8 | while read -r z; do echo "::error::$z"; done; exit 1; }
+          xcrun --sdk iphoneos libtool -static -o ios/plugins/erinnerung.a "$RUNNER_TEMP/erinnerung.o" "$RUNNER_TEMP/anmeldung.o"
       - name: Xcode-Projekt erzeugen
         run: |
           sed -i '' "s/app_store_team_id=\"TEAMID\"/app_store_team_id=\"$TEAM\"/; s/application\/version=\"1\"/application\/version=\"$GITHUB_RUN_NUMBER\"/" export_presets.cfg

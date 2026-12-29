@@ -27,6 +27,7 @@ Fragen an den Roboter K.I. beantwortet das Spiel selbst am Gerät. Es wird kein 
 ## 5. Empfänger und Dienstleister
 • Supabase – Datenbank für Konto, Spielstand und Punkte. Server innerhalb der EU (Irland); die Vertragspartnerin ist außerhalb der EU ansässig.
 • GitHub – Auslieferung der Web-Version des Spiels. USA.
+• Apple und Google – nur wenn der Nutzer sich damit anmeldet oder sein Konto damit verknüpft: Der Anbieter bestätigt uns die Anmeldung und übermittelt eine Kennung und die E-Mail-Adresse (bei Apple auf Wunsch eine anonyme Weiterleitungsadresse). Den Namen fragen wir nicht ab, das Passwort beim Anbieter erfahren wir nie. Der Anbieter erfährt, dass sich der Nutzer bei Green Tycoon anmeldet. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Die Kennung wird mit dem Konto gelöscht.
 • Resend – Versand von E-Mails, zum Beispiel des Codes für ein neues Passwort, des Links zum Spiel oder einer Nachricht an den Support. Die Vertragspartnerin sitzt in den USA.
 • Apple – Verteilung der App für iPhone und iPad. Dafür gelten die Datenschutzbestimmungen von Apple.
 ## 6. Übermittlung in Drittländer
