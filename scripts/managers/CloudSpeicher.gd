@@ -14,6 +14,7 @@ var _hoch_stand: float = 0.0     # saved_at des zuletzt hochgeladenen oder herun
 var _laeuft: bool = false
 var _bereit: bool = false        # erst nach dem Abgleich bei der Anmeldung wird hochgeladen
 var letzter_fehler: String = ""
+var _pannen: int = 0             # so oft hintereinander ging das Sichern schief
 
 func _ready() -> void:
 	var t := Timer.new()
@@ -161,8 +162,14 @@ func hochladen() -> void:
 	if a.get("ok", false):
 		_hoch_stand = float(lok["saved_at"])
 		letzter_fehler = ""
+		_pannen = 0
 	else:
-		letzter_fehler = "Sichern fehlgeschlagen (%s)" % String(a.get("fehler", ""))
+		var f := String(a.get("fehler", ""))
+		letzter_fehler = "Sichern fehlgeschlagen (%s)" % f
+		if f != "netz" and f != "sitzung":   # fehlendes Internet ist kein Fehler im Spiel
+			_pannen += 1
+			if _pannen == 3:
+				Support.melde("Dein Spielstand lässt sich gerade nicht in der Cloud sichern", letzter_fehler)
 	_laeuft = false
 
 # Neues Spiel: auch die Sicherung loeschen, sonst kommt der alte Stand bei der naechsten Anmeldung zurueck

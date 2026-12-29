@@ -25,6 +25,8 @@ const ShopArtikelScript := preload("res://scripts/ShopArtikel.gd")
 var laden_art = ShopArtikelScript.new()   # Umwelt- und Bau-Artikel aus dem Laden
 var projekte = preload("res://scripts/Projekte.gd").new(self)   # Uebersicht aller Projekte
 var klima = KlimaScript.new(self)      # Luft, Wasser, Strom, Recycling, Klimageschichte, Technik-Linien
+var musik: Node = null   # Hintergrundmusik (scripts/Musik.gd)
+var _mus_b: Button
 var einfuehrung = preload("res://scripts/Einfuehrung.gd").new(self)   # K.I. erklaert beim ersten Start die Kennzahlen
 var ziel = preload("res://scripts/Dekadenziel.gd").new(self)   # Umweltziel je Jahrzehnt, Verlaengerung
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
@@ -1788,6 +1790,8 @@ func _save_game() -> void:
 	if f != null:
 		f.store_var(d)
 		f.close()
+	else:
+		Support.melde("Dein Spielstand lässt sich gerade nicht speichern", "Speichern: " + error_string(FileAccess.get_open_error()))
 
 # Aeltere Staende (vor dem 24.12.2026): Was schon laeuft, wird auch 5-mal schneller fertig
 func _schneller_umrechnen(d: Dictionary) -> void:
@@ -2015,6 +2019,20 @@ func _einstellungen() -> void:
 		_clock.queue_redraw()
 		_einstellungen())
 	_einst_zeile(v, "💭 Sprache", [stimmen, sprache])
+	if musik != null:
+		var stueck := Button.new()
+		var laut := Button.new()
+		var zeigen := func():
+			stueck.text = "🎵 %s" % tr(musik.wahl_name() if musik.an else "Aus")
+			laut.text = "🔊 %s" % tr(musik.laut_name())
+			_musik_knopf()
+		for k in [[stueck, musik.naechste_wahl], [laut, musik.naechste_lautstaerke]]:
+			k[0].focus_mode = Control.FOCUS_NONE
+			k[0].pressed.connect(func():
+				k[1].call()
+				zeigen.call())
+		zeigen.call()
+		_einst_zeile(v, "🎵 Musik", [stueck, laut])
 	if Erinnerung.geht():
 		var erinnern := Button.new()
 		erinnern.text = "📣 Nach 3 Tagen Pause: %s" % ("an" if Erinnerung.an() else "aus")
@@ -2077,6 +2095,11 @@ func _einstellungen() -> void:
 	mail_ok.pressed.connect(mail_senden)
 	mail_feld.text_submitted.connect(mail_senden)
 	_einst_zeile(v, "👥 Einladen", [mail_feld, mail_ok])
+	var hilfe := Button.new()   # Nachricht an den Support (Wunsch des Nutzers 29.12.2026)
+	hilfe.text = "📤️ Nachricht an den Support"
+	hilfe.focus_mode = Control.FOCUS_NONE
+	hilfe.pressed.connect(func(): Support.oeffne())
+	_einst_zeile(v, "🤝 Hilfe", [hilfe])
 	var admin_knoepfe: Array = []   # kommen ganz nach unten
 	if _ist_admin():   # nur fuer den Admin: im Debug-Start oder angemeldet als "admin"
 		for bis in [0, 2030]:
@@ -2169,6 +2192,9 @@ func _einstellungen() -> void:
 	fenster_rollbar(pc, true, v)
 
 # Eine Zeile in den Einstellungen: links, worum es geht, rechts zwei gleich breite Felder oder Knoepfe (Wunsch des Nutzers 28.12.2026)
+func _musik_knopf() -> void:
+	_mus_b.text = "🎵 Musik" if musik.an else "🔇 Musik"
+
 func _einst_zeile(v: Control, titel: String, dinge: Array) -> void:
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 10)
@@ -2971,6 +2997,18 @@ func _build_hud() -> void:
 			stimme.sprich("Die Stimme ist an, Max.")   # gleich zu hoeren, ob der Ton geht
 		st_b.text = "🔊 Stimme" if an else "🔇 Stimme")
 	_zoom_box.add_child(st_b)
+	if not TileWorldScript.SIM:   # Hintergrundmusik (Wunsch des Nutzers 29.12.2026)
+		musik = preload("res://scripts/Musik.gd").new()
+		add_child(musik)
+		_mus_b = Button.new()
+		_mus_b.tooltip_text = "Musik ein- oder ausschalten"
+		_mus_b.focus_mode = Control.FOCUS_NONE
+		_mus_b.custom_minimum_size = Vector2(96, 44)
+		_mus_b.pressed.connect(func():
+			musik.schalte(not musik.an)
+			_musik_knopf())
+		_musik_knopf()
+		_zoom_box.add_child(_mus_b)
 	var heim_b := Button.new()
 	heim_b.text = "🏠 Heim"
 	heim_b.tooltip_text = "Sofort nach Hause, ohne Fußweg"

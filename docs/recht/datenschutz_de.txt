@@ -15,6 +15,7 @@ Wir verarbeiten nur, was für den Betrieb des Spiels nötig ist. Spielstände we
 • Spielstand: Jahr, Geld, Gebäude, Erfindungen, AI-Coins und Karte des Spiels. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
 • Rangliste: Punkte je Jahrzehnt. Andere angemeldete Nutzer sehen Spielernamen und Punkte. Ist der Spielername eine E-Mail-Adresse, steht dort nur „Spieler“ mit einer Nummer. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem fairen Vergleich im Spiel). Wer nicht in der Rangliste stehen will, schreibt an {MAIL}.
 • Sicherheit: Anmelde-Schlüssel, Zahl der falschen Versuche, Codes für ein neues Passwort (als Hash). Rechtsgrundlage: Art. 6 Abs. 1 lit. b und lit. f DSGVO (Schutz vor Missbrauch).
+• Nachrichten an den Support: der Text der Nachricht, Spielername, E-Mail-Adresse, Kennung des Kontos, Fassung des Spiels, Gerät und Bildschirmgröße, Sprache, Jahr im Spiel und die letzten Fehlermeldungen. Gesendet wird nur, wenn der Nutzer auf „Absenden“ tippt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und lit. f DSGVO (Beantwortung und Fehlersuche).
 • Technische Protokolldaten: Beim Zugriff auf Website und Server fallen bei unseren Dienstleistern IP-Adresse, Zeitpunkt, aufgerufene Adresse und Art des Geräts oder Browsers an. Zweck: Betrieb, Fehlersuche, Abwehr von Missbrauch. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
 • Zahlungsdaten werden nicht verarbeitet. Kostenpflichtige Funktionen bestehen derzeit nicht.
 Ohne Kontodaten kann kein Konto angelegt werden.
@@ -26,7 +27,7 @@ Fragen an den Roboter K.I. beantwortet das Spiel selbst am Gerät. Es wird kein 
 ## 5. Empfänger und Dienstleister
 • Supabase – Datenbank für Konto, Spielstand und Punkte. Server innerhalb der EU (Irland); die Vertragspartnerin ist außerhalb der EU ansässig.
 • GitHub – Auslieferung der Web-Version des Spiels. USA.
-• Resend – Versand von E-Mails, zum Beispiel des Codes für ein neues Passwort oder des Links zum Spiel. Die Vertragspartnerin sitzt in den USA.
+• Resend – Versand von E-Mails, zum Beispiel des Codes für ein neues Passwort, des Links zum Spiel oder einer Nachricht an den Support. Die Vertragspartnerin sitzt in den USA.
 • Apple – Verteilung der App für iPhone und iPad. Dafür gelten die Datenschutzbestimmungen von Apple.
 ## 6. Übermittlung in Drittländer
 Dabei können Daten in Länder außerhalb der EU gelangen. Unsere Verträge mit Supabase und Resend enthalten dafür die Standardvertragsklauseln der Europäischen Kommission (Art. 46 Abs. 2 lit. c DSGVO).
@@ -34,6 +35,7 @@ Dabei können Daten in Länder außerhalb der EU gelangen. Unsere Verträge mit 
 • Konto, Spielstand und Punkte: bis zur Löschung des Kontos durch den Nutzer.
 • Anmelde-Schlüssel: 90 Tage ab der letzten Nutzung.
 • Codes für ein neues Passwort: 30 Minuten, danach ungültig.
+• Nachrichten an den Support: so lange, wie wir sie zur Bearbeitung und für Rückfragen brauchen.
 Gesetzliche Aufbewahrungspflichten bleiben unberührt.
 ## 8. Löschung des Kontos
 Das Konto kann jederzeit im Spiel unter Einstellungen → Konto löschen gelöscht werden. Konto, Spielstand in der Cloud und Punkte werden dabei sofort gelöscht. In Sicherungskopien unseres Dienstleisters können sie noch kurze Zeit liegen. Auch der Spielstand auf dem Gerät, auf dem gelöscht wird, wird entfernt. Auf anderen Geräten bleibt er, bis der Nutzer dort die App oder die Daten des Browsers löscht.

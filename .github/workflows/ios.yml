@@ -71,6 +71,7 @@ jobs:
         run: |
           sed -i '' "s/app_store_team_id=\"TEAMID\"/app_store_team_id=\"$TEAM\"/; s/application\/version=\"1\"/application\/version=\"$GITHUB_RUN_NUMBER\"/" export_presets.cfg
           g="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          sed -i '' "s/config\/version=\"Test\"/config\/version=\"iPhone $GITHUB_RUN_NUMBER\"/" project.godot   # steht in Nachrichten an den Support
           mkdir -p build/ios
           touch build/.gdignore
           "$g" --headless --path . --import

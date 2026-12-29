@@ -60,6 +60,15 @@ func link_mail() -> Dictionary:
 		return {"ok": false, "fehler": "server"}
 	return json
 
+# Eine Edge Function aufrufen. Antwort: {"ok": bool, "fehler": String}
+func server_funktion(name: String, werte: Dictionary) -> Dictionary:
+	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])
+	var antwort: Dictionary = await Netz.anfrage(HTTPClient.METHOD_POST, SUPABASE_URL + "/functions/v1/" + name, headers, JSON.stringify(werte), 25.0)
+	if not antwort["ok"]:
+		return {"ok": false, "fehler": "netz"}
+	var json = JSON.parse_string(antwort["text"])
+	return json if json is Dictionary else {"ok": false, "fehler": "server"}
+
 # Passwort vergessen: Code an die E-Mail des Kontos (Edge Function passwort-mail). "ok" heisst nicht, dass es das Konto gibt
 func passwort_code(wer: String) -> Dictionary:
 	var headers := PackedStringArray(["apikey: " + SUPABASE_ANON_KEY, "Content-Type: application/json"])

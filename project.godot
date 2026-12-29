@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Greentycoon"
+config/version="Test"
 run/main_scene="res://scenes/MainScreen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/ki_roboter.png"
@@ -47,6 +48,7 @@ CloudSpeicher="*res://scripts/managers/CloudSpeicher.gd"
 Netz="*res://scripts/managers/Netz.gd"
 Bildschirm="*res://scripts/Bildschirm.gd"
 Sprache="*res://scripts/Sprache.gd"
+Support="*res://scripts/Support.gd"
 
 [display]
 

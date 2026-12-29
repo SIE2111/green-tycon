@@ -271,3 +271,19 @@ revoke all on function greentycoon._rang_name(uuid, text) from public, anon, aut
 revoke all on function greentycoon.spiel_rangliste(text, jsonb, int) from public;
 grant execute on function greentycoon.spiel_rangliste(text, jsonb, int) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- Support-Nachricht aus dem Spiel (29.12.2026): prueft die Sitzung, hoechstens 10 am Tag; nur fuer die Edge Function support-mail
+alter table greentycoon.spieler add column if not exists support_tag date, add column if not exists support_anzahl int not null default 0;
+create or replace function greentycoon.spiel_support_vorbereiten(p_sitzung text) returns jsonb language plpgsql security definer set search_path to '' as $$
+declare s greentycoon.spieler;
+begin
+  select * into s from greentycoon.spieler where id = greentycoon._wer(p_sitzung) for update;
+  if s.id is null then return jsonb_build_object('ok', false, 'fehler', 'sitzung'); end if;
+  if s.support_tag is not distinct from current_date and s.support_anzahl >= 10 then
+    return jsonb_build_object('ok', false, 'fehler', 'zu_viele'); end if;
+  update greentycoon.spieler set support_anzahl = case when support_tag is not distinct from current_date then support_anzahl + 1 else 1 end,
+    support_tag = current_date where id = s.id;
+  return jsonb_build_object('ok', true, 'id', s.id, 'email', coalesce(s.email, ''), 'name', s.name);
+end $$;
+revoke all on function greentycoon.spiel_support_vorbereiten(text) from public, anon, authenticated;
+grant execute on function greentycoon.spiel_support_vorbereiten(text) to service_role;

@@ -36,6 +36,7 @@ jobs:
       - name: Spiel bauen
         run: |
           g="$RUNNER_TEMP/godot/Godot_v${GODOT}-stable_linux.x86_64"
+          sed -i "s/config\/version=\"Test\"/config\/version=\"Web $GITHUB_RUN_NUMBER\"/" project.godot   # steht in Nachrichten an den Support
           mkdir -p build/web
           "$g" --headless --path . --import
           "$g" --headless --path . --export-release Web build/web/index.html
