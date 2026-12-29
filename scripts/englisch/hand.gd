@@ -519,7 +519,7 @@ const T := {
 	"Strom abschalten, alte Lampen abbauen und als Sondermüll abgeben": "Switch off the power, take down the old lamps and hand them in as hazardous waste",
 	"Neue Lampen auf die Masten setzen und parallel anschließen": "Put new lamps on the poles and connect them in parallel",
 	"Prüfen, ob alle leuchten und niemanden blenden": "Check that all of them shine and dazzle nobody",
-	"Die Stadt bekommt eine elektrische Straßenbahn rund um Rathaus und Universität. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.": "The town is getting an electric tram around the town hall and the university. One full tram replaces very many cars and has no exhaust.",
+	"Die Stadt bekommt eine elektrische Straßenbahn rund um Rathaus, Universität, Unipark und Alte Schule. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.": "The town is getting an electric tram around the town hall, the university, its park and the old school. One full tram replaces very many cars and has no exhaust.",
 	"Die Strecke und die Haltestellen planen": "Plan the route and the stops",
 	"Schienen in die Straße legen und verschweißen": "Lay rails in the road and weld them",
 	"Masten setzen und die Oberleitung spannen": "Put up poles and stretch the overhead wire",

@@ -63,11 +63,12 @@ func _lauf(k: Vector2i, d: Vector2i) -> int:   # so viele Felder geht es geradea
 func passt_noch() -> bool:
 	return not kacheln.is_empty() and kacheln.all(func(k): return fahrbar(welt, k, _durch))
 
-# Der innere Ring (Wunsch des Nutzers 29.12.2026): die kuerzeste Runde, die Rathaus und Universitaet umschliesst, auch
-# um Ecken. Jedes Mal, wenn der Weg oestlich eines der beiden seine Reihe kreuzt, wechselt dessen Seite; umschlossen ist
+# Der innere Ring (Wunsch des Nutzers 29.12.2026): die kuerzeste Runde, die Rathaus, Universitaet, Unipark und Alte
+# Schule umschliesst, auch um Ecken. Geht das nicht, bleibt zuerst die Schule draussen, dann der Park. Jedes Mal, wenn der Weg oestlich eines der beiden seine Reihe kreuzt, wechselt dessen Seite; umschlossen ist
 # es, wenn das am Ende ungerade oft war. Geht es nur durch eine Strassensperre, darf die Bahn dort durch.
 const RICHTUNG := [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 0)]
 const ECKE_KOSTET := 3
+const LAENGSTE := 110         # laenger soll keine Runde sein
 var _durch := false           # die Bahn faehrt durch eine Strassensperre
 
 func _runde(um: Array) -> Array:
@@ -75,7 +76,7 @@ func _runde(um: Array) -> Array:
 		return []
 	for durch in [false, true]:
 		var beste: Array = []
-		var preis := 1 << 20
+		var preis := LAENGSTE
 		for x in range(int(um[0].x) + 1, int(um[0].x) + 20):   # hinauf geht es rechts vom Rathaus, so passt es zur Einbahn der Allee
 			var start := Vector2i(x, int(um[0].y) + 1)
 			if fahrbar(welt, start, durch) and fahrbar(welt, start + RICHTUNG[0], durch):
@@ -86,7 +87,7 @@ func _runde(um: Array) -> Array:
 		if not beste.is_empty():
 			_durch = durch
 			return beste
-	return []
+	return _runde(um.slice(0, -1))
 
 func _kuerzeste(start: Vector2i, um: Array, durch: bool, hoechstens: int) -> Array:   # [Preis, Felder]
 	var voll: int = (1 << um.size()) - 1
@@ -152,7 +153,7 @@ func _runde_legen() -> void:
 			kurve.add_point(m + (hin * sin(w) - weg * cos(w)) * (BOGEN - SPUR * signf(hin.cross(weg))))   # nach links aussen herum
 	kurve.add_point(kurve.get_point_position(0))
 
-# mitte = Rathaus, um = [Mitte vom Rathaus, Mitte der Universitaet]
+# mitte = Rathaus, um = Mitten von Rathaus, Universitaet, Unipark und Alter Schule
 func suche(mitte: Vector2, um: Array = []) -> void:
 	_durch = false
 	kurve = Curve2D.new()
