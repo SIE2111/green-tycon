@@ -96,11 +96,13 @@ func nach_abmeldung_aufraeumen() -> void:
 
 # --- Anmeldung: Abgleich, danach wird die Karte geladen ---
 
-func herunterladen() -> void:
+# false = der Stand laesst sich gerade nicht holen und auf dem Geraet liegt keiner: dann nicht losspielen,
+# sonst ueberschriebe ein leeres neues Spiel den guten Stand in der Cloud
+func herunterladen() -> bool:
 	_bereit = false
 	if not aktiv():
 		_bereit = true
-		return
+		return true
 	var lok := _lokal_info()
 	# Ein Stand gehoert nur dem Spieler mit seiner Kennung (Wunsch des Nutzers 22.12.2026). Auch Staende ohne Kennung
 	# bekommt kein neues Konto: sie werden zur Seite gelegt (user://sicherung_*.save) statt uebernommen.
@@ -110,29 +112,36 @@ func herunterladen() -> void:
 	if not lok["da"]:
 		_eigenen_holen(NetworkManager.user_id)
 		lok = _lokal_info()
+		if not lok["da"]:
+			_fremden_stand_weglegen("")   # eine Karte ohne Spielstand gehoert niemandem
 	var meins: bool = lok["uid"] == NetworkManager.user_id
 	var a: Dictionary = await NetworkManager.rufe("spiel_laden", {"p_sitzung": NetworkManager.access_token})
+	for i in 2:   # kurzer Aussetzer: gleich noch einmal
+		if a.get("ok", false) or lok["da"]:
+			break
+		await get_tree().create_timer(2.0).timeout
+		a = await NetworkManager.rufe("spiel_laden", {"p_sitzung": NetworkManager.access_token})
 	if not a.get("ok", false):
 		# Cloud nicht erreichbar: nie einen fremden lokalen Stand uebernehmen, sonst weiterspielen wie bisher
 		letzter_fehler = "Cloud nicht erreichbar (%s)" % String(a.get("fehler", ""))
 		if lok["da"] and not meins:
 			_lokal_loeschen(SPIELSTAND)
 			_lokal_loeschen(KARTE)
-		_bereit = lok["da"] and meins or not lok["da"]
-		return
+		_bereit = lok["da"] and meins
+		return _bereit
 	if a.get("stand") == null:
 		if lok["da"] and not meins:   # Stand eines anderen Spielers auf diesem Geraet: neuer Spieler faengt neu an
 			_lokal_loeschen(SPIELSTAND)
 			_lokal_loeschen(KARTE)
 		_hoch_stand = 0.0
 		_bereit = true
-		return
+		return true
 	var z: Dictionary = a["stand"]
 	var cloud_zeit: float = float(z.get("saved_at", 0.0))
 	if lok["da"] and meins and float(lok["saved_at"]) > cloud_zeit:
 		_hoch_stand = cloud_zeit   # lokal ist neuer: bleibt, wird gleich hochgeladen
 		_bereit = true
-		return
+		return true
 	# Cloud gewinnt
 	_lokal_schreiben(SPIELSTAND, Marshalls.base64_to_raw(String(z.get("spielstand", ""))))
 	var k = z.get("karte")
@@ -142,6 +151,7 @@ func herunterladen() -> void:
 		_lokal_loeschen(KARTE)
 	_hoch_stand = cloud_zeit
 	_bereit = true
+	return true
 
 # --- Sichern ---
 

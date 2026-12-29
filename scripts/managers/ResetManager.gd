@@ -3,7 +3,8 @@ extends Node
 # Merkt sich beim Start den Anfangszustand aller anderen Manager (ausser Anmeldung und K.I.)
 # und stellt ihn bei reset_alles() wieder her.
 
-const AUSNAHMEN := ["ResetManager", "NetworkManager", "KIManager"]
+# Was nicht zum Spielstand gehoert, bleibt: Anmeldung, Cloud, Netz, Schirm, Sprache ...
+const AUSNAHMEN := ["ResetManager", "NetworkManager", "KIManager", "Wischen", "Schriften", "CloudSpeicher", "Netz", "Bildschirm", "Sprache", "Support", "Anbieter"]
 var _start: Dictionary = {}   # Manager-Name -> {Variable: Wert}
 
 func _ready() -> void:

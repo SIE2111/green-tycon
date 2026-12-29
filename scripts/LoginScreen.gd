@@ -260,9 +260,13 @@ func _on_auth_error(message: String) -> void:
 		_offline = null
 
 func _on_profile_loaded(profile: Dictionary) -> void:
+	# War vorher jemand anderer angemeldet, stehen Jahr, Lager und Besitz noch im Speicher: Das neue Konto uebernahm sie (29.12.2026)
+	ResetManager.reset_alles()
 	if not profile.get("test_modus", false):
 		_meldung("Spielstand wird geladen ...")
-		await CloudSpeicher.herunterladen()   # neuerer Stand aus der Cloud, falls vorhanden
+		if not await CloudSpeicher.herunterladen():   # neuerer Stand aus der Cloud, falls vorhanden
+			_meldung("Dein Spielstand lässt sich gerade nicht laden. Prüfe dein Internet und versuche es noch einmal.", true)
+			return
 	var getippt: String = city_input.text.strip_edges()
 	if getippt != "" and getippt != Stadt.STANDARD:
 		Stadt.setze(getippt)

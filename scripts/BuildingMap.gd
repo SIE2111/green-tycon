@@ -2169,6 +2169,8 @@ func _einstellungen() -> void:
 			await CloudSpeicher.hochladen()
 			CloudSpeicher.nach_abmeldung_aufraeumen()
 			NetworkManager.abmelden()
+			ResetManager.reset_alles()   # nichts vom alten Spiel im Speicher lassen
+			Stadt.setze(Stadt.STANDARD)   # der Name der Stadt gehoert zum Konto
 			get_tree().change_scene_to_file("res://scenes/MainScreen.tscn"))
 		var wer := Label.new()
 		wer.text = NetworkManager.user_name
@@ -13862,4 +13864,6 @@ func _konto_loeschen() -> void:
 	for pfad in [SAVE_PATH, "user://karte.save"]:
 		if FileAccess.file_exists(pfad):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pfad))
+	ResetManager.reset_alles()
+	Stadt.setze(Stadt.STANDARD)
 	get_tree().change_scene_to_file("res://scenes/MainScreen.tscn")
