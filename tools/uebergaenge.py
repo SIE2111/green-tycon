@@ -332,6 +332,7 @@ def main():
                 masse[e[0]] = e[1:]
     n = len(offen)
     t = ["extends RefCounted", "# Erzeugt von tools/uebergaenge.py: Bild -> [Plattendicke in Bildpixeln, Hoehenfaktor]", "const MASSE := {"]
+    masse["gebirge"] = [0.0, 1.0]   # tools/berg_schneiden.py
     t += [f'\t"{k}": [{d:.1f}, {f:.5f}],' for k, (d, f) in sorted(masse.items())] + ["}", ""]
     DATEN.write_text("\n".join(t), encoding="utf-8", newline="\n")
     print(n, "Bilder mit weichem Rand")

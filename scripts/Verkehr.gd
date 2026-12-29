@@ -680,7 +680,7 @@ func _process(delta: float) -> void:
 				continue
 			t.von = plaetze[randi() % plaetze.size()]
 			t.nach = _naechste(t.von, t.von, fahrzeug, t.art == "eis")
-		t.visible = true
+		t.visible = not welt.Berg.im_tunnel(Vector2(t.von).lerp(Vector2(t.nach), t.anteil) + Vector2(0.5, 0.5)) or welt.berg == null
 		if dran(t, t.hoehe):
 			_setze_ort(t, delta)
 	_teile = _teile.filter(func(x): return x.pfad_park.is_empty())   # auf den Parkplatz abgebogen: faehrt jetzt Parken.gd

@@ -263,3 +263,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 ## Bach (29.12.2026, scripts/Bach.gd)
 - Naturnahe Bäche und Flüsse kühlen bei Hitze ihre Umgebung, verbessern das Stadtklima und sind Lebensraum, zum Beispiel für Fische und Amphibien (Umweltbundesamt, Leistungen und Nutzen renaturierter Flüsse): https://www.umweltbundesamt.de/leistungen-nutzen-renaturierter-fluesse
 - Dass Libellen an Bächen leben, ist Allgemeinwissen. Der Bach selbst ist im Spiel nur Schmuck und ändert keine Werte.
+
+## Alm (29.12.2026, scripts/Berg.gd, Almhütten)
+- Almen, die niemand mehr beweidet, wachsen mit Büschen und Bäumen zu; Weide hält sie offen und artenreich. Quellen: Land Oberösterreich, https://www.land-oberoesterreich.gv.at/67338.htm ; Landwirtschaftskammer Salzburg, https://sbg.lko.at/beweidung-und-artenvielfalt-sind-keine-gegensätze+2400+3415502 ; Naturschutzbund, https://naturschutzbund.at/newsreader-36/items/biodiversitaet-der-almen-nachhaltig-sichern.html?pdf=535
+- Schutzhütten ohne Stromkabel ersetzen den Dieselmotor durch Solarzellen und Batterie. Quellen: https://www.solarserver.de/2017/12/07/alpine-schutzhuette-mit-energiespeichersystem-ausgestattet/ ; https://www.energiezukunft.eu/buergerenergie/modernes-energiekonzept-mitten-in-den-bergen
+- Kühe stoßen Methan aus, das ist ein Klimagas. Der Almstall senkt im Spiel deshalb kein CO2, sein Nutzen ist die Artenvielfalt.
+- Urlaub in der Nähe, kurze Wege für Käse und Milch, kühle dicke Mauern: Allgemeinwissen, nicht einzeln nachgeschlagen. Die Zahlen im Spiel sind vereinfacht.

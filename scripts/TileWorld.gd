@@ -76,10 +76,11 @@ const SCHORNSTEINE := {
 # Feste Landschaft: laesst sich im Planungsmodus nicht verschieben oder loeschen
 # Zwei Bauparzellen oben auf den Terrassen des Bergs (Wunsch des Nutzers 24.12.2026). Die Kacheln sind so gewaehlt, dass sie
 # auf dem Bildschirm genau dort liegen; sie brauchen keine Strasse und werden vor dem Bergbild gezeichnet.
-const BERG_PLAETZE := [Vector2i(22, -18), Vector2i(27, -21)]
+const BERG_PLAETZE := [Vector2i(22, -18), Vector2i(27, -21)]   # alter Berg (12 x 12), nur noch in alten Staedten; der neue: Berg.gd
+const Berg := preload("res://scripts/Berg.gd")
 # Im Bild um so viel auf die Terrasse ruecken (Grundstueck und Spielstand bleiben gleich)
 const BERG_SCHUB := {Vector2i(22, -18): Vector2(30, 6), Vector2i(27, -21): Vector2(-4, 2)}
-const FESTE_OBJEKTE := ["berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
+const FESTE_OBJEKTE := ["gebirge", "berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
 	Vector2i(38, 11), Vector2i(39, 11), Vector2i(40, 11), Vector2i(41, 11), Vector2i(42, 11), Vector2i(43, 11), Vector2i(44, 11), Vector2i(45, 11), Vector2i(46, 11)]
@@ -100,10 +101,8 @@ const LANDSCHAFT := [
 	["baum_laub", Vector2i(10, 12), 1], ["baum_laub", Vector2i(11, 12), 1], 
 	# kleine Gruenflaechen
 	["baum_laub", Vector2i(10, 6), 1], ["baum_laub", Vector2i(25, 11), 1], ["baum_nadel", Vector2i(25, 12), 1],
-	# Berg im Nordosten (fest, 12 x 12), dazu Felsen und Tannen am Fuss
-	["berg", Vector2i(24, -21), 12],
-	["felsen", Vector2i(23, -11), 1], ["felsen", Vector2i(36, -10), 1],
-	["baum_nadel", Vector2i(23, -9), 1], ["baum_nadel", Vector2i(36, -13), 1], ["baum_nadel", Vector2i(23, -14), 1],
+	# Grosser Berg im Nordosten (fest, 18 x 18, Berg.gd): die aeussere Ringstrasse laeuft im Tunnel hindurch
+	["gebirge", Berg.ORT, Berg.GROESSE],
 ]
 
 var boden: Dictionary = {}     # Vector2i -> "feld" | "sand" | "wasser" (sonst Gras)
@@ -162,6 +161,7 @@ func bruecken_hub(kachel: Vector2) -> float:
 var luft: float = 1.0           # Luftverschmutzung 0..1 (aus dem CO2-Wert)
 var _belastung: float = 1.0     # wie luft, aber bis 1.4 (fuer die Wolken)
 var _blumen_mat: ShaderMaterial   # Blumen: am Anfang blass statt ganz grau (Wunsch des Nutzers 25.12.2026)
+var _berg_mat: ShaderMaterial   # der grosse Berg: bei Smog matt, aber nie ganz grau, sonst passt er nicht zur Wiese
 var _baum_mat: ShaderMaterial   # graue Baeume bei Smog (gemeinsam fuer alle Baeume)
 var _dunst: CPUParticles2D      # Smog-Schleier in der Luft
 var _dunst_stufe: int = -1
@@ -217,6 +217,8 @@ func _init() -> void:
 	_baum_mat.shader = bsh
 	_blumen_mat = ShaderMaterial.new()
 	_blumen_mat.shader = bsh
+	_berg_mat = ShaderMaterial.new()
+	_berg_mat.shader = bsh
 	_gleis = Node2D.new()   # hier kommt das Gleis hinein: unter allen Gebaeuden
 	add_child(_gleis)
 	_schienen_bild = load("res://scripts/Schienen.gd").new()
@@ -613,10 +615,7 @@ func laden() -> void:
 		if int(d.get("stempel", 0)) < 1:
 			_platz_stempel() # aeltere Spielstaende bekommen den neuen Platz dazu
 		if int(d.get("welt", 1)) < 7:   # Felsen und Tannen am neuen Berg
-			for l in LANDSCHAFT:
-				var lk: Vector2i = l[1]
-				if lk.y <= 0 and lk.x >= 24 and str(l[0]) != "berg":
-					land.append([l[0], l[1], l[2]])
+			pass
 		if int(d.get("welt", 1)) < 8:   # Umland: Fluss und Strassen ins neue Land verlaengern
 			for k in neu_boden.keys():
 				if not im_kern(k) and not boden.has(k):
@@ -678,6 +677,8 @@ func mitte_y(a: Vector2, g: float, tiefe: float) -> float:
 
 # Sortierhoehe eines Gebaeudes: es liegt in einer Huelle, die in der Mitte des Grundstuecks steht
 func tiefe_von(n: Node2D) -> float:
+	if berg != null and n.get_parent() != _ebene and n.get_parent().get_parent() == berg.oben:   # auf dem Berg: gleich hinter ihm dran
+		return berg.position.y
 	return n.position.y if n.get_parent() == _ebene else (n.get_parent() as Node2D).position.y
 
 # Sortierpunkt um `hub` nach oben, das Bild bleibt, wo es ist
@@ -1597,7 +1598,7 @@ func _rechne_zufahrten() -> void:
 	var ids: Array = haus_flaechen.keys()
 	ids.sort()
 	for oid in ids:
-		if not leere_plaetze.has(oid) and not haus_flaechen[oid][0] in BERG_PLAETZE:
+		if not leere_plaetze.has(oid) and not haus_flaechen[oid][0] in BERG_PLAETZE and not Berg.platz(oid):
 			if not _zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll, haus_einzug.get(oid, 0.0)):
 				ohne_weg[oid] = true
 
@@ -2124,7 +2125,7 @@ func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 # Damit sind Tueren und Autos ueberall etwa gleich gross (eine Lagerhalle ist nicht groesser als der Dom).
 # Fabriken und Werke fuellen ihren ganzen Grund (Wunsch des Nutzers 23.12.2026), darum stehen sie hier nicht mehr.
 const MASSSTAB := {
-	"sender": 1.7,   # passt auf die Bergterrasse
+	"sender": 1.7, "burg": 3.3, "almhuette": 1.45, "almstall": 1.5, "almjause": 1.45, "almsolar": 1.45,   # passen auf den Berg
 	"anlegestelle": 1.7,   # die Rampe endet am Gehsteig
 	"minirecycling": 1.1,   # Schuppen und Tonnen sollen neben Haeusern klein sein (Wunsch des Nutzers 25.12.2026)
 	"laden": 1.95, "greissler": 1.7, "einfamilienhaus": 1.8, "einfamilienhaus_fachwerk": 1.8, "einfamilienhaus_bungalow": 1.8, "reihenhaus": 2.6, "biohof": 3.7, "holzsiedlung": 3.8, "gruendach": 3.0,
@@ -2270,7 +2271,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			rauch_nodes.erase(s)
 		alt.get_parent().queue_free()
 	var knoten := Node2D.new()   # Behaelter: Gebaeude + Zusaetze der Stufe
-	if kachel in BERG_PLAETZE:
+	var am_berg: bool = Berg.platz(oid) and land.any(func(l): return str(l[0]) == "gebirge")
+	if kachel in BERG_PLAETZE and not am_berg and Berg.platz(oid):
 		knoten.z_index = 1   # sonst verschwindet es hinter dem Berg
 	var tex: Texture2D = null
 	if art != "leer" and bild_id != "":
@@ -2327,7 +2329,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	var huelle := Node2D.new()   # steht in der Mitte des Grundstuecks, danach wird sortiert (mitte_y)
 	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
 	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
-	if art != "leer" and BERG_SCHUB.has(kachel):
+	if am_berg:   # genau auf die Terrasse im Bild
+		var schub: Vector2 = iso(Vector2(Berg.ORT) + Berg.PLAETZE[oid]) - iso(Vector2(kachel) + Vector2(groesse, tiefe) / 2.0)
+		ort_unten += schub
+		huelle.position += schub
+	elif art != "leer" and BERG_SCHUB.has(kachel) and Berg.platz(oid):
 		ort_unten += BERG_SCHUB[kachel]
 		huelle.position += BERG_SCHUB[kachel]
 	huelle.z_index = knoten.z_index
@@ -2340,7 +2346,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	huelle.add_child(knoten)
-	_ebene.add_child(huelle)
+	(berg_oben() if am_berg else _ebene).add_child(huelle)
 	_knoten[oid] = knoten
 	if bild_id == "busbahnhof" and art != "baustelle" and not orte.is_empty():
 		_bus_spur_frei(knoten)
@@ -2683,6 +2689,11 @@ func setze_luft(k: float) -> void:
 	_blumen_mat.set_shader_parameter("saettigung", lerpf(1.0 + 0.35 * gruen, 0.45, matt))
 	_blumen_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.9, matt))
 	_blumen_mat.set_shader_parameter("toenung", _baum_mat.get_shader_parameter("toenung"))
+	_berg_mat.set_shader_parameter("saettigung", lerpf(1.0, 0.5, matt))
+	_berg_mat.set_shader_parameter("helligkeit", lerpf(1.0, 0.86, matt))
+	_berg_mat.set_shader_parameter("toenung", Vector3(1.0 - 0.06 * gruen, 1.0, 1.0 - 0.06 * gruen).lerp(Vector3(0.97, 1.0, 0.95), matt))
+	if berg != null:
+		berg.wasser.set_shader_parameter("trueb", matt)
 	# Wiese: bei schmutziger Luft graugruen, ab 2020 immer satt gruen (Wunsch des Nutzers 25.12.2026)
 	if material is ShaderMaterial:
 		(material as ShaderMaterial).set_shader_parameter("staub", 0.0 if gruen >= 1.0 else matt)
@@ -2759,11 +2770,20 @@ func haus_felder() -> Dictionary:
 				l[h[0] + Vector2i(x, y)] = true
 	return l
 
+var berg: Node2D = null       # Berg.gd: was auf dem grossen Berg steht, fliesst und geht
+
+func berg_oben() -> Node2D:
+	if berg == null:
+		berg = Berg.new()
+		berg.richte_ein(self)
+		_ebene.add_child(berg)
+	return berg.oben
+
 func haus_grenzen() -> Array:
 	var l: Array = vorgarten.grenzen().duplicate()
 	for oid in haus_flaechen:
 		var n: Node2D = _knoten.get(oid)
-		if n == null or leere_plaetze.has(oid) or oid == vorgarten.PARK:
+		if n == null or leere_plaetze.has(oid) or oid == vorgarten.PARK or Berg.platz(oid):
 			continue
 		var a := Vector2(haus_flaechen[oid][0])
 		var e: Vector2 = a + Vector2(haus_flaechen[oid][1], haus_flaechen[oid][2])
@@ -3691,7 +3711,7 @@ func land_fest(i: int) -> bool:
 # Feste Objekte (See, Huegel) gehoeren immer auf die Karte, auch in alten Spielstaenden
 func _feste_ergaenzen() -> void:
 	for l in LANDSCHAFT:
-		if str(l[0]) in FESTE_OBJEKTE:
+		if str(l[0]) in FESTE_OBJEKTE and not land.any(func(e): return str(e[0]) == "berg"):   # alte Staedte behalten ihren kleinen Berg (BuildingMap._berg_umzug)
 			var da := false
 			for e in land:
 				if str(e[0]) == str(l[0]):
@@ -3854,10 +3874,12 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - MOEBEL_MASS[id])
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
-	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
-		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _baum_mat)
+	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "felsen", "teich", "bank", "liege", "gartentisch"]:
+		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id == "gebirge" else _baum_mat)
 	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
+	if id == "gebirge":
+		berg_oben()
 	return knoten
 
 const DORFHAUS_MASS := 1.8   # Einfamilienhaus im Vergleich zu einer Kachel

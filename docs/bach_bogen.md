@@ -1,7 +1,7 @@
 # Bilder für Bach, kleine Brücken, Berg mit Tunnel, Burg und Almhütten
 
 Vier Bilder für Gemini. Der Bach und die Brücken sind schon im Spiel, der Code zeichnet sie. Mit den Bildern werden sie schöner.
-Berg, Burg und Almhütten kommen ins Spiel, sobald die Bilder da sind.
+Berg, Burg und Almhütten sind seit 29.12.2026 im Spiel (`python tools/berg_schneiden.py --haeuser`).
 Bitte die Bilder hier schicken oder nach `assets/bogen_roh/` legen, mit dem Namen aus der Überschrift.
 
 ## Bogen B1: Bach und kleine Brücken (`bogen_B1`)

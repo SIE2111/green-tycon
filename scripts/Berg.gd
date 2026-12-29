@@ -1,0 +1,189 @@
+extends Node2D
+# Der grosse Berg draussen hinter der Ringstrasse (Wunsch des Nutzers 29.12.2026): Die Strasse laeuft durch einen Tunnel,
+# oben steht eine Burg mit Weg und Besuchern, auf der Alm ist Platz fuer Huetten, auf den Kuppen fuer Windraeder.
+# Der Bach fliesst durch die Rinne herunter. Bild und Bogen: tools/berg_schneiden.py.
+# Alles auf dem Berg liegt in `oben`: Das wird gleich nach dem Berg gezeichnet und in sich nach Tiefe sortiert.
+
+const ORT := Vector2i(22, -38)
+const GROESSE := 18
+const STRASSE := -22                       # diese Reihe (die aeussere Ringstrasse) laeuft im Tunnel
+const PORTAL := 33.0                       # hier (x) kommt sie heraus
+const TUNNEL_ECKE := Vector2(423 - 1152, 1228 - 1721)   # linke obere Ecke des Bogens, von der vordersten Ecke aus
+# Bauplatz -> Mitte im Bild (Kacheln ab ORT, siehe punkt() in tools/berg_schneiden.py)
+const PLAETZE := {
+	"burg": Vector2(1.6, 0.7), "bauplatz_berg": Vector2(6.07, -2.13), "bauplatz_berg2": Vector2(-1.95, 7.26),
+	"bauplatz_alm": Vector2(6.9, 5.54), "bauplatz_alm2": Vector2(10.5, 7.9), "bauplatz_alm3": Vector2(5.9, 13.3), "bauplatz_alm4": Vector2(2.35, 6.2),
+}
+# Weg von der Alm hinauf zum Burgtor, danach die Wiese darunter (alles Punkte im 1400er Bild, nicht gespiegelt)
+const WEG := [Vector2(700, 585), Vector2(760, 578), Vector2(825, 586), Vector2(864, 612), Vector2(862, 640), Vector2(790, 672), Vector2(757, 695), Vector2(764, 718),
+	Vector2(830, 742), Vector2(915, 757), Vector2(948, 780), Vector2(935, 808), Vector2(850, 838)]
+const WIESE := [Vector2(800, 845), Vector2(860, 850), Vector2(760, 835), Vector2(710, 820), Vector2(880, 880)]
+const RINNE := [Vector2(577, 640), Vector2(590, 672), Vector2(616, 692), Vector2(602, 728), Vector2(582, 757), Vector2(545, 780), Vector2(505, 806), Vector2(470, 832), Vector2(440, 852), Vector2(428, 872),
+	Vector2(422, 905), Vector2(414, 940), Vector2(400, 975), Vector2(388, 1005), Vector2(372, 1030), Vector2(336, 1051), Vector2(312, 1064)]
+const BREIT := [10.0, 11.0, 13.0, 13.0, 14.0, 15.0, 16.0, 17.0, 17.0, 16.0, 17.0, 19.0, 22.0, 26.0, 31.0, 33.0, 33.0]
+const WER := ["mensch_opa", "mensch_jogger", "mensch_schulkind", "mensch_maedchen", "mensch_junge", "mensch_einkauf", "mensch_jute"]
+
+const WASSER := "shader_type canvas_item;
+uniform sampler2D rausch : repeat_enable, filter_linear_mipmap;
+uniform float trueb = 0.0;
+varying float steil;
+varying float ende;
+void vertex() { steil = COLOR.a; ende = COLOR.r; COLOR = vec4(1.0); }
+void fragment() {
+	float l = UV.y - TIME * mix(0.35, 0.9, steil);
+	float a = texture(rausch, vec2(UV.x * 0.55, l * 0.5)).r;
+	float b = texture(rausch, vec2(UV.x * 0.9 + 0.4, l * 0.8 + 0.3)).r;
+	float schaum = smoothstep(mix(0.60, 0.42, steil), mix(0.80, 0.70, steil), a * 0.6 + b * 0.4);
+	vec3 f = mix(vec3(0.22, 0.52, 0.70), vec3(0.42, 0.70, 0.82), b);
+	float rand = min(UV.x, 1.0 - UV.x);
+	f = mix(f, vec3(0.95, 0.98, 1.0), max(schaum * 0.85, 0.5 * (1.0 - smoothstep(0.0, 0.16, rand))));
+	COLOR = vec4(mix(f, f * vec3(0.72, 0.76, 0.72), trueb), smoothstep(0.0, 0.14, rand + (a - 0.5) * 0.16) * smoothstep(0.0, 0.25, UV.y) * ende * 0.95);
+}"
+
+var welt = null
+var oben := Node2D.new()
+var wasser := ShaderMaterial.new()
+var _leute: Array = []        # {t, i, zu, warten, alpha, pfad}
+var _weide: Node2D = null
+var _takt := 0.0
+
+static func platz(oid: String) -> bool:
+	return PLAETZE.has(oid)
+
+static func kachel_von(oid: String, g: int) -> Vector2i:
+	return Vector2i((Vector2(ORT) + PLAETZE[oid] - Vector2.ONE * g / 2.0).round())
+
+# Punkt im 1400er Bild -> Kachel auf der Karte (wie punkt() in tools/berg_schneiden.py)
+static func kachel(p: Vector2) -> Vector2:
+	var dx: float = -(p.x - 691.0) / 672.0
+	var dy: float = (p.y - 878.0) / 366.0
+	return Vector2(ORT) + Vector2(dx + dy + 1.0, 1.0 + dy - dx) * GROESSE / 2.0
+
+static func im_tunnel(k: Vector2) -> bool:
+	return floori(k.y) == STRASSE and k.x > ORT.x + 0.7 and k.x < PORTAL - 1.3
+
+func richte_ein(w) -> void:
+	welt = w
+	position.y = w.mitte_y(Vector2(ORT), GROESSE, GROESSE) + 1.0
+	oben.position = -position
+	oben.y_sort_enabled = true
+	_wasser()
+	add_child(oben)
+	var bogen := Sprite2D.new()   # eigener Knoten vor den Autos
+	bogen.texture = load("res://assets/landschaft/gebirge_tunnel.png")
+	bogen.centered = false
+	bogen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bogen.position = w.iso(Vector2(PORTAL, STRASSE + 0.5))
+	bogen.offset = w.unten(ORT, GROESSE) + TUNNEL_ECKE - bogen.position
+	bogen.material = w._berg_mat
+	w._ebene.add_child(bogen)
+
+func _wasser() -> void:
+	var n := Node2D.new()
+	var m: ShaderMaterial = wasser
+	m.shader = Shader.new()
+	m.shader.code = WASSER
+	var r := FastNoiseLite.new()
+	r.frequency = 0.02
+	r.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.seamless = true
+	tex.generate_mipmaps = true
+	tex.noise = r
+	m.set_shader_parameter("rausch", tex)
+	n.material = m
+	var links := PackedVector2Array()
+	var rechts := PackedVector2Array()
+	var lang := PackedFloat32Array([0.0])
+	var ort: Array = RINNE.map(func(p): return welt.iso(kachel(p)) - position)
+	var fein: Array = []
+	for i in ort.size() - 1:
+		for j in 4:
+			fein.append([ort[i].cubic_interpolate(ort[i + 1], ort[maxi(0, i - 1)], ort[mini(ort.size() - 1, i + 2)], j / 4.0), lerpf(BREIT[i], BREIT[i + 1], j / 4.0)])
+	fein.append([ort.back(), BREIT.back()])
+	var farbe := PackedColorArray()
+	for i in fein.size():
+		var tang: Vector2 = (fein[mini(i + 1, fein.size() - 1)][0] - fein[maxi(0, i - 1)][0]).normalized()
+		var quer: Vector2 = Vector2(-tang.y, tang.x * 0.6) * fein[i][1]
+		links.append(fein[i][0] + quer)
+		rechts.append(fein[i][0] - quer)
+		farbe.append(Color(clampf((fein.size() - 1 - i) / 4.0, 0.0, 1.0), 1, 1, clampf((tang.y - 0.55) * 2.5, 0.0, 1.0)))
+		if i > 0:
+			lang.append(lang[i - 1] + fein[i][0].distance_to(fein[i - 1][0]) / 60.0)
+	n.draw.connect(func():
+		var p := PackedVector2Array()
+		var u := PackedVector2Array()
+		var c := PackedColorArray()
+		var idx := PackedInt32Array()
+		for i in links.size():
+			p.append_array([links[i], rechts[i]])
+			u.append_array([Vector2(0, lang[i]), Vector2(1, lang[i])])
+			c.append_array([farbe[i], farbe[i]])
+			if i > 0:
+				idx.append_array([i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2])
+		RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), idx, p, c, u))
+	add_child(n)
+
+func _process(delta: float) -> void:
+	_takt -= delta
+	if _takt <= 0.0:
+		_takt = 1.0
+		_kuehe()
+		while _leute.size() < 7:
+			_dazu()
+	if welt.verkehr == null or not welt.verkehr.zu_sehen(welt.iso(Vector2(ORT) + Vector2(7, 7))):
+		return
+	for l in _leute:
+		_gehen(l, delta)
+
+func _dazu() -> void:
+	var t = load("res://scripts/VerkehrTeil.gd").new()
+	t.figur(WER[_leute.size() % WER.size()])
+	t.scale = Vector2(0.8, 0.8)   # der Berg ist weit weg
+	oben.add_child(t)
+	var weg: Array = WEG.duplicate()
+	weg.append(WIESE[_leute.size() % WIESE.size()])
+	var i: int = randi_range(1, weg.size() - 2)
+	_leute.append({"t": t, "weg": weg, "i": i, "zu": 1 if randf() < 0.5 else -1, "f": randf(), "warten": 0.0, "seite": randf_range(-5.0, 5.0)})
+
+# Hinauf zur Burg, kurz hinein, wieder hinunter auf die Alm, dort stehen bleiben und zurueck
+func _gehen(l: Dictionary, delta: float) -> void:
+	var t = l["t"]
+	if l["warten"] > 0.0:
+		l["warten"] -= delta
+		t.visible = l["i"] > 0 or l["warten"] <= 0.0   # in der Burg sieht man sie nicht
+		return
+	var weg: Array = l["weg"]
+	var a: Vector2 = welt.iso(kachel(weg[l["i"]]))
+	var b: Vector2 = welt.iso(kachel(weg[l["i"] + l["zu"]]))
+	l["f"] += delta * 26.0 / maxf(1.0, a.distance_to(b))
+	t.schritt += delta
+	if l["f"] >= 1.0:
+		l["f"] = 0.0
+		l["i"] += l["zu"]
+		if l["i"] == 0 or l["i"] == weg.size() - 1:
+			l["zu"] = -l["zu"]
+			l["warten"] = randf_range(3.0, 9.0)
+		return
+	var p: Vector2 = a.lerp(b, l["f"]) + Vector2(l["seite"], l["seite"] * 0.3)
+	var r: Vector2 = b - a
+	var k := Vector2(r.x / 64.0 + r.y / 32.0, r.y / 32.0 - r.x / 64.0)   # Richtung in Kacheln
+	t.richtung = Vector2(signf(k.x), 0) if absf(k.x) > absf(k.y) else Vector2(0, signf(k.y))
+	t.position = p
+	t.queue_redraw()
+
+# Weidezaun und Kuehe, sobald der Almstall steht
+func _kuehe() -> void:
+	var da: bool = welt._knoten.keys().any(func(oid): return platz(String(oid)) and is_instance_valid(welt._knoten[oid]) and String(welt._knoten[oid].get_meta("sig", "")).begins_with("almstall|") and not String(welt._knoten[oid].get_meta("sig", "")).contains("|baustelle|"))
+	if da == (_weide != null):
+		return
+	if not da:
+		_weide.queue_free()
+		_weide = null
+		return
+	_weide = load("res://scripts/Almweide.gd").new()
+	_weide.welt = welt
+	_weide.position = welt.iso(kachel(Vector2(752, 936)))
+	oben.add_child(_weide)

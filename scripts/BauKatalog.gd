@@ -18,6 +18,10 @@ const NUTZEN := {
 	"bluehwiese": "Viele Blüten füttern Bienen und andere Insekten.",
 	"sonnenblumen": "Öl vom eigenen Feld muss nicht von weit her kommen.",
 	"heckenacker": "Hecken halten die Erde bei Wind und Regen fest und geben Tieren Schutz.",
+	"almhuette": "Urlaub auf dem Berg vor der Haustür: Wer nicht weit wegfährt oder fliegt, spart viel CO2.",
+	"almstall": "Kühe fressen junge Büsche ab. So bleibt die Almwiese offen, und Kräuter, Bienen und Schmetterlinge haben Platz.",
+	"almjause": "Käse und Milch kommen von den Kühen nebenan. Das spart Lastwagen-Fahrten und Verpackung.",
+	"almsolar": "Hier herauf führt kein Stromkabel. Solarzellen und Batterie ersetzen den lauten Dieselmotor.",
 	"sender": "Bei Smog warnt das Radio: Auto stehen lassen. 1985 gab es im Ruhrgebiet Smog-Alarm.",
 	"anlegestelle": "Ausflüge vor der Haustür statt weit weg mit dem Auto. Erst fährt das Schiff mit Diesel, ab 2000 geht es mit Sonnenstrom.",
 	"lagerhalle": "20 Plätze für deine Waren, bis Kunden sie holen. Gebaut wird in der Montagehalle.",
@@ -217,6 +221,7 @@ const ART := {
 	"feuerwehr": "versorgung", "rettung": "versorgung", "krankenhaus": "versorgung", "arzt": "versorgung", "apotheke": "versorgung", "polizei": "versorgung",
 	"kindergarten": "versorgung", "schule": "versorgung", "bankhaus": "einkauf", "supermarkt": "einkauf",
 	"getreidefeld": "versorgung", "kartoffelacker": "versorgung", "kleefeld": "versorgung", "sonnenblumen": "versorgung", "heckenacker": "versorgung",
+	"almhuette": "freizeit", "almstall": "versorgung", "almjause": "freizeit", "almsolar": "freizeit",
 	"anlegestelle": "freizeit", "schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "fischzucht": "versorgung", "energieberatung": "energie",
 	"wuerstelbude": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",
 	"gaertnerei": "versorgung", "biohof": "versorgung", "bauernhof": "versorgung", "trinkwasser": "versorgung", "obsthof": "versorgung", "forschungszentrum": "arbeit", "gewaechshaus": "versorgung", "aquaponik": "versorgung", "urbangarden": "versorgung", "vertfarm": "versorgung", "klaeranlage": "versorgung", "entsalzung": "versorgung",
@@ -230,6 +235,7 @@ const ART := {
 const FELDER := ["getreidefeld", "kartoffelacker", "kleefeld", "bluehwiese", "sonnenblumen", "heckenacker"]
 
 const FREUDE := {
+	"almhuette": 2, "almstall": 1, "almjause": 3, "almsolar": 3,
 	"bluehwiese": 2, "sender": 2, "anlegestelle": 4,
 	"schrebergarten": 2, "flohmarkt": 2, "froschteich": 2, "luftmess": 1,
 	"wuerstelbude": 2, "gasthaus": 3, "spielplatz": 3, "kino": 3, "freibad": 5, "sportplatz": 4, "restaurant": 3, "theater": 5, "stadtpark": 5, "bibliothek": 4, "vergnuegungspark": 8, "eiscafe": 2, "tierpark": 6, "museum": 4, "kletterhalle": 4, "konzertbuehne": 5, "dachrestaurant": 4, "erlebnisbad": 7,

@@ -54,7 +54,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "friedhof": "friedhof", "unipark": "unipark", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
+	"dom": "dom", "burg": "burg", "friedhof": "friedhof", "unipark": "unipark", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden", "greissler": "greissler",
 	"altbau_1": "wohnblock_ost", "altbau_2": "wohnblock_west", "altbau_3": "wohnblock_ost", "altbau_4": "wohnblock_west", "altbau_5": "wohnblock_ost", "altbau_6": "wohnblock_west",
@@ -67,7 +67,7 @@ const SIEDLUNG_ANTEIL := 1.2
 
 # Arbeitsplaetze je Gebaeude (Wahrzeichen nach Id, Neubauten nach Typ; sonst aus dem Preis geschaetzt)
 const ARBEIT_ID := {"fabrik": 300, "giesserei": 220, "zementwerk": 180, "glashuette": 60, "kraftwerk": 600, "gewerbe": 300, "uni": 250, "rathaus": 80, "werkzeugladen": 5, "dom": 6}
-const ARBEIT_TYP := {"apotheke": 5, "altschule": 12, "feuerwehr": 20, "rettung": 10, "krankenhaus": 80, "arzt": 4, "polizei": 15, "kindergarten": 8, "schule": 25, "bankhaus": 12, "supermarkt": 20, "anlegestelle": 4, "bauernhof": 8, "getreidefeld": 2, "kartoffelacker": 2, "kleefeld": 1, "bluehwiese": 0, "sonnenblumen": 2, "heckenacker": 2, "sender": 2, "fischzucht": 3, "radwerkstatt": 4, "schrebergarten": 1, "baeckerei": 6, "milchhof": 8, "flohmarkt": 3, "zisterne": 1, "busbahnhof": 20, "froschteich": 1, "luftmess": 3, "energieberatung": 5, "minirecycling": 3, "saegewerk": 25, "technikwerk": 20, "verkaufsladen": 8, "handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "flusskraft": 30, "lagerhalle": 6, "montagewerk": 20, "montage_klein": 6, "lager_gross": 10, "zentrallager": 5, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
+const ARBEIT_TYP := {"almhuette": 3, "almstall": 2, "almjause": 5, "almsolar": 4, "apotheke": 5, "altschule": 12, "feuerwehr": 20, "rettung": 10, "krankenhaus": 80, "arzt": 4, "polizei": 15, "kindergarten": 8, "schule": 25, "bankhaus": 12, "supermarkt": 20, "anlegestelle": 4, "bauernhof": 8, "getreidefeld": 2, "kartoffelacker": 2, "kleefeld": 1, "bluehwiese": 0, "sonnenblumen": 2, "heckenacker": 2, "sender": 2, "fischzucht": 3, "radwerkstatt": 4, "schrebergarten": 1, "baeckerei": 6, "milchhof": 8, "flohmarkt": 3, "zisterne": 1, "busbahnhof": 20, "froschteich": 1, "luftmess": 3, "energieberatung": 5, "minirecycling": 3, "saegewerk": 25, "technikwerk": 20, "verkaufsladen": 8, "handelsfirma": 8, "recycling": 40, "altglas": 6, "kompost": 25, "abgaspruef": 12, "entschwefelung": 30, "staubfilter": 25, "klaeranlage": 45, "fernwaerme": 35, "parkride": 20, "radweg": 15, "solarthermie": 20, "kleinwasser": 18, "flusskraft": 30, "lagerhalle": 6, "montagewerk": 20, "montage_klein": 6, "lager_gross": 10, "zentrallager": 5, "wuerstelbude": 3, "spielplatz": 1, "sportplatz": 5, "stadtpark": 6}
 # Neue Wohnhaeuser: so viele Menschen haben darin Platz. Sie ziehen Monat fuer Monat zu (_zuzug_monat).
 # Ein Block: 5 Stockwerke, je Stock 5 bis 10 Wohnungen mit etwa 4 Leuten, also 150 bis 200 (Wunsch des Nutzers).
 # Nur das Klima-Viertel ist ein ganzes Quartier. Jede Ausbaustufe 10 % mehr (WOHN_STUFE).
@@ -331,7 +331,7 @@ const MIETE_MONAT := 150.0 # davon Miete fuer die Studentenbude, sie gehoert der
 const TAGE_MONAT := 30.4
 var _monat_tage: float = 0.0
 # Einnahmen im Jahr je Gebaeude, gebucht wird jeden Monat ein Zwoelftel. Ein Neubau hat sich nach etwa 4 bis 8 Jahren bezahlt gemacht.
-const INCOME := {"apotheke": 2000.0, "altschule": 2750.0, "feuerwehr": 4000.0, "rettung": 2500.0, "krankenhaus": 7500.0, "arzt": 2000.0, "polizei": 3250.0, "kindergarten": 2250.0, "schule": 3750.0, "bankhaus": 4500.0, "supermarkt": 3500.0, "anlegestelle": 3600.0, "getreidefeld": 540.0, "kartoffelacker": 420.0, "kleefeld": 240.0, "bluehwiese": 0.0, "sonnenblumen": 660.0, "heckenacker": 480.0, "sender": 720.0, "fischzucht": 1080.0, "dachgartenblock": 3960.0, "radwerkstatt": 600.0, "schrebergarten": 360.0, "baeckerei": 960.0, "milchhof": 1300.0, "flohmarkt": 700.0, "zisterne": 450.0, "busbahnhof": 1800.0, "froschteich": 0.0, "luftmess": 600.0, "energieberatung": 840.0, "einfamilienhaus": 300.0, "saegewerk": 3000.0, "maxhaus": 0.0, "maxvilla": 0.0, "gartenblock": 4500.0, "niedrigblock": 4200.0, "passivblock": 5400.0, "klimablock": 6600.0, "maxlabor": 0.0, "handelsfirma": 0.0, "verkaufsladen": 0.0, "technikwerk": 0.0, "recycling": 1980.0, "altglas": 1200.0, "kompost": 1200.0, "abgaspruef": 1620.0, "entschwefelung": 1620.0, "staubfilter": 1620.0, "klaeranlage": 2400.0, "fernwaerme": 2820.0, "parkride": 3180.0, "radweg": 1200.0, "solarthermie": 1620.0, "kleinwasser": 3600.0, "flusskraft": 12000.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "montage_klein": 0.0, "lager_gross": 0.0, "zentrallager": 0.0, "bhkw": 2400.0, "muelltrennung": 2400.0, "mhkw": 5580.0, "gruendach": 1980.0, "wind": 1620.0, "altlasten": 4800.0, "daemmung": 2820.0, "biomasse": 3600.0, "sbahn": 6000.0, "auwald": 2820.0, "gaskombi": 7980.0, "solardach": 3600.0, "biogas": 3180.0, "pellet": 2400.0, "erdwaerme": 5580.0, "offshore": 4800.0, "passivhaus": 3600.0, "emissionsamt": 1980.0, "biodiesel": 1980.0, "solarthermiegross": 4020.0, "niedrigschule": 3600.0, "solar": 4800.0, "carsharing": 1620.0, "urbangarden": 1620.0, "buergersolar": 3180.0, "smartgrid": 7200.0, "pumpspeicher": 10020.0, "waermepumpe": 4020.0, "bikesharing": 1980.0, "ledstrasse": 2400.0, "klimazentrale": 2820.0, "speicher": 6000.0, "biomethan": 5580.0, "fassadengruen": 2820.0, "ladepark": 4800.0, "repowering": 6420.0, "wasserstoff": 8160.0, "h2tankstelle": 3240.0, "grosswp": 9480.0, "stadtwald": 5400.0, "tinyforest": 1320.0, "waermespeicher": 8160.0, "agripv": 6840.0, "batterierecycling": 12240.0, "carport": 4080.0, "kreislauf": 10920.0, "h2stahl": 21720.0, "moor": 4920.0, "co2filter": 4440.0, "algen": 5160.0, "geothermie": 5880.0, "co2speicher": 6480.0, "vertfarm": 4440.0, "supratrasse": 8760.0, "fusion": 14640.0, "entsalzung": 5880.0, "oepnv": 6480.0, "smartcity": 7320.0, "raumsolar": 18360.0, "energieinsel": 8160.0, "bioladen": 1680.0, "markthalle": 3360.0, "reihenhaus": 2880.0, "fahrradfabrik": 4020.0, "solarhaus": 1920.0, "holzsiedlung": 4800.0, "naturkaufhaus": 5280.0, "sonnenhaus": 5760.0, "solarfabrik": 7980.0, "windpark": 6000.0, "gewerbepark": 8640.0, "windradfabrik": 9120.0, "solarsiedlung": 6240.0, "gruencenter": 10080.0, "reparaturhaus": 2640.0, "solarturm": 8400.0, "kunststoffwerk": 6780.0, "plusenergiehaus": 2880.0, "unverpackt": 3120.0, "eautowerk": 13440.0, "holzhochhaus": 7680.0, "klimapark": 12000.0, "dachparkcenter": 12960.0, "batteriefabrik": 13980.0, "klimahaus": 9600.0, "riesenwindrad": 8820.0, "wpfabrik": 10560.0, "modulhaus": 8160.0, "nullmuell": 11520.0, "gruenlogistik": 13920.0, "hybridkraftwerk": 13620.0, "druckhaus": 4320.0, "waldturm": 14880.0, "co2fabrik": 6000.0, "marktgarten": 8400.0, "hoehenwind": 6420.0, "klimaviertel": 20400.0, "gaertnerei": 1560.0, "biohof": 3120.0, "bauernhof": 2400.0, "trinkwasser": 4020.0, "obsthof": 3600.0, "forschungszentrum": 4800.0, "gewaechshaus": 6780.0, "aquaponik": 7980.0, "wuerstelbude": 720.0, "gasthaus": 2160.0, "spielplatz": 0.0, "kino": 3180.0, "freibad": 2820.0, "sportplatz": 1200.0, "restaurant": 3600.0, "theater": 3180.0, "stadtpark": 1200.0, "bibliothek": 780.0, "vergnuegungspark": 12000.0, "eiscafe": 1920.0, "tierpark": 5220.0, "museum": 3600.0, "kletterhalle": 4020.0, "konzertbuehne": 4800.0, "dachrestaurant": 6420.0, "erlebnisbad": 4380.0}
+const INCOME := {"almhuette": 1200.0, "almstall": 1100.0, "almjause": 2000.0, "almsolar": 2000.0, "apotheke": 2000.0, "altschule": 2750.0, "feuerwehr": 4000.0, "rettung": 2500.0, "krankenhaus": 7500.0, "arzt": 2000.0, "polizei": 3250.0, "kindergarten": 2250.0, "schule": 3750.0, "bankhaus": 4500.0, "supermarkt": 3500.0, "anlegestelle": 3600.0, "getreidefeld": 540.0, "kartoffelacker": 420.0, "kleefeld": 240.0, "bluehwiese": 0.0, "sonnenblumen": 660.0, "heckenacker": 480.0, "sender": 720.0, "fischzucht": 1080.0, "dachgartenblock": 3960.0, "radwerkstatt": 600.0, "schrebergarten": 360.0, "baeckerei": 960.0, "milchhof": 1300.0, "flohmarkt": 700.0, "zisterne": 450.0, "busbahnhof": 1800.0, "froschteich": 0.0, "luftmess": 600.0, "energieberatung": 840.0, "einfamilienhaus": 300.0, "saegewerk": 3000.0, "maxhaus": 0.0, "maxvilla": 0.0, "gartenblock": 4500.0, "niedrigblock": 4200.0, "passivblock": 5400.0, "klimablock": 6600.0, "maxlabor": 0.0, "handelsfirma": 0.0, "verkaufsladen": 0.0, "technikwerk": 0.0, "recycling": 1980.0, "altglas": 1200.0, "kompost": 1200.0, "abgaspruef": 1620.0, "entschwefelung": 1620.0, "staubfilter": 1620.0, "klaeranlage": 2400.0, "fernwaerme": 2820.0, "parkride": 3180.0, "radweg": 1200.0, "solarthermie": 1620.0, "kleinwasser": 3600.0, "flusskraft": 12000.0, "forschungshalle": 0.0, "lagerhalle": 0.0, "montagewerk": 0.0, "montage_klein": 0.0, "lager_gross": 0.0, "zentrallager": 0.0, "bhkw": 2400.0, "muelltrennung": 2400.0, "mhkw": 5580.0, "gruendach": 1980.0, "wind": 1620.0, "altlasten": 4800.0, "daemmung": 2820.0, "biomasse": 3600.0, "sbahn": 6000.0, "auwald": 2820.0, "gaskombi": 7980.0, "solardach": 3600.0, "biogas": 3180.0, "pellet": 2400.0, "erdwaerme": 5580.0, "offshore": 4800.0, "passivhaus": 3600.0, "emissionsamt": 1980.0, "biodiesel": 1980.0, "solarthermiegross": 4020.0, "niedrigschule": 3600.0, "solar": 4800.0, "carsharing": 1620.0, "urbangarden": 1620.0, "buergersolar": 3180.0, "smartgrid": 7200.0, "pumpspeicher": 10020.0, "waermepumpe": 4020.0, "bikesharing": 1980.0, "ledstrasse": 2400.0, "klimazentrale": 2820.0, "speicher": 6000.0, "biomethan": 5580.0, "fassadengruen": 2820.0, "ladepark": 4800.0, "repowering": 6420.0, "wasserstoff": 8160.0, "h2tankstelle": 3240.0, "grosswp": 9480.0, "stadtwald": 5400.0, "tinyforest": 1320.0, "waermespeicher": 8160.0, "agripv": 6840.0, "batterierecycling": 12240.0, "carport": 4080.0, "kreislauf": 10920.0, "h2stahl": 21720.0, "moor": 4920.0, "co2filter": 4440.0, "algen": 5160.0, "geothermie": 5880.0, "co2speicher": 6480.0, "vertfarm": 4440.0, "supratrasse": 8760.0, "fusion": 14640.0, "entsalzung": 5880.0, "oepnv": 6480.0, "smartcity": 7320.0, "raumsolar": 18360.0, "energieinsel": 8160.0, "bioladen": 1680.0, "markthalle": 3360.0, "reihenhaus": 2880.0, "fahrradfabrik": 4020.0, "solarhaus": 1920.0, "holzsiedlung": 4800.0, "naturkaufhaus": 5280.0, "sonnenhaus": 5760.0, "solarfabrik": 7980.0, "windpark": 6000.0, "gewerbepark": 8640.0, "windradfabrik": 9120.0, "solarsiedlung": 6240.0, "gruencenter": 10080.0, "reparaturhaus": 2640.0, "solarturm": 8400.0, "kunststoffwerk": 6780.0, "plusenergiehaus": 2880.0, "unverpackt": 3120.0, "eautowerk": 13440.0, "holzhochhaus": 7680.0, "klimapark": 12000.0, "dachparkcenter": 12960.0, "batteriefabrik": 13980.0, "klimahaus": 9600.0, "riesenwindrad": 8820.0, "wpfabrik": 10560.0, "modulhaus": 8160.0, "nullmuell": 11520.0, "gruenlogistik": 13920.0, "hybridkraftwerk": 13620.0, "druckhaus": 4320.0, "waldturm": 14880.0, "co2fabrik": 6000.0, "marktgarten": 8400.0, "hoehenwind": 6420.0, "klimaviertel": 20400.0, "gaertnerei": 1560.0, "biohof": 3120.0, "bauernhof": 2400.0, "trinkwasser": 4020.0, "obsthof": 3600.0, "forschungszentrum": 4800.0, "gewaechshaus": 6780.0, "aquaponik": 7980.0, "wuerstelbude": 720.0, "gasthaus": 2160.0, "spielplatz": 0.0, "kino": 3180.0, "freibad": 2820.0, "sportplatz": 1200.0, "restaurant": 3600.0, "theater": 3180.0, "stadtpark": 1200.0, "bibliothek": 780.0, "vergnuegungspark": 12000.0, "eiscafe": 1920.0, "tierpark": 5220.0, "museum": 3600.0, "kletterhalle": 4020.0, "konzertbuehne": 4800.0, "dachrestaurant": 6420.0, "erlebnisbad": 4380.0}
 # Alte und umgebaute Werke: Anteil vom Kaufpreis im Jahr, dazu kommt der Verkauf ihrer Ware (_ware)
 const WERK_ERTRAG := {"industrie": 0.08, "umgebaut": 0.12}
 const InteriorScript = preload("res://scripts/Interior.gd")
@@ -503,6 +503,10 @@ const TYPE_NAMES := {
 	"bluehwiese": "Blühwiese",
 	"sonnenblumen": "Sonnenblumenfeld",
 	"heckenacker": "Acker mit Hecke",
+	"almhuette": "Almhütte",
+	"almstall": "Almstall mit Kühen",
+	"almjause": "Jausenstation",
+	"almsolar": "Solarhütte",
 	"sender": "Wetter- und Warnsender",
 	"anlegestelle": "Anlegestelle",
 	"froschteich": "Froschteich",
@@ -537,8 +541,8 @@ const TYPE_NAMES := {
 }
 
 # Ab welchem Jahr gibt es das? Pro Jahrzehnt zeigt die Kartenhand nur dessen Eintraege.
-const BUILD_YEAR := {"apotheke": 9999, "altschule": 9999, "feuerwehr": 9999, "rettung": 9999, "krankenhaus": 9999, "arzt": 9999, "polizei": 9999, "kindergarten": 9999, "schule": 9999, "bankhaus": 9999, "supermarkt": 9999, "anlegestelle": 1990, "getreidefeld": 1980, "kartoffelacker": 1980, "kleefeld": 1981, "bluehwiese": 1983, "sonnenblumen": 1985, "heckenacker": 1986, "sender": 1983, "fischzucht": 1982, "dachgartenblock": 1980, "radwerkstatt": 1980, "schrebergarten": 1980, "baeckerei": 1980, "milchhof": 1981, "flohmarkt": 1981, "zisterne": 1981, "busbahnhof": 1982, "froschteich": 1989, "luftmess": 1988, "energieberatung": 1987, "minirecycling": 1980, "einfamilienhaus": 1980, "saegewerk": 9999, "maxhaus": 1990, "maxvilla": 2000, "gartenblock": 1995, "niedrigblock": 1990, "passivblock": 2000, "klimablock": 2010, "maxlabor": 1990, "handelsfirma": 1990, "verkaufsladen": 1990, "technikwerk": 1990, "recycling": 1981, "altglas": 1980, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1990, "staubfilter": 1991, "klaeranlage": 1986, "fernwaerme": 1990, "parkride": 1991, "radweg": 1990, "solarthermie": 1988, "kleinwasser": 1990, "flusskraft": 1993, "bhkw": 1990, "muelltrennung": 1990, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1996, "lagerhalle": 1980, "montagewerk": 1980, "montage_klein": 1980, "lager_gross": 1980, "zentrallager": 2000, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 2000, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1985, "reihenhaus": 1984, "fahrradfabrik": 1990, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 2000, "windpark": 1997, "gewerbepark": 2001, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1983, "bauernhof": 1980, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 2002, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1989, "kino": 1991, "freibad": 1990, "sportplatz": 1992, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 2000, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
-const BUILD_EMOJI := {"apotheke": "➕", "altschule": "📣", "feuerwehr": "🧯", "rettung": "🚐", "krankenhaus": "➕", "arzt": "➕", "polizei": "🚙", "kindergarten": "🧸", "schule": "🏫", "bankhaus": "💶", "supermarkt": "🛒", "anlegestelle": "🚢", "getreidefeld": "🌾", "kartoffelacker": "🥕", "kleefeld": "🌱", "bluehwiese": "🌼", "sonnenblumen": "🌻", "heckenacker": "🌳", "sender": "📡", "fischzucht": "🐟", "dachgartenblock": "🌿", "radwerkstatt": "🔧", "schrebergarten": "🥕", "baeckerei": "🍞", "milchhof": "🥛", "flohmarkt": "🧺", "zisterne": "💧", "busbahnhof": "🚌", "froschteich": "🐸", "luftmess": "🌫️", "energieberatung": "🌡️", "minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "montage_klein": "🔧", "lager_gross": "📦", "zentrallager": "🤖", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "bauernhof": "🚜", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
+const BUILD_YEAR := {"almhuette": 1984, "almstall": 1987, "almjause": 1992, "almsolar": 2001, "apotheke": 9999, "altschule": 9999, "feuerwehr": 9999, "rettung": 9999, "krankenhaus": 9999, "arzt": 9999, "polizei": 9999, "kindergarten": 9999, "schule": 9999, "bankhaus": 9999, "supermarkt": 9999, "anlegestelle": 1990, "getreidefeld": 1980, "kartoffelacker": 1980, "kleefeld": 1981, "bluehwiese": 1983, "sonnenblumen": 1985, "heckenacker": 1986, "sender": 1983, "fischzucht": 1982, "dachgartenblock": 1980, "radwerkstatt": 1980, "schrebergarten": 1980, "baeckerei": 1980, "milchhof": 1981, "flohmarkt": 1981, "zisterne": 1981, "busbahnhof": 1982, "froschteich": 1989, "luftmess": 1988, "energieberatung": 1987, "minirecycling": 1980, "einfamilienhaus": 1980, "saegewerk": 9999, "maxhaus": 1990, "maxvilla": 2000, "gartenblock": 1995, "niedrigblock": 1990, "passivblock": 2000, "klimablock": 2010, "maxlabor": 1990, "handelsfirma": 1990, "verkaufsladen": 1990, "technikwerk": 1990, "recycling": 1981, "altglas": 1980, "kompost": 1982, "abgaspruef": 1984, "entschwefelung": 1990, "staubfilter": 1991, "klaeranlage": 1986, "fernwaerme": 1990, "parkride": 1991, "radweg": 1990, "solarthermie": 1988, "kleinwasser": 1990, "flusskraft": 1993, "bhkw": 1990, "muelltrennung": 1990, "mhkw": 1992, "gruendach": 1993, "wind": 1994, "forschungshalle": 1996, "lagerhalle": 1980, "montagewerk": 1980, "montage_klein": 1980, "lager_gross": 1980, "zentrallager": 2000, "altlasten": 1994, "daemmung": 1995, "biomasse": 1996, "sbahn": 1996, "auwald": 1997, "gaskombi": 2000, "solardach": 1999, "biogas": 2000, "pellet": 2001, "erdwaerme": 2002, "offshore": 2003, "passivhaus": 2005, "emissionsamt": 2005, "biodiesel": 2006, "solarthermiegross": 2006, "niedrigschule": 2007, "solar": 2008, "carsharing": 2009, "urbangarden": 2009, "buergersolar": 2010, "smartgrid": 2012, "pumpspeicher": 2013, "waermepumpe": 2013, "bikesharing": 2014, "ledstrasse": 2014, "klimazentrale": 2015, "speicher": 2016, "biomethan": 2016, "fassadengruen": 2017, "ladepark": 2018, "repowering": 2019, "wasserstoff": 2020, "h2tankstelle": 2020, "grosswp": 2021, "stadtwald": 2022, "tinyforest": 2023, "waermespeicher": 2023, "agripv": 2024, "batterierecycling": 2025, "carport": 2026, "kreislauf": 2027, "h2stahl": 2028, "moor": 2029, "co2filter": 2030, "algen": 2030, "geothermie": 2031, "co2speicher": 2032, "vertfarm": 2033, "supratrasse": 2033, "fusion": 2034, "entsalzung": 2035, "oepnv": 2036, "smartcity": 2037, "raumsolar": 2038, "energieinsel": 2039, "bioladen": 1981, "markthalle": 1985, "reihenhaus": 1984, "fahrradfabrik": 1990, "solarhaus": 1987, "holzsiedlung": 1992, "naturkaufhaus": 1994, "sonnenhaus": 1995, "solarfabrik": 2000, "windpark": 1997, "gewerbepark": 2001, "windradfabrik": 2001, "solarsiedlung": 2003, "gruencenter": 2004, "reparaturhaus": 2006, "solarturm": 2007, "kunststoffwerk": 2008, "plusenergiehaus": 2011, "unverpackt": 2014, "eautowerk": 2014, "holzhochhaus": 2015, "klimapark": 2016, "dachparkcenter": 2017, "batteriefabrik": 2019, "klimahaus": 2021, "riesenwindrad": 2022, "wpfabrik": 2023, "modulhaus": 2024, "nullmuell": 2025, "gruenlogistik": 2026, "hybridkraftwerk": 2028, "druckhaus": 2030, "waldturm": 2031, "co2fabrik": 2032, "marktgarten": 2033, "hoehenwind": 2034, "klimaviertel": 2036, "gaertnerei": 1980, "biohof": 1983, "bauernhof": 1980, "trinkwasser": 1990, "obsthof": 1993, "forschungszentrum": 2002, "gewaechshaus": 2002, "aquaponik": 2018, "wuerstelbude": 1980, "gasthaus": 1981, "spielplatz": 1989, "kino": 1991, "freibad": 1990, "sportplatz": 1992, "restaurant": 1991, "theater": 1992, "stadtpark": 1994, "bibliothek": 1996, "vergnuegungspark": 2000, "eiscafe": 2001, "tierpark": 2003, "museum": 2006, "kletterhalle": 2012, "konzertbuehne": 2015, "dachrestaurant": 2022, "erlebnisbad": 2031}
+const BUILD_EMOJI := {"almhuette": "⛰️", "almstall": "🐄", "almjause": "🥛", "almsolar": "☀️", "apotheke": "➕", "altschule": "📣", "feuerwehr": "🧯", "rettung": "🚐", "krankenhaus": "➕", "arzt": "➕", "polizei": "🚙", "kindergarten": "🧸", "schule": "🏫", "bankhaus": "💶", "supermarkt": "🛒", "anlegestelle": "🚢", "getreidefeld": "🌾", "kartoffelacker": "🥕", "kleefeld": "🌱", "bluehwiese": "🌼", "sonnenblumen": "🌻", "heckenacker": "🌳", "sender": "📡", "fischzucht": "🐟", "dachgartenblock": "🌿", "radwerkstatt": "🔧", "schrebergarten": "🥕", "baeckerei": "🍞", "milchhof": "🥛", "flohmarkt": "🧺", "zisterne": "💧", "busbahnhof": "🚌", "froschteich": "🐸", "luftmess": "🌫️", "energieberatung": "🌡️", "minirecycling": "♻️", "einfamilienhaus": "🏠", "saegewerk": "🪵", "maxhaus": "🏡", "maxvilla": "🏘️", "gartenblock": "🏡", "niedrigblock": "🏢", "passivblock": "🏢", "klimablock": "🏢", "maxlabor": "🔬", "handelsfirma": "🚢", "verkaufsladen": "🏪", "technikwerk": "⚙️", "recycling": "♻️", "altglas": "🍾", "kompost": "🍂", "abgaspruef": "🚗", "entschwefelung": "🧪", "staubfilter": "🌫️", "klaeranlage": "💧", "fernwaerme": "♨️", "parkride": "🚉", "radweg": "🚲", "solarthermie": "🌡️", "kleinwasser": "🌊", "flusskraft": "🌊", "bhkw": "🔥", "muelltrennung": "🗑️", "mhkw": "🏭", "gruendach": "🌿", "wind": "💨", "forschungshalle": "🌬️", "lagerhalle": "📦", "montagewerk": "🔩", "montage_klein": "🔧", "lager_gross": "📦", "zentrallager": "🤖", "altlasten": "🧹", "daemmung": "🧱", "biomasse": "🪵", "sbahn": "🚆", "auwald": "🦆", "gaskombi": "⚡", "solardach": "🔆", "biogas": "🌽", "pellet": "🔥", "erdwaerme": "🌋", "offshore": "🌊", "passivhaus": "🏡", "emissionsamt": "📊", "biodiesel": "⛽", "solarthermiegross": "🌡️", "niedrigschule": "🏫", "solar": "☀️", "carsharing": "🚙", "urbangarden": "🥕", "buergersolar": "🌞", "smartgrid": "📡", "pumpspeicher": "⛰️", "waermepumpe": "🏘️", "bikesharing": "🚲", "ledstrasse": "💡", "klimazentrale": "🌍", "speicher": "🔋", "biomethan": "🌽", "fassadengruen": "🌿", "ladepark": "🔌", "repowering": "💨", "wasserstoff": "💧", "h2tankstelle": "⛽", "grosswp": "♨️", "stadtwald": "🌳", "tinyforest": "🌱", "waermespeicher": "🛢️", "agripv": "🌾", "batterierecycling": "🔋", "carport": "🚗", "kreislauf": "🔄", "h2stahl": "🏭", "moor": "🌾", "co2filter": "🌀", "algen": "🧫", "geothermie": "🌋", "co2speicher": "🕳️", "vertfarm": "🥬", "supratrasse": "⚡", "fusion": "⚛️", "entsalzung": "🌊", "oepnv": "🚌", "smartcity": "🏙️", "raumsolar": "🛰️", "energieinsel": "🏝️", "bioladen": "🥕", "markthalle": "🧺", "reihenhaus": "🏘️", "fahrradfabrik": "🚲", "solarhaus": "☀️", "holzsiedlung": "🏡", "naturkaufhaus": "🛍️", "sonnenhaus": "🏢", "solarfabrik": "🏭", "windpark": "🌬️", "gewerbepark": "🏬", "windradfabrik": "⚙️", "solarsiedlung": "🌞", "gruencenter": "🛒", "reparaturhaus": "🔧", "solarturm": "🗼", "kunststoffwerk": "♻️", "plusenergiehaus": "🏠", "unverpackt": "🥛", "eautowerk": "🚙", "holzhochhaus": "🌲", "klimapark": "🏢", "dachparkcenter": "🎡", "batteriefabrik": "🔋", "klimahaus": "👪", "riesenwindrad": "🌀", "wpfabrik": "♨️", "modulhaus": "📦", "nullmuell": "🛍️", "gruenlogistik": "🚚", "hybridkraftwerk": "⚡", "druckhaus": "🖨️", "waldturm": "🌳", "co2fabrik": "🧱", "marktgarten": "🌺", "hoehenwind": "🎈", "klimaviertel": "🌆", "gaertnerei": "🌱", "biohof": "🐄", "bauernhof": "🚜", "trinkwasser": "🚰", "obsthof": "🐝", "forschungszentrum": "🔬", "gewaechshaus": "🍅", "aquaponik": "🐟", "wuerstelbude": "🌭", "gasthaus": "🥨", "spielplatz": "🤸", "kino": "🎬", "freibad": "🏊", "sportplatz": "⚽", "restaurant": "🍽️", "theater": "🎭", "stadtpark": "⛲", "bibliothek": "📚", "vergnuegungspark": "🎡", "eiscafe": "🍨", "tierpark": "🦌", "museum": "🏛️", "kletterhalle": "🧗", "konzertbuehne": "🎵", "dachrestaurant": "🌿", "erlebnisbad": "🌊"}
 var PRODUCT_YEAR := {"russfilter": 1980, "staubfang": 1980, "ofenfilter": 1982, "kraftfilter": 1984, "denox": 1988, "co2waesche": 2014, "stahl": 1980, "taschenlampe": 1980, "dynamo": 1980, "wasserspar": 1981, "kompostbox": 1982, "recyclingpapier": 1983, "miniwind": 1983, "fahrradanhaenger": 1983, "waermetauscher": 1983, "windpumpe": 1984, "katalysator": 1984, "windrad": 1985, "solarwasser": 1985, "solarkocher": 1986, "rauchfilter": 1986, "abwasserfilter": 1986, "solarrechner": 1987, "solarkollektor": 1987, "fermenter": 1988, "daemmplatte": 1989, "fckwfrei": 1989, "solarmodul": 1990, "waermerueck": 1990, "plastikrecycler": 1990, "sparlampe": 1990, "biodieselmotor": 1990, "brennwert": 1990, "dreifachglas": 1990, "ebike": 1994, "pelletpresse": 1994, "mehrwegbecher": 1995, "akku": 1995, "wechselrichter": 1995, "gearless": 1996, "partikelfilter": 1996, "niedrigenergiehaus": 1996, "hybridauto": 1997, "aplusfridge": 1997, "hybridbus": 1998, "rotorblatt": 1998, "dreiliter": 1999, "waermepumpe": 2000, "pelletkessel": 2001, "fairlampe": 2002, "vakuumroehre": 2002, "led": 2003, "biogasmodul": 2003, "energierouter": 2004, "duennschicht": 2004, "fussbodenheizung": 2004, "turbine5": 2005, "eauto": 2005, "windfern": 2005, "steckdose": 2006, "co2app": 2006, "hanfdaemm": 2006, "solarlader": 2007, "liion": 2007, "solartasche": 2008, "aerogel": 2008, "pluginhybrid": 2009, "smartmeter": 2010, "betonspeicher": 2011, "heimspeicher": 2011, "thermostat": 2012, "batteriezelle": 2012, "kwk": 2012, "wallbox": 2013, "etaxi": 2013, "eroller": 2014, "dachwindrad": 2014, "schnelllader": 2014, "solarradweg": 2014, "ebus": 2015, "plusenergie": 2015, "lastenrad": 2016, "power2gas": 2016, "smarthome": 2017, "sortierkamera": 2017, "turbine8": 2018, "lithiumrecycling": 2018, "brennstoffzelle": 2020, "elektrolyseur": 2021, "schwimmpv": 2021, "h2tank": 2022, "altbauwp": 2022, "solarziegel": 2022, "wasserstoffzug": 2022, "balkonkraft": 2023, "festkoerper": 2023, "hanfbeton": 2023, "balkonspeicher": 2024, "perowskit": 2024, "agritracker": 2024, "kinetz": 2025, "plastikenzym": 2025, "recyclingroboter": 2026, "efuel": 2027, "gruenzement": 2027, "eflug": 2028, "autobus": 2029, "co2modul": 2030, "raumluft": 2030, "algenkraft": 2031, "solarroboter": 2031, "algenduenger": 2032, "nanosolar": 2032, "bioplastik": 2032, "wasserrecycler": 2033, "quanten": 2033, "fusionsmagnet": 2033, "fusionproto": 2034, "wetterki": 2034, "salzbatterie": 2035, "photosynthese": 2035, "supraleiter": 2036, "meeresplastik": 2036, "heilbeton": 2037, "plasmaverwerter": 2037, "raumsolarantenne": 2038, "fassadenmodul": 2038}
 # Neubau: Typ -> [Name, Preis, CO2-Einsparung in Tonnen]
 const NEW_BUILDINGS := {
@@ -698,6 +702,10 @@ const NEW_BUILDINGS := {
 	"bluehwiese": ["Blühwiese", 1200.0, 0.0],
 	"sonnenblumen": ["Sonnenblumenfeld", 3000.0, 1.0],
 	"heckenacker": ["Acker mit Hecke", 3500.0, 0.0],
+	"almhuette": ["Almhütte", 7000.0, 0.0],
+	"almstall": ["Almstall mit Kühen", 7500.0, 0.0],
+	"almjause": ["Jausenstation", 11000.0, 1.0],
+	"almsolar": ["Solarhütte", 12000.0, 2.0],
 	"sender": ["Wetter- und Warnsender", 7000.0, 0.0],
 	"anlegestelle": ["Anlegestelle", 9000.0, 0.0],   # das Schiff rechnet Anlegestelle.gd
 	"froschteich": ["Froschteich", 3500.0, 0.0],
@@ -1604,8 +1612,13 @@ var objs: Array = [
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(23, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(22, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_berg", "name": "Bauplatz am Berg, Westhang", "kachel": Vector2i(22, -18), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
-	{"id": "bauplatz_berg2", "name": "Bauplatz am Berg, Osthang", "kachel": Vector2i(27, -21), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": "Oben auf dem Berg, mit weitem Blick: gut für eine Messstation oder einen Sender."},
+	{"id": "bauplatz_berg", "name": "Bergkuppe am Gipfel", "kachel": Vector2i(27, -42), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 9000.0, "forsale": true, "hint": "Oben auf dem Berg weht viel Wind: gut für ein Windrad, eine Messstation oder den Sender."},
+	{"id": "bauplatz_berg2", "name": "Bergkuppe über dem Wald", "kachel": Vector2i(19, -32), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 9000.0, "forsale": true, "hint": "Oben auf dem Berg weht viel Wind: gut für ein Windrad, eine Messstation oder den Sender."},
+	{"id": "bauplatz_alm", "name": "Almplatz am Bach", "kachel": Vector2i(28, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_alm2", "name": "Almplatz an der Klamm", "kachel": Vector2i(32, -31), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_alm3", "name": "Almplatz beim Tunnel", "kachel": Vector2i(27, -26), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_alm4", "name": "Almplatz unter der Burg", "kachel": Vector2i(23, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "burg", "name": "Burg auf dem Berg", "kachel": Vector2i(22, -39), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Die alte Burg gehört der Stadt. Sie steht oben, weil man von dort weit sieht. Dicke Mauern halten im Sommer kühl, ganz ohne Strom."},
 	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr2", "name": "Bauplatz im Fluss (Wehr 2)", "kachel": Vector2i(12, 2), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr3", "name": "Bauplatz im Fluss (Wehr 3)", "kachel": Vector2i(12, 13), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
@@ -2396,6 +2409,10 @@ func _ready() -> void:
 	for o in objs.duplicate():   # die Altstadt-Haeuser rund um den Dom gibt es nur in neuen Staedten (24.12.2026)
 		if String(o["id"]).begins_with("altbau_") and not _welt.objekt_pos.has(o["id"]):
 			objs.erase(o)
+		elif _berg_platz(o) and not _welt.objekt_pos.has(o["id"]) and _welt.land.any(func(l): return l[0] == "berg"):   # alte Stadt mit dem kleinen Berg
+			objs.erase(o)
+			if not String(o["id"]).begins_with("bauplatz_berg"):
+				_berg_fehlt.append(o)
 		elif alte_karte and o["id"] in treff.PLAETZE and not _welt.objekt_pos.has(o["id"]) and not _welt.entfernt.has(o["id"]):
 			objs.erase(o)
 			treff.fehlen.append(o)   # kommt dazu, sobald Bahn und Kohlelager stehen
@@ -3430,6 +3447,7 @@ func _arbeit_orte() -> void:
 	steg.tick()
 	busbahnhof.tick()
 	treff.nachholen()
+	_berg_umzug()
 
 func _tor_strassen_vor() -> void:
 	if not _plan_mode:
@@ -4813,7 +4831,7 @@ func _zusammen_platz(g: int, t: String = "") -> Dictionary:
 	return best
 
 func _eigen_leer(o: Dictionary) -> bool:
-	return o["owner"] == "player" and o["type"] == "leer" and not _ist_wehr(String(o["id"]))
+	return o["owner"] == "player" and o["type"] == "leer" and not _ist_wehr(String(o["id"])) and not _berg_platz(o)
 
 # Um ein Feld (oder mehr) vergroessertes Quadrat rund um ein eigenes Grundstueck: freie Wiese und
 # unverkaufte Grundstuecke der Stadt kosten je Feld, eigene leere sind gratis. {"k", "g", "kosten"} oder {}
@@ -5013,7 +5031,7 @@ func _blaetter_liste(t: String) -> Array:
 	var g: int = _bau_g(t)
 	var l: Array = []
 	for o in objs:
-		if o["type"] != "leer" or _ist_wehr(String(o["id"])) or o["kachel"] in TileWorldScript.BERG_PLAETZE or mini(int(o["groesse"]), _tiefe(o)) < g:
+		if o["type"] != "leer" or _ist_wehr(String(o["id"])) or (mini(int(o["groesse"]), _tiefe(o)) < g and not _berg_passt(t, o)):
 			continue
 		if not (o["owner"] == "player" or (o["forsale"] and not _unverkaeuflich(o))):
 			continue
@@ -5181,41 +5199,81 @@ func _feldblock() -> bool:
 
 # Zu Spielbeginn fliesst schon ein Bach vom Berg in den Fluss (Wunsch des Nutzers 29.12.2026); ueber Strassen kommt von selbst
 # eine kleine Bruecke (Bach.gd). Gesucht wird ein Weg mit zwei Knicken, der nichts Gebautem im Weg ist.
+# Alte Stadt: Der grosse Berg ersetzt den kleinen, wenn dort draussen nichts im Weg steht
+var _berg_fehlt: Array = []
+
+func _berg_umzug() -> void:
+	var alt: Array = _welt.land.filter(func(l): return l[0] == "berg")
+	if alt.is_empty() or _ki_gesagt.has("gebirge"):
+		return
+	_ki_gesagt["gebirge"] = true
+	# die vorderste Reihe ist nur Wiese: Was dort schon steht, bleibt davor stehen
+	var feld := Rect2i(TileWorldScript.Berg.ORT, Vector2i(TileWorldScript.Berg.GROESSE, TileWorldScript.Berg.GROESSE - 1))
+	var stich: Array = _welt.strassen.keys().filter(func(k): return feld.has_point(k) and k.y != TileWorldScript.Berg.STRASSE)   # blinde Strassen der gewachsenen Stadt
+	for x in range(feld.position.x, feld.end.x):
+		if not _welt.strassen.has(Vector2i(x, TileWorldScript.Berg.STRASSE)):   # sehr alte Stadt ohne Ringstrasse: ein Tunnel ohne Strasse passt nicht
+			return
+		for y in range(feld.position.y, feld.end.y):
+			var k := Vector2i(x, y)
+			if _welt.orte_zu.has(k) or _welt.schienen.has(k) or _welt.wege.has(k):
+				return
+	for o in objs:
+		if not _berg_platz(o) and Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o))).intersects(feld):
+			return
+	for i in range(_welt.land.size() - 1, -1, -1):
+		if _welt.land[i][0] == "berg" or (not _welt.land_fest(i) and feld.has_point(_welt.land[i][1])):
+			_welt.land.remove_at(i)
+	for k in stich:
+		_welt.strassen.erase(k)
+	_welt.land.append(["gebirge", TileWorldScript.Berg.ORT, TileWorldScript.Berg.GROESSE])
+	_welt.baue_landschaft()
+	for o in objs:
+		if _berg_platz(o):
+			_setze_lage(o, TileWorldScript.Berg.kachel_von(String(o["id"]), 3), 3)
+	for o in _berg_fehlt:
+		objs.append(o)
+		_welt.objekt_pos[o["id"]] = o["kachel"]
+		_objekt_ui(o)
+		_place_bau_img(o)
+	_berg_fehlt.clear()
+	_welt.setze_randbaeume(_year())
+	_start_bach()
+	_welt.queue_redraw()
+	_welt.speichern()
+
 func _start_bach() -> void:
 	if not _welt.bach.is_empty():
 		return
-	var berg: Array = _welt.land.filter(func(l): return l[0] == "berg")
+	var berg: Array = _welt.land.filter(func(l): return l[0] == "gebirge")
 	if berg.is_empty():
 		return
-	var o: Vector2i = berg[0][1]
-	var g: int = berg[0][2]
-	var zu: Dictionary = _belegte_kacheln()
-	for y0 in range(o.y + g - 3, o.y + 1, -1):
-		for knick in [[1, 1], [1, 0], [0, 1], [-1, 1], [0, 0]]:
-			var weg: Array = []
-			var y: int = y0
-			var x: int = o.x - 1
-			while x > o.x - 40 and _welt.boden.get(Vector2i(x, y), "gras") != "wasser":
-				weg.append(Vector2i(x, y))
-				for i in 2:
-					if x == o.x - [2, 4][i] and knick[i] != 0:
-						y += knick[i]
-						weg.append(Vector2i(x, y))
+	# Aus der Rinne im Berg am rechten Rand hinunter, unter der Ringstrasse durch und nach links in den Fluss
+	var belegt: Dictionary = _belegte_kacheln()
+	for spalte in [41, 42, 43, 40, 44]:
+		for reihe in [-18, -17, -19, -16, -15, -20, -14, -13, -12]:
+			var bett: Array = []
+			for x in range(40, spalte):
+				bett.append(Vector2i(x, -30))
+			for y in range(-30, reihe):
+				bett.append(Vector2i(spalte, y))
+			var x: int = spalte
+			while x > 0 and _welt.boden.get(Vector2i(x, reihe), "gras") != "wasser":
+				bett.append(Vector2i(x, reihe))
 				x -= 1
-			if _welt.boden.get(Vector2i(x, y), "gras") != "wasser" or not weg.all(func(k): return _bach_frei(k, zu)):
-				continue
-			for k in weg:
-				_welt.male(k, "bach")
-			return
+			if x > 0 and bett.all(func(k): return _bach_frei(k, belegt, k.x == spalte and k.y < reihe)):
+				for k in bett:
+					_welt.male(k, "bach")
+				return
 
-func _bach_frei(k: Vector2i, zu: Dictionary) -> bool:
+func _bach_frei(k: Vector2i, zu: Dictionary, senkrecht: bool = false) -> bool:
 	if zu.has(k) or not _welt.kachel_gueltig(k) or _welt.schienen.has(k) or _welt.neben_gleis(k, 1, 1):
 		return false
 	var i: int = _welt.land_index_bei(k)
 	if i >= 0 and _welt.land_fest(i):
 		return false
 	if _welt.strassen.has(k):   # Strassen nur gerade kreuzen
-		return not _welt.strassen.has(k + Vector2i(1, 0)) and not _welt.strassen.has(k + Vector2i(-1, 0))
+		var laengs := Vector2i(0, 1) if senkrecht else Vector2i(1, 0)
+		return not _welt.strassen.has(k + laengs) and not _welt.strassen.has(k - laengs)
 	return true
 
 func _startplots_anlegen() -> void:
@@ -5359,7 +5417,7 @@ func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
 func _grund_ausweichen() -> void:
 	for o in objs.duplicate():
 		var id: String = o["id"]
-		if _teil_von(id) != "" or _ist_wehr(id) or id.begins_with("bauplatz_berg"):
+		if _teil_von(id) != "" or _ist_wehr(id) or _berg_platz(o):
 			continue
 		if not (id.begins_with("start_") or id.begins_with("plot_") or id.begins_with("bauplatz_") or _im_neuen_land(id)):
 			continue
@@ -5598,6 +5656,8 @@ func _plaetze_reparieren() -> void:
 	var schlecht: Array = []
 	var ordnung: Array = objs.filter(func(o): return not o.has("kachel0") or o["kachel0"] == o["kachel"]) + objs.filter(func(o): return o.has("kachel0") and o["kachel0"] != o["kachel"])
 	for o in ordnung:
+		if _berg_platz(o):   # liegt fest im Bild, zum Teil ueber dem Kartenrand
+			continue
 		var ok := true
 		var feld: Array = []
 		for x in int(o["groesse"]):
@@ -5657,7 +5717,7 @@ func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 # Gibt die Zahl der Kacheln zurueck, -1 wenn keiner moeglich ist (zu weit, Wasser oder Gebaeude im Weg).
 func _weg_automatisch(o: Dictionary, preis_je_kachel: float, lang: bool = false) -> int:   # lang: auch weite Wege, dann als Strasse (fuer den Roboter)
 	var k0: Vector2i = o["kachel"]
-	if k0 in TileWorldScript.BERG_PLAETZE:   # auf den Berg fuehrt der Pfad im Bild
+	if _berg_platz(o):   # auf den Berg fuehrt der Pfad im Bild
 		return 0
 	var g: int = int(o["groesse"])
 	var td: int = _tiefe(o)
@@ -5761,11 +5821,22 @@ func _plot_neu(k: Vector2i, g: int, tiefe: int) -> void:
 # Gefoerderter Baugrund im Wohnviertel (Wunsch des Nutzers 28.12.2026): kostet nur 30 %, dafuer nur fuer Wohnhaeuser
 const FOERDERUNG := 0.3
 
+# Plaetze oben auf dem Berg (Berg.gd): brauchen keine Strasse, werden nie geteilt, zusammengelegt oder verschoben
+const BERG_BAU := ["wind", "riesenwindrad", "hoehenwind", "luftmess"]   # passt auch, wenn es sonst mehr Platz braucht
+
+static func _berg_platz(o: Dictionary) -> bool:
+	return TileWorldScript.Berg.platz(String(o.get("id", "")))
+
+static func _berg_passt(t: String, o: Dictionary) -> bool:
+	return _berg_platz(o) and (t in BERG_BAU and String(o["id"]).begins_with("bauplatz_berg") or BAU_PLOT.has(t) and String(o["id"]).begins_with(String(BAU_PLOT[t])))
+
 static func _gefoerdert(o: Dictionary) -> bool:
 	return String(o.get("id", "")).contains("_wohnbau_")
 
 # Der Bahnhofsgrund am Schienenkreis (Netz.gd) ist nur fuer Bahnhof und Park-and-ride: dort laufen die Gleise hindurch
 func _nur_fuer(o: Dictionary, t: String) -> bool:
+	if _berg_platz(o):   # auf den Kuppen Windraeder und Messstation, auf der Alm nur Huetten (BAU_PLOT)
+		return not _berg_passt(t, o)
 	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t)
 
 # ---- Feste Gebaeudegroessen: Grundstueck teilen, wenn das Gebaeude kleiner ist ----
@@ -5774,7 +5845,7 @@ func _passt_auf(t: String, o: Dictionary) -> bool:
 		return BAU_PLOT.has(t) and _platz_passt(t, o)
 	if (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_fuer(o, t):
 		return false
-	return mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t)
+	return mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t) or _berg_passt(t, o)
 
 # Lage und Groesse eines Grundstuecks aendern (Bild, Klickflaeche und Karte ziehen mit)
 func _setze_lage(o: Dictionary, k: Vector2i, g: int, tiefe: int = 0) -> void:
@@ -5804,7 +5875,7 @@ func _setze_lage(o: Dictionary, k: Vector2i, g: int, tiefe: int = 0) -> void:
 func _teile_grundstueck(o: Dictionary, g: int) -> int:
 	var breit: int = int(o["groesse"])
 	var tief: int = _tiefe(o)
-	if g > mini(breit, tief) or (g == breit and g == tief):
+	if g > mini(breit, tief) or (g == breit and g == tief) or _berg_platz(o):
 		return 0
 	var k0: Vector2i = o["kachel"]
 	var dx: int = breit - g
@@ -7113,7 +7184,7 @@ func _plan_release(k: Vector2i) -> void:
 		_welt.geist_weg(String(_plan_grab["id"]))
 		var o := _find(String(_plan_grab["id"]))
 		if not o.is_empty():
-			if o["kachel"] in TileWorldScript.BERG_PLAETZE:
+			if _berg_platz(o):
 				_show_toast("Der Bauplatz am Berg bleibt am Berg.")
 			elif _ist_wehr(String(o["id"])):
 				_show_toast("Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.")
@@ -9919,13 +9990,13 @@ static func _bau_g(t: String) -> int:
 	return int(BAU_GROESSE.get(t, BAU_STANDARD))
 
 # Manche Bauwerke gehen nur auf einem bestimmten Bauplatz (Wasserkraft quer im Fluss)
-const BAU_PLOT := {"kleinwasser": "bauplatz_wehr", "flusskraft": "bauplatz_wehr", "sender": "bauplatz_berg", "anlegestelle": "bauplatz_steg"}   # nur im Fluss (bauplatz_wehr, _wehr2, ...) oder am Berg
+const BAU_PLOT := {"kleinwasser": "bauplatz_wehr", "flusskraft": "bauplatz_wehr", "sender": "bauplatz_berg", "almhuette": "bauplatz_alm", "almstall": "bauplatz_alm", "almjause": "bauplatz_alm", "almsolar": "bauplatz_alm", "anlegestelle": "bauplatz_steg"}   # nur im Fluss (bauplatz_wehr, _wehr2, ...) oder am Berg
 
 func _platz_passt(t: String, o: Dictionary) -> bool:
 	return String(o["id"]).begins_with(String(BAU_PLOT[t]))
 
 func _platz_wo(t: String) -> String:
-	return {"bauplatz_berg": "am Berg", "bauplatz_steg": "am Flussufer"}.get(BAU_PLOT[t], "im Fluss (Wehr)")
+	return {"bauplatz_berg": "am Berg", "bauplatz_alm": "auf der Alm", "bauplatz_steg": "am Flussufer"}.get(BAU_PLOT[t], "im Fluss (Wehr)")
 
 func _ist_wehr(id: String) -> bool:   # Platz im Wasser: Wehre und Anlegestelle
 	return id.begins_with("bauplatz_wehr") or id == "bauplatz_steg"
@@ -9997,7 +10068,7 @@ func _plot_fuer(t: String) -> Dictionary:
 			continue
 		if _ist_wehr(String(o["id"])) or (t in BAU_GLEIS and not _am_gleis(o["kachel"], int(o["groesse"]))) or _nur_fuer(o, t):
 			continue
-		if o["owner"] == "player" and o["type"] == "leer" and mini(int(o["groesse"]), _tiefe(o)) >= need:
+		if o["owner"] == "player" and o["type"] == "leer" and (mini(int(o["groesse"]), _tiefe(o)) >= need or _berg_passt(t, o)):
 			# Grund am Gleis heben sich andere Gebaeude bis zuletzt auf
 			if best.is_empty() or int(o["groesse"]) * _tiefe(o) + (1000 if String(o["id"]).begins_with("gleis_") or String(o["id"]).begins_with("bauplatz_berg") else 0) < int(best["groesse"]) * _tiefe(best) + (1000 if String(best["id"]).begins_with("gleis_") or String(best["id"]).begins_with("bauplatz_berg") else 0):
 				best = o
@@ -11553,7 +11624,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 
 # Eigene freie Grundstuecke, auf die das Gebaeude passt; das kleinste zuerst
 func _plaetze_fuer(t: String) -> Array:
-	var l: Array = objs.filter(func(o): return o["owner"] == "player" and o["type"] == "leer" and (_platz_passt(t, o) if BAU_PLOT.has(t) else (not _ist_wehr(String(o["id"])) and mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t))))
+	var l: Array = objs.filter(func(o): return o["owner"] == "player" and o["type"] == "leer" and (_platz_passt(t, o) if BAU_PLOT.has(t) else (not _ist_wehr(String(o["id"])) and (mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t) or _berg_passt(t, o)))))
 	if t in BAU_GLEIS:
 		l = l.filter(func(o): return _am_gleis(o["kachel"], int(o["groesse"])))
 	l = l.filter(func(o): return not _nur_fuer(o, t))
@@ -13108,6 +13179,8 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
 
 func _aktion_verschieben() -> void:
+	if _berg_platz(_current):   # liegt fest auf dem Berg
+		return
 	_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
 
 # Aus dem Lager-Reiter: gleich ins Werk gehen; bei mehreren darf Max waehlen

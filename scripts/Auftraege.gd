@@ -15,7 +15,7 @@ const RUNDE_TAGE := 7200.0   # zwei Jahrzehnte (20 x 360 Tage): jedes Spiel einm
 # bekommt Holz (beim Aufforsten nicht, dort gibt es AI-Coins, Wunsch des Nutzers 24.12.2026). Jede Ladung macht das naechste Holz-Gebaeude billiger. Gehoert Max das Saegewerk, gilt es immer.
 const HOLZ_RABATT := 0.2
 const HOLZ_MAX := 5
-const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
+const HOLZBAU := ["almhuette", "almstall", "almjause", "anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
 # id: [Name, Zeichen, frueher Stunden je Einsatz (zaehlt nicht mehr), AI-Coins, Bitte, Umwelt-Satz am Ende, Ziele je Runde ([] = ein Einsatz), Stueck je Einsatz]
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 3, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],

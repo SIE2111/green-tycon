@@ -1,9 +1,9 @@
 # Bauwerke: Metadaten
 
-186 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+190 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
-## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (41)
+## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (43)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -38,18 +38,20 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | biohof | Bio-Bauernhof | Versorgung | 1983 | 4x4 | 13000 | 52 | -3 | 260 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Frisches Essen aus der Nähe, ohne Gift auf dem Acker. |
 | abgaspruef | Abgas-Prüfstelle | Umwelt und Verkehr | 1984 | 2x2 | 10500 | 42 | 0 | 135 | 0 | 0 | 12 | kann hinein |  |  | Katalysatoren | ja | Findet Autos, die zu viel Dreck machen. |
 | reihenhaus | Energiespar-Reihenhäuser | Wohnen | 1984 | 3x3 | 12000 | 48 | -2 | 240 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn. |
+| almhuette | Almhütte | Freizeit | 1984 | 2x2 | 7000 | 28 | 0 | 100 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Urlaub auf dem Berg vor der Haustür: Wer nicht weit wegfährt oder fliegt, spart viel CO2. |
 | markthalle | Bauernmarkt-Halle | Einkaufen | 1985 | 3x3 | 14000 | 56 | -2 | 280 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Regionale Waren statt Verpackungsmüll. |
 | sonnenblumen | Sonnenblumenfeld | Versorgung | 1985 | 3x3 | 3000 | 12 | -1 | 55 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Öl vom eigenen Feld muss nicht von weit her kommen. |
 | klaeranlage | Kläranlage | Versorgung | 1986 | 3x3 | 18000 | 72 | -4 | 200 | 0 | 0 | 45 | kann hinein |  |  |  | ja | Nur noch sauberes Wasser fließt in den Fluss. |
 | heckenacker | Acker mit Hecke | Versorgung | 1986 | 3x3 | 3500 | 14 | 0 | 40 | 0 | 0 | 2 | läuft allein |  |  |  | ja | Hecken halten die Erde bei Wind und Regen fest und geben Tieren Schutz. |
 | solarhaus | Erste Solarhäuser | Wohnen | 1987 | 2x2 | 14000 | 56 | -2 | 160 | 0 | 40 | 3 | läuft allein |  |  |  | ja | Große Südfenster und Kollektoren fangen die Sonne ein. |
+| almstall | Almstall mit Kühen | Versorgung | 1987 | 2x2 | 7500 | 30 | 0 | 91 | 1 | 0 | 2 | läuft allein |  |  |  | ja | Kühe fressen junge Büsche ab. So bleibt die Almwiese offen, und Kräuter, Bienen und Schmetterlinge haben Platz. |
 | energieberatung | Energieberatung | Energie | 1987 | 2x2 | 7000 | 28 | -4 | 70 | 0 | 0 | 5 | läuft allein |  |  |  | ja | Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld. |
 | solarthermie | Solarthermie-Feld | Energie | 1988 | 4x4 | 12000 | 48 | -2 | 135 | 0 | 0 | 20 | kann hinein |  |  | Solarkollektoren | ja | Die Sonne macht warmes Wasser für die Stadt. |
 | luftmess | Luftmessstation | Umwelt und Verkehr | 1988 | 2x2 | 6000 | 24 | 0 | 50 | 1 | 0 | 3 | läuft allein |  |  |  | ja | Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere. |
 | froschteich | Froschteich | Freizeit | 1989 | 3x3 | 3500 | 14 | 0 | 0 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur. |
 | spielplatz | Spielplatz | Freizeit | 1989 | 2x2 | 5000 | 20 | 0 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | ja | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (41)
+## 1990er: Sauber heizen, Altlasten wegräumen (42)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -75,6 +77,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | restaurant | Bio-Restaurant | Freizeit | 1991 | 2x2 | 16000 | 64 | -1 | 300 | 3 | 0 | 27 | läuft allein |  |  |  | ja | Kocht mit Gemüse vom Biohof, fast ohne Abfall. |
 | mhkw | Müllheizkraftwerk | Energie | 1992 | 4x4 | 30500 | 122 | -4 | 465 | 0 | 0 | 51 | läuft allein |  |  |  | ja | Restmüll wird zu Wärme statt zu einer Müllhalde. |
 | holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 4x4 | 20000 | 80 | -3 | 400 | 0 | 100 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
+| almjause | Jausenstation | Freizeit | 1992 | 2x2 | 11000 | 44 | -1 | 166 | 3 | 0 | 5 | läuft allein |  |  |  | ja | Käse und Milch kommen von den Kühen nebenan. Das spart Lastwagen-Fahrten und Verpackung. |
 | sportplatz | Sportplatz | Freizeit | 1992 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 96 | 0 | 265 | 5 | 0 | 40 | läuft allein |  |  |  | ja | Große Geschichten live auf der Bühne, für Jung und Alt. |
 | flusskraft | Großes Flusskraftwerk | Energie | 1993 | 4x4 | 24000 | 96 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
@@ -95,7 +98,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | windpark | Windpark | Energie | 1997 | 6x6 | 32000 | 128 | -8 | 500 | 0 | 0 | 53 | läuft allein |  |  |  | ja | Drei Windräder ersetzen viele Waggons Kohle. |
 | solardach | Solardach-Programm | Energie | 1999 | 3x3 | 19500 | 78 | -4 | 300 | 0 | 0 | 33 | läuft allein |  |  | Solarmodule | ja | Viele Dächer werden zu kleinen Kraftwerken. |
 
-## 2000er: Sonne, Wind und Erdwärme (30)
+## 2000er: Sonne, Wind und Erdwärme (31)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -109,6 +112,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | pellet | Pelletheizwerk | Energie | 2001 | 2x2 | 12500 | 50 | -5 | 200 | 0 | 0 | 21 | kann hinein | Holz |  |  | ja | Wärme aus Sägespänen der Region. |
 | gewerbepark | Grüner Gewerbepark | Fabriken und Gewerbe | 2001 | 6x6 | 36000 | 144 | -3 | 720 | 0 | 0 | 60 | läuft allein |  |  |  | ja | Viele Firmen teilen sich Wärme, Strom und Parkplätze. |
 | windradfabrik | Windrad-Fabrik | Fabriken und Gewerbe | 2001 | 5x5 | 38000 | 152 | -6 | 760 | 0 | 0 | 63 | kann hinein | Stahl und Kunststoff |  |  | ja | Hier entstehen Flügel und Türme für saubere Energie. |
+| almsolar | Solarhütte | Freizeit | 2001 | 2x2 | 12000 | 48 | -2 | 166 | 3 | 0 | 4 | läuft allein |  |  |  | ja | Hier herauf führt kein Stromkabel. Solarzellen und Batterie ersetzen den lauten Dieselmotor. |
 | eiscafe | Eiscafé | Freizeit | 2001 | 2x2 | 8000 | 32 | 0 | 160 | 2 | 0 | 13 | läuft allein |  |  |  | ja | Eis mit Obst aus der Region, in der Waffel statt im Plastikbecher. |
 | erdwaerme | Erdwärme-Heizwerk | Energie | 2002 | 2x2 | 28500 | 114 | -6 | 465 | 0 | 0 | 48 | läuft allein |  |  |  | ja | Holt Wärme aus der Tiefe, bei jedem Wetter. |
 | forschungszentrum | Forschungszentrum | Fabriken und Gewerbe | 2002 | 4x4 | 40000 | 160 | -2 | 400 | 0 | 0 | 67 | kann hinein |  |  |  | ja | Viele kluge Köpfe: Alle Erfindungen sind 25 % schneller fertig. |
