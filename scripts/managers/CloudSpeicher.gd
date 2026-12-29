@@ -99,6 +99,21 @@ func nach_abmeldung_aufraeumen() -> void:
 # false = der Stand laesst sich gerade nicht holen und auf dem Geraet liegt keiner: dann nicht losspielen,
 # sonst ueberschriebe ein leeres neues Spiel den guten Stand in der Cloud
 func herunterladen() -> bool:
+	var gut: bool = await _abgleichen()
+	if gut and _falsches_jahr():
+		_fremden_stand_weglegen("falsches_jahr")
+	return gut
+
+# Am 29.12.2026 bekam ein neues Konto Jahr und Lager vom Spieler davor: ein Stand ab 1990, in dem nie ein Jahrzehnt zu Ende
+# ging und fast nichts erfunden ist. So einer wird weggelegt, das Spiel beginnt neu im Jahr 1980.
+func _falsches_jahr() -> bool:
+	var f := FileAccess.open(SPIELSTAND, FileAccess.READ) if aktiv() and FileAccess.file_exists(SPIELSTAND) else null
+	var d = f.get_var() if f != null else null
+	if not (d is Dictionary) or not (d.get("ziel") is Dictionary) or int(d.get("year", 1980)) < 1990:
+		return false
+	return (d["ziel"].get("sterne", {}) as Dictionary).is_empty() and not (d["ziel"].get("verlauf", {}) as Dictionary).has("1990") and (d.get("researched", []) as Array).size() < 4
+
+func _abgleichen() -> bool:
 	_bereit = false
 	if not aktiv():
 		_bereit = true

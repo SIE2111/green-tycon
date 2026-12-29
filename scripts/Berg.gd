@@ -4,10 +4,11 @@ extends Node2D
 # Der Bach fliesst durch die Rinne herunter. Bild und Bogen: tools/berg_schneiden.py.
 # Alles auf dem Berg liegt in `oben`: Das wird gleich nach dem Berg gezeichnet und in sich nach Tiefe sortiert.
 
-const ORT := Vector2i(22, -38)
+const ORT := Vector2i(30, -38)          # weiter weg vom Fluss (Wunsch des Nutzers 29.12.2026, vorher 22)
+static var ort := ORT                     # wo er in dieser Stadt steht (TileWorld setzt es beim Laden)
 const GROESSE := 18
 const STRASSE := -22                       # diese Reihe (die aeussere Ringstrasse) laeuft im Tunnel
-const PORTAL := 33.0                       # hier (x) kommt sie heraus
+const PORTAL := 11.0                       # so weit rechts von ort.x kommt sie heraus
 const TUNNEL_ECKE := Vector2(423 - 1152, 1228 - 1721)   # linke obere Ecke des Bogens, von der vordersten Ecke aus
 # Bauplatz -> Mitte im Bild (Kacheln ab ORT, siehe punkt() in tools/berg_schneiden.py)
 const PLAETZE := {
@@ -51,20 +52,24 @@ static func platz(oid: String) -> bool:
 	return PLAETZE.has(oid)
 
 static func kachel_von(oid: String, g: int) -> Vector2i:
-	return Vector2i((Vector2(ORT) + PLAETZE[oid] - Vector2.ONE * g / 2.0).round())
+	return Vector2i((Vector2(ort) + PLAETZE[oid] - Vector2.ONE * g / 2.0).round())
 
 # Punkt im 1400er Bild -> Kachel auf der Karte (wie punkt() in tools/berg_schneiden.py)
 static func kachel(p: Vector2) -> Vector2:
 	var dx: float = -(p.x - 691.0) / 672.0
 	var dy: float = (p.y - 878.0) / 366.0
-	return Vector2(ORT) + Vector2(dx + dy + 1.0, 1.0 + dy - dx) * GROESSE / 2.0
+	return Vector2(ort) + Vector2(dx + dy + 1.0, 1.0 + dy - dx) * GROESSE / 2.0
 
 static func im_tunnel(k: Vector2) -> bool:
-	return floori(k.y) == STRASSE and k.x > ORT.x + 0.7 and k.x < PORTAL - 1.3
+	return floori(k.y) == STRASSE and k.x > ort.x + 0.7 and k.x < ort.x + PORTAL - 1.3
+
+# Durch den Tunnel fahren nur Autos, Leute und Raeder nehmen den Weg aussen herum (Wunsch des Nutzers 29.12.2026, BuildingMap._bergweg)
+static func nur_autos(k: Vector2i) -> bool:
+	return k.y == STRASSE and k.x >= ort.x and k.x < ort.x + GROESSE
 
 func richte_ein(w) -> void:
 	welt = w
-	position.y = w.mitte_y(Vector2(ORT), GROESSE, GROESSE) + 1.0
+	position.y = w.mitte_y(Vector2(ort), GROESSE, GROESSE) + 1.0
 	oben.position = -position
 	oben.y_sort_enabled = true
 	_wasser()
@@ -73,8 +78,8 @@ func richte_ein(w) -> void:
 	bogen.texture = load("res://assets/landschaft/gebirge_tunnel.png")
 	bogen.centered = false
 	bogen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	bogen.position = w.iso(Vector2(PORTAL, STRASSE + 0.5))
-	bogen.offset = w.unten(ORT, GROESSE) + TUNNEL_ECKE - bogen.position
+	bogen.position = w.iso(Vector2(ort.x + PORTAL, STRASSE + 0.5))
+	bogen.offset = w.unten(ort, GROESSE) + TUNNEL_ECKE - bogen.position
 	bogen.material = w._berg_mat
 	w._ebene.add_child(bogen)
 
@@ -133,7 +138,7 @@ func _process(delta: float) -> void:
 		_kuehe()
 		while _leute.size() < 7:
 			_dazu()
-	if welt.verkehr == null or not welt.verkehr.zu_sehen(welt.iso(Vector2(ORT) + Vector2(7, 7))):
+	if welt.verkehr == null or not welt.verkehr.zu_sehen(welt.iso(Vector2(ort) + Vector2(7, 7))):
 		return
 	for l in _leute:
 		_gehen(l, delta)

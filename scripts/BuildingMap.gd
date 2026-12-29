@@ -1612,13 +1612,13 @@ var objs: Array = [
 	{"id": "plot_coal_yard", "name": "Kohle-Lagerplatz", "kachel": Vector2i(23, 4), "groesse": 2, "rect": Rect2(), "owner": "korf", "type": "leer", "level": 0, "emission": 0.0, "price": 35000.0, "forsale": true, "hint": ""},
 	{"id": "plot_empty_field", "name": "Brachland am Ostufer", "kachel": Vector2i(22, 14), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 8000.0, "forsale": true, "hint": ""},
 	{"id": "bauplatz_nord", "name": "Acker im Norden", "kachel": Vector2i(-6, 4), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": ""},
-	{"id": "bauplatz_berg", "name": "Bergkuppe am Gipfel", "kachel": Vector2i(27, -42), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 9000.0, "forsale": true, "hint": "Oben auf dem Berg weht viel Wind: gut für ein Windrad, eine Messstation oder den Sender."},
-	{"id": "bauplatz_berg2", "name": "Bergkuppe über dem Wald", "kachel": Vector2i(19, -32), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 9000.0, "forsale": true, "hint": "Oben auf dem Berg weht viel Wind: gut für ein Windrad, eine Messstation oder den Sender."},
-	{"id": "bauplatz_alm", "name": "Almplatz am Bach", "kachel": Vector2i(28, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
-	{"id": "bauplatz_alm2", "name": "Almplatz an der Klamm", "kachel": Vector2i(32, -31), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
-	{"id": "bauplatz_alm3", "name": "Almplatz beim Tunnel", "kachel": Vector2i(27, -26), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
-	{"id": "bauplatz_alm4", "name": "Almplatz unter der Burg", "kachel": Vector2i(23, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
-	{"id": "burg", "name": "Burg auf dem Berg", "kachel": Vector2i(22, -39), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Die alte Burg gehört der Stadt. Sie steht oben, weil man von dort weit sieht. Dicke Mauern halten im Sommer kühl, ganz ohne Strom."},
+	{"id": "bauplatz_berg", "name": "Bergkuppe am Gipfel", "kachel": Vector2i(35, -42), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 9000.0, "forsale": true, "hint": "Oben auf dem Berg weht viel Wind: gut für ein Windrad, eine Messstation oder den Sender."},
+	{"id": "bauplatz_berg2", "name": "Bergkuppe über dem Wald", "kachel": Vector2i(27, -32), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 9000.0, "forsale": true, "hint": "Oben auf dem Berg weht viel Wind: gut für ein Windrad, eine Messstation oder den Sender."},
+	{"id": "bauplatz_alm", "name": "Almplatz am Bach", "kachel": Vector2i(36, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_alm2", "name": "Almplatz an der Klamm", "kachel": Vector2i(40, -31), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_alm3", "name": "Almplatz beim Tunnel", "kachel": Vector2i(35, -26), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_alm4", "name": "Almplatz unter der Burg", "kachel": Vector2i(31, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "burg", "name": "Burg auf dem Berg", "kachel": Vector2i(30, -39), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Die alte Burg gehört der Stadt. Sie steht oben, weil man von dort weit sieht. Dicke Mauern halten im Sommer kühl, ganz ohne Strom."},
 	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr2", "name": "Bauplatz im Fluss (Wehr 2)", "kachel": Vector2i(12, 2), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr3", "name": "Bauplatz im Fluss (Wehr 3)", "kachel": Vector2i(12, 13), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
@@ -5200,7 +5200,7 @@ func _feldblock() -> bool:
 	return false
 
 # Zu Spielbeginn fliesst schon ein Bach vom Berg in den Fluss (Wunsch des Nutzers 29.12.2026); ueber Strassen kommt von selbst
-# eine kleine Bruecke (Bach.gd). Gesucht wird ein Weg mit zwei Knicken, der nichts Gebautem im Weg ist.
+# eine kleine Bruecke (Bach.gd). Gesucht wird ein Weg, der nichts Gebautem im Weg ist.
 # Alte Stadt: Der grosse Berg ersetzt den kleinen, wenn dort draussen nichts im Weg steht
 var _berg_fehlt: Array = []
 
@@ -5227,6 +5227,7 @@ func _berg_umzug() -> void:
 			_welt.land.remove_at(i)
 	for k in stich:
 		_welt.strassen.erase(k)
+	TileWorldScript.Berg.ort = TileWorldScript.Berg.ORT
 	_welt.land.append(["gebirge", TileWorldScript.Berg.ORT, TileWorldScript.Berg.GROESSE])
 	_welt.baue_landschaft()
 	for o in objs:
@@ -5243,32 +5244,77 @@ func _berg_umzug() -> void:
 	_welt.queue_redraw()
 	_welt.speichern()
 
+# Weg fuer Fussgaenger und Radfahrer vorne um den Berg herum, von der Strasse links vom Tunnel zur Strasse rechts davon
+func _bergweg() -> void:
+	var o: Vector2i = _welt.Berg.ort
+	var weg: Array = range(1, 4).map(func(i): return Vector2i(o.x - 1, _welt.Berg.STRASSE + i))   # der Fuss des Bergs reicht im Bild bis hierher
+	for x in range(o.x - 1, o.x + _welt.Berg.GROESSE + 1):
+		weg.append(Vector2i(x, _welt.Berg.STRASSE + 4))
+	var zu: Dictionary = _belegte_kacheln()
+	if _welt.strassen.has(weg[0] + Vector2i.UP) and _welt.strassen.has(weg[-1] + Vector2i.RIGHT) and weg.all(func(k): return _bach_frei(k, zu) and not _welt.strassen.has(k)):
+		for k in weg:
+			_welt.male(k, "pfad")
+
 func _start_bach() -> void:
 	if not _welt.bach.is_empty():
 		return
 	var berg: Array = _welt.land.filter(func(l): return l[0] == "gebirge")
 	if berg.is_empty():
 		return
-	# Aus der Rinne im Berg am rechten Rand hinunter, unter der Ringstrasse durch und nach links in den Fluss
+	_bergweg()
+	# Aus der Rinne im Berg am rechten Rand heraus, in einer grossen Schleife aussen um den Berg und die Ecke der Ringstrasse,
+	# dann in Schlingen nach links bis in den Fluss (Wunsch des Nutzers 29.12.2026)
 	var belegt: Dictionary = _belegte_kacheln()
-	for spalte in [41, 42, 43, 40, 44]:
-		for reihe in [-18, -17, -19, -16, -15, -20, -14, -13, -12]:
-			var bett: Array = []
-			for x in range(40, spalte):
-				bett.append(Vector2i(x, -30))
-			for y in range(-30, reihe):
-				bett.append(Vector2i(spalte, y))
-			var x: int = spalte
-			while x > 0 and _welt.boden.get(Vector2i(x, reihe), "gras") != "wasser":
-				bett.append(Vector2i(x, reihe))
-				x -= 1
-			if x > 0 and bett.all(func(k): return _bach_frei(k, belegt, k.x == spalte and k.y < reihe)):
-				for k in bett:
-					_welt.male(k, "bach")
-				return
+	var links := 0
+	while links < 40 and _welt.boden.get(Vector2i(links, -15), "gras") != "wasser":
+		links += 1
+	while _welt.boden.get(Vector2i(links, -15), "gras") == "wasser":
+		links += 1
+	for schwung in [3.2, 2.8, 2.4, 1.8, 0.9, 0.0]:
+		for mitte in [-13, -12, -14, -15, -11, -16, -17]:
+			for phase in [0.0, 1.6, 3.1, 4.7]:
+				var bett: Array = _bach_bett(links, mitte, schwung, phase)
+				if bett.all(func(k): return _bach_frei(k, belegt)):
+					for k in bett:
+						_welt.male(k, "bach")
+					return
+
+func _bach_bett(links: int, mitte: int, schwung: float, phase: float) -> Array:
+	var o := Vector2(_welt.Berg.ort)
+	var p: Array = [o + Vector2(17.5, 8.5), o + Vector2(18.5, 8.5), o + Vector2(21.3, 8.0), o + Vector2(23.4, 10.6), o + Vector2(22.3, 13.8), o + Vector2(24.6, 16.8), o + Vector2(24.2, 20.4), Vector2(o.x + 22.0, mitte + 0.5), Vector2(o.x + 20.0, mitte + 0.5)]
+	var linie: Array = []
+	for i in range(1, p.size() - 2):
+		for s in 24:
+			linie.append((p[i] as Vector2).cubic_interpolate(p[i + 1], p[i - 1], p[i + 2], s / 24.0))
+	var quer: Array = range(links, int(p[-2].x) + 1).filter(func(x): return range(mitte - 4, mitte + 5).any(func(y): return _welt.strassen.has(Vector2i(x, y)) or _welt.schienen.has(Vector2i(x, y))))
+	var x: float = p[-2].x
+	while x > links:   # vor und hinter jeder Strasse laeuft er gerade, dort liegt eine Bruecke
+		var ruhig: float = minf(1.0, maxf(0.0, (x - links - 1.0) / 3.0))
+		for q in quer:
+			ruhig = minf(ruhig, clampf((absf(x - q - 0.5) - 1.5) / 2.5, 0.0, 1.0))
+		linie.append(Vector2(x, mitte + 0.5 + schwung * ruhig * (sin(x * 0.72 + phase) + 0.3 * sin(x * 1.45 + phase * 2.0))))
+		x -= 0.05
+	var bett: Array = []
+	for t in linie:
+		var k := Vector2i((t as Vector2).floor())
+		if bett.is_empty():
+			bett.append(k)
+		while bett[-1] != k:   # immer Kante an Kante
+			var d: Vector2i = k - bett[-1]
+			bett.append(bett[-1] + (Vector2i(signi(d.x), 0) if absi(d.x) > 0 else Vector2i(0, signi(d.y))))
+	var l: Array = []
+	for k in bett:   # Hin und Her an einer Kachelkante faellt weg
+		if l.has(k):
+			l = l.slice(0, l.find(k))
+		for i in l.size() - 1:   # kommt er sich selbst zu nahe, nimmt er die Abkuerzung (sonst entsteht eine Pfuetze)
+			if absi(l[i].x - k.x) + absi(l[i].y - k.y) == 1:
+				l = l.slice(0, i + 1)
+				break
+		l.append(k)
+	return l
 
 func _bach_frei(k: Vector2i, zu: Dictionary, senkrecht: bool = false) -> bool:
-	if zu.has(k) or not _welt.kachel_gueltig(k) or _welt.schienen.has(k) or _welt.neben_gleis(k, 1, 1):
+	if zu.has(k) or not _welt.kachel_gueltig(k) or _welt.wege.has(k) or _welt.wege.has(k + Vector2i.UP) or _welt.schienen.has(k) or _welt.neben_gleis(k, 1, 1):
 		return false
 	var i: int = _welt.land_index_bei(k)
 	if i >= 0 and _welt.land_fest(i):

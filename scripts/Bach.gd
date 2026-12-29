@@ -37,6 +37,40 @@ func _bild(pfad: String) -> Texture2D:
 	return _bilder[pfad]
 
 # --- Wasser und Ufer ---
+# Nachbarn im Bach, wenn er hier einfach durchlaeuft (kein Ende, keine Muendung, keine Bruecke)
+func _durch(k: Vector2i) -> Array:
+	if welt.strassen.has(k) or welt.schienen.has(k) or welt.wege.has(k) or welt.radwege.has(k):
+		return []
+	var l: Array = SEITEN.filter(func(n): return welt.bach.has(k + n))
+	return l if l.size() == 2 and not SEITEN.any(func(n): return welt.boden.get(k + n, "gras") == "wasser") else []
+
+# Wo der Bach von einer Kachel in die naechste laeuft: der Mittelwert ueber ein paar Kacheln, so werden aus Ecken weiche Schlingen.
+# Beide Kacheln rechnen denselben Punkt aus. [Punkt, Richtung hinaus]
+func _uebergang(k: Vector2i, n: Vector2i) -> Array:
+	var hier: Array = [k]
+	var dort: Array = [k + n]
+	for l in [hier, dort]:
+		var vor: Vector2i = dort[0] if l == hier else k
+		while l.size() < 3:
+			var nb: Array = _durch(l[-1])
+			if nb.is_empty():
+				break
+			var t: Vector2i = l[-1] + (nb[0] if l[-1] + nb[0] != vor else nb[1])
+			vor = l[-1]
+			l.append(t)
+	var bis: int = mini(hier.size(), dort.size())
+	if bis < 2:
+		return [Vector2(k) + Vector2(0.5, 0.5) + Vector2(n) * 0.5, Vector2(n)]
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var g := 0.0
+	for i in bis:
+		var w: float = [1.0, 0.75, 0.4][i]
+		a += Vector2(hier[i]) * w
+		b += Vector2(dort[i]) * w
+		g += w
+	return [((a + b) / (2.0 * g) + Vector2(0.5, 0.5)).snapped(Vector2(0.001, 0.001)), (b - a).normalized()]
+
 # Enden des Bachs auf dieser Kachel: [Punkt am Rand, Richtung hinaus]
 func _enden(k: Vector2i) -> Array:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
@@ -44,7 +78,7 @@ func _enden(k: Vector2i) -> Array:
 	for n in SEITEN:
 		if welt.bach.has(k + n):
 			if not (welt.strassen.has(k) and welt.strassen.has(k + n) and welt.verbunden(k, n)):   # laengs unter der Strasse sieht man ihn nicht
-				l.append([m + Vector2(n) * 0.5, Vector2(n)])
+				l.append(_uebergang(k, n))
 		elif welt.boden.get(k + n, "gras") == "wasser":
 			l.append([m + Vector2(n) * 0.72, Vector2(n)])
 	for a in auslaeufe.values():
@@ -59,7 +93,7 @@ func _laeufe(k: Vector2i) -> Array:
 	var e: Array = _enden(k)
 	if e.size() == 2:
 		var l: Array = []
-		var griff: float = 0.5 if e[0][1] == -e[1][1] else 0.28
+		var griff: float = (e[0][0] as Vector2).distance_to(e[1][0]) * 0.38
 		for i in 17:
 			l.append(e[0][0].bezier_interpolate(e[0][0] - e[0][1] * griff, e[1][0] - e[1][1] * griff, e[1][0], i / 16.0))
 		return [l]
@@ -73,16 +107,22 @@ func _laeufe(k: Vector2i) -> Array:
 func _zack(p: Vector2, was: int) -> float:
 	return float(posmod(hash(Vector3i(roundi(p.x * 80.0), roundi(p.y * 80.0), was)), 100)) / 100.0 - 0.5
 
-func _band(l: Array, halb: float, unruhe: float, was: int, farbe: Color, tex: Texture2D) -> void:
+# Mal breiter, mal schmaler
+func _weite(p: Vector2) -> float:
+	return 1.0 + 0.12 * sin(p.x * 1.9 + p.y * 1.1) + 0.08 * sin(p.y * 2.7 - p.x * 0.8)
+
+# enden: Richtungen am Anfang und am Schluss, damit die Kacheln ohne Spalt aneinander passen
+func _band(l: Array, enden: Array, halb: float, unruhe: float, was: int, farbe: Color, tex: Texture2D) -> void:
 	var vor: Array = []
 	for i in l.size():
 		var r: Vector2 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized()
-		if (i == 0 or i == l.size() - 1) and maxf(absf(r.x), absf(r.y)) > 0.9:   # am Kachelrand genau quer, sonst bleibt ein feiner Spalt
-			r = r.round()
+		if i == 0 or i == l.size() - 1:
+			r = enden[0 if i == 0 else 1]
 		var q := Vector2(-r.y, r.x)
-		if q.x + q.y < 0.0:
+		if q.x + q.y < -0.001 or (q.x + q.y < 0.001 and q.x < 0.0):   # auf jeder Kachel dieselbe Seite, auch genau schraeg
 			q = -q
-		var jetzt: Array = [l[i] + q * (halb + _zack(l[i], was) * unruhe), l[i] - q * (halb + _zack(l[i], was + 1) * unruhe)]
+		var hier: float = halb * _weite(l[i])
+		var jetzt: Array = [l[i] + q * (hier + _zack(l[i], was) * unruhe), l[i] - q * (hier + _zack(l[i], was + 1) * unruhe)]
 		if not vor.is_empty():
 			_flaeche([vor[0], jetzt[0], jetzt[1], vor[1]], farbe, tex)
 		vor = jetzt
@@ -111,20 +151,139 @@ func zeichne() -> void:
 	var laeufe: Dictionary = {}
 	for k in welt.bach:
 		laeufe[k] = _laeufe(k)
-	# Gras am Rand, Ufer, feuchter dunkler Saum, Wasser
-	for s in [[UFER + 0.03, 0.09, 1, Color(0.30, 0.42, 0.20), null], [UFER, 0.07, 3, Color.WHITE if ufer != null else Color(0.55, 0.47, 0.33), ufer],
-			[WASSER + 0.035, 0.05, 5, Color(0.27, 0.24, 0.17), null], [WASSER, 0.05, 5, welt.WASSER_MARKE if wasser != null else welt.BODEN_FARBE["wasser"], wasser]]:
+	var richtung: Dictionary = {}
+	for k in laeufe:
+		var e: Array = _enden(k)
+		richtung[k] = [[-e[0][1], e[1][1]]] if e.size() == 2 else e.map(func(x): return [x[1], x[1]])
+	_verlauf = laeufe
+	# Gras am Rand, Ufer, Sandbaenke, feuchter dunkler Saum, Wasser
+	for s in [[UFER + 0.05, 0.10, 1, Color(0.30, 0.42, 0.20, 0.4), null], [UFER, 0.07, 3, Color.WHITE if ufer != null else Color(0.55, 0.47, 0.33), ufer],
+			[WASSER + 0.035, 0.05, 5, Color(0.27, 0.24, 0.17, 0.65), null], [WASSER, 0.05, 5, welt.WASSER_MARKE if wasser != null else welt.BODEN_FARBE["wasser"], wasser]]:
 		for k in laeufe:
-			for l in laeufe[k]:
-				_band(l, s[0], s[1], s[2], s[3], s[4])
+			for i in laeufe[k].size():
+				_band(laeufe[k][i], richtung[k][i], s[0], s[1], s[2], s[3], s[4])
 			if laeufe[k].size() != 1 or _enden(k).size() == 1:   # Quelle, Ende oder Zusammenfluss
 				_runde(Vector2(k) + Vector2(0.5, 0.5), s[0], s[1], s[2], s[3], s[4])
+		if s[2] == 3:
+			_sandbaenke(laeufe)
 		welt._stapel_zeichnen()
 	for k in laeufe:   # Steine und Schilf
 		if not welt.strassen.has(k):
 			for l in laeufe[k]:
 				_schmuck(l)
 	welt._stapel_zeichnen()
+
+# Sand an der Innenseite der Schlingen, wie in der Natur, und hie und da an geraden Stellen
+func _sandbaenke(laeufe: Dictionary) -> void:
+	var tex: Texture2D = welt._texturen.get("sand")
+	var baenke: Array = []
+	for k in laeufe:
+		if laeufe[k].size() != 1 or welt.strassen.has(k):
+			continue
+		var l: Array = laeufe[k][0]
+		var a: Vector2 = (l[1] - l[0]).normalized()
+		var bogen: float = a.cross((l[-1] - l[-2]).normalized())
+		var mitte: Vector2 = l[l.size() / 2]
+		if absf(bogen) < 0.3 and _zack(mitte, 31) < 0.22:
+			continue
+		var laengs: Vector2 = (l[-1] - l[0]).normalized()
+		var seite: float = signf(bogen) if absf(bogen) >= 0.3 else (1.0 if _zack(mitte, 32) > 0.0 else -1.0)
+		baenke.append([mitte + Vector2(-laengs.y, laengs.x) * seite * (0.33 + 0.08 * _zack(mitte, 33)), laengs])
+	for ring in [[1.28, 0.3], [1.12, 0.5], [0.95, 1.0]]:   # weicher Rand
+		for b in baenke:
+			var ecken: Array = []
+			for i in 18:
+				var w := Vector2.from_angle(TAU * i / 18.0)
+				ecken.append(b[0] + (b[1] * w.x * 0.62 + Vector2(-b[1].y, b[1].x) * w.y * 0.36) * (ring[0] + 0.22 * _zack(b[0] + w, 34)))
+			_flaeche(ecken, Color(0.93, 0.84, 0.64, ring[1]) if tex == null else Color(1, 1, 1, ring[1]), tex)
+
+# --- Gras und Blumen am Ufer ---
+# Ein eigener Knoten mit der Farbe der Blumenbeete: am Anfang blass, mit sauberer Luft bunt. Wird nur neu gezeichnet, wenn sich etwas aendert.
+var _verlauf: Dictionary = {}
+var _pflanzen: Node2D = null
+var _pflanzen_stand := 0
+
+func _pflanzen_pruefen() -> void:
+	var frei: Dictionary = {}
+	var haus: Dictionary = {}
+	for h in welt.haus_flaechen.values():
+		for x in int(h[1]):
+			for y in int(h[2]):
+				haus[(h[0] as Vector2i) + Vector2i(x, y)] = true
+	for k in welt.bach:
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				var t: Vector2i = k + Vector2i(x, y)
+				if not frei.has(t):
+					frei[t] = welt.boden.get(t, "gras") == "gras" and not (welt.strassen.has(t) or welt.wege.has(t) or welt.radwege.has(t) or welt.schienen.has(t) or welt.orte_zu.has(t) or haus.has(t) or welt.neben_gleis(t, 1, 1))
+	var stand: int = hash([welt.bach.keys(), frei])
+	if stand == _pflanzen_stand:
+		return
+	_pflanzen_stand = stand
+	if _pflanzen == null:
+		_pflanzen = Node2D.new()
+		_pflanzen.material = welt._blumen_mat
+		_pflanzen.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_pflanzen.draw.connect(_zeichne_pflanzen)
+		welt._ebene.add_child(_pflanzen)
+	_pflanzen.set_meta("frei", frei)
+	_pflanzen.queue_redraw()
+
+func _zeichne_pflanzen() -> void:
+	var frei: Dictionary = _pflanzen.get_meta("frei")
+	var orte: Array = []   # [Hoehe, Art, Punkt auf dem Schirm, Zufall]
+	for k in _verlauf:
+		for l in _verlauf[k]:
+			for i in range(0, l.size(), 2):
+				for s in [-1.0, 1.0]:
+					var z: float = _zack(l[i], 41 + int(s)) + 0.5
+					var r: Vector2 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized()
+					var p: Vector2 = l[i] + Vector2(-r.y, r.x) * s * (0.47 + 0.5 * z * z) + r * 0.06 * _zack(l[i], 47)
+					if not frei.get(Vector2i(p.floor()), false) or _im_wasser(p):
+						continue
+					var wahl: float = _zack(l[i], 51 + int(s)) + 0.5
+					# Blumen stehen in Gruppen, dazwischen nur Gras
+					var gruppe: bool = sin(p.x * 1.1 + p.y * 0.6) + sin(p.y * 1.7 - p.x * 0.5) > 0.2
+					orte.append([welt.iso(p).y, "bild" if gruppe and wahl > 0.86 else "blume" if gruppe and wahl > 0.35 else "gras", welt.iso(p), hash(p)])
+	orte.sort_custom(func(a, b): return a[0] < b[0])
+	var punkte := PackedVector2Array()
+	var farben := PackedColorArray()
+	var bild: Texture2D = _bild("res://assets/spiele/wildblumen.png")
+	for o in orte:
+		if o[1] == "bild" and bild != null:
+			_pflanzen.draw_texture_rect(bild, Rect2(o[2] - Vector2(27, 26), Vector2(54, 34) * (0.8 + 0.4 * float(posmod(o[3], 10)) / 10.0)), false)
+			continue
+		var g: int = posmod(o[3], 1000)
+		for h in 5:
+			var x: float = (h - 2) * 2.0
+			var spitze: Vector2 = o[2] + Vector2(x * 1.9 + (g % 5) - 2.0, -6.0 - posmod(g * (h + 3), 7))
+			_dreieck(punkte, farben, o[2] + Vector2(x - 1.1, 0), o[2] + Vector2(x + 1.1, 0), spitze, Color(0.36, 0.55, 0.20) if (h + g) % 2 == 0 else Color(0.48, 0.66, 0.28))
+		if o[1] == "blume":
+			var farbe: Color = [Color(0.98, 0.85, 0.25), Color(0.99, 0.98, 0.95), Color(0.62, 0.45, 0.88), Color(0.92, 0.32, 0.27), Color(0.36, 0.52, 0.92)][int(o[2].x / 150.0 + o[2].y / 90.0 + g % 2) % 5]
+			for b in 2 + g % 2:
+				var m: Vector2 = o[2] + Vector2((b - 1) * 4.6 + g % 3, -8.5 - posmod(g / 7 + b * 5, 6))
+				_dreieck(punkte, farben, m + Vector2(-0.5, 0), m + Vector2(0.5, 0), Vector2(o[2].x + b - 1.0, o[2].y), Color(0.34, 0.52, 0.2))
+				for blatt in 5:
+					var w: float = TAU * blatt / 5.0 + g
+					_dreieck(punkte, farben, m, m + Vector2.from_angle(w - 0.55) * Vector2(3.4, 2.7), m + Vector2.from_angle(w + 0.55) * Vector2(3.4, 2.7), farbe)
+				var kern := Color(0.95, 0.70, 0.15) if farbe.g < 0.8 or farbe.b > 0.9 else Color(0.62, 0.38, 0.12)
+				_dreieck(punkte, farben, m + Vector2(-1.3, -0.8), m + Vector2(1.3, -0.8), m + Vector2(0, 1.3), kern)
+	if not punkte.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(_pflanzen.get_canvas_item(), PackedInt32Array(range(punkte.size())), punkte, farben)
+
+func _dreieck(punkte: PackedVector2Array, farben: PackedColorArray, a: Vector2, b: Vector2, c: Vector2, farbe: Color) -> void:
+	punkte.append_array(PackedVector2Array([a, b, c]))
+	farben.append_array(PackedColorArray([farbe, farbe, farbe]))
+
+func _im_wasser(p: Vector2) -> bool:
+	var k := Vector2i(p.floor())
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for l in _verlauf.get(k + Vector2i(x, y), []):
+				for i in range(0, l.size(), 4):
+					if p.distance_squared_to(l[i]) < 0.2:
+						return true
+	return false
 
 func _schmuck(l: Array) -> void:
 	for i in range(1, l.size() - 1, 2):
@@ -179,6 +338,7 @@ func stege(wege: Dictionary) -> void:
 			if welt.bach.has(Vector2i((m + Vector2(0.01, 0.01)).floor())) and not welt.strassen.has(Vector2i((m + Vector2(0.01, 0.01)).floor())):
 				_steg(m, laengs, neu)
 	welt._stapel_zeichnen()
+	_pflanzen_pruefen.call_deferred()
 	if neu != _stand:
 		_stand = neu
 		_gelaender_neu.call_deferred()

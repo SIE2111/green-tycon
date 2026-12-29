@@ -195,6 +195,10 @@ func _init() -> void:
 	size = welt_groesse()
 	_lege_karte_an()
 	laden()
+	Berg.ort = Berg.ORT   # Staedte vom ersten Tag des Bergs haben ihn noch am alten Platz
+	for l in land:
+		if str(l[0]) == "gebirge":
+			Berg.ort = l[1]
 	_marker = Polygon2D.new()
 	_marker.color = Color(1, 1, 0.3, 0.45)
 	_marker.z_index = 30
@@ -2330,7 +2334,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
 	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
 	if am_berg:   # genau auf die Terrasse im Bild
-		var schub: Vector2 = iso(Vector2(Berg.ORT) + Berg.PLAETZE[oid]) - iso(Vector2(kachel) + Vector2(groesse, tiefe) / 2.0)
+		var schub: Vector2 = iso(Vector2(Berg.ort) + Berg.PLAETZE[oid]) - iso(Vector2(kachel) + Vector2(groesse, tiefe) / 2.0)
 		ort_unten += schub
 		huelle.position += schub
 	elif art != "leer" and BERG_SCHUB.has(kachel) and Berg.platz(oid):

@@ -65,6 +65,8 @@ func setze(einwohner: float, jahr: int) -> void:
 
 func _ist_weg(k: Vector2i, fahrzeug: bool) -> bool:
 	if welt.strassen.has(k):
+		if not fahrzeug and welt.berg != null and welt.Berg.nur_autos(k):
+			return false
 		return not fahrzeug or not welt.ist_parkplatz(k) and not welt.sperren.has(k) and not welt.autofrei.has(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
 	return not fahrzeug and welt.wege.has(k)
 
