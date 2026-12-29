@@ -1323,9 +1323,9 @@ func _bau_objekt(t: String) -> Dictionary:
 
 # Solar, Wind und Wasserkraft darf Max beliebig oft bauen (Wunsch des Nutzers 25.12.2026), wie Wohnhaeuser
 const MEHRMALS := ["solar", "solarturm", "agripv", "wind", "windpark", "offshore", "riesenwindrad", "hoehenwind", "hybridkraftwerk", "kleinwasser", "flusskraft", "speicher",
-	"solardach", "buergersolar", "carport", "ladepark", "zisterne",
+	"solarthermie", "solarthermiegross", "solardach", "buergersolar", "carport", "ladepark", "zisterne",
 	"getreidefeld", "kartoffelacker", "kleefeld", "bluehwiese", "sonnenblumen", "heckenacker", "obsthof", "gewaechshaus",   # Felder, Parks und Natur (Wunsch des Nutzers 27.12.2026)
-	"spielplatz", "sportplatz", "stadtpark", "schrebergarten", "froschteich", "urbangarden", "tinyforest", "stadtwald", "moor",
+	"spielplatz", "sportplatz", "stadtpark", "schrebergarten", "froschteich", "urbangarden", "tinyforest", "stadtwald", "moor", "auwald",
 	"sbahn", "parkride", "busbahnhof"]   # Bahnhoefe und Busbahnhof (Wunsch des Nutzers 27.12.2026)
 
 static func _mehrmals(t: String) -> bool:
