@@ -110,7 +110,7 @@ const Sprache := preload("res://scripts/Sprache.gd")
 # Worum es geht und was zu tun ist, erklaert vor den Fragen (Wunsch des Nutzers 27.12.2026)
 const AUFTRAG := {
 	"lampen": ["Unsere Straßen haben alte Quecksilberlampen. Sie brauchen viel Strom, und Quecksilber ist giftig. Neue Natriumlampen machen aus gleich viel Strom doppelt so viel Licht.", ["Zählen, wo Lampen stehen und wo es zu dunkel ist", "Strom abschalten, alte Lampen abbauen und als Sondermüll abgeben", "Neue Lampen auf die Masten setzen und parallel anschließen", "Prüfen, ob alle leuchten und niemanden blenden"]],
-	"tram": ["Die Stadt bekommt eine elektrische Straßenbahn rund um Rathaus, Universität, Unipark und Alte Schule. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.", ["Die Strecke und die Haltestellen planen", "Schienen in die Straße legen und verschweißen", "Masten setzen und die Oberleitung spannen", "Haltestellen bauen und Probe fahren"]],
+	"tram": ["Die Stadt bekommt eine elektrische Straßenbahn rund um Rathaus, Universität und Unipark. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.", ["Die Strecke und die Haltestellen planen", "Schienen in die Straße legen und verschweißen", "Masten setzen und die Oberleitung spannen", "Haltestellen bauen und Probe fahren"]],
 	"belag": ["Die alten Pflasterstraßen sind laut und holprig. Glatter Asphalt ist leiser, und Radfahrer bekommen einen eigenen Weg. In der Innenstadt bleibt das Pflaster.", ["Pflaster aufnehmen und die Steine aufheben", "Schotter einfüllen und fest pressen", "Heißen Asphalt verteilen und walzen", "Radwege, Gehsteige und Zebrastreifen anlegen"]],
 	"solar": ["Auf die Schuldächer kommen Solarzellen. Sie machen aus Sonnenlicht Strom für die Klassenzimmer, ganz ohne Rauch.", ["Dächer prüfen: Sind sie dicht, tragen sie das Gewicht, scheint die Sonne darauf?", "Gestelle montieren und Solarmodule festschrauben", "Kabel legen und den Wechselrichter anschließen", "Alles prüfen und eine Anzeige in den Schulgang hängen"]],
 	"fenster": ["Schulen, Ämter und alte Wohnhäuser haben noch Fenster mit nur einer Scheibe. Dort geht viel Wärme verloren. Deine Dreifach-Verglasung hält sie drinnen.", ["Alle Fenster genau ausmessen", "Die neuen Fenster in der Glashütte bestellen", "Alte Fenster ausbauen und Glas und Holz getrennt sammeln", "Neue Fenster einsetzen, rundherum dämmen und das Lüften erklären"]],
@@ -894,9 +894,9 @@ const Tram := preload("res://scripts/Strassenbahn.gd")
 var tram: Node2D = null
 
 # Das alles umfaehrt die Strassenbahn (Wunsch des Nutzers 29.12.2026), das Wichtigste zuerst
-func _im_ring() -> Array:
+func _im_ring(ids: Array) -> Array:
 	var l: Array = []
-	for id in ["rathaus", "uni", "unipark", "altschule"]:
+	for id in ids:
 		var o: Dictionary = map._find(id)
 		if o.has("kachel"):
 			var m := Vector2(o["kachel"] + Vector2i(int(o["groesse"]), int(o.get("tiefe", o["groesse"]))) / 2)
@@ -910,5 +910,5 @@ func _tram(w, teil: float, mitte: Vector2, belegt: Dictionary) -> void:
 		w._ebene.add_child(tram)
 		w.strassenbahn = tram
 	if not tram.passt_noch():   # die Strecke bleibt, solange alle Strassen da sind
-		tram.suche(_bei("rathaus", mitte), _im_ring())
+		tram.suche(_bei("rathaus", mitte), _im_ring(["rathaus", "uni", "unipark"]), _im_ring(["rathaus", "altschule"]).slice(1))
 	tram.setze(teil, belegt)

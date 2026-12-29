@@ -63,34 +63,40 @@ func _lauf(k: Vector2i, d: Vector2i) -> int:   # so viele Felder geht es geradea
 func passt_noch() -> bool:
 	return not kacheln.is_empty() and kacheln.all(func(k): return fahrbar(welt, k, _durch))
 
-# Der innere Ring (Wunsch des Nutzers 29.12.2026): die kuerzeste Runde, die Rathaus, Universitaet, Unipark und Alte
-# Schule umschliesst, auch um Ecken. Geht das nicht, bleibt zuerst die Schule draussen, dann der Park. Jedes Mal, wenn der Weg oestlich eines der beiden seine Reihe kreuzt, wechselt dessen Seite; umschlossen ist
+# Der innere Ring (Wunsch des Nutzers 29.12.2026): die kuerzeste Runde, die Rathaus, Universitaet und Unipark
+# umschliesst, auch um Ecken. Geht das nicht, bleibt der Park draussen. Gibt es eine Gasse zwischen Rathaus und
+# Alter Schule, faehrt sie dort durch und die Schule bleibt ausserhalb. Jedes Mal, wenn der Weg oestlich eines der beiden seine Reihe kreuzt, wechselt dessen Seite; umschlossen ist
 # es, wenn das am Ende ungerade oft war. Geht es nur durch eine Strassensperre, darf die Bahn dort durch.
 const RICHTUNG := [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 0)]
 const ECKE_KOSTET := 3
+const UMWEG := 12            # so viel teurer darf die Runde durch die Gasse sein
 const LAENGSTE := 110         # laenger soll keine Runde sein
 var _durch := false           # die Bahn faehrt durch eine Strassensperre
 
-func _runde(um: Array) -> Array:
+func _runde(um: Array, aus: Array) -> Array:
 	if um.size() < 2:
 		return []
 	for durch in [false, true]:
-		var beste: Array = []
-		var preis := LAENGSTE
-		for x in range(int(um[0].x) + 1, int(um[0].x) + 20):   # hinauf geht es rechts vom Rathaus, so passt es zur Einbahn der Allee
-			var start := Vector2i(x, int(um[0].y) + 1)
-			if fahrbar(welt, start, durch) and fahrbar(welt, start + RICHTUNG[0], durch):
-				var e: Array = _kuerzeste(start, um, durch, preis)
-				if not e.is_empty():
-					preis = e[0]
-					beste = e[1]
-		if not beste.is_empty():
+		var kurz: Array = _beste_runde(um, [], durch)
+		if not kurz.is_empty():
+			var schoen: Array = _beste_runde(um, aus, durch) if not aus.is_empty() else []
 			_durch = durch
-			return beste
-	return _runde(um.slice(0, -1))
+			return schoen[1] if not schoen.is_empty() and schoen[0] <= kurz[0] + UMWEG else kurz[1]
+	return _runde(um.slice(0, -1), aus)
 
-func _kuerzeste(start: Vector2i, um: Array, durch: bool, hoechstens: int) -> Array:   # [Preis, Felder]
-	var voll: int = (1 << um.size()) - 1
+func _beste_runde(um: Array, aus: Array, durch: bool) -> Array:   # [Preis, Felder]
+	var beste: Array = []
+	for x in range(int(um[0].x) + 1, int(um[0].x) + 20):   # hinauf geht es rechts vom Rathaus, so passt es zur Einbahn der Allee
+		var start := Vector2i(x, int(um[0].y) + 1)
+		if fahrbar(welt, start, durch) and fahrbar(welt, start + RICHTUNG[0], durch):
+			var e: Array = _kuerzeste(start, um + aus, um.size(), durch, beste[0] if not beste.is_empty() else LAENGSTE)
+			if not e.is_empty():
+				beste = e
+	return beste
+
+# Um die ersten "drin" Punkte geht es herum, die uebrigen bleiben draussen
+func _kuerzeste(start: Vector2i, um: Array, drin: int, durch: bool, hoechstens: int) -> Array:   # [Preis, Felder]
+	var voll: int = (1 << drin) - 1
 	var anfang := [start, 0, 0]
 	var preis := {anfang: 0}
 	var her := {}
@@ -153,12 +159,12 @@ func _runde_legen() -> void:
 			kurve.add_point(m + (hin * sin(w) - weg * cos(w)) * (BOGEN - SPUR * signf(hin.cross(weg))))   # nach links aussen herum
 	kurve.add_point(kurve.get_point_position(0))
 
-# mitte = Rathaus, um = Mitten von Rathaus, Universitaet, Unipark und Alter Schule
-func suche(mitte: Vector2, um: Array = []) -> void:
+# mitte = Rathaus, um = Mitten von Rathaus, Universitaet und Unipark
+func suche(mitte: Vector2, um: Array = [], aus: Array = []) -> void:
 	_durch = false
 	kurve = Curve2D.new()
 	kurve.bake_interval = 0.05
-	kacheln = _runde(um)
+	kacheln = _runde(um, aus)
 	ring = not kacheln.is_empty()
 	if ring:
 		_runde_legen()
