@@ -7683,9 +7683,12 @@ func _uhr_fenster() -> void:
 		"CO2 jetzt: %d t, höchstens: %d t" % [int(ceil(float(dash.current_co2))), int(_plan_target())],
 		"🏆 Alle Ziele heute geschafft: %s Punkte." % ziel.RanglisteScript.zahl(ziel.punkte_jetzt()),
 		"Du hast %d AI-Coins." % aicoins.coins]
+	var projekt: String = auftraege.stadt.nach_sprung(int((_monat_tage + DAYS_PER_YEAR - _days_done) / TAGE_MONAT + 0.01))
+	if projekt != "":
+		zeilen.append("⏩ " + tr(projekt))
 	_confirm_buy("\n".join(zeilen.map(func(z): return tr(z))), "", func():
 		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):   # sagt sonst, wie viele fehlen
-			_next_year(), "📅 %d. %s %d" % [tag + 1, tr(MONATE[mon]), jahr], "⏩ Jahr überspringen (%d ⚡)" % aicoins.SPRUNG)
+			auftraege.stadt.springe(_next_year), "📅 %d. %s %d" % [tag + 1, tr(MONATE[mon]), jahr], "⏩ Jahr überspringen (%d ⚡)" % aicoins.SPRUNG)
 	var box: Array = _confirm_layer.find_children("*", "VBoxContainer", true, false)
 	var wahl: Control = _zeit_wahl()
 	box[0].add_child(wahl)

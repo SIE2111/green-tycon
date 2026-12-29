@@ -99,6 +99,7 @@ const PROBLEME := [   # [Problem, gute Antwort, schlechte Antwort, Erklaerung]
 var map                        # BuildingMap
 var stand: Dictionary = {}     # id -> bezahlte Monate
 var aktiv: String = ""
+var sprung: bool = false       # gerade wird ein Jahr uebersprungen
 var offen: int = 0             # Monat, dessen Problem noch nicht entschieden ist (0 = keines)
 var plan: Array = []           # [[Monat, "eigen"|"frage"|"allg", Nummer]] fuer das laufende Projekt
 var verzug: int = 0            # Monate Verzoegerung nach falscher Antwort: kein Geld
@@ -403,6 +404,8 @@ func _anlass() -> Array:   # der Eintrag im Plan zum offenen Monat
 # nach der Monatsabrechnung: ein Monat ist bezahlt
 func monat() -> void:
 	_fremd_monat()
+	if sprung and laeuft() and offen != 0:   # niemand da zum Fragen: die Bauleitung entscheidet, weiter geht es
+		_frage_weg()
 	if not laeuft() or offen != 0:
 		return
 	if verzug > 0:
@@ -412,10 +415,33 @@ func monat() -> void:
 	_zeit = 0
 	if fertig(aktiv):
 		_abschluss(eintrag(aktiv))
-	elif plan.any(func(e): return int(e[0]) == int(stand[aktiv])):
+	elif not sprung and plan.any(func(e): return int(e[0]) == int(stand[aktiv])):
 		offen = int(stand[aktiv])
 		if map._ki != null:
 			map._ki.zeige("⚠️ Max, beim Projekt %s gibt es %s! Geh ins Rathaus. Bis dahin kommt kein Geld." % [eintrag(aktiv)["name"], "eine Frage an dich" if String(_anlass()[1]) == "frage" else "ein Problem"])
+
+# Uebersprungenes Jahr (Wunsch des Nutzers 29.12.2026): Das Projekt laeuft weiter, ohne im Rathaus auf Max zu warten
+func springe(los: Callable) -> void:
+	sprung = true
+	if laeuft() and offen != 0:
+		_frage_weg()
+	los.call()
+	sprung = false
+
+func _frage_weg() -> void:
+	offen = 0
+	if map._ki != null:
+		map._ki.vergiss("beim Projekt ")
+	map._rebuild_hand(true)
+
+# So weit ist das Projekt nach so vielen Monaten
+func nach_sprung(monate: int) -> String:
+	if not laeuft():
+		return ""
+	var m: int = int(stand.get(aktiv, 0)) + maxi(0, monate - verzug)
+	if m >= MONATE:
+		return "Danach ist das Projekt fertig: %s" % eintrag(aktiv)["name"]
+	return "Danach beim Projekt %s: Monat %d von %d" % [eintrag(aktiv)["name"], m, MONATE]
 
 # ---- Entscheidungen im Rathaus ----
 func problem() -> Array:   # [Problem, gute Antwort, schlechte Antwort, Erklaerung], beim Quiz eine fuenfte Antwort; [] = keines

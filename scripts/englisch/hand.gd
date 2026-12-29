@@ -1146,6 +1146,8 @@ const T := {
 	"Spielgeld gibt es nur im Spiel. Damit baust und kaufst du. Es kommt sofort auf dein Konto.": "Play money only exists in the game. You build and buy with it. It is in your account at once.",
 	"💶 %d AI-Coins getauscht: %s € Spielgeld sind auf deinem Konto.": "💶 %d AI Coins exchanged: €%s of play money is in your account.",
 	"ab 1": "from 1",
+	"Danach ist das Projekt fertig: %s": "After that the project is finished: %s",
+	"Danach beim Projekt %s: Monat %d von %d": "After that, project %s: month %d of %d",
 	"Testphase: Du bekommst höchstens %d AI-Coins gratis.": "Test phase: you get up to %d AI Coins for free.",
 	"Noch %d übrig.": "%d left.",
 	"Alle gratis AI-Coins sind verbraucht. Neue verdienst du mit Spielen und Quizfragen.": "You have used all free AI Coins. Earn new ones with games and quiz questions.",
