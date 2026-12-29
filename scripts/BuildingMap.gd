@@ -5570,6 +5570,8 @@ func _objekt_ui(o: Dictionary) -> void:
 	b.klein = o["id"] in KLEINE_HAEUSER
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = false
+	for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:   # unsichtbar, auch bei Plaetzen, die erst spaeter dazukommen
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	var oid: String = o["id"]
 	b.pressed.connect(func(): _antippen(oid))
 	_karten_ebene.add_child(b)
