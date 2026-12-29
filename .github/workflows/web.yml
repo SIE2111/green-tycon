@@ -26,9 +26,9 @@ jobs:
       - name: Godot und Web-Vorlage holen
         run: |
           basis="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
-          curl -sSfL -o godot.zip "$basis/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          curl -sSfL --retry 8 --retry-delay 15 --retry-all-errors -o godot.zip "$basis/Godot_v${GODOT}-stable_linux.x86_64.zip"
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
-          curl -sSfL -o "$RUNNER_TEMP/vorlagen.tpz" "$basis/Godot_v${GODOT}-stable_export_templates.tpz"
+          curl -sSfL --retry 8 --retry-delay 15 --retry-all-errors -o "$RUNNER_TEMP/vorlagen.tpz" "$basis/Godot_v${GODOT}-stable_export_templates.tpz"
           ziel="$HOME/.local/share/godot/export_templates/${GODOT}.stable"
           mkdir -p "$ziel"
           unzip -q -j "$RUNNER_TEMP/vorlagen.tpz" templates/web_nothreads_release.zip templates/version.txt -d "$ziel"
