@@ -50,8 +50,8 @@ func _init(w = null) -> void:
 
 # ---- Strecke suchen ----
 
-static func fahrbar(w, k: Vector2i) -> bool:
-	return w.strassen.has(k) and str(w.strassen[k]) in ["true", "pflaster"] and not w.sperren.has(k) and w.boden.get(k, "gras") != "wasser" and (w.bahn == null or k.x != w.bahn.spalte)
+static func fahrbar(w, k: Vector2i, durch_sperre: bool = false) -> bool:
+	return w.strassen.has(k) and str(w.strassen[k]) in ["true", "pflaster"] and (durch_sperre or not w.sperren.has(k)) and w.boden.get(k, "gras") != "wasser" and (w.bahn == null or k.x != w.bahn.spalte)
 
 func _lauf(k: Vector2i, d: Vector2i) -> int:   # so viele Felder geht es geradeaus weiter
 	var n := 0
@@ -61,10 +61,115 @@ func _lauf(k: Vector2i, d: Vector2i) -> int:   # so viele Felder geht es geradea
 	return n
 
 func passt_noch() -> bool:
-	return not kacheln.is_empty() and kacheln.all(func(k): return fahrbar(welt, k))
+	return not kacheln.is_empty() and kacheln.all(func(k): return fahrbar(welt, k, _durch))
 
-func suche(mitte: Vector2) -> void:
-	kacheln = []
+# Der innere Ring (Wunsch des Nutzers 29.12.2026): die kuerzeste Runde, die Rathaus und Universitaet umschliesst, auch
+# um Ecken. Jedes Mal, wenn der Weg oestlich eines der beiden seine Reihe kreuzt, wechselt dessen Seite; umschlossen ist
+# es, wenn das am Ende ungerade oft war. Geht es nur durch eine Strassensperre, darf die Bahn dort durch.
+const RICHTUNG := [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(1, 0)]
+const ECKE_KOSTET := 3
+var _durch := false           # die Bahn faehrt durch eine Strassensperre
+
+func _runde(um: Array) -> Array:
+	if um.size() < 2:
+		return []
+	for durch in [false, true]:
+		var beste: Array = []
+		var preis := 1 << 20
+		for x in range(int(um[0].x) + 1, int(um[0].x) + 20):   # hinauf geht es rechts vom Rathaus, so passt es zur Einbahn der Allee
+			var start := Vector2i(x, int(um[0].y) + 1)
+			if fahrbar(welt, start, durch) and fahrbar(welt, start + RICHTUNG[0], durch):
+				var e: Array = _kuerzeste(start, um, durch, preis)
+				if not e.is_empty():
+					preis = e[0]
+					beste = e[1]
+		if not beste.is_empty():
+			_durch = durch
+			return beste
+	return []
+
+func _kuerzeste(start: Vector2i, um: Array, durch: bool, hoechstens: int) -> Array:   # [Preis, Felder]
+	var voll: int = (1 << um.size()) - 1
+	var anfang := [start, 0, 0]
+	var preis := {anfang: 0}
+	var her := {}
+	var eimer: Array = [[anfang]]   # nach Preis
+	var geht := {}
+	var n := 0
+	while n < eimer.size() and n < hoechstens:
+		for z in eimer[n]:
+			if int(preis[z]) != n:
+				continue
+			if n > 0 and z[0] == start and z[2] == voll and z[1] == 0:
+				var l: Array = []
+				var v = her[z]
+				while v != null:
+					l.push_front(v[0])
+					v = her.get(v)
+				var einmal := {}
+				for k in l:
+					einmal[k] = true
+				return [n, l] if einmal.size() == l.size() else []
+			for r in 4:
+				if n == 0 and r != 0 or absi(r - int(z[1])) == 2:   # nicht umdrehen
+					continue
+				var d: Vector2i = RICHTUNG[r]
+				var k: Vector2i = z[0] + d
+				if Vector2(k).distance_to(um[0]) > 26.0:
+					continue
+				var kante := [z[0], r]
+				if not geht.has(kante):
+					geht[kante] = fahrbar(welt, k, durch) and welt.verbunden(z[0], d) and not welt.gegen_einbahn(z[0], d)
+				if not geht[kante]:
+					continue
+				var seite: int = z[2]
+				if d.x == 0:
+					for i in um.size():
+						if k.x > um[i].x and mini(k.y, z[0].y) == int(um[i].y):
+							seite ^= 1 << i
+				var neu := [k, r, seite]
+				var p: int = n + 1 + (0 if r == int(z[1]) else ECKE_KOSTET)
+				if p < int(preis.get(neu, 1 << 20)):
+					preis[neu] = p
+					her[neu] = z
+					while eimer.size() <= p:
+						eimer.append([])
+					eimer[p].append(neu)
+		n += 1
+	return []
+
+# Gleis in der rechten Spur rund um die Felder der Runde
+func _runde_legen() -> void:
+	var n: int = kacheln.size()
+	for i in n:
+		var hin: Vector2 = Vector2(kacheln[i] - kacheln[(i - 1 + n) % n])
+		var weg: Vector2 = Vector2(kacheln[(i + 1) % n] - kacheln[i])
+		if hin == weg:
+			continue
+		var m: Vector2 = Vector2(kacheln[i]) + Vector2(0.5, 0.5) - hin * BOGEN + weg * BOGEN   # Mitte des Bogens
+		for j in 13:
+			var w: float = PI / 2.0 * j / 12.0
+			kurve.add_point(m + (hin * sin(w) - weg * cos(w)) * (BOGEN - SPUR * signf(hin.cross(weg))))   # nach links aussen herum
+	kurve.add_point(kurve.get_point_position(0))
+
+# mitte = Rathaus, um = [Mitte vom Rathaus, Mitte der Universitaet]
+func suche(mitte: Vector2, um: Array = []) -> void:
+	_durch = false
+	kurve = Curve2D.new()
+	kurve.bake_interval = 0.05
+	kacheln = _runde(um)
+	ring = not kacheln.is_empty()
+	if ring:
+		_runde_legen()
+	else:
+		_suche_sonst(mitte)
+	lang = kurve.get_baked_length()
+	_teil = -1.0
+	_s = 3.0
+	_dir = 1.0
+
+# Kein solcher Ring: irgendein Rechteck aus Strassen nah am Rathaus, sonst gerade hin und her
+func _suche_sonst(mitte: Vector2) -> void:
 	var r := {}
 	var u := {}
 	for k in welt.strassen:
@@ -85,8 +190,6 @@ func suche(mitte: Vector2) -> void:
 					wert = v
 					ecke = Rect2i(a, Vector2i(b, h))
 	ring = wert > -1e8
-	kurve = Curve2D.new()
-	kurve.bake_interval = 0.05
 	if ring:
 		var e: Array = [ecke.position, ecke.position + Vector2i(0, ecke.size.y), ecke.end, ecke.position + Vector2i(ecke.size.x, 0)]
 		for i in 4:
@@ -95,15 +198,7 @@ func suche(mitte: Vector2) -> void:
 			while k != e[(i + 1) % 4]:
 				kacheln.append(k)
 				k += d
-		for i in range(1, 5):
-			var p: Vector2 = Vector2(e[i % 4]) + Vector2(0.5, 0.5)
-			var hin: Vector2 = Vector2(e[i % 4] - e[i - 1]).normalized()
-			var weg: Vector2 = Vector2(e[(i + 1) % 4] - e[i % 4]).normalized()
-			var m: Vector2 = p - hin * BOGEN + weg * BOGEN   # Mitte des Bogens
-			for j in 13:
-				var w: float = PI / 2.0 * j / 12.0
-				kurve.add_point(m + (hin * sin(w) - weg * cos(w)) * (BOGEN + SPUR))
-		kurve.add_point(kurve.get_point_position(0))
+		_runde_legen()
 	else:
 		var beste: Array = []
 		for dir in [Vector2i(1, 0), Vector2i(0, 1)]:
@@ -117,10 +212,6 @@ func suche(mitte: Vector2) -> void:
 		if not kacheln.is_empty():
 			kurve.add_point(Vector2(kacheln[0]) + Vector2(0.5, 0.5))
 			kurve.add_point(Vector2(kacheln[-1]) + Vector2(0.5, 0.5))
-	lang = kurve.get_baked_length()
-	_teil = -1.0
-	_s = 3.0
-	_dir = 1.0
 
 # ---- Bauen: zuerst wachsen die Schienen, dann Masten und Fahrdraht, dann die Haltestellen; am Ende faehrt die Bahn ----
 
