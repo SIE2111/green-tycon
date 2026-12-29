@@ -6519,7 +6519,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		return   # Gebaeude haben ihr eigenes Fenster
 	var ort: String = auftraege.orte.unter(k) if box < 0 else ""
 	if ort != "":   # fertiger Ort aus einem Spiel
-		_info_zeigen("%s %s" % [auftraege.orte.zeichen(ort), tr(auftraege.orte.name_von(ort))], "Das hast du selbst gemacht.", [["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh es an die neue Stelle. Wenn du fertig bist, drück „Fertig“.")]], pos)
+		_info_zeigen("%s %s" % [auftraege.orte.zeichen(ort), tr(auftraege.orte.name_von(ort))], "Das hast du selbst gemacht.", [["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh es an die neue Stelle. Wenn du fertig bist, drück „Fertig“.")],
+			["🗑️ Entfernen", func():
+				_info_zu()
+				_confirm_buy("Der Ort verschwindet von der Karte. Deine AI-Coins behältst du.", "", func(): auftraege.orte.entferne(ort), "Wirklich entfernen?", "Ja, entfernen")]], pos)
 		return
 	var titel: String = ""
 	var text: String = ""
@@ -6956,6 +6959,12 @@ func _plan_press(k: Vector2i) -> void:
 		var o := _obj_bei(k)
 		if not o.is_empty():
 			_plan_abreissen(o)
+			return
+		var ort: String = auftraege.orte.unter(k)   # fertiger Ort aus einem Spiel
+		if ort != "":
+			var name_o: String = auftraege.orte.name_von(ort)
+			auftraege.orte.entferne(ort)
+			_show_toast("Entfernt: %s. Mit „Zurück“ holst du es wieder." % name_o)
 			return
 		var i: int = _welt.land_index_nah(k)
 		if i >= 0 and _welt.land_fest(i):

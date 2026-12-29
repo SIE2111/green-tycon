@@ -265,9 +265,24 @@ func setze(weg: Vector2i) -> String:
 		return "" if weg == Vector2i.ZERO else "%s steht jetzt hier. Zum Speichern unten „Fertig“." % name_von(ort)
 	return FEST.get(ort, "Dort ist kein Platz.")
 
+# Max nimmt einen fertigen Ort ganz weg (Wunsch des Nutzers 29.12.2026)
+func entferne(ort: String) -> void:
+	if not ort in alle():
+		return
+	var s: Dictionary = stand()
+	if ort == "platz":
+		s["platz"] = {}
+	elif ort.begins_with("weide:"):
+		s["weiden"].remove_at(int(ort.get_slice(":", 1)))
+		s["entfernt"]["zaun"] = maxi(0, int(auf.runden.get("zaun", 0)) - s["weiden"].size())
+	else:
+		s["bauten"].erase(ort)
+		s["entfernt"][ort] = 1
+	stelle(s)
+
 # --- Fuer "Zurueck" im Planen ---
 func stand() -> Dictionary:
-	return {"platz": auf.platz.duplicate(true), "weiden": auf.weiden.duplicate(true), "bauten": auf.bauten.duplicate(true)}
+	return {"platz": auf.platz.duplicate(true), "weiden": auf.weiden.duplicate(true), "bauten": auf.bauten.duplicate(true), "entfernt": auf.entfernt.duplicate()}
 
 func stelle(s: Dictionary) -> void:
 	if s == stand():
@@ -275,6 +290,7 @@ func stelle(s: Dictionary) -> void:
 	auf.platz = s["platz"].duplicate(true)
 	auf.weiden = s["weiden"].duplicate(true)
 	auf.bauten = s["bauten"].duplicate(true)
+	auf.entfernt = s["entfernt"].duplicate()
 	if auf._platz_bild != null and is_instance_valid(auf._platz_bild):
 		auf._platz_bild.queue_free()
 	auf._platz_bild = null
@@ -283,3 +299,5 @@ func stelle(s: Dictionary) -> void:
 	auf._weiden_neu()
 	auf._platz_zeit = 0
 	auf._bauten_zeit = 0
+	auf._orte_zeit = 0
+	auf._orte_merken()   # die uebrigen Orte gleich wieder zeigen, sonst sind sie kurz weg

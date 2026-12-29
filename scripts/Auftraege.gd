@@ -170,6 +170,7 @@ const SPIELE := {
 var bauten: Dictionary = {}  # id -> fertiger Ort auf der Karte, nur Schmuck
 var _bauten_bild: Dictionary = {}
 var _bauten_zeit: int = 0
+var entfernt: Dictionary = {}  # von Max selbst entfernte Orte: id -> Anzahl, sie werden nicht als verloren wieder angeboten
 var platz: Dictionary = {}   # Max' Lieblingsplatz: {"k": [x, y], "d": [[x, y, Kennung]]}, nur Schmuck
 var _platz_bild: Node2D = null
 const Orte = preload("res://scripts/OrteSchieben.gd")
@@ -185,7 +186,7 @@ func speichern() -> Dictionary:
 		var d: Dictionary = _test.duplicate(true)
 		d["stadt"] = stadt.speichern()
 		return d
-	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten, "patzer": patzer, "stadt": stadt.speichern()}
+	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten, "entfernt": entfernt, "patzer": patzer, "stadt": stadt.speichern()}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
@@ -212,6 +213,7 @@ func laden(d: Dictionary) -> void:
 	_bauten_bild = {}
 	_bauten_zeit = 0
 	patzer = (d.get("patzer", {}) as Dictionary).duplicate()
+	entfernt = (d.get("entfernt", {}) as Dictionary).duplicate()
 	platz = (d.get("platz", {}) as Dictionary).duplicate(true)
 	_platz_zeit = 0
 	if _platz_bild != null and is_instance_valid(_platz_bild):
@@ -241,8 +243,8 @@ func _verlorenes_anbieten() -> void:
 		return
 	for id in KLEIN:
 		var r: int = int(runden.get(id, 0))
-		var fehlt: bool = SPIELE.has(id) and r > 0 and r < 99 and not bauten.has(id)
-		if fehlt or id == "zaun" and r > weiden.size() and weiden.size() < 3:
+		var fehlt: bool = SPIELE.has(id) and r > 0 and r < 99 and not bauten.has(id) and not entfernt.has(id)
+		if fehlt or id == "zaun" and r > weiden.size() + int(entfernt.get("zaun", 0)) and weiden.size() < 3:
 			angebot = [id]
 			woche = 0.0
 			return
@@ -2150,6 +2152,7 @@ func _gross_fertig(id: String, z) -> void:
 	if _gross_karte != null:
 		_gross_karte.vorbild()
 		bauten[id] = _gross_karte.speichern()
+		entfernt.erase(id)
 		_bild_neu(id)
 	await map.get_tree().create_timer(1.8).timeout   # kurz anschauen
 	if not is_instance_valid(z) or _wiese != z or not await _gross_zu():
@@ -2180,6 +2183,7 @@ func _legende(eltern: Control, liste: Array, breit: float) -> HFlowContainer:
 
 func _spiel_fertig(id: String, z) -> void:
 	bauten[id] = z.speichern()
+	entfernt.erase(id)
 	await map.get_tree().create_timer(1.8).timeout   # kurz anschauen, dann erst schrumpfen
 	if _wiese != z:
 		return

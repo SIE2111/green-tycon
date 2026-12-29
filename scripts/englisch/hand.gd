@@ -1215,4 +1215,6 @@ const T := {
 	"Passwort zeigen": "Show password",
 	"Registrieren": "Register",
 	"Mach Smogville wieder grün!": "Make Smogville green again!",
+	"Der Ort verschwindet von der Karte. Deine AI-Coins behältst du.": "The place disappears from the map. You keep your AI coins.",
+	"Entfernt: %s. Mit „Zurück“ holst du es wieder.": "Removed: %s. Tap “Back” to get it again.",
 }
