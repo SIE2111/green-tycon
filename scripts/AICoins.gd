@@ -6,7 +6,8 @@ const START := 20                 # Startguthaben
 const SPRUNG := 40                # ein Jahr ueberspringen (Wunsch des Nutzers 28.12.2026, vorher 20)
 const BAU_EXTRA := 10             # ein vierter Bau neben den drei anderen (Wunsch des Nutzers 28.12.2026)
 const TAGE_JE_COIN := 5.0         # "sofort fertig": 1 Coin je angefangene 5 Tage Restzeit (Wunsch des Nutzers 28.12.2026: mehr Verbrauch; vorher 60, dann 10)
-const PAKETE := [20, 60, 150]
+# [Coins, Euro]: Preise nur zur Ansicht, in der Testphase gratis (Wunsch des Nutzers 29.12.2026, Vergleich mit SimCity BuildIt)
+const PAKETE := [[20, "1,99"], [70, "5,99"], [150, "9,99"], [400, "19,99"]]
 # Fabrikarbeit (Wunsch des Nutzers 28.12.2026): Der Lohn ist schon Geld, darum billiger als sonst, sonst kaeme
 # dasselbe heraus wie beim Tauschen. Dafuer nur einmal im Spieljahr, sonst gaebe es beliebig viel Geld.
 const JOB := "👷 Fabrikarbeit"
@@ -18,6 +19,7 @@ var m                             # die Spielkarte (BuildingMap)
 var coins := START
 var knopf: Button = null
 var _fenster: Control = null
+var _paket := 0                   # gewaehltes Paket im Fenster
 
 func _init(karte) -> void:
 	m = karte
@@ -140,9 +142,13 @@ func _mache(name_: String, tu: Callable, preis: int) -> bool:
 	m._update_tasks_panel()
 	return true
 
-func _fertig(name_: String, tu: Callable, preis: int) -> void:
-	if _mache(name_, tu, preis):
-		oeffne()
+# Hier kommt spaeter das echte Bezahlen hinein (am iPhone ueber Apple)
+func _bezahlen() -> void:
+	var menge: int = PAKETE[_paket][0]
+	coins += menge
+	auffrischen()
+	m._show_toast("⚡ +%d AI-Coins. Testphase: Es wurde nichts bezahlt." % menge)
+	oeffne()
 
 func schliesse() -> void:
 	if _fenster != null:
@@ -166,51 +172,44 @@ func oeffne() -> void:
 	var feld := PanelContainer.new()
 	feld.add_theme_stylebox_override("panel", m._leisten_kasten(Color(0.11, 0.2, 0.17), Color(1.0, 0.79, 0.23), 3))
 	mitte.add_child(feld)
+	# Uebersichtlich (Wunsch des Nutzers 29.12.2026): nur kaufen und tauschen, ohne Erklaerungen und ohne die Liste der
+	# Arbeiten; "sofort fertig" geht ueber die Knoepfe im Tagesplan
 	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(460, 0)
-	v.add_theme_constant_override("separation", 8)
+	v.custom_minimum_size = Vector2(620, 0)
+	v.add_theme_constant_override("separation", 12)
 	feld.add_child(v)
-	_text(v, "⚡ Du hast %d AI-Coins" % coins, 22)
-	_text(v, "Sofort fertig: 1 AI-Coin für je %d Tage, die noch fehlen." % int(TAGE_JE_COIN), 14)
-	var liste: Array = _arbeiten()
-	if liste.is_empty():
-		_text(v, "Gerade ist nichts in Arbeit.", 14)
-	var rollen := ScrollContainer.new()
-	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rollen.custom_minimum_size = Vector2(0, mini(liste.size(), 5 if vp.y > 640.0 else 3) * 46)
-	v.add_child(rollen)
-	var zeilen := VBoxContainer.new()
-	zeilen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rollen.add_child(zeilen)
-	for a in liste:
-		var name_: String = a[0]
-		var preis: int = preis_fuer(name_, a[1])
-		var tu: Callable = a[2]
-		var ende: String = "⚡ %d" % preis if sperre(name_) == "" else "erst nächstes Jahr"
-		_knopf(zeilen, "%s (noch %s) · %s" % [name_, m._tage_text(a[1]), ende], func(): _fertig(name_, tu, preis))
-	_text(v, "Jahr überspringen %d · Vierter Bau %d · Fragen sofort %d · Joker %d" % [SPRUNG, BAU_EXTRA, m.erftest.NOCHMAL_COINS, m.erftest.JOKER_COINS], 14)
-	_text(v, "💶 AI-Coins in Geld tauschen", 16)
+	var kopf := HBoxContainer.new()
+	v.add_child(kopf)
+	var links := Control.new()   # gleich breit wie das x, damit die Zahl in der Mitte steht
+	links.custom_minimum_size = Vector2(44, 0)
+	kopf.add_child(links)
+	_text(kopf, "⚡ %d AI-Coins" % coins, 28).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_knopf(kopf, "✖", schliesse).custom_minimum_size = Vector2(44, 44)
+	_text(v, "AI-Coins kaufen (Testphase: gratis)", 17)
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 10)
+	v.add_child(reihe)
+	for i in PAKETE.size():
+		var nr: int = i
+		_karte(reihe, "⚡ %d" % PAKETE[i][0], "%s €" % PAKETE[i][1], Color(0.62, 0.45, 0.06) if i == _paket else Color(0.27, 0.22, 0.10), true, func():
+			_paket = nr
+			oeffne(), i == _paket)
+	# Zahlknopf (Wunsch des Nutzers 29.12.2026); in der Testphase wird nichts bezahlt
+	var zahl := _knopf(v, "Bezahlen · %s €" % PAKETE[_paket][1], _bezahlen)
+	zahl.custom_minimum_size = Vector2(0, 54)
+	zahl.add_theme_font_size_override("font_size", 21)
+	for art in ["normal", "hover", "pressed"]:
+		var gruen := Color(0.16, 0.55, 0.25)
+		zahl.add_theme_stylebox_override(art, m._leisten_kasten(gruen.lightened(0.12) if art == "hover" else (gruen.darkened(0.2) if art == "pressed" else gruen), Color(0.93, 0.87, 0.70), 2))
+	v.add_child(HSeparator.new())
+	var frei: bool = tausch_frei()
+	_text(v, "In Geld tauschen" if frei else "In Geld tauschen: noch %s warten" % m._tage_text(30.0 - (m._days_done - float(m._ki_gesagt["coin_tausch"]))), 17)
 	var tausch := HBoxContainer.new()
+	tausch.add_theme_constant_override("separation", 10)
 	v.add_child(tausch)
 	for t in TAUSCH:
 		var c: int = t[0]
-		var euro: int = geld_fuer(c)
-		var tb: Button = _knopf(tausch, "⚡ %d → %s €" % [c, m.projekte.punkte(euro)], func(): tauschen(c))
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.disabled = coins < c or not tausch_frei()
-	if not tausch_frei():
-		_text(v, "Tauschen geht einmal im Monat, wieder in %s." % m._tage_text(30.0 - (m._days_done - float(m._ki_gesagt["coin_tausch"]))), 13)
-	_text(v, "Neue AI-Coins (Testphase: gratis, es wird nichts bezahlt)", 16)
-	var reihe := HBoxContainer.new()
-	v.add_child(reihe)
-	for n in PAKETE:
-		var menge: int = n
-		var b: Button = _knopf(reihe, "+%d" % menge, func():
-			coins += menge
-			auffrischen()
-			oeffne())
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_knopf(v, "Schließen", schliesse)
+		_karte(tausch, "%s €" % m.projekte.punkte(geld_fuer(c)), "⚡ %d" % c, Color(0.12, 0.38, 0.32), frei and coins >= c, func(): tauschen(c))
 	m.add_child(_fenster)
 
 # So viel Geld gibt es fuer c Coins: in jedem Jahrzehnt mehr (wie die Neubaupreise)
@@ -238,14 +237,36 @@ func tauschen(c: int) -> void:
 	m._show_toast("💶 %d AI-Coins getauscht: %s € sind auf deinem Konto." % [c, m.projekte.punkte(euro)])
 	oeffne()
 
-func _text(eltern: Control, t: String, groesse: int) -> void:
+# Eine Karte: gross, was man bekommt, darunter, was es kostet
+func _karte(eltern: Control, gross: String, klein: String, farbe: Color, an: bool, cb: Callable, gewaehlt := false) -> void:
+	var b := _knopf(eltern, "", cb)
+	b.custom_minimum_size = Vector2(0, 84)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.disabled = not an
+	for art in ["normal", "hover", "pressed", "disabled"]:
+		var f: Color = farbe.lightened(0.12) if art == "hover" else (farbe.darkened(0.2) if art == "pressed" else farbe)
+		b.add_theme_stylebox_override(art, m._leisten_kasten(f, Color(1.0, 0.79, 0.23) if gewaehlt else Color(0.93, 0.87, 0.70, 0.6), 4 if gewaehlt else 2))
+	if not an:
+		b.modulate = Color(1, 1, 1, 0.4)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	_text(v, gross, 23)
+	_text(v, klein, 16)
+
+func _text(eltern: Control, t: String, groesse: int) -> Label:
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", groesse)
 	l.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	eltern.add_child(l)
+	return l
 
 func _knopf(eltern: Control, t: String, cb: Callable) -> Button:
 	var b := Button.new()
