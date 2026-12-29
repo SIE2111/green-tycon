@@ -1,0 +1,42 @@
+# Datenschutz bei Green Tycoon
+Stand: {STAND}
+## Kurz gesagt
+Wir speichern nur, was das Spiel braucht: deinen Spielernamen, deine E-Mail-Adresse, ein verschlüsseltes Passwort, deinen Spielstand und deine Punkte. Es gibt keine Werbung, wir verkaufen keine Daten, und wir beobachten nicht, was du sonst im Internet machst.
+## Wer ist verantwortlich?
+{NAME}
+{ANSCHRIFT}
+E-Mail: {MAIL}
+## Welche Daten speichern wir?
+• Konto: Spielername, E-Mail-Adresse, Name deiner Stadt, Tag der Anmeldung. Das Passwort speichern wir nur als Prüfwert, niemand kann es lesen.
+• Spielstand: Jahr, Geld, Gebäude, Erfindungen und Karte deines Spiels.
+• Rangliste: deine Punkte je Jahrzehnt.
+• Sicherheit: Anmelde-Schlüssel, Zahl der falschen Versuche, Codes für ein neues Passwort (als Prüfwert).
+• Technik: Beim Laden und Spielen sehen die Server unserer Anbieter deine IP-Adresse, die Zeit und die Art deines Geräts oder Browsers.
+Nimm als Spielernamen bitte nicht deinen echten vollen Namen.
+## Wofür und mit welchem Recht?
+• Konto, Spielstand und neues Passwort: damit das Spiel funktioniert, wie du es mit uns vereinbart hast (Art. 6 Abs. 1 lit. b DSGVO).
+• Rangliste und Schutz vor Missbrauch: Das ist unser berechtigtes Interesse an einem fairen und sicheren Spiel (Art. 6 Abs. 1 lit. f DSGVO).
+Ohne diese Daten kannst du kein Konto anlegen.
+## Wer sieht deine Punkte?
+Andere angemeldete Spieler sehen in der Rangliste deinen Spielernamen und deine Punkte. Ist dein Spielername eine E-Mail-Adresse, steht dort nur „Spieler“ mit einer Nummer. Willst du nicht in der Rangliste stehen, schreib uns.
+## Wer hilft uns dabei?
+• Supabase (Singapur und USA): speichert Konto, Spielstand und Punkte. Die Server stehen in Irland.
+• GitHub (USA): liefert die Web-Version des Spiels aus.
+• Resend (USA): verschickt E-Mails an dich, zum Beispiel den Code für ein neues Passwort oder den Link zum Spiel.
+• Apple: verteilt die App für iPhone und iPad. Dafür gelten die Regeln von Apple.
+Dabei können Daten in Länder außerhalb der EU kommen. Unsere Verträge mit Supabase und Resend enthalten dafür die Standardvertragsklauseln der EU-Kommission.
+## Was bleibt auf deinem Gerät?
+Auf deinem Gerät liegen der Spielstand, deine Einstellungen und, wenn du „Angemeldet bleiben“ wählst, dein Spielername und ein Anmelde-Schlüssel. Im Browser liegt das im Speicher des Browsers. Es ist nötig, damit das Spiel läuft. Werbe-Cookies gibt es nicht.
+Die Stimme im Spiel kommt von deinem Gerät oder Browser. Manche Browser lassen den Text dafür von ihrem Hersteller sprechen. Es sind nur Texte aus dem Spiel.
+Fragen an K.I. beantwortet das Spiel selbst auf deinem Gerät.
+## Wie lange speichern wir?
+Konto, Spielstand und Punkte bleiben, bis du dein Konto löschst. Ein Anmelde-Schlüssel gilt 90 Tage, ein Code für ein neues Passwort 30 Minuten.
+Löschen geht selbst im Spiel: Einstellungen, „Konto löschen“. Dann sind Konto, Spielstand und Punkte sofort weg. In Sicherungskopien unseres Anbieters können sie noch kurze Zeit liegen.
+## Kinder und Jugendliche
+Bist du unter 14, brauchst du für ein Konto die Erlaubnis deiner Eltern. Eltern können uns jederzeit schreiben, dann zeigen oder löschen wir die Daten ihres Kindes.
+## Deine Rechte
+Du kannst von uns verlangen, dass wir dir deine Daten zeigen, sie ausbessern, löschen, nur noch eingeschränkt verwenden oder dir als Datei geben. Du kannst auch widersprechen. Schreib dafür an {MAIL}.
+Bist du nicht zufrieden, kannst du dich beschweren: Österreichische Datenschutzbehörde, dsb.gv.at.
+Computer treffen bei uns keine Entscheidungen über dich.
+## Änderungen
+Ändert sich etwas Wichtiges, sagen wir es dir im Spiel.

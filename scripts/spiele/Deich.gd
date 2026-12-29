@@ -4,8 +4,8 @@ extends "res://scripts/spiele/KartenSpiel.gd"
 # Regen laesst das Gras schneller wachsen. Die Wiese liegt nur auf einer Flussseite, jeder Abschnitt traegt ein Schild
 # (Wunsch des Nutzers 25.12.2026: Was ist ein Deich? Das Spiel erklaert es jetzt selbst). Fakten in docs/klimawissen.md.
 
-const ABSCHNITTE := 5
-const ZUEGE := 8
+var ABSCHNITTE := 5
+var ZUEGE := 8
 const HOCH_MAX := 4
 
 var bach: Dictionary = {}    # Flusskacheln (ab kachel gezaehlt)
@@ -13,6 +13,7 @@ var gras: Dictionary = {}    # Wiesenkacheln
 var hoehe: Array = []        # Grashoehe je Abschnitt
 var herde := -1              # Abschnitt, in dem die Schafe stehen
 var nest := -1
+var nest2 := -1              # im grossen Fenster brueten zwei
 var regen := false
 var zuege := 0
 var reihen := 3               # so viele Kacheln tief soll die Wiese hinter dem Deich sein
@@ -49,6 +50,10 @@ func _suche(zu: Dictionary, draussen: bool) -> bool:
 # Jede Reihe braucht Wiese, alles auf derselben Flussseite
 func _passt(k: Vector2i, zu: Dictionary) -> bool:
 	return not _wiese_bei(k, zu).is_empty()
+
+func vorbild() -> void:
+	hoehe = [2, 2, 2, 2, 2]
+	herde = 2
 
 func umziehen(k: Vector2i, zu: Dictionary) -> bool:
 	for n in [3, 2]:
@@ -106,6 +111,15 @@ func klein() -> bool:
 	return false
 
 func start() -> void:
+	if gross:   # eigenes Stueck Fluss, mehr Abschnitte; die Schilder verraten nicht mehr, wo es geht
+		ABSCHNITTE = tief / 2
+		ZUEGE = 12
+		for y in tief:
+			for x in breit:
+				if x < 4:
+					gras[Vector2i(x, y)] = true
+				else:
+					bach[Vector2i(x, y)] = true
 	hoehe = []
 	for a in ABSCHNITTE:
 		hoehe.append(randi_range(1, 3))
@@ -113,6 +127,9 @@ func start() -> void:
 	herde = -1
 	zuege = 0
 	_neue_runde()
+	if gross:
+		sag("Ein Deich ist ein Damm aus Erde gegen Hochwasser. Schafe halten sein Gras kurz und dicht.\n👉 Tipp auf eine Wiese mit mindestens 2 Strichen, wo kein Vogelnest liegt.")
+		return
 	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n👉 Tipp auf eine Wiese mit grünem Schild!")
 
 func blick() -> Vector2:   # die Wiese, nicht der Fluss: So verdeckt das Fenster nichts
@@ -124,13 +141,15 @@ func blick() -> Vector2:   # die Wiese, nicht der Fluss: So verdeckt das Fenster
 func _neue_runde() -> void:
 	regen = randf() < 0.4
 	var frei: Array = range(ABSCHNITTE).filter(func(a): return a != herde)
-	nest = frei[randi() % frei.size()] if randf() < 0.75 else -1
+	nest = frei[randi() % frei.size()] if randf() < 0.75 or gross else -1
+	frei.erase(nest)
+	nest2 = frei.pick_random() if gross else -1
 
 func _wetter() -> String:
 	return "🌧 Regen: Gras wächst um 2." if regen else "🌼 Sonne: Gras wächst um 1."
 
 func _moeglich(a: int) -> bool:
-	return a != herde and a != nest and int(hoehe[a]) >= 2
+	return a != herde and a != nest and a != nest2 and int(hoehe[a]) >= 2
 
 func tippe(k: Vector2i) -> void:
 	var a: int = k.y / 2
@@ -139,7 +158,7 @@ func tippe(k: Vector2i) -> void:
 	if a == herde:
 		sag("Da stehen die Schafe schon.")
 		return
-	if a == nest:
+	if a == nest or a == nest2:
 		falsch("Halt! Dort brütet ein Kiebitz, das ist ein Vogel. Die Schafe würden sein Nest zertreten.")
 		return
 	if int(hoehe[a]) < 2:
@@ -154,9 +173,11 @@ func tippe(k: Vector2i) -> void:
 		geschafft()
 		return
 	_neue_runde()
-	sag("Gut gefressen! Wohin als Nächstes?\n👉 Tipp auf eine Wiese mit grünem Schild.")
+	sag("Gut gefressen! Wohin als Nächstes?\n👉 " + ("Mindestens 2 Striche und kein Nest." if gross else "Tipp auf eine Wiese mit grünem Schild."))
 
 func farben() -> Array:
+	if gross:
+		return [[Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"]]
 	return [[Color(0.13, 0.5, 0.2), "Grün: hierhin"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"], [Color(0.72, 0.4, 0.05), "Orange: Vogelnest, nicht stören"], [Color(0.68, 0.16, 0.13), "Rot: Gras zu kurz"], [Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"]]
 
 func aktionen() -> Array:
@@ -184,6 +205,8 @@ func _schild(a: int) -> void:
 	var art: Array = ["Gras hoch", Color(0.13, 0.5, 0.2)]
 	if a == herde:
 		art = ["Schafe", Color(0.2, 0.36, 0.62)]
+	elif gross:
+		art = ["Gras", Color(0.25, 0.3, 0.25)]
 	elif a == nest:
 		art = ["Vogelnest", Color(0.72, 0.4, 0.05)]
 	elif int(hoehe[a]) < 2:
@@ -221,6 +244,8 @@ func laden(d: Dictionary) -> void:
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var dinge: Array = []
+	if gross:
+		draw_colored_polygon(raute(Vector2(4, 0), Vector2(breit, tief)), Color(0.25, 0.52, 0.76))
 	for o in gras:
 		var a: int = o.y / 2
 		var h: int = int(hoehe[a])
@@ -233,7 +258,7 @@ func _draw() -> void:
 			for i in h * 4:   # je hoeher, desto mehr und laengere Halme
 				var q: Vector2 = punkt(p + Vector2(rng.randf_range(0.12, 0.88), rng.randf_range(0.12, 0.88)))
 				draw_line(q, q + Vector2(rng.randf_range(-3, 3), -4.0 - h * 2.0), Color(0.16, 0.4, 0.1), 2.0)
-			if a == nest and not gras.has(o + Vector2i.LEFT):
+			if (a == nest or a == nest2) and not gras.has(o + Vector2i.LEFT):
 				dinge.append([punkt(p + Vector2(0.6, 0.6)).y, _nest.bind(punkt(p + Vector2(0.6, 0.6)))])
 	if spiel:
 		for a in range(1, ABSCHNITTE):

@@ -219,3 +219,55 @@ begin
   delete from greentycoon.sitzungen where spieler_id = s.id;
   return greentycoon._neue_sitzung(s.id);
 end $function$;
+
+-- Rangliste der Jahrzehnt-Punkte (Migration greentycoon_rangliste, 29.12.2026)
+create table greentycoon.rangliste (
+  spieler_id uuid not null references greentycoon.spieler(id) on delete cascade,
+  dek int not null check (dek in (1980,1990,2000,2010,2020,2030)),
+  punkte int not null check (punkte between -36500 and 3650),
+  geaendert timestamptz not null default now(),
+  primary key (spieler_id, dek)
+);
+create index rangliste_dek on greentycoon.rangliste (dek, punkte desc);
+alter table greentycoon.rangliste enable row level security;
+revoke all on greentycoon.rangliste from public, anon, authenticated;
+
+create function greentycoon._rang_name(p_id uuid, p_name text) returns text
+language sql immutable set search_path = '' as $$
+  select case when p_name like '%@%' then 'Spieler ' || (1000 + (('x' || substr(md5(p_id::text), 1, 6))::bit(24)::int % 9000))::text else p_name end;
+$$;
+
+create function greentycoon.spiel_rangliste(p_sitzung text, p_punkte jsonb default '{}'::jsonb, p_dek int default 1980) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := greentycoon._wer(p_sitzung);
+declare k text; w jsonb; v_dek jsonb; v_ges jsonb;
+begin
+  if v is null then return jsonb_build_object('ok', false, 'fehler', 'sitzung'); end if;
+  if jsonb_typeof(p_punkte) = 'object' then
+    for k, w in select * from jsonb_each(p_punkte) loop
+      if k in ('1980','1990','2000','2010','2020','2030') and jsonb_typeof(w) = 'number' then
+        insert into greentycoon.rangliste (spieler_id, dek, punkte)
+        values (v, k::int, greatest(-36500, least(3650, round((w #>> '{}')::numeric)))::int)
+        on conflict (spieler_id, dek) do update set punkte = excluded.punkte, geaendert = now()
+          where greentycoon.rangliste.punkte < excluded.punkte;
+      end if;
+    end loop;
+  end if;
+  with r as (select x.spieler_id, x.punkte, rank() over (order by x.punkte desc) platz from greentycoon.rangliste x
+               join greentycoon.spieler s on s.id = x.spieler_id where x.dek = p_dek and lower(s.name) <> 'admin'),
+       z as (select r.*, row_number() over (order by platz, spieler_id) nr from r)
+  select coalesce(jsonb_agg(jsonb_build_object('platz', z.platz, 'name', greentycoon._rang_name(s.id, s.name), 'punkte', z.punkte, 'ich', z.spieler_id = v) order by z.nr), '[]'::jsonb)
+    into v_dek from z join greentycoon.spieler s on s.id = z.spieler_id where z.nr <= 10 or z.spieler_id = v;
+  with g as (select x.spieler_id, sum(x.punkte)::int punkte from greentycoon.rangliste x
+               join greentycoon.spieler s on s.id = x.spieler_id where lower(s.name) <> 'admin' group by x.spieler_id),
+       r as (select g.*, rank() over (order by punkte desc) platz from g),
+       z as (select r.*, row_number() over (order by platz, spieler_id) nr from r)
+  select coalesce(jsonb_agg(jsonb_build_object('platz', z.platz, 'name', greentycoon._rang_name(s.id, s.name), 'punkte', z.punkte, 'ich', z.spieler_id = v) order by z.nr), '[]'::jsonb)
+    into v_ges from z join greentycoon.spieler s on s.id = z.spieler_id where z.nr <= 10 or z.spieler_id = v;
+  return jsonb_build_object('ok', true, 'dek', v_dek, 'gesamt', v_ges);
+end $$;
+
+revoke all on function greentycoon._rang_name(uuid, text) from public, anon, authenticated;
+revoke all on function greentycoon.spiel_rangliste(text, jsonb, int) from public;
+grant execute on function greentycoon.spiel_rangliste(text, jsonb, int) to anon, authenticated;
+notify pgrst, 'reload schema';

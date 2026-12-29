@@ -3,7 +3,7 @@ extends "res://scripts/spiele/KartenSpiel.gd"
 # Metallsucher piept lauter, je naeher der Schatz liegt. Im Boden findet er dabei, was dort lebt. Danach waechst an der
 # Stelle ein Beet aus den alten Samen. Fakten in docs/klimawissen.md.
 
-const ZAHL := 15
+const DICHTE := 0.37          # Anteil der Kacheln mit Baum
 const ARTEN := ["baum_laub", "baum_nadel", "apfelbaum", "baum_laub", "salweide"]
 # Signal 1 bis 3: [Satz, Farbe]; so viele Punkte stehen auch am Baum
 const SIGNAL := {
@@ -37,13 +37,21 @@ func start() -> void:
 	gefunden = false
 	_funde = FUNDE.duplicate()
 	_funde.shuffle()
+	_baeume_setzen()
+	sag("Unter einem Baum liegt ein Schatz! Tipp auf einen Baum, dann gräbt Max dort.")
+
+func _baeume_setzen() -> void:
+	baeume = {}
 	var orte: Array = felder().keys()
 	orte.shuffle()
 	for k in orte:
 		# Kein Baum genau vor einem anderen, sonst verdeckt er ihn
-		if baeume.size() < ZAHL and not baeume.has(k + Vector2i.ONE) and not baeume.has(k - Vector2i.ONE):
+		if baeume.size() < roundi(breit * tief * DICHTE) and not baeume.has(k + Vector2i.ONE) and not baeume.has(k - Vector2i.ONE):
 			baeume[k] = ARTEN.pick_random()
-	sag("Unter einem Baum liegt ein Schatz! Tipp auf einen Baum, dann gräbt Max dort.")
+
+func vorbild() -> void:
+	_baeume_setzen()
+	schatz = baeume.keys().pick_random()
 
 static func nah(a: Vector2i, b: Vector2i) -> int:
 	return maxi(absi(a.x - b.x), absi(a.y - b.y))

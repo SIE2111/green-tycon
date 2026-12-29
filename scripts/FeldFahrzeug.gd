@@ -14,9 +14,11 @@ const TEMPO := 0.35       # Kacheln je Sekunde
 const RAND := 0.45        # so weit bleibt das Fahrzeug vom Feldrand weg
 const BAHN := 0.55        # Abstand der Bahnen
 # Kreislauf in Sekunden (Wunsch des Nutzers 28.12.2026: nach dem Kalender kamen sie zu selten, nur alle 24 Minuten)
-const KREIS := 360.0      # so lange von einer Saat bis zur naechsten
-const REIF := 170.0       # ab da steht alles gross und reif da
-const ERNTE := 230.0      # danach ist das Feld leer bis zur naechsten Saat
+# Zwei Drittel der Zeit steht alles gross und in Bluete da (Wunsch des Nutzers 29.12.2026)
+const KREIS := 420.0      # so lange von einer Saat bis zur naechsten
+const WACHSEN := 40.0     # so lange waechst jede Reihe nach der Saat
+const REIF := 70.0        # ab da steht alles gross und reif da (wenn man erst jetzt hinschaut)
+const ERNTE := 315.0      # danach ist das Feld leer bis zur naechsten Saat
 const FRIST := 5.0        # so lange darf die Fahrt noch beginnen, spaeter ist sie schon vorbei
 # Feld -> Pflanze, Reihen je Bahn, Abstand in der Reihe (Kacheln), Boden, Ernterest
 const PFLANZEN := {
@@ -137,12 +139,11 @@ func _process(d: float) -> void:
 				_losfahren()
 			else:   # Jahr uebersprungen oder gerade erst gebaut: gleich so, wie es jetzt aussieht
 				for q in _p:
-					q[1] = 1.0 if soll else 0.0
-	var w: float = lerpf(0.12, 1.0, clampf(m / REIF, 0.0, 1.0))
-	if _voll:
+					q[1] = lerpf(0.12, 1.0, clampf(m / REIF, 0.0, 1.0)) if soll else 0.0
+	if _voll and m < ERNTE:
 		for q in _p:
-			if q[1] > 0.0:
-				q[1] = w
+			if q[1] > 0.0 and q[1] < 1.0:
+				q[1] = minf(1.0, q[1] + d / WACHSEN)
 	if _faehrt:
 		_fahren(d)
 		_zeichnen(d)

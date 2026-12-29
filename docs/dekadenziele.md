@@ -137,4 +137,6 @@ Damit sich Warten nicht lohnt, altern Erfindungen in der Verlängerung weiter: I
 2. Das Klima-Quiz ist freiwillig und gibt einen Zusatz-Stern (💡).
 3. Endet die Verlängerung mitten im Jahr, geht kein Geld verloren: Gebucht wird jeden Monat.
 
+Punkte und Rangliste (29.12.2026): Sind alle Ziele geschafft, kommt sofort das Zeugnis und danach das nächste Jahrzehnt. Jeder Tag früher als geplant (zehn Jahre) ist ein Pluspunkt, jeder Tag später ein Minuspunkt. Rangliste je Jahrzehnt und gesamt.
+
 CO2 (19.12.2026): Beginnt ein Jahrzehnt schon bei 0 t, kommen 60 t als neues Problem dazu (mehr Strom, mehr Verkehr); neue Bauwerke und Erfindungen bauen sie ab wie die anderen Probleme.

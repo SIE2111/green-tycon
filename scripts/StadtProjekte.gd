@@ -46,7 +46,7 @@ const LISTE := [
 # Unterwegs muss Max im Rathaus entscheiden (Wunsch des Nutzers 26.12.2026), bis dahin ruht die Zahlung. Nicht immer
 # gleich: 2 oder 3 Mal zu zufaelligen Monaten, immer eine Quizfrage dabei, andere Probleme und andere Folgen.
 # Die erste Antwort ist die gute (wird gemischt angezeigt).
-const BONUS_COINS := 2
+const BONUS_COINS := 1
 const STRAFE_GELD := [1000.0, 1500.0, 2000.0, 3000.0]
 const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"lampen": ["Die alten Quecksilberlampen stapeln sich im Lager. Wohin damit?", "Als Sondermüll abgeben", "In den Restmüll werfen", "Quecksilber ist giftig. Als Sondermüll wird es sicher gesammelt."],

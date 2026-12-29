@@ -4,7 +4,7 @@ extends "res://scripts/spiele/KartenSpiel.gd"
 # Fakten in docs/klimawissen.md.
 
 # Schluessel: [Name, Anzahl, Bild, Breite]
-const DINGE := {
+var DINGE := {
 	"stall": ["Stall", 1, "stall", 74.0],
 	"baum": ["Obstbaum", 4, "apfelbaum", 70.0],
 	"sandbad": ["Sandbad", 1, "sandbad", 50.0],
@@ -27,10 +27,19 @@ func start() -> void:
 	drehen.leeren()
 	fragt = false
 	hand = "stall"
+	if gross:   # groessere Wiese: ueberall Deckung, zwei Wasserstellen
+		DINGE = DINGE.duplicate(true)
+		DINGE["baum"][1] = 5
+		DINGE["napf"][1] = 2
+		sag("Links am Waldrand lauert der Fuchs, oben kreist der Habicht. Überall auf der Wiese muss ein Baum nah sein: höchstens 2 Felder weit weg. Du hast nur %d Bäume!" % DINGE["baum"][1])
+		return
 	sag("Links am Waldrand lauert der Fuchs. Stell alles so hin, dass die Hühner sicher sind.")
 
 func anzahl(a: String) -> int:
 	return dinge.values().count(a)
+
+func vorbild() -> void:
+	dinge = {Vector2i(4, 1): "stall", Vector2i(3, 2): "baum", Vector2i(5, 3): "baum", Vector2i(3, 4): "baum", Vector2i(1, 3): "baum", Vector2i(4, 3): "napf", Vector2i(6, 0): "sandbad"}
 
 func _orte(a: String) -> Array:
 	return dinge.keys().filter(func(k): return dinge[k] == a)
@@ -69,11 +78,13 @@ func mangel() -> String:
 		return "Der Stall steht zu nah am Wald. Dort schleicht sich der Fuchs an."
 	if baeume.any(func(b): return b.x == 0):
 		return "Kein Baum direkt am Waldrand: Dahinter versteckt sich der Fuchs."
-	if baeume.any(func(b): return baeume.all(func(c): return c == b or _nah(b, c) > 3)):
+	if gross and felder().keys().any(func(k): return baeume.all(func(b): return _nah(b, k) > 2)):
+		return "Nicht überall ist Deckung. Verteil die Bäume so, dass jedes Feld höchstens 2 Felder von einem Baum weg ist."
+	if not gross and baeume.any(func(b): return baeume.all(func(c): return c == b or _nah(b, c) > 3)):
 		return "Ein Baum steht ganz allein. Die Hühner brauchen Deckung von Baum zu Baum, sonst holt sie der Habicht."
 	if not baeume.any(func(b): return _nah(b, stall) <= 2):
 		return "Zwischen Stall und Bäumen ist kein Schutz. Ein Baum muss nah an den Stall."
-	if not baeume.any(func(b): return _nah(b, _orte("napf")[0]) == 1):
+	if _orte("napf").any(func(w): return not baeume.any(func(b): return _nah(b, w) == 1)):
 		return "Das Wasser steht in der prallen Sonne. Stell es neben einen Baum."
 	if baeume.any(func(b): return _nah(b, _orte("sandbad")[0]) <= 1):
 		return "Das Sandbad braucht Sonne, damit der Sand trocken bleibt. Weg vom Baum!"

@@ -10,6 +10,7 @@ var tief := 5
 var spiel := true            # false: fertig, nur Schmuck
 var text := ""               # Satz in der Leiste
 var hand := ""               # Auswahl (wahl)
+var gross := false          # im grossen Fenster: mehr Kaestchen, schwerer (Wunsch des Nutzers 29.12.2026)
 var seitlich := false        # Fenster schmal links neben dem Spielfeld statt darunter (viele Knoepfe)
 var melde: Callable          # Leiste neu zeigen
 var fehler: Callable         # falsch gemacht
@@ -28,6 +29,10 @@ func kacheln() -> Array:
 		for y in tief:
 			l.append(kachel + Vector2i(x, y))
 	return l if spiel or not klein() else Orte.schrumpf(l, mitte(), KLEIN)
+
+# Fertiger kleiner Ort auf der Karte, wenn im grossen Fenster gespielt wurde
+func vorbild() -> void:
+	pass
 
 # Fertigen Ort im Planen verschieben: geht es ab Kachel k? Nur Orte an Fluss oder Strasse (OrteSchieben.FEST)
 func umziehen(_k: Vector2i, _zu: Dictionary) -> bool:
@@ -153,6 +158,12 @@ func geschafft() -> void:
 # --- Zeichnen ---
 func punkt(p: Vector2) -> Vector2:   # p zaehlt in Kacheln ab der linken oberen Ecke
 	return welt.iso(Vector2(kachel) + p) - position
+
+# Umgekehrt: Kachel des Spiels unter einem Punkt
+func kachel_bei(p: Vector2) -> Vector2i:
+	var q: Vector2 = p - punkt(Vector2.ZERO)
+	var x: float = q.x / 128.0 + q.y / 64.0
+	return Vector2i(floori(x), floori(q.y / 32.0 - x))
 
 func raute(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([punkt(a), punkt(Vector2(b.x, a.y)), punkt(b), punkt(Vector2(a.x, b.y))])

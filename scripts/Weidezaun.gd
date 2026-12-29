@@ -5,8 +5,8 @@ extends Node2D
 # viel Zaun die groesste Weide. Dieselbe Datei zeichnet danach die fertige Weide (spiel = false), genau wie gebaut.
 
 const Spiel = preload("res://scripts/spiele/KartenSpiel.gd")
-const KUEHE := 20
-const STEINE := 4
+var KUEHE := 20
+var STEINE := 4
 const KLEIN := 0.55           # fertige Weide: so passt sie zu Haeusern und Menschen (Wunsch des Nutzers)
 
 var welt = null
@@ -17,6 +17,8 @@ var spiel := true            # false: fertige Weide, nur Schmuck
 var fertig: Callable         # wenn alle Kuehe drin sind
 var fehler: Callable         # Zaun zu, aber er passt nicht
 var melde: Callable          # Satz in der Leiste
+var gross := false           # im eigenen Fenster (29.12.2026): groessere Wiese mit gezeichnetem Bach, 40 Kuehe
+var loesung := Rect2i()      # ein Zaun, der passt
 var bach: Dictionary = {}    # Flusskacheln
 var kahl: Dictionary = {}    # Sand am Ufer: kein Gras
 var steine: Dictionary = {}
@@ -46,6 +48,35 @@ func neu(besetzt: Dictionary, knapp: bool) -> bool:
 				von_vorn()
 				return true
 	return false
+
+# Eigene Wiese fuer das grosse Fenster: Der Bach schlaengelt sich links oder rechts vorbei
+func neu_gross(b: int, t: int, knapp: bool) -> void:
+	gross = true
+	spalten = b
+	reihen = t
+	KUEHE = 40
+	STEINE = 9
+	k0 = Vector2i.ZERO
+	while true:
+		bach = {}
+		var x := randi_range(0, 2)
+		var rechts: bool = randf() < 0.5
+		for y in reihen:
+			for i in 2:
+				bach[Vector2i(spalten - 1 - x - i if rechts else x + i, y)] = true
+			x = clampi(x + randi_range(-1, 1), 0, 2)
+		if _auslegen(knapp):
+			break
+	_setze_position(Vector2(spalten, reihen))
+	von_vorn()
+
+# Kleine Weide auf der Karte von selbst fertig bauen (nach dem Spiel im grossen Fenster)
+func vorbild() -> void:
+	punkte = []
+	stuecke = []
+	var a: Vector2i = loesung.position
+	for p in [a, loesung.end, a]:
+		tippe(p)
 
 # Passt das Feld ab o? Nur Wasser, Ufersand und freies Gras
 func _wiese(o: Vector2i, besetzt: Dictionary, mit_bach: bool) -> bool:
@@ -85,7 +116,7 @@ func _auslegen(knapp: bool) -> bool:
 		if bach.has(traenke) or kahl.has(traenke) or steine.has(traenke):
 			continue
 		var noetig: int = _kuerzester()
-		if noetig <= 26:
+		if noetig <= (36 if gross else 26):
 			holz = noetig + (0 if knapp else 2)
 			return true
 	return false
@@ -102,6 +133,7 @@ func _kuerzester() -> int:
 					if lang < best and r.get_area() >= KUEHE and r.has_point(traenke) and not bach.keys().any(r.has_point):
 						if r.get_area() - 1 - steine.keys().filter(r.has_point).size() - kahl.keys().filter(r.has_point).size() >= KUEHE:
 							best = lang
+							loesung = r
 	return best
 
 # Fertige Weide aus dem Spielstand: {"g": Graskacheln, "p": Ecken, "s": Steine, "t": Traenke}
@@ -243,6 +275,10 @@ func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if gross:
+		draw_colored_polygon(_flaeche(Vector2.ZERO, Vector2(spalten, reihen)), Color(0.42, 0.62, 0.3))
+		for k in bach:
+			draw_colored_polygon(_flaeche(Vector2(k), Vector2(k) + Vector2.ONE), Color(0.25, 0.55, 0.8))
 	if spiel:   # die Wiese, um die es geht
 		var rahmen := _flaeche(Vector2.ZERO, Vector2(spalten, reihen))
 		rahmen.append(rahmen[0])

@@ -18,21 +18,49 @@ const HOLZ_MAX := 5
 const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarten", "baeckerei", "milchhof", "flohmarkt", "busbahnhof", "gasthaus", "spielplatz", "einfamilienhaus"]
 # id: [Name, Zeichen, frueher Stunden je Einsatz (zaehlt nicht mehr), AI-Coins, Bitte, Umwelt-Satz am Ende, Ziele je Runde ([] = ein Einsatz), Stueck je Einsatz]
 const KLEIN := {
-	"wasser": ["Wasser prüfen", "🧪", 1, 5, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
-	"trennen": ["Müll trennen", "♻️", 1, 5, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
-	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 5, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume, jede Art dort, wo sie hinpasst, und gieß jeden zweimal.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
-	"wald": ["Sepps Wald aufforsten", "🌲", 4, 2, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Die Setzlinge gibt dir Sepp, sie kosten nichts. Nach je 20 Bäumen bekommst du AI-Coins.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
-	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 5, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
-	"zaun": ["Weidezaun bauen", "🐄", 2, 5, "Der Bauer hat 20 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
-	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 5, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne, ein Mülleimer und ein Weg dorthin. Kein Feld bleibt leer. Rechne gut: Das Geld der Stadt muss reichen.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
-	"deich": ["Schafe am Deich", "🌾", 2, 5, "Ein Deich ist ein Damm aus Erde am Fluss, er schützt die Stadt vor Hochwasser. Der Schäfer ist krank: Führ seine Schafe immer dorthin, wo das Gras hoch ist.", "Schafe halten das Gras kurz und dicht. Seine Wurzeln halten die Erde fest, wenn Hochwasser kommt.", [], 0],
-	"koppel": ["Pferdekoppel", "🌳", 2, 5, "Drei Pferde brauchen eine neue Weide. Such die Giftpflanzen heraus und bau dann die Koppel.", "Jakobskreuzkraut und Herbstzeitlose sind für Pferde giftig, auch getrocknet im Heu.", [], 0],
-	"huehner": ["Hühner im Obstgarten", "🍎", 2, 5, "Die Bäuerin will Hühner unter Obstbäumen halten. Am Waldrand lauert aber der Fuchs.", "Bäume geben Hühnern Schatten und Schutz vor Greifvögeln. Nachts gehören sie in den Stall.", [], 0],
-	"bienen": ["Bienenweide", "🐝", 1, 5, "Die Imkerin sagt: Im Frühling und im Herbst finden ihre Bienen nichts. Pflanz eine Wiese, die lange blüht.", "Bienen brauchen vom Frühling bis in den Herbst Blüten. Gefüllte Blüten bieten ihnen fast nichts.", [], 0],
-	"schatz": ["Schatzsuche", "🗝", 1, 5, "Sepp hat eine alte Karte gefunden: Unter einem Baum ist ein Schatz vergraben. Grab nach! Der Metallsucher piept lauter, je näher du bist.", "Viele alte Gemüsesorten sind fast verschwunden. Wer ihre Samen aussät, rettet sie, und Vielfalt hilft auch, wenn das Klima sich ändert.", [], 0],
-	"angeln": ["Der große Fang", "🐟", 1, 5, "Der Angler am Fluss braucht Hilfe. Fang Fische, erkenne sie, miss nach und entscheide fünfmal richtig: Darf er mit oder muss er zurück?", "Zu kleine und geschützte Fische müssen zurück, damit es auch morgen noch welche gibt. Je sauberer der Fluss, desto mehr Arten leben darin.", [], 0],
-	"kroeten": ["Krötenzaun", "🐸", 2, 5, "Die Kröten wandern zum Teich, aber dazwischen liegt die Straße. Bau einen Zaun und trag sie hinüber.", "Helfer bauen im Frühling Zäune, leeren morgens und abends die Eimer und tragen die Tiere über die Straße.", [], 0],
+	"wasser": ["Wasser prüfen", "🧪", 1, 3, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
+	"trennen": ["Müll trennen", "♻️", 1, 3, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
+	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 3, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume, jede Art dort, wo sie hinpasst, und gieß jeden zweimal.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
+	"wald": ["Sepps Wald aufforsten", "🌲", 4, 1, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Die Setzlinge gibt dir Sepp, sie kosten nichts. Nach je 20 Bäumen bekommst du AI-Coins.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
+	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 3, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
+	"zaun": ["Weidezaun bauen", "🐄", 2, 3, "Der Bauer hat 40 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
+	"platz": ["Bau deinen Lieblingsplatz", "🪑", 1, 3, "Mach draußen eine Wiese gemütlich: zwei Bänke, ein Tisch, Schatten, Blumen in der Sonne, ein Mülleimer und ein Weg dorthin. Kein Feld bleibt leer. Rechne gut: Das Geld der Stadt muss reichen.", "Grüne Plätze mit Bäumen kühlen die Stadt an heißen Tagen, und an den Blumen finden Bienen Futter.", [], 0],
+	"deich": ["Schafe am Deich", "🌾", 2, 3, "Ein Deich ist ein Damm aus Erde am Fluss, er schützt die Stadt vor Hochwasser. Der Schäfer ist krank: Führ seine Schafe immer dorthin, wo das Gras hoch ist.", "Schafe halten das Gras kurz und dicht. Seine Wurzeln halten die Erde fest, wenn Hochwasser kommt.", [], 0],
+	"koppel": ["Pferdekoppel", "🌳", 2, 3, "Drei Pferde brauchen eine neue Weide. Such die Giftpflanzen heraus und bau dann die Koppel.", "Jakobskreuzkraut und Herbstzeitlose sind für Pferde giftig, auch getrocknet im Heu.", [], 0],
+	"huehner": ["Hühner im Obstgarten", "🍎", 2, 3, "Die Bäuerin will Hühner unter Obstbäumen halten. Am Waldrand lauert aber der Fuchs.", "Bäume geben Hühnern Schatten und Schutz vor Greifvögeln. Nachts gehören sie in den Stall.", [], 0],
+	"bienen": ["Bienenweide", "🐝", 1, 3, "Die Imkerin sagt: Im Frühling und im Herbst finden ihre Bienen nichts. Pflanz eine Wiese, die lange blüht.", "Bienen brauchen vom Frühling bis in den Herbst Blüten. Gefüllte Blüten bieten ihnen fast nichts.", [], 0],
+	"schatz": ["Schatzsuche", "🗝", 1, 3, "Sepp hat eine alte Karte gefunden: Unter einem Baum ist ein Schatz vergraben. Grab nach! Der Metallsucher piept lauter, je näher du bist.", "Viele alte Gemüsesorten sind fast verschwunden. Wer ihre Samen aussät, rettet sie, und Vielfalt hilft auch, wenn das Klima sich ändert.", [], 0],
+	"angeln": ["Der große Fang", "🐟", 1, 3, "Der Angler am Fluss braucht Hilfe. Fang Fische, erkenne sie, miss nach und entscheide fünfmal richtig: Darf er mit oder muss er zurück?", "Zu kleine und geschützte Fische müssen zurück, damit es auch morgen noch welche gibt. Je sauberer der Fluss, desto mehr Arten leben darin.", [], 0],
+	"kroeten": ["Krötenzaun", "🐸", 2, 3, "Die Kröten wandern zum Teich, aber dazwischen liegt die Straße. Bau einen Zaun und trag sie hinüber.", "Helfer bauen im Frühling Zäune, leeren morgens und abends die Eimer und tragen die Tiere über die Straße.", [], 0],
 }
+
+# Wer fehlerfrei spielt, bekommt alle AI-Coins; jeder Fehler darueber kostet einen, einen gibt es immer (Wunsch des
+# Nutzers 29.12.2026). So viele Fehler sind frei, weil sie auch dem besten Spieler passieren. Neue Spiele: falsch() rufen.
+const FREI := {"baeume": 2, "muell": 14, "f0": 14, "schatz": 3, "wald": 2, "f1": 1, "f2": 1, "f3": 1}
+var patzer: Dictionary = {}   # Auftrag -> Fehler seit der letzten Belohnung, auch ueber Abbrechen hinweg
+
+func _patzer(id: String) -> void:
+	patzer[id] = int(patzer.get(id, 0)) + 1
+	_lohn_zeigen()
+
+func lohn(id: String) -> int:
+	var voll: int = FLUSS_COINS if id.begins_with("f") else int(KLEIN[id][3])
+	return maxi(1, voll - maxi(0, int(patzer.get(id, 0)) - int(FREI.get(id, 0))))
+
+func lohn_satz(id: String) -> String:
+	var n: int = int(patzer.get(id, 0))
+	var frei: int = int(FREI.get(id, 0))
+	if id == "schatz":
+		return "%s · Bestes Ergebnis: %d Versuche, jeder weitere kostet einen AI-Coin." % [map.aicoins.text(lohn(id)), frei + 1]
+	if n < frei:
+		return "%s · Noch %d Fehler frei, dann kostet jeder einen AI-Coin." % [map.aicoins.text(lohn(id)), frei - n]
+	return "%s · Jeder Fehler kostet einen AI-Coin." % map.aicoins.text(lohn(id))
+
+var _lohn_text: Label = null
+
+func _lohn_zeigen() -> void:
+	if _lohn_text != null and is_instance_valid(_lohn_text) and _spiel != "":
+		_lohn_text.text = lohn_satz(_spiel)
 
 # Was passt wohin? [Zeichen der Stelle, wie es dort ist, was dort hingehoert, warum]
 const WAHL := {
@@ -42,9 +70,29 @@ const WAHL := {
 	"f2": [["🌀", "schnell und flach", "Kies", "Im Kies legen Forellen ihre Eier ab."], ["🌊", "tief und ruhig", "Totholz", "Unter alten Stämmen verstecken sich Fische."], ["🧱", "hohe Stufe", "Rampe", "Über eine Rampe aus Steinen kommen Fische nach oben."]],
 	"f3": [["🌀", "kühl und schnell", "Bachforelle", "Bachforellen brauchen kühles Wasser mit viel Sauerstoff."], ["🪨", "steiniger Grund", "Groppe", "Die Groppe versteckt sich unter Steinen."], ["🏖️", "flach und ruhig", "Jungfische", "Ganz junge Fische brauchen flache, ruhige Stellen am Ufer."]],
 }
+# Raetsel statt Zeichen (Wunsch des Nutzers 29.12.2026: Das Spiel war zu leicht): Auf der Karte steht nur "?", ein Tipp
+# zeigt einen Hinweis, dann waehlt Max, was dorthin passt. Reihenfolge wie in WAHL.
+const HINWEISE := {
+	"wald": [
+		["Nach dem Regen steht hier tagelang Wasser.", "Max versinkt mit den Gummistiefeln im Boden.", "Gleich daneben fließt ein Bach, alles ist matschig.", "Eine Senke, in der sich das Wasser sammelt."],
+		["Der Boden rinnt wie Sand durch die Finger.", "Oben auf der Kuppe versickert der Regen sofort.", "Hier wachsen nur Heidekraut und dürres Gras.", "Karger Boden, im Sommer staubtrocken."],
+		["Dunkle, krümelige Erde voller Regenwürmer.", "Die Erde ist frisch, weder nass noch staubig.", "Eine dicke Schicht aus altem Laub, darunter weiche Erde.", "Hier wächst Waldmeister. Er mag frischen, guten Boden."]],
+	"f1": [
+		["Das Wasser reicht Max bis zu den Knien und fließt kaum.", "40 cm Wasser über weichem Schlamm.", "Enten gründeln hier und kommen bis auf den Grund.", "Seichtes Wasser, in dem sich Libellen wohlfühlen."],
+		["Grab eine Handbreit tief, schon kommt Wasser.", "Bei jedem Hochwasser bricht hier an der Kante Erde ab.", "Die Erde ist nass wie ein Schwamm, aber noch an Land.", "Weiche Erde direkt an der Wasserkante, sie rutscht leicht."],
+		["Den ganzen Tag Sonne, und der Regen läuft sofort ab.", "Hoch über dem Wasser, der Boden ist staubig.", "Ein sandiger Hang, warm und dürr.", "Wildbienen sonnen sich hier, finden aber nichts zu fressen."]],
+	"f2": [
+		["Knöcheltiefes Wasser, es plätschert flott.", "Eine Forelle sucht einen Platz für ihre Eier.", "Flach, die Strömung spült allen Schlamm fort.", "Hier wirbelt das Wasser und nimmt viel Sauerstoff auf."],
+		["Zwei Meter tief, das Wasser steht fast.", "Der Reiher sieht hier jeden Fisch, es gibt kein Versteck.", "Eine dunkle, stille Bucht mit kahlem Grund.", "Junge Fische suchen hier Schutz und finden nichts."],
+		["Ein altes Wehr: Das Wasser stürzt einen Meter hinunter.", "Die Fische springen und kommen doch nicht weiter.", "Unterhalb stauen sich die Fische, oberhalb ist keiner.", "Eine Betonkante trennt zwei Teile des Flusses."]],
+	"f3": [
+		["Das Wasser hat 10 Grad und rauscht.", "Hier braucht es einen kräftigen Schwimmer.", "Starke Strömung, kalt und voller Sauerstoff.", "Schattig und frisch, in der Mitte zieht der Fluss kräftig."],
+		["Zwischen Brocken am Grund sind lauter kleine Höhlen.", "Gesucht: ein Fisch ohne Schwimmblase, der am Boden bleibt.", "Unter jedem Brocken ist ein Versteck für den Tag.", "Der Grund ist voller faustgroßer Brocken."],
+		["Zehn Zentimeter tief, das Wasser steht fast still.", "Für große Raubfische ist es hier zu seicht.", "Warmes, stilles Wasser hinter einer Sandbank.", "Wer noch schwach schwimmt, wird hier nicht fortgerissen."]],
+}
 # Das packt Max bei jedem Schritt am Fluss selbst an: [Text, Ziel, Stueck je Einsatz]
 const FLUSS_TUN := [["Müll herausfischen", 80, 40], ["Ufer bepflanzen", 30, 10], ["Kies, Totholz und Rampen legen", 12, 6], ["Fische aussetzen", 20, 10]]
-const FLUSS_COINS := 5       # je Schritt, wenn Max sein Ziel geschafft hat (jedes Spiel bringt 5, Wunsch des Nutzers)
+const FLUSS_COINS := 3       # je Schritt, wenn Max sein Ziel geschafft hat (seit 29.12.2026 weniger AI-Coins, Wunsch des Nutzers: Spiele 3 statt 5)
 
 const FLUSS_AB := 1985
 # [Name, Kosten, Tage, Stunden am Tag, Was passiert, Meldung am Ende, Wasser %]
@@ -129,7 +177,7 @@ func _init(karte = null) -> void:
 	stadt = Stadtprojekte.new(karte)
 
 func speichern() -> Dictionary:
-	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten, "stadt": stadt.speichern()}
+	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten, "patzer": patzer, "stadt": stadt.speichern()}
 
 func laden(d: Dictionary) -> void:
 	angebot = (d.get("angebot", []) as Array).filter(func(i): return KLEIN.has(i))
@@ -155,6 +203,7 @@ func laden(d: Dictionary) -> void:
 			n.queue_free()
 	_bauten_bild = {}
 	_bauten_zeit = 0
+	patzer = (d.get("patzer", {}) as Dictionary).duplicate()
 	platz = (d.get("platz", {}) as Dictionary).duplicate(true)
 	_platz_zeit = 0
 	if _platz_bild != null and is_instance_valid(_platz_bild):
@@ -307,8 +356,9 @@ func schritt_start() -> bool:
 func _plus(id: String) -> void:
 	stand[id] = int(stand.get(id, 0)) + 1
 	if id == "wald" and int(stand[id]) % int(KLEIN[id][7]) == 0 and int(stand[id]) < ziel(id):   # am Ende zahlt _erledigt
-		map.aicoins.dazu(int(KLEIN[id][3]))
-		_zwischen = int(KLEIN[id][3])
+		_zwischen = lohn(id)
+		patzer.erase(id)
+		map.aicoins.dazu(_zwischen)
 		map._show_toast("🌲 %d Bäume gepflanzt! +%s." % [int(stand[id]), map.aicoins.text(_zwischen)])   # gleich sagen, falls Max danach abbricht
 
 var _zwischen := 0   # AI-Coins, die es in diesem Einsatz schon unterwegs gab
@@ -319,29 +369,30 @@ func _einsatz_ende(id: String) -> void:
 	var bekommen: int = _zwischen
 	_zwischen = 0
 	if n < ziel(id):
-		var lohn: int = FLUSS_COINS if id.begins_with("f") else int(KLEIN[id][3])
-		var satz: String = "+%s." % map.aicoins.text(bekommen) if bekommen > 0 else "Noch %d, dann gibt es %s." % [(int(KLEIN[id][7]) - n % int(KLEIN[id][7])) if id == "wald" else ziel(id) - n, map.aicoins.text(lohn)]
+		var satz: String = "+%s." % map.aicoins.text(bekommen) if bekommen > 0 else "Noch %d, dann gibt es %s." % [(int(KLEIN[id][7]) - n % int(KLEIN[id][7])) if id == "wald" else ziel(id) - n, map.aicoins.text(lohn(id))]
 		map._show_toast("✔ %d von %d geschafft! %s Weiter geht's am Auftragsbrett 📋." % [n, ziel(id), satz])
 		auffrischen()
 	elif id.begins_with("f"):
-		map.aicoins.dazu(FLUSS_COINS)
-		map._show_toast("🌊️ Ziel geschafft: %s! +%s.%s" % [FLUSS_TUN[schritt][0], map.aicoins.text(FLUSS_COINS), " Die Bauarbeiten dauern noch %s." % map._tage_text(rest) if rest > 0.0 else ""])
+		var fc: int = lohn(id)
+		patzer.erase(id)
+		map.aicoins.dazu(fc)
+		map._show_toast("🌊️ Ziel geschafft: %s! +%s.%s" % [FLUSS_TUN[schritt][0], map.aicoins.text(fc), " Die Bauarbeiten dauern noch %s." % map._tage_text(rest) if rest > 0.0 else ""])
 		_schritt_pruefen()
 	else:
-		var coins: int = int(KLEIN[id][3])
-		var vorweg := ""
-		if id == "baeume" and _weg > FEHLER_MAX:
-			coins = 1
-			vorweg = "Zu viele Fehler, darum gibt es weniger. "
-		if id == "muell" and _weg > WEG_MAX:
-			coins = 1
-			vorweg = "Viel Müll ist weggeschwommen, darum gibt es weniger. "
 		stand[id] = 0
 		runden[id] = int(runden.get(id, 0)) + 1
-		_erledigt(id, coins, vorweg)
+		_erledigt(id)
 
 # Auftrag erledigt: AI-Coins und Umwelt-Satz
-func _erledigt(id: String, coins: int, vorweg: String = "") -> void:
+func _erledigt(id: String, vorweg: String = "") -> void:
+	var coins: int = lohn(id)
+	if coins < int(KLEIN[id][3]):
+		var viel: int = int(patzer[id]) - int(FREI.get(id, 0))
+		if id == "schatz":
+			vorweg += "%d Versuch%s zu viel. " % [viel, "" if viel == 1 else "e"]
+		else:
+			vorweg += "%d Fehler zu viel. " % viel
+	patzer.erase(id)
 	angebot.erase(id)
 	woche = PAUSE_TAGE
 	geschafft += 1
@@ -751,15 +802,17 @@ func _einsatz(id: String) -> void:
 	# Erst kurz erklaeren, was wohin gehoert
 	var v := _neues_fenster("%s Was passt wohin?" % ({"wald": "🌲", "baeume": "🌳"}.get(id, "🌊️")), 560.0)
 	for w in WAHL[id]:
-		_text(v, "%s %s: %s" % [w[0], w[1], w[2]], 18)
+		_text(v, "%s %s: %s" % [w[0], w[1], w[2]] if id == "baeume" else w[2], 18)
 		_text(v, w[3], 14, Color(0.8, 0.85, 0.8))
+	if id != "baeume":
+		_text(v, "Tipp auf ein Fragezeichen und lies, wie es dort ist. Dann wähl unten, was dorthin passt.", 16)
 	if id == "baeume":
 		_text(v, "1. Unten einen Baum wählen und auf seine hellen Stellen tippen.", 16)
 		_text(v, "2. Kommt 💧, hat der Baum Durst: gleich darauf tippen. Jeder Baum braucht zweimal Wasser.", 16)
-		_text(v, "Bei mehr als %d Fehlern gibt es nur 1 AI-Coin." % FEHLER_MAX, 14, Color(0.8, 0.85, 0.8))
+	_text(v, lohn_satz(id), 14, Color(0.8, 0.85, 0.8))
 	_gruen(_knopf(v, "Los geht's", func():
 		schliesse()
-		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0]), "" if id == "baeume" else "Wähl unten aus und tipp auf die passende Stelle", arten)))
+		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0] if id == "baeume" else "?"), "" if id == "baeume" else "Tipp auf ein Fragezeichen.", arten)))
 
 # Strassenbaeume: Was passt an welche Stelle? Nah an Haeusern ist es eng, sonst heiss oder viel Platz, von jedem etwa gleich viele
 func _strassen_arten(orte: Array) -> Array:
@@ -793,6 +846,12 @@ func abbrechen() -> void:
 	if _leiste != null and is_instance_valid(_leiste):
 		_leiste.queue_free()
 	_leiste = null
+	if _gross != null and is_instance_valid(_gross):
+		_gross.queue_free()
+	_gross = null
+	if _gross_karte != null and is_instance_valid(_gross_karte):
+		_gross_karte.free()
+	_gross_karte = null
 
 const Ziehen = preload("res://scripts/Ziehen.gd")
 var _leiste_zug: RefCounted = null
@@ -855,10 +914,14 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 	if WAHL.has(id):
 		for i in 3:
 			var nr: int = i
-			var k := _knopf(r, "%s %s" % [WAHL[id][i][0], WAHL[id][i][2]], func(): _nimm(nr))   # das Zeichen zeigt, wohin es gehoert
+			var k := _knopf(r, "%s %s" % [WAHL[id][i][0], WAHL[id][i][2]], func(): _nimm(nr) if id == "baeume" else _rate(nr))   # das Zeichen zeigt, wohin es gehoert
+			if id != "baeume":
+				k.text = WAHL[id][i][2]
 			k.custom_minimum_size = Vector2(120, 46)
 			_hand_knoepfe.append(k)
-		_nimm(0)
+		_frage_marke = []
+		_raetsel = {}
+		_nimm(0 if id == "baeume" else -1)
 	if id == "baeume":
 		for m in _marken:   # etwas kleiner, damit sie nicht uebereinander liegen
 			var b: Button = m[0]
@@ -867,12 +930,42 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 			b.size = Vector2(42, 42)
 	_zurueck_knopf(r)
 	_knopf(r, "Aufhören" if ziel(id) > 0 else "Abbrechen", abbrechen)
+	_lohn_text = _text(spalte, lohn_satz(id), 13, Color(1.0, 0.86, 0.45))
+	_lohn_text.autowrap_mode = TextServer.AUTOWRAP_OFF
 	map._area.add_child(_leiste)
 	if map._toast != null:
 		map._toast.visible = false   # eine alte Meldung wuerde Stellen verdecken
 	_zaehlen()
 	if not orte.is_empty():
 		_hinschwenken()
+
+var _frage_marke: Array = []   # Stelle, die Max gerade untersucht
+var _raetsel: Dictionary = {}  # Nummer der Stelle -> ihr Hinweis (bleibt gleich)
+
+func _untersuche(m: Array) -> void:
+	_frage_marke = m
+	for x in _marken:
+		x[0].modulate.a = 1.0 if x == m else 0.5
+	var nr: int = int(m[0].get_meta("nr"))
+	if not _raetsel.has(nr):
+		_raetsel[nr] = (HINWEISE[_spiel][int(m[0].get_meta("art"))] as Array).pick_random()
+	_zaehlen("🔍 %s Was passt hierher?" % _raetsel[nr])
+
+func _rate(nr: int) -> void:
+	if _frage_marke.is_empty() or not is_instance_valid(_frage_marke[0]) or not _frage_marke in _marken:
+		_zaehlen("Tipp zuerst auf ein Fragezeichen.")
+		return
+	var w: Array = WAHL[_spiel][nr]
+	var m: Array = _frage_marke
+	if int(m[0].get_meta("art")) != nr:
+		_patzer(_spiel)
+		_zaehlen("✖ %s passt hier nicht. %s\n🔍 %s" % [w[2], w[3], _raetsel[int(m[0].get_meta("nr"))]])
+		return
+	for x in _marken:
+		x[0].modulate.a = 1.0
+	_frage_marke = []
+	_hand = nr
+	_stueck(m, "✔ " + String(w[3]))
 
 func _nimm(nr: int) -> void:
 	_hand = nr
@@ -949,6 +1042,8 @@ func marken_lage() -> void:
 		_leiste.position = Vector2(maxf(8.0, f.get_center().x - _leiste.size.x / 2.0), minf(f.end.y + 14.0, map.get_viewport().get_visible_rect().size.y - map._hand_height() - _leiste.size.y - 6.0))
 		if _wiese != null and is_instance_valid(_wiese) and _wiese.get("seitlich") == true:
 			_leiste.position = Vector2(8.0, maxf(62.0, map.get_viewport().get_visible_rect().size.y - map._hand_height() - _leiste.size.y - 6.0))
+		if _gross != null:
+			_leiste.position = Vector2(20.0, 20.0)
 		_leiste_zug.anwenden()
 
 func _getippt(b: Button) -> void:
@@ -962,21 +1057,16 @@ func _getippt(b: Button) -> void:
 		var x: Array = _naechste(m)
 		if _wiese != null and not (b.has_meta("von") and (b.get_meta("von") as Vector2).distance_to(map._pan) > 8.0):   # nicht beim Schieben
 			_wiese.tippe(x[0].get_meta("feld"))
-	elif _spiel == "zaun":
-		_zaun_tipp(b, _naechste(m))
-	elif _spiel == "platz":
-		_platz_tipp(b, _naechste(m))
 	elif _spiel == "wasser":
 		_probe(b)
 	elif _spiel in ["muell", "f0"]:
 		_fang(_naechste(m))
 	elif _spiel == "baeume":
 		_baum_tipp(_naechste(m))
-	elif WAHL.has(_spiel) and int(b.get_meta("art")) != _hand:   # passt nicht: die Stelle bleibt
-		var w: Array = WAHL[_spiel][int(b.get_meta("art"))]
-		_zaehlen("✖ %s %s: %s passt hier nicht." % [w[0], w[1], WAHL[_spiel][_hand][2]])
+	elif WAHL.has(_spiel):
+		_untersuche(_naechste(m))
 	else:
-		_stueck(m, "✔ " + String(WAHL[_spiel][_hand][3]) if WAHL.has(_spiel) else "")
+		_stueck(m, "")
 
 # Strassenbaum (Wunsch des Nutzers 28.12.2026: war zu einfach): passende Art pflanzen, giessen, warten, noch einmal giessen
 func _baum_tipp(m: Array) -> void:
@@ -998,6 +1088,7 @@ func _baum_tipp(m: Array) -> void:
 		_weg += 1
 		var w: Array = WAHL["baeume"][int(b.get_meta("art"))]
 		_zaehlen("✖ Hier ist %s %s: Nimm %s. Fehler: %d" % [w[0], w[1], w[2], _weg])
+		_patzer(_spiel)
 	else:
 		_durst(b)
 		if _leere(_hand).is_empty():   # fertig mit dieser Art: gleich die naechste
@@ -1043,7 +1134,6 @@ func _boden_art(ort: Vector2) -> int:
 
 # --- Fischen: Muell treibt den Fluss hinunter, dazwischen schwimmen Enten ---
 const RUHE_MS := [4000, 9000]   # so lange reicht das erste Wasser
-const FEHLER_MAX := 5        # mehr falsch gepflanzte oder vertrocknete Baeume: nur 1 AI-Coin
 var _satz_bis: int = 0       # so lange bleibt ein Satz im Fenster stehen
 const GIESSEN_MS := 12000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
 const STRECKE := 12          # Reihen, die man vom Fluss sieht
@@ -1051,7 +1141,6 @@ const STRECKE := 12          # Reihen, die man vom Fluss sieht
 const LIEGT := 0.55
 const TREIBT_MAX := 10       # so viel Muell treibt gleichzeitig
 const ENTEN := 4
-const WEG_MAX := 10          # schwimmt mehr weg, gibt es nur 1 AI-Coin
 const KLEINKRAM := ["☕", "🫙", "🧴", "📦", "🥾", "🔋", "👕", "🛍️", "📰", "🍾", "🎈", "🧂"]
 var _reihen: Dictionary = {}
 var _y0: int = 0
@@ -1144,6 +1233,7 @@ func _fang(m: Array) -> void:
 	if m[0].get_meta("ente"):
 		_weg += 1
 		_zaehlen("🦆 Quak! Die Ente ist erschrocken. Weggeschwommen: %d" % _weg)
+		_patzer(_spiel)
 		_marken.erase(m)
 		m[0].queue_free()
 		_treibt(true, 0.0)
@@ -1166,6 +1256,7 @@ func _bewegen() -> void:
 				if not m[0].get_meta("ente"):
 					_weg += 1
 					_zaehlen("Weggeschwommen: %d" % _weg)
+					_patzer(_spiel)
 			m[0].set_meta("y", y)
 			m[1] = _fluss_punkt(y, float(m[0].get_meta("quer")))
 	elif _spiel == "baeume":
@@ -1185,6 +1276,7 @@ func _bewegen() -> void:
 				m[0].text = WAHL["baeume"][int(m[0].get_meta("art"))][0]
 				_weg += 1
 				_zaehlen("🍂 Ein Baum ist vertrocknet, pflanz ihn neu. Fehler: %d" % _weg)
+				_patzer(_spiel)
 		if jetzt >= _satz_bis and _leiste != null and is_instance_valid(_leiste):
 			var neu: String = "%d von %d · %s" % [_zahl, _ganz, _baum_hinweis()]
 			if _leiste_text.text != neu:
@@ -1360,13 +1452,15 @@ func _wasser_frage() -> void:
 			schliesse()
 			abbrechen()
 			if nr == _dreck_ab:
-				_erledigt("wasser", int(KLEIN["wasser"][3]), "Richtig, dort kommt der Dreck her! ")
+				_erledigt("wasser", "Richtig, dort kommt der Dreck her! ")
 			else:
 				_daneben("wasser", "🧪 Leider falsch, es war %s. Tipp: Nimm die erste Probe in der Mitte. Der Auftrag hängt noch am Brett." % wahl[_dreck_ab]))
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # Nicht geschafft: der Auftrag bleibt
 func _daneben(id: String, text: String) -> void:
+	if id == "wasser":
+		_patzer(id)
 	map._show_toast(text)
 	auffrischen()
 
@@ -1384,21 +1478,24 @@ func _zaun_start() -> void:
 		map._show_toast("Gerade ist keine Wiese frei.")
 		return
 	_auf_karte("zaun", [], [], "")
-	_wiese = z
-	map._welt._ebene.add_child(z)
-	for x in z.spalten + 1:
-		for y in z.reihen + 1:
-			var b := _marke(Vector2(z.k0 + Vector2i(x, y)), "")
-			_klein(b)
-			b.set_meta("ecke", Vector2i(x, y))
-			b.button_down.connect(func(): b.set_meta("von", map._pan))
+	_gross_karte = z
+	var g: Vector2i = GROSS["zaun"]
+	z = Zaun.new()
+	z.welt = map._welt
+	z.neu_gross(g.x, g.y, int(runden.get("zaun", 0)) > 0)
+	_gross_flaeche(z, Vector2(g) / 2.0, g, Vector2(_gross_karte.k0) + Vector2(_gross_karte.spalten, _gross_karte.reihen) / 2.0, func(p: Vector2):
+		var q: Vector2 = p - z._punkt(Vector2.ZERO)
+		var x: float = q.x / 128.0 + q.y / 64.0
+		var e := Vector2i(roundi(x), roundi(q.y / 32.0 - x))
+		if Rect2i(Vector2i.ZERO, g + Vector2i.ONE).has_point(e):
+			z.tippe(e))
 	var r: HBoxContainer = _leiste.get_child(0).get_child(1)
 	var vor := _knopf(r, "↩ Zurück", z.zurueck)
 	var neu_b := _knopf(r, "Neu anfangen", z.von_vorn)
 	r.move_child(vor, 0)
 	r.move_child(neu_b, 1)
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_leiste_text.custom_minimum_size = Vector2(minf(560.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
+	_leiste_text.custom_minimum_size = Vector2(396.0, 44)
 	z.melde = func(t: String):
 		if _leiste == null or not is_instance_valid(_leiste):
 			return
@@ -1408,35 +1505,14 @@ func _zaun_start() -> void:
 	var spalte: VBoxContainer = _leiste.get_child(0)
 	spalte.move_child(_legende(spalte, [[Color(1, 1, 1), "Punkt: Platz für einen Pfosten"], [Color(1.0, 0.86, 0.3), "Gelb: Rand der Wiese und Start des Zauns"]], _leiste_text.custom_minimum_size.x), 1)
 	z.fertig = _zaun_fertig
+	z.fehler = _patzer.bind("zaun")
 	z.melde.call("")
-	_wiese_schwenken(Vector2(z.k0), Vector2(z.spalten, z.reihen))
-
-# Karte auf die Wiese, ueber der Leiste; am Handy lieber naeher heran (dann schiebt man) als winzige Felder
-func _wiese_schwenken(a: Vector2, g: Vector2) -> void:
-	_zurueck = _wiese_schwenken.bind(a, g)
-	_hinschwenken([a, a + Vector2(g.x, 0), a + Vector2(0, g.y), a + g])
-	var kante: float = map._welt.iso(a + Vector2(1, 0)).distance_to(map._welt.iso(a)) * map._scale / map._zoom
-	map._set_zoom(maxf(map._zoom, 32.0 / kante))
-	map._center_on(map._welt.iso(a + g / 2.0))
-	var oben := 80.0
-	var unten: float = minf(_frei().end.y, map.get_viewport().get_visible_rect().size.y - map._hand_height() - 204.0)   # 190 = Hoehe der Leiste
-	map._pan.y += (oben + unten) / 2.0 - map.get_viewport().get_visible_rect().size.y / 2.0
-	map._pan.x += _frei().get_center().x - map.get_viewport().get_visible_rect().size.x / 2.0
-	if _wiese != null and _wiese.get("seitlich") == true:   # Fenster links: die Wiese rechts daneben in die Mitte
-		var vp: Vector2 = map.get_viewport().get_visible_rect().size
-		map._center_on(map._welt.iso(a + g / 2.0))
-		map._pan.x += (420.0 + vp.x - 285.0) / 2.0 - vp.x / 2.0
-		map._pan.y += (80.0 + vp.y - map._hand_height()) / 2.0 - vp.y / 2.0
-	map._layout()
-	marken_lage()
-
-func _zaun_tipp(b: Button, m: Array) -> void:
-	if _wiese == null or (b.has_meta("von") and (b.get_meta("von") as Vector2).distance_to(map._pan) > 8.0):
-		return   # Max hat die Karte geschoben
-	_wiese.tippe(m[0].get_meta("ecke"))
 
 func _zaun_fertig() -> void:
-	var w: Dictionary = _wiese.weide
+	_gross_karte.vorbild()
+	var w: Dictionary = _gross_karte.weide
+	if not await _gross_zu():
+		return
 	abbrechen()
 	runden["zaun"] = int(runden.get("zaun", 0)) + 1
 	weiden.append(w)
@@ -1444,7 +1520,7 @@ func _zaun_fertig() -> void:
 		weiden.pop_front()
 	_weiden_neu()
 	_schrumpfen(_weiden_bild.back())
-	_erledigt("zaun", int(KLEIN["zaun"][3]))
+	_erledigt("zaun")
 
 # Alter Stand: nur die Ecke einer 5 x 4 grossen Weide
 func _weide_laden(d) -> Dictionary:
@@ -1496,14 +1572,13 @@ func _platz_start() -> void:
 	var z: Node2D = KartePlatz.new()
 	z.welt = map._welt
 	z.kachel = k
-	_wiese = z
-	map._welt._ebene.add_child(z)
-	for x in z.BREIT:
-		for y in z.TIEF:
-			var b := _marke(Vector2(k + Vector2i(x, y)) + Vector2(0.5, 0.5), "")
-			_klein(b)
-			b.set_meta("feld", Vector2i(x, y))
-			b.button_down.connect(func(): b.set_meta("von", map._pan))
+	var g: Vector2i = GROSS["platz"]
+	_gross_flaeche(z, Vector2(k) + Vector2(g) / 2.0, g, Vector2(k) + Vector2(g) / 2.0, func(p: Vector2):
+		var q: Vector2 = p - z._punkt(Vector2.ZERO)
+		var x: float = q.x / 128.0 + q.y / 64.0
+		var e := Vector2i(floori(x), floori(q.y / 32.0 - x))
+		if Rect2i(Vector2i.ZERO, g).has_point(e):
+			z.tippe(e))
 	var spalte: VBoxContainer = _leiste.get_child(0)
 	var wahl := HFlowContainer.new()   # drei Knoepfe nebeneinander, wie bei den anderen Spielen
 	wahl.add_theme_constant_override("h_separation", 6)
@@ -1542,8 +1617,8 @@ func _platz_start() -> void:
 		_leiste.reset_size()
 	spalte.move_child(_legende(spalte, [[z.ERDE, "Braun: noch leer"], [Color(0.45, 0.68, 0.3), "Grün: Wiese"], [Color(1.0, 0.86, 0.45), "Gelber Rand: das stellst du gerade hin"]], _leiste_text.custom_minimum_size.x), 1)
 	z.frage = func(): _platz_frage(z, spalte, wahl, r)
+	z.fehler = _patzer.bind("platz")
 	z.neu()
-	_wiese_schwenken(Vector2(k), Vector2(z.BREIT, z.TIEF))
 
 # Alles steht: Wie viel Geld bleibt uebrig? Falsch: noch einmal rechnen.
 func _platz_frage(z, spalte: VBoxContainer, wahl: Control, r: Control) -> void:
@@ -1576,14 +1651,10 @@ func _platz_frage(z, spalte: VBoxContainer, wahl: Control, r: Control) -> void:
 				_platz_fertig()
 				return
 			b.disabled = true
+			_patzer("platz")
 			_leiste_text.text = "Nicht ganz. Rechne noch einmal: " + aufgabe.get_slice("Rechnung: ", 1)
 			_leiste.reset_size())
 	_leiste.reset_size()
-
-func _platz_tipp(b: Button, m: Array) -> void:
-	if _wiese == null or (b.has_meta("von") and (b.get_meta("von") as Vector2).distance_to(map._pan) > 8.0):
-		return   # Max hat die Karte geschoben
-	_wiese.tippe(m[0].get_meta("feld"))
 
 func _platz_weg() -> void:
 	if _platz_bild != null and is_instance_valid(_platz_bild):
@@ -1593,13 +1664,15 @@ func _platz_weg() -> void:
 
 func _platz_fertig() -> void:
 	platz = _wiese.speichern()
+	if not await _gross_zu():
+		return
 	abbrechen()
 	runden["platz"] = int(runden.get("platz", 0)) + 1
 	_platz_weg()
 	_platz_auffrischen()
 	if _platz_bild != null:
 		_schrumpfen(_platz_bild)
-	_erledigt("platz", int(KLEIN["platz"][3]))
+	_erledigt("platz")
 
 # fertig: sichtbar auf den Massstab der Stadt schrumpfen
 func _schrumpfen(n: Node2D) -> void:
@@ -1702,6 +1775,9 @@ func _weiden_neu() -> void:
 var _spiel_leiste: VBoxContainer = null
 
 func _spiel_start(id: String) -> void:
+	if GROSS.has(id):
+		_gross_start(id)
+		return
 	var z: Node2D = SPIELE[id].new()
 	z.welt = map._welt
 	if id == "angeln":
@@ -1729,6 +1805,13 @@ func _spiel_start(id: String) -> void:
 		_klein(b)
 		b.set_meta("feld", key)
 		b.button_down.connect(func(): b.set_meta("von", map._pan))
+	_leiste_fuer(id, z)
+	z.fertig = func(): _spiel_fertig(id, z)
+	z.oeffnen()
+	_auf_feld(z, felder.values().map(func(k): return Vector2(k) + Vector2(0.5, 0.5)))
+
+# Leiste fuer ein Karten-Spiel herrichten
+func _leiste_fuer(id: String, z) -> void:
 	var spalte: VBoxContainer = _leiste.get_child(0)
 	spalte.get_child(1).queue_free()
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1739,9 +1822,7 @@ func _spiel_start(id: String) -> void:
 	_spiel_leiste.add_theme_constant_override("separation", 6)
 	spalte.add_child(_spiel_leiste)
 	z.melde = func(): _spiel_zeigen(z)
-	z.fertig = func(): _spiel_fertig(id, z)
-	z.oeffnen()
-	_auf_feld(z, felder.values().map(func(k): return Vector2(k) + Vector2(0.5, 0.5)))
+	z.fehler = _patzer.bind(id)
 
 # Karte auf das Spielfeld, ueber der Leiste. Erst einen Moment warten: Vorher stimmt die Hoehe der Leiste nicht.
 func _auf_feld(z, ecken: Array) -> void:
@@ -1812,9 +1893,118 @@ func _spiel_zeigen(z) -> void:
 var _zurueck: Callable
 
 func _zurueck_knopf(r: Control) -> void:
+	if GROSS.has(_spiel):
+		return   # das Fenster laesst sich nicht verschieben
 	_knopf(r, "🔍 Zum Spielfeld", func():
 		Ziehen.gemerkt.erase("spiel")
 		_zurueck.call())
+
+# --- Grosses Spielfeld im eigenen Fenster (Wunsch des Nutzers 29.12.2026, alle Spiele mit Kaestchen) ---
+# Auf der Karte liegt der kleine Ort, das Fenster waechst von dort auf, hat mehr Kaestchen und zieht sich am Ende
+# wieder auf den kleinen Ort zusammen. Spiel -> [Kacheln breit, tief]. Der Lieblingsplatz behaelt seine Kaestchen, damit
+# genau der Platz auf der Karte steht, den Max gebaut hat. Angeln und die Arbeiten am Fluss brauchen den echten Fluss.
+const GROSS := {
+	"schatz": Vector2i(10, 9), "koppel": Vector2i(12, 9), "huehner": Vector2i(10, 8), "bienen": Vector2i(9, 7),
+	"kroeten": Vector2i(14, 6), "deich": Vector2i(8, 14), "zaun": Vector2i(12, 10), "platz": Vector2i(6, 5),
+}
+const GROSS_LINKS := 432.0   # so breit ist die Leiste mit Text und Knoepfen
+var _gross: Control = null
+var _gross_karte: Node2D = null   # der kleine Ort, noch unsichtbar
+
+func _gross_start(id: String) -> void:
+	var karte: Node2D = SPIELE[id].new()   # sucht nur den Platz auf der Karte
+	karte.welt = map._welt
+	var zu: Dictionary = map._belegte_kacheln()
+	_weiden_zu(zu)
+	_platz_zu(zu)
+	if bauten.has(id) and _bauten_bild.has(id) and is_instance_valid(_bauten_bild[id]):
+		for k in _bauten_bild[id].kacheln():
+			zu.erase(k)
+	var ort: Vector2 = Vector2(map._welt.N, map._welt.N) / 2.0
+	if karte.suche(zu):
+		ort = karte.mitte()
+	else:   # kein Platz auf der Karte: gespielt wird trotzdem, nur bleibt nichts stehen
+		karte.free()
+		karte = null
+	_auf_karte(id, [], [], "")
+	_gross_karte = karte
+	var z: Node2D = SPIELE[id].new()
+	z.welt = map._welt
+	z.gross = true
+	z.seitlich = true
+	z.breit = GROSS[id].x
+	z.tief = GROSS[id].y
+	z.kachel = Vector2i.ZERO
+	_leiste_fuer(id, z)
+	z.fertig = func(): _gross_fertig(id, z)
+	_gross_flaeche(z, z.mitte(), GROSS[id], ort, func(p: Vector2):
+		var k: Vector2i = z.kachel_bei(p)
+		if z.felder().has(k):
+			z.tippe(k))
+	z.oeffnen()
+
+# Hintergrund, Spielfeld rechts neben der Leiste. mitte = Mitte des Felds in Kacheln, g = seine Groesse, ort = Mitte des
+# kleinen Orts auf der Karte, tipp bekommt den Punkt im Spielfeld
+func _gross_flaeche(z: Node2D, mitte: Vector2, g: Vector2i, ort: Vector2, tipp: Callable) -> void:
+	_wiese = z
+	_zurueck = func(): pass
+	map._center_on(map._welt.iso(ort))
+	map._layout()
+	var vp: Vector2 = map.get_viewport().get_visible_rect().size
+	_gross = Control.new()
+	_gross.size = vp
+	_gross.z_index = 100
+	_gross.mouse_filter = Control.MOUSE_FILTER_STOP
+	_gross.pivot_offset = vp / 2.0   # dort liegt jetzt der kleine Ort
+	var feld := Panel.new()
+	feld.position = Vector2(8, 8)
+	feld.size = vp - Vector2(16, 16)
+	feld.add_theme_stylebox_override("panel", map._leisten_kasten(Color(0.2, 0.3, 0.2), Color(0.55, 0.78, 0.45), 3))
+	feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gross.add_child(feld)
+	var halter := Node2D.new()
+	var weit := Vector2(g.x + g.y, (g.x + g.y) / 2.0) * 64.0 + Vector2(40, 100)   # oben Platz fuer die Kronen
+	var platz_b: float = vp.x - GROSS_LINKS - 40.0
+	var mass: float = minf(platz_b / weit.x, (vp.y - 40.0) / weit.y)
+	halter.scale = Vector2(mass, mass)
+	halter.position = Vector2(GROSS_LINKS + 20.0 + platz_b / 2.0, vp.y / 2.0 + 30.0 * mass) - map._welt.iso(mitte) * mass
+	_gross.add_child(halter)
+	halter.add_child(z)
+	_gross.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and is_instance_valid(z):
+			tipp.call(z.get_local_mouse_position()))
+	map._area.add_child(_gross)
+	_leiste.z_index = 101
+	_leiste.move_to_front()
+	_gross.scale = Vector2(0.12, 0.12)   # waechst aus dem kleinen Ort heraus
+	_gross.modulate.a = 0.0
+	var t := _gross.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(_gross, "scale", Vector2.ONE, 0.45)
+	t.tween_property(_gross, "modulate:a", 1.0, 0.25)
+
+# Fenster zieht sich auf den kleinen Ort zusammen; false = inzwischen abgebrochen
+func _gross_zu() -> bool:
+	var z: Node2D = _wiese
+	if _gross == null:
+		return true
+	_leiste.visible = false
+	var t := _gross.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	t.tween_property(_gross, "scale", Vector2(0.12, 0.12), 0.6)
+	t.tween_property(_gross, "modulate:a", 0.0, 0.6)
+	await map.get_tree().create_timer(0.62).timeout
+	return is_instance_valid(z) and _wiese == z
+
+func _gross_fertig(id: String, z) -> void:
+	if _gross_karte != null:
+		_gross_karte.vorbild()
+		bauten[id] = _gross_karte.speichern()
+		_bild_neu(id)
+	await map.get_tree().create_timer(1.8).timeout   # kurz anschauen
+	if not is_instance_valid(z) or _wiese != z or not await _gross_zu():
+		return
+	abbrechen()
+	runden[id] = int(runden.get(id, 0)) + 1
+	_erledigt(id)
 
 # Farbkaestchen mit Erklaerung
 func _legende(eltern: Control, liste: Array, breit: float) -> HFlowContainer:
@@ -1846,7 +2036,7 @@ func _spiel_fertig(id: String, z) -> void:
 	_bild_neu(id)
 	if _bauten_bild.has(id) and _bauten_bild[id].klein():
 		_schrumpfen(_bauten_bild[id])
-	_erledigt(id, int(KLEIN[id][3]))
+	_erledigt(id)
 
 func _weg_mit_bild(id: String) -> void:
 	var n = _bauten_bild.get(id)
@@ -1907,12 +2097,15 @@ func _trennen_zeigen(rueck: String) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 76)
 	_text(v, rueck if rueck != "" else "In welche Tonne gehört das?", 15, Color(0.85, 0.95, 0.8))
+	_text(v, lohn_satz("trennen"), 14, Color(1.0, 0.86, 0.45))
 
 func _trennen_wahl(tonne: String) -> void:
 	var d: Array = _dinge.pop_front()
 	var gut: bool = tonne == d[2]
 	if gut:
 		_richtig += 1
+	else:
+		_patzer("trennen")
 	var rueck: String = "✔ Richtig!" if gut else "✖ %s gehört zu: %s." % [d[1], String(TONNEN[d[2]][1]).get_slice("\n", 0)]
 	if WARUM.has(d[1]) and d[2] == "rest":
 		rueck += " " + String(WARUM[d[1]])
@@ -1921,7 +2114,7 @@ func _trennen_wahl(tonne: String) -> void:
 		return
 	schliesse()
 	if _richtig >= DINGE_GUT:
-		_erledigt("trennen", int(KLEIN["trennen"][3]), "%s %d von %d richtig. " % [rueck, _richtig, DINGE_ZAHL])
+		_erledigt("trennen", "%s %d von %d richtig. " % [rueck, _richtig, DINGE_ZAHL])
 	else:
 		_daneben("trennen", "♻️ %s %d von %d richtig, nötig sind %d. Der Auftrag hängt noch am Brett." % [rueck, _richtig, DINGE_ZAHL, DINGE_GUT])
 
@@ -2046,7 +2239,7 @@ func roboter(wie_viele: int) -> int:
 			_neues_angebot()
 		var id: String = angebot[i % angebot.size()]
 		if ziel(id) == 0:
-			_erledigt(id, int(KLEIN[id][3]))
+			_erledigt(id)
 		else:
 			var n: int = mini(int(KLEIN[id][7]), ziel(id) - int(stand.get(id, 0)))
 			if id in ["baeume", "wald"]:

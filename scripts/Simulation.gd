@@ -186,6 +186,10 @@ func _jahrzehnt() -> void:
 		else:
 			c._days_done += SCHRITT
 			c._advance_days(SCHRITT)
+		if c.ziel.pruefen() and c.ziel.dek() == dek:   # frueher fertig: gleich ins naechste Jahrzehnt, wie im Spiel
+			_merke_ziele()
+			_merke_jahr()
+			c._next_year(true)
 		tage_monat += SCHRITT
 		_merke_ziele()
 		if c.ziel.dek() == dek:
@@ -243,6 +247,7 @@ func _zug() -> void:
 		print("FLUSS ", c._year(), " ", c.auftraege.FLUSS[c.auftraege.schritt][0])
 	_umbauen()
 	_erfinden()
+	_coins()
 	_verkaufen()
 	_bauen()
 	_container()
@@ -356,6 +361,28 @@ func _wunschliste() -> Array:
 	l.sort_custom(func(a, b): return rang.call(a) < rang.call(b))
 	return l
 
+# "-- coins=35": so viele AI-Coins bekommt der Spieler im Jahr und macht damit Erfindungen, dann Baustellen fertig
+var _coins_jahr := -1.0
+var _coins_weg := 0
+var _topf := 20.0   # nur dieses Guthaben zaehlt, nicht was der Roboter bei den Auftraegen bekommt
+
+func _coins() -> void:
+	if _coins_jahr < 0.0:
+		_coins_jahr = 0.0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("coins="):
+				_coins_jahr = float(a.substr(6))
+	if _coins_jahr <= 0.0:
+		return
+	_topf += _coins_jahr / 12.0
+	for zeichen in ["💡", "🚧"]:
+		for a in c.aicoins._arbeiten():
+			var preis: int = c.aicoins.kosten(a[1])
+			if String(a[0]).begins_with(zeichen) and preis <= int(_topf):
+				_topf -= preis
+				_coins_weg += preis
+				a[2].call()
+
 func _erfinden() -> void:
 	if not c._pending.is_empty():
 		return
@@ -431,9 +458,11 @@ func _bauen() -> void:
 		typen.erase("forschungshalle")
 		typen.push_front("forschungshalle")
 	# Zu wenig Wohnungen: zuerst noch ein Wohnhaus, das mit den meisten Plaetzen je Euro
-	if c._wohnraum() - c.population < 150.0 and not c.objs.any(func(o): return o["type"] == "baustelle" and c.WOHNPLAETZE.has(String(o.get("bau_t", "")))):
+	if c._wohnraum() - c.population < 150.0 and c.objs.filter(func(o): return o["type"] == "baustelle" and c.WOHNPLAETZE.has(String(o.get("bau_t", "")))).size() < (2 if typen.is_empty() or _geld() > 60000.0 else 1):
 		var wohnen: Array = c.WOHNPLAETZE.keys().filter(func(t): return c._build_ok(t) and c._bau_sperre(t) == "")
 		wohnen.sort_custom(func(a, b): return c._bau_preis(a) / float(c.WOHNPLAETZE[a]) < c._bau_preis(b) / float(c.WOHNPLAETZE[b]))
+		if _geld() > 60000.0:   # genug Geld: das groesste Haus
+			wohnen.sort_custom(func(a, b): return int(c.WOHNPLAETZE[a]) > int(c.WOHNPLAETZE[b]))
 		if not wohnen.is_empty():
 			typen.push_front(wohnen[0])
 	for t in typen:
@@ -560,6 +589,7 @@ func _bericht() -> String:
 	t.append("")
 	t.append("Ergebnis: %s" % ("GESCHAFFT, weiter ins Jahr %d" % c._year() if geschafft else "NICHT geschafft, auch nach %d Jahren Verlängerung" % verlaengert))
 	t.append("Jahre Verlängerung: %d" % verlaengert)
+	t.append("Punkte (Tage früher als geplant): %s, AI-Coins ausgegeben: %d" % [str(c.ziel.punkte.get(str(dek), "–")), _coins_weg])
 	t.append("Wege und Straßen zu Gebäuden gebaut: %d, Gebäude noch ohne Weg: %d, Brücken: %d" % [wege_gebaut, c._welt.ohne_weg.keys().filter(func(id): return not c._find(id).is_empty() and c._find(id)["type"] != "leer").size(), bruecken])
 	t.append("")
 	t.append("ZEIT (ohne Lesen und Klicken)")

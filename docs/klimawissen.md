@@ -235,3 +235,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Charles Kao 1966, Physik-Nobelpreis 2009: https://physicsworld.com/a/celebrating-the-power-of-glass/; erstes Glasfaserkabel durch den Atlantik TAT-8, 1988: https://www.wikipedia.org/wiki/TAT-8
 - Licht im Glas etwa 200.000 km in der Sekunde (Brechungsindex rund 1,5), Totalreflexion, 1 Byte = 8 Bit, Bell 1876, Reis 1861: Allgemeinwissen, nicht einzeln nachgeschlagen.
 - 5 t CO2 weniger und +2 % Zufriedenheit sind Spielwerte.
+
+## Karten-Spiele im großen Fenster (29.12.2026)
+- Lavendel und Fetthenne mögen es sonnig und trocken. Quellen: gartenjournal.net/lavendel-kombinieren, nabu.de (Klimagarten).
+- Efeu verträgt Schatten, blüht spät im Jahr (September, Oktober) und klettert an Bäumen. Quelle: nabu.de.
+- Hühner bleiben ohne Deckung nah am Stall; Bäume und Sträucher geben Schutz vor Greifvögeln. Quellen: topagrar.com (idealer Auslauf für Hühner), ktbl.de (Ausläufe für Legehennen).
+- „Höchstens zwei Felder bis zum Baum“, sieben Plätze und die Zahl der Tiere sind Spielwerte.

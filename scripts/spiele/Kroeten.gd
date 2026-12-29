@@ -4,10 +4,10 @@ extends "res://scripts/spiele/KartenSpiel.gd"
 # Seit 25.12.2026 (Wunsch des Nutzers) in drei Schritten erklaert, mit gemaltem Teich und Kroeten, die schon warten.
 # Koordinaten: u laeuft an der Strasse entlang (0..9), v quer: 0..2 Waldseite, 3 Strasse, 4..5 Teichseite.
 
-const LANG := 10
-const EIMER := 4
+var LANG := 10
+var EIMER := 4
 const VOLL := 5              # so viele passen in einen Eimer
-const KROETEN := 20
+var KROETEN := 20
 const WARTEN := 7.0          # so lange wartet eine Kroete am vollen Eimer
 
 var laengs := Vector2i(1, 0)
@@ -25,6 +25,11 @@ func _init() -> void:
 	breit = LANG
 	tief = 6
 	seitlich = true
+
+func vorbild() -> void:
+	eimer = {1: 0, 3: 0, 6: 0, 8: 0}
+	for u in LANG:
+		zaun[u] = true
 
 func k(u: int, v: int) -> Vector2i:
 	return kachel + laengs * u + quer * v
@@ -97,6 +102,10 @@ func klein() -> bool:
 	return false
 
 func start() -> void:
+	if gross:   # laengerer Zaun, mehr Kroeten, jeder Eimer muss sitzen
+		LANG = breit
+		EIMER = 5
+		KROETEN = 32
 	zaun = {}
 	eimer = {}
 	tiere = []
@@ -181,7 +190,7 @@ func _process(d: float) -> void:
 	_gebracht -= d
 	if kommen > 0 and _uhr <= 0.0:
 		kommen -= 1
-		_uhr = 0.9
+		_uhr = 0.7 if gross else 0.9
 		tiere.append({"p": Vector2(randf_range(0.0, LANG - 1.0), -0.2), "w": 0.0, "weg": false, "t": 0.0})
 	for t in tiere.duplicate():
 		var p: Vector2 = t["p"]
@@ -241,6 +250,10 @@ func _viereck(u0: float, v0: float, u1: float, v1: float) -> PackedVector2Array:
 
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if gross:   # im eigenen Fenster gibt es keine echte Strasse
+		draw_colored_polygon(_viereck(-0.5, 2.45, LANG - 0.5, 3.55), Color(0.35, 0.36, 0.38))
+		for u in LANG:
+			draw_line(uv(u - 0.25, 3.0), uv(u + 0.25, 3.0), Color(1, 1, 1, 0.9), 3.0)
 	if spiel:
 		gruen(_viereck(-0.5, -0.5, LANG - 0.5, 2.45), Color(0.36, 0.55, 0.25, 0.6))
 		if not abend:

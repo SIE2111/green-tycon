@@ -3,9 +3,9 @@ extends "res://scripts/spiele/KartenSpiel.gd"
 # antippen (moegliche Gegenecken leuchten gruen) und Unterstand und Traenke hineinstellen. Pferde brauchen Platz zum Laufen. Fakten in docs/klimawissen.md.
 
 const Zaun = preload("res://scripts/Weidezaun.gd")
-const HOLZ := 26             # Stueck Zaun
-const LANG := 7              # so lang muss eine Seite sein
-const FLAECHE := 28
+var HOLZ := 26             # Stueck Zaun
+var LANG := 7              # so lang muss eine Seite sein
+var FLAECHE := 28
 const GIFTIG := ["jakobskreuzkraut", "herbstzeitlose"]
 const NAMEN := {"jakobskreuzkraut": "Jakobskreuzkraut", "herbstzeitlose": "Herbstzeitlose", "loewenzahn": "Löwenzahn", "gaensebluemchen": "Gänseblümchen", "wiesenklee": "Klee"}
 
@@ -25,12 +25,23 @@ func start() -> void:
 	hilfe = false
 	pflanzen = {}
 	var arten := ["jakobskreuzkraut", "jakobskreuzkraut", "jakobskreuzkraut", "herbstzeitlose", "herbstzeitlose", "loewenzahn", "loewenzahn", "loewenzahn", "gaensebluemchen", "gaensebluemchen", "wiesenklee", "wiesenklee"]
+	if gross:   # mehr Pflanzen, weniger Spielraum beim Zaun
+		HOLZ = 30
+		LANG = 9
+		FLAECHE = 50
+		arten = arten + arten + ["jakobskreuzkraut", "herbstzeitlose", "loewenzahn", "gaensebluemchen"]
 	var orte: Array = felder().keys().filter(func(o): return o != Vector2i(0, tief - 1) and o != Vector2i(breit - 1, 0))   # die zwei Ecken am Rand bleiben frei
 	orte.shuffle()
 	for i in arten.size():
 		pflanzen[orte[i]] = arten[i]
 	_von_vorn()
 	sag("Diese Pflanzen machen Pferde krank. Tipp sie an:\n• Jakobskreuzkraut: hoher Stängel, viele kleine gelbe Blüten\n• Herbstzeitlose: lila Blüte ohne Blätter\nSind alle weg, baust du den Zaun.")
+
+func vorbild() -> void:
+	pflanzen = {}
+	feld = Rect2i(1, 1, 7, 5)
+	stall = Vector2i(2, 2)
+	traenke = Vector2i(6, 4)
 
 const ZAUN_TEXT := "Jetzt der Zaun: Tipp auf das Feld, wo eine Ecke sein soll, am besten am Rand der Wiese."
 
@@ -94,6 +105,9 @@ func tippe(k: Vector2i) -> void:
 				falsch("Von hier aus ist nicht genug Platz. Fang weiter am Rand der Wiese an.")
 				return
 			ecke = k
+			if gross:
+				sag("Wo ist die Ecke gegenüber? Pferde wollen traben: Eine Seite ist mindestens %d Felder lang, die Koppel hat mindestens %d Felder. Rechne zuerst!" % [LANG, FLAECHE])
+				return
 			sag("Tipp jetzt auf ein grünes Feld, dort ist die Ecke gegenüber. Pferde wollen traben: Darum ist eine Seite mindestens %d Felder lang." % LANG)
 			return
 		var r := Rect2i(Vector2i(mini(ecke.x, k.x), mini(ecke.y, k.y)), Vector2i(absi(ecke.x - k.x) + 1, absi(ecke.y - k.y) + 1))
@@ -142,6 +156,8 @@ func tippe(k: Vector2i) -> void:
 func farben() -> Array:
 	if _giftig_da() > 0:
 		return [[Color(1.0, 0.85, 0.15), "Gelber Kreis (nach einem Fehler): giftig"]]
+	if feld.size.x == 0 and gross:
+		return [[Color(1.0, 0.86, 0.3), "Gelb: deine erste Ecke"]]
 	if feld.size.x == 0:
 		return [[Color(1.0, 0.86, 0.3), "Gelb: deine erste Ecke"], [Color(0.55, 1.0, 0.35), "Hellgrün: hier passt die zweite"]]
 	return []
@@ -184,7 +200,7 @@ func _draw() -> void:
 	if feld.size.x > 0:
 		draw_colored_polygon(raute(Vector2(feld.position), Vector2(feld.end)), Color(0.45, 0.68, 0.3, 0.85))
 	if ecke.x >= 0:
-		for o in _gegenecken(ecke):
+		for o in ([] if gross else _gegenecken(ecke)):
 			draw_colored_polygon(raute(Vector2(o) + Vector2(0.06, 0.06), Vector2(o) + Vector2(0.94, 0.94)), Color(0.55, 1.0, 0.35, 0.75))
 		draw_colored_polygon(raute(Vector2(ecke), Vector2(ecke) + Vector2.ONE), Color(1.0, 0.86, 0.3, 0.9))
 	var dinge: Array = []

@@ -28,12 +28,18 @@ const STADT_ZIELE := {
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."
 const START_CO2 := 565.0
+const GEPLANT := 3650.0    # Tage: zehn Jahre. Jeder Tag frueher ist ein Pluspunkt, jeder spaeter ein Minuspunkt (Wunsch des Nutzers 29.12.2026)
 const PRAEMIE := 10000.0   # Foerdergeld fuer jedes geschaffte Jahrzehnt
+
+const RanglisteScript := preload("res://scripts/Rangliste.gd")
 
 var map
 var aktiv := false             # laeuft gerade eine Verlaengerung?
 var jahre := 0                 # so viele Jahre Verlaengerung in diesem Jahrzehnt
 var sterne: Dictionary = {}    # "1980" -> 1 bis 3
+var punkte: Dictionary = {}    # "1980" -> so viele Tage frueher (+) oder spaeter (-) als geplant
+var fertig_am := -1.0          # gebrauchte Tage, als das letzte Ziel geschafft war; -1 = noch offen
+var zeugnis: Control = null    # offenes Zeugnis: solange steht die Zeit
 var anfang: Dictionary = {}    # Werte zu Beginn des Jahrzehnts, fuer das Zeugnis
 var verlauf: Dictionary = {}   # "1990" -> alle Werte zu Beginn, fuer die Uebersicht
 var gebaut: Dictionary = {}    # "id|typ" -> Jahrzehnt, in dem es dazukam (nur abgeschlossene)
@@ -44,12 +50,14 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "anfang": anfang, "verlauf": verlauf, "gebaut": gebaut, "gebaut_da": gebaut_da, "zskala": 2}
+	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "punkte": punkte, "fertig_am": fertig_am, "anfang": anfang, "verlauf": verlauf, "gebaut": gebaut, "gebaut_da": gebaut_da, "zskala": 2}
 
 func laden(d: Dictionary) -> void:
 	aktiv = bool(d.get("aktiv", false))
 	jahre = int(d.get("jahre", 0))
 	sterne = d.get("sterne", {})
+	punkte = d.get("punkte", {})
+	fertig_am = float(d.get("fertig_am", -1.0))
 	anfang = d.get("anfang", {})
 	_co2_problem()
 	verlauf = d.get("verlauf", {})
@@ -264,11 +272,35 @@ func gebaut_dek(o: Dictionary) -> int:
 
 # ---- Jahreswechsel ----
 
+# So viele Tage hat Max in diesem Jahrzehnt schon gebraucht, die Verlaengerung zaehlt mit
+func tage() -> float:
+	return (int(map._year()) % 10 + jahre) * map.DAYS_PER_YEAR + map._days_done
+
+# So viele Punkte gaebe es, wenn jetzt alles geschafft waere
+func punkte_jetzt() -> int:
+	return roundi(GEPLANT - (fertig_am if fertig_am >= 0.0 else tage()))
+
+# Einmal geschafft bleibt geschafft, auch wenn ein Wert wieder faellt, bevor die Karte frei ist
+func pruefen() -> bool:
+	if fertig_am < 0.0 and not map._ended and alle():
+		fertig_am = tage()
+	return fertig_am >= 0.0
+
+# Wer frueher fertig ist, springt ins naechste Jahrzehnt: Die uebersprungenen Jahre kosten seine Erfindungen nichts
+func ueberspringen(n: int) -> void:
+	for pid in map.researched:
+		map.res_year[pid] = map._res_year(pid) + n
+	for pid in map._lic_blocked:
+		map._lic_blocked[pid] = int(map._lic_blocked[pid]) + n
+
+func zeugnis_offen() -> bool:
+	return zeugnis != null and is_instance_valid(zeugnis) and not zeugnis.is_queued_for_deletion()
+
 # Vor dem Wechsel gerufen. true = Verlaengerung, der Kalender bleibt stehen
 func jahresende() -> bool:
 	if map._year() % 10 != 9:
 		return false
-	if alle():
+	if pruefen():
 		return false
 	aktiv = true
 	jahre += 1
@@ -284,6 +316,11 @@ func _altern() -> void:
 	map.prod.auftrag_jahr.clear()   # Zuzug laeuft ueber _next_year auch in der Verlaengerung weiter
 	map.filt._angebot_jahr = 0
 
+func punkte_jetzt_fertig() -> int:
+	var n: int = roundi(GEPLANT - fertig_am) if fertig_am >= 0.0 else 0
+	fertig_am = -1.0
+	return n
+
 # Direkt nach dem Wechsel gerufen; alt = Jahrzehnt davor
 func neues_jahrzehnt(alt: int) -> void:
 	var zeugnis: Array = []
@@ -291,6 +328,7 @@ func neues_jahrzehnt(alt: int) -> void:
 		zeugnis.append([z[0], float(anfang.get(z[0], -1.0)), stand(z[0])])
 	for k in STADT:
 		zeugnis.append([k, -1.0, stand(k)])
+	punkte[str(alt)] = punkte_jetzt_fertig()
 	sterne[str(alt)] = 3 if jahre == 0 else (2 if jahre <= 2 else 1)
 	aktiv = false
 	jahre = 0
@@ -325,7 +363,7 @@ func ki_text(jahr: int) -> String:
 	return ""
 
 func ki_verlaengerung() -> String:
-	return "⏳ Verlängerung, Max! Das Jahr %d geht weiter, bis alle Ziele geschafft sind. Es fehlt noch: %s. Tipp: %s" % [map._year(), fehlt_text(), ZIELE[dek()][2]]
+	return "⏳ Verlängerung, Max! Das Jahr %d geht weiter, bis alle Ziele geschafft sind. Jeder Tag kostet jetzt einen Punkt. Es fehlt noch: %s. Tipp: %s" % [map._year(), fehlt_text(), ZIELE[dek()][2]]
 
 func ki_antwort() -> String:
 	var d: int = dek()
@@ -346,6 +384,7 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	var p = map.projekte
 	var root := PanelContainer.new()
 	root.z_index = 90
+	zeugnis = root
 	root.add_theme_stylebox_override("panel", p._kasten(Color(0.97, 0.94, 0.83), 20, Color(0.3, 0.55, 0.25), 5))
 	# oben das X, darunter der Text zum Scrollen, ganz unten der Knopf (immer sichtbar)
 	var aussen := VBoxContainer.new()
@@ -379,6 +418,12 @@ func _zeugnis(alt: int, werte: Array) -> void:
 		v.add_child(l)
 	zeile.call("📜 Zeugnis für Smogville: die %der" % alt, 24)
 	zeile.call("⭐".repeat(int(sterne[str(alt)])), 30)
+	var pkt: int = int(punkte.get(str(alt), 0))
+	zeile.call("🏁 %d Tage früher als geplant: +%d Punkte" % [pkt, pkt] if pkt > 0 else ("🏁 Genau nach Plan: 0 Punkte" if pkt == 0 else "🏁 %d Tage später als geplant: %d Punkte" % [-pkt, pkt]), 21, Color(0.1, 0.45, 0.2) if pkt >= 0 else Color(0.7, 0.2, 0.1))
+	if punkte.size() > 1:
+		zeile.call("Zusammen: %s Punkte" % RanglisteScript.zahl(gesamt()), 17)
+	v.add_child(RanglisteScript.spalten(map, alt, 5, dunkel, Color(0.1, 0.45, 0.2)))
+	v.add_child(HSeparator.new())
 	zeile.call({3: "Alles pünktlich geschafft!", 2: "Geschafft, mit kurzer Verlängerung.", 1: "Geschafft! Durchhalten lohnt sich."}[int(sterne[str(alt)])], 17)
 	for w in werte:
 		zeile.call("✔ %s: %s%s" % [name_von(w[0]), "von %s auf " % _wert_text(w[0], w[1]) if w[1] >= 0.0 else "", _wert_text(w[0], w[2])], 18)
@@ -395,7 +440,7 @@ func _zeugnis(alt: int, werte: Array) -> void:
 		zeile.call("   ".join(stadtziele().map(func(z): return "%s mindestens %s" % [name_von(z[0]), _wert_text(z[0], z[1])])), 17)
 		zeile.call(ZIELE[d][2] + " " + STADT_TIPP, 15, dunkel.lightened(0.15))
 	var b := Button.new()
-	b.text = "✨ Zum großen Finale!" if finale else "Weiter geht's!"
+	b.text = "✨ Zum großen Finale!" if finale else "Weiter in die %der" % dek()
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 18)
@@ -416,6 +461,9 @@ func _zeugnis(alt: int, werte: Array) -> void:
 	mitte.call()
 	map.get_tree().process_frame.connect(mitte, CONNECT_ONE_SHOT)
 
+func gesamt() -> int:
+	return punkte.values().reduce(func(s, p): return s + int(p), 0)
+
 # Feuerwerk und Siegerbild zum Spielende 2040
 func _finale() -> void:
 	var f: Control = load("res://scripts/Finale.gd").new()
@@ -429,8 +477,7 @@ func karte(liste: VBoxContainer) -> void:
 	var kopf := "🎯 Ziel der %der: %s" % [d, ZIELE[d][0]]
 	if aktiv:
 		kopf += "   ⏳ Verlängerung"
-	elif alle():
-		kopf += "   ✔ alles geschafft"
+	kopf += "   🏁 heute fertig: %s Punkte" % RanglisteScript.zahl(punkte_jetzt())
 	liste.add_child(p._text(kopf, 17, p.GELB))
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 8)

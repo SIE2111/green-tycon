@@ -79,6 +79,8 @@ func _meldung(text: String, fehler: bool = false) -> void:
 	status_label.add_theme_color_override("font_color", FEHLER if fehler else DUNKEL)
 
 var _bleiben: CheckBox
+var _regeln: CheckBox = null   # Zustimmung zu den Regeln, nur beim Registrieren noetig
+const Recht = preload("res://scripts/RechtFenster.gd")
 var _offline: Button = null
 var _mail: LineEdit   # E-Mail: nur beim Registrieren, jede Adresse nur einmal
 
@@ -115,6 +117,21 @@ func _ready() -> void:
 		NetworkManager.merken = _bleiben.button_pressed
 		add_child(p))
 	$Mitte/LoginPanel/Rand/VBoxContainer/HBoxContainer.add_sibling(vergessen)
+	if Recht.Texte.FERTIG:
+		_regeln = _bleiben.duplicate(0)
+		_regeln.text = "Neu hier: Ich habe die Regeln gelesen. Unter 14 sind meine Eltern einverstanden."
+		_regeln.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_regeln.button_pressed = false
+		_bleiben.add_sibling(_regeln)
+		var reihe := HBoxContainer.new()
+		reihe.alignment = BoxContainer.ALIGNMENT_CENTER
+		reihe.add_theme_constant_override("separation", 24)
+		for r in [["Regeln (AGB)", "agb"], ["Datenschutz", "datenschutz"]]:
+			var b: LinkButton = vergessen.duplicate(0)
+			b.text = r[0]
+			b.pressed.connect(func(): Recht.zeige(self, r[1]))
+			reihe.add_child(b)
+		vergessen.add_sibling(reihe)
 	NetworkManager.auth_error.connect(_on_auth_error)
 	NetworkManager.profile_loaded.connect(_on_profile_loaded)
 	var g: Dictionary = NetworkManager.gemerkt()
@@ -155,6 +172,9 @@ func _on_signup_pressed() -> void:
 		mail = wer
 	if mail == "" or not mail.contains("@") or not mail.get_slice("@", 1).contains("."):
 		_meldung("Bitte gib eine E-Mail-Adresse ein. Sie gehört nur dir und gilt für ein Konto.", true)
+		return
+	if _regeln != null and not _regeln.button_pressed:
+		_meldung("Lies bitte die Regeln und den Datenschutz und hake das Kästchen an.", true)
 		return
 	_merken_wie_gewaehlt()
 	_meldung("Registrierung läuft ...")

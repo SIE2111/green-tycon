@@ -3,7 +3,12 @@ extends "res://scripts/spiele/KartenSpiel.gd"
 # bluehen, sonst hungern die Bienen. Es gibt nur 8 Plaetze. Geranien und gefuellte Rosen helfen den Bienen kaum.
 # Bluehzeiten in docs/klimawissen.md.
 
-const PLAETZE := 8
+# Im grossen Fenster (29.12.2026): nur 7 Plaetze, dazu Teich und Baeume. Lavendel und Fetthenne moegen es sonnig und
+# trocken, Efeu klettert an einem Baum hoch.
+const SONNIG := ["lavendel", "fetthenne", "sonnenblume"]
+var PLAETZE := 8
+var nass: Dictionary = {}    # Teich
+var baeume: Dictionary = {}
 const MONATE := {3: "Mär", 4: "Apr", 5: "Mai", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Okt"}
 # Schluessel: [Name, erster Monat, letzter Monat (0 = kein Futter), Breite]
 const PFLANZEN := {
@@ -30,7 +35,41 @@ func _init() -> void:
 func start() -> void:
 	beete = {}
 	hand = "krokus"
+	if gross:
+		PLAETZE = 7
+		_gelaende()
+		sag("In jedem Monat sollen zwei Sorten blühen. Du hast nur %d Plätze.\n• Lavendel, Fetthenne und Sonnenblume: sonnig und trocken, nicht neben Baum oder Teich\n• Efeu: neben einen Baum, dort klettert er hoch" % PLAETZE)
+		return
 	sag("Wähle eine Pflanze und tipp auf die Wiese. In jedem Monat sollen zwei Sorten blühen. Du hast %d Plätze." % PLAETZE)
+
+# Teich und Baeume verteilen; genug sonnige Stellen muessen bleiben
+func _gelaende() -> void:
+	for versuch in 50:
+		nass = {}
+		baeume = {}
+		var t := Vector2i(randi_range(1, breit - 3), randi_range(1, tief - 3))
+		for x in 2:
+			for y in 2:
+				nass[t + Vector2i(x, y)] = true
+		while baeume.size() < 5:
+			var k := Vector2i(randi() % breit, randi() % tief)
+			if not nass.has(k) and baeume.keys().all(func(b): return _nah(b, k) > 1):
+				baeume[k] = true
+		if felder().keys().filter(func(k): return not nass.has(k) and not baeume.has(k) and _sonnig(k)).size() >= 6:
+			return
+
+func _nah(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+func _sonnig(k: Vector2i) -> bool:
+	return (nass.keys() + baeume.keys()).all(func(b): return _nah(b, k) > 1)
+
+func vorbild() -> void:
+	beete = {}
+	var orte: Array = felder().keys()
+	orte.shuffle()
+	for a in ["krokus", "salweide", "loewenzahn", "klee", "lavendel", "fetthenne", "efeu"]:
+		beete[orte.pop_back()] = a
 
 func wahl() -> Array:
 	return PFLANZEN.keys().map(func(a):
@@ -48,15 +87,28 @@ func sorten(m: int) -> int:
 
 func tippe(k: Vector2i) -> void:
 	var satz := ""
+	var fehl := false
 	if beete.has(k):
 		beete.erase(k)
+	elif nass.has(k) or baeume.has(k):
+		satz = "Hier steht ein Baum." if baeume.has(k) else "Im Teich wächst das nicht."
+	elif gross and hand in SONNIG and not _sonnig(k):
+		satz = "%s mag es sonnig und trocken. Hier ist es zu schattig oder zu nass." % PFLANZEN[hand][0]
+		fehl = true
+	elif gross and hand == "efeu" and baeume.keys().all(func(b): return _nah(b, k) > 1):
+		satz = "Efeu klettert gern. Pflanz ihn neben einen Baum."
+		fehl = true
 	elif beete.size() >= PLAETZE:
 		satz = "Alle %d Plätze sind voll. Tipp auf eine Pflanze, um sie wegzunehmen." % PLAETZE
 	else:
 		beete[k] = hand
 		if hand in ["geranie", "rose"]:
 			satz = "Hübsch, aber davon werden Bienen nicht satt: %s." % PFLANZEN[hand][0]
-	sag(satz)
+			fehl = true
+	if fehl:
+		falsch(satz)
+	else:
+		sag(satz)
 	if MONATE.keys().all(func(m): return sorten(m) >= 2):
 		sag("🐝 Von März bis Oktober blüht etwas. Die Bienen ziehen ein!")
 		geschafft()
@@ -81,6 +133,12 @@ func _draw() -> void:
 	wiese()
 	gitter()
 	var alle: Array = []
+	if spiel and gross:
+		for k in nass:
+			draw_colored_polygon(raute(Vector2(k), Vector2(k) + Vector2.ONE), Color(0.25, 0.55, 0.8, 0.95))
+		for k in baeume:
+			var p: Vector2 = punkt(Vector2(k) + Vector2(0.5, 0.5))
+			alle.append([p.y, ding.bind("baum_laub", p + Vector2(0, 12), 84.0)])
 	for k in beete:
 		var p: Vector2 = punkt(Vector2(k) + Vector2(0.5, 0.5))
 		var a: String = beete[k]

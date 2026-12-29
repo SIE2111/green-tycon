@@ -8,9 +8,15 @@ extends Node
 # Immer dasselbe Projekt wie die Anmeldung. Quelltext der Funktion: supabase/functions/ki-dialogue
 const EDGE_FUNCTION_URL = NetworkManager.SUPABASE_URL + "/functions/v1/ki-dialogue"
 
+# Die Funktion ist auf dem Server nicht installiert: bis dahin verlaesst keine Frage das Geraet (Datenschutz, 29.12.2026).
+# Vor dem Einschalten docs/recht/datenschutz_*.txt ergaenzen (OpenAI, USA).
+const AN := false
+
 signal ki_reply_received(reply_text: String)
 
 func ask_ki(context: Dictionary, event_prompt: String, callback: Callable = Callable()) -> void:
+	if not AN:
+		return
 	if NetworkManager.access_token == "":
 		print("KIManager: kein eingeloggter Nutzer, ask_ki() übersprungen.")
 		return

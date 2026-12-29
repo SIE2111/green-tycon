@@ -1914,6 +1914,7 @@ func _after_load() -> void:
 
 # Einstellungen: kompletter Neustart (Zeit, Geld, Karte, alles auf Anfang)
 var _einst_layer: Control = null
+const Recht = preload("res://scripts/RechtFenster.gd")
 
 func _einstellungen() -> void:
 	if _einst_layer != null:
@@ -2087,6 +2088,15 @@ func _einstellungen() -> void:
 			_save_game()
 			_show_toast("500.000 € sind auf deinem Konto."))
 		admin_knoepfe.append(geld)
+	if Recht.Texte.FERTIG:
+		var recht: Array = []
+		for r in [["📜 Regeln (AGB)", "agb"], ["🔒 Datenschutz", "datenschutz"]]:
+			var rb := Button.new()
+			rb.text = r[0]
+			rb.focus_mode = Control.FOCUS_NONE
+			rb.pressed.connect(func(): Recht.zeige(self, r[1]))
+			recht.append(rb)
+		_einst_zeile(v, "⚖️ Rechtliches", recht)
 	var weg: Array = []   # was etwas loescht, steht zusammen in einer eigenen Zeile
 	if CloudSpeicher.aktiv():   # nur mit Anmeldung
 		var ab := Button.new()
@@ -3175,7 +3185,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 		var rest: float = float(o.get("bau_left", 0.0))
 		if o["type"] == "baustelle" and NEW_BUILDINGS.has(o["bau_t"]):
 			var d: Array = NEW_BUILDINGS[o["bau_t"]]
-			l.append(["🚧 " + String(d[0]), rest, maxf(rest, _bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())])
+			l.append(["🚧 " + String(d[0]), rest, maxf(rest, _neubau_tage(o["bau_t"]))])
 		elif o["type"] == "abriss":
 			l.append(["🔨 Abriss " + String(o["name"]), rest, maxf(rest, _bau_tage(float(o["price"])) * 0.1)])
 	for o in objs:
@@ -3226,7 +3236,7 @@ func _process(delta: float) -> void:
 			_clock.queue_redraw()
 			_uhr_bogen.visible = _etwas_laeuft()
 		_uhr_bogen.rotation = fmod(Time.get_ticks_msec() / 1000.0 * 1.6, TAU)
-	if dash != null and not _ended and not einfuehrung.offen():   # beim Lesen steht die Zeit
+	if dash != null and not _ended and not einfuehrung.offen() and not ziel.zeugnis_offen():   # beim Lesen steht die Zeit
 		var tempo: float = (ARBEITS_UHR if _etwas_laeuft() else LEERLAUF) * zeit_faktor
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
 		if _days_done + tage >= DAYS_PER_YEAR:
@@ -3256,7 +3266,8 @@ var _arbeiten: Array = []
 var _runde := 0
 
 func _arbeit_ziele() -> void:
-	if ziel.aktiv and not _ended and ziel.alle():   # letztes Ziel geschafft: sofort ins neue Jahrzehnt
+	# letztes Ziel geschafft: sofort ins neue Jahrzehnt, auch lange vor dem zehnten Jahr (Wunsch des Nutzers 29.12.2026)
+	if ziel.pruefen() and not _ended and not ziel.zeugnis_offen() and _confirm_layer == null and auftraege._spiel == "" and _karte_frei() and not _area.has_node("ProjektFest"):
 		_next_year(true)
 	_ki_bauhinweise(0.25)
 	_pruefe_anbindung()
@@ -4871,7 +4882,7 @@ func _blaetter_liste(t: String) -> Array:
 	var g: int = _bau_g(t)
 	var l: Array = []
 	for o in objs:
-		if o["type"] != "leer" or _ist_wehr(String(o["id"])) or mini(int(o["groesse"]), _tiefe(o)) < g:
+		if o["type"] != "leer" or _ist_wehr(String(o["id"])) or o["kachel"] in TileWorldScript.BERG_PLAETZE or mini(int(o["groesse"]), _tiefe(o)) < g:
 			continue
 		if not (o["owner"] == "player" or (o["forsale"] and not _unverkaeuflich(o))):
 			continue
@@ -4941,6 +4952,15 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 			_bau_fragen(t)
 		else:
 			_kauf_im_buero(oid))
+	var erstes: int = liste.find_custom(func(id): return _find(id)["owner"] != "player")
+	if eigen and erstes >= 0:   # nicht erst durch alle eigenen Plaetze
+		var neu := Button.new()
+		neu.focus_mode = Control.FOCUS_NONE
+		neu.custom_minimum_size = Vector2(0, 44)
+		neu.text = "🛒 Neues Bauland kaufen: %d zur Auswahl" % (liste.size() - erstes)
+		neu.pressed.connect(func(): _blaettern_zeigen(t, liste, erstes))
+		_actions.add_child(neu)
+		_actions.move_child(neu, 2)
 	if eigen:   # fremder Grund: "Gleich kaufen" und "Im Buero verhandeln" stehen schon im Fenster darunter
 		_actions.add_child(nehmen)
 		_actions.move_child(nehmen, 2)
@@ -4955,7 +4975,7 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 			_close()
 			_grund_waehlen(_bau_g(t), t))
 		_actions.add_child(selbst)
-		_actions.move_child(selbst, 3)
+		_actions.move_child(selbst, 4 if eigen and erstes >= 0 else 3)
 	_place_popup.call_deferred()
 	_neben_fenster.call_deferred(oid)   # das Fenster ist jetzt groesser als beim Oeffnen
 
@@ -7575,7 +7595,7 @@ func _uhr_fenster() -> void:
 	var zeilen: Array = [
 		"Heute ist der letzte Tag im Jahr." if rest == 1 else "Das Jahr hat noch %d Tage." % rest,
 		"CO2 jetzt: %d t, höchstens: %d t" % [int(ceil(float(dash.current_co2))), int(_plan_target())],
-		"Übersprungene Tage kommen nicht zurück.",
+		"🏁 Alle Ziele heute geschafft: %s Punkte." % ziel.RanglisteScript.zahl(ziel.punkte_jetzt()),
 		"Du hast %d AI-Coins." % aicoins.coins]
 	_confirm_buy("\n".join(zeilen.map(func(z): return tr(z))), "", func():
 		if not _ended and _year() == jahr and aicoins.zahle(aicoins.SPRUNG):   # sagt sonst, wie viele fehlen
@@ -8077,8 +8097,19 @@ func _inv_hours(pid: String) -> int:
 	# Alle Zeiten sind Spielzeit, ZEIT_FAKTOR kuerzt sie auf ein Viertel
 	# Das Forschungszentrum hilft bei allen Erfindungen mit
 	var hilfe: float = FORSCHUNGSZENTRUM_FAKTOR if not _owned_of_type("forschungszentrum").is_empty() else 1.0
-	var std: float = sqrt(c) * 5.8 * _zeit_faktor(pid) * hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid) / ERFIND_TEMPO
-	return int(ceil(maxf(std, ERFIND_MIN_TAGE * _forsch_voll())))
+	var bonus: float = hilfe * lehre.faktor(pid) * _team_faktor(pid) * klima.vorwissen(pid)
+	var std: float = sqrt(c) * 5.8 * _zeit_faktor(pid) / ERFIND_TEMPO
+	var lang: Array = ERFIND_DEKADE[clampi(int(PRODUCT_YEAR.get(pid, 1980)) / 10 * 10, 1980, 2030)]
+	var tage: float = float(lang[0]) * clampf(std / float(lang[1]), 0.7, 1.3) * bonus * (1.0 if _halle().is_empty() else pow(MA_SCHNELLER, mitarbeiter))
+	if researched.size() < ERFIND_LEICHT:   # die ersten gehen schnell, damit der Anfang nicht langweilig ist
+		tage = ERFIND_MIN_TAGE
+	return int(ceil(maxf(tage, ERFIND_MIN_TAGE) * _forsch_voll()))
+
+# Die Zeit ist der Engpass (Wunsch des Nutzers 29.12.2026): Ohne AI-Coins sind zehn Jahre sehr knapp.
+# Jahrzehnt -> [Tage fuer eine mittlere Erfindung, mittlere Groesse in Stunden]; kleine 0,7-mal, grosse 1,3-mal so lang
+const ERFIND_DEKADE := {1980: [178.0, 70.0], 1990: [190.0, 105.0], 2000: [220.0, 125.0], 2010: [250.0, 200.0], 2020: [250.0, 200.0], 2030: [250.0, 205.0]}
+const ERFIND_LEICHT := 3
+const MA_SCHNELLER := 0.9   # je Mitarbeiter in der Forschungshalle 10 % schneller
 
 # Erfinden dauert Tage, nicht Stunden (Wunsch des Nutzers 22.12.2026): eigenes Tempo, nicht ARBEIT_TEMPO
 const ERFIND_TEMPO := 1.25   # 27.12.2026: doppelt so lange (Wunsch des Nutzers, vorher 2,5)
@@ -8558,11 +8589,17 @@ func _next_year(sprung: bool = false) -> void:
 	if _ended or dash == null:
 		return
 	var done_txt: String = "" if sprung else _advance_days(maxf(0.0, DAYS_PER_YEAR - _days_done))
+	if not sprung:
+		_days_done = DAYS_PER_YEAR   # auch ein uebersprungenes Jahr zaehlt ganz
+	ziel.pruefen()
 	_days_done = 0.0
 	var alt: int = ziel.dek()
 	var bleibt: bool = ziel.jahresende()   # Ziele nicht geschafft: Verlaengerung, der Kalender steht
 	if not bleibt:
-		TimelineManager.advance_time(1)
+		var weiter: int = 10 - _year() % 10 if ziel.fertig_am >= 0.0 else 1   # alles geschafft: gleich ins naechste Jahrzehnt
+		if weiter > 1:
+			ziel.ueberspringen(weiter - 1)
+		TimelineManager.advance_time(weiter)
 	if _ki != null:
 		var kg: Array = klima.ereignis(_year())
 		var zt: String = ziel.ki_text(_year())
@@ -8679,6 +8716,13 @@ func _preis_erreicht(was: String, grenze: float) -> bool:
 	return ziel.stand(was) >= grenze
 
 # Auszeichnungen aus dem Handbuch (einmalige Geld-Boni)
+# Preis-Fenster erst zeigen, wenn das Zeugnis des Jahrzehnts zu ist
+func _nach_zeugnis(text: String, preis: String, ja: Callable, titel: String, knopf: String, nur: bool) -> void:
+	await get_tree().process_frame
+	while ziel.zeugnis_offen():
+		await get_tree().create_timer(0.3).timeout
+	_confirm_buy(text, preis, ja, titel, knopf, nur)
+
 func _check_awards() -> String:
 	var text := ""
 	if not _awards.has("innovation"):
@@ -8687,7 +8731,7 @@ func _check_awards() -> String:
 				_awards["innovation"] = true
 				dash.player_capital += 50000.0
 				text += "Innovationspreis der Region: einmalig +50.000 € Fördergeld!"
-				_confirm_buy.call_deferred("Dein erstes sauberes Gebäude steht! Die Region belohnt das mit dem Innovationspreis: Du bekommst einmalig 50.000 €.", "", func(): pass, "🏆 Innovationspreis", "Super!", true)
+				_nach_zeugnis.call_deferred("Dein erstes sauberes Gebäude steht! Die Region belohnt das mit dem Innovationspreis: Du bekommst einmalig 50.000 €.", "", func(): pass, "🏆 Innovationspreis", "Super!", true)
 				break
 	for pr in PREIS_LISTE:
 		if _awards.has(pr[0]) or not _preis_erreicht(String(pr[3]), float(pr[4])):
@@ -8698,7 +8742,7 @@ func _check_awards() -> String:
 		if text != "":
 			text += "\n"
 		text += "%s %s: einmalig +%s €!" % [pr[1], pr[2], projekte.punkte(geld)]
-		_confirm_buy.call_deferred("Glückwunsch, Max! Du hast einen Preis gewonnen: %s. Dafür gibt es einmalig %s €." % [pr[2], projekte.punkte(geld)], "", func(): pass, "%s %s" % [pr[1], pr[2]], "Super!", true)
+		_nach_zeugnis.call_deferred("Glückwunsch, Max! Du hast einen Preis gewonnen: %s. Dafür gibt es einmalig %s €." % [pr[2], projekte.punkte(geld)], "", func(): pass, "%s %s" % [pr[1], pr[2]], "Super!", true)
 		break   # hoechstens ein Preis auf einmal
 	if text != "":
 		dash.update_dashboard_ui()
@@ -9761,6 +9805,7 @@ func _rebuild_hand(force: bool = false) -> void:
 				var hat: bool = _awards.has(pr[0])
 				_hand_cards.add_child(_card(pr[1], String(pr[2]), "✔ erhalten" if hat else "%s €" % projekte.punkte(_preis_geld(pr)), String(pr[5]), not hat, Callable()))
 			_neue_zeile()
+			_hand_cards.add_child(_card("🏁", "Rangliste", "%s Punkte" % ziel.RanglisteScript.zahl(ziel.gesamt()), "Jeder Tag früher als geplant ist ein Punkt. Tippen zum Ansehen.", true, func(): ziel.RanglisteScript.oeffne(self, ziel.dek() if ziel.punkte.is_empty() else maxi(1980, ziel.dek() - 10))))
 			for sd in ziel.ZIELE:
 				if sd == 2010:
 					_neue_zeile()
@@ -9960,7 +10005,7 @@ func _bau_fragen(t: String) -> void:
 		return
 	var wunsch: String = _bau_wunsch
 	var wo: String = "deinen Grundstücken nebeneinander" if zusammen else "„%s“" % plot["name"]
-	var tage: float = _bau_tage(float(NEW_BUILDINGS[t][1])) * filt.zeitfaktor() * laden_art.zeitfaktor()
+	var tage: float = _neubau_tage(t)
 	_confirm_buy("%s auf %s bauen?\nBauzeit: %s." % [NEW_BUILDINGS[t][0], wo, _tage_text(tage)], "%d €" % int(_bau_preis(t)), func():
 		_bau_wunsch = wunsch
 		_card_build(t), "🏗️ Bauen?", "Ja, bauen", false, _katalog_auf.bind("bauen"), _grund_knoepfe(t, plot), String(plot.get("id", "")))
@@ -11018,7 +11063,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 	elif not da.is_empty():
 		var oid: String = da["id"]
 		return _katalog_karte(zeilen, "fertig", ("✔ %s · ansehen" % ("steht" if _owned_anzahl(t) == 1 else "%d× gebaut" % _owned_anzahl(t))) if String(da["type"]) == t else "⏳ im Bau · ansehen", true, _ansehen.bind(oid), bild)
-	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor())], 11])
+	zeilen.append(["%sGröße %dx%d, Bauzeit %s" % ["CO2 -%d t, " % int(d[2]) if float(d[2]) > 0.0 else "", _bau_g(t), _bau_g(t), _tage_text(_neubau_tage(t))], 11])
 	var mehr: String = klima.wirkung_text(t, klima.BAUWERK)
 	if mehr != "":
 		zeilen.append([mehr, 11])
@@ -11090,6 +11135,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 	elif markiert and plaetze.any(func(o): return o["id"] == _bau_wunsch):
 		zeilen.append(["✔ Auf dem markierten Grundstück „%s“." % _find(_bau_wunsch)["name"], 11])
 	elif plaetze.size() == 1 and not markiert:
+		waehlen = not BAU_PLOT.has(t)   # auch dann erst der Platz, vielleicht will Max neues Bauland
 		zeilen.append(["✔ Dein Grundstück „%s“ passt." % plaetze[0]["name"], 11])
 	else:
 		waehlen = true
@@ -11116,6 +11162,10 @@ func _plaetze_fuer(t: String) -> Array:
 # Erst das Gebaeude, dann der Platz: Liste der passenden Grundstuecke, ein Klick zeigt die Stelle auf der Karte
 func _platz_waehlen(t: String) -> void:
 	_close()
+	if not BAU_PLOT.has(t) and not _blaetter_liste(t).is_empty():   # gleich blaettern: eigene Plaetze, dann Bauland zum Kaufen (Wunsch des Nutzers 29.12.2026)
+		_bau_wunsch = ""
+		_blaettern_start(t)
+		return
 	if _confirm_layer != null:
 		_confirm_layer.queue_free()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -13105,10 +13155,16 @@ func _bau_preis(t: String) -> float:
 # Der Kalender laeuft gleich schnell weiter; Herstellen, Handel und Fabrikarbeit bleiben, wie sie sind.
 const ARBEIT_TEMPO := 1.0   # 24.12.2026: wieder 5-mal schneller (Wunsch des Nutzers, vorher 0,4), Erfinden hat ERFIND_TEMPO
 
+# Laengere Bauzeiten ausprobiert und wieder verworfen (Entscheidung des Nutzers 29.12.2026): meist 2 bis 20 Minuten, 1 Tag = 8 s
 const BAU_TAGE_MAX := 146.0   # hoechstens ein Fuenftel Jahr (24.12.2026, vorher ein Jahr): grosse Werke und Umbauten sonst bis 2,5 Jahre, die CO2-Ziele kaemen zu spaet (Simulation 23.12.2026)
 
 func _bau_tage(preis: float) -> float:
 	return minf(clampf(preis / 250.0, 0.4, 365.0) / ARBEIT_TEMPO, BAU_TAGE_MAX)
+
+
+# Neubau samt allen Zu- und Abschlaegen
+func _neubau_tage(t: String) -> float:
+	return _bau_tage(float(NEW_BUILDINGS[t][1])) * filt.zeitfaktor() * laden_art.zeitfaktor()
 
 # Wie _tage_text, bei Monaten steht die Zahl der Tage dabei (fuer den Tagesplan)
 func _tage_lang(d: float) -> String:
@@ -13217,7 +13273,7 @@ func _do_new(t: String) -> void:
 		return
 	mat.bau_verbrauchen(t)
 	auftraege.holz_weg(t)
-	var yrs: float = _bau_tage(float(d[1])) * filt.zeitfaktor() * laden_art.zeitfaktor()
+	var yrs: float = _neubau_tage(t)
 	var rest: int = _teile_grundstueck(_current, _bau_g(t))
 	_current["type"] = "baustelle"
 	_current["bau_t"] = t

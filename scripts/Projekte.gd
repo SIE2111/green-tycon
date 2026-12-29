@@ -513,7 +513,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 	for o in map.objs:
 		if o["owner"] == "player" and o["type"] == "baustelle" and map.NEW_BUILDINGS.has(o["bau_t"]):
 			var d: Array = map.NEW_BUILDINGS[o["bau_t"]]
-			var ganz: float = maxf(0.1, map._bau_tage(float(d[1])) * map.filt.zeitfaktor() * map.laden_art.zeitfaktor())
+			var ganz: float = maxf(0.1, map._neubau_tage(o["bau_t"]))
 			l.append(["🚧 " + String(d[0]), 1.0 - float(o["bau_left"]) / ganz, "noch " + map._tage_text(float(o["bau_left"]))])
 	for o in map.objs:
 		if map._im_umbau(o):

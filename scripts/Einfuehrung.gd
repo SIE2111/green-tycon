@@ -50,10 +50,10 @@ func _seiten() -> Array:
 		["Gut zu wissen", "Ein Filter im Schornstein hält den Feinstaub fest. Das CO2 geht aber hindurch! Dagegen hilft: alte Werke umbauen und Strom aus Sonne und Wind machen.\n\nUnd zwei Dinge müssen rauf:", [
 			["💧", "Sauberes Wasser", "%d %%" % int(k.wert("wasser")), "Eine Kläranlage macht das Abwasser wieder sauber."],
 			["⚡", "Sauberer Strom", "%d %%" % int(k.wert("strom")), "Strom aus Sonne, Wind und Wasser statt aus Kohle."]]],
-		["Jedes Jahrzehnt hat ein Ziel", "Das nächste Jahrzehnt beginnt erst, wenn du alle Ziele geschafft hast. Bei schmutziger Luft ziehen Leute weg, also handle gleich. Die Stadt muss auch wachsen: mehr Einwohner, Zufriedenheit, Bauwerke und Erfindungen (siehe Übersicht). Brauchst du länger, gibt es eine Verlängerung. Deine Umweltziele für die %der:" % map.ziel.dek(),
+		["Jedes Jahrzehnt hat ein Ziel", "Das nächste Jahrzehnt beginnt erst, wenn du alle Ziele geschafft hast. Bei schmutziger Luft ziehen Leute weg, also handle gleich. Die Stadt muss auch wachsen: mehr Einwohner, Zufriedenheit, Bauwerke und Erfindungen (siehe Übersicht). Jeder Tag, den du schneller bist als zehn Jahre, bringt einen Punkt, jeder Tag länger kostet einen. Deine Umweltziele für die %der:" % map.ziel.dek(),
 			map.ziel.umweltziele().map(func(z): return [map.ziel.name_von(z[0]).get_slice(" ", 0), map.ziel.name_von(z[0]).get_slice(" ", 1) if z[0] != "strom" else "Sauberer Strom", map.ziel.ziel_text(z), "✔ geschafft" if map.ziel.geschafft(z) else "Jetzt: " + map.ziel.wert_jetzt(z[0])])],
 		["AI-Coins ⚡", "Mit AI-Coins geht alles schneller. Du startest mit %d Stück. Wie viele du hast, zeigt der runde Knopf ⚡ oben rechts. Tipp darauf, um sie zu benutzen. Sie kosten kein echtes Geld." % map.aicoins.START, [
-			["🏆", "Verdienen", "+%d bis +5" % map.klima.QUIZ_COINS, "Quizfrage gleich richtig: %d. Auftrag vom Brett 📋: bis zu 5." % map.klima.QUIZ_COINS],
+			["🏆", "Verdienen", "+%d bis +3" % map.klima.QUIZ_COINS, "Quizfrage gleich richtig: %d. Auftrag vom Brett 📋: bis zu 3." % map.klima.QUIZ_COINS],
 			["🚧", "Sofort fertig", "ab 1 Coin", "Bauen, Lernen, Erfinden: 1 Coin für je %d Tage, die noch fehlen." % int(map.aicoins.TAGE_JE_COIN)],
 			["⏩", "Jahr überspringen", "%d Coins" % map.aicoins.SPRUNG, "Tipp auf die Uhr oben rechts."],
 			["💶", "Geld tauschen", "%d Coins = %s €" % [map.aicoins.TAUSCH[1][0], map.projekte.punkte(map.aicoins.geld_fuer(map.aicoins.TAUSCH[1][0]))], "Das geht einmal im Monat."]]],

@@ -104,7 +104,7 @@ const QUIZ := {
 	2030: ["Was hilft am besten gegen Müll?", "Dinge gar nicht erst wegwerfen", "Müll vergraben", "Größere Tonnen", "Erst vermeiden, dann reparieren, dann recyceln. Das spart auch CO2."],
 	2034: ["Worauf können wir beim Klimaschutz heute schon bauen?", "Auf Sonne und Wind", "Nur auf die Fusion", "Auf Zauberei", "Auf Fusion sollte niemand warten. Sonne, Wind und Energiesparen funktionieren schon jetzt."],
 }
-const QUIZ_COINS := 2   # AI-Coins, 23.12.2026 Wunsch des Nutzers (vorher 1.000 €); nur, wenn gleich die erste Antwort stimmt
+const QUIZ_COINS := 1   # AI-Coins, 23.12.2026 Wunsch des Nutzers (vorher 1.000 €); nur, wenn gleich die erste Antwort stimmt
 
 # CO2 in der Luft der Welt, Teilchen je Million (NOAA, Messstation Mauna Loa, Jahresmittel 1980 bis 2025)
 const PPM := [338.76, 340.12, 341.48, 343.15, 344.87, 346.35, 347.61, 349.31, 351.69, 353.20, 354.45, 355.70, 356.54, 357.21, 358.96, 360.97, 362.74, 363.88, 366.84, 368.54, 369.71, 371.32, 373.45, 375.98, 377.70, 379.98, 382.09, 384.02, 385.83, 387.64, 390.10, 391.85, 394.06, 396.74, 398.81, 401.01, 404.41, 406.76, 408.72, 411.65, 414.21, 416.41, 418.53, 421.08, 424.61, 427.35]
