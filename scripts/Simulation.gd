@@ -415,16 +415,16 @@ func _verkaufen() -> void:
 				if int(c.prod.lager.get(id, 0)) > 0 and c.filt.platz(w, id) > 0:
 					c.filt.verkaufen(w, id)
 		elif c.filt.offen(id) > 0 and not c.prod.auftraege.any(func(a): return a["pid"] == id):
-			if c.prod.hat_lager():
+			if not c.prod.filter_hallen().is_empty():
 				if _leisten(float(c.filt.FILTER[id]["material"])):
-					c.filt.bauen(id)
+					c.filt.bauen(id, c.prod.filter_hallen()[0])
 			elif _leisten(c.filt.fremd_preis(id)):
 				c.filt.fremd_bauen(id)
 	for pid in c.researched:
 		if not c.filt.FILTER.has(pid) and pid != "stahl" and not c.FABRIK_NO.has(pid) and not c.licenses.has(pid) and c._aktiv(pid):
 			c._license_deal(pid, "annehmen")
 	for w in c.prod.WERKE.keys():
-		if c.prod.voll(w) or (w == "lagerhalle" and not c.prod.hat_lager()):
+		if not c.prod.da(w) or c.prod.voll(w):
 			continue
 		var liste: Array = c.prod.produkte(w)
 		# zuerst, was ein Bauwerk noch braucht

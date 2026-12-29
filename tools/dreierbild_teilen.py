@@ -47,7 +47,8 @@ def luecken(inhalt: np.ndarray, min_laenge: int) -> list:
 
 
 def teile(pfad: Path) -> None:
-    id_ = pfad.stem
+    innen = pfad.stem.startswith("innen_")   # nur Person und Raum, das Gebaeude gibt es schon (docs/hallen_innen_bogen.md)
+    id_ = pfad.stem.removeprefix("innen_")
     img = Image.open(pfad).convert("RGB")
     w, h = img.size
     mask = np.asarray(img).min(axis=2) < WEISS   # True = Inhalt
@@ -112,7 +113,8 @@ def teile(pfad: Path) -> None:
         lw.alpha_composite(bu, (0, lw.height - bu.height - int(anlage.height * 0.05)))
         anlage = lw.crop(lw.getbbox())
     mensch = stuecke[-1]
-    anlage.save(ROOT / "assets" / "gebaeude" / f"{id_}_1.png")
+    if not innen:
+        anlage.save(ROOT / "assets" / "gebaeude" / f"{id_}_1.png")
     mensch.save(ROOT / "assets" / f"npc_{id_}.png")
 
     # Innenraum: untere Zone, Rahmen/Weiss ausserhalb weglassen, auf 16:9 bringen
@@ -121,6 +123,8 @@ def teile(pfad: Path) -> None:
     ys, xs = np.nonzero(rm)
     if len(xs):
         raum = raum.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    if innen:   # schwarzer Rahmen weg
+        raum = raum.crop((8, 8, raum.width - 8, raum.height - 8))
     rw, rh = raum.size
     ziel = 16 / 9
     if rw / rh > ziel:

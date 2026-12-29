@@ -241,3 +241,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Efeu verträgt Schatten, blüht spät im Jahr (September, Oktober) und klettert an Bäumen. Quelle: nabu.de.
 - Hühner bleiben ohne Deckung nah am Stall; Bäume und Sträucher geben Schutz vor Greifvögeln. Quellen: topagrar.com (idealer Auslauf für Hühner), ktbl.de (Ausläufe für Legehennen).
 - „Höchstens zwei Felder bis zum Baum“, sieben Plätze und die Zahl der Tiere sind Spielwerte.
+
+## Hallen und Lager (29.12.2026)
+- Regalbediengeräte im Hochregallager gewinnen beim Bremsen und Absenken Strom zurück; je nach Technik sparen sie 10 bis 35 % Strom (Angaben der Hersteller): https://xpert.digital/energieeffiziente-regalbediengeraete/
+- Versiegelter Boden lässt Regen nicht versickern, das schwächt das Grundwasser und erhöht das Hochwasser-Risiko (Umweltbundesamt): https://www.umweltbundesamt.de/daten/flaeche-boden-land-oekosysteme/boden/bodenversiegelung
+- Dass hohe Regale für dieselbe Menge Ware weniger Boden brauchen, ist einfache Rechnung (gestapelt statt nebeneinander), keine eigene Quelle.
+- Volle Lastwagen brauchen je Kiste weniger Diesel als halb leere: Allgemeinwissen. Plätze, Preise und Zahl der Aufträge sind Spielwerte.

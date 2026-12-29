@@ -232,7 +232,7 @@ func produkte() -> Array:
 		elif not map._aktiv(pid):
 			t = "⚠️ veraltet, will keiner mehr"
 		elif not prod.hat_lager():
-			t = "⚠️ ohne Lagerhalle kein Verkauf"
+			t = "⚠️ ohne Lager kein Verkauf"
 		else:
 			t = "📦 im Lager, %d verkaufen sich im Monat" % mini(n, im_monat)
 		l.append(_produkt(pid, n, t, n * float(map.PRODUCTS[pid][1])))
@@ -546,7 +546,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 func _produkte(liste: VBoxContainer) -> void:
 	var l: Array = produkte()
 	var leise := Color(0.78, 0.86, 0.76)
-	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lagerhalle: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
+	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lager: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
 	if lager_modus:
 		liste.add_child(_text("👆 Doppelklick auf eine Zeile mit Werk geht gleich hinein.", 13, Color(0.78, 0.86, 0.76)))
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)

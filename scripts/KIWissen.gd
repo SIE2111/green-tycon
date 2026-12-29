@@ -59,8 +59,6 @@ const THEMEN := {
 }
 # Gebaeude ohne Umwelt-Text im BauKatalog
 const EIGENE := {
-	"lagerhalle": "Hier baust du Filter billiger und lagerst deine Waren, bis Kunden sie holen.",
-	"montagewerk": "Dein eigenes Werk: Hier baust du Elektrogeräte selbst und behältst mehr vom Gewinn.",
 	"technikwerk": "Dein eigenes Werk: Hier baust du Motoren, Kessel, Recycler und Fahrzeuge selbst und behältst mehr vom Gewinn.",
 }
 const WITZE := [
@@ -194,10 +192,10 @@ func _wo_text(art: String, id: String) -> String:
 			if not (id in map.researched):
 				s.append("Erst erfinden, im Labor oder mit dem Knopf „Erfinden“ unten.%s" % _ab(int(map.PRODUCT_YEAR.get(id, 1980))))
 			if map.filt.FILTER.has(id):
-				if _hat("lagerhalle"):
-					s.append("Bauen: in deiner Lagerhalle, dort „Erfindungen bauen“.")
+				if not map.prod.filter_hallen().is_empty():
+					s.append("Bauen: in deiner Montagehalle, dort „Erfindungen bauen“.")
 				else:
-					s.append("Bauen: dafür brauchst du die Lagerhalle (unter „Bauen & Kaufen“, 2.500 €). Oder lass ihn in der Gewerbehalle bauen: „Erfindungen bauen“. Das kostet mehr.")
+					s.append("Bauen: dafür brauchst du eine Montagehalle (unter „Bauen & Kaufen“, ab 3.000 €). Oder lass ihn in der Gewerbehalle bauen: „Erfindungen bauen“. Das kostet mehr.")
 				s.append("Einbauen und Geld verdienen: in einem Werk mit Rauch (Kraftwerk, Stahlwerk, Zementwerk, Glashütte, Gewerbehalle) „Filter anbieten“.")
 			elif map._nur_produktion(id) or map.prod.werke_fuer(id).size() > 0:
 				s.append("Bauen lassen: in %s, dort „Erfindungen bauen“." % map.prod.werk_text(id))

@@ -21,6 +21,7 @@ Without account data, no account can be created.
 ## 4. Storage on the device
 The device holds the saved game, the settings and, if “Stay signed in” is chosen, the player name and a sign-in key. In the browser this is kept in the browser's storage. It is needed for the game to run. There are no advertising cookies.
 The voice in the game comes from the device or browser. Some browsers have the text spoken by their maker. These are texts from the game.
+On iPhone and iPad the game can send one reminder after a three-day break, but only if the user allows it. The device schedules this notification itself, and no data is transferred. It can be turned off in the settings at any time.
 Questions to the robot are answered by the game itself on the device. No AI service is used.
 ## 5. Recipients and service providers
 • Supabase – database for account, saved game and points. Servers within the EU (Ireland); the contracting party is based outside the EU.

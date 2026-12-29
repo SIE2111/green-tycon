@@ -6,7 +6,7 @@ Die kleine Lagerhalle gibt es schon (`lagerhalle_1`).
 
 ## Bogen 41: Montagehalle klein, Montagehalle groß, Lagerhalle groß, Zentrallager
 
-Ergibt: `montage_klein_1`, `montage_gross_1`, `lager_gross_1`, `zentrallager_1`
+Ergibt: `montage_klein_1`, `montagewerk_1`, `lager_gross_1`, `zentrallager_1`
 
 ```
 One image, 1:1 square, with exactly FOUR separate isometric game buildings arranged in a grid of 2 columns and 2 rows.

@@ -177,6 +177,10 @@ func _init(karte = null) -> void:
 	stadt = Stadtprojekte.new(karte)
 
 func speichern() -> Dictionary:
+	if not _test.is_empty():   # Probespiel des Admins: gespeichert wird der Stand davor
+		var d: Dictionary = _test.duplicate(true)
+		d["stadt"] = stadt.speichern()
+		return d
 	return {"angebot": angebot, "letzte": letzte, "woche": woche, "naechstes": naechstes, "geschafft": geschafft, "baeume": baeume, "wald": wald, "holz": holz, "schritt": schritt, "rest": rest, "stand": stand, "runden": runden, "laeuft": laeuft, "weiden": weiden, "platz": platz, "bauten": bauten, "patzer": patzer, "stadt": stadt.speichern()}
 
 func laden(d: Dictionary) -> void:
@@ -245,6 +249,9 @@ func stunden() -> float:
 
 func vor(tage: float) -> void:
 	stadt.vor(tage)
+	if not _test.is_empty():
+		_test_ende()
+		return
 	woche = maxf(0.0, woche - tage)   # neue Auftraege: ki_tipp
 	naechstes = maxf(0.0, naechstes - tage)
 	# Am Brett liegt immer ein Spiel (Wunsch des Nutzers 26.12.2026), nach der Pause kommt das naechste. Angefangenes bleibt.
@@ -355,6 +362,8 @@ func schritt_start() -> bool:
 # Ein Stueck geschafft (Baum, Pflanze, Muell): zaehlt gleich, auch wenn Max danach abbricht
 func _plus(id: String) -> void:
 	stand[id] = int(stand.get(id, 0)) + 1
+	if not _test.is_empty():
+		return
 	if id == "wald" and int(stand[id]) % int(KLEIN[id][7]) == 0 and int(stand[id]) < ziel(id):   # am Ende zahlt _erledigt
 		_zwischen = lohn(id)
 		patzer.erase(id)
@@ -365,6 +374,9 @@ var _zwischen := 0   # AI-Coins, die es in diesem Einsatz schon unterwegs gab
 
 # Nach einem Einsatz: Ziel erreicht oder wie viel noch fehlt
 func _einsatz_ende(id: String) -> void:
+	if not _test.is_empty():
+		_test_fertig(id)
+		return
 	var n: int = int(stand.get(id, 0))
 	var bekommen: int = _zwischen
 	_zwischen = 0
@@ -385,6 +397,9 @@ func _einsatz_ende(id: String) -> void:
 
 # Auftrag erledigt: AI-Coins und Umwelt-Satz
 func _erledigt(id: String, vorweg: String = "") -> void:
+	if not _test.is_empty():
+		_test_fertig(id)
+		return
 	var coins: int = lohn(id)
 	if coins < int(KLEIN[id][3]):
 		var viel: int = int(patzer[id]) - int(FREI.get(id, 0))
@@ -398,6 +413,57 @@ func _erledigt(id: String, vorweg: String = "") -> void:
 	geschafft += 1
 	map.aicoins.dazu(coins)
 	map._show_toast("%s %sGeschafft! +%s. %s" % [KLEIN[id][1], vorweg, map.aicoins.text(coins), KLEIN[id][5]])
+	auffrischen()
+
+# ---- Admin: jedes Spiel sofort ausprobieren (Wunsch des Nutzers 29.12.2026). Danach ist alles wie vorher, ohne AI-Coins ----
+var _test: Dictionary = {}   # Stand vor dem Probespiel
+var _test_baeume: Array = []
+var _test_bis: int = 0       # so lange bleibt der fertige Ort noch stehen
+
+func _test_fenster() -> void:
+	_test_ende(true)
+	var v := _neues_fenster("🔑 Alle Spiele testen", 720.0)
+	_text(v, "Nur zum Ausprobieren: keine AI-Coins, danach ist alles wie vorher.", 14, Color(0.8, 0.85, 0.8))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 8)
+	v.add_child(g)
+	for i in KLEIN.keys() + range(FLUSS_TUN.size()).map(func(n): return "f%d" % n):
+		var id: String = i
+		var name_: String = "%s %s" % [KLEIN[id][1], KLEIN[id][0]] if KLEIN.has(id) else "🌊 %s" % FLUSS_TUN[int(id.substr(1))][0]
+		_knopf(g, name_, _test_start.bind(id)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func _test_start(id: String) -> void:
+	_test_ende(true)
+	_test = speichern().duplicate(true)
+	_test_bis = 0
+	stand[id] = 0
+	runden[id] = 0
+	patzer.erase(id)
+	if id.begins_with("f"):
+		_einsatz(id)
+	else:
+		angebot = [id]
+		start(id)
+
+func _test_fertig(id: String) -> void:
+	map._show_toast("🔑 Test geschafft! Im Spiel gäbe es jetzt %s." % map.aicoins.text(lohn(id)))
+	_test_bis = Time.get_ticks_msec() + 5000
+
+# Stand von vorher zurueckholen, sobald das Probespiel zu ist
+func _test_ende(gleich: bool = false) -> void:
+	if _test.is_empty() or not gleich and (_spiel != "" or _wiese != null or _fenster != null or Time.get_ticks_msec() < _test_bis):
+		return
+	var d: Dictionary = speichern()
+	_test = {}
+	for b in _test_baeume:
+		var i: int = map._welt.land.find(b)
+		if i >= 0:
+			map._welt.land_loesche(i)
+	_test_baeume = []
+	laden(d)
+	angebot = d["angebot"]
+	woche = float(d["woche"])
 	auffrischen()
 
 # Was K.I. dazu sagt; "" = nichts
@@ -610,9 +676,12 @@ func oeffne() -> void:
 	if map._plan_mode or map._walking:
 		return
 	abbrechen()
+	_test_ende(true)
 	map._katalog_zu()
 	map._close()
 	var v := _neues_fenster("📋 Auftragsbrett", 620.0)
+	if map._ist_admin():
+		_knopf(v, "🔑 Admin: alle Spiele testen", _test_fenster)
 	_stadt_teil(v)
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
 	if _am_brett().is_empty():
@@ -773,7 +842,7 @@ func start(id: String) -> void:
 # Einsatz mit Ziel: so viele Stuecke, wie in einen Einsatz passen und noch fehlen
 func _einsatz(id: String) -> void:
 	schliesse()
-	var je: int = int(FLUSS_TUN[schritt][2]) if id.begins_with("f") else int(KLEIN[id][7])
+	var je: int = int(FLUSS_TUN[int(id.substr(1))][2]) if id.begins_with("f") else int(KLEIN[id][7])
 	var n: int = mini(je, ziel(id) - int(stand.get(id, 0)))
 	_weg = 0
 	if id in ["muell", "f0"]:
@@ -1123,6 +1192,8 @@ func _baum_setzen(ort: Vector2, id: String, art: int) -> void:
 	else:
 		baeume += 1
 	map._welt.land_neu("baum_nadel" if id == "wald" and art == 1 else "baum_laub", Vector2i(ort.floor()), 1)
+	if not _test.is_empty():
+		_test_baeume.append(map._welt.land.back())
 
 # Boden im Wald: nah am Wasser nass, sonst in Flecken trocken oder gut
 func _boden_art(ort: Vector2) -> int:
@@ -1810,8 +1881,8 @@ func _spiel_start(id: String) -> void:
 	var z: Node2D = SPIELE[id].new()
 	z.welt = map._welt
 	if id == "angeln":
-		z.klar = _wasser_wert()
-		z.projekt = schritt
+		z.klar = _wasser_wert() if _test.is_empty() else 100.0
+		z.projekt = schritt if _test.is_empty() else FLUSS.size()
 	var zu: Dictionary = map._belegte_kacheln()
 	_weiden_zu(zu)
 	_platz_zu(zu)

@@ -258,8 +258,8 @@ func _warum_nicht() -> Array:
 	return l
 
 # ---- In der Halle bauen ----
-# Eigene Hallen, in denen Max Filter baut: Lagerhalle und Montagewerk (Wunsch des Nutzers 22.12.2026)
-func bauen_liste(werk: String = "lagerhalle") -> Array:
+# Eigene Hallen, in denen Max Filter baut: prod.filter_hallen(). Filter brauchen keinen Lagerplatz.
+func bauen_liste(werk: String) -> Array:
 	# Zuerst, was man bauen kann; die Erklaerungen stehen darunter
 	var unten: Array = map.prod.in_arbeit(werk)
 	for z in unten:
@@ -267,8 +267,6 @@ func bauen_liste(werk: String = "lagerhalle") -> Array:
 			z[0] = "info"
 	if map.prod.voll(werk):
 		return [["info", "⛔ Ausgebucht: " + map.prod.voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + unten
-	if map.prod.lager_belegt() >= map.prod.lager_platz():
-		return [["info", "⛔ Das Lager ist voll. Erweitere die Halle oder verkaufe zuerst etwas.", false]] + unten
 	var l: Array = []
 	for id in FILTER.keys():
 		if not (id in map.researched):
@@ -282,7 +280,7 @@ func bauen_liste(werk: String = "lagerhalle") -> Array:
 		l = _warum_nicht()
 	return l + unten
 
-func bauen(id: String, werk: String = "lagerhalle") -> String:
+func bauen(id: String, werk: String) -> String:
 	if id == "halle|erweitern":
 		return map.halle_erweitern(werk)
 	if id.begins_with("erfinden|"):
@@ -290,8 +288,6 @@ func bauen(id: String, werk: String = "lagerhalle") -> String:
 		return ""
 	if not FILTER.has(id) or offen(id) <= 0 or map.prod.voll(werk):
 		return "Eins nach dem anderen, Chef."
-	if map.prod.lager_belegt() >= map.prod.lager_platz():
-		return "Das Lager ist voll, Chef."
 	if not map._pay(float(FILTER[id]["material"])):
 		return "Dafür reicht das Geld nicht."
 	map.projekte.hergestellt(id, float(FILTER[id]["material"]))
@@ -300,7 +296,7 @@ func bauen(id: String, werk: String = "lagerhalle") -> String:
 	map._rebuild_hand(true)
 	return "Wir schrauben los. Der %s ist in %d Tagen fertig." % [_name(id), int(tage_hier)]
 
-# ---- Fremdfertigung: Meister Hans baut in der Gewerbehalle, ohne eigene Lagerhalle ----
+# ---- Fremdfertigung: Meister Hans baut in der Gewerbehalle, ohne eigene Montagehalle ----
 const FREMD_KOSTEN := 2.0   # mal Material
 # So viele Tage dauert ein Filter in diesem Werk: eine Stelle fuer Auftrag, Text und Balken
 func dauer(id: String, werk: String) -> float:
@@ -337,7 +333,7 @@ func fremd_bauen(id: String) -> String:
 	map.projekte.hergestellt(id, fremd_preis(id))
 	map.prod.auftraege.append({"werk": "gewerbe", "pid": id, "n": 1, "art": "vorrat", "rest": tage})
 	map._rebuild_hand(true)
-	return "Abgemacht. Der %s ist in %d Tagen fertig. In einer eigenen Lagerhalle zahlst du nur die Hälfte." % [_name(id), int(tage)]
+	return "Abgemacht. Der %s ist in %d Tagen fertig. In einer eigenen Montagehalle zahlst du nur die Hälfte." % [_name(id), int(tage)]
 
 # ---- In der Fabrik verkaufen ----
 func verkauf_liste(werk: String) -> Array:
@@ -408,10 +404,9 @@ func bestes_werk(id: String) -> Dictionary:
 
 func wo_bauen(id: String) -> String:
 	var mat_: int = int(FILTER[id]["material"])
-	for w in ["lagerhalle", "montagewerk"]:
-		if not map._owned_of_type(w).is_empty():
-			return "Zuerst bauen: Geh in deine %s und wähle „🏗️ Erfindungen bauen“. Du zahlst nur das Material (%d €), nach %d Tagen liegt er im Lager." % ["Lagerhalle" if w == "lagerhalle" else "Montagewerk", mat_, int(FILTER[id]["tage"] / map.prod.TEMPO)]
-	return "Zuerst bauen: Geh in die Gewerbehalle zu Meister Hans und wähle „🏗️ Erfindungen bauen“. Das kostet %d € und dauert %d Tage. Mit einer eigenen Lagerhalle (Bauen) zahlst du nur das Material, %d €." % [int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT / map.prod.TEMPO), mat_]
+	for w in map.prod.filter_hallen():
+		return "Zuerst bauen: Geh in deine %s und wähle „🏗️ Erfindungen bauen“. Du zahlst nur das Material (%d €), nach %d Tagen liegt er im Lager." % ["Lagerhalle" if w == "lagerhalle" else "Montagehalle", mat_, int(FILTER[id]["tage"] / map.prod.TEMPO)]
+	return "Zuerst bauen: Geh in die Gewerbehalle zu Meister Hans und wähle „🏗️ Erfindungen bauen“. Das kostet %d € und dauert %d Tage. Mit einer eigenen Montagehalle (Bauen) zahlst du nur das Material, %d €." % [int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT / map.prod.TEMPO), mat_]
 
 # Wo verkauft Max diesen Filter jetzt? Werke mit freiem Platz und was sie zahlen (fuer K.I., Wunsch des Nutzers)
 func wo_verkaufen(id: String) -> String:

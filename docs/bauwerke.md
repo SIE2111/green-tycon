@@ -1,16 +1,19 @@
 # Bauwerke: Metadaten
 
-182 Bauwerke, 2 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+186 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
-## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (38)
+## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (41)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | minirecycling | Mini-Recycling-Station | Umwelt und Verkehr | 1980 | 2x2 | 2500 | 10 | -1 | 0 | 0 | 0 | 3 | läuft allein |  |  |  | ja | Eine kleine Sammelstelle: Glas und Papier werden abgeholt und nicht mit dem Restmüll verbrannt. |
 | altglas | Altglas-Sammelstelle | Umwelt und Verkehr | 1980 | 2x2 | 6000 | 24 | -2 | 100 | 0 | 0 | 6 | kann hinein |  | Glas |  | ja | Altes Glas wird eingeschmolzen und spart Energie. |
 | dachgartenblock | Wohnblock mit Dachgarten | Wohnen | 1980 | 3x3 | 22000 | 88 | 0 | 330 | 0 | 100 | 3 | läuft allein |  |  |  | ja | Auf dem Dach wachsen Gemüse und Blumen. Die Erde dort saugt Regen auf, und im Sommer kühlen die Pflanzen. |
-| lagerhalle | Lagerhalle | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter selbst und lagerst deine Waren, bis Kunden sie holen. Jede Ausbaustufe baut einen Filter mehr gleichzeitig. |
+| montage_klein | Montagehalle klein | Fabriken und Gewerbe | 1980 | 3x3 | 3000 | 12 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | Hier baust du Filter und Erfindungen selbst: ein Auftrag, erweitert zwei gleichzeitig. Kurze Wege sparen Lastwagen-Fahrten. |
+| montagewerk | Montagehalle groß | Fabriken und Gewerbe | 1980 | 4x4 | 18000 | 72 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Zwei Aufträge, erweitert vier gleichzeitig, auch Filter. Ab 1990 bringen Elektrogeräte hier doppelt so viel Gewinn. In Serie bleibt weniger Abfall. |
+| lagerhalle | Lagerhalle klein | Fabriken und Gewerbe | 1980 | 3x3 | 2500 | 10 | 0 | 0 | 0 | 0 | 6 | kann hinein |  |  |  | ja | 20 Plätze für deine Waren, bis Kunden sie holen. Gebaut wird in der Montagehalle. |
+| lager_gross | Lagerhalle groß | Fabriken und Gewerbe | 1980 | 4x4 | 8000 | 32 | 0 | 0 | 0 | 0 | 10 | kann hinein |  |  |  | ja | 60 Plätze. Volle Lager heißt volle Lastwagen: wenige volle Fahrten sparen Diesel. |
 | einfamilienhaus | Einfamilienhaus | Wohnen | 1980 | 2x2 | 4000 | 16 | 0 | 25 | 0 | 5 | 3 | läuft allein |  |  |  | ja | Ein Haus mit Garten für eine Familie. Schön, aber es braucht je Person mehr Heizung und Fläche als eine Wohnung. |
 | wuerstelbude | Würstelbude | Freizeit | 1980 | 2x2 | 3000 | 12 | 0 | 60 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Heiße Würstel vom Bauern nebenan: Hier trifft sich die ganze Straße. |
 | radwerkstatt | Fahrrad-Werkstatt | Umwelt und Verkehr | 1980 | 2x2 | 2500 | 10 | -2 | 50 | 0 | 0 | 4 | läuft allein |  |  |  | ja | Reparieren statt wegwerfen: Ein Rad, das fährt, spart viele Autofahrten. |
@@ -46,7 +49,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | froschteich | Froschteich | Freizeit | 1989 | 3x3 | 3500 | 14 | 0 | 0 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur. |
 | spielplatz | Spielplatz | Freizeit | 1989 | 2x2 | 5000 | 20 | 0 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | ja | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (42)
+## 1990er: Sauber heizen, Altlasten wegräumen (41)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -55,8 +58,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | maxlabor | Max' eigenes Labor | Fabriken und Gewerbe | 1990 | 3x3 | 15000 | 60 | 0 | 0 | 0 | 0 | 25 | kann hinein |  |  |  | ja | Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet. |
 | maxhaus | Max' grünes Haus | Wohnen | 1990 | 2x2 | 40000 | 160 | -1 | 0 | 0 | 0 | 67 | läuft allein |  |  |  | ja | Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer. |
 | niedrigblock | Niedrigenergie-Wohnblock | Wohnen | 1990 | 3x3 | 45000 | 180 | -3 | 350 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser. |
-| montagewerk | Montagewerk | Fabriken und Gewerbe | 1990 | 3x3 | 30000 | 120 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Deine eigene Montagehalle: Sie baut deine Erfindungen in Serie, und dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
-| technikwerk | Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 144 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Jede Ausbaustufe schafft einen Auftrag mehr gleichzeitig. |
+| technikwerk | Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 144 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Zwei Aufträge, erweitert vier gleichzeitig. |
 | handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 64 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
 | verkaufsladen | Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 48 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1990 | 2x2 | 7500 | 30 | -4 | 100 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
@@ -93,12 +95,13 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | windpark | Windpark | Energie | 1997 | 6x6 | 32000 | 128 | -8 | 500 | 0 | 0 | 53 | läuft allein |  |  |  | ja | Drei Windräder ersetzen viele Waggons Kohle. |
 | solardach | Solardach-Programm | Energie | 1999 | 3x3 | 19500 | 78 | -4 | 300 | 0 | 0 | 33 | läuft allein |  |  | Solarmodule | ja | Viele Dächer werden zu kleinen Kraftwerken. |
 
-## 2000er: Sonne, Wind und Erdwärme (29)
+## 2000er: Sonne, Wind und Erdwärme (30)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | maxvilla | Max' Zukunftshaus mit Geheimlabor | Wohnen | 2000 | 4x4 | 25000 | 100 | -2 | 0 | 0 | 0 | 42 | läuft allein |  |  |  | ja | Sehr modern und grün: Solardach, Holz, Wärmepumpe. Im Keller liegt Max' Geheimlabor. |
 | passivblock | Passivhaus-Wohnblock | Wohnen | 2000 | 3x3 | 60000 | 240 | -5 | 450 | 0 | 160 | 3 | läuft allein |  |  |  | ja | Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen. |
+| zentrallager | Zentrallager, vollautomatisch | Fabriken und Gewerbe | 2000 | 4x4 | 30000 | 120 | 0 | 0 | 0 | 0 | 5 | kann hinein |  |  |  | ja | 200 Plätze, Roboter-Kräne holen die Ware. Hohe Regale brauchen weniger Boden, beim Bremsen gewinnen die Kräne Strom zurück. |
 | gaskombi | Gas-Kombikraftwerk | Energie | 2000 | 4x4 | 44000 | 176 | -7 | 665 | 0 | 0 | 73 | läuft allein |  |  | Brennwertkessel | ja | Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom. |
 | biogas | Biogasanlage | Energie | 2000 | 3x3 | 16500 | 66 | -7 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Macht aus Mist und Speiseresten Energie. |
 | solarfabrik | Solarmodul-Fabrik | Fabriken und Gewerbe | 2000 | 4x4 | 34000 | 136 | -4 | 665 | 0 | 0 | 57 | kann hinein | Glas und Elektronik |  |  | ja | Baut die Module für tausend Dächer. |

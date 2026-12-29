@@ -1,0 +1,15 @@
+[config]
+name="Erinnerung"
+binary="erinnerung.a"
+initialization="erinnerung_start"
+deinitialization="erinnerung_ende"
+
+[dependencies]
+linked=[]
+embedded=[]
+system=["UserNotifications.framework"]
+capabilities=[]
+files=[]
+linker_flags=[]
+
+[plist]

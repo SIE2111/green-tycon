@@ -21,6 +21,7 @@ Ohne Kontodaten kann kein Konto angelegt werden.
 ## 4. Speicherung am Gerät
 Am Gerät liegen der Spielstand, die Einstellungen und, wenn „Angemeldet bleiben“ gewählt ist, der Spielername und ein Anmelde-Schlüssel. Im Browser liegt das im Speicher des Browsers. Es ist nötig, damit das Spiel läuft. Werbe-Cookies gibt es nicht.
 Die Stimme im Spiel kommt vom Gerät oder Browser. Manche Browser lassen den Text dafür von ihrem Hersteller sprechen. Es sind Texte aus dem Spiel.
+Am iPhone und iPad kann das Spiel nach drei Tagen Pause einmal erinnern, aber nur, wenn der Nutzer das erlaubt. Das Gerät plant diese Mitteilung selbst, dabei werden keine Daten übertragen. In den Einstellungen lässt sie sich jederzeit abschalten.
 Fragen an den Roboter K.I. beantwortet das Spiel selbst am Gerät. Es wird kein KI-Dienst eingesetzt.
 ## 5. Empfänger und Dienstleister
 • Supabase – Datenbank für Konto, Spielstand und Punkte. Server innerhalb der EU (Irland); die Vertragspartnerin ist außerhalb der EU ansässig.

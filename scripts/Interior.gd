@@ -312,7 +312,7 @@ const ROOMS := {
 		],
 	},
 	"lagerhalle": {
-		"title": "Lagerhalle", "im_bild": true,
+		"title": "Lagerhalle klein", "im_bild": true,
 		"wall": Color(0.55, 0.45, 0.35), "floor": Color(0.35, 0.33, 0.3),
 		"props": "📦  📦  🛢️  🚚",
 		"npc": "Paul", "icon": "👷", "color": Color(0.75, 0.85, 1.0),
@@ -320,6 +320,28 @@ const ROOMS := {
 		"options": [
 			{"label": "Wie verkaufe ich die Ware?", "reply": "Das geht von selbst: Jeden Monat holen Kunden etwas ab. Je mehr Menschen in der Stadt leben, desto schneller."},
 			{"label": "Was, wenn etwas liegen bleibt?", "reply": "Alte Erfindungen will irgendwann keiner mehr. Bestell lieber nicht zu viel davon."},
+		],
+	},
+	"lager_gross": {
+		"title": "Lagerhalle groß", "im_bild": true, "ersatz": "lagerhalle", "npc_ersatz": "lagerhalle",
+		"wall": Color(0.55, 0.45, 0.35), "floor": Color(0.35, 0.33, 0.3),
+		"props": "📦  📦  🛢️  🚚",
+		"npc": "Bruno", "icon": "👷", "color": Color(0.75, 0.85, 1.0),
+		"greeting": "Servus Chef! Hier ist Platz für die großen Lieferungen. Willst du sehen, was da ist?",
+		"options": [
+			{"label": "Warum so ein großes Lager?", "reply": "Wer viel auf einmal lagert, braucht weniger Fahrten. Ein voller Lastwagen verbraucht viel weniger Diesel als drei halb leere."},
+			{"label": "Zählt das kleine Lager mit?", "reply": "Ja, alle deine Lager zählen zusammen."},
+		],
+	},
+	"zentrallager": {
+		"title": "Zentrallager", "im_bild": true, "ersatz": "lagerhalle", "npc_ersatz": "lagerhalle",
+		"wall": Color(0.7, 0.75, 0.75), "floor": Color(0.5, 0.52, 0.52),
+		"props": "🤖  📦  📦  🔋",
+		"npc": "Technikerin Mira", "icon": "👩‍💻", "color": Color(0.8, 0.95, 1.0),
+		"greeting": "Willkommen im Zentrallager, Max! Die Kräne arbeiten allein, ich passe nur auf.",
+		"options": [
+			{"label": "Wie findet der Roboter die Ware?", "reply": "Jede Kiste hat einen Strichcode. Der Computer merkt sich das Fach, und der Kran fährt genau dorthin."},
+			{"label": "Was ist daran gut für die Umwelt?", "reply": "Hohe Regale brauchen wenig Boden. Und wenn ein Kran bremst oder eine Kiste absenkt, gewinnt er Strom zurück."},
 		],
 	},
 	"saegewerk": {
@@ -343,18 +365,29 @@ const ROOMS := {
 		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
 		"greeting": "Chef, hier bauen wir Motoren, Kessel und Recycler. Was kommt zuerst?",
 		"options": [
-			{"label": "Was können wir bauen?", "reply": "Alles aus Stahl und Kunststoff: Heizkessel, Wärmetauscher, Biogas-Fermenter, Motoren, Recycler und Fahrzeuge. Elektrogeräte baut das Montagewerk, Glas, Zement und Gussteile die Spezialwerke."},
+			{"label": "Was können wir bauen?", "reply": "Alles aus Stahl und Kunststoff: Heizkessel, Wärmetauscher, Biogas-Fermenter, Motoren, Recycler und Fahrzeuge. Elektrogeräte baut die große Montagehalle, Glas, Zement und Gussteile die Spezialwerke."},
 			{"label": "Warum selbst bauen?", "reply": "Im eigenen Werk bleibt dir mehr Gewinn, und du entscheidest, woher das Material kommt. Mit grünem Material ist es sauberer und billiger."},
 		],
 	},
+	"montage_klein": {
+		"title": "Montagehalle klein", "im_bild": true, "ersatz": "montagewerk", "npc_ersatz": "montagewerk",
+		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
+		"props": "🔩  🔧  💡  🚲",
+		"npc": "Monteur Emil", "icon": "👨‍🔧", "color": Color(0.8, 1.0, 0.85),
+		"greeting": "Hallo Chef! Werkbank frei, Schraubenschlüssel bereit. Was bauen wir?",
+		"options": [
+			{"label": "Was können wir bauen?", "reply": "Filter und die meisten deiner Erfindungen. Nur Autos, Busse und Züge sind zu groß für uns."},
+			{"label": "Und wenn alles belegt ist?", "reply": "Dann erweitere die Halle, oder bau die große Montagehalle dazu."},
+		],
+	},
 	"montagewerk": {
-		"title": "Montagewerk", "im_bild": true,
+		"title": "Montagehalle groß", "im_bild": true,
 		"wall": Color(0.5, 0.55, 0.5), "floor": Color(0.34, 0.34, 0.34),
 		"props": "🔩  🔧  💡  🚲",
 		"npc": "Vorarbeiterin Ida", "icon": "👩‍🔧", "color": Color(0.8, 1.0, 0.85),
 		"greeting": "Chef, die Werkbänke sind bereit. Was bauen wir?",
 		"options": [
-			{"label": "Was können wir bauen?", "reply": "Elektrogeräte: Straßenlicht, LEDs, Solarrechner, Thermostate, Elektro-Lieferwagen, Wechselrichter und Stromzähler. Motoren, Kessel und Recycler baut dein Technikwerk."},
+			{"label": "Was können wir bauen?", "reply": "Filter und fast alle deine Erfindungen. Elektrogeräte wie Lampen, Solarrechner und Thermostate bringen ab 1990 doppelt so viel Gewinn."},
 		],
 	},
 	"handelsfirma": {
@@ -400,7 +433,7 @@ const ROOMS := {
 		"npc": "Forscherin Lena", "icon": "👩‍🔬", "color": Color(0.8, 0.9, 1.0),
 		"greeting": "Hallo Max! Schön, dass du da bist. Was erfinden wir heute?",
 		"options": [
-			{"label": "Wie geht es nach dem Erfinden weiter?", "reply": "Erst das Material besorgen, dann in deinem Montagewerk oder in einer Fabrik produzieren lassen, dann verkaufen."},
+			{"label": "Wie geht es nach dem Erfinden weiter?", "reply": "Erst das Material besorgen, dann in deiner Montagehalle oder in einer Fabrik produzieren lassen, dann verkaufen."},
 			{"label": "Warum erst im Labor testen?", "reply": "Fehler findet man am kleinen Modell. So landet weniger Material im Müll, und man braucht weniger Energie."},
 		],
 	},

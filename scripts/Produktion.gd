@@ -3,18 +3,21 @@ extends RefCounted
 #  "auftrag": ein Kunde hat bestellt, das Werk liefert direkt, Max bekommt seinen Gewinn bei Lieferung
 #  "vorrat":  Max zahlt die Herstellung voraus, die Ware kommt ins Lager und verkauft sich nach und nach
 
-const LAGER_PLATZ := 20   # Stueck je Ausbaustufe der Lagerhalle
-const AUSBAU := ["lagerhalle", "montagewerk", "technikwerk"]   # jede Ausbaustufe baut einen Auftrag mehr gleichzeitig
+# Hallen und Lager (Wunsch des Nutzers 29.12.2026): Gebaut wird in Montagehallen, Lager lagern nur.
+# Jede Halle und jedes Lager laesst sich einmal erweitern (map._max_stufe); alte Staende behalten, was sie haben.
+const LAGER := {"lagerhalle": 20, "lager_gross": 60, "zentrallager": 200}   # Plaetze je Stufe, alle Lager zaehlen zusammen
+const AUSBAU := {"montage_klein": [1, 2], "montagewerk": [2, 4], "technikwerk": [2, 4]}   # Auftraege gleichzeitig: neu und erweitert
 # frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Wie viele Auftraege gleichzeitig gehen: GLEICHZEITIG,
 # Max' Hallen mit Ausbaustufen eine mehr je Stufe.
 const WERKE := {
 	"gewerbe": {"name": "Werkstatt", "frei": 150},
-	"lagerhalle": {"name": "Lagerhalle", "frei": 150},   # baut dasselbe wie die Werkstatt (Wunsch des Nutzers 26.12.2026)
+	"montage_klein": {"name": "Montagehalle klein", "frei": 150},   # baut dasselbe wie die Werkstatt
+	"lagerhalle": {"name": "Lagerhalle klein", "frei": 150},   # nur in alten Staenden, bis die erste Montagehalle steht (lager_baut)
 	"giesserei": {"name": "Stahlwerk", "frei": 60},
 	"glashuette": {"name": "Glashütte", "frei": 120},
 	"zementwerk": {"name": "Zementwerk", "frei": 100},
 	"fabrik": {"name": "Alte Fabrik", "frei": 200},
-	"montagewerk": {"name": "Montagewerk", "frei": 500},
+	"montagewerk": {"name": "Montagehalle groß", "frei": 500},
 	"solarfabrik": {"name": "Solarmodul-Fabrik", "frei": 200},
 	"technikwerk": {"name": "Technikwerk", "frei": 400},
 	"saegewerk": {"name": "Sägewerk", "frei": 120},
@@ -88,7 +91,32 @@ func werk_name(werk: String) -> String:
 	return String(WERKE[werk]["name"]) if WERKE.has(werk) else "Deine Halle"
 
 func hat_lager() -> bool:
-	return not map._owned_of_type("lagerhalle").is_empty()
+	return LAGER.keys().any(func(t): return not map._owned_of_type(t).is_empty())
+
+# In alten Staenden baut die Lagerhalle noch, bis Max' erste Montagehalle steht
+func lager_baut() -> bool:
+	return map._ki_gesagt.has("lager_baut") and not map._owned_of_type("lagerhalle").is_empty() \
+		and map._owned_of_type("montage_klein").is_empty() and map._owned_of_type("montagewerk").is_empty()
+
+# Kann Max in diesem Werk ueberhaupt bestellen?
+func da(werk: String) -> bool:
+	if werk == "lagerhalle":
+		return lager_baut()
+	return not braucht_besitz(werk) or not map._owned_of_type(werk).is_empty()
+
+# Eigene Hallen, in denen Max Filter baut
+func filter_hallen() -> Array:
+	return ["montagewerk", "montage_klein", "lagerhalle"].filter(da)
+
+# So viele Stueck im Jahr schafft das Werk; vor 1990 gibt es noch keine grossen Serien
+func frei(werk: String) -> int:
+	return 200 if werk == "montagewerk" and map._year() < 1990 else int(WERKE[werk]["frei"])
+
+# Bringt das eigene Werk hier doppelt so viel Gewinn? Die grosse Montagehalle ab 1990 bei Elektrogeraeten
+func doppelt(werk: String, pid: String) -> bool:
+	if werk == "montagewerk":
+		return map._year() >= 1990 and pid in MONTAGE
+	return werk in EIGENE
 
 func lager_summe() -> int:
 	var n := 0
@@ -113,7 +141,12 @@ func _stufe(t: String) -> int:
 
 # So viele Auftraege schafft das Werk gleichzeitig
 func plaetze(werk: String) -> int:
-	return int(GLEICHZEITIG_WERK.get(werk, GLEICHZEITIG)) + (_stufe(werk) - 1 if werk in AUSBAU else 0) + int(map.werk_ma.get(werk, 0))   # dazu die Arbeiter im Werk
+	return hallen_plaetze(werk, _stufe(werk)) + int(map.werk_ma.get(werk, 0))   # dazu die Arbeiter im Werk
+
+func hallen_plaetze(werk: String, stufe: int) -> int:
+	if AUSBAU.has(werk):
+		return int(AUSBAU[werk][clampi(stufe, 1, 2) - 1]) if stufe <= 2 else maxi(int(AUSBAU[werk][1]), stufe + 1)   # alte Staende: Stufe 4 hatte 5
+	return int(GLEICHZEITIG_WERK.get(werk, GLEICHZEITIG)) + (stufe - 1 if werk == "lagerhalle" else 0)
 
 func voll(werk: String) -> bool:
 	return laufende(werk).size() >= plaetze(werk)
@@ -131,7 +164,41 @@ func lager_kurz() -> String:
 	return "📦 Lager %d/%d: %s%s" % [lager_summe(), lager_platz(), ", ".join(l.slice(0, 2)), mehr]
 
 func lager_platz() -> int:
-	return LAGER_PLATZ * _stufe("lagerhalle")
+	var n := 0
+	for t in LAGER:
+		if not map._owned_of_type(t).is_empty():
+			n += int(LAGER[t]) * _stufe(t)
+	return n
+
+# Was liegt im Lager, was ist reserviert, was ist noch frei? (Wunsch des Nutzers 29.12.2026, beim Antippen und im Raum)
+func lager_zeilen() -> Array:
+	var l: Array = []
+	for pid in lager:
+		if int(lager[pid]) > 0:
+			l.append(("🧯 %d × %s" if map.filt.FILTER.has(pid) else "📦 %d × %s") % [int(lager[pid]), map.PRODUCTS[pid][0]])
+	if l.is_empty():
+		l.append("📦 Noch nichts gelagert")
+	for a in auftraege:
+		if a["art"] == "vorrat" and not map.filt.FILTER.has(a["pid"]):
+			l.append("🔒 Reserviert: %d × %s aus %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], ort_name(a["werk"]), map._tage_text(float(a["rest"]))])
+	l.append("✅ Noch frei: %d von %d Plätzen" % [maxi(0, lager_platz() - lager_belegt()), lager_platz()])
+	return l
+
+# Knopf zum Erweitern, fuer Hallen und Lager gleich
+func ausbau_zeile(t: String) -> Array:
+	var o: Dictionary = map._owned_of_type(t)
+	if o.is_empty():
+		return []
+	if map._im_umbau(o):
+		return [["info|info", "🏗️ Die Halle wird gerade erweitert, noch %s." % map._tage_text(float(o["modern_left"])), false]]
+	if int(o.get("level", 1)) >= map._max_stufe(t):
+		return []
+	return [["halle|erweitern", "🏗️ Halle erweitern: %s · einmalig %d EUR" % [ausbau_text(t), int(map.halle_preis(t))], true]]
+
+func ausbau_text(t: String) -> String:
+	if LAGER.has(t):
+		return "%d Plätze mehr" % int(LAGER[t])
+	return "dann gehen %s gleichzeitig" % auftraege_text(hallen_plaetze(t, _stufe(t) + 1) + int(map.werk_ma.get(t, 0)))
 
 func auftraege_text(n: int) -> String:
 	return "1 Auftrag" if n == 1 else "%d Aufträge" % n
@@ -144,27 +211,15 @@ func voll_satz(werk: String) -> String:
 		frueh = minf(frueh, float(a["rest"]))
 	return "Wir sind ausgebucht! %s schon, mehr schaffen wir gerade nicht. %s" % [
 		"1 Auftrag läuft" if l.size() == 1 else "%d Aufträge laufen" % l.size(),
-		("Der erste ist in %s fertig, dann ist wieder Platz." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if werk in AUSBAU else "")
+		("Der erste ist in %s fertig, dann ist wieder Platz." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if not ausbau_zeile(werk).is_empty() else "")
 
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
 func in_arbeit(werk: String) -> Array:
 	# Kundenauftraege kommen nicht ins Lager, das steht dabei (sonst passen die Stueckzahlen scheinbar nicht)
 	var l: Array = laufende(werk).map(func(a): return ["info|info", ("⏳ In Arbeit für Kunden: %d × %s, noch %s" if a["art"] == "auftrag" else "⏳ In Arbeit: %d × %s, noch %s") % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
-	if werk in AUSBAU:
+	if AUSBAU.has(werk) or werk == "lagerhalle":
 		l.append(["info|info", "🔧 Gleichzeitig gehen %s, gerade %s." % [auftraege_text(plaetze(werk)), "läuft keiner" if laufende(werk).is_empty() else "laufen %d" % laufende(werk).size()], false])
-		if werk == "lagerhalle":
-			l.append(["info|info", "📦 Ins Lager passen %d Stück: %d liegen da, %d sind bestellt." % [lager_platz(), lager_summe(), lager_belegt() - lager_summe()], false])
-			for a in auftraege:   # was anderswo fuers Lager gebaut wird (Wunsch des Nutzers 28.12.2026: auf welche Ware wartet man?)
-				if a["art"] == "vorrat" and a["werk"] != werk and not map.filt.FILTER.has(a["pid"]):
-					l.append(["info|info", "🚚 Kommt ins Lager: %d × %s aus %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], ort_name(a["werk"]), map._tage_text(float(a["rest"]))], false])
-		if voll(werk):
-			l.append(["info|info", "⛔ Mehr geht gerade nicht. Warte, bis etwas fertig ist, oder erweitere die Halle.", false])
-		var o: Dictionary = map._owned_of_type(werk)
-		if map._im_umbau(o):
-			l.append(["info|info", "🏗️ Die Halle wird gerade erweitert, noch %s." % map._tage_text(float(o["modern_left"])), false])
-		elif int(o.get("level", 1)) < map.MAX_LEVEL:
-			var mehr: String = " und %d Stück mehr Platz" % LAGER_PLATZ if werk == "lagerhalle" else ""
-			l.append(["halle|erweitern", "🏗️ Halle erweitern: 1 Auftrag mehr%s · einmalig %d EUR" % [mehr, int(map.halle_preis(werk))], true])
+		l.append_array(ausbau_zeile(werk))
 	return l
 
 # Welche fertigen Erfindungen kann dieses Werk bauen?
@@ -207,7 +262,7 @@ func allgemein(pid: String) -> bool:
 	return not SPEZIAL.values().any(func(l): return pid in l)
 
 func kann(werk: String, pid: String) -> bool:
-	if werk == "lagerhalle":
+	if werk == "lagerhalle" or werk == "montage_klein":
 		werk = "gewerbe"
 	if werk == "fabrik":
 		return false
@@ -215,8 +270,8 @@ func kann(werk: String, pid: String) -> bool:
 		return pid in FACH[werk]
 	if AUS_STOFF.has(werk) and STOFF.has(pid) and AUS_STOFF[werk] in STOFF[pid]:
 		return true
-	if werk == "montagewerk":   # Elektrogeraete
-		return pid in MONTAGE
+	if werk == "montagewerk":   # alles wie die Werkstatt, dazu Elektrogeraete
+		return pid in MONTAGE or kann("gewerbe", pid)
 	if werk == "technikwerk":   # Mechanik und Kunststoff: Motoren, Kessel, Recycler, Fahrzeuge
 		return (allgemein(pid) and not (pid in MONTAGE)) or pid in SPEZIAL["gewerbe"]
 	if werk == "solarfabrik":
@@ -227,13 +282,13 @@ func kann(werk: String, pid: String) -> bool:
 
 # Diese Werke gibt es erst, wenn Max sie gebaut hat
 func braucht_besitz(werk: String) -> bool:
-	return werk in EIGENE or werk == "lagerhalle"
+	return werk in EIGENE or werk in ["lagerhalle", "montage_klein"]
 
 # Wo kann Max die Erfindung herstellen lassen? Das eigene Werk zuerst (mehr Gewinn)
 func werke_fuer(pid: String) -> Array:
 	if pid == "stahl" or map.filt.FILTER.has(pid):
 		return []
-	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and (not braucht_besitz(w) or not map._owned_of_type(w).is_empty()))
+	var l: Array = WERKE.keys().filter(func(w): return kann(w, pid) and da(w))
 	for w in EIGENE:   # eigene Werke zuerst
 		if w in l:
 			l.erase(w)
@@ -264,12 +319,12 @@ func werk_text(pid: String) -> String:
 	return " oder ".join(werke_fuer(pid).map(ort_name))   # immer das Gebaeude, nie der Name des Grundstuecks
 
 func stueckzahl(werk: String) -> int:
-	return int(WERKE[werk]["frei"]) / 2
+	return frei(werk) / 2
 
 const TEMPO := 1.0   # 26.12.2026 Kalender doppelt so schnell, in Minuten gleich; Erfindungen bauen geht doppelt so schnell (Wunsch des Nutzers 22.12.2026)
 
 func dauer(werk: String, n: int) -> float:
-	return clampf(n * 365.0 / float(WERKE[werk]["frei"]), 30.0, 365.0) / TEMPO
+	return clampf(n * 365.0 / float(frei(werk)), 30.0, 365.0) / TEMPO
 
 # Womit Max je Stueck rechnen kann (Auftrag, Vorrat, Lager, Export). Teure Ware (ueber LICENSE_TEUER) zaehlt
 # gedaempft, wie bei den Lizenzen: Bauteile und Fachleute kosten dort am meisten (Wunsch des Nutzers 23.12.2026: weniger Einnahmen)
@@ -291,7 +346,7 @@ func vorrat_stueck(werk: String) -> int:
 
 # Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
 func kosten(werk: String, pid: String) -> float:
-	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if werk in EIGENE else 0.5))
+	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if doppelt(werk, pid) else 0.5))
 
 # Gewinn bei einem Kundenauftrag, Anteil am Preis je Jahrzehnt
 const ANTEIL := {1980: 0.10, 1990: 0.16, 2000: 0.15, 2010: 0.05, 2020: 0.04, 2030: 0.03}   # im eigenen Werk das Doppelte
@@ -301,7 +356,7 @@ func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
 	var anteil: float = ANTEIL[clampi(map._year() / 10 * 10, 1980, 2030)]
 	if float(map.PRODUCTS[pid][1]) <= map.LICENSE_TEUER:   # bei billiger Ware muss mehr bleiben, als das Material kostet
 		anteil = maxf(0.10, anteil)
-	return roundf(n * _preis(pid) * anteil * (2.0 if werk in EIGENE else 1.0) * map.gewinn_faktor())
+	return roundf(n * _preis(pid) * anteil * (2.0 if doppelt(werk, pid) else 1.0) * map.gewinn_faktor())
 
 func gewinn(werk: String, pid: String) -> float:
 	return auftrag_gewinn(werk, pid, stueckzahl(werk))
@@ -358,7 +413,7 @@ func liste(werk: String) -> Array:
 		elif vorrat_stueck(werk) <= 0 and lager_summe() < lager_platz():   # noch nicht voll, aber schon verplant
 			l.append([pid + "|info", "🔒 %s auf Vorrat: kein Platz, er ist reserviert für %s." % [nm, bestellt_text()], false])
 		elif vorrat_stueck(werk) <= 0:
-			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere die Lagerhalle, baue einen Verkaufsladen oder warte." % nm, false])
+			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere es, bau ein größeres Lager oder warte." % nm, false])
 		else:
 			var k: float = kosten(werk, pid)
 			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [vorrat_stueck(werk), nm, int(k)], map._money_ok(k)])
@@ -384,7 +439,7 @@ func bestellen(werk: String, code: String) -> String:
 		return "Das Material ist da. Jetzt können wir %s bauen." % map.PRODUCTS[pid][0]
 	var n: int = stueckzahl(werk) if art == "auftrag" else vorrat_stueck(werk)
 	if n <= 0:
-		return "Dein Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist."
+		return "Dein Lager ist voll. Erweitere es, bau ein größeres Lager oder warte, bis etwas verkauft ist."
 	if not fehlt_stoff(pid, n).is_empty():
 		return "Erst das Material: %s." % stoff_text(fehlt_stoff(pid, n))
 	var nm: String = String(map.PRODUCTS[pid][0])
@@ -411,6 +466,12 @@ func bestellen(werk: String, code: String) -> String:
 
 # Zeit vergeht: fertige Auftraege ausliefern
 func vor(tage: float) -> void:
+	if int(map.werk_ma.get("lagerhalle", 0)) > 0 and not lager_baut():   # die Arbeiter ziehen in die neue Montagehalle um
+		for w in ["montagewerk", "montage_klein"]:
+			if da(w):
+				map.werk_ma[w] = mini(map.WERK_MA_MAX, int(map.werk_ma.get(w, 0)) + int(map.werk_ma["lagerhalle"]))
+				break
+		map.werk_ma.erase("lagerhalle")
 	for a in auftraege.duplicate():
 		a["rest"] = float(a["rest"]) - tage
 		if float(a["rest"]) > 0.0:

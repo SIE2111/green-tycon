@@ -172,7 +172,7 @@ func preis(sorte: String) -> float:
 	return float(SORTEN[sorte]["preis"]) * (0.5 if hat_gruen(sorte) else 1.0)
 
 func platz() -> int:
-	return PLATZ_HOF if map._owned_of_type("lagerhalle").is_empty() else PLATZ_LAGER
+	return PLATZ_LAGER if map.prod.hat_lager() else PLATZ_HOF
 
 # Monatlicher Bedarf aller eigenen Fabriken
 func bedarf(sorte: String) -> int:
