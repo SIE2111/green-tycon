@@ -98,7 +98,7 @@ func _arbeiten() -> Array:
 		elif obj["type"] == "abriss":
 			l.append(["🔨 Abriss " + String(obj["name"]), float(obj["bau_left"]), func(): obj["bau_left"] = 0.0005])
 		if m._im_umbau(obj):
-			l.append(["🔧 Umbau " + String(obj["name"]), float(obj["modern_left"]), func(): obj["modern_left"] = 0.0005])
+			l.append([m._umbau_titel(obj), float(obj["modern_left"]), func(): obj["modern_left"] = 0.0005])
 	if m._lab_left > 0.0:
 		l.append(["🔬 Labor-Ausbau", float(m._lab_left), func(): m._lab_left = 0.0005])
 	for a in m.prod.auftraege:

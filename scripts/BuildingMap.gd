@@ -3220,6 +3220,10 @@ func _job_vor(tage: float) -> void:
 	_show_toast("👷 Geschafft! Deine Arbeit ist zu Ende (%s). Letzter Lohn: +%s €.%s" % [ort, projekte.punkte(lohn), dazu])
 	_rebuild_hand(true)
 
+# Name im Tagesplan, auch AICoins sucht danach
+func _umbau_titel(o: Dictionary) -> String:
+	return "🔧 %s %s" % ["Modernisieren:" if o["modern"] == "stufe" else "Umbau:", String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])]
+
 # Alles ausser Kursen und Erfindungen, das gerade Zeit braucht: [Text, Rest-Tage, Tage insgesamt (0 = unbekannt)]
 func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	var l: Array = []
@@ -3232,7 +3236,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 			l.append(["🔨 Abriss " + String(o["name"]), rest, maxf(rest, _bau_tage(float(o["price"])) * 0.1)])
 	for o in objs:
 		if _im_umbau(o):
-			l.append(["🔧 %s %s" % ["Modernisieren:" if o["modern"] == "stufe" else "Umbau:", String(NEW_BUILDINGS[o["type"]][0]) if NEW_BUILDINGS.has(o["type"]) else String(o["name"])], float(o["modern_left"]), float(o["modern_ganz"])])
+			l.append([_umbau_titel(o), float(o["modern_left"]), float(o["modern_ganz"])])
 	for e in filt.arbeiten():
 		l.append(e.slice(0, 3))
 	if not _job.is_empty():
@@ -8619,9 +8623,7 @@ func _update_tasks_panel() -> void:
 		la.add_theme_font_size_override("font_size", 13)
 		la.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
 		var titel: String = arbeiten[i][0]
-		if titel.begins_with("🔧 Modernisieren:") or titel.begins_with("🔧 Umbau:"):   # gleicher Name wie in AICoins
-			titel = "🔧 Umbau " + titel.get_slice(": ", 1)
-		elif titel.begins_with("🔬"):
+		if titel.begins_with("🔬"):
 			titel = "🔬 Labor-Ausbau"
 		_mit_turbo(box, la, titel)
 		if float(arbeiten[i][2]) > 0.0:
