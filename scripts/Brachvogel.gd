@@ -82,7 +82,7 @@ func _preise(j: int) -> void:
 			preis0[id] = float(o["price"])
 		var f: float = float(map.DEKADE_PREIS[clampi((j / 10) * 10, 1980, 2030)])
 		var p: float = float(preis0[id]) * f
-		if j >= AB:
+		if j >= AB and id != "glashuette":   # klein und von Frau Kristall: bleibt bezahlbar
 			p = clampf(p, PREIS_BODEN, PREIS_DECKE)
 		for n in NEUE:
 			if id == n["id"]:

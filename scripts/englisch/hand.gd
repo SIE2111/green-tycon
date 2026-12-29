@@ -1151,4 +1151,10 @@ const T := {
 	"Testphase: Du bekommst höchstens %d AI-Coins gratis.": "Test phase: you get up to %d AI Coins for free.",
 	"Noch %d übrig.": "%d left.",
 	"Alle gratis AI-Coins sind verbraucht. Neue verdienst du mit Spielen und Quizfragen.": "You have used all free AI Coins. Earn new ones with games and quiz questions.",
+	"Weil du gut auf meinen Ofen aufpassen wirst: %d Euro.": "Because you will take good care of my furnace: %d euros.",
+	"Darunter gehe ich nicht, Max. Da steckt mein Leben drin. %d Euro.": "I won't go lower, Max. My life is in this place. %d euros.",
+	"Dafür brauchst du %d Euro. Komm wieder, wenn du das Geld hast.": "You need %d euros for that. Come back when you have the money.",
+	"Abgemacht! Die Glashütte gehört jetzt dir. Ich bleibe hier und mache weiter Glas. Bau den Ofen auf grünen Strom um, dann raucht er nicht mehr.": "It's a deal! The glassworks is yours now. I'll stay here and keep making glass. Convert the furnace to green electricity and it will stop smoking.",
+	"🏷️ Glashütte kaufen · %d EUR": "🏷️ Buy the glassworks · %d EUR",
+	"Meine Glashütte? Ich werde nicht jünger. Für %d Euro gehört sie dir, und ich bleibe am Ofen.": "My glassworks? I'm not getting any younger. For %d euros it's yours, and I'll stay at the furnace.",
 }

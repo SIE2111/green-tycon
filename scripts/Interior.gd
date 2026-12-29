@@ -770,6 +770,9 @@ func _main_menu() -> void:
 		_rathaus_menu()
 	else:
 		var entries: Array = _angebot_entries()
+		for e in (kauf_liste_cb.call() if _bid == "glashuette" and kauf_liste_cb.is_valid() else []):
+			var kid: String = String(e[0])
+			entries.append(["🏷️ Glashütte kaufen · %d EUR" % int(e[2]), func(): _kauf_pick(kid)])
 		for o in _room["options"]:
 			var reply: String = o["reply"]
 			entries.append([String(o["label"]), func(): _say(_fill(reply))])
@@ -1159,10 +1162,13 @@ func _kauf_pick(kid: String) -> void:
 		if String(it[0]) == kid:
 			e = it
 	if e.is_empty():
-		_kauf_menu()
+		if _bid != "glashuette":
+			_kauf_menu()
 		return
 	var preis: int = int(e[2])
-	if _bid == "fabrik" and bool(werk_z.get("mein", false)):
+	if _bid == "glashuette":
+		_say("Meine Glashütte? Ich werde nicht jünger. Für %d Euro gehört sie dir, und ich bleibe am Ofen." % preis)
+	elif _bid == "fabrik" and bool(werk_z.get("mein", false)):
 		_say("%s kostet %d Euro. Sie können gleich zahlen oder verhandeln." % [e[1], preis])
 	elif _bid == "fabrik":
 		_say("%s? Ein feines Stück, das gebe ich nur ungern her. %d Euro. Das ist ein fairer Preis, junger Mann." % [e[1], preis])
@@ -1172,8 +1178,11 @@ func _kauf_pick(kid: String) -> void:
 	entries.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen"), preis])
 	if not _gehandelt.has(kid):
 		entries.append(["Verhandeln (Rabatt möglich)", func(): _kauf_go(kid, "verhandeln")])
-	entries.append(["« Andere Liste", _kauf_menu])
+	entries.append(_kauf_zurueck())
 	_set_options(entries)
+
+func _kauf_zurueck() -> Array:
+	return ["« Zurück", _home_menu_back] if _bid == "glashuette" else ["« Andere Liste", _kauf_menu]
 
 func _kauf_go(kid: String, mode: String) -> void:
 	var r: Dictionary = kauf_cb.call(kid, mode) if kauf_cb.is_valid() else {}
@@ -1183,7 +1192,7 @@ func _kauf_go(kid: String, mode: String) -> void:
 	if mode == "verhandeln":
 		_gehandelt[kid] = true
 	if bool(r["fertig"]):
-		var entries: Array = [["« Weitere Liste ansehen", _kauf_menu]]
+		var entries: Array = [_kauf_zurueck()] if _bid == "glashuette" else [["« Weitere Liste ansehen", _kauf_menu]]
 		_set_options(entries)
 		return
 	# Noch nicht gekauft: Auswahl mit neuem Preis wieder zeigen
@@ -1192,7 +1201,7 @@ func _kauf_go(kid: String, mode: String) -> void:
 	entries2.append(["Kaufen für %d EUR" % preis, func(): _kauf_go(kid, "kaufen"), preis])
 	if not _gehandelt.has(kid):
 		entries2.append(["Verhandeln (Rabatt möglich)", func(): _kauf_go(kid, "verhandeln")])
-	entries2.append(["« Andere Liste", _kauf_menu])
+	entries2.append(_kauf_zurueck())
 	_set_options(entries2)
 
 func _fabrik_menu() -> void:

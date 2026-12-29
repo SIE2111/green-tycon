@@ -1560,7 +1560,7 @@ var objs: Array = [
 	{"id": "gewerbegrund_2", "name": "Gewerbegrund Süd", "kachel": Vector2i(18, 24), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Große Fläche, zum Beispiel für eine große Montagehalle."},
 	{"id": "giesserei", "name": "Stahlwerk Eisenhart", "kachel": Vector2i(26, 15), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 40.0, "price": 55000.0, "forsale": true, "hint": "Hier wird Eisen gegossen. Herr Eisenhart führt den Betrieb für Brachvogel."},
 	{"id": "zementwerk", "name": "Zementwerk Steinbach", "kachel": Vector2i(26, 22), "groesse": 6, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 35.0, "price": 60000.0, "forsale": true, "hint": "Hier wird Zement gebrannt. Frau Steinbach leitet das Werk für Brachvogel."},
-	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": false, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
+	{"id": "glashuette", "name": "Glashütte Kristall", "kachel": Vector2i(2, 22), "groesse": 4, "rect": Rect2(), "owner": "kristall", "type": "industrie", "level": 1, "emission": 10.0, "price": 30000.0, "forsale": true, "hint": "Frau Kristall gehört die Glashütte selbst. Sie bläst Flaschen und Scheiben aus Glas."},
 	{"id": "kraftwerk", "name": "Kohlekraftwerk", "kachel": Vector2i(19, 2), "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 250.0, "price": 250000.0, "forsale": true, "hint": ""},
 	{"id": "uni", "name": "Universitaet", "kachel": Vector2i(-5, 7), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "wohn", "level": 1, "emission": 0.0, "price": 25000.0, "forsale": false, "hint": ""},
 	{"id": "gewerbe", "name": "Gewerbehalle", "kachel": Vector2i(8, 7), "groesse": 3, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": 50.0, "price": 30000.0, "forsale": true, "hint": ""},
@@ -1898,7 +1898,7 @@ func _load_game() -> bool:
 			o["type"] = s["type"]
 			o["level"] = s["level"]
 			o["emission"] = s["emission"]
-			o["forsale"] = s["forsale"] and o["id"] != "uni"   # die Uni gehoert der Stadt und ist nie zu kaufen
+			o["forsale"] = (s["forsale"] and o["id"] != "uni") or o["id"] == "glashuette"   # Frau Kristall verkauft seit 29.12.2026, auch in alten Staenden; die Uni gehoert der Stadt und ist nie zu kaufen
 			o["bau_t"] = s.get("bau_t", "")
 			o["bau_left"] = float(s.get("bau_left", 0))
 			o["bau_ganz"] = float(s.get("bau_ganz", 0.0))
@@ -10036,7 +10036,7 @@ func _kauf_karten(leer: bool) -> void:
 	if leer:   # gefoerderte sind die billigsten: drei davon reichen in der Liste
 		list = list.filter(_gefoerdert).slice(0, 3) + list.filter(func(o): return not _gefoerdert(o))
 	for o in list.slice(0, GRUND_SICHTBAR if leer else NEU_SICHTBAR):
-		var info: String = "Stadt" if o["owner"] == "city" else "Viktor Brachvogel"
+		var info: String = "Stadt" if o["owner"] == "city" else "Frau Kristall" if o["owner"] == "kristall" else "Viktor Brachvogel"
 		_hand_cards.add_child(_card("🏘️" if leer and _gefoerdert(o) else {"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), (("Nur für Wohnhäuser. " if _gefoerdert(o) else "") + "Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
 	if list.is_empty():
 		_hand_cards.add_child(_card("🎉", "Alles verkauft", "", "Hier gibt es gerade nichts zu kaufen.", true, Callable()))
@@ -12048,9 +12048,11 @@ var _kauf_neu: String = ""   # gerade gekauft: wird nach dem Verlassen des Buero
 var _kauf_preis: Dictionary = {}   # id -> ausgehandelter Preis
 
 func _kauf_raum(o: Dictionary) -> String:
-	return "fabrik" if String(o["owner"]) == "korf" else "rathaus"
+	return "glashuette" if String(o["owner"]) == "kristall" else "fabrik" if String(o["owner"]) == "korf" else "rathaus"
 
 func _kauf_buero_name(o: Dictionary) -> String:
+	if String(o["owner"]) == "kristall":
+		return "Frau Kristall"
 	return "Viktor Brachvogel" if String(o["owner"]) == "korf" else ("Frau Sommer" if buerger.aktiv() else "Bürgermeister Lindner")
 
 # Gleich kaufen zum Preis, ohne Weg ins Buero (Wunsch des Nutzers 22.12.2026): in jedem Fenster eines
@@ -12083,7 +12085,7 @@ func _kauf_im_buero(oid: String) -> void:
 
 # Liste fuer den Raum: alles, was dem Besitzer dieses Raums gehoert und zu verkaufen ist
 func _kauf_liste(raum: String) -> Array:
-	var wer: String = "korf" if raum == "fabrik" else "city"
+	var wer: String = {"fabrik": "korf", "glashuette": "kristall"}.get(raum, "city")
 	var res: Array = []
 	for o in objs:
 		if String(o["owner"]) == wer and o["forsale"] and not _unverkaeuflich(o):
@@ -12106,6 +12108,8 @@ func _kauf_handel(id: String, mode: String) -> Dictionary:
 		return {"text": "Meine Alte Fabrik? Niemals! Und Ihren Filterkram können Sie behalten.", "preis": 0.0, "fertig": true}
 	var p: float = float(_kauf_preis.get(id, o["price"]))
 	var viktor: bool = String(o["owner"]) == "korf"
+	if String(o["owner"]) == "kristall":
+		return _kristall_handel(o, p, mode)
 	if mode == "verhandeln":
 		var w: float = randf()
 		if w < 0.35:
@@ -12128,6 +12132,28 @@ func _kauf_handel(id: String, mode: String) -> Dictionary:
 		dash.update_dashboard_ui()
 	_rebuild_hand()
 	return {"text": ("Abgemacht. %s gehört Ihnen. Unterschreiben Sie hier, und verschwenden Sie nicht meine Zeit." if viktor else "Der Vertrag ist unterschrieben. %s ist Ihr Eigentum. Machen Sie etwas Vernünftiges daraus.") % String(o["name"]), "preis": p, "fertig": true}
+
+# Frau Kristall verkauft Max ihre Glashuette und bleibt als Chefin im Ofenraum (Wunsch des Nutzers 29.12.2026)
+func _kristall_handel(o: Dictionary, p: float, mode: String) -> Dictionary:
+	if mode == "verhandeln":
+		if randf() < 0.45:
+			p = float(int(round(p * 0.88 / 10.0)) * 10)
+			_kauf_preis[o["id"]] = p
+			return {"text": "Weil du gut auf meinen Ofen aufpassen wirst: %d Euro." % int(p), "preis": p, "fertig": false}
+		return {"text": "Darunter gehe ich nicht, Max. Da steckt mein Leben drin. %d Euro." % int(p), "preis": p, "fertig": false}
+	if dash != null and dash.player_capital < p:
+		return {"text": "Dafür brauchst du %d Euro. Komm wieder, wenn du das Geld hast." % int(p), "preis": p, "fertig": false}
+	if dash != null:
+		dash.player_capital -= p
+	o["owner"] = "player"
+	_kauf_neu = o["id"]
+	_sync_property(o)
+	_kauf_preis.erase(o["id"])
+	_refresh_all()
+	if dash != null:
+		dash.update_dashboard_ui()
+	_rebuild_hand()
+	return {"text": "Abgemacht! Die Glashütte gehört jetzt dir. Ich bleibe hier und mache weiter Glas. Bau den Ofen auf grünen Strom um, dann raucht er nicht mehr.", "preis": p, "fertig": true}
 
 func _place_popup() -> void:
 	if _popup == null:
@@ -13041,7 +13067,7 @@ func _open_room_now(id: String) -> void:
 		room.werk_titel = "%s: %s" % [NEW_BUILDINGS[typ][0], mat.HERSTELLT[typ]]
 		var braucht: String = " und ".join(mat.FABRIKEN[typ].map(func(x): return mat.name_von(x)))
 		room.werk_satz = "\nHier entstehen %s, sie verkaufen sich von allein. Wir brauchen %s. %s" % [mat.HERSTELLT[typ], braucht, "Deine Solar-Erfindungen kannst du hier bestellen." if prod.WERKE.has(typ) else "Deine Erfindungen bestellst du in der Werkstatt, in den Werken oder in der Montagehalle."]
-	if id == "fabrik" or id == "rathaus":
+	if id == "fabrik" or id == "rathaus" or (id == "glashuette" and String(_find(id)["owner"]) == "kristall"):
 		room.kauf_liste_cb = func(): return _kauf_liste(id)
 		room.kauf_cb = func(pid, mode): return _kauf_handel(pid, mode)
 		room.kauf_fokus = _kauf_fokus
