@@ -2035,6 +2035,18 @@ func _kirmes_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 	k.use_parent_material = faerben
 	spr.add_child(k)
 
+# Auf Teichen schwimmen Enten herum (Wunsch des Nutzers 29.12.2026)
+const EntenWege = preload("res://scripts/EntenWege.gd")
+const Enten = preload("res://scripts/Enten.gd")
+
+func _enten_dran(spr, id: String) -> void:
+	if not is_instance_valid(spr) or SIM:
+		return
+	var e: Node2D = Enten.new()
+	e.id = id
+	e.welt = self
+	spr.add_child(e)
+
 func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
@@ -2226,6 +2238,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 				_raeder_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
 			if KirmesDaten.RAD.has(bild_id) and art != "baustelle":   # Riesenrad und Achterbahn bewegen sich
 				_kirmes_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
+			if EntenWege.WEGE.has(bild_id) and art != "baustelle":
+				_enten_dran(spr, bild_id)
 			for p in SCHORNSTEINE.get(bild_id, []):
 				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * _hoehen_faktor(tex) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 		knoten.set_meta("bilder", bilder)
@@ -3616,6 +3630,8 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	var knoten: Node2D
 	if ResourceLoader.exists(pfad):
 		knoten = _sprite(load(pfad), groesse)
+		if EntenWege.WEGE.has(id):
+			_enten_dran.call_deferred(knoten, id)   # erst, wenn Groesse und Lage feststehen
 	else:
 		knoten = _natur(id, groesse)
 	knoten.position = unten(kachel, groesse)

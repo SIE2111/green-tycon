@@ -1077,7 +1077,7 @@ func _hof_schritt(l: Dictionary, o: Dictionary, delta: float) -> void:
 	if weg.length() < 0.03:
 		h["ziele"].pop_front()
 		if not h["raus"]:
-			l["warten"] = randf_range(0.3, 2.5) if o["art"] in SCHULEN else randf_range(1.5, 4.0)
+			l["warten"] = randf_range(0.2, 1.5) if o["art"] in SCHULEN else randf_range(0.8, 2.5)
 		return
 	h["p"] += weg.limit_length(t.tempo * delta)
 	t.schritt += delta
@@ -1170,7 +1170,7 @@ func _schritt(l: Dictionary, delta: float) -> void:
 			l["ziel"] = _einstieg(o)[0]
 		else:
 			l["ziel"] = _stelle(o)
-			l["warten"] = randf_range(2.0, 7.0)
+			l["warten"] = randf_range(0.8, 3.0)
 	else:
 		l["s"] += signf(weg) * minf(absf(weg), t.tempo * delta)
 		t.schritt += delta

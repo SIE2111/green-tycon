@@ -273,7 +273,7 @@ func _draw() -> void:
 		var a: Vector2 = uv(u - 0.5, 2.4)
 		var b: Vector2 = uv(u + 0.5, 2.4)
 		dinge.append([(a.y + b.y) / 2.0, _plane.bind(a, b)])
-	for e in eimer:
+	for e in (eimer if spiel else {}):   # am fertigen Ort keine Rieseneimer mehr (Wunsch des Nutzers)
 		var p: Vector2 = uv(e, 2.0)
 		dinge.append([p.y + 4.0, _eimer.bind(p, int(eimer[e]))])
 	for t in tiere:
@@ -288,7 +288,10 @@ func _draw() -> void:
 		var p: Vector2 = uv(4.5, 4.55) + Vector2(cos(w) * 78.0, sin(w) * 34.0 + 6.0)
 		if _gebracht > 0.0:
 			p.y -= absf(sin(_gebracht * 7.0 + i)) * 9.0
-		dinge.append([p.y, ding.bind("kroete", p, 34.0 if spiel else 20.0, i % 2 == 0)])
+		if spiel:
+			dinge.append([p.y, ding.bind("kroete", p, 34.0, i % 2 == 0)])
+		else:
+			dinge.append([p.y, tier.bind("kroete", "kroete", p, 20.0, i, Vector2(16, 5))])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()

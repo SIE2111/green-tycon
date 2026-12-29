@@ -231,6 +231,9 @@ func _draw() -> void:
 	if not spiel or (stall.x >= 0 and traenke.x >= 0):
 		for i in 3:
 			var p: Vector2 = punkt(Vector2(feld.position) + Vector2(feld.size) * [Vector2(0.25, 0.6), Vector2(0.6, 0.3), Vector2(0.75, 0.7)][i])
+			if not spiel:
+				dinge.append([p.y, tier.bind("pferd", "pferd_grast", p + Vector2(0, 14), 62.0, i, Vector2(40, 12))])
+				continue
 			dinge.append([p.y, ding.bind("pferd_grast" if i == 1 else "pferd", p + Vector2(0, 14), 62.0, i == 2)])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:

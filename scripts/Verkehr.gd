@@ -499,7 +499,7 @@ func _spazieren(t, delta: float) -> void:
 		t.pfad.pop_front()
 		t.anteil = 0.0
 		if t.pfad.size() > 2 and randf() < 0.6:   # stehen bleiben und schauen
-			t.warten = randf_range(2.0, 8.0)
+			t.warten = randf_range(0.8, 3.0)
 	if dran(t, t.hoehe):
 		setze_auf_garten(t, k, t.garten)
 		t.hoehe = t.hub_garten
@@ -547,6 +547,7 @@ var _arbeiten: Array = []    # was noch nachzusehen ist
 var _erstes_mal := true
 var _bild_nr := 0
 var _sicht := Rect2()        # der Teil der Karte, der gerade zu sehen ist
+var _winzig := false
 const FERN := 6              # wer nicht zu sehen ist, wird nur jedes sechste Bild versetzt
 
 func _parken_pruefen() -> void:
@@ -562,7 +563,10 @@ func zu_sehen(ort: Vector2) -> bool:
 	return _sicht.size.x <= 0.0 or _sicht.has_point(ort)
 
 # Muss diese Figur jetzt neu gezeichnet werden? Draussen nur ab und zu
+# und weit herausgezoomt, wo alles winzig ist, nur jedes zweite Bild
 func dran(n: Node2D, hub: float = 0.0) -> bool:
+	if _winzig and (_bild_nr + n.get_index()) % 2 == 1:
+		return false
 	return zu_sehen(n.position + Vector2(0, hub)) or (_bild_nr + n.get_index()) % FERN == 0
 
 func _process(delta: float) -> void:
@@ -584,6 +588,7 @@ func _process(delta: float) -> void:
 	if not _arbeiten.is_empty():   # sonst je Bild nur eine Arbeit, damit nichts ruckelt (29.12.2026)
 		(_arbeiten.pop_front() as Callable).call()
 	_bild_nr += 1
+	_winzig = get_global_transform_with_canvas().get_scale().x < 0.4
 	_sicht = (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(260.0)
 	_ampeln_schalten(delta)
 	_schranken_schalten()

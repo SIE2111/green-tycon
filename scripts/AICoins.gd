@@ -8,6 +8,8 @@ const BAU_EXTRA := 10             # ein vierter Bau neben den drei anderen (Wuns
 const TAGE_JE_COIN := 5.0         # "sofort fertig": 1 Coin je angefangene 5 Tage Restzeit (Wunsch des Nutzers 28.12.2026: mehr Verbrauch; vorher 60, dann 10)
 # [Coins, Euro]: Preise nur zur Ansicht, in der Testphase gratis (Wunsch des Nutzers 29.12.2026, Vergleich mit SimCity BuildIt)
 const PAKETE := [[20, "1,99"], [70, "5,99"], [150, "9,99"], [400, "19,99"]]
+# In der Testphase gibt es ueber die Pakete hoechstens so viele gratis je Spiel (Wunsch des Nutzers 29.12.2026)
+const GRATIS_MAX := 150
 # Fabrikarbeit: seit 29.12.2026 gleich teuer wie alles andere (Wunsch des Nutzers), damit ein Coin hier etwa so viel
 # Geld bringt wie beim Tauschen. Weiter nur einmal im Spieljahr, sonst gaebe es beliebig viel Geld.
 const JOB := "👷 Fabrikarbeit"
@@ -143,11 +145,20 @@ func _mache(name_: String, tu: Callable, preis: int) -> bool:
 
 # Hier kommt spaeter das echte Bezahlen hinein (am iPhone ueber Apple)
 func _bezahlen() -> void:
-	var menge: int = PAKETE[_paket][0]
+	var menge: int = mini(PAKETE[_paket][0], gratis_rest())   # im kleinsten Paket steckt der letzte Rest
+	if menge <= 0:
+		return
+	m._ki_gesagt["coins_gratis"] = GRATIS_MAX - gratis_rest() + menge
 	coins += menge
 	auffrischen()
 	m._show_toast("⚡ +%d AI-Coins. Testphase: Es wurde nichts bezahlt." % menge)
 	oeffne()
+
+func gratis_rest() -> int:
+	return maxi(0, GRATIS_MAX - int(m._ki_gesagt.get("coins_gratis", 0)))
+
+func _geht(paket: int) -> bool:
+	return int(PAKETE[paket][0]) <= gratis_rest() or (paket == 0 and gratis_rest() > 0)
 
 func schliesse() -> void:
 	if _fenster != null:
@@ -201,18 +212,25 @@ func oeffne() -> void:
 	tun.add_theme_constant_override("separation", 10)
 	spalten.add_child(tun)
 	var kauf: VBoxContainer = _spalte(tun, "1. AI-Coins kaufen", 1.0)
-	_links(kauf, "Paket antippen, dann bezahlen. In der Testphase ist alles gratis.", 14, MATT)
+	var rest: int = gratis_rest()
+	while _paket > 0 and not _geht(_paket):
+		_paket -= 1
+	var geht: bool = _geht(_paket)
+	_links(kauf, "Testphase: Du bekommst höchstens %d AI-Coins gratis." % GRATIS_MAX, 14, MATT)
+	_links(kauf, "Noch %d übrig." % rest if geht else "Alle gratis AI-Coins sind verbraucht. Neue verdienst du mit Spielen und Quizfragen.", 14, HELL)
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 8)
 	kauf.add_child(reihe)
 	for i in PAKETE.size():
 		var nr: int = i
-		_karte(reihe, "⚡ %d" % PAKETE[i][0], "%s €" % PAKETE[i][1], Color(0.62, 0.45, 0.06) if i == _paket else Color(0.27, 0.22, 0.10), true, func():
+		_karte(reihe, "⚡ %d" % PAKETE[i][0], "%s €" % PAKETE[i][1], Color(0.62, 0.45, 0.06) if i == _paket and geht else Color(0.27, 0.22, 0.10), _geht(i), func():
 			_paket = nr
-			oeffne(), i == _paket)
+			oeffne(), i == _paket and geht)
 	# Zahlknopf (Wunsch des Nutzers 29.12.2026); in der Testphase wird nichts bezahlt
 	var zahl := _knopf(kauf, "Bezahlen · %s €" % PAKETE[_paket][1], _bezahlen)
 	zahl.custom_minimum_size = Vector2(0, 46)
+	zahl.disabled = not geht
+	zahl.modulate.a = 1.0 if geht else 0.4
 	zahl.add_theme_font_size_override("font_size", 19)
 	for art in ["normal", "hover", "pressed"]:
 		var gruen := Color(0.16, 0.55, 0.25)

@@ -274,6 +274,9 @@ func _draw() -> void:
 		plaetze.sort_custom(func(a, b): return hash(a) < hash(b))
 		for i in mini(8, plaetze.size()):
 			var q: Vector2 = punkt(Vector2(plaetze[i]) + Vector2(0.5, 0.6))
+			if not spiel:
+				dinge.append([q.y, tier.bind("lamm" if i % 4 == 3 else "schaf", "lamm" if i % 4 == 3 else "schaf_grast", q + Vector2(0, 8), 24.0 if i % 4 == 3 else 34.0, i, Vector2(18, 7))])
+				continue
 			dinge.append([q.y, ding.bind(["schaf", "schaf_grast", "schaf_grast", "lamm"][i % 4], q + Vector2(0, 8), 24.0 if i % 4 == 3 else 34.0, i % 2 == 1)])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:

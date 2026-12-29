@@ -131,7 +131,7 @@ func _gehen(l: Dictionary, delta: float) -> void:
 	elif absf(weg) < 0.03:
 		l["za"] = l["a"] + randf_range(0.5, 2.4) * (1.0 if randf() < 0.5 else -1.0)
 		l["zr"] = _radius()
-		l["warten"] = randf_range(2.0, 9.0)
+		l["warten"] = randf_range(0.8, 3.0)
 	else:
 		l["a"] += signf(weg) * minf(absf(weg), t.tempo * delta / l["r"])
 		l["r"] = move_toward(l["r"], l["zr"], delta * 0.04)
@@ -170,7 +170,7 @@ func _kaufen(l: Dictionary, delta: float) -> void:
 		t.richtung = Vector2(-1, 0) if rechts else Vector2(0, -1)   # schaut zum Stand
 	elif absf(weg) < 0.02:
 		l["ziel"] = randf_range(-0.32, 0.32)
-		l["warten"] = randf_range(3.0, 8.0)
+		l["warten"] = randf_range(1.5, 3.5)
 	else:
 		l["s"] += signf(weg) * minf(absf(weg), t.tempo * 0.7 * delta)
 		t.schritt += delta

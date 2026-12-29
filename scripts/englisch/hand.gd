@@ -196,7 +196,7 @@ const T := {
 	"Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei.": "Filters clean the air and earn money. For less CO2: save up for the trade hall and convert it to clean technology. You have until 1989, and the money from the city project helps.",
 	"Autofreie Innenstadt": "Car-free city centre",
 	"🏭 Max, Kohle will niemand mehr! Die letzten alten Werke kosten nur noch die Hälfte. Kaufe sie und baue sie um, dann sinkt das CO2 auf null.": "🏭 Max, nobody wants coal any more! The last old plants now cost only half. Buy them and convert them, then CO2 drops to zero.",
-	"Abgemacht! Der %s wird eingebaut%s. Das dauert einen Tag, 8 Stunden arbeitest du selbst daran. Dann bringt er: %s. Du bekommst %d Euro.%s": "Done! The %s is being fitted%s. It takes one day, and you work on it for 8 hours yourself. Then it brings: %s. You get %d euros.%s",
+	"Abgemacht! Der %s wird eingebaut%s. Das dauert 5 Tage, jeden Tag arbeitest du 8 Stunden selbst daran. Dann bringt er: %s. Du bekommst %d Euro.%s": "Done! The %s is being fitted%s. It takes 5 days, and you work on it yourself for 8 hours a day. Then it brings: %s. You get %d euros.%s",
 	"👷 %s wird eingebaut, noch %s.": "👷 %s is being fitted, %s left.",
 	"Zum Einbauen brauchst du 8 freie Stunden am Tag, frei sind nur %d. Warte, bis ein Kurs oder eine Arbeit fertig ist.": "Fitting needs 8 free hours a day, you only have %d. Wait until a course or a job is finished.",
 	"⏳ In Arbeit für Kunden: %d × %s, noch %s": "⏳ Being made for customers: %d × %s, %s left",
@@ -1146,4 +1146,7 @@ const T := {
 	"Spielgeld gibt es nur im Spiel. Damit baust und kaufst du. Es kommt sofort auf dein Konto.": "Play money only exists in the game. You build and buy with it. It is in your account at once.",
 	"💶 %d AI-Coins getauscht: %s € Spielgeld sind auf deinem Konto.": "💶 %d AI Coins exchanged: €%s of play money is in your account.",
 	"ab 1": "from 1",
+	"Testphase: Du bekommst höchstens %d AI-Coins gratis.": "Test phase: you get up to %d AI Coins for free.",
+	"Noch %d übrig.": "%d left.",
+	"Alle gratis AI-Coins sind verbraucht. Neue verdienst du mit Spielen und Quizfragen.": "You have used all free AI Coins. Earn new ones with games and quiz questions.",
 }

@@ -125,7 +125,11 @@ const AUFTRAG := {
 	"wasserstoff": ["Unser Stahlwerk braucht Kohle, um Eisen aus Erz zu holen. Grüner Wasserstoff kann das auch, und dabei entsteht Wasser statt CO2.", ["Strom aus Sonne und Wind und genug Wasser sichern", "Den Elektrolyseur bauen, der Wasser mit Strom teilt", "Drucktanks und dichte Leitungen zum Stahlwerk bauen", "Die Arbeiter schulen und alles auf Sicherheit prüfen"]],
 	"autofrei": ["Rund um Rathaus und Dom sollen die Straßen den Leuten gehören. Autos fahren außen herum, Straßenbahn und Räder dürfen hinein.", ["Mit Anwohnern und Läden Regeln für Lieferungen ausmachen", "Helles, ebenes Pflaster legen", "Bäume, Bänke und Radständer aufstellen", "Poller einbauen, die für Rettung und Feuerwehr versinken"]],
 }
-const NOETIG := 20             # von 24
+# Kleine Projekte (unter 10.000 € im Monat) 10 Fragen, grosse 20 (Wunsch des Nutzers 29.12.2026, vorher alle 24);
+# vier von fuenf muessen richtig sein. Welche drankommen, ist Zufall, aber aus moeglichst vielen Themen.
+const FRAGEN_KLEIN := 10
+const FRAGEN_GROSS := 20
+const GROSS_AB := 10000.0
 const FREMD_WERT := 0.5        # baut es ein anderer, bringt es der Stadt nur die Haelfte
 const THEMEN := {"T": "🔧 Technik", "U": "🌿 Umwelt", "V": "🟢 Verkehr", "S": "👥 Soziales", "M": "🔢 Mathe", "D": "📖 Sprache", "G": "🏺 Geschichte", "E": "🌍 Geografie"}
 var bewerb: Dictionary = {}    # {"id", "liste": [Nummern], "nr", "gut", "versuch", "warte": Tage bis zum 2. Versuch}
@@ -249,6 +253,31 @@ func wann() -> String:
 func angefangen() -> bool:
 	return int(bewerb.get("nr", 0)) > 0
 
+# So viele Fragen stellt die Stadt bei diesem Projekt
+func fragen_zahl(id: String) -> int:
+	if String(bewerb.get("id", "")) == id and (int(bewerb["nr"]) > 0 or int(bewerb["versuch"]) > 1) and not (bewerb["liste"] as Array).is_empty():   # schon angefangen
+		return bewerb["liste"].size()
+	return mini(_fragen(id).size(), FRAGEN_GROSS if float(eintrag(id)["geld"]) >= GROSS_AB else FRAGEN_KLEIN)
+
+func noetig(id: String) -> int:
+	return ceili(fragen_zahl(id) * 0.8)
+
+func _auswahl(id: String) -> Array:
+	var alle: Array = range(_fragen(id).size())
+	alle.shuffle()
+	var l: Array = []
+	var themen: Dictionary = {}
+	for nr in alle:   # zuerst aus jedem Thema eine
+		if not themen.has(_fragen(id)[nr][0]):
+			themen[_fragen(id)[nr][0]] = true
+			l.append(nr)
+	for nr in alle:
+		if not nr in l:
+			l.append(nr)
+	l = l.slice(0, fragen_zahl(id))
+	l.shuffle()
+	return l
+
 # Die naechste Frage: {projekt, nr, von, noetig, versuch, gut, thema, frage, antworten, warum}; antworten[0] ist richtig
 func frage() -> Dictionary:
 	if not ausschreibung_offen():
@@ -256,12 +285,10 @@ func frage() -> Dictionary:
 	var p: Dictionary = naechstes()
 	if String(bewerb.get("id", "")) != String(p["id"]):
 		bewerb = {"id": p["id"], "liste": [], "nr": 0, "gut": 0, "versuch": 1, "warte": 0.0}
-	if (bewerb["liste"] as Array).is_empty():
-		var l: Array = range(_fragen(p["id"]).size())
-		l.shuffle()
-		bewerb["liste"] = l
+	if (bewerb["liste"] as Array).size() != fragen_zahl(p["id"]):   # neu, oder noch nicht angefangen mit der alten Zahl
+		bewerb["liste"] = _auswahl(p["id"])
 	var f: Array = _fragen(p["id"])[int(bewerb["liste"][int(bewerb["nr"])])]
-	return {"projekt": p, "nr": int(bewerb["nr"]) + 1, "von": bewerb["liste"].size(), "noetig": NOETIG, "versuch": int(bewerb["versuch"]), "gut": int(bewerb["gut"]),
+	return {"projekt": p, "nr": int(bewerb["nr"]) + 1, "von": bewerb["liste"].size(), "noetig": noetig(p["id"]), "versuch": int(bewerb["versuch"]), "gut": int(bewerb["gut"]),
 		"thema": THEMEN[f[0]], "frage": f[1], "antworten": f.slice(2, 4 if bewerb.has("joker") else 6), "warum": f[6]}
 
 # Joker: zwei falsche Antworten verschwinden, kostet AI-Coins (je Frage einmal)
@@ -292,7 +319,8 @@ func antworte(gut: bool) -> String:
 	var p: Dictionary = eintrag(bewerb["id"])
 	var n: int = int(bewerb["gut"])
 	var von: int = bewerb["liste"].size()
-	if n >= NOETIG:
+	var soll: int = noetig(p["id"])
+	if n >= soll:
 		bewerb = {}
 		bereit = p["id"]
 		var text: String = "%d von %d richtig: Das Projekt gehört Ihnen!" % [n, von]
@@ -300,16 +328,18 @@ func antworte(gut: bool) -> String:
 			return text + " %s € jeden Monat, ein Jahr lang." % map.projekte.punkte(p["geld"])
 		return text + " Starten Sie es am Auftragsbrett, sobald Sie %d Stunden am Tag Zeit haben." % int(STUNDEN)
 	if int(bewerb["versuch"]) < 2:
-		bewerb = {"id": p["id"], "liste": [], "nr": 0, "gut": 0, "versuch": 2, "warte": map.TAGE_MONAT}
+		var liste: Array = bewerb["liste"].duplicate()   # dieselben Fragen, anders gereiht
+		liste.shuffle()
+		bewerb = {"id": p["id"], "liste": liste, "nr": 0, "gut": 0, "versuch": 2, "warte": map.TAGE_MONAT}
 		map.auftraege.auffrischen()
-		return "%d von %d richtig, nötig sind %d. In einem Monat bekommen Sie eine zweite Chance mit denselben Fragen." % [n, von, NOETIG]
+		return "%d von %d richtig, nötig sind %d. In einem Monat bekommen Sie eine zweite Chance mit denselben Fragen." % [n, von, soll]
 	bewerb = {}
 	verloren[p["id"]] = true
 	fremd = p["id"]
 	stand[fremd] = 0
 	_zeit = 0
 	map.auftraege.auffrischen()
-	return "%d von %d richtig, nötig sind %d. Das Projekt bekommt jetzt %s." % [n, von, NOETIG, _wer()]
+	return "%d von %d richtig, nötig sind %d. Das Projekt bekommt jetzt %s." % [n, von, soll, _wer()]
 
 func _wer() -> String:
 	return "eine fremde Firma" if map.buerger.aktiv() else "Herr Brachvogel"
@@ -482,7 +512,7 @@ func ki_tipp() -> String:
 	if p.is_empty() or laeuft() or map._year() < int(p["ab"]) or map._walking or map._fuehrung_text() != "" or map._ki_gesagt.has("projekt_" + String(p["id"])):
 		return ""
 	map._ki_gesagt["projekt_" + String(p["id"])] = true
-	return "%s Max, neues Stadt-Projekt: %s. Ein Jahr lang %s € jeden Monat. Geh ins Rathaus und nimm an der Ausschreibung teil: %d von %d Fragen musst du richtig haben." % [p["emoji"], p["name"], map.projekte.punkte(p["geld"]), NOETIG, _fragen(p["id"]).size()]
+	return "%s Max, neues Stadt-Projekt: %s. Ein Jahr lang %s € jeden Monat. Geh ins Rathaus und nimm an der Ausschreibung teil: %d von %d Fragen musst du richtig haben." % [p["emoji"], p["name"], map.projekte.punkte(p["geld"]), noetig(p["id"]), fragen_zahl(p["id"])]
 
 func antwort() -> String:
 	if laeuft() and offen != 0:
@@ -495,7 +525,7 @@ func antwort() -> String:
 		if wartezeit() > 0.0:
 			return "🏛️ Deine zweite Chance für das Projekt %s kommt %s. Es sind dieselben Fragen." % [n["name"], wann()]
 		if ausschreibung_offen():
-			return "%s Die Stadt vergibt ein Projekt: %s, %s € jeden Monat, ein Jahr lang. Geh ins Rathaus zur Ausschreibung, %d von %d Fragen musst du richtig haben." % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), NOETIG, _fragen(n["id"]).size()]
+			return "%s Die Stadt vergibt ein Projekt: %s, %s € jeden Monat, ein Jahr lang. Geh ins Rathaus zur Ausschreibung, %d von %d Fragen musst du richtig haben." % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), noetig(n["id"]), fragen_zahl(n["id"])]
 		return "%s Stadt-Projekt am Auftragsbrett 📋: %s, %s € jeden Monat, ein Jahr lang, %d h am Tag. %s" % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), int(STUNDEN), n["satz"]]
 	for q in LISTE:
 		if not fertig(q["id"]) and not verloren.has(q["id"]):

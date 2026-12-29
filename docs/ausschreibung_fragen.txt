@@ -1,4 +1,4 @@
-# Alle 24 Fragen kommen in zufaelliger Reihenfolge, 20 muessen richtig sein; beim zweiten Versuch dieselben Fragen
+# 24 Fragen je Projekt; kleine Projekte stellen davon 10 (8 richtig), grosse ab 10.000 Euro im Monat 20 (16 richtig); beim zweiten Versuch dieselben Fragen
 # Thema | Frage | richtig | falsch | falsch | falsch | Erklaerung (nur nach einer falschen Antwort)
 == lampen | 1981 | Neue Straßenlampen
 T|Viele Straßenlampen hängen an einer Leitung. Wie schaltet man sie?|Parallel|In Reihe|Im Kurzschluss|Abwechselnd in Reihe und parallel|Parallel bekommt jede Lampe die volle Spannung. Fällt eine aus, leuchten die anderen weiter.

@@ -3262,6 +3262,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 func _process(delta: float) -> void:
 	_zeit_laden()
 	_schieben_vor()
+	_bilder_vor()
 	_lang_pruefen()
 	_pfeil_auffrischen()
 	_kreis_auffrischen()
@@ -10166,13 +10167,15 @@ func fenster_rahmen(unten: float) -> Rect2:
 # Das Fenster bleibt mittig, auch wenn der Inhalt es breiter macht als geplant (Handy: sonst rutscht es nach links und
 # der Schliessen-Knopf liegt neben dem Bildschirm)
 func fenster_mitte(root: Control) -> void:
+	var nr: int = root.get_instance_id()   # die Nummer, nicht das Fenster: es kann schon wieder zu sein
 	var f := func():
-		if not is_instance_valid(root) or not root.is_inside_tree():
+		var fenster = instance_from_id(nr)
+		if fenster == null or not fenster.is_inside_tree():
 			return
 		var vp: Vector2 = get_viewport().get_visible_rect().size
-		var p := Vector2(maxf(6.0, (vp.x - root.size.x) / 2.0), maxf(6.0, (vp.y - _hand_height() - root.size.y) / 2.0)).round()
-		if root.position != p:
-			root.position = p
+		var p := Vector2(maxf(6.0, (vp.x - fenster.size.x) / 2.0), maxf(6.0, (vp.y - _hand_height() - fenster.size.y) / 2.0)).round()
+		if fenster.position != p:
+			fenster.position = p
 	root.resized.connect(f)
 	f.call_deferred()
 
@@ -10326,12 +10329,13 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 	var l: Array = []
 	# Kuenftige Jahrzehnte zeigen nur ihre Ueberschrift
 	for dek in ShopArtikelScript.DEKADEN:
+		var block: VBoxContainer = _block(liste, dek)
 		var kopf := Label.new()
 		kopf.name = "Dek%d" % dek
 		kopf.text = "%der: %s" % [dek, ShopArtikelScript.DEKADEN[dek]]
 		kopf.add_theme_font_size_override("font_size", 19)
 		kopf.add_theme_color_override("font_color", Color(1, 0.92, 0.7))
-		liste.add_child(kopf)
+		block.add_child(kopf)
 		if dek > _decade(_year()) and not _admin_zukunft:
 			kopf.text = "🔒 %s   (%s)" % [kopf.text, _ab_text(dek)]
 			continue
@@ -10340,7 +10344,7 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 		grid.add_theme_constant_override("h_separation", 8)
 		grid.add_theme_constant_override("v_separation", 8)
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		liste.add_child(grid)
+		block.add_child(grid)
 		var werkzeug: Array = ShopArtikelScript.ids_der_dekade(TOOLS, dek)
 		var vornliste: Array = [_tool_wunsch]
 		if _fuehrung_werkzeug() != "":
@@ -10349,15 +10353,15 @@ func _shop_schritte(liste: VBoxContainer) -> Array:
 			if vorn in werkzeug and not (vorn in tools):
 				var w: String = vorn
 				werkzeug.erase(w)
-				l.append(func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w))))
+				l.append([block, func(): grid.add_child(_shop_karte(w, TOOLS[w], false, "Labor-Werkzeug für Erfindungen", _card_tool.bind(w)))])
 		var artikel: Array = ShopArtikelScript.ids_der_dekade(laden_art.ARTIKEL, dek)
 		if _tool_wunsch in artikel and not (_tool_wunsch in laden_art.gekauft):   # deswegen ist Max hier: ganz vorne
 			artikel.erase(_tool_wunsch)
 			artikel.push_front(_tool_wunsch)
 		for aid in artikel:
-			l.append(func(): grid.add_child(_shop_karte(aid, laden_art.ARTIKEL[aid], aid in laden_art.gekauft, laden_art.wirkung_text(aid), _card_artikel.bind(aid))))
+			l.append([block, func(): grid.add_child(_shop_karte(aid, laden_art.ARTIKEL[aid], aid in laden_art.gekauft, laden_art.wirkung_text(aid), _card_artikel.bind(aid)))])
 		for tid in werkzeug:
-			l.append(func(): grid.add_child(_shop_karte(tid, TOOLS[tid], tid in tools, "Labor-Werkzeug für Erfindungen", _card_tool.bind(tid))))
+			l.append([block, func(): grid.add_child(_shop_karte(tid, TOOLS[tid], tid in tools, "Labor-Werkzeug für Erfindungen", _card_tool.bind(tid)))])
 	return l
 
 func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Callable) -> PanelContainer:
@@ -10423,31 +10427,40 @@ func _shop_karte(id: String, d: Array, hat: bool, wirkung: String, kaufen: Calla
 	return pc
 
 # ---- Volle Fenster nach und nach fuellen ----
-# Das Fenster ist sofort da und zeigt eine Sanduhr. Die Karten entstehen dann in kleinen Haeppchen,
-# damit das Spiel nicht stehen bleibt. Beim Auffrischen bleibt die alte Liste bis zum Schluss stehen.
-const HAEPPCHEN_MS := 30
+# Das Fenster ist sofort da. Zuerst kommen alle Ueberschriften und das gewuenschte Jahrzehnt, dann der Rest, je Bild nur
+# wenige Karten: Alle auf einmal einzusetzen hielt das Spiel ueber eine halbe Sekunde an (gemessen 29.12.2026).
+# Beim Auffrischen werden die Karten ebenso nach und nach ausgetauscht. Jeder Schritt ist [Block, Funktion].
+const HAEPPCHEN_MS := 8
+const HAEPPCHEN_KARTEN := 3
+
+# Ein Block (Jahrzehnt oder Gruppe) in der Liste; seine Karten kommen spaeter
+func _block(liste: VBoxContainer, nr: int) -> VBoxContainer:
+	var b := VBoxContainer.new()
+	b.add_theme_constant_override("separation", 8)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.set_meta("nr", nr)
+	liste.add_child(b)
+	return b
 
 # Lange Knopf-Texte ("Erst erfinden: ...") auf Karten umbrechen, sonst wird das Fenster breiter als der Schirm
-func _knoepfe_umbrechen(liste: Control, breite: float) -> void:
-	for g in liste.find_children("*", "GridContainer", true, false):
+func _knoepfe_umbrechen(block: Control, breite: float) -> void:
+	for g in block.find_children("*", "GridContainer", true, false):
 		var platz: float = breite / maxi(1, g.columns) - 34.0
-		for b in g.find_children("*", "Button", true, false):
-			if b.get_combined_minimum_size().x > platz:
-				b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		for i in range(int(g.get_meta("geprueft", 0)), g.get_child_count()):
+			for b in g.get_child(i).find_children("*", "Button", true, false):
+				if b.get_combined_minimum_size().x > platz:
+					b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		g.set_meta("geprueft", g.get_child_count())
 
 func _fuelle_liste(sc: ScrollContainer, schritte: Callable) -> void:
 	var nr: int = int(sc.get_meta("nr", 0)) + 1
 	sc.set_meta("nr", nr)
-	sc.set_meta("laeuft", true)
+	var kennung: int = sc.get_instance_id()   # nie das Fenster selbst in die Funktion: Es kann inzwischen zu sein
+	var gilt := func() -> bool: return _liste_gilt(kennung, nr)
 	var alt: VBoxContainer = sc.get_meta("liste")
-	if alt.get_child_count() == 0:
-		var uhr := Label.new()
-		uhr.text = "⏳\nEinen Moment, ich hole alles aus dem Regal ..."
-		uhr.add_theme_font_size_override("font_size", 24)
-		uhr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		uhr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		uhr.custom_minimum_size.y = 260.0
-		alt.add_child(uhr)
+	var voll: bool = alt.has_meta("voll")   # steht schon alles da: nur auffrischen
+	if not voll:
+		sc.set_meta("laeuft", true)
 	var neu := VBoxContainer.new()
 	neu.add_theme_constant_override("separation", 8)
 	neu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -10455,38 +10468,153 @@ func _fuelle_liste(sc: ScrollContainer, schritte: Callable) -> void:
 		neu.set_meta("spalten", alt.get_meta("spalten"))
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var t0: int = Time.get_ticks_msec()
-	var l: Array = schritte.call(neu) if is_instance_valid(sc) and int(sc.get_meta("nr")) == nr else []
-	for s in l:
-		if Time.get_ticks_msec() - t0 > HAEPPCHEN_MS:
-			await get_tree().process_frame
-			t0 = Time.get_ticks_msec()
-		if not is_instance_valid(sc) or sc.is_queued_for_deletion() or int(sc.get_meta("nr")) != nr:
-			break   # Fenster zu oder schon wieder neu gefuellt
-		s.call()
-	if not is_instance_valid(sc) or sc.is_queued_for_deletion() or int(sc.get_meta("nr")) != nr:
+	if not gilt.call():
 		neu.free()
 		return
-	_knoepfe_umbrechen(neu, sc.size.x)
-	var stelle: int = sc.scroll_vertical
-	var eltern: Node = alt.get_parent()
+	var l: Array = schritte.call(neu)
+	if voll:
+		await _liste_auffrischen(sc, alt, neu, l, gilt)
+		return
+	var ziel_nr: int = int(sc.get_meta("ziel", clampi(_decade(_year()), 1980, 2030)))
+	sc.remove_meta("ziel")
+	var halt := {"block": _block_von(neu, ziel_nr), "oben": 0.0, "soll": 0}   # dieser Block bleibt beim Fuellen an seinem Platz
 	var platz: int = alt.get_index()
+	var eltern: Node = alt.get_parent()
 	eltern.remove_child(alt)
 	alt.queue_free()
 	neu.name = alt.name
 	eltern.add_child(neu)
 	eltern.move_child(neu, platz)
 	sc.set_meta("liste", neu)
-	sc.remove_meta("laeuft")
+	var halten := func() -> void: _liste_halten(kennung, nr, halt)
+	for b in neu.get_children():
+		b.item_rect_changed.connect(halten)
+	sc.get_v_scroll_bar().changed.connect(halten)
+	var t0: int = Time.get_ticks_msec()
+	var n := 0
+	while not l.is_empty():
+		if n >= HAEPPCHEN_KARTEN or Time.get_ticks_msec() - t0 > HAEPPCHEN_MS:
+			await get_tree().process_frame
+			if not gilt.call():
+				return
+			t0 = Time.get_ticks_msec()
+			n = 0
+			if sc.has_meta("ziel"):   # inzwischen ein anderes Jahrzehnt gewaehlt
+				ziel_nr = int(sc.get_meta("ziel"))
+				sc.remove_meta("ziel")
+				halt["block"] = _block_von(neu, ziel_nr)
+				halt["soll"] = sc.scroll_vertical
+				halten.call()
+		var s: Array = l.pop_at(_naechster_schritt(l, halt["block"]))
+		s[1].call()
+		_knoepfe_umbrechen(s[0], sc.size.x)
+		n += 1
+	neu.set_meta("voll", true)
 	await get_tree().process_frame
-	if not is_instance_valid(sc):
+	await get_tree().process_frame
+	if gilt.call():
+		sc.remove_meta("laeuft")
+		sc.get_v_scroll_bar().changed.disconnect(halten)
+		if sc.has_meta("ziel"):
+			var b: Control = _block_von(neu, int(sc.get_meta("ziel")))
+			sc.remove_meta("ziel")
+			if b != null:
+				sc.scroll_vertical = _hoehe_im_rollbereich(sc, b)
+
+func _liste_gilt(kennung: int, nr: int) -> bool:
+	var sc = instance_from_id(kennung)
+	return is_instance_valid(sc) and not sc.is_queued_for_deletion() and int(sc.get_meta("nr")) == nr
+
+# Waehrend des Fuellens bleibt der gewaehlte Block oben stehen, auch wenn darueber Karten dazukommen
+func _liste_halten(kennung: int, nr: int, halt: Dictionary) -> void:
+	if not _liste_gilt(kennung, nr) or not is_instance_valid(halt["block"]):
 		return
-	if sc.has_meta("ziel"):
-		var kopf: Control = neu.find_child("Dek%d" % int(sc.get_meta("ziel")), true, false)
-		sc.remove_meta("ziel")
-		if kopf != null:
-			stelle = _hoehe_im_rollbereich(sc, kopf)
-	sc.scroll_vertical = stelle
+	var sc: ScrollContainer = instance_from_id(kennung)
+	if not sc.has_meta("laeuft"):
+		return
+	var oben: float = _hoehe_im_rollbereich(sc, halt["block"])
+	if sc.scroll_vertical == int(halt["soll"]):
+		sc.scroll_vertical = int(oben)
+	elif oben != halt["oben"]:   # Max rollt schon selbst: was er sieht, bleibt stehen
+		Wischen.versetzt(sc, oben - halt["oben"])
+		sc.scroll_vertical += int(oben - halt["oben"])
+		halt["oben"] = oben
+		halt["soll"] = -1
+		return
+	halt["oben"] = oben
+	halt["soll"] = sc.scroll_vertical
+
+func _block_von(liste: Control, nr: int) -> Control:
+	for b in liste.get_children():
+		if int(b.get_meta("nr", -1)) == nr:
+			return b
+	return null
+
+# Erst der gewuenschte Block, dann was darunter kommt, zuletzt was darueber liegt (von unten nach oben)
+func _naechster_schritt(l: Array, block: Control) -> int:
+	var ab: int = block.get_index() if block != null else 0
+	var beste := 0
+	var wert := INF
+	for i in l.size():
+		var d: float = l[i][0].get_index() - ab
+		var w: float = d if d >= 0.0 else 1000.0 - d
+		if w < wert:
+			wert = w
+			beste = i
+	return beste
+
+# Karten einzeln gegen neue tauschen; hat ein Block jetzt andere oder mehr Karten, wird er ganz getauscht
+func _liste_auffrischen(sc: ScrollContainer, alt: VBoxContainer, neu: VBoxContainer, l: Array, gilt: Callable) -> void:
+	var t0: int = Time.get_ticks_msec()
+	for s in l:
+		if Time.get_ticks_msec() - t0 > HAEPPCHEN_MS:
+			await get_tree().process_frame
+			if not gilt.call():
+				neu.free()
+				return
+			t0 = Time.get_ticks_msec()
+		s[1].call()
+		_knoepfe_umbrechen(s[0], sc.size.x)
+	var nummern := func(v: Control) -> Array: return v.get_children().map(func(b): return [b.get_meta("nr", -1), b.get_child_count()])
+	if nummern.call(alt) != nummern.call(neu):   # andere Gruppen: alles auf einmal
+		for b in alt.get_children():
+			alt.remove_child(b)
+			b.queue_free()
+		for b in neu.get_children():
+			neu.remove_child(b)
+			alt.add_child(b)
+		neu.free()
+		return
+	var paare: Array = []   # [Eltern, altes, neues]
+	for i in alt.get_child_count():
+		for j in alt.get_child(i).get_child_count():
+			var a: Node = alt.get_child(i).get_child(j)
+			var b: Node = neu.get_child(i).get_child(j)
+			if a is Container and a.get_child_count() == b.get_child_count():
+				for k in a.get_child_count():
+					paare.append([a, a.get_child(k), b.get_child(k)])
+			else:
+				paare.append([alt.get_child(i), a, b])
+	var n := 0
+	for p in paare:
+		if n >= HAEPPCHEN_KARTEN:
+			await get_tree().process_frame
+			if not gilt.call():
+				neu.free()
+				return
+			n = 0
+		n += 1
+		if not is_instance_valid(p[1]) or p[1].get_parent() != p[0]:
+			continue
+		var stelle: int = p[1].get_index()
+		var name_alt: StringName = p[1].name
+		p[0].remove_child(p[1])
+		p[1].queue_free()
+		p[2].get_parent().remove_child(p[2])
+		p[0].add_child(p[2])
+		p[0].move_child(p[2], stelle)
+		p[2].name = name_alt
+	neu.free()
 
 # Abstand eines Elements vom oberen Rand des Rollinhalts (die Liste liegt evtl. unter Reitern)
 func _hoehe_im_rollbereich(sc: ScrollContainer, c: Control) -> int:
@@ -10502,8 +10630,25 @@ var _karten_bilder: Dictionary = {}
 
 func _karten_bild(pfad: String) -> Texture2D:
 	if not _karten_bilder.has(pfad):
-		_karten_bilder[pfad] = load(pfad) if ResourceLoader.exists(pfad) else null
+		var huelle: AtlasTexture = null
+		if ResourceLoader.exists(pfad):   # erst die leere Huelle, das Bild kommt nebenher dazu: Laden dauert sonst 5 bis 20 ms je Karte
+			huelle = AtlasTexture.new()
+			_bilder_offen.append(pfad)
+		_karten_bilder[pfad] = huelle
 	return _karten_bilder[pfad]
+
+var _bilder_offen: Array = []
+var _bilder_laden: Array = []
+
+func _bilder_vor() -> void:
+	for pfad in _bilder_laden.duplicate():
+		if ResourceLoader.load_threaded_get_status(pfad) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_karten_bilder[pfad].atlas = ResourceLoader.load_threaded_get(pfad)
+			_bilder_laden.erase(pfad)
+	while not _bilder_offen.is_empty() and _bilder_laden.size() < 3:
+		var pfad: String = _bilder_offen.pop_front()
+		if ResourceLoader.load_threaded_request(pfad) == OK:
+			_bilder_laden.append(pfad)
 
 # ---- Grosses Fenster nach Jahrzehnten: Erfindungen und Bauwerke ----
 var _katalog: Control = null
@@ -10658,50 +10803,52 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		var gefunden: Array = suche.typen(_suchwort)
 		var such: String = _suchwort.strip_edges().to_lower()
 		if gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
-			l.append(_katalog_gruppe.bind(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
+			l.append(_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
 			return l
 		if gefunden.is_empty():
-			l.append(_katalog_kopf.bind(liste, 0, "Nichts gefunden."))
+			_katalog_kopf(_block(liste, 0), 0, "Nichts gefunden.")
 			return l
 		var sg := GridContainer.new()
 		sg.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
 		sg.add_theme_constant_override("h_separation", 8)
 		sg.add_theme_constant_override("v_separation", 8)
-		l.append(func(): liste.add_child(sg))
+		var sblock: VBoxContainer = _block(liste, 0)
+		sblock.add_child(sg)
 		for t in gefunden:
-			l.append(func():
+			l.append([sblock, func():
 				for k in _bau_karten(t):
-					sg.add_child(k))
+					sg.add_child(k)])
 		return l
 	if not erf and _bau_filter == "kauf":
-		l.append(_katalog_gruppe.bind(liste, 3, "Freie Grundstücke der Stadt", [_kauf_karten.bind(true)]))
-		l.append(_katalog_gruppe.bind(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)]))
-		l.append(_katalog_gruppe.bind(liste, 5, "Grundstück mit freier Platzwahl" + ("" if _year() >= GRUND_WAHL_AB else " (ab %d)" % GRUND_WAHL_AB), [_kauf_platzwahl]))
+		l.append(_gruppe(liste, 3, "Freie Grundstücke der Stadt", [_kauf_karten.bind(true)]))
+		l.append(_gruppe(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)]))
+		l.append(_gruppe(liste, 5, "Grundstück mit freier Platzwahl" + ("" if _year() >= GRUND_WAHL_AB else " (ab %d)" % GRUND_WAHL_AB), [_kauf_platzwahl]))
 		return l
 	if not erf and _bau_filter == "alle":
-		l.append(_katalog_gruppe.bind(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller]))
-		l.append(_katalog_gruppe.bind(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
-		l.append(_katalog_gruppe.bind(liste, 2, "Dein Betrieb: Hallen und Werke für deine Erfindungen", [_bau_katalog_betrieb]))
+		l.append(_gruppe(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller]))
+		l.append(_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
+		l.append(_gruppe(liste, 2, "Dein Betrieb: Hallen und Werke für deine Erfindungen", [_bau_katalog_betrieb]))
 	var hilfe: String = _bau_filter.trim_prefix("z_") if not erf and _bau_filter.begins_with("z_") else ""
 	if hilfe != "":
-		l.append(_katalog_kopf.bind(liste, 6, "🎯 Das hilft bei: %s" % ziel.name_von(hilfe)))
+		_katalog_kopf(_block(liste, 6), 6, "🎯 Das hilft bei: %s" % ziel.name_von(hilfe))
 		if hilfe == "co2":
-			l.append(_katalog_gruppe.bind(liste, 4, "Alte Werke kaufen und sauber umbauen: Das spart am meisten", [_werke_karten]))
+			l.append(_gruppe(liste, 4, "Alte Werke kaufen und sauber umbauen: Das spart am meisten", [_werke_karten]))
 		if hilfe == "staub" or (hilfe == "co2" and _year() >= int(PRODUCT_YEAR["co2waesche"])):   # vor dem CO2-Waescher helfen Filter nicht gegen CO2 (Wunsch des Nutzers)
 			var titel_f: String = "Oder Filter verkaufen und einbauen: hilft gegen Rauch (Feinstaub)"
 			if hilfe == "co2":   # ehrlich bleiben: normale Filter halten kein CO2 zurueck
 				titel_f = "Oder Filter verkaufen: gut gegen Rauch. Gegen CO2 hilft nur der CO2-Wäscher" + ("" if _year() >= 2014 else " (ab 2014)")
-			l.append(_katalog_gruppe.bind(liste, 8, titel_f, [_filter_karten]))
+			l.append(_gruppe(liste, 8, titel_f, [_filter_karten]))
 		var helfer: Array = ziel.erfindungen(hilfe)
 		if not helfer.is_empty():
-			l.append(_katalog_kopf.bind(liste, 7, "💡 Erfindungen"))
+			var eblock: VBoxContainer = _block(liste, 7)
+			_katalog_kopf(eblock, 7, "💡 Erfindungen")
 			var eg := GridContainer.new()
 			eg.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
 			eg.add_theme_constant_override("h_separation", 8)
 			eg.add_theme_constant_override("v_separation", 8)
-			l.append(func(): liste.add_child(eg))
+			eblock.add_child(eg)
 			for pid in helfer:
-				l.append(func(): eg.add_child(_erf_karte(pid)))
+				l.append([eblock, func(): eg.add_child(_erf_karte(pid))])
 	var daten: Dictionary = KatalogScript.NUTZEN if erf else BauKatalogScript.NUTZEN
 	var jahre: Dictionary = PRODUCT_YEAR if erf else BUILD_YEAR
 	var titel: Dictionary = KatalogScript.DEKADEN if erf else BauKatalogScript.DEKADEN
@@ -10716,19 +10863,20 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		if ids.is_empty():
 			continue
 		if dek > _decade(_year()) and not _admin_zukunft:   # kommt erst noch: nur die Ueberschrift
-			l.append(_katalog_kopf.bind(liste, dek, "🔒 %der: %s   (%s)" % [dek, titel[dek], _ab_text(dek)]))
+			_katalog_kopf(_block(liste, dek), dek, "🔒 %der: %s   (%s)" % [dek, titel[dek], _ab_text(dek)])
 			continue
 		var fertig: int = ids.filter(func(p): return (p in researched) if erf else not _bau_objekt(p).is_empty()).size()
-		l.append(_katalog_kopf.bind(liste, dek, "%der: %s   (%d von %d %s)" % [dek, titel[dek], fertig, ids.size(), "erfunden" if erf else "gebaut"]))
+		var block: VBoxContainer = _block(liste, dek)
+		_katalog_kopf(block, dek, "%der: %s   (%d von %d %s)" % [dek, titel[dek], fertig, ids.size(), "erfunden" if erf else "gebaut"])
 		var grid := GridContainer.new()
 		grid.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
 		grid.add_theme_constant_override("h_separation", 8)
 		grid.add_theme_constant_override("v_separation", 8)
-		l.append(func(): liste.add_child(grid))
+		block.add_child(grid)
 		for id in ids:
-			l.append(func():
+			l.append([block, func():
 				for k in ([_erf_karte(id)] if erf else _bau_karten(id)):
-					grid.add_child(k))
+					grid.add_child(k)])
 	return l
 
 # Das naechste Jahrzehnt kommt erst, wenn das Umweltziel geschafft ist
@@ -10794,6 +10942,10 @@ func _katalog_kopf(liste: VBoxContainer, nr: int, text: String) -> void:
 	l.add_theme_font_size_override("font_size", 19)
 	l.add_theme_color_override("font_color", Color(0.85, 1.0, 0.7) if _katalog_art == "erfinden" else Color(1.0, 0.88, 0.6))
 	liste.add_child(l)
+
+func _gruppe(liste: VBoxContainer, nr: int, text: String, fuellen: Array) -> Array:
+	var b: VBoxContainer = _block(liste, nr)
+	return [b, _katalog_gruppe.bind(b, nr, text, fuellen)]
 
 # Gruppe aus den ueblichen Karten; die Funktionen legen sie in _hand_cards ab
 func _katalog_gruppe(liste: VBoxContainer, nr: int, text: String, fuellen: Array) -> void:
@@ -11313,7 +11465,7 @@ func _platz_waehlen(t: String) -> void:
 	pan.reset_size()
 	pan.position = ((vp - pan.size) / 2.0 - Vector2(0, 30)).max(Vector2(10, 10))
 
-func _shop_zeige(dek: int, panel: Control = null) -> void:
+func _shop_zeige(dek: int, panel = null) -> void:   # ohne Typ: das Fenster kann schon wieder zu sein
 	var fenster = panel if panel != null else _shop_panel
 	await get_tree().process_frame   # erst nach dem Aufbau stimmen die Positionen
 	if not is_instance_valid(fenster):

@@ -140,6 +140,10 @@ func _draw() -> void:
 		var wo := [Vector2(1.4, 0.8), Vector2(-0.3, 1.3), Vector2(0.9, -0.4), Vector2(-0.6, 0.2), Vector2(0.2, 1.8), Vector2(1.7, 1.6)]
 		for i in wo.size():
 			var p: Vector2 = punkt((um + wo[i]).clamp(Vector2(0.3, 0.3), Vector2(breit - 0.3, tief - 0.3)))
+			if not spiel:
+				var art: String = "hahn" if i == 0 else "huhn"
+				alle.append([p.y, tier.bind(art, art, p + Vector2(0, 8), 26.0 if i == 0 else 22.0, i)])
+				continue
 			alle.append([p.y, ding.bind("hahn" if i == 0 else "huhn", p + Vector2(0, 8), 26.0 if i == 0 else 22.0, i % 2 == 1)])
 	alle.sort_custom(func(a, b): return a[0] < b[0])
 	for a in alle:

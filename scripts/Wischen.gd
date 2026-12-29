@@ -44,6 +44,12 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and gewischt:
 		get_viewport().set_input_as_handled()   # sonst scrollt Godot zusaetzlich selbst
 
+# Ueber dem Sichtbaren kam etwas dazu (Fenster fuellt sich): gleich weiterwischen, ohne Sprung
+func versetzt(sc: ScrollContainer, um: float) -> void:
+	if _ziel == sc:
+		_anfang.y += um
+		_pos.y += um
+
 func _setze() -> void:
 	if _ziel.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
 		_ziel.scroll_horizontal = int(_pos.x)

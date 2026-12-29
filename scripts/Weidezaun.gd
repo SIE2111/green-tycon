@@ -5,6 +5,7 @@ extends Node2D
 # viel Zaun die groesste Weide. Dieselbe Datei zeichnet danach die fertige Weide (spiel = false), genau wie gebaut.
 
 const Spiel = preload("res://scripts/spiele/KartenSpiel.gd")
+const Regung = preload("res://scripts/Regung.gd")
 var KUEHE := 20
 var STEINE := 4
 const KLEIN := 0.55           # fertige Weide: so passt sie zu Haeusern und Menschen (Wunsch des Nutzers)
@@ -139,6 +140,7 @@ func _kuerzester() -> int:
 # Fertige Weide aus dem Spielstand: {"g": Graskacheln, "p": Ecken, "s": Steine, "t": Traenke}
 func zeige(d: Dictionary) -> void:
 	spiel = false
+	Regung.dazu(self, welt)
 	zu = true
 	weide = d
 	var zurueck_k := func(l): return Vector2i(int(l[0]), int(l[1]))
@@ -312,7 +314,15 @@ func _draw() -> void:
 		var p: Vector2 = _punkt(Vector2(punkte[0])).lerp(ziel, lauf)
 		if lauf < 1.0:
 			p.y -= absf(sin(lauf * 40.0)) * 3.0
-		dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15 if spiel else 1.4, rng.randi() % 1000)])
+		var zufall: int = rng.randi() % 1000
+		if spiel:
+			dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15, zufall)])
+		else:   # fertige Weide: Die Kuehe gehen herum und fressen
+			var s: Array = Regung.streift(zufall, Vector2(18, 7))
+			var art: String = ["kuh_schwarz", "kuh_schwarz", "kuh_braun", "kuh_schwarz", "kalb"][zufall % 5]
+			if art == "kuh_schwarz" and not s[2]:
+				art = "kuh_schwarz_grast"
+			dinge.append([p.y + 12.0 + s[0].y, stell.bind(self, art, p + s[0] + Vector2(0, 16.8), 43.4 if art == "kalb" else 58.8, s[1])])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()

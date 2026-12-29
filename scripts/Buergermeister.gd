@@ -30,7 +30,7 @@ func tick() -> void:
 	_stahlwerk()
 
 func _wahlabend() -> void:
-	var t: String = "Die Leute von Smogville haben gewählt: Du bist jetzt Bürgermeister!\n\nWarum? Du hast Filter gebaut, sauberen Strom gebracht und Arbeit geschaffen. Lindner hat nur an Brachvogels Rauch verdient. Er ist weg.\n\nAb heute ist dein Büro im Rathaus."
+	var t: String = "Die Leute von Smogville haben gewählt: Du bist jetzt Bürgermeister!\n\nWarum? Du hast Filter gebaut, sauberen Strom gebracht und Arbeit geschaffen. Du hast viel Grün in die Stadt geholt und die Umwelt gerettet. Lindner hat nur an Brachvogels Rauch verdient. Er ist weg.\n\nAb heute ist dein Büro im Rathaus."
 	Stimme.sprich(t, "Erzähler")
 	map._confirm_buy(t, "", func(): _pleite.call_deferred(), "📝️ Wahlabend", "Weiter", true)
 

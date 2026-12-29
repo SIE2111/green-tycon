@@ -766,7 +766,7 @@ func _stadt_teil(v: Control) -> void:
 	elif stadt.wartezeit() > 0.0:
 		_text(v, "⏳ Diesmal hat es nicht gereicht. Zweite Chance %s, mit denselben Fragen." % stadt.wann(), 15)
 	elif stadt.ausschreibung_offen():
-		_text(v, "%s € jeden Monat, 1 Jahr lang, %d h am Tag. Dafür musst du %d von %d Fragen richtig haben." % [map.projekte.punkte(p["geld"]), int(stadt.STUNDEN), stadt.NOETIG, stadt.Fragen.DE[p["id"]].size()], 15)
+		_text(v, "%s € jeden Monat, 1 Jahr lang, %d h am Tag. Dafür musst du %d von %d Fragen richtig haben." % [map.projekte.punkte(p["geld"]), int(stadt.STUNDEN), stadt.noetig(p["id"]), stadt.fragen_zahl(p["id"])], 15)
 		_gruen(_knopf(v, "🏛️ Zur Ausschreibung ins Rathaus", Callable())).pressed.connect(func():
 			schliesse()
 			map._hinein(["rathaus"]))

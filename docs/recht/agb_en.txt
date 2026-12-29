@@ -19,7 +19,7 @@ No guarantee of availability: there is no right to constant availability or free
 ## § 2 Use and AI Coins
 Free use: the game is currently available free of charge as a test version.
 AI Coins and game money: they are only valid in the game and are not real money. They cannot be cashed out, sold or passed on. Each saved game has its own, and they are not valid in other applications of the provider.
-During the test phase all AI Coins are free. The euro prices in the game are only a preview, nothing is charged.
+During the test phase AI Coins are free, up to 150 per game through the packages. The euro prices in the game are only a preview, nothing is charged.
 Future paid extras: the provider may introduce optional paid extras, such as buying AI Coins. We will give separate information about details, prices and payment beforehand; an obligation to pay only arises after the user expressly confirms it. Minors need the consent of their parents or guardians for this.
 We announce the introduction of paid features in the game at least 30 days before.
 ## § 3 User account

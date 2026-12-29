@@ -44,7 +44,7 @@ const LINDNER := [
 var map                          # BuildingMap
 var eingebaut: Dictionary = {}   # Werk -> Liste der eingebauten Filter
 # Der Einbau ist eine Baustelle (Wunsch des Nutzers 27.12.2026): bezahlt wird sofort, die Luft wird erst am Ende sauberer
-const EINBAU_TAGE := 1.0      # ein Tag, und Max arbeitet selbst 8 Stunden daran (Wunsch des Nutzers 28.12.2026)
+const EINBAU_TAGE := 5.0      # Wunsch des Nutzers 29.12.2026 (vorher 1 Tag); Max arbeitet jeden Tag selbst 8 Stunden daran
 const EINBAU_STUNDEN := 8.0
 var einbau: Array = []           # {werk, id, alt, rest}
 var aerger: int = 0              # wie sauer Brachvogel und Lindner sind
@@ -457,7 +457,7 @@ func verkaufen(werk: String, id: String) -> String:
 	if erster and werk != "saegewerk":   # Sepp gehoert nicht zu Brachvogel; beim zweiten Filter im selben Werk hat sich Brachvogel schon daran gewoehnt
 		_aergern()
 	map._rebuild_hand(true)
-	return "Abgemacht! Der %s wird eingebaut%s. Das dauert einen Tag, 8 Stunden arbeitest du selbst daran. Dann bringt er: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
+	return "Abgemacht! Der %s wird eingebaut%s. Das dauert 5 Tage, jeden Tag arbeitest du 8 Stunden selbst daran. Dann bringt er: %s. Du bekommst %d Euro.%s" % [_name(id), " und ersetzt den alten %s" % _name(alt) if alt != "" else "", nutzen, int(geld), " Platz für weitere Filter: %d." % _frei(werk) if _frei(werk) > 0 else ""]
 
 # ---- Brachvogel ----
 func anbieten_brachvogel() -> String:

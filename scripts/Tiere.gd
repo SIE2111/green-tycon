@@ -235,7 +235,7 @@ class Tier extends Node2D:
 		links = chef.welt.iso(p[ziel_nr]).x < chef.welt.iso(mitte).x
 		mitte = mitte.move_toward(p[ziel_nr], d * float(art[2]) * 0.6)
 		if mitte.distance_to(p[ziel_nr]) < 0.02:
-			pause = randf_range(1.5, 7.0)
+			pause = randf_range(0.6, 2.2)
 		chef.welt.verkehr.setze_auf_garten(self, mitte, garten)
 		hub = hub_garten
 		_zeichnen()
@@ -248,10 +248,12 @@ class Tier extends Node2D:
 		if pause > 0.0:
 			pause -= d
 			if pause > 0.0:
+				if chef.welt.verkehr.dran(self, hub):
+					queue_redraw()
 				return
 			var wahl: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(s): return chef.aussen(von + s) if draussen else chef.frei(von + s))
 			if wahl.is_empty():
-				pause = 4.0
+				pause = 1.5
 				return
 			nach = von + wahl.pick_random()
 			anteil = 0.0
@@ -259,7 +261,7 @@ class Tier extends Node2D:
 		if anteil >= 1.0:
 			von = nach
 			anteil = 0.0
-			pause = randf_range(1.0, 6.0) if randf() < 0.6 else 0.01
+			pause = randf_range(0.8, 2.5) if randf() < 0.45 else 0.01   # nie lange stehen (Wunsch des Nutzers 29.12.2026)
 		var k: Vector2 = Vector2(von).lerp(Vector2(nach), anteil) + Vector2(0.5, 0.5)
 		var ort: Vector2 = w.iso(k)
 		if nach != von:
@@ -299,7 +301,8 @@ class Tier extends Node2D:
 		draw_circle(Vector2.ZERO, g * 0.42, Color(0, 0, 0, 0.22))
 		var geht: bool = pause <= 0.0
 		var huepf: float = absf(sin(uhr * 9.0)) * g * 0.25 if geht and id in ["hase", "eichhoernchen"] else 0.0
-		draw_set_transform(Vector2(0, hub - huepf), 0.0, Vector2(spiegel, 1.0))
+		# Wer frisst, nickt dabei und wiegt sich ein wenig
+		draw_set_transform(Vector2(0, hub - huepf), 0.0 if geht else sin(uhr * 2.8) * 0.045, Vector2(spiegel, 1.0 if geht else 1.0 + sin(uhr * 4.3) * 0.03))
 		if bilder.size() == 2:
 			var b: Texture2D = bilder[1 if geht else 0]
 			var m: Vector2 = b.get_size() * g / float(bilder[1].get_height())   # beide Bilder im selben Massstab

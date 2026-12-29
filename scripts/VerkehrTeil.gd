@@ -202,11 +202,19 @@ func _auspuff(l: float) -> void:
 		var ort: Vector2 = heck - _iso(richtung) * p * 0.3 + Vector2(0, -p * 20.0)
 		draw_circle(ort, 3.0 + p * (8.0 if alt else 5.0), Color(0.32, 0.31, 0.3, (0.55 if alt else 0.32) * (1.0 - p)))
 
+# Wer steht oder sitzt, bewegt sich trotzdem ein wenig: atmet und wiegt sich (Wunsch des Nutzers 29.12.2026)
+var _schritt_alt := -1.0
+
+func _wiegen(staerke: float) -> Array:   # [Drehung, Streckung]
+	var u: float = Time.get_ticks_msec() / 1000.0 + get_instance_id() % 97
+	return [sin(u * 1.7) * staerke, 1.0 + sin(u * 2.9) * staerke * 0.6]
+
 func _zeichne_bild() -> void:
 	if sitzt > 0.0 and sitz_bild != null:
 		var h: float = bild_mass * 0.8
 		var b: float = h * sitz_bild.get_width() / sitz_bild.get_height()
-		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+		var ruhig: Array = _wiegen(0.03)
+		draw_set_transform(Vector2(0, hoehe), ruhig[0], Vector2(1.0, ruhig[1]))
 		draw_texture_rect(sitz_bild, Rect2(-b / 2.0, -h, b, h), false)
 		return
 	var fahrzeug: bool = art in FAHRZEUGE
@@ -253,7 +261,9 @@ func _zeichne_bild() -> void:
 		draw_set_transform_matrix(Transform2D(Vector2(spiegel * breit, steigung * breit - bild_steigung), Vector2(0, 1), Vector2(0, hoehe)))
 		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
 	else:
-		draw_set_transform(Vector2(0, hoehe - wippen), 0.0, Vector2(-1.0 if v.x < 0.0 else 1.0, 1.0))
+		var ruht: Array = _wiegen(0.045) if schritt == _schritt_alt and art == "mensch" and not rollt else [0.0, 1.0]
+		_schritt_alt = schritt
+		draw_set_transform(Vector2(0, hoehe - wippen), ruht[0], Vector2(-1.0 if v.x < 0.0 else 1.0, ruht[1]))
 		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
 	if fahrzeug:   # der Rauch kommt nach dem Bild, sonst verdeckt es ihn
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
