@@ -8,10 +8,9 @@ const BAU_EXTRA := 10             # ein vierter Bau neben den drei anderen (Wuns
 const TAGE_JE_COIN := 5.0         # "sofort fertig": 1 Coin je angefangene 5 Tage Restzeit (Wunsch des Nutzers 28.12.2026: mehr Verbrauch; vorher 60, dann 10)
 # [Coins, Euro]: Preise nur zur Ansicht, in der Testphase gratis (Wunsch des Nutzers 29.12.2026, Vergleich mit SimCity BuildIt)
 const PAKETE := [[20, "1,99"], [70, "5,99"], [150, "9,99"], [400, "19,99"]]
-# Fabrikarbeit (Wunsch des Nutzers 28.12.2026): Der Lohn ist schon Geld, darum billiger als sonst, sonst kaeme
-# dasselbe heraus wie beim Tauschen. Dafuer nur einmal im Spieljahr, sonst gaebe es beliebig viel Geld.
+# Fabrikarbeit: seit 29.12.2026 gleich teuer wie alles andere (Wunsch des Nutzers), damit ein Coin hier etwa so viel
+# Geld bringt wie beim Tauschen. Weiter nur einmal im Spieljahr, sonst gaebe es beliebig viel Geld.
 const JOB := "👷 Fabrikarbeit"
-const JOB_TAGE_JE_COIN := 15.0
 # AI-Coins in Geld tauschen (Wunsch des Nutzers): [Coins, Euro in den 1980ern]; spaeter mehr, weil alles teurer wird
 const TAUSCH := [[5, 1500], [10, 3000], [20, 7000], [50, 20000]]
 
@@ -28,8 +27,8 @@ func kosten(rest_tage: float) -> int:
 	return maxi(1, ceili(rest_tage / TAGE_JE_COIN))
 
 # Preis, um diese Arbeit sofort fertig zu machen
-func preis_fuer(name_: String, rest_tage: float) -> int:
-	return maxi(1, ceili(rest_tage / JOB_TAGE_JE_COIN)) if name_ == JOB else kosten(rest_tage)
+func preis_fuer(_name: String, rest_tage: float) -> int:
+	return kosten(rest_tage)
 
 # "" = geht, sonst warum nicht
 func sperre(name_: String) -> String:
