@@ -2805,15 +2805,38 @@ func _build_popup() -> void:
 	_area.add_child(_popup)
 	_popup.visibility_changed.connect(func(): if _popup.visible: _popup.move_to_front())   # Klicks gehoeren dem Fenster, nicht den verdeckten Knoepfen
 
-func _layout() -> void:
+# Karte mit Maus oder Finger schieben (29.12.2026, Wunsch des Nutzers: ganz herausgezoomt ging es fast nicht).
+# Viele Bewegungen in einem Bild werden zusammengefasst, und die Stadt steht solange still, damit es fluessig laeuft.
+const UEBER_RAND := 0.3   # so weit darf man ueber den Kartenrand hinaus schieben (Anteil vom Bildschirm)
+const SCHIEB_RUHE := 200  # Millisekunden nach der letzten Bewegung geht das Leben weiter
+var _schieb_offen := false
+var _schieb_zeit := -9999
+var _schieb_still := false
+
+func _schiebe(rel: Vector2) -> void:
+	_pan += rel
+	_schieb_offen = true
+	_schieb_zeit = Time.get_ticks_msec()
+
+func _schieben_vor() -> void:
+	if _schieb_offen:
+		_layout(true)
+	var still: bool = Time.get_ticks_msec() - _schieb_zeit < SCHIEB_RUHE
+	if still != _schieb_still:
+		_schieb_still = still
+		_welt.process_mode = Node.PROCESS_MODE_DISABLED if still else Node.PROCESS_MODE_INHERIT
+
+func _layout(nur_karte := false) -> void:
+	_schieb_offen = false
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var welt: Vector2 = _welt.welt_groesse()
+	var alt_scale: float = _scale
 	_scale = maxf(vp.x / welt.x, vp.y / welt.y) * _zoom # Welt fuellt den ganzen Bildschirm
 	var img_px: Vector2 = welt * _scale
-	# Verschieben begrenzen: Bild fuellt den Bildschirm oder bleibt zentriert
+	# Verschieben begrenzen: etwas ueber den Rand hinaus, damit man auch ganz herausgezoomt schieben kann
 	for ax in [0, 1]:
-		var extra: float = (img_px[ax] - vp[ax]) / 2.0
-		_pan[ax] = clampf(_pan[ax], -extra, extra) if extra > 0.0 else 0.0
+		var extra: float = maxf((img_px[ax] - vp[ax]) / 2.0, 0.0) + vp[ax] * UEBER_RAND
+		_pan[ax] = clampf(_pan[ax], -extra, extra)
 	_offset = Vector2((vp.x - img_px.x) / 2.0, (vp.y - img_px.y) / 2.0) + _pan
 	_welt.position = _offset
 	_welt.scale = Vector2(_scale, _scale)
@@ -2828,7 +2851,15 @@ func _layout() -> void:
 		var rg: Control = _rings[o["id"]]
 		rg.position = b.position
 		rg.size = b.size
-		rg.queue_redraw()
+		if not nur_karte or _scale != alt_scale:
+			rg.queue_redraw()
+	if nur_karte:   # beim Schieben und Zoomen bleibt die Bedienung, wo sie ist
+		_place_max()
+		_place_hand()
+		_place_quest()
+		_place_arrow()
+		_place_popup()
+		return
 	if _rund_box != null:   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
 		_rund_platz.call_deferred()
 		_skip.visible = not _plan_mode
@@ -3226,6 +3257,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 
 func _process(delta: float) -> void:
 	_zeit_laden()
+	_schieben_vor()
 	_lang_pruefen()
 	_pfeil_auffrischen()
 	_kreis_auffrischen()
@@ -3256,7 +3288,9 @@ func _process(delta: float) -> void:
 		_bau_extra_pruefen()
 	TileWorldScript.FeldFahrzeug.uhr += delta * zeit_faktor
 	_ui_acc += delta
-	if _arbeiten.is_empty() and _ui_acc >= 0.25:
+	if _schieb_still:
+		pass   # beim Schieben warten die Pruefungen
+	elif _arbeiten.is_empty() and _ui_acc >= 0.25:
 		_ui_acc = 0.0
 		_runde += 1
 		_arbeiten = [_arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
@@ -3630,7 +3664,7 @@ func _set_zoom(z: float) -> void:
 		return
 	_pan *= nz / _zoom
 	_zoom = nz
-	_layout()
+	_layout(true)
 
 # Einfamilienhaus-Bloecke mit Sandwegen anlegen (nur einmal je Karte)
 func _haus_wege() -> void:
@@ -7316,8 +7350,7 @@ func _touch_input(event: InputEvent) -> bool:
 			if _pinch_dist > 0.0 and dist > 0.0:
 				_set_zoom(_zoom * dist / _pinch_dist)
 			_pinch_dist = dist
-			_pan += d.relative / 2.0
-			_layout()
+			_schiebe(d.relative / 2.0)
 			return true
 	return false
 
@@ -7528,8 +7561,7 @@ func _input(event: InputEvent) -> void:
 		var rel: Vector2 = (event as InputEventMouseMotion).relative
 		_drag_moved += rel.length()
 		if _drag_moved > 8.0:
-			_pan += rel
-			_layout()
+			_schiebe(rel)
 
 const MONATE := ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 

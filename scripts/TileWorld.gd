@@ -1214,7 +1214,7 @@ func _stapel_zeichnen() -> void:
 # Fluss und Ufer laufen ueber den Spielfeldrand hinaus bis zum Bildrand (nur zum Zeichnen)
 func _boden_mit_rand() -> Dictionary:
 	var alle: Dictionary = boden.duplicate()
-	var sicht := Rect2(Vector2.ZERO, size).grow(KACHEL_B)
+	var sicht := Rect2(Vector2.ZERO, size).grow_individual(size.x * 0.35, size.y * 0.35, size.x * 0.35, size.y * 0.35)   # man darf ueber den Rand hinaus schieben (BuildingMap.UEBER_RAND)
 	var erste := -RAND
 	var letzte := N + RAND - 1
 	for seite in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
@@ -1226,7 +1226,7 @@ func _boden_mit_rand() -> Dictionary:
 			var ufer: bool = art == "sand" and (boden.get(k + laengs, "gras") == "wasser" or boden.get(k - laengs, "gras") == "wasser")
 			if art != "wasser" and not ufer:
 				continue
-			for weit in range(1, 40):
+			for weit in range(1, 90):
 				var t: Vector2i = k + seite * weit
 				if not sicht.has_point(iso(Vector2(t) + Vector2(0.5, 0.5))):
 					break
@@ -1246,7 +1246,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras_schoen"] * Color(0.92, 0.92, 0.92))
 	var von := -RAND - 2
 	var bis := N + RAND + 2
-	_fuelle(Vector2(-RAND - 60, -RAND - 60), Vector2(N + RAND + 60, N + RAND + 60), "gras_schoen")   # dieselbe Wiese bis zum Bildrand
+	_fuelle(Vector2(-RAND - 130, -RAND - 130), Vector2(N + RAND + 130, N + RAND + 130), "gras_schoen")   # dieselbe Wiese bis zum Bildrand
 	for x in range(von, bis):
 		for y in range(von, bis):
 			var k := Vector2i(x, y)
