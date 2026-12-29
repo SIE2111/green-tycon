@@ -5,12 +5,16 @@ const Stimme = preload("res://scripts/Stimme.gd")
 const PROBE := "Hallo Max, ich bin K.I.! Gemeinsam machen wir die Stadt wieder grün."
 
 static func oeffne(map: Node) -> void:
+	rahmen(map, "🔊 Stimme von K.I.", _fuellen, Stimme.stopp)
+
+# Fenster mit Titel, ✖ und rollender Liste (auch MusikFenster.gd)
+static func rahmen(map: Node, titel: String, fuellen: Callable, beim_zu: Callable) -> void:
 	var layer := Control.new()
 	layer.z_index = 110
 	layer.size = map.get_viewport().get_visible_rect().size
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	var zu := func():
-		Stimme.stopp()
+		beim_zu.call()
 		layer.queue_free()
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
@@ -34,7 +38,7 @@ static func oeffne(map: Node) -> void:
 	var kopf := HBoxContainer.new()
 	aussen.add_child(kopf)
 	var t := Label.new()
-	t.text = "🔊 Stimme von K.I."
+	t.text = titel
 	t.add_theme_font_size_override("font_size", 24)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
@@ -45,7 +49,7 @@ static func oeffne(map: Node) -> void:
 	v.add_theme_constant_override("separation", 8)
 	v.custom_minimum_size = Vector2(440, 0)
 	aussen.add_child(v)
-	_fuellen(v)
+	fuellen.call(v)
 	map.add_child(layer)
 	pc.reset_size()
 	pc.position = ((layer.size - pc.get_combined_minimum_size()) / 2.0).max(Vector2(8, 8))

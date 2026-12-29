@@ -1,9 +1,10 @@
 extends Node
-# Hintergrundmusik (Wunsch des Nutzers 29.12.2026): vier Stuecke, CC0, Quellen in docs/musik.md. Knopf „Musik“ oben, Stueck und
+# Hintergrundmusik (Wunsch des Nutzers 29.12.2026): neun Stuecke, CC0 oder selbst gemacht, Quellen in docs/musik.md. Knopf „Musik“ oben, Stueck und
 # Lautstaerke in den Einstellungen. Spricht K.I. oder Max, wird sie leiser. Haengt an der Karte und laeuft auch in den Raeumen.
 
 const CFG := "user://einstellungen.cfg"
-const STUECKE := [["ruhig", "Ruhig", 2], ["froehlich", "Fröhlich", 3], ["jazz", "Jazz", 1], ["elektro", "Elektro", 1]]   # Kennung, Name, wie oft hintereinander
+const STUECKE := [["ruhig", "Ruhig", 2], ["sprung", "Sprung ins Wasser", 1], ["klavier", "Lovely Piano Song", 1], ["froehlich", "Fröhlich", 3],
+	["horizont", "Horizont", 1], ["jazz", "Jazz", 1], ["sterne", "Shining Stars", 1], ["elektro", "Elektro", 1], ["nostalgie", "Nostalgic Piano", 1]]   # Kennung, Name, wie oft hintereinander
 const LAUT := [["Leise", -20.0], ["Mittel", -13.0], ["Laut", -6.0]]
 const LEISER := -12.0    # waehrend jemand spricht
 const PAUSE := 6.0       # Sekunden Stille zwischen zwei Stuecken
@@ -52,10 +53,9 @@ func wahl_name() -> String:
 func laut_name() -> String:
 	return LAUT[laut][0]
 
-# Naechstes Stueck in der Reihe (nach dem letzten wieder abwechselnd); ist die Musik aus, geht sie damit an
-func naechste_wahl() -> void:
-	var ids: Array = [""] + STUECKE.map(func(s): return s[0])
-	wahl = ids[(ids.find(wahl) + 1) % ids.size()]
+# Aus der Liste gewaehlt (MusikFenster.gd), leer = abwechselnd; ist die Musik aus, geht sie damit an
+func waehle(id: String) -> void:
+	wahl = id
 	if wahl != "" and wahl != _jetzt:
 		_spieler.stop()
 		_mal = 0

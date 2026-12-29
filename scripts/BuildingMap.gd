@@ -2026,7 +2026,7 @@ func _einstellungen() -> void:
 			stueck.text = "🎵 %s" % tr(musik.wahl_name() if musik.an else "Aus")
 			laut.text = "🔊 %s" % tr(musik.laut_name())
 			_musik_knopf()
-		for k in [[stueck, musik.naechste_wahl], [laut, musik.naechste_lautstaerke]]:
+		for k in [[stueck, func(): load("res://scripts/MusikFenster.gd").oeffne(self, zeigen)], [laut, musik.naechste_lautstaerke]]:
 			k[0].focus_mode = Control.FOCUS_NONE
 			k[0].pressed.connect(func():
 				k[1].call()

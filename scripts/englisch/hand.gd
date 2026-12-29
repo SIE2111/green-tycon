@@ -1191,6 +1191,8 @@ const T := {
 	"Das Senden hat nicht geklappt. Du kannst die Nachricht auch mit deinem E-Mail-Programm schicken.": "Sending didn't work. You can also send the message with your e-mail app.",
 	"E-Mail-Programm öffnen": "Open e-mail app",
 	"Aus": "Off",
+	"Sprung ins Wasser": "Jump into the Water",
+	"Horizont": "Horizon",
 	"Mit Apple anmelden": "Sign in with Apple",
 	"Über Google anmelden": "Sign in with Google",
 	"🌱 Willkommen!": "🌱 Welcome!",
