@@ -5158,7 +5158,7 @@ func _grund_ecke(k: Vector2i) -> Vector2i:
 	return k - Vector2i((_grund_g - 1) / 2, (_grund_g - 1) / 2)
 
 func _grund_frei(k: Vector2i) -> bool:
-	return _welt.kachel_gueltig(k) and _startplot_frei(k, _grund_g, _grund_g, _grund_zu)
+	return range(_grund_g * _grund_g).all(func(i): return _welt.kachel_gueltig(k + Vector2i(i % _grund_g, i / _grund_g))) and _startplot_frei(k, _grund_g, _grund_g, _grund_zu, true)
 
 func _grund_kaufen(k: Vector2i) -> void:
 	if _welt.neben_gleis(k, _grund_g):
@@ -5470,8 +5470,8 @@ func _grund_nachschub() -> void:
 		if _ki != null:
 			_ki.zeige("📍 Max, die Stadt hat %d neue Grundstücke zum Kaufen ausgewiesen." % neu)
 
-func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary) -> bool:
-	if k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
+func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary, weit: bool = false) -> bool:   # weit: auch ausserhalb bis zum Strich, wenn Max selbst waehlt
+	if not weit and (k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND) or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
 		return false
 	if _welt.vorgarten != null and _welt.vorgarten.schulpark().intersects(Rect2i(k, Vector2i(g, tiefe))):   # der Schulpark bleibt frei
 		return false

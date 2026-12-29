@@ -69,6 +69,16 @@ func punkt(y: float) -> Vector2:
 	var i: int = clampi(_summe.bsearch(d, false) - 1, 0, _aussen.size() - 2)
 	return (_aussen[i] as Vector2).lerp(_aussen[i + 1], (d - float(_summe[i])) / maxf(0.001, float(_summe[i + 1]) - float(_summe[i])))
 
+# Alle Kacheln, auf denen das Gleis draussen liegt (samt Schotter)
+func felder() -> Dictionary:
+	var l := {}
+	for i in _aussen.size() - 1:
+		for s in 3:
+			var p: Vector2 = (_aussen[i] as Vector2).lerp(_aussen[i + 1], s / 3.0)
+			for q in [Vector2(-0.6, 0), Vector2(0.6, 0), Vector2(0, -0.6), Vector2(0, 0.6), Vector2.ZERO]:
+				l[Vector2i((p + q).floor())] = true
+	return l
+
 # Liegt das Gleis draussen dicht an dieser Kachel? (Tiere.gd)
 func nah(k: Vector2i) -> bool:
 	var m := Vector2(k) + Vector2(0.5, 0.5)

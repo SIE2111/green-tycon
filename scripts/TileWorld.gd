@@ -173,6 +173,8 @@ func hat_karte() -> bool:
 
 const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
+# Bis zum Strich ganz aussen (Kartenrand.gd) darf Max bauen; das grosse Gleis liegt innerhalb (Wunsch des Nutzers 29.12.2026)
+const BAULAND := Rect2i(-RAND - 3, -RAND - 10, N + 2 * RAND + 6, N + 2 * RAND + 20)
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var verkehr: Node2D = null
 var strassenbahn: Node2D = null   # Strassenbahn.gd, sobald das Projekt laeuft
@@ -402,7 +404,15 @@ func kachel_bei(p: Vector2) -> Vector2i:
 	return Vector2i(floori((a + b) / 2.0), floori((b - a) / 2.0))
 
 func kachel_gueltig(k: Vector2i) -> bool:
-	return k.x >= PLAN_MIN and k.y >= PLAN_MIN and k.x <= PLAN_MAX and k.y <= PLAN_MAX
+	return BAULAND.has_point(k) and not draussen_zu(k)
+
+# Ausserhalb der alten Karte: auf dem grossen Gleis und im Fluss samt Ufer (dort nur gezeichnet) wird nicht gebaut
+var _gleis_zu: Dictionary = {}
+
+func draussen_zu(k: Vector2i) -> bool:
+	if k.x >= -RAND and k.y >= -RAND and k.x < N + RAND and k.y < N + RAND:
+		return false
+	return _gleis_zu.has(k) or boden.get(Vector2i(k.x, clampi(k.y, -RAND, N + RAND - 1)), "gras") in ["wasser", "sand"]
 
 # Gelbe Markierung auf einer Kachel (Planungsmodus); Vector2i(-999, -999) = aus
 func markiere(k: Vector2i) -> void:
@@ -2840,6 +2850,7 @@ func lege_bahn(k: Vector2i) -> void:
 		b.add_child(aussenring)
 		aussenring.starte(self)
 		b.kreis = aussenring
+		_gleis_zu = aussenring.felder()
 	if not (_rand_stand.is_empty() and _rand_reihen.is_empty()):   # Randbaeume, die schon standen, machen dem Gleis Platz
 		setze_randbaeume(_rand_jahr)
 	_schienen_bild.queue_redraw()
@@ -2910,9 +2921,16 @@ var _rand_stand := []
 var _rand_jahr := 1980
 var rand_belegt := Callable()   # BuildingMap: steht hier ein Gebaeude oder Grundstueck?
 
+var _kartenrand: Node2D = null   # Strich: bis hierher kann man bauen
+
 func setze_randbaeume(jahr: int) -> void:
 	_rand_jahr = jahr
 	_setze_gruenstreifen()
+	if not SIM and _kartenrand == null:
+		_kartenrand = preload("res://scripts/Kartenrand.gd").new()
+		_kartenrand.welt = self
+		add_child(_kartenrand)
+		move_child(_kartenrand, _ebene.get_index())
 	var frei := {}   # neu gesetzt nur, wenn sich Jahr oder Bebauung am Rand geaendert haben
 	var von := -RAND
 	var bis := N + RAND - 1
@@ -3825,7 +3843,7 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0, eigene_ok: bool = false) 
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)
-			if strassen.has(t) or schienen.has(t) or bach.has(t) or reserviert.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+			if draussen_zu(t) or strassen.has(t) or schienen.has(t) or bach.has(t) or reserviert.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 
