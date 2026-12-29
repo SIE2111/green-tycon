@@ -1,7 +1,7 @@
-# Wer das Spiel anbietet. Solange hier etwas leer ist, zeigt das Spiel die Texte nicht an.
+# Wer das Spiel anbietet (vom Nutzer am 29.12.2026 so vorgegeben, wie in den AGB von HomeArchive AI).
 # Danach: python tools/recht.py
-NAME=
-ANSCHRIFT=
-MAIL=
-STAND=29.12.2026
+NAME=Michael Siedler
+ANSCHRIFT=Warchalowskigasse 8a, 2700 Wiener Neustadt, Österreich
+MAIL=support@homearchive.at
+STAND=29. Dezember 2026
 STAND_EN=29 December 2026

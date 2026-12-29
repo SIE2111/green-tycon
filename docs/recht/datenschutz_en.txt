@@ -1,42 +1,45 @@
-# Privacy at Green Tycoon
-Last updated: {STAND}
+# Privacy Policy
+for the game Green Tycoon · Last updated: {STAND}
 ## In short
-We only store what the game needs: your player name, your e-mail address, an encrypted password, your saved game and your points. There are no ads, we do not sell data, and we do not watch what else you do on the internet.
-## Who is responsible?
+We only store what the game needs: your player name, your e-mail address, a check value of your password, your saved game and your points. There are no ads, and we do not sell data. Please do not use your real full name as your player name. Here are the details:
+## 1. Controller
+Responsible under the GDPR is:
 {NAME}
 {ANSCHRIFT}
 E-mail: {MAIL}
-## What data do we store?
-• Account: player name, e-mail address, name of your city, date you signed up. We only store the password as a check value, nobody can read it.
-• Saved game: year, money, buildings, inventions and map of your game.
-• Ranking: your points for each decade.
-• Security: sign-in key, number of wrong attempts, codes for a new password (as a check value).
-• Technical data: when you load and play, our providers' servers see your IP address, the time and the type of your device or browser.
-Please do not use your real full name as your player name.
-## What for, and on what legal basis?
-• Account, saved game and new password: so that the game works as agreed with you (Art. 6(1)(b) GDPR).
-• Ranking and protection against misuse: our legitimate interest in a fair and safe game (Art. 6(1)(f) GDPR).
-Without this data you cannot create an account.
-## Who sees your points?
-Other signed-in players see your player name and points in the ranking. If your player name is an e-mail address, only “Spieler” with a number is shown. If you do not want to be in the ranking, write to us.
-## Who helps us?
-• Supabase (Singapore and USA): stores account, saved game and points. The servers are in Ireland.
-• GitHub (USA): delivers the web version of the game.
-• Resend (USA): sends e-mails to you, for example the code for a new password or the link to the game.
-• Apple: distributes the app for iPhone and iPad. Apple's own rules apply.
-Data can reach countries outside the EU. Our contracts with Supabase and Resend include the European Commission's standard contractual clauses for this.
-## What stays on your device?
-Your device holds the saved game, your settings and, if you choose “Stay signed in”, your player name and a sign-in key. In the browser this is kept in the browser's storage. It is needed for the game to run. There are no advertising cookies.
-The voice in the game comes from your device or browser. Some browsers have the text spoken by their maker. These are only texts from the game.
-Questions to the robot are answered by the game itself on your device.
-## How long do we keep data?
-Account, saved game and points stay until you delete your account. A sign-in key is valid for 90 days, a code for a new password for 30 minutes.
-You can delete everything yourself in the game: Settings, “Delete account”. Account, saved game and points are then gone at once. They may remain in our provider's backups for a short time.
-## Children and teenagers
-If you are under 14, you need your parents' permission for an account. Parents can write to us at any time and we will show or delete their child's data.
-## Your rights
-You can ask us to show, correct, delete or restrict your data, or give it to you as a file. You can also object. Write to {MAIL}.
-If you are not satisfied, you can complain to the Austrian Data Protection Authority, dsb.gv.at.
-No computer makes decisions about you here.
-## Changes
-If something important changes, we will tell you in the game.
+No data protection officer has been appointed, as the conditions of Art. 37 GDPR are not met.
+## 2. Principle
+We only process what is needed to run the game. Saved games are not used for advertising and not sold. The game contains no third-party advertising and no tracking.
+## 3. Data processed and legal bases
+• Account data: player name, e-mail address, name of the city in the game, time of registration. The password is stored only as a cryptographic hash, and we cannot see it in plain text. Legal basis: Art. 6(1)(b) GDPR (performance of a contract).
+• Saved game: year, money, buildings, inventions, AI Coins and map of the game. Legal basis: Art. 6(1)(b) GDPR.
+• Ranking: points for each decade. Other signed-in users see player names and points. If the player name is an e-mail address, only “Spieler” with a number is shown. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a fair comparison in the game). If you do not want to be in the ranking, write to {MAIL}.
+• Security: sign-in key, number of wrong attempts, codes for a new password (as a hash). Legal basis: Art. 6(1)(b) and (f) GDPR (protection against misuse).
+• Technical log data: when the website and servers are accessed, our service providers receive the IP address, time, requested address and type of device or browser. Purpose: operation, troubleshooting, protection against misuse. Legal basis: Art. 6(1)(f) GDPR.
+• Payment data is not processed. There are currently no paid features.
+Without account data, no account can be created.
+## 4. Storage on the device
+The device holds the saved game, the settings and, if “Stay signed in” is chosen, the player name and a sign-in key. In the browser this is kept in the browser's storage. It is needed for the game to run. There are no advertising cookies.
+The voice in the game comes from the device or browser. Some browsers have the text spoken by their maker. These are texts from the game.
+Questions to the robot are answered by the game itself on the device. No AI service is used.
+## 5. Recipients and service providers
+• Supabase – database for account, saved game and points. Servers within the EU (Ireland); the contracting party is based outside the EU.
+• GitHub – delivery of the web version of the game. USA.
+• Resend – sending e-mails, for example the code for a new password or the link to the game. The contracting party is based in the USA.
+• Apple – distribution of the app for iPhone and iPad. Apple's privacy rules apply to this.
+## 6. Transfer to third countries
+Data can reach countries outside the EU. Our contracts with Supabase and Resend include the European Commission's standard contractual clauses for this (Art. 46(2)(c) GDPR).
+## 7. Storage period
+• Account, saved game and points: until the user deletes the account.
+• Sign-in key: 90 days from last use.
+• Codes for a new password: 30 minutes, then invalid.
+Statutory retention duties remain unaffected.
+## 8. Deleting the account
+The account can be deleted at any time in the game under Settings → Delete account. Account, cloud saved game and points are deleted at once. They may remain in our service provider's backups for a short time. The saved game on the device used for deleting is removed too. On other devices it stays until the user deletes the app or the browser data there.
+## 9. Children and teenagers
+People under 14 need the consent of their parents or guardians for an account. Parents or guardians can contact {MAIL} at any time; we then give information about the child's data or delete it.
+## 10. Rights of data subjects
+There are rights of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and objection (Art. 21 GDPR). There are no automated decisions about people.
+A message to {MAIL} is enough to use these rights. There is also the right to complain to the Austrian Data Protection Authority, Barichgasse 40–42, 1030 Vienna, www.dsb.gv.at.
+## 11. Data security and changes
+Data is always sent encrypted (TLS), and passwords are stored only as a hash. This policy is adapted when the processing changes; we announce anything important in the game.

@@ -39,10 +39,18 @@ func _ready() -> void:
 	titel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(titel)
 	var x := Button.new()
-	x.text = "✖"
+	x.text = "Schließen"
 	x.focus_mode = Control.FOCUS_NONE
-	x.custom_minimum_size = Vector2(52, 46)
-	x.add_theme_color_override("font_color", Color.WHITE)
+	x.custom_minimum_size = Vector2(120, 46)
+	x.add_theme_font_size_override("font_size", 18)
+	for f in ["font_color", "font_hover_color", "font_pressed_color"]:
+		x.add_theme_color_override(f, Color.WHITE)
+	for f in ["normal", "hover", "pressed"]:
+		var k := StyleBoxFlat.new()
+		k.bg_color = Color(0.18, 0.5, 0.28)
+		k.set_corner_radius_all(10)
+		k.set_content_margin_all(8)
+		x.add_theme_stylebox_override(f, k)
 	x.pressed.connect(queue_free)
 	kopf.add_child(x)
 	var rolle := ScrollContainer.new()
