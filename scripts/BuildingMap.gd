@@ -2937,9 +2937,7 @@ func _layout(nur_karte := false) -> void:
 		return
 	if _rund_box != null:   # oben ganz rechts, links neben K.I. (Wunsch des Nutzers)
 		_rund_platz.call_deferred()
-		_skip.visible = not _plan_mode
-		aicoins.knopf.visible = not _plan_mode
-		auftraege.knopf.visible = not _plan_mode
+		_knoepfe_oben()
 	if _zoom_box != null:
 		_zoom_box.position = Vector2(16, 10.0)
 	if _plan_box != null:
@@ -3128,6 +3126,13 @@ const CLOCK_D := 150.0
 const RUND_D := 44.0
 const MUENZE_D := 72.0   # AI-Coin-Knopf oben (Wunsch des Nutzers 29.12.2026: groesser, wie eine echte Muenze)
 var _rund_box: HBoxContainer = null
+
+# Beim Planen sind AI-Coins und Auftraege weg, danach gleich wieder da
+func _knoepfe_oben() -> void:
+	if _rund_box != null:
+		_skip.visible = not _plan_mode
+		aicoins.knopf.visible = not _plan_mode
+		auftraege.knopf.visible = not _plan_mode
 
 func _rund_platz() -> void:
 	if _rund_box == null:
@@ -6246,6 +6251,8 @@ func _plan_abreissen(o: Dictionary) -> void:
 # Aktionsmenue waehlen nur ihr Werkzeug, beendet wird es mit demselben Knopf.
 func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_mode = an
+	_knoepfe_oben()
+	_rund_platz.call_deferred()
 	if not an:
 		_welt.rand_belegt = _tile_belegt
 		_welt.setze_randbaeume(_year())   # auf neuen Strassen und Parkplaetzen stehen keine Randbaeume mehr
