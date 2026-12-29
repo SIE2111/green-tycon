@@ -461,7 +461,9 @@ func _bauen() -> void:
 	if c._wohnraum() - c.population < 150.0 and c.objs.filter(func(o): return o["type"] == "baustelle" and c.WOHNPLAETZE.has(String(o.get("bau_t", "")))).size() < (2 if typen.is_empty() or _geld() > 60000.0 else 1):
 		var wohnen: Array = c.WOHNPLAETZE.keys().filter(func(t): return c._build_ok(t) and c._bau_sperre(t) == "")
 		wohnen.sort_custom(func(a, b): return c._bau_preis(a) / float(c.WOHNPLAETZE[a]) < c._bau_preis(b) / float(c.WOHNPLAETZE[b]))
-		if _geld() > 60000.0:   # genug Geld: das groesste Haus
+		if _geld() > 60000.0 and not wohnen.is_empty():   # genug Geld: das groesste Haus, aber keines, das je Bewohner viel mehr kostet
+			var guenstig: float = c._bau_preis(wohnen[0]) / float(c.WOHNPLAETZE[wohnen[0]])
+			wohnen = wohnen.filter(func(t): return c._bau_preis(t) / float(c.WOHNPLAETZE[t]) < guenstig * 3.0)
 			wohnen.sort_custom(func(a, b): return int(c.WOHNPLAETZE[a]) > int(c.WOHNPLAETZE[b]))
 		if not wohnen.is_empty():
 			typen.push_front(wohnen[0])
@@ -583,7 +585,7 @@ func _dauer(m: float) -> String:
 	return "%d h %02d min" % [int(m) / 60, int(m) % 60]
 
 func _bericht() -> String:
-	var geschafft: bool = c.ziel.dek() > dek
+	var geschafft: bool = c.ziel.dek() > dek or c.ziel.alle()   # nach den 2030ern kommt kein Jahrzehnt mehr
 	var t: Array = []
 	t.append("SIMULATION %d. JAHRZEHNT (%der)" % [(dek - 1970) / 10, dek])
 	t.append("")

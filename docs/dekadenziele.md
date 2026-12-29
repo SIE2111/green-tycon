@@ -19,7 +19,7 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 |---|---|---|---|---|---|
 | 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 35 µg | Restmüll höchstens 115 kg | CO2 höchstens 450 t | Wasser 67 % |
 | 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 12 µg | Restmüll höchstens 68 kg | CO2 höchstens 345 t | Strom 40 % |
-| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 45 kg | CO2 höchstens 490 t | Strom 75 % |
+| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 50 kg | CO2 höchstens 490 t | Strom 75 % |
 | 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 275 t | Strom 90 % |
 | 2020er | Natur und Kreislauf | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 110 t | Wasser 90 % |
 | 2030er | Klimaneutrale Stadt | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 0 t | Strom 95 % |

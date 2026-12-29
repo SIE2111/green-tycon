@@ -23,6 +23,11 @@ VORN = {
 }
 STEIG = [(176, 241), (320, 319)]          # Unterkante vom Bordstein am Bussteig, vom Bus verdeckt
 
+# Der zweite gemalte Bus unter dem Dach fuhr nie weg (Nutzer, 29.12.2026): Umriss links und rechts der Saeule
+BUS2 = [[(342.5, 239), (375, 256.5), (377, 258.5), (390.5, 256), (394, 262), (395, 268), (395, 279.5), (378, 273), (362, 264.5), (341.5, 252)],
+    [(412, 262), (414, 256), (418.5, 251), (437, 233), (456, 220.5), (470, 226), (500, 242), (504.5, 250), (504.5, 268), (508, 284), (508, 294), (467, 316), (461, 315.5), (440, 306), (411.5, 293)]]
+BORD2 = lambda x: 272.5 + (x - 505) * 0.565   # Oberkante vom Bordstein hinten
+
 def gross(form, groesse, f=4):
     m = Image.new("L", (groesse[0] * f, groesse[1] * f), 0)
     ImageDraw.Draw(m).polygon([(x * f, y * f) for x, y in form], fill=255)
@@ -55,6 +60,24 @@ for (ax, ay), (bx, by) in [STEIG, ((139, BORD(139)), (264, BORD(264)))]:
     grund = grund * (1 - linie[..., None]) + np.array([58, 53, 50]) * linie[..., None]
 leer = a.copy()
 leer[..., :3] = a[..., :3] * (1 - m[..., None]) + grund * m[..., None]
+# Hinter dem zweiten Bus: Fahrbahn im Schatten vom Dach, Bordstein und Gehsteig vor dem Haus
+m2 = np.maximum(*[np.asarray(gross(f, (w, h))).astype(float) / 255 for f in BUS2])
+schatten = np.median(a[238:246, 322:334, :3], axis=(0, 1))
+hell = np.median(a[318:330, 512:530, :3], axis=(0, 1))
+platte = np.median(a[262:270, 512:530, :3], axis=(0, 1))
+F = 4   # vierfach gerechnet, damit die schraegen Kanten glatt sind
+gy, gx = (np.mgrid[0:h * F, 0:w * F] + 0.5) / F
+unter = gy - BORD2(gx)
+fein = np.where((unter > 17)[..., None], schatten, hell)
+fein = np.where((unter < 9)[..., None], np.array([150, 144, 138]), fein)     # Bordstein, Seite im Schatten
+fein = np.where((unter < 4)[..., None], np.array([205, 198, 186]), fein)
+fein = np.where((unter < 0)[..., None], platte, fein)
+fuge = (unter < -1) & ((np.abs(unter + 13) < 0.35) | (np.abs((gx * 0.565 + gy) % 26 - 13) < 0.35))
+fein = np.where(fuge[..., None], np.array([150, 142, 132]), fein)            # Fugen der Platten
+for y, dick, farbe in ((0, 0.75, (58, 53, 50)), (9, 0.75, (58, 53, 50)), (4, 0.4, (95, 88, 82))):
+    fein = np.where((np.abs(unter - y) < dick)[..., None], np.array(farbe), fein)
+grund = fein.reshape(h, F, w, F, 3).mean(axis=(1, 3)) + (korn * 0.2)[..., None]
+leer[..., :3] = leer[..., :3] * (1 - m2[..., None]) + grund * m2[..., None]
 Image.fromarray(leer.round().clip(0, 255).astype(np.uint8), "RGBA").save(ROOT / "assets/busbahnhof/leer.png")
 
 # Von der Krone nur das Laub: die graue Strasse dahinter gehoert nicht dazu

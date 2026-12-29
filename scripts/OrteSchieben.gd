@@ -148,7 +148,16 @@ func ausweichen(ort: String) -> bool:
 	_setze_daten(ort, neu)
 	bild(ort).zeige(neu)
 	bild(ort).queue_redraw()
+	auf._orte_zeit = 0
+	if auf.map._ki != null:   # nie still verschwinden (Wunsch des Nutzers 29.12.2026)
+		auf.map._ki.wichtig("Umgezogen: %s. Dort wurde etwas gebaut, darum steht der Ort jetzt ein Stück weiter." % name_von(ort), "📍 Zeig mir den Ort", zeig.bind(ort))
 	return true
+
+# Karte zu diesem Ort schieben
+func zeig(ort: String) -> void:
+	if ort in alle():
+		auf.map._center_on(bild(ort).position)
+		auf.map._layout()
 
 # Liegt genau diese Kachel auf einem fertigen Ort?
 func belegt(k: Vector2i) -> bool:
@@ -173,8 +182,6 @@ func _pruefe(ort: String, weg: Vector2i) -> Dictionary:
 			if _zu.has(t) or not welt.kachel_gueltig(t) or not welt.flaeche_frei(t, 1):
 				return {}
 		var d: Dictionary = _verschoben(daten(ort), weg)
-		if ort == "platz":
-			d["fest"] = true   # Max hat ihn selbst hingestellt: er zieht nicht mehr von allein nach draussen
 		return d
 	var z = auf.SPIELE[ort].new()
 	z.welt = welt

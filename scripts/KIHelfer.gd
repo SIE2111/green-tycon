@@ -336,6 +336,20 @@ func knopf_dazu(knopf: String, tat: Callable) -> void:
 	if _nachricht != "" and _wichtig.is_empty():
 		_wichtig = [knopf, tat]
 
+# Eine Meldung, die nicht mehr stimmt, verschwindet ungelesen
+func vergiss(teil: String) -> void:
+	if not _danach.is_empty() and teil in str(_danach[0]):
+		_danach = []
+	if teil in _nachricht and not _box.visible:
+		_nachricht = ""
+		_wichtig = []
+		_quiz = []
+		_aussehen(false)
+		if not _danach.is_empty():
+			var d: Array = _danach
+			_danach = []
+			zeige(d[0], d[1], d[2])
+
 func aufmachen() -> void:
 	if _nachricht != "":
 		_knopf_klick()

@@ -3884,7 +3884,7 @@ func _werk_sand() -> void:
 			for y in range(-1, _tiefe(o) + 1):
 				var k: Vector2i = a + Vector2i(x, y)
 				var eigen: bool = x >= 0 and y >= 0 and x < int(o["groesse"]) and y < _tiefe(o)   # eigener Grund: kein Gruenstreifen bis zum Bild (Wunsch des Nutzers 23.12.2026)
-				if not _welt.kachel_gueltig(k) or (_tile_belegt(k) and not eigen):
+				if not _welt.kachel_gueltig(k) or _welt.orte_zu.has(k) or (_tile_belegt(k) and not eigen):
 					continue
 				if _welt.boden.get(k, "gras") != "gras" or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k):
 					continue
@@ -5549,7 +5549,7 @@ func _weg_automatisch(o: Dictionary, preis_je_kachel: float, lang: bool = false)
 	return kette.size()
 
 func _weg_tauglich(t: Vector2i, voll: Dictionary) -> bool:
-	return _welt.kachel_gueltig(t) and not voll.has(t) and _welt.boden.get(t, "gras") != "wasser" and not _welt.strassen.has(t) and not _tile_belegt(t) and _welt.land_index_bei(t) < 0 and not _welt._abgeschnitten(t)
+	return _welt.kachel_gueltig(t) and not voll.has(t) and not _welt.orte_zu.has(t) and _welt.boden.get(t, "gras") != "wasser" and not _welt.strassen.has(t) and not _tile_belegt(t) and _welt.land_index_bei(t) < 0 and not _welt._abgeschnitten(t)
 
 func _obj_entferne(o: Dictionary) -> void:
 	var oid: String = o["id"]
@@ -8107,7 +8107,7 @@ func _inv_hours(pid: String) -> int:
 
 # Die Zeit ist der Engpass (Wunsch des Nutzers 29.12.2026): Ohne AI-Coins sind zehn Jahre sehr knapp.
 # Jahrzehnt -> [Tage fuer eine mittlere Erfindung, mittlere Groesse in Stunden]; kleine 0,7-mal, grosse 1,3-mal so lang
-const ERFIND_DEKADE := {1980: [178.0, 70.0], 1990: [190.0, 105.0], 2000: [220.0, 125.0], 2010: [250.0, 200.0], 2020: [250.0, 200.0], 2030: [250.0, 205.0]}
+const ERFIND_DEKADE := {1980: [178.0, 70.0], 1990: [245.0, 105.0], 2000: [258.0, 125.0], 2010: [285.0, 200.0], 2020: [305.0, 200.0], 2030: [308.0, 205.0]}
 const ERFIND_LEICHT := 3
 const MA_SCHNELLER := 0.9   # je Mitarbeiter in der Forschungshalle 10 % schneller
 

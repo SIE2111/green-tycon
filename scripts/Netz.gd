@@ -32,7 +32,7 @@ func wachsen() -> void:
 	w.speichern()
 
 func _frei(w, k: Vector2i) -> bool:
-	if w.reserviert.has(k):
+	if w.reserviert.has(k) or w.orte_zu.has(k):
 		return false
 	var rand: int = mini(mini(k.x + w.RAND, w.N + w.RAND - 1 - k.x), mini(k.y + w.RAND, w.N + w.RAND - 1 - k.y))
 	return rand >= 2 and w.boden.get(k, "gras") == "gras" and not w.strassen.has(k) and not w.schienen.has(k) \
@@ -96,7 +96,7 @@ func _autobahn(w, jahr: int) -> void:
 
 # Freies Land oder eine querende Strasse; nie neben einer laengs laufenden
 func _darf_autobahn(w, k: Vector2i) -> bool:
-	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k) or w.zu_nah_am_wasser(k):
+	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.orte_zu.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k) or w.zu_nah_am_wasser(k):
 		return false
 	for seite in [Vector2i(1, 0), Vector2i(-1, 0)]:
 		if w.strassen.has(k + seite) and (w.strassen.has(k + seite + Vector2i(0, 1)) or w.strassen.has(k + seite - Vector2i(0, 1))):

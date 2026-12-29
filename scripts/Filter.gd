@@ -365,7 +365,17 @@ func verkauf_liste(werk: String) -> Array:
 			var alt: String = _ersetzt(werk, id)
 			l.append([id, "🧯 %s einbauen%s · %s · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", _nutzen(werk, id, alt), int(_preis(id, alt))], true])
 	if l.size() == 1 and arbeiten_n == 0:
-		l.append(["info", "Noch kein Filter im Lager: erst erfinden, dann bauen lassen.", false])
+		# Sagen, welcher Filter noch hineinpasst und was dafuer fehlt; "Noch kein Filter im Lager" verwirrte, wenn einer gerade erst eingebaut war (Nutzer, 29.12.2026)
+		var gut: Array = FILTER.keys().filter(func(id): return id in map.researched and platz(werk, id) > 0)
+		gut.sort_custom(func(a, b): return _wirkung(a) > _wirkung(b))
+		if gut.is_empty():
+			l.append(["info", "Hier passt nur noch ein besserer Filter: erst erfinden, dann bauen lassen.", false])
+		else:
+			var id: String = gut[0]
+			if map.prod.auftraege.any(func(a): return a["pid"] == id):
+				l.append(["info", "%s: wird gerade gebaut, passt hier noch %d-mal." % [_name(id), platz(werk, id)], false])
+			else:
+				l.append(["info", "%s passt hier noch %d-mal, im Lager liegt aber keiner: erst bauen lassen." % [_name(id), platz(werk, id)], false])
 	return l
 
 func _nutzen(werk: String, id: String, alt: String) -> String:
@@ -427,6 +437,8 @@ func verkaufen(werk: String, id: String) -> String:
 	map.prod.lager[id] = int(map.prod.lager[id]) - 1
 	if int(map.prod.lager[id]) <= 0:
 		map.prod.lager.erase(id)
+		if map._ki != null:   # der Filter ist weg, also stimmt "ist fertig, verkauf ihn" nicht mehr
+			map._ki.vergiss("× %s ist fertig!" % _name(id))
 	var alt: String = _ersetzt(werk, id)
 	var nutzen: String = _nutzen(werk, id, alt)
 	var weniger: float = _weniger_co2(werk, id)

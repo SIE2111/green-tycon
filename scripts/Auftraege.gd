@@ -1021,6 +1021,7 @@ func _hinschwenken(punkte: Array = []) -> void:
 
 # jedes Bild: Knoepfe bleiben an ihrer Stelle auf der Karte
 func marken_lage() -> void:
+	_orte_merken()
 	_leben_auffrischen()
 	_bagger_auffrischen()
 	_bauten_auffrischen()
@@ -1715,32 +1716,60 @@ func _flaeche_leer(k: Vector2i, zu: Dictionary) -> bool:
 				return false
 	return map._welt.flaeche_frei(k, KartePlatz.BREIT, KartePlatz.TIEF)
 
-# Alle paar Sekunden: Wurde dort gebaut, zieht der Platz um
+# Jede Sekunde: Bilder der fertigen Orte zeigen und ihre Kacheln der Karte sagen, damit kein automatischer Weg
+# (Zufahrt, wachsende Stadt, Busbahnhof) darueber fuehrt. Frueher sprangen sie dann still weg (Nutzer, 29.12.2026).
+var _orte_zeit: int = 0
+
+func _orte_merken() -> void:
+	if orte.zieht != "" or Time.get_ticks_msec() < _orte_zeit:
+		return
+	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
+		return
+	_orte_zeit = Time.get_ticks_msec() + 1000
+	if _weiden_bild.size() != weiden.size():
+		_weiden_neu()
+	for id in bauten:
+		if _spiel != id and (not _bauten_bild.has(id) or not is_instance_valid(_bauten_bild[id])):
+			_bild_neu(id)
+	if _spiel != "platz":
+		_platz_zeigen()
+	var zu := {}
+	for o in orte.alle():
+		for k in orte.kacheln(o):
+			zu[k] = true
+	var w = map._welt
+	if zu == w.orte_zu:
+		return
+	w.orte_zu = zu
+	var vorher: Array = [w.zufahrten.duplicate(true), w.stiche.duplicate(true)]
+	w._rechne_zufahrten()
+	if vorher != [w.zufahrten, w.stiche]:
+		w.queue_redraw()
+
+func _platz_zeigen() -> void:
+	if platz.is_empty() or _platz_bild != null and is_instance_valid(_platz_bild):
+		return
+	_platz_bild = KartePlatz.new()
+	_platz_bild.welt = map._welt
+	_platz_bild.zeige(platz)
+	map._welt._ebene.add_child(_platz_bild)
+
+# Alle paar Sekunden: Wurde dort gebaut, zieht der Platz ein Stueck weiter. Strassen rundherum stoeren ihn nicht.
 func _platz_auffrischen() -> void:
 	if orte.zieht != "" or platz.is_empty() or _spiel == "platz" or Time.get_ticks_msec() < _platz_zeit:
 		return
 	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
 		return
 	_platz_zeit = Time.get_ticks_msec() + 4000
+	_platz_zeigen()
+	if map._plan_mode:
+		return
 	var k := Vector2i(int(platz["k"][0]), int(platz["k"][1]))
 	var zu: Dictionary = map._belegte_kacheln()
 	_weiden_zu(zu)
 	var passt: bool = Orte.platz_kacheln(k, KartePlatz.BREIT, KartePlatz.TIEF).all(func(t): return not zu.has(t) and map._welt.flaeche_frei(t, 1))
-	if not passt or not (platz.get("fest", false) or _draussen(k)):   # mitten in der Stadt zieht er nach draussen, ausser Max hat ihn dorthin gestellt
-		var anders = _platz_ort()
-		if anders == null:
-			return
-		k = anders
-		platz["k"] = [k.x, k.y]
-		platz.erase("fest")
-	if _platz_bild != null and is_instance_valid(_platz_bild):
-		if _platz_bild.kachel == k:
-			return
-		_platz_bild.queue_free()
-	_platz_bild = KartePlatz.new()
-	_platz_bild.welt = map._welt
-	_platz_bild.zeige(platz)
-	map._welt._ebene.add_child(_platz_bild)
+	if not passt:
+		orte.ausweichen("platz")
 
 # Alle paar Sekunden: Wurde auf einer Weide gebaut, ziehen die Kuehe fort
 func _weiden_auffrischen() -> void:

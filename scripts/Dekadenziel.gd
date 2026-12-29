@@ -8,7 +8,7 @@ extends RefCounted
 const ZIELE := {
 	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 35.0], ["muell", 115.0], ["co2", 450.0], ["wasser", 67.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 12.0], ["muell", 68.0], ["co2", 345.0], ["strom", 40.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 45.0], ["co2", 490.0], ["strom", 75.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 50.0], ["co2", 490.0], ["strom", 75.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 12.0], ["muell", 42.0], ["co2", 275.0], ["strom", 90.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
 	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 110.0], ["wasser", 90.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
 	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 0.0], ["strom", 95.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus."],
@@ -40,6 +40,7 @@ var sterne: Dictionary = {}    # "1980" -> 1 bis 3
 var punkte: Dictionary = {}    # "1980" -> so viele Tage frueher (+) oder spaeter (-) als geplant
 var fertig_am := -1.0          # gebrauchte Tage, als das letzte Ziel geschafft war; -1 = noch offen
 var zeugnis: Control = null    # offenes Zeugnis: solange steht die Zeit
+var gehalten: Dictionary = {}  # Umweltziele, die in diesem Jahrzehnt schon einmal geschafft waren
 var anfang: Dictionary = {}    # Werte zu Beginn des Jahrzehnts, fuer das Zeugnis
 var verlauf: Dictionary = {}   # "1990" -> alle Werte zu Beginn, fuer die Uebersicht
 var gebaut: Dictionary = {}    # "id|typ" -> Jahrzehnt, in dem es dazukam (nur abgeschlossene)
@@ -50,7 +51,7 @@ func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "punkte": punkte, "fertig_am": fertig_am, "anfang": anfang, "verlauf": verlauf, "gebaut": gebaut, "gebaut_da": gebaut_da, "zskala": 2}
+	return {"aktiv": aktiv, "jahre": jahre, "sterne": sterne, "punkte": punkte, "fertig_am": fertig_am, "gehalten": gehalten, "anfang": anfang, "verlauf": verlauf, "gebaut": gebaut, "gebaut_da": gebaut_da, "zskala": 2}
 
 func laden(d: Dictionary) -> void:
 	aktiv = bool(d.get("aktiv", false))
@@ -58,6 +59,7 @@ func laden(d: Dictionary) -> void:
 	sterne = d.get("sterne", {})
 	punkte = d.get("punkte", {})
 	fertig_am = float(d.get("fertig_am", -1.0))
+	gehalten = d.get("gehalten", {})
 	anfang = d.get("anfang", {})
 	_co2_problem()
 	verlauf = d.get("verlauf", {})
@@ -177,7 +179,18 @@ func stand(k: String) -> float:
 			return float(map.researched.filter(func(p): return p != "stahl").size())
 	return map.klima.menge(k) if map.klima.HAUPT.has(k) else map.klima.wert(k)
 
+# In der Verlaengerung waechst die Stadt weiter: Restmuell je Einwohner stiege, sauberer Strom fiele, und wenn schon alles
+# gebaut ist, ginge das Jahrzehnt nie zu Ende. Was einmal geschafft war, zaehlt dort weiter (Nutzer, 29.12.2026).
+# CO2 nicht: Das laesst sich mit Umbauten immer weiter senken.
+const HALTEN := ["staub", "muell", "wasser", "strom"]
+
+func _gehalten(k: String) -> bool:
+	return aktiv and gehalten.has(k)
+
 func geschafft(z: Array) -> bool:
+	return _gehalten(z[0]) or _erreicht(z)
+
+func _erreicht(z: Array) -> bool:
 	return stand(z[0]) <= float(z[1]) if map.klima.HAUPT.has(z[0]) else stand(z[0]) >= float(z[1])
 
 func alle() -> bool:
@@ -198,6 +211,8 @@ func wert_jetzt(k: String) -> String:
 	return _wert_text(k, stand(k))
 
 func stand_text(z: Array) -> String:
+	if _gehalten(z[0]) and not _erreicht(z):
+		return "%s, war schon geschafft" % wert_jetzt(z[0])
 	if map.klima.HAUPT.has(z[0]):
 		return "%s, höchstens %s" % [map.klima.menge_text(z[0]), _wert_text(z[0], z[1])]
 	if STADT.has(z[0]):
@@ -282,6 +297,9 @@ func punkte_jetzt() -> int:
 
 # Einmal geschafft bleibt geschafft, auch wenn ein Wert wieder faellt, bevor die Karte frei ist
 func pruefen() -> bool:
+	for z in umweltziele():
+		if z[0] in HALTEN and not gehalten.has(z[0]) and _erreicht(z):
+			gehalten[z[0]] = true
 	if fertig_am < 0.0 and not map._ended and alle():
 		fertig_am = tage()
 	return fertig_am >= 0.0
@@ -332,6 +350,7 @@ func neues_jahrzehnt(alt: int) -> void:
 	sterne[str(alt)] = 3 if jahre == 0 else (2 if jahre <= 2 else 1)
 	aktiv = false
 	jahre = 0
+	gehalten = {}
 	map.brach.tick()   # Brachvogels neue Werke (ab 2000) zuerst, sonst fehlt ihr CO2 im Startwert und das Ziel ist zu streng
 	anfang = {}
 	anfang["bauwerke"] = stand("bauwerke")

@@ -126,6 +126,12 @@ func _zeige(liste: VBoxContainer, wort: String, p: PanelContainer) -> void:
 		zeilen.append(["📍 %s · zeigen" % e[1], func():
 			zu()
 			map._ansehen(id)])
+	for ort in map.auftraege.orte.alle():   # Orte aus den Spielen (29.12.2026)
+		var oname: String = map.auftraege.orte.name_von(ort)
+		if passt(wort, [oname]):
+			zeilen.append(["📍 %s · zeigen" % oname, func():
+				zu()
+				map.auftraege.orte.zeig(ort)])
 	for t in typen(wort):
 		if map._bau_objekt(t).is_empty() or map._mehrmals(t):
 			var nm: String = String(map.NEW_BUILDINGS[t][0])

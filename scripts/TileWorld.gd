@@ -127,6 +127,7 @@ var _texturen: Dictionary = {}
 var land: Array = []             # bearbeitbare Landschaft: [id, Vector2i, groesse]
 var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
+var orte_zu: Dictionary = {}      # Kacheln fertiger Orte aus den Spielen: automatische Wege gehen aussen herum (Auftraege.gd)
 var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
 var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
 const AUSSENRING := true          # das grosse Gleis ist ein Kreis mit vier Kurven (Wunsch des Nutzers 28.12.2026); false = eine Gerade quer ueber die Karte
@@ -1047,6 +1048,30 @@ func arme_von(k: Vector2i) -> Array:
 
 # Jeder zusammenhaengende Parkplatz bekommt eine Einfahrt, dazu eine, wo eine Strasse gerade auf ihn zulaeuft.
 # Liefert [Parkplatz-Kachel, Richtung zur Strasse]
+# Busbahnhof: graue Einfahrt von der Strasse bis in die gemalte Fahrspur (Wunsch des Nutzers 29.12.2026)
+var bus_einfahrten: Array = []   # [Strassenkachel, Richtung zum Busbahnhof]
+const BUS_GRAU := Color(0.655, 0.64, 0.61)
+
+func setze_bus_einfahrten(l: Array) -> void:
+	if l != bus_einfahrten:
+		bus_einfahrten = l
+		queue_redraw()
+
+func _zeichne_bus_einfahrten() -> void:
+	for e in bus_einfahrten:
+		var m := Vector2(e[0]) + Vector2(0.5, 0.5)
+		var nv := Vector2(e[1])
+		var q := Vector2(absf(nv.y), absf(nv.x))
+		var ab: float = MODERN_FAHRBAHN if _modern(e[0]) else STRASSE_BREITE / 2.0 - 0.04
+		for sch in [[0.4, "gehweg"], [0.31, "bordstein"], [0.28, ""]]:
+			var a: Vector2 = m + nv * (ab if sch[1] == "" else maxf(ab, 0.26)) - q * float(sch[0])
+			var b: Vector2 = m + nv * 0.62 + q * float(sch[0])
+			if sch[1] == "":
+				_form(_flaeche(_min2(a, b), _max2(a, b)), BUS_GRAU)
+			else:
+				_fuelle(_min2(a, b), _max2(a, b), sch[1])
+			_stapel_zeichnen()
+
 func _einfahrten() -> Array:
 	var l: Array = []
 	var gesehen: Dictionary = {}
@@ -1326,6 +1351,7 @@ func _draw() -> void:
 			var p2 := hm + hv * 0.5 + hq * 0.5
 			_fuelle(Vector2(minf(p1.x, p2.x), minf(p1.y, p2.y)), Vector2(maxf(p1.x, p2.x), maxf(p1.y, p2.y)), "platz")
 	_stapel_zeichnen()
+	_zeichne_bus_einfahrten()
 	_zeichne_radwege(belegt)   # nach dem Pflaster vor den Haeusern, sonst waere der Radweg darunter
 	vorgarten.zeichne_boden()
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
@@ -1500,6 +1526,7 @@ func _rechne_zufahrten() -> void:
 		for x in int(l[2]):
 			for y in int(l[2]):
 				voll[(l[1] as Vector2i) + Vector2i(x, y)] = true
+	voll.merge(orte_zu)
 	var ids: Array = haus_flaechen.keys()
 	ids.sort()
 	for oid in ids:

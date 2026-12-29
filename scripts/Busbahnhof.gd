@@ -9,7 +9,7 @@ const HALT := 1          # hier am Bussteig bleibt der Bus stehen
 const WEG_MAX := 14      # laenger baut sich die Strasse nicht von selbst
 const ALLE_MS := 2000
 const ECKE := 4           # eine Ecke zaehlt wie vier Felder Umweg: moeglichst gerade
-const BAUART := 2        # baut eine aeltere Art die Strasse, wird sie einmal neu gelegt
+const BAUART := 3        # baut eine aeltere Art die Strasse, wird sie einmal neu gelegt
 
 var map
 var _naechste := 0
@@ -24,6 +24,7 @@ func tick() -> void:
 	var w = map._welt
 	var orte: Array = []
 	var nur := {}
+	var rein: Array = []   # Einfahrten: hier ist die Strasse mit der Fahrspur im Bild verbunden
 	for o in map.objs:
 		if o["type"] != TYP:
 			continue
@@ -39,8 +40,12 @@ func tick() -> void:
 			var t := Vector2i(int(e[0]), int(e[1]))
 			if w.strassen.has(t):
 				nur[t] = true
+		for e in [[ein, Vector2i(1, 0)], [aus, Vector2i(-1, 0)]]:
+			if w.strassen.has(e[0]):
+				rein.append(e)
 		if w.strassen.has(ein) and w.strassen.has(aus) and w.netz.has(ein) and not w.verkehr._fahrt(aus, ein, true).is_empty():
 			orte.append({"id": o["id"], "ein": ein, "aus": aus, "halt": k + Vector2i(HALT, REIHE), "spur": range(g).map(func(i): return k + Vector2i(i, REIHE))})
+	w.setze_bus_einfahrten(rein)
 	w.verkehr.setze_busse(orte, nur)
 
 # Die selbst gebaute Strasse vom alten Platz (oder der alten Bauart) wegnehmen
@@ -49,6 +54,7 @@ func _alte_weg(o: Dictionary) -> void:
 	var weg := false
 	for e in o.get("bus_feld", []):
 		weg = w.strassen.erase(Vector2i(int(e[0]), int(e[1]))) or weg
+		w.asphalt_neu.erase(Vector2i(int(e[0]), int(e[1])))
 	o["bus_feld"] = []
 	if weg:
 		w._rechne_netz()
@@ -95,6 +101,7 @@ func _baue(o: Dictionary, enden: Array) -> void:
 			if angebot.has(f) and angebot[f] in map.objs:
 				map._obj_entferne(angebot[f])
 			w.strassen[f] = true
+			w.asphalt_neu[f] = true   # Asphalt wie die Fahrspur im Bild (Wunsch des Nutzers 29.12.2026)
 			w.wege.erase(f)
 			var li: int = w.land_index_bei(f)
 			if li >= 0:
@@ -158,6 +165,6 @@ func _klumpen(u: Vector2i) -> bool:
 
 func _frei(k: Vector2i, zu: Dictionary) -> bool:
 	var w = map._welt
-	if zu.has(k) or not w.kachel_gueltig(k) or w.strassen.has(k) or w.schienen.has(k) or w.reserviert.has(k) or w.boden.get(k, "gras") == "wasser" or w.zu_nah_am_wasser(k):
+	if zu.has(k) or not w.kachel_gueltig(k) or w.strassen.has(k) or w.schienen.has(k) or w.reserviert.has(k) or w.orte_zu.has(k) or w.boden.get(k, "gras") == "wasser" or w.zu_nah_am_wasser(k):
 		return false
 	return w.bahn == null or not (k.x == w.bahn.spalte or Rect2i(w.bahn.bahnhof, Vector2i(4, 4)).has_point(k))
