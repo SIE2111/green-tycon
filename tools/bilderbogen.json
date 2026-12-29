@@ -35,5 +35,6 @@
  "35": {"spalten": 3, "reihen": 1, "ids": ["altschule", "altschule_2000", "altschule_2020"]},
  "36": {"spalten": 1, "reihen": 1, "ids": ["friedhof"]},
  "37": {"spalten": 3, "reihen": 2, "ids": ["stadtcafe", "stadtcafe_2000", "stadtcafe_2020", "pavillon", "kiosk", "kiosk_2000"]},
- "38": {"spalten": 3, "reihen": 1, "ids": ["apotheke", "apotheke_2000", "apotheke_2020"]}
+ "38": {"spalten": 3, "reihen": 1, "ids": ["apotheke", "apotheke_2000", "apotheke_2020"]},
+ "41": {"spalten": 2, "reihen": 2, "ids": ["montage_klein", "montage_gross", "lager_gross", "zentrallager"]}
 }

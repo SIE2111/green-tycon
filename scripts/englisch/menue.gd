@@ -82,8 +82,6 @@ const T := {
 	"☁ aus": "☁ off",
 	"☁ an": "☁ on",
 	"Wolken und Dunst an/aus": "Clouds and haze on/off",
-	"🟩 Meine Objekte": "🟩 My things",
-	"Alle Gründe und Gebäude von Max grün einrahmen, an oder aus": "Put a green frame around all of Max's land and buildings, on or off",
 	"🔍 Suchen": "🔍 Search",
 	"Gebäude suchen": "Search for buildings",
 	"🔊 Stimme": "🔊 Voice",

@@ -2887,22 +2887,6 @@ func _build_hud() -> void:
 		c2.set_value("anzeige", "dunst", neu)
 		c2.save("user://einstellungen.cfg"))
 	_zoom_box.add_child(wb)
-	meins_an = bool(cfg.get_value("anzeige", "meins", false))
-	var mb := Button.new()
-	mb.text = "🟩 Meine Objekte"
-	mb.tooltip_text = "Alle Gründe und Gebäude von Max grün einrahmen, an oder aus"
-	mb.toggle_mode = true
-	mb.button_pressed = meins_an
-	mb.focus_mode = Control.FOCUS_NONE
-	mb.custom_minimum_size = Vector2(100, 44)
-	mb.toggled.connect(func(an: bool):
-		meins_an = an
-		_redraw_rings()
-		var c3 := ConfigFile.new()
-		c3.load("user://einstellungen.cfg")
-		c3.set_value("anzeige", "meins", an)
-		c3.save("user://einstellungen.cfg"))
-	_zoom_box.add_child(mb)
 	var sb := Button.new()
 	sb.text = "🔍 Suchen"
 	sb.tooltip_text = "Gebäude suchen"
@@ -11906,9 +11890,6 @@ func _draw_ring(ring: Control, oid: String) -> void:
 	if not _angebunden(oid):
 		ring.draw_polyline(_raute(ring, o), Color(1.0, 0.2, 0.15, 1.0 if Time.get_ticks_msec() % 1000 < 500 else 0.25), 4.0, true)   # blinkt rot
 		_weg_warnung(ring, o)
-	if meins_an and o["owner"] == "player":
-		ring.draw_colored_polygon(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.16))
-		ring.draw_polyline(_raute(ring, o), Color(0.35, 0.95, 0.4, 0.85), 2.5, true)
 	var angesehen: bool = _popup.visible and not _current.is_empty() and String(_current["id"]) == oid
 	if oid == _vorschlag_id or (angesehen and o["type"] == "leer" and _grund_fuer.has(oid)):   # vorgeschlagener Bauplatz: kraeftig gruen
 		ring.draw_colored_polygon(_raute(ring, o), Color(0.25, 1.0, 0.3, 0.28))
@@ -12095,7 +12076,6 @@ func _refresh_all() -> void:
 
 # Werke mit Schornstein stossen auch sauber gebaut etwas aus (t CO2, Spielwerte)
 const AUSSTOSS := {"mhkw": 5.0, "gaskombi": 8.0, "bhkw": 3.0, "biomasse": 1.0, "pellet": 1.0}
-var meins_an := false   # Knopf "Meine Objekte": alles von Max gruen einrahmen
 
 func _redraw_rings() -> void:
 	for k in _rings:
