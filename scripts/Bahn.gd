@@ -191,6 +191,7 @@ func starte(w, k: Vector2i) -> void:
 	spalte = int(floor(k.x + GLEIS))
 	_haus = welt._sprite(load("res://assets/gebaeude/alterbahnhof_1.png"), 4)
 	_haus.position = welt.unten(k, 4)
+	welt._sortier_hoch(_haus, 4 * welt.KACHEL_H / 2.0)
 	welt._ebene.add_child(_haus)
 	queue_redraw()
 

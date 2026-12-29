@@ -1780,7 +1780,7 @@ func _save_game() -> void:
 		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", ""), "bus_ort": o.get("bus_ort", []), "bus_feld": o.get("bus_feld", [])}
 	var d: Dictionary = {
 		"v": 1, "tempo_v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
-		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left,
+		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
 		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
@@ -1835,6 +1835,9 @@ func _load_game() -> bool:
 	researched = d["researched"]
 	_pending = d["pending"]
 	_inv_left = d["inv_left"]
+	if not d.has("inv_halb"):   # was schon laeuft, dauert auch nur noch halb so lang
+		for p in _inv_left:
+			_inv_left[p] = float(_inv_left[p]) / 2.0
 	_learning = d["learning"]
 	_learn_hpd = d["learn_hpd"]
 	skills = d["skills"]
@@ -3076,7 +3079,7 @@ func _build_hud() -> void:
 	_rund_box.z_index = 55
 	_rund_box.add_theme_constant_override("separation", 6)
 	_area.add_child(_rund_box)
-	aicoins.baue_knopf(_rund_box, Vector2(RUND_D, RUND_D))
+	aicoins.baue_knopf(_rund_box, Vector2(MUENZE_D, MUENZE_D))
 	auftraege.baue_knopf(_area, Vector2(0, 40))   # Auftragsbrett: gross, ueber dem Tagesplan (Wunsch des Nutzers 26.12.2026)
 
 	# Grosse Kalenderuhr: Zeiger laeuft durch das Jahr, Jahreszahl in der Mitte
@@ -3104,6 +3107,7 @@ func _build_hud() -> void:
 
 const CLOCK_D := 150.0
 const RUND_D := 44.0
+const MUENZE_D := 72.0   # AI-Coin-Knopf oben (Wunsch des Nutzers 29.12.2026: groesser, wie eine echte Muenze)
 var _rund_box: HBoxContainer = null
 
 func _rund_platz() -> void:
@@ -8268,9 +8272,9 @@ func _inv_hours(pid: String) -> int:
 		tage = ERFIND_MIN_TAGE
 	return int(ceil(maxf(tage, ERFIND_MIN_TAGE) * _forsch_voll()))
 
-# Die Zeit ist der Engpass (Wunsch des Nutzers 29.12.2026): Ohne AI-Coins sind zehn Jahre sehr knapp.
+# Halb so lang wie zuerst (Wunsch des Nutzers 29.12.2026, spaeter am Tag): damit kostet „sofort fertig“ auch nur halb so viele AI-Coins.
 # Jahrzehnt -> [Tage fuer eine mittlere Erfindung, mittlere Groesse in Stunden]; kleine 0,7-mal, grosse 1,3-mal so lang
-const ERFIND_DEKADE := {1980: [178.0, 70.0], 1990: [245.0, 105.0], 2000: [285, 138], 2010: [300.0, 212.0], 2020: [305.0, 200.0], 2030: [308.0, 205.0]}
+const ERFIND_DEKADE := {1980: [89.0, 70.0], 1990: [122.0, 105.0], 2000: [142.0, 138.0], 2010: [150.0, 212.0], 2020: [152.0, 200.0], 2030: [154.0, 205.0]}
 const ERFIND_LEICHT := 3
 const MA_SCHNELLER := 0.9   # je Mitarbeiter in der Forschungshalle 10 % schneller
 

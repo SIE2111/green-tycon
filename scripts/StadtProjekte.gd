@@ -725,8 +725,8 @@ func _fenster(w, teil: float) -> void:
 		var f := Scheiben.new()
 		f.fertig = teil >= 1.0 or i < n - 2
 		f.breit = g
-		# steht in der Tiefe an der vorderen Ecke des Hauses: davor sichtbar, hinter dem naechsten Haus verdeckt
-		f.position = w.iso(Vector2(o["kachel"]) + Vector2(g, g)) + Vector2(0, 2)
+		# steht in der Tiefe gleich vor der Mitte des Hauses: davor sichtbar, hinter dem naechsten Haus verdeckt
+		f.position = Vector2(w.iso(Vector2(o["kachel"]) + Vector2(g, g)).x, w.mitte_y(Vector2(o["kachel"]), g, g) + 2.0)
 		f.weg = w.iso(Vector2(o["kachel"]) + (Vector2(g, g) * 0.55 if f.fertig else Vector2(g * 0.95, g * 0.7))) - f.position
 		w._ebene.add_child(f)
 		_bilder.append(f)

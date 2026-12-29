@@ -655,6 +655,32 @@ func iso(k: Vector2) -> Vector2:
 func unten(kachel: Vector2i, groesse: int, tiefe: int = 0) -> Vector2:
 	return iso(Vector2(kachel) + Vector2(groesse, tiefe if tiefe > 0 else groesse))
 
+# ---- Was wird vor wem gezeichnet? (Wunsch des Nutzers 29.12.2026) ----
+# Alles zaehlt mit der Mitte seiner Flaeche. Bei quadratischen Flaechen stimmt die Reihenfolge damit von selbst; mit der
+# vordersten Ecke (so war es frueher) musste jeder, der seitlich vorbeigeht, nach vorne springen und landete vor
+# Haltestellen, Leuten und Autos, die naeher stehen. Bei laenglichen Flaechen gilt die vordere der beiden Seitenecken.
+func mitte_y(a: Vector2, g: float, tiefe: float) -> float:
+	return iso(a).y + maxf(g, tiefe) * KACHEL_H / 2.0
+
+# Sortierhoehe eines Gebaeudes: es liegt in einer Huelle, die in der Mitte des Grundstuecks steht
+func tiefe_von(n: Node2D) -> float:
+	return n.position.y if n.get_parent() == _ebene else (n.get_parent() as Node2D).position.y
+
+# Sortierpunkt um `hub` nach oben, das Bild bleibt, wo es ist
+func _sortier_hoch(n: Node2D, hub: float) -> void:
+	n.position.y -= hub
+	if n is Sprite2D:
+		n.set_meta("off_orig", n.offset.y)
+		n.offset.y += hub / n.scale.y
+	else:
+		for c in n.get_children():
+			if c is Node2D:
+				c.position.y += hub / n.scale.y
+
+# So weit liegt der Fuss des Bildes unter dem Sortierpunkt (in Pixeln des Bildes)
+func fuss_tief(n: Node2D) -> float:
+	return n.offset.y - float(n.get_meta("off_orig")) if n is Sprite2D and n.has_meta("off_orig") else 0.0
+
 # Umriss eines Gebaeudes (fuer Klickflaeche, Ring, Pfeil): Grundstueck plus Gebaeudehoehe
 func flaeche_rect(kachel: Vector2i, groesse: int, tiefe: int = 0) -> Rect2:
 	var u := unten(kachel, groesse, tiefe)
@@ -712,7 +738,6 @@ func _setze_gruenstreifen() -> void:
 		var kn: Node2D = _zeige_landschaft(e[0], e[1], 1)
 		var m: float = GRUEN_MASS[e[0]]
 		kn.scale *= m
-		kn.position.y -= KACHEL_H / 2.0 * (1.0 - m)   # bleibt mitten auf der Kachel
 		_gruen_knoten.append(kn)
 
 func _zeichne_ufer() -> void:
@@ -2023,12 +2048,13 @@ func _bus_spur_frei(knoten: Node2D) -> void:
 	b.offset = spr.offset
 	b.scale = spr.scale
 	b.material = spr.material
-	b.position = Vector2(0, -BUS_VORN)
+	var ab: float = knoten.position.y - BUS_VORN   # vom Sortierpunkt bis zur vorderen Ecke
+	b.position = Vector2(0, ab)
 	vorn.add_child(b)
 	vorn.modulate = knoten.modulate
 	_ebene.add_child(vorn)
 	var mit := RemoteTransform2D.new()   # wandert beim Verschieben mit
-	mit.position = Vector2(0, BUS_VORN)
+	mit.position = Vector2(0, -ab)
 	knoten.add_child(mit)
 	mit.remote_path = mit.get_path_to(vorn)
 	knoten.tree_exiting.connect(vorn.queue_free)
@@ -2143,7 +2169,8 @@ func _baustelle_teil(n: Node2D, oid: String, teil: int) -> Node2D:
 	var f: Array = haus_flaechen[oid] if haus_flaechen.has(oid) or bahn == null else [bahn.bahnhof, 4, 4]
 	b.g = float(f[1])
 	b.tf = float(f[2])
-	b.position = (unten(f[0], f[1], f[2]) - n.position) / n.scale
+	var ort: Vector2 = n.position + (n.get_parent().position if n.get_parent() != _ebene else Vector2.ZERO)
+	b.position = (unten(f[0], f[1], f[2]) - ort) / n.scale
 	b.scale = Vector2.ONE / n.scale
 	b.show_behind_parent = teil == 0 and n is Sprite2D
 	n.add_child(b)
@@ -2221,7 +2248,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if alt != null:
 		for s in alt.get_meta("rauch", []):
 			rauch_nodes.erase(s)
-		alt.queue_free()
+		alt.get_parent().queue_free()
 	var knoten := Node2D.new()   # Behaelter: Gebaeude + Zusaetze der Stufe
 	if kachel in BERG_PLAETZE:
 		knoten.z_index = 1   # sonst verschwindet es hinter dem Berg
@@ -2276,9 +2303,15 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			zusatz.position = ort
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
-	knoten.position = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	var ort_unten: Vector2 = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	var huelle := Node2D.new()   # steht in der Mitte des Grundstuecks, danach wird sortiert (mitte_y)
+	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
+	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
 	if art != "leer" and BERG_SCHUB.has(kachel):
-		knoten.position += BERG_SCHUB[kachel]
+		ort_unten += BERG_SCHUB[kachel]
+		huelle.position += BERG_SCHUB[kachel]
+	huelle.z_index = knoten.z_index
+	knoten.z_index = 0
 	if art != "leer" and art != "baustelle" and FeldFahrzeug.FELDER.has(bild_id):   # Traktor und Maehdrescher
 		var wagen = FeldFahrzeug.new()
 		wagen.feld = bild_id
@@ -2286,7 +2319,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		knoten.add_child(wagen)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
-	_ebene.add_child(knoten)
+	huelle.add_child(knoten)
+	_ebene.add_child(huelle)
 	_knoten[oid] = knoten
 	if bild_id == "busbahnhof" and art != "baustelle" and not orte.is_empty():
 		_bus_spur_frei(knoten)
@@ -2303,7 +2337,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if rauch > 0.0 and faktor > 0.0 and _smoke_scene != null:
 		for p in schornsteine:
 			var s = _smoke_scene.instantiate()
-			s.position = knoten.position + p
+			s.position = ort_unten + p
 			s.scale = Vector2(2.0, 2.0)
 			s.max_particles = 24
 			s.helligkeit = rauch_hell
@@ -2710,7 +2744,7 @@ func haus_grenzen() -> Array:
 			continue
 		var a := Vector2(haus_flaechen[oid][0])
 		var e: Vector2 = a + Vector2(haus_flaechen[oid][1], haus_flaechen[oid][2])
-		l.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, n.position.y])
+		l.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, tiefe_von(n)])
 	return l
 
 # Baeume, Baenke und Container, die vor einer Seite eines Gebaeudes (oder des Bergs) stehen, werden davor gezeichnet
@@ -2724,11 +2758,12 @@ func land_sortieren(haeuser: Array) -> void:
 		return
 	_sortier_stand = stand
 	var gross: Array = haeuser.duplicate()
-	for l in land:
-		if int(l[2]) >= 3:
+	for i in mini(land.size(), _land_knoten.size()):
+		var l: Array = land[i]
+		if int(l[2]) >= 3 and is_instance_valid(_land_knoten[i]):
 			var a := Vector2(l[1])
 			var e: Vector2 = a + Vector2.ONE * float(l[2])
-			gross.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, unten(l[1], int(l[2])).y])
+			gross.append([a, e, iso(Vector2(a.x, e.y)).x, iso(Vector2(e.x, a.y)).x, _land_knoten[i].position.y])
 	for i in mini(land.size(), _land_knoten.size()):
 		if int(land[i][2]) < 3 and not str(land[i][0]).begins_with("dorf_haus"):
 			_vor_die_haeuser(_land_knoten[i], land[i][1], int(land[i][2]), gross)
@@ -2780,7 +2815,7 @@ func setze_durchsicht(oid: String) -> void:
 		return
 	var kandidaten: Array = _knoten.values() + _land_knoten
 	for n in kandidaten:
-		if n == ziel or not is_instance_valid(n) or n.position.y <= ziel.position.y or n.has_meta("klein"):
+		if n == ziel or not is_instance_valid(n) or tiefe_von(n) <= tiefe_von(ziel) or n.has_meta("klein"):
 			continue
 		if _bild_rect(n).intersects(zr):
 			n.modulate.a = 0.35
@@ -2798,7 +2833,7 @@ func entferne_knoten(oid: String) -> void:
 			rauch_nodes.erase(sm)
 			if is_instance_valid(sm):
 				sm.queue_free()
-		n.queue_free()
+		n.get_parent().queue_free()
 	_knoten.erase(oid)
 
 # Regel: nichts Gepflanztes auf Strassen oder Wasser
@@ -3490,7 +3525,7 @@ func _zeichne_zugaenge() -> void:
 			var a := mitte + v * (1.0 - PFAD_BREITE / 2.0 + 0.02)
 			var b := mitte + v * innen
 			var ecken := [a - quer, a + quer, b + quer, b - quer]
-			var fuss: Vector2 = unten(k, 1) - Vector2(0, 0.5)   # direkt vor dem Haus gezeichnet
+			var fuss: Vector2 = unten(k, 1) - Vector2(0, KACHEL_H / 2.0 * DORFHAUS_MASS + 0.5)   # direkt vor dem Haus gezeichnet
 			var pts := PackedVector2Array()
 			var uvs := PackedVector2Array()
 			var tex: Texture2D = _texturen.get("pfad")
@@ -3675,17 +3710,18 @@ func geist(oid: String, ziel: Vector2i, g: int, tiefe: int) -> void:
 	var n = _knoten.get(oid)
 	if n == null or not haus_flaechen.has(oid):
 		return
+	var huelle: Node2D = n.get_parent()
 	if not n.has_meta("pos0"):
-		n.set_meta("pos0", n.position)
+		n.set_meta("pos0", huelle.position)
 	var k0: Vector2i = haus_flaechen[oid][0]
-	n.position = (n.get_meta("pos0") as Vector2) + unten(ziel, g, tiefe) - unten(k0, g, tiefe)
+	huelle.position = (n.get_meta("pos0") as Vector2) + unten(ziel, g, tiefe) - unten(k0, g, tiefe)
 	n.modulate.a = 0.65
 
 func geist_weg(oid: String) -> void:
 	var n = _knoten.get(oid)
 	if n == null or not n.has_meta("pos0"):
 		return
-	n.position = n.get_meta("pos0")
+	n.get_parent().position = n.get_meta("pos0")
 	n.remove_meta("pos0")
 	n.modulate.a = 1.0
 
@@ -3720,6 +3756,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
 	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "felsen", "teich", "bank", "liege", "gartentisch"]:
 		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _baum_mat)
+	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
 	return knoten
 

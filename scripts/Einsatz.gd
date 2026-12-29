@@ -483,7 +483,9 @@ func _baum_bild(n: Sprite2D, id: String, gross: float = 1.0) -> void:
 		n.texture = load(pfad)
 	var mass: float = (74.0 if id == "baum_verkohlt" else 44.0) * gross / n.texture.get_height()
 	n.scale = Vector2.ONE * mass
-	n.offset = Vector2(-n.texture.get_width() / 2.0, -n.texture.get_height() - 12.0 / mass)   # Stamm in der Mitte der Kachel
+	var v: Array = n.get_meta("vorher")
+	var fuss: float = (v[1].y - float(n.get_meta("off_orig", v[1].y))) * v[2].y
+	n.offset = Vector2(-n.texture.get_width() / 2.0, -n.texture.get_height() + (fuss - 12.0) / mass)   # Stamm in der Mitte der Kachel
 
 # Flammen und Rauch an einem Haus oder Baum
 class Feuer extends Node2D:

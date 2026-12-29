@@ -512,7 +512,7 @@ func setze_auf_garten(n: Node2D, k: Vector2, oid: String) -> void:
 	var y: float = _vor_haeusern(k, ort.x, ort.y)
 	if oid != welt.vorgarten.PARK and Rect2(h[0], Vector2(h[1], h[2])).grow(0.01).has_point(k):   # im Unipark steht alles einzeln
 		var haus = welt._knoten.get(oid)
-		y = maxf(ort.y, (haus.position.y if haus != null else ort.y) + 1.0 + ort.y * 0.0001)
+		y = maxf(ort.y, (welt.tiefe_von(haus) if haus != null else ort.y) + 1.0 + ort.y * 0.0001)
 	n.position = Vector2(ort.x, y)
 	n.hub_garten = ort.y - y
 
@@ -537,7 +537,7 @@ func _sitzen(t, delta: float) -> void:
 	if is_instance_valid(b):
 		t.position = b.position + Vector2(0, 1.0)
 		t.position.x += SITZ.x * b.scale.x
-		t.hoehe = SITZ.y * b.scale.y
+		t.hoehe = (SITZ.y + welt.fuss_tief(b)) * b.scale.y
 	if dran(t):
 		t.queue_redraw()
 
@@ -698,10 +698,10 @@ func _zu_nah(t, ab: Dictionary) -> bool:
 
 var _haeuser: Array = []   # [Kachel, Ende, links, rechts, Sortierhoehe] je Gebaeude, je Bild neu
 
-# Wer vor einer Seite eines Hauses geht oder faehrt, muss davor gezeichnet werden. Sonst zaehlt nur die
-# vorderste Ecke des Grundstuecks und das Haus schneidet Autos und Menschen ab.
+# Wer vor einer Seite eines Hauses geht oder faehrt, muss davor gezeichnet werden. Haeuser zaehlen mit ihrer Mitte
+# (TileWorld.mitte_y), darum braucht es das fast nur noch bei laenglichen Grundstuecken.
 func _vor_haeusern(kachel: Vector2, x: float, sortier: float) -> float:
-	return vor_haeusern_y(kachel, x, sortier, _haeuser, 90.0)
+	return vor_haeusern_y(kachel, x, sortier, _haeuser, 48.0)
 
 func vor_haeusern_y(kachel: Vector2, x: float, sortier: float, haeuser: Array, rand: float) -> float:
 	var vorne := sortier
@@ -981,7 +981,7 @@ func _setze_ort(t, delta: float) -> void:
 			sortier = maxf(sortier, welt.bruecken_tiefe + 7.0 + ort.y * 0.001)
 	sortier = _vor_haeusern(kachel, ort.x, sortier)
 	if im_busbahnhof != null and welt._knoten.has(im_busbahnhof):   # vor dem Bussteig, hinter Baum und Schild
-		sortier = welt._knoten[im_busbahnhof].position.y + 0.5
+		sortier = welt.tiefe_von(welt._knoten[im_busbahnhof]) + 0.5
 	if t.bank != null and is_instance_valid(t.bank.bild) and (t.von == t.bank.k or t.nach == t.bank.k):   # vor der Bank, nicht dahinter
 		sortier = maxf(sortier, t.bank.bild.position.y + 1.0)
 	t.position = Vector2(ort.x, sortier)

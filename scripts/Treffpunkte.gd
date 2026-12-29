@@ -1186,7 +1186,7 @@ func _schritt(l: Dictionary, delta: float) -> void:
 	var ort: Vector2 = w.iso(kachel)
 	var sortier: float = w.verkehr._vor_haeusern(kachel, ort.x, ort.y)
 	if l.has("hof") and kachel.x < o["k"].x + float(o["g"]) and kachel.y < o["k"].y + float(o["tief"]):   # auf dem Grund: vor dem Haus zeichnen
-		sortier = maxf(sortier, w.iso(Vector2(o["k"]) + Vector2(o["g"], o["tief"])).y + 1.0)
+		sortier = maxf(sortier, w.mitte_y(Vector2(o["k"]), o["g"], o["tief"]) + 1.0 + ort.y * 0.0001)
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier
 	if l.get("wagen") != null:   # der Einkaufswagen rollt vor den Fuessen her

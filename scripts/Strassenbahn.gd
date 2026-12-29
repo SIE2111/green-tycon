@@ -36,7 +36,7 @@ var halte: Array = []        # {ort, aus, s, leute, knoten}
 var _teil := -1.0
 var _haeuser: Array = []
 var _fest: Array = []
-var _wagen: Array = []       # [vorne, hinten]
+var _wagen: Array = []       # Stuecke der vorderen, dann der hinteren Haelfte
 var _s := 3.0                # wo das Gelenk ist
 var _dir := 1.0
 var _steht := 0.0
@@ -237,7 +237,7 @@ func setze(teil: float, belegt: Dictionary) -> void:
 	if teil >= 0.8:
 		_haltestellen(belegt)
 	if teil >= 1.0:
-		for i in 2:
+		for i in 2 * STUECKE:
 			var w := _stueck(Vector2.ZERO, func(c): _zeichne_wagen(c, i))
 			_fest.erase(w)
 			_wagen.append(w)
@@ -256,7 +256,7 @@ func _stueck(kachel: Vector2, mal: Callable, am_boden: bool = false) -> Stueck:
 
 func _ort(n: Stueck, kachel: Vector2) -> void:
 	var o: Vector2 = welt.iso(kachel)
-	var y: float = welt.verkehr.vor_haeusern_y(kachel, o.x, o.y, _haeuser, 90.0) if welt.verkehr != null else o.y
+	var y: float = welt.verkehr.vor_haeusern_y(kachel, o.x, o.y, _haeuser, 48.0) if welt.verkehr != null else o.y
 	n.position = Vector2(o.x, y)
 	n.hoehe = o.y - y
 	n.queue_redraw()
@@ -490,16 +490,25 @@ func _gaeste(delta: float) -> void:
 			h.knoten.queue_redraw()
 
 func _stelle_wagen() -> void:
-	_ort(_wagen[0], punkt(_s + _dir * VORN * 0.5))
-	_ort(_wagen[1], punkt(_s - _dir * HINTEN * 0.5))
+	for n in _wagen.size():
+		_ort(_wagen[n], punkt(_mitte(n)))
+
+# Kurze Stuecke, jedes fuer sich einsortiert: sonst schauen Bahnsteig und Baeume neben der langen Bahn durch (29.12.2026)
+const STUECKE := 3   # je Wagenhaelfte
+func _mitte(n: int) -> float:
+	var weit: float = (n % STUECKE + 0.5) / STUECKE
+	return _s + _dir * (VORN * weit if n < STUECKE else -HINTEN * weit)
 
 # Jede Haelfte liegt fuer sich auf dem Gleis, das Gelenk dazwischen: so biegt sich die Bahn in der Kurve
-func _zeichne_wagen(c: Stueck, i: int) -> void:
+func _zeichne_wagen(c: Stueck, n: int) -> void:
+	var i: int = n / STUECKE   # 0 = vordere Haelfte, 1 = hintere
+	var a0: float = float(n % STUECKE) / STUECKE   # Anteil ab dem Gelenk
+	var a1: float = a0 + 1.0 / STUECKE
 	var l: float = VORN if i == 0 else HINTEN
 	var gelenk: Vector2 = welt.iso(punkt(_s))
 	var ende: Vector2 = welt.iso(punkt(_s + _dir * (l if i == 0 else -l)))
 	var v: Vector2 = (ende - gelenk) if i == 0 else (gelenk - ende)   # Fahrtrichtung auf dem Schirm
-	var o: Vector2 = welt.iso(punkt(_s + _dir * l * (0.5 if i == 0 else -0.5)))
+	var o: Vector2 = welt.iso(punkt(_mitte(n)))
 	var j: Vector2 = gelenk - o
 	var vorne: bool = v.y > 0.0
 	var b: Array = BILD_V if vorne else BILD_H
@@ -507,13 +516,16 @@ func _zeichne_wagen(c: Stueck, i: int) -> void:
 	var breit: float = v.x / px
 	breit = (-1.0 if breit < 0.0 else 1.0) * maxf(absf(breit), MASS * 0.42)   # genau von vorn nie duenner als der Wagen
 	var hinab: float = clampf(v.y / px, -MASS * 0.62, MASS * 0.62)
-	c.draw_line(j, ende - o, Color(0, 0, 0, 0.28), 17.0)
+	c.draw_line(j.lerp(ende - o, a0), j.lerp(ende - o, a1), Color(0, 0, 0, 0.28), 17.0)
 	var basis := Transform2D(Vector2(breit, hinab - float(b[4]) * MASS), Vector2(0, MASS), Vector2.ZERO)
 	basis.origin = j - basis * Vector2(b[0], b[3])
 	c.draw_set_transform_matrix(Transform2D(0.0, Vector2(0, c.hoehe)) * basis)
 	var t: Texture2D = V if vorne else H
-	var von: float = float(b[0]) - 2.0 if i == 0 else 0.0
-	var bis: float = t.get_width() if i == 0 else float(b[0]) + 2.0
+	var aussen: float = float(t.get_width()) if i == 0 else 0.0
+	var x0: float = roundf(lerpf(float(b[0]), aussen, a0))
+	var x1: float = roundf(lerpf(float(b[0]), aussen, a1))
+	var von: float = maxf(0.0, minf(x0, x1) - (2.0 if n % STUECKE == 0 and i == 0 else 0.0))
+	var bis: float = maxf(x0, x1) + (2.0 if n % STUECKE == 0 and i == 1 else 0.0)
 	var r := Rect2(von, 0, bis - von, t.get_height())
 	c.draw_texture_rect_region(t, r, r)
 

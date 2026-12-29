@@ -56,7 +56,7 @@ func text(n: int) -> String:
 
 func auffrischen() -> void:
 	if knopf != null:
-		knopf.text = "⚡\n%d" % coins
+		knopf.queue_redraw()
 
 # Der Knopf unter "Naechstes Jahr"
 func baue_knopf(eltern: Control, groesse: Vector2) -> void:
@@ -66,16 +66,41 @@ func baue_knopf(eltern: Control, groesse: Vector2) -> void:
 	knopf.custom_minimum_size = groesse
 	knopf.size = groesse
 	knopf.z_index = 0   # Ebene kommt von der Knopfreihe oben (55)
-	knopf.add_theme_font_size_override("font_size", 11)
 	knopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	knopf.add_theme_constant_override("line_spacing", -4)
-	var rand_f := Color(0.93, 0.87, 0.70)
-	knopf.add_theme_stylebox_override("normal", m._rund_kasten(Color(0.55, 0.40, 0.05), rand_f))
-	knopf.add_theme_stylebox_override("hover", m._rund_kasten(Color(0.68, 0.50, 0.08), rand_f))
-	knopf.add_theme_stylebox_override("pressed", m._rund_kasten(Color(0.42, 0.30, 0.04), rand_f))
+	for z in ["normal", "hover", "pressed", "focus"]:
+		knopf.add_theme_stylebox_override(z, StyleBoxEmpty.new())
+	knopf.draw.connect(_zeichne_muenze)
 	knopf.pressed.connect(oeffne)
 	eltern.add_child(knopf)
 	auffrischen()
+
+# Goldmuenze mit geriffeltem Rand, geprägtem Blitz und der Zahl der AI-Coins (Wunsch des Nutzers 29.12.2026)
+func _zeichne_muenze() -> void:
+	var r: float = knopf.size.x / 2.0 - 3.0
+	var gedrueckt: bool = knopf.button_pressed or knopf.get_draw_mode() == BaseButton.DRAW_PRESSED or knopf.get_draw_mode() == BaseButton.DRAW_HOVER_PRESSED
+	var o: Vector2 = knopf.size / 2.0 + Vector2(0, 1.0 if gedrueckt else -1.0)
+	knopf.draw_circle(o + Vector2(0, 4.0 if not gedrueckt else 2.0), r, Color(0.36, 0.22, 0.02), true, -1.0, true)   # Dicke der Muenze
+	knopf.draw_circle(o, r, Color(0.83, 0.58, 0.08), true, -1.0, true)
+	for i in 40:   # Riffelung
+		var d := Vector2.from_angle(TAU * i / 40.0)
+		knopf.draw_line(o + d * r * 0.9, o + d * r * 0.985, Color(0.58, 0.37, 0.03), 1.4, true)
+	knopf.draw_circle(o, r * 0.88, Color(1.0, 0.88, 0.42), true, -1.0, true)
+	knopf.draw_circle(o + Vector2(0, 1.2), r * 0.84, Color(0.72, 0.47, 0.05), true, -1.0, true)   # vertieftes Feld
+	for i in 8:   # Verlauf: oben hell, unten dunkler
+		var t: float = i / 7.0
+		knopf.draw_circle(o + Vector2(0, 1.0 - t * r * 0.13), r * (0.82 - t * 0.14), Color(0.93, 0.68, 0.14).lerp(Color(1.0, 0.84, 0.32), t), true, -1.0, true)
+	knopf.draw_arc(o, r * 0.94, PI * 1.08, PI * 1.55, 20, Color(1, 1, 0.86, 0.9), 2.4, true)   # Glanz
+	var blitz := PackedVector2Array()
+	for p in [Vector2(0.10, -0.68), Vector2(-0.24, -0.20), Vector2(-0.03, -0.20), Vector2(-0.12, 0.12), Vector2(0.24, -0.34), Vector2(0.03, -0.34)]:
+		blitz.append(o + p * r)
+	for schritt in [[Vector2(0, 1.4), Color(1.0, 0.95, 0.65)], [Vector2.ZERO, Color(0.55, 0.32, 0.02)]]:   # Praegung: Lichtkante, dann das Zeichen
+		knopf.draw_colored_polygon(Transform2D(0.0, schritt[0]) * blitz, schritt[1])
+	var schrift: Font = knopf.get_theme_font("font")
+	var zahl := str(coins)
+	var gr: int = 20 if zahl.length() < 4 else 16 if zahl.length() == 4 else 13
+	var ort := o + Vector2(-schrift.get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x / 2.0, r * 0.60)
+	knopf.draw_string_outline(schrift, ort, zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 5, Color(1.0, 0.93, 0.6))
+	knopf.draw_string(schrift, ort, zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(0.30, 0.16, 0.0))
 
 # Alles, was man sofort fertig machen kann: [Name, Rest-Tage, Callable zum Fertigmachen]
 # Kurse, Erfindungen, Baustellen, Umbau, Labor, Werke, Lieferungen, Aufbau, Arbeit, Anzeige

@@ -342,12 +342,11 @@ func _ding(id: String, p: Vector2, mass: float, haus_e := Vector2.INF, oid: Stri
 	if id in ["laterne", "pergola"]:   # auch ihr Rasenfleck wird bei Smog grau
 		w._als_baum(n, w._baum_mat)
 	n.scale *= mass
-	var ganz: float = mass * float(w.MOEBEL_MASS.get(id, 1.0))
-	n.position = w.iso(p) + Vector2(0, w.KACHEL_H / 2.0 * ganz)
+	n.position = w.iso(p)   # Sortierpunkt in der Mitte
 	if haus_e != Vector2.INF:   # vor einer Seite des Hauses: auch davor gezeichnet
 		var y: float = n.position.y
 		if p.x > haus_e.x or p.y > haus_e.y:
-			y = maxf(y, w._knoten[oid].position.y + 0.5 + y * 0.0001)
+			y = maxf(y, w.tiefe_von(w._knoten[oid]) + 0.5 + y * 0.0001)
 		if n is Sprite2D:
 			n.offset.y -= (y - n.position.y) / n.scale.y
 			n.position.y = y
@@ -363,6 +362,7 @@ func _haus(bilder: Array, ort: Array, k: Vector2i) -> bool:
 		var s: Sprite2D = w._sprite(load(w.GEBAEUDE_PFAD % [id, 1]), 1)
 		s.scale *= g
 		s.position = w.iso(mitte + Vector2.ONE * g / 2.0)
+		w._sortier_hoch(s, g * w.KACHEL_H / 2.0)
 		w._ebene.add_child(s)
 		_knoten.append(s)
 		_grenze(mitte, g, s.position.y)
