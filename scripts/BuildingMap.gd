@@ -6946,7 +6946,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
 	if art == "gleis" and _ist_gleisende(k):
-		knoepfe.append(["⛔ Prellbock entfernen" if _welt.prellbock.has(k) else "⛔ Prellbock setzen", func(): _info_zu(); _prellbock_tippen(k)])
+		knoepfe.append(["⛔ Prellbock entfernen" if _welt._schienen_bild.hat_prellbock(k) else "⛔ Prellbock setzen", func(): _info_zu(); _prellbock_tippen(k)])
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
 	_info_zeigen("➕ %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
@@ -7548,11 +7548,14 @@ func _prellbock_tippen(k: Vector2i) -> void:
 	if not _ist_gleisende(k):
 		_show_toast("Der Prellbock kommt an ein Gleisende: Tippe auf das letzte Stück deiner Schienen.")
 		return
-	if _welt.prellbock.has(k):
-		_welt.prellbock.erase(k)
+	if _welt.strassen.has(k):
+		_show_toast("Hier fahren Autos übers Gleis. Bau das Gleis noch ein Feld weiter, dann steht dort ein Prellbock.")
+		return
+	if _welt._schienen_bild.hat_prellbock(k):
+		_welt.prellbock[k] = false
 		_show_toast("Prellbock entfernt.")
 	else:
-		_welt.prellbock[k] = true
+		_welt.prellbock.erase(k)
 		_show_toast("⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.")
 	_welt._schienen_bild.queue_redraw()
 	_welt.speichern()

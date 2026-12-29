@@ -172,6 +172,7 @@ const T := {
 	"⛔ Prellbock setzen": "⛔ Add buffer stop",
 	"⛔ Prellbock entfernen": "⛔ Remove buffer stop",
 	"Prellbock entfernt.": "Buffer stop removed.",
+	"Hier fahren Autos übers Gleis. Bau das Gleis noch ein Feld weiter, dann steht dort ein Prellbock.": "Cars cross the track here. Build one more piece of track, then a buffer stop appears there.",
 	"⛔ Prellbock gesetzt. Er stoppt Wagen, bevor sie vom Gleis rollen.": "⛔ Buffer stop added. It stops wagons before they roll off the track.",
 	"Der Prellbock kommt an ein Gleisende: Tippe auf das letzte Stück deiner Schienen.": "A buffer stop goes at the end of a track: tap the last piece of your rails.",
 	"Arbeit sofort fertig geht nur einmal im Jahr, wieder ab %d.": "Finishing your job at once works only once a year, again from %d.",

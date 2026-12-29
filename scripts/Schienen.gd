@@ -126,6 +126,12 @@ func _versetzt(linie: Array, ab: float) -> PackedVector2Array:
 		p.append(welt.iso(linie[i] + Vector2(-r.y, r.x) * ab))
 	return p
 
+# Jedes Gleisende hat von selbst einen Prellbock (Wunsch des Nutzers 30.12.2026); welt.prellbock[k] = false: Max hat ihn weggenommen
+func hat_prellbock(k: Vector2i) -> bool:
+	if not welt.schienen.has(k) or not welt.prellbock.get(k, true) or welt.strassen.has(k) or welt.gleis_ohne.has(k) or anschluesse(k).size() != 1:
+		return false
+	return not (RICHTUNGEN + welt.schraeg_von("gleis", k)).any(func(d): return welt.gleis_ohne.has(k + d))   # dort geht es im Bogen weiter
+
 # Prellbock am Gleisende: zwei Pfosten, rot-weisser Balken und zwei Puffer (r zeigt ins Gleis)
 func _prellbock(p: Vector2, r: Vector2) -> void:
 	var q: Vector2 = r.normalized().orthogonal() * 0.24
@@ -200,9 +206,9 @@ func _draw() -> void:
 				p[i] += Vector2(0, -1.5)
 			st.zug(p, Color(0.72, 0.73, 0.76), 1.5)
 	st.zeichne(self)
-	for k in welt.prellbock:
-		var n: Array = anschluesse(k) if welt.schienen.has(k) else []
-		if n.size() == 1:
+	for k in welt.schienen:
+		if hat_prellbock(k):
+			var n: Array = anschluesse(k)
 			_prellbock(Vector2(k) + Vector2(0.5, 0.5) - Vector2(n[0]) * 0.35, Vector2(n[0]))
 	for b in welt.gleis_boegen:
 		if b["strom"]:
