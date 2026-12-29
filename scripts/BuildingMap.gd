@@ -3450,6 +3450,7 @@ func _arbeit_orte() -> void:
 	busbahnhof.tick()
 	treff.nachholen()
 	_berg_umzug()
+	_bergweg_neu()
 
 func _tor_strassen_vor() -> void:
 	if not _plan_mode:
@@ -5247,13 +5248,33 @@ func _berg_umzug() -> void:
 # Weg fuer Fussgaenger und Radfahrer vorne um den Berg herum, von der Strasse links vom Tunnel zur Strasse rechts davon
 func _bergweg() -> void:
 	var o: Vector2i = _welt.Berg.ort
-	var weg: Array = range(1, 4).map(func(i): return Vector2i(o.x - 1, _welt.Berg.STRASSE + i))   # der Fuss des Bergs reicht im Bild bis hierher
-	for x in range(o.x - 1, o.x + _welt.Berg.GROESSE + 1):
+	var weg: Array = range(1, 4).map(func(i): return Vector2i(o.x - 3, _welt.Berg.STRASSE + i))   # vor dem gemauerten Eingang; der Fuss des Bergs reicht im Bild bis hierher
+	for x in range(o.x - 3, o.x + _welt.Berg.GROESSE + 1):
 		weg.append(Vector2i(x, _welt.Berg.STRASSE + 4))
 	var zu: Dictionary = _belegte_kacheln()
 	if _welt.strassen.has(weg[0] + Vector2i.UP) and _welt.strassen.has(weg[-1] + Vector2i.RIGHT) and weg.all(func(k): return _bach_frei(k, zu) and not _welt.strassen.has(k)):
 		for k in weg:
 			_welt.male(k, "pfad")
+
+# Der Weg zweigte zuerst direkt am Berg ab, dort steht jetzt der Tunneleingang: einmal zwei Felder weiter
+func _bergweg_neu() -> void:
+	if _plan_mode or _ki_gesagt.has("bergweg2") or not _welt.land.any(func(l): return l[0] == "gebirge"):
+		return
+	_ki_gesagt["bergweg2"] = true
+	var o: Vector2i = _welt.Berg.ort
+	var alt: Array = range(1, 4).map(func(i): return Vector2i(o.x - 1, _welt.Berg.STRASSE + i))
+	if not alt.all(func(k): return _welt.wege.has(k)):
+		return
+	var neu: Array = range(1, 5).map(func(i): return Vector2i(o.x - 3, _welt.Berg.STRASSE + i)) + [Vector2i(o.x - 2, _welt.Berg.STRASSE + 4)]
+	var zu: Dictionary = _belegte_kacheln()
+	if not _welt.strassen.has(neu[0] + Vector2i.UP) or not neu.all(func(k): return _welt.wege.has(k) or not zu.has(k) and not _welt.strassen.has(k) and not _welt.bach.has(k) and not _welt.schienen.has(k) and not _welt.orte_zu.has(k)):
+		return
+	for k in neu:
+		_welt.male(k, "pfad")
+	for k in alt:
+		_welt.male(k, "pfad_weg")
+	_welt.queue_redraw()
+	_welt.speichern()
 
 func _start_bach() -> void:
 	if not _welt.bach.is_empty():
@@ -9480,11 +9501,12 @@ func _set_cat(cid: String) -> void:
 		var war_offen: bool = _katalog_art == cid
 		_close_sel()
 		# Ist auf der Karte ein eigenes leeres Grundstueck markiert, wird darauf gebaut
-		_bau_wunsch = String(_current["id"]) if _popup.visible and not _current.is_empty() and _eigen_leer(_current) else ""
+		_bau_wunsch = String(_current["id"]) if _popup.visible and not _current.is_empty() and (_eigen_leer(_current) or _berg_platz(_current) and _current["owner"] == "player" and _current["type"] == "leer") else ""
 		if _bau_filter == "kauf" or _bau_filter.begins_with("z_") or _nur_wohnen:
 			_bau_filter = "wohnen" if _gefoerdert(_find(_bau_wunsch)) else "alle"
 			_nur_wohnen = _bau_filter == "wohnen"
 		if not war_offen:
+			_hier_vor = _bau_wunsch != ""
 			_katalog_auf(cid)
 		return
 	_katalog_zu()
@@ -10943,7 +10965,29 @@ func _katalog_zu() -> void:
 var suche = load("res://scripts/Suche.gd").new(self)   # Gebaeude suchen
 var _suchwort := ""            # Suche im Bauen-Fenster
 
+# Nach „Hier bauen“ zeigt das Fenster nur, was auf diesem Grundstueck erlaubt ist (Wunsch des Nutzers 29.12.2026)
+var _hier_vor := false   # das naechste Oeffnen gilt fuer _bau_wunsch
+var _nur_hier := false
+
+func _hier_erlaubt(t: String) -> bool:
+	var o: Dictionary = _find(_bau_wunsch)
+	return not o.is_empty() and _build_ok(t) and (_mehrmals(t) or _bau_objekt(t).is_empty()) and _passt_auf(t, o)
+
+func _hier_spaeter() -> Array:
+	var o: Dictionary = _find(_bau_wunsch)
+	var l: Array = BauKatalogScript.NUTZEN.keys().filter(func(t): return int(BUILD_YEAR.get(t, 1980)) < 9999 and not _build_ok(t) and _passt_auf(t, o))
+	l.sort_custom(func(a, b): return int(BUILD_YEAR.get(a, 1980)) < int(BUILD_YEAR.get(b, 1980)))
+	return l
+
+func _hier_typen() -> Array:
+	return BauKatalogScript.NUTZEN.keys().filter(_hier_erlaubt)
+
 func _katalog_auf(art: String, wort: String = "") -> void:
+	_nur_hier = _hier_vor and art == "bauen" and not _find(_bau_wunsch).is_empty()
+	_hier_vor = false
+	var hier: Array = _hier_typen() if _nur_hier else []
+	if _nur_hier:
+		_bau_filter = "alle"
 	_katalog_zu()
 	suche.zu()
 	_suchwort = wort
@@ -10967,7 +11011,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	var kopf := HBoxContainer.new()
 	vb.add_child(kopf)
 	var t := Label.new()
-	t.text = "💡 Erfindungen für die Umwelt" if art == "erfinden" else "🏗️ Bauen und Kaufen" + (" · markiert: „%s“" % String(_find(_bau_wunsch)["name"]) if _bau_wunsch != "" and not _find(_bau_wunsch).is_empty() else "")
+	t.text = "💡 Erfindungen für die Umwelt" if art == "erfinden" else "🏗️ Bauen und Kaufen" + ((" · erlaubt auf: „%s“" if _nur_hier else " · markiert: „%s“") % String(_find(_bau_wunsch)["name"]) if _bau_wunsch != "" and not _find(_bau_wunsch).is_empty() else "")
 	t.add_theme_font_size_override("font_size", 22)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(t)
@@ -10994,6 +11038,10 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	var ziele: Array = [[0, "🧰 Aufstellen"], [1, "🌳 Stadtbild"], [2, "🏭 Betrieb"]] if art == "bauen" else []
 	for dek in KatalogScript.DEKADEN:
 		ziele.append([dek, "%der" % dek])
+	if _nur_hier:   # nur Jahrzehnte, in denen etwas dabei ist
+		ziele = ziele.filter(func(z): return hier.any(func(t): return _decade(int(BUILD_YEAR[t])) == z[0]))
+		if ziele.size() < 2 or hier.size() <= 8:
+			ziele.clear()
 	for z in ziele:
 		var db := Button.new()
 		db.text = z[1]
@@ -11005,13 +11053,24 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 				_katalog_auf("bauen")
 			_shop_zeige.call_deferred(z[0], _katalog))   # nach dem Sprung, den das Oeffnen selbst macht
 		spr.add_child(db)
+	if _nur_hier:
+		var ab := Button.new()
+		ab.text = "🏗️ Alle Gebäude zeigen"
+		ab.focus_mode = Control.FOCUS_NONE
+		ab.pressed.connect(func(): _katalog_auf.call_deferred("bauen"))
+		spr.add_child(ab)
 	if art == "bauen":
 		var fz := HFlowContainer.new()
 		fz.add_theme_constant_override("h_separation", 6)
 		vb.add_child(fz)
 		vb.move_child(fz, sc.get_index())
 		var gruppe := ButtonGroup.new()
-		for fa in ["kauf", "max"] + BauKatalogScript.ARTEN.keys():
+		var arten: Array = ["kauf", "max"] + BauKatalogScript.ARTEN.keys()
+		if _nur_hier:   # nur Arten, die hier etwas haben
+			arten = arten.filter(func(a): return a == "alle" or hier.any(func(t): return BauKatalogScript.art(t) == a))
+			if hier.size() <= 8 or arten.size() < 3:
+				arten.clear()
+		for fa in arten:
 			var fb := Button.new()
 			fb.text = "📍 Kaufen" if fa == "kauf" else ("👔 Max' Firmen" if fa == "max" else BauKatalogScript.ARTEN[fa])
 			fb.toggle_mode = true
@@ -11023,7 +11082,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 				_katalog_fuellen()
 				_shop_zeige(clampi(_decade(_year()), 1980, 2030), root))
 			fz.add_child(fb)
-	if art == "bauen":
+	if art == "bauen" and not (_nur_hier and hier.size() <= 8):
 		var feld := LineEdit.new()
 		feld.placeholder_text = "🔍 Gebäude suchen, z. B. Labor"
 		feld.text = wort
@@ -11079,8 +11138,10 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	_dazu_merk.clear()
 	if not erf and _suchwort.strip_edges() != "":
 		var gefunden: Array = suche.typen(_suchwort)
+		if _nur_hier:
+			gefunden = gefunden.filter(_hier_erlaubt)
 		var such: String = _suchwort.strip_edges().to_lower()
-		if gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
+		if not _nur_hier and gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
 			l.append(_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
 			return l
 		if gefunden.is_empty():
@@ -11094,7 +11155,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		sblock.add_child(sg)
 		for t in gefunden:
 			l.append([sblock, func():
-				for k in _bau_karten(t):
+				for k in ([_bau_karte(t, not _bau_objekt(t).is_empty())] if _nur_hier else _bau_karten(t)):
 					sg.add_child(k)])
 		return l
 	if not erf and _bau_filter == "kauf":
@@ -11102,7 +11163,25 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		l.append(_gruppe(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)]))
 		l.append(_gruppe(liste, 5, "Grundstück mit freier Platzwahl" + ("" if _year() >= GRUND_WAHL_AB else " (ab %d)" % GRUND_WAHL_AB), [_kauf_platzwahl]))
 		return l
-	if not erf and _bau_filter == "alle":
+	if _nur_hier and _hier_typen().is_empty():
+		var leer: VBoxContainer = _block(liste, 0)
+		_katalog_kopf(leer, 0, "Hier geht gerade noch nichts.")
+		for t in _hier_spaeter().slice(0, 3):
+			_katalog_kopf(leer, 0, "🔒 %s: ab %d" % [NEW_BUILDINGS[t][0], int(BUILD_YEAR[t])])
+		return l
+	if _nur_hier and _suchwort == "" and _hier_typen().size() <= 8:   # wenige: alle nebeneinander, ohne Jahrzehnte
+		var hg := GridContainer.new()
+		hg.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
+		hg.add_theme_constant_override("h_separation", 8)
+		hg.add_theme_constant_override("v_separation", 8)
+		var hblock: VBoxContainer = _block(liste, 0)
+		hblock.add_child(hg)
+		var typen: Array = _hier_typen()
+		typen.sort_custom(func(a, b): return int(BUILD_YEAR.get(a, 1980)) < int(BUILD_YEAR.get(b, 1980)))
+		for t in typen:
+			l.append([hblock, func(): hg.add_child(_bau_karte(t, not _bau_objekt(t).is_empty()))])
+		return l
+	if not erf and _bau_filter == "alle" and not _nur_hier:
 		l.append(_gruppe(liste, 0, "Überall aufstellen, nur nicht auf Grundstücken", [_bau_katalog_aufsteller]))
 		l.append(_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
 		l.append(_gruppe(liste, 2, "Dein Betrieb: Hallen und Werke für deine Erfindungen", [_bau_katalog_betrieb]))
@@ -11132,6 +11211,8 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	var titel: Dictionary = KatalogScript.DEKADEN if erf else BauKatalogScript.DEKADEN
 	for dek in titel:
 		var ids: Array = daten.keys().filter(func(p): return _decade(int(jahre[p])) == dek and (erf or _bau_filter == "alle" or (ziel.hilft(p, hilfe) if hilfe != "" else ((p in MAX_FIRMEN) if _bau_filter == "max" else BauKatalogScript.art(p) == _bau_filter))))
+		if _nur_hier:
+			ids = ids.filter(_hier_erlaubt)
 		ids.sort_custom(func(a, b): return int(jahre[a]) < int(jahre[b]))
 		if "minirecycling" in ids:   # steht ganz vorne (Wunsch des Nutzers 24.12.2026)
 			ids.erase("minirecycling")
@@ -11145,7 +11226,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 			continue
 		var fertig: int = ids.filter(func(p): return (p in researched) if erf else not _bau_objekt(p).is_empty()).size()
 		var block: VBoxContainer = _block(liste, dek)
-		_katalog_kopf(block, dek, "%der: %s   (%d von %d %s)" % [dek, titel[dek], fertig, ids.size(), "erfunden" if erf else "gebaut"])
+		_katalog_kopf(block, dek, "%der: %s" % [dek, titel[dek]] if _nur_hier else "%der: %s   (%d von %d %s)" % [dek, titel[dek], fertig, ids.size(), "erfunden" if erf else "gebaut"])
 		var grid := GridContainer.new()
 		grid.columns = 4 if _katalog.size.x > 900.0 else (3 if _katalog.size.x > 640.0 else 2)
 		grid.add_theme_constant_override("h_separation", 8)
@@ -11153,7 +11234,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		block.add_child(grid)
 		for id in ids:
 			l.append([block, func():
-				for k in ([_erf_karte(id)] if erf else _bau_karten(id)):
+				for k in ([_erf_karte(id)] if erf else ([_bau_karte(id, not _bau_objekt(id).is_empty())] if _nur_hier else _bau_karten(id))):
 					grid.add_child(k)])
 	return l
 
@@ -13485,6 +13566,7 @@ func _start_new() -> void:
 	if _gefoerdert(_find(wunsch)):   # hier duerfen nur Wohnhaeuser stehen: gleich nur die zeigen
 		_bau_filter = "wohnen"
 		_nur_wohnen = true
+	_hier_vor = true
 	_katalog_auf("bauen")
 
 func _pay(cost: float) -> bool:

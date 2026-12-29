@@ -44,6 +44,8 @@ void fragment() {
 var welt = null
 var oben := Node2D.new()
 var wasser := ShaderMaterial.new()
+static var eingang := false   # steht der gemauerte Eingang auf der hinteren Seite (tools/tunnel_hinten.py)? Nicht, solange der alte Weg dort liegt
+var _hinten: Sprite2D = null
 var _leute: Array = []        # {t, i, zu, warten, alpha, pfad}
 var _weide: Node2D = null
 var _takt := 0.0
@@ -65,7 +67,7 @@ static func im_tunnel(k: Vector2) -> bool:
 
 # Durch den Tunnel fahren nur Autos, Leute und Raeder nehmen den Weg aussen herum (Wunsch des Nutzers 29.12.2026, BuildingMap._bergweg)
 static func nur_autos(k: Vector2i) -> bool:
-	return k.y == STRASSE and k.x >= ort.x and k.x < ort.x + GROESSE
+	return k.y == STRASSE and k.x >= ort.x - (2 if eingang else 0) and k.x < ort.x + GROESSE
 
 func richte_ein(w) -> void:
 	welt = w
@@ -82,6 +84,19 @@ func richte_ein(w) -> void:
 	bogen.offset = w.unten(ort, GROESSE) + TUNNEL_ECKE - bogen.position
 	bogen.material = w._berg_mat
 	w._ebene.add_child(bogen)
+	_hinten = Sprite2D.new()   # vor den Autos, aber hinter den Tannen des Bergs
+	_hinten.texture = load("res://assets/landschaft/gebirge_tunnel_hinten.png")
+	_hinten.centered = false
+	_hinten.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_hinten.position = w.iso(Vector2(ort.x - 0.2, STRASSE + 0.5))
+	_hinten.offset = w.iso(Vector2(ort.x, STRASSE + 1)) - Vector2(180, 250) - _hinten.position
+	_hinten.material = w._berg_mat
+	w._ebene.add_child(_hinten)
+	_eingang_pruefen()
+
+func _eingang_pruefen() -> void:
+	eingang = welt.strassen.has(Vector2i(ort.x - 2, STRASSE)) and not welt.wege.has(Vector2i(ort.x - 1, STRASSE + 1))
+	_hinten.visible = eingang
 
 func _wasser() -> void:
 	var n := Node2D.new()
@@ -135,6 +150,7 @@ func _process(delta: float) -> void:
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 1.0
+		_eingang_pruefen()
 		_kuehe()
 		while _leute.size() < 7:
 			_dazu()

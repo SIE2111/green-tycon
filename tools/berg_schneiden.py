@@ -48,8 +48,11 @@ def bild(x, y):   # Kachel im Grundstueck 18 x 18 -> 1400er Bild
     dx, dy = (x - y) / 18, (x + y) / 18 - 1
     return M - dx * HB, U - HH + dy * HH
 weg = maske([bild(11.25, 15.93), bild(19, 15.93), bild(19, 17.07), bild(11.25, 17.07)], 1.6)   # genau eine Kachel breit
-alpha_berg = alpha * (1 - weg)
 OEFFNUNG = [(856, 1064), (855, 1022), (862, 1001), (876, 988), (893, 985), (909, 990), (921, 1003), (928, 1022), (930, 1078)]
+# im Tunnel geht die echte Strasse weiter und wird nach hinten dunkler (Wunsch des Nutzers 29.12.2026)
+innen = maske(OEFFNUNG + [bild(11.5, 17.07), bild(11.5, 15.93)], 0.5) * maske([bild(7, 15.97), bild(11.6, 15.97), bild(11.6, 17.03), bild(7, 17.03)], 0.5)
+tief = (-(spalte - M) / HB + (y - U + HH) / HH + 1) * 9        # x-Kachel jedes Bildpunkts
+alpha_berg = alpha * (1 - np.maximum(weg, innen * np.clip((tief - 8.6) / 2.6, 0, 1)))
 
 b = np.dstack([farbe, alpha_berg * 255]).astype('uint8')
 # Bild so zuschneiden, dass die Raute von 18 x 18 Kacheln genau die Breite fuellt; hoch wird es etwas gestaucht (2:1)

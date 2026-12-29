@@ -1246,4 +1246,8 @@ const T := {
 	"Die alte Burg gehört der Stadt. Sie steht oben, weil man von dort weit sieht. Dicke Mauern halten im Sommer kühl, ganz ohne Strom.": "The old castle belongs to the city. It stands high up because you can see far from there. Thick walls keep it cool in summer, without any electricity.",
 	"auf der Alm": "on the alpine meadow",
 	"Dein Spielstand lässt sich gerade nicht laden. Prüfe dein Internet und versuche es noch einmal.": "Your saved game can't be loaded right now. Check your internet and try again.",
+	" · erlaubt auf: „%s“": " · allowed on: “%s”",
+	"🏗️ Alle Gebäude zeigen": "🏗️ Show all buildings",
+	"Hier geht gerade noch nichts.": "Nothing can be built here yet.",
+	"🔒 %s: ab %d": "🔒 %s: from %d",
 }
