@@ -28,6 +28,10 @@ static func schrumpf(l: Array, mitte: Vector2, mass: float) -> Array:
 				f[Vector2i(x, y)] = true
 	return f.keys()
 
+# Kacheln, deren Mitte wirklich im geschrumpften Ort liegt: Nur dort geht kein Weg, davor reicht er bis an den Zaun
+static func mitten(l: Array, mitte: Vector2, mass: float) -> Array:
+	return schrumpf(l, mitte, mass).filter(func(k): return l.has(Vector2i((mitte + (Vector2(k) + Vector2(0.5, 0.5) - mitte) / mass).floor())))
+
 static func weide_kacheln(w: Dictionary) -> Array:
 	var a := Vector2(1e9, 1e9)
 	var b := -a
@@ -93,6 +97,38 @@ func kacheln(ort: String) -> Array:
 	if ort.begins_with("weide:"):
 		return weide_kacheln(d)
 	return bild(ort).kacheln()
+
+# Wo auch Wege und Radwege nicht hin duerfen: Kachel -> true, wenn der Weg daneben bis unter den Ort laufen soll
+func kern() -> Dictionary:
+	var f := {}
+	for ort in alle():
+		var d: Dictionary = daten(ort)
+		var l: Array = []
+		var m := Vector2.ZERO
+		if ort == "platz":
+			var k := Vector2i(int(d["k"][0]), int(d["k"][1]))
+			for x in auf.KartePlatz.BREIT:
+				for y in auf.KartePlatz.TIEF:
+					l.append(k + Vector2i(x, y))
+			m = Vector2(k) + Vector2(auf.KartePlatz.BREIT, auf.KartePlatz.TIEF) / 2.0
+		elif ort.begins_with("weide:"):
+			var a := Vector2(1e9, 1e9)
+			var b := -a
+			for p in d["p"]:
+				a = a.min(Vector2(p[0], p[1]))
+				b = b.max(Vector2(p[0], p[1]))
+			l = d["g"].map(func(k): return Vector2i(int(k[0]), int(k[1])))
+			m = (a + b) / 2.0
+		elif bild(ort).klein():
+			l = bild(ort)._grund()
+			m = bild(ort).mitte()
+		else:
+			for k in kacheln(ort):
+				f[k] = false
+			continue
+		for k in mitten(l, m, auf_mass()):
+			f[k] = true
+	return f
 
 # Welcher Ort liegt unter dieser Kachel? "" = keiner. Baeume und Tiere sind hoch, darum zaehlt auch die Kachel davor.
 func unter(k: Vector2i) -> String:

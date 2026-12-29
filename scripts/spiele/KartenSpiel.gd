@@ -25,11 +25,15 @@ var drehen = Drehen.new()     # Doppeltipp dreht ein Ding
 # --- von den Spielen ueberschrieben ---
 # Kacheln, die frei bleiben muessen (Gebaeude daneben vertreiben den Schmuck)
 func kacheln() -> Array:
+	return _grund() if spiel or not klein() else Orte.schrumpf(_grund(), mitte(), KLEIN)
+
+# Kacheln, die der Ort vor dem Schrumpfen belegt
+func _grund() -> Array:
 	var l: Array = []
 	for x in breit:
 		for y in tief:
 			l.append(kachel + Vector2i(x, y))
-	return l if spiel or not klein() else Orte.schrumpf(l, mitte(), KLEIN)
+	return l
 
 # Fertiger kleiner Ort auf der Karte, wenn im grossen Fenster gespielt wurde
 func vorbild() -> void:
@@ -181,6 +185,30 @@ func wiese(rand: float = 0.05) -> void:
 
 # Wiesenstueck mit unregelmaessigem, weichem Rand und Grasbuescheln statt gerader Kante (Wunsch des Nutzers 25.12.2026)
 const GRAS := preload("res://assets/boden/gras.png")
+const WASSER := preload("res://assets/boden/wasser.png")
+
+# Gemaltes Gras oder Wasser statt einer glatten Farbe (Wunsch des Nutzers 29.12.2026). mass = Groesse des Musters
+static func belag(n: Node2D, ecken_l: PackedVector2Array, wasser: bool = false, ton: Color = Color.WHITE, mass: float = 1.0) -> void:
+	var uvs := PackedVector2Array()
+	for p in ecken_l:
+		uvs.append((p + n.position) / Vector2(420.0, 300.0) / mass)
+	n.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	n.draw_colored_polygon(ecken_l, (Color(0.55, 1.1, 1.75) if wasser else Color(0.86, 1.2, 0.95)) * ton, uvs, WASSER if wasser else GRAS)
+
+# Grasbueschel und ein paar Gaensebluemchen auf einer Kachel; mitte und halbe Kachel in Bildpunkten
+static func halme(n: Node2D, mitte_k: Vector2, zufall: int, blumen: bool = true) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = zufall
+	for i in rng.randi_range(2, 4):
+		var a := rng.randf_range(-0.42, 0.42)
+		var b := rng.randf_range(-0.42, 0.42)
+		var p: Vector2 = mitte_k + Vector2((a - b) * 64.0, (a + b) * 32.0)
+		var gruen_t := Color(0.24, 0.42, 0.15, 0.75).lerp(Color(0.45, 0.6, 0.25, 0.75), rng.randf())
+		for x in [-4.0, -1.5, 1.0, 3.5]:
+			n.draw_line(p + Vector2(x * 0.4, 0), p + Vector2(x * 1.3, -7.0 + absf(x)), gruen_t, 1.6)
+		if blumen and rng.randf() < 0.22:
+			n.draw_circle(p + Vector2(6, -3), 2.6, Color(0.97, 0.97, 0.92))
+			n.draw_circle(p + Vector2(6, -3), 1.1, Color(0.95, 0.78, 0.2))
 
 func gruen(ecken_l: PackedVector2Array, farbe: Color) -> void:
 	var innen := PackedVector2Array()

@@ -43,6 +43,10 @@ func vorbild() -> void:
 	stall = Vector2i(2, 2)
 	traenke = Vector2i(6, 4)
 
+# Fertig zaehlt nur der Zaun, nicht die Wiese rundherum: Wege duerfen bis an die Koppel (Wunsch des Nutzers 29.12.2026)
+func _grund() -> Array:
+	return super() if spiel or feld.size.x == 0 else super().filter(func(k): return feld.has_point(k - kachel))
+
 const ZAUN_TEXT := "Jetzt der Zaun: Tipp auf das Feld, wo eine Ecke sein soll, am besten am Rand der Wiese."
 
 # Welche Pflanze liegt am Finger? Hohe Blueten ragen ueber das Feld dahinter, darum zaehlt das Bild, nicht die Kachel.
@@ -198,7 +202,10 @@ func _draw() -> void:
 		wiese()
 		gitter()
 	if feld.size.x > 0:
-		draw_colored_polygon(raute(Vector2(feld.position), Vector2(feld.end)), Color(0.45, 0.68, 0.3, 0.85))
+		belag(self, raute(Vector2(feld.position), Vector2(feld.end)), false, Color.WHITE, 1.0 if spiel else KLEIN)
+		for x in range(feld.position.x, feld.end.x):
+			for y in range(feld.position.y, feld.end.y):
+				halme(self, punkt(Vector2(x, y) + Vector2(0.5, 0.5)), hash(Vector2i(x, y) + kachel))
 	if ecke.x >= 0:
 		for o in ([] if gross else _gegenecken(ecke)):
 			draw_colored_polygon(raute(Vector2(o) + Vector2(0.06, 0.06), Vector2(o) + Vector2(0.94, 0.94)), Color(0.55, 1.0, 0.35, 0.75))

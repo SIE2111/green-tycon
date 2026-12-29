@@ -278,17 +278,29 @@ func _flaeche(a: Vector2, b: Vector2) -> PackedVector2Array:
 func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if gross:
-		draw_colored_polygon(_flaeche(Vector2.ZERO, Vector2(spalten, reihen)), Color(0.42, 0.62, 0.3))
+		Spiel.belag(self, _flaeche(Vector2.ZERO, Vector2(spalten, reihen)))
+		for x in spalten:
+			for y in reihen:
+				if not bach.has(Vector2i(x, y)):
+					Spiel.halme(self, _punkt(Vector2(x, y) + Vector2(0.5, 0.5)), hash(Vector2i(x, y)), false)   # weisse Blumen saehen aus wie Zaunpunkte
 		for k in bach:
-			draw_colored_polygon(_flaeche(Vector2(k), Vector2(k) + Vector2.ONE), Color(0.25, 0.55, 0.8))
+			Spiel.belag(self, _flaeche(Vector2(k), Vector2(k) + Vector2.ONE), true)
 	if spiel:   # die Wiese, um die es geht
 		var rahmen := _flaeche(Vector2.ZERO, Vector2(spalten, reihen))
 		rahmen.append(rahmen[0])
 		draw_polyline(rahmen, Color(1.0, 0.86, 0.3, 0.8), 3.0)
 	if zu:
 		var gras: Array = weide["g"].map(func(l): return Vector2(l[0], l[1]) - Vector2(k0))
+		for s in steine.keys() + [traenke]:   # auch unter Steinen und Traenke waechst Gras, wenn sie in der Weide stehen
+			var o := Vector2(s)
+			if not o in gras and [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)].filter(func(n): return o + n in gras).size() >= 3:
+				gras.append(o)
 		for k in gras:
-			draw_colored_polygon(_flaeche(k, k + Vector2.ONE), Color(0.42, 0.66, 0.28, 0.6))
+			if gross:   # dort liegt schon Gras: nur etwas heller, damit man die Weide sieht
+				draw_colored_polygon(_flaeche(k, k + Vector2.ONE), Color(0.6, 0.85, 0.35, 0.22))
+				continue
+			Spiel.belag(self, _flaeche(k, k + Vector2.ONE), false, Color.WHITE, 1.0 if spiel else KLEIN)
+			Spiel.halme(self, _punkt(k + Vector2(0.5, 0.5)), hash(Vector2i(k) + k0))
 	elif spiel:
 		for x in spalten + 1:
 			for y in reihen + 1:

@@ -127,6 +127,7 @@ var _texturen: Dictionary = {}
 var land: Array = []             # bearbeitbare Landschaft: [id, Vector2i, groesse]
 var _land_knoten: Array = []
 var objekt_pos: Dictionary = {}  # id -> Vector2i (verschobene Gebaeude)
+var orte_kern: Dictionary = {}    # davon die, auf die auch kein Weg darf; true = Weg daneben laeuft bis unter den Ort (OrteSchieben.kern)
 var orte_zu: Dictionary = {}      # Kacheln fertiger Orte aus den Spielen: automatische Wege gehen aussen herum (Auftraege.gd)
 var reserviert: Dictionary = {}   # Kacheln, die fuer den Schienenkreis frei bleiben (Netz.gd)
 var spiegeln: Dictionary = {}     # Gebaeude-Id -> true: Bild gespiegelt (Bahnhof am queren Schienenkreis)
@@ -1379,10 +1380,11 @@ func _draw() -> void:
 		for d in schraeg_von("pfad", k):
 			_fuelle_schraeg(pm, d, rp + 0.03, "pfad_rand")
 			_fuelle_schraeg(pm, d, rp, "pfad")
+		var zum_ort: Vector2i = _zum_ort(k, func(t): return alle.has(t) or strassen.has(t)) if wege.has(k) else Vector2i.ZERO
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
 			var an_band: bool = _baender.has(k + n)   # Weg endet an der Gehsteigkante
-			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus or an_band):
+			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus or an_band or n == zum_ort):
 				var nv0 := Vector2(n)   # offene Seite: hier ist echter Rand
 				var q0 := Vector2(absf(nv0.y), absf(nv0.x))
 				fransen.append([pm + nv0 * rp - q0 * rp, pm + nv0 * rp + q0 * rp, nv0])
@@ -1396,6 +1398,8 @@ func _draw() -> void:
 				weit = 0.52   # moderne Strasse: Weg endet am Gehsteig
 			if zum_haus and not alle.has(k + n):
 				weit = 0.65   # bis unter den Rand des Gebaeudebilds
+			if n == zum_ort:
+				weit = 1.0   # bis unter das Gras der Koppel oder Weide
 			if an_band:
 				weit = 0.56   # ueber den Rasenrand bis an den Gehsteig
 			var b2 := pm + nv2 * weit + quer2 * rp
@@ -1475,6 +1479,16 @@ func _fransen_zeichnen(kanten: Array, dicht: float = 0.12) -> void:
 					_fuelle(_min2(p2, q2 + aus * 0.025), _max2(p2, q2 + aus * 0.025), "pfad_rand")
 					_fuelle(_min2(p2, q2), _max2(p2, q2), "pfad")
 	_stapel_zeichnen()
+
+# Das Ende eines Wegs schliesst an einen fertigen Ort daneben an (Koppel, Weide ...), am liebsten geradeaus
+func _zum_ort(k: Vector2i, ist_weg: Callable) -> Vector2i:
+	var arme: Array = VIER.filter(func(n): return ist_weg.call(k + n))
+	if arme.size() > 1:
+		return Vector2i.ZERO
+	var ziele: Array = VIER.filter(func(n): return orte_kern.get(k + n, false) and not n in arme)
+	if ziele.is_empty():
+		return Vector2i.ZERO
+	return -arme[0] if arme.size() == 1 and -arme[0] in ziele else ziele[0]
 
 func _min2(a: Vector2, b: Vector2) -> Vector2:
 	return Vector2(minf(a.x, b.x), minf(a.y, b.y))
@@ -3409,8 +3423,8 @@ func _rad_stutzen() -> Dictionary:
 func _rad_laenge(t: Vector2i, haus: Dictionary) -> float:
 	if haus.has(t):
 		return 0.65 + float(haus_einzug.get(haus[t], 0.0))   # bis unter das Bild
-	if wege.has(t):
-		return 1.0   # bis zur Mitte des Sandwegs
+	if wege.has(t) or orte_kern.get(t, false):
+		return 1.0   # bis zur Mitte des Sandwegs, bis unter die Koppel
 	if not strassen.has(t) or boden.get(t, "gras") == "wasser" or _ist_autobahn(t):
 		return 0.0
 	if ist_parkplatz(t):

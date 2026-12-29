@@ -1549,7 +1549,15 @@ func _zaun_start() -> void:
 	r.move_child(vor, 0)
 	r.move_child(neu_b, 1)
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_leiste_text.custom_minimum_size = Vector2(396.0, 44)
+	_leiste_text.custom_minimum_size = Vector2(_gross_text("zaun"), 44)
+	_leiste_text.add_theme_font_size_override("font_size", 14)
+	var fluss := HFlowContainer.new()   # schmale Leiste am Handy: Knoepfe brechen um
+	fluss.add_theme_constant_override("h_separation", 8)
+	r.get_parent().add_child(fluss)
+	r.get_parent().move_child(fluss, 1)
+	for c in r.get_children():
+		c.reparent(fluss)
+	r.visible = false
 	z.melde = func(t: String):
 		if _leiste == null or not is_instance_valid(_leiste):
 			return
@@ -1791,6 +1799,11 @@ func _orte_merken() -> void:
 		for k in orte.kacheln(o):
 			zu[k] = true
 	var w = map._welt
+	var kern: Dictionary = orte.kern()
+	if kern != w.orte_kern:
+		w.orte_kern = kern
+		if not w.wege.is_empty() or not w.radwege.is_empty():
+			w.queue_redraw()
 	if zu == w.orte_zu:
 		return
 	w.orte_zu = zu
@@ -1897,7 +1910,7 @@ func _leiste_fuer(id: String, z) -> void:
 	var spalte: VBoxContainer = _leiste.get_child(0)
 	spalte.get_child(1).queue_free()
 	_leiste_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_leiste_text.custom_minimum_size = Vector2(396.0 if z.seitlich else minf(700.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
+	_leiste_text.custom_minimum_size = Vector2(_gross_text(id) if z.seitlich else minf(700.0, map.get_viewport().get_visible_rect().size.x - 80.0), 44)
 	if z.seitlich:
 		_leiste_text.add_theme_font_size_override("font_size", 14)
 	_spiel_leiste = VBoxContainer.new()
@@ -1960,8 +1973,9 @@ func _spiel_zeigen(z) -> void:
 				b.custom_minimum_size = Vector2(127, 40)
 			for st in ["normal", "hover", "pressed"]:
 				b.add_theme_stylebox_override(st, map._leisten_kasten(Color(0.22, 0.5, 0.28) if key == z.hand else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if key == z.hand else Color(0.45, 0.5, 0.45), 2))
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 10)
+	r.custom_minimum_size = Vector2(_leiste_text.custom_minimum_size.x, 0)
 	_spiel_leiste.add_child(r)
 	for a in z.aktionen():
 		var b := _knopf(r, a[0], a[1])
@@ -1989,7 +2003,6 @@ const GROSS := {
 	"schatz": Vector2i(10, 9), "koppel": Vector2i(12, 9), "huehner": Vector2i(10, 8), "bienen": Vector2i(9, 7),
 	"kroeten": Vector2i(14, 6), "deich": Vector2i(8, 14), "zaun": Vector2i(12, 10), "platz": Vector2i(6, 5),
 }
-const GROSS_LINKS := 432.0   # so breit ist die Leiste mit Text und Knoepfen
 var _gross: Control = null
 var _gross_karte: Node2D = null   # der kleine Ort, noch unsichtbar
 
@@ -2045,11 +2058,14 @@ func _gross_flaeche(z: Node2D, mitte: Vector2, g: Vector2i, ort: Vector2, tipp: 
 	feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gross.add_child(feld)
 	var halter := Node2D.new()
-	var weit := Vector2(g.x + g.y, (g.x + g.y) / 2.0) * 64.0 + Vector2(40, 100)   # oben Platz fuer die Kronen
-	var platz_b: float = vp.x - GROSS_LINKS - 40.0
-	var mass: float = minf(platz_b / weit.x, (vp.y - 40.0) / weit.y)
-	halter.scale = Vector2(mass, mass)
-	halter.position = Vector2(GROSS_LINKS + 20.0 + platz_b / 2.0, vp.y / 2.0 + 30.0 * mass) - map._welt.iso(mitte) * mass
+	if _lohn_text != null and is_instance_valid(_lohn_text):   # sonst macht diese Zeile die Leiste breit
+		_lohn_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_lohn_text.custom_minimum_size.x = _gross_text(_spiel)
+	_gross_halter = halter
+	_gross_feld = [mitte, g]
+	_gross_mass = 0.0
+	_gross_passen()
+	_leiste.resized.connect(_gross_passen, CONNECT_DEFERRED)
 	_gross.add_child(halter)
 	halter.add_child(z)
 	_gross.gui_input.connect(func(e: InputEvent):
@@ -2063,6 +2079,60 @@ func _gross_flaeche(z: Node2D, mitte: Vector2, g: Vector2i, ort: Vector2, tipp: 
 	var t := _gross.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(_gross, "scale", Vector2.ONE, 0.45)
 	t.tween_property(_gross, "modulate:a", 1.0, 0.25)
+
+var _gross_halter: Node2D = null
+
+# Breite des Textes in der Leiste: am Handy schmal, damit das Feld gross wird (viele Knoepfe brauchen mehr Platz)
+func _gross_text(id: String) -> float:
+	var vp: Vector2 = map.get_viewport().get_visible_rect().size
+	return 270.0 if vp.x > vp.y * 1.6 and not (id in ["bienen", "platz"]) else 396.0
+
+var _gross_feld: Array = []     # [Mitte in Kacheln, Groesse in Kacheln]
+var _gross_mass := 0.0
+
+# Spielfeld so gross wie moeglich (Wunsch des Nutzers 29.12.2026): Die Raute darf unter die leere Ecke neben der Leiste
+# ruecken, nur beruehren darf sie sie nicht. Wird die Leiste hoeher, weicht das Feld; groesser wird es erst, wenn es sich lohnt.
+func _gross_passen() -> void:
+	if _gross_halter == null or not is_instance_valid(_gross_halter) or _leiste == null or not is_instance_valid(_leiste):
+		return
+	var vp: Vector2 = map.get_viewport().get_visible_rect().size
+	var g: Vector2 = Vector2(_gross_feld[1])
+	var ecke: Vector2 = _leiste.position + _leiste.get_combined_minimum_size() + Vector2(12, 10)
+	var mass := 2.0
+	var ort := Vector2.ZERO   # obere Spitze der Raute
+	var da := false
+	while mass > 0.2 and not da:
+		mass *= 0.985
+		var b: float = (g.x + g.y) * 64.0 * mass
+		var h: float = b / 2.0
+		var krone: float = 64.0 * mass   # Baeume am oberen Rand
+		if b > vp.x - 40.0 or h + krone > vp.y - 36.0:
+			continue
+		for i in 7:   # erst in der Mitte, dann immer weiter nach rechts unten
+			var f: float = i / 6.0
+			ort.x = lerpf((vp.x - b) / 2.0, vp.x - 20.0 - b, f) + g.y * 64.0 * mass
+			ort.y = lerpf((vp.y - h + krone) / 2.0, vp.y - 18.0 - h, f)
+			var links: float = ort.x - g.y * 64.0 * mass
+			var kante: float = ort.y + (ort.x - ecke.x) * 0.5 if ecke.x < ort.x else ort.y
+			if links >= ecke.x or kante - krone * 0.7 >= ecke.y:
+				da = true
+				break
+	if _gross_mass > 0.0:
+		var alt: Vector2 = _gross_halter.get_meta("spitze")
+		var alt_kante: float = alt.y + (alt.x - ecke.x) * 0.5 - 45.0 * _gross_mass
+		var frei: bool = alt.x - g.y * 64.0 * _gross_mass >= ecke.x - 2.0 or alt_kante >= ecke.y - 2.0
+		if frei and mass < _gross_mass * 1.08:
+			return   # nicht bei jedem Satz ruecken
+	var ziel: Vector2 = ort - map._welt.iso(Vector2(_gross_feld[0]) - g / 2.0) * mass
+	_gross_halter.set_meta("spitze", ort)
+	if _gross_mass == 0.0 or not _gross_halter.is_inside_tree():
+		_gross_halter.scale = Vector2(mass, mass)
+		_gross_halter.position = ziel
+	else:
+		var t := _gross_halter.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(_gross_halter, "scale", Vector2(mass, mass), 0.25)
+		t.tween_property(_gross_halter, "position", ziel, 0.25)
+	_gross_mass = mass
 
 # Fenster zieht sich auf den kleinen Ort zusammen; false = inzwischen abgebrochen
 func _gross_zu() -> bool:

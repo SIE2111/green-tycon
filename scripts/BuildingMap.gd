@@ -6756,12 +6756,16 @@ func _zug_knopf(knoepfe: Array) -> void:
 			_show_toast("Der Zug steht auf deinem Gleis.")
 		_schienenzug.pruefen()])
 
+# Wege und Radwege duerfen bis an den Zaun, alles andere haelt den ganzen Platz frei (Wunsch des Nutzers 29.12.2026)
+func _ort_im_weg(t: Vector2i, art: String) -> bool:
+	return auftraege.orte.kern().has(t) if art in ["pfad", "radweg"] else auftraege.orte.belegt(t)
+
 func _stueck_passt(t: Vector2i, art: String) -> bool:
 	if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):
 		return false
 	if art == "strasse" and not _welt.strassen.has(t) and _welt.zu_nah_am_wasser(t):
 		return false
-	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)) or auftraege.orte.belegt(t):
+	if _tile_belegt(t) and not (art != "gleis" and _eigener_freier_grund(t)) or _ort_im_weg(t, art):
 		return false
 	for andere in ["strasse", "pfad", "gleis", "radweg"]:   # nicht auf ein Gleis, eine Strasse oder einen Weg der anderen Art
 		if andere != art and _welt.menge(andere).has(t) and not (art == "gleis" and andere == "strasse"):   # Uebergang prueft _uebergang_passt
@@ -7102,7 +7106,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
-	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock", "signal"] and auftraege.orte.belegt(k):
+	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock", "signal"] and _ort_im_weg(k, _plan_tool):
 		_show_toast("Hier ist ein Ort aus deinen Spielen. Zieh ihn zuerst mit „Verschieben“ weg.")
 		_plan_painting = false
 		return
@@ -7485,6 +7489,7 @@ func _antippen(oid: String) -> void:
 				_show_toast("%s: Tippe noch einmal, dann öffnet sich das Fenster." % nm)
 			return
 		_tipp_id = ""
+		_toast.visible = false   # "Tippe noch einmal" hat ausgedient und wuerde den Titel verdecken
 	_open(oid)
 
 # Wer die Karte schiebt oder mit zwei Fingern zoomt, tippt nichts an: Das Haus wandert unter dem Finger mit,

@@ -135,7 +135,7 @@ func _draw() -> void:
 	var alle: Array = []
 	if spiel and gross:
 		for k in nass:
-			draw_colored_polygon(raute(Vector2(k), Vector2(k) + Vector2.ONE), Color(0.25, 0.55, 0.8, 0.95))
+			belag(self, raute(Vector2(k), Vector2(k) + Vector2.ONE), true)
 		for k in baeume:
 			var p: Vector2 = punkt(Vector2(k) + Vector2(0.5, 0.5))
 			alle.append([p.y, ding.bind("baum_laub", p + Vector2(0, 12), 84.0)])

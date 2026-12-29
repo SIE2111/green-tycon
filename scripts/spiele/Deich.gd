@@ -245,14 +245,14 @@ func _draw() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var dinge: Array = []
 	if gross:
-		draw_colored_polygon(raute(Vector2(4, 0), Vector2(breit, tief)), Color(0.25, 0.52, 0.76))
+		belag(self, raute(Vector2(4, 0), Vector2(breit, tief)), true)
 	for o in gras:
 		var a: int = o.y / 2
 		var h: int = int(hoehe[a])
 		var p := Vector2(o)
 		if spiel:
 			var farbe: Color = [Color(0.72, 0.62, 0.36), Color(0.66, 0.68, 0.32), Color(0.5, 0.68, 0.28), Color(0.36, 0.62, 0.22), Color(0.24, 0.52, 0.18)][h]
-			draw_colored_polygon(raute(p, p + Vector2.ONE), Color(farbe, 0.85))
+			belag(self, raute(p, p + Vector2.ONE), false, Color(farbe.r * 1.9, farbe.g * 1.4, farbe.b * 2.4))
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(o)
 			for i in h * 4:   # je hoeher, desto mehr und laengere Halme
