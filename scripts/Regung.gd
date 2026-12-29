@@ -21,14 +21,14 @@ static func dazu(ort: Node2D, w) -> void:
 	r.welt = w
 	ort.add_child(r)
 
-# Wo ist Tier i gerade? [Abstand von seinem Platz, schaut nach links, geht gerade]; weit = wie weit es herumgeht
+# Wo ist Tier i gerade? [Abstand von seinem Platz, schaut nach links, geht gerade, gegangener Weg]; weit = wie weit es herumgeht
 static func streift(i: int, weit: Vector2) -> Array:
 	var dauer: float = 6.0 + absi(hash(i * 31)) % 40 / 10.0
 	var t: float = Time.get_ticks_msec() / 1000.0 / dauer + i * 0.37
 	var a: Vector2 = _punkt(i, int(t)) * weit
 	var b: Vector2 = _punkt(i, int(t) + 1) * weit
 	var f: float = fmod(t, 1.0) / 0.65   # zwei Drittel der Zeit gehen, dann fressen
-	return [a.lerp(b, minf(1.0, f)), b.x < a.x, f < 1.0]
+	return [a.lerp(b, minf(1.0, f)), b.x < a.x, f < 1.0, a.distance_to(b) * minf(1.0, f)]
 
 static func _punkt(i: int, n: int) -> Vector2:
 	var h: int = absi(hash(Vector2i(i, n)))

@@ -157,7 +157,11 @@ func _ort(id: String):
 
 class Tier extends Node2D:
 	const Schatten = preload("res://scripts/Schatten.gd")
+	const Gang = preload("res://scripts/TierGang.gd")
 	var id := ""
+	var gang := ""               # Name der Schritt-Bilder (TierGang.gd), "" = huepft oder fliegt
+	var schritt := 0.0
+	var _ort_alt := Vector2.INF
 	var chef = null
 	var art: Array = []
 	var von := Vector2i.ZERO
@@ -196,6 +200,9 @@ class Tier extends Node2D:
 		for n in ([1, 2] if bilder.is_empty() else []):
 			if ResourceLoader.exists(c.PFAD % [id, n]):
 				bilder.append(load(c.PFAD % [id, n]))
+		gang = c.WEIDE[id][0] if c.WEIDE.has(id) else id + "_2"
+		if not Gang.kann(gang) or bilder.size() < 2:
+			gang = ""
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	func _process(d: float) -> void:
@@ -204,6 +211,12 @@ class Tier extends Node2D:
 			_flieg(d)
 		else:
 			_lauf(d)
+			if gang != "":   # der Schritt richtet sich nach dem Weg, damit die Fuesse nicht rutschen
+				var hier := position + Vector2(0, hub)
+				if _ort_alt.is_finite():
+					var b: Texture2D = bilder[1]
+					schritt += minf(Gang.schritte(gang, hier.distance_to(_ort_alt), float(art[1]) * b.get_width() / b.get_height()), Gang.HOECHSTENS * d)
+				_ort_alt = hier
 
 	func _flieg(d: float) -> void:
 		var w = chef.welt
@@ -311,11 +324,17 @@ class Tier extends Node2D:
 			draw_circle(Vector2.ZERO, g * 0.42, Color(0, 0, 0, 0.22))
 		var huepf: float = absf(sin(uhr * 9.0)) * g * 0.25 if geht and id in ["hase", "eichhoernchen"] else 0.0
 		# Wer frisst, nickt dabei und wiegt sich ein wenig
-		draw_set_transform(Vector2(0, hub - huepf), 0.0 if geht else sin(uhr * 2.8) * 0.045, Vector2(spiegel, 1.0 if geht else 1.0 + sin(uhr * 4.3) * 0.03))
+		var neigt := 0.0
+		if huepf > 0.0 or geht and id in ["hase", "eichhoernchen"]:   # beim Abspringen hoch, beim Landen hinunter
+			neigt = -spiegel * cos(fmod(uhr * 9.0, PI)) * 0.28
+		draw_set_transform(Vector2(0, hub - huepf), neigt if geht else sin(uhr * 2.8) * 0.045, Vector2(spiegel, 1.0 if geht else 1.0 + sin(uhr * 4.3) * 0.03))
 		if bilder.size() == 2:
 			var b: Texture2D = bilder[1 if geht else 0]
 			var m: Vector2 = b.get_size() * g / float(bilder[1].get_height())   # beide Bilder im selben Massstab
-			draw_texture_rect(b, Rect2(-m.x / 2.0, -m.y + 1.0, m.x, m.y), false)
+			if geht and gang != "":
+				Gang.zeichne(self, gang, Rect2(-m.x / 2.0, -m.y + 1.0, m.x, m.y), schritt)
+			else:
+				draw_texture_rect(b, Rect2(-m.x / 2.0, -m.y + 1.0, m.x, m.y), false)
 		else:
 			_vierbeiner(g, sin(uhr * 9.0) if geht else 0.0)
 

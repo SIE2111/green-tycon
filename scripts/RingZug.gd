@@ -3,6 +3,7 @@ extends Node
 # und haelt kurz im Bahnhof. Drei Wagen mit den Bildern des grossen Zugs (Wunsch des Nutzers 23.12.2026); jeder Wagen ist ein eigener Knoten,
 # damit er richtig vor und hinter Haeusern steht.
 
+const ZugBild = preload("res://scripts/ZugBild.gd")
 const TEMPO := 1.4        # Kacheln pro Sekunde
 const HALT := 5.0         # Sekunden im Bahnhof
 const WAGEN := 3
@@ -191,6 +192,18 @@ func _wagen_name(nr: int) -> String:
 # Ohne Oberleitung: Diesellok und Personenwagen wie beim grossen Zug. Die Bilder gibt es schraeg nach unten (_v)
 # und nach oben (_h), nach links gespiegelt.
 func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
+	if ZugBild.kann(_wagen_name(nr)) and a != b:   # gemaltes Bild, das sich mit dem Gleis dreht
+		var alt = n.get_node_or_null("bild")
+		if alt != null:
+			alt.free()
+		ZugBild.zeichne(n, _wagen_name(nr), a - b, bild_breite / 224.0)
+		if nr == 0:
+			var qualm = n.get_node_or_null("Rauch")
+			if qualm == null:
+				qualm = welt.rauchfahne(bild_breite / 165.0)
+				n.add_child(qualm)
+			qualm.position = Vector2(0, -0.31 * bild_breite)   # am Dach der Lok
+		return true
 	var d: Vector2 = welt.iso(a) - welt.iso(b)
 	var pfad := "res://assets/verkehr/%s_%s.png" % [_wagen_name(nr), "v" if d.y > 0.0 else "h"]
 	var steil: float = atan(0.5)

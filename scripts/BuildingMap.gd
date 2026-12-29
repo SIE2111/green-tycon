@@ -7022,9 +7022,7 @@ func _zug_knopf(knoepfe: Array) -> void:
 		var offen: bool = _schienenzug.weiche_offen()
 		knoepfe.append(["🔁 Weiche stellen: Zug bleibt auf deinem Gleis" if offen else "🔁 Weiche stellen: Zug fährt aufs große Gleis", func():
 			_info_zu()
-			_ki_gesagt["zug_weiche"] = not offen
-			_show_toast("Weiche gestellt: Dein Zug bleibt auf deinem Gleis." if offen else "Weiche gestellt: Dein Zug darf aufs große Gleis. Er wartet, wenn dort ein Zug kommt.")
-			_schienenzug.pruefen()])
+			_weiche_umstellen()])
 	var da: bool = _schienenzug.aufgestellt()
 	knoepfe.append(["🚆 Zug wegnehmen" if da else "🚆 Gleis fertig: Zug aufstellen", func():
 		_info_zu()
@@ -7037,6 +7035,13 @@ func _zug_knopf(knoepfe: Array) -> void:
 			_ki_gesagt["zug_sig"] = _schienenzug.signatur()
 			_show_toast("Der Zug steht auf deinem Gleis.")
 		_schienenzug.pruefen()])
+
+func _weiche_umstellen() -> void:
+	var offen: bool = _schienenzug.weiche_offen()
+	_ki_gesagt["zug_weiche"] = not offen
+	_show_toast("Weiche gestellt: Dein Zug bleibt auf deinem Gleis." if offen else "Weiche gestellt: Dein Zug darf aufs große Gleis. Er wartet, wenn dort ein Zug kommt.")
+	_schienenzug.pruefen()
+	_stellwerk.zeigen()
 
 # Wege und Radwege duerfen bis an den Zaun, alles andere haelt den ganzen Platz frei (Wunsch des Nutzers 29.12.2026)
 func _ort_im_weg(t: Vector2i, art: String) -> bool:
@@ -7880,6 +7885,12 @@ func _input(event: InputEvent) -> void:
 			_druck = {}
 			get_viewport().set_input_as_handled()
 			_stellwerk.stellen(signal_k)
+			return
+		if _stellwerk != null and _stellwerk.weichen != null and is_instance_valid(_stellwerk.weichen) and _stellwerk.weichen.unter((zeiger - _offset) / _scale):   # die Tafel an der Weiche genauso
+			_klick_zeit = -9999
+			_druck = {}
+			get_viewport().set_input_as_handled()
+			_weiche_umstellen()
 			return
 		var box: int = _box_unter_maus(doppelt)   # ein einzelner Tipp durch die Baumkrone oeffnet weiter das Haus
 		if box >= 0:

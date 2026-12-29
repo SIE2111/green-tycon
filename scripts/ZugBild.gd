@@ -1,0 +1,88 @@
+extends RefCounted
+# Lok und Wagen in jeder Richtung (Wunsch des Nutzers 29.12.2026: in Kurven kein gezeichneter Kasten mehr).
+# Das gemalte schraege Bild liegt auf einem einfachen Koerper aus Seitenwand, Stirnwand und rundem Dach, der sich mit dem Gleis dreht.
+# Genau schraeg sieht man deshalb das Bild, wie es gemalt ist.
+
+const PFAD := "res://assets/verkehr/%s.png"
+# Punkte im Bild, beim Ersetzen neu ablesen: Ecke vorne unten (x, y), Laenge der Seitenwand und der Stirnwand (waagrecht),
+# Hoehe bis zur Dachkante, Woelbung des Dachs
+const MASSE := {
+	"zug_diesellok_v": [172.0, 160.0, 164.0, 43.0, 59.0, 4.0],
+	"zug_diesellok_h": [52.0, 158.0, 163.0, 43.0, 58.0, 4.7],
+	"zug_gueter_v": [166.0, 170.0, 160.0, 52.0, 60.0, 4.0],
+	"zug_gueter_h": [57.0, 170.0, 160.0, 52.0, 60.0, 5.1],
+	"zug_wagen_alt_v": [175.0, 160.0, 171.0, 44.0, 48.0, 12.9],
+	"zug_wagen_alt_h": [49.0, 160.0, 171.0, 44.0, 48.0, 14.8],
+}
+const TIEF := 22.0    # so weit reichen Raeder und Trittbretter unter die Seitenwand
+const BOGEN := 8
+
+static var _bilder: Dictionary = {}   # festhalten: der Zeichenauftrag merkt sich nur die Nummer des Bilds
+
+static func kann(name: String) -> bool:
+	return MASSE.has(name + "_v")
+
+static func _iso(v: Vector2) -> Vector2:
+	return Vector2(v.x - v.y, (v.x + v.y) * 0.5)
+
+# richtung: wohin der Wagen faehrt (Kacheln), f: Bildpunkte im Spiel je Punkt im Bild
+static func zeichne(n: Node2D, name: String, richtung: Vector2, f: float) -> void:
+	var u: Vector2 = richtung.normalized()
+	var vorn: bool = u.x + u.y > 0.0        # man sieht die Stirnseite, sonst das Heck
+	if not vorn:
+		u = -u
+	var q: Vector2 = u.orthogonal()         # die Seitenwand, die zu uns zeigt
+	if q.x + q.y < 0.0:
+		q = -q
+	var bild: String = name + ("_v" if vorn else "_h")
+	if not _bilder.has(bild):
+		_bilder[bild] = load(PFAD % bild)
+	var t: Texture2D = _bilder[bild]
+	var g: Vector2 = t.get_size()
+	var m: Array = MASSE[bild]
+	var sx: float = -1.0 if vorn else 1.0
+	var ecke := Vector2(m[0], m[1])
+	var lang := Vector2(sx, -0.5) * float(m[2])
+	var breit := Vector2(-sx, -0.5) * float(m[3])
+	# Die Mitte des Wagens steht wie bei den Bildern des grossen Zugs auf dem Gleis
+	var ab: Vector2 = ecke + (lang + breit) / 2.0 - Vector2(g.x / 2.0, g.y - g.x / 4.0)
+	var laengs: float = -ab.x * sx
+	var mitte: Vector2 = _iso(u) * laengs + Vector2(0, ab.y - 0.5 * laengs)
+	var im_bild := func(l: float, w: float, h: float) -> Vector2:
+		return (ecke + lang * l + breit * w - Vector2(0, h)) / g
+	var ort := func(l: float, w: float, h: float) -> Vector2:
+		return (mitte - _iso(u) * (l - 0.5) * float(m[2]) - _iso(q) * (w - 0.5) * float(m[3]) - Vector2(0, h)) * f
+
+	var punkte := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var reihen := PackedInt32Array()
+	var flaeche := func(ecken: Array, spiegel: bool) -> void:
+		var a: int = punkte.size()
+		for e in ecken:
+			punkte.append(ort.call(e.x, e.y, e.z))
+			uv.append(im_bild.call(e.x, 1.0 - e.y if spiegel else e.y, e.z))
+		for i in range(1, ecken.size() - 1):
+			reihen.append_array([a, a + i, a + i + 1])
+
+	# Dach: Streifen von hinten nach vorne. Die hintere Seite ist im Bild kaum zu sehen und kommt gespiegelt von vorne
+	var gemalt: bool = absf(absf(u.x) - absf(u.y)) > 0.75   # fast so schraeg wie im Bild
+	var bogen: Array = []
+	for i in range(BOGEN, -1, -1):
+		var w: float = PI * i / BOGEN
+		bogen.append(Vector2(0.5 - 0.5 * cos(w), float(m[4]) + float(m[5]) * sin(w)))
+	for i in bogen.size() - 1:
+		var a: Vector2 = bogen[i]
+		var b: Vector2 = bogen[i + 1]
+		flaeche.call([Vector3(0, a.x, a.y), Vector3(1, a.x, a.y), Vector3(1, b.x, b.y), Vector3(0, b.x, b.y)], i < (1 if gemalt else 3))
+	# Seitenwand mit Raedern, nie ueber den Bildrand hinaus
+	var unten: float = minf(g.y - ecke.y, TIEF)
+	var hinten: float = 1.0 + ((ecke.x if vorn else g.x - ecke.x) - float(m[2])) / float(m[2])
+	flaeche.call([Vector3(0, 0, m[4]), Vector3(0, 0, -unten), Vector3((TIEF - unten) * 2.0 / float(m[2]), 0, -TIEF), Vector3(hinten, 0, -TIEF), Vector3(hinten, 0, float(m[4]) * 0.7), Vector3(1, 0, m[4])], false)
+	# Stirnwand mit Puffern
+	var rechts: float = (g.x - ecke.x if vorn else ecke.x) / float(m[3])
+	var stirn: Array = [Vector3(0, 0, -unten), Vector3(0, rechts, -unten), Vector3(0, rechts, float(m[4]) * 0.5)]
+	for p in bogen:
+		stirn.append(Vector3(0, p.x, p.y))
+	flaeche.call(stirn, false)
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), reihen, punkte, PackedColorArray([Color.WHITE]), uv, PackedInt32Array(), PackedFloat32Array(), t.get_rid())

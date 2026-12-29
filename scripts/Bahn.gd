@@ -292,7 +292,7 @@ func _runde(z: Zug, vorher: float) -> void:
 
 # In der Schraege ist eine Kachel auf dem Bildschirm laenger oder kuerzer: die Wagen ruecken nach, damit keine Luecke entsteht
 func _mass(z: Zug) -> float:
-	if kreis == null:
+	if kreis == null or not elektrisch:   # Diesellok und alte Wagen drehen sich wirklich mit (ZugBild.gd)
 		return 1.0
 	var d: Vector2 = kreis.punkt(z.ort - z.richtung * 0.2) - kreis.punkt(z.ort - z.richtung * 1.2)
 	if d.length() < 0.01:

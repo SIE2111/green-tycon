@@ -32,7 +32,7 @@ func _draw() -> void:
 		if art == "kuh_schwarz" and not s[2]:
 			art = "kuh_schwarz_grast"
 		var p: Vector2 = _punkt(k.x, k.y) + s[0]
-		dinge.append([p.y, Zaun.stell.bind(self, art, p + Vector2(0, 14), 60.0 if art == "kalb" else 88.0, s[1])])
+		dinge.append([p.y, Zaun.stell.bind(self, art, p + Vector2(0, 14), 60.0 if art == "kalb" else 88.0, s[1], s[3] if s[2] else -1.0)])
 		i += 1
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:

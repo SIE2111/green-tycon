@@ -36,6 +36,18 @@ func zeigen() -> void:
 		var s = _da[k]
 		s.position = welt.iso(_fuss(k))
 		s.setze(welt.verkehr._jahr >= 1990, welt.signale[k], _blick(k))
+	_weichen_zeigen()
+
+# Tafel und Schienen der Weichen zum grossen Gleis (Weichen.gd)
+var weichen = null
+func _weichen_zeigen() -> void:
+	if welt.bahn == null or map._schienenzug == null or not is_instance_valid(map._schienenzug):
+		return
+	if weichen == null or not is_instance_valid(weichen):
+		weichen = load("res://scripts/Weichen.gd").new()
+		weichen.welt = welt
+		welt.bahn.add_child(weichen)
+	weichen.setze(welt.schienen.keys().filter(func(k): return map._schienenzug._weiche(k) != Vector2i.ZERO), map._schienenzug.weiche_offen())
 
 func _gleis(k: Vector2i) -> bool:
 	return welt.schienen.has(k) or _gross(k)

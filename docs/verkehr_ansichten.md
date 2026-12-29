@@ -28,7 +28,7 @@ Hand-drawn ink outlines, soft watercolour shading, light from the upper left. Al
 
 ## Züge auf steilen und waagrechten Gleisen (28.12.2026)
 
-Ohne diese Bilder zeichnet das Spiel dort einfache Wagen. Gebraucht: `zug_diesellok_s_v/_s_h/_o_v/_o_h` und `zug_wagen_alt_s_v/_s_h/_o_v/_o_h`
+Nicht mehr nötig (29.12.2026): scripts/ZugBild.gd zeichnet Diesellok, Personen- und Güterwagen in jeder Richtung aus den vorhandenen Bildern. Nur wer es noch schöner möchte: `zug_diesellok_s_v/_s_h/_o_v/_o_h` und `zug_wagen_alt_s_v/_s_h/_o_v/_o_h`
 (s_v = von vorn, s_h = von hinten, o_v = Seite nach rechts, o_h = Seite nach links), nach `assets/verkehr/`.
 
 Prompt (Bild der alten Diesellok bzw. des Personenwagens als Vorlage mitschicken):

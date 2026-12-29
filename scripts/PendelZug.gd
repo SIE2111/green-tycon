@@ -130,6 +130,8 @@ func _rot_voraus(delta: float) -> bool:
 
 # Wie lang eine Kachel Gleis hier auf dem Schirm ist, verglichen mit dem geraden Gleis: damit die Wagen nicht auseinanderklaffen
 func _mass() -> float:
+	if not elektrisch:   # diese Wagen drehen sich wirklich mit (ZugBild.gd) und sind immer gleich lang
+		return 1.0
 	var d: Vector2 = _punkt(_s - _dir * 0.2) - _punkt(_s - _dir * 1.2)
 	if d.length() < 0.01:
 		return 1.0

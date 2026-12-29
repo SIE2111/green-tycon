@@ -19,6 +19,7 @@ var fertig: Callable         # geschafft
 const KLEIN := 0.55          # fertige Orte im Massstab der Stadt
 const Orte = preload("res://scripts/OrteSchieben.gd")
 const Regung = preload("res://scripts/Regung.gd")
+const Gang = preload("res://scripts/TierGang.gd")
 const Drehen = preload("res://scripts/spiele/Drehen.gd")
 var drehen = Drehen.new()     # Doppeltipp dreht ein Ding
 
@@ -138,6 +139,12 @@ func zeige(d: Dictionary) -> void:
 # Tier, das herumgeht (nur am fertigen Ort): im Gehen und beim Fressen je ein Bild
 func tier(geht: String, frisst: String, p: Vector2, b: float, i: int, weit: Vector2 = Vector2(26, 9)) -> void:
 	var s: Array = Regung.streift(i, weit)
+	if s[2] and Gang.kann(geht) and textur(geht) != null:   # setzt die Beine
+		var g: Vector2 = textur(geht).get_size() * b / textur(geht).get_width()
+		draw_set_transform(p + s[0], 0.0, Vector2(-1.0 if s[1] else 1.0, 1.0))
+		Gang.zeichne(self, geht, Rect2(Vector2(-g.x / 2.0, -g.y), g), Gang.schritte(geht, s[3], b))
+		draw_set_transform(Vector2.ZERO)
+		return
 	ding(geht if s[2] else frisst, p + s[0] + Vector2(0, -absf(sin(Time.get_ticks_msec() * 0.008 + i)) * 1.2 if s[2] else 0.0), b, s[1])
 
 func mitte() -> Vector2:

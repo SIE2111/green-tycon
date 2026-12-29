@@ -6,6 +6,7 @@ extends Node2D
 
 const Spiel = preload("res://scripts/spiele/KartenSpiel.gd")
 const Regung = preload("res://scripts/Regung.gd")
+const Gang = preload("res://scripts/TierGang.gd")
 var KUEHE := 20
 var STEINE := 4
 const KLEIN := 0.55           # fertige Weide: so passt sie zu Haeusern und Menschen (Wunsch des Nutzers)
@@ -325,16 +326,16 @@ func _draw() -> void:
 			continue
 		var p: Vector2 = _punkt(Vector2(punkte[0])).lerp(ziel, lauf)
 		if lauf < 1.0:
-			p.y -= absf(sin(lauf * 40.0)) * 3.0
+			p.y -= absf(sin(lauf * 40.0)) * 1.0
 		var zufall: int = rng.randi() % 1000
 		if spiel:
-			dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15, zufall)])
+			dinge.append([p.y + 12.0, kuh.bind(self, p, 1.15, zufall, _punkt(Vector2(punkte[0])).distance_to(p) if lauf < 1.0 else -1.0)])
 		else:   # fertige Weide: Die Kuehe gehen herum und fressen
 			var s: Array = Regung.streift(zufall, Vector2(18, 7))
 			var art: String = ["kuh_schwarz", "kuh_schwarz", "kuh_braun", "kuh_schwarz", "kalb"][zufall % 5]
 			if art == "kuh_schwarz" and not s[2]:
 				art = "kuh_schwarz_grast"
-			dinge.append([p.y + 12.0 + s[0].y, stell.bind(self, art, p + s[0] + Vector2(0, 16.8), 43.4 if art == "kalb" else 58.8, s[1])])
+			dinge.append([p.y + 12.0 + s[0].y, stell.bind(self, art, p + s[0] + Vector2(0, 16.8), 43.4 if art == "kalb" else 58.8, s[1], s[3] if s[2] else -1.0)])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])
 	for d in dinge:
 		d[1].call()
@@ -359,11 +360,15 @@ static func bild(id: String) -> Texture2D:
 	return _bilder[id]
 
 # Bild mit der Unterkante mittig auf p
-static func stell(c: CanvasItem, id: String, p: Vector2, breit: float, spiegeln: bool = false) -> void:
+# weg: so weit ist das Tier schon gegangen, dann setzt es die Beine; < 0 = es steht
+static func stell(c: CanvasItem, id: String, p: Vector2, breit: float, spiegeln: bool = false, weg: float = -1.0) -> void:
 	var t: Texture2D = bild(id)
 	var g := Vector2(breit, breit * t.get_height() / t.get_width())
 	c.draw_set_transform(p, 0.0, Vector2(-1.0 if spiegeln else 1.0, 1.0))
-	c.draw_texture_rect(t, Rect2(Vector2(-g.x / 2.0, -g.y), g), false)
+	if weg >= 0.0 and Gang.kann(id):
+		Gang.zeichne(c, id, Rect2(Vector2(-g.x / 2.0, -g.y), g), Gang.schritte(id, weg, breit))
+	else:
+		c.draw_texture_rect(t, Rect2(Vector2(-g.x / 2.0, -g.y), g), false)
 	c.draw_set_transform(Vector2.ZERO)
 
 # Zaunstueck so verziehen, dass die zwei Pfostenfuesse (p0, p1 als Anteil im Bild) auf a und b stehen
@@ -379,6 +384,8 @@ static func stueck(c: CanvasItem, id: String, p0: Vector2, p1: Vector2, a: Vecto
 	c.draw_set_transform(Vector2.ZERO)
 
 # Eine Kuh, p liegt in der Mitte, s = Groesse
-static func kuh(c: CanvasItem, p: Vector2, s: float, zufall: int) -> void:
+static func kuh(c: CanvasItem, p: Vector2, s: float, zufall: int, weg: float = -1.0) -> void:
 	var art: String = ["kuh_schwarz", "kuh_schwarz_grast", "kuh_braun", "kuh_schwarz", "kalb"][zufall % 5]
-	stell(c, art, p + Vector2(0, 12.0 * s), (31.0 if art == "kalb" else 42.0) * s, zufall / 5 % 2 == 1)
+	if weg >= 0.0 and art == "kuh_schwarz_grast":
+		art = "kuh_schwarz"
+	stell(c, art, p + Vector2(0, 12.0 * s), (31.0 if art == "kalb" else 42.0) * s, zufall / 5 % 2 == 1, weg)
