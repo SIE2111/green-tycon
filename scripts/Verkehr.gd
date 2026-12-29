@@ -962,6 +962,7 @@ func _setze_ort(t, delta: float) -> void:
 	var ziel: Vector2 = rechts * seite
 	t.spur = t.spur.lerp(ziel, minf(1.0, delta * 6.0)) if t.spur != Vector2.INF else ziel
 	var kachel: Vector2 = Vector2(t.von) + Vector2(0.5, 0.5) + richtung * t.anteil + t.spur
+	kachel = welt.kurven_ort(kachel)
 	if t.art in Teilnehmer.FAHRZEUGE:   # weiche Kurven statt Knick (Wunsch des Nutzers 26.12.2026)
 		kachel = _nachlauf(t, kachel)
 	# Auf der alten Bruecke: oben auf der gewoelbten Fahrbahn, zwischen den Mauern und vor dem Brueckenbild

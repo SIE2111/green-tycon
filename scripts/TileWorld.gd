@@ -1279,6 +1279,7 @@ func _draw() -> void:
 	var bruecken: Array = []
 	var neue_bruecken: Array = []
 	var modern: Array = []
+	kurven.clear()
 	for k in strassen.keys():
 		if ist_parkplatz(k):
 			continue
@@ -1294,6 +1295,8 @@ func _draw() -> void:
 		var bel: String = belag if asphalt_hier(k) else "strasse"
 		var kurve: Array = _strassen_kurve(k)
 		if not kurve.is_empty() and (not _modern(k) or not schraeg_von("strasse", k).is_empty()):
+			if VIER.has(kurve[0]) and VIER.has(kurve[1]):
+				kurven[k] = kurve
 			_fuelle_bogen(m, kurve[0], kurve[1], r + 0.04, "bordstein")
 			_fuelle_bogen(m, kurve[0], kurve[1], r, bel)
 			continue
@@ -3022,6 +3025,41 @@ func _rad_zacken(a: Vector2, b: Vector2, aus: Vector2, art: String, klein: float
 		var tief: Vector2 = aus * lerpf(klein, gross, float((z / 25) % 7) / 6.0)
 		_fuelle(_min2(mitte - halb - aus * 0.004, mitte + halb + tief), _max2(mitte - halb - aus * 0.004, mitte + halb + tief), art)
 
+# Wo die Strasse einen Bogen macht: Kachel -> die zwei Richtungen (beim Zeichnen gemerkt)
+var kurven: Dictionary = {}
+
+# Wer durch eine Kurve faehrt oder geht, folgt dem Bogen statt der Ecke; am Kachelrand aendert sich nichts
+func kurven_ort(p: Vector2) -> Vector2:
+	var k := Vector2i(floori(p.x), floori(p.y))
+	if not kurven.has(k):
+		return p
+	var c: Vector2 = Vector2(k) + Vector2(0.5, 0.5) + (Vector2(kurven[k][0]) + Vector2(kurven[k][1])) * 0.5
+	var v: Vector2 = p - c
+	return c + v.normalized() * maxf(absf(v.x), absf(v.y))
+
+# Moderne Strasse, die nur die Richtung wechselt: Viertelkreis statt Ecke (Wunsch des Nutzers 29.12.2026).
+# Mittelpunkt ist die Kachelecke innen, so passen alle Schichten genau an die geraden Felder daneben.
+func _modern_bogen(m: Vector2, a: Vector2i, b: Vector2i, innen: float, aussen: float, art: String, von: float = 0.0, bis: float = 1.0) -> void:
+	var c: Vector2 = m + (Vector2(a) + Vector2(b)) * 0.5
+	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art)) if art != "" else null
+	var stuecke: int = maxi(1, roundi(10.0 * (bis - von)))
+	for i in stuecke:
+		var ecken: Array = []
+		for e in [[i, maxf(innen, 0.004)], [i, aussen], [i + 1, aussen], [i + 1, maxf(innen, 0.004)]]:
+			var w: float = PI / 2.0 * lerpf(von, bis, float(e[0]) / stuecke)
+			ecken.append(c - (Vector2(b) * cos(w) + Vector2(a) * sin(w)) * float(e[1]))
+		var punkte := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for e in ecken:
+			punkte.append(iso(e))
+			uvs.append(e / float(TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)))
+		if art == "":
+			_form(punkte, Color(0.95, 0.95, 0.92))   # Mittellinie
+		elif tex == null:
+			_form(punkte, BODEN_FARBE[art])
+		else:
+			_form(punkte, PFLASTER_FARBE.get(art, Color.WHITE), uvs, tex)
+
 # Variante A: jede Schicht als Plus aus Mittelquadrat und Armen zu den Nachbarn, von aussen nach innen.
 # So biegen Gehsteig und Radweg an Kreuzungen von selbst um die Ecke.
 func _zeichne_modern(liste: Array, belag: String) -> void:
@@ -3035,6 +3073,18 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 		arme_je[k] = arme_von(k)
 		if _rad_hier(k):
 			mit_rad[k] = true
+	var boegen: Dictionary = {}   # Kachel -> die zwei Richtungen, wenn sie eine Kurve ist
+	for k in liste:
+		var l: Array = arme_je[k]
+		if l.size() == 2 and l[0] != -(l[1] as Vector2i) and l.all(func(n): return VIER.has(n)):
+			boegen[k] = l
+			kurven[k] = l
+			for n in l:   # aussen kommt ein Weg an: der Gehsteig reicht bis zu ihm
+				if wege.has(k - n) or zufahrten.has(k - n):
+					var mk := Vector2(k) + Vector2(0.5, 0.5)
+					var qk := Vector2(absf(float(n.y)), absf(float(n.x))) * 0.22
+					_fuelle(_min2(mk, mk - Vector2(n) * 0.5) - qk, _max2(mk, mk - Vector2(n) * 0.5) + qk, "gehweg")
+	_stapel_zeichnen()
 	for sch in schichten:
 		var h: float = sch[0]
 		for k in liste:
@@ -3042,6 +3092,9 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 			var art: String = sch[1]
 			if not mit_rad.has(k) and h > MODERN_FAHRBAHN + 0.03 and h < 0.4:
 				art = "gehweg"   # noch kein Radweg: breiterer Gehsteig
+			if boegen.has(k):
+				_modern_bogen(m, boegen[k][0], boegen[k][1], 0.5 - h, 0.5 + h, art)
+				continue
 			_fuelle(m - Vector2(h, h), m + Vector2(h, h), art)
 			for n in arme_je[k]:
 				var nv := Vector2(n)
@@ -3051,6 +3104,8 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 		# Unebene Kanten am Radweg: aussen zum Gehsteig (0.34) und innen zur Fahrbahn (0.26)
 		if is_equal_approx(h, 0.34) or is_equal_approx(h, 0.26):
 			for k in mit_rad:
+				if boegen.has(k):
+					continue
 				for kante in _rad_kanten(Vector2(k) + Vector2(0.5, 0.5), arme_je[k], h):
 					_rad_zacken(kante[0], kante[1], kante[2] if h > 0.3 else -kante[2], "radweg", 0.007, 0.017)
 					if h > 0.3:
@@ -3073,6 +3128,9 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 					var a: Vector2 = m + nv * 0.37 + q * (x - 0.022)
 					var b: Vector2 = m + nv * 0.47 + q * (x + 0.022)
 					_form(_flaeche(_min2(a, b), _max2(a, b)), weiss)
+		elif boegen.has(k):
+			for st in [[0.1, 0.42], [0.58, 0.9]]:
+				_modern_bogen(m, arme[0], arme[1], 0.482, 0.518, "", st[0], st[1])
 		elif arme.size() == 2 and arme[0] == -arme[1]:
 			_mittelstreifen(k, m)
 			if posmod(k.x + k.y, 2) == 0:
