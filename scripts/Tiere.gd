@@ -120,7 +120,7 @@ func _garten_fuer(id: String) -> String:
 
 func frei(k: Vector2i) -> bool:
 	var w = welt
-	if not w.boden.get(k, "gras") in ["gras", "feld"] or w.strassen.has(k) or w.wege.has(k) or w.schienen.has(k) or w.radwege.has(k):
+	if not w.boden.get(k, "gras") in ["gras", "feld"] or w.strassen.has(k) or w.wege.has(k) or w.schienen.has(k) or w.radwege.has(k) or w.bach.has(k):
 		return false
 	var i: int = w.land_index_bei(k)   # zwischen Baeumen und im Wald geht es, durch Teich, Bank oder Beet nicht
 	if i >= 0 and not (str(w.land[i][0]).begins_with("baum") or w.land[i][0] == "wald"):
@@ -154,6 +154,7 @@ func _ort(id: String):
 
 
 class Tier extends Node2D:
+	const Schatten = preload("res://scripts/Schatten.gd")
 	var id := ""
 	var chef = null
 	var art: Array = []
@@ -266,7 +267,7 @@ class Tier extends Node2D:
 		var ort: Vector2 = w.iso(k)
 		if nach != von:
 			links = w.iso(Vector2(nach)).x < w.iso(Vector2(von)).x
-		var y: float = ort.y if draussen else w.verkehr.vor_haeusern_y(k, ort.x, ort.y, w.verkehr._haeuser, 40.0)
+		var y: float = ort.y if draussen else w.verkehr.vor_haeusern_y(k, ort.x, ort.y, w.verkehr.haeuser_bei(ort.x), 40.0)
 		position = Vector2(ort.x, y)
 		hub = ort.y - y
 		_zeichnen()
@@ -283,8 +284,11 @@ class Tier extends Node2D:
 			var hoch: float = {"spatz": 75.0, "schwalbe": 95.0, "bussard": 125.0, "storch": 115.0}[id]
 			for i in schwarm.size():
 				var o: Vector2 = schwarm[i] + Vector2(0, hub)
-				draw_set_transform(o, 0.0, Vector2(1.0, 0.5))
-				draw_circle(Vector2.ZERO, g * 0.22, Color(0, 0, 0, 0.12))
+				if bilder.size() == 2:
+					Schatten.rund(self, bilder[0], o, g * 0.22, 0.12)
+				else:
+					draw_set_transform(o, 0.0, Vector2(1.0, 0.5))
+					draw_circle(Vector2.ZERO, g * 0.22, Color(0, 0, 0, 0.12))
 				var takt: float = uhr * {"spatz": 16.0, "schwalbe": 13.0, "bussard": 6.0, "storch": 6.0}[id] + i * 1.7
 				if fmod(uhr + i * 0.9, 6.0) > {"spatz": 3.0, "schwalbe": 2.0, "bussard": 1.0, "storch": 1.4}[id]:
 					takt = PI / 2.0   # gleiten: die Fluegel bleiben ausgebreitet
@@ -297,9 +301,12 @@ class Tier extends Node2D:
 				else:
 					_vogel(g, sin(takt) * (0.25 if id == "bussard" else 0.7))
 			return
-		draw_set_transform(Vector2(0, hub), 0.0, Vector2(1.0, 0.5))
-		draw_circle(Vector2.ZERO, g * 0.42, Color(0, 0, 0, 0.22))
 		var geht: bool = pause <= 0.0
+		if bilder.size() == 2:
+			Schatten.rund(self, bilder[1 if geht else 0], Vector2(0, hub), g * 0.42, 0.22)
+		else:
+			draw_set_transform(Vector2(0, hub), 0.0, Vector2(1.0, 0.5))
+			draw_circle(Vector2.ZERO, g * 0.42, Color(0, 0, 0, 0.22))
 		var huepf: float = absf(sin(uhr * 9.0)) * g * 0.25 if geht and id in ["hase", "eichhoernchen"] else 0.0
 		# Wer frisst, nickt dabei und wiegt sich ein wenig
 		draw_set_transform(Vector2(0, hub - huepf), 0.0 if geht else sin(uhr * 2.8) * 0.045, Vector2(spiegel, 1.0 if geht else 1.0 + sin(uhr * 4.3) * 0.03))

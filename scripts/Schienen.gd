@@ -174,6 +174,7 @@ func _draw() -> void:
 				for i in linie.size() - 1:
 					if (linie[i] as Vector2).distance_to(linie[i + 1]) >= 0.001:
 						draw_colored_polygon(PackedVector2Array([a[i], a[i + 1], b[i + 1], b[i]]), Color(0.33, 0.27, 0.22))
+	var st = preload("res://scripts/Strich.gd").new()   # alles auf einmal
 	for linie in teile:
 		var s := 0.13   # gleicher Abstand der Schwellen, auch in Kurven (vorher dort viel zu dicht)
 		for i in linie.size() - 1:
@@ -186,16 +187,17 @@ func _draw() -> void:
 				if welt.strassen.has(Vector2i(p.floor())):   # am Uebergang liegen die Schwellen unter den Brettern
 					s += 0.27
 					continue
-				draw_line(welt.iso(p - quer), welt.iso(p + quer), Color(0.36, 0.25, 0.17), 5.0)
+				st.linie(welt.iso(p - quer), welt.iso(p + quer), Color(0.36, 0.25, 0.17), 5.0, false)
 				s += 0.27
 			s -= laenge
 	for linie in teile:
 		for ab in [-0.17, 0.17]:
 			var p := _versetzt(linie, ab)
-			draw_polyline(p, Color(0.24, 0.24, 0.26), 4.0, true)
+			st.zug(p, Color(0.24, 0.24, 0.26), 4.0)
 			for i in p.size():
 				p[i] += Vector2(0, -1.5)
-			draw_polyline(p, Color(0.72, 0.73, 0.76), 1.5, true)
+			st.zug(p, Color(0.72, 0.73, 0.76), 1.5)
+	st.zeichne(self)
 	for k in welt.prellbock:
 		var n: Array = anschluesse(k) if welt.schienen.has(k) else []
 		if n.size() == 1:

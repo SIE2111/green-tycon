@@ -14,15 +14,25 @@ const MAST := Color(0.33, 0.35, 0.38)
 var modern := false
 var fahrt := false
 var _arm := 0.0            # 0 = waagrecht, 1 = oben
-var _bilder: Array = [null, null]
+var _bilder: Array = [null, null, null]
+var _blick := Vector2(1, 0)   # dorthin schaut das Signal (Kacheln): dem Zug entgegen (Wunsch des Nutzers 29.12.2026)
+var _spiegeln := false        # die Bilder schauen nach rechts unten (+x), gespiegelt nach links unten (+y)
+var _hinten := false          # es schaut von uns weg: Rueckseite
 
-func setze(neu: bool, frei: bool) -> void:
+func setze(neu: bool, frei: bool, blick: Vector2 = Vector2(1, 0)) -> void:
+	if blick != _blick:
+		_blick = blick
+		_hinten = blick.x + blick.y < -0.01
+		_spiegeln = (blick.x - blick.y < 0.0) != _hinten
+		queue_redraw()
 	if neu != modern or not has_meta("da"):
 		set_meta("da", true)
 		modern = neu
 		for i in 2:
 			var pfad: String = BILD % ["neu" if modern else "alt", ["halt", "fahrt"][i]]
 			_bilder[i] = load(pfad) if ResourceLoader.exists(pfad) else null
+		var rueck: String = BILD % ["neu", "hinten"]   # das alte Signal zeigt den Fluegel nach beiden Seiten
+		_bilder[2] = load(rueck) if modern and ResourceLoader.exists(rueck) else null
 		queue_redraw()
 	if frei != fahrt:
 		fahrt = frei
@@ -38,12 +48,14 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	draw_circle(Vector2.ZERO, 8.0, Color(0, 0, 0, 0.22))
 	draw_set_transform(Vector2.ZERO)
-	var bild: Texture2D = _bilder[1 if fahrt else 0]
+	var bild: Texture2D = _bilder[2] if _hinten and _bilder[2] != null else _bilder[1 if fahrt else 0]
+	var seite := Vector2(-1.0 if _spiegeln else 1.0, 1.0)
+	draw_set_transform(Vector2.ZERO, 0.0, seite)
 	if bild != null:
 		var g: Vector2 = bild.get_size() * BILD_HOCH / bild.get_height()
 		draw_texture_rect(bild, Rect2(-g.x / 2.0, -g.y + 7.0, g.x, g.y), false)
 	else:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * HOCH / ROH)
+		draw_set_transform(Vector2.ZERO, 0.0, seite * HOCH / ROH)
 		if modern:
 			_licht()
 		else:

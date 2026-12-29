@@ -1,7 +1,7 @@
 # Hintergrundmusik
 
 Die ersten vier Stücke stehen auf OpenGameArt unter **CC0** (gemeinfrei, auch in verkauften Apps, ohne Namensnennung).
-Lizenz auf den Seiten geprüft am 29.12.2026. Für das Spiel gleich laut gemacht (-20 LUFS), Stille am Rand weggeschnitten, OGG.
+Lizenz auf den Seiten geprüft am 29.12.2026. Für das Spiel gleich laut gemacht (-15 LUFS, `python tools/musik_laut.py`, macht auch die MP3 fuer die Web-Version nach web/musik), Stille am Rand weggeschnitten, OGG.
 
 | Datei in assets/musik | Stück | Urheber | Seite |
 |---|---|---|---|

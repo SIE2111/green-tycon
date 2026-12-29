@@ -166,7 +166,7 @@ func _signale_stellen() -> void:
 				frei = not z.gehalten and weit < 14.0 and gast == Vector2.ZERO
 			else:
 				frei = z.gehalten and weit < 4.0 and z.halt < 2.5
-		s[0].setze(welt.verkehr._jahr >= 1990, frei)
+		s[0].setze(welt.verkehr._jahr >= 1990, frei, Vector2(0, -s[1]))   # dem Zug entgegen
 
 func _weiche_geht(m: float, n: int) -> bool:
 	var halb: float = stand(n)

@@ -32,3 +32,18 @@ for name, x in zip(NAMEN, FUSS):
     aus = aus.resize((round(HOCH * aus.width / aus.height), HOCH), Image.LANCZOS)
     aus.save("assets/verkehr/signal_%s.png" % name)
     print(name, aus.size)
+
+# Rueckseite des Lichtsignals (Wunsch des Nutzers 29.12.2026: Signale schauen zum Zug): dieselbe Tafel ohne Lampen
+from PIL import ImageDraw   # noqa: E402
+hinten = Image.open("assets/verkehr/signal_neu_halt.png").convert("RGBA")
+a = np.asarray(hinten).copy()
+a[50:180, 149:] = 0   # die Blenden der Lampen stehen seitlich heraus
+hinten = Image.fromarray(a, "RGBA")
+gross = hinten.resize((hinten.width * 4, hinten.height * 4), Image.LANCZOS)
+z = ImageDraw.Draw(gross)
+tafel = [(88, 68), (95, 61), (140, 51), (148, 57), (148, 171), (141, 179), (96, 187), (88, 178)]
+z.polygon([(x * 4, y * 4) for x, y in tafel], fill=(66, 69, 74, 255), outline=(22, 22, 24, 255), width=7)
+z.line([(x * 4, y * 4) for x, y in [(94, 74), (142, 63)]], fill=(98, 102, 108, 255), width=6)
+z.polygon([(x * 4, y * 4) for x, y in [(104, 92), (132, 86), (132, 146), (104, 152)]], fill=(84, 88, 93, 255), outline=(22, 22, 24, 255), width=6)
+z.polygon([(x * 4, y * 4) for x, y in [(114, 150), (124, 148), (124, 186), (114, 188)]], fill=(104, 108, 114, 255), outline=(22, 22, 24, 255), width=5)
+gross.resize(hinten.size, Image.LANCZOS).save("assets/verkehr/signal_neu_hinten.png")

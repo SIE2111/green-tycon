@@ -756,7 +756,8 @@ class Scheiben extends Node2D:
 				var r: float = sin(_t * PI) * 13.0
 				for v in [Vector2(r, 0), Vector2(0, r)]:
 					var q: Vector2 = Vector2(v.y, v.x) * 0.14
-					draw_colored_polygon(PackedVector2Array([_ort - v, _ort - q, _ort + v, _ort + q]), Color(1, 1, 0.94, 0.9))
+					var f := Color(1, 1, 0.94, 0.9)
+					draw_primitive(PackedVector2Array([_ort - v, _ort - q, _ort + v, _ort + q]), PackedColorArray([f, f, f, f]), PackedVector2Array())
 			return
 		draw_line(Vector2(-19, 6), Vector2(17, -12), Color(0, 0, 0, 0.2), 6.0, true)   # Holzgestell mit drei Scheiben
 		for i in 3:

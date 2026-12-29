@@ -17,6 +17,7 @@ var welt = null
 var _wolken: Array = []       # [Ort, Tempo, Alter, Breite]
 var _uhr := 0.0
 static var _bild: Texture2D = null
+var _st = preload("res://scripts/Strich.gd").new()
 
 # x, y in Kacheln von der hinteren Ecke
 func _ort(x: float, y: float) -> Vector2:
@@ -75,6 +76,7 @@ func _draw() -> void:
 	else:
 		_zaun(_ort(a, tf - a), _ort(g - a, tf - a), roundi(g * 2.0), roundi(g))   # hier faehrt der Laster hinein
 		_zaun(_ort(g - a, a), _ort(g - a, tf - a), roundi(tf * 2.0), -1)
+	_st.zeichne(self)
 
 # Ein Gitter neben dem anderen; tor = dieses Feld ist eine rot-weisse Schranke (-1 = keins)
 func _zaun(von: Vector2, bis: Vector2, n: int, tor: int) -> void:
@@ -83,21 +85,21 @@ func _zaun(von: Vector2, bis: Vector2, n: int, tor: int) -> void:
 		var p: Vector2 = von.lerp(bis, (i + 0.04) / n)
 		var q: Vector2 = von.lerp(bis, (i + 0.96) / n)
 		for f in [p, q]:   # Betonfuss
-			draw_colored_polygon(PackedVector2Array([f + Vector2(-4, 0), f + Vector2(0, -2), f + Vector2(4, 0), f + Vector2(0, 2)]), Color(0.45, 0.44, 0.42))
+			_st.flaeche(PackedVector2Array([f + Vector2(-4, 0), f + Vector2(0, -2), f + Vector2(4, 0), f + Vector2(0, 2)]), Color(0.45, 0.44, 0.42))
 		if i == tor:
 			for s in 6:
 				var u: Vector2 = p.lerp(q, s / 6.0)
 				var v: Vector2 = p.lerp(q, (s + 1) / 6.0)
-				draw_colored_polygon(PackedVector2Array([u + Vector2(0, -11), v + Vector2(0, -11), v + Vector2(0, -17), u + Vector2(0, -17)]), Color(0.83, 0.2, 0.15) if s % 2 == 0 else Color(0.96, 0.95, 0.92))
+				_st.flaeche(PackedVector2Array([u + Vector2(0, -11), v + Vector2(0, -11), v + Vector2(0, -17), u + Vector2(0, -17)]), Color(0.83, 0.2, 0.15) if s % 2 == 0 else Color(0.96, 0.95, 0.92))
 			for f in [p, q]:
-				draw_line(f, f + Vector2(0, -19), STAHL, 2.0)
+				_st.linie(f, f + Vector2(0, -19), STAHL, 2.0, false)
 			continue
 		for s in range(1, 8):
 			var u: Vector2 = p.lerp(q, s / 8.0)
-			draw_line(u + oben * 0.12, u + oben, NETZ, 0.7)
+			_st.linie(u + oben * 0.12, u + oben, NETZ, 0.7, false)
 		for h in [0.34, 0.56, 0.78]:
-			draw_line(p + oben * h, q + oben * h, NETZ, 0.7)
-		draw_line(p + oben * 0.12, q + oben * 0.12, STAHL, 1.5)
-		draw_line(p + oben, q + oben, STAHL, 1.8)
-		draw_line(p, p + oben, STAHL, 1.8)
-		draw_line(q, q + oben, STAHL, 1.8)
+			_st.linie(p + oben * h, q + oben * h, NETZ, 0.7, false)
+		_st.linie(p + oben * 0.12, q + oben * 0.12, STAHL, 1.5, false)
+		_st.linie(p + oben, q + oben, STAHL, 1.8, false)
+		_st.linie(p, p + oben, STAHL, 1.8, false)
+		_st.linie(q, q + oben, STAHL, 1.8, false)

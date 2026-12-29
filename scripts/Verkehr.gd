@@ -70,10 +70,17 @@ func _ist_weg(k: Vector2i, fahrzeug: bool) -> bool:
 
 # Kacheln, auf denen neue Teilnehmer starten koennen (nur dort, wo es weitergeht)
 func _startplaetze(fahrzeug: bool) -> Array:
+	var stand := [welt.strassen.size(), welt.wege.size(), welt.sperren.size(), nur_bus.size(), Time.get_ticks_msec() / 15000]
+	if _start_merk.has(fahrzeug) and _start_merk[fahrzeug][0] == stand:   # alle Strassen durchsehen dauert, das reicht alle 15 s
+		return _start_merk[fahrzeug][1]
 	var l: Array = welt.strassen.keys()
 	if not fahrzeug:
 		l += welt.wege.keys()
-	return l.filter(func(k): return _ist_weg(k, fahrzeug) and not (fahrzeug and nur_bus.has(k)) and SEITEN.any(func(s): return _geht(k, s, fahrzeug)))
+	l = l.filter(func(k): return _ist_weg(k, fahrzeug) and not (fahrzeug and nur_bus.has(k)) and SEITEN.any(func(s): return _geht(k, s, fahrzeug)))
+	_start_merk[fahrzeug] = [stand, l]
+	return l
+
+var _start_merk: Dictionary = {}
 
 # Von einer Strasse nicht quer auf die Strasse daneben wechseln
 func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
@@ -701,7 +708,24 @@ var _haeuser: Array = []   # [Kachel, Ende, links, rechts, Sortierhoehe] je Geba
 # Wer vor einer Seite eines Hauses geht oder faehrt, muss davor gezeichnet werden. Haeuser zaehlen mit ihrer Mitte
 # (TileWorld.mitte_y), darum braucht es das fast nur noch bei laenglichen Grundstuecken.
 func _vor_haeusern(kachel: Vector2, x: float, sortier: float) -> float:
-	return vor_haeusern_y(kachel, x, sortier, _haeuser, 48.0)
+	return vor_haeusern_y(kachel, x, sortier, haeuser_bei(x), 48.0)
+
+# Nur die Haeuser, die auf der Karte in demselben senkrechten Streifen liegen: Jede Figur mit jedem Haus der Stadt
+# zu vergleichen, war im Browser das Langsamste ueberhaupt (29.12.2026)
+const STREIFEN := 256.0
+var _streifen: Dictionary = {}
+var _streifen_von: Array = []
+
+func haeuser_bei(x: float) -> Array:
+	if not is_same(_streifen_von, _haeuser):
+		_streifen_von = _haeuser
+		_streifen = {}
+		for h in _haeuser:
+			for i in range(floori((h[2] - 50.0) / STREIFEN), floori((h[3] + 50.0) / STREIFEN) + 1):
+				if not _streifen.has(i):
+					_streifen[i] = []
+				_streifen[i].append(h)
+	return _streifen.get(floori(x / STREIFEN), [])
 
 func vor_haeusern_y(kachel: Vector2, x: float, sortier: float, haeuser: Array, rand: float) -> float:
 	var vorne := sortier
@@ -987,4 +1011,8 @@ func _setze_ort(t, delta: float) -> void:
 	t.position = Vector2(ort.x, sortier)
 	t.hoehe = ort.y - sortier
 	t.schritt += delta
-	t.queue_redraw()
+	# Neu zeichnen nur, wenn sich das Bild aendert; Fussgaenger wippen, das reicht jedes zweite Mal (29.12.2026)
+	var stand: Vector4 = Vector4(snappedf(t.hoehe, 0.2), signf(t.pause), snappedf(t.blick.angle(), 0.02), t.richtung.angle())
+	if stand != t.gemalt or t.blaulicht or t.art == "eis" or ((not t.art in Teilnehmer.FAHRZEUGE or t.raucht()) and (_bild_nr + t.get_index()) % 2 == 0):
+		t.gemalt = stand
+		t.queue_redraw()

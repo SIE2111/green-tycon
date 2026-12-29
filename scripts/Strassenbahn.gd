@@ -23,9 +23,11 @@ const LEUTE := {"mensch_einkauf": 35.0, "mensch_opa": 34.0, "mensch_schulkind": 
 class Stueck extends Node2D:
 	var mal: Callable
 	var hoehe := 0.0
+	var st = preload("res://scripts/Strich.gd").new()   # alle Striche auf einmal
 	func _draw() -> void:
 		draw_set_transform(Vector2(0, hoehe))
 		mal.call(self)
+		st.zeichne(self)
 
 var welt
 var ring := false            # Rundfahrt oder hin und her
@@ -286,10 +288,10 @@ func _schienen(bis: float) -> void:
 		rand.append(welt.iso(p + q * SCHIENE * 1.7))
 	_stueck(Vector2.ZERO, func(c):
 		for i in bett.size() - 1:   # helles Pflaster zwischen den Schienen
-			c.draw_colored_polygon(PackedVector2Array([bett[i], bett[i + 1], rand[i + 1], rand[i]]), Color(0.62, 0.58, 0.51))
+			c.st.flaeche(PackedVector2Array([bett[i], bett[i + 1], rand[i + 1], rand[i]]), Color(0.62, 0.58, 0.51))
 		for l in [links, rechts]:
-			c.draw_polyline(l, Color(0.2, 0.19, 0.19), 4.0, true)
-			c.draw_polyline(l, Color(0.84, 0.86, 0.9), 1.8, true)
+			c.st.zug(l, Color(0.2, 0.19, 0.19), 4.0, true)
+			c.st.zug(l, Color(0.84, 0.86, 0.9), 1.8, true)
 	, true)
 
 func _leitung(bis: float) -> void:
@@ -305,7 +307,7 @@ func _leitung(bis: float) -> void:
 		var draht := PackedVector2Array()
 		for j in 7:
 			draht.append(welt.iso(punkt(lerpf(a, b, j / 6.0) if ring else lerpf(a, b, j / 6.0))) - o - Vector2(0, DRAHT))
-		_stueck(mitte, func(c): c.draw_polyline(draht, Color(0.13, 0.13, 0.15), 1.6, true))
+		_stueck(mitte, func(c): c.st.zug(draht, Color(0.13, 0.13, 0.15), 1.6, true))
 		if i - letzter < 3 or _kreuzung(Vector2i(punkt(a).floor())):
 			continue
 		letzter = i
@@ -314,11 +316,11 @@ func _leitung(bis: float) -> void:
 		var fuss: Vector2 = p + q * (0.44 - (SPUR if ring else 0.0))
 		var arm: Vector2 = welt.iso(p) - welt.iso(fuss) - Vector2(0, DRAHT)
 		_stueck(fuss, func(c):
-			c.draw_circle(Vector2.ZERO, 3.4, Color(0.2, 0.22, 0.22))
-			c.draw_line(Vector2.ZERO, Vector2(0, -DRAHT - 9), Color(0.2, 0.28, 0.25), 3.0, true)
-			c.draw_line(Vector2(0, -DRAHT - 1), arm + arm.direction_to(Vector2(0, -DRAHT)) * -4.0, Color(0.2, 0.28, 0.25), 2.0, true)
-			c.draw_line(Vector2(0, -DRAHT - 9), arm, Color(0.2, 0.28, 0.25), 1.2, true)
-			c.draw_circle(arm, 1.8, Color(0.75, 0.4, 0.2)))
+			c.st.kreis(Vector2.ZERO, 3.4, Color(0.2, 0.22, 0.22))
+			c.st.linie(Vector2.ZERO, Vector2(0, -DRAHT - 9), Color(0.2, 0.28, 0.25), 3.0, true)
+			c.st.linie(Vector2(0, -DRAHT - 1), arm + arm.direction_to(Vector2(0, -DRAHT)) * -4.0, Color(0.2, 0.28, 0.25), 2.0, true)
+			c.st.linie(Vector2(0, -DRAHT - 9), arm, Color(0.2, 0.28, 0.25), 1.2, true)
+			c.st.kreis(arm, 1.8, Color(0.75, 0.4, 0.2)))
 
 func _kreuzung(k: Vector2i) -> bool:
 	return welt.verkehr != null and welt.verkehr.strassen_arme(k).size() != 2
@@ -365,6 +367,9 @@ func _haltestellen(belegt: Dictionary) -> void:
 		var h := {"s": bester, "leute": [], "aus": q, "d": d}
 		var ort: Vector2 = punkt(bester) + q * (0.42 - (SPUR if ring else 0.0))
 		h["knoten"] = _stueck(ort, func(c): _zeichne_halt(c, h))
+		var schub: float = 26.0 * signf(q.x + q.y)   # hinter der Bahn ganz dahinter, davor ganz davor, auch mit den langen Enden
+		h["knoten"].position.y += schub
+		h["knoten"].hoehe -= schub
 		halte.append(h)
 		for i in randi_range(1, 3):
 			_neuer_gast(h)
@@ -381,17 +386,18 @@ func _zeichne_halt(c: Stueck, h: Dictionary) -> void:
 		return Vector2((v.x - v.y) * 64.0, (v.x + v.y) * 32.0 - hoch)
 	# Bahnsteig
 	var kante := PackedVector2Array([iso.call(-0.62, -0.09), iso.call(0.62, -0.09), iso.call(0.62, 0.1), iso.call(-0.62, 0.1)])
-	c.draw_colored_polygon(kante, Color(0.45, 0.44, 0.42))
+	c.st.flaeche(kante, Color(0.45, 0.44, 0.42))
 	var oben := PackedVector2Array()
 	for p in kante:
 		oben.append(p - Vector2(0, 3))
-	c.draw_colored_polygon(oben, Color(0.76, 0.74, 0.69))
-	c.draw_line(iso.call(-0.62, -0.075, 3.0), iso.call(0.62, -0.075, 3.0), Color(0.97, 0.95, 0.9), 1.6)
+	c.st.flaeche(oben, Color(0.76, 0.74, 0.69))
+	c.st.linie(iso.call(-0.62, -0.075, 3.0), iso.call(0.62, -0.075, 3.0), Color(0.97, 0.95, 0.9), 1.6)
 	var hinten: bool = h.aus.x + h.aus.y < 0.0   # das Wartehaus steht hinter den Leuten, sonst davor und durchsichtig
 	if hinten:
 		_wartehaus(c, iso)
 	var reihe: Array = h.leute.duplicate()
 	reihe.sort_custom(func(a, b): return iso.call(a[1], 0.0).y < iso.call(b[1], 0.0).y)
+	c.st.zeichne(c)
 	for l in reihe:
 		var t: Texture2D = load("res://assets/verkehr/%s_%s.png" % [l[0], "h" if h.aus.x + h.aus.y > 0.0 else "v"])
 		var g: Vector2 = t.get_size() * float(LEUTE[l[0]]) / t.get_height()
@@ -403,21 +409,21 @@ func _zeichne_halt(c: Stueck, h: Dictionary) -> void:
 		_wartehaus(c, iso)
 	# Schild mit H
 	var f: Vector2 = iso.call(0.55, 0.0, 3.0)
-	c.draw_line(f, f - Vector2(0, 40), Color(0.3, 0.32, 0.33), 2.0)
-	c.draw_circle(f - Vector2(0, 45), 8.0, Color(0.1, 0.48, 0.24))
-	c.draw_circle(f - Vector2(0, 45), 6.4, Color(1.0, 0.85, 0.2))
+	c.st.linie(f, f - Vector2(0, 40), Color(0.3, 0.32, 0.33), 2.0)
+	c.st.kreis(f - Vector2(0, 45), 8.0, Color(0.1, 0.48, 0.24))
+	c.st.kreis(f - Vector2(0, 45), 6.4, Color(1.0, 0.85, 0.2))
 	for x in [-2.4, 2.4]:
-		c.draw_line(f + Vector2(x, -49), f + Vector2(x, -41), Color(0.1, 0.42, 0.2), 1.8)
-	c.draw_line(f + Vector2(-2.4, -45), f + Vector2(2.4, -45), Color(0.1, 0.42, 0.2), 1.8)
+		c.st.linie(f + Vector2(x, -49), f + Vector2(x, -41), Color(0.1, 0.42, 0.2), 1.8)
+	c.st.linie(f + Vector2(-2.4, -45), f + Vector2(2.4, -45), Color(0.1, 0.42, 0.2), 1.8)
 
 func _wartehaus(c: Stueck, iso: Callable) -> void:
 	var a := -0.42
 	var b := 0.36
-	c.draw_colored_polygon(PackedVector2Array([iso.call(a, 0.09, 5.0), iso.call(b, 0.09, 5.0), iso.call(b, 0.09, 42.0), iso.call(a, 0.09, 42.0)]), Color(0.75, 0.9, 0.95, 0.28))
+	c.st.flaeche(PackedVector2Array([iso.call(a, 0.09, 5.0), iso.call(b, 0.09, 5.0), iso.call(b, 0.09, 42.0), iso.call(a, 0.09, 42.0)]), Color(0.75, 0.9, 0.95, 0.28))
 	for x in [a, (a + b) / 2.0, b]:
-		c.draw_line(iso.call(x, 0.09, 2.0), iso.call(x, 0.09, 43.0), Color(0.2, 0.36, 0.3), 1.8)
-	c.draw_colored_polygon(PackedVector2Array([iso.call(a - 0.04, -0.06, 45.0), iso.call(b + 0.04, -0.06, 45.0), iso.call(b + 0.04, 0.11, 43.0), iso.call(a - 0.04, 0.11, 43.0)]), Color(0.26, 0.5, 0.38, 0.92))
-	c.draw_line(iso.call(a - 0.04, -0.06, 45.0), iso.call(b + 0.04, -0.06, 45.0), Color(0.16, 0.33, 0.25), 1.6)
+		c.st.linie(iso.call(x, 0.09, 2.0), iso.call(x, 0.09, 43.0), Color(0.2, 0.36, 0.3), 1.8)
+	c.st.flaeche(PackedVector2Array([iso.call(a - 0.04, -0.06, 45.0), iso.call(b + 0.04, -0.06, 45.0), iso.call(b + 0.04, 0.11, 43.0), iso.call(a - 0.04, 0.11, 43.0)]), Color(0.26, 0.5, 0.38, 0.92))
+	c.st.linie(iso.call(a - 0.04, -0.06, 45.0), iso.call(b + 0.04, -0.06, 45.0), Color(0.16, 0.33, 0.25), 1.6)
 
 # ---- Fahren ----
 

@@ -67,6 +67,7 @@ var tempo := 0.4              # Kacheln pro Sekunde
 var richtung := Vector2(1, 0) # in Kachel-Koordinaten
 var spur := Vector2.INF
 var heck := Vector2.INF      # Fahrzeuge: das Heck laeuft dem Bug nach (Verkehr._nachlauf)
+var gemalt := Vector4.INF   # so wurde er zuletzt gezeichnet (Verkehr._setze_ort)
 var blick := Vector2.ZERO     # wohin das Fahrzeug gerade zeigt, auch mitten in der Kurve
 var hoehe := 0.0              # Versatz nach oben (Bruecke)
 var schritt := 0.0
@@ -193,7 +194,7 @@ func _waehle_bild() -> void:
 
 # Rauch nur bei alten Verbrennern. Vor 1990 ohne Katalysator ist er dicker und dunkler
 func _auspuff(l: float) -> void:
-	if parkt or elektro or baujahr >= 2000:
+	if not raucht():
 		return
 	var alt: bool = baujahr < 1990
 	var heck: Vector2 = _iso(-richtung * (l / 2.0 + 0.04)) + Vector2(0, hoehe - 7.0)
@@ -204,6 +205,10 @@ func _auspuff(l: float) -> void:
 
 # Wer steht oder sitzt, bewegt sich trotzdem ein wenig: atmet und wiegt sich (Wunsch des Nutzers 29.12.2026)
 var _schritt_alt := -1.0
+const Schatten = preload("res://scripts/Schatten.gd")
+
+func raucht() -> bool:
+	return not parkt and not elektro and baujahr < 2000
 
 func _wiegen(staerke: float) -> Array:   # [Drehung, Streckung]
 	var u: float = Time.get_ticks_msec() / 1000.0 + get_instance_id() % 97
@@ -240,12 +245,9 @@ func _zeichne_bild() -> void:
 		var quer := Vector2(-zeigt.y, zeigt.x)
 		var l: float = g.x / 64.0 * 0.68
 		var b: float = g.x / 64.0 * 0.34
-		var rand := PackedVector2Array()
-		for e in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
-			rand.append(_iso(zeigt * (e[0] * l / 2.0) + quer * (e[1] * b / 2.0)))
-		draw_colored_polygon(rand, Color(0, 0, 0, 0.3))
+		Schatten.raute(self, t, Vector2(0, hoehe), _iso(zeigt * l), _iso(quer * b), 0.3)
 	else:
-		draw_circle(Vector2.ZERO, g.x * 0.36, Color(0, 0, 0, 0.28))
+		Schatten.rund(self, t, Vector2(0, hoehe), g.x * 0.36, 0.28)
 	var wippen: float = absf(sin(schritt * 7.0)) * 1.2 if art == "mensch" and not rollt else 0.0
 	# Fahrzeuge stehen mit der Mitte auf dem Punkt, Figuren mit den Fuessen
 	var unten: float = g.x * 0.25 if fahrzeug else 2.0

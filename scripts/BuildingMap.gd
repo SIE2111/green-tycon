@@ -1703,7 +1703,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["bach", "🌊 Bach"], ["bach_weg", "❌ Bach weg"],
 	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"], ["gras", "🌱 Wiese"],
 	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -1712,7 +1712,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
+const PLAN_PREIS := {"bach": 60, "pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -3347,24 +3347,28 @@ func _process(delta: float) -> void:
 		if _uhr_takt <= 0.0:   # das Zifferblatt einmal je Sekunde, der kreisende Bogen dreht sich als eigener Knoten
 			_uhr_takt = 1.0
 			_clock.queue_redraw()
-			_uhr_bogen.visible = _etwas_laeuft()
+			_uhr_bogen.visible = _laeuft_da
 		_uhr_bogen.rotation = fmod(Time.get_ticks_msec() / 1000.0 * 1.6, TAU)
+	_tick_nr = (_tick_nr + 1) % 6   # das Rechnen nur jedes sechste Bild, der Kalender laeuft trotzdem gleichmaessig (29.12.2026)
+	if _tick_nr == 0:
+		_laeuft_da = _etwas_laeuft()
 	if dash != null and not _ended and not einfuehrung.offen() and not ziel.zeugnis_offen():   # beim Lesen steht die Zeit
-		var tempo: float = (ARBEITS_UHR if _etwas_laeuft() else LEERLAUF) * zeit_faktor
+		var tempo: float = (ARBEITS_UHR if _laeuft_da else LEERLAUF) * zeit_faktor
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
 		if _days_done + tage >= DAYS_PER_YEAR:
+			_tage_vor()
 			_next_year()
 		else:
 			_days_done += tage
-			_advance_days(tage)
-			_hunger_tick(tage)
-			erftest.vor(tage)
+			_tage_offen += tage
+			if _tick_nr == 0:
+				_tage_vor()
 		_bau_extra_pruefen()
 	TileWorldScript.FeldFahrzeug.uhr += delta * zeit_faktor
 	_ui_acc += delta
 	if _schieb_still:
 		pass   # beim Schieben warten die Pruefungen
-	elif _arbeiten.is_empty() and _ui_acc >= 0.25:
+	elif _arbeiten.is_empty() and _ui_acc >= 0.5:
 		_ui_acc = 0.0
 		_runde += 1
 		_arbeiten = [_arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
@@ -3379,12 +3383,24 @@ func _process(delta: float) -> void:
 # in grossen Staedten (29.12.2026, gemessen im Jahr 2000)
 var _arbeiten: Array = []
 var _runde := 0
+var _tick_nr := 0
+var _laeuft_da := false
+var _tage_offen := 0.0
+
+func _tage_vor() -> void:
+	var tage: float = _tage_offen
+	_tage_offen = 0.0
+	if tage <= 0.0:
+		return
+	_advance_days(tage)
+	_hunger_tick(tage)
+	erftest.vor(tage)
 
 func _arbeit_ziele() -> void:
 	# letztes Ziel geschafft: sofort ins neue Jahrzehnt, auch lange vor dem zehnten Jahr (Wunsch des Nutzers 29.12.2026)
 	if ziel.pruefen() and not _ended and not ziel.zeugnis_offen() and _confirm_layer == null and auftraege._spiel == "" and _karte_frei() and not _area.has_node("ProjektFest"):
 		_next_year(true)
-	_ki_bauhinweise(0.25)
+	_ki_bauhinweise(0.5)
 	_pruefe_anbindung()
 	for wid in _welt.ohne_weg:   # roter Rand blinkt
 		if _rings.has(wid):
@@ -5163,7 +5179,47 @@ func _feldblock() -> bool:
 		return true
 	return false
 
+# Zu Spielbeginn fliesst schon ein Bach vom Berg in den Fluss (Wunsch des Nutzers 29.12.2026); ueber Strassen kommt von selbst
+# eine kleine Bruecke (Bach.gd). Gesucht wird ein Weg mit zwei Knicken, der nichts Gebautem im Weg ist.
+func _start_bach() -> void:
+	if not _welt.bach.is_empty():
+		return
+	var berg: Array = _welt.land.filter(func(l): return l[0] == "berg")
+	if berg.is_empty():
+		return
+	var o: Vector2i = berg[0][1]
+	var g: int = berg[0][2]
+	var zu: Dictionary = _belegte_kacheln()
+	for y0 in range(o.y + g - 3, o.y + 1, -1):
+		for knick in [[1, 1], [1, 0], [0, 1], [-1, 1], [0, 0]]:
+			var weg: Array = []
+			var y: int = y0
+			var x: int = o.x - 1
+			while x > o.x - 40 and _welt.boden.get(Vector2i(x, y), "gras") != "wasser":
+				weg.append(Vector2i(x, y))
+				for i in 2:
+					if x == o.x - [2, 4][i] and knick[i] != 0:
+						y += knick[i]
+						weg.append(Vector2i(x, y))
+				x -= 1
+			if _welt.boden.get(Vector2i(x, y), "gras") != "wasser" or not weg.all(func(k): return _bach_frei(k, zu)):
+				continue
+			for k in weg:
+				_welt.male(k, "bach")
+			return
+
+func _bach_frei(k: Vector2i, zu: Dictionary) -> bool:
+	if zu.has(k) or not _welt.kachel_gueltig(k) or _welt.schienen.has(k) or _welt.neben_gleis(k, 1, 1):
+		return false
+	var i: int = _welt.land_index_bei(k)
+	if i >= 0 and _welt.land_fest(i):
+		return false
+	if _welt.strassen.has(k):   # Strassen nur gerade kreuzen
+		return not _welt.strassen.has(k + Vector2i(1, 0)) and not _welt.strassen.has(k + Vector2i(-1, 0))
+	return true
+
 func _startplots_anlegen() -> void:
+	_start_bach()
 	treff.wohnviertel()   # der gefoerderte Baugrund hat seinen festen Platz
 	_feldblock()   # zuerst, solange noch viel Platz ist
 	var zu: Dictionary = _belegte_kacheln()
@@ -6615,6 +6671,11 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		text = "Ein Fußweg zu den Häusern."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "pfad", Vector2i.ZERO, pos)])
 		knoepfe.append(["🗑️ Weg hier entfernen", func(): _info_zu(); _welt.male(k, "pfad_weg"); _welt.speichern()])
+	elif _welt.bach.has(k):
+		titel = "🌊 Bach"
+		text = "Ein Bach mit flachem Ufer ist Heimat für Frösche, Libellen und kleine Fische. Bei Hitze kühlt er die Luft."
+		knoepfe.append(["➕ Bach weitermalen", func(): _info_zu(); _plan_oeffne("bach")])
+		knoepfe.append(["🗑️ Bach hier entfernen", func(): _info_zu(); _welt.male(k, "bach_weg"); _welt.speichern()])
 	else:
 		return
 	_info_zeigen(titel, text, knoepfe, pos, i)
@@ -6975,6 +7036,9 @@ func _plan_press(k: Vector2i) -> void:
 			_welt.male(k, "strasse_weg" if _welt.strassen.has(k) else ("pfad_weg" if _welt.wege.has(k) else "radweg_weg"))
 			_welt.speichern()
 			_show_toast("Straßenstück entfernt.")
+		elif _welt.bach.has(k):
+			_welt.male(k, "bach_weg")
+			_welt.speichern()
 		else:
 			_show_toast("Hier ist nichts zum Abreißen.")
 	elif _plan_tool.begins_with("box_"):
@@ -7214,6 +7278,12 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool == "bruecke":
 		_show_toast("Tippe auf den Fluss.")
 		return
+	if _plan_tool == "bach" and (_welt.ist_parkplatz(k) or _welt._ist_autobahn(k)):
+		_show_toast("Unter Parkplatz und Autobahn geht kein Bach durch.")
+		return
+	if _plan_tool == "parkplatz" and _welt.bach.has(k):
+		_show_toast("Hier fließt der Bach. Ein Parkplatz geht nur daneben.")
+		return
 	if _plan_tool == "parkplatz":
 		if _welt.schienen.has(k) or (_welt.bahn != null and (k.x == _welt.bahn.spalte or _welt.bahn.im_weg(k))):
 			_show_toast("Hier liegt ein Gleis. Ein Parkplatz geht nur daneben.")
@@ -7280,6 +7350,9 @@ func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:  
 				preis = 0.0
 		"radweg":
 			if _welt.radwege.has(k):
+				preis = 0.0
+		"bach":
+			if _welt.bach.has(k):
 				preis = 0.0
 		"gleis":
 			if _welt.schienen.has(k):
@@ -10125,7 +10198,7 @@ func _kauf_platzwahl() -> void:
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
 	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]]
-	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
+	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["bach", "🌊", "Bach", "Über Straßen und Wege kommt von selbst eine kleine Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
@@ -12705,6 +12778,9 @@ func _eintritt_knopf(oid: String) -> Button:
 	b.tooltip_text = "Hineingehen"
 	b.add_theme_font_size_override("font_size", 16)
 	b.custom_minimum_size = Vector2(34, 34)   # klein und rund, nur das Zeichen
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if oid in ["werkzeugladen", "greissler"]:   # die zwei Laeden zeigen ihr eigenes Zeichen
+		b.set_meta("laden", true)
 	_eintritt_farbe(b, "grau")
 	b.draw.connect(_zeichne_eintritt.bind(b, oid))
 	b.pressed.connect(func():
@@ -12722,6 +12798,12 @@ func _eintritt_farbe(b: Button, art: String) -> void:
 		"gruen": [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)],
 		"grau": [Color(0.42, 0.44, 0.46), Color(0.55, 0.57, 0.6), Color(0.3, 0.31, 0.33)]}[art]
 	for i in 3:
+		if not b.has_meta("laden"):   # alle aus einem Bild, dann zeichnet die Grafikkarte sie auf einmal (tools/tuerknopf.py)
+			var sb := StyleBoxTexture.new()
+			sb.texture = TUERKNOPF
+			sb.region_rect = Rect2(13 + i * 128, 13 + ["rot", "gruen", "grau"].find(art) * 128, 102, 102)
+			b.add_theme_stylebox_override(["normal", "hover", "pressed"][i], sb)
+			continue
 		var st := StyleBoxFlat.new()
 		st.bg_color = farben[i]
 		st.border_color = Color(1.0, 0.79, 0.23)
@@ -12734,19 +12816,25 @@ func _eintritt_farbe(b: Button, art: String) -> void:
 func _zeichne_eintritt(b: Button, oid: String) -> void:
 	if _walking and oid == _geht_zu:
 		_zeichne_kreis(b)
-	if bool(b.get_meta("arbeit", false)):   # hier wird gerade gearbeitet: ein kleiner Kreis laeuft innen am Rand
-		var mz: Vector2 = b.size / 2.0
-		var t: float = Time.get_ticks_msec() / 1000.0 * 3.0
+
+const TUERKNOPF := preload("res://assets/items/_tuerknopf.png")
+
+# Hier wird gerade gearbeitet: ein kleiner Kreis laeuft innen am Rand. Er wird einmal gezeichnet und nur gedreht.
+func _arbeit_kreis(b: Button) -> Node2D:
+	if b.has_meta("kreis"):
+		return b.get_meta("kreis")
+	var n := Node2D.new()
+	n.draw.connect(func():
 		var r: float = minf(b.size.x, b.size.y) / 2.0 - 5.5
-		b.draw_arc(mz, r, t, t + 2.2, 18, Color(1.0, 1.0, 1.0, 0.85), 2.5, true)
-		b.draw_circle(mz + Vector2(cos(t + 2.2), sin(t + 2.2)) * r, 3.2, Color(1.0, 0.9, 0.3))
-	if oid in ["werkzeugladen", "greissler"]:
-		return
-	var m: Vector2 = b.size / 2.0
-	var weiss := Color(1.0, 0.98, 0.9)
-	b.draw_polyline(PackedVector2Array([m + Vector2(0, -9), m + Vector2(8, -9), m + Vector2(8, 9), m + Vector2(0, 9)]), weiss, 2.5, true)
-	b.draw_line(m + Vector2(-10, 0), m + Vector2(1, 0), weiss, 3.0, true)
-	b.draw_colored_polygon(PackedVector2Array([m + Vector2(5, 0), m + Vector2(-2, -6), m + Vector2(-2, 6)]), weiss)
+		n.draw_arc(Vector2.ZERO, r, 0.0, 2.2, 18, Color(1.0, 1.0, 1.0, 0.85), 2.5, true)
+		n.draw_circle(Vector2.from_angle(2.2) * r, 3.2, Color(1.0, 0.9, 0.3)))
+	n.position = b.size / 2.0
+	b.resized.connect(func():
+		n.position = b.size / 2.0
+		n.queue_redraw())
+	b.add_child(n)
+	b.set_meta("kreis", n)
+	return n
 
 # Laufender Kreis: drei Boegen drehen sich um den Knopf, solange Max kommt
 func _zeichne_kreis(b: Button) -> void:
@@ -12787,7 +12875,7 @@ func _eintritt_auffrischen() -> void:
 		if b.visible:
 			b.position = p - b.size / 2.0 - Vector2(0, b.size.y if e[3] else 0.0)
 			if e[2]:
-				b.queue_redraw()   # der kleine Kreis dreht sich
+				(b.get_meta("kreis") as Node2D).rotation = Time.get_ticks_msec() / 1000.0 * 3.0   # der kleine Kreis dreht sich
 
 func _eintritt_neu() -> void:
 	_eintritt_an = []
@@ -12820,6 +12908,7 @@ func _eintritt_neu() -> void:
 		var arbeit: bool = _arbeitet_hier(o, erf, heim)
 		if bool(b.get_meta("arbeit", false)) != arbeit:
 			b.set_meta("arbeit", arbeit)
+			_arbeit_kreis(b).visible = arbeit
 			b.queue_redraw()
 		var zeichen: String = {"werkzeugladen": "🛒", "greissler": "🍎"}.get(raum, "")
 		if b.text != zeichen:

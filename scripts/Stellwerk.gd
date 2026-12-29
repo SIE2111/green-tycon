@@ -35,13 +35,19 @@ func zeigen() -> void:
 			_da[k] = neu
 		var s = _da[k]
 		s.position = welt.iso(_fuss(k))
-		s.setze(welt.verkehr._jahr >= 1990, welt.signale[k])
+		s.setze(welt.verkehr._jahr >= 1990, welt.signale[k], _blick(k))
 
 func _gleis(k: Vector2i) -> bool:
 	return welt.schienen.has(k) or _gross(k)
 
 func _gross(k: Vector2i) -> bool:
 	return welt.bahn != null and k.x == welt.bahn.spalte and not welt.schienen.has(k)
+
+# Das Signal schaut das Gleis entlang, dem Zug entgegen; es gilt fuer beide Richtungen, zu sehen ist immer die Seite mit den Lampen
+func _blick(k: Vector2i) -> Vector2:
+	var n: Array = [] if _gross(k) else welt._schienen_bild.anschluesse(k)
+	var r := Vector2(0, 1) if n.is_empty() else Vector2(n[0]).normalized()
+	return -r if r.x + r.y < -0.01 else r
 
 func _fuss(k: Vector2i) -> Vector2:
 	if _gross(k):

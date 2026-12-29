@@ -41,6 +41,7 @@ jobs:
           "$g" --headless --path . --import
           "$g" --headless --path . --export-release Web build/web/index.html
           cp web/recht/*.html build/web/ 2>/dev/null || true   # Datenschutz und AGB
+          cp -r web/musik build/web/musik   # die Musik spielt der Browser selbst (Musik.gd)
           test -s build/web/index.pck
           test -s build/web/index.wasm
           ls -lh build/web

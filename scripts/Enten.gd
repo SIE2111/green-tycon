@@ -68,6 +68,9 @@ func _draw() -> void:
 		if e["pause"] <= 0.0:
 			for i in 2:
 				var w: float = fmod(e["uhr"] * 0.9 + i * 0.5, 1.0)
-				draw_arc(Vector2(BREIT * (0.35 + w * 0.6), 0.5), 1.2 + w * 2.2, -1.2, 1.2, 6, Color(1, 1, 1, 0.55 * (1.0 - w)), 0.6)
+				var m := Vector2(BREIT * (0.35 + w * 0.6), 0.5)
+				var r: float = 1.2 + w * 2.2
+				for q in [-1.0, 1.0]:   # zwei Striche statt eines Bogens, das ist viel schneller
+					draw_line(m + Vector2(r, 0), m + Vector2(r * 0.4, r * 0.93 * q), Color(1, 1, 1, 0.55 * (1.0 - w)), 0.6)
 		draw_set_transform(x[0], sin(e["uhr"] * 2.6) * 0.05 * hin, Vector2(hin, 1.0) / mass)
 		draw_texture_rect(t, Rect2(-g.x / 2.0, -g.y + 1.0 + sin(e["uhr"] * 3.1) * 0.4, g.x, g.y), false)

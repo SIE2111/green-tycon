@@ -112,6 +112,8 @@ var schienen: Dictionary = {}  # Vector2i -> 1 (ohne Strom) oder 2 (mit Oberleit
 var _schienen_bild: Node2D = null
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
 var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
+var bach: Dictionary = {}      # Vector2i -> true: Max' Bach (Wunsch des Nutzers 29.12.2026), zeichnet Bach.gd
+var baeche = preload("res://scripts/Bach.gd").new(self)
 var radwege: Dictionary = {}   # Vector2i -> true (eigene Radwege, Wunsch des Nutzers 22.12.2026)
 var haus_einzug: Dictionary = {}   # id -> Kacheln zwischen Grundstuecksrand und Haus
 var zufahrten: Dictionary = {}   # Vector2i -> Richtungen zum Gebaeude (Wege, die sich selbst bauen)
@@ -479,11 +481,20 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 		"radweg_weg":
 			geaendert = radwege.erase(k)
+		"bach":
+			if boden.get(k, "gras") != "wasser" and not bach.has(k) and not ist_parkplatz(k) and not _ist_autobahn(k):
+				bach[k] = true
+				geaendert = true
+		"bach_weg":
+			geaendert = bach.erase(k)
 		"gras":
 			geaendert = boden.erase(k)
+			geaendert = bach.erase(k) or geaendert
 		_:
 			if boden.get(k, "gras") != werkzeug:
 				boden[k] = werkzeug
+				if werkzeug == "wasser":
+					bach.erase(k)
 				geaendert = true
 	if geaendert:
 		queue_redraw()
@@ -491,7 +502,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			_schienen_bild.queue_redraw()
 		if werkzeug.begins_with("pfad"):
 			baue_landschaft()   # Zugaenge zu den Haeusern neu zeichnen
-		if werkzeug in ["strasse", "parkplatz", "bruecke", "wasser", "gleis", "gleis_strom"]:
+		if werkzeug in ["strasse", "parkplatz", "bruecke", "wasser", "bach", "gleis", "gleis_strom"]:
 			var i := land_index_bei(k)
 			if i >= 0 and not land_fest(i):
 				land.remove_at(i)
@@ -503,12 +514,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "bach": bach})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "bach": bach.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -522,6 +533,7 @@ func plan_setze(stand: Dictionary) -> void:
 	sperren = stand["sperren"].duplicate()
 	signale = stand["signale"].duplicate()
 	asphalt_neu = stand["asphalt_neu"].duplicate()
+	bach = stand["bach"].duplicate()
 	if verkehr != null:
 		verkehr.sperren_setzen()
 	queue_redraw()
@@ -557,6 +569,7 @@ func laden() -> void:
 		sperren = d.get("sperren", {})
 		signale = d.get("signale", {})
 		asphalt_neu = d.get("asphalt_neu", {})
+		bach = d.get("bach", {})
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
 		if sg is Dictionary:
@@ -621,6 +634,7 @@ func zuruecksetzen() -> void:
 	strassen.clear()
 	wege.clear()
 	radwege.clear()
+	bach.clear()
 	schienen.clear()
 	haus_bloecke_fertig = false
 	land.clear()
@@ -1160,7 +1174,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 			var mitte := kv + Vector2(0.5, 0.5) + nv * 0.44
 			var a := mitte - quer * 0.5 - nv * 0.03
 			var b := mitte + quer * 0.5 + nv * 0.03
-			draw_colored_polygon(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.92, 0.92, 0.9))
+			_form(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.92, 0.92, 0.9))
 		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return _fahrbar(k + n))
 		for n in arme:
 			var nv2 := Vector2(n)
@@ -1169,7 +1183,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 			for teil in [Vector2(0.08, 0.26), Vector2(0.36, 0.5)]:
 				var a2: Vector2 = m2 + nv2 * teil.x - q2
 				var b2: Vector2 = m2 + nv2 * teil.y + q2
-				draw_colored_polygon(_flaeche(Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y)), Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))), Color(0.98, 0.85, 0.25))
+				_form(_flaeche(Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y)), Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))), Color(0.98, 0.85, 0.25))
 	var ein: Dictionary = {}   # vor der Einfahrt parkt niemand
 	for e in _einfahrten():
 		ein[e[0]] = true
@@ -1180,11 +1194,12 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 				var nv := Vector2(n)
 				var quer := Vector2(absf(nv.y), absf(nv.x)) * 0.5
 				var c: Vector2 = kv2 + Vector2(0.5, 0.5) + nv * 0.5
-				draw_colored_polygon(_flaeche(_min2(c - quer, c + quer - nv * 0.05), _max2(c - quer, c + quer - nv * 0.05)), Color(0.72, 0.71, 0.68))
+				_form(_flaeche(_min2(c - quer, c + quer - nv * 0.05), _max2(c - quer, c + quer - nv * 0.05)), Color(0.72, 0.71, 0.68))
 		if ein.has(k):
 			continue
 		for y in [0.02, 0.49, 0.96]:
-			draw_colored_polygon(_flaeche(kv2 + Vector2(0.1, y), kv2 + Vector2(0.9, y + 0.03)), Color(0.92, 0.92, 0.9, 0.85))
+			_form(_flaeche(kv2 + Vector2(0.1, y), kv2 + Vector2(0.9, y + 0.03)), Color(0.92, 0.92, 0.9, 0.85))
+	_stapel_zeichnen()
 
 const PFLASTER_FARBE := {"gehweg": Color(1.22, 1.18, 1.1)}
 
@@ -1299,6 +1314,7 @@ func _draw() -> void:
 	_zeichne_ufer()
 	_zeichne_wehr_ufer()
 	_stapel_zeichnen()
+	baeche.zeichne()
 	# Strassen: Mittelstueck + Arm zu jedem Nachbarn -> Kurven/Kreuzungen entstehen von selbst
 	var r := STRASSE_BREITE / 2.0
 	var belag := _belag()
@@ -1410,6 +1426,8 @@ func _draw() -> void:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
 			var an_band: bool = _baender.has(k + n)   # Weg endet an der Gehsteigkante
 			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus or an_band or n == zum_ort):
+				if bach.has(k):
+					continue   # ueber dem Bach liegt ein Steg, dort waechst kein Gras
 				var nv0 := Vector2(n)   # offene Seite: hier ist echter Rand
 				var q0 := Vector2(absf(nv0.y), absf(nv0.x))
 				fransen.append([pm + nv0 * rp - q0 * rp, pm + nv0 * rp + q0 * rp, nv0])
@@ -1455,7 +1473,8 @@ func _draw() -> void:
 
 # Gebaeude, die nicht an der Strasse liegen, bekommen automatisch einen Weg dorthin
 	_stapel_zeichnen()
-	_fransen_zeichnen(fransen_stich, 0.08)   # kurze Stuecke: dichter, damit der Rand sichtbar unregelmaessig ist
+	baeche.stege(alle)
+	_fransen_zeichnen(fransen_stich.filter(func(f): return not bach.has(Vector2i(((f[0] + f[1]) / 2.0).floor()))), 0.08)   # kurze Stuecke: dichter, damit der Rand sichtbar unregelmaessig ist
 	boden = echter_boden
 
 # Wege wirken natuerlicher (Wunsch des Nutzers): am Rand kleine Ausbuchtungen und Graszungen statt einer geraden Linie.
@@ -2221,6 +2240,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			bahnhoefe.erase(oid)
 		if _schienen_bild != null:
 			_schienen_bild.queue_redraw()
+	baeche.muendung(oid, kachel, groesse, bild_id if art != "leer" else "")
 	if klein_wehre.has(oid) != wehr or (wehr and klein_wehre[oid] != kachel):
 		if wehr:
 			klein_wehre[oid] = kachel
@@ -2492,6 +2512,8 @@ func _stufen_zusaetze(knoten: Node2D, groesse: float, stufe: int) -> void:
 		knoten.add_child(d)
 
 # Kleines Deko-Objekt fuer die Stufen (Bild aus assets/landschaft/<id>.png oder einfache Form)
+const StrichScript = preload("res://scripts/Strich.gd")
+
 func _deko(id: String, g: float) -> Node2D:
 	var breite: float = KACHEL_B * 0.42 * g / 2.0 * (1.6 if id == "anbau_solar" or id == "hecke" else 1.0)
 	var pfad: String = LANDSCHAFT_PFAD % id
@@ -2505,6 +2527,7 @@ func _deko(id: String, g: float) -> Node2D:
 		s.scale = Vector2(f, f)
 		return s
 	var n := Node2D.new()
+	var st = StrichScript.new()   # alles auf einmal zeichnen
 	var b := breite / 2.0
 	match id:
 		"anbau_solar":   # drei kleine Solarmodule auf Fuessen, schraeg zur Sonne (vom Nutzer als "Rechtecke" bemerkt)
@@ -2515,38 +2538,38 @@ func _deko(id: String, g: float) -> Node2D:
 					var u1: Vector2 = o + Vector2(b * 0.3, -b * 0.23)
 					var h := Vector2(0, -b * 0.3)                          # Neigung nach hinten oben
 					var hinten := Vector2(b * 0.05, -b * 0.02)
-					n.draw_colored_polygon(PackedVector2Array([u0 + Vector2(2, 3), u1 + Vector2(2, 3), u1 + hinten + Vector2(6, 2), u0 + hinten + Vector2(6, 2)]), Color(0, 0, 0, 0.22))
+					st.flaeche(PackedVector2Array([u0 + Vector2(2, 3), u1 + Vector2(2, 3), u1 + hinten + Vector2(6, 2), u0 + hinten + Vector2(6, 2)]), Color(0, 0, 0, 0.22))
 					for fuss in [u0 + Vector2(b * 0.04, 0), u1 - Vector2(b * 0.04, 0)]:
-						n.draw_line(fuss, fuss + Vector2(0, b * 0.08), Color(0.55, 0.57, 0.6), 1.4)
-						n.draw_line(fuss + h * 0.9, fuss + h * 0.9 + Vector2(0, b * 0.34), Color(0.45, 0.47, 0.5), 1.4)
+						st.linie(fuss, fuss + Vector2(0, b * 0.08), Color(0.55, 0.57, 0.6), 1.4, false)
+						st.linie(fuss + h * 0.9, fuss + h * 0.9 + Vector2(0, b * 0.34), Color(0.45, 0.47, 0.5), 1.4, false)
 					var ecken := PackedVector2Array([u0, u1, u1 + h, u0 + h])
-					n.draw_colored_polygon(ecken, Color(0.8, 0.83, 0.86))   # Alurahmen
+					st.flaeche(ecken, Color(0.8, 0.83, 0.86))   # Alurahmen
 					var innen := PackedVector2Array()
 					var mitte: Vector2 = (u0 + u1 + u1 + h + u0 + h) / 4.0
 					for e in ecken:
 						innen.append(e.lerp(mitte, 0.14))
-					n.draw_colored_polygon(innen, Color(0.13, 0.25, 0.5))
+					st.flaeche(innen, Color(0.13, 0.25, 0.5))
 					for j in range(1, 4):   # Zellen
 						var t: float = j / 4.0
-						n.draw_line(innen[0].lerp(innen[1], t), innen[3].lerp(innen[2], t), Color(0.5, 0.62, 0.85, 0.8), 0.8)
-					n.draw_line(innen[0].lerp(innen[3], 0.5), innen[1].lerp(innen[2], 0.5), Color(0.5, 0.62, 0.85, 0.8), 0.8)
-					n.draw_colored_polygon(PackedVector2Array([innen[3], innen[3].lerp(innen[2], 0.45), innen[0].lerp(innen[1], 0.15).lerp(innen[3], 0.4)]), Color(1, 1, 1, 0.22))   # Glanz
+						st.linie(innen[0].lerp(innen[1], t), innen[3].lerp(innen[2], t), Color(0.5, 0.62, 0.85, 0.8), 0.8, false)
+					st.linie(innen[0].lerp(innen[3], 0.5), innen[1].lerp(innen[2], 0.5), Color(0.5, 0.62, 0.85, 0.8), 0.8, false)
+					st.flaeche(PackedVector2Array([innen[3], innen[3].lerp(innen[2], 0.45), innen[0].lerp(innen[1], 0.15).lerp(innen[3], 0.4)]), Color(1, 1, 1, 0.22))   # Glanz
+				st.zeichne(n)
 			)
 		"hecke":   # buschige Hecke aus runden Blaettern statt eines gruenen Balkens
 			n.draw.connect(func():
 				var r := b * 0.11
-				n.draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.35))
-				n.draw_rect(Rect2(-b, -r * 2.0, b * 2.0, r * 4.0), Color(0, 0, 0, 0.18))
-				n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				st.flaeche(PackedVector2Array([Vector2(-b, 2.0 - r * 0.7), Vector2(b, 2.0 - r * 0.7), Vector2(b, 2.0 + r * 0.7), Vector2(-b, 2.0 + r * 0.7)]), Color(0, 0, 0, 0.18))
 				var x := -b + r
 				var i := 0
 				while x <= b - r * 0.5:
 					var hoch: float = r * (1.0 + 0.25 * sin(float(i) * 2.3))
-					n.draw_circle(Vector2(x, -hoch), hoch * 1.15, Color(0.16, 0.34, 0.16))
-					n.draw_circle(Vector2(x - r * 0.25, -hoch * 1.25), hoch * 0.8, Color(0.26, 0.5, 0.24))
-					n.draw_circle(Vector2(x - r * 0.4, -hoch * 1.5), hoch * 0.35, Color(0.42, 0.66, 0.34))
+					st.kreis(Vector2(x, -hoch), hoch * 1.15, Color(0.16, 0.34, 0.16))
+					st.kreis(Vector2(x - r * 0.25, -hoch * 1.25), hoch * 0.8, Color(0.26, 0.5, 0.24))
+					st.kreis(Vector2(x - r * 0.4, -hoch * 1.5), hoch * 0.35, Color(0.42, 0.66, 0.34))
 					x += r * 1.3
 					i += 1
+				st.zeichne(n)
 			)
 		"baum_nadel":
 			_poly(n, [Vector2(-2, 0), Vector2(2, 0), Vector2(2, -b * 0.4), Vector2(-2, -b * 0.4)], Color(0.4, 0.28, 0.18))
@@ -2793,7 +2816,7 @@ func lege_bahn(k: Vector2i) -> void:
 		b.add_child(aussenring)
 		aussenring.starte(self)
 		b.kreis = aussenring
-	if not _rand_stand.is_empty():   # Randbaeume, die schon standen, machen dem Gleis Platz
+	if not (_rand_stand.is_empty() and _rand_reihen.is_empty()):   # Randbaeume, die schon standen, machen dem Gleis Platz
 		setze_randbaeume(_rand_jahr)
 	_schienen_bild.queue_redraw()
 	var strecke := Rect2i(b.spalte, -RAND, 1, N + 2 * RAND)
@@ -2825,6 +2848,7 @@ func setze_durchsicht(oid: String) -> void:
 func entferne_knoten(oid: String) -> void:
 	bahnhoefe.erase(oid)
 	klein_wehre.erase(oid)
+	baeche.muendung(oid, Vector2i.ZERO, 0, "")
 	if haus_flaechen.erase(oid):
 		queue_redraw()
 	var n = _knoten.get(oid)
@@ -2885,22 +2909,98 @@ func setze_randbaeume(jahr: int) -> void:
 			if float(posmod(x * 61 + y * 17 + x * y * 13, 100)) / 100.0 >= anteil * 0.75:
 				continue
 			var k := Vector2i(x, y)
-			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or _baender.has(k) or radwege.has(k) or voll.has(k):
+			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or _baender.has(k) or radwege.has(k) or bach.has(k) or voll.has(k):
 				continue
 			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
 				continue
 			if [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return schienen.has(k + d) or strassen.has(k + d) or wege.has(k + d)):
 				continue   # Baeume verdecken keine Gleise, Strassen und Wege
 			frei[k] = true
-	if frei.keys() == _rand_stand:
+	# Baeume weitab von Haeusern stueckweise zusammen (ein Knoten je 7 x 7 Kacheln), nur die anderen einzeln:
+	# Am Ende sind es hunderte, einzeln machten sie das Spiel langsam (29.12.2026)
+	var nah: Array = haus_flaechen.values().map(func(h): return Rect2i(h[0], Vector2i(h[1], h[2])).grow(5))
+	for l in land:
+		if int(l[2]) >= 3:
+			nah.append(Rect2i(l[1], Vector2i.ONE * int(l[2])).grow(5))
+	var einzeln: Array = []
+	var reihen: Dictionary = {}
+	for k in frei:
+		if SIM or nah.any(func(r): return r.has_point(k)):
+			einzeln.append(k)
+		else:
+			var r := Vector2i(floori((k.x + RAND) / 7.0), floori((k.y + RAND) / 7.0))
+			if not reihen.has(r):
+				reihen[r] = []
+			reihen[r].append(k)
+	if einzeln == _rand_stand and reihen == _rand_reihen:
 		return
-	_rand_stand = frei.keys()
-	for n in _rand_knoten:
+	_rand_stand = einzeln
+	_rand_reihen = reihen
+	for n in _rand_knoten + _rand_wald:
 		if is_instance_valid(n):
 			n.queue_free()
 	_rand_knoten.clear()
+	_rand_wald.clear()
 	for k in _rand_stand:
-		_rand_knoten.append(_zeige_landschaft("baum_nadel" if posmod(k.x * 7 + k.y * 3, 3) == 0 else "baum_laub", k, 1))
+		_rand_knoten.append(_zeige_landschaft(_randbaum(k), k, 1))
+	if not reihen.is_empty():
+		_wald_bild()
+		for r in reihen:
+			_rand_wald.append(_waldstueck(r, reihen[r]))
+
+func _randbaum(k: Vector2i) -> String:
+	return "baum_nadel" if posmod(k.x * 7 + k.y * 3, 3) == 0 else "baum_laub"
+
+var _rand_reihen: Dictionary = {}
+var _rand_wald: Array = []
+var _wald_tex: Texture2D
+var _wald_masse: Dictionary = {}   # Baum -> [Platz im gemeinsamen Bild (0 bis 1), Rechteck um den vordersten Punkt der Kachel]
+
+# Beide Baeume in einem Bild, damit ein ganzes Waldstueck auf einmal gezeichnet werden kann
+func _wald_bild() -> void:
+	if _wald_tex != null:
+		return
+	var ganz := Image.create(1024, 512, false, Image.FORMAT_RGBA8)
+	for i in 2:
+		var id: String = ["baum_laub", "baum_nadel"][i]
+		var tex: Texture2D = load(LANDSCHAFT_PFAD % id)
+		var b: Image = tex.get_image()
+		if b.is_compressed():
+			b.decompress()
+		b.clear_mipmaps()
+		b.convert(Image.FORMAT_RGBA8)
+		var hoch: int = roundi(448.0 * b.get_height() / b.get_width())
+		b.resize(448, hoch, Image.INTERPOLATE_LANCZOS)
+		ganz.blit_rect(b, Rect2i(0, 0, 448, hoch), Vector2i(32 + i * 512, 16))
+		var f: float = KACHEL_B / tex.get_width()
+		var fh: float = f * _hoehen_faktor(tex)
+		_wald_masse[id] = [Rect2((32.0 + i * 512.0) / 1024.0, 16.0 / 512.0, 448.0 / 1024.0, hoch / 512.0),
+			Rect2(-KACHEL_B / 2.0, (_kantendicke(tex) - tex.get_height()) * fh, KACHEL_B, tex.get_height() * fh)]
+	ganz.generate_mipmaps()
+	_wald_tex = ImageTexture.create_from_image(ganz)
+
+func _waldstueck(r7: Vector2i, felder: Array) -> Node2D:
+	var kacheln: Array = felder.duplicate()
+	kacheln.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)   # von hinten nach vorne
+	var n := Node2D.new()
+	n.position = iso(Vector2(r7 * 7) + Vector2(3.5 - RAND, 3.5 - RAND))
+	n.material = _baum_mat
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var p := PackedVector2Array()
+	var u := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for k in kacheln:
+		var m: Array = _wald_masse[_randbaum(k)]
+		var r := Rect2((m[1] as Rect2).position + unten(k, 1) - n.position, (m[1] as Rect2).size)
+		var uv: Rect2 = m[0]
+		var o: int = p.size()
+		for e in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+			p.append(r.position + r.size * e)
+			u.append(uv.position + uv.size * e)
+		idx.append_array([o, o + 1, o + 2, o, o + 2, o + 3])
+	n.draw.connect(func(): RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), idx, p, PackedColorArray([Color.WHITE]), u, PackedInt32Array(), PackedFloat32Array(), _wald_tex.get_rid()))
+	_ebene.add_child(n)
+	return n
 
 # Ab 1990: Radweg (rot) und Gehsteig (hell) an den Strassen, jedes Jahr ein Stueck weiter von der Mitte aus
 var radweg_weite := 0.0
@@ -3701,7 +3801,7 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0, eigene_ok: bool = false) 
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)
-			if strassen.has(t) or schienen.has(t) or reserviert.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+			if strassen.has(t) or schienen.has(t) or bach.has(t) or reserviert.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 
@@ -3830,15 +3930,13 @@ func _bauplatz(groesse: int, tiefe: int, name_text: String) -> Node2D:
 	var gy := Vector2(-KACHEL_B, KACHEL_H) / 2.0 * tiefe     # Kante in y-Richtung
 	var mitte := -(gx + gy) / 2.0
 	var pkt := [-gx, Vector2.ZERO, -gy, -(gx + gy)]
-	var flaeche := Polygon2D.new()
-	flaeche.polygon = PackedVector2Array(pkt)
-	flaeche.color = Color(0.55, 0.42, 0.28, 0.14)
-	n.add_child(flaeche)
-	var rand := Line2D.new()
-	rand.points = PackedVector2Array(pkt + [pkt[0]])
-	rand.width = 2.0
-	rand.default_color = Color(0.95, 0.9, 0.7, 0.35)
-	n.add_child(rand)
+	var grund := Node2D.new()
+	grund.draw.connect(func():
+		var st = StrichScript.new()
+		st.flaeche(PackedVector2Array(pkt), Color(0.55, 0.42, 0.28, 0.14))
+		st.zug(PackedVector2Array(pkt + [pkt[0]]), Color(0.95, 0.9, 0.7, 0.35), 2.0, false)
+		st.zeichne(grund))
+	n.add_child(grund)
 	var schild := Node2D.new()
 	schild.modulate = Color(1, 1, 1, 0)
 	schild.position = mitte

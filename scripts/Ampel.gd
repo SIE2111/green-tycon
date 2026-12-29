@@ -26,6 +26,7 @@ func _draw() -> void:
 	if _bilder.is_empty():
 		for n in NAMEN:
 			_bilder.append(load(BILD % n) if ResourceLoader.exists(BILD % n) else null)
+		_zusammen()
 	var f := Vector2(0, hoehe)
 	if not _mit_bild(_bilder[4 if dunkel else farbe], f, HOCH):
 		draw_line(f, f + Vector2(0, -22), Color(0.2, 0.2, 0.22), 2.5)
@@ -40,6 +41,37 @@ func _draw() -> void:
 		for x in [-3.2, 3.2]:   # links Fussgaenger, rechts Rad
 			draw_circle(f + Vector2(x, -28.5), 2.2, ROT if not gehen else ROT.darkened(0.75))
 			draw_circle(f + Vector2(x, -21.8), 2.2, GRUEN if gehen and not gehen_dunkel else GRUEN.darkened(0.75))
+
+# Alle Ampelbilder nebeneinander in ein Bild, dann ist eine Ampel nur ein Auftrag an die Grafikkarte (29.12.2026)
+static func _zusammen() -> void:
+	if _bilder.has(null):
+		return
+	var b: Array = []
+	var gr := Vector2i.ZERO
+	for t in _bilder:
+		var i: Image = t.get_image()
+		if i == null or i.is_empty():
+			return
+		if i.is_compressed():
+			i.decompress()
+		i.clear_mipmaps()
+		i.convert(Image.FORMAT_RGBA8)
+		b.append(i)
+		gr = Vector2i(gr.x + i.get_width() + 8, maxi(gr.y, i.get_height()))
+	var ganz := Image.create(gr.x, gr.y, false, Image.FORMAT_RGBA8)
+	var x := 0
+	var orte: Array = []
+	for i in b:
+		ganz.blit_rect(i, Rect2i(Vector2i.ZERO, i.get_size()), Vector2i(x, 0))
+		orte.append(Rect2(x, 0, i.get_width(), i.get_height()))
+		x += i.get_width() + 8
+	ganz.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(ganz)
+	for i in orte.size():
+		var a := AtlasTexture.new()
+		a.atlas = tex
+		a.region = orte[i]
+		_bilder[i] = a
 
 func _mit_bild(bild: Texture2D, fuss: Vector2, hoch: float) -> bool:
 	if bild == null:

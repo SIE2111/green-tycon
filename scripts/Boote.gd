@@ -244,8 +244,8 @@ class Boot extends Node2D:
 			for s in [-1.0, 1.0]:
 				for i in 3:
 					var t: float = fmod(uhr * 0.5 + i / 3.0, 1.0)
-					draw_line(_p(-h - t * 0.5, s * (b + t * 0.12), 0), _p(-h - t * 0.5 - 0.14, s * (b + t * 0.12 + 0.04), 0), Color(1, 1, 1, 0.55 * (1.0 - t)), 2.0, true)
-				draw_line(_p(h, 0, 0), _p(h - 0.3, s * (b + 0.06), 0), Color(1, 1, 1, 0.45), 2.0, true)
+					draw_line(_p(-h - t * 0.5, s * (b + t * 0.12), 0), _p(-h - t * 0.5 - 0.14, s * (b + t * 0.12 + 0.04), 0), Color(1, 1, 1, 0.55 * (1.0 - t)), 2.0)   # ohne weichen Rand: der braucht im Browser jedes Mal neue Formen
+				draw_line(_p(h, 0, 0), _p(h - 0.3, s * (b + 0.06), 0), Color(1, 1, 1, 0.45), 2.0)
 		if _v != null:
 			var ab: bool = richtung > 0
 			var bild: Texture2D = _v if ab else _h

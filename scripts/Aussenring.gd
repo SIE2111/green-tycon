@@ -101,9 +101,16 @@ func _neben_linie() -> Array:
 		l.append(Vector2(b.bahnhof.x + b.GLEIS + b.versatz(y), y))
 	return l
 
+const Strich := preload("res://scripts/Strich.gd")
+var _st := Strich.new()   # alle Striche auf einmal
+
 func _draw() -> void:
 	if _linie.is_empty():
 		return
+	_alles()
+	_st.zeichne(self)
+
+func _alles() -> void:
 	for i in 2:
 		if not _fluss[i].is_empty():
 			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, _oben if i == 0 else _unten)
@@ -118,10 +125,10 @@ func _draw() -> void:
 	for g in gleise:
 		for ab in [-0.17, 0.17]:
 			var s := _versetzt(ab, g[0], g[1])
-			draw_polyline(s, Color(0.24, 0.24, 0.26), 4.0, true)
+			_st.zug(s, Color(0.24, 0.24, 0.26), 4.0)
 			for i in s.size():
 				s[i] += Vector2(0, -1.5)
-			draw_polyline(s, Color(0.72, 0.73, 0.76), 1.5, true)
+			_st.zug(s, Color(0.72, 0.73, 0.76), 1.5)
 	if not elektrisch:
 		return
 	for g in gleise:
@@ -129,12 +136,12 @@ func _draw() -> void:
 		var draht := _versetzt(0.0, linie, g[1])
 		for i in draht.size():
 			draht[i] += HOCH
-		draw_polyline(draht, Color(0.15, 0.15, 0.17), 2.0, true)
+		_st.zug(draht, Color(0.15, 0.15, 0.17), 2.0)
 		var mast := _versetzt(0.55 if g[1] else -0.5, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
 		for i in range(0 if g[1] else 21, linie.size() - (0 if g[1] else 20), 3 if g[1] else 17):
 			if not _ueber_fluss(linie[i]):
-				draw_line(mast[i], mast[i] + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0, true)
-				draw_line(mast[i] + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0, true)
+				_st.linie(mast[i], mast[i] + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0)
+				_st.linie(mast[i] + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0)
 
 func _schotter(linie: Array, rund: bool) -> void:
 	var innen := _versetzt(0.36, linie, rund)
@@ -142,7 +149,7 @@ func _schotter(linie: Array, rund: bool) -> void:
 	var n: int = linie.size()
 	for i in innen.size() - 1:
 		if not (_ueber_fluss(linie[i]) and _ueber_fluss(linie[(i + 1) % n])):
-			draw_colored_polygon(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
+			_st.flaeche(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
 
 func _schwellen(linie: Array, rund: bool) -> void:
 	var schwellen := PackedVector2Array()
@@ -159,7 +166,7 @@ func _schwellen(linie: Array, rund: bool) -> void:
 			schwellen.append(welt.iso(p - quer))
 			schwellen.append(welt.iso(p + quer))
 		rest -= lang
-	draw_multiline(schwellen, Color(0.36, 0.25, 0.17), 5.0)
+	_st.viele(schwellen, Color(0.36, 0.25, 0.17), 5.0)
 
 func _ueber_fluss(p: Vector2) -> bool:
 	var f: Array = _fluss[0 if p.y < 0.0 else 1]
@@ -172,19 +179,20 @@ func _bruecke(x0: float, x1: float, y: float) -> void:
 		var x: float = lerpf(x0 + 0.5, x1 - 0.5, i / 3.0)
 		for q in [-0.4, 0.45]:
 			var fuss: Vector2 = welt.iso(Vector2(x, y + q)) + Vector2(0, 34)
-			draw_set_transform(fuss, 0.0, Vector2(1.0, 0.5))
-			draw_circle(Vector2.ZERO, 13.0, Color(0.0, 0.05, 0.1, 0.25))
-			draw_set_transform(Vector2.ZERO)
-			draw_line(fuss, fuss - Vector2(0, 34), Color(0.52, 0.5, 0.47), 13.0)
+			var rund := PackedVector2Array()
+			for e in 14:
+				rund.append(fuss + Vector2.from_angle(TAU * e / 14.0) * Vector2(13.0, 6.5))
+			_st.flaeche(rund, Color(0.0, 0.05, 0.1, 0.25))
+			_st.linie(fuss, fuss - Vector2(0, 34), Color(0.52, 0.5, 0.47), 13.0, false)
 	var v0: Vector2 = welt.iso(Vector2(x0, y + 0.55))
 	var v1: Vector2 = welt.iso(Vector2(x1, y + 0.55))
-	draw_colored_polygon(PackedVector2Array([v0, v1, v1 + unter, v0 + unter]), Color(0.29, 0.33, 0.36))
-	draw_line(v0 + unter, v1 + unter, Color(0.16, 0.18, 0.2), 2.5, true)
+	_st.flaeche(PackedVector2Array([v0, v1, v1 + unter, v0 + unter]), Color(0.29, 0.33, 0.36))
+	_st.linie(v0 + unter, v1 + unter, Color(0.16, 0.18, 0.2), 2.5)
 	var naht := PackedVector2Array()
 	for i in 13:
 		var o: Vector2 = v0.lerp(v1, i / 12.0)
 		naht.append_array([o, o + unter])
-	draw_multiline(naht, Color(0.2, 0.23, 0.26), 2.0)
-	draw_colored_polygon(PackedVector2Array([welt.iso(Vector2(x0, y - 0.55)), welt.iso(Vector2(x1, y - 0.55)), v1, v0]), Color(0.45, 0.47, 0.48))
+	_st.viele(naht, Color(0.2, 0.23, 0.26), 2.0)
+	_st.flaeche(PackedVector2Array([welt.iso(Vector2(x0, y - 0.55)), welt.iso(Vector2(x1, y - 0.55)), v1, v0]), Color(0.45, 0.47, 0.48))
 	for q in [-0.55, 0.55]:
-		draw_line(welt.iso(Vector2(x0, y + q)), welt.iso(Vector2(x1, y + q)), Color(0.36, 0.4, 0.43), 5.0, true)
+		_st.linie(welt.iso(Vector2(x0, y + q)), welt.iso(Vector2(x1, y + q)), Color(0.36, 0.4, 0.43), 5.0)

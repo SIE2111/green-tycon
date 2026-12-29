@@ -259,3 +259,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Stahl aus Schrott und grünem Strom mit etwa einem Viertel vom CO2: wie beim Grünen Stahlwerk (steht schon länger im Spiel).
 - LED etwa halb so viel Strom wie Leuchtstoffröhren, ein Kohlekessel trieb früher ganze Fabriken an, E-Autos machen Reifenabrieb: Allgemeinwissen, nicht einzeln nachgeschlagen.
 - Kein Rauch mehr aus umgebauten und neuen Werken und dass jeder Filter den Rauch gleich stark verringert, ist die Darstellung im Spiel.
+
+## Bach (29.12.2026, scripts/Bach.gd)
+- Naturnahe Bäche und Flüsse kühlen bei Hitze ihre Umgebung, verbessern das Stadtklima und sind Lebensraum, zum Beispiel für Fische und Amphibien (Umweltbundesamt, Leistungen und Nutzen renaturierter Flüsse): https://www.umweltbundesamt.de/leistungen-nutzen-renaturierter-fluesse
+- Dass Libellen an Bächen leben, ist Allgemeinwissen. Der Bach selbst ist im Spiel nur Schmuck und ändert keine Werte.
