@@ -20,7 +20,7 @@ const HOLZBAU := ["anlegestelle", "wuerstelbude", "radwerkstatt", "schrebergarte
 const KLEIN := {
 	"wasser": ["Wasser prüfen", "🧪", 1, 3, "Irgendwo läuft Dreck in den Fluss. Finde die Stelle! Du hast nur drei Proben für sieben Messpunkte.", "Immer in der Mitte messen, dann bleibt nur noch die halbe Strecke übrig. So findet man die Stelle schnell.", [], 0],
 	"trennen": ["Müll trennen", "♻️", 1, 3, "Am Wertstoffhof ist alles durcheinander. Von 15 Dingen müssen mindestens 12 in die richtige Tonne.", "Nur was richtig getrennt ist, kann wieder zu neuem Glas, Papier oder Metall werden.", [], 0],
-	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 3, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume, jede Art dort, wo sie hinpasst, und gieß jeden zweimal.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
+	"baeume": ["Straßenbäume pflanzen", "🌳", 4, 3, "Die Straßen sind kahl und im Sommer heiß. Pflanz 20 Bäume, jede Art dort, wo sie hinpasst, und gieß sie, wenn sie Durst haben.", "Junge Bäume haben noch kurze Wurzeln. Darum gießen Städte sie in den ersten Jahren.", [20, 20, 20], 20],
 	"wald": ["Sepps Wald aufforsten", "🌲", 4, 1, "Sepp vom Sägewerk hat viele Bäume gefällt. Pflanz neue, und zwar jede Art dort, wo sie sich wohlfühlt. Die Setzlinge gibt dir Sepp, sie kosten nichts. Nach je 20 Bäumen bekommst du AI-Coins.", "Ein Mischwald hält Sturm, Trockenheit und Käfer besser aus als ein Wald mit nur einer Baumart.", [40, 20], 20],
 	"muell": ["Müll aus dem Fluss fischen", "🗑️", 2, 3, "Nach dem Hochwasser ist der Fluss voll mit kleinem Müll. Sammle 80 Stück heraus. Was treibt, zuerst, sonst ist es weg. Lass die Enten in Ruhe!", "Was im Fluss bleibt, spült er am Ende ins Meer.", [80], 40],
 	"zaun": ["Weidezaun bauen", "🐄", 2, 3, "Der Bauer hat 40 Kühe, aber keine Weide. Bau draußen am Fluss einen Zaun um genug Gras: Die Tränke muss hinein, das Wasser bleibt draußen.", "Wenige Kühe auf viel Wiese: So bleibt Platz für Blumen und Insekten. Aber Kühe rülpsen Methan, und das heizt die Erde auf.", [], 0],
@@ -73,6 +73,10 @@ const WAHL := {
 # Raetsel statt Zeichen (Wunsch des Nutzers 29.12.2026: Das Spiel war zu leicht): Auf der Karte steht nur "?", ein Tipp
 # zeigt einen Hinweis, dann waehlt Max, was dorthin passt. Reihenfolge wie in WAHL.
 const HINWEISE := {
+	"baeume": [
+		["Die Häuser stehen hier ganz dicht an der Straße.", "Der Gehsteig ist schmal, ein breiter Baum stößt an die Fenster.", "Hier kommt die Müllabfuhr gerade noch durch.", "Vom Balkon kann man fast ins Haus gegenüber greifen.", "Nur eine schlanke Krone hat hier Platz.", "Die Äste dürfen nicht an die Hauswand wachsen.", "Zwischen Mauer und Straße ist nur ein schmaler Streifen."],
+		["Hier brennt die Sonne den ganzen Tag auf den Asphalt.", "Die Erde ist staubig, der Regen läuft gleich in den Kanal.", "Im Sommer flimmert hier die Luft über der Straße.", "Weit und breit kein Schatten, das Gras ist verdorrt.", "Die Mauer strahlt noch am Abend Wärme ab.", "Wer hier wächst, muss mit wenig Wasser auskommen.", "Der Boden hat Risse, so selten ist er nass."],
+		["Eine große, freie Wiese neben der Straße.", "Hier darf ein Baum groß und breit werden.", "Unter diesem Baum soll später eine ganze Bankreihe Schatten haben.", "Kein Haus in der Nähe, die Wurzeln können weit wachsen.", "Hier stört auch eine Krone von 20 Metern niemanden.", "Tiefe, gute Erde und rundherum nichts als Platz.", "Ein weiter Platz, auf dem Kinder im Schatten spielen möchten."]],
 	"wald": [
 		["Nach dem Regen steht hier tagelang Wasser.", "Max versinkt mit den Gummistiefeln im Boden.", "Gleich daneben fließt ein Bach, alles ist matschig.", "Eine Senke, in der sich das Wasser sammelt."],
 		["Der Boden rinnt wie Sand durch die Finger.", "Oben auf der Kuppe versickert der Regen sofort.", "Hier wachsen nur Heidekraut und dürres Gras.", "Karger Boden, im Sommer staubtrocken."],
@@ -871,17 +875,15 @@ func _einsatz(id: String) -> void:
 	# Erst kurz erklaeren, was wohin gehoert
 	var v := _neues_fenster("%s Was passt wohin?" % ({"wald": "🌲", "baeume": "🌳"}.get(id, "🌊️")), 560.0)
 	for w in WAHL[id]:
-		_text(v, "%s %s: %s" % [w[0], w[1], w[2]] if id == "baeume" else w[2], 18)
+		_text(v, w[2], 18)
 		_text(v, w[3], 14, Color(0.8, 0.85, 0.8))
-	if id != "baeume":
-		_text(v, "Tipp auf ein Fragezeichen und lies, wie es dort ist. Dann wähl unten, was dorthin passt.", 16)
+	_text(v, "Tipp auf ein Fragezeichen und lies, wie es dort ist. Dann wähl unten, was dorthin passt.", 16)
 	if id == "baeume":
-		_text(v, "1. Unten einen Baum wählen und auf seine hellen Stellen tippen.", 16)
-		_text(v, "2. Kommt 💧, hat der Baum Durst: gleich darauf tippen. Jeder Baum braucht zweimal Wasser.", 16)
+		_text(v, "Kommt später 💧, hat der Baum Durst: gleich darauf tippen.", 16)
 	_text(v, lohn_satz(id), 14, Color(0.8, 0.85, 0.8))
 	_gruen(_knopf(v, "Los geht's", func():
 		schliesse()
-		_auf_karte(id, orte, arten.map(func(a): return WAHL[id][a][0] if id == "baeume" else "?"), "" if id == "baeume" else "Tipp auf ein Fragezeichen.", arten)))
+		_auf_karte(id, orte, arten.map(func(_a): return "?"), "Tipp auf ein Fragezeichen.", arten)))
 
 # Strassenbaeume: Was passt an welche Stelle? Nah an Haeusern ist es eng, sonst heiss oder viel Platz, von jedem etwa gleich viele
 func _strassen_arten(orte: Array) -> Array:
@@ -983,14 +985,12 @@ func _auf_karte(id: String, orte: Array, zeichen: Array, text: String, arten: Ar
 	if WAHL.has(id):
 		for i in 3:
 			var nr: int = i
-			var k := _knopf(r, "%s %s" % [WAHL[id][i][0], WAHL[id][i][2]], func(): _nimm(nr) if id == "baeume" else _rate(nr))   # das Zeichen zeigt, wohin es gehoert
-			if id != "baeume":
-				k.text = WAHL[id][i][2]
+			var k := _knopf(r, WAHL[id][i][2], func(): _rate(nr))
 			k.custom_minimum_size = Vector2(120, 46)
 			_hand_knoepfe.append(k)
 		_frage_marke = []
 		_raetsel = {}
-		_nimm(0 if id == "baeume" else -1)
+		_nimm(-1)
 	if id == "baeume":
 		for m in _marken:   # etwas kleiner, damit sie nicht uebereinander liegen
 			var b: Button = m[0]
@@ -1034,6 +1034,11 @@ func _rate(nr: int) -> void:
 		x[0].modulate.a = 1.0
 	_frage_marke = []
 	_hand = nr
+	if _spiel == "baeume":   # gepflanzt, bald hat er Durst
+		m[0].text = "🌱"
+		m[0].set_meta("ruht", Time.get_ticks_msec() + randi_range(RUHE_MS[0], RUHE_MS[1]))
+		_zaehlen("✔ " + String(w[3]))
+		return
 	_stueck(m, "✔ " + String(w[3]))
 
 func _nimm(nr: int) -> void:
@@ -1041,21 +1046,19 @@ func _nimm(nr: int) -> void:
 	for i in _hand_knoepfe.size():
 		for z in ["normal", "hover", "pressed"]:
 			_hand_knoepfe[i].add_theme_stylebox_override(z, map._leisten_kasten(Color(0.22, 0.5, 0.28) if i == nr else Color(0.2, 0.23, 0.21), Color(1.0, 0.86, 0.45) if i == nr else Color(0.45, 0.5, 0.45), 3))
-	if _spiel == "baeume":
-		_zaehlen()
 
-# Strassenbaeume: noch leere Stellen fuer diese Art
-func _leere(art: int) -> Array:
-	return _marken.filter(func(m): return int(m[0].get_meta("art")) == art and not m[0].has_meta("bis") and not m[0].has_meta("ruht"))
+# Strassenbaeume: noch leere Stellen
+func _leer(m: Array) -> bool:
+	return not m[0].has_meta("bis") and not m[0].has_meta("ruht")
 
 # Was ist als Naechstes zu tun?
 func _baum_hinweis() -> String:
+	if not _frage_marke.is_empty():   # das Raetsel bleibt stehen, bis es geloest ist
+		return "🔍 %s Was passt hierher?" % _raetsel[int(_frage_marke[0].get_meta("nr"))]
 	if _marken.any(func(m): return m[0].has_meta("bis")):
 		return "💧 Durst! Tipp schnell auf die Tropfen."
-	if not _leere(_hand).is_empty():
-		return "%s: Tipp auf eine helle Stelle mit %s." % [WAHL["baeume"][_hand][2], WAHL["baeume"][_hand][0]]
-	if [0, 1, 2].any(func(a): return not _leere(a).is_empty()):
-		return "Wähl unten den nächsten Baum."
+	if _marken.any(_leer):
+		return "Tipp auf ein Fragezeichen."
 	return "🌱 Warte, bis wieder 💧 kommt."
 
 func _zaehlen(satz: String = "") -> void:
@@ -1138,35 +1141,15 @@ func _getippt(b: Button) -> void:
 	else:
 		_stueck(m, "")
 
-# Strassenbaum (Wunsch des Nutzers 28.12.2026: war zu einfach): passende Art pflanzen, giessen, warten, noch einmal giessen
+# Strassenbaum (Wunsch des Nutzers 28.12.2026: war zu einfach; seit 29.12.2026 Raetsel wie im Wald): Hinweis lesen, passende Art pflanzen, bei Durst giessen
 func _baum_tipp(m: Array) -> void:
 	var b: Button = m[0]
-	var jetzt: int = Time.get_ticks_msec()
 	if b.has_meta("ruht"):
 		_zaehlen("🌱 Der Baum hat noch Wasser, warte auf 💧")
 	elif b.has_meta("bis"):
-		if b.has_meta("einmal"):
-			_stueck(m, "✔ " + String(WAHL["baeume"][int(b.get_meta("art"))][3]))
-			return
-		b.set_meta("einmal", true)
-		b.remove_meta("bis")
-		b.modulate = Color.WHITE
-		b.text = "🌱"
-		b.set_meta("ruht", jetzt + randi_range(RUHE_MS[0], RUHE_MS[1]))
-		_zaehlen()
-	elif int(b.get_meta("art")) != _hand:
-		_weg += 1
-		var w: Array = WAHL["baeume"][int(b.get_meta("art"))]
-		_zaehlen("✖ Hier ist %s %s: Nimm %s. Fehler: %d" % [w[0], w[1], w[2], _weg])
-		_patzer(_spiel)
+		_stueck(m, "")   # ein offenes Raetsel bleibt stehen
 	else:
-		_durst(b)
-		if _leere(_hand).is_empty():   # fertig mit dieser Art: gleich die naechste
-			for a in 3:
-				if not _leere(a).is_empty():
-					_nimm(a)
-					break
-		_zaehlen()
+		_untersuche(m)
 
 func _durst(b: Button) -> void:
 	b.text = "💧"
@@ -1205,9 +1188,9 @@ func _boden_art(ort: Vector2) -> int:
 	return absi(hash(Vector2i(k.x / 2, k.y / 2))) % 3
 
 # --- Fischen: Muell treibt den Fluss hinunter, dazwischen schwimmen Enten ---
-const RUHE_MS := [4000, 9000]   # so lange reicht das erste Wasser
+const RUHE_MS := [8000, 20000]   # so lange reicht das Wasser nach dem Pflanzen
 var _satz_bis: int = 0       # so lange bleibt ein Satz im Fenster stehen
-const GIESSEN_MS := 12000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
+const GIESSEN_MS := 15000     # so lange haelt ein frisch gepflanzter Baum ohne Wasser durch
 const STRECKE := 12          # Reihen, die man vom Fluss sieht
 # Wunsch des Nutzers 23.12.2026: viel mehr kleine Dinge. Gut die Haelfte liegt im Wasser fest, der Rest treibt vorbei.
 const LIEGT := 0.55
@@ -1336,16 +1319,15 @@ func _bewegen() -> void:
 			if m[0].has_meta("ruht") and jetzt >= int(m[0].get_meta("ruht")):
 				m[0].remove_meta("ruht")
 				_durst(m[0])
-			if not m[0].has_meta("bis"):   # passende Stellen hell, die anderen blass
-				m[0].modulate = Color(1, 1, 1, 1.0 if m[0].has_meta("ruht") or int(m[0].get_meta("art")) == _hand else 0.45)
+			if not m[0].has_meta("bis"):   # die untersuchte Stelle hell, die anderen blass
+				m[0].modulate = Color(1, 1, 1, 1.0 if _frage_marke.is_empty() or m == _frage_marke else 0.5)
 				continue
 			var uebrig: float = (int(m[0].get_meta("bis")) - jetzt) / float(GIESSEN_MS)
 			m[0].modulate = Color(1, 1, 1).lerp(Color(0.8, 0.5, 0.25), 1.0 - clampf(uebrig, 0.0, 1.0))
 			if uebrig <= 0.0:
 				m[0].remove_meta("bis")
-				m[0].remove_meta("einmal")
 				m[0].modulate = Color.WHITE
-				m[0].text = WAHL["baeume"][int(m[0].get_meta("art"))][0]
+				m[0].text = "?"
 				_weg += 1
 				_zaehlen("🍂 Ein Baum ist vertrocknet, pflanz ihn neu. Fehler: %d" % _weg)
 				_patzer(_spiel)
