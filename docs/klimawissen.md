@@ -247,3 +247,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Versiegelter Boden lässt Regen nicht versickern, das schwächt das Grundwasser und erhöht das Hochwasser-Risiko (Umweltbundesamt): https://www.umweltbundesamt.de/daten/flaeche-boden-land-oekosysteme/boden/bodenversiegelung
 - Dass hohe Regale für dieselbe Menge Ware weniger Boden brauchen, ist einfache Rechnung (gestapelt statt nebeneinander), keine eigene Quelle.
 - Volle Lastwagen brauchen je Kiste weniger Diesel als halb leere: Allgemeinwissen. Plätze, Preise und Zahl der Aufträge sind Spielwerte.
+
+## Verkehr in der Stadt ab 2000 (29.12.2026)
+- Das Spiel ist hier schneller als die Wirklichkeit (Spielannahme, Wunsch des Nutzers): ab 2010 nur noch saubere Autos und Busse. In echt war in Norwegen 2025 rund jeder dritte Pkw ein E-Auto: https://www.destatis.de/Europa/DE/Thema/Verkehr/E_PKW_Neuzulassungen.html
+- In Kopenhagen fahren etwa 28 % aller Wege mit dem Rad, zu Arbeit und Ausbildung 49 % (Stadt Kopenhagen 2019, im IASS-Papier): https://publications.iass-potsdam.de/rest/items/item_6000767_1/component/file_6000768/content

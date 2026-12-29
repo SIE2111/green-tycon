@@ -286,5 +286,5 @@ func erneuern() -> void:
 	for p in plaetze:
 		for b in p.autos:
 			var t = p.autos[b]
-			if t.parkt and verkehr._jahr - int(t.baujahr) > 14:
+			if t.parkt and t.veraltet(verkehr._jahr):
 				_kleines(t)

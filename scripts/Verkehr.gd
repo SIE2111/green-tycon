@@ -42,9 +42,9 @@ func _holz_angleichen() -> void:
 func _init() -> void:
 	y_sort_enabled = true
 
-# Autos je 1000 Einwohner: erst immer mehr, ab 2010 wieder weniger (Rad, Bus und Bahn)
+# Autos je 1000 Einwohner: erst immer mehr, ab 2000 wieder weniger (Rad, Bus und Bahn; Wunsch des Nutzers 29.12.2026)
 func _autos_je_1000(jahr: int) -> float:
-	var punkte := [[1980, 2.6], [1995, 4.0], [2010, 4.4], [2025, 3.0], [2040, 1.6]]
+	var punkte := [[1980, 2.6], [1995, 4.0], [2000, 3.8], [2010, 2.4], [2020, 1.5], [2040, 1.0]]
 	for i in punkte.size() - 1:
 		if jahr <= punkte[i + 1][0]:
 			return lerpf(punkte[i][1], punkte[i + 1][1], clampf((jahr - punkte[i][0]) / float(punkte[i + 1][0] - punkte[i][0]), 0.0, 1.0))
@@ -53,9 +53,10 @@ func _autos_je_1000(jahr: int) -> float:
 func setze(einwohner: float, jahr: int) -> void:
 	_jahr = jahr
 	var fuss: int = clampi(int(einwohner / 170.0), 6, 90)
-	var rad_anteil: float = lerpf(0.08, 0.40, clampf((jahr - 1985) / 50.0, 0.0, 1.0))
+	# Ab 2000 jedes Jahr mehr Fahrraeder, 2010 schon fast jeder Zweite (Wunsch des Nutzers 29.12.2026)
+	var rad_anteil: float = lerpf(0.08, 0.16, clampf((jahr - 1985) / 15.0, 0.0, 1.0)) if jahr < 2000 else lerpf(0.2, 0.45, clampf((jahr - 2000) / 10.0, 0.0, 1.0)) + lerpf(0.0, 0.15, clampf((jahr - 2010) / 20.0, 0.0, 1.0))
 	_soll["rad"] = int(fuss * rad_anteil)
-	_soll["mensch"] = fuss - int(_soll["rad"])
+	_soll["mensch"] = fuss - int(_soll["rad"] * 0.7)
 	_soll["auto"] = clampi(int(einwohner * _autos_je_1000(jahr) / 1000.0), 3, 45)
 	_soll["bus"] = clampi(int(einwohner / 4000.0) + (1 if jahr >= 2000 else 0), 1, 5) + mini(2 * bus_orte.size(), 3)
 	_soll["eis"] = 1 if jahr >= 1990 else 0   # wie der Markt erst ab 1990 (Wunsch des Nutzers 28.12.2026)
@@ -298,7 +299,7 @@ func _angleichen() -> void:
 	_park_leute()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
-		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and _jahr - int(t.baujahr) > 14:
+		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and t.veraltet(_jahr):
 			t.richte_ein(t.art, _jahr)
 		elif t.art == "eis" and _jahr >= 2000 and t.baujahr < 2000:   # ab 2000 mit E-Lastenrad
 			t.richte_ein("eis", _jahr)

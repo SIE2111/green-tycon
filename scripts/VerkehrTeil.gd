@@ -13,8 +13,8 @@ const BILDER := {
 	"auto_kombi_alt": ["auto", 1900, 1998, 53.0, 2, 1], "lieferwagen_alt": ["auto", 1900, 1998, 54.0, 1, 1],
 	"auto_klein": ["auto", 1998, 2100, 46.0, 4, 3], "auto_kombi": ["auto", 1998, 2100, 53.0, 3, 1],
 	"auto_van": ["auto", 1998, 2100, 54.0, 3, 3], "lieferwagen": ["auto", 1998, 2100, 58.0, 1, 1],
-	"eauto_klein": ["eauto", 2012, 2100, 45.0, 4, 3], "eauto_limousine": ["eauto", 2012, 2100, 53.0, 3, 1],
-	"eauto_lieferwagen": ["eauto", 2012, 2100, 57.0, 1, 1], "eauto_solar": ["eauto", 2028, 2100, 46.0, 4, 1],
+	"eauto_klein": ["eauto", 2000, 2100, 45.0, 4, 3], "eauto_limousine": ["eauto", 2000, 2100, 53.0, 3, 1],
+	"eauto_lieferwagen": ["eauto", 2000, 2100, 57.0, 1, 1], "eauto_solar": ["eauto", 2028, 2100, 46.0, 4, 1],
 	"muellwagen": ["auto", 1900, 2100, 72.0, 1, 1],
 	"laster_pritsche": ["laster", 1900, 2005, 80.0, 1, 1], "laster_koffer_alt": ["laster", 1900, 2005, 80.0, 1, 1],
 	"laster": ["laster", 2005, 2100, 86.0, 1, 1], "elaster": ["elaster", 2022, 2100, 86.0, 1, 1],
@@ -27,7 +27,7 @@ const BILDER := {
 	"einsatz_polizei_alt": ["polizei", 1900, 2000, 52.0, 1, 1], "einsatz_rettung_alt": ["rettung", 1900, 2000, 60.0, 1, 1],
 	"einsatz_feuer": ["feuer", 2000, 2020, 86.0, 1, 1], "einsatz_feuer_e": ["feuer", 2020, 2100, 86.0, 1, 1],
 	"einsatz_polizei": ["polizei", 2000, 2100, 54.0, 1, 1], "einsatz_rettung": ["rettung", 2000, 2100, 66.0, 1, 1],
-	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2015, 90.0, 1, 1], "ebus": ["bus", 2015, 2100, 90.0, 1, 1],
+	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2010, 90.0, 1, 1], "ebus": ["bus", 2010, 2100, 90.0, 1, 1],
 	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
 	"mensch_eiskind": ["mensch", 1900, 2100, 28.0, 1, 1], "mensch_eisfrau": ["mensch", 1900, 2100, 35.0, 1, 1],   # Bogen V19
@@ -41,7 +41,7 @@ const BILDER := {
 	"demo_3": ["demo", 1900, 2100, 52.0, 1, 1], "demo_4": ["demo", 1900, 2100, 52.0, 1, 1],
 	"eis_alt": ["eis", 1900, 2000, 50.0, 1, 1], "eis_rad": ["eis", 2000, 2100, 50.0, 1, 1],   # Eisverkaeufer, Bogen V19
 	"rad_mann": ["rad", 1900, 2100, 40.0, 2, 1], "rad_frau": ["rad", 1900, 2100, 40.0, 2, 1],
-	"rad_kind": ["rad", 1990, 2100, 33.0, 1, 1], "rad_lasten": ["rad", 2010, 2100, 40.0, 1, 1],
+	"rad_kind": ["rad", 1990, 2100, 33.0, 1, 1], "rad_lasten": ["rad", 2005, 2100, 40.0, 2, 1],
 }
 
 var bild_v: Texture2D = null
@@ -101,6 +101,13 @@ const LACK_ALT := [Color(0.62, 0.25, 0.18), Color(0.35, 0.42, 0.30), Color(0.72,
 const LACK_NEU := [Color(0.82, 0.84, 0.86), Color(0.16, 0.17, 0.2), Color(0.66, 0.1, 0.12), Color(0.14, 0.32, 0.66), Color(0.55, 0.58, 0.62), Color(0.93, 0.93, 0.93)]
 const LACK_E := [Color(0.25, 0.68, 0.42), Color(0.35, 0.75, 0.82), Color(0.94, 0.95, 0.94), Color(0.55, 0.78, 0.3)]
 
+# Saubere Autos (Wunsch des Nutzers 29.12.2026): ab 2000 jedes Jahr mehr, ab SAUBER_AB nur noch, Busse genauso
+const SAUBER_AB := 2010
+
+# Zu alt fuer die Strasse? Ab SAUBER_AB verschwindet jeder Verbrenner gleich, Laster duerfen noch laenger
+func veraltet(jahr: int) -> bool:
+	return jahr - int(baujahr) > (10 if art == "auto" and jahr >= 2000 else 14) or jahr >= SAUBER_AB and art in ["auto", "bus"] and not elektro
+
 func richte_ein(neue_art: String, jahr: int) -> void:
 	art = neue_art
 	baujahr = jahr - randi() % 8
@@ -118,7 +125,9 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 			tempo = randf_range(0.6, 0.8)
 		"auto":
 			tempo = randf_range(1.0, 1.4)
-			elektro = baujahr >= 2012 and randf() < clampf((baujahr - 2012) / 20.0, 0.1, 1.0)
+			elektro = jahr >= SAUBER_AB or jahr >= 2000 and randf() < lerpf(0.15, 0.9, (jahr - 2000) / float(SAUBER_AB - 2000))
+			if elektro:
+				baujahr = maxi(baujahr, 2000)
 			var lack: Array = LACK_E if elektro else (LACK_ALT if baujahr < 1998 else LACK_NEU)
 			farbe = lack[randi() % lack.size()]
 		"laster":
@@ -131,7 +140,9 @@ func richte_ein(neue_art: String, jahr: int) -> void:
 			farbe = {"polizei": Color(0.25, 0.55, 0.32) if jahr < 2000 else Color(0.2, 0.4, 0.75), "rettung": Color(0.93, 0.9, 0.78)}.get(dienst, Color(0.8, 0.13, 0.1))
 		"bus":
 			tempo = randf_range(0.7, 0.9)
-			elektro = baujahr >= 2015
+			elektro = jahr >= SAUBER_AB
+			if elektro:
+				baujahr = maxi(baujahr, SAUBER_AB)
 			farbe = Color(0.25, 0.68, 0.42) if elektro else (Color(0.82, 0.62, 0.16) if baujahr < 2000 else Color(0.82, 0.2, 0.18))
 	_waehle_bild()
 	queue_redraw()
@@ -161,7 +172,7 @@ func _waehle_bild() -> void:
 	var wahl: Array = []
 	for id in BILDER:
 		var b: Array = BILDER[id]
-		if b[0] == gruppe and baujahr >= int(b[1]) and baujahr < int(b[2]) and ResourceLoader.exists(BILD_PFAD % (id + "_v")):
+		if (b[0] == gruppe or id == "muellwagen" and gruppe == "eauto") and baujahr >= int(b[1]) and baujahr < int(b[2]) and ResourceLoader.exists(BILD_PFAD % (id + "_v")):
 			for i in int(b[4]) * (1 if id == "muellwagen" else 3):
 				wahl.append(id)
 	if wahl.is_empty():
