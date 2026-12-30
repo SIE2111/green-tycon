@@ -13352,7 +13352,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 			_current = o
 			_enter())
 	treff.aktionen(o)
-	var nur_umbau: bool = o["type"] == "wohn" and String(o["id"]).begins_with("wohnblock_ind")   # Arbeiterbloecke: gleich umbauen
+	var nur_umbau: bool = o["type"] in ["industrie", "wohn"]   # Altes zuerst umbauen, erst danach modernisieren (Wunsch des Nutzers 30.12.2026)
 	var baubar: bool = int(o["level"]) < _max_stufe(o["type"]) or o["type"] in ["industrie", "wohn"]
 	if baubar and _bau_voll():   # steht gleich auf dem Knopf, ein Klick sagt, wann es weitergeht
 		_add_action(_bau_voll_knopf(), 0.0, func():
@@ -13362,10 +13362,52 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_add_action("🏗️ Erweitern: %s, dauert %s" % [prod.ausbau_text(o["type"]), _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 	elif int(o["level"]) < _max_stufe(o["type"]) and not nur_umbau and not _bau_voll():
 		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if turbine else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
+		_add_hinweis(_ausbau_satz(o, "stufe"))
 	if (o["type"] == "industrie" or o["type"] == "wohn") and not _bau_voll():
 		_add_action("Umbauen (sauber machen), dauert %s" % _tage_text(_umbau_tage(o, "umbau")), _altpreis(o) * 0.5, _do_convert)
+		_add_hinweis(_ausbau_satz(o, "umbau"))
 	if o["type"] != "denkmal":
 		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
+
+# Kurze Erklaerung unter einem Knopf
+func _add_hinweis(text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 14)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_actions.add_child(l)
+
+# Was Umbauen oder Modernisieren bei diesem Gebaeude bringt, mit den echten Zahlen (Wunsch des Nutzers 30.12.2026)
+func _ausbau_satz(o: Dictionary, art: String) -> String:
+	var neu: Dictionary = o.duplicate()
+	var co2: float = modern_co2(o["type"])
+	if art == "umbau":
+		neu["type"] = "umgebaut"
+		neu["emission"] = 0.0
+		co2 = float(o["emission"]) * (1.0 - UMBAU_REST)
+	else:
+		neu["level"] = int(o["level"]) + 1
+		if float(o["emission"]) > 0.0:
+			co2 = minf(float(o["emission"]), maxf(5.0, float(o["emission"]) * 0.1))
+	var l: Array = []
+	if art == "umbau" and float(o["emission"]) > 0.0:
+		l.append("💨 kein Rauch mehr")
+	if co2 >= 0.5:
+		l.append("🌍 CO2 -%d t" % int(round(co2)))
+	var vorher: Array = projekte.geld_monat(o)
+	var nachher: Array = projekte.geld_monat(neu)
+	var mehr: int = int(round(float(nachher[0]) - float(nachher[1]) - float(vorher[0]) + float(vorher[1])))
+	if mehr > 0:
+		l.append("💶 +%s € jeden Monat" % projekte.punkte(mehr))
+	if WOHNPLAETZE.has(o["type"]):
+		l.append("👥 Platz für %d Menschen mehr" % int(_plaetze_in(neu) - _plaetze_in(o)))
+	if BauKatalogScript.FREUDE.has(o["type"]):
+		l.append("😊 mehr Zufriedenheit")
+	var was: String = "Modernisieren: bessere Technik im selben Gebäude."
+	if art == "umbau":
+		was = "Umbauen: Das alte Haus bekommt Dämmung und eine saubere Heizung. Danach kannst du es modernisieren." if o["type"] == "wohn" else "Umbauen: Aus dem alten Werk wird ein sauberes. Danach kannst du es modernisieren."
+	return was + "\n➕ " + " · ".join(l)
 
 func _aktion_verschieben() -> void:
 	if _berg_platz(_current):   # liegt fest auf dem Berg

@@ -31,7 +31,7 @@ const T := {
 	"Brachvogel verkauft sie nicht. Erst wenn er pleite ist (ab 2020), kaufen und „Umbauen (sauber machen)“.": "Brachvogel won't sell it. Only when he's bankrupt (from 2020), buy it and “Convert (make clean)”.",
 	"Aus Schornsteinen werden Solardächer. Smogville atmet auf!": "Chimneys turn into solar roofs. Smogville breathes again!",
 	"Das ist unser großes Ziel: eine Stadt ohne Klimagas.": "That's our big goal: a town without greenhouse gas.",
-	"Bau saubere Anlagen und modernisiere alte Gebäude.": "Build clean plants and upgrade old buildings.",
+	"Bau saubere Anlagen und bau alte Werke um.": "Build clean plants and convert old works.",
 	"Null CO2. Greenest City of the Century!": "Zero CO2. Greenest City of the Century!",
 	"Begrüße Max kurz und gib ihm den ersten Auftrag.": "Begrüße Max kurz und gib ihm den ersten Auftrag.",
 	"Gib Max den neuen Auftrag in eigenen Worten und erkläre den ersten Schritt.": "Gib Max den neuen Auftrag in eigenen Worten und erkläre den ersten Schritt.",

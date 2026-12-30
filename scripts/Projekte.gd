@@ -134,7 +134,7 @@ func co2_spart(o: Dictionary) -> float:
 		return -float(o["emission"])
 	var t: String = o["type"]
 	if t == "umgebaut":
-		return float(map.start_emission.get(o["id"], 0.0)) * (1.0 - map.UMBAU_REST)
+		return float(map.start_emission.get(o["id"], 0.0)) * (1.0 - map.UMBAU_REST) + map.modern_co2(t) * maxi(0, int(o["level"]) - 1)
 	if map.NEW_BUILDINGS.has(t):
 		return float(map.NEW_BUILDINGS[t][2]) + map.treff.co2_neubau(o) + map.modern_co2(t) * maxi(0, int(o["level"]) - 1)
 	return 0.0

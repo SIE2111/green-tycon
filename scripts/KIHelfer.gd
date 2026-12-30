@@ -36,7 +36,7 @@ const AUFTRAEGE := [
 	["In der Uni erfindest du große Dinge, nicht nur Kleinkram.", "Klick auf das rote Backsteingebäude und belege einen Kurs.", "Dort darfst du forschen, jetzt wird groß geforscht."],
 	["Große Produkte wie das Windrad brauchen die Uni und die richtigen Skills.", "Karte „Erfinden“ in der Uni öffnen, ab 1985 gibt es das Windrad.", "Das erste große Produkt ist fertig!"],
 	["Die Alte Fabrik hat vier Schornsteine und keinen einzigen Filter. Wir bauen sie um.", "Brachvogel verkauft sie nicht. Erst wenn er pleite ist (ab 2020), kaufen und „Umbauen (sauber machen)“.", "Aus Schornsteinen werden Solardächer. Smogville atmet auf!"],
-	["Das ist unser großes Ziel: eine Stadt ohne Klimagas.", "Bau saubere Anlagen und modernisiere alte Gebäude.", "Null CO2. Greenest City of the Century!"],
+	["Das ist unser großes Ziel: eine Stadt ohne Klimagas.", "Bau saubere Anlagen und bau alte Werke um.", "Null CO2. Greenest City of the Century!"],
 ]
 const PROMPTS := {
 	"start": "Begrüße Max kurz und gib ihm den ersten Auftrag.",

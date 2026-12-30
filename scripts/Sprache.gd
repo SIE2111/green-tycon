@@ -24,6 +24,11 @@ func _ready() -> void:
 	c.load("user://einstellungen.cfg")
 	stelle(String(c.get_value("spiel", "sprache", "de")) == "en")
 
+func _exit_tree() -> void:   # sonst stuerzt Godot auf Englisch beim Beenden ab
+	if _ueb != null:
+		TranslationServer.remove_translation(_ueb)
+		_ueb = null
+
 static func waehle(englisch_an: bool) -> void:
 	var c := ConfigFile.new()
 	c.load("user://einstellungen.cfg")

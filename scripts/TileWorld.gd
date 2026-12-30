@@ -2295,6 +2295,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if alt != null:
 		for s in alt.get_meta("rauch", []):
 			rauch_nodes.erase(s)
+			if is_instance_valid(s):   # sonst raucht es nach dem Umbau in der Luft weiter
+				s.queue_free()
 		alt.get_parent().queue_free()
 	var knoten := Node2D.new()   # Behaelter: Gebaeude + Zusaetze der Stufe
 	var am_berg: bool = Berg.platz(oid) and land.any(func(l): return str(l[0]) == "gebirge")

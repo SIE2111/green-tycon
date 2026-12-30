@@ -371,7 +371,7 @@ func _ding_text(art: String, id: String) -> String:
 			if float(o["emission"]) > 0.0:
 				t += "macht %d t CO2. " % int(o["emission"])
 			if o["owner"] == "player":
-				return t + ("Das gehört dir, Max! Klick es auf der Karte an, dort kannst du es modernisieren%s." % (" oder sauber umbauen" if o["type"] == "industrie" else ""))
+				return t + ("Das gehört dir, Max! Klick es auf der Karte an, dort kannst du es %s." % ("sauber umbauen und danach modernisieren" if o["type"] in ["industrie", "wohn"] else "modernisieren"))
 			if id == "uni":
 				return t + "Hier lernst du in Kursen neue Skills. Kaufen kannst du sie für %s, dann erfindest du auch große Produkte." % _eur(o["price"])
 			if not bool(o["forsale"]):
@@ -513,9 +513,9 @@ func _thema_text(t: String) -> String:
 		"shop":
 			return "Im Shop gibt es Werkzeug für Erfindungen und praktische Dinge, die Geld oder CO2 sparen oder das Bauen schneller machen. Klick unten auf „Shop“."
 		"modern":
-			return "Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und weniger Dreck. Die Handwerker brauchen dafür etwas Zeit, das Gebäude läuft solange weiter."
+			return "Klick ein eigenes Gebäude an und wähle „Modernisieren“. Jede Stufe bringt bessere Technik, mehr Geld und etwas weniger CO2. Alte Werke und Wohnblöcke baust du zuerst um. Die Handwerker brauchen dafür etwas Zeit, das Gebäude läuft solange weiter."
 		"umbau":
-			return "Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis und braucht etwas Zeit. Danach raucht dort nichts mehr."
+			return "Alte Werke kaufst du zuerst, dann klickst du auf „Umbauen (sauber machen)“. Das kostet die Hälfte vom Kaufpreis und braucht etwas Zeit. Danach raucht dort nichts mehr, und du kannst das Werk modernisieren."
 		"miete":
 			if map._heim_id() != map.MAX_HOME:
 				return "Du wohnst im eigenen grünen Haus und zahlst keine Miete mehr. Wohnhäuser, die dir gehören, bringen dir Miete."
