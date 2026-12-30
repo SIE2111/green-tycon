@@ -44,7 +44,6 @@ froschteich;Froschteich;Freizeit;1989;3x3;3500;14;0;0;2;0;1;läuft allein;;;;ja;
 spielplatz;Spielplatz;Freizeit;1989;2x2;5000;20;0;0;3;0;1;läuft allein;;;;ja;Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen.
 entschwefelung;Rauchgas-Entschwefelung;Umwelt und Verkehr;1990;2x2;13500;54;0;135;0;0;30;kann hinein;;;Rauchgasfilter-Module;ja;Stoppt den sauren Regen aus dem Kraftwerk.
 fernwaerme;Fernwärmenetz;Energie;1990;2x2;21000;84;-9;235;0;0;35;kann hinein;;;Wärmetauscher;ja;Abwärme heizt ganze Straßen statt den Himmel.
-maxlabor;Max' eigenes Labor;Fabriken und Gewerbe;1990;3x3;15000;60;0;0;0;0;25;kann hinein;;;;ja;Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet.
 maxhaus;Max' grünes Haus;Wohnen;1990;2x2;40000;160;-1;0;0;0;67;läuft allein;;;;ja;Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer.
 niedrigblock;Niedrigenergie-Wohnblock;Wohnen;1990;3x3;45000;180;-3;350;0;150;3;läuft allein;;;;ja;Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser.
 technikwerk;Technikwerk;Fabriken und Gewerbe;1990;3x3;36000;144;0;0;0;0;20;kann hinein;;;;ja;Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Zwei Aufträge, erweitert vier gleichzeitig.
@@ -177,6 +176,7 @@ klimaviertel;Klimaneutrales Stadtviertel;Wohnen;2036;6x6;85000;340;-10;1700;0;50
 smartcity;Smart-City-Zentrale;Umwelt und Verkehr;2037;3x3;30500;122;-6;610;0;0;51;läuft allein;;;;ja;Die Stadt spart Energie ganz von allein.
 raumsolar;Weltraum-Solar-Empfang;Energie;2038;4x4;76500;306;-13;1530;0;0;128;läuft allein;;;;ja;Empfängt Sonnenstrom aus dem Weltall.
 energieinsel;Bürger-Energie-Insel;Energie;2039;4x4;34000;136;-6;680;0;0;57;läuft allein;;;;ja;Das Viertel versorgt sich komplett selbst.
+maxlabor;Max' eigenes Labor;Fabriken und Gewerbe;9999;3x3;15000;60;0;0;0;0;25;kann hinein;;;;ja;Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet.
 saegewerk;Sägewerk mit Holzplatz;Fabriken und Gewerbe;9999;4x4;24000;96;-2;250;0;0;25;kann hinein;;Holz;;ja;Holz nur aus nachhaltigem Wald: für jeden gefällten Baum wächst einer nach. Aus den Sägespänen werden Pellets statt Heizöl.
 kindergarten;Kindergarten;Versorgung;9999;3x3;18000;72;0;187;0;0;8;läuft allein;;;;ja;Hier lernen schon die Kleinsten, Müll zu trennen und Pflanzen zu pflegen. Der Weg zu Fuß spart jeden Tag eine Autofahrt.
 schule;Schule;Versorgung;9999;4x4;30000;120;0;312;0;0;25;läuft allein;;;;ja;Alte Schulen verheizen viel. Mit dichten Fenstern und gedämmten Wänden brauchen sie viel weniger.

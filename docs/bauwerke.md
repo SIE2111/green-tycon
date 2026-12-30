@@ -51,13 +51,12 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | froschteich | Froschteich | Freizeit | 1989 | 3x3 | 3500 | 14 | 0 | 0 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur. |
 | spielplatz | Spielplatz | Freizeit | 1989 | 2x2 | 5000 | 20 | 0 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | ja | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (42)
+## 1990er: Sauber heizen, Altlasten wegräumen (41)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | entschwefelung | Rauchgas-Entschwefelung | Umwelt und Verkehr | 1990 | 2x2 | 13500 | 54 | 0 | 135 | 0 | 0 | 30 | kann hinein |  |  | Rauchgasfilter-Module | ja | Stoppt den sauren Regen aus dem Kraftwerk. |
 | fernwaerme | Fernwärmenetz | Energie | 1990 | 2x2 | 21000 | 84 | -9 | 235 | 0 | 0 | 35 | kann hinein |  |  | Wärmetauscher | ja | Abwärme heizt ganze Straßen statt den Himmel. |
-| maxlabor | Max' eigenes Labor | Fabriken und Gewerbe | 1990 | 3x3 | 15000 | 60 | 0 | 0 | 0 | 0 | 25 | kann hinein |  |  |  | ja | Dein kleines Forschungslabor: Neues wird erst im Kleinen getestet. So wird weniger Material und Energie verschwendet. |
 | maxhaus | Max' grünes Haus | Wohnen | 1990 | 2x2 | 40000 | 160 | -1 | 0 | 0 | 0 | 67 | läuft allein |  |  |  | ja | Max' Zuhause: gut gedämmt, Solarzellen, Wärmepumpe, Regentonne und Gründach. Das Dach hält Regen zurück und kühlt im Sommer. |
 | niedrigblock | Niedrigenergie-Wohnblock | Wohnen | 1990 | 3x3 | 45000 | 180 | -3 | 350 | 0 | 150 | 3 | läuft allein |  |  |  | ja | Dicke Dämmung und dichte Fenster: Die Wohnungen brauchen viel weniger Heizung als alte Häuser. |
 | technikwerk | Technikwerk | Fabriken und Gewerbe | 1990 | 3x3 | 36000 | 144 | 0 | 0 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Zwei Aufträge, erweitert vier gleichzeitig. |
