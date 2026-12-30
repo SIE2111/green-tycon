@@ -20,9 +20,12 @@ var _linie: Array = []    # der ganze Kreis, geschlossen
 var _fluss: Array = []    # [x von, x bis] des Wassers am oberen und am unteren Rand, [] = keins
 var _oben := 0.0
 var _unten := 0.0
+var _strassen: Array = []  # Felder, auf denen eine Strasse das Gleis kreuzt
 
 func starte(w) -> void:
 	welt = w
+	Kiesbett.vorbereiten(self)
+	welt.draw.connect(_strassen_neu)   # eine neue Strasse ueber das Gleis braucht Bretter
 	var xh: float = w.bahn.bahnhof.x + w.bahn.GLEIS
 	anfang = -w.RAND - LUFT
 	ende = w.N + w.RAND + LUFT
@@ -53,6 +56,22 @@ func starte(w) -> void:
 		var xs: Array = range(-w.RAND, w.N + w.RAND).filter(func(x): return w.boden.get(Vector2i(x, y), "gras") == "wasser")
 		_fluss.append([xs.min(), xs.max() + 1] if not xs.is_empty() else [])
 	queue_redraw()
+
+# Auf welchen Feldern des Gleises liegt eine Strasse?
+func _uebergaenge() -> Array:
+	var l: Array = []
+	for i in _linie.size():
+		for t in [0.0, 0.5]:
+			var p: Vector2 = (_linie[i] as Vector2).lerp(_linie[(i + 1) % _linie.size()], t)
+			if Kiesbett.uebergang(welt, p) and not l.has(Vector2i(p.floor())):
+				l.append(Vector2i(p.floor()))
+	return l
+
+func _strassen_neu() -> void:
+	var l := _uebergaenge()
+	if l != _strassen:
+		_strassen = l
+		queue_redraw.call_deferred()
 
 func _gerade(bis: Vector2) -> void:   # etwa ein Punkt je Kachel
 	var von: Vector2 = _aussen[-1]
@@ -114,6 +133,7 @@ func _neben_linie() -> Array:
 	return l
 
 const Strich := preload("res://scripts/Strich.gd")
+const Kiesbett := preload("res://scripts/Kiesbett.gd")
 var _st := Strich.new()   # alle Striche auf einmal
 
 func _draw() -> void:
@@ -130,8 +150,11 @@ func _alles() -> void:
 	var neben := _neben_linie()
 	if not neben.is_empty():
 		gleise.append([neben, false])
+	_st.zeichne(self)   # erst die Bruecken, dann der Kies
+	var kies := Kiesbett.new()
 	for g in gleise:
-		_schotter(g[0], g[1])
+		kies.strecke(welt, g[0], g[1], _ueber_fluss)
+	kies.zeichne(self)
 	for g in gleise:
 		_schwellen(g[0], g[1])
 	for g in gleise:
@@ -168,14 +191,6 @@ func _teilstueck(teil: float) -> Array:
 			start = i
 	return range(maxi(2, int(n * teil))).map(func(i): return _linie[(start + i) % n])
 
-func _schotter(linie: Array, rund: bool) -> void:
-	var innen := _versetzt(0.36, linie, rund)
-	var aussen := _versetzt(-0.36, linie, rund)
-	var n: int = linie.size()
-	for i in innen.size() - 1:
-		if not (_ueber_fluss(linie[i]) and _ueber_fluss(linie[(i + 1) % n])):
-			_st.flaeche(PackedVector2Array([innen[i], innen[i + 1], aussen[i + 1], aussen[i]]), Color(0.56, 0.52, 0.47))
-
 func _schwellen(linie: Array, rund: bool) -> void:
 	var schwellen := PackedVector2Array()
 	var rest := 0.13
@@ -188,6 +203,8 @@ func _schwellen(linie: Array, rund: bool) -> void:
 		while rest < lang:
 			var p: Vector2 = von.lerp(bis, rest / lang)
 			rest += 0.27
+			if Kiesbett.uebergang(welt, p):   # unter den Brettern
+				continue
 			schwellen.append(welt.iso(p - quer))
 			schwellen.append(welt.iso(p + quer))
 		rest -= lang

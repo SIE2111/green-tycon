@@ -6,15 +6,14 @@ const RICHTUNGEN := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0
 const HOCH := Vector2(0, -105)   # Hoehe des Fahrdrahts, wie beim grossen Gleis
 
 # Eigene Bilder gehen vor (docs/schienen_prompts.md); ohne Bild zeichnet der Code
-const SCHOTTER := "res://assets/boden/schotter.png"
+const Kiesbett := preload("res://scripts/Kiesbett.gd")
 const MAST := "res://assets/verkehr/mast.png"
 
 var welt
-var _schotter: Texture2D = load(SCHOTTER) if ResourceLoader.exists(SCHOTTER) else null
 var _mast: Texture2D = load(MAST) if ResourceLoader.exists(MAST) else null
 
 func _ready() -> void:
-	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	Kiesbett.vorbereiten(self)
 
 func _hauptgleis(k: Vector2i) -> bool:
 	return welt.bahn != null and k.x == welt.bahn.spalte
@@ -158,30 +157,10 @@ func _draw() -> void:
 			teile.append(linie)
 	for b in welt.gleis_boegen:
 		teile.append(b["punkte"])
-	for linie in teile:   # erst aller Schotter, dann Schwellen und Schienen
-		var rand_a := _versetzt(linie, 0.36)
-		var rand_b := _versetzt(linie, -0.36)
-		for i in linie.size() - 1:
-			if (linie[i] as Vector2).distance_to(linie[i + 1]) < 0.001:
-				continue   # gleiche Punkte geben kein Viereck
-			var ecken := PackedVector2Array([rand_a[i], rand_a[i + 1], rand_b[i + 1], rand_b[i]])
-			if Geometry2D.triangulate_polygon(ecken).is_empty():
-				continue   # in ganz engen Boegen ueberkreuzen sich die Raender
-			if _schotter == null:
-				draw_colored_polygon(ecken, Color(0.56, 0.52, 0.47))
-			else:
-				var uv := PackedVector2Array()
-				for e in ecken:
-					uv.append(e / 160.0)
-				draw_colored_polygon(ecken, Color.WHITE, uv, _schotter)
-	for k in welt.schienen:   # Bahnuebergang: Bretter zwischen den Schienen, damit Autos darueberkommen
-		if welt.strassen.has(k):
-			for linie in _linien(k):
-				var a := _versetzt(linie, 0.34)
-				var b := _versetzt(linie, -0.34)
-				for i in linie.size() - 1:
-					if (linie[i] as Vector2).distance_to(linie[i + 1]) >= 0.001:
-						draw_colored_polygon(PackedVector2Array([a[i], a[i + 1], b[i + 1], b[i]]), Color(0.33, 0.27, 0.22))
+	var kies := Kiesbett.new()   # erst alles Kiesbett, dann Schwellen und Schienen
+	for linie in teile:
+		kies.strecke(welt, linie)
+	kies.zeichne(self)
 	var st = preload("res://scripts/Strich.gd").new()   # alles auf einmal
 	for linie in teile:
 		var s := 0.13   # gleicher Abstand der Schwellen, auch in Kurven (vorher dort viel zu dicht)

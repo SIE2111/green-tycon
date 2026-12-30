@@ -4,6 +4,7 @@ extends Node2D
 # Liegt ueber dem grossen Gleis (Kind von Bahn.gd), Stellwerk.gd schaut regelmaessig nach.
 
 const Strich := preload("res://scripts/Strich.gd")
+const Kiesbett := preload("res://scripts/Kiesbett.gd")
 const GRUEN := Color(0.35, 0.95, 0.45)
 const GRAU := Color(0.55, 0.57, 0.6)
 const HOCH := 58.0
@@ -13,6 +14,9 @@ var welt
 var offen := false
 var _alle: Array = []       # je Weiche {"k", "bogen", "spitze", "vor": Richtung in y auf dem grossen Gleis}
 var _tafeln: Array = []
+
+func _ready() -> void:
+	Kiesbett.vorbereiten(self)
 
 func setze(kacheln: Array, ist_offen: bool) -> void:
 	if ist_offen == offen and kacheln == _alle.map(func(e): return e["k"]):
@@ -75,7 +79,10 @@ func _draw() -> void:
 		var y0: float = minf(von, bis)
 		var y1: float = maxf(von, bis)
 		# Schotter und Schwellen frisch darueber, dann nur die Schienen, die gerade gelten
-		st.flaeche(PackedVector2Array([_iso(Vector2(xh - 0.36, y0)), _iso(Vector2(xh + 0.36, y0)), _iso(Vector2(xh + 0.36, y1)), _iso(Vector2(xh - 0.36, y1))]), Color(0.56, 0.52, 0.47))
+		st.zeichne(self)
+		var kies := Kiesbett.new()
+		kies.strecke(welt, [Vector2(xh, y0), Vector2(xh, y1)])
+		kies.zeichne(self)
 		var y: float = y0 + 0.1
 		while y < y1:
 			st.linie(_iso(Vector2(xh - 0.28, y)), _iso(Vector2(xh + 0.28, y)), Color(0.36, 0.25, 0.17), 5.0)

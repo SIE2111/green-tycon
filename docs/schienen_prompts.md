@@ -5,13 +5,8 @@ Schienen und Schwellen bleiben gezeichnet. **Beide Bilder sind freiwillig**: Ohn
 
 | Datei | Größe | Was |
 |---|---|---|
-| `assets/boden/schotter.png` | 512x512 | Schotterbett, von oben, nahtlos kachelbar |
+| `assets/boden/kiesbett.png` | 1024x256 | Kiesbett, seit 30.12.2026 fertig, macht `python tools/kiesbett.py` (kein Gemini-Bild nötig) |
 | `assets/verkehr/mast.png` | etwa 256x768, freigestellt | ein Oberleitungsmast, isometrisch |
-
-## 1. Schotter
-```
-Seamless tileable texture, top-down view straight from above, railway ballast: small grey-brown crushed stones, a few rusty stains, soft cartoon style with thin outlines, same hand-painted look as a cozy isometric city game, even lighting, no shadows, no rails, no sleepers, no border, 512x512, square.
-```
 
 ## 2. Oberleitungsmast
 ```
