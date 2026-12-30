@@ -110,7 +110,7 @@ static func sprechtext(text: String) -> String:
 	text = Sprache_.englisch(text)
 	for a in [_AUSSPRACHE[0], _AUSSPRACHE[2]]:   # Formatzeichen und Bildzeichen
 		text = _re(a[0]).sub(text, a[1], true)
-	return text.replace("K.I.", "K I").replace("CO2", "C O 2").strip_edges()
+	return text.replace("K.I.", "K I").replace("CO2", "C O 2").replace("Hmpf", "Humph").strip_edges()
 
 # Die besten deutschen Stimmen des Geraets fuer Mann oder Frau, Wunschnamen zuerst.
 # Leer, wenn es keine Stimme gibt.
@@ -199,6 +199,13 @@ const _AUSSPRACHE := [
 	["(?i)\\bCar-?sharing\\b", "Kar-Schäring"],
 	["(?i)\\bSecond-?hand", "Säkend-Händ"],
 	["\\bShuttle", "Schattel"],
+	["(?i)(?<=\\p{Ll})recycling", "-Rihsaikling"],
+	["(?i)recycling-?(?=\\p{Ll})", "Rihsaikling-"],   # Recyclinghof, Recyclingpapier (Wunsch des Nutzers 30.12.2026: englisch)
+	["(?i)recycling", "Rihsaikling"],
+	["(?<=\\p{Ll})recycler", "-Rihsaikler"],
+	["(?i)recycler", "Rihsaikler"],
+	["(?i)recycel", "rihsaikel"],
+	["(?i)\\bhmpf\\b", "Humpf"],   # ohne Selbstlaut buchstabieren es die Stimmen
 	# Abkuerzungen und Woerter
 	["K\\.I\\.|\\bKI\\b", "K I"],
 	# "Koin" lesen viele Stimmen als "Ko-in", "Äi" als zwei Buchstaben (Wunsch des Nutzers 28.12.2026: englisch)
