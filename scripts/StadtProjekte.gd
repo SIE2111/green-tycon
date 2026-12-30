@@ -19,6 +19,8 @@ const LISTE := [
 		"satz": "Solarzellen auf den Schulen machen Strom aus Sonnenlicht, ganz ohne Rauch."},
 	{"id": "fenster", "geld": 6000.0, "ab": 1993, "braucht": "dreifachglas", "emoji": "🪟", "name": "Fenstertausch", "bild": "", "werte": {"co2": 8.0, "luft": 1.0},
 		"satz": "Fenster mit drei Scheiben halten die Wärme im Haus: weniger heizen, weniger Rauch und CO2."},
+	{"id": "bahn", "geld": 10000.0, "ab": 1995, "emoji": "🚆", "name": "Oberleitung für die Eisenbahn", "bild": "res://assets/verkehr/tw_kopf_v.png", "werte": {}, "nutzen": "🌍 CO2 -6 t im Jahr, mit sauberem Strom bis -20 t",
+		"satz": "E-Züge haben keinen Auspuff: kein Ruß am Gleis, und mit sauberem Strom fast kein CO2."},
 	{"id": "fernwaerme", "geld": 10000.0, "ab": 1996, "emoji": "♨️", "name": "Fernwärme", "bild": "res://assets/landschaft/heizzentrale.png", "werte": {"co2": 12.0, "luft": 3.0},
 		"satz": "Abwärme aus dem Werk heizt Wohnungen: Viele kleine Öfen werden überflüssig."},
 	{"id": "biogas", "geld": 8000.0, "ab": 2001, "emoji": "🍂", "name": "Biotonne und Biogas", "bild": "res://assets/landschaft/biotonne.png", "werte": {"co2": 6.0, "recycling": 4.0, "strom": 2.0},
@@ -55,6 +57,7 @@ const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"mauern": ["Womit sollen die alten Steine gereinigt werden?", "Sanft, mit feinem Strahl und wenig Druck", "Mit starker Säure", "Säure greift den Stein an. Sanft gereinigt hält er noch viele Jahre."],
 	"solar": ["Ein Schuldach ist alt und undicht.", "Zuerst das Dach reparieren, dann die Solarzellen", "Die Solarzellen trotzdem gleich drauf", "Solarzellen bleiben viele Jahre oben. Das Dach darunter muss halten."],
 	"fenster": ["In den neuen Zimmern beschlagen die Wände.", "Den Leuten zeigen, wie man kurz und kräftig lüftet", "Löcher in die neuen Fenster bohren", "Neue Fenster sind dicht. Kurz ganz öffnen bringt die feuchte Luft hinaus."],
+	"bahn": ["Auf einem Mast, der heute fertig werden soll, brütet ein Vogelpaar.", "Zuerst an den anderen Masten weiterbauen", "Das Nest hinunterwerfen", "Nester mit Eiern oder Jungen sind geschützt. In ein paar Wochen sind die Jungen ausgeflogen."],
 	"fernwaerme": ["Die Rohre verlieren unterwegs viel Wärme.", "Die Rohre dick dämmen", "Dünn dämmen, das ist billiger", "Gute Dämmung bringt die Wärme bis in die Wohnung, Jahr für Jahr."],
 	"biogas": ["In den Biotonnen liegen Plastiksäcke.", "Den Leuten erklären: Plastik gehört nicht hinein", "Alles zusammen vergären", "Plastik verrottet nicht und verschmutzt den Kompost."],
 	"led": ["Welches Licht sollen die neuen Lampen haben?", "Warmweiß und nur nach unten", "Grellweiß in alle Richtungen", "Warmes Licht nach unten stört Insekten und den Schlaf weniger."],
@@ -73,6 +76,7 @@ const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erkl
 	"mauern": ["Woher kommt der schwarze Belag auf alten Mauern?", "Aus Ruß und Abgasen", "Stein wird im Alter von selbst schwarz", "Ruß, Staub und Abgase bilden auf dem Stein dunkle Krusten.", "Die Baumeister haben ihn schwarz gestrichen"],
 	"solar": ["Liefert eine Solarzelle auch bei Wolken Strom?", "Ja, aber weniger", "Nein, gar nicht", "Auch das Licht durch die Wolken lässt sich nutzen.", "Sogar mehr als bei Sonne"],
 	"fenster": ["Welches Fenster hält die Wärme am besten im Haus?", "Eines mit drei Scheiben", "Eines mit einer dicken Scheibe", "Das Gas zwischen den Scheiben hält die Wärme zurück, nicht das Glas selbst.", "Eines ohne Rahmen"],
+	"bahn": ["Woher bekommt ein E-Zug seinen Strom?", "Über den Bügel auf dem Dach aus der Oberleitung", "Aus einem Tank unter dem Boden", "Der Bügel drückt von unten an den Draht. Der Strom fließt durch den Motor und über die Schienen zurück.", "Aus den Lampen am Bahnsteig"],
 	"fernwaerme": ["Woher kann die Wärme für Fernwärme kommen?", "Aus der Abwärme von Werken", "Aus dem Gefrierschrank im Laden", "So heizt Wärme, die sonst verloren geht.", "Aus dem Mondlicht"],
 	"biogas": ["Welches Gas entsteht, wenn Küchenabfall ohne Luft vergärt?", "Methan, damit macht man Strom", "Sauerstoff", "Methan muss gut eingefangen werden: In der Luft heizt es das Klima stark auf.", "Helium"],
 	"led": ["Warum sparen LED-Lampen Strom?", "Sie machen mehr Licht und weniger Wärme", "Sie leuchten nur jede zweite Nacht", "Weniger Strom für gleich viel Licht heißt weniger CO2.", "Sie brennen mit Gas"],
@@ -114,6 +118,7 @@ const AUFTRAG := {
 	"belag": ["Die alten Pflasterstraßen sind laut und holprig. Glatter Asphalt ist leiser, und Radfahrer bekommen einen eigenen Weg. In der Innenstadt bleibt das Pflaster.", ["Pflaster aufnehmen und die Steine aufheben", "Schotter einfüllen und fest pressen", "Heißen Asphalt verteilen und walzen", "Radwege, Gehsteige und Zebrastreifen anlegen"]],
 	"solar": ["Auf die Schuldächer kommen Solarzellen. Sie machen aus Sonnenlicht Strom für die Klassenzimmer, ganz ohne Rauch.", ["Dächer prüfen: Sind sie dicht, tragen sie das Gewicht, scheint die Sonne darauf?", "Gestelle montieren und Solarmodule festschrauben", "Kabel legen und den Wechselrichter anschließen", "Alles prüfen und eine Anzeige in den Schulgang hängen"]],
 	"fenster": ["Schulen, Ämter und alte Wohnhäuser haben noch Fenster mit nur einer Scheibe. Dort geht viel Wärme verloren. Deine Dreifach-Verglasung hält sie drinnen.", ["Alle Fenster genau ausmessen", "Die neuen Fenster in der Glashütte bestellen", "Alte Fenster ausbauen und Glas und Holz getrennt sammeln", "Neue Fenster einsetzen, rundherum dämmen und das Lüften erklären"]],
+	"bahn": ["Unsere Züge fahren noch mit Diesel. Das macht Ruß und CO2. Mit einer Oberleitung fahren sie elektrisch, leiser und ohne Auspuff.", ["Die Strecke vermessen und Plätze für die Masten aussuchen", "Fundamente gießen und Masten aufstellen", "Den Fahrdraht aus Kupfer spannen und isolieren", "Strom einschalten, Probe fahren und die Lokführer schulen"]],
 	"fernwaerme": ["Im Werk geht viel Wärme ungenutzt in die Luft. Mit Rohren bringen wir sie in die Wohnungen. Dann braucht dort niemand mehr einen Kohleofen.", ["Eine Heizzentrale beim Werk bauen", "Straßen aufgraben und gedämmte Rohre verlegen, hin und zurück", "In jedes Haus einen Wärmetauscher einbauen", "Wasser einfüllen, Pumpen starten und die alten Öfen abholen"]],
 	"biogas": ["Küchenabfall ist kein Müll. In einer Anlage machen Bakterien daraus Biogas für Strom, und übrig bleibt guter Dünger.", ["An jedes Haus eine Biotonne stellen", "Den Leuten erklären, was hinein darf", "Den dichten Gärbehälter und den Gasmotor bauen", "Die Abholung planen und den Dünger zu den Bauern bringen"]],
 	"mauern": ["Kohlerauch hat Dom, Rathaus und Altbauten schwarz gemacht. Wir holen den Ruß herunter, ohne den alten Stein zu beschädigen.", ["An einer kleinen Stelle testen, was der Stein verträgt", "Gerüste aufstellen und Wege für Fußgänger sichern", "Die Mauern sanft reinigen und das Schmutzwasser auffangen", "Risse schließen und Fugen neu füllen"]],
@@ -188,6 +193,10 @@ func eintrag(id: String) -> Dictionary:
 func fertig(id: String) -> bool:
 	return int(stand.get(id, 0)) >= MONATE
 
+# In aelteren Staenden hat Max die Oberleitung schon selbst gebaut: dann gibt es das Projekt nicht mehr
+func entfaellt(id: String) -> bool:
+	return id == "bahn" and map.bahnstrom.selbst()
+
 # Manche Projekte brauchen eine Erfindung von Max (Wunsch des Nutzers 27.12.2026: Fenstertausch erst mit Dreifach-Verglasung).
 # Solange sie fehlt, ist das naechste Projekt dran, das ohne geht.
 func _hat_erfindung(p: Dictionary) -> bool:
@@ -205,7 +214,7 @@ func naechstes() -> Dictionary:
 	if aktiv != "":
 		return eintrag(aktiv)
 	for p in LISTE:
-		if not fertig(p["id"]) and not verloren.has(p["id"]) and _hat_erfindung(p) and map._year() >= int(p["ab"]):
+		if not fertig(p["id"]) and not verloren.has(p["id"]) and not entfaellt(p["id"]) and _hat_erfindung(p) and map._year() >= int(p["ab"]):
 			return p
 	return {}
 
@@ -365,6 +374,8 @@ func _fremd_monat() -> void:
 		return
 	var p: Dictionary = eintrag(fremd)
 	fremd = ""
+	if p["id"] == "bahn":
+		map.bahnstrom.umbau_fertig()
 	var co2: float = float(p["werte"].get("co2", 0.0)) * FREMD_WERT
 	if co2 > 0.0:
 		_werk_weniger(co2, "giesserei" if p["id"] == "wasserstoff" else "kraftwerk")
@@ -484,6 +495,8 @@ func _abschluss(p: Dictionary) -> void:
 	var co2: float = float(p["werte"].get("co2", 0.0))
 	if co2 > 0.0:
 		_werk_weniger(co2, "giesserei" if p["id"] == "wasserstoff" else "kraftwerk")
+	if p["id"] == "bahn":   # ab jetzt fahren E-Zuege
+		map.bahnstrom.umbau_fertig()
 	if p["id"] == "glasfaser":   # ab jetzt sitzt Max zu Hause
 		map._nach_hause()
 		map._place_max()
@@ -491,7 +504,7 @@ func _abschluss(p: Dictionary) -> void:
 	map.projekt_fest("%s %s" % [p["emoji"], p["name"]], p["satz"], _wirkung(p))
 
 func _wirkung(p: Dictionary) -> String:
-	var l: Array = []
+	var l: Array = [p["nutzen"]] if p.has("nutzen") else []
 	var werte := {}
 	for k in p["werte"]:
 		if k == "co2":
@@ -555,7 +568,7 @@ func antwort() -> String:
 			return "%s Die Stadt vergibt ein Projekt: %s, %s € jeden Monat, ein Jahr lang. Geh ins Rathaus zur Ausschreibung, %d von %d Fragen musst du richtig haben." % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), noetig(n["id"]), fragen_zahl(n["id"])]
 		return "%s Stadt-Projekt am Auftragsbrett 📋: %s, %s € jeden Monat, ein Jahr lang, %d h am Tag. %s" % [n["emoji"], n["name"], map.projekte.punkte(n["geld"]), int(STUNDEN), n["satz"]]
 	for q in LISTE:
-		if not fertig(q["id"]) and not verloren.has(q["id"]):
+		if not fertig(q["id"]) and not verloren.has(q["id"]) and not entfaellt(q["id"]):
 			return "%s Das nächste Stadt-Projekt kommt %d: %s." % [q["emoji"], q["ab"], q["name"]]
 	return "Alle Stadt-Projekte sind vergeben!"
 
@@ -592,6 +605,8 @@ func auffrischen() -> void:
 	if w.led_lampen != fertig("led"):   # auch die Laternen der neuen Strassen
 		w.led_lampen = fertig("led")
 		w.queue_redraw()
+	if w.bahn != null:   # Masten und Fahrdraht wachsen am grossen Gleis entlang
+		w.bahn.setze_draht(float(stand.get("bahn", 0)) / MONATE)
 	if float(stand.get("tram", 0)) > 0.0:   # zuerst: auf der Strecke bleibt Pflaster, davon haengen die Lampen ab
 		_strecke(w, mitte)
 	for id in stand:

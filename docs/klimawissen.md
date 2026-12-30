@@ -178,6 +178,7 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Saubere Mauern: Ruß, Staub und Gips bilden schwarze Krusten auf Stein (https://journals.ub.uni-heidelberg.de/index.php/nbdpfbw/article/view/13800/7686); am Kölner Dom wurden sie 2019 mit feinem Strahlmittel und wenig Druck entfernt (https://www.kaercher.com/ch/de/inside-kaercher/folgen-sie-uns/koelner-dom-koeln-deutschland-c927)
 - Autofreie Innenstadt (2036, Zukunft, erfunden): Auf einen Autoparkplatz passen je nach Quelle 6 bis 8 Räder (https://www.radfahren.de/?p=98837) oder etwa 10 (https://lra-ebe.de/hostedmedia/5212/bplusr_-mit-dem-rad-zum-bahnhof_16-11.pdf)
 - Alle Zahlen (CO2, Punkte, Geld, Dauer) und die Entscheidungen im Rathaus sind Spielwerte bzw. erfunden.
+- Oberleitung (Stadt-Projekt 1995): 15.000 Volt, der Strom kann bis zu 1,5 m überspringen: https://www.deutschebahn.com/de/nachhaltigkeit/verantwortung_gesellschaft/unfallpraevention/Vorsicht-Strom--8763908 | erste elektrische Bahn 31.5.1879 in Berlin, 6 bis 7 km/h: https://www.vde.com/de/geschichte/chronik/elektrische-bahnen | Schweiz fast 100 % elektrifiziert: https://www.derstandard.at/story/2000128320321/eisenbahn-ohne-strom | Semmeringbahn 1854, Ghega: https://de.wikipedia.org/wiki/Semmeringbahn | Fahrdraht: https://de.wikipedia.org/wiki/Oberleitung
 - Straßenbahnen in Deutschland und Österreich fahren meist mit 600 bis 750 Volt Gleichstrom, die Eisenbahn mit 15.000 Volt Wechselstrom (16,7 Hz): https://de.wikipedia.org/wiki/Bahnstrom
 
 ## Fragen der Ausschreibung (27.12.2026)

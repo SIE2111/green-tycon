@@ -125,6 +125,31 @@ G|Welches alte Volk baute schon vor fast 2.000 Jahren Glas in Fenster ein?|Die R
 G|Seit 1959 bekannt: Worauf schwimmt Glas, damit es ganz glatt wird?|Auf flüssigem Zinn|Auf Öl|Auf Eis|Auf Honig|Der Engländer Alastair Pilkington machte dieses Floatglas-Verfahren bekannt.
 E|Auf welcher Insel bei Venedig machen Glasbläser seit über 700 Jahren Glas?|Murano|Sizilien|Kreta|Mallorca|1291 mussten die Glasöfen dorthin, auch aus Angst vor Bränden in der Stadt.
 E|In welchem dieser Länder braucht man die wärmsten Fenster?|Finnland|Ägypten|Brasilien|Indien|Je weiter im Norden, desto länger und kälter ist der Winter.
+== bahn | 1995 | Oberleitung für die Eisenbahn
+T|Wie viel Spannung hat die Oberleitung der Eisenbahn in Österreich und Deutschland?|15.000 Volt|230 Volt|750 Volt|1,5 Volt|Die Straßenbahn kommt mit 600 bis 750 Volt aus. Schwere Züge brauchen viel mehr Leistung.
+T|Aus welchem Metall ist der Fahrdraht vor allem?|Kupfer|Blei|Eisen|Gold|Kupfer leitet Strom sehr gut. Gold auch, aber das wäre viel zu teuer.
+T|Der Fahrdraht hängt leicht im Zickzack. Warum?|Damit sich der Bügel gleichmäßig abnützt|Damit er schöner aussieht|Damit Vögel nicht darauf sitzen|Weil die Masten schief stehen|Hinge er immer an derselben Stelle, schliffe er dort eine tiefe Rille in den Bügel.
+T|Warum hängen zwischen Draht und Mast Isolatoren aus Keramik oder Kunststoff?|Damit kein Strom in den Mast fließt|Damit der Draht warm bleibt|Damit der Mast nicht rostet|Damit der Zug sie sehen kann|Keramik und Kunststoff leiten keinen Strom. So bleibt der Mast sicher.
+T|Woher hat eine Diesellok ihre Kraft?|Sie verbrennt Diesel in einem Motor|Aus einer großen Batterie|Aus der Oberleitung|Aus Dampf und Kohle|Dabei entstehen Ruß und CO2. Die E-Lok holt sich fertigen Strom.
+T|Im Sommer wird der Fahrdraht warm und länger. Was hält ihn straff?|Gewichte, die am Ende ziehen|Ein Arbeiter mit einem Seil|Kaltes Wasser|Mehr Strom|Schwere Gewichte an Rollen ziehen den Draht immer gleich fest, bei Hitze und bei Frost.
+U|Wann fährt ein E-Zug am saubersten?|Mit Strom aus Wasser, Wind und Sonne|Mit Strom aus Kohle|Mit Strom aus Öl|Das ist immer gleich|Der Zug selbst hat keinen Auspuff. Es kommt darauf an, wie der Strom gemacht wird.
+U|Was verschwindet am Bahnhof, wenn keine Dieselloks mehr fahren?|Der Ruß aus dem Auspuff|Der Regen|Die Gleise|Der Fahrplan|Dieselruß ist sehr feiner Staub. Er geht tief in die Lunge.
+U|Wo sollen neue Masten nicht stehen, wenn es anders geht?|Wo seltene Vögel brüten|Neben dem Gleis|Auf festem Boden|Neben der alten Straße|Gute Planer fragen vorher Naturschützer. Oft reicht es, einen Mast ein Stück zu versetzen.
+U|Welche Reise macht je Person meist am wenigsten CO2?|Mit einem vollen E-Zug|Allein im Auto|Mit dem Flugzeug|Zu zweit im Geländewagen|Viele Leute teilen sich die Energie, und Stahlräder rollen leicht.
+V|Warum darfst du nie auf einen Waggon klettern?|Der Strom kann überspringen, auch ohne Berührung|Der Waggon ist zu glatt|Man braucht dafür eine Fahrkarte|Der Lack wird schmutzig|Aus der Oberleitung kann der Strom bis zu 1,5 Meter weit überspringen. Das ist lebensgefährlich.
+V|Die Schranke ist zu, aber du siehst keinen Zug. Was tust du?|Warten, bis sie offen ist|Schnell darunter durch|Außen herum gehen|Auf die Schranke setzen|E-Züge sind schnell und leise. Ein Zug braucht oft hunderte Meter zum Stehenbleiben.
+S|Die Anwohner fürchten Lärm beim Bauen. Was hilft am meisten?|Früh Bescheid sagen und laute Arbeiten auf den Tag legen|Ohrstöpsel verkaufen|Nichts sagen|Nur in der Nacht hämmern|Wer weiß, wann es laut wird und wie lange, kann sich darauf einstellen.
+S|Die Lokführer kennen nur Dieselloks. Was brauchen sie?|Eine Schulung auf der E-Lok|Eine neue Mütze|Eine Kündigung|Gar nichts|So behalten sie ihre Arbeit und fahren sicher mit der neuen Technik.
+M|Alle 60 Meter steht ein Mast, auch am Anfang und am Ende. Wie viele stehen auf 600 Metern?|11|10|6|60|600 : 60 = 10 Abstände. Dazu kommt der Mast am Anfang, also 11.
+M|Ein Zug fährt 120 km/h. Wie weit kommt er in 10 Minuten?|20 Kilometer|12 Kilometer|10 Kilometer|2 Kilometer|10 Minuten sind ein Sechstel einer Stunde. 120 : 6 = 20.
+M|Die Diesellok verbraucht 300 Liter am Tag. Wie viel ist das im April?|9.000 Liter|900 Liter|3.000 Liter|9.300 Liter|Der April hat 30 Tage. 30 × 300 = 9.000 Liter.
+M|Die E-Lok spart 25 Prozent der 80.000 Euro im Jahr. Wie viel ist das?|20.000 Euro|25.000 Euro|8.000 Euro|60.000 Euro|25 Prozent sind ein Viertel. 80.000 : 4 = 20.000 Euro.
+D|Welches Wort ist richtig geschrieben?|Lokomotive|Lockomotive|Lokomotiewe|Lokomotife|Das Wort kommt aus dem Lateinischen. Darum schreibt man es mit einfachem k und mit v.
+D|Wie heißt die Mehrzahl von „der Bahnhof“?|die Bahnhöfe|die Bahnhofe|die Bahnhofs|die Bahnhöfer|Ein Hof, viele Höfe. So ist es auch beim Bahnhof.
+G|Wer zeigte 1879 in Berlin die erste elektrische Bahn der Welt mit Strom von außen?|Werner von Siemens|Thomas Edison|James Watt|Gottlieb Daimler|Sie fuhr auf einer Ausstellung im Kreis, nur etwa 7 km/h schnell. Der Strom kam über die Schienen.
+G|Womit wurden die Lokomotiven geheizt, bevor es Diesel und Strom gab?|Mit Kohle|Mit Benzin|Mit Erdgas|Mit Torfkompost|Die Kohle machte Wasser zu Dampf, und der Dampf trieb die Räder an.
+E|In welchem Land fährt fast die ganze Eisenbahn mit Strom?|Schweiz|Irland|Estland|Griechenland|Dort gibt es viele Berge, viel Wasserkraft und keine eigene Kohle in großer Menge.
+E|Über welchen Pass fährt seit 1854 die erste Gebirgsbahn Europas?|Den Semmering|Den Großglockner|Den Brocken|Den Vesuv|Carl von Ghega baute sie in Österreich mit 16 Viadukten. Heute ist sie Weltkulturerbe.
 == fernwaerme | 1996 | Fernwärme
 T|Was fließt durch die Rohre der Fernwärme?|Heißes Wasser|Heißes Öl|Rauch|Warmer Sand|Wasser kann sehr viel Wärme tragen und ist ungiftig.
 T|Womit kommt die Wärme vom Fernwärmenetz in die Heizung im Haus?|Mit einem Wärmetauscher|Mit einem Ventilator|Mit einem Kühlschrank|Mit einem Wasserhahn|Die Wärme geht durch dünne Platten hindurch, das Wasser vermischt sich nicht.

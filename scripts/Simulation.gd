@@ -251,8 +251,6 @@ func _zug() -> void:
 	_verkaufen()
 	_bauen()
 	_container()
-	if dek >= 1990 and c.bahnstrom.geld_monat() >= 0.0 and _geld() > 120000.0:
-		c.bahnstrom._bauen()
 	if dek >= 2000 and _geld() > 60000.0:
 		c.steg.umruesten()
 	_bruecke()

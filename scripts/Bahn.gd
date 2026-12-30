@@ -54,6 +54,15 @@ var _ausflug := false     # der Zug ist gerade im Schienenkreis (PendelZug.gd)
 var _aus_y := 0.0
 var _aus_richtung := 1
 
+# Waehrend des Stadt-Projekts waechst die Oberleitung vom Bahnhof aus, 0 bis 1; E-Zuege fahren erst am Ende
+var draht := 0.0
+
+func setze_draht(teil: float) -> void:
+	teil = clampf(teil, 0.0, 1.0)
+	if teil != draht:
+		draht = teil
+		queue_redraw()
+
 func elektrifiziert() -> void:
 	elektrisch = true
 	_alle_weg()
@@ -221,8 +230,11 @@ func _draw() -> void:
 	for s in [-0.17, 0.17]:   # Schienen
 		draw_line(_punkt(x + s, von), _punkt(x + s, bis), Color(0.24, 0.24, 0.26), 4.0, true)
 		draw_line(_punkt(x + s, von) + Vector2(0, -1.5), _punkt(x + s, bis) + Vector2(0, -1.5), Color(0.72, 0.73, 0.76), 1.5, true)
-	if elektrisch:   # Masten und Fahrdraht
+	if elektrisch or draht > 0.0:   # Masten und Fahrdraht
 		var hoch := Vector2(0, -105)
+		if not elektrisch:
+			von = lerpf(float(bahnhof.y), von, draht)
+			bis = lerpf(float(bahnhof.y), bis, draht)
 		draw_line(_punkt(x, von) + hoch, _punkt(x, bis) + hoch, Color(0.15, 0.15, 0.17), 2.0, true)
 		y = von + 1.0
 		while y < bis:
@@ -365,19 +377,59 @@ func _ausflug_ende() -> void:
 	var ziel: float = bahnhof.y + 2.0 + zug.richtung * ABSTAND * (zug.wagen.size() - 1) / 2.0
 	zug.gehalten = (ziel - zug.ort) * zug.richtung <= 0.0   # der alte Bahnhof liegt noch voraus: dort halten
 
+# Die Schranke geht so viele Sekunden vor dem Zug zu (Wunsch des Nutzers 30.12.2026, vorher knapp eine)
+const VORLAUF_ZEIT := 4.5
+const VORLAUF := 14.0   # weiter als so viele Kacheln muss man dafuer nie schauen
+
+# So lange braucht der Zug noch bis zu einer Stelle, vor und nach dem Bahnhof faehrt er langsamer
+func _dauer(z: Zug, v: int, weit: float) -> float:
+	var t: float = maxf(z.halt, 0.0)
+	var ziel: float = _halteplatz(z)
+	var x := 0.0
+	while x < weit and t < VORLAUF_ZEIT:
+		var stueck: float = minf(0.5, weit - x)
+		var f: float = clampf(0.25 + absf(z.ort + v * (x + stueck / 2.0) - ziel) / 7.0, 0.25, 1.0) if hat_weiche() or z.zurueck else 1.0
+		t += stueck / (TEMPO * f)
+		x += stueck
+	return t
+
+# So weit vor der Zugspitze muss die Schranke schon zu sein: hoechstens bis zum naechsten Halt oder bis zur Weiche, an der er abbiegt
+func _vorlauf(z: Zug) -> float:
+	if hat_weiche() and z != _zuege[_dran] or z.abzweig != null:
+		return 0.0
+	var v: int = -z.richtung if z.zurueck else z.richtung
+	var weit: float = VORLAUF
+	var ziele: Array = []
+	if z.zurueck or not z.gehalten:
+		ziele.append(_halteplatz(z))
+	if not z.zurueck and not z.am_bahnhof and hat_weiche() and absf(weiche - bahnhof.y - 2.0) > 3.0:
+		ziele.append(bahnhof.y + 2.0 + z.richtung * ABSTAND * (z.wagen.size() - 1) / 2.0)
+	for y in ziele:
+		var bis: float = (y - z.ort) * v
+		if bis >= 0.0:
+			weit = minf(weit, bis + 2.5)
+	var ab: Variant = null if z.zurueck else _naechste_weiche(z)
+	if ab != null:
+		weit = minf(weit, (float(ab["y"]) - z.ort) * v + 1.0)
+	return weit
+
 # Kommt gerade ein Zug an diese Kachel-Zeile? Dann warten die Fahrzeuge am Bahnuebergang
 func zug_nah(zeile: int) -> bool:
 	if _ausflug:
 		return false
 	if _gast_da():
 		var g: Array = gast.auf_gleis()
-		if fposmod((zeile + 3.0 - g[0] if gast.vor > 0 else g[0] - zeile + 2.0), ganz()) < absf(g[1] - g[0]) + 5.0:
+		if fposmod((zeile + 3.0 - g[0] if gast.vor > 0 else g[0] - zeile + 2.0), ganz()) < absf(g[1] - g[0]) + (5.0 if gast.rueck else 2.5 + VORLAUF_ZEIT * 2.4):
 			return true
 	for i in _zuege.size():
 		var z: Zug = _zuege[i]
 		var da: Vector2 = _bereich(z)
 		var rand: float = 1.2 if hat_weiche() and i != _dran else 2.5   # der wartende Zug haelt niemanden auf
 		if zeile + 0.5 > da.x - rand and zeile + 0.5 < da.y + rand:
+			return true
+		var v: int = -z.richtung if z.zurueck else z.richtung
+		var weit: float = fposmod((zeile + 0.5 - (da.y if v > 0 else da.x)) * v, ganz())
+		if weit < _vorlauf(z) and _dauer(z, v, weit) < VORLAUF_ZEIT and not _rot(z, v, weit):   # steht er vor einem roten Signal, bleibt sie offen
 			return true
 	return false
 

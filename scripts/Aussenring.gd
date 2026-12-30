@@ -10,6 +10,7 @@ const HOCH := Vector2(0, -105)
 
 var welt
 var elektrisch := false
+var draht := 0.0          # so weit ist die Oberleitung waehrend des Stadt-Projekts
 var anfang := 0.0         # y der Geraden am Bahnhof: von ...
 var ende := 0.0           # ... bis; dazwischen faehrt der Zug auf der Karte
 var laenge := 0.0         # so lang ist der Rest des Kreises
@@ -85,8 +86,9 @@ func nah(k: Vector2i) -> bool:
 	return _linie.any(func(p): return p.distance_squared_to(m) < 2.3)
 
 func _process(_d: float) -> void:
-	if welt != null and welt.bahn != null and welt.bahn.elektrisch != elektrisch:
+	if welt != null and welt.bahn != null and (welt.bahn.elektrisch != elektrisch or welt.bahn.draht != draht):
 		elektrisch = welt.bahn.elektrisch
+		draht = welt.bahn.draht
 		queue_redraw()
 
 func _versetzt(ab: float, linie: Array = _linie, rund: bool = true) -> PackedVector2Array:
@@ -139,19 +141,32 @@ func _alles() -> void:
 			for i in s.size():
 				s[i] += Vector2(0, -1.5)
 			_st.zug(s, Color(0.72, 0.73, 0.76), 1.5)
-	if not elektrisch:
+	if not elektrisch and draht <= 0.0:
 		return
+	if not elektrisch:   # im Bau: vom Bahnhof aus rundherum, das zweite Gleis kommt zum Schluss
+		gleise = [[_teilstueck(draht), false, true]]
 	for g in gleise:
 		var linie: Array = g[0]
+		var am_neben: bool = not g[1] and g.size() < 3
 		var draht := _versetzt(0.0, linie, g[1])
 		for i in draht.size():
 			draht[i] += HOCH
 		_st.zug(draht, Color(0.15, 0.15, 0.17), 2.0)
-		var mast := _versetzt(0.55 if g[1] else -0.5, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
-		for i in range(0 if g[1] else 21, linie.size() - (0 if g[1] else 20), 3 if g[1] else 17):
+		var mast := _versetzt(-0.5 if am_neben else 0.55, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
+		for i in range(21 if am_neben else 0, linie.size() - (20 if am_neben else 0), 17 if am_neben else 3):
 			if not _ueber_fluss(linie[i]):
 				_st.linie(mast[i], mast[i] + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0)
 				_st.linie(mast[i] + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0)
+
+# Das Stueck des Kreises, das beim Bahnhof beginnt
+func _teilstueck(teil: float) -> Array:
+	var b := Vector2(welt.bahn.bahnhof.x + welt.bahn.GLEIS, welt.bahn.bahnhof.y + 6.0)
+	var n: int = _linie.size()
+	var start := 0
+	for i in n:
+		if b.distance_squared_to(_linie[i]) < b.distance_squared_to(_linie[start]):
+			start = i
+	return range(maxi(2, int(n * teil))).map(func(i): return _linie[(start + i) % n])
 
 func _schotter(linie: Array, rund: bool) -> void:
 	var innen := _versetzt(0.36, linie, rund)

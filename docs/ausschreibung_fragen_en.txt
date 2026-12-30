@@ -124,6 +124,31 @@ G|Which ancient people put glass in windows almost 2,000 years ago?|The Romans|T
 G|Known since 1959: what does glass float on to become perfectly smooth?|Molten tin|Oil|Ice|Honey|The Englishman Alastair Pilkington made this float glass process known.
 E|On which island near Venice have glassblowers made glass for over 700 years?|Murano|Sicily|Crete|Mallorca|In 1291 the glass furnaces had to move there, partly for fear of fires in the city.
 E|Which of these countries needs the warmest windows?|Finland|Egypt|Brazil|India|The further north, the longer and colder the winter.
+== bahn
+T|What voltage does the railway's overhead line have in Austria and Germany?|15,000 volts|230 volts|750 volts|1.5 volts|A tram manages with 600 to 750 volts. Heavy trains need much more power.
+T|Which metal is the contact wire mostly made of?|Copper|Lead|Iron|Gold|Copper conducts electricity very well. So does gold, but that would be far too expensive.
+T|The contact wire hangs in a slight zigzag. Why?|So the pantograph wears down evenly|So it looks nicer|So birds do not sit on it|Because the poles are crooked|If it always touched the same spot, it would grind a deep groove into the pantograph.
+T|Why are there ceramic or plastic insulators between the wire and the pole?|So no current flows into the pole|So the wire stays warm|So the pole does not rust|So the train can see them|Ceramic and plastic do not conduct electricity. That keeps the pole safe.
+T|Where does a diesel engine get its power from?|It burns diesel in a motor|From a big battery|From the overhead line|From steam and coal|This makes soot and CO2. An electric engine takes in ready-made electricity.
+T|In summer the contact wire gets warm and longer. What keeps it tight?|Weights that pull at the end|A worker with a rope|Cold water|More electricity|Heavy weights on pulleys always pull the wire equally tight, in heat and in frost.
+U|When does an electric train run cleanest?|With electricity from water, wind and sun|With electricity from coal|With electricity from oil|It is always the same|The train itself has no exhaust. What matters is how the electricity is made.
+U|What disappears at the station when no more diesel engines run?|The soot from the exhaust|The rain|The tracks|The timetable|Diesel soot is very fine dust. It goes deep into the lungs.
+U|Where should new poles not stand if it can be avoided?|Where rare birds nest|Next to the track|On firm ground|Next to the old road|Good planners ask nature experts first. Often it is enough to move a pole a little.
+U|Which journey usually makes the least CO2 per person?|In a full electric train|Alone in a car|By plane|Two people in an off-roader|Many people share the energy, and steel wheels roll easily.
+V|Why must you never climb onto a railway wagon?|The current can jump across, even without touching|The wagon is too slippery|You need a ticket for it|The paint gets dirty|Current from the overhead line can jump up to 1.5 metres. That is deadly dangerous.
+V|The barrier is down but you see no train. What do you do?|Wait until it opens|Duck under it quickly|Walk around it|Sit on the barrier|Electric trains are fast and quiet. A train often needs hundreds of metres to stop.
+S|The neighbours fear noise from the building work. What helps most?|Tell them early and do loud work in the daytime|Sell them earplugs|Say nothing|Only hammer at night|If you know when it will be loud and for how long, you can prepare for it.
+S|The train drivers only know diesel engines. What do they need?|Training on the electric engine|A new cap|To be dismissed|Nothing at all|This way they keep their jobs and drive the new technology safely.
+M|There is a pole every 60 metres, also at the start and the end. How many are there on 600 metres?|11|10|6|60|600 : 60 = 10 gaps. Add the pole at the start, that makes 11.
+M|A train travels at 120 km/h. How far does it get in 10 minutes?|20 kilometres|12 kilometres|10 kilometres|2 kilometres|10 minutes are one sixth of an hour. 120 : 6 = 20.
+M|The diesel engine uses 300 litres a day. How much is that in April?|9,000 litres|900 litres|3,000 litres|9,300 litres|April has 30 days. 30 × 300 = 9,000 litres.
+M|The electric engine saves 25 percent of 80,000 euros a year. How much is that?|20,000 euros|25,000 euros|8,000 euros|60,000 euros|25 percent is a quarter. 80,000 : 4 = 20,000 euros.
+D|Which word is spelled correctly?|Railway|Raillway|Railwey|Ralway|It is made of the two words rail and way.
+D|What is the plural of "railway"?|railways|railwaies|railwayes|railway's|After a vowel, y stays and you only add an s.
+G|Who showed the world's first electric railway with an outside power supply in Berlin in 1879?|Werner von Siemens|Thomas Edison|James Watt|Gottlieb Daimler|It ran in a circle at an exhibition, at only about 7 km/h. The current came through the rails.
+G|What were engines heated with before there was diesel and electricity?|With coal|With petrol|With natural gas|With peat compost|The coal turned water into steam, and the steam drove the wheels.
+E|In which country does almost the whole railway run on electricity?|Switzerland|Ireland|Estonia|Greece|It has many mountains, lots of water power and hardly any coal of its own.
+E|Over which pass has Europe's first mountain railway run since 1854?|The Semmering|The Grossglockner|The Brocken|The Vesuvius|Carl von Ghega built it in Austria with 16 viaducts. Today it is a World Heritage Site.
 == fernwaerme
 T|What flows through district heating pipes?|Hot water|Hot oil|Smoke|Warm sand|Water can carry a lot of heat and is not poisonous.
 T|What passes the heat from the network to the heating in a house?|A heat exchanger|A fan|A fridge|A tap|The heat passes through thin plates, but the water does not mix.

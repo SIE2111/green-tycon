@@ -862,6 +862,8 @@ func beitraege(k: String) -> Array:
 	if k == "co2":
 		_dazu(l, "🚢", "Ausflugsschiff mit Solar statt Diesel", map.steg.co2_spart())
 		_dazu(l, "⚡", "E-Zug statt Diesellok (jedes Jahr)", map.bahnstrom.co2_spart())
+		if map.auftraege.stadt.stand.has("bahn") and not map.bahnstrom.elektrisch:
+			_dazu(l, "👷", "Baustelle: Oberleitung für die Bahn", map.bahnstrom.CO2_MIN * map.auftraege.stadt.anteil("bahn"), true)
 		_dazu(l, "🌳", "Bäume und Natur (jedes Jahr)", map._natur_co2() - map.bahnstrom.co2_spart() - _container_co2())
 		_dazu(l, "🛒", "Einkäufe aus dem Shop", map.laden_art.co2_gespart())
 		for id in verkauft:
