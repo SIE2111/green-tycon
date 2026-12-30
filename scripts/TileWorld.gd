@@ -985,7 +985,9 @@ var gleis_ohne: Dictionary = {}    # Felder unter diesen Weichen, dort zeichnet 
 # direkt daran an (Wunsch des Nutzers 25.12.2026)
 const BAHNHOF_GLEISE := {"sbahn": [1, 2], "parkride": [0]}
 const GLEIS_SCHUB := -0.25
-var gleis_halte: Dictionary = {}   # Park-and-ride am grossen Gleis: id -> [y, Groesse, fertig]; dort halten die Zuege
+const BAHNHOF_SCHUB := 0.16   # Moderner Bahnhof: das grosse Gleis laeuft zwischen den Bahnsteigen durch, dafuer beginnt er zwei Felder links davon
+const BAHNHOF_LINKS := 2
+var gleis_halte: Dictionary = {}   # Park-and-ride und Moderner Bahnhof am grossen Gleis: id -> [y, Groesse, fertig]; dort halten die Zuege
 var bahnhoefe: Dictionary = {}   # id -> [Kachel, Groesse, Gleise]
 
 # Liegt die Kachel genau vor einem Gleis im Bahnhof? Richtung zum Bahnhof, sonst null
@@ -2269,6 +2271,9 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if bild_id == "parkride" and art != "leer" and bahn != null and kachel.x == bahn.spalte:
 		bild_id = "parkride_gleis"
 		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle"]
+	elif bild_id == "sbahn" and art != "leer" and bahn != null and kachel.x == bahn.spalte - BAHNHOF_LINKS:
+		bild_id = "sbahn_gleis"   # vorderer Teil; der hintere Bahnsteig ist ein eigener Knoten hinter den Zuegen
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle"]
 	else:
 		gleis_halte.erase(oid)
 	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
@@ -2376,6 +2381,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	var ort_unten: Vector2 = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
 	if bild_id == "parkride_gleis":   # Bahnsteigkante genau ans Gleis
 		ort_unten += iso(Vector2(GLEIS_SCHUB, 0)) - iso(Vector2.ZERO)
+	elif bild_id == "sbahn_gleis":
+		ort_unten += iso(Vector2(BAHNHOF_SCHUB, 0)) - iso(Vector2.ZERO)
 	var huelle := Node2D.new()   # steht in der Mitte des Grundstuecks, danach wird sortiert (mitte_y)
 	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
 	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
@@ -2398,6 +2405,17 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	huelle.add_child(knoten)
 	(berg_oben() if am_berg else _ebene).add_child(huelle)
 	_knoten[oid] = knoten
+	if bild_id == "sbahn_gleis":
+		var hinten := _sprite(gebaeude_bild("sbahn_hinten", 1), m)
+		hinten.position = Vector2(ort_unten.x, huelle.position.y - 1.0)
+		hinten.offset.y += (ort_unten.y - hinten.position.y) / hinten.scale.y
+		hinten.modulate = knoten.modulate
+		var teile: Array = knoten.get_meta("bilder", [])
+		if not teile.is_empty():   # gleiche Farbstufe, und auf der Baustelle genauso durchsichtig
+			hinten.material = teile[0].material
+			teile.append(hinten)
+		_ebene.add_child(hinten)
+		knoten.tree_exiting.connect(hinten.queue_free)
 	if solardach.has(oid) and knoten.has_meta("bilder"):
 		_solardach_dran(oid)
 	if bild_id == "busbahnhof" and art != "baustelle" and not orte.is_empty():

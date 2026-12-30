@@ -210,6 +210,8 @@ const MASSE := {
 	"saegewerk_2": [10.0, 0.80000],
 	"saegewerk_3": [5.0, 0.80000],
 	"sbahn_1": [6.0, 0.87443],
+	"sbahn_gleis_1": [6.0, 0.87443],
+	"sbahn_hinten_1": [6.0, 0.87443],
 	"schrebergarten_1": [6.0, 0.87273],
 	"schule_1": [17.0, 0.99482],
 	"schule_2000_1": [16.0, 0.89302],

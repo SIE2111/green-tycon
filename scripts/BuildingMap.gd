@@ -345,7 +345,7 @@ const TYPE_NAMES := {
 	"denkmal": "Denkmal / Rathaus",
 	"laden": "Werkzeug-Laden",
 	"greissler": "Greißler",
-	"leer": "Freie Flaeche",
+	"leer": "Freie Fläche",
 	"baustelle": "Baustelle",
 	"abriss": "Abriss",
 	"umgebaut": "Umgebaut (sauber)",
@@ -388,7 +388,7 @@ const TYPE_NAMES := {
 	"altlasten": "Altlasten-Sanierung",
 	"daemmung": "Altbau-Dämmung",
 	"biomasse": "Biomasse-Heizwerk",
-	"sbahn": "S-Bahn-Ausbau",
+	"sbahn": "Moderner Bahnhof",
 	"auwald": "Auwald-Renaturierung",
 	"gaskombi": "Gas-Kombikraftwerk",
 	"solardach": "Solardach-Programm",
@@ -586,7 +586,7 @@ const NEW_BUILDINGS := {
 	"altlasten": ["Altlasten-Sanierung", 26500, 4.0],
 	"daemmung": ["Altbau-Dämmung", 15500, 4.0],
 	"biomasse": ["Biomasse-Heizwerk", 19500, 5.0],
-	"sbahn": ["S-Bahn-Ausbau", 33000, 6.0],
+	"sbahn": ["Moderner Bahnhof", 33000, 6.0],
 	"auwald": ["Auwald-Renaturierung", 15500, 3.0],
 	"gaskombi": ["Gas-Kombikraftwerk", 44000, 7.0],
 	"solardach": ["Solardach-Programm", 19500, 4.0],
@@ -3492,7 +3492,7 @@ func _am_gleis(k: Vector2i, g: int) -> bool:
 	var ring: Dictionary = _awards.get("ring", {})
 	if ring.has("platz") and Vector2i(int(ring["platz"][0]), int(ring["platz"][1])) == k:
 		return true   # Bahnhofsgrund am Schienenkreis: die Gleise laufen hindurch
-	if _welt.bahn != null and k.x >= _welt.bahn.spalte and k.x <= _welt.bahn.spalte + 2:
+	if _am_haupt(k):
 		return true
 	for i in g:   # eigene Schienen rundherum, direkt daran oder mit einem Feld dazwischen
 		for t in [k + Vector2i(i, -2), k + Vector2i(i, g + 1), k + Vector2i(-2, i), k + Vector2i(g + 1, i), k + Vector2i(i, -1), k + Vector2i(i, g), k + Vector2i(-1, i), k + Vector2i(g, i)]:
@@ -3526,12 +3526,12 @@ func _gleis_art(o: Dictionary) -> String:
 	return t if t in BAU_GLEIS else ""
 
 # Wo beginnt ein Gleis-Bau? Beim Park-and-ride laeuft das grosse Gleis am Bahnsteig im Bild vorbei (Bild parkride_gleis_1 ohne
-# gemaltes Gleis), der S-Bahnhof hat eigene Gleise und liegt gleich daneben (Wunsch des Nutzers 30.12.2026: kein Abstand mehr)
+# gemaltes Gleis), beim Modernen Bahnhof zwischen den Bahnsteigen durch (Wunsch des Nutzers 30.12.2026)
 func _gleis_x(t: String) -> int:
-	return _welt.bahn.spalte + (0 if t == "parkride" else 1)
+	return _welt.bahn.spalte - (0 if t == "parkride" else TileWorldScript.BAHNHOF_LINKS)
 
 func _am_haupt(k: Vector2i) -> bool:
-	return _welt.bahn != null and k.x >= _welt.bahn.spalte and k.x <= _welt.bahn.spalte + 2
+	return _welt.bahn != null and k.x >= _welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS and k.x <= _welt.bahn.spalte + 2
 
 # Ist dieser Platz am grossen Gleis frei? Die Spalte des Gleises darf dabei sein, Baeume weichen
 func _gleis_frei(k: Vector2i, g: int, ausser: String = "") -> bool:
@@ -3569,9 +3569,10 @@ func _gleis_anlegen(o: Dictionary, t: String) -> bool:
 	var k0: Vector2i = o["kachel"]
 	var best := Vector2i(-999, 0)
 	var note := -1
-	for dy in range(maxi(1, _tiefe(o) - g + 1)):
+	var spiel: int = maxi(0, _tiefe(o) - g)
+	for dy in range(-6, spiel + 7):   # auf dem Grund, sonst ein paar Felder daneben
 		var k := Vector2i(_gleis_x(t), k0.y + dy)
-		var n: int = StadtGenerator.zufahrt(_welt, k, g, "alle")
+		var n: int = StadtGenerator.zufahrt(_welt, k, g, "alle") + (100 - 10 * maxi(-dy, dy - spiel) if dy < 0 or dy > spiel else 200)
 		if n > note and _gleis_frei(k, g, String(o["id"])):
 			note = n
 			best = k
@@ -3598,7 +3599,8 @@ func _gleis_gruende() -> void:
 		var g: int = int(o["groesse"])
 		var k: Vector2i = o["kachel"]
 		var alt: bool = k.x == _welt.bahn.spalte + 2 or k.x + g == _welt.bahn.spalte - 1
-		if k.x == _gleis_x(art) or not alt and _am_gleis(k, g):
+		var neu_bild: bool = art == "sbahn" and k.x == _welt.bahn.spalte + 1 and not range(-1, g + 1, g + 1).any(func(y): return _welt.schienen.has(k + Vector2i(1, y)) or _welt.schienen.has(k + Vector2i(2, y)))   # stand mit gemaltem Zug daneben
+		if k.x == _gleis_x(art) or not alt and not neu_bild and _am_gleis(k, g):
 			continue
 		_gleis_warten[o["id"]] = Time.get_ticks_msec() + 60000   # geht es nicht, erst in einer Minute wieder suchen
 		var best := Vector2i(-999, 0)
@@ -3723,7 +3725,7 @@ func _gleis_orte(g: int) -> Array:
 		var k := Vector2i(_welt.bahn.spalte + 1, y)
 		if _gleis_frei(k, g) and _gleis_frei(k - Vector2i(1, 0), g):
 			var weit: float = absf(y + g / 2.0 - (_welt.bahn.weiche if _welt.bahn.hat_weiche() else mitte))   # das Ausweichgleis braucht Platz, ab 2000 noch etwas mehr
-			orte.append([k, absf(y + g / 2.0 - mitte) + (60.0 if weit < _welt.bahn.stand(7) + _welt.bahn.WEICHE + g / 2.0 + 1.0 else 0.0) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0)])
+			orte.append([k, absf(y + g / 2.0 - mitte) + (60.0 if weit < _welt.bahn.stand(7) + _welt.bahn.WEICHE + g / 2.0 + 1.0 else 0.0) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0) + (0.0 if _gleis_frei(k - Vector2i(3, 0), g) else 30.0)])   # links Platz fuer den Modernen Bahnhof
 	orte.sort_custom(func(a, b): return a[1] < b[1])
 	return orte.map(func(e): return e[0])
 
@@ -5026,7 +5028,7 @@ func _bestes_angebot(g: int, t: String = "") -> Dictionary:
 	var zu: Dictionary = _belegte_kacheln(true)
 	var best: Dictionary = {}
 	for o in objs:
-		if o["type"] != "leer" or o["owner"] == "player" or not o["forsale"] or _ist_wehr(String(o["id"])) or _nur_fuer(o, t):
+		if o["type"] != "leer" or o["owner"] == "player" or not o["forsale"] or _ist_wehr(String(o["id"])) or _nur_fuer(o, t) or _spart_auf(o, t):
 			continue
 		var feld := Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o)))
 		var wiese := 9999
@@ -5140,7 +5142,7 @@ func _blaetter_liste(t: String) -> Array:
 			continue
 		l.append(o)
 	# eigene zuerst, dann die billigsten
-	l.sort_custom(func(a, b): return [0 if a["owner"] == "player" else 1, float(a["price"])] < [0 if b["owner"] == "player" else 1, float(b["price"])])
+	l.sort_custom(func(a, b): return [0 if a["owner"] == "player" else 1, int(_spart_auf(a, t)), float(a["price"])] < [0 if b["owner"] == "player" else 1, int(_spart_auf(b, t)), float(b["price"])])
 	return l.map(func(o): return String(o["id"]))
 
 func _blaettern_start(t: String) -> void:
@@ -6114,14 +6116,18 @@ static func _zweck_faktor(o: Dictionary) -> float:
 static func _zweck_satz(o: Dictionary) -> String:
 	return {"wohn": "🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen.",
 		"industrie": "🏭 Industriegrund: Er kostet nur die Hälfte, dafür dürfen hier nur Fabriken, Hallen, Energie und Recycling stehen.",
-		"bahn": "🚆 Bahngrund: Er liegt direkt am großen Gleis. Hier dürfen nur Bahnhöfe stehen."}.get(_zweck(o), "")
+		"bahn": "🚆 Bahngrund: Er liegt direkt am großen Gleis. Er ist für Bahnhöfe gedacht, du darfst aber auch alles andere bauen."}.get(_zweck(o), "")
 
 # Der Bahnhofsgrund am Schienenkreis (Netz.gd) ist nur fuer Bahnhof und Park-and-ride: dort laufen die Gleise hindurch
 func _nur_fuer(o: Dictionary, t: String) -> bool:
 	if _berg_platz(o):   # auf den Kuppen Windraeder und Messstation, auf der Alm nur Huetten (BAU_PLOT)
 		return not _berg_passt(t, o)
 	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t) \
-		or _zweck(o) == "industrie" and not _ist_industrie(t) or _zweck(o) == "bahn" and not (t in BAU_GLEIS)
+		or _zweck(o) == "industrie" and not _ist_industrie(t)
+
+# Bahngrund ist auch fuer alles andere frei (Wunsch des Nutzers 30.12.2026), wird dafuer aber erst zuletzt vorgeschlagen
+func _spart_auf(o: Dictionary, t: String) -> bool:
+	return _zweck(o) == "bahn" and not (t in BAU_GLEIS)
 
 # ---- Feste Gebaeudegroessen: Grundstueck teilen, wenn das Gebaeude kleiner ist ----
 func _passt_auf(t: String, o: Dictionary) -> bool:
@@ -10380,6 +10386,8 @@ func _max_namen() -> void:
 			o["name"] = NEW_BUILDINGS[o["type"]][0]
 		if o["type"] == "montagewerk" and String(o["name"]) == "Montagewerk" or o["type"] == "lagerhalle" and String(o["name"]) == "Lagerhalle":   # heissen seit 29.12.2026 so
 			o["name"] = NEW_BUILDINGS[o["type"]][0]
+		if String(o["name"]) == "S-Bahn-Ausbau":   # heisst seit 30.12.2026 so
+			o["name"] = NEW_BUILDINGS["sbahn"][0]
 		if String(o["name"]) == "Mülltrennanlage":   # heisst seit 26.12.2026 so
 			o["name"] = "Große Recyclinganlage"
 		if String(o["name"]) == "Max' grünes Stahlwerk":
@@ -12121,7 +12129,7 @@ func _plaetze_fuer(t: String) -> Array:
 	if t in BAU_GLEIS:
 		l = l.filter(func(o): return _am_gleis(o["kachel"], int(o["groesse"])))
 	l = l.filter(func(o): return not _nur_fuer(o, t))
-	l.sort_custom(func(a, b): return int(a["groesse"]) * _tiefe(a) < int(b["groesse"]) * _tiefe(b))
+	l.sort_custom(func(a, b): return int(a["groesse"]) * _tiefe(a) + 1000 * int(_spart_auf(a, t)) < int(b["groesse"]) * _tiefe(b) + 1000 * int(_spart_auf(b, t)))
 	return l
 
 # Erst das Gebaeude, dann der Platz: Liste der passenden Grundstuecke, ein Klick zeigt die Stelle auf der Karte
@@ -14356,11 +14364,11 @@ func _baustellen_vor(tage: float) -> void:
 			continue
 		fertig = true
 		if t == "abriss":
-			var war_bahn: bool = _welt.bahn != null and o["kachel"].x == _welt.bahn.spalte
+			var war_bahn: bool = _welt.bahn != null and o["kachel"].x in [_welt.bahn.spalte, _welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS]
 			o["type"] = "leer"
 			o["level"] = 0
 			o["bau_t"] = ""
-			if war_bahn or _zweck(o) == "bahn":   # der leere Grund liegt wieder neben dem Gleis
+			if war_bahn:   # der leere Grund liegt wieder neben dem Gleis
 				var kb := Vector2i(_welt.bahn.spalte + 1, o["kachel"].y)
 				for gb in [_gleis_g(), int(o["groesse"]), int(o["groesse"]) - 1]:
 					if _gleis_frei(kb, gb, String(o["id"])):

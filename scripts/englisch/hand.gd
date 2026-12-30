@@ -332,7 +332,7 @@ const T := {
 	"📍 Max, die Stadt verkauft %d neue Grundstücke.": "📍 Max, the city is selling %d new plots.",
 	" %d davon sind Industriegründe am rechten Ufer: halber Preis, nur für Fabriken, Hallen, Energie und Recycling.": " %d of them are industrial plots on the right bank: half price, only for factories, halls, energy and recycling.",
 	"🏭 Industriegrund: Er kostet nur die Hälfte, dafür dürfen hier nur Fabriken, Hallen, Energie und Recycling stehen.": "🏭 Industrial plot: it costs only half as much, but only factories, halls, energy and recycling may stand here.",
-	"🚆 Bahngrund: Er liegt direkt am großen Gleis. Hier dürfen nur Bahnhöfe stehen.": "🚆 Railway plot: it lies right next to the main track. Only stations may stand here.",
+	"🚆 Bahngrund: Er liegt direkt am großen Gleis. Er ist für Bahnhöfe gedacht, du darfst aber auch alles andere bauen.": "🚆 Railway plot: it lies right next to the main track. It is meant for stations, but you may build anything else here too.",
 	"Das muss am Gleis bleiben: rechts am großen Gleis oder an deinen Schienen.": "This must stay at the track: on the right of the main track or at your own rails.",
 	"Hier ist am Gleis kein Platz (Straße, Ausweichgleis oder Gebäude im Weg).": "There is no room at the track here (road, passing track or building in the way).",
 	"Nur für Wohnhäuser. ": "Only for homes. ",

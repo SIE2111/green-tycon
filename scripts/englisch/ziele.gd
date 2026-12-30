@@ -3,7 +3,7 @@ const T := {
 	"Saubere Luft, sauberes Wasser, weniger CO2": "Clean air, clean water, less CO2",
 	"Filter machen die Luft sauber und bringen Geld. Für weniger CO2 kauf die Gewerbehalle oder ein altes Wohnhaus und bau es um.": "Filters make the air clean and earn money. For less CO2, buy the trade hall or an old house and convert it.",
 	"Müll trennen, erster Windstrom, weniger CO2": "Sort waste, first wind power, less CO2",
-	"Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und S-Bahn helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2.": "More cars bring more fine dust: district heating, park-and-ride and city railway help. Recycling centre and waste sorting help with waste, wind turbines and wind farms with power. Converting old plants saves lots of CO2.",
+	"Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und Moderner Bahnhof helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2.": "More cars bring more fine dust: district heating, park-and-ride and the modern station help. Recycling centre and waste sorting help with waste, wind turbines and wind farms with power. Converting old plants saves lots of CO2.",
 	"Energie aus Sonne und Wind, weniger CO2": "Energy from sun and wind, less CO2",
 	"Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um.": "Offshore wind farm and solar farm bring lots of clean power. Buy another old plant and convert it.",
 	"Strom speichern, CO2 einfangen": "Store power, capture CO2",
