@@ -41,6 +41,7 @@ const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
 const LehreScript = preload("res://scripts/Lehre.gd")
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
 const BauFenster := preload("res://scripts/BauFenster.gd")
+const LagerFenster := preload("res://scripts/LagerFenster.gd")
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var einsatz = preload("res://scripts/Einsatz.gd").new(self)   # Feuerwehr, Polizei, Rettung und der Brand alle zwei Jahre
@@ -12783,27 +12784,7 @@ func _raum_angebote(id: String) -> Array:
 			"list_cb": func(): return handel.liste("export"),
 			"buy_cb": func(code): return handel.handeln("export", String(code))})
 	if prod.LAGER.has(id):   # alle Lager zaehlen zusammen
-		res.append({"label": prod.lager_kurz(),
-			"intro": "Belegt: %d von %d Plätzen, reserviert: %d. Jeden Monat verkaufen sich bis zu %d Stück je Ware." % [prod.lager_summe(), prod.lager_platz(), prod.lager_belegt() - prod.lager_summe(), prod.absatz()],
-			"list_cb": func():
-				var l: Array = prod.regal()
-				if _owned_of_type("verkaufsladen").is_empty() and _year() >= int(BUILD_YEAR["verkaufsladen"]):
-					l.push_front(["laden", "🏪 3-mal so viel verkaufen? Verkaufsladen bauen", true])
-				for z in prod.lager_zeilen():
-					if not (String(z).begins_with("🧯") or (String(z).begins_with("📦") and not prod.lager.is_empty())):   # was da liegt, steht schon oben
-						l.append(["info", z, false])
-				if prod.lager.is_empty():
-					l.append(["leer", "Bestell in einem Werk etwas auf Vorrat, dann kommt es hierher.", false])
-				if id != "lagerhalle" or not prod.lager_baut():
-					l.append_array(prod.ausbau_zeile(id))
-				return l,
-			"buy_cb": func(code):
-				if String(code) == "halle|erweitern":
-					return halle_erweitern(id)
-				if String(code) == "laden" and is_instance_valid(_raum_offen):
-					_raum_offen._leave.call_deferred()
-					_katalog_auf.call_deferred("bauen", NEW_BUILDINGS["verkaufsladen"][0])
-				return ""})
+		res.append({"label": prod.lager_kurz(), "fenster": func(raum): LagerFenster.new().oeffne(self, raum, id)})   # Bilder wie beim Bauen (Wunsch des Nutzers 30.12.2026)
 	if id == "verkaufsladen":
 		res.append({"label": "🏪 Was verkaufen wir gerade?",
 			"intro": "Alles, was in deinem Lager liegt, steht hier in den Regalen. Im Monat verkaufen wir bis zu %d Stück je Ware." % prod.absatz(),

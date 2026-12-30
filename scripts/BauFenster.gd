@@ -42,7 +42,7 @@ func oeffne(m, r, w: String) -> void:
 	_v = VBoxContainer.new()
 	_v.add_theme_constant_override("separation", 7)
 	_pc.add_child(_v)
-	raum._say("Was wollen wir bauen, Max?" if not _prod().voll(werk) else _prod().voll_satz(werk))
+	raum._say(_begruessung())
 	get_viewport().size_changed.connect(_groesse)
 	var uhr := Timer.new()
 	uhr.wait_time = 1.0
@@ -53,6 +53,12 @@ func oeffne(m, r, w: String) -> void:
 
 func _prod():
 	return map.prod
+
+func _begruessung() -> String:
+	return "Was wollen wir bauen, Max?" if not _prod().voll(werk) else _prod().voll_satz(werk)
+
+func _titel_text() -> String:
+	return "🏗️ %s" % raum.tr(String(_prod().werk_name(werk))) if _wahl == "" else raum.tr("Filter bauen" if map.filt.FILTER.has(_wahl) else "Für wen bauen wir?")
 
 func _groesse() -> void:
 	var r: Rect2 = map.fenster_rahmen()
@@ -97,7 +103,7 @@ func _kopf() -> void:
 	_v.add_child(z)
 	if _wahl != "" or _weg > 0:
 		_knopf(z, "‹ Zurück", _zurueck)
-	var l := _text(z, "🏗️ %s" % raum.tr(String(_prod().werk_name(werk))) if _wahl == "" else raum.tr("Filter bauen" if map.filt.FILTER.has(_wahl) else "Für wen bauen wir?"), 23, GOLD)
+	var l := _text(z, _titel_text(), 23, GOLD)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map.geld_schild(z)
 	_knopf(z, "✖", queue_free).custom_minimum_size = Vector2(46, 40)
@@ -158,14 +164,17 @@ func _stand() -> void:
 			_meldung = ""
 			_neu(), 14)
 
+func _laeuft_merken() -> void:   # damit _uhr merkt, wenn einer fertig wird
+	for a in _prod().laufende(werk):
+		_laeuft.append([null, a])
+
 func _abbrechen_fragen() -> void:
 	var a: Dictionary = _prod()._mit_nummer(_weg)
 	if a.is_empty():
 		_weg = 0
 		_uebersicht()
 		return
-	for b in _prod().laufende(werk):   # damit _uhr merkt, wenn einer fertig wird
-		_laeuft.append([null, b])
+	_laeuft_merken()
 	_luft()
 	_bild(_v, a["pid"], Vector2(0, 110))
 	_mittig("%d × %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0]], 22, GOLD)
@@ -222,6 +231,9 @@ func _uebersicht() -> void:
 		_luft()
 		return
 	_text(_v, "Was wollen wir bauen? Tippe auf ein Bild.", 17, GRAU)
+	_gitter(alles)
+
+func _gitter(alles: Array) -> void:
 	_rollt = ScrollContainer.new()
 	_rollt.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_rollt.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -272,12 +284,16 @@ func _kachel(e: Array) -> Button:
 	n_.max_lines_visible = 2
 	var u: Array = _kurz(e)
 	var texte: Array = [n_, _text(v, u[0], 14, u[1])]
-	if e[1] == "ware" and not _prod().fehlt_stoff(pid, _prod().stueckzahl(werk)).is_empty():
-		texte.append(_text(v, "🧱 Material fehlt", 13, WARN))
+	var dazu: Array = _zusatz(e)
+	if not dazu.is_empty():
+		texte.append(_text(v, dazu[0], 13, dazu[1]))
 	for l in texte:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return b
+
+func _zusatz(e: Array) -> Array:   # kleine Zeile ganz unten auf dem Bild
+	return ["🧱 Material fehlt", WARN] if e[1] == "ware" and not _prod().fehlt_stoff(e[0], _prod().stueckzahl(werk)).is_empty() else []
 
 func _kurz(e: Array) -> Array:
 	if e[1] == "filter":
@@ -291,8 +307,7 @@ func _filter_preis(id: String) -> float:
 
 # ---- Seite 2: Kunde oder Lager ----
 func _auswahl(pid: String) -> void:
-	for a in _prod().laufende(werk):
-		_laeuft.append([null, a])
+	_laeuft_merken()
 	var z := HBoxContainer.new()
 	z.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	z.add_theme_constant_override("separation", 16)
@@ -322,6 +337,9 @@ func _auswahl(pid: String) -> void:
 	roll.add_child(r)
 	if _meldung != "":
 		_kasten_text(_meldung, r)
+	_karten(r, pid)
+
+func _karten(r: Control, pid: String) -> void:
 	if map.filt.FILTER.has(pid):
 		_filter_karte(r, pid)
 		return
