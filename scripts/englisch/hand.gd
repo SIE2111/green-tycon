@@ -320,6 +320,8 @@ const T := {
 	"\n\n📋 Stadt-Projekt: Oberleitung bauen. Du zahlst nichts und bekommst ein Jahr lang %s € jeden Monat.": "\n\n📋 City project: build the overhead line. You pay nothing and get %s € every month for a year.",
 	"\n\n⏳ Vorher ist noch dran: %s.": "\n\n⏳ This one comes first: %s.",
 	"📋 Zum Auftragsbrett": "📋 To the job board",
+	"🚶 Max ist unterwegs: %s": "🚶 Max is on his way: %s",
+	"🚶 Max ist unterwegs: %s. Dort bestellt er %s.": "🚶 Max is on his way: %s. He will order %s there.",
 	"💨 kein Rauch mehr": "💨 no more smoke",
 	"👥 Platz für %d Menschen mehr": "👥 room for %d more people",
 	"🔄 Zug umdrehen": "🔄 Turn the train around",

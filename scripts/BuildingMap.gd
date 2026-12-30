@@ -2698,7 +2698,8 @@ func _nach_hause() -> void:
 	_set_max_pos(_door_of(heim))
 	_redraw_rings()
 
-func _walk_max_to(id: String, done: Callable) -> void:
+# wozu: was Max dort macht. Unterwegs sagt eine kurze Meldung, wohin er geht (Wunsch des Nutzers 30.12.2026)
+func _walk_max_to(id: String, done: Callable, wozu: String = "") -> void:
 	if _nur_anruf():
 		_nach_hause()
 		_popup.visible = false
@@ -2735,6 +2736,11 @@ func _walk_max_to(id: String, done: Callable) -> void:
 		gesamt += (punkte[i - 1] as Vector2).distance_to(punkte[i])
 	var tempo: float = _max_tempo()
 	var dur_ges: float = gesamt / tempo
+	var info := ""
+	if _toast_bild != Engine.get_process_frames():   # sonst hat der Knopf gerade selbst etwas gesagt
+		var ziel: String = tr(String(_find(id)["name"]))
+		info = "🚶 Max ist unterwegs: %s" % ziel if wozu == "" else "🚶 Max ist unterwegs: %s. Dort bestellt er %s." % [ziel, wozu]
+		_show_toast(info)
 	_max_walk = create_tween()
 	for i in range(1, punkte.size()):
 		var von: Vector2 = punkte[i - 1]
@@ -2761,6 +2767,8 @@ func _walk_max_to(id: String, done: Callable) -> void:
 		_max_steht()
 		_place_max()
 		_redraw_rings()
+		if info != "" and _toast_info == info:   # angekommen
+			_toast.hide()
 		done.call())
 
 var _max_bob_lauf: Tween = null
@@ -8092,7 +8100,12 @@ func _uhr_fenster() -> void:
 			for fn in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.add_theme_color_override(fn, Color(1.0, 0.5, 0.42))
 
+var _toast_bild := -1      # in diesem Bild kam die letzte Meldung
+var _toast_info := ""
+
 func _show_toast(text: String) -> void:
+	_toast_bild = Engine.get_process_frames()
+	_toast_info = text
 	text = Stadt.t(text)
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var schrift: Font = _toast_text.get_theme_font("font")
@@ -11667,7 +11680,7 @@ func _mat_holen(t: String, wohin: String) -> void:
 	var rk: String = _raum_key(o)
 	_walk_max_to(String(o["id"]), func():
 		_current = o
-		_open_room_now(rk))
+		_open_room_now(rk), ", ".join(mat.bau_liste(t).filter(func(s): return mat.bau_rest(t, s) > 0 and (rk == "handelsfirma" or MaterialScript.SORTEN[s]["quelle"] == rk)).map(func(s): return tr(mat.name_von(s)))))
 
 # Bestellungen fuer den Neubau, die in diesem Raum gehen
 func _mat_eintraege(rk: String) -> Array:
