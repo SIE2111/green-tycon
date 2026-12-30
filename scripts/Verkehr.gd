@@ -811,7 +811,7 @@ func _ampel_fuss(k: Vector2i, seite: Vector2i) -> bool:
 	return welt._modern(k) or welt._modern(k + seite) or SEITEN.any(func(s): return not welt.strassen.has(k + s) and (welt.wege.has(k + s) or welt.radwege.has(k + s)))
 
 # ---- Bahnschranken (ab 1990): wo eine Strasse ein Gleis kreuzt, auf beiden Seiten des Gleises ----
-# Am grossen Gleis gehen sie zu, wenn ein Zug kommt; eigene Gleise haben keine Zuege, dort bleiben sie offen.
+# Sie gehen zu, wenn ein Zug kommt, auch auf Max' eigenem Gleis (seit 30.12.2026).
 const SCHRANKE_AB := 1990
 const SchrankeScript = preload("res://scripts/Schranke.gd")
 var _schranken: Dictionary = {}   # Kreuzungs-Kachel -> [Schranke, Schranke]
@@ -902,7 +902,7 @@ func sperren_setzen() -> void:
 
 func _schranken_schalten() -> void:
 	for k in _schranken:
-		var zu: bool = welt.bahn != null and k.x == welt.bahn.spalte and welt.bahn.zug_nah(k.y)
+		var zu: bool = welt.bahn != null and (welt.bahn.eigen_nah(k) if welt.schienen.has(k) else k.x == welt.bahn.spalte and welt.bahn.zug_nah(k.y))
 		for sch in _schranken[k]:
 			sch.zu = zu
 
@@ -960,6 +960,8 @@ func _rot(t) -> bool:
 			return false
 	# Schranke noch nicht ganz oben: weiter warten
 	if _schranken.has(t.nach) and not _schranken.has(t.von) and t.anteil <= _haltelinie(t) and not _schranken[t.nach].all(func(sch): return sch.ist_frei()):
+		return true
+	if welt.schienen.has(t.nach) and not welt.schienen.has(t.von) and welt.bahn != null and t.anteil <= _haltelinie(t) and welt.bahn.eigen_nah(t.nach):   # vor 1990 ohne Schranke
 		return true
 	if not _kreuzungen.has(t.nach) or _kreuzungen.has(t.von) or t.anteil > _haltelinie(t):
 		return false

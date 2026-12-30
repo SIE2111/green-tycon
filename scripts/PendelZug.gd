@@ -193,6 +193,49 @@ func _rot_voraus(delta: float) -> bool:
 				return true
 	return false
 
+# ---- Bahnuebergaenge auf Max' Gleis (30.12.2026): die Schranken gehen auch fuer seinen Zug zu ----
+var _faehrt := false
+var _kreuz_s := {}   # Kachel -> Stelle der Strecke, -1 = liegt nicht darauf
+
+func _kreuz(k: Vector2i) -> float:
+	if not _kreuz_s.has(k):
+		var m := Vector2(k) + Vector2(0.5, 0.5)
+		var nah := 0.7
+		_kreuz_s[k] = -1.0
+		for i in weg.size() - 1:
+			var p: Vector2 = Geometry2D.get_closest_point_to_segment(m, weg[i], weg[i + 1])
+			if p.distance_to(m) < nah:
+				nah = p.distance_to(m)
+				_kreuz_s[k] = float(_abschnitte[i]) + (weg[i] as Vector2).distance_to(p)
+	return _kreuz_s[k]
+
+func kreuz_nah(k: Vector2i) -> bool:
+	var s: float = _kreuz(k)
+	if s < 0.0:
+		return false
+	var unten: float = _s - _spanne if _dir > 0 else _s
+	var rand: float = 1.2 if _faehrt else 0.55   # steht er knapp daneben, bleibt die Strasse frei
+	if s > unten - rand and s < unten + _spanne + rand:   # steht oder faehrt gerade darueber
+		return true
+	var weit: float = unten - s if rueck or _dir < 0 else s - unten - _spanne
+	if weit < 0.0 or halten and not draussen and not rueck:
+		return false
+	if rueck:   # so weit schiebt er zurueck, dann bleibt er stehen
+		var bis: float = _spanne if halten else (stopp_s if stopp_s >= 0.0 else _gast_s)
+		if s < bis - _spanne:
+			return false
+	elif _rot_voraus(weit / tempo):
+		return false
+	elif _dir > 0 and not draussen:
+		for g in [stopp_s, _gast_s]:
+			if g >= _s - 0.01 and g < s:   # davor wartet er noch auf freie Fahrt
+				return false
+	return maxf(_wartet, 0.0) + weit / (welt.bahn.TEMPO if draussen else tempo) < welt.bahn.VORLAUF_ZEIT
+
+func _uebergang_voraus(hinten: bool = false) -> bool:   # hinten: er schiebt gleich zurueck
+	var ab: float = _s - _spanne - 9.0 if hinten else _s
+	return welt.schienen.keys().any(func(k): return welt.strassen.has(k) and _kreuz(k) > ab and _kreuz(k) < ab + 9.0)
+
 # Wie lang eine Kachel Gleis hier auf dem Schirm ist, verglichen mit dem geraden Gleis: damit die Wagen nicht auseinanderklaffen
 func _mass() -> float:
 	if not elektrisch:   # diese Wagen drehen sich wirklich mit (ZugBild.gd) und sind immer gleich lang
@@ -210,7 +253,9 @@ func _process(delta: float) -> void:
 	if _wagen.is_empty() or _aus:
 		return
 	if endlos:
+		var vorher: float = _s
 		_pendeln(delta)
+		_faehrt = _s != vorher
 	elif _wartet > 0.0:
 		_wartet -= delta
 	elif not _rot_voraus(delta):
@@ -248,10 +293,11 @@ func _pendeln(delta: float) -> void:
 	if halten and not draussen:
 		if steht_hinten():
 			rueck = false
+			_wartet = 3.0 if _uebergang_voraus() else 0.0   # danach erst losfahren, wenn die Schranken zu sind
 			return
 		if _dir > 0 and not rueck:   # Platz machen: gleich rueckwaerts nach hinten
 			rueck = true
-			_wartet = 0.0
+			_wartet = 3.0 if _uebergang_voraus(true) else 0.0
 	if _wartet > 0.0:
 		_wartet -= delta
 		return
@@ -276,8 +322,11 @@ func _pendeln(delta: float) -> void:
 			continue
 		if weiche_offen.call():
 			will_hinaus = true
-			if _hinaus() and stopp_s >= 0.0:
-				_wartet = 1.0   # erst geht das Signal auf Fahrt
+			if _hinaus():
+				if _uebergang_voraus():
+					_wartet = 4.0   # erst muessen die Schranken zu sein
+				elif stopp_s >= 0.0:
+					_wartet = 1.0   # erst geht das Signal auf Fahrt
 			_s = maxf(_s, g - weit)
 		else:
 			_s = g

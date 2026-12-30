@@ -433,6 +433,48 @@ func zug_nah(zeile: int) -> bool:
 			return true
 	return false
 
+# Dasselbe fuer einen Bahnuebergang auf Max' Gleis: sein Zug oder der grosse, der dorthin abbiegt
+func eigen_nah(k: Vector2i) -> bool:
+	if eigen == null or not is_instance_valid(eigen):
+		return false
+	if eigen._zug != null and is_instance_valid(eigen._zug) and eigen._zug.kreuz_nah(k):
+		return true
+	for z in _zuege:
+		var a: Variant = z.abzweig
+		if a == null and not z.zurueck and (not hat_weiche() or z == _zuege[_dran]):
+			a = _naechste_weiche(z)
+		if a == null:
+			continue
+		var t: float = _kreuz(a, k)
+		if t < 0.0:
+			continue
+		var vorn: float = (z.ort - float(a["y"])) * z.richtung + 1.0
+		var hinten: float = vorn - _lang(z) - 2.0
+		if t > hinten - 1.2 and t < vorn + 1.2:
+			return true
+		var weit: float = hinten - t if z.zurueck else t - vorn
+		if weit < 0.0 or z.abzweig != null and _rot(z, -z.richtung if z.zurueck else z.richtung, weit):
+			continue
+		if maxf(z.halt, 0.0) + weit / (TEMPO * 0.6) < VORLAUF_ZEIT:
+			return true
+	return false
+
+# So weit nach der Weiche kreuzt der Abzweig diese Kachel (-1 = gar nicht)
+var _kreuz_merk := {}
+func _kreuz(a: Dictionary, k: Vector2i) -> float:
+	if not is_same(_kreuz_merk.get("weg"), a["weg"]):
+		_kreuz_merk = {"weg": a["weg"]}
+	if not _kreuz_merk.has(k):
+		var m := Vector2(k) + Vector2(0.5, 0.5)
+		var nah := 0.7
+		_kreuz_merk[k] = -1.0
+		for i in (a["weg"] as Array).size() - 1:
+			var p: Vector2 = Geometry2D.get_closest_point_to_segment(m, a["weg"][i], a["weg"][i + 1])
+			if p.distance_to(m) < nah:
+				nah = p.distance_to(m)
+				_kreuz_merk[k] = float(a["summe"][i]) + (a["weg"][i] as Vector2).distance_to(p)
+	return _kreuz_merk[k]
+
 # ---- Max' eigener Zug auf dem grossen Gleis (Wunsch des Nutzers 30.12.2026) ----
 # Er dreht eine ganze Runde, vor oder hinter dem grossen Zug, der in dieselbe Richtung faehrt. Solange bleibt der andere im Bahnhof.
 func _gast_da() -> bool:
