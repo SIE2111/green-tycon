@@ -927,6 +927,21 @@ func _buero_id() -> String:
 	var f: String = _forsch_id()
 	return f if f != "" else _heim_id()
 
+# Hat Max ein besseres Labor, ist die Bude nur noch seine Wohnung (Wunsch des Nutzers 30.12.2026).
+# "" = er ist nicht umgezogen, sonst der Satz, wo sein Labor jetzt ist
+func _labor_umgezogen(id: String = MAX_HOME) -> String:
+	var neu: String = _forsch_id()
+	if neu == "" or neu == id:
+		return ""
+	return "Mein Labor ist jetzt im Zimmer bei Frau Huber." if neu == "altstadt_r" else "Mein Labor ist jetzt in der Forschungshalle." if String(_find(neu)["type"]) == "forschungshalle" else "Mein Labor ist jetzt in einem eigenen Haus."
+
+# Aus dem Raum gleich in ein anderes Haus von Max
+func _wechsle_haus(raum, id: String) -> void:
+	if raum != null and is_instance_valid(raum):
+		raum._leave()
+	_raum_offen = null
+	_sofort_in.call_deferred(id)
+
 # Wartung (Wunsch des Nutzers 22.12.2026: Geld ab 2000 knapper): Daecher, Leitungen, Windraeder und Filter
 # brauchen Pflege. Ab 2000 kostet jedes eigene Bauwerk jeden Monat einen Teil seines Baupreises.
 const WARTUNG := {2000: 0.09, 2010: 0.12, 2020: 0.13, 2030: 0.13}   # Anteil am Baupreis im Jahr
@@ -2750,11 +2765,15 @@ func _walk_max_to(id: String, done: Callable) -> void:
 
 var _max_bob_lauf: Tween = null
 
-# Knopf „Heim“: Max ist sofort zu Hause und das Zimmer geht auf, egal wo er gerade ist
+# Knopf „Heim“: Max ist sofort in seinem aktuellen Labor (rote Tuer), ohne Labor daheim, egal wo er gerade ist.
+# Mit Glasfaser arbeitet er zu Hause.
 func _heim_sofort() -> void:
 	if _raum_offen != null and is_instance_valid(_raum_offen):
 		return
-	var o: Dictionary = _find(_heim_id())
+	_sofort_in(_heim_id() if _nur_anruf() else _buero_id())
+
+func _sofort_in(id: String) -> void:
+	var o: Dictionary = _find(id)
 	var rk: String = _raum_key(o) if not o.is_empty() else ""
 	if rk == "":
 		return
@@ -3060,7 +3079,7 @@ func _build_hud() -> void:
 		_zoom_box.add_child(_mus_b)
 	var heim_b := Button.new()
 	heim_b.text = "🏠 Heim"
-	heim_b.tooltip_text = "Sofort nach Hause, ohne Fußweg"
+	heim_b.tooltip_text = "Sofort in Max' Labor, ohne Fußweg"
 	heim_b.focus_mode = Control.FOCUS_NONE
 	heim_b.custom_minimum_size = Vector2(90, 44)
 	heim_b.pressed.connect(_heim_sofort)
@@ -4530,7 +4549,7 @@ func _ki_anfang() -> String:
 	if filter != "":
 		tipps.append(filter)
 	if lab_level >= 1 and ideen.darf_denken():
-		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein.")
+		tipps.append("Geh in deine Bude und denk nach, Max: Dir fällt die nächste Idee ein." if _labor_umgezogen() == "" else "Geh in dein Labor und denk nach, Max: Dir fällt die nächste Idee ein.")
 	if dash != null and dash.player_capital < 3000.0:
 		tipps.append("Brauchst du Geld, Max? " + _geld_tipp())
 	if tipps.is_empty() and not auftraege.angebot.is_empty() and _nichts_zu_tun():
@@ -12412,7 +12431,16 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Jeder Arbeiter kostet %d € jeden Monat. Dafür läuft hier ein Auftrag mehr gleichzeitig." % int(MA_GEHALT),
 			"list_cb": func(): return _werk_ma_liste(wart),
 			"buy_cb": func(code): return _werk_ma_tat(wart, String(code))})
-	if id == "altstadt_l":
+	if id != "altstadt_l" and _raum_key(_find(_forsch_id())) == id and not _nur_anruf():   # im neuen Labor: hier denkt Max nach, und er kommt von hier nach Hause
+		if ideen.darf_denken():
+			res.append({"label": "💭 Nachdenken: Was fällt mir ein?",
+				"intro": "Ruhe, ein Block und ein Stift. Was könnte ich für Smogville tun?",
+				"list_cb": func(): return ideen.liste("bude").filter(func(e): return e[0] == "denk"),
+				"buy_cb": func(code): return ideen.tat("bude", String(code))})
+		res.append({"label": "🏠 Nach Hause gehen", "fenster": func(raum): _wechsle_haus(raum, _heim_id())})
+	if id == "altstadt_l" and _labor_umgezogen() != "":   # altes Labor: gleich weiter ins neue
+		res.append({"label": "🔬 Ins neue Labor gehen", "fenster": func(raum): _wechsle_haus(raum, _buero_id())})
+	elif id == "altstadt_l":
 		res.append({"label": "💭 Nachdenken: Was fällt mir ein?",
 			"intro": "Ruhe, ein Block und ein Stift. Was könnte ich für Smogville tun?",
 			"list_cb": func(): return ideen.liste("bude"),
@@ -13077,7 +13105,7 @@ func _show_popup(message: String) -> void:
 		if o["type"] in ["wohn", "umgebaut"]:
 			txt += "\n💶 Miete: etwa %d € im Monat bleiben übrig.%s" % [int(_einnahme_jahr(o) * umsatz_faktor() / 12.0), " Nach dem Umbau doppelt so viel, weil das Haus weniger Heizung braucht." if o["type"] == "wohn" else ""]
 	elif String(o["id"]) == _heim_id():
-		txt += "\n👥 Hier wohnt Max (und seine Werkbank)."
+		txt += "\n👥 Hier wohnt Max (und seine Werkbank)." if _labor_umgezogen() == "" else "\n👥 Hier wohnt Max."
 	txt += _bringt(o)
 	txt += treff.text(o)
 	if message != "":
@@ -13341,6 +13369,8 @@ func _build_actions(o: Dictionary) -> void:
 func _build_actions_roh(o: Dictionary) -> void:
 	_welt._rechne_zufahrten()
 	_zeige_tuer(o)
+	if o["id"] == "altstadt_r" and _besuche.has("altstadt_r"):   # das fruehere Labor bei Frau Huber
+		_umzug_hinweis(o)
 	if not _angebunden(String(o["id"])):
 		_info.text += "\n\n" + WEG_HINWEIS
 		_add_action("🛣️ Straße bauen", 0.0, _plan_oeffne.bind("strasse"))
@@ -13451,6 +13481,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if o["id"] == MAX_HOME:   # nur gemietet: nichts umbauen oder abreissen
 		if _heim_id() == MAX_HOME:
 			_info.text += "\n\n🏠 Max wohnt hier%s." % (" zur Miete. Er zahlt der Stadt %d € im Monat" % int(MIETE_MONAT) if bude == "miete" else " im eigenen Haus")
+			_umzug_hinweis(o)
 		elif bude == "gekauft":
 			_info.text += "\n\n🔑 Die Bude gehört Max. Studenten wohnen hier und zahlen ihm Miete."
 		else:
@@ -13496,6 +13527,14 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_add_hinweis(_ausbau_satz(o, "umbau"))
 	if o["type"] != "denkmal":
 		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
+
+# Altes Labor angetippt: sagen, wo das neue ist
+func _umzug_hinweis(o: Dictionary) -> void:
+	var satz: String = _labor_umgezogen(String(o["id"]))
+	if satz == "" or _nur_anruf():
+		return
+	_info.text += "\n\n🔬 " + tr(satz.replace("Mein Labor", "Max' Labor"))
+	_add_action("🔬 Ins neue Labor gehen", 0.0, func(): _wechsle_haus(null, _buero_id()))
 
 # Kurze Erklaerung unter einem Knopf
 func _add_hinweis(text: String) -> void:
@@ -13640,6 +13679,7 @@ func _open_room_now(id: String) -> void:
 	var room = InteriorScript.new()
 	_raum_offen = room
 	room.lab_level = lab_level
+	room.umgezogen = _labor_umgezogen()
 	room.chef = _chef()
 	room.max_bild = _max_bild()
 	room.max_lauf = _max_lauf_muster()

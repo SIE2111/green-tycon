@@ -29,7 +29,7 @@ const ROOMS := {
 		],
 	},
 	"altstadt_l": {
-		"title": "Max' Dachgeschosswohnung",
+		"title": "Max' Bude",
 		"wall": Color(0.45, 0.33, 0.25), "floor": Color(0.28, 0.2, 0.15),
 		"props": "🛏️  📚  🕰️  ☎️",
 		"npc": "Max", "icon": "🎓", "color": Color(0.45, 0.85, 0.5),
@@ -494,6 +494,7 @@ const WALK_SPEED := 240.0
 
 # Labor-Ausstattung (wird von BuildingMap vor open_room gesetzt)
 var lab_level: int = 0
+var umgezogen := ""   # Bude: hier war das Labor, der Satz sagt, wo es jetzt ist
 var chef := false       # ab 1990 ist Max junger Unternehmer
 var max_bild := MAX_TEX
 var jahr: int = 1980
@@ -951,6 +952,9 @@ func _greeting_text() -> String:
 	return s
 
 func _greeting_roh() -> String:
+	if _bid == "altstadt_l" and umgezogen != "":   # Wunsch des Nutzers 30.12.2026
+		_begruesst = true
+		return "Hier war mein altes Labor, ich bin schon umgezogen. " + umgezogen + " Komm, gehen wir hin!"
 	if bool(_room.get("gruss_immer", false)) and not _begruesst:   # umgebautes Werk: man soll merken, dass es jetzt sauber ist
 		_begruesst = true
 		return String(_room["greeting"])
@@ -994,9 +998,11 @@ func _greeting_roh() -> String:
 
 func _home_menu() -> void:
 	var entries: Array = _angebot_entries()   # z. B. die Erfindung, wegen der Max hergekommen ist
-	entries.append(["💡 Was erfinden wir?", _invent_menu])
+	if umgezogen == "":
+		entries.append(["💡 Was erfinden wir?", _invent_menu])
 	entries.append(["💰 Wem verkaufen wir das?", func(): _say("Das besprichst du persönlich mit Herrn Brachvogel, dem Chef der Alten Fabrik, in seinem Büro. Er baut aber nur, was in seine Hallen passt: Dinge aus Metall, Motor, Akku oder Solarzelle. Keine Software, kein Gartenzeug. Und er zahlt entweder einen Anteil vom Umsatz oder einmalig einen Preis, den du nennst.")])
-	entries.append(["Wie sieht es im Labor aus?", func(): _say(_lab_status())])
+	if umgezogen == "":
+		entries.append(["Wie sieht es im Labor aus?", func(): _say(_lab_status())])
 	entries.append(["Wie läuft das Studium?", func(): _say(_study_text())])
 	for o in _room["options"]:
 		var lbl: String = String(o["label"])
@@ -1004,7 +1010,8 @@ func _home_menu() -> void:
 			continue
 		var reply: String = o["reply"]
 		entries.append([lbl, func(): _say(_fill(reply))])
-	entries.append(["Was sollen wir als Erstes tun?", func(): _say(_next_step_text())])
+	if umgezogen == "":
+		entries.append(["Was sollen wir als Erstes tun?", func(): _say(_next_step_text())])
 	_set_options(entries)
 
 func _lab_status() -> String:
@@ -1425,7 +1432,7 @@ func _invent_go(pid: String) -> void:
 # Austauschbar: assets/items/<id>.png ersetzt das Symbol eines Werkzeugs,
 # assets/items/werkbank_zimmer.png ersetzt die gezeichnete Werkbank.
 func _build_lab_corner() -> void:
-	if lab_level <= 0 and lab_tools.is_empty():
+	if umgezogen != "" and _bid == "altstadt_l" or lab_level <= 0 and lab_tools.is_empty():   # umgezogen: Werkbank und Geraete sind im neuen Labor
 		return
 	var lab := Control.new()
 	lab.anchor_left = 0.74

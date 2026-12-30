@@ -1051,6 +1051,7 @@ const T := {
 	"\n💶 Miete: etwa %d € im Monat bleiben übrig.%s": "\n💶 Rent: about %d € a month is left over.%s",
 	" Nach dem Umbau doppelt so viel, weil das Haus weniger Heizung braucht.": " Twice as much after conversion, because the house needs less heating.",
 	"\n👥 Hier wohnt Max (und seine Werkbank).": "\n👥 Max lives here (with his workbench).",
+	"\n👥 Hier wohnt Max.": "\n👥 Max lives here.",
 	"💶 %s € jeden Monat%s": "💶 %s € every month%s",
 	", Material %s €": ", material %s €",
 	"😊 mehr Zufriedenheit": "😊 more happiness",
