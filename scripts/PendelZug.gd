@@ -26,6 +26,7 @@ var weiche_offen: Callable
 var draussen := false       # gerade ueber die Weiche hinaus
 var will_hinaus := false    # steht an der offenen Weiche und wartet auf freie Fahrt
 var steht := false          # muss gerade warten
+var stopp_s := -1.0         # hier haelt er vor dem Signal an der Weiche (SchienenZug.signal_suchen)
 var _gast_s := -1.0
 var _ziel_s := 0.0
 var _runde := 0.0           # Laenge einer Runde
@@ -143,6 +144,19 @@ func umdrehen() -> void:
 	_dir = -_dir
 	_wartet = 0.6
 
+# Stelle der Strecke, die diesem Punkt vor der Weiche am naechsten ist
+func stelle(p: Vector2) -> float:
+	var nah := INF
+	var s := 0.0
+	for i in weg.size():
+		if _abschnitte[i] > _gast_s:
+			break
+		var d: float = (weg[i] as Vector2).distance_to(p)
+		if d < nah:
+			nah = d
+			s = _abschnitte[i]
+	return s
+
 # Zur Weiche schicken
 func losschicken() -> void:
 	if _dir < 0 and not draussen:
@@ -253,17 +267,19 @@ func _pendeln(delta: float) -> void:
 		return
 	steht = false
 	if _dir > 0:
-		if _gast_s >= 0.0 and not draussen and _s + weit >= _gast_s:
+		for g in [stopp_s, _gast_s]:
+			if g < 0.0 or draussen or _s > g or _s + weit < g:
+				continue
 			if weiche_offen.call():
 				will_hinaus = true
-				if not _hinaus(delta):
-					_s = maxf(_s, _gast_s - weit)
-					return
+				if _hinaus(delta) and stopp_s >= 0.0:
+					_wartet = 1.0   # erst geht das Signal auf Fahrt
+				_s = maxf(_s, g - weit)
 			else:
-				_s = _gast_s
+				_s = g
 				umdrehen()
 				_wartet = pause_ende
-				return
+			return
 		_s += weit
 		var ende: float = _bis_s if draussen else _laenge
 		if _s >= ende:

@@ -7024,6 +7024,10 @@ func _zug_knopf(knoepfe: Array) -> void:
 		knoepfe.append(["🔁 Weiche stellen: geradeaus" if offen else "🔁 Weiche stellen: auf dein Gleis", func():
 			_info_zu()
 			_weiche_umstellen()])
+	if _schienenzug.signal_fehlt():
+		knoepfe.append(["🔴 Signal vor die Weiche (%d €)" % int(PLAN_PREIS["signal"]), func():
+			_info_zu()
+			_signal_setzen(_schienenzug.signal_platz())])
 	var da: bool = _schienenzug.aufgestellt()
 	if da and _schienenzug._zug != null and is_instance_valid(_schienenzug._zug):   # Wunsch des Nutzers 30.12.2026
 		knoepfe.append(["🔄 Zug umdrehen", func():
@@ -7602,11 +7606,12 @@ func _signal_setzen(k: Vector2i) -> void:
 	_welt.signale[k] = true
 	_stellwerk.zeigen()
 	_welt.speichern()
-	_show_toast("🟢 Signal steht auf Fahrt. Tippe darauf, dann hält der Zug davor.")
+	_show_toast(_stellwerk.VON_SELBST if k == _schienenzug.signal_k else "🟢 Signal steht auf Fahrt. Tippe darauf, dann hält der Zug davor.")
 
 func _signal_knoepfe(k: Vector2i, knoepfe: Array) -> void:
 	if _welt.signale.has(k):
-		knoepfe.append(["🔴 Signal auf Halt stellen" if _welt.signale[k] else "🟢 Signal auf Fahrt stellen", func(): _info_zu(); _stellwerk.stellen(k)])
+		var auf: String = "🟢 Signal auf Fahrt stellen" if k != _schienenzug.signal_k else "🔴 Signal stellt sich wieder selbst"
+		knoepfe.append(["🔴 Signal auf Halt stellen" if _welt.signale[k] else auf, func(): _info_zu(); _stellwerk.stellen(k)])
 		knoepfe.append(["🗑️ Signal entfernen", func(): _info_zu(); _welt.signale.erase(k); _stellwerk.zeigen(); _welt.speichern()])
 	elif _stellwerk.sperre(k) == "":
 		knoepfe.append(["🔴 Signal setzen (%d €)" % int(PLAN_PREIS["signal"]), func(): _info_zu(); _signal_setzen(k)])

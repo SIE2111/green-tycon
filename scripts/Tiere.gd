@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 		var l: Array = _da.get_or_add(id, [])
 		for t in l.duplicate():   # Hier wurde gebaut: das Tier zieht um
 			if t.garten != "":
-				if not welt.gaerten.has(t.garten):
+				if not welt.garten_offen(t.garten):
 					l.erase(t)
 					t.queue_free()
 			elif not ARTEN[id][0] and not frei(t.von):
@@ -117,7 +117,7 @@ func _garten_fuer(id: String) -> String:
 		var feld: bool = welt.gaerten[o] in welt.Gartenwege.FELDER
 		if not id in (["hase", "reh", "fuchs"] if feld else ["hase", "igel", "eichhoernchen"]):
 			return false
-		return welt.haus_flaechen.has(o) and _da.values().reduce(func(n, l): return n + l.filter(func(t): return t.garten == o).size(), 0) < 2)
+		return welt.garten_offen(o) and welt.haus_flaechen.has(o) and _da.values().reduce(func(n, l): return n + l.filter(func(t): return t.garten == o).size(), 0) < 2)
 	return orte.pick_random() if not orte.is_empty() else ""
 
 func frei(k: Vector2i) -> bool:
@@ -187,6 +187,7 @@ class Tier extends Node2D:
 		art = c.WEIDE_ART.get(id, c.ARTEN.get(id))
 		von = k
 		nach = k
+		position = c.welt.iso(Vector2(k) + Vector2(0.5, 0.5))   # gleich am richtigen Ort, nicht erst beim ersten Schritt
 		pause = randf_range(0.5, 3.0)
 		uhr = randf() * 10.0
 		mitte = Vector2(k)

@@ -2180,12 +2180,24 @@ var _bau_shader: Shader = null
 var bau_waechst := false
 
 # Wird das Gebaeude gerade umgebaut oder modernisiert, staubt es (Wunsch des Nutzers 24.12.2026)
+var umbau_orte: Dictionary = {}   # hier wird gerade umgebaut: keine Leute und Tiere
+func garten_offen(oid: String) -> bool:
+	return gaerten.has(oid) and not umbau_orte.has(oid)
+
 func setze_umbau(oid: String, an: bool, zaun: bool = false) -> void:
+	if an:
+		umbau_orte[oid] = true
+	else:
+		umbau_orte.erase(oid)
 	var n = _knoten.get(oid)
 	if n == null and oid == "bahnhof" and bahn != null:   # den zeichnet Bahn.gd
 		n = bahn._haus
 	if n == null or n.has_meta("staub") == an:
 		return
+	for spr in n.get_meta("bilder", []):
+		for kind in spr.get_children():
+			if kind is Enten:
+				kind.visible = not an
 	if an:
 		n.set_meta("zaun", [_baustelle_teil(n, oid, 0), _baustelle_teil(n, oid, 1)] if zaun else [])
 		n.set_meta("staub", _baustelle_teil(n, oid, 2))
@@ -2262,7 +2274,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		else:
 			klein_wehre.erase(oid)
 		queue_redraw()
-	if Gartenwege.WEGE.has(bild_id) and art != "leer" and transparenz >= 1.0:
+	if Gartenwege.WEGE.has(bild_id) and not art in ["leer", "baustelle"] and transparenz >= 1.0:   # auf der Baustelle ist niemand (Wunsch des Nutzers 30.12.2026)
 		gaerten[oid] = bild_id
 	else:
 		gaerten.erase(oid)

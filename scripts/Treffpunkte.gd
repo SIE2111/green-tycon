@@ -987,7 +987,7 @@ func _orte_suchen() -> void:
 		if not (typ in HAEUSER or typ in SCHULEN) or not map._angebunden(String(x["id"])):
 			continue
 		var o := {"k": x["kachel"], "g": int(x["groesse"]), "tief": map._tiefe(x), "art": typ}
-		if HOF.has(typ):
+		if HOF.has(typ) and not w.umbau_orte.has(String(x["id"])):   # beim Umbau bleiben alle draussen am Gehsteig
 			o["hof"] = _hof(typ, x, int(o["g"]), int(o["tief"]))
 		if typ == "altschule":   # vor dem Eingang liegt der Schulpark: die Kinder sind dort auf dem Weg (ohne Park gleich vor der Tuer)
 			var park: bool = w.vorgarten.schulpark().size.y > 0

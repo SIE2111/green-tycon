@@ -17,6 +17,7 @@ func _process(delta: float) -> void:
 		return
 	pruefen()
 	_wege_neu()
+	_signal_tipp()
 
 # ---- Der grosse Zug biegt ab, wenn die Weiche zu Max' Gleis zeigt (Wunsch des Nutzers 29.12.2026; gefahren wird in Bahn.gd) ----
 # je Weiche {"y": Spitze auf dem grossen Gleis, "richtung": nur wer so faehrt, biegt ab, "weg", "summe", "laenge",
@@ -137,6 +138,60 @@ func hat_anschluss() -> bool:
 # Max' Zug ist gerade auf dem grossen Gleis
 func unterwegs() -> bool:
 	return _zug != null and is_instance_valid(_zug) and _zug.draussen
+
+# ---- Das Signal vor der Weiche (Wunsch des Nutzers 30.12.2026) ----
+const KEINS := Vector2i(-9999, -9999)
+const SIGNAL_NAH := 9        # so viele Felder vor der Weiche gehoert ein Signal noch zu ihr
+var signal_k := KEINS
+var _signal_sig := 0
+var _str: Array = []
+
+func signal_suchen() -> void:
+	var da: bool = _zug != null and is_instance_valid(_zug)
+	var sig: int = hash([signatur(), welt.signale.keys(), _zug.get_instance_id() if da else 0])
+	if sig == _signal_sig:
+		return
+	_signal_sig = sig
+	signal_k = KEINS
+	_str = _strecke() if hat_anschluss() else []
+	if _str.is_empty() or _weiche(_str[-1]) == Vector2i.ZERO:
+		_str = []
+		return
+	for i in range(_str.size() - 1, maxi(-1, _str.size() - 1 - SIGNAL_NAH), -1):
+		if signal_k == KEINS and welt.signale.has(_str[i]):
+			signal_k = _str[i]
+	if da:
+		_zug.stopp_s = -1.0
+		if signal_k != KEINS:
+			var s: float = _zug.stelle(Vector2(signal_k) + Vector2(0.5, 0.5)) - _zug.VOR_SIGNAL
+			if s >= _zug._spanne:   # sonst passt der Zug nicht davor
+				_zug.stopp_s = s
+
+# Der beste Platz dafuer: gleich vor der Weiche
+func signal_platz() -> Vector2i:
+	for i in range(_str.size() - 2, maxi(-1, _str.size() - 2 - SIGNAL_NAH), -1):
+		if map._stellwerk.sperre(_str[i]) == "":
+			return _str[i]
+	return KEINS
+
+func signal_fehlt() -> bool:
+	return signal_k == KEINS and aufgestellt() and signal_platz() != KEINS
+
+# Max' Zug ist gerade auf der Weiche oder gleich dort
+func auf_weiche() -> bool:
+	return unterwegs() and (_zug._dir < 0 or _zug._s - _zug._spanne < _zug._ziel_s)
+
+func signal_frei() -> bool:
+	return auf_weiche() or welt.bahn != null and welt.bahn.auf_eigenem_gleis()
+
+func _signal_tipp() -> void:
+	if map._ki == null or map._ki_gesagt.has("weichen_signal") or map._ki._nachricht != "" or welt.SIM or not signal_fehlt():
+		return
+	map._ki_gesagt["weichen_signal"] = true
+	map._ki.wichtig("🔴 Max, vor deine Weiche gehört ein Signal! Kommt auf dem großen Gleis ein Zug, steht es auf Rot und dein Zug wartet davor. So stoßen auch echte Züge nicht zusammen.", "🔴 Signal setzen (%d €)" % int(map.PLAN_PREIS["signal"]), func():
+		if signal_fehlt():
+			map._signal_setzen(signal_platz()))
+	map._ki_oeffnen = true
 
 func will_hinaus() -> bool:
 	return _zug != null and is_instance_valid(_zug) and _zug.will_hinaus

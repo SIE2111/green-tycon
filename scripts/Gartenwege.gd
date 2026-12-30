@@ -29,7 +29,7 @@ const NUR_TIERE := ["bluehwiese"] + FELDER
 
 # Der Weg als Punkte auf der Karte
 static func punkte(welt, oid: String) -> Array:
-	if not welt.gaerten.has(oid) or not welt.haus_flaechen.has(oid):
+	if not welt.garten_offen(oid) or not welt.haus_flaechen.has(oid):
 		return []
 	var h: Array = welt.haus_flaechen[oid]
 	if oid == "unipark" and int(h[1]) == 7:

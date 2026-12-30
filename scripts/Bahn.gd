@@ -534,8 +534,9 @@ func _bereich(z: Zug) -> Vector2:
 # Steht ein Signal auf Halt gleich vor dem Zug? v = Richtung, in die er sich gerade bewegt
 func _rot(z: Zug, v: int, weg: float) -> bool:
 	var spitze: float = z.ort if v == z.richtung else z.ort - z.richtung * ABSTAND * (z.wagen.size() - 1)
+	var werk = eigen.map._stellwerk if eigen != null and is_instance_valid(eigen) else null
 	for k in welt.signale:
-		if welt.signale[k]:
+		if welt.signale[k] and (werk == null or welt.schienen.has(k) or not werk.halt(k)):
 			continue
 		var y: float = k.y + 0.5
 		if welt.schienen.has(k):

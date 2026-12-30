@@ -402,7 +402,7 @@ const PARK_LEUTE := 14       # im Unipark ist immer etwas los (Wunsch des Nutzer
 # Wer gerade weit weg spaziert, kommt stattdessen aus der Universitaet und geht durch den Park
 func _park_leute() -> void:
 	var oid: String = welt.vorgarten.PARK
-	if not welt.gaerten.has(oid):
+	if not welt.garten_offen(oid):
 		return
 	var da: int = _teile.filter(func(x): return x.garten == oid).size()
 	var p: Array = welt.Gartenwege.punkte(welt, oid)
@@ -487,7 +487,7 @@ func _garten_beginn(t) -> bool:
 	return true
 
 func _spazieren(t, delta: float) -> void:
-	if not welt.gaerten.has(t.garten) or t.pfad.size() < 2:   # fertig (oder der Garten ist weg): wieder auf dem Weg
+	if not welt.garten_offen(t.garten) or t.pfad.size() < 2:   # fertig (oder der Garten ist weg): wieder auf dem Weg
 		t.pfad = []
 		t.garten = ""
 		t.von = t.nach

@@ -4,6 +4,7 @@ extends Node
 # kommt: der eigene (PendelZug.gd) und auch die grossen Zuege (Bahn.gd). Antippen stellt es um.
 
 const DANEBEN := 0.62      # so weit neben dem Gleis steht der Mast, in Kacheln
+const VON_SELBST := "🔴 Dieses Signal stellt sich selbst: Es bleibt auf Rot, bis das große Gleis frei ist."
 const VOR := 0.7           # so weit davor haelt der Zug
 
 var welt
@@ -21,6 +22,8 @@ func zeigen() -> void:
 	_t = 0.0
 	if welt == null or welt.verkehr == null:
 		return
+	if map._schienenzug != null and is_instance_valid(map._schienenzug):
+		map._schienenzug.signal_suchen()
 	for k in welt.signale.keys():
 		if not _gleis(k):
 			welt.signale.erase(k)
@@ -35,8 +38,21 @@ func zeigen() -> void:
 			_da[k] = neu
 		var s = _da[k]
 		s.position = welt.iso(_fuss(k))
-		s.setze(welt.verkehr._jahr >= 1990, welt.signale[k], _blick(k))
+		s.setze(welt.verkehr._jahr >= 1990, not halt(k), _blick(k))
 	_weichen_zeigen()
+
+# Zeigt dieses Signal Halt? An der Weiche stellen sie sich selbst (Wunsch des Nutzers 30.12.2026): Das auf Max' Gleis ist rot,
+# bis sein Zug hinausdarf; eines am grossen Gleis ist rot, solange sein Zug auf der Weiche ist. false in welt.signale = immer Halt.
+const NAH := 10.0
+func halt(k: Vector2i) -> bool:
+	if not welt.signale.get(k, true):
+		return true
+	var s = map._schienenzug
+	if s == null or not is_instance_valid(s):
+		return false
+	if k == s.signal_k:
+		return not s.signal_frei()
+	return _gross(k) and s.auf_weiche() and absf(k.y + 0.5 - s._zug.gast_y) <= NAH
 
 # Tafel und Schienen der Weichen zum grossen Gleis (Weichen.gd)
 var weichen = null
@@ -95,4 +111,7 @@ func stellen(k: Vector2i) -> void:
 	welt.signale[k] = not welt.signale[k]
 	zeigen()
 	welt.speichern()
+	if k == map._schienenzug.signal_k and welt.signale[k]:
+		map._show_toast(VON_SELBST)
+		return
 	map._show_toast("🟢 Signal auf Fahrt: Der Zug darf weiter." if welt.signale[k] else "🔴 Signal auf Halt: Der Zug bleibt davor stehen.")
