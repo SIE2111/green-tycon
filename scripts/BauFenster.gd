@@ -9,6 +9,7 @@ const GOLD := Color(1.0, 0.83, 0.35)
 const GRUEN := Color(0.62, 0.95, 0.55)
 const GRAU := Color(0.82, 0.8, 0.74)
 const WARN := Color(1.0, 0.7, 0.45)
+const ROT := Color(1.0, 0.42, 0.36)
 const SPALTEN := 4
 
 var map
@@ -67,6 +68,9 @@ func _groesse() -> void:
 
 # Ein Auftrag ist fertig geworden: Liste neu; sonst nur die Tage
 func _uhr() -> void:
+	if _lager_voll() != _voll_vorher and _weg == 0:   # etwas ist verkauft oder gerade voll geworden
+		_neu()
+		return
 	if _laeuft.size() != _prod().laufende(werk).size():
 		if _weg > 0 and _prod()._mit_nummer(_weg).is_empty():
 			_weg = 0
@@ -80,6 +84,7 @@ func _rest(a: Dictionary) -> String:
 	return raum.tr("noch %s") % raum.tr(map._tage_text(float(a["rest"])))
 
 func _neu() -> void:
+	_voll_vorher = _lager_voll()
 	if _rollt != null and _wahl == "" and _weg == 0:
 		_gerollt = maxi(_gerollt, _rollt.scroll_vertical)
 	for c in _v.get_children():
@@ -114,7 +119,38 @@ func _zurueck() -> void:
 	_meldung = ""
 	_neu()
 
+# Ist alles Lager voll, steht das schon bei den Bildern rot da (Wunsch des Nutzers 30.12.2026)
+var _voll_vorher := false
+
+func _lager_voll() -> bool:
+	return _prod().hat_lager() and _prod().lager_belegt() >= _prod().lager_platz()
+
+func _zum_lager() -> void:
+	var l: Array = _prod().eigene_lager()
+	if not l.is_empty():
+		map.zum_werk(String(map._owned_of_type(l[0])["id"]))
+
+func _lager_zeile() -> void:
+	var p = _prod()
+	if not p.hat_lager():
+		return
+	var z := HBoxContainer.new()
+	z.add_theme_constant_override("separation", 8)
+	if not _lager_voll():
+		_v.add_child(z)
+		_text(z, "📦 Im Lager sind %d von %d Plätzen frei." % [p.lager_platz() - p.lager_belegt(), p.lager_platz()], 15, GRAU)
+		return
+	var k := PanelContainer.new()
+	var st := _kasten(Color(0.42, 0.09, 0.07), ROT, 2, 8)
+	st.set_content_margin_all(6)
+	k.add_theme_stylebox_override("panel", st)
+	_v.add_child(k)
+	k.add_child(z)
+	_text(z, "⛔ Lager voll: %d von %d Plätzen belegt. Für Kunden bauen geht weiter." % [p.lager_belegt(), p.lager_platz()], 17).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_knopf(z, "📍 Zum Lager", _zum_lager, 15)
+
 func _stand() -> void:
+	_lager_zeile()
 	var p = _prod()
 	var l: Array = p.laufende(werk)
 	var z := HBoxContainer.new()
@@ -382,13 +418,8 @@ func _lager_karte(r: Control, pid: String) -> void:
 	var n: int = p.vorrat_stueck(werk)
 	if n <= 0:
 		var belegt: String = "Kein Platz, er ist reserviert für %s." % p.bestellt_text() if p.lager_summe() < p.lager_platz() else "Dein Lager ist voll. Erweitere es, bau ein größeres oder warte, bis etwas verkauft ist."
-		var zu := _karte(r, titel, [belegt], GRAU)
-		_knopf(zu, "📍 Zum Lager", func():
-			for t in p.LAGER:
-				var o: Dictionary = map._owned_of_type(t)
-				if not o.is_empty():
-					map.zum_werk(String(o["id"]))
-					return, 16)
+		var zu := _karte(r, "⛔ Lager voll", [belegt], ROT)
+		_knopf(zu, "📍 Zum Lager", _zum_lager, 16)
 		return
 	var k: float = p.kosten(werk, pid)
 	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz()],

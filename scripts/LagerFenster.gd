@@ -77,7 +77,7 @@ func _stand() -> void:
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 8)
 	_v.add_child(z)
-	_text(z, "Noch frei: %d von %d Plätzen." % [frei, platz], 17, WARN if frei == 0 else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text(z, "Noch frei: %d von %d Plätzen." % [frei, platz], 17, ROT if frei == 0 else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if map._owned_of_type("verkaufsladen").is_empty() and map._year() >= int(map.BUILD_YEAR["verkaufsladen"]):
 		_knopf(z, "🏪 Verkaufsladen bauen: 3-mal so viel verkaufen", map.zum_bauen.bind("verkaufsladen"), 15)
 	if p.LAGER.has(werk):
@@ -93,7 +93,7 @@ func _stand() -> void:
 	b.custom_minimum_size = Vector2(0, 12)
 	b.add_theme_constant_override("separation", 0)
 	_v.add_child(b)
-	for t in [[h["summe"], GRUEN], [int(h["belegt"]) - int(h["summe"]), Color(0.45, 0.7, 0.95)], [frei, Color(0.32, 0.29, 0.25)]]:
+	for t in [[h["summe"], ROT if frei == 0 else GRUEN], [int(h["belegt"]) - int(h["summe"]), Color(0.45, 0.7, 0.95)], [frei, Color(0.32, 0.29, 0.25)]]:
 		if int(t[0]) <= 0:
 			continue
 		var c := ColorRect.new()
