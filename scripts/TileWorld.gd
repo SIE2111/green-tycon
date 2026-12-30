@@ -984,6 +984,8 @@ var gleis_ohne: Dictionary = {}    # Felder unter diesen Weichen, dort zeichnet 
 # S-Bahnhof und Park-and-ride: Im Bild laufen Gleise in y-Richtung durch (Kacheln ab der linken Ecke, das erste ist frei). Eigene Schienen schliessen vorn und hinten
 # direkt daran an (Wunsch des Nutzers 25.12.2026)
 const BAHNHOF_GLEISE := {"sbahn": [1, 2], "parkride": [0]}
+const GLEIS_SCHUB := -0.25
+var gleis_halte: Dictionary = {}   # Park-and-ride am grossen Gleis: id -> [y, Groesse, fertig]; dort halten die Zuege
 var bahnhoefe: Dictionary = {}   # id -> [Kachel, Groesse, Gleise]
 
 # Liegt die Kachel genau vor einem Gleis im Bahnhof? Richtung zum Bahnhof, sonst null
@@ -2263,6 +2265,12 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	# Alte Fabrik (5 x 5): das grosse Werksgelaende mit Bueroturm, Portal und Versand
 	if bild_id == "alte_fabrik" and groesse >= 5 and groesse == tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1]):
 		bild_id = "fabrikwerk"
+	# Park-and-ride am grossen Gleis: Bild ohne gemaltes Gleis, die echten Zuege fahren am Bahnsteig vorbei (Bahn.gd)
+	if bild_id == "parkride" and art != "leer" and bahn != null and kachel.x == bahn.spalte:
+		bild_id = "parkride_gleis"
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle"]
+	else:
+		gleis_halte.erase(oid)
 	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
 	var einzug: float = (groesse - massstab(bild_id, groesse)) / 2.0
 	if not haus_flaechen.has(oid) or haus_flaechen[oid] != [kachel, groesse, tiefe] or haus_einzug.get(oid, 0.0) != einzug:
@@ -2365,6 +2373,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
 	var ort_unten: Vector2 = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	if bild_id == "parkride_gleis":   # Bahnsteigkante genau ans Gleis
+		ort_unten += iso(Vector2(GLEIS_SCHUB, 0)) - iso(Vector2.ZERO)
 	var huelle := Node2D.new()   # steht in der Mitte des Grundstuecks, danach wird sortiert (mitte_y)
 	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
 	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
@@ -2907,6 +2917,7 @@ func setze_durchsicht(oid: String) -> void:
 # Bild eines entfernten Objekts loeschen
 func entferne_knoten(oid: String) -> void:
 	bahnhoefe.erase(oid)
+	gleis_halte.erase(oid)
 	klein_wehre.erase(oid)
 	baeche.muendung(oid, Vector2i.ZERO, 0, "")
 	if haus_flaechen.erase(oid):
@@ -4036,7 +4047,7 @@ func _bauplatz(groesse: int, tiefe: int, name_text: String) -> Node2D:
 	return n
 
 # Kleine Tafel "Zu verkaufen" vorne auf jedem Grundstueck, das man kaufen kann (Wunsch des Nutzers 22.12.2026)
-func setze_verkauf(oid: String, an: bool, wohnbau: bool = false) -> void:
+func setze_verkauf(oid: String, an: bool, zweck: String = "") -> void:
 	var kn = _knoten.get(oid)
 	if kn == null or not is_instance_valid(kn):
 		return
@@ -4060,9 +4071,9 @@ func setze_verkauf(oid: String, an: bool, wohnbau: bool = false) -> void:
 	_poly(t, [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -22), Vector2(-1.5, -22)], Color(0.36, 0.25, 0.15))
 	_poly(t, [Vector2(-21, -40), Vector2(21, -40), Vector2(21, -18), Vector2(-21, -18)], Color(0.3, 0.2, 0.12))
 	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -20), Vector2(-19, -20)], Color(0.97, 0.94, 0.82))
-	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], Color(0.2, 0.55, 0.25) if wohnbau else Color(0.78, 0.2, 0.15))
+	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], {"wohn": Color(0.2, 0.55, 0.25), "industrie": Color(0.2, 0.4, 0.7), "bahn": Color(0.9, 0.6, 0.1)}.get(zweck, Color(0.78, 0.2, 0.15)))
 	var l := Label.new()
-	l.text = "WOHNBAU" if wohnbau else "ZU VERKAUFEN"
+	l.text = {"wohn": "WOHNBAU", "industrie": "INDUSTRIE", "bahn": "BAHNGRUND"}.get(zweck, "ZU VERKAUFEN")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 14)   # gross gesetzt und klein gezeichnet, sonst bleibt die Schrift leer; 14 passt auf die Tafel
 	l.clip_text = true

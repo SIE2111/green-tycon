@@ -17,13 +17,14 @@ const WAREN := {   # Einkaufspreis, ab Jahr
 const AUFSCHLAG := 1.15          # normaler Verkaufspreis beim Import
 const EXPORT := 0.85             # normaler Preis im Ausland
 const EXPORT_MENGE := 300
+const GLEICHZEITIG := 5          # so viele Geschaefte erledigt Marco nebeneinander, Import und Export zusammen (Wunsch des Nutzers 30.12.2026)
 const WEGE := {"schiff": {"text": "🚢 Schiff und Bahn", "tage": 90.0, "kosten": 0.0, "co2": 0.0},
 	"flug": {"text": "✈️ Flugzeug", "tage": 30.0, "kosten": 0.05, "co2": 1.0}}
 
 var map
 var reisen: Array = []           # {art, ware, n, rest, ganz, erloes, gewinn}
 var preise: Dictionary = {}      # ausgehandelt: "ek|kaffee" -> Faktor, gilt bis zum naechsten Geschaeft mit dieser Ware
-var immer := ""                  # Dauerauftrag: diese Ware kauft Marco von selbst nach
+var immer: Array = []            # Dauerauftraege: diese Waren kauft Marco von selbst nach
 # Faire und Bio-Ware in den Laeden macht die Leute zufriedener, ein Jahr lang nach jeder Lieferung
 const FAIR := ["kaffee", "baumwolle", "olivenoel"]
 const FAIR_TAGE := 365.0
@@ -40,17 +41,15 @@ func speichern() -> Dictionary:
 func laden(d: Dictionary) -> void:
 	reisen = d.get("reisen", [])
 	preise = d.get("preise", {})
-	immer = d.get("immer", "")
+	var im = d.get("immer", [])      # frueher nur eine Ware als Text
+	immer = im if im is Array else ([] if String(im) == "" else [String(im)])
 	fair = d.get("fair", {})
 
 func freude() -> float:
 	return FAIR_FREUDE * fair.size()
 
-func laufend(art: String) -> Dictionary:
-	for r in reisen:
-		if r["art"] == art:
-			return r
-	return {}
+func voll() -> bool:
+	return reisen.size() >= GLEICHZEITIG
 
 func name_von(art: String, ware: String) -> String:
 	return String(WAREN[ware]["name"]) if art == "import" else String(map.PRODUCTS[ware][0])
@@ -100,12 +99,10 @@ func _werk_name(w: String) -> String:
 	return String(o.get("name", w))
 
 func liste(art: String) -> Array:
-	var r: Dictionary = laufend(art)
-	if not r.is_empty():
-		var l: Array = [["info", "⏳ Unterwegs: %s, noch %s. Dann bekommst du %s." % [name_von(art, r["ware"]), map._tage_text(float(r["rest"])), _eur(r["erloes"])], false]]
-		if art == "import":
-			l.append(["ende", "⏹️ Nicht mehr von selbst nachkaufen", true] if immer != "" else ["immer", "🔁 Danach von selbst nachkaufen", true])
-		return l
+	var los: Array = _unterwegs(art)
+	if voll():
+		wahl[art] = ""
+		return [["info", "Ich habe schon %d Geschäfte laufen. Sobald eines fertig ist, geht das nächste." % reisen.size(), false]] + los
 	var w: String = wahl[art]
 	if w == "" or not (w in waren(art)):
 		wahl[art] = ""
@@ -119,9 +116,9 @@ func liste(art: String) -> Array:
 			for a in map.prod.auftraege:
 				if a["art"] == "vorrat" and map.PRODUCTS.has(a["pid"]):
 					l.append(["info", "⏳ %d × %s kommt noch ins Lager, in %s (%s)" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"])), _werk_name(String(a["werk"]))], false])
-		if l.is_empty():
+		if l.is_empty() and los.is_empty() and art == "export":
 			l.append(["info", "Du hast nichts im Lager. Bestell in einem Werk etwas auf Vorrat, dann verkaufe ich es im Ausland.", false])
-		return l
+		return l + los
 	var l: Array = []
 	for weg in WEGE:
 		var k: float = kosten(art, w, weg)
@@ -138,6 +135,19 @@ func liste(art: String) -> Array:
 	l.append(["andere", "📋 Andere Ware ansehen", true])
 	return l
 
+# Was gerade unterwegs ist, beim Import mit dem Knopf fuers Nachkaufen
+func _unterwegs(art: String) -> Array:
+	var l: Array = []
+	var knopf: Array = []   # je Ware nur ein Knopf, auch wenn sie mehrmals unterwegs ist
+	for r in reisen:
+		if r["art"] != art:
+			continue
+		l.append(["info", "⏳ Unterwegs: %s, noch %s. Dann bekommst du %s." % [name_von(art, r["ware"]), map._tage_text(float(r["rest"])), _eur(r["erloes"])], false])
+		if art == "import" and not r["ware"] in knopf:
+			knopf.append(r["ware"])
+			l.append(["ende|" + r["ware"], "⏹️ %s: nicht mehr von selbst nachkaufen" % name_von(art, r["ware"]), true] if r["ware"] in immer else ["immer|" + r["ware"], "🔁 %s: danach von selbst nachkaufen" % name_von(art, r["ware"]), true])
+	return l
+
 func handeln(art: String, code: String) -> String:
 	var t: PackedStringArray = code.split("|")
 	var w: String = wahl[art]
@@ -149,10 +159,11 @@ func handeln(art: String, code: String) -> String:
 			wahl[art] = ""
 			return "Gern. Was soll ich besorgen?" if art == "import" else "Gern. Was soll ich verkaufen?"
 		"immer":
-			immer = laufend("import").get("ware", "")
+			if not t[1] in immer:
+				immer.append(t[1])
 			return "Mache ich! Ist die Ware verkauft, hole ich gleich neue, mit Schiff und Bahn zum normalen Preis."
 		"ende":
-			immer = ""
+			immer.erase(t[1])
 			return "In Ordnung. Nach dieser Reise frage ich dich wieder."
 		"ek", "vk":
 			return _verhandeln(art, w, t[0]) if w != "" else ""
@@ -172,8 +183,10 @@ func _verhandeln(art: String, w: String, was: String) -> String:
 	return ("Geschafft! Der Kunde zahlt mehr: %s." if gut else "Der Kunde bleibt dabei. Er zahlt weiter %s.") % _eur(verkauf(art, w))
 
 func _los(art: String, w: String, weg: String) -> String:
-	if not laufend(art).is_empty() or not (w in waren(art)):
-		return "Eins nach dem anderen. Ich bin noch unterwegs."
+	if voll():
+		return "Mehr als %d Geschäfte auf einmal schaffe ich nicht." % GLEICHZEITIG
+	if not (w in waren(art)):
+		return "Diese Ware ist nicht mehr da."
 	var k: float = kosten(art, w, weg)
 	if k > 0.0 and not map._pay(k):
 		return "Dafür reicht das Geld nicht."
@@ -212,14 +225,14 @@ func vor(tage: float) -> void:
 		if r["art"] == "import" and r["ware"] in FAIR:
 			fair[r["ware"]] = FAIR_TAGE
 			text += " Die Leute freuen sich über faire Bio-Ware: +%d %% Zufriedenheit für ein Jahr." % int(FAIR_FREUDE)
-		if r["art"] == "import" and immer != "":
+		if r["art"] == "import" and r["ware"] in immer:
 			if map._owned_of_type("handelsfirma").is_empty():
-				immer = ""
-			elif map._money_ok(kosten("import", immer, "schiff")):
-				_los("import", immer, "schiff")
+				immer.erase(r["ware"])
+			elif map._money_ok(kosten("import", r["ware"], "schiff")):
+				_los("import", r["ware"], "schiff")
 				text += " Neue Ware ist schon bestellt."
 			else:
-				immer = ""
+				immer.erase(r["ware"])
 				text += " Zum Nachkaufen reicht das Geld nicht."
 		map._show_toast(text)
 		map._rebuild_hand(true)

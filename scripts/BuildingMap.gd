@@ -3526,7 +3526,7 @@ func _am_gleis(k: Vector2i, g: int) -> bool:
 	var ring: Dictionary = _awards.get("ring", {})
 	if ring.has("platz") and Vector2i(int(ring["platz"][0]), int(ring["platz"][1])) == k:
 		return true   # Bahnhofsgrund am Schienenkreis: die Gleise laufen hindurch
-	if _welt.bahn != null and (k.x + g == _welt.bahn.spalte - 1 or k.x == _welt.bahn.spalte + 2):
+	if _welt.bahn != null and k.x >= _welt.bahn.spalte and k.x <= _welt.bahn.spalte + 2:
 		return true
 	for i in g:   # eigene Schienen rundherum, direkt daran oder mit einem Feld dazwischen
 		for t in [k + Vector2i(i, -2), k + Vector2i(i, g + 1), k + Vector2i(-2, i), k + Vector2i(g + 1, i), k + Vector2i(i, -1), k + Vector2i(i, g), k + Vector2i(-1, i), k + Vector2i(g, i)]:
@@ -3559,48 +3559,131 @@ func _gleis_art(o: Dictionary) -> String:
 	var t: String = String(o.get("bau_t", "")) if o["type"] == "baustelle" else String(o["type"])
 	return t if t in BAU_GLEIS else ""
 
+# Wo beginnt ein Gleis-Bau? Beim Park-and-ride laeuft das grosse Gleis am Bahnsteig im Bild vorbei (Bild parkride_gleis_1 ohne
+# gemaltes Gleis), der S-Bahnhof hat eigene Gleise und liegt gleich daneben (Wunsch des Nutzers 30.12.2026: kein Abstand mehr)
+func _gleis_x(t: String) -> int:
+	return _welt.bahn.spalte + (0 if t == "parkride" else 1)
+
+func _am_haupt(k: Vector2i) -> bool:
+	return _welt.bahn != null and k.x >= _welt.bahn.spalte and k.x <= _welt.bahn.spalte + 2
+
+# Ist dieser Platz am grossen Gleis frei? Die Spalte des Gleises darf dabei sein, Baeume weichen
+func _gleis_frei(k: Vector2i, g: int, ausser: String = "") -> bool:
+	var b = _welt.bahn
+	if b.kreis != null and (k.y < b.kreis.anfang + 2.0 or k.y + g > b.kreis.ende - 2.0):
+		return false
+	if k.y < b.bahnhof.y + 4 and k.y + g > b.bahnhof.y:
+		return false
+	for i in g * g:
+		var t := k + Vector2i(i % g, i / g)
+		if not _welt.kachel_gueltig(t) or b.im_weg(t) or _welt.strassen.has(t) or _welt.schienen.has(t) or _welt.bach.has(t) or _welt.wege.has(t) or _welt.radwege.has(t) or _welt.reserviert.has(t) or _welt.boden.get(t, "gras") in ["wasser", "sand"]:
+			return false
+		if auftraege.orte.belegt(t):
+			return false
+		var da: Dictionary = _obj_bei(t, ausser)
+		if not da.is_empty() and not (_stadt_angebot(da) and _zweck(da) == ""):   # ein unverkauftes Grundstueck der Stadt weicht
+			return false
+		var li: int = _welt.land_index_bei(t)
+		if li >= 0 and (_welt.land_fest(li) or str(_welt.land[li][0]).begins_with("box_")):
+			return false
+	return true
+
+func _gleis_raeumen(k: Vector2i, g: int, tiefe: int) -> void:
+	var feld := Rect2i(k, Vector2i(g, tiefe))
+	for o in objs.duplicate():
+		if _stadt_angebot(o) and _zweck(o) == "" and feld.intersects(Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o)))):
+			_obj_entferne(o)
+	_land_raeumen(feld)
+
+# Beim Baubeginn rueckt das Gebaeude ganz ans grosse Gleis. true = der Platz ist fertig, nichts mehr teilen
+func _gleis_anlegen(o: Dictionary, t: String) -> bool:
+	if not t in BAU_GLEIS or not _am_haupt(o["kachel"]):
+		return false
+	var g: int = _bau_g(t)
+	var k0: Vector2i = o["kachel"]
+	var best := Vector2i(-999, 0)
+	var note := -1
+	for dy in range(maxi(1, _tiefe(o) - g + 1)):
+		var k := Vector2i(_gleis_x(t), k0.y + dy)
+		var n: int = StadtGenerator.zufahrt(_welt, k, g, "alle")
+		if n > note and _gleis_frei(k, g, String(o["id"])):
+			note = n
+			best = k
+	if best.x < -900:
+		return false
+	_gleis_raeumen(best, g, g)
+	_setze_lage(o, best, g)
+	_welt.baue_landschaft()
+	_welt.speichern()
+	return true
+
 func _gleis_gruende() -> void:
-	if _welt.bahn == null:
+	if _welt.bahn == null or _plan_mode:
 		return
-	var g: int = _gleis_g()
-	# Was am falschen Ort oder zu klein ist (Bauten und unverkaufter Gleis-Grund), bekommt einen Platz am Gleis
+	for o in objs.duplicate():   # unverkaufte Gruende mit Abstand zum Gleis (bis 30.12.2026) verschwinden, neue kommen unten dazu
+		if String(o["id"]).begins_with("gleis_") and o["type"] == "leer" and o["owner"] == "city" and (_zweck(o) != "bahn" or o["kachel"].x != _welt.bahn.spalte + 1):
+			_obj_entferne(o)
+			_gleis_warten.erase("neu")
+	# Was noch mit Abstand am grossen Gleis steht oder gar nicht am Gleis, rueckt heran: so nah wie moeglich an der alten Stelle
 	for o in objs.duplicate():
 		var art: String = _gleis_art(o)
-		var grund: bool = String(o["id"]).begins_with("gleis_") and o["type"] == "leer"
-		if art != "":
-			g = int(o["groesse"])   # ein Bau behaelt seine Groesse
-		else:
-			g = _gleis_g()
-		if not (art != "" or grund) or (_am_gleis(o["kachel"], int(o["groesse"])) and int(o["groesse"]) >= g):
+		if art == "" or o["id"] == "ring_bahnhof" or o["owner"] != "player" or _gleis_warten.get(o["id"], 0) > Time.get_ticks_msec():
 			continue
-		var orte: Array = _gleis_orte(g, String(o["id"]))
-		if orte.is_empty():
+		var g: int = int(o["groesse"])
+		var k: Vector2i = o["kachel"]
+		var alt: bool = k.x == _welt.bahn.spalte + 2 or k.x + g == _welt.bahn.spalte - 1
+		if k.x == _gleis_x(art) or not alt and _am_gleis(k, g):
 			continue
-		_setze_lage(o, orte[0], g)
+		_gleis_warten[o["id"]] = Time.get_ticks_msec() + 60000   # geht es nicht, erst in einer Minute wieder suchen
+		var best := Vector2i(-999, 0)
+		var note := INF
+		for y in range(k.y - 40, k.y + 41):
+			var z := Vector2i(_gleis_x(art), y)
+			var n: float = absf(y - k.y) + (0.0 if StadtGenerator.zufahrt(_welt, z, g, "alle") > 0 else 8.0)
+			if n < note and _gleis_frei(z, g, String(o["id"])):
+				note = n
+				best = z
+		if best.x < -900:
+			continue
+		_gleis_raeumen(best, g, g)
+		_setze_lage(o, best, g)
+		_welt._rechne_zufahrten()
+		if _welt.ohne_weg.has(o["id"]):
+			_weg_automatisch(o, 0.0)
+		_welt.baue_landschaft()
 		_welt.speichern()
 		_refresh_all()
-		if art != "":
-			_show_toast("🚆 %s gehört ans Gleis und steht jetzt dort." % NEW_BUILDINGS[art][0])
-	# Immer ein paar Gruende am Gleis anbieten; sind alle verkauft, kommt einer dazu (fuer den S-Bahnhof)
+		_layout()
+		_show_toast("🚆 %s steht jetzt direkt am Gleis." % NEW_BUILDINGS[art][0])
+	# Immer ein paar Gruende direkt am Gleis anbieten, am Anfang drei, danach nie weniger als zwei
 	var alle: Array = objs.filter(func(o): return String(o["id"]).begins_with("gleis_"))
-	var frei: int = alle.filter(func(o): return o["type"] == "leer" and o["owner"] == "city" and o["forsale"]).size()
-	var soll: int = GLEIS_PLOTS if alle.is_empty() else (1 if frei == 0 else 0)
+	var frei: int = alle.filter(func(o): return _zweck(o) == "bahn" and o["type"] == "leer" and o["owner"] == "city" and o["forsale"]).size()
+	if frei >= 2 or _gleis_warten.get("neu", 0) > Time.get_ticks_msec():
+		return
+	_gleis_warten["neu"] = Time.get_ticks_msec() + _gleis_pause   # beim Start rueckt die Stadt noch zurecht: bald wieder suchen, ohne Platz immer seltener
+	_gleis_pause = mini(_gleis_pause * 2, 600000)
 	var nr: int = 0
 	for o in alle:
-		nr = maxi(nr, int(String(o["id"]).trim_prefix("gleis_")))
-	g = _gleis_g()
+		nr = maxi(nr, int(String(o["id"]).get_slice("_", 1)))
+	var g: int = _gleis_g()
 	var neu := 0
-	while neu < soll:
-		var orte: Array = _gleis_orte(g)
-		if orte.is_empty():
+	for k in _gleis_orte(g):
+		if frei + neu >= GLEIS_PLOTS:
 			break
+		if not _gleis_frei(k - Vector2i(1, 0), g, "") or not _gleis_frei(k, g, ""):   # ein eben angelegter liegt schon da
+			continue
 		nr += 1
 		neu += 1
-		_plot_anlegen("gleis_%d" % nr, "Grund am Gleis %d" % nr, orte[0], g, g)
-		objs.back()["price"] = GLEIS_PREIS
+		_gleis_raeumen(k - Vector2i(1, 0), g + 1, g)
+		_plot_anlegen("gleis_%d_bahn" % nr, "Grund am Gleis %d" % nr, k, g, g)
 	if neu > 0:
+		_welt.baue_landschaft()
 		_welt.speichern()
 		_refresh_all()
+		_layout()
+
+var _gleis_pause := 8000
+var _gleis_warten: Dictionary = {}   # Kennung -> erst dann wieder suchen (Millisekunden)
 
 # Nur der Bahnhof steht direkt am Gleis. Was auf aelteren Karten zu nah steht, rueckt einmal weg.
 var _gleis_v: int = 0
@@ -3666,15 +3749,15 @@ func _abstand_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
 				best = k
 	return best
 
-# Freie Flaechen am Gleis (ein Feld Abstand): mit Strasse daneben zuerst, dann moeglichst nah am Bahnhof
-func _gleis_orte(g: int, ausser: String = "") -> Array:
+# Freie Flaechen rechts am grossen Gleis: mit Strasse daneben zuerst, dann moeglichst nah am Bahnhof
+func _gleis_orte(g: int) -> Array:
 	var mitte: float = _welt.bahn.bahnhof.y + 2.0
 	var orte: Array = []
 	for y in range(-_welt.RAND, _welt.N + _welt.RAND - g):
-		for x in [_welt.bahn.spalte - 1 - g, _welt.bahn.spalte + 2]:
-			var k := Vector2i(x, y)
-			if x >= -_welt.RAND and _plan_platz_frei(k, g, ausser):
-				orte.append([k, absf(y + g / 2.0 - mitte) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0)])
+		var k := Vector2i(_welt.bahn.spalte + 1, y)
+		if _gleis_frei(k, g) and _gleis_frei(k - Vector2i(1, 0), g):
+			var weit: float = absf(y + g / 2.0 - (_welt.bahn.weiche if _welt.bahn.hat_weiche() else mitte))   # das Ausweichgleis braucht Platz, ab 2000 noch etwas mehr
+			orte.append([k, absf(y + g / 2.0 - mitte) + (60.0 if weit < _welt.bahn.stand(7) + _welt.bahn.WEICHE + g / 2.0 + 1.0 else 0.0) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0)])
 	orte.sort_custom(func(a, b): return a[1] < b[1])
 	return orte.map(func(e): return e[0])
 
@@ -4797,7 +4880,7 @@ func _belegte_kacheln(ohne_angebote: bool = false) -> Dictionary:
 			for q in [Vector2(-0.3, -0.3), Vector2(0.3, 0.3)]:
 				zu[Vector2i((p + q).floor())] = true
 	for o in objs:
-		if ohne_angebote and _stadt_angebot(o) and not _gefoerdert(o):
+		if ohne_angebote and _stadt_angebot(o) and _zweck(o) == "":
 			continue
 		for x in int(o["groesse"]):
 			for y in _tiefe(o):
@@ -4813,16 +4896,25 @@ func _strassennahe_kacheln() -> Array:
 	var felder: Array = []
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	for x in range(-TileWorldScript.RAND, TileWorldScript.N + TileWorldScript.RAND):
-		for y in range(-TileWorldScript.RAND, TileWorldScript.N + TileWorldScript.RAND):
-			var d := 99
-			for dx in range(-START_WEIT, START_WEIT + 1):
-				for dy in range(-START_WEIT, START_WEIT + 1):
-					if _welt.strassen.has(Vector2i(x + dx, y + dy)):
-						d = mini(d, absi(dx) + absi(dy))
-			if d <= START_WEIT:
-				var fern: int = 0 if _welt.im_kern(Vector2i(x, y)) else 10   # zu Beginn lieber in der Stadt als im Umland
-				felder.append([fern + (0 if d <= 1 else d), rng.randf(), Vector2i(x, y)])
+	var weit: Dictionary = {}   # von den Strassen aus Feld fuer Feld nach aussen, das geht viel schneller als rund um jedes Feld zu suchen
+	var rand_felder: Array = _welt.strassen.keys()
+	for k in rand_felder:
+		weit[k] = 0
+	for d in range(1, START_WEIT + 1):
+		var naechste: Array = []
+		for k in rand_felder:
+			for r in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if not weit.has(k + r):
+					weit[k + r] = d
+					naechste.append(k + r)
+		rand_felder = naechste
+	var von: int = -TileWorldScript.RAND
+	var bis: int = TileWorldScript.N + TileWorldScript.RAND
+	for k in weit:
+		if k.x < von or k.y < von or k.x >= bis or k.y >= bis:
+			continue
+		var fern: int = 0 if _welt.im_kern(k) else 10   # zu Beginn lieber in der Stadt als im Umland
+		felder.append([fern + (0 if weit[k] <= 1 else weit[k]), rng.randf(), k])
 	felder.sort()
 	return felder
 
@@ -4837,15 +4929,15 @@ var _zusammen_merk: Dictionary = {}   # Groesse -> Ergebnis, gilt nur waehrend d
 # Lage g x g, die ganz aus eigenen leeren Grundstuecken besteht: {"k": Kachel} oder {}. Fehlende Wiese
 # kommt beim Bauen nicht heimlich dazu, die kauft Max vorher ("Nebenan dazukaufen").
 func _zusammen_platz(g: int, t: String = "") -> Dictionary:
-	var wohn: bool = WOHNPLAETZE.has(t)   # gefoerderter Grund zaehlt nur fuer Wohnhaeuser mit
-	var merk: String = "%d%s" % [g, "w" if wohn else ""]
-	var topf: String = "eigen_w" if wohn else "eigen"
+	var art: String = "w" if WOHNPLAETZE.has(t) else "i" if _ist_industrie(t) else ""   # Wohnbau- und Industriegrund zaehlen nur fuer das, was dort stehen darf
+	var merk: String = "%d%s" % [g, art]
+	var topf: String = "eigen_" + art
 	if _zusammen_merk.has(merk):
 		return _zusammen_merk[merk]
 	if not _zusammen_merk.has(topf):
 		var alle: Dictionary = {}
 		for o in objs:
-			if _eigen_leer(o) and (wohn or not _gefoerdert(o)):
+			if _eigen_leer(o) and _zweck(o) != "bahn" and not _nur_fuer(o, t):
 				for x in int(o["groesse"]):
 					for y in _tiefe(o):
 						alle[(o["kachel"] as Vector2i) + Vector2i(x, y)] = String(o["id"])
@@ -4889,7 +4981,7 @@ func _groesser_platz(o: Dictionary, ziel: int = 0) -> Dictionary:
 	var zu: Dictionary = _belegte_kacheln(true)
 	var eigen: Dictionary = {}
 	for e in objs:
-		if _eigen_leer(e) and (_gefoerdert(o) or not _gefoerdert(e)):
+		if _eigen_leer(e) and (_zweck(e) in ["", _zweck(o)]):
 			for x in int(e["groesse"]):
 				for y in _tiefe(e):
 					eigen[(e["kachel"] as Vector2i) + Vector2i(x, y)] = true
@@ -4948,12 +5040,12 @@ func _zusammenlegen(k: Vector2i, g: int) -> Dictionary:
 					if r.intersects(flaeche) or voll.keys().any(func(v): return r.intersects(v)):
 						continue
 					voll[r] = true
-					_plot_anlegen("start_%d_%sr%d" % [stempel, "wohnbau_" if _gefoerdert(o) else "", nr], String(o["name"]).trim_suffix(" (Rest)") + " (Rest)", r.position, tg, tg)
+					_plot_anlegen("start_%d_%sr%d" % [stempel, ZWECK_ID.get(_zweck(o), ""), nr], String(o["name"]).trim_suffix(" (Rest)") + " (Rest)", r.position, tg, tg)
 					objs[-1]["owner"] = o["owner"]
 					objs[-1]["forsale"] = o["forsale"]
 					nr += 1
 	alte.sort_custom(func(x, y): return x["owner"] == "player" and y["owner"] != "player")
-	_plot_anlegen("start_%d_%sz" % [stempel, "wohnbau_" if alte.any(_gefoerdert) else ""], "Mein Grundstück" if alte.is_empty() else String(alte[0]["name"]).trim_suffix(" (Rest)"), k, g, g)
+	_plot_anlegen("start_%d_%sz" % [stempel, "".join(alte.map(func(o): return ZWECK_ID.get(_zweck(o), "")).filter(func(z): return z != "").slice(0, 1))], "Mein Grundstück" if alte.is_empty() else String(alte[0]["name"]).trim_suffix(" (Rest)"), k, g, g)
 	_welt.neue_plots[-1]["aus"] = aus   # damit die alten Grundstuecke nach dem Zuruecksetzen nicht wiederkommen
 	var neu: Dictionary = objs[-1]
 	neu["owner"] = "player"
@@ -4974,7 +5066,7 @@ func _bestes_angebot(g: int, t: String = "") -> Dictionary:
 		var wiese := 9999
 		if mini(feld.size.x, feld.size.y) >= g:
 			wiese = 0
-		elif _stadt_angebot(o) and not _gefoerdert(o):
+		elif _stadt_angebot(o) and _zweck(o) == "":
 			for x in range(feld.position.x - g + 1, feld.end.x):
 				for y in range(feld.position.y - g + 1, feld.end.y):
 					var n := 0
@@ -5459,7 +5551,7 @@ var _grund_pruefung: int = 0
 # Ein grosses Grundstueck ist immer zu haben (3x3 und 4x4), sonst koennen manche Bauwerke nirgends stehen
 func _grosse_nachlegen() -> void:
 	for g in [4, 3]:
-		if objs.any(func(o): return _stadt_angebot(o) and not _gefoerdert(o) and int(o["groesse"]) >= g and _tiefe(o) >= g):
+		if objs.any(func(o): return _stadt_angebot(o) and _zweck(o) == "" and int(o["groesse"]) >= g and _tiefe(o) >= g):
 			continue
 		var zu: Dictionary = _belegte_kacheln()
 		for f in _strassennahe_kacheln():
@@ -5470,15 +5562,77 @@ func _grosse_nachlegen() -> void:
 			_welt.speichern()
 			break
 
+# Jedes Jahr weist die Stadt neue Gruende aus: Industriegruende am rechten Ufer zum halben Preis und normales Bauland
+# (Wunsch des Nutzers 30.12.2026: es kam nichts mehr dazu, solange weit draussen noch zehn unverkauft waren)
+const JAHR_INDUSTRIE := [[4, 4], [3, 3], [5, 5]]
+const JAHR_BAULAND := [[3, 3], [2, 2], [4, 4], [2, 3]]
+const JAHR_FREI := 25          # so viele unverkaufte normale Gruende sind genug
+const JAHR_INDUSTRIE_FREI := 6
+
+func _jahres_grund() -> void:
+	if _year() < 1981 or _year() >= END_YEAR or int(_ki_gesagt.get("grund_jahr", 0)) >= _year() or _plan_mode or _spiel_an():
+		return
+	var erstes: bool = not _ki_gesagt.has("grund_jahr")
+	_ki_gesagt["grund_jahr"] = _year()
+	var zu: Dictionary = _belegte_kacheln()
+	var felder: Array = _strassennahe_kacheln()
+	var offen: Array = objs.filter(_stadt_angebot)
+	var ind: int = offen.filter(func(o): return _zweck(o) == "industrie").size()
+	var land_frei: int = offen.filter(func(o): return _zweck(o) == "").size()
+	var werke: Vector2 = Vector2(_find("fabrik").get("kachel", Vector2i(24, 10)))
+	var ost: Array = felder.filter(func(f): return f[2].x >= TileWorldScript.UFER_OST + 1)
+	ost.sort_custom(func(a, b): return Vector2(a[2]).distance_to(werke) < Vector2(b[2]).distance_to(werke))
+	var neu: Array = []
+	var stempel: int = Time.get_ticks_usec()
+	for i in mini(4 if erstes else 2, JAHR_INDUSTRIE_FREI - ind):
+		var m: Array = JAHR_INDUSTRIE[(i + _year()) % JAHR_INDUSTRIE.size()]
+		var id: String = _grund_setzen("start_%d_industrie_%d" % [stempel, i], "Industriegrund %d-%d" % [_year(), i + 1], m, ost, zu)
+		if id != "":
+			neu.append(id)
+	var industrie: int = neu.size()
+	if land_frei < JAHR_FREI:
+		for i in 2:
+			var m: Array = JAHR_BAULAND[(i + _year() * 2) % JAHR_BAULAND.size()]
+			var id: String = _grund_setzen("start_n%d_j%d" % [stempel, i], "Bauland %d-%d" % [_year(), i + 1], m, felder, zu)
+			if id != "":
+				neu.append(id)
+	if neu.is_empty():
+		return
+	_welt.speichern()
+	_grundpreise_neu()
+	_refresh_all()
+	_layout()
+	if _ki == null:
+		return
+	var erster: String = neu[0]
+	var text: String = "📍 Max, die Stadt verkauft %d neue Grundstücke." % neu.size()
+	if industrie > 0:
+		text += " %d davon sind Industriegründe am rechten Ufer: halber Preis, nur für Fabriken, Hallen, Energie und Recycling." % industrie
+	_ki.zeige(text)
+	_ki.knopf_dazu("📍 Grund ansehen", func(): _ansehen(erster))
+
+func _grund_setzen(id: String, nm: String, mass: Array, felder: Array, zu: Dictionary) -> String:
+	for f in felder:
+		var k: Vector2i = f[2]
+		if not _startplot_frei(k, mass[0], mass[1], zu):
+			continue
+		_plot_anlegen(id, nm, k, mass[0], mass[1])
+		for x in range(-1, int(mass[0]) + 1):   # ein Streifen Wiese bleibt rundherum frei
+			for y in range(-1, int(mass[1]) + 1):
+				zu[k + Vector2i(x, y)] = true
+		return id
+	return ""
+
 func _grund_nachschub() -> void:
 	if not _welt.startplots or Time.get_ticks_msec() - _grund_pruefung < 8000:
 		return
 	_grund_pruefung = Time.get_ticks_msec()
 	_grosse_nachlegen()
+	_jahres_grund()
 	var frei := 0
 	var alle := 0
 	for o in objs:
-		if String(o["id"]).begins_with("start_") and not String(o["id"]).contains("_feld") and not _gefoerdert(o):
+		if String(o["id"]).begins_with("start_") and not String(o["id"]).contains("_feld") and _zweck(o) == "":
 			alle += 1
 			if _stadt_angebot(o):
 				frei += 1
@@ -5511,16 +5665,14 @@ func _grund_nachschub() -> void:
 			_ki.zeige("📍 Max, die Stadt hat %d neue Grundstücke zum Kaufen ausgewiesen." % neu)
 
 func _startplot_frei(k: Vector2i, g: int, tiefe: int, zu: Dictionary, weit: bool = false) -> bool:   # weit: auch ausserhalb bis zum Strich, wenn Max selbst waehlt
-	if not weit and (k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND) or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
-		return false
-	if _welt.vorgarten != null and _welt.vorgarten.schulpark().intersects(Rect2i(k, Vector2i(g, tiefe))):   # der Schulpark bleibt frei
-		return false
-	for x in g:
+	for x in g:   # das Schnelle zuerst
 		for y in tiefe:
 			var t := k + Vector2i(x, y)
-			if zu.has(t) or _welt.boden.get(t, "gras") != "gras":
+			if zu.has(t) or _welt.strassen.has(t) or _welt.boden.get(t, "gras") != "gras":
 				return false
-	return true
+	if not weit and (k.x + g > TileWorldScript.N + TileWorldScript.RAND or k.y + tiefe > TileWorldScript.N + TileWorldScript.RAND) or not _welt.flaeche_frei(k, g, tiefe) or _welt.neben_gleis(k, g, tiefe):
+		return false
+	return _welt.vorgarten == null or not _welt.vorgarten.schulpark().intersects(Rect2i(k, Vector2i(g, tiefe)))   # der Schulpark bleibt frei
 
 # Nach dem Zuruecksetzen: Grundstuecke (samt ihren Teilen) ruecken weg, wenn dort schon etwas anderes steht
 func _grund_ausweichen() -> void:
@@ -5605,7 +5757,9 @@ func _grundpreise_neu() -> void:
 	for o in objs:
 		if o["type"] != "leer" or String(o["owner"]) == "player" or not o["forsale"]:
 			continue
-		o["price"] = snappedf(_grund_kachelpreis(o["kachel"], int(o["groesse"]), _tiefe(o)) * (FOERDERUNG if _gefoerdert(o) else 1.0), 100.0)
+		o["price"] = snappedf(_grund_kachelpreis(o["kachel"], int(o["groesse"]), _tiefe(o)) * _zweck_faktor(o), 100.0)
+		if _zweck(o) == "bahn":
+			o["price"] = GLEIS_PREIS
 		if float(_kauf_preis.get(o["id"], 0.0)) > float(o["price"]):
 			_kauf_preis.erase(o["id"])
 
@@ -5616,8 +5770,9 @@ func _plot_dict(id: String, nm: String, k: Vector2i, g: int, tiefe: int = 0) -> 
 	preis = snappedf(preis * _lage_faktor(k, g, tiefe), 100.0)
 	if _year() >= GRUND_KACHEL_AB:
 		preis = _grund_kachelpreis(k, g, tiefe)
-	if _gefoerdert({"id": id}):
-		preis = snappedf(preis * FOERDERUNG, 100.0)
+	preis = snappedf(preis * _zweck_faktor({"id": id}), 100.0)
+	if _zweck({"id": id}) == "bahn":
+		preis = GLEIS_PREIS
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": preis, "forsale": true, "hint": ""}
 
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
@@ -5944,11 +6099,35 @@ static func _berg_passt(t: String, o: Dictionary) -> bool:
 static func _gefoerdert(o: Dictionary) -> bool:
 	return String(o.get("id", "")).contains("_wohnbau_")
 
+# Industriegrund (Wunsch des Nutzers 30.12.2026): halber Preis, dafuer nur Fabriken, Werke, Hallen, Energie und Recycling
+const INDUSTRIE := 0.5
+const INDUSTRIE_DAZU := ["recycling", "minirecycling", "muelltrennung", "klaeranlage", "entsalzung", "trinkwasser", "altlasten", "abgaspruef", "staubfilter", "entschwefelung", "nullmuell"]
+const ZWECK_ID := {"wohn": "wohnbau_", "industrie": "industrie_"}
+
+static func _ist_industrie(t: String) -> bool:
+	return BauKatalogScript.art(t) in ["arbeit", "energie"] or t in INDUSTRIE_DAZU
+
+# Wofuer ist der Grund bestimmt? "" = fuer alles
+static func _zweck(o: Dictionary) -> String:
+	var id: String = String(o.get("id", ""))
+	if id.begins_with("gleis_") and id.ends_with("_bahn"):
+		return "bahn"
+	return "wohn" if id.contains("_wohnbau_") else "industrie" if id.contains("_industrie_") else ""
+
+static func _zweck_faktor(o: Dictionary) -> float:
+	return {"wohn": FOERDERUNG, "industrie": INDUSTRIE}.get(_zweck(o), 1.0)
+
+static func _zweck_satz(o: Dictionary) -> String:
+	return {"wohn": "🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen.",
+		"industrie": "🏭 Industriegrund: Er kostet nur die Hälfte, dafür dürfen hier nur Fabriken, Hallen, Energie und Recycling stehen.",
+		"bahn": "🚆 Bahngrund: Er liegt direkt am großen Gleis. Hier dürfen nur Bahnhöfe stehen."}.get(_zweck(o), "")
+
 # Der Bahnhofsgrund am Schienenkreis (Netz.gd) ist nur fuer Bahnhof und Park-and-ride: dort laufen die Gleise hindurch
 func _nur_fuer(o: Dictionary, t: String) -> bool:
 	if _berg_platz(o):   # auf den Kuppen Windraeder und Messstation, auf der Alm nur Huetten (BAU_PLOT)
 		return not _berg_passt(t, o)
-	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t)
+	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t) \
+		or _zweck(o) == "industrie" and not _ist_industrie(t) or _zweck(o) == "bahn" and not (t in BAU_GLEIS)
 
 # ---- Feste Gebaeudegroessen: Grundstueck teilen, wenn das Gebaeude kleiner ist ----
 func _passt_auf(t: String, o: Dictionary) -> bool:
@@ -7347,7 +7526,15 @@ func _plan_release(k: Vector2i) -> void:
 			elif _ist_wehr(String(o["id"])):
 				_show_toast("Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.")
 			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
-				_show_toast("Das muss am Gleis bleiben: an deinen Schienen oder mit einem Feld Abstand am großen Gleis.")
+				_show_toast("Das muss am Gleis bleiben: rechts am großen Gleis oder an deinen Schienen.")
+			elif _gleis_art(o) != "" and _am_haupt(ziel):
+				var soll := Vector2i(_gleis_x(_gleis_art(o)), ziel.y)
+				if _gleis_frei(soll, g, String(o["id"])):
+					_gleis_raeumen(soll, g, g)
+					_obj_verschiebe(o, soll)
+					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
+				else:
+					_show_toast("Hier ist am Gleis kein Platz (Straße, Ausweichgleis oder Gebäude im Weg).")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
 				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
@@ -10437,7 +10624,7 @@ func _kauf_karten(leer: bool) -> void:
 		list = list.filter(_gefoerdert).slice(0, 3) + list.filter(func(o): return not _gefoerdert(o))
 	for o in list.slice(0, GRUND_SICHTBAR if leer else NEU_SICHTBAR):
 		var info: String = "Stadt" if o["owner"] == "city" else "Frau Kristall" if o["owner"] == "kristall" else "Viktor Brachvogel"
-		_hand_cards.add_child(_card("🏘️" if leer and _gefoerdert(o) else {"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), (("Nur für Wohnhäuser. " if _gefoerdert(o) else "") + "Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
+		_hand_cards.add_child(_card({"wohn": "🏘️", "industrie": "🏭", "bahn": "🚆"}[_zweck(o)] if leer and _zweck(o) != "" else {"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ({"wohn": "Nur für Wohnhäuser. ", "industrie": "Nur für Fabriken, Hallen, Energie und Recycling. ", "bahn": "Nur für Bahnhöfe, direkt am Gleis. "}.get(_zweck(o), "") + "Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
 	if list.is_empty():
 		_hand_cards.add_child(_card("🎉", "Alles verkauft", "", "Hier gibt es gerade nichts zu kaufen.", true, Callable()))
 
@@ -11877,7 +12064,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		return _katalog_karte(zeilen, "zu", "🔒 ab %d" % int(BUILD_YEAR[t]), false, Callable(), bild)
 	var sperre: String = _bau_sperre(t)
 	if t in BAU_GLEIS:
-		zeilen.append(["🚆 Geht nur am Gleis (oder an eigenen Schienen)", 11])
+		zeilen.append(["🚆 Geht nur direkt am Gleis (oder an eigenen Schienen)", 11])
 		if sperre == "" and _plaetze_fuer(t).is_empty():
 			var frei: Array = objs.filter(func(o): return o["type"] == "leer" and o["forsale"] and o["owner"] != "player" and _am_gleis(o["kachel"], int(o["groesse"])))
 			zeilen.append(["Baukosten: %s €%s" % [projekte.punkte(_bau_preis(t)), auftraege.holz_zeile(t)], 13])
@@ -11923,7 +12110,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		zeilen.append(["✔ Dein Grundstück „%s“ passt." % plaetze[0]["name"], 11])
 	else:
 		waehlen = true
-		zeilen.append([(("Auf dem markierten Grundstück dürfen nur Wohnhäuser stehen. " if _nur_fuer(_find(_bau_wunsch), t) else "Das markierte Grundstück ist zu klein. ") if markiert else "") + "✔ %d %s. Den Platz wählst du gleich aus." % [plaetze.size(), "anderes passt" if plaetze.size() == 1 else "deiner Grundstücke passen"], 11])
+		zeilen.append([(("Auf dem markierten Grundstück darf das nicht stehen. " if _nur_fuer(_find(_bau_wunsch), t) else "Das markierte Grundstück ist zu klein. ") if markiert else "") + "✔ %d %s. Den Platz wählst du gleich aus." % [plaetze.size(), "anderes passt" if plaetze.size() == 1 else "deiner Grundstücke passen"], 11])
 	var los := func() -> void:
 		_close_sel()
 		if waehlen:
@@ -12893,7 +13080,7 @@ func _place_bau_img(o: Dictionary) -> void:
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 	elif _im_umbau(o) or filt.baut(o):
 		_welt.setze_umbau(String(o["id"]), true, _mit_zaun(o))
-	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)), _gefoerdert(o))
+	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)), _zweck(o))
 
 # Wie weit ist der Bau? 0 = gerade begonnen, 1 = fertig
 func _bau_anteil(o: Dictionary) -> float:
@@ -13202,8 +13389,8 @@ func _add_action(label: String, cost: float, cb: Callable, fragt: bool = true) -
 
 # Zimmer-Schluessel eines Objekts: die eigene Id (Wahrzeichen) oder der Gebaeude-Typ (Neubauten)
 func _raum_key(o: Dictionary) -> String:
-	var t: String = String(o["type"])
-	if t in ["leer", "baustelle", "abriss"]:
+	var t: String = String(o.get("type", ""))   # leer = das Gebaeude gibt es (noch) nicht, etwa kein Labor
+	if t in ["", "leer", "baustelle", "abriss"]:
 		return ""
 	if t in PRIVAT:   # nur dort, wo Max wohnt
 		return "wohnzimmer" if String(o["id"]) == _heim_id() else ""
@@ -13449,8 +13636,8 @@ func _build_actions_roh(o: Dictionary) -> void:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])
-		if o["type"] == "leer" and _gefoerdert(o):
-			_info.text += "\n\n🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen."
+		if o["type"] == "leer" and _zweck(o) != "":
+			_info.text += "\n\n" + _zweck_satz(o)
 		if _aus_liste:
 			_add_action("↩ Zurück zur Kaufen-Liste", 0.0, func():
 				_close()
@@ -13494,8 +13681,8 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if o["type"] == "leer":
 		var gt: String = _grund_fuer.get(o["id"], "")
 		var gid2: String = o["id"]
-		if _gefoerdert(o):
-			_info.text += "\n\n🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen."
+		if _zweck(o) != "":
+			_info.text += "\n\n" + _zweck_satz(o)
 		if gt != "" and _nur_fuer(o, gt):
 			gt = ""
 		if gt != "" and (not _build_ok(gt) or (not _mehrmals(gt) and not _bau_objekt(gt).is_empty()) or _bau_sperre(gt) != ""):
@@ -14185,9 +14372,17 @@ func _baustellen_vor(tage: float) -> void:
 			continue
 		fertig = true
 		if t == "abriss":
+			var war_bahn: bool = _welt.bahn != null and o["kachel"].x == _welt.bahn.spalte
 			o["type"] = "leer"
 			o["level"] = 0
 			o["bau_t"] = ""
+			if war_bahn or _zweck(o) == "bahn":   # der leere Grund liegt wieder neben dem Gleis
+				var kb := Vector2i(_welt.bahn.spalte + 1, o["kachel"].y)
+				for gb in [_gleis_g(), int(o["groesse"]), int(o["groesse"]) - 1]:
+					if _gleis_frei(kb, gb, String(o["id"])):
+						_setze_lage(o, kb, gb)
+						_welt.speichern()
+						break
 			_sync_property(o)
 			_show_toast("Abgerissen: %s. Die Fläche ist frei für einen Neubau." % String(o["name"]))
 			continue
@@ -14248,7 +14443,7 @@ func _do_new(t: String) -> void:
 	mat.bau_verbrauchen(t)
 	auftraege.holz_weg(t)
 	var yrs: float = _neubau_tage(t)
-	var rest: int = _teile_grundstueck(_current, _bau_g(t))
+	var rest: int = 0 if _gleis_anlegen(_current, t) else _teile_grundstueck(_current, _bau_g(t))
 	_current["type"] = "baustelle"
 	_current["bau_t"] = t
 	_current["look"] = _haus_look if t == "einfamilienhaus" else ""

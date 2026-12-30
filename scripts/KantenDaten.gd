@@ -183,6 +183,7 @@ const MASSE := {
 	"oepnv_1": [7.0, 0.87045],
 	"offshore_1": [6.0, 0.87443],
 	"parkride_1": [18.0, 0.84581],
+	"parkride_gleis_1": [18.0, 0.84581],
 	"passivblock_1": [9.0, 0.88889],
 	"passivhaus_1": [6.0, 0.86932],
 	"pavillon_1": [19.0, 0.92354],

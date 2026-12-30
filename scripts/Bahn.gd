@@ -42,6 +42,7 @@ class Zug:
 	var richtung := -1
 	var halt := 0.0
 	var gehalten := false
+	var schon: Array = []      # Park-and-ride, an denen er in dieser Runde schon gehalten hat
 	var am_bahnhof := false    # hat am alten Bahnhof gehalten, wenn das zweite Gleis woanders liegt
 	var neben := false         # faehrt im Bahnhof ueber das zweite Gleis
 	var abzweig = null         # faehrt gerade ueber die Weiche auf Max' Gleis: ein Eintrag aus SchienenZug.wege. ort zaehlt dann auf diesem Weg weiter
@@ -115,6 +116,11 @@ func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
 func weiche_setzen() -> void:
 	if kreis == null or not welt.ring_pfad.is_empty():
 		return
+	_belegt.clear()
+	for h in welt.haus_flaechen.values():   # Bahngrund und Park-and-ride direkt am Gleis
+		if h[0].x <= spalte + 1 and h[0].x + h[1] > spalte + 1:
+			for i in h[2]:
+				_belegt[h[0].y + i] = true
 	if hat_weiche() and _fuer == wagen_max() and _weiche_geht(weiche, wagen_zahl):
 		return
 	_fuer = wagen_max()
@@ -186,6 +192,8 @@ func _signale_stellen() -> void:
 				frei = true
 		s[0].setze(welt.verkehr._jahr >= 1990, frei, Vector2(0, -s[1]))   # dem Zug entgegen
 
+var _belegt: Dictionary = {}   # Zeilen, in denen neben dem Gleis etwas steht
+
 func _weiche_geht(m: float, n: int) -> bool:
 	var halb: float = stand(n)
 	if m - halb - WEICHE < kreis.anfang + 3.0 or m + halb + WEICHE > kreis.ende - 3.0:
@@ -196,7 +204,7 @@ func _weiche_geht(m: float, n: int) -> bool:
 		var strasse: bool = welt.strassen.has(g)
 		if strasse and absf(y + 0.5 - m) < halb + 0.5:
 			return false
-		if welt.schienen.has(k) or welt.boden.get(k, "gras") == "wasser" or not strasse and (welt.strassen.has(k) or welt.wege.has(k) or welt.radwege.has(k)):
+		if _belegt.has(y) or welt.schienen.has(k) or welt.boden.get(k, "gras") == "wasser" or not strasse and (welt.strassen.has(k) or welt.wege.has(k) or welt.radwege.has(k)):
 			return false
 		var li: int = welt.land_index_bei(k)
 		if li >= 0 and (welt.land_fest(li) or str(welt.land[li][0]).begins_with("box_") or int(welt.land[li][2]) > 1):
@@ -266,6 +274,7 @@ func _neuer_zug(z: Zug) -> void:
 	z.ort = welt.N + welt.RAND + HINAUS if z.richtung < 0 else -welt.RAND - HINAUS
 	z.gehalten = false
 	z.geradeaus = false
+	z.schon.clear()
 	z.am_bahnhof = false
 	if kreis != null:
 		z.ort = kreis.ende if z.richtung < 0 else kreis.anfang
@@ -305,6 +314,7 @@ func _runde(z: Zug, vorher: float) -> void:
 		z.ort -= z.richtung * ganz
 		z.gehalten = false
 		z.geradeaus = false
+		z.schon.clear()
 		z.am_bahnhof = false
 	elif weit >= kreis.laenge / 2.0 and weit_vor < kreis.laenge / 2.0 and not elektrisch and not _gast_da():
 		var bild: Rect2 = welt.get_viewport().get_visible_rect().grow(250.0)
@@ -411,6 +421,10 @@ func _vorlauf(z: Zug) -> float:
 	var ab: Variant = null if z.zurueck else _naechste_weiche(z)
 	if ab != null:
 		weit = minf(weit, (float(ab["y"]) - z.ort) * v + 1.0)
+	if not z.zurueck:
+		var h: Array = _naechster_halt(z)
+		if not h.is_empty():
+			weit = minf(weit, (h[1] - z.ort) * v + 2.5)
 	return weit
 
 # Kommt gerade ein Zug an diese Kachel-Zeile? Dann warten die Fahrzeuge am Bahnuebergang
@@ -545,7 +559,8 @@ func sortier(kachel: Vector2, ort: Vector2) -> float:
 	var y: float = ort.y
 	if absf(kachel.x - bahnhof.x - GLEIS) < 1.5 and kachel.y > bahnhof.y - 1.5 and kachel.y < bahnhof.y + 5.5:
 		y = maxf(y, _haus.position.y + 1.0 + ort.y * 0.0001)
-	return welt.verkehr._vor_haeusern(kachel, ort.x, y)
+	y = welt.verkehr._vor_haeusern(kachel, ort.x, y)
+	return _hinter_bahnsteig(kachel.y, y) if absf(kachel.x - bahnhof.x - GLEIS) < 0.3 else y
 
 func _process(delta: float) -> void:
 	if welt == null or welt.verkehr == null:
@@ -714,6 +729,28 @@ func _schiebe_zurueck(z: Zug, delta: float) -> void:
 	elif (z.ort - (kreis.ende if v > 0 else kreis.anfang)) * v >= kreis.laenge:   # einmal aussen herum
 		z.ort -= v * (kreis.laenge + kreis.ende - kreis.anfang)
 
+# Der naechste Park-and-ride vor dem Zug (Wunsch des Nutzers 30.12.2026): [Kennung, Stelle der Lok, wenn die Zugmitte am Bahnsteig steht]
+const HALT_KURZ := 5.0
+
+func _naechster_halt(z: Zug) -> Array:
+	var best: Array = []
+	for id in welt.gleis_halte:
+		var h: Array = welt.gleis_halte[id]
+		if not h[2] or id in z.schon:
+			continue
+		var y: float = h[0] + h[1] / 2.0 + z.richtung * ABSTAND * (z.wagen.size() - 1) / 2.0
+		if (y - z.ort) * z.richtung >= 0.0 and (best.is_empty() or (y - best[1]) * z.richtung < 0.0):
+			best = [id, y]
+	return best
+
+# Am Park-and-ride faehrt der Zug hinter dem Dach des Bahnsteigs vorbei
+func _hinter_bahnsteig(y: float, sortier: float) -> float:
+	for id in welt.gleis_halte:
+		var h: Array = welt.gleis_halte[id]
+		if y > h[0] - 1.0 and y < h[0] + h[1] and welt._knoten.has(id):
+			return minf(sortier, welt.tiefe_von(welt._knoten[id]) - 0.6 + (y - h[0]) * 0.05)
+	return sortier
+
 func _fahre(z: Zug, delta: float) -> void:
 	var vorher: float = z.ort
 	if z.abzweig != null or z.zurueck:
@@ -738,6 +775,9 @@ func _fahre(z: Zug, delta: float) -> void:
 	var dort: bool = hat_weiche() and absf(weiche - bahnhof.y - 2.0) > 3.0 and not z.am_bahnhof
 	if dort and (bhf - z.ort) * z.richtung >= 0.0:
 		tempo = minf(tempo, TEMPO * clampf(0.25 + absf(z.ort - bhf) / 7.0, 0.25, 1.0))
+	var kurz: Array = _naechster_halt(z)
+	if not kurz.is_empty():
+		tempo = minf(tempo, TEMPO * clampf(0.25 + absf(kurz[1] - z.ort) / 7.0, 0.25, 1.0))
 	if _rot(z, z.richtung, tempo * delta):   # Max hat hier ein Signal auf Halt gestellt
 		return
 	var ab: Variant = _naechste_weiche(z)
@@ -749,6 +789,11 @@ func _fahre(z: Zug, delta: float) -> void:
 		if bis <= tempo * delta:
 			z.abzweig = ab
 	z.ort += z.richtung * tempo * delta
+	if not kurz.is_empty() and (z.ort - kurz[1]) * z.richtung >= 0.0:
+		z.schon.append(kurz[0])
+		z.ort = kurz[1]
+		z.halt = HALT_KURZ
+		return
 	if dort and (vorher - bhf) * z.richtung < 0.0 and (z.ort - bhf) * z.richtung >= 0.0:
 		z.am_bahnhof = true
 		z.ort = bhf
@@ -800,7 +845,7 @@ func _zeige(z: Zug, grenzen: Array) -> void:
 		if y > bahnhof.y - 1.5 and y < bahnhof.y + 5.5:   # vor dem Bahnhof gezeichnet
 			sortier = maxf(sortier, _haus.position.y + 1.0 + ort.y * 0.0001)
 		welt.verkehr._haeuser = grenzen
-		sortier = welt.verkehr._vor_haeusern(kachel, ort.x, sortier)
+		sortier = _hinter_bahnsteig(y, welt.verkehr._vor_haeusern(kachel, ort.x, sortier))
 		s.position = Vector2(ort.x, sortier)
 		var tex: Vector2 = s.texture.get_size()
 		s.offset = Vector2(-tex.x / 2.0, -tex.y + tex.x / 4.0 + (ort.y - sortier) / f)
