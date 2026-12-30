@@ -129,6 +129,9 @@ func _arbeiten() -> Array:
 	for a in m.prod.auftraege:
 		var auftrag: Dictionary = a
 		l.append(["🏭 %d × %s" % [int(auftrag["n"]), m.PRODUCTS[auftrag["pid"]][0]], float(auftrag["rest"]), func(): auftrag["rest"] = 0.0005])
+	for b in m.mat.bestellt:
+		var liefer: Dictionary = b
+		l.append([m.mat.titel(liefer), float(liefer["rest"]), func(): liefer["rest"] = 0.0005])
 	for h in m.handel.reisen:
 		var reise: Dictionary = h
 		l.append(["🚢 " + m.handel.name_von(reise["art"], reise["ware"]), float(reise["rest"]), func(): reise["rest"] = 0.0005])

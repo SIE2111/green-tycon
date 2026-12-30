@@ -39,6 +39,10 @@ const PAKET := 60                # einmaliger Kauf
 const PLATZ_HOF := 60            # ohne Lagerhalle liegt das Material im Hof
 const PLATZ_LAGER := 600
 const CO2_STUECK := 0.002        # t je Stueck aus einem alten Werk
+# Bestellt wird im Werk, dann kommt ein Lastwagen (Wunsch des Nutzers 30.12.2026): so viele Tage dauert es
+const TAGE_WERK := 10.0
+const TAGE_EIGEN := 3.0          # aus Max' eigenem Werk
+const TAGE_IMPORT := 30.0        # Marco (Import-Export-Firma): alles auf einmal, aus Recycling, halb so viel CO2
 const BONUS := 1.25              # Fabriken mit Material verdienen mehr als Gebaeude ohne
 
 # ---- Material zum BAUEN (ab 1990): jedes technische Bauwerk braucht Stoffe, die Max kauft oder selbst herstellt ----
@@ -94,7 +98,61 @@ func bau_fehlt(typ: String) -> String:
 			return sorte
 	return ""
 
+# So viel muss Max fuer diesen Bau noch bestellen (was unterwegs ist, zaehlt schon mit)
+func bau_rest(typ: String, sorte: String) -> int:
+	return maxi(0, bau_stueck(typ) - int(bestand.get(sorte, 0)) - unterwegs(sorte))
+
+func unterwegs(sorte: String) -> int:
+	var n := 0
+	for b in bestellt:
+		if b["sorte"] == sorte:
+			n += int(b["n"])
+	return n
+
+# Tage, bis die letzte Lieferung dieser Sorte da ist
+func ankunft(sorte: String) -> float:
+	var t := 0.0
+	for b in bestellt:
+		if b["sorte"] == sorte:
+			t = maxf(t, float(b["rest"]))
+	return t
+
+func liefer_tage(sorte: String) -> float:
+	return TAGE_WERK if beim_werk(sorte) or not hat_gruen(sorte) else TAGE_EIGEN
+
+func titel(b: Dictionary) -> String:
+	return "🚚 %d %s" % [int(b["n"]), name_von(b["sorte"])]
+
+func bestelle(sorte: String, n: int, fuer: String = "", imp: bool = false) -> bool:
+	if n <= 0 or not map._pay(n * preis(sorte)):
+		return false
+	var t: float = TAGE_IMPORT if imp else liefer_tage(sorte)
+	bestellt.append({"sorte": sorte, "n": n, "rest": t, "ganz": t, "fuer": fuer, "imp": imp})
+	return true
+
+func vor(tage: float) -> void:
+	var da: Array = []
+	for b in bestellt.duplicate():
+		b["rest"] = float(b["rest"]) - tage
+		if float(b["rest"]) <= 0.0:
+			bestellt.erase(b)
+			_liefern(b["sorte"], int(b["n"]), 0.5 if b["imp"] else 1.0)
+			da.append(b)
+	if da.is_empty():
+		return
+	_steht_pruefen()
+	var fuer: String = da.back()["fuer"]
+	var text: String = "🚚 Geliefert: %s." % ", ".join(da.map(func(b): return "%d %s" % [int(b["n"]), name_von(b["sorte"])]))
+	if fuer != "" and map.NEW_BUILDINGS.has(fuer) and bau_fehlt(fuer) == "" and map._ki != null:
+		var nm: String = String(map.NEW_BUILDINGS[fuer][0])
+		map._ki.wichtig("%s Jetzt kannst du bauen: %s." % [text, nm], "🏗️ Zur Baukarte", func(): map._katalog_auf("bauen", nm))
+	else:
+		map._show_toast(text)
+	map._rebuild_hand(true)
+
 func bau_meldung(typ: String, sorte: String) -> String:
+	if bau_rest(typ, sorte) == 0:
+		return "Zum Bauen fehlt noch Material: %s ist unterwegs, noch %s." % [name_von(sorte), map._tage_text(ankunft(sorte))]
 	return "Zum Bauen fehlt Material: %s %d Stück (im Lager: %d). %s" % [name_von(sorte), bau_stueck(typ), int(bestand.get(sorte, 0)), wo_text(sorte, true)]
 
 func bau_text(typ: String) -> String:
@@ -129,15 +187,17 @@ func kaufbar() -> Array:
 var map                          # BuildingMap
 var bestand: Dictionary = {}     # Sorte -> Stueck
 var vertrag: Dictionary = {}     # Sorte -> true
+var bestellt: Array = []         # unterwegs: {sorte, n, rest, ganz, fuer (Bauwerk), imp}
 var steht: Dictionary = {}       # Fabrik-Id -> fehlende Sorte
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"bestand": bestand, "vertrag": vertrag, "steht": steht}
+	return {"bestellt": bestellt, "bestand": bestand, "vertrag": vertrag, "steht": steht}
 
 func laden(d: Dictionary) -> void:
+	bestellt = d.get("bestellt", [])
 	bestand = d.get("bestand", {})
 	vertrag = d.get("vertrag", {})
 	steht = d.get("steht", {})
@@ -204,12 +264,12 @@ func prognose() -> float:
 			sum -= 12.0 * MENGE * maxi(1, int(o["level"])) * preis(sorte)
 	return sum
 
-func _liefern(sorte: String, n: int) -> void:
+func _liefern(sorte: String, n: int, teil: float = 1.0) -> void:
 	bestand[sorte] = int(bestand.get(sorte, 0)) + n
 	if not hat_gruen(sorte):
-		map._cut_co2(-n * CO2_STUECK)
+		map._cut_co2(-n * CO2_STUECK * teil)
 	elif sorte in IMMER_IM_WERK:   # Scherben einschmelzen spart Energie, macht aber noch etwas CO2
-		map._cut_co2(-n * CO2_STUECK * 0.5)
+		map._cut_co2(-n * CO2_STUECK * 0.5 * teil)
 
 # Jeden Monat: Vertraege liefern, Fabriken verarbeiten Material und verdienen
 func monat() -> void:
@@ -250,12 +310,14 @@ func meldung(typ: String, sorte: String) -> String:
 # bauen: Material fuer einen Neubau wird einmal gebraucht, dafuer lohnt kein Liefervertrag.
 # Der Liefervertrag gilt fuer die Sorte und versorgt jeden Monat alle eigenen Fabriken, die sie brauchen.
 func wo_text(sorte: String, bauen: bool = false) -> String:
+	if bauen and not beim_werk(sorte):
+		return "Es kommt aus deinem eigenen Werk." if hat_gruen(sorte) else "Bestell es hier, ein Lastwagen bringt es."
 	if not beim_werk(sorte):
 		return "Bestell es in der Werkhalle%s." % (" (aus deinem eigenen Werk)" if hat_gruen(sorte) else "")
 	if hat_gruen(sorte):
 		return "Bestell es %s. Mit deinem Altglas kostet es nur die Hälfte." % SORTEN[sorte]["wo"]
 	if bauen:
-		return "Kauf es einmal %s." % SORTEN[sorte]["wo"]
+		return "Bestell es %s, die Lieferung dauert %d Tage." % [SORTEN[sorte]["wo"], int(TAGE_WERK)]
 	return "Kauf es %s, am besten mit Liefervertrag." % SORTEN[sorte]["wo"]
 
 # Neue Fabrik: gleich melden, was sie braucht
@@ -267,18 +329,23 @@ func fabrik_fertig(o: Dictionary) -> void:
 			return
 
 # Gespraech: [id, Text, waehlbar]
-func kauf_liste(sorten: Array) -> Array:
+func kauf_liste(sorten: Array, imp: bool = false) -> Array:
 	var l: Array = []
 	for s in sorten:
 		var sorte: String = s
 		var sd: Dictionary = SORTEN[sorte]
 		var da: int = int(bestand.get(sorte, 0))
-		var menge: int = mini(PAKET, platz() - da)   # so viel passt noch ins Lager
+		var weg: int = unterwegs(sorte)
+		var menge: int = mini(PAKET, platz() - da - weg)   # so viel passt noch ins Lager
 		var k: float = menge * preis(sorte)
 		if menge <= 0:
 			l.append([sorte + "|voll", "%s %s: %d da, mehr Platz ist nicht%s" % [sd["emoji"], sd["name"], da, "" if platz() == PLATZ_LAGER else " (bau eine Lagerhalle)"], false])
 		else:
-			l.append([sorte + "|kauf", "%s %d %s kaufen · %d EUR (im Lager: %d)" % [sd["emoji"], menge, sd["name"], int(k), da], map._money_ok(k)])
+			l.append([sorte + ("|import" if imp else "|kauf"), "%s %d %s bestellen · %d EUR · in %d Tagen da (im Lager: %d)" % [sd["emoji"], menge, sd["name"], int(k), int(TAGE_IMPORT if imp else liefer_tage(sorte)), da], map._money_ok(k)])
+		if weg > 0:
+			l.append(["x|info", "🚚 Unterwegs: %d %s, noch %s" % [weg, sd["name"], map._tage_text(ankunft(sorte))], false])
+		if imp:
+			continue
 		if vertrag.has(sorte):
 			l.append([sorte + "|ende", "❌ %s: Liefervertrag kündigen" % sd["name"], true])
 		elif bedarf(sorte) > 0:
@@ -294,14 +361,13 @@ func handeln(code: String) -> String:
 	var sorte: String = teile[0]
 	var text := ""
 	match teile[1]:
-		"kauf":
-			var menge: int = mini(PAKET, platz() - int(bestand.get(sorte, 0)))
+		"kauf", "import":
+			var menge: int = mini(PAKET, platz() - int(bestand.get(sorte, 0)) - unterwegs(sorte))
 			if menge <= 0:
 				return "Dafür ist kein Platz mehr im Lager."
-			if not map._pay(menge * preis(sorte)):
+			if not bestelle(sorte, menge, "", teile[1] == "import"):
 				return "Dafür reicht das Geld nicht."
-			_liefern(sorte, menge)
-			text = "Abgemacht: %d Stück %s sind im Lager." % [menge, name_von(sorte)]
+			text = "Abgemacht: %d Stück %s kommen in %d Tagen." % [menge, name_von(sorte), int(bestellt.back()["ganz"])]
 		"vertrag":
 			vertrag[sorte] = true
 			text = "Der Vertrag steht. Ab jetzt kommt jeden Monat so viel %s, wie deine Fabriken brauchen." % name_von(sorte)

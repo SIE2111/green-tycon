@@ -3348,6 +3348,8 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), maxf(float(a["rest"]), ganz_a), " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
 	for h in handel.reisen:
 		l.append(["🚢 " + handel.name_von(h["art"], h["ware"]), float(h["rest"]), float(h["ganz"])])
+	for b in mat.bestellt:
+		l.append([mat.titel(b), float(b["rest"]), float(b["ganz"])])
 	for b in _box_bau:
 		l.append(["📦 Aufbau " + _aufsteller_name(String(b[0])), float(b[1]), 0.0])
 	if _anzeige_tage >= 0.0:
@@ -8727,6 +8729,7 @@ func _advance_days(days: float) -> String:
 		_baustellen_vor(step)
 		prod.vor(step)
 		handel.vor(step)
+		mat.vor(step)
 		ideen.vor(step)
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
@@ -11589,6 +11592,12 @@ func _material_karte(t: String, zeilen: Array, bild: Texture2D) -> PanelContaine
 			_set_cat("erfinden")
 			_shop_zeige.call_deferred(_decade(int(PRODUCT_YEAR[BAU_BRAUCHT[t]])), _katalog))
 		v.add_child(e)
+	if not _owned_of_type("handelsfirma").is_empty() and fehlen.any(func(s): return mat.bau_rest(t, s) > 0):
+		var m := Button.new()
+		m.focus_mode = Control.FOCUS_NONE
+		m.text = "🚢 Alles bei Marco bestellen (%d Tage)" % int(mat.TAGE_IMPORT)
+		m.pressed.connect(_mat_holen.bind(t, "handelsfirma"))
+		v.add_child(m)
 	for b in v.get_children():
 		if b is Button and b.has_meta("sorte") and not _money_ok(_mat_fehlpreis(t, String(b.get_meta("sorte")))):
 			GeldFehltScript.faerbe(b)
@@ -11597,24 +11606,75 @@ func _material_karte(t: String, zeilen: Array, bild: Texture2D) -> PanelContaine
 func _mat_fehlpreis(t: String, sorte: String) -> float:
 	if sorte == "":
 		return 0.0
-	return maxi(0, mat.bau_stueck(t) - int(mat.bestand.get(sorte, 0))) * mat.preis(sorte)
+	return mat.bau_rest(t, sorte) * mat.preis(sorte)
 
 func _mat_knopf_text(t: String, sorte: String) -> String:
-	var fehlt: int = maxi(0, mat.bau_stueck(t) - int(mat.bestand.get(sorte, 0)))
-	return "🛒 Kaufen: %d %s (%s €)" % [fehlt, mat.name_von(sorte), projekte.punkte(_mat_fehlpreis(t, sorte))]
+	var fehlt: int = mat.bau_rest(t, sorte)
+	if fehlt == 0:
+		return "🚚 %s unterwegs, noch %s" % [mat.name_von(sorte), _tage_text(mat.ankunft(sorte))]
+	return "🛒 Bestellen: %d %s (%s €)" % [fehlt, mat.name_von(sorte), projekte.punkte(_mat_fehlpreis(t, sorte))]
 
 func _mat_kaufen(t: String, sorte: String) -> void:
-	var fehlt: int = maxi(0, mat.bau_stueck(t) - int(mat.bestand.get(sorte, 0)))
+	var fehlt: int = mat.bau_rest(t, sorte)
 	var k: float = _mat_fehlpreis(t, sorte)
 	if fehlt <= 0:
+		_show_toast(mat.bau_meldung(t, sorte))
 		return
 	if not _money_ok(k):
 		_geld_fehlt(k)
 		return
-	_pay(k)
-	mat._liefern(sorte, fehlt)
-	_show_toast("🛒 %d %s gekauft (%s €)." % [fehlt, mat.name_von(sorte), projekte.punkte(k)])
+	if mat.beim_werk(sorte):   # erst ins Werk, dort bestellen (Wunsch des Nutzers 30.12.2026)
+		_mat_holen(t, String(MaterialScript.SORTEN[sorte]["quelle"]))
+		return
+	mat.bestelle(sorte, fehlt, t)
+	_show_toast("🚚 %d %s bestellt (%s €). In %s ist alles da." % [fehlt, mat.name_von(sorte), projekte.punkte(k), _tage_text(mat.ankunft(sorte))])
 	_rebuild_hand(true)
+
+var _mat_wunsch := ""   # fuer dieses Bauwerk holt Max gerade Material
+
+# Max geht ins Werk (oder zu Marco), dort steht seine Bestellung ganz oben
+func _mat_holen(t: String, wohin: String) -> void:
+	var o: Dictionary = _find(wohin)
+	if o.is_empty():
+		o = _owned_of_type(wohin)
+	if o.is_empty():
+		return
+	_mat_wunsch = t
+	_katalog_zu()
+	_close_sel()
+	var rk: String = _raum_key(o)
+	_walk_max_to(String(o["id"]), func():
+		_current = o
+		_open_room_now(rk))
+
+# Bestellungen fuer den Neubau, die in diesem Raum gehen
+func _mat_eintraege(rk: String) -> Array:
+	var res: Array = []
+	if _mat_wunsch == "" or not NEW_BUILDINGS.has(_mat_wunsch):
+		return res
+	var t: String = _mat_wunsch
+	var imp: bool = rk == "handelsfirma"
+	var sorten: Array = mat.bau_liste(t).filter(func(s): return mat.bau_rest(t, s) > 0 and (imp or (MaterialScript.SORTEN[s]["quelle"] == rk and mat.beim_werk(s))))
+	if sorten.is_empty():
+		return res
+	var preis := 0.0
+	for s in sorten:
+		preis += _mat_fehlpreis(t, s)
+	var was: String = ", ".join(sorten.map(func(s): return "%d %s" % [mat.bau_rest(t, s), tr(mat.name_von(s))]))
+	var tage: int = int(mat.TAGE_IMPORT if imp else mat.TAGE_WERK)
+	res.append({"mat": true, "label": "🛒 %s bestellen · %s € · in %d Tagen da" % [was, projekte.punkte(preis), tage],
+		"fenster": func(raum):
+			if not _money_ok(preis):
+				raum._say(GeldFehltScript.satz(preis, float(dash.player_capital)))
+				return
+			for s in sorten:
+				mat.bestelle(s, mat.bau_rest(t, s), t, imp)
+			_mat_wunsch = ""
+			raum.angebote = raum.angebote.filter(func(a): return not a.get("mat", false))
+			raum._main_menu()
+			_rebuild_hand(true)
+			raum._say("Abgemacht: %s. In %d Tagen ist alles da, dann kannst du bauen: %s." % [was, tage, NEW_BUILDINGS[t][0]])})
+	return res
 
 func _sperre_knopf(t: String) -> String:
 	if t == "technikwerk" and not prod.hat_lager():
@@ -11630,16 +11690,7 @@ func _sperre_knopf(t: String) -> String:
 func _sperre_hilfe(t: String) -> void:
 	var mfehlt: String = mat.bau_fehlt(t)
 	if mfehlt != "":   # Material fehlt: gleich zum Werk fuehren
-		_show_toast(mat.bau_meldung(t, mfehlt))
-		_katalog_zu()
-		if mat.beim_werk(mfehlt):
-			var quelle: Dictionary = _find(String(MaterialScript.SORTEN[mfehlt]["quelle"]))
-			if not quelle.is_empty():
-				_ansehen(quelle["id"])
-				return
-		var halle: Dictionary = _find("werkhalle")
-		if not halle.is_empty():
-			_ansehen("werkhalle")
+		_mat_kaufen(t, mfehlt)
 		return
 	if t == "technikwerk" and not prod.hat_lager():
 		_shop_zeige(_decade(int(BUILD_YEAR["lagerhalle"])), _katalog)
@@ -12334,6 +12385,7 @@ func _raum_angebote(id: String) -> Array:
 	if ort.is_empty():
 		ort = _current
 	res.append_array(_wunsch_eintraege(id))   # deswegen ist Max hier: ganz oben
+	res.append_array(_mat_eintraege(id))
 	if id in ["forschungshalle", "maxlabor"] or id == String(_halle().get("id", "-")):
 		res.append({"label": "📢 Mitarbeiter suchen oder einstellen",
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
@@ -12459,6 +12511,12 @@ func _raum_angebote(id: String) -> Array:
 				"buy_cb": func(code): return mat.handeln(String(code))})
 	if id == "handelsfirma":
 		handel.wahl = {"import": "", "export": ""}
+		var stoffe: Array = mat.kaufbar()
+		if not stoffe.is_empty():
+			res.append({"label": "📦 Material bestellen",
+				"intro": "Ich besorge dir alles aus Recycling. Das dauert länger, macht aber nur halb so viel CO2.",
+				"list_cb": func(): return mat.kauf_liste(stoffe, true),
+				"buy_cb": func(code): return mat.handeln(String(code))})
 		res.append({"label": "📥 Import: Ware einkaufen und weiterverkaufen",
 			"intro": "Ich besorge die Ware und verkaufe sie hier. Du bezahlst den Einkauf, am Ende gehört dir der Verkauf. Was soll ich holen?",
 			"list_cb": func(): return handel.liste("import"),
