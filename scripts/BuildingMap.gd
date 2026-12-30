@@ -2907,8 +2907,10 @@ func _layout(nur_karte := false) -> void:
 	_scale = maxf(vp.x / welt.x, vp.y / welt.y) * _zoom # Welt fuellt den ganzen Bildschirm
 	var img_px: Vector2 = welt * _scale
 	# Verschieben begrenzen: etwas ueber den Rand hinaus, damit man auch ganz herausgezoomt schieben kann
+	var bau: Rect2i = _welt.BAULAND   # und immer bis zum Strich ganz aussen
+	var ueber := Vector2(_welt.iso(Vector2(bau.end.x, bau.position.y)).x - welt.x, _welt.iso(Vector2(bau.end)).y - welt.y)
 	for ax in [0, 1]:
-		var extra: float = maxf((img_px[ax] - vp[ax]) / 2.0, 0.0) + vp[ax] * UEBER_RAND
+		var extra: float = maxf((img_px[ax] - vp[ax]) / 2.0, 0.0) + vp[ax] * UEBER_RAND + ueber[ax] * _scale
 		_pan[ax] = clampf(_pan[ax], -extra, extra)
 	_offset = Vector2((vp.x - img_px.x) / 2.0, (vp.y - img_px.y) / 2.0) + _pan
 	_welt.position = _offset

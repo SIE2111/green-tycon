@@ -1531,7 +1531,7 @@ func _zaun_start() -> void:
 	_platz_zu(besetzt)
 	if not z.neu(besetzt, int(runden.get("zaun", 0)) > 0):   # beim ersten Mal zwei Stueck Holz uebrig
 		z.free()
-		map._show_toast("Gerade ist keine Wiese frei.")
+		map._show_toast("Gerade ist keine Wiese frei. Verschieb etwas in „Stadt planen“, dann passt es wieder.")
 		return
 	_auf_karte("zaun", [], [], "")
 	_gross_karte = z
@@ -1629,7 +1629,7 @@ func _platz_start() -> void:
 	if k == null or not _platz_frei(k) or not _draussen(k):   # sonst an derselben Stelle neu
 		k = _platz_ort()
 	if k == null:
-		map._show_toast("Gerade ist keine Wiese frei.")
+		map._show_toast("Gerade ist keine Wiese frei. Verschieb etwas in „Stadt planen“, dann passt es wieder.")
 		return
 	_auf_karte("platz", [], [], "")
 	_platz_weg()
@@ -1758,8 +1758,9 @@ func _platz_ort():
 	for draussen in [true, false]:   # jenseits der letzten Strasse, sonst in der Stadt
 		var best = null
 		var weit := 1e9
-		for x in range(-w.RAND + 6, w.N + w.RAND - 12):
-			for y in range(-w.RAND + 6, w.N + w.RAND - 11):
+		var f: Rect2i = w.SPIELFELD
+		for x in range(f.position.x, f.end.x - KartePlatz.BREIT + 1):
+			for y in range(f.position.y, f.end.y - KartePlatz.TIEF + 1):
 				var k := Vector2i(x, y)
 				var d: float = Vector2(k).distance_to(mitte)
 				if d < weit and _flaeche_leer(k, zu) and (not draussen or _draussen(k)):
@@ -1809,6 +1810,7 @@ func _orte_merken() -> void:
 	if zu == w.orte_zu:
 		return
 	w.orte_zu = zu
+	w.setze_randbaeume(map._year())
 	var vorher: Array = [w.zufahrten.duplicate(true), w.stiche.duplicate(true)]
 	w._rechne_zufahrten()
 	if vorher != [w.zufahrten, w.stiche]:

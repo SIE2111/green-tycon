@@ -107,8 +107,9 @@ func _suche(zu: Dictionary, draussen: bool) -> bool:
 	var mitte := Vector2(welt.N - breit, welt.N - tief) / 2.0
 	var weit := 1e9
 	var gefunden := false
-	for x in range(-welt.RAND + 6, welt.N + welt.RAND - breit - 6):
-		for y in range(-welt.RAND + 6, welt.N + welt.RAND - tief - 6):
+	var f: Rect2i = welt.SPIELFELD
+	for x in range(f.position.x, f.end.x - breit + 1):
+		for y in range(f.position.y, f.end.y - tief + 1):
 			var k := Vector2i(x, y)
 			var d: float = Vector2(k).distance_to(mitte)
 			if d < weit and leer(k, breit, tief, zu) and (not draussen or aussen(welt, k, breit, tief)):

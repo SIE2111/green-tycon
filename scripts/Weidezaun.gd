@@ -38,8 +38,10 @@ var _gemeldet := false
 # besetzt = Kacheln mit Gebaeuden, Wegen, Baeumen (BuildingMap._belegte_kacheln)
 func neu(besetzt: Dictionary, knapp: bool) -> bool:
 	var orte: Array = []
-	for x in range(-welt.RAND + 4, welt.N + welt.RAND - spalten - 4):
-		for y in range(-welt.RAND + 4, welt.N + welt.RAND - reihen - 4):
+	var f: Rect2i = welt.SPIELFELD
+	_art = {}
+	for x in range(f.position.x, f.end.x - spalten + 1):
+		for y in range(f.position.y, f.end.y - reihen + 1):
 			orte.append(Vector2i(x, y))
 	var mitte := Vector2(welt.N - spalten, welt.N - reihen) / 2.0
 	orte.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
@@ -80,6 +82,17 @@ func vorbild() -> void:
 	for p in [a, loesung.end, a]:
 		tippe(p)
 
+# Was liegt auf dieser Kachel? Je Suche nur einmal nachgesehen, "" = belegt
+var _art: Dictionary = {}
+
+func _boden_art(k: Vector2i, besetzt: Dictionary) -> String:
+	if not _art.has(k):
+		var art: String = welt.boden.get(k, "gras")
+		if welt.strassen.has(k) or welt.schienen.has(k) or (art != "wasser" and besetzt.has(k)) or (not art in ["wasser", "sand"] and not welt.flaeche_frei(k, 1)):
+			art = ""
+		_art[k] = art
+	return _art[k]
+
 # Passt das Feld ab o? Nur Wasser, Ufersand und freies Gras
 func _wiese(o: Vector2i, besetzt: Dictionary, mit_bach: bool) -> bool:
 	var w: Dictionary = {}
@@ -88,17 +101,15 @@ func _wiese(o: Vector2i, besetzt: Dictionary, mit_bach: bool) -> bool:
 	for x in spalten:
 		for y in reihen:
 			var k := o + Vector2i(x, y)
-			var art: String = welt.boden.get(k, "gras")
-			if welt.strassen.has(k) or welt.schienen.has(k):
+			var art: String = _boden_art(k, besetzt)
+			if art == "" or (art == "wasser" and not mit_bach):
 				return false
 			if art == "wasser":
 				w[Vector2i(x, y)] = true
-			elif art == "sand" and not besetzt.has(k):
+			elif art == "sand":
 				s[Vector2i(x, y)] = true
-			elif not besetzt.has(k) and welt.flaeche_frei(k, 1):
-				gras += 1
 			else:
-				return false
+				gras += 1
 	if gras < 36 or (mit_bach and (w.size() < 4 or w.size() > spalten * reihen / 3)) or (not mit_bach and not w.is_empty()):
 		return false
 	k0 = o

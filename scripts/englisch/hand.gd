@@ -402,6 +402,7 @@ const T := {
 	"⚡ Vorne links in den Ladepark passt keine Straße. Verschieb ihn auf einen freieren Platz, dann fahren E-Autos zum Laden hinein.": "⚡ There is no room for a road at the front left of the charging park. Move it to a freer spot, then electric cars will drive in to charge.",
 	"Große Kurve rechts": "Big curve to the right",
 	"Große Kurve links": "Big curve to the left",
+	"Gerade ist keine Wiese frei. Verschieb etwas in „Stadt planen“, dann passt es wieder.": "There is no free meadow right now. Move something in “Plan city”, then it will fit again.",
 	"💨 kein Rauch mehr": "💨 no more smoke",
 	"👥 Platz für %d Menschen mehr": "👥 room for %d more people",
 	"🔄 Zug umdrehen": "🔄 Turn the train around",

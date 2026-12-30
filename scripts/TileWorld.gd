@@ -174,7 +174,9 @@ func hat_karte() -> bool:
 const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
 # Bis zum Strich ganz aussen (Kartenrand.gd) darf Max bauen; das grosse Gleis liegt innerhalb (Wunsch des Nutzers 29.12.2026)
-const BAULAND := Rect2i(-RAND - 3, -RAND - 10, N + 2 * RAND + 6, N + 2 * RAND + 20)
+# Seit 30.12.2026 liegt der Strich ein gutes Stueck weiter draussen, die Karte war voll (Wunsch des Nutzers)
+const BAULAND := Rect2i(-RAND - 16, -RAND - 20, N + 2 * RAND + 32, N + 2 * RAND + 40)
+const SPIELFELD := Rect2i(-RAND - 14, -RAND - 18, N + 2 * RAND + 28, N + 2 * RAND + 36)   # dort suchen die Spiele einen Platz
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var verkehr: Node2D = null
 var strassenbahn: Node2D = null   # Strassenbahn.gd, sobald das Projekt laeuft
@@ -3042,6 +3044,8 @@ func setze_randbaeume(jahr: int) -> void:
 				continue
 			var k := Vector2i(x, y)
 			if boden.get(k, "gras") != "gras" or strassen.has(k) or wege.has(k) or schienen.has(k) or _baender.has(k) or radwege.has(k) or bach.has(k) or voll.has(k):
+				continue
+			if orte_zu.has(k):   # kein Baum mitten auf einer Weide
 				continue
 			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
 				continue
