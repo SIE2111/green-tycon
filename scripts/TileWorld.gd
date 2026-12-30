@@ -943,8 +943,19 @@ func setze_autofrei(felder: Array) -> void:
 		autofrei[k] = true
 	queue_redraw()
 
+# Wo die Strassenbahn faehrt, bleibt das alte Pflaster (Wunsch des Nutzers 30.12.2026)
+var bahn_pflaster: Dictionary = {}
+
+func setze_bahn_pflaster(felder: Array) -> void:
+	if felder.size() == bahn_pflaster.size() and bahn_pflaster.has_all(felder):
+		return
+	bahn_pflaster = {}
+	for k in felder:
+		bahn_pflaster[k] = true
+	queue_redraw()
+
 func asphalt_hier(k: Vector2i) -> bool:
-	if _pflaster(k):
+	if bahn_pflaster.has(k) or _pflaster(k):
 		return false
 	return asphalt_neu.has(k) or asphalt and not INNENSTADT.has_point(k) and Vector2(k).distance_to(Vector2(INNENSTADT.get_center())) <= asphalt_weite
 

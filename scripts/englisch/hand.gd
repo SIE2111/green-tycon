@@ -282,6 +282,7 @@ const T := {
 	"Abgemacht: %s. In %d Tagen ist alles da, dann kannst du bauen: %s.": "Done: %s. Everything is here in %d days, then you can build: %s.",
 	"Ich besorge dir alles aus Recycling. Das dauert länger, macht aber nur halb so viel CO2.": "I'll get you everything from recycling. It takes longer but causes only half the CO2.",
 	"🚚 %d %s": "🚚 %d %s",
+	"🚃 Wo die Straßenbahn fährt, bleibt das Pflaster.": "🚃 Where the tram runs, the cobblestones stay.",
 	"💨 kein Rauch mehr": "💨 no more smoke",
 	"👥 Platz für %d Menschen mehr": "👥 room for %d more people",
 	"🔄 Zug umdrehen": "🔄 Turn the train around",

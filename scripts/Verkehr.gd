@@ -753,7 +753,7 @@ const AMPEL_ORTE := {Vector2i(-1, 0): Vector2(-0.12, 0.95), Vector2i(1, 0): Vect
 var _ampel_stand := 0
 
 func _ampeln_setzen() -> void:
-	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB, welt.wege, welt.radwege, welt.asphalt, welt.asphalt_weite, welt.asphalt_neu])
+	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB, welt.wege, welt.radwege, welt.asphalt, welt.asphalt_weite, welt.asphalt_neu, welt.bahn_pflaster])
 	if stand == _ampel_stand:   # nichts gebaut, nichts verschoben
 		return
 	_ampel_stand = stand

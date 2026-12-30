@@ -7539,6 +7539,9 @@ func _plan_paint_eins(k: Vector2i) -> void:
 # Malt ein Feld und kassiert dafuer. Liegt dort schon eines, kostet nur die Art aendern nichts (Oberleitung: der Unterschied).
 # false = das Geld reicht nicht
 func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:   # neu_belag: "Neue Strasse", gleich mit Asphalt
+	if neu_belag and _welt.bahn_pflaster.has(k):   # hier bleibt es Pflaster, also auch nichts kassieren
+		_show_toast("🚃 Wo die Straßenbahn fährt, bleibt das Pflaster.")
+		neu_belag = false
 	var preis: float = float(PLAN_PREIS.get(werkzeug, 0))
 	match werkzeug:
 		"strasse", "strasse_alt":

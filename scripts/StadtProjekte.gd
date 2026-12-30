@@ -168,6 +168,7 @@ func laden(d: Dictionary, alt_lampen: int = -1) -> void:
 	if tram != null and is_instance_valid(tram):   # anderer Stand, andere Stadt
 		tram.queue_free()
 		tram = null
+		map._welt.setze_bahn_pflaster([])
 
 # So weit ist der neue Strassenbelag, 0 bis 1
 func belag() -> float:
@@ -591,6 +592,8 @@ func auffrischen() -> void:
 	if w.led_lampen != fertig("led"):   # auch die Laternen der neuen Strassen
 		w.led_lampen = fertig("led")
 		w.queue_redraw()
+	if float(stand.get("tram", 0)) > 0.0:   # zuerst: auf der Strecke bleibt Pflaster, davon haengen die Lampen ab
+		_strecke(w, mitte)
 	for id in stand:
 		var teil: float = clampf(float(stand[id]) / MONATE, 0.0, 1.0)
 		if teil <= 0.0:
@@ -905,11 +908,18 @@ func _im_ring(ids: Array) -> Array:
 				l.append(m)
 	return l
 
-func _tram(w, teil: float, mitte: Vector2, belegt: Dictionary) -> void:
+func _strecke(w, mitte: Vector2) -> void:
 	if tram == null or not is_instance_valid(tram):
 		tram = Tram.new(w)
 		w._ebene.add_child(tram)
 		w.strassenbahn = tram
 	if not tram.passt_noch():   # die Strecke bleibt, solange alle Strassen da sind
 		tram.suche(_bei("rathaus", mitte), _im_ring(["rathaus", "uni", "unipark"]), _im_ring(["rathaus", "altschule"]).slice(1))
+	var felder := {}
+	for k in tram.kacheln:
+		felder[k] = true
+	w.setze_bahn_pflaster(felder.keys())
+
+func _tram(w, teil: float, mitte: Vector2, belegt: Dictionary) -> void:
+	_strecke(w, mitte)
 	tram.setze(teil, belegt)
