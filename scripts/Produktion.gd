@@ -4,7 +4,7 @@ extends RefCounted
 #  "vorrat":  Max zahlt die Herstellung voraus, die Ware kommt ins Lager und verkauft sich nach und nach
 
 # Hallen und Lager (Wunsch des Nutzers 29.12.2026): Gebaut wird in Montagehallen, Lager lagern nur.
-# Jede Halle und jedes Lager laesst sich einmal erweitern (map._max_stufe); alte Staende behalten, was sie haben.
+# Jede Halle laesst sich einmal erweitern, bei jedem Lager kann Max dreimal dazubauen (map._max_stufe); alte Staende behalten, was sie haben.
 const LAGER := {"lagerhalle": 20, "lager_gross": 60, "zentrallager": 200}   # Plaetze je Stufe, alle Lager zaehlen zusammen
 const AUSBAU := {"montage_klein": [1, 2], "montagewerk": [2, 4], "technikwerk": [2, 4]}   # Auftraege gleichzeitig: neu und erweitert
 # frei: so viele Stueck pro Jahr hat das Werk fuer Max uebrig. Wie viele Auftraege gleichzeitig gehen: GLEICHZEITIG,
@@ -151,37 +151,80 @@ func hallen_plaetze(werk: String, stufe: int) -> int:
 func voll(werk: String) -> bool:
 	return laufende(werk).size() >= plaetze(werk)
 
-# Beschriftung fuer den Knopf in der Halle: was liegt im Lager?
-func lager_kurz() -> String:
-	var l: Array = []
+# Beschriftung fuer den Knopf in der Halle: wie voll ist dieses Lager?
+func lager_kurz(t: String) -> String:
+	var h: Dictionary = verteilt()[t]
+	var kommt: int = int(h["belegt"]) - int(h["summe"])   # bestellt, aber noch nicht da
+	if int(h["belegt"]) == 0:
+		return "📦 Lager: leer (%d Plätze)" % int(h["platz"])
+	if kommt > 0:
+		return "📦 Lager: %d von %d Plätzen belegt, %d Stück kommen noch" % [int(h["summe"]), int(h["platz"]), kommt]
+	return "📦 Lager: %d von %d Plätzen belegt" % [int(h["summe"]), int(h["platz"])]
+
+func eigene_lager() -> Array:   # das groesste zuerst
+	var l: Array = LAGER.keys().filter(func(t): return not map._owned_of_type(t).is_empty())
+	l.sort_custom(func(x, y): return LAGER[x] > LAGER[y])
+	return l
+
+func platz_in(t: String) -> int:
+	return int(LAGER[t]) * _stufe(t)
+
+# Was liegt in welchem Lager? (Wunsch des Nutzers 30.12.2026: Klein und gross sahen aus wie ein einziges.) Gemerkt wird nur
+# die Summe je Ware; verteilt wird immer gleich, das groesste Lager zuerst. Filter brauchen keinen Platz.
+# Je Lager: platz, summe (liegt da), belegt (mit dem, was noch kommt), da {Ware: Stueck}, kommt {Ware: Stueck}
+func verteilt() -> Dictionary:
+	var h := {}
+	var orte: Array = eigene_lager()
+	for t in orte:
+		h[t] = {"platz": platz_in(t), "summe": 0, "belegt": 0, "da": {}, "kommt": {}}
+	if orte.is_empty():
+		return h
 	for pid in lager:
-		if int(lager[pid]) > 0:
-			l.append("%d × %s" % [int(lager[pid]), map.PRODUCTS[pid][0]])
-	var kommt: int = lager_belegt() - lager_summe()   # bestellt, aber noch nicht da
-	if l.is_empty():
-		return "📦 Lager: noch leer, %d Stück kommen (%d Plätze)" % [kommt, lager_platz()] if kommt > 0 else "📦 Lager: leer (%d Plätze)" % lager_platz()
-	var mehr: String = " und mehr" if l.size() > 2 else ""
-	return "📦 Lager %d/%d: %s%s" % [lager_summe(), lager_platz(), ", ".join(l.slice(0, 2)), mehr]
+		_lege(h, orte, pid, int(lager[pid]), "da")
+	for a in auftraege:
+		if a["art"] != "auftrag":
+			_lege(h, orte, a["pid"], int(a["n"]), "kommt")
+	return h
+
+func _lege(h: Dictionary, orte: Array, pid: String, n: int, was: String) -> void:
+	var filter: bool = map.filt.FILTER.has(pid)
+	for t in orte:
+		if n <= 0:
+			return
+		var e: Dictionary = h[t]
+		var hin: int = n if filter or t == orte[-1] else mini(n, int(e["platz"]) - int(e["belegt"]))   # was zu viel ist, liegt im letzten
+		if hin <= 0:
+			continue
+		e[was][pid] = int(e[was].get(pid, 0)) + hin
+		n -= hin
+		if not filter:
+			e["belegt"] += hin
+			if was == "da":
+				e["summe"] += hin
 
 func lager_platz() -> int:
 	var n := 0
 	for t in LAGER:
 		if not map._owned_of_type(t).is_empty():
-			n += int(LAGER[t]) * _stufe(t)
+			n += platz_in(t)
 	return n
 
 # Was liegt im Lager, was ist reserviert, was ist noch frei? (Wunsch des Nutzers 29.12.2026, beim Antippen und im Raum)
-func lager_zeilen() -> Array:
+func lager_zeilen(t: String) -> Array:
 	var l: Array = []
-	for pid in lager:
-		if int(lager[pid]) > 0:
-			l.append(("🧯 %d × %s" if map.filt.FILTER.has(pid) else "📦 %d × %s") % [int(lager[pid]), map.PRODUCTS[pid][0]])
+	var h: Dictionary = verteilt().get(t, {})
+	if h.is_empty():
+		return l
+	for pid in h["da"]:
+		l.append(("🧯 %d × %s" if map.filt.FILTER.has(pid) else "📦 %d × %s") % [int(h["da"][pid]), map.PRODUCTS[pid][0]])
 	if l.is_empty():
 		l.append("📦 Noch nichts gelagert")
-	for a in auftraege:
-		if a["art"] == "vorrat" and not map.filt.FILTER.has(a["pid"]):
-			l.append("🔒 Reserviert: %d × %s aus %s, noch %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0], ort_name(a["werk"]), map._tage_text(float(a["rest"]))])
-	l.append("✅ Noch frei: %d von %d Plätzen" % [maxi(0, lager_platz() - lager_belegt()), lager_platz()])
+	for pid in h["kommt"]:
+		if not map.filt.FILTER.has(pid):
+			l.append("🔒 Reserviert: %d × %s" % [int(h["kommt"][pid]), map.PRODUCTS[pid][0]])
+	l.append("✅ Noch frei: %d von %d Plätzen" % [maxi(0, int(h["platz"]) - int(h["belegt"])), int(h["platz"])])
+	if eigene_lager().size() > 1:
+		l.append("📦 Alle Lager zusammen: %d Plätze" % lager_platz())
 	return l
 
 # Knopf zum Erweitern, fuer Hallen und Lager gleich

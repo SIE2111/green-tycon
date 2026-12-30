@@ -12785,8 +12785,8 @@ func _raum_angebote(id: String) -> Array:
 			"intro_cb": func(): return "Im Lager liegen %d Stück, bestellt sind %d. Im Ausland verkaufe ich bis zu %d Stück auf einmal, etwas billiger als zu Hause. Verkaufen kann ich nur, was schon im Lager liegt." % [prod.lager_summe(), prod.lager_belegt() - prod.lager_summe(), handel.EXPORT_MENGE],
 			"list_cb": func(): return handel.liste("export"),
 			"buy_cb": func(code): return handel.handeln("export", String(code))})
-	if prod.LAGER.has(id):   # alle Lager zaehlen zusammen
-		res.append({"label": prod.lager_kurz(), "fenster": func(raum): LagerFenster.new().oeffne(self, raum, id)})   # Bilder wie beim Bauen (Wunsch des Nutzers 30.12.2026)
+	if prod.LAGER.has(id):
+		res.append({"label": prod.lager_kurz(id), "fenster": func(raum): LagerFenster.new().oeffne(self, raum, id)})   # Bilder wie beim Bauen (Wunsch des Nutzers 30.12.2026)
 	if id == "verkaufsladen":
 		res.append({"label": "🏪 Was verkaufen wir gerade?", "fenster": func(raum): LagerFenster.new().oeffne(self, raum, id)})   # dieselben Bilder wie im Lager
 	if (id == "gewerbe" or id == "montage_klein" or id == "montagewerk") and _year() >= 1990:
@@ -13695,7 +13695,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 			_add_action("🔑 Gebäude kaufen und an Studenten vermieten", BUDE_PREIS, _bude_kaufen)
 		return
 	if prod.LAGER.has(o["type"]) and o["owner"] == "player":   # ganz oben: was da liegt und was reserviert ist (Wunsch des Nutzers)
-		_info.text = "".join(prod.lager_zeilen().map(func(z): return tr(z) + "\n")) + "\n" + _info.text
+		_info.text = "".join(prod.lager_zeilen(o["type"]).map(func(z): return tr(z) + "\n")) + "\n" + _info.text
 	if _im_umbau(o):
 		_info.text += "\n\n🔧 %s Noch %s. Das Gebäude läuft solange weiter." % ["Wird auf Stufe %d modernisiert." % (int(o["level"]) + 1) if o["modern"] == "stufe" else "Ein modernes Gebäude entsteht." if String(o["modern"]).begins_with("neu_") else "Wird sauber umgebaut.", _tage_text(float(o["modern_left"]))]
 		return
@@ -13719,8 +13719,8 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_add_action(_bau_voll_knopf(), 0.0, func():
 			var oid: String = o["id"]
 			_bau_voll_fragen(func(): _ansehen(oid)))
-	if _max_stufe(o["type"]) == 2 and int(o["level"]) < 2 and not _bau_voll():
-		_add_action("🏗️ Erweitern: %s, dauert %s" % [prod.ausbau_text(o["type"]), _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
+	if (_max_stufe(o["type"]) == 2 or prod.LAGER.has(o["type"])) and int(o["level"]) < _max_stufe(o["type"]) and not _bau_voll():
+		_add_action(("🏗️ Dazubauen: %s, dauert %s" if prod.LAGER.has(o["type"]) else "🏗️ Erweitern: %s, dauert %s") % [prod.ausbau_text(o["type"]), _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 	elif int(o["level"]) < _max_stufe(o["type"]) and not nur_umbau and not _bau_voll():
 		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if turbine else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 		_add_hinweis(_ausbau_satz(o, "stufe"))
@@ -14136,7 +14136,7 @@ func _umbau_start(art: String, cost: float) -> void:
 
 # Hallen und Lager lassen sich nur einmal erweitern (Wunsch des Nutzers 29.12.2026), alles andere bis MAX_LEVEL
 func _max_stufe(t: String) -> int:
-	return 2 if prod.AUSBAU.has(t) or prod.LAGER.has(t) else MAX_LEVEL
+	return 2 if prod.AUSBAU.has(t) else MAX_LEVEL   # Lager: dreimal dazubauen (Wunsch des Nutzers 30.12.2026)
 
 # Halle oder Lager erweitern, direkt vom Gespraech in der Halle aus
 func halle_preis(t: String) -> float:

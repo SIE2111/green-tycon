@@ -1,6 +1,7 @@
 extends "res://scripts/BauFenster.gd"
 # Das Lager als Fenster mit Bildern, gleich aufgebaut wie „Erfindungen bauen“ (Wunsch des Nutzers 30.12.2026): je Ware ein Bild
-# mit Stueckzahl, auch was noch unterwegs ist. Nach dem Antippen steht dort, wie sie sich verkauft oder wohin damit.
+# mit Stueckzahl, auch was noch unterwegs ist. Jedes Lager zeigt nur, was in ihm liegt (Produktion.verteilt), Knoepfe fuehren
+# zu den anderen Lagern; der Verkaufsladen zeigt alles. Nach dem Antippen steht dort, wie sie sich verkauft oder wohin damit.
 
 var _stand_vorher := ""
 
@@ -10,7 +11,19 @@ func _titel_text() -> String:
 func _begruessung() -> String:
 	if werk == "verkaufsladen":
 		return "Alles aus deinem Lager steht hier in den Regalen."
-	return "Das ist unser Lager, Max." if _prod().lager_belegt() < _prod().lager_platz() else "Unser Lager ist voll belegt, Max."
+	var h: Dictionary = _halle_hier()
+	return "Das ist unser Lager, Max." if int(h["belegt"]) < int(h["platz"]) else "Unser Lager ist voll belegt, Max."
+
+# Dieses Lager: platz, summe, belegt, da, kommt; im Verkaufsladen alle zusammen
+func _halle_hier() -> Dictionary:
+	var p = _prod()
+	var h: Dictionary = p.verteilt()
+	if h.has(werk):
+		return h[werk]
+	var alle := {"platz": p.lager_platz(), "summe": p.lager_summe(), "belegt": p.lager_belegt(), "da": p.lager, "kommt": {}}
+	for a in _kommt():
+		alle["kommt"][a["pid"]] = int(alle["kommt"].get(a["pid"], 0)) + int(a["n"])
+	return alle
 
 # Was unterwegs ist: Bestellungen auf Vorrat, auch Filter
 func _kommt(pid: String = "") -> Array:
@@ -20,7 +33,7 @@ func _da(pid: String) -> int:
 	return int(_prod().lager.get(pid, 0))
 
 func _merkmal() -> String:
-	return "%s %d %d" % [_prod().lager, _kommt().size(), _prod().lager_platz()]
+	return "%s %s %d %d" % [werk, _prod().lager, _kommt().size(), _prod().lager_platz()]
 
 func _uhr() -> void:   # etwas verkauft oder fertig: neu; sonst nur die Tage
 	if _merkmal() != _stand_vorher:
@@ -40,28 +53,47 @@ func _neu() -> void:
 
 func _stand() -> void:
 	var p = _prod()
-	var platz: int = p.lager_platz()
-	var frei: int = maxi(0, platz - p.lager_belegt())
+	var h: Dictionary = _halle_hier()
+	var platz: int = h["platz"]
+	var frei: int = maxi(0, platz - int(h["belegt"]))
+	var andere: Array = p.eigene_lager()
+	if andere.size() > 1 and werk in andere:   # die anderen Lager: antippen zeigt, was dort liegt
+		var alle: Dictionary = p.verteilt()
+		var a := HFlowContainer.new()
+		a.add_theme_constant_override("h_separation", 8)
+		a.add_theme_constant_override("v_separation", 6)
+		_v.add_child(a)
+		andere.reverse()
+		for t in andere:
+			var satz: String = "%s: %d von %d" % [raum.tr(String(map.NEW_BUILDINGS[t][0])), int(alle[t]["belegt"]), int(alle[t]["platz"])]
+			if t == werk:
+				_text(a, "👉 " + satz, 16, GRUEN).autowrap_mode = TextServer.AUTOWRAP_OFF
+			else:
+				_knopf(a, "📦 " + satz, func():
+					werk = t
+					_meldung = ""
+					_neu(), 15)
+		_text(a, raum.tr("zusammen %d Plätze") % p.lager_platz(), 15, GRAU).autowrap_mode = TextServer.AUTOWRAP_OFF
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 8)
 	_v.add_child(z)
 	_text(z, "Noch frei: %d von %d Plätzen." % [frei, platz], 17, WARN if frei == 0 else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if map._owned_of_type("verkaufsladen").is_empty() and map._year() >= int(map.BUILD_YEAR["verkaufsladen"]):
 		_knopf(z, "🏪 Verkaufsladen bauen: 3-mal so viel verkaufen", map.zum_bauen.bind("verkaufsladen"), 15)
-	if p.LAGER.has(werk) and (werk != "lagerhalle" or not p.lager_baut()):
+	if p.LAGER.has(werk):
 		for a in p.ausbau_zeile(werk):
 			if not a[2]:
 				_text(z, a[1], 15, GRAU)
 				continue
 			var preis: float = map.halle_preis(werk)
-			_geld_knopf(z, "🏗️ %s · einmalig %s €" % [raum.tr(p.ausbau_text(werk)), _pkt(preis)], preis, func():
+			_geld_knopf(z, "🏗️ Dazubauen: %s · einmalig %s €" % [raum.tr(p.ausbau_text(werk)), _pkt(preis)], preis, func():
 				_melde(map.halle_erweitern(werk)))
 	# Balken: liegt da, kommt noch, frei
 	var b := HBoxContainer.new()
 	b.custom_minimum_size = Vector2(0, 12)
 	b.add_theme_constant_override("separation", 0)
 	_v.add_child(b)
-	for t in [[p.lager_summe(), GRUEN], [p.lager_belegt() - p.lager_summe(), Color(0.45, 0.7, 0.95)], [frei, Color(0.32, 0.29, 0.25)]]:
+	for t in [[h["summe"], GRUEN], [int(h["belegt"]) - int(h["summe"]), Color(0.45, 0.7, 0.95)], [frei, Color(0.32, 0.29, 0.25)]]:
 		if int(t[0]) <= 0:
 			continue
 		var c := ColorRect.new()
@@ -72,20 +104,17 @@ func _stand() -> void:
 	var u := HBoxContainer.new()
 	u.add_theme_constant_override("separation", 18)
 	_v.add_child(u)
-	_text(u, "📦 Im Lager: %d" % p.lager_summe(), 15, GRUEN)
-	_text(u, "🔒 Kommt noch: %d" % (p.lager_belegt() - p.lager_summe()), 15, Color(0.6, 0.8, 1.0))
+	_text(u, "📦 Im Lager: %d" % int(h["summe"]), 15, GRUEN)
+	_text(u, "🔒 Kommt noch: %d" % (int(h["belegt"]) - int(h["summe"])), 15, Color(0.6, 0.8, 1.0))
 	_text(u, "Jeden Monat verkaufen sich bis zu %d Stück je Ware." % p.absatz(), 15, GRAU)
 
 func _alles() -> Array:
-	var p = _prod()
-	var l: Array = []
-	for pid in p.lager:
-		if _da(pid) > 0:
+	var h: Dictionary = _halle_hier()
+	var l: Array = h["da"].keys().filter(func(pid): return int(h["da"][pid]) > 0)
+	l.sort_custom(func(a, b): return int(h["da"][a]) > int(h["da"][b]))
+	for pid in h["kommt"]:
+		if not pid in l:
 			l.append(pid)
-	l.sort_custom(func(a, b): return _da(a) > _da(b))
-	for a in _kommt():
-		if not a["pid"] in l:
-			l.append(a["pid"])
 	return l.map(func(pid): return [pid, "filter" if map.filt.FILTER.has(pid) else "ware", 0.0])
 
 func _uebersicht() -> void:
@@ -93,6 +122,11 @@ func _uebersicht() -> void:
 		_kasten_text("✔ " + raum.tr(_meldung) if not _meldung.begins_with("⚠") else _meldung)
 	_stand()
 	var alles := _alles()
+	if alles.is_empty() and _prod().lager_belegt() > 0:
+		_luft()
+		_mittig("Dieses Lager ist noch leer. Zuerst wird das größte gefüllt.", 20)
+		_luft()
+		return
 	if alles.is_empty():
 		_luft()
 		_mittig("Noch nichts da. Bau in einer Halle etwas auf Lager, dann kommt es hierher.", 20)
@@ -112,7 +146,7 @@ func _halle() -> String:
 	return "gewerbe"
 
 func _kurz(e: Array) -> Array:
-	var n: int = _da(e[0])
+	var n: int = int(_halle_hier()["da"].get(e[0], 0))
 	if n <= 0:
 		return ["🔒 kommt noch", Color(0.6, 0.8, 1.0)]
 	return ["%d Stück" % n, GRUEN if map._aktiv(e[0]) or e[1] == "filter" else WARN]
@@ -121,10 +155,11 @@ func _zusatz(e: Array) -> Array:
 	var l: Array = _kommt(e[0])
 	if l.is_empty():
 		return ["veraltet", WARN] if e[1] == "ware" and not map._aktiv(e[0]) else []
-	var n := 0
+	var n: int = int(_halle_hier()["kommt"].get(e[0], 0))
+	if n <= 0:
+		return []
 	var frueh: float = INF
 	for a in l:
-		n += int(a["n"])
 		frueh = minf(frueh, float(a["rest"]))
 	return ["+%d, noch %s" % [n, raum.tr(map._tage_text(frueh))], Color(0.6, 0.8, 1.0)]
 
@@ -132,6 +167,9 @@ func _zusatz(e: Array) -> Array:
 func _karten(r: Control, pid: String) -> void:
 	var p = _prod()
 	var n: int = _da(pid)
+	var hier: int = int(_halle_hier()["da"].get(pid, 0))
+	if hier < n:
+		_text(r, raum.tr("Davon in diesem Lager: %d") % hier, 16, GRAU)
 	if n > 0 and map.filt.FILTER.has(pid):
 		var orte: Array = map.filt.WERKE.keys().filter(func(w): return map.filt.platz(w, pid) > 0)
 		var c := _karte(r, "🧯 %d Stück im Lager" % n, ["Biete ihn einem Werk an. Dort wählst du „Filter anbieten“."] if not orte.is_empty() else ["Gerade hat kein Werk Platz dafür. Marco von der Import-Export-Firma kann ihn ins Ausland verkaufen."], GRUEN)
