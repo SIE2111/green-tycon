@@ -432,14 +432,14 @@ func _lager_karte(r: Control, pid: String) -> void:
 func _vertrag_karte(r: Control, pid: String) -> void:
 	var monat: float = map._wk_monat(pid)
 	if map.werkstatt.has(pid):
-		_karte(r, "🤝 Anteil-Vertrag läuft", ["Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(map.werkstatt[pid]) * 100.0), _pkt(monat)]], GRUEN)
+		_karte(r, "🤝 Anteil-Vertrag läuft", ["Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(map.werkstatt[pid]) * 100.0), _pkt(monat)], "⏳ Der Vertrag läuft noch %s." % map._vertrag_text(pid)], GRUEN)
 		return
-	var c := _karte(r, "🤝 Anteil-Vertrag", ["Das Werk baut und verkauft selbst. Du bekommst 40 %%, das sind %s € jeden Monat." % _pkt(monat)], GRUEN)
+	var c := _karte(r, "🤝 Anteil-Vertrag", ["Das Werk baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(map._anteil_basis(pid) * 100.0), _pkt(monat)], "⏳ Der Vertrag gilt ein Jahr."], GRUEN)
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 8)
 	c.add_child(z)
 	_knopf(z, "🤝 Abschließen", func(): _vertrag(pid, "ok"), 16)
-	if not map._wk_gehandelt.has(pid):
+	if not map._wk_gehandelt.has(pid) and map._anteil_basis(pid) < 0.55:
 		_knopf(z, "Verhandeln (bis 55 %)", func(): _vertrag(pid, "verhandeln"), 16)
 
 func _vertrag(pid: String, modus: String) -> void:

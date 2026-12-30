@@ -1388,7 +1388,7 @@ func _wk_offen(ort: String) -> Array:
 	return WERKSTATT_OK.filter(func(pid): return _wk_ort(pid) == ort and not _nur_produktion(pid) and pid in researched and not sold.has(pid) and (werkstatt.has(pid) or _aktiv(pid)))
 
 func _wk_monat(pid: String) -> float:   # mit Vertrag der vereinbarte Anteil, sonst 40 %
-	return _wk_einnahme(pid) / 12.0 if werkstatt.has(pid) else WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * 0.4 / 12.0
+	return _wk_einnahme(pid) / 12.0 if werkstatt.has(pid) else WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * _anteil_basis(pid) * gewinn_faktor() / 12.0
 
 func _wk_abschluss(code: String) -> String:
 	var teile: PackedStringArray = code.split("|")
@@ -1399,7 +1399,7 @@ func _wk_abschluss(code: String) -> String:
 	if not _aktiv(pid):
 		return "Das kauft keiner mehr, Junge. %s" % _veraltet_grund(pid)
 	var nm: String = String(PRODUCTS[pid][0])
-	var rate := 0.4
+	var rate: float = _anteil_basis(pid)
 	var text := ""
 	if modus == "verhandeln":
 		_wk_gehandelt[pid] = true
@@ -1408,14 +1408,14 @@ func _wk_abschluss(code: String) -> String:
 			rate = 0.55
 			text = "Hm. Du hast einen guten Draht zu mir, Junge. Fünfundfünfzig Prozent für dich, aber sag es keinem."
 		else:
-			text = "Vierzig Prozent, wie gesagt. Material, Arbeit und die Halle kosten Geld."
+			text = "Es bleibt bei meinem Angebot. Material, Arbeit und die Halle kosten Geld."
 			return text + " Möchtest du trotzdem abschließen?"
 	else:
 		text = "Abgemacht. Handschlag!"
 	werkstatt[pid] = rate
-	deal_year[pid] = _year()
+	_vertrag_neu(pid, rate)
 	_rebuild_hand()
-	return "%s Ich baue %d Stück %s im Jahr. Du bekommst %d Prozent, das sind etwa %d Euro im Monat." % [text, int(WERKSTATT_UNITS), nm, int(rate * 100.0), int(_wk_einnahme(pid) / 12.0)]
+	return "%s Ich baue ein Jahr lang %d Stück %s. Du bekommst %d Prozent, das sind etwa %d Euro im Monat." % [text, int(WERKSTATT_UNITS), nm, roundi(rate * 100.0), int(_wk_einnahme(pid) / 12.0)]
 var deal_year: Dictionary = {} # Erfindung -> Jahr des Vertrags/Verkaufs
 var lic_earned: Dictionary = {} # Erfindung -> bisher erhaltene Provision
 var sold: Dictionary = {} # Erfindung -> Verkaufspreis (Rechte komplett an die Fabrik verkauft)
@@ -1784,7 +1784,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1858,6 +1858,8 @@ func _load_game() -> bool:
 	_hunger_in = float(d.get("hunger", 120.0))
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
+	vertrag_rest = d.get("vertrag_rest", {})
+	vertrag_anteil = d.get("vertrag_anteil", {})
 	prod.laden(d.get("produktion", {}))
 	handel.laden(d.get("handel", {}))
 	mat.laden(d.get("material", {}))
@@ -4661,7 +4663,7 @@ func _erste_erfindung_ziel() -> String:
 	for pid in researched:
 		if pid == "stahl" or filt.FILTER.has(pid) or _nur_produktion(pid):
 			continue
-		if sold.has(pid) or licenses.has(pid) or werkstatt.has(pid):
+		if sold.has(pid) or licenses.has(pid) or werkstatt.has(pid) or vertrag_anteil.has(pid):
 			return ""
 		if not FABRIK_NO.has(pid):
 			return "fabrik"
@@ -8740,6 +8742,7 @@ func _sale_done(pid: String, price: float) -> String:
 	deal_year[pid] = _year()
 	projekte.buche(pid, 0, price, price)
 	licenses.erase(pid)
+	vertrag_rest.erase(pid)
 	if dash != null:
 		dash.player_capital += price
 		dash.update_dashboard_ui()
@@ -8758,22 +8761,66 @@ func _license_deal(pid: String, mode: String) -> String:
 	if licenses.has(pid):
 		return "Dafür haben wir schon einen Vertrag."
 	var nm: String = String(PRODUCTS[pid][0])
-	if mode == "annehmen":
-		licenses[pid] = 0.10
-		deal_year[pid] = _year()
-		return "Abgemacht! Die Alte Fabrik baut %s und wir bekommen 10 %% vom Umsatz, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.10 / 12.0)]
-	var r: float = randf()
-	if r < 0.30:
-		licenses[pid] = 0.15
-		deal_year[pid] = _year()
-		return "Verhandelt wie ein Profi! Die Fabrik zahlt uns 15 %% vom Umsatz von %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.15 / 12.0)]
-	if r < 0.70:
-		licenses[pid] = 0.12
-		deal_year[pid] = _year()
-		return "Ein Kompromiss: 12 %% vom Umsatz bei %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.12 / 12.0)]
-	licenses[pid] = 0.10
+	var basis: float = _anteil_basis(pid)
+	var rate: float = basis
+	var text := "Abgemacht! Die Alte Fabrik baut ein Jahr lang %s und wir bekommen %d %% vom Umsatz, etwa %d Euro im Monat."
+	if mode != "annehmen":
+		var r: float = randf()
+		rate = maxf(basis, 0.15 if r < 0.30 else (0.12 if r < 0.70 else 0.10))
+		if rate <= basis:
+			text = "Sie bleiben hart. Es bleibt ein Jahr lang bei %s bei %d %%, etwa %d Euro im Monat."
+		elif rate >= 0.15:
+			text = "Verhandelt wie ein Profi! Ein Jahr lang %s, dafür zahlt uns die Fabrik %d %% vom Umsatz, etwa %d Euro im Monat."
+		else:
+			text = "Ein Kompromiss: ein Jahr lang %s für %d %% vom Umsatz, etwa %d Euro im Monat."
+	licenses[pid] = rate
+	_vertrag_neu(pid, rate)
+	return text % [nm, roundi(rate * 100.0), int(_license_revenue(pid) * rate / 12.0)]
+
+# ---- Anteil-Vertraege laufen hoechstens ein Jahr (Wunsch des Nutzers 31.12.2026) ----
+# Danach geht Max wieder hin und schliesst neu ab, nie schlechter als beim letzten Mal.
+const VERTRAG_TAGE := 12.0 * TAGE_MONAT   # genau zwoelf Monatszahlungen
+var vertrag_rest: Dictionary = {}     # Erfindung -> Tage, die der Vertrag noch laeuft
+var vertrag_anteil: Dictionary = {}   # Erfindung -> Anteil im letzten Vertrag
+
+func _vertrag_neu(pid: String, rate: float) -> void:
+	vertrag_rest[pid] = VERTRAG_TAGE
+	vertrag_anteil[pid] = rate
 	deal_year[pid] = _year()
-	return "Sie bleiben hart. Es bleibt bei den 10 %% für %s, etwa %d Euro im Monat." % [nm, int(_license_revenue(pid) * 0.10 / 12.0)]
+
+func _anteil_basis(pid: String) -> float:   # was Max ohne Verhandeln bekommt
+	return maxf(0.4 if pid in WERKSTATT_OK and FABRIK_NO.has(pid) else 0.1, float(vertrag_anteil.get(pid, 0.0)))
+
+func _vertrag_text(pid: String) -> String:
+	return _tage_text(float(vertrag_rest.get(pid, VERTRAG_TAGE)))
+
+func _vertraege_vor(tage: float) -> void:
+	var aus: Array = []
+	for pid in licenses.keys() + werkstatt.keys():
+		var rest: float = float(vertrag_rest.get(pid, VERTRAG_TAGE)) - tage   # alte Staende: ab jetzt noch ein Jahr
+		vertrag_rest[pid] = rest
+		if rest > 0.001:
+			continue
+		vertrag_anteil[pid] = float(licenses.get(pid, werkstatt.get(pid, 0.0)))
+		vertrag_rest.erase(pid)
+		licenses.erase(pid)
+		werkstatt.erase(pid)
+		_wk_gehandelt.erase(pid)
+		if _aktiv(pid) and not _nur_produktion(pid):
+			aus.append(pid)
+	if aus.is_empty():
+		return
+	_rebuild_hand()
+	if _ki == null:
+		return
+	var je: Dictionary = {}   # Werk -> Namen: Max soll wissen, was wohin gehoert
+	for pid in aus:
+		var o: String = prod.werk_ziel(_wk_ort(pid)) if FABRIK_NO.has(pid) else "fabrik"
+		je[o] = je.get(o, []) + [tr(String(PRODUCTS[pid][0]))]
+	var ort: String = je.keys()[0]
+	var wo: Dictionary = _find(ort)
+	_ki.vergiss("Ein Jahr ist um")
+	_ki.wichtig("⏳ Ein Jahr ist um, der Vertrag ist zu Ende. %s. Geh hin und schließ ihn neu ab, sonst bekommst du dafür kein Geld mehr." % "; ".join(je.keys().map(func(o): return "%s: %s" % [tr(String(_find(o).get("name", ""))), ", ".join(je[o])])), "📍 Zeig mir: %s" % wo.get("name", ""), _ansehen.bind(ort))
 
 # Spaetere Dekaden: weniger Stunden je Erfindung, damit man alle 20 einer Dekade schafft
 func _zeit_faktor(pid: String) -> float:
@@ -8966,6 +9013,7 @@ func _advance_days(days: float) -> String:
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
 			_monatsabrechnung()
+		_vertraege_vor(step)
 		var free: float = _research_hours()
 		var finished: Array = []
 		for sid in _learning.keys():
@@ -9239,11 +9287,11 @@ func _update_tasks_panel() -> void:
 		lm.custom_minimum_size = Vector2(250, 0)
 		lm.add_theme_font_size_override("font_size", 13)
 		box.add_child(lm)
-	for pid in werkstatt:   # laufende Vertraege: Meister Hans fertigt ausser Haus, ohne Ende
+	for pid in werkstatt:   # laufende Vertraege: Meister Hans fertigt ausser Haus, ein Jahr lang
 		if _wk_einnahme(pid) <= 0.0 or sold.has(pid):
 			continue
 		var lw := Label.new()
-		lw.text = "🤝 %s fertigt %s: jeden Monat +%d €" % ["Sägewerk" if _wk_ort(pid) == "saegewerk" else "Gewerbehalle", PRODUCTS[pid][0], int(_wk_einnahme(pid) / 12.0)]
+		lw.text = "🤝 %s fertigt %s: jeden Monat +%d €, noch %s" % ["Sägewerk" if _wk_ort(pid) == "saegewerk" else "Gewerbehalle", PRODUCTS[pid][0], int(_wk_einnahme(pid) / 12.0), _vertrag_text(pid)]
 		lw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lw.custom_minimum_size = Vector2(250, 0)
 		lw.add_theme_font_size_override("font_size", 13)
@@ -9853,7 +9901,7 @@ func _inv_status(pid: String) -> Array:
 		return ["produzieren", "Jetzt selbst produzieren: %s. Erst Material besorgen, dann bauen, dann verkaufen." % prod.werk_text(pid)]
 	if licenses.has(pid):
 		var rate: float = float(licenses[pid])
-		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nSeit %d, unbefristet.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate / 12.0), int(rate * 100.0), int(deal_year.get(pid, 0)), int(lic_earned.get(pid, 0.0))]]
+		return ["Provision %d %%" % int(rate * 100.0), "Fabrik zahlt jeden Monat %d € (%d %% vom Umsatz).\nDer Vertrag läuft noch %s.\nBisher erhalten: %d EUR." % [int(_license_revenue(pid) * rate / 12.0), roundi(rate * 100.0), _vertrag_text(pid), int(lic_earned.get(pid, 0.0))]]
 	if FABRIK_NO.has(pid):
 		return ["Eigenbau", "Die Fabrik nimmt es nicht. Wir bauen selbst: %d Stück im Jahr, etwa %d € im Monat." % [int(_eigenbau(pid)), int(_eigenbau(pid) * float(pd[1]) * gewinn_faktor() / 12.0)]]
 	if filt.FILTER.has(pid):
@@ -10268,7 +10316,7 @@ const BAU_BRAUCHT := {
 }
 
 func _hat_abnehmer(pid: String) -> bool:
-	return licenses.has(pid) or werkstatt.has(pid) or sold.has(pid) or prod.gefertigt.has(pid)
+	return licenses.has(pid) or werkstatt.has(pid) or sold.has(pid) or vertrag_anteil.has(pid) or prod.gefertigt.has(pid)
 
 # Leer = darf gebaut werden, sonst der Grund
 # Felder gibt es erst, wenn Max' Bauernhof steht (Wunsch des Nutzers 24.12.2026). Eine Bluehwiese braucht keinen Bauern.

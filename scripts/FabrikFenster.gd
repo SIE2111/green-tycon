@@ -39,7 +39,7 @@ func _art(e: Array) -> String:
 
 # Zuerst, was Max noch anbieten kann, dann die Vertraege, dann der Rest
 func _alles() -> Array:
-	var l: Array = _liste().map(func(e): return [e[0], _art(e), _monat(e, float(e[3]) if float(e[3]) > 0.0 else 0.1), e])
+	var l: Array = _liste().map(func(e): return [e[0], _art(e), _monat(e, float(e[3]) if float(e[3]) > 0.0 else map._anteil_basis(e[0])), e])
 	var folge := ["offen", "vertrag", "verkauft", "nein"]
 	l.sort_custom(func(a, b): return folge.find(a[1]) < folge.find(b[1]) if a[1] != b[1] else a[2] > b[2])
 	return l
@@ -84,7 +84,7 @@ func _kurz(e: Array) -> Array:
 			return ["✔ Rechte verkauft", GRAU]
 		"nein":
 			return ["✖ baut er nicht" if map.FABRIK_NO.has(e[0]) else "veraltet", GRAU]
-	return ["💡 noch kein Vertrag", GOLD]
+	return ["⏳ Vertrag zu Ende", WARN] if map.vertrag_anteil.has(e[0]) else ["💡 noch kein Vertrag", GOLD]
 
 func _zusatz(e: Array) -> Array:
 	if e[1] in ["offen", "vertrag"]:
@@ -104,17 +104,19 @@ func _karten(r: Control, pid: String) -> void:
 			_karte(r, "✖ Das baut er nicht", [String(e[8])], GRAU)
 			return
 		"vertrag":
-			_karte(r, "🤝 Vertrag läuft", ["Die Fabrik baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(e[3]) * 100.0), _pkt(_monat(e, float(e[3])))]], GRUEN)
+			_karte(r, "🤝 Vertrag läuft", ["Die Fabrik baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(e[3]) * 100.0), _pkt(_monat(e, float(e[3])))], "⏳ Der Vertrag läuft noch %s." % map._vertrag_text(pid)], GRUEN)
 			return
 	if int(e[4]) > map._year():
 		_karte(r, "⏳ Gerade nicht", [raum.tr("Brachvogel redet erst %d wieder darüber.") % int(e[4])], GRAU)
 		return
-	var c := _karte(r, "🤝 Anteil vom Umsatz", ["Die Fabrik baut und verkauft selbst. Du bekommst 10 %%, das sind %s € jeden Monat." % _pkt(_monat(e, 0.1))], GRUEN)
+	var basis: float = map._anteil_basis(pid)
+	var c := _karte(r, "🤝 Anteil vom Umsatz", ["Die Fabrik baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(basis * 100.0), _pkt(_monat(e, basis))], "⏳ Der Vertrag gilt ein Jahr."], GRUEN)
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 8)
 	c.add_child(z)
 	_knopf(z, "🤝 Abschließen", func(): _handel(pid, "annehmen"), 16)
-	_knopf(z, "Verhandeln (bis 15 %)", func(): _handel(pid, "verhandeln"), 16)
+	if basis < 0.15:   # besser geht es nicht mehr
+		_knopf(z, "Verhandeln (bis 15 %)", func(): _handel(pid, "verhandeln"), 16)
 	_rechte_karte(r, pid, float(e[7]))
 
 func _handel(pid: String, modus: String) -> void:
