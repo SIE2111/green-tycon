@@ -77,6 +77,64 @@ func _anfang(pid: String) -> void:
 		stand[pid] = {"reihe": r, "nr": 0, "gut": 0}
 
 func oeffne(pid: String, danach: Callable) -> void:
+	var f: Array = _fenster()
+	var ebene: CanvasLayer = f[0]
+	var pc: PanelContainer = f[1]
+	var v: VBoxContainer = f[2]
+	if tage(pid) > 0:
+		_warten(pid, ebene, pc, v, danach)
+		return
+	_anfang(pid)
+	if int(stand[pid]["nr"]) == 0 and Katalog.NUTZEN.has(pid):
+		_erklaerung(pid, ebene, pc, v, danach)
+	else:
+		_frage(pid, ebene, pc, v, danach)
+
+# ---- „Was ist das?“ (Wunsch des Nutzers 30.12.2026): Bild und Beschreibung jeder Erfindung, wo immer sie in einer Liste steht ----
+func zeigen(pid: String) -> void:
+	if not Katalog.NUTZEN.has(pid):
+		return
+	var f: Array = _fenster()
+	var v: VBoxContainer = f[2]
+	var pfad: String = "res://assets/items/%s.png" % pid
+	var emoji: String = Katalog.NUTZEN[pid][0]
+	if ResourceLoader.exists(pfad):
+		var b := TextureRect.new()
+		b.texture = load(pfad)
+		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		b.custom_minimum_size = Vector2(0, 110)
+		v.add_child(b)
+	_text(v, "%s %s" % [emoji, map.tr(map.PRODUCTS[pid][0])], 24, Color(0.85, 1.0, 0.7))
+	_text(v, Katalog.NUTZEN[pid][1], 19)
+	var wirkt: String = map.klima.wirkung_text(pid, map.klima.ERFINDUNG)
+	if wirkt != "":
+		_text(v, wirkt, 16, Color(0.7, 0.95, 0.6))
+	if pid in map.researched:   # vorher waeren das die Loesungen der Fragen
+		if not map.filt.FILTER.has(pid):
+			_text(v, map._markt_satz(pid), 16, Color(1.0, 0.83, 0.35))
+		for q in _liste(pid).slice(0, 2):
+			_text(v, "💡 %s %s. %s" % [q[0], q[1], q[5]], 15, Color(0.85, 0.9, 0.8))
+	_knopf(v, "Schließen", f[0].queue_free)
+	_mitte.call_deferred(f[1])
+
+# Welche Erfindung nennt dieser Text? Bei mehreren die mit dem laengsten Namen, "" = keine
+func pid_in(text: String) -> String:
+	var res := ""
+	var lang := 0
+	for pid in Katalog.NUTZEN:
+		var n: String = String(map.PRODUCTS[pid][0]) if map.PRODUCTS.has(pid) else ""
+		var i: int = text.find(n) if n.length() > lang else -1
+		if i < 0 or i > 0 and _buchstabe(text[i - 1]) or i + n.length() < text.length() and _buchstabe(text[i + n.length()]):
+			continue
+		res = pid
+		lang = n.length()
+	return res
+
+func _buchstabe(z: String) -> bool:
+	return z == "-" or z.to_upper() != z.to_lower()
+
+func _fenster() -> Array:
 	var ebene := CanvasLayer.new()   # liegt ueber Raum und Karte
 	ebene.layer = 60
 	map.add_child(ebene)
@@ -97,14 +155,7 @@ func oeffne(pid: String, danach: Callable) -> void:
 	v.add_theme_constant_override("separation", 8)
 	v.custom_minimum_size = Vector2(620, 0)
 	pc.add_child(v)
-	if tage(pid) > 0:
-		_warten(pid, ebene, pc, v, danach)
-		return
-	_anfang(pid)
-	if int(stand[pid]["nr"]) == 0 and Katalog.NUTZEN.has(pid):
-		_erklaerung(pid, ebene, pc, v, danach)
-	else:
-		_frage(pid, ebene, pc, v, danach)
+	return [ebene, pc, v]
 
 # Vor den Fragen kurz: Was kann die Erfindung, wofuer braucht man sie (Wunsch des Nutzers 28.12.2026)
 func _erklaerung(pid: String, ebene: Node, pc: Control, v: VBoxContainer, danach: Callable) -> void:

@@ -501,6 +501,7 @@ var jahr: int = 1980
 var villa: bool = false   # Max wohnt im Zukunftshaus: Wohnzimmer und Geheimlabor in modernerer Fassung (zimmer_<id>_villa.png)
 var max_lauf: String = ""   # Muster der Laufbilder, z. B. res://assets/max_lauf_%d.png
 var lab_title: String = ""
+var erftest = null   # sagt, welche Erfindung ein Text nennt, und zeigt ihre Beschreibung
 var huber_frei := false   # Frau Huber hat das Zimmer noch zu vermieten: Max verhandelt mit ihr
 var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 # Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
@@ -856,6 +857,7 @@ func _set_options(entries: Array) -> void:
 	for c in _options.get_children():
 		_options.remove_child(c)
 		c.queue_free()
+	var gezeigt: Array = []
 	for e in entries:
 		var b := Button.new()
 		b.text = String(e[0])
@@ -864,6 +866,10 @@ func _set_options(entries: Array) -> void:
 		b.pressed.connect(e[1])
 		_knopf_lesbar(b)
 		_options.add_child(b)
+		var pid: String = erftest.pid_in(String(e[0])) if erftest != null else ""
+		if pid != "" and not pid in gezeigt:   # je Erfindung ein „?“, auch wenn sie in mehreren Zeilen steht
+			gezeigt.append(pid)
+			_frage_knopf(b, pid)
 		if e.size() > 2 and _zu_teuer(float(e[2])):   # dritter Wert = Preis
 			GeldFehlt.faerbe(b)
 	var laengste := 0
@@ -872,6 +878,32 @@ func _set_options(entries: Array) -> void:
 	_options.columns = 2 if laengste <= 30 else 1
 	var zeilen: int = ceili(entries.size() / float(_options.columns))
 	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = minf(270.0, zeilen * 41.0)
+
+# Kleines rundes „?“ rechts im Knopf: zeigt Bild und Beschreibung der Erfindung (Wunsch des Nutzers 30.12.2026)
+func _frage_knopf(b: Button, pid: String) -> void:
+	for n in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.get_theme_stylebox(n).content_margin_right = 52
+	var f := Button.new()
+	f.text = "?"
+	f.focus_mode = Control.FOCUS_NONE
+	f.add_theme_font_size_override("font_size", 18)
+	for n in ["normal", "hover", "pressed"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.85, 0.62, 0.25) if n == "normal" else Color(1.0, 0.8, 0.4)
+		st.set_corner_radius_all(15)
+		f.add_theme_stylebox_override(n, st)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		f.add_theme_color_override(c, Color(0.15, 0.1, 0.03))
+	f.anchor_left = 1.0
+	f.anchor_right = 1.0
+	f.anchor_top = 0.5
+	f.anchor_bottom = 0.5
+	f.offset_left = -44
+	f.offset_right = -8
+	f.offset_top = -15
+	f.offset_bottom = 15
+	f.pressed.connect(func(): erftest.zeigen(pid))
+	b.add_child(f)
 
 const LAB_TALK := {
 	1: "Geschafft, das Hobby-Labor steht! Ein Klapptisch unterm Dachfenster, ein Regal und Steckdosen. Jetzt fehlen noch Werkzeug und eine richtige Werkbank aus dem Laden, dann können wir erfinden.",

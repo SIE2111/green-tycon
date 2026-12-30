@@ -270,3 +270,6 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Schutzhütten ohne Stromkabel ersetzen den Dieselmotor durch Solarzellen und Batterie. Quellen: https://www.solarserver.de/2017/12/07/alpine-schutzhuette-mit-energiespeichersystem-ausgestattet/ ; https://www.energiezukunft.eu/buergerenergie/modernes-energiekonzept-mitten-in-den-bergen
 - Kühe stoßen Methan aus, das ist ein Klimagas. Der Almstall senkt im Spiel deshalb kein CO2, sein Nutzen ist die Artenvielfalt.
 - Urlaub in der Nähe, kurze Wege für Käse und Milch, kühle dicke Mauern: Allgemeinwissen, nicht einzeln nachgeschlagen. Die Zahlen im Spiel sind vereinfacht.
+
+## Kleinwindräder (30.12.2026, ErfindungsKatalog "windrad")
+- Kleine Anlagen mit etwa 10 kW haben 7 bis 11 m Rotordurchmesser und passen eher zu Bauernhöfen als zu einzelnen Häusern. Quelle: top agrar, https://www.topagrar.com/energie/news/planung-eines-kleinwindrades-teil-3-die-richtige-technik-12637649.html . Der Preis im Spiel (220 €) ist ein Spielwert, echte Anlagen kosten Zehntausende Euro.

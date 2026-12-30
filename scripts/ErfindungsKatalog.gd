@@ -29,7 +29,7 @@ static var NUTZEN := {
 	"waermetauscher": ["♨️", "Nutzt Abwärme, die sonst verloren geht."],
 	"windpumpe": ["💨", "Pumpt Wasser mit Wind statt mit Diesel."],
 	"katalysator": ["🚗", "Macht giftige Autoabgase fast unschädlich."],
-	"windrad": ["🌬️", "Strom ohne Kohle und ohne Rauch."],
+	"windrad": ["🌬️", "Kleine Windräder für Bauernhöfe und Betriebe, die Flügel sind zusammen etwa 10 Meter breit. Strom ohne Kohle und ohne Rauch."],
 	"solarwasser": ["🚿", "Die Sonne heizt das Duschwasser."],
 	"solarkocher": ["🍳", "Kochen mit Sonne spart Brennholz und Gas."],
 	"rauchfilter": ["🏭", "Wäscht Schwefel aus dem Rauch: Schluss mit saurem Regen."],

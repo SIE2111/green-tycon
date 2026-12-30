@@ -20,7 +20,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 1984 | 💨 Windpumpen | Pumpt Wasser mit Wind statt mit Diesel. |
 | 1984 | 🚗 Katalysatoren | Macht giftige Autoabgase fast unschädlich. |
 | 1984 | 🚿 Nasswäscher | Wäscht Staub und giftige Gase mit Wasser aus. Passt in jede Fabrik. |
-| 1985 | 🌬️ Windräder | Strom ohne Kohle und ohne Rauch. |
+| 1985 | 🌬️ Kleinwindräder | Kleine Windräder für Bauernhöfe und Betriebe, die Flügel sind zusammen etwa 10 Meter breit. Strom ohne Kohle und ohne Rauch. |
 | 1985 | 🚿 Solar-Warmwasserspeicher | Die Sonne heizt das Duschwasser. |
 | 1986 | 🍳 Solarkocher | Kochen mit Sonne spart Brennholz und Gas. |
 | 1986 | 🏭 Rauchgasfilter-Module | Wäscht Schwefel aus dem Rauch: Schluss mit saurem Regen. |

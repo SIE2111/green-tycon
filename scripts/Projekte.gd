@@ -552,7 +552,7 @@ func _produkte(liste: VBoxContainer) -> void:
 	var leise := Color(0.78, 0.86, 0.76)
 	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lager: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
 	if lager_modus:
-		liste.add_child(_text("👆 Doppelklick auf eine Zeile mit Werk geht gleich hinein.", 13, Color(0.78, 0.86, 0.76)))
+		liste.add_child(_text("👆 Bild antippen: Was ist das? Doppelklick auf eine Zeile mit Werk geht gleich hinein.", 13, Color(0.78, 0.86, 0.76)))
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
 	if map.auftraege.holz > 0:   # Holzvorrat gehoert ins Lager (Wunsch des Nutzers 26.12.2026)
 		var h := _text(map.auftraege.holz_vorrat(), 14, Color(1.0, 0.86, 0.6))
@@ -571,6 +571,39 @@ func _produkte(liste: VBoxContainer) -> void:
 		_produkt_zeile(liste, {"emoji": d["emoji"], "name": "%s (Material)" % d["name"], "stueck": n, "wert": n * float(d["preis"]), "anteil": -1.0,
 			"text": "🏭 für deine Fabriken, %d im Monat" % b if b > 0 else "wird gerade nicht gebraucht"}, leise)
 
+# Kleines Bild der Erfindung mit goldenem Rand: antippen zeigt, was sie ist (Wunsch des Nutzers 30.12.2026)
+func _erf_bild(pid: String) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(38, 30)
+	b.tooltip_text = "Was ist das?"
+	for n in ["normal", "hover", "pressed"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(1, 1, 1, 0.12 if n == "normal" else 0.3)
+		st.border_color = Color(0.85, 0.62, 0.25)
+		st.set_border_width_all(1)
+		st.set_corner_radius_all(6)
+		st.set_content_margin_all(2)
+		b.add_theme_stylebox_override(n, st)
+	var pfad: String = "res://assets/items/%s.png" % pid
+	if ResourceLoader.exists(pfad):
+		b.icon = map._karten_bild(pfad)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		b.text = map.KatalogScript.NUTZEN[pid][0]
+	b.pressed.connect(func(): map.erftest.zeigen(pid))
+	return b
+
+func _bild_oder_emoji(emoji: String, name_: String, gross: int = 20) -> Control:
+	var pid: String = map.erftest.pid_in(name_)
+	if pid != "" and not name_.ends_with("(Material)"):
+		return _erf_bild(pid)
+	var e := _text(emoji, gross)
+	e.custom_minimum_size.x = 38.0
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return e
+
 func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 	var r := _zeile(liste)
 	if z.has("ziele") and not (z["ziele"] as Array).is_empty():   # Doppelklick: ins Werk gehen
@@ -580,10 +613,7 @@ func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 		pc.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and ev.double_click:
 				map._hinein.call_deferred(ziele))
-	var e := _text(z["emoji"], 20)
-	e.custom_minimum_size.x = 34.0
-	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	r.add_child(e)
+	r.add_child(_bild_oder_emoji(z["emoji"], z["name"]))
 	var n := _text(z["name"], 15)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
@@ -687,10 +717,7 @@ func _weniger(k: String, n: float) -> String:
 
 func _verkauft_zeile(liste: VBoxContainer, emoji: String, name_: String, v: Dictionary, umwelt: Dictionary, mehr: String, farbe: Color = Color(1, 1, 1, 0.07), art_text: String = "", filter: bool = false) -> void:
 	var r := _zeile(liste, farbe)
-	var e := _text(emoji, 20)
-	e.custom_minimum_size.x = 34.0
-	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	r.add_child(e)
+	r.add_child(_bild_oder_emoji(emoji, name_))
 	var n := _text(name_, 15)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
@@ -963,9 +990,7 @@ func _hilft(liste: VBoxContainer) -> void:
 			liste.add_child(_text("      Noch nichts. Tipp oben auf den Balken: Da siehst du, was hilft.", 13))
 		for e in l:
 			var z := _zeile(liste)
-			var em := _text(e["emoji"], 16)
-			em.custom_minimum_size.x = 34.0
-			z.add_child(em)
+			z.add_child(_bild_oder_emoji(e["emoji"], e["name"], 16))
 			var name_ := _text(("%d × %s" % [e["n"], e["name"]]) if e["n"] > 1 else e["name"], 14)
 			name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			name_.clip_text = true
@@ -1094,6 +1119,9 @@ func _dek_von_name(nm: String) -> int:
 
 func _erf_zeile(liste: VBoxContainer, e: Array) -> void:
 	var r := _zeile(liste)
+	var pid: String = map.erftest.pid_in(e[0])
+	if pid != "":
+		r.add_child(_erf_bild(pid))
 	var n := _text(e[0], 15)
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(n)

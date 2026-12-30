@@ -126,7 +126,7 @@ var PRODUCTS := {
 	"waermetauscher": ["Wärmetauscher", 190.0, 4000.0],
 	"windpumpe": ["Windpumpen", 90.0, 1000.0],
 	"katalysator": ["Katalysatoren", 200.0, 4000.0],
-	"windrad": ["Windräder", 220.0, 5000.0],
+	"windrad": ["Kleinwindräder", 220.0, 5000.0],
 	"solarwasser": ["Solar-Warmwasserspeicher", 200.0, 4500.0],
 	"solarkocher": ["Solarkocher", 130.0, 1000.0],
 	"rauchfilter": ["Rauchgasfilter-Module", 220.0, 4500.0],
@@ -11515,6 +11515,9 @@ func _erf_karte(pid: String) -> PanelContainer:
 	k.set_meta("karte_id", pid)   # damit der Leitpfeil die Karte findet
 	return k
 
+func _markt_satz(pid: String) -> String:
+	return (("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _rest_jahre(pid) < 100 else "Bleibt gefragt, Verkauf %d €." % int(PRODUCTS[pid][1])) if _aktiv(pid) else "Verkauft sich nicht mehr: " + _veraltet_grund(pid)
+
 func _erf_karte_roh(pid: String) -> PanelContainer:
 	var pfad: String = "res://assets/items/%s.png" % pid   # ohne Bild: Emoji
 	var bild: Texture2D = _karten_bild(pfad) if ResourceLoader.exists(pfad) else null
@@ -11527,7 +11530,7 @@ func _erf_karte_roh(pid: String) -> PanelContainer:
 			zeilen.append([filt.stand(pid) if filt.anzahl(pid) > 0 else "In deiner Montagehalle oder in der Gewerbehalle bauen, dann an eine Fabrik verkaufen.", 11])
 			zeilen.append([filt.noch_platz(pid), 11])
 		else:
-			zeilen.append([(("Noch %d Jahre am Markt, Verkauf %d €." % [_rest_jahre(pid), int(PRODUCTS[pid][1])]) if _rest_jahre(pid) < 100 else "Bleibt gefragt, Verkauf %d €." % int(PRODUCTS[pid][1])) if _aktiv(pid) else "Verkauft sich nicht mehr: " + _veraltet_grund(pid), 11])
+			zeilen.append([_markt_satz(pid), 11])
 		if _fabrik_satz(pid) != "":
 			zeilen.append([_fabrik_satz(pid), 11])
 		if filt.FILTER.has(pid) and filt.offen(pid) > 0:
@@ -13797,6 +13800,7 @@ func _open_room_now(id: String) -> void:
 		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
 		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
 	room.werk_z = _werk_zustand(id)
+	room.erftest = erftest
 	room.besuch = _besuch_merken(id)
 	add_child(room)
 	room.open_room(id, dash)
