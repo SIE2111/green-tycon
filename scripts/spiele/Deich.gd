@@ -1,21 +1,22 @@
 extends "res://scripts/spiele/KartenSpiel.gd"
-# "Schafe am Deich" (Wunsch des Nutzers 23.12.2026): Wanderschaeferei am echten Fluss. Die Deichwiese hat fuenf
-# Abschnitte. Max schickt die Herde 8-mal weiter: dorthin, wo das Gras hoch genug ist und kein Kiebitz bruetet.
-# Regen laesst das Gras schneller wachsen. Die Wiese liegt nur auf einer Flussseite, jeder Abschnitt traegt ein Schild
-# (Wunsch des Nutzers 25.12.2026: Was ist ein Deich? Das Spiel erklaert es jetzt selbst). Fakten in docs/klimawissen.md.
+# "Schafe am Deich" (Wunsch des Nutzers 23.12.2026, am 30.12.2026 neu, weil es unverständlich war): Jede Wiese am
+# Deich muss einmal abgefressen werden, dann hat sie einen Haken. Ein Tipp = ein Tag. Auf manchen Wiesen brütet ein
+# Kiebitz oder das Gras ist noch zu kurz: Das Schild sagt, in wie vielen Tagen sie frei ist. In Runde 2 wird auf
+# manchen Wiesen das Gras bald zu hoch: Dorthin muss Max zuerst. Fakten in docs/klimawissen.md.
 
 var ABSCHNITTE := 5
-var ZUEGE := 8
+const RUNDEN := 2
 const HOCH_MAX := 4
 
 var bach: Dictionary = {}    # Flusskacheln (ab kachel gezaehlt)
 var gras: Dictionary = {}    # Wiesenkacheln
 var hoehe: Array = []        # Grashoehe je Abschnitt
 var herde := -1              # Abschnitt, in dem die Schafe stehen
-var nest := -1
-var nest2 := -1              # im grossen Fenster brueten zwei
-var regen := false
-var zuege := 0
+var fertig_a: Array = []     # abgefressen, die Wiese hat ihren Haken
+var warte: Array = []        # so viele Tage darf noch niemand hin (0 = frei)
+var nest: Array = []         # wartet wegen eines Vogelnests (sonst ist das Gras zu kurz)
+var zeit: Array = []         # so viele Tage bleiben, bis das Gras umkippt (0 = keine Eile)
+var runde := 0
 var reihen := 3               # so viele Kacheln tief soll die Wiese hinter dem Deich sein
 
 func _init() -> void:
@@ -111,26 +112,18 @@ func klein() -> bool:
 	return false
 
 func start() -> void:
-	if gross:   # eigenes Stueck Fluss, mehr Abschnitte; die Schilder verraten nicht mehr, wo es geht
+	if gross:   # eigenes Stueck Fluss, mehr Abschnitte
 		ABSCHNITTE = tief / 2
-		ZUEGE = 12
 		for y in tief:
 			for x in breit:
 				if x < 4:
 					gras[Vector2i(x, y)] = true
 				else:
 					bach[Vector2i(x, y)] = true
-	hoehe = []
-	for a in ABSCHNITTE:
-		hoehe.append(randi_range(1, 3))
-	hoehe[randi() % ABSCHNITTE] = 4
-	herde = -1
-	zuege = 0
+	runde = 0
+	herde = ABSCHNITTE / 2
 	_neue_runde()
-	if gross:
-		sag("Der Deich ist ein Damm aus Erde: Er schützt die Stadt vor Hochwasser. Die Schafe fressen sein Gras kurz, dann wächst es dicht und hält die Erde fest.\nDein Ziel: Führ die Schafe %d-mal auf eine gute Wiese.\n▶ Die ersten drei Male helfe ich dir: Tipp auf ein grünes Schild „Gras hoch“!" % ZUEGE)
-		return
-	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n▶ Tipp auf eine Wiese mit grünem Schild!")
+	sag("Der Deich ist ein Damm aus Erde: Er schützt die Stadt vor Hochwasser. Fressen Schafe das Gras kurz, wird es dicht und hält die Erde fest.\n🎯 Alle Wiesen einmal abfressen lassen. Jeder Tipp ist ein Tag.\n▶ Tipp auf ein grünes Schild!")
 
 func blick() -> Vector2:   # die Wiese, nicht der Fluss: So verdeckt das Fenster nichts
 	var m := Vector2.ZERO
@@ -138,75 +131,123 @@ func blick() -> Vector2:   # die Wiese, nicht der Fluss: So verdeckt das Fenster
 		m += Vector2(o) + Vector2(0.5, 0.5)
 	return Vector2(kachel) + m / maxi(1, gras.size()) + Vector2(0.1, 0.1)
 
+# Die Wiese, auf der die Schafe schon stehen, ist erledigt. Von den anderen sind bis zu drei noch gesperrt; in Runde 2
+# haben die uebrigen eine Frist. Die Zahlen gehen immer auf (Tag 1, Tag 2, dann ist die erste gesperrte frei).
 func _neue_runde() -> void:
-	regen = randf() < 0.4
-	var frei: Array = range(ABSCHNITTE).filter(func(a): return a != herde)
-	nest = frei[randi() % frei.size()] if randf() < 0.75 or gross else -1
-	frei.erase(nest)
-	nest2 = frei.pick_random() if gross else -1
+	runde += 1
+	hoehe = []
+	fertig_a = []
+	warte = []
+	nest = []
+	zeit = []
+	for a in ABSCHNITTE:
+		hoehe.append(HOCH_MAX - 1)
+		fertig_a.append(a == herde)
+		warte.append(0)
+		nest.append(false)
+		zeit.append(0)
+	hoehe[herde] = 1
+	var andere: Array = range(ABSCHNITTE).filter(func(a): return a != herde)
+	andere.shuffle()
+	var tage: Array = [2, 3, 4] if ABSCHNITTE >= 7 else [2, 3]
+	for i in tage.size():
+		var a: int = andere.pop_back()
+		warte[a] = tage[i]
+		nest[a] = i != 1
+		if i == 1:
+			hoehe[a] = 0
+	if runde > 1:
+		var fristen: Array = [1, 2, 4]
+		for i in mini(fristen.size(), andere.size()):
+			zeit[andere[i]] = fristen[i]
 
-# Die ersten drei Wiesen sind zum Lernen: Die Schilder sagen, was geht und was nicht (Wunsch des Nutzers 30.12.2026)
-const UEBEN := 3
-func _hilfe() -> bool:
-	return not gross or zuege < UEBEN
-
-func _wetter() -> String:
-	return "🌧 Regen: Gras wächst um 2." if regen else "🌼 Sonne: Gras wächst um 1."
+func _offen() -> int:
+	return fertig_a.count(false)
 
 func _moeglich(a: int) -> bool:
-	return a != herde and a != nest and a != nest2 and int(hoehe[a]) >= 2
+	return not fertig_a[a] and int(warte[a]) == 0
+
+# Ein Tag vergeht: gesperrte Wiesen werden frei, Fristen laufen ab. Gibt zurueck, was passiert ist.
+func _ein_tag() -> String:
+	var satz := ""
+	var zu_spaet := false
+	for a in ABSCHNITTE:
+		if fertig_a[a]:
+			continue
+		if int(warte[a]) > 0:
+			warte[a] -= 1
+			if not nest[a]:
+				hoehe[a] = mini(HOCH_MAX - 1, int(hoehe[a]) + 1)
+			if int(warte[a]) == 0:
+				satz = "🐣 Die Küken sind ausgezogen, die Wiese ist frei." if nest[a] else "🌱 Das Gras ist nachgewachsen, die Wiese ist frei."
+				nest[a] = false
+				hoehe[a] = HOCH_MAX - 1
+		elif int(zeit[a]) > 0:
+			zeit[a] -= 1
+			if int(zeit[a]) == 0:
+				hoehe[a] = HOCH_MAX
+				zu_spaet = true
+	if zu_spaet:
+		if fehler.is_valid():
+			fehler.call()
+		return "❌ Auf einer Wiese ist das Gras zu hoch geworden und umgekippt. Nimm zuerst das gelbe Schild mit den wenigsten Tagen."
+	return satz
 
 func tippe(k: Vector2i) -> void:
 	var a: int = k.y / 2
-	if zuege >= ZUEGE:
+	if _offen() == 0:
 		return
-	if a == herde:
-		sag("Hier haben die Schafe gerade gefressen. Führ sie auf eine andere Wiese.")
+	if fertig_a[a]:
+		sag("Diese Wiese ist schon abgefressen.\n" + _weiter())
 		return
-	if a == nest or a == nest2:
-		falsch("Halt! Dort brütet ein Kiebitz, das ist ein Vogel. Die Schafe würden sein Nest zertreten.")
-		return
-	if int(hoehe[a]) < 2:
-		falsch("Dort ist das Gras zu kurz. Ist der Deich kahl, spült Hochwasser die Erde weg.")
+	if int(warte[a]) > 0:
+		falsch(("❌ Dort brütet ein Kiebitz, das ist ein Vogel. Die Schafe würden sein Nest zertreten.\n" if nest[a] else "❌ Dort ist das Gras noch zu kurz. Ist der Deich kahl, spült Hochwasser die Erde weg.\n") + _weiter())
 		return
 	herde = a
-	for i in ABSCHNITTE:
-		hoehe[i] = maxi(0, int(hoehe[i]) - 2) if i == a else mini(HOCH_MAX, int(hoehe[i]) + (2 if regen else 1))
-	zuege += 1
-	if zuege >= ZUEGE:
-		sag("🌾 Geschafft, der Deich ist dicht bewachsen!")
-		geschafft()
+	fertig_a[a] = true
+	hoehe[a] = 1
+	if _offen() == 0:
+		if runde >= RUNDEN:
+			sag("🌾 Geschafft, der Deich ist dicht bewachsen!")
+			geschafft()
+			return
+		_neue_runde()
+		sag("✔ Runde 1 geschafft!\nIm Sommer ist das Gras wieder hoch, und manche Wiesen haben es eilig. Wird das Gras zu hoch, kippt es um und der Boden wird kahl.\n" + _weiter())
 		return
-	var regen_war: bool = regen
-	_neue_runde()
-	var satz: String = "Gut! Die Schafe haben hier 2 Striche Gras gefressen.\n" + ("Es hat geregnet: Auf den anderen Wiesen ist es um 2 Striche gewachsen." if regen_war else "Auf den anderen Wiesen ist es um 1 Strich gewachsen.")
-	if _hilfe():
-		satz += "\n▶ Wohin jetzt? Tipp auf ein grünes Schild."
-	elif zuege == UEBEN:
-		satz = "Super, jetzt kannst du es allein! Die Schilder helfen nicht mehr, schau selbst:\n✅ mindestens 2 helle Striche\n✅ kein Vogelnest im Gras\n▶ Tipp auf so eine Wiese."
-	else:
-		satz += "\n▶ Such eine Wiese mit 2 Strichen oder mehr und ohne Nest."
-	sag(satz)
+	var neu: String = _ein_tag()
+	sag((neu if neu != "" else "✔ Gut, diese Wiese ist fertig.") + "\n" + _weiter())
+
+# Was jetzt zu tun ist
+func _weiter() -> String:
+	if not range(ABSCHNITTE).any(_moeglich):
+		return "▶ Gerade ist keine Wiese frei: Warte einen Tag."
+	if range(ABSCHNITTE).any(func(a): return _moeglich(a) and int(zeit[a]) > 0):
+		return "▶ Gelb hat es eilig: Tipp zuerst auf die Wiese mit den wenigsten Tagen."
+	return "▶ Tipp auf ein grünes Schild!"
 
 func farben() -> Array:
-	if not _hilfe():
-		return [[Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"]]
-	return [[Color(0.13, 0.5, 0.2), "Grün: hier dürfen sie hin"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"], [Color(0.72, 0.4, 0.05), "Orange: Vogelnest, nicht stören"], [Color(0.68, 0.16, 0.13), "Rot: Gras zu kurz"], [Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"]]
+	var l: Array = [[GRUEN, "Grün: hier dürfen die Schafe hin"], [ORANGE, "Orange: noch warten"]]
+	if runde > 1:
+		l.push_front([GELB, "Gelb: eilig, zuerst hin"])
+	return l
 
 func aktionen() -> Array:
-	if spiel and zuege < ZUEGE and range(ABSCHNITTE).all(func(a): return not _moeglich(a)):
-		return [["Warten, bis Gras wächst", func():
-			for i in ABSCHNITTE:
-				hoehe[i] = mini(HOCH_MAX, int(hoehe[i]) + (2 if regen else 1))
-			_neue_runde()
-			sag("Das Gras ist gewachsen. Wohin jetzt?"), true]]
+	if spiel and not hoehe.is_empty() and _offen() > 0 and not range(ABSCHNITTE).any(_moeglich):
+		return [["Einen Tag warten", func():
+			var neu: String = _ein_tag()
+			sag((neu + "\n" if neu != "" else "") + _weiter()), true]]
 	return []
 
-# Der Satz in der Leiste: wievielte Weide und wie schnell das Gras nachwaechst
+# Der Satz in der Leiste
 func kopf() -> String:
-	return "Weide %d von %d · %s" % [mini(zuege + 1, ZUEGE), ZUEGE, _wetter()]
+	var n: int = _offen()
+	return "Runde %d von %d · noch 1 Wiese" % [runde, RUNDEN] if n == 1 else "Runde %d von %d · noch %d Wiesen" % [runde, RUNDEN, n]
 
-# Schild auf dem Abschnitt: was dort los ist, darunter vier Balken fuer die Grashoehe
+const GRUEN := Color(0.13, 0.5, 0.2)
+const ORANGE := Color(0.76, 0.38, 0.05)
+const GELB := Color(0.98, 0.83, 0.2)
+
+# Schild auf dem Abschnitt: was dort los ist, darunter wie viele Tage
 func _schild(a: int) -> void:
 	var felder_a: Array = gras.keys().filter(func(o): return o.y / 2 == a)
 	if felder_a.is_empty():
@@ -214,23 +255,31 @@ func _schild(a: int) -> void:
 	var m := Vector2.ZERO
 	for o in felder_a:
 		m += Vector2(o) + Vector2(0.5, 0.5)
-	var p: Vector2 = punkt(m / felder_a.size()) + Vector2(0, -20)
-	var art: Array = ["Gras hoch", Color(0.13, 0.5, 0.2)]
-	if a == herde:
-		art = ["Schafe", Color(0.2, 0.36, 0.62)]
-	elif not _hilfe():
-		art = ["Gras", Color(0.25, 0.3, 0.25)]
-	elif a == nest or a == nest2:
-		art = ["Vogelnest", Color(0.72, 0.4, 0.05)]
-	elif int(hoehe[a]) < 2:
-		art = ["zu kurz", Color(0.68, 0.16, 0.13)]
+	var p: Vector2 = punkt(m / felder_a.size())
+	if fertig_a[a]:   # gemalter Haken
+		draw_circle(p, 16.0, Color(1, 1, 1, 0.95))
+		draw_circle(p, 14.0, GRUEN)
+		draw_polyline(PackedVector2Array([p + Vector2(-7, 0), p + Vector2(-2, 6), p + Vector2(8, -6)]), Color.WHITE, 4.0)
+		return
+	var zeilen: Array = [tr("Gras hoch")]
+	var grund: Color = GRUEN
+	var schrift_f := Color.WHITE
+	var n: int = int(warte[a])
+	if n > 0:
+		grund = ORANGE
+		zeilen = [tr("Vogelnest") if nest[a] else tr("Gras zu kurz"), tr("in 1 Tag frei") if n == 1 else tr("in %d Tagen frei") % n]
+	elif int(zeit[a]) > 0:
+		grund = GELB
+		schrift_f = Color(0.15, 0.12, 0.02)
+		zeilen.append(tr("nur noch heute!") if int(zeit[a]) == 1 else tr("noch %d Tage Zeit") % int(zeit[a]))
 	var schrift: Font = ThemeDB.fallback_font
-	var wort: String = tr(art[0])
-	var b: float = schrift.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 14.0
-	draw_style_box(_kasten(art[1]), Rect2(p + Vector2(-b / 2.0, -15), Vector2(b, 31)))
-	draw_string(schrift, p + Vector2(-b / 2.0 + 7.0, 1), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
-	for i in HOCH_MAX:
-		draw_rect(Rect2(p + Vector2(-23 + i * 12, 6), Vector2(10, 5)), Color(0.65, 1.0, 0.45) if i < int(hoehe[a]) else Color(0, 0, 0, 0.4))
+	var b := 0.0
+	for z in zeilen:
+		b = maxf(b, schrift.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 14.0)
+	var h: float = 8.0 + 19.0 * zeilen.size()
+	draw_style_box(_kasten(grund), Rect2(p - Vector2(b, h) / 2.0, Vector2(b, h)))
+	for i in zeilen.size():
+		draw_string(schrift, p + Vector2(-b / 2.0, -h / 2.0 + 18.0 + i * 19.0), zeilen[i], HORIZONTAL_ALIGNMENT_CENTER, b, 16, schrift_f)
 
 func _kasten(f: Color) -> StyleBoxFlat:
 	var k := StyleBoxFlat.new()
@@ -271,7 +320,7 @@ func _draw() -> void:
 			for i in h * 4:   # je hoeher, desto mehr und laengere Halme
 				var q: Vector2 = punkt(p + Vector2(rng.randf_range(0.12, 0.88), rng.randf_range(0.12, 0.88)))
 				draw_line(q, q + Vector2(rng.randf_range(-3, 3), -4.0 - h * 2.0), Color(0.16, 0.4, 0.1), 2.0)
-			if (a == nest or a == nest2) and not gras.has(o + Vector2i.LEFT):
+			if nest[a] and not gras.has(o + Vector2i.LEFT):
 				dinge.append([punkt(p + Vector2(0.6, 0.6)).y, _nest.bind(punkt(p + Vector2(0.6, 0.6)))])
 	if spiel:
 		for a in range(1, ABSCHNITTE):
