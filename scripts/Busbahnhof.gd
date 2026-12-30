@@ -6,6 +6,7 @@ extends RefCounted
 const TYP := "busbahnhof"
 const REIHE := 2         # die Fahrspur im Bild liegt in dieser Kachel-Reihe
 const HALT := 1          # hier am Bussteig bleibt der Bus stehen
+const LADEPARK = preload("res://scripts/Ladepark.gd")   # seine Einfahrt bekommt genauso eine Strasse
 const WEG_MAX := 14      # laenger baut sich die Strasse nicht von selbst
 const ALLE_MS := 2000
 const ECKE := 4           # eine Ecke zaehlt wie vier Felder Umweg: moeglichst gerade
@@ -25,7 +26,17 @@ func tick() -> void:
 	var orte: Array = []
 	var nur := {}
 	var rein: Array = []   # Einfahrten: hier ist die Strasse mit der Fahrspur im Bild verbunden
+	var laden: Array = []
 	for o in map.objs:
+		if o["type"] == LADEPARK.TYP:
+			var tor: Vector2i = LADEPARK.einfahrt(o["kachel"], int(o["groesse"]))
+			if not map._plan_mode and o.get("bus_ort", []) != [o["kachel"].x, o["kachel"].y, BAUART]:
+				o["bus_ort"] = [o["kachel"].x, o["kachel"].y, BAUART]
+				_alte_weg(o)
+				_baue(o, [tor], Vector2i(0, 1), "⚡ Vorne links in den Ladepark passt keine Straße. Verschieb ihn auf einen freieren Platz, dann fahren E-Autos zum Laden hinein.")
+			if w.strassen.has(tor) and w.netz.has(tor):
+				rein.append([tor, Vector2i(0, -1)])
+				laden.append([o["id"], o["kachel"]])
 		if o["type"] != TYP:
 			continue
 		var k: Vector2i = o["kachel"]
@@ -45,6 +56,7 @@ func tick() -> void:
 				rein.append(e)
 		if w.strassen.has(ein) and w.strassen.has(aus) and w.netz.has(ein) and not w.verkehr._fahrt(aus, ein, true).is_empty():
 			orte.append({"id": o["id"], "ein": ein, "aus": aus, "halt": k + Vector2i(HALT, REIHE), "spur": range(g).map(func(i): return k + Vector2i(i, REIHE))})
+	w.verkehr.laden.orte = laden
 	w.setze_bus_einfahrten(rein)
 	w.verkehr.setze_busse(orte, nur)
 
@@ -62,7 +74,7 @@ func _alte_weg(o: Dictionary) -> void:
 		w.queue_redraw()
 
 # Strasse von beiden Enden der Fahrspur bis zur naechsten Strasse
-func _baue(o: Dictionary, enden: Array) -> void:
+func _baue(o: Dictionary, enden: Array, richtung := Vector2i.ZERO, satz: String = "🚌 In den Busbahnhof passt links oder rechts keine Straße. Verschieb ihn auf einen freieren Platz, dann fahren die Busse hinein.") -> void:
 	var w = map._welt
 	var zu := {}
 	var angebot := {}   # Felder der Grundstuecke, die noch zu kaufen sind: sie weichen, wenn es sonst keinen Weg gibt
@@ -85,12 +97,12 @@ func _baue(o: Dictionary, enden: Array) -> void:
 	for t in enden:
 		if w._an_strasse(t):
 			continue
-		var hinaus := Vector2i(-1 if t.x < (o["kachel"] as Vector2i).x else 1, 0)   # erst geradeaus aus der Fahrspur
+		var hinaus: Vector2i = richtung if richtung != Vector2i.ZERO else Vector2i(-1 if t.x < (o["kachel"] as Vector2i).x else 1, 0)   # erst geradeaus aus der Fahrspur
 		var weg: Array = _suche(t, hinaus, zu.merged(angebot), schon)
 		if weg.is_empty() or weg.size() > WEG_MAX:
 			weg = _suche(t, hinaus, zu, schon)
 		if weg.is_empty() or weg.size() > WEG_MAX:
-			map._show_toast("🚌 In den Busbahnhof passt links oder rechts keine Straße. Verschieb ihn auf einen freieren Platz, dann fahren die Busse hinein.")
+			map._show_toast(satz)
 			return
 		wege.append(weg)
 		for f in weg:

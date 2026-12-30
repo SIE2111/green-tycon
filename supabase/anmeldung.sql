@@ -182,12 +182,12 @@ notify pgrst, 'reload schema';
 -- 24.12.2026: Spielername darf die E-Mail-Adresse sein (dann ist sie auch die E-Mail des Kontos), Anmelden mit Name
 -- oder E-Mail. Siehe Migration greentycoon_name_darf_email_sein.
 
--- 28.12.2026: Passwort vergessen (Migration greentycoon_passwort_vergessen, Edge Function passwort-mail).
+-- 28.12.2026: Passwort vergessen (Migration greentycoon_passwort_vergessen, seit 30.12.2026 vierstellig, 3 Versuche: greentycoon_passwort_code_vierstellig, Edge Function passwort-mail).
 -- passwort_codes ist von aussen gesperrt; spiel_passwort_vorbereiten darf nur service_role aufrufen, spiel_passwort_neu auch anon.
 CREATE OR REPLACE FUNCTION greentycoon.spiel_passwort_vorbereiten(p_wer text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
 declare s greentycoon.spieler;
 declare c greentycoon.passwort_codes;
-declare v_code text := lpad((('x' || encode(extensions.gen_random_bytes(6), 'hex'))::bit(48)::bigint % 100000000)::text, 8, '0');
+declare v_code text := lpad((('x' || encode(extensions.gen_random_bytes(6), 'hex'))::bit(48)::bigint % 10000)::text, 4, '0');
 begin
   select * into s from greentycoon.spieler where lower(name) = lower(btrim(coalesce(p_wer,''))) or lower(email) = lower(btrim(coalesce(p_wer,'')))
    order by (lower(name) = lower(btrim(coalesce(p_wer,'')))) desc limit 1;
@@ -209,7 +209,7 @@ begin
    order by (lower(name) = lower(btrim(coalesce(p_wer,'')))) desc limit 1;
   if s.id is null then return jsonb_build_object('ok', false, 'fehler', 'code'); end if;
   select * into c from greentycoon.passwort_codes where spieler_id = s.id for update;
-  if c.code_hash is null or c.gueltig_bis < now() or c.versuche >= 5 then return jsonb_build_object('ok', false, 'fehler', 'code'); end if;
+  if c.code_hash is null or c.gueltig_bis < now() or c.versuche >= 3 then return jsonb_build_object('ok', false, 'fehler', 'code'); end if;
   if c.code_hash <> extensions.crypt(btrim(coalesce(p_code,'')), c.code_hash) then
     update greentycoon.passwort_codes set versuche = versuche + 1 where spieler_id = s.id;
     return jsonb_build_object('ok', false, 'fehler', 'code');

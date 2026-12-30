@@ -14,6 +14,10 @@ var draht := 0.0          # so weit ist die Oberleitung waehrend des Stadt-Proje
 var anfang := 0.0         # y der Geraden am Bahnhof: von ...
 var ende := 0.0           # ... bis; dazwischen faehrt der Zug auf der Karte
 var laenge := 0.0         # so lang ist der Rest des Kreises
+var aussen := 1.0         # so liegt das Ausweichgleis gegenueber: +1 rechts, -1 links, immer weg von der Karte
+var fern_d := -1.0        # Mitte dieses Gleises, gemessen vom Anfang der Geraden aussen herum; -1 = keines
+var _fern_x := 0.0
+var _fern_y := 0.0
 var _aussen: Array = []   # Punkte vom Anfang der Geraden aussen herum bis zu ihrem Ende
 var _summe: Array = []    # Laenge bis zum Punkt i
 var _linie: Array = []    # der ganze Kreis, geschlossen
@@ -33,6 +37,8 @@ func starte(w) -> void:
 	_unten = ende + RADIUS
 	# rundherum auf der groesseren Seite, dort liegt die Stadt
 	var fern: float = w.N + w.RAND + ABSTAND if xh < w.N / 2.0 else -w.RAND - ABSTAND
+	_fern_x = fern
+	aussen = signf(fern - xh)
 	var p := [Vector2(xh, anfang), Vector2(xh, _oben), Vector2(fern, _oben), Vector2(fern, _unten), Vector2(xh, _unten), Vector2(xh, ende)]
 	_aussen = [p[0]]
 	for i in range(1, 5):
@@ -56,6 +62,56 @@ func starte(w) -> void:
 		var xs: Array = range(-w.RAND, w.N + w.RAND).filter(func(x): return w.boden.get(Vector2i(x, y), "gras") == "wasser")
 		_fluss.append([xs.min(), xs.max() + 1] if not xs.is_empty() else [])
 	queue_redraw()
+
+# ---- Ausweichgleis gegenueber vom Bahnhof (Wunsch des Nutzers 30.12.2026) ----
+func hat_fern() -> bool:
+	return fern_d >= 0.0
+
+# Genau auf halbem Weg, damit beide Zuege gleich lang brauchen; steht dort etwas, ein Stueck daneben. true = hat sich geaendert
+func fern_setzen() -> bool:
+	var b = welt.bahn
+	var neu := -1.0
+	if b != null and b.hat_weiche():
+		var halb: float = b.stand() + b.WEICHE + 0.5
+		var mitte: float = anfang + ende - b.weiche
+		var d := 0.0
+		while d < 24.0 and neu < 0.0:
+			for s in [d, -d]:
+				var y: float = clampf(mitte + s, anfang + halb, ende - halb)
+				if neu < 0.0 and _fern_frei(y - halb, y + halb):
+					_fern_y = y
+					neu = (anfang - _oben) + absf(_fern_x - _ecke_x()) + (y - _oben) - 4.0 * (RADIUS - PI * RADIUS / 4.0)
+			d += 1.0
+	if absf(neu - fern_d) < 0.01:
+		return false
+	fern_d = neu
+	return true
+
+func _ecke_x() -> float:
+	return welt.bahn.bahnhof.x + welt.bahn.GLEIS
+
+func _fern_frei(von: float, bis: float) -> bool:
+	for y in range(floori(von), ceili(bis)):
+		for dx in [0.7, 1.4]:
+			var k := Vector2i(floori(_fern_x + aussen * dx), y)
+			if welt.strassen.has(k) or welt.wege.has(k) or welt.radwege.has(k) or welt.schienen.has(k) or welt.bach.has(k) or welt.boden.get(k, "gras") == "wasser":
+				return false
+			for h in welt.haus_flaechen.values():
+				if Rect2i(h[0], Vector2i(h[1], h[2])).has_point(k):
+					return false
+	return true
+
+# So weit liegt das Ausweichgleis an der Stelle y neben dem grossen Gleis (y wie in punkt())
+func fern_versatz(y: float) -> float:
+	if not hat_fern() or y >= anfang and y <= ende:
+		return 0.0
+	var d: float = anfang - y if y < anfang else laenge - (y - ende)
+	var b = welt.bahn
+	return aussen * b.NEBEN * smoothstep(0.0, 1.0, (b.stand() + b.WEICHE - absf(d - fern_d)) / b.WEICHE)
+
+# Liegt diese Stelle des grossen Gleises neben dem Ausweichgleis?
+func _bei_fern(p: Vector2) -> bool:
+	return hat_fern() and absf(p.x - _fern_x) < 0.5 and absf(p.y - _fern_y) < welt.bahn.stand() + welt.bahn.WEICHE
 
 # Auf welchen Feldern des Gleises liegt eine Strasse?
 func _uebergaenge() -> Array:
@@ -89,7 +145,7 @@ func punkt(y: float) -> Vector2:
 	var i: int = clampi(_summe.bsearch(d, false) - 1, 0, _aussen.size() - 2)
 	return (_aussen[i] as Vector2).lerp(_aussen[i + 1], (d - float(_summe[i])) / maxf(0.001, float(_summe[i + 1]) - float(_summe[i])))
 
-# Alle Kacheln, auf denen das Gleis draussen liegt (samt Schotter)
+# Alle Kacheln, auf denen das Gleis draussen liegt (samt Schotter und Platz fuer das Ausweichgleis gegenueber)
 func felder() -> Dictionary:
 	var l := {}
 	for i in _aussen.size() - 1:
@@ -97,6 +153,9 @@ func felder() -> Dictionary:
 			var p: Vector2 = (_aussen[i] as Vector2).lerp(_aussen[i + 1], s / 3.0)
 			for q in [Vector2(-0.6, 0), Vector2(0.6, 0), Vector2(0, -0.6), Vector2(0, 0.6), Vector2.ZERO]:
 				l[Vector2i((p + q).floor())] = true
+			if absf(p.x - _fern_x) < 0.1:
+				for q in [0.7, 1.7]:
+					l[Vector2i((p + Vector2(aussen * q, 0)).floor())] = true
 	return l
 
 # Liegt das Gleis draussen dicht an dieser Kachel? (Tiere.gd)
@@ -132,6 +191,19 @@ func _neben_linie() -> Array:
 		l.append(Vector2(b.bahnhof.x + b.GLEIS + b.versatz(y), y))
 	return l
 
+# Dasselbe gegenueber; so herum, dass die Masten aussen stehen
+func _fern_linie() -> Array:
+	if not hat_fern():
+		return []
+	var b = welt.bahn
+	var l: Array = []
+	var halb: float = b.stand() + b.WEICHE
+	var n: int = int(halb * 6.0)
+	for i in n + 1:
+		var y: float = _fern_y + aussen * (halb - 2.0 * halb * i / n)
+		l.append(Vector2(_fern_x + aussen * b.NEBEN * smoothstep(0.0, 1.0, (halb - absf(y - _fern_y)) / b.WEICHE), y))
+	return l
+
 const Strich := preload("res://scripts/Strich.gd")
 const Kiesbett := preload("res://scripts/Kiesbett.gd")
 var _st := Strich.new()   # alle Striche auf einmal
@@ -150,6 +222,9 @@ func _alles() -> void:
 	var neben := _neben_linie()
 	if not neben.is_empty():
 		gleise.append([neben, false])
+	var fern := _fern_linie()
+	if not fern.is_empty():
+		gleise.append([fern, false])
 	_st.zeichne(self)   # erst die Bruecken, dann der Kies
 	var kies := Kiesbett.new()
 	for g in gleise:
@@ -176,10 +251,12 @@ func _alles() -> void:
 			draht[i] += HOCH
 		_st.zug(draht, Color(0.15, 0.15, 0.17), 2.0)
 		var mast := _versetzt(-0.5 if am_neben else 0.55, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
+		var innen: PackedVector2Array = PackedVector2Array() if am_neben or aussen < 0.0 else _versetzt(-0.55, linie, g[1])   # nicht zwischen den Gleisen
 		for i in range(21 if am_neben else 0, linie.size() - (20 if am_neben else 0), 17 if am_neben else 3):
 			if not _ueber_fluss(linie[i]):
-				_st.linie(mast[i], mast[i] + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0)
-				_st.linie(mast[i] + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0)
+				var fuss: Vector2 = innen[i] if not innen.is_empty() and _bei_fern(linie[i]) else mast[i]
+				_st.linie(fuss, fuss + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0)
+				_st.linie(fuss + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0)
 
 # Das Stueck des Kreises, das beim Bahnhof beginnt
 func _teilstueck(teil: float) -> Array:

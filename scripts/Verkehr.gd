@@ -16,6 +16,7 @@ var saege_orte: Array = []    # [Kachel, Groesse] der Saegewerke: dort arbeiten 
 var _holz: Array = []
 var einsatz = null           # Einsatz.gd: Feuerwehr, Polizei und Rettung
 var parken = preload("res://scripts/Parken.gd").new(self)
+var laden = preload("res://scripts/Ladepark.gd").new(self)   # E-Autos im Ladepark
 var _holz_stand: Array = []
 
 func _holz_angleichen() -> void:
@@ -293,7 +294,7 @@ func _laster_weiter(t) -> void:
 func _angleichen() -> void:
 	for art in _soll.keys():
 		var da: Array = _teile.filter(func(t): return t.art == art)
-		var fehlt: int = int(_soll[art]) - da.size() - (parken.saldo if art == "auto" else 0)
+		var fehlt: int = int(_soll[art]) - da.size() - (parken.saldo + laden.saldo if art == "auto" else 0)
 		if fehlt > 0:
 			var plaetze := _startplaetze(art in Teilnehmer.FAHRZEUGE)
 			for i in mini(fehlt, 20):
@@ -562,6 +563,8 @@ const FERN := 6              # wer nicht zu sehen ist, wird nur jedes sechste Bi
 func _parken_pruefen() -> void:
 	parken.auffrischen()
 	parken.erneuern()
+	laden.gesperrt = parken.gesperrt
+	laden.auffrischen()
 
 func _haeuser_pruefen() -> void:
 	_haeuser = welt.haus_grenzen()
@@ -602,6 +605,7 @@ func _process(delta: float) -> void:
 	_ampeln_schalten(delta)
 	_schranken_schalten()
 	parken.tick(delta)
+	laden.tick(delta)
 	var ab: Dictionary = {}   # Kachel -> Fahrzeuge, die von dort losgefahren sind
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE:
@@ -635,7 +639,7 @@ func _process(delta: float) -> void:
 			t.anteil -= 1.0
 			var vorher: Vector2i = t.von
 			t.von = t.nach
-			if t.art == "auto" and parken.hinein(t):
+			if t.art == "auto" and (parken.hinein(t) or laden.hinein(t)):
 				break
 			if t.art == "laster":
 				_laster_weiter(t)

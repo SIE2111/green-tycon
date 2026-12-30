@@ -6,8 +6,9 @@ extends RefCounted
 
 const TEMPO := 0.55            # Kacheln je Sekunde
 const DREHEN := 3.2            # Bogenmass je Sekunde
-const STEHT := [70.0, 320.0]   # Sekunden in der Bucht
-const VOLL := 0.6              # so viele Buchten sind hoechstens belegt
+var steht: Array = [70.0, 320.0]   # Sekunden in der Bucht
+var abstand: Array = [5.0, 14.0]   # Sekunden bis zum naechsten Auto
+var voll := 0.6                # so viele Buchten sind hoechstens belegt
 const SALDO := 4               # so viele Autos duerfen im Verkehr zu viel oder zu wenig sein
 
 var verkehr
@@ -66,7 +67,7 @@ func auffrischen() -> void:
 		var mehr: Array = p.buchten.filter(func(b): return not p.autos.has(b))
 		mehr.shuffle()
 		for b in mehr:
-			if p.autos.size() >= p.buchten.size() * VOLL * 0.85:
+			if p.autos.size() >= p.buchten.size() * voll * 0.85:
 				break
 			if _geht_noch(p, b):
 				p.autos[b] = _auto(b)
@@ -79,7 +80,7 @@ func _auto(b: Vector3i):
 	_kleines(t)
 	t.blick = Vector2(1 if randf() < 0.7 else -1, 0)
 	t.parkt = true
-	t.warten = randf_range(5.0, STEHT[1])
+	t.warten = randf_range(5.0, steht[1])
 	verkehr.add_child(t)
 	_setze(t, mitte(b))
 	return t
@@ -152,8 +153,8 @@ func tick(delta: float) -> void:
 		p.takt -= delta
 		if p.takt > 0.0 or p.tor == null:
 			continue
-		p.takt = randf_range(5.0, 14.0)
-		if p.autos.size() < p.buchten.size() * VOLL and saldo < SALDO and (saldo <= 0 or randf() < 0.5):
+		p.takt = randf_range(abstand[0], abstand[1])
+		if p.autos.size() < p.buchten.size() * voll and saldo < SALDO and (saldo <= 0 or randf() < 0.5):
 			_holen(p)
 		var gehen: int = plaetze.filter(func(x): return x.wer != null and not x.wer.kommt).size()
 		if saldo - gehen > -SALDO and p.autos.size() > p.buchten.size() * 0.25:
@@ -178,12 +179,12 @@ func _holen(p: Dictionary) -> void:
 
 # Verkehr.gd: Das Auto ist auf einer neuen Kachel. true = es biegt jetzt auf den Parkplatz ab
 func hinein(t) -> bool:
-	if t.ziel_park != t.von:
+	if t.ziel_park != t.von or not plaetze.any(func(p): return p.tor != null and p.tor + p.ein[p.tor] == t.von):   # Parkplatz oder Ladepark?
 		return false
 	t.ziel_park = Vector2i(-9999, -9999)
 	t.fahrt = []
 	for p in plaetze:
-		if p.tor == null or p.tor + p.ein[p.tor] != t.von or p.wer != null or p.autos.size() >= p.buchten.size() * VOLL:
+		if p.tor == null or p.tor + p.ein[p.tor] != t.von or p.wer != null or p.autos.size() >= p.buchten.size() * voll:
 			continue
 		var vor: Dictionary = _frei(p, p.autos)
 		var wahl: Array = p.buchten.filter(func(b): return vor.has(b) and _geht_noch(p, b))
@@ -256,10 +257,10 @@ func _fahren(p: Dictionary, delta: float) -> void:
 	if not t.pfad_park.is_empty():
 		return
 	p.wer = null
-	p.takt = randf_range(5.0, 14.0)
+	p.takt = randf_range(abstand[0], abstand[1])
 	if t.kommt:
 		t.parkt = true
-		t.warten = randf_range(STEHT[0], STEHT[1])
+		t.warten = randf_range(steht[0], steht[1])
 		t.queue_redraw()
 		return
 	gesperrt.erase(s)

@@ -1352,7 +1352,11 @@ func _draw() -> void:
 	var neue_bruecken: Array = []
 	var modern: Array = []
 	kurven.clear()
+	_grosse_kurven_suchen()
+	_enge.clear()
 	for k in strassen.keys():
+		if grosse.has(k):
+			continue
 		if ist_parkplatz(k):
 			continue
 		var m := Vector2(k) + Vector2(0.5, 0.5)
@@ -1404,7 +1408,9 @@ func _draw() -> void:
 				_fuelle_arm(m, n, r + 0.04, "bordstein")
 				_fuelle_arm(m, n, r, bel)
 	_stapel_zeichnen()
+	_zeichne_grosse_kurven(belag)
 	_zeichne_modern(modern, belag)
+	_planken_neu.call_deferred()
 	_zeichne_hauptstrasse()
 	_zeichne_autobahn_parkplatz(r, belag)
 	_zeichne_bruecken(bruecken)
@@ -1421,7 +1427,7 @@ func _draw() -> void:
 		if boden.get(k, "gras") == "wasser" or ist_parkplatz(k):
 			continue
 		var hm := Vector2(k) + Vector2(0.5, 0.5)
-		if _modern(k):
+		if grosse.has(k) or _modern(k):
 			continue   # der Gehsteig reicht schon bis an die Kachelkante
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			if not belegt.has(k + n) and not (boden.get(k + n, "gras") == "platz" and not strassen.has(k + n) and not strassen.has(k - n)):
@@ -2087,12 +2093,12 @@ func _raeder_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 
 # Busbahnhof: Bild ohne den gemalten Bus vorn, echte Busse fahren durch (Busbahnhof.gd, Verkehr.gd). Baum und Schild
 # stehen vor der Fahrspur: eigenes Bild, einsortiert zwischen den Bussen und dem Verkehr vor dem Haus.
-func _bus_spur_frei(knoten: Node2D) -> void:
+func _spur_frei(knoten: Node2D, id: String) -> void:   # id = Ordner in assets: busbahnhof, ladepark
 	var spr: Sprite2D = knoten.get_meta("bilder")[0]
-	spr.texture = load("res://assets/busbahnhof/leer.png")
+	spr.texture = load("res://assets/%s/leer.png" % id)
 	var vorn := Node2D.new()
 	var b := Sprite2D.new()
-	b.texture = load("res://assets/busbahnhof/vorn.png")
+	b.texture = load("res://assets/%s/vorn.png" % id)
 	b.centered = false
 	b.offset = spr.offset
 	b.scale = spr.scale
@@ -2418,8 +2424,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		knoten.tree_exiting.connect(hinten.queue_free)
 	if solardach.has(oid) and knoten.has_meta("bilder"):
 		_solardach_dran(oid)
-	if bild_id == "busbahnhof" and art != "baustelle" and not orte.is_empty():
-		_bus_spur_frei(knoten)
+	if bild_id in ["busbahnhof", "ladepark"] and art != "baustelle" and not orte.is_empty():
+		_spur_frei(knoten, bild_id)
 	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird.
 	# Je hoeher die Stufe, desto weniger Rauch (Faktor wird mit dem CO2-Wert verrechnet).
 	# Stufe 1: viel schwarzer Russ. Stufe 2 und 3: weniger und heller. Stufe 4: gar kein Rauch.
@@ -3303,12 +3309,113 @@ func _rad_zacken(a: Vector2, b: Vector2, aus: Vector2, art: String, klein: float
 # Wo die Strasse einen Bogen macht: Kachel -> die zwei Richtungen (beim Zeichnen gemerkt)
 var kurven: Dictionary = {}
 
+# ---- Grosse Kurven (Wunsch des Nutzers 30.12.2026) ----
+# Biegt eine Strasse ab und ist das Feld innen in der Ecke frei, geht sie in einem weiten Bogen ueber drei Felder. Das Wegenetz
+# bleibt gleich, nur Bild und Fahrlinie aendern sich. Wird das Feld innen verbaut, ist es wieder eine enge Kurve.
+const GROSS_R := 1.5            # Halbmesser der Mittellinie, die enge Kurve hat 0.5
+var grosse: Dictionary = {}     # Strassenkachel -> Mittelpunkt des Bogens
+var _gross_ecken: Dictionary = {}   # Kachel der Ecke -> die zwei Richtungen
+var _enge: Dictionary = {}      # enge moderne Kurven, fuer die Leitplanken
+
+func _grosse_kurven_suchen() -> void:
+	grosse.clear()
+	_gross_ecken.clear()
+	var belegt: Dictionary = {}
+	for h in haus_flaechen.values():
+		for x in h[1]:
+			for y in h[2]:
+				belegt[h[0] + Vector2i(x, y)] = true
+	for k in strassen.keys():
+		var zahl := 0
+		for n in VIER:
+			zahl += int(strassen.has(k + n))
+		if zahl != 2:
+			continue
+		var l: Array = arme_von(k)
+		if l.size() != 2 or l[0] == -(l[1] as Vector2i):
+			continue
+		var innen: Vector2i = k + l[0] + l[1]
+		if belegt.has(innen) or orte_zu.has(innen) or strassen.has(innen) or wege.has(innen) or zufahrten.has(innen) or radwege.has(innen) or schienen.has(innen) or bach.has(innen) or not boden.get(innen, "gras") in ["gras", "pfad"]:
+			continue
+		if [k, k + l[0], k + l[1]].all(func(t): return not grosse.has(t) and _kurvenfeld(t, k)):
+			var c: Vector2 = Vector2(k) + Vector2(0.5, 0.5) + (Vector2(l[0]) + Vector2(l[1])) * GROSS_R
+			_gross_ecken[k] = l
+			for t in [k, k + l[0], k + l[1]]:
+				grosse[t] = c
+				kurven[t] = l
+
+# Taugt dieses Feld fuer eine grosse Kurve um die Ecke k? Dort darf nichts anderes an die Strasse stossen
+func _kurvenfeld(t: Vector2i, k: Vector2i) -> bool:
+	if not _normale_strasse(t) or _am_grossen_gleis(t) or bach.has(t) or boden.get(t, "gras") == "wasser" or not schraeg_von("strasse", t).is_empty() or sperren.has(t) or bahn_pflaster.has(t) or autofrei.has(t) or _modern(t) != _modern(k) or asphalt_hier(t) != asphalt_hier(k):
+		return false
+	var arme: Array = arme_von(t)
+	if arme.size() != 2 or t != k and arme[0] != -(arme[1] as Vector2i):
+		return false
+	for n in VIER:
+		if not n in arme and (strassen.has(t + n) or wege.has(t + n) or zufahrten.has(t + n) or radwege.has(t + n) or schienen.has(t + n) or boden.get(t + n, "gras") == "platz"):
+			return false
+	return true
+
+func _am_grossen_gleis(t: Vector2i) -> bool:
+	return bahn != null and (t.x == bahn.spalte or bahn.im_weg(t)) or _gleis_zu.has(t)
+
+func _zeichne_grosse_kurven(belag: String) -> void:
+	var r: float = STRASSE_BREITE / 2.0
+	for modern in [false, true]:
+		var schichten: Array = MODERN_SCHICHTEN + [[MODERN_FAHRBAHN, belag]] if modern else [[r + 0.04, "bordstein"], [r, ""]]
+		for sch in schichten:
+			for k in _gross_ecken:
+				if _modern(k) != modern:
+					continue
+				var h: float = sch[0]
+				var art: String = sch[1]
+				if art == "":
+					art = belag if asphalt_hier(k) else "strasse"
+				elif modern and h > MODERN_FAHRBAHN + 0.03 and h < 0.4 and not _rad_hier(k):
+					art = "gehweg"
+				var l: Array = _gross_ecken[k]
+				_modern_bogen(grosse[k] - (Vector2(l[0]) + Vector2(l[1])) * 0.5, l[0], l[1], GROSS_R - h, GROSS_R + h, art)
+			_stapel_zeichnen()
+	for k in _gross_ecken:
+		if _modern(k):
+			var l: Array = _gross_ecken[k]
+			for i in 6:
+				_modern_bogen(grosse[k] - (Vector2(l[0]) + Vector2(l[1])) * 0.5, l[0], l[1], GROSS_R - 0.018, GROSS_R + 0.018, "", (i + 0.22) / 6.0, (i + 0.78) / 6.0)
+	_stapel_zeichnen()
+
+# Leitplanken aussen an engen Kurven ausserhalb der Altstadt (Wunsch des Nutzers 30.12.2026), nur Schmuck
+const Leitplanke := preload("res://scripts/Leitplanke.gd")
+var _planken: Dictionary = {}   # Kachel -> [Richtungen, Knoten ...]
+
+func _planken_neu() -> void:
+	var soll: Dictionary = {}
+	for k in _enge:
+		var l: Array = _enge[k]
+		if _am_grossen_gleis(k) or [k - l[0], k - l[1], k - l[0] - l[1]].any(func(t): return wege.has(t) or zufahrten.has(t) or radwege.has(t) or strassen.has(t) or schienen.has(t) or boden.get(t, "gras") == "platz" or not haus_bei(t).is_empty()):
+			continue
+		soll[k] = l
+	for k in _planken.keys():
+		if soll.get(k) != _planken[k][0]:
+			for n in _planken[k][1]:
+				n.queue_free()
+			_planken.erase(k)
+	for k in soll:
+		if not _planken.has(k):
+			_planken[k] = [soll[k], Leitplanke.stelle_auf(self, k, soll[k])]
+
+func haus_bei(t: Vector2i) -> String:
+	for id in haus_flaechen:
+		var h: Array = haus_flaechen[id]
+		if t.x >= h[0].x and t.y >= h[0].y and t.x < h[0].x + h[1] and t.y < h[0].y + h[2]:
+			return id
+	return ""
+
 # Wer durch eine Kurve faehrt oder geht, folgt dem Bogen statt der Ecke; am Kachelrand aendert sich nichts
 func kurven_ort(p: Vector2) -> Vector2:
 	var k := Vector2i(floori(p.x), floori(p.y))
 	if not kurven.has(k):
 		return p
-	var c: Vector2 = Vector2(k) + Vector2(0.5, 0.5) + (Vector2(kurven[k][0]) + Vector2(kurven[k][1])) * 0.5
+	var c: Vector2 = grosse[k] if grosse.has(k) else Vector2(k) + Vector2(0.5, 0.5) + (Vector2(kurven[k][0]) + Vector2(kurven[k][1])) * 0.5
 	var v: Vector2 = p - c
 	return c + v.normalized() * maxf(absf(v.x), absf(v.y))
 
@@ -3317,7 +3424,7 @@ func kurven_ort(p: Vector2) -> Vector2:
 func _modern_bogen(m: Vector2, a: Vector2i, b: Vector2i, innen: float, aussen: float, art: String, von: float = 0.0, bis: float = 1.0) -> void:
 	var c: Vector2 = m + (Vector2(a) + Vector2(b)) * 0.5
 	var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art)) if art != "" else null
-	var stuecke: int = maxi(1, roundi(10.0 * (bis - von)))
+	var stuecke: int = maxi(1, roundi((10.0 if aussen <= 1.0 else 24.0) * (bis - von)))
 	for i in stuecke:
 		var ecken: Array = []
 		for e in [[i, maxf(innen, 0.004)], [i, aussen], [i + 1, aussen], [i + 1, maxf(innen, 0.004)]]:
@@ -3354,6 +3461,7 @@ func _zeichne_modern(liste: Array, belag: String) -> void:
 		if l.size() == 2 and l[0] != -(l[1] as Vector2i) and l.all(func(n): return VIER.has(n)):
 			boegen[k] = l
 			kurven[k] = l
+			_enge[k] = l
 			for n in l:   # aussen kommt ein Weg an: der Gehsteig reicht bis zu ihm
 				if wege.has(k - n) or zufahrten.has(k - n):
 					var mk := Vector2(k) + Vector2(0.5, 0.5)

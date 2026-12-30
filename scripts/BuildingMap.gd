@@ -7101,6 +7101,11 @@ const RICHTUNG8 := [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1,
 const STUECKE := [
 	["📏 Gerade", [[0, 0, 0, 0]]],
 ]
+# Grosse Kurve (Wunsch des Nutzers 30.12.2026): Ist das Feld innen frei, macht TileWorld daraus einen weiten Bogen
+const STRASSEN_KURVEN := [
+	["Große Kurve rechts", [[0, 0, 0, 2, 2]]],
+	["Große Kurve links", [[0, 0, 0, -2, -2]]],
+]
 # Gleise (Wunsch des Nutzers 22.12.2026): keine Kreuzungen und keine 90°-Kurven, nur Weichen.
 # Kleine Kurve 45°, grosse Kurve zweimal 22,5°, die Weiche zweigt auf eine grosse Kurve ab.
 # Schritt x.5 = halber Schritt (22,5°, auf den Kacheln ein Rösselsprung wie 2 vor, 1 zur Seite).
@@ -7158,7 +7163,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	var name: String = {"strasse": "Straße", "pfad": "Weg", "gleis": "Gleis", "radweg": "Radweg"}[art]
 	var knoepfe: Array = []
 	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
-	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE):
+	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE + (STRASSEN_KURVEN if art == "strasse" and (f.x == 0 or f.y == 0) else [])):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
 	if art == "gleis" and _ist_gleisende(k):
 		knoepfe.append(["⛔ Prellbock entfernen" if _welt._schienen_bild.hat_prellbock(k) else "⛔ Prellbock setzen", func(): _info_zu(); _prellbock_tippen(k)])
