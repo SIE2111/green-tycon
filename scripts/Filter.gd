@@ -326,7 +326,7 @@ func fremd_liste() -> Array:
 			continue   # nur zeigen, was gebaut werden kann
 		else:
 			l.append([id, "🔧 %s bauen lassen · %d EUR, %d Tage" % [_name(id), int(fremd_preis(id)), int(FILTER[id]["tage"] * FREMD_ZEIT / map.prod.TEMPO)], map._money_ok(fremd_preis(id))])
-	if l.all(func(z): return String(z[0]).begins_with("info") or z[0] == "halle|erweitern"):
+	if l.all(func(z): return String(z[0]).begins_with("info") or String(z[0]).begins_with("weg|") or z[0] == "halle|erweitern"):
 		l = _warum_nicht() + l
 	return l
 

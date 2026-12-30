@@ -216,11 +216,59 @@ func voll_satz(werk: String) -> String:
 # Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
 func in_arbeit(werk: String) -> Array:
 	# Kundenauftraege kommen nicht ins Lager, das steht dabei (sonst passen die Stueckzahlen scheinbar nicht)
-	var l: Array = laufende(werk).map(func(a): return ["info|info", ("⏳ In Arbeit für Kunden: %d × %s, noch %s" if a["art"] == "auftrag" else "⏳ In Arbeit: %d × %s, noch %s") % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
+	var l: Array = []
+	for a in laufende(werk):
+		l.append(["info|info", ("⏳ In Arbeit für Kunden: %d × %s, noch %s" if a["art"] == "auftrag" else "⏳ In Arbeit: %d × %s, noch %s") % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
+		l.append(["weg|%d" % _nummer(a), "✖ Abbrechen: %d × %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0]], true])
 	if AUSBAU.has(werk) or werk == "lagerhalle":
 		l.append(["info|info", "🔧 Gleichzeitig gehen %s, gerade %s." % [auftraege_text(plaetze(werk)), "läuft keiner" if laufende(werk).is_empty() else "laufen %d" % laufende(werk).size()], false])
 		l.append_array(ausbau_zeile(werk))
 	return l
+
+# ---- Auftrag abbrechen (Wunsch des Nutzers 30.12.2026): erst nachfragen, dann ist der Platz frei, Material und Geld sind weg ----
+var weg_frage := 0   # Nummer des Auftrags, nach dem gerade gefragt wird; gilt nur fuer die naechste Liste
+
+func _nummer(a: Dictionary) -> int:
+	if not a.has("nr"):
+		var hoch := 0
+		for b in auftraege:
+			hoch = maxi(hoch, int(b.get("nr", 0)))
+		a["nr"] = hoch + 1
+	return int(a["nr"])
+
+func _mit_nummer(nr: int) -> Dictionary:
+	for a in auftraege:
+		if nr > 0 and int(a.get("nr", 0)) == nr:   # 0 = nach keinem gefragt
+			return a
+	return {}
+
+func weg_liste() -> Array:
+	var a: Dictionary = _mit_nummer(weg_frage)
+	weg_frage = 0
+	if a.is_empty():
+		return []
+	return [["ja|%d" % int(a["nr"]), "✖ Ja, abbrechen: %d × %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0]], true], ["nein|0", "‹ Nein, weiterbauen", true]]
+
+func weg_tat(code: String) -> String:
+	var a: Dictionary = _mit_nummer(int(code.get_slice("|", 1)))
+	if code.begins_with("nein|"):
+		return "Gut, wir bauen weiter."
+	if a.is_empty():
+		return "Der Auftrag ist schon fertig."
+	var pid: String = a["pid"]
+	if code.begins_with("weg|"):
+		weg_frage = int(a["nr"])
+		if a["art"] != "auftrag":
+			return "Wirklich abbrechen? Dein Geld und das Material bekommst du nicht zurück."
+		return "Wirklich abbrechen? Das Material ist dann weg, und den Gewinn bekommst du nicht." if map._nur_produktion(pid) else "Wirklich abbrechen? Den Gewinn bekommst du dann nicht."
+	if a["art"] == "auftrag":
+		if int(auftrag_jahr.get(pid, 0)) == map._year():
+			auftrag_jahr.erase(pid)   # der Kunde darf im selben Jahr noch einmal bestellen
+	else:
+		map.projekte.entnommen(pid, int(a["n"]))
+	auftraege.erase(a)
+	map._rebuild_hand(true)
+	return "Abgebrochen. Der Platz ist frei, du kannst etwas Neues bestellen."
 
 # Welche fertigen Erfindungen kann dieses Werk bauen?
 func produkte(werk: String) -> Array:

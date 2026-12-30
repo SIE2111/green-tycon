@@ -1380,7 +1380,9 @@ func _wk_liste(ort: String) -> Array:
 
 # Alles, was ein Werk baut, in EINER Liste (Wunsch des Nutzers 26.12.2026): Stueckzahlen, Anteil-Vertraege und Filter
 func _bau_liste(werk: String) -> Array:
-	var l: Array = []
+	var l: Array = prod.weg_liste()
+	if not l.is_empty():   # "Wirklich abbrechen?"
+		return l
 	if werk == "gewerbe" or werk in prod.filter_hallen():
 		var fl: Array = filt.fremd_liste() if werk == "gewerbe" else filt.bauen_liste(werk)
 		for z in fl:
@@ -1395,6 +1397,8 @@ func _bau_liste(werk: String) -> Array:
 	return l + rest
 
 func _bau_tat(werk: String, code: String) -> String:
+	if code.get_slice("|", 0) in ["weg", "ja", "nein"]:
+		return prod.weg_tat(code)
 	if code.begins_with("filter:"):
 		var fid: String = code.trim_prefix("filter:")
 		return filt.fremd_bauen(fid) if werk == "gewerbe" else filt.bauen(fid, werk)

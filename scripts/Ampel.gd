@@ -19,6 +19,7 @@ var achse := 0
 var farbe := 0       # 0 rot, 1 orange, 2 gruen, 3 rot und orange zusammen
 var dunkel := false        # Gruen blinkt und ist gerade aus
 var gehen_dunkel := false
+var fuss := false    # steht hier die kleine Ampel fuer Fussgaenger und Raeder? (Verkehr._ampel_fuss)
 var gehen := false   # Fussgaenger und Raeder haben Gruen
 var hoehe := 0.0     # Verschiebung nach oben, wenn der Mast weiter vorne einsortiert ist
 
@@ -34,6 +35,8 @@ func _draw() -> void:
 		var an := [ROT, ORANGE, GRUEN]
 		for i in 3:
 			draw_circle(f + Vector2(0, -39 + i * 7), 2.8, an[i] if not dunkel and (i == farbe or farbe == 3 and i < 2) else (an[i] as Color).darkened(0.75))
+	if not fuss:
+		return
 	f += NEBEN
 	if not _mit_bild(_bilder[7 if gehen_dunkel else (6 if gehen else 5)], f, HOCH_FUSS):
 		draw_line(f, f + Vector2(0, -18), Color(0.2, 0.2, 0.22), 2.0)

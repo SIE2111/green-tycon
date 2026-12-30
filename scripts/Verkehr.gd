@@ -753,7 +753,7 @@ const AMPEL_ORTE := {Vector2i(-1, 0): Vector2(-0.12, 0.95), Vector2i(1, 0): Vect
 var _ampel_stand := 0
 
 func _ampeln_setzen() -> void:
-	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB])
+	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB, welt.wege, welt.radwege, welt.asphalt, welt.asphalt_weite, welt.asphalt_neu])
 	if stand == _ampel_stand:   # nichts gebaut, nichts verschoben
 		return
 	_ampel_stand = stand
@@ -802,7 +802,13 @@ func _ampeln_setzen() -> void:
 			a.hoehe = ort.y - sortier
 			a.farbe = _ampel_farbe(a.achse)
 			a.gehen = _ampel_gehen(a.achse)
+			a.fuss = _ampel_fuss(k, zufahrten[i])
 			a.queue_redraw()
+
+# Die kleine Ampel fuer Fussgaenger und Raeder steht nur, wo es Gehsteig, Weg oder Radweg gibt (Wunsch des Nutzers
+# 30.12.2026): an der neuen Strasse, oder wenn an der Kreuzung ein Weg oder Radweg ankommt
+func _ampel_fuss(k: Vector2i, seite: Vector2i) -> bool:
+	return welt._modern(k) or welt._modern(k + seite) or SEITEN.any(func(s): return not welt.strassen.has(k + s) and (welt.wege.has(k + s) or welt.radwege.has(k + s)))
 
 # ---- Bahnschranken (ab 1990): wo eine Strasse ein Gleis kreuzt, auf beiden Seiten des Gleises ----
 # Am grossen Gleis gehen sie zu, wenn ein Zug kommt; eigene Gleise haben keine Zuege, dort bleiben sie offen.
