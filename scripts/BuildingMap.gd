@@ -40,6 +40,7 @@ var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
 const LehreScript = preload("res://scripts/Lehre.gd")
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
+const BauFenster := preload("res://scripts/BauFenster.gd")
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var einsatz = preload("res://scripts/Einsatz.gd").new(self)   # Feuerwehr, Polizei, Rettung und der Brand alle zwei Jahre
@@ -1379,48 +1380,12 @@ func _wk_einnahme(pid: String) -> float:
 		return 0.0
 	return WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * float(werkstatt.get(pid, 0.0)) * gewinn_faktor()
 
-func _wk_liste(ort: String) -> Array:
-	var l: Array = []
-	for pid in WERKSTATT_OK:
-		if _wk_ort(pid) != ort or _nur_produktion(pid) or not (pid in researched) or sold.has(pid) or not (werkstatt.has(pid) or _aktiv(pid)):
-			continue
-		var nm: String = String(PRODUCTS[pid][0])
-		var gesamt: float = WERKSTATT_UNITS * float(PRODUCTS[pid][1])
-		if werkstatt.has(pid):
-			l.append([pid + "|info", "✔ %s · Vertrag %d %% = %d € im Monat" % [nm, int(float(werkstatt[pid]) * 100.0), int(_wk_einnahme(pid) / 12.0)], false])
-		else:
-			l.append([pid + "|ok", "%s fertigen lassen · 40 %% von %d € = %d € im Monat" % [nm, int(gesamt / 12.0), int(gesamt * 0.4 / 12.0)], true])
-			if not _wk_gehandelt.has(pid):
-				l.append([pid + "|verhandeln", "%s: verhandeln (Chance auf 55 %%)" % nm, true])
-	return l
+# Erfindungen, die dieses Werk gegen Anteil baut (nur von vor 1990), auch mit laufendem Vertrag
+func _wk_offen(ort: String) -> Array:
+	return WERKSTATT_OK.filter(func(pid): return _wk_ort(pid) == ort and not _nur_produktion(pid) and pid in researched and not sold.has(pid) and (werkstatt.has(pid) or _aktiv(pid)))
 
-# Alles, was ein Werk baut, in EINER Liste (Wunsch des Nutzers 26.12.2026): Stueckzahlen, Anteil-Vertraege und Filter
-func _bau_liste(werk: String) -> Array:
-	var l: Array = prod.weg_liste()
-	if not l.is_empty():   # "Wirklich abbrechen?"
-		return l
-	if werk == "gewerbe" or werk in prod.filter_hallen():
-		var fl: Array = filt.fremd_liste() if werk == "gewerbe" else filt.bauen_liste(werk)
-		for z in fl:
-			if filt.FILTER.has(String(z[0])):
-				z[0] = "filter:" + String(z[0])
-				l.append(z)
-	if werk == "gewerbe" or werk == "saegewerk":
-		l.append_array(_wk_liste(werk))
-	var rest: Array = prod.liste(werk)
-	if not l.is_empty():   # kein "hier gibt es nichts", wenn oben etwas steht
-		rest = rest.filter(func(z): return not String(z[1]).begins_with("Hier gibt es gerade nichts"))
-	return l + rest
-
-func _bau_tat(werk: String, code: String) -> String:
-	if code.get_slice("|", 0) in ["weg", "ja", "nein"]:
-		return prod.weg_tat(code)
-	if code.begins_with("filter:"):
-		var fid: String = code.trim_prefix("filter:")
-		return filt.fremd_bauen(fid) if werk == "gewerbe" else filt.bauen(fid, werk)
-	if code.get_slice("|", 1) in ["ok", "verhandeln"]:
-		return _wk_abschluss(code)
-	return prod.bestellen(werk, code)
+func _wk_monat(pid: String) -> float:   # mit Vertrag der vereinbarte Anteil, sonst 40 %
+	return _wk_einnahme(pid) / 12.0 if werkstatt.has(pid) else WERKSTATT_UNITS * float(PRODUCTS[pid][1]) * 0.4 / 12.0
 
 func _wk_abschluss(code: String) -> String:
 	var teile: PackedStringArray = code.split("|")
@@ -12724,21 +12689,11 @@ func _raum_angebote(id: String) -> Array:
 					_do_research(String(pid))
 					return "Das Forschungsprojekt läuft. Es steht im Tagesplan." if pid in _pending else erftest.warte_satz(pid) if erftest.tage(pid) > 0 else "Zuerst die Fragen zu %s." % PRODUCTS[pid][0] if erftest.stand.has(pid) else "Dafür ist heute keine Zeit mehr, oder es fehlt noch etwas."})
 	if prod.WERKE.has(id) and (id != "lagerhalle" or prod.lager_baut()) and (id != "fabrik" or not prod.laufende(id).is_empty()):   # alte Auftraege noch zeigen
-		# ab 1990 eine einzige Liste fuer alle Erfindungen, auch die alten Vertraege (Wunsch des Nutzers 26.12.2026)
-		var satz_w: String = "Für dich habe ich %d Stück im Jahr frei. Ein Kundenauftrag wird direkt geliefert. Auf Vorrat bezahlst du vorher, und die Ware kommt in dein Lager." % prod.frei(id)
-		res.append({"label": "🏗️ Erfindungen bauen (Auftrag oder Vorrat)",
-			"intro": satz_w,
-			"intro_cb": func(): return prod.voll_satz(id) if prod.voll(id) else satz_w,
-			"list_cb": func(): return _bau_liste(id),
-			"buy_cb": func(code): return _bau_tat(id, String(code))})
+		# ein Fenster fuer alles: Kunde, Lager, Anteil-Vertrag und Filter (Wunsch des Nutzers 30.12.2026)
+		res.append({"label": "🏗️ Erfindungen bauen", "fenster": func(raum): BauFenster.new().oeffne(self, raum, id)})
 	if id == "werkhalle" and prod.WERKE.has(String(_current.get("type", ""))):   # eigene Fabrik, die auch Erfindungen baut
 		var wk: String = _current["type"]
-		var satz: String = "Hier baust du deine Erfindungen aus diesem Fach und behältst mehr vom Gewinn. Ein Kundenauftrag wird direkt geliefert, auf Vorrat geht es in dein Lager."
-		res.append({"label": "🏗️ Erfindungen bauen (Auftrag oder Vorrat)",
-			"intro": satz,
-			"intro_cb": func(): return prod.voll_satz(wk) if prod.voll(wk) else satz,
-			"list_cb": func(): return _bau_liste(wk),
-			"buy_cb": func(code): return _bau_tat(wk, String(code))})
+		res.append({"label": "🏗️ Erfindungen bauen", "fenster": func(raum): BauFenster.new().oeffne(self, raum, wk)})
 	if filt.WERKE.has(id) and filt.staubt(id):   # umgebaut: hier raucht nichts mehr (Wunsch des Nutzers 29.12.2026)
 		res.append({"label": "🧯 Filter anbieten",
 			"intro": "Beim Sägen staubt es ordentlich. Eine Absaugung mit Filter schützt unsere Lungen. Was hast du?" if id == "saegewerk" else "Ein Filter? Lass hören. Was hast du dabei?",

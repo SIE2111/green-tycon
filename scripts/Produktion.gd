@@ -213,21 +213,7 @@ func voll_satz(werk: String) -> String:
 		"1 Auftrag läuft" if l.size() == 1 else "%d Aufträge laufen" % l.size(),
 		("Noch %s, dann kannst du den nächsten starten." % map._tage_text(frueh)) if frueh < INF else ""] + (" Oder erweitere die Halle." if not ausbau_zeile(werk).is_empty() else "")
 
-# Was gerade gebaut wird, fuer die Liste im Werk; bei eigenen Hallen auch, wie viel noch geht
-func in_arbeit(werk: String) -> Array:
-	# Kundenauftraege kommen nicht ins Lager, das steht dabei (sonst passen die Stueckzahlen scheinbar nicht)
-	var l: Array = []
-	for a in laufende(werk):
-		l.append(["info|info", ("⏳ In Arbeit für Kunden: %d × %s, noch %s" if a["art"] == "auftrag" else "⏳ In Arbeit: %d × %s, noch %s") % [int(a["n"]), map.PRODUCTS[a["pid"]][0], map._tage_text(float(a["rest"]))], false])
-		l.append(["weg|%d" % _nummer(a), "✖ Abbrechen: %d × %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0]], true])
-	if AUSBAU.has(werk) or werk == "lagerhalle":
-		l.append(["info|info", "🔧 Gleichzeitig gehen %s, gerade %s." % [auftraege_text(plaetze(werk)), "läuft keiner" if laufende(werk).is_empty() else "laufen %d" % laufende(werk).size()], false])
-		l.append_array(ausbau_zeile(werk))
-	return l
-
 # ---- Auftrag abbrechen (Wunsch des Nutzers 30.12.2026): erst nachfragen, dann ist der Platz frei, Material und Geld sind weg ----
-var weg_frage := 0   # Nummer des Auftrags, nach dem gerade gefragt wird; gilt nur fuer die naechste Liste
-
 func _nummer(a: Dictionary) -> int:
 	if not a.has("nr"):
 		var hoch := 0
@@ -242,25 +228,16 @@ func _mit_nummer(nr: int) -> Dictionary:
 			return a
 	return {}
 
-func weg_liste() -> Array:
-	var a: Dictionary = _mit_nummer(weg_frage)
-	weg_frage = 0
-	if a.is_empty():
-		return []
-	return [["ja|%d" % int(a["nr"]), "✖ Ja, abbrechen: %d × %s" % [int(a["n"]), map.PRODUCTS[a["pid"]][0]], true], ["nein|0", "‹ Nein, weiterbauen", true]]
+func weg_satz(a: Dictionary) -> String:
+	if a["art"] != "auftrag":
+		return "Wirklich abbrechen? Dein Geld und das Material bekommst du nicht zurück."
+	return "Wirklich abbrechen? Das Material ist dann weg, und den Gewinn bekommst du nicht." if map._nur_produktion(a["pid"]) else "Wirklich abbrechen? Den Gewinn bekommst du dann nicht."
 
-func weg_tat(code: String) -> String:
-	var a: Dictionary = _mit_nummer(int(code.get_slice("|", 1)))
-	if code.begins_with("nein|"):
-		return "Gut, wir bauen weiter."
+func weg(nr: int) -> String:
+	var a: Dictionary = _mit_nummer(nr)
 	if a.is_empty():
 		return "Der Auftrag ist schon fertig."
 	var pid: String = a["pid"]
-	if code.begins_with("weg|"):
-		weg_frage = int(a["nr"])
-		if a["art"] != "auftrag":
-			return "Wirklich abbrechen? Dein Geld und das Material bekommst du nicht zurück."
-		return "Wirklich abbrechen? Das Material ist dann weg, und den Gewinn bekommst du nicht." if map._nur_produktion(pid) else "Wirklich abbrechen? Den Gewinn bekommst du dann nicht."
 	if a["art"] == "auftrag":
 		if int(auftrag_jahr.get(pid, 0)) == map._year():
 			auftrag_jahr.erase(pid)   # der Kunde darf im selben Jahr noch einmal bestellen
@@ -409,6 +386,17 @@ func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
 func gewinn(werk: String, pid: String) -> float:
 	return auftrag_gewinn(werk, pid, stueckzahl(werk))
 
+# Jede Erfindung bestellt nur ein Kunde im Jahr
+func kunde_da(pid: String) -> bool:
+	return int(auftrag_jahr.get(pid, 0)) != map._year()
+
+# Was die Ware aus dem Lager nach und nach einbringt, und was davon bleibt
+func lager_erloes(werk: String, pid: String) -> float:
+	return roundf(vorrat_stueck(werk) * _preis(pid) * map.gewinn_faktor())
+
+func lager_gewinn(werk: String, pid: String) -> float:
+	return lager_erloes(werk, pid) - kosten(werk, pid) if hat_lager() else 0.0
+
 # Seit 1990 hat jede Erfindung ihr Werk: Lagerhalle und Gewerbehalle sagen, welches (Wunsch des Nutzers 26.12.2026)
 func wer_liste() -> Array:
 	var l: Array = []
@@ -439,42 +427,12 @@ func wer_geh(code: String) -> String:
 		map.zum_bauen(teile[1])
 	return ""
 
-# Liste fuer den Dialog im Werk: [id, Text, waehlbar]
-func liste(werk: String) -> Array:
-	var unten: Array = in_arbeit(werk)   # steht unter den Bestellungen
-	if voll(werk):
-		return [["info|info", "⛔ Ausgebucht: " + voll_satz(werk).replace("Wir sind ausgebucht! ", ""), false]] + unten   # keine lange Liste von Gesperrtem: ein Satz sagt, wann es weitergeht (Nutzer, 29.12.2026)
-	var l: Array = []
-	var n: int = stueckzahl(werk)
-	for pid in produkte(werk):
-		var nm: String = String(map.PRODUCTS[pid][0])
-		var f: Dictionary = fehlt_stoff(pid, n)
-		if not f.is_empty():   # erst das Material, dann die Produktion
-			var sk: float = stoff_kosten(f)
-			l.append([pid + "|material", "🧱 %s: erst Material. Es fehlen %s · zukaufen für %d EUR" % [nm, stoff_text(f), int(sk)], map._money_ok(sk)])
-			continue
-		if int(auftrag_jahr.get(pid, 0)) != map._year():
-			l.append([pid + "|auftrag", "📋 Auftrag: %d × %s · Gewinn %d EUR" % [n, nm, int(gewinn(werk, pid))], true])
-		if not hat_lager():
-			l.append([pid + "|info", "🔒 %s auf Vorrat: dafür brauchst du eine Lagerhalle" % nm, false])
-		elif vorrat_stueck(werk) <= 0 and lager_summe() < lager_platz():   # noch nicht voll, aber schon verplant
-			l.append([pid + "|info", "🔒 %s auf Vorrat: kein Platz, er ist reserviert für %s." % [nm, bestellt_text()], false])
-		elif vorrat_stueck(werk) <= 0:
-			l.append([pid + "|info", "🔒 %s auf Vorrat: das Lager ist voll. Erweitere es, bau ein größeres Lager oder warte." % nm, false])
-		else:
-			var k: float = kosten(werk, pid)
-			l.append([pid + "|vorrat", "📦 Auf Vorrat: %d × %s · kostet %d EUR" % [vorrat_stueck(werk), nm, int(k)], map._money_ok(k)])
-	if l.is_empty():
-		l.append(["info|info", "Hier gibt es gerade nichts zu bauen. Erfinde etwas Passendes!", false])
-	return l + unten
-
+# Bestellen im Werk (Fenster: BauFenster.gd), code = Erfindung|auftrag, |vorrat oder |material
 func bestellen(werk: String, code: String) -> String:
-	if code == "halle|erweitern":
-		return map.halle_erweitern(werk)
 	var teile: PackedStringArray = code.split("|")
 	var pid: String = teile[0]
 	var art: String = teile[1]
-	if art == "info" or voll(werk):
+	if voll(werk):
 		return "Eins nach dem anderen. Mehr Platz habe ich gerade nicht."
 	if art == "material":
 		var f: Dictionary = fehlt_stoff(pid, stueckzahl(werk))
