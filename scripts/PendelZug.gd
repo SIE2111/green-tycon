@@ -17,9 +17,23 @@ var endlos := false        # true: hin und her ohne Ende
 var halt_idx := -1         # Index in pfad, bei dem der Zug haelt (Bahnhof)
 var anlauf := 0.0          # wo die Spitze beim Start steht (Strecke ab Anfang)
 var pause_ende := 4.0
-var gast_punkt := Vector2.INF       # ab hier faehrt er auf dem grossen Gleis (SchienenZug.gd)
-var gast_bereich := Vector2.ZERO    # y-Bereich, den er dort braucht
+# Max' Zug auf dem grossen Gleis (SchienenZug.gd, Wunsch des Nutzers 30.12.2026): ueber die Weiche hinaus, einmal rundherum, zurueck
+var gast_i := -1            # Index in pfad, bei dem die Weiche beginnt (-1 = keine)
+var runde_n := 0            # so viele Punkte hat eine ganze Runde (0 = keine Runde moeglich)
+var gast_y := 0.0           # hier (y) kommt er auf das grosse Gleis ...
+var vor := 1                # ... und faehrt in dieser Richtung weiter
+var weiche_offen: Callable
+var draussen := false       # gerade ueber die Weiche hinaus
+var will_hinaus := false    # steht an der offenen Weiche und wartet auf freie Fahrt
+var steht := false          # muss gerade warten
 var _gast_s := -1.0
+var _ziel_s := 0.0
+var _runde := 0.0           # Laenge einer Runde
+var _bis_s := 0.0           # dort kehrt er draussen um
+var _mit_runde := false
+var _wartezeit := 0.0
+var _signal_s := {}
+var _huellen: Array = []
 var halten := false         # hinten am Gleisende warten, der grosse Zug will herein (Bahn.gd)
 var tempo := 2.4
 var _s := 0.0              # Lage der Spitze auf der Strecke
@@ -44,7 +58,13 @@ func _ready() -> void:
 	for i in anzahl:
 		var n := Node2D.new()
 		n.draw.connect(_zeichne.bind(n, i))
-		welt._ebene.add_child(n)
+		if endlos:   # in einer Huelle: sie bestimmt, was davor und dahinter liegt
+			var h := Node2D.new()
+			h.add_child(n)
+			welt._ebene.add_child(h)
+			_huellen.append(h)
+		else:
+			welt._ebene.add_child(n)
 		_wagen.append(n)
 
 # Ecken abrunden, damit der Zug um die Kurve faehrt statt abzuknicken
@@ -68,13 +88,11 @@ func _weich() -> void:
 	for i in weg.size() - 1:
 		_laenge += (weg[i] as Vector2).distance_to(weg[i + 1])
 		_abschnitte.append(_laenge)
-	if gast_punkt.is_finite():
-		var nah := 1e9
-		for i in weg.size():
-			var ab: float = (weg[i] as Vector2).distance_to(gast_punkt)
-			if ab < nah:
-				nah = ab
-				_gast_s = float(_abschnitte[i])
+	if gast_i >= 0:   # nach zweimal Abrunden liegt Punkt i bei 3 + 4 * i
+		_gast_s = float(_abschnitte[3 + 4 * (gast_i - 1)])
+		_ziel_s = float(_abschnitte[3 + 4 * (gast_i + 8)])
+		if runde_n > 0:
+			_runde = float(_abschnitte[3 + 4 * (gast_i + 10 + runde_n)]) - float(_abschnitte[3 + 4 * (gast_i + 10)])
 	if halt_idx >= 0:
 		var best := 1e9
 		for i in weg.size():
@@ -85,48 +103,81 @@ func _weich() -> void:
 
 func _punkt(s: float) -> Vector2:
 	s = clampf(s, 0.0, _laenge)
-	var i := 0
-	while i < weg.size() - 2 and _abschnitte[i + 1] < s:
-		i += 1
+	var i: int = clampi(_abschnitte.bsearch(s) - 1, 0, weg.size() - 2)
 	var a: Vector2 = weg[i]
 	var b: Vector2 = weg[i + 1]
 	var t: float = (s - float(_abschnitte[i])) / maxf(0.001, a.distance_to(b))
 	return a.lerp(b, clampf(t, 0.0, 1.0))
 
-# Vor der Weiche warten, solange auf dem grossen Gleis ein Zug ist; danach haelt der grosse Zug Abstand (Bahn.gast)
-func _darf_weiter(delta: float) -> bool:
-	if _gast_s < 0.0 or welt.bahn == null:
-		return true
-	var vorn: float = _s if _dir > 0 else _s + _spanne
-	if _dir > 0 and vorn <= _gast_s and vorn + tempo * delta > _gast_s:
-		if not welt.bahn.frei(gast_bereich):
-			return false
-		welt.bahn.gast = gast_bereich
-	elif _dir < 0 and vorn < _gast_s:
-		welt.bahn.gast = Vector2.ZERO
+# Darf er ueber die Weiche hinaus? Bahn.gd laesst ihn hinter oder vor dem grossen Zug mitfahren, der in dieselbe Richtung faehrt
+func _hinaus(delta: float) -> bool:
+	if welt.bahn == null or not weiche_offen.call() or halten:
+		return false
+	_wartezeit += delta
+	var wie: int = welt.bahn.gast_start(self, _runde > 0.0, _wartezeit)
+	if wie == 0:
+		return false
+	_mit_runde = wie == 2
+	_bis_s = minf(_laenge, _ziel_s + _spanne + 0.8 + (_runde if _mit_runde else 0.0))
+	draussen = true
+	_wartezeit = 0.0
+	welt.bahn.gast = self
+	welt.bahn._nach_runde = true
 	return true
+
+# [hinten, vorne] auf dem grossen Gleis, als y in Fahrtrichtung vor weitergezaehlt (Bahn.gd rechnet im Kreis)
+func auf_gleis() -> Array:
+	var v: float = _s if _dir > 0 else _s + _spanne
+	var f: float = welt.bahn.ganz() / _runde if _runde > 0.0 else 1.0
+	return [gast_y + vor * maxf(0.0, v - _spanne - _ziel_s) * f, gast_y + vor * maxf(0.0, v - _ziel_s) * f]
+
+func _drinnen() -> void:
+	draussen = false
+	steht = false
+	if welt != null and welt.bahn != null and is_instance_valid(welt.bahn) and is_same(welt.bahn.gast, self):
+		welt.bahn.gast = null
+
+# Die Lok kommt ans andere Ende, es geht in die Gegenrichtung
+func umdrehen() -> void:
+	_s += _spanne * -_dir
+	_dir = -_dir
+	_wartet = 0.6
+
+# Zur Weiche schicken
+func losschicken() -> void:
+	if _dir < 0 and not draussen:
+		umdrehen()
 
 func _exit_tree() -> void:
 	super()
-	if _gast_s >= 0.0 and welt != null and welt.bahn != null and is_instance_valid(welt.bahn):
-		welt.bahn.gast = Vector2.ZERO
+	for h in _huellen:
+		if is_instance_valid(h):
+			h.queue_free()
+	_drinnen()
 
 # Steht gleich voraus ein eigenes Signal auf Halt? Wer schon daran vorbei ist, faehrt weiter.
 func _rot_voraus(delta: float) -> bool:
 	for k in welt.signale:
 		if welt.signale[k]:
 			continue
-		var m := Vector2(k) + Vector2(0.5, 0.5)
-		var nah := 0.8
-		var s := -1.0
-		for i in weg.size():
-			var d: float = (weg[i] as Vector2).distance_to(m)
-			if d < nah:
-				nah = d
-				s = float(_abschnitte[i])
-		var weit: float = _dir * (s - _s) - VOR_SIGNAL
-		if s >= 0.0 and weit >= 0.0 and weit <= tempo * delta:
-			return true
+		if not _signal_s.has(k):   # alle Stellen der Strecke, an denen es steht
+			var m := Vector2(k) + Vector2(0.5, 0.5)
+			var stellen: Array = []
+			var nah := 0.8
+			for i in weg.size():
+				var d: float = (weg[i] as Vector2).distance_to(m)
+				if d >= 0.8:
+					nah = 0.8
+				elif d < nah:
+					if nah < 0.8:
+						stellen.pop_back()
+					nah = d
+					stellen.append(float(_abschnitte[i]))
+			_signal_s[k] = stellen
+		for s in _signal_s[k]:
+			var weit: float = _dir * (s - _s) - VOR_SIGNAL
+			if weit >= 0.0 and weit <= tempo * delta:
+				return true
 	return false
 
 # Wie lang eine Kachel Gleis hier auf dem Schirm ist, verglichen mit dem geraden Gleis: damit die Wagen nicht auseinanderklaffen
@@ -140,47 +191,92 @@ func _mass() -> float:
 	return clampf((welt.iso(Vector2(1, 0)) - welt.iso(Vector2.ZERO)).length() / maxf(1.0, hier), 0.75, 1.5)
 
 func steht_hinten() -> bool:
-	return _dir > 0 and _s <= _spanne + 0.01
+	return not draussen and _dir > 0 and _s <= _spanne + 0.01
 
 func _process(delta: float) -> void:
 	if _wagen.is_empty() or _aus:
 		return
-	if halten and endlos and _dir > 0 and not steht_hinten():   # gleich zurueck nach hinten
-		_s -= _spanne
-		_dir = -1
-		_wartet = 0.0
-	if halten and steht_hinten():
-		pass
+	if endlos:
+		_pendeln(delta)
 	elif _wartet > 0.0:
 		_wartet -= delta
-	elif not _rot_voraus(delta) and _darf_weiter(delta):
-		_s += _dir * tempo * delta
-		if endlos:
-			if _dir > 0 and _s >= _laenge:
-				_s = _laenge - _spanne   # die Spitze wechselt ans andere Ende
-				_dir = -1
-				_wartet = pause_ende
-			elif _dir < 0 and _s <= 0.0:
-				_s = _spanne
-				_dir = 1
-				_wartet = pause_ende
-		else:
-			if _halt_s >= 0.0 and not _schon_gehalten and _s - _spanne / 2.0 >= _halt_s:
-				_schon_gehalten = true
-				_wartet = HALT_ZEIT
-			if _s >= _laenge:
-				_aus = true
-				fertig.emit()
-				queue_free()
-				return
+	elif not _rot_voraus(delta):
+		_s += tempo * delta
+		if _halt_s >= 0.0 and not _schon_gehalten and _s - _spanne / 2.0 >= _halt_s:
+			_schon_gehalten = true
+			_wartet = HALT_ZEIT
+		if _s >= _laenge:
+			_aus = true
+			fertig.emit()
+			queue_free()
+			return
 	var mass: float = _mass()
 	for i in anzahl:
 		var vorn: float = _s - _dir * i * SCHRITT * mass
 		var hinten: float = vorn - _dir * WLAENGE * mass
 		var mitte: Vector2 = _punkt((vorn + hinten) / 2.0)   # genau auf dem Gleis, auch in Kurven
 		var n: Node2D = _wagen[i]
-		n.position = welt.iso(mitte)
+		if _huellen.is_empty():
+			n.position = welt.iso(mitte)
+		else:
+			var ort: Vector2 = welt.iso(mitte)
+			var h: Node2D = _huellen[i]
+			h.position = Vector2(ort.x, welt.bahn.sortier(mitte, ort) if draussen else ort.y)
+			n.position = ort - h.position
 		n.z_index = 1 if bahnhof.has_point(mitte) and welt.haus_flaechen.has(bahnhof_id) and not welt.leere_plaetze.has(bahnhof_id) else 0
 		n.set_meta("vorn", _punkt(vorn))
 		n.set_meta("hinten", _punkt(hinten))
 		n.queue_redraw()
+
+# Hin und her auf Max' Gleis, bei offener Weiche auch hinaus
+func _pendeln(delta: float) -> void:
+	will_hinaus = false
+	if halten and not draussen and _dir > 0:
+		if steht_hinten():
+			return
+		_s -= _spanne   # gleich zurueck nach hinten
+		_dir = -1
+		_wartet = 0.0
+	if _wartet > 0.0:
+		_wartet -= delta
+		return
+	var weit: float = tempo * delta
+	if draussen:
+		weit = welt.bahn.TEMPO * delta
+	if _rot_voraus(delta):
+		steht = true
+		return
+	if draussen and _dir > 0 and not welt.bahn.gast_frei(self):   # der grosse Zug ist gleich voraus
+		steht = true
+		if not _mit_runde and _s - _spanne > _ziel_s:
+			umdrehen()
+		return
+	steht = false
+	if _dir > 0:
+		if _gast_s >= 0.0 and not draussen and _s + weit >= _gast_s:
+			if weiche_offen.call():
+				will_hinaus = true
+				if not _hinaus(delta):
+					_s = maxf(_s, _gast_s - weit)
+					return
+			else:
+				_s = _gast_s
+				umdrehen()
+				_wartet = pause_ende
+				return
+		_s += weit
+		var ende: float = _bis_s if draussen else _laenge
+		if _s >= ende:
+			_s = ende
+			umdrehen()   # die Spitze wechselt ans andere Ende
+			_wartet = 1.5 if draussen else pause_ende
+			if draussen and _mit_runde:   # nach der Runde ist er wieder dort, wo er hinausgefahren ist
+				_s -= _runde
+	else:
+		_s -= weit
+		if draussen and _s + _spanne < _gast_s:
+			_drinnen()
+		if _s <= 0.0:
+			_s = 0.0
+			umdrehen()
+			_wartet = pause_ende

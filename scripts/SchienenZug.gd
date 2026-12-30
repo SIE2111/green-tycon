@@ -23,6 +23,7 @@ func _process(delta: float) -> void:
 # "durch": das andere Ende fuehrt wieder aufs grosse Gleis, bei "y2", "teilt": Max' Zug steht auch darauf}
 var wege: Array = []
 var _wege_sig := ""
+var _gleis_sig := -1
 
 func _wege_neu() -> void:
 	if welt.bahn == null:
@@ -133,12 +134,22 @@ func weiche_offen() -> bool:
 func hat_anschluss() -> bool:
 	return welt.schienen.keys().any(func(k): return _weiche(k) != Vector2i.ZERO)
 
+# Max' Zug ist gerade auf dem grossen Gleis
+func unterwegs() -> bool:
+	return _zug != null and is_instance_valid(_zug) and _zug.draussen
+
+func will_hinaus() -> bool:
+	return _zug != null and is_instance_valid(_zug) and _zug.will_hinaus
+
 func zu_kurz() -> bool:
 	return _strecke().size() < 4
 
 func pruefen() -> void:
 	_t = 0.0
-	var sig: int = (signatur() * 2 + int(weiche_offen())) * 2 + int(_lang()) if aufgestellt() else -1
+	var sig: int = hash([signatur(), _lang(), welt.bahn.weiche if welt.bahn != null else 0.0, welt.bahn.wagen_zahl if welt.bahn != null else 0]) if aufgestellt() else -1
+	if sig != -1 and unterwegs() and signatur() == _gleis_sig:
+		return   # erst, wenn er wieder daheim ist
+	_gleis_sig = signatur()
 	if sig == _sig and (sig == -1 or is_instance_valid(_zug)):
 		return
 	_sig = sig
@@ -166,8 +177,7 @@ func pruefen() -> void:
 				if Rect2i(h[0], Vector2i(h[1], h[1])).has_point((strecke[i] + strecke[i + 1]) / 2):
 					z.bahnhof = Rect2(Vector2(h[0]), Vector2(h[1], h[1]))
 					z.bahnhof_id = id
-	if weiche_offen():
-		_aufs_grosse_gleis(z, strecke)
+	_aufs_grosse_gleis(z, strecke)
 	z.endlos = true
 	var hoechstens: int = 5 if _lang() else 4
 	if hat_anschluss():   # vorne bleibt Platz, damit der grosse Zug hereinkann
@@ -175,7 +185,7 @@ func pruefen() -> void:
 		for i in strecke.size() - 1:
 			lang += Vector2(strecke[i]).distance_to(Vector2(strecke[i + 1]))
 		hoechstens = clampi(int((lang - 2.5) / 2.15), 1, hoechstens)
-	z.anzahl = clampi(z.pfad.size() / 3, 1, hoechstens)   # bis zu vier Wagen, ab 2000 fuenf, so lang wie das Gleis es zulaesst
+	z.anzahl = clampi(strecke.size() / 3, 1, hoechstens)   # bis zu vier Wagen, ab 2000 fuenf, so lang wie das Gleis es zulaesst
 	z.elektrisch = strom
 	welt.add_child(z)
 	_zug = z
@@ -192,7 +202,7 @@ func _weiche(k: Vector2i) -> Vector2i:
 				return d
 	return Vector2i.ZERO
 
-# Ueber die Weiche hinaus auf das grosse Gleis: derselbe Bogen, den Schienen.gd dort zeichnet, dann ein Stueck geradeaus
+# Ueber die Weiche hinaus auf das grosse Gleis: derselbe Bogen, den Schienen.gd dort zeichnet, dann einmal rundherum
 func _aufs_grosse_gleis(z, strecke: Array) -> void:
 	var k: Vector2i = strecke[strecke.size() - 1]
 	var d: Vector2i = _weiche(k)
@@ -203,14 +213,23 @@ func _aufs_grosse_gleis(z, strecke: Array) -> void:
 	var dv := Vector2(d).normalized()
 	var spitze: Vector2 = ecke + dv * absf((xh - ecke.x) / dv.x)
 	var ziel := Vector2(xh, spitze.y + signf(dv.y) * 0.6)
-	z.gast_punkt = ecke
+	z.gast_i = strecke.size()
+	z.gast_y = ziel.y
+	z.vor = int(signf(dv.y))
+	z.weiche_offen = weiche_offen
 	for i in 9:
 		var t: float = i / 8.0
 		z.pfad.append(ecke.lerp(spitze, t).lerp(spitze.lerp(ziel, t), t))
-	var ende: float = ziel.y + signf(dv.y) * 7.0
-	for i in range(1, 8):
-		z.pfad.append(Vector2(xh, ziel.y + signf(dv.y) * i))
-	z.gast_bereich = Vector2(minf(spitze.y, ende), maxf(spitze.y, ende))
+	var b = welt.bahn
+	if b.kreis == null or not welt.ring_pfad.is_empty():   # kein Kreis: nur ein Stueck geradeaus
+		for i in range(1, 22):
+			z.pfad.append(Vector2(xh, ziel.y + z.vor * i))
+		return
+	var ganz: float = b.ganz()
+	z.runde_n = int(ganz)
+	for i in range(1, z.runde_n + 25):
+		var y: float = b.kreis.anfang + fposmod(ziel.y + z.vor * i * ganz / z.runde_n - b.kreis.anfang, ganz)
+		z.pfad.append(b.kreis.punkt(y) + Vector2(b.versatz(y) if z.vor < 0 else 0.0, 0.0))   # im Bahnhof auf dem Gleis dieser Richtung
 
 func _nachbarn(k: Vector2i, teile: Dictionary) -> Array:
 	var l: Array = []

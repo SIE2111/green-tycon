@@ -29,7 +29,8 @@ const WAGEN_MAX := 6      # sechs Wagen je Zug samt Lok (Wunsch des Nutzers 29.1
 const WAGEN_MIN := 4      # ... wo zwischen den Strassen kein Platz ist, bis herunter zu vier
 const WEICHE_WEIT := 28.0 # so weit vom Bahnhof darf das zweite Gleis liegen
 const WEICHE := 3.4       # so lang ist der Bogen einer Weiche
-var gast := Vector2.ZERO  # y-Bereich, in dem gerade Max' eigener Zug auf dem grossen Gleis steht; ZERO = frei
+var gast = null           # Max' eigener Zug (PendelZug.gd), solange er auf dem grossen Gleis ist
+var _vorgelassen := false # der andere Zug war fuer Max' Zug schon einmal frueher dran
 var weiche := -999.0      # y der Mitte des zweiten Gleises; -999 = keines
 var wagen_zahl := WAGEN_MAX
 var _fuer := 0            # fuer so viele Wagen wurde der Platz zuletzt gesucht
@@ -44,6 +45,7 @@ class Zug:
 	var am_bahnhof := false    # hat am alten Bahnhof gehalten, wenn das zweite Gleis woanders liegt
 	var neben := false         # faehrt im Bahnhof ueber das zweite Gleis
 	var abzweig = null         # faehrt gerade ueber die Weiche auf Max' Gleis: ein Eintrag aus SchienenZug.wege. ort zaehlt dann auf diesem Weg weiter
+	var geradeaus := false     # biegt an der naechsten Weiche nicht ab: ohne zweites Gleis abwechselnd, sonst kaeme er nie herum
 	var zurueck := false       # schiebt rueckwaerts bis in den Bahnhof
 	var kurve = null           # die Wagen ausserhalb der Geraden und in den Weichen (RundZug.gd)
 
@@ -166,9 +168,13 @@ func _signale_stellen() -> void:
 			if weit < -ABSTAND * z.wagen.size():
 				continue
 			if s[2] == "ein":
-				frei = not z.gehalten and weit < 14.0 and gast == Vector2.ZERO
+				frei = not z.gehalten and weit < 14.0 and not _gast_im_weg(z)
 			else:
 				frei = z.gehalten and weit < 4.0 and z.halt < 2.5
+		if _gast_da() and gast.vor == s[1] and gast._dir > 0 and not gast.steht:   # auch fuer Max' Zug
+			var g: Array = gast.auf_gleis()
+			if fposmod((float(s[3]) - g[0]) * gast.vor, ganz()) < absf(g[1] - g[0]) + 14.0:
+				frei = true
 		s[0].setze(welt.verkehr._jahr >= 1990, frei, Vector2(0, -s[1]))   # dem Zug entgegen
 
 func _weiche_geht(m: float, n: int) -> bool:
@@ -247,6 +253,7 @@ func _neuer_zug(z: Zug) -> void:
 		z.wagen.append([s, folge[i], folge[i] == "zug_elektro" and i == folge.size() - 1])
 	z.ort = welt.N + welt.RAND + HINAUS if z.richtung < 0 else -welt.RAND - HINAUS
 	z.gehalten = false
+	z.geradeaus = false
 	z.am_bahnhof = false
 	if kreis != null:
 		z.ort = kreis.ende if z.richtung < 0 else kreis.anfang
@@ -285,8 +292,9 @@ func _runde(z: Zug, vorher: float) -> void:
 	if weit >= kreis.laenge:
 		z.ort -= z.richtung * ganz
 		z.gehalten = false
+		z.geradeaus = false
 		z.am_bahnhof = false
-	elif weit >= kreis.laenge / 2.0 and weit_vor < kreis.laenge / 2.0 and not elektrisch:
+	elif weit >= kreis.laenge / 2.0 and weit_vor < kreis.laenge / 2.0 and not elektrisch and not _gast_da():
 		var bild: Rect2 = welt.get_viewport().get_visible_rect().grow(250.0)
 		var im_bild := func(y: float) -> bool: return bild.has_point(welt.get_global_transform_with_canvas() * welt.iso(kreis.punkt(y)))
 		if not im_bild.call(z.ort) and not im_bild.call(z.ort - z.richtung * ABSTAND * z.wagen.size()):
@@ -361,6 +369,10 @@ func _ausflug_ende() -> void:
 func zug_nah(zeile: int) -> bool:
 	if _ausflug:
 		return false
+	if _gast_da():
+		var g: Array = gast.auf_gleis()
+		if fposmod((zeile + 3.0 - g[0] if gast.vor > 0 else g[0] - zeile + 2.0), ganz()) < absf(g[1] - g[0]) + 5.0:
+			return true
 	for i in _zuege.size():
 		var z: Zug = _zuege[i]
 		var da: Vector2 = _bereich(z)
@@ -369,12 +381,84 @@ func zug_nah(zeile: int) -> bool:
 			return true
 	return false
 
+# ---- Max' eigener Zug auf dem grossen Gleis (Wunsch des Nutzers 30.12.2026) ----
+# Er dreht eine ganze Runde, vor oder hinter dem grossen Zug, der in dieselbe Richtung faehrt. Solange bleibt der andere im Bahnhof.
+func _gast_da() -> bool:
+	return gast != null and is_instance_valid(gast)
+
+# Ohne zweites Gleis gibt es nur einen grossen Zug. Faehrt er andersherum und Max' Zug wartet, kommt im Bahnhof die Lok
+# ans andere Ende; nach der Runde von Max' Zug wieder zurueck.
+var _nach_runde := false
+var _schon_gedreht := false   # in diesem Halt
+func _einer_dreht(z: Zug) -> void:
+	if z.halt <= 0.0 or z.abzweig != null or z.zurueck or z.ort != _halteplatz(z):
+		_schon_gedreht = false
+		return
+	if _schon_gedreht or eigen == null or not is_instance_valid(eigen):
+		return
+	if _vorgelassen and _nach_runde:
+		_vorgelassen = false
+	elif not _vorgelassen and eigen.will_hinaus() and z.richtung != eigen._zug.vor:
+		_vorgelassen = true
+	else:
+		return
+	_nach_runde = false
+	_schon_gedreht = true
+	z.richtung = -z.richtung
+	z.ort = _halteplatz(z)
+	z.halt = 3.0
+
+# So lang ist der ganze Kreis
+func ganz() -> float:
+	return kreis.laenge + kreis.ende - kreis.anfang if kreis != null else 100000.0
+
+func _lang(z: Zug) -> float:
+	return ABSTAND * (z.wagen.size() - 1)
+
+# 0 = noch warten, 1 = nur ein Stueck hinaus und zurueck, 2 = ganze Runde
+func gast_start(g, runde: bool, wartet: float) -> int:
+	if _ausflug or _gast_da() or _zuege.is_empty() or _zuege.any(func(z): return z.abzweig != null or z.zurueck):
+		return 0
+	var z: Zug = _zuege[_dran] if hat_weiche() else _zuege[0]
+	if runde and z.richtung == g.vor:
+		var e: float = fposmod((g.gast_y - (z.ort - z.richtung * _lang(z))) * g.vor, ganz())   # so weit ist die Weiche vor dem Ende des grossen Zugs
+		return 2 if e > _lang(z) + 9.0 and e < ganz() - 6.0 else 0
+	if runde and (hat_weiche() or wartet < 150.0):
+		return 0
+	var bis: float = g.gast_y + g.vor * (g._spanne + 2.0)
+	return 1 if frei(Vector2(minf(g.gast_y, bis), maxf(g.gast_y, bis))) else 0
+
+# Ist vor Max' Zug genug Platz?
+func gast_frei(g) -> bool:
+	if _zuege.is_empty():
+		return true
+	var z: Zug = _zuege[_dran] if hat_weiche() else _zuege[0]
+	var spitze: float = g.auf_gleis()[1]
+	for y in [z.ort, z.ort - z.richtung * _lang(z)]:
+		if fposmod((y - spitze) * g.vor, ganz()) < 4.0:
+			return false
+	return true
+
+# Steht Max' Zug gleich vor dem grossen?
+func _gast_im_weg(z: Zug) -> bool:
+	if not _gast_da():
+		return false
+	var g: Array = gast.auf_gleis()
+	return fposmod((float(g[0] if z.richtung == gast.vor else g[1]) - z.ort) * z.richtung, ganz()) < 4.0
+
+# Sortierhoehe auf dem grossen Gleis: vor dem Bahnhof und vor den Haeusern dahinter
+func sortier(kachel: Vector2, ort: Vector2) -> float:
+	var y: float = ort.y
+	if absf(kachel.x - bahnhof.x - GLEIS) < 1.5 and kachel.y > bahnhof.y - 1.5 and kachel.y < bahnhof.y + 5.5:
+		y = maxf(y, _haus.position.y + 1.0 + ort.y * 0.0001)
+	return welt.verkehr._vor_haeusern(kachel, ort.x, y)
+
 func _process(delta: float) -> void:
 	if welt == null or welt.verkehr == null:
 		return
 	if _zuege.is_empty():
 		_warten -= delta
-		if _warten <= 0.0:
+		if _warten <= 0.0 and not _gast_da():
 			_losfahren()
 		return
 	if _ausflug:
@@ -382,6 +466,14 @@ func _process(delta: float) -> void:
 	_signale_stellen()
 	if eigen != null and is_instance_valid(eigen) and not _zuege.any(func(z): return z.abzweig != null or not z.zurueck and _naechste_weiche(z) != null):
 		eigen.platz_machen(false)
+	if hat_weiche() and not _gast_da() and not _vorgelassen and eigen != null and is_instance_valid(eigen) and eigen.will_hinaus():
+		var d: Zug = _zuege[_dran]
+		if d.richtung != eigen._zug.vor and d.halt > 0.0 and d.ort == _halteplatz(d) and d.abzweig == null and not d.zurueck:   # Max' Zug wartet: der andere faehrt zuerst
+			_dran = 1 - _dran
+			_zuege[_dran].halt = 3.0
+			_vorgelassen = true
+	if not hat_weiche() and kreis != null and not _gast_da():
+		_einer_dreht(_zuege[0])
 	var grenzen: Array = welt.verkehr._haeuser if not welt.verkehr._haeuser.is_empty() else welt.haus_grenzen()
 	for i in _zuege.size():
 		var z: Zug = _zuege[i]
@@ -468,7 +560,7 @@ func _rot(z: Zug, v: int, weg: float) -> bool:
 
 # Kommt gleich eine Weiche, die zu Max' Gleis zeigt?
 func _naechste_weiche(z: Zug) -> Variant:
-	if eigen == null or not is_instance_valid(eigen) or kreis == null:
+	if eigen == null or not is_instance_valid(eigen) or kreis == null or _gast_da() or z.geradeaus:
 		return null
 	for a in eigen.wege:
 		var weit: float = (float(a["y"]) - z.ort) * z.richtung
@@ -508,9 +600,6 @@ func _fahre_abzweig(z: Zug, delta: float) -> void:
 # Rueckwaerts bis zum Halteplatz im Bahnhof, danach ist wieder alles wie sonst
 func _schiebe_zurueck(z: Zug, delta: float) -> void:
 	var v: int = -z.richtung
-	var hinten: float = z.ort - z.richtung * ABSTAND * (z.wagen.size() - 1)
-	if gast != Vector2.ZERO and (v > 0 and hinten < gast.y and hinten + 4.0 > gast.x or v < 0 and hinten > gast.x and hinten - 4.0 < gast.y):
-		return
 	var ziel: float = _halteplatz(z)
 	var vorher: float = z.ort
 	var weg: float = TEMPO * clampf(0.25 + absf(z.ort - ziel) / 7.0, 0.25, 1.0) * delta
@@ -521,6 +610,7 @@ func _schiebe_zurueck(z: Zug, delta: float) -> void:
 		z.ort = ziel
 		z.halt = HALT
 		z.zurueck = false
+		z.geradeaus = not hat_weiche()
 		z.gehalten = true
 		z.am_bahnhof = false
 		if hat_weiche():
@@ -539,9 +629,8 @@ func _fahre(z: Zug, delta: float) -> void:
 		else:
 			_schiebe_zurueck(z, delta)
 		return
-	if gast != Vector2.ZERO:   # vor dem eigenen Zug stehen bleiben
-		if (z.richtung > 0 and z.ort < gast.y and z.ort + 4.0 > gast.x) or (z.richtung < 0 and z.ort > gast.x and z.ort - 4.0 < gast.y):
-			return
+	if _gast_im_weg(z):   # vor dem eigenen Zug stehen bleiben
+		return
 	if z.halt > 0.0:
 		z.halt -= delta
 		return
@@ -575,7 +664,8 @@ func _fahre(z: Zug, delta: float) -> void:
 		z.ort = ziel
 		z.halt = HALT
 		z.gehalten = true
-		if hat_weiche():   # jetzt ist die Strecke frei, der andere faehrt los
+		if hat_weiche() and not _gast_da():   # jetzt ist die Strecke frei, der andere faehrt los
+			_vorgelassen = false if eigen == null or not is_instance_valid(eigen) or eigen._zug == null or not is_instance_valid(eigen._zug) or z.richtung != eigen._zug.vor else _vorgelassen
 			_dran = 1 - _dran
 			_zuege[_dran].halt = 3.0
 			return

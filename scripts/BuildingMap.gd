@@ -6779,9 +6779,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		knoepfe.append(["🔁 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
+		text += _zug_satz()
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
-		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel."
+		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel." + _zug_satz()
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
@@ -7024,6 +7025,20 @@ func _zug_knopf(knoepfe: Array) -> void:
 			_info_zu()
 			_weiche_umstellen()])
 	var da: bool = _schienenzug.aufgestellt()
+	if da and _schienenzug._zug != null and is_instance_valid(_schienenzug._zug):   # Wunsch des Nutzers 30.12.2026
+		knoepfe.append(["🔄 Zug umdrehen", func():
+			_info_zu()
+			if _schienenzug.unterwegs():
+				_show_toast("Dein Zug ist auf dem großen Gleis. Nach seiner Runde kommt er von selbst zurück.")
+			else:
+				_schienenzug._zug.umdrehen()])
+		if _schienenzug.hat_anschluss() and not _schienenzug.unterwegs():
+			knoepfe.append(["🚆 Zug aufs große Gleis schicken", func():
+				_info_zu()
+				if not _schienenzug.weiche_offen():
+					_weiche_umstellen()
+				_schienenzug._zug.losschicken()
+				_show_toast("Dein Zug fährt zur Weiche. Ist das große Gleis frei, dreht er eine Runde um die Stadt und kommt zurück.")])
 	knoepfe.append(["🚆 Zug wegnehmen" if da else "🚆 Gleis fertig: Zug aufstellen", func():
 		_info_zu()
 		if da:
@@ -7036,10 +7051,23 @@ func _zug_knopf(knoepfe: Array) -> void:
 			_show_toast("Der Zug steht auf deinem Gleis.")
 		_schienenzug.pruefen()])
 
+# Was Max' Zug an der Weiche macht
+func _zug_satz() -> String:
+	if _schienenzug == null or not _schienenzug.aufgestellt() or not _schienenzug.hat_anschluss():
+		return ""
+	if _schienenzug.unterwegs():
+		return "\n" + "Dein Zug dreht gerade eine Runde auf dem großen Gleis."
+	if not _schienenzug.weiche_offen():
+		return "\n" + "Die Weiche steht auf geradeaus: Dein Zug kehrt davor um."
+	return "\n" + "Dein Zug wartet an der Weiche, bis das große Gleis frei ist." if _schienenzug.will_hinaus() else ""
+
 func _weiche_umstellen() -> void:
 	var offen: bool = _schienenzug.weiche_offen()
 	if offen and _welt.bahn != null and _welt.bahn.auf_eigenem_gleis():
 		_show_toast("Auf deinem Gleis ist gerade ein Zug. Stell die Weiche um, wenn er wieder draußen ist.")
+		return
+	if offen and _schienenzug.unterwegs():
+		_show_toast("Dein Zug ist gerade auf dem großen Gleis. Stell die Weiche um, wenn er wieder da ist.")
 		return
 	_ki_gesagt["zug_weiche"] = not offen
 	_show_toast("Weiche gestellt: Die Züge fahren geradeaus." if offen else "Weiche gestellt: Züge biegen jetzt auf dein Gleis ab, und dein Zug darf aufs große Gleis.")
