@@ -63,7 +63,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | handelsfirma | Import-Export-Firma | Fabriken und Gewerbe | 1990 | 3x3 | 16000 | 64 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du. |
 | verkaufsladen | Verkaufsladen | Einkaufen | 1990 | 3x3 | 12000 | 48 | 0 | 0 | 0 | 0 | 8 | kann hinein |  |  |  | ja | Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung. |
 | radweg | Fahrradweg-Netz | Umwelt und Verkehr | 1990 | 2x2 | 7500 | 30 | -4 | 100 | 0 | 0 | 15 | kann hinein |  |  | Fahrrad-Dynamos | ja | Sichere Wege machen das Auto überflüssig. |
-| kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 4x4 | 27000 | 108 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
+| kleinwasser | Kleinwasserkraftwerk | Energie | 1990 | 4x4 | 14000 | 56 | -8 | 300 | 0 | 0 | 18 | kann hinein |  |  |  | ja | Der Fluss macht Strom, Tag und Nacht. |
 | bhkw | Blockheizkraftwerk | Energie | 1990 | 2x2 | 13000 | 52 | -4 | 200 | 0 | 0 | 22 | läuft allein |  |  | Wärmetauscher | ja | Macht Strom und Wärme aus demselben Brennstoff. |
 | muelltrennung | Große Recyclinganlage | Umwelt und Verkehr | 1990 | 4x4 | 50000 | 200 | -4 | 200 | 0 | 0 | 83 | läuft allein |  |  | Kunststoff-Recycler | ja | Ein Sortierband trennt Papier, Glas, Metall und Kunststoff. Nur sortierter Müll kann wieder zu Neuem werden. |
 | fahrradfabrik | Fahrradfabrik | Fabriken und Gewerbe | 1990 | 4x4 | 18000 | 72 | -3 | 335 | 0 | 0 | 30 | kann hinein | Stahl |  |  | ja | Jedes Rad von hier ersetzt viele Autofahrten. |
@@ -79,7 +79,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | almjause | Jausenstation | Freizeit | 1992 | 2x2 | 11000 | 44 | -1 | 166 | 3 | 0 | 5 | läuft allein |  |  |  | ja | Käse und Milch kommen von den Kühen nebenan. Das spart Lastwagen-Fahrten und Verpackung. |
 | sportplatz | Sportplatz | Freizeit | 1992 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 96 | 0 | 265 | 5 | 0 | 40 | läuft allein |  |  |  | ja | Große Geschichten live auf der Bühne, für Jung und Alt. |
-| flusskraft | Großes Flusskraftwerk | Energie | 1993 | 4x4 | 24000 | 96 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
+| flusskraft | Großes Flusskraftwerk | Energie | 1993 | 4x4 | 32000 | 128 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
 | gruendach | Gründach-Siedlung | Wohnen | 1993 | 3x3 | 11000 | 44 | -3 | 165 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
 | obsthof | Obsthof mit Imkerei | Versorgung | 1993 | 4x4 | 15000 | 60 | -2 | 300 | 0 | 0 | 25 | läuft allein |  |  |  | ja | Bienen bestäuben Bäume und Felder, und es gibt Honig. |
 | wind | Windrad | Energie | 1994 | 4x4 | 9000 | 36 | -5 | 135 | 0 | 0 | 15 | kann hinein |  |  | Kleinwindräder | ja | Sauberer Strom, solange der Wind weht. |
