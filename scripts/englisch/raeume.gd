@@ -75,7 +75,7 @@ const T := {
 	"Ja, wenn die Anlage dir gehört, bringt sie jedes Jahr Einnahmen. Du hast gerade {geld} Euro.": "Yes, if the plant is yours, it brings income every year. You have {geld} euros right now.",
 	"Altstadt Ost – Max' Labor zur Untermiete": "Old Town East – Max's sublet lab",
 	"Frau Huber": "Mrs Huber",
-	"Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört dir, für 1.500 Euro im Monat. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du erfindest!": "Come in, Max! I read in the paper what you're doing for the environment. I'm thrilled! And I admire the courage of young people who want to change things. The room is yours, for 1,500 euros a month. I'm at my sister's a lot now. Air the room properly when you're inventing!",
+	"Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört jetzt dir. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du erfindest!": "Come in, Max! I read in the paper what you're doing for the environment. I'm thrilled! And I admire the courage of young people who want to change things. The room is yours now. I'm at my sister's a lot now. Air the room properly when you're inventing!",
 	"Warum richtig lüften?": "Why air the room properly?",
 	"Kurz alle Fenster ganz auf, das spart Heizwärme. Ein gekipptes Fenster kühlt stundenlang die Wand aus.": "Open all windows wide for a short while, that saves heat. A tilted window cools the wall down for hours.",
 	"Darf ich hier alles bauen?": "May I build anything here?",

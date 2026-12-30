@@ -1,6 +1,6 @@
 extends Node
 # Ein Pendelzug auf den selbst gemalten Gleisen (Wunsch des Nutzers 22.12.2026):
-# faehrt auf dem laengsten zusammenhaengenden Stueck (ohne Schienenkreis) hin und her.
+# steht auf dem laengsten zusammenhaengenden Stueck (ohne Schienenkreis) und wartet, bis Max ihn losschickt.
 # Schaut alle paar Sekunden, ob sich die Gleise geaendert haben.
 
 const RICHTUNGEN := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -179,7 +179,7 @@ func signal_fehlt() -> bool:
 
 # Max' Zug ist gerade auf der Weiche oder gleich dort
 func auf_weiche() -> bool:
-	return unterwegs() and (_zug._dir < 0 or _zug._s - _zug._spanne < _zug._ziel_s)
+	return unterwegs() and (_zug.rueck or _zug._s - _zug._spanne < _zug._ziel_s)
 
 func signal_frei() -> bool:
 	return auf_weiche() or welt.bahn != null and welt.bahn.auf_eigenem_gleis()

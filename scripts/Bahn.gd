@@ -171,7 +171,7 @@ func _signale_stellen() -> void:
 				frei = not z.gehalten and weit < 14.0 and not _gast_im_weg(z)
 			else:
 				frei = z.gehalten and weit < 4.0 and z.halt < 2.5
-		if _gast_da() and gast.vor == s[1] and gast._dir > 0 and not gast.steht:   # auch fuer Max' Zug
+		if _gast_da() and gast.vor == s[1] and not gast.rueck and not gast.steht:   # auch fuer Max' Zug
 			var g: Array = gast.auf_gleis()
 			if fposmod((float(s[3]) - g[0]) * gast.vor, ganz()) < absf(g[1] - g[0]) + 14.0:
 				frei = true
@@ -416,14 +416,14 @@ func _lang(z: Zug) -> float:
 	return ABSTAND * (z.wagen.size() - 1)
 
 # 0 = noch warten, 1 = nur ein Stueck hinaus und zurueck, 2 = ganze Runde
-func gast_start(g, runde: bool, wartet: float) -> int:
+func gast_start(g, runde: bool) -> int:
 	if _ausflug or _gast_da() or _zuege.is_empty() or _zuege.any(func(z): return z.abzweig != null or z.zurueck):
 		return 0
 	var z: Zug = _zuege[_dran] if hat_weiche() else _zuege[0]
 	if runde and z.richtung == g.vor:
 		var e: float = fposmod((g.gast_y - (z.ort - z.richtung * _lang(z))) * g.vor, ganz())   # so weit ist die Weiche vor dem Ende des grossen Zugs
 		return 2 if e > _lang(z) + 9.0 and e < ganz() - 6.0 else 0
-	if runde and (hat_weiche() or wartet < 150.0):
+	if runde:   # nie nur ein Stueck hinaus und zurueck, er wartet auf den Zug in seiner Richtung
 		return 0
 	var bis: float = g.gast_y + g.vor * (g._spanne + 2.0)
 	return 1 if frei(Vector2(minf(g.gast_y, bis), maxf(g.gast_y, bis))) else 0

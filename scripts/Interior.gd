@@ -137,7 +137,7 @@ const ROOMS := {
 		"wall": Color(0.55, 0.42, 0.35), "floor": Color(0.3, 0.22, 0.16),
 		"props": "🗝️  🧶  🔬  🌱",
 		"npc": "Frau Huber", "icon": "👵", "color": Color(1.0, 0.85, 0.75),
-		"greeting": "Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört dir, für 1.500 Euro im Monat. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du erfindest!",
+		"greeting": "Komm rein, Max! Ich hab in der Zeitung gelesen, was du alles für die Umwelt tust. Das begeistert mich! Und ich schätze den Mut von jungen Menschen, die etwas ändern wollen. Das Zimmer gehört jetzt dir. Ich bin jetzt viel bei meiner Schwester. Lüfte ordentlich, wenn du erfindest!",
 		"options": [
 			{"label": "Warum richtig lüften?", "reply": "Kurz alle Fenster ganz auf, das spart Heizwärme. Ein gekipptes Fenster kühlt stundenlang die Wand aus."},
 			{"label": "Darf ich hier alles bauen?", "reply": "Solange nichts raucht und stinkt. Für die ganz großen Sachen brauchst du einmal ein eigenes Haus, Bub."},
@@ -500,6 +500,7 @@ var jahr: int = 1980
 var villa: bool = false   # Max wohnt im Zukunftshaus: Wohnzimmer und Geheimlabor in modernerer Fassung (zimmer_<id>_villa.png)
 var max_lauf: String = ""   # Muster der Laufbilder, z. B. res://assets/max_lauf_%d.png
 var lab_title: String = ""
+var huber_frei := false   # Frau Huber hat das Zimmer noch zu vermieten: Max verhandelt mit ihr
 var lab_tools: Array = []   # Eintraege: [id, Name, Emoji]
 # Zustand fuer Max' Wohnung (von BuildingMap gesetzt)
 var ctx: Dictionary = {}          # visits, lab_seen, working, learning, skills, missing_tools
@@ -547,7 +548,12 @@ func open_room(building_id: String, dashboard) -> void:
 	_room = ROOMS[building_id]
 	if not werk_z.is_empty():
 		_room = preload("res://scripts/WerkTexte.gd").raum(building_id, _room, werk_z)
-	if building_id == "altstadt_r" and int(besuch.get("n", 0)) > 0:   # Frau Huber hat Max das Zimmer ueberlassen: jetzt ist es sein Labor
+	if building_id == "altstadt_r" and huber_frei:
+		_room = _room.duplicate()
+		_room["title"] = "Altstadt Ost – bei Frau Huber"
+		_room["greeting"] = "Grüß dich, Max! Du suchst Platz für ein größeres Labor? Ich hätte ein Zimmer frei, hell und trocken. Setz dich, reden wir darüber."
+		_room["options"] = [{"label": "Wofür brauche ich das Zimmer?", "reply": "In deiner Bude ist kein Platz für große Geräte. Mit dem Labor hier kannst du auch erfinden, was ab 1990 kommt."}] + _room["options"]
+	elif building_id == "altstadt_r" and int(besuch.get("n", 0)) > 0:   # Frau Huber hat Max das Zimmer ueberlassen: jetzt ist es sein Labor
 		_room = _room.duplicate()
 		_room["title"] = "Max' Labor in der Altstadt"
 		_room["npc"] = "Max"
@@ -703,7 +709,7 @@ func _build() -> void:
 		_npc = _make_figure(String(_room["icon"]), "res://assets/npc_%s.png" % (String(_room["npc_bild"]) if _room.has("npc_bild") else "laden" if _bid == "werkzeugladen" else (String(_room["npc_ersatz"]) if _room.has("npc_ersatz") and not ResourceLoader.exists("res://assets/npc_%s.png" % _bild_id()) else _bild_id())), pc)
 		_stage_area.add_child(_npc)
 		_npc.gui_input.connect(_on_npc_input)
-		if _bid == "altstadt_r":   # Frau Huber begruesst Max einmal und geht dann zu ihrer Schwester
+		if _bid == "altstadt_r" and not huber_frei:   # Frau Huber begruesst Max einmal und geht dann zu ihrer Schwester
 			var weg := create_tween()
 			weg.tween_interval(9.0)
 			weg.tween_property(_npc, "modulate:a", 0.0, 1.5)

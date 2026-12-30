@@ -905,6 +905,7 @@ const LAB_NAMES := ["Kein Labor", "Hobby-Labor", "Werkstatt-Labor", "Forschungsl
 var lab_level: int = 0
 var lab_untermiete := false      # Stufe 2 steht zur Untermiete bei Frau Huber (Altstadt Ost)
 const UNTERMIETE_MONAT := 1500.0   # Frau Huber, jeden Monat (Wunsch des Nutzers, 20.12.2026)
+var huber_miete := UNTERMIETE_MONAT   # was Max mit ihr ausgemacht hat
 
 # Eigenes Labor-Gebaeude: ohne das gibt es hoechstens Stufe 2
 func _eigenlabor() -> bool:   # die Forschungshalle ist Max' Labor (maxlabor: nur noch in alten Staenden)
@@ -943,7 +944,7 @@ func _wartung_monat() -> float:
 	return summe * anteil / 12.0
 
 func _labor_miete() -> float:
-	return UNTERMIETE_MONAT if lab_untermiete else 0.0
+	return huber_miete if lab_untermiete else 0.0
 
 # Ist das eigene Labor fertig gebaut, zieht Max dort ein: mindestens Stufe 2, die Untermiete endet
 func _labor_einzug() -> void:
@@ -1800,7 +1801,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1890,6 +1891,7 @@ func _load_game() -> bool:
 	_box_bau = d.get("box_bau", [])
 	_lab_left = float(d.get("lab_left", 0.0))
 	lab_untermiete = bool(d.get("lab_untermiete", false))
+	huber_miete = float(d.get("huber_miete", UNTERMIETE_MONAT))
 	_bahn_ort = d.get("bahn", [])
 	kohle.laden(d.get("kohle", {}))
 	_lage_v = int(d.get("lage_v", 0))
@@ -7056,17 +7058,21 @@ func _zug_knopf(knoepfe: Array) -> void:
 			return
 		else:
 			_ki_gesagt["zug_sig"] = _schienenzug.signatur()
-			_show_toast("Der Zug steht auf deinem Gleis.")
+			_show_toast("Der Zug steht auf deinem Gleis. Stell die Weiche um, dann fährt er aufs große Gleis." if _schienenzug.hat_anschluss() else "Der Zug steht auf deinem Gleis.")
 		_schienenzug.pruefen()])
 
 # Was Max' Zug an der Weiche macht
 func _zug_satz() -> String:
-	if _schienenzug == null or not _schienenzug.aufgestellt() or not _schienenzug.hat_anschluss():
+	if _schienenzug == null or not _schienenzug.aufgestellt() or _schienenzug._zug == null or not is_instance_valid(_schienenzug._zug):
 		return ""
+	if not _schienenzug.hat_anschluss():
+		return "\n" + "Dein Zug wartet am Ende. Mit „Zug umdrehen“ fährt er zurück."
 	if _schienenzug.unterwegs():
 		return "\n" + "Dein Zug dreht gerade eine Runde auf dem großen Gleis."
+	if _schienenzug._zug._dir < 0:
+		return "\n" + "Dein Zug schaut von der Weiche weg. Dreh ihn um, dann fährt er hin."
 	if not _schienenzug.weiche_offen():
-		return "\n" + "Die Weiche steht auf geradeaus: Dein Zug kehrt davor um."
+		return "\n" + "Die Weiche steht auf geradeaus: Dein Zug wartet davor. Stell sie um, dann fährt er los."
 	return "\n" + "Dein Zug wartet an der Weiche, bis das große Gleis frei ist." if _schienenzug.will_hinaus() else ""
 
 func _weiche_umstellen() -> void:
@@ -8299,6 +8305,7 @@ func _einzug_nachholen() -> void:
 		_ki_gesagt["hallen_v1"] = true
 		if not _bau_objekt("lagerhalle").is_empty():
 			_ki_gesagt["lager_baut"] = true
+	_huber_zurueck()
 	if _ki_gesagt.has("einzug_v1"):
 		return
 	_ki_gesagt["einzug_v1"] = true
@@ -10285,7 +10292,7 @@ func _labor_zeilen() -> void:
 		_neue_zeile()
 		var titel: String = "Stufe %d: %s" % [stufe, LAB_NAMES[stufe]]
 		if stufe <= lab_level:
-			var wo: String = "Zur Untermiete bei Frau Huber, jeden Monat %d €." % int(UNTERMIETE_MONAT) if stufe == 2 and lab_untermiete else "Erlaubt Erfindungen ab %d." % [0, 1980, 1990, 2000, 2010, 2020][stufe]
+			var wo: String = "Zur Untermiete bei Frau Huber, jeden Monat %d €." % int(huber_miete) if stufe == 2 and lab_untermiete else "Erlaubt Erfindungen ab %d." % [0, 1980, 1990, 2000, 2010, 2020][stufe]
 			_hand_cards.add_child(_card("🔬", titel, "✔ eingerichtet", wo, true, Callable()))
 		elif stufe > lab_level + 1:
 			_hand_cards.add_child(_card("🔒", titel, "erst Stufe %d" % (stufe - 1), "Braucht ein eigenes Labor." if stufe >= 3 else "Erlaubt Erfindungen der 1990er.", false, Callable()))
@@ -10295,7 +10302,7 @@ func _labor_zeilen() -> void:
 		elif stufe == 1:
 			_hand_cards.add_child(_card("🔬", titel, "%d €" % int(LAB_COSTS[0]), "In Max' Dachwohnung. Tippen für die Erklärung.", true, _lab_ask))
 		elif stufe == 2:
-			_hand_cards.add_child(_card("🛏️", "Zimmer bei Frau Huber mieten", "%d € einmalig" % int(LAB_COSTS[1]), "Billiger: bei Frau Huber, Altstadt Ost. Dazu jeden Monat %d € Miete." % int(UNTERMIETE_MONAT), true, _lab_ask))
+			_hand_cards.add_child(_card("🛏️", "Zimmer bei Frau Huber mieten", "%d € einmalig" % int(LAB_COSTS[1]), "Geh zu Frau Huber in die Altstadt Ost und verhandle mit ihr. Miete etwa %d € jeden Monat." % int(huber_miete), true, _zu_frau_huber))
 			var frei: bool = _build_ok("forschungshalle")
 			_hand_cards.add_child(_card("🏠" if frei else "🔒", "Stufe 2 im eigenen Labor", "%d € einmalig" % int(_bau_preis("forschungshalle")) if frei else "ab %d" % int(BUILD_YEAR["forschungshalle"]), "Teurer: deine Forschungshalle auf eigenem Grund (4x4), ohne Miete.", frei, _labor_bauen))
 		elif not _eigenlabor():
@@ -11966,21 +11973,73 @@ func _lab_explain_text() -> String:
 		lines.append("Skills dafür: " + ", ".join(st) + (" (Uni oder Praktikum)." if _year() < 1990 else " (Uni)."))
 	return "\n\n".join(lines)
 
-# Zum Haus von Frau Huber schwenken und das Zimmer anbieten (Wunsch des Nutzers 23.12.2026: sagen, wo)
+# Labor 2 gibt es nur bei Frau Huber selbst: Max geht in den Wohnblock und verhandelt dort (Wunsch des Nutzers 30.12.2026)
 func _zu_frau_huber() -> void:
-	_set_cat("labor")
-	var o: Dictionary = _find("altstadt_r")
-	if not o.is_empty():
-		_center_on(_welt.iso(Vector2(o["kachel"]) + Vector2.ONE * float(o["groesse"]) / 2.0))
-	_show_toast("🛏️ Für Labor 2 brauchst du zuerst das Zimmer von Frau Huber im Wohnblock Altstadt Ost. Miete es hier: %d € einmalig und %d € jeden Monat." % [int(LAB_COSTS[1]), int(UNTERMIETE_MONAT)])
-	_lab_ask()
+	_close_sel()
+	_walk_max_to("altstadt_r", func(): _open_room_now("altstadt_r"))
+
+# Vermietet Frau Huber noch? Nur, solange Max das Labor 1 und kein eigenes Labor-Gebaeude hat
+func _huber_frei() -> bool:
+	return lab_level == 1 and _lab_left <= 0.0 and not lab_untermiete and not _eigenlabor()
+
+# Was Max sagen kann: ein einziger Versuch, die Miete wird nie hoeher
+const HUBER_SAETZE := {
+	"luft": ["🤝 „Ich lüfte kurz und kräftig, das spart Ihnen Heizkosten.“", 1300.0, "Endlich einer, der das versteht! Gekippte Fenster kühlen die Wände aus. Für dich: %d Euro im Monat."],
+	"glas": ["🤝 „Ich bringe Ihr Altglas und Altpapier zum Container.“", 1400.0, "Das ist lieb, die Flaschen sind mir schon zu schwer. Sagen wir %d Euro im Monat."],
+	"teuer": ["🤝 „Das ist mir zu teuer!“", 1500.0, "Das sagt jeder, Bub. Es bleibt bei %d Euro im Monat."],
+}
+
+func _huber_liste() -> Array:
+	if not _huber_frei():
+		return []
+	var l: Array = []
+	if not _ki_gesagt.has("huber_wort"):
+		for code in HUBER_SAETZE:
+			l.append([code, HUBER_SAETZE[code][0], true])
+		l.shuffle()
+	l.append(["nehmen", "✅ Abgemacht, ich nehme es · %d € einmalig" % int(LAB_COSTS[1]), _money_ok(LAB_COSTS[1])])
+	return l
+
+func _huber_tat(code: String) -> String:
+	if not _huber_frei():
+		return "Das Zimmer gehört schon dir."
+	if HUBER_SAETZE.has(code):
+		_ki_gesagt["huber_wort"] = true
+		huber_miete = minf(huber_miete, float(HUBER_SAETZE[code][1]))
+		return HUBER_SAETZE[code][2] % int(huber_miete)
+	_card_lab()
+	if not lab_untermiete:
+		return "Dafür fehlt dir noch Geld."
+	_besuche.erase("altstadt_r")   # beim naechsten Mal begruesst sie ihn in seinem Labor
+	if _im_raum("altstadt_r"):
+		_raum_offen.angebote = _raum_offen.angebote.filter(func(a): return not a.get("huber", false))
+	return "Abgemacht, Max! Die Handwerker richten alles ein, das dauert %s. Danach ist das Zimmer dein Labor." % _tage_text(_lab_left)
+
+# Bis zum 30.12.2026 kam Labor 2 per Knopf, ohne dass Max bei Frau Huber war. Solange noch nichts damit fertig erfunden ist,
+# geht es einmal auf Labor 1 zurueck, das Geld fuer das Einrichten kommt wieder.
+func _huber_zurueck() -> void:
+	if not lab_untermiete or _ki_gesagt.has("huber_v1") or _year() > 1991 or lab_level > 2 or researched.any(func(p): return _lab_need(p) >= 2):
+		return
+	lab_untermiete = false
+	lab_level = 1
+	_lab_left = 0.0
+	_besuche.erase("altstadt_r")
+	if dash != null:
+		dash.player_capital += LAB_COSTS[1]
+	_ki_sagt_huber.call_deferred()
+
+func _ki_sagt_huber() -> void:
+	_ki.wichtig("Labor 2 bekommst du jetzt direkt bei Frau Huber: Geh zu ihr in die Altstadt Ost und verhandle über das Zimmer. Deine %d € sind wieder da." % int(LAB_COSTS[1]), "🛏️ Zu Frau Huber", _zu_frau_huber)
+	_ki_oeffnen = true
 
 func _lab_ask() -> void:
 	if lab_level >= 5 or _lab_left > 0.0:
 		return
+	if lab_level == 1:
+		_zu_frau_huber()
+		return
 	var lv: int = lab_level + 1
-	var miete: String = "\n\n🛏️ Untermiete: Frau Huber vermietet dir ein Zimmer im Wohnblock Altstadt Ost. Einmalig %d € Einrichtung, dazu jeden Monat %d € Miete. Für Stufe 3 brauchst du dann die Forschungshalle." % [int(LAB_COSTS[1]), int(UNTERMIETE_MONAT)] if lv == 2 else ""
-	_confirm_buy(_lab_explain_text() + miete + "\n\nDas Einrichten dauert %s." % _tage_text(_lab_tage(lab_level)), "%d EUR" % int(LAB_COSTS[lab_level]), _card_lab, "Zimmer bei Frau Huber mieten: Labor Stufe 2" if lv == 2 else "%s: Stufe %d" % ["Labor einrichten" if lab_level == 0 else "Labor ausbauen", lv], "Ja, mieten" if lv == 2 else ("Ja, einrichten" if lab_level == 0 else "Ja, ausbauen"))
+	_confirm_buy(_lab_explain_text() + "\n\nDas Einrichten dauert %s." % _tage_text(_lab_tage(lab_level)), "%d EUR" % int(LAB_COSTS[lab_level]), _card_lab, "%s: Stufe %d" % ["Labor einrichten" if lab_level == 0 else "Labor ausbauen", lv], "Ja, einrichten" if lab_level == 0 else "Ja, ausbauen")
 
 var _lab_left := 0.0   # Tage, bis die naechste Laborstufe fertig ist
 
@@ -12002,6 +12061,7 @@ func _card_lab() -> void:
 	_lab_left = _lab_tage(lab_level)
 	if lab_level == 1:
 		lab_untermiete = true
+		_ki_gesagt["huber_v1"] = true
 	_show_toast("Die Handwerker richten ein: %s. Das dauert %s." % [LAB_NAMES[lab_level + 1], _tage_text(_lab_left)])
 	_rebuild_hand()
 
@@ -12283,6 +12343,9 @@ func _raum_angebote(id: String) -> Array:
 			"intro": "Alle arbeiten zusammen an einer Erfindung. Wer das Fach kann, macht sie noch schneller.",
 			"list_cb": func(): return _team_zeilen(),
 			"buy_cb": func(_c): return ""})
+	if id == "altstadt_r" and _huber_frei():
+		res.append({"huber": true, "label": "🛏️ Über das Zimmer reden", "list_cb": func(): return _huber_liste(), "buy_cb": func(c): return _huber_tat(String(c)),
+			"intro_cb": func(): return "Das Einrichten kostet %d Euro einmal, die Miete %d Euro jeden Monat. Einverstanden?" % [int(LAB_COSTS[1]), int(huber_miete)]})
 	if (id == "altstadt_r" and lab_untermiete) or id == "geheimlabor" or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:   # auch das Geheimlabor in Max' Villa ist ein richtiges Labor
 		res.append({"label": "💡 Was erfinden wir?",
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
@@ -13019,7 +13082,7 @@ func _raum_key(o: Dictionary) -> String:
 	if String(o["id"]) == MAX_HOME and _heim_id() != MAX_HOME:
 		return ""
 	if String(o["id"]) == "altstadt_r":   # hier mietet Max bei Frau Huber sein Labor
-		return "altstadt_r" if lab_untermiete else ""
+		return "altstadt_r" if lab_untermiete or _huber_frei() else ""
 	if MaterialScript.FABRIKEN.has(t):
 		return "werkhalle"
 	if InteriorScript.has_room(t):
@@ -13531,6 +13594,7 @@ func _open_room_now(id: String) -> void:
 			lt.append([tid, TOOLS[tid][0], TOOLS[tid][1]])
 	room.lab_tools = lt
 	room.angebote = _raum_angebote(id)
+	room.huber_frei = _huber_frei()
 	room.buergermeister = buerger.aktiv()
 	room.pleite = buerger.aktiv() and String(_find("fabrik")["owner"]) == "korf"
 	if id == "werkhalle" and mat.HERSTELLT.has(_current.get("type", "")):   # jedes Werk zeigt, was es herstellt

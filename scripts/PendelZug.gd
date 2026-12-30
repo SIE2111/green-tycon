@@ -1,7 +1,7 @@
 extends "res://scripts/RingZug.gd"
 # Zug auf einer offenen Strecke aus Kachelpunkten (Wunsch des Nutzers 22.12.2026):
 # - als Ausflug des grossen Zugs: vom Hauptgleis in den Schienenkreis, dort halten, zurueck (Bahn.gd)
-# - als Pendelzug auf selbst gemalten Gleisen: faehrt hin und her (SchienenZug.gd)
+# - als Max' eigener Zug auf selbst gemalten Gleisen (SchienenZug.gd)
 # Die Wagenbilder setzt RingZug._zeichne.
 
 signal fertig
@@ -9,14 +9,15 @@ signal fertig
 const SCHRITT := 2.15      # Abstand von Wagen zu Wagen, wie beim grossen Zug (Bahn.ABSTAND)
 const WLAENGE := 1.9
 const HALT_ZEIT := 6.0
+const NACH_RUNDE := 10.0   # so lange steht er danach daheim, bevor er wieder hinaus will
 const VOR_SIGNAL := 0.7    # so weit vor einem Signal auf Halt bleibt er stehen
 
 var pfad: Array = []       # Eckpunkte der Strecke (Kachel-Koordinaten)
 var anzahl := 3
-var endlos := false        # true: hin und her ohne Ende
+var endlos := false        # true: Max' eigener Zug auf seinem Gleis
 var halt_idx := -1         # Index in pfad, bei dem der Zug haelt (Bahnhof)
 var anlauf := 0.0          # wo die Spitze beim Start steht (Strecke ab Anfang)
-var pause_ende := 4.0
+var rueck := false          # schiebt rueckwaerts: die Lok bleibt vorne
 # Max' Zug auf dem grossen Gleis (SchienenZug.gd, Wunsch des Nutzers 30.12.2026): ueber die Weiche hinaus, einmal rundherum, zurueck
 var gast_i := -1            # Index in pfad, bei dem die Weiche beginnt (-1 = keine)
 var runde_n := 0            # so viele Punkte hat eine ganze Runde (0 = keine Runde moeglich)
@@ -32,7 +33,6 @@ var _ziel_s := 0.0
 var _runde := 0.0           # Laenge einer Runde
 var _bis_s := 0.0           # dort kehrt er draussen um
 var _mit_runde := false
-var _wartezeit := 0.0
 var _signal_s := {}
 var _huellen: Array = []
 var halten := false         # hinten am Gleisende warten, der grosse Zug will herein (Bahn.gd)
@@ -111,17 +111,15 @@ func _punkt(s: float) -> Vector2:
 	return a.lerp(b, clampf(t, 0.0, 1.0))
 
 # Darf er ueber die Weiche hinaus? Bahn.gd laesst ihn hinter oder vor dem grossen Zug mitfahren, der in dieselbe Richtung faehrt
-func _hinaus(delta: float) -> bool:
+func _hinaus() -> bool:
 	if welt.bahn == null or not weiche_offen.call() or halten:
 		return false
-	_wartezeit += delta
-	var wie: int = welt.bahn.gast_start(self, _runde > 0.0, _wartezeit)
+	var wie: int = welt.bahn.gast_start(self, _runde > 0.0)
 	if wie == 0:
 		return false
 	_mit_runde = wie == 2
 	_bis_s = minf(_laenge, _ziel_s + _spanne + 0.8 + (_runde if _mit_runde else 0.0))
 	draussen = true
-	_wartezeit = 0.0
 	welt.bahn.gast = self
 	welt.bahn._nach_runde = true
 	return true
@@ -140,6 +138,7 @@ func _drinnen() -> void:
 
 # Die Lok kommt ans andere Ende, es geht in die Gegenrichtung
 func umdrehen() -> void:
+	rueck = false
 	_s += _spanne * -_dir
 	_dir = -_dir
 	_wartet = 0.6
@@ -205,7 +204,7 @@ func _mass() -> float:
 	return clampf((welt.iso(Vector2(1, 0)) - welt.iso(Vector2.ZERO)).length() / maxf(1.0, hier), 0.75, 1.5)
 
 func steht_hinten() -> bool:
-	return not draussen and _dir > 0 and _s <= _spanne + 0.01
+	return not draussen and (_s <= _spanne + 0.01 if _dir > 0 else _s <= 0.01)
 
 func _process(delta: float) -> void:
 	if _wagen.is_empty() or _aus:
@@ -242,57 +241,67 @@ func _process(delta: float) -> void:
 		n.set_meta("hinten", _punkt(hinten))
 		n.queue_redraw()
 
-# Hin und her auf Max' Gleis, bei offener Weiche auch hinaus
+# Max' Zug dreht nie von selbst um und faehrt nicht hin und her (Wunsch des Nutzers 30.12.2026): Er wartet vor der Weiche,
+# bis Max sie stellt, faehrt eine Runde und schiebt rueckwaerts auf sein Gleis zurueck. Umdrehen kann ihn nur Max (Knopf).
 func _pendeln(delta: float) -> void:
 	will_hinaus = false
-	if halten and not draussen and _dir > 0:
+	if halten and not draussen:
 		if steht_hinten():
+			rueck = false
 			return
-		_s -= _spanne   # gleich zurueck nach hinten
-		_dir = -1
-		_wartet = 0.0
+		if _dir > 0 and not rueck:   # Platz machen: gleich rueckwaerts nach hinten
+			rueck = true
+			_wartet = 0.0
 	if _wartet > 0.0:
 		_wartet -= delta
 		return
-	var weit: float = tempo * delta
-	if draussen:
-		weit = welt.bahn.TEMPO * delta
+	var weit: float = (welt.bahn.TEMPO if draussen else tempo) * delta
+	if rueck:
+		_schiebe_heim(weit * (0.6 if draussen else 1.0))
+		return
 	if _rot_voraus(delta):
 		steht = true
 		return
-	if draussen and _dir > 0 and not welt.bahn.gast_frei(self):   # der grosse Zug ist gleich voraus
+	if draussen and not welt.bahn.gast_frei(self):   # der grosse Zug ist gleich voraus
 		steht = true
 		if not _mit_runde and _s - _spanne > _ziel_s:
-			umdrehen()
+			rueck = true
 		return
 	steht = false
-	if _dir > 0:
-		for g in [stopp_s, _gast_s]:
-			if g < 0.0 or draussen or _s > g or _s + weit < g:
-				continue
-			if weiche_offen.call():
-				will_hinaus = true
-				if _hinaus(delta) and stopp_s >= 0.0:
-					_wartet = 1.0   # erst geht das Signal auf Fahrt
-				_s = maxf(_s, g - weit)
-			else:
-				_s = g
-				umdrehen()
-				_wartet = pause_ende
-			return
-		_s += weit
-		var ende: float = _bis_s if draussen else _laenge
-		if _s >= ende:
-			_s = ende
-			umdrehen()   # die Spitze wechselt ans andere Ende
-			_wartet = 1.5 if draussen else pause_ende
-			if draussen and _mit_runde:   # nach der Runde ist er wieder dort, wo er hinausgefahren ist
-				_s -= _runde
-	else:
-		_s -= weit
-		if draussen and _s + _spanne < _gast_s:
-			_drinnen()
-		if _s <= 0.0:
-			_s = 0.0
-			umdrehen()
-			_wartet = pause_ende
+	if _dir < 0:   # von Max umgedreht: bis ans andere Ende, dort warten
+		_s = maxf(0.0, _s - weit)
+		return
+	for g in [stopp_s, _gast_s]:
+		if g < 0.0 or draussen or _s > g or _s + weit < g:
+			continue
+		if weiche_offen.call():
+			will_hinaus = true
+			if _hinaus() and stopp_s >= 0.0:
+				_wartet = 1.0   # erst geht das Signal auf Fahrt
+			_s = maxf(_s, g - weit)
+		else:
+			_s = g
+		return
+	_s += weit
+	if not draussen:
+		_s = minf(_s, _laenge)
+	elif _s >= _bis_s:
+		_s = _bis_s
+		rueck = true
+		_wartet = 1.5
+		if _mit_runde:   # nach der Runde ist er wieder dort, wo er hinausgefahren ist
+			_s -= _runde
+
+# Rueckwaerts: zurueck bis vor die Weiche oder, wenn der grosse Zug herein will, ganz nach hinten
+func _schiebe_heim(weit: float) -> void:
+	steht = false
+	_s -= weit
+	if draussen and _s <= _gast_s:
+		_drinnen()
+	if draussen:
+		return
+	if halten:
+		_s = maxf(_s, _spanne)
+	elif _s <= (stopp_s if stopp_s >= 0.0 else _gast_s):
+		rueck = false
+		_wartet = NACH_RUNDE
