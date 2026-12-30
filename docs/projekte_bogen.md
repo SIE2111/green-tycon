@@ -50,4 +50,4 @@ Very important: wide empty pure white space between all eight objects and around
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
 
-Solardächer (1991) zeichnet der Code auf die Dächer, der Stromspeicher (2016) nimmt das vorhandene Bild.
+Solardächer (1991): Module kommen aus `python tools/solardach.py`, der Stromspeicher (2016) nimmt das vorhandene Bild.

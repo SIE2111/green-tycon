@@ -2356,6 +2356,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			for p in SCHORNSTEINE.get(bild_id, []):
 				schornsteine.append(ort + Vector2((p.x - 0.5) * m * KACHEL_B, -(1.0 - p.y) * _hoehen_faktor(tex) * tex.get_height() * m * KACHEL_B / float(tex.get_width())))
 		knoten.set_meta("bilder", bilder)
+		knoten.set_meta("bild_id", bild_id if art != "baustelle" else "")
 		knoten.set_meta("farbstufe", farbstufe)
 	elif bild_id == "unipark":
 		pass   # alles einzeln: Vorgarten.gd
@@ -2397,6 +2398,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	huelle.add_child(knoten)
 	(berg_oben() if am_berg else _ebene).add_child(huelle)
 	_knoten[oid] = knoten
+	if solardach.has(oid) and knoten.has_meta("bilder"):
+		_solardach_dran(oid)
 	if bild_id == "busbahnhof" and art != "baustelle" and not orte.is_empty():
 		_bus_spur_frei(knoten)
 	# Rauch: als eigene Knoten in der Ebene, damit er nicht mit dem Bild skaliert wird.
@@ -2528,6 +2531,33 @@ func setze_geputzt(ids: Array) -> void:
 		else:
 			geputzt.erase(oid)
 		setze_rand(oid, mit_rand.has(oid))
+
+# Stadt-Projekt "Solardaecher auf Schulen": Module auf dem alten Dach (tools/solardach.py), die modernen Bilder haben schon welche
+var solardach: Dictionary = {}
+
+func setze_solardach(ids: Array) -> void:
+	solardach.clear()
+	for oid in ids:
+		solardach[oid] = true
+	for oid in _knoten:
+		if is_instance_valid(_knoten[oid]) and _knoten[oid].has_meta("bilder"):
+			_solardach_dran(oid)
+
+func _solardach_dran(oid: String) -> void:
+	for spr in _knoten[oid].get_meta("bilder"):
+		var da: Node = spr.get_node_or_null("Solardach")
+		var pfad: String = "res://assets/solardach/%s.png" % _knoten[oid].get_meta("bild_id", "")
+		if not solardach.has(oid) or not ResourceLoader.exists(pfad):
+			if da != null:
+				da.free()
+		elif da == null:
+			da = Sprite2D.new()
+			da.name = "Solardach"
+			da.texture = load(pfad)
+			da.centered = false
+			da.offset = spr.offset
+			da.flip_h = spr.flip_h
+			spr.add_child(da)
 
 # Stufe 0 = Bildfarben unveraendert
 func _stufen_material(stufe: int, umriss: bool = false, putz: bool = false) -> ShaderMaterial:

@@ -582,6 +582,7 @@ func _weg() -> void:
 	_zeit = 0
 	if map._welt != null:
 		map._welt.setze_autofrei([])
+		map._welt.setze_solardach([])
 
 func auffrischen() -> void:
 	if stand.is_empty() or Time.get_ticks_msec() < _zeit:
@@ -642,9 +643,8 @@ func auffrischen() -> void:
 				_frei_setzen(w, belegt, _bei("kraftwerk", mitte), 2, "res://assets/gebaeude/speicher_1.png", 110.0)
 			"wasserstoff":
 				_frei_setzen(w, belegt, _bei("giesserei", mitte), 2, "res://assets/landschaft/elektrolyseur.png", 90.0)
-			"solar":
-				for i in int(ceil(3 * teil)):
-					_panel(w, belegt, Vector2((map._find("uni")).get("kachel", mitte)))
+			"solar":   # ein Schuldach nach dem anderen
+				w.setze_solardach(["altschule", "schule", "kindergarten"].slice(0, int(ceil(3 * teil))))
 
 	_autofrei_moebel(w, zone)
 
@@ -885,28 +885,6 @@ func _frei_setzen(w, belegt: Dictionary, bei: Vector2, g: int, pfad: String, hoe
 	var k = _platz(w, belegt, bei, g)
 	if k != null:
 		_bild(pfad, w.iso(Vector2(k) + Vector2(g, g) * 0.8), hoehe)
-
-# Solarzellen als kleine schraege Flaechen neben der Uni (ohne eigenes Bild)
-func _panel(w, belegt: Dictionary, bei: Vector2) -> void:
-	var k = _platz(w, belegt, bei, 1)
-	if k == null:
-		return
-	var n := Node2D.new()
-	n.position = w.iso(Vector2(k) + Vector2(0.7, 0.7))
-	for i in 3:
-		var p := Polygon2D.new()
-		var o := Vector2(i * 22.0 - 30.0, i * 11.0 - 18.0)
-		p.polygon = PackedVector2Array([o + Vector2(0, -8), o + Vector2(18, 1), o + Vector2(2, 10), o + Vector2(-16, 1)])
-		p.color = Color(0.13, 0.24, 0.45)
-		n.add_child(p)
-		var l := Line2D.new()
-		l.points = p.polygon
-		l.closed = true
-		l.width = 1.5
-		l.default_color = Color(0.8, 0.85, 0.9)
-		n.add_child(l)
-	w._ebene.add_child(n)
-	_bilder.append(n)
 
 # Strassenbahn: Strecke, Oberleitung, Haltestellen und Fahrt stehen in Strassenbahn.gd
 const Tram := preload("res://scripts/Strassenbahn.gd")
