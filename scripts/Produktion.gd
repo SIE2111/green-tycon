@@ -397,36 +397,6 @@ func lager_erloes(werk: String, pid: String) -> float:
 func lager_gewinn(werk: String, pid: String) -> float:
 	return lager_erloes(werk, pid) - kosten(werk, pid) if hat_lager() else 0.0
 
-# Seit 1990 hat jede Erfindung ihr Werk: Lagerhalle und Gewerbehalle sagen, welches (Wunsch des Nutzers 26.12.2026)
-func wer_liste() -> Array:
-	var l: Array = []
-	for pid in map.researched:
-		if pid == "stahl" or map.filt.FILTER.has(pid) or map.sold.has(pid) or not map._aktiv(pid) or not map._nur_produktion(pid):
-			continue
-		var nm: String = String(map.PRODUCTS[pid][0])
-		if auftraege.any(func(a): return a["pid"] == pid):
-			l.append(["info|info", "⏳ %s: wird gerade gebaut" % nm, false])
-			continue
-		var werke: Array = werke_fuer(pid)
-		if werke.is_empty():   # das geht nur in einem eigenen Werk, das noch fehlt
-			var eigen: Array = EIGENE.filter(func(w): return kann(w, pid) and map.NEW_BUILDINGS.has(w))
-			if not eigen.is_empty():
-				l.append(["bauen|" + String(eigen[0]), "🔒 %s: erst %s bauen" % [nm, werk_name(eigen[0])], true])
-			continue
-		for w in werke:   # jeder Ort einzeln zum Auswaehlen (Wunsch des Nutzers 26.12.2026)
-			l.append(["geh|" + w, ("🏭 %s: %s (ausgebucht)" if voll(w) else "🏭 %s: %s") % [nm, ort_name(w)], true])
-	if l.is_empty():
-		l.append(["info|info", "Noch keine Erfindung zum Herstellen.", false])
-	return l
-
-func wer_geh(code: String) -> String:
-	var teile: PackedStringArray = code.split("|")
-	if teile[0] == "geh":
-		map.zum_werk(werk_ziel(teile[1]))
-	elif teile[0] == "bauen":
-		map.zum_bauen(teile[1])
-	return ""
-
 # Bestellen im Werk (Fenster: BauFenster.gd), code = Erfindung|auftrag, |vorrat oder |material
 func bestellen(werk: String, code: String) -> String:
 	var teile: PackedStringArray = code.split("|")
@@ -526,14 +496,6 @@ func absatz() -> int:
 	var n: int = maxi(2, int(map.population / 25.0 / 12.0))
 	var laden: Dictionary = map._owned_of_type("verkaufsladen")
 	return n if laden.is_empty() else n * (2 + int(laden["level"]))
-
-# Was im Lager liegt und wie es weggeht (Lagerhalle und Verkaufsladen)
-func regal() -> Array:
-	var l: Array = []
-	for pid in lager:
-		var weg: String = "Filter: biete ihn einem Werk an" if map.filt.FILTER.has(pid) else ("veraltet, will keiner mehr" if not map._aktiv(pid) else "%d verkaufen sich im Monat" % mini(int(lager[pid]), absatz()))
-		l.append([pid, "%d × %s · %s" % [int(lager[pid]), map.PRODUCTS[pid][0], weg], false])
-	return l
 
 # So viel Geld bringt das Lager in diesem Monat (fuer die Uebersicht)
 func verkauf_monat() -> float:

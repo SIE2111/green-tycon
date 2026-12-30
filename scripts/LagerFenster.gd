@@ -5,9 +5,11 @@ extends "res://scripts/BauFenster.gd"
 var _stand_vorher := ""
 
 func _titel_text() -> String:
-	return "📦 %s" % raum.tr(String(map.NEW_BUILDINGS[werk][0])) if _wahl == "" else raum.tr(String(map.PRODUCTS[_wahl][0]))
+	return ("🏪 %s" if werk == "verkaufsladen" else "📦 %s") % raum.tr(String(map.NEW_BUILDINGS[werk][0])) if _wahl == "" else raum.tr(String(map.PRODUCTS[_wahl][0]))
 
 func _begruessung() -> String:
+	if werk == "verkaufsladen":
+		return "Alles aus deinem Lager steht hier in den Regalen."
 	return "Das ist unser Lager, Max." if _prod().lager_belegt() < _prod().lager_platz() else "Unser Lager ist voll belegt, Max."
 
 # Was unterwegs ist: Bestellungen auf Vorrat, auch Filter
@@ -46,7 +48,7 @@ func _stand() -> void:
 	_text(z, "Noch frei: %d von %d Plätzen." % [frei, platz], 17, WARN if frei == 0 else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if map._owned_of_type("verkaufsladen").is_empty() and map._year() >= int(map.BUILD_YEAR["verkaufsladen"]):
 		_knopf(z, "🏪 Verkaufsladen bauen: 3-mal so viel verkaufen", map.zum_bauen.bind("verkaufsladen"), 15)
-	if werk != "lagerhalle" or not p.lager_baut():
+	if p.LAGER.has(werk) and (werk != "lagerhalle" or not p.lager_baut()):
 		for a in p.ausbau_zeile(werk):
 			if not a[2]:
 				_text(z, a[1], 15, GRAU)
@@ -88,7 +90,7 @@ func _alles() -> Array:
 
 func _uebersicht() -> void:
 	if _meldung != "":
-		_kasten_text("✔ " + _meldung if not _meldung.begins_with("⚠") else _meldung)
+		_kasten_text("✔ " + raum.tr(_meldung) if not _meldung.begins_with("⚠") else _meldung)
 	_stand()
 	var alles := _alles()
 	if alles.is_empty():

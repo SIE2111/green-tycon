@@ -42,6 +42,8 @@ const LehreScript = preload("res://scripts/Lehre.gd")
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
 const BauFenster := preload("res://scripts/BauFenster.gd")
 const LagerFenster := preload("res://scripts/LagerFenster.gd")
+const FabrikFenster := preload("res://scripts/FabrikFenster.gd")
+const WerFenster := preload("res://scripts/WerFenster.gd")
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var einsatz = preload("res://scripts/Einsatz.gd").new(self)   # Feuerwehr, Polizei, Rettung und der Brand alle zwei Jahre
@@ -4721,7 +4723,7 @@ func _pfeil_punkt(z: Array):
 func _pfeil_auffrischen() -> void:
 	if _hand_tabs == null or _sel_win == null:
 		return
-	var z: Array = _pfeil_ziel()
+	var z: Array = [] if is_instance_valid(_raum_offen) else _pfeil_ziel()   # im Raum laege er ueber den Fenstern
 	var p = _pfeil_punkt(z) if not z.is_empty() else null
 	if p == null:
 		if _leitpfeil != null:
@@ -12786,15 +12788,9 @@ func _raum_angebote(id: String) -> Array:
 	if prod.LAGER.has(id):   # alle Lager zaehlen zusammen
 		res.append({"label": prod.lager_kurz(), "fenster": func(raum): LagerFenster.new().oeffne(self, raum, id)})   # Bilder wie beim Bauen (Wunsch des Nutzers 30.12.2026)
 	if id == "verkaufsladen":
-		res.append({"label": "🏪 Was verkaufen wir gerade?",
-			"intro": "Alles, was in deinem Lager liegt, steht hier in den Regalen. Im Monat verkaufen wir bis zu %d Stück je Ware." % prod.absatz(),
-			"list_cb": func(): return prod.regal(),
-			"buy_cb": func(_x): return ""})
+		res.append({"label": "🏪 Was verkaufen wir gerade?", "fenster": func(raum): LagerFenster.new().oeffne(self, raum, id)})   # dieselben Bilder wie im Lager
 	if (id == "gewerbe" or id == "montage_klein" or id == "montagewerk") and _year() >= 1990:
-		res.append({"label": "🏭 Wer baut meine Erfindungen?",
-			"intro": "Jede Erfindung hat ihr Werk. Tippe auf eine, dann zeige ich dir, wo sie gebaut wird.",
-			"list_cb": func(): return prod.wer_liste(),
-			"buy_cb": func(code): return prod.wer_geh(String(code))})
+		res.append({"label": "🏭 Wer baut meine Erfindungen?", "fenster": func(raum): WerFenster.new().oeffne(self, raum, "")})
 	if id == "fabrik" and _year() < 1990:   # ab 1990 ist Max Unternehmer, kein Praktikant
 		res.append({"label": "🛠️ Praktikum machen",
 			"intro": "Ein Praktikum bei mir kostet Sie nichts, nur Zeit. Sie arbeiten, ich bringe Ihnen was bei.",
@@ -13919,10 +13915,7 @@ func _open_room_now(id: String) -> void:
 		room.entscheid_cb = auftraege.stadt.entscheide
 		room.ausschreibung = auftraege.stadt
 	if id == "fabrik":
-		room.lic_list_cb = func(): return _license_list()
-		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
-		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
-		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
+		room.erf_fenster = func(raum): FabrikFenster.new().oeffne(self, raum, "fabrik")
 		room.ctx = {"year": _year()}
 	if id == "altstadt_l":
 		var names_sk: Array = []
@@ -13962,10 +13955,6 @@ func _open_room_now(id: String) -> void:
 				return erftest.warte_satz(pid) if erftest.tage(pid) > 0 else "Zuerst die Fragen zu %s." % PRODUCTS[pid][0]
 			return "" if pid in _pending else "Das klappt gerade nicht."
 		room.zeit_cb = func(): return _zeit_grund()
-		room.lic_list_cb = func(): return _license_list()
-		room.lic_cb = func(pid, mode): return _license_deal(pid, mode)
-		room.sale_offer_cb = func(pid, price): return _sale_offer(pid, price)
-		room.sale_done_cb = func(pid, price): return _sale_done(pid, price)
 	room.werk_z = _werk_zustand(id)
 	room.erftest = erftest
 	room.besuch = _besuch_merken(id)

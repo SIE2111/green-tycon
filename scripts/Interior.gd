@@ -511,9 +511,7 @@ var invent_leer := ""             # was Max sagt, wenn es gerade nichts zu erfin
 var invent_extra: Array = []      # [Knopf, Text] fuer eingefallene Ideen, die man baut statt erfindet (Mini-Recycling-Station)
 var invent_cb: Callable = Callable()
 var zeit_cb: Callable = Callable()        # liefert "" oder den Grund, warum Max keine Zeit fuer Neues hat
-var lic_list_cb: Callable = Callable()   # liefert [pid, Name, Preis, Anteil, gesperrt-bis, Jahresumsatz]
-var lic_cb: Callable = Callable()
-var sale_offer_cb: Callable = Callable()   # (pid, Preis) -> ["ok"|"counter", Preis]
+var erf_fenster: Callable = Callable()   # Alte Fabrik: Fenster mit den Bildern (FabrikFenster.gd)
 var kauf_liste_cb: Callable = Callable()   # liefert [id, Name, Preis, Listenpreis]
 var kauf_cb: Callable = Callable()         # (id, "kaufen"|"verhandeln") -> {text, preis, fertig}
 var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhandeln will
@@ -533,7 +531,6 @@ var pleite := false
 var besuch: Dictionary = {}   # {"n": fruehere Besuche, "neu": "bau"|"land"|"erfindung"|"werkzeug"|""}
 var _begruesst: bool = false
 var angebote: Array = []   # {label, intro, list_cb -> [[id, Text, ok]], buy_cb(id) -> Text} oder {label, fenster(raum)}
-var sale_done_cb: Callable = Callable()    # (pid, Preis) -> Text        # (pid, "annehmen"|"verhandeln") -> Text
 
 static func has_room(building_id: String) -> bool:
 	return ROOMS.has(building_id)
@@ -1260,137 +1257,11 @@ func _fabrik_menu() -> void:
 			entries.append([String(o["label"]), func(): _say(_fill(antwort))])
 		_set_options(entries)
 		return
-	entries.append(["💡 Erfindung anbieten", _license_menu])
+	entries.append(["💡 Erfindung anbieten", func(): erf_fenster.call(self)])
 	entries.append(["Was baut die Fabrik?", func(): _say("Alles mit Metall, Motor, Akku oder Solarzelle: Lampen, Fahrräder, Lader, Kocher und dergleichen, wenn sie sich in Massen verkaufen lassen. Software, Gartenbedarf und Papier nicht.")])
 	for o in _room["options"]:
 		var reply: String = o["reply"]
 		entries.append([String(o["label"]), func(): _say(_fill(reply))])
-	_set_options(entries)
-
-func _license_menu() -> void:
-	var lst: Array = lic_list_cb.call() if lic_list_cb.is_valid() else []
-	if lst.is_empty():
-		_say("Sie haben noch nichts erfunden? Dann kommen Sie wieder, wenn Sie etwas in der Hand haben. Ich kaufe keine Ideen, nur fertige Dinge.")
-		return
-	_say("Zeigen Sie her. Ich baue etwa 100 Stück im Jahr, von teuren Dingen weniger, und nur was in meine Hallen passt. Entweder ein Anteil vom Umsatz, üblich sind 10 Prozent, oder Sie verkaufen mir die Rechte ganz. Was haben Sie?")
-	var entries: Array = []
-	for it in lst:
-		var e: Array = it
-		var pid: String = String(e[0])
-		var rate: float = float(e[3])
-		var lbl: String
-		if String(e[8]) != "":
-			entries.append(["✖ %s · nichts für uns" % e[1], func(): _say(String(e[8]))])
-		elif float(e[6]) > 0.0:
-			entries.append(["✔ %s · verkauft für %d EUR" % [e[1], int(e[6])], func(): _say("%s gehört mir bereits, ich habe Ihnen dafür %d Euro gezahlt." % [e[1], int(e[6])])])
-		elif rate > 0.0:
-			entries.append(["✔ %s · Vertrag %d %%" % [e[1], int(rate * 100.0)], func(): _say("Für %s haben wir einen Vertrag: %d Prozent vom Umsatz, etwa %d Euro jeden Monat." % [e[1], int(rate * 100.0), int(float(e[5]) * rate / 12.0)])])
-		else:
-			entries.append(["%s · 10 %% = %d € im Monat" % [e[1], int(float(e[5]) * 0.1 / 12.0)], func(): _license_pick(pid)])
-	entries.append(["« Zurück", _home_menu_back])
-	_set_options(entries)
-
-func _license_pick(pid: String) -> void:
-	var e: Array = []
-	for it in lic_list_cb.call():
-		if String(it[0]) == pid:
-			e = it
-	if e.is_empty():
-		return
-	if int(e[4]) > int(ctx.get("year", 0)):
-		_say("Ich habe mich über %s bereits geärgert. Kommen Sie im Jahr %d wieder." % [e[1], int(e[4])])
-		return
-	_say("%s, ja, das kann ich bauen: für je %d Euro. Das sind %d Euro Umsatz im Jahr. Ich biete Ihnen zehn Prozent davon, also %d Euro jeden Monat. Wollen Sie mehr, verhandeln wir, Oder Sie nennen mir einen Preis für die kompletten Rechte, den zahle ich einmalig." % [e[1], int(e[2]), int(e[5]), int(float(e[5]) * 0.1 / 12.0)])
-	_set_options([
-		["Angebot annehmen (10 %)", func(): _license_go(pid, "annehmen")],
-		["Verhandeln (Chance auf mehr)", func(): _license_go(pid, "verhandeln")],
-		["Rechte verkaufen: Preis selbst nennen", func(): _price_menu(pid)],
-		["« Zurück", _license_menu],
-	])
-
-func _price_menu(pid: String) -> void:
-	var e: Array = []
-	for it in lic_list_cb.call():
-		if String(it[0]) == pid:
-			e = it
-	if e.is_empty():
-		return
-	_say("Sie wollen die Rechte an %s ganz verkaufen? Dann nennen Sie mir Ihren Preis in Euro. Ist er unverschämt, mache ich ein Gegenangebot." % e[1])
-	_set_options([])
-	var le := LineEdit.new()
-	le.placeholder_text = "Preis in Euro"
-	le.text = str(int(float(e[7]) * 1.2))
-	le.custom_minimum_size = Vector2(0, 44)
-	le.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-	le.add_theme_font_size_override("font_size", 20)
-	# gut lesbar: dunkle Schrift auf hellem Feld (vorher war die Eingabe kaum zu sehen)
-	var feld := StyleBoxFlat.new()
-	feld.bg_color = Color(1, 1, 0.96)
-	feld.border_color = Color(0.85, 0.62, 0.25)
-	feld.set_border_width_all(2)
-	feld.set_corner_radius_all(8)
-	feld.set_content_margin_all(8)
-	le.add_theme_stylebox_override("normal", feld)
-	le.add_theme_stylebox_override("focus", feld)
-	le.add_theme_color_override("font_color", Color(0.15, 0.12, 0.08))
-	le.add_theme_color_override("caret_color", Color(0.15, 0.12, 0.08))
-	le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Ohne Tastatur (Handy, Tablet): Preis mit Knoepfen aendern
-	var zeile := HBoxContainer.new()
-	zeile.add_theme_constant_override("separation", 6)
-	for schritt in [-1000, -100, 100, 1000]:
-		var sb := Button.new()
-		sb.text = ("%+d" % schritt).replace("000", ".000")
-		sb.focus_mode = Control.FOCUS_NONE
-		sb.custom_minimum_size = Vector2(70, 44)
-		sb.pressed.connect(func(): le.text = str(maxi(0, le.text.to_int() + schritt)))
-		zeile.add_child(sb)
-		if schritt == -100:
-			zeile.add_child(le)
-	_options.add_child(zeile)
-	_options.move_child(zeile, 0)
-	var ok := Button.new()
-	ok.text = "Anbieten"
-	ok.focus_mode = Control.FOCUS_NONE
-	ok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ok.pressed.connect(func(): _price_offer(pid, float(le.text.to_int())))
-	_options.add_child(ok)
-	_options.move_child(ok, 1)
-	_options.columns = 1
-	(_options.get_parent() as ScrollContainer).custom_minimum_size.y = 110.0   # sonst ist die Rolle leer und 0 hoch: kein Eingabefeld zu sehen
-
-func _price_offer(pid: String, price: float) -> void:
-	if price <= 0.0:
-		_say("Ohne Preis wird das nichts. Nennen Sie eine Zahl in Euro.")
-		return
-	var r: Array = sale_offer_cb.call(pid, price)
-	if String(r[0]) == "ok":
-		_say(String(sale_done_cb.call(pid, float(r[1]))))
-		_license_menu_after()
-		return
-	var counter: float = float(r[1])
-	_say("%d Euro? Viel zu viel. Ich rechne mit zehn Prozent Umsatzanteil über fünf Jahre und biete Ihnen %d Euro." % [int(price), int(counter)])
-	_set_options([
-		["Annehmen (%d EUR)" % int(counter), func():
-			_say(String(sale_done_cb.call(pid, counter)))
-			_license_menu_after()],
-		["Ablehnen, lieber Lizenz", func(): _license_pick(pid)],
-	])
-
-func _license_go(pid: String, mode: String) -> void:
-	var t: String = String(lic_cb.call(pid, mode)) if lic_cb.is_valid() else ""
-	_say(t)
-	_license_menu_after()
-
-func _license_menu_after() -> void:
-	var lst: Array = lic_list_cb.call() if lic_list_cb.is_valid() else []
-	var entries: Array = []
-	for it in lst:
-		var e: Array = it
-		var pid: String = String(e[0])
-		if String(e[8]) == "" and float(e[3]) <= 0.0 and float(e[6]) <= 0.0:
-			entries.append(["%s · 10 %% = %d € im Monat" % [e[1], int(float(e[5]) * 0.1 / 12.0)], func(): _license_pick(pid)])
-	entries.append(["« Zurück", _home_menu_back])
 	_set_options(entries)
 
 func _invent_menu() -> void:

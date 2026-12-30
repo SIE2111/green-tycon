@@ -211,7 +211,7 @@ func _alles() -> Array:
 
 func _uebersicht() -> void:
 	if _meldung != "":
-		_kasten_text("✔ " + _meldung if not _meldung.begins_with("⚠") else _meldung)
+		_kasten_text("✔ " + raum.tr(_meldung) if not _meldung.begins_with("⚠") else _meldung)
 	_stand()
 	if _prod().voll(werk):   # keine lange Liste von Gesperrtem: ein Satz sagt, wann es weitergeht (Wunsch des Nutzers 29.12.2026)
 		_luft()
