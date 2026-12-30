@@ -9642,7 +9642,7 @@ func _place_sel() -> void:
 	if _sel_win == null:
 		return
 	# gleiche Groesse und Lage wie Bauen, Uebersicht und Shop: mittig (Wunsch des Nutzers 22.12.2026)
-	var fr: Rect2 = fenster_rahmen(_hand_height())
+	var fr: Rect2 = fenster_rahmen()
 	_sel_win.custom_minimum_size = fr.size
 	_sel_win.size = fr.size
 	_sel_win.position = fr.position.round()
@@ -9687,6 +9687,7 @@ func _update_info_bar() -> void:
 	var schlecht := Color(1.0, 0.6, 0.45)
 	var gold := Color(1.0, 0.83, 0.35)
 	_setze_kennzahl("geld", "💶 %s €" % projekte.punkte(dash.player_capital), gold)
+	get_tree().call_group("geld_schild", "set_text", "💶 %s €   " % projekte.punkte(dash.player_capital))
 	_setze_kennzahl("monat", "%s%s €" % ["+" if einn >= 0.0 else "", projekte.punkte(einn)], gut if einn >= 0.0 else schlecht)
 	_setze_kennzahl("co2", klima.menge_text("co2"), gut if dash.current_co2 <= _plan_target() else schlecht)
 	_setze_kennzahl("muell", klima.menge_text("muell"), gut if klima.restmuell() <= 130.0 else schlecht)   # gruen = so wenig wie heute in echt
@@ -10135,9 +10136,11 @@ func _geld_fehlt(kosten: float) -> void:
 	if _geld_tw != null:
 		_geld_tw.kill()
 	_geld_tw = create_tween()
+	get_tree().call_group("geld_schild", "set_modulate", Color(1.0, 0.35, 0.35))
 	l.modulate = Color(1.0, 0.35, 0.35)
 	_geld_tw.tween_interval(3.0)
 	_geld_tw.tween_property(l, "modulate", Color.WHITE, 0.4)
+	_geld_tw.tween_callback(func(): get_tree().call_group("geld_schild", "set_modulate", Color.WHITE))
 
 # Knopf fuer etwas, das gerade zu teuer ist: Betrag ist rot, ein Klick sagt, was fehlt
 func _zu_teuer(b: Button, kosten: float, cb: Callable) -> void:
@@ -10565,11 +10568,29 @@ func _enter_shop() -> void:
 			_toggle_shop())
 
 # Gemeinsame Groesse der grossen Fenster (Uebersicht, Bauen, Erfinden, Shop), Wunsch des Nutzers 22.12.2026:
-# kleiner als der Bildschirm, alle gleich, mittig ueber der Leiste unten
-func fenster_rahmen(unten: float) -> Rect2:
+# alle gleich, seit 30.12.2026 bis ganz hinunter, auch ueber die Leiste (deshalb steht das Geld oben im Fenster, geld_schild),
+# und links etwas eingerueckt, damit am Handy die Kamera nichts verdeckt
+func fenster_rahmen() -> Rect2:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var groesse := Vector2(minf(vp.x * 0.86, 1000.0), minf((vp.y - unten) * 0.9, 600.0))
-	return Rect2(Vector2((vp.x - groesse.x) / 2.0, maxf(6.0, (vp.y - unten - groesse.y) / 2.0)), groesse)
+	var links: float = fenster_links()
+	var groesse := Vector2(minf(vp.x - links - 10.0, 1060.0), vp.y - 12.0)
+	return Rect2(Vector2(maxf(links, (vp.x - groesse.x) / 2.0), 6.0), groesse)
+
+func fenster_links() -> float:
+	var links := 44.0
+	if OS.has_feature("mobile"):   # so breit ist der Rand mit der Kamera
+		var px: float = get_window().size.x / maxf(1.0, get_viewport().get_visible_rect().size.x)
+		links = clampf(DisplayServer.get_display_safe_area().position.x / maxf(0.1, px) - 18.0, 44.0, 80.0)
+	return links
+
+# Die Leiste mit dem Geld liegt hinter dem Fenster: der Betrag steht deshalb auch in der Titelzeile
+func geld_schild(kopf: Node) -> void:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", Color(1.0, 0.83, 0.35))
+	l.text = "💶 %s €   " % projekte.punkte(dash.player_capital) if dash != null else ""
+	l.add_to_group("geld_schild")
+	kopf.add_child(l)
 
 # Das Fenster bleibt mittig, auch wenn der Inhalt es breiter macht als geplant (Handy: sonst rutscht es nach links und
 # der Schliessen-Knopf liegt neben dem Bildschirm)
@@ -10580,7 +10601,7 @@ func fenster_mitte(root: Control) -> void:
 		if fenster == null or not fenster.is_inside_tree():
 			return
 		var vp: Vector2 = get_viewport().get_visible_rect().size
-		var p := Vector2(maxf(6.0, (vp.x - fenster.size.x) / 2.0), maxf(6.0, (vp.y - _hand_height() - fenster.size.y) / 2.0)).round()
+		var p := Vector2(maxf(6.0, minf(maxf(fenster_links(), (vp.x - fenster.size.x) / 2.0), vp.x - fenster.size.x - 6.0)), maxf(6.0, (vp.y - fenster.size.y) / 2.0)).round()
 		if fenster.position != p:
 			fenster.position = p
 	root.resized.connect(f)
@@ -10593,13 +10614,13 @@ func _toggle_shop(raum: Node = null) -> void:
 		_shop_panel = null
 		return
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var unten: float = _hand_height() if raum == null else 0.0
-	var w: float = fenster_rahmen(unten).size.x
-	var h: float = fenster_rahmen(unten).size.y
+	var rahmen: Rect2 = fenster_rahmen()
+	var w: float = rahmen.size.x
+	var h: float = rahmen.size.y
 	var root := Control.new()
 	root.z_index = 70
 	root.size = Vector2(w, h)
-	root.position = Vector2((vp.x - w) / 2.0, (vp.y - unten - h) / 2.0)
+	root.position = rahmen.position
 	var bg := Panel.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var st := StyleBoxFlat.new()
@@ -10672,6 +10693,7 @@ func _toggle_shop(raum: Node = null) -> void:
 	var x := Button.new()
 	x.text = "✖"
 	x.focus_mode = Control.FOCUS_NONE
+	x.custom_minimum_size = Vector2(64, 48)
 	x.pressed.connect(func(): _toggle_shop())
 	head.add_child(x)
 	var sc := ScrollContainer.new()
@@ -11102,7 +11124,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var root := PanelContainer.new()
 	root.z_index = 70
-	var fr: Rect2 = fenster_rahmen(_hand_height())
+	var fr: Rect2 = fenster_rahmen()
 	root.size = fr.size
 	root.position = fr.position
 	var st := StyleBoxFlat.new()
@@ -11127,6 +11149,7 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.custom_minimum_size = Vector2(64, 48)   # gross genug fuer den Finger
 	x.pressed.connect(_close_sel)
+	geld_schild(kopf)
 	kopf.add_child(x)
 	# Reiter und Filter bleiben beim Rollen oben stehen, das Suchfeld rollt mit (Wunsch des Nutzers 22.12.2026)
 	var sc := ScrollContainer.new()

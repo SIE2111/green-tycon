@@ -294,7 +294,7 @@ func auf() -> void:
 	var vp: Vector2 = map.get_viewport().get_visible_rect().size
 	var root := PanelContainer.new()
 	root.z_index = 70
-	var fr: Rect2 = map.fenster_rahmen(map._hand_height())   # gleiche Groesse wie Bauen und Shop
+	var fr: Rect2 = map.fenster_rahmen()   # gleiche Groesse wie Bauen und Shop
 	root.size = fr.size
 	root.position = fr.position
 	root.add_theme_stylebox_override("panel", _kasten(Color(0.13, 0.17, 0.15, 0.98), 14, Color(0.55, 0.78, 0.45), 4))
@@ -332,9 +332,11 @@ func _passen() -> void:
 		return
 	var vp: Vector2 = map.get_viewport().get_visible_rect().size
 	var breit: float = maxf(fenster.size.x, fenster.get_combined_minimum_size().x)
-	var f: float = minf(1.0, (vp.x - 20.0) / maxf(1.0, breit))
+	var links: float = map.fenster_links()
+	var f: float = minf(1.0, (vp.x - links - 10.0) / maxf(1.0, breit))
 	fenster.scale = Vector2(f, f)
-	fenster.position.x = (vp.x - breit * f) / 2.0
+	fenster.size.y = (vp.y - 12.0) / f   # auch kleiner gezeichnet reicht es bis ganz hinunter
+	fenster.position = Vector2(maxf(links, (vp.x - breit * f) / 2.0), 6.0)
 
 func _fuellen() -> void:
 	_passen.call_deferred()
@@ -359,7 +361,9 @@ func _fuellen() -> void:
 	var x := Button.new()
 	x.text = "✖"
 	x.focus_mode = Control.FOCUS_NONE
+	x.custom_minimum_size = Vector2(64, 48)
 	x.pressed.connect(map._close_sel)
+	map.geld_schild(kopf)
 	kopf.add_child(x)
 	if not lager_modus:
 		_summen(vb, daten)
