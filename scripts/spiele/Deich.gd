@@ -128,7 +128,7 @@ func start() -> void:
 	zuege = 0
 	_neue_runde()
 	if gross:
-		sag("Ein Deich ist ein Damm aus Erde gegen Hochwasser. Schafe halten sein Gras kurz und dicht.\n▶ Tipp auf eine Wiese mit mindestens 2 Strichen, wo kein Vogelnest liegt.")
+		sag("Der Deich ist ein Damm aus Erde: Er schützt die Stadt vor Hochwasser. Die Schafe fressen sein Gras kurz, dann wächst es dicht und hält die Erde fest.\nDein Ziel: Führ die Schafe %d-mal auf eine gute Wiese.\n▶ Die ersten drei Male helfe ich dir: Tipp auf ein grünes Schild „Gras hoch“!" % ZUEGE)
 		return
 	sag("Ein Deich ist ein Damm aus Erde. Er hält Hochwasser von der Stadt ab. Kurzes, dichtes Gras hält die Erde fest, und dafür sorgen die Schafe.\n▶ Tipp auf eine Wiese mit grünem Schild!")
 
@@ -145,6 +145,11 @@ func _neue_runde() -> void:
 	frei.erase(nest)
 	nest2 = frei.pick_random() if gross else -1
 
+# Die ersten drei Wiesen sind zum Lernen: Die Schilder sagen, was geht und was nicht (Wunsch des Nutzers 30.12.2026)
+const UEBEN := 3
+func _hilfe() -> bool:
+	return not gross or zuege < UEBEN
+
 func _wetter() -> String:
 	return "🌧 Regen: Gras wächst um 2." if regen else "🌼 Sonne: Gras wächst um 1."
 
@@ -156,7 +161,7 @@ func tippe(k: Vector2i) -> void:
 	if zuege >= ZUEGE:
 		return
 	if a == herde:
-		sag("Da stehen die Schafe schon.")
+		sag("Hier haben die Schafe gerade gefressen. Führ sie auf eine andere Wiese.")
 		return
 	if a == nest or a == nest2:
 		falsch("Halt! Dort brütet ein Kiebitz, das ist ein Vogel. Die Schafe würden sein Nest zertreten.")
@@ -172,13 +177,21 @@ func tippe(k: Vector2i) -> void:
 		sag("🌾 Geschafft, der Deich ist dicht bewachsen!")
 		geschafft()
 		return
+	var regen_war: bool = regen
 	_neue_runde()
-	sag("Gut gefressen! Wohin als Nächstes?\n▶ " + ("Mindestens 2 Striche und kein Nest." if gross else "Tipp auf eine Wiese mit grünem Schild."))
+	var satz: String = "Gut! Die Schafe haben hier 2 Striche Gras gefressen.\n" + ("Es hat geregnet: Auf den anderen Wiesen ist es um 2 Striche gewachsen." if regen_war else "Auf den anderen Wiesen ist es um 1 Strich gewachsen.")
+	if _hilfe():
+		satz += "\n▶ Wohin jetzt? Tipp auf ein grünes Schild."
+	elif zuege == UEBEN:
+		satz = "Super, jetzt kannst du es allein! Die Schilder helfen nicht mehr, schau selbst:\n✅ mindestens 2 helle Striche\n✅ kein Vogelnest im Gras\n▶ Tipp auf so eine Wiese."
+	else:
+		satz += "\n▶ Such eine Wiese mit 2 Strichen oder mehr und ohne Nest."
+	sag(satz)
 
 func farben() -> Array:
-	if gross:
+	if not _hilfe():
 		return [[Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"]]
-	return [[Color(0.13, 0.5, 0.2), "Grün: hierhin"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"], [Color(0.72, 0.4, 0.05), "Orange: Vogelnest, nicht stören"], [Color(0.68, 0.16, 0.13), "Rot: Gras zu kurz"], [Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"]]
+	return [[Color(0.13, 0.5, 0.2), "Grün: hier dürfen sie hin"], [Color(0.2, 0.36, 0.62), "Blau: Schafe sind da"], [Color(0.72, 0.4, 0.05), "Orange: Vogelnest, nicht stören"], [Color(0.68, 0.16, 0.13), "Rot: Gras zu kurz"], [Color(0.65, 1.0, 0.45), "Striche: so hoch ist das Gras"]]
 
 func aktionen() -> Array:
 	if spiel and zuege < ZUEGE and range(ABSCHNITTE).all(func(a): return not _moeglich(a)):
@@ -205,9 +218,9 @@ func _schild(a: int) -> void:
 	var art: Array = ["Gras hoch", Color(0.13, 0.5, 0.2)]
 	if a == herde:
 		art = ["Schafe", Color(0.2, 0.36, 0.62)]
-	elif gross:
+	elif not _hilfe():
 		art = ["Gras", Color(0.25, 0.3, 0.25)]
-	elif a == nest:
+	elif a == nest or a == nest2:
 		art = ["Vogelnest", Color(0.72, 0.4, 0.05)]
 	elif int(hoehe[a]) < 2:
 		art = ["zu kurz", Color(0.68, 0.16, 0.13)]
@@ -275,7 +288,7 @@ func _draw() -> void:
 		for i in mini(8, plaetze.size()):
 			var q: Vector2 = punkt(Vector2(plaetze[i]) + Vector2(0.5, 0.6))
 			if not spiel:
-				dinge.append([q.y, tier.bind("lamm" if i % 4 == 3 else "schaf", "lamm" if i % 4 == 3 else "schaf_grast", q + Vector2(0, 8), 24.0 if i % 4 == 3 else 34.0, i, Vector2(18, 7))])
+				dinge.append([q.y, tier.bind("lamm" if i % 4 == 3 else "schaf", "lamm" if i % 4 == 3 else "schaf_grast", q + Vector2(0, 8), 15.0 if i % 4 == 3 else 22.0, i, Vector2(18, 7))])
 				continue
 			dinge.append([q.y, ding.bind(["schaf", "schaf_grast", "schaf_grast", "lamm"][i % 4], q + Vector2(0, 8), 24.0 if i % 4 == 3 else 34.0, i % 2 == 1)])
 	dinge.sort_custom(func(a, b): return a[0] < b[0])

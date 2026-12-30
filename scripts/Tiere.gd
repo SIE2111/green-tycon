@@ -17,7 +17,7 @@ const ARTEN := {
 # Weidetiere gibt es nur draussen rund um das Spielfeld (Bilder assets/weide): id -> [Bild im Gehen, Bild beim Fressen]
 const WEIDE := {"schaf": ["schaf", "schaf_grast"], "kuh": ["kuh_schwarz", "kuh_schwarz_grast"], "pferd": ["pferd", "pferd_grast"], "ziege": ["ziege", "ziege_grast"]}
 const WEIDE_ART := {
-	"schaf": [false, 24.0, 0.3, 1.0, 0, false],
+	"schaf": [false, 19.0, 0.3, 1.0, 0, false],
 	"kuh": [false, 38.0, 0.25, 1.0, 0, false],
 	"pferd": [false, 44.0, 0.5, 1.0, 0, false],
 	"ziege": [false, 25.0, 0.4, 1.0, 0, false],
