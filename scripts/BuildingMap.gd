@@ -3456,6 +3456,7 @@ func _arbeit_orte() -> void:
 	treff.nachholen()
 	_berg_umzug()
 	_bergweg_neu()
+	_bergfuss_raeumen()
 
 func _tor_strassen_vor() -> void:
 	if not _plan_mode:
@@ -5370,6 +5371,34 @@ func _bergweg_neu() -> void:
 		_welt.male(k, "pfad")
 	for k in alt:
 		_welt.male(k, "pfad_weg")
+	_welt.queue_redraw()
+	_welt.speichern()
+
+# Bis 30.12.2026 wuchs die Stadt vom Tunnel aus mit einer Sackgasse unter den Fuss des Bergs: einmal wegraeumen.
+# Was Max selbst gemalt hat (asphalt_neu) und was zu einem Gebaeude fuehrt, bleibt.
+func _bergfuss_raeumen() -> void:
+	if _plan_mode or _ki_gesagt.has("bergfuss"):
+		return
+	_ki_gesagt["bergfuss"] = true
+	var weg: Array = _welt.strassen.keys().filter(func(k): return _welt.am_bergfuss(k) and not _welt.asphalt_neu.has(k))
+	if weg.is_empty():
+		return
+	var arme := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var haus := func(k): return objs.any(func(o): return not _berg_platz(o) and Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o))).grow(1).has_point(k))
+	if weg.any(haus):   # nur die toten Enden
+		var tot: Array = []
+		var i := 0
+		while i < weg.size():
+			var k: Vector2i = weg[i]
+			i += 1
+			if not haus.call(k) and arme.filter(func(d): return _welt.strassen.has(k + d) and not k + d in tot).size() <= 1:
+				tot.append(k)
+				weg.erase(k)
+				i = 0
+		weg = tot
+	for k in weg:
+		_welt.strassen.erase(k)
+	_welt._rechne_zufahrten()
 	_welt.queue_redraw()
 	_welt.speichern()
 

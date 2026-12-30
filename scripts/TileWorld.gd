@@ -3788,6 +3788,10 @@ func land_felder() -> Dictionary:
 			l[(e[1] as Vector2i) + Vector2i(i % g, i / g)] = true
 	return l
 
+# Streifen vorne am grossen Berg bis zum Fussweg: Der gemalte Fuss liegt darueber, die Stadt baut dort keine Strasse
+func am_bergfuss(k: Vector2i) -> bool:
+	return Rect2i(Berg.ort.x - 3, Berg.STRASSE + 1, Berg.GROESSE + 4, 4).has_point(k) and land.any(func(l): return str(l[0]) == "gebirge")
+
 func land_index_bei(k: Vector2i) -> int:
 	for i in range(land.size() - 1, -1, -1):
 		var a: Vector2i = land[i][1]

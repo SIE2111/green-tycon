@@ -32,7 +32,7 @@ func wachsen() -> void:
 	w.speichern()
 
 func _frei(w, k: Vector2i) -> bool:
-	if w.reserviert.has(k) or w.orte_zu.has(k):
+	if w.reserviert.has(k) or w.orte_zu.has(k) or w.am_bergfuss(k):
 		return false
 	var rand: int = mini(mini(k.x + w.RAND, w.N + w.RAND - 1 - k.x), mini(k.y + w.RAND, w.N + w.RAND - 1 - k.y))
 	return rand >= 2 and w.boden.get(k, "gras") == "gras" and not w.strassen.has(k) and not w.schienen.has(k) \
