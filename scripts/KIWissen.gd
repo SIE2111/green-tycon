@@ -302,7 +302,16 @@ func _finde_ding(q: String) -> Array:
 		if not (String(o["type"]) in ["leer", "baustelle", "abriss"]) and map.BILD.has(o["id"]):
 			namen.append(["ort", String(o["id"]), String(o["name"])])
 	for id in map.NEW_BUILDINGS:
-		namen.append(["bau", id, String(map.NEW_BUILDINGS[id][0])])
+		var name_ := String(map.NEW_BUILDINGS[id][0])
+		if int(map.BUILD_YEAR.get(id, 1980)) < 9999:
+			namen.append(["bau", id, name_])
+			continue
+		# nicht (mehr) zu bauen: steht es in der Stadt, dann davon erzaehlen; das eigene Labor ist die Forschungshalle
+		var da: Array = map.objs.filter(func(o): return o["type"] == id)
+		if not da.is_empty():
+			namen.append(["ort", String(da[0]["id"]), name_.split(" mit ")[0]])   # „Sägewerk“ reicht
+		elif id == "maxlabor":
+			namen.append(["bau", "forschungshalle", name_])
 	for id in map.PRODUCTS:
 		if id != "stahl":
 			namen.append(["erf", id, String(map.PRODUCTS[id][0])])
