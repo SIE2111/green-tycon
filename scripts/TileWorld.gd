@@ -79,9 +79,10 @@ const SCHORNSTEINE := {
 const BERG_PLAETZE := [Vector2i(22, -18), Vector2i(27, -21)]   # alter Berg (12 x 12), nur noch in alten Staedten; der neue: Berg.gd
 const Berg := preload("res://scripts/Berg.gd")
 const Hochalm := preload("res://scripts/Hochalm.gd")
+const Badesee := preload("res://scripts/Badesee.gd")
 # Im Bild um so viel auf die Terrasse ruecken (Grundstueck und Spielstand bleiben gleich)
 const BERG_SCHUB := {Vector2i(22, -18): Vector2(30, 6), Vector2i(27, -21): Vector2(-4, 2)}
-const FESTE_OBJEKTE := ["gebirge", "berg", "hochalm"]   # immer auf der Karte, nicht verschieb- oder loeschbar
+const FESTE_OBJEKTE := ["gebirge", "berg", "hochalm", "badesee"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
 	Vector2i(38, 11), Vector2i(39, 11), Vector2i(40, 11), Vector2i(41, 11), Vector2i(42, 11), Vector2i(43, 11), Vector2i(44, 11), Vector2i(45, 11), Vector2i(46, 11)]
@@ -2927,6 +2928,7 @@ func berg_oben() -> Node2D:
 		_ebene.add_child(berg)
 	return berg.oben
 
+var badesee: Node2D = null    # Badesee.gd: Badegaeste
 var hochalm: Node2D = null    # Hochalm.gd: Windraeder, Kletterer und der Eisenbahntunnel
 
 func hochalm_oben() -> Node2D:
@@ -4148,14 +4150,18 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - MOEBEL_MASS[id])
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
-	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "felsen", "teich", "bank", "liege", "gartentisch"]:
-		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm"] else _baum_mat)
+	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "badesee", "felsen", "teich", "bank", "liege", "gartentisch"]:
+		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm", "badesee"] else _baum_mat)
 	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
 	if id == "gebirge":
 		berg_oben()
 	elif id == "hochalm":
 		hochalm_oben()
+	elif id == "badesee" and badesee == null:
+		badesee = Badesee.new()
+		badesee.richte_ein(self, kachel)
+		_ebene.add_child(badesee)
 	return knoten
 
 const DORFHAUS_MASS := 1.8   # Einfamilienhaus im Vergleich zu einer Kachel

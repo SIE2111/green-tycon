@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-197 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+198 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (43)
@@ -51,7 +51,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | froschteich | Froschteich | Freizeit | 1989 | 3x3 | 3500 | 14 | 0 | 0 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur. |
 | spielplatz | Spielplatz | Freizeit | 1989 | 2x2 | 5000 | 20 | 0 | 0 | 3 | 0 | 1 | läuft allein |  |  |  | ja | Klettern, rutschen, schaukeln: Kinder spielen draußen im Grünen. |
 
-## 1990er: Sauber heizen, Altlasten wegräumen (47)
+## 1990er: Sauber heizen, Altlasten wegräumen (48)
 
 | id | Name | Art | ab Jahr | Größe | Preis € | Bautage | CO2 t | Einnahmen €/Monat | Zufriedenheit | Einwohner | Arbeitsplätze | Max | braucht Material | liefert Material | braucht Erfindung | Bild | Nutzen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | anlegestelle | Anlegestelle | Freizeit | 1990 | 2x2 | 9000 | 36 | 0 | 300 | 4 | 0 | 4 | läuft allein |  |  |  | ja | Ausflüge vor der Haustür statt weit weg mit dem Auto. Erst fährt das Schiff mit Diesel, ab 2000 geht es mit Sonnenstrom. |
 | weingarten | Weingarten | Versorgung | 1990 | 3x3 | 4000 | 16 | -1 | 65 | 0 | 0 | 3 | läuft allein |  |  |  | ja | Gras zwischen den Reben hält die Erde fest, wenn es stark regnet. |
 | hopfenfeld | Hopfenfeld | Versorgung | 1990 | 3x3 | 4000 | 16 | -1 | 60 | 0 | 0 | 3 | läuft allein |  |  |  | ja | Hopfen klettert in einem Sommer 7 Meter hoch, an guten Tagen bis zu 30 cm. Eine Wurzel treibt viele Jahre lang neu aus. |
+| badeanstalt | Badeanstalt | Freizeit | 1990 | 4x4 | 13000 | 52 | 0 | 216 | 5 | 0 | 10 | läuft allein |  |  |  | ja | Baden ohne weite Autofahrt. Das Wasser wird in der Badesaison regelmäßig auf Keime untersucht, die Sonne wärmt die Duschen. |
 | freibad | Freibad | Freizeit | 1990 | 4x4 | 20000 | 80 | 0 | 235 | 5 | 0 | 33 | läuft allein |  |  |  | ja | Abkühlung im Sommer, das Wasser wärmt die Sonne. |
 | trinkwasser | Trinkwasserwerk | Versorgung | 1990 | 2x2 | 19000 | 76 | -2 | 335 | 0 | 0 | 32 | läuft allein |  |  |  | ja | Sauberes Wasser aus dem Hahn statt aus Plastikflaschen. |
 | staubfilter | Staubfilter-Anlage | Umwelt und Verkehr | 1991 | 2x2 | 12000 | 48 | 0 | 135 | 0 | 0 | 25 | kann hinein |  |  | Rauchgasfilter-Module | ja | Holt Staub und Ruß aus der Stadtluft. |

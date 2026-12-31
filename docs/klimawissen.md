@@ -275,6 +275,10 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 ## Kleinwindräder (30.12.2026, ErfindungsKatalog "windrad")
 - Kleine Anlagen mit etwa 10 kW haben 7 bis 11 m Rotordurchmesser und passen eher zu Bauernhöfen als zu einzelnen Häusern. Quelle: top agrar, https://www.topagrar.com/energie/news/planung-eines-kleinwindrades-teil-3-die-richtige-technik-12637649.html . Der Preis im Spiel (220 €) ist ein Spielwert, echte Anlagen kosten Zehntausende Euro.
 
+## Badesee und Badeanstalt (31.12.2026)
+- Badegewässer werden in der Badesaison regelmäßig auf zwei Keime untersucht, Escherichia coli und intestinale Enterokokken (EU-Richtlinie 2006/7/EG vom 15. Februar 2006, in Österreich die Badegewässerverordnung). Bewertet werden die letzten vier Badesaisonen. Quellen: Land Oberösterreich, https://www.land-oberoesterreich.gv.at/13068.htm ; BMLUK, https://www.bmluk.gv.at/themen/wasser/wasserqualitaet/fluesse_seen/badegewaesser-2025.html
+- Vögel brüten im Schilf, Solarkollektoren wärmen Duschwasser: Allgemeinwissen, nicht einzeln nachgeschlagen.
+
 ## Weingarten, Hopfen, Brauerei und Tanzlokale (31.12.2026)
 - Begrünte Gassen und eine geschlossene Pflanzendecke schützen den Boden im Weinbau vor Abtrag. Quellen: DLR Rheinland-Pfalz, Leitfaden Erosionsvorsorge im Pflanzen- und Weinbau (2024), https://www.dlr.rlp.de ; HLNUG, https://www.hlnug.de/fileadmin/dokumente/boden/Planung/Kompboden/msb_007_erosionsschutz.pdf
 - Hopfen erreicht nach etwa 70 Tagen die Gerüsthöhe von 7 m, an guten Tagen wächst er bis zu 35 cm. Quelle: Deutscher Hopfen, https://deutscher-hopfen.de/wp-content/uploads/2024/10/4_Arbeitsschritte-im-Hopfenjahr.pdf

@@ -198,6 +198,7 @@ const NUTZEN := {
 	"hopfenfeld": "Hopfen klettert in einem Sommer 7 Meter hoch, an guten Tagen bis zu 30 cm. Eine Wurzel treibt viele Jahre lang neu aus.",
 	"weingut": "Traubensaft und Wein vom Hügel nebenan. Die Schalen kommen als Dünger zurück in den Weingarten.",
 	"brauerei": "Limonade und Bier in Pfandflaschen. Was vom Getreide übrig bleibt, der Treber, füttert die Kühe in der Nähe.",
+	"badeanstalt": "Baden ohne weite Autofahrt. Das Wasser wird in der Badesaison regelmäßig auf Keime untersucht, die Sonne wärmt die Duschen.",
 	"musikcafe": "Musik, Säfte und Kuchen aus der Region. Viele kommen zu Fuß oder mit dem Rad.",
 	"tanzlokal": "Dicke Wände und Fenster halten die Musik drinnen, damit die Nachbarn schlafen können. Lärm macht auf Dauer krank.",
 	"oekoclub": "Der Boden macht aus Tanzschritten ein wenig Strom für die Lichter. So einen Club gab es 2008 in Rotterdam.",
@@ -230,7 +231,7 @@ const ART := {
 	"getreidefeld": "versorgung", "kartoffelacker": "versorgung", "kleefeld": "versorgung", "sonnenblumen": "versorgung", "heckenacker": "versorgung",
 	"almhuette": "freizeit", "almstall": "versorgung", "almjause": "freizeit", "almsolar": "freizeit",
 	"anlegestelle": "freizeit", "schrebergarten": "freizeit", "baeckerei": "einkauf", "milchhof": "versorgung", "flohmarkt": "freizeit", "zisterne": "versorgung", "froschteich": "freizeit", "fischzucht": "versorgung", "energieberatung": "energie",
-	"wuerstelbude": "freizeit", "weingarten": "versorgung", "hopfenfeld": "versorgung", "weingut": "versorgung", "brauerei": "versorgung", "musikcafe": "freizeit", "tanzlokal": "freizeit", "oekoclub": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",
+	"badeanstalt": "freizeit", "wuerstelbude": "freizeit", "weingarten": "versorgung", "hopfenfeld": "versorgung", "weingut": "versorgung", "brauerei": "versorgung", "musikcafe": "freizeit", "tanzlokal": "freizeit", "oekoclub": "freizeit", "gasthaus": "freizeit", "spielplatz": "freizeit", "kino": "freizeit", "freibad": "freizeit", "sportplatz": "freizeit", "restaurant": "freizeit", "theater": "freizeit", "stadtpark": "freizeit", "bibliothek": "freizeit", "vergnuegungspark": "freizeit", "eiscafe": "freizeit", "tierpark": "freizeit", "museum": "freizeit", "kletterhalle": "freizeit", "konzertbuehne": "freizeit", "dachrestaurant": "freizeit", "erlebnisbad": "freizeit",
 	"gaertnerei": "versorgung", "biohof": "versorgung", "bauernhof": "versorgung", "trinkwasser": "versorgung", "obsthof": "versorgung", "forschungszentrum": "arbeit", "gewaechshaus": "versorgung", "aquaponik": "versorgung", "urbangarden": "versorgung", "vertfarm": "versorgung", "klaeranlage": "versorgung", "entsalzung": "versorgung",
 	"reihenhaus": "wohnen", "einfamilienhaus": "wohnen", "solarhaus": "wohnen", "holzsiedlung": "wohnen", "sonnenhaus": "wohnen", "solarsiedlung": "wohnen", "plusenergiehaus": "wohnen", "holzhochhaus": "wohnen", "klimahaus": "wohnen", "modulhaus": "wohnen", "druckhaus": "wohnen", "waldturm": "wohnen", "klimaviertel": "wohnen", "gruendach": "wohnen", "daemmung": "wohnen", "passivhaus": "wohnen", "waermepumpe": "wohnen",
 	"maxhaus": "wohnen", "maxvilla": "wohnen", "dachgartenblock": "wohnen", "gartenblock": "wohnen", "niedrigblock": "wohnen", "passivblock": "wohnen", "klimablock": "wohnen", "maxlabor": "arbeit", "fahrradfabrik": "arbeit", "saegewerk": "arbeit", "solarfabrik": "arbeit", "gewerbepark": "arbeit", "windradfabrik": "arbeit", "kunststoffwerk": "arbeit", "eautowerk": "arbeit", "klimapark": "arbeit", "batteriefabrik": "arbeit", "wpfabrik": "arbeit", "gruenlogistik": "arbeit", "co2fabrik": "arbeit", "forschungshalle": "arbeit", "batterierecycling": "arbeit", "kreislauf": "arbeit", "h2stahl": "arbeit", "lagerhalle": "arbeit", "lager_gross": "arbeit", "zentrallager": "arbeit", "montage_klein": "arbeit", "montagewerk": "arbeit", "technikwerk": "arbeit", "handelsfirma": "arbeit",
@@ -242,7 +243,7 @@ const ART := {
 const FELDER := ["getreidefeld", "weingarten", "hopfenfeld", "kartoffelacker", "kleefeld", "bluehwiese", "sonnenblumen", "heckenacker"]
 
 const FREUDE := {
-	"weingut": 2, "brauerei": 2, "musikcafe": 3, "tanzlokal": 4, "oekoclub": 5,
+	"badeanstalt": 5, "weingut": 2, "brauerei": 2, "musikcafe": 3, "tanzlokal": 4, "oekoclub": 5,
 	"almhuette": 2, "almstall": 1, "almjause": 3, "almsolar": 3,
 	"bluehwiese": 2, "sender": 2, "anlegestelle": 4,
 	"schrebergarten": 2, "flohmarkt": 2, "froschteich": 2, "luftmess": 1,

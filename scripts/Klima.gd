@@ -70,6 +70,7 @@ const GESCHICHTE := {
 
 # Quiz zu jedem Ereignis: [Frage, richtige Antwort, falsch, falsch, Erklaerung]. K.I. mischt die Antworten.
 const QUIZ := {
+	2006: ["Was wird untersucht, bevor man in einem Badesee gut baden kann?", "Ob Keime im Wasser sind", "Ob das Wasser blau genug ist", "Wie viele Fische drin sind", "Zu viele Darmbakterien im Wasser machen krank. Seit 2006 gelten dafür in der ganzen EU dieselben Regeln, die Proben werden in jeder Badesaison genommen."],
 	2003: ["Warum schont ein Lager mit hohen Regalen die Natur?", "Es braucht weniger Boden", "Es macht mehr Regen", "Die Kisten werden leichter", "Wer in die Höhe baut, bedeckt weniger Wiese mit Beton. Dort kann Regen weiter versickern und es bleibt Platz für Pflanzen und Tiere."],
 	1982: ["Wie oft kann man eine Pfandflasche aus Glas neu füllen?", "Bis zu 50-mal", "Nur einmal", "Höchstens 3-mal", "Spülen und neu füllen braucht viel weniger Energie, als jedes Mal eine neue Flasche herzustellen."],
 	1984: ["Womit kommt man in der Stadt klimafreundlicher zur Schule als allein im Auto?", "Mit dem Bus oder dem Rad", "Mit einem größeren Auto", "Mit laufendem Motor im Stau", "Im Bus teilen sich viele Leute eine Fahrt. Das Rad braucht gar keinen Sprit."],
