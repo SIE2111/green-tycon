@@ -1,6 +1,6 @@
 # Bilder für den Badesee, die Badeanstalt und die Badegäste (Bogen B6, 45, M16)
 
-Der Badesee liegt von Anfang an draußen vor der Stadt. In den 1980ern ist das Wasser trüb und niemand badet. Ab 1990 kann Max die Badeanstalt bauen, und wenn das Wasser sauber genug ist, kommen die Badegäste.
+Der Badesee liegt von Anfang an draußen vor der Stadt. Anfangs badet dort nur vereinzelt jemand. Ab 1990 sagt K.I., dass eine Badeanstalt fehlt. Erst wenn Max sie eröffnet, kommen viele Badegäste.
 
 | Bogen | Vorlage zum Hochladen | Bild ablegen als |
 |---|---|---|
