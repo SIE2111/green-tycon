@@ -53,9 +53,10 @@ func _autos_je_1000(jahr: int) -> float:
 
 func setze(einwohner: float, jahr: int) -> void:
 	_jahr = jahr
-	var fuss: int = clampi(int(einwohner / 170.0), 6, 90)
+	# Ab 1990 sind viel mehr Leute unterwegs, auch am Ufer (Wunsch des Nutzers 31.12.2026)
+	var fuss: int = clampi(int(einwohner / 170.0), 6, 90) if jahr < 1990 else clampi(int(einwohner / 105.0), 30, 130)
 	# Ab 2000 jedes Jahr mehr Fahrraeder, 2010 schon fast jeder Zweite (Wunsch des Nutzers 29.12.2026)
-	var rad_anteil: float = lerpf(0.08, 0.16, clampf((jahr - 1985) / 15.0, 0.0, 1.0)) if jahr < 2000 else lerpf(0.2, 0.45, clampf((jahr - 2000) / 10.0, 0.0, 1.0)) + lerpf(0.0, 0.15, clampf((jahr - 2010) / 20.0, 0.0, 1.0))
+	var rad_anteil: float = lerpf(0.12, 0.24, clampf((jahr - 1980) / 15.0, 0.0, 1.0)) if jahr < 2000 else lerpf(0.26, 0.45, clampf((jahr - 2000) / 10.0, 0.0, 1.0)) + lerpf(0.0, 0.15, clampf((jahr - 2010) / 20.0, 0.0, 1.0))
 	_soll["rad"] = int(fuss * rad_anteil)
 	_soll["mensch"] = fuss - int(_soll["rad"] * 0.7)
 	_soll["auto"] = clampi(int(einwohner * _autos_je_1000(jahr) / 1000.0), 3, 45)
@@ -307,6 +308,7 @@ func _angleichen() -> void:
 	_demo_angleichen()
 	_holz_angleichen()
 	_park_leute()
+	_ufer_leute()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and t.veraltet(_jahr):
@@ -326,8 +328,8 @@ func _baenke_suchen() -> void:
 	_baenke = []
 	var orte: Array = []
 	for i in welt.land.size():
-		if welt.land[i][0] == "bank" and i < welt._land_knoten.size():
-			orte.append([welt.land[i][1], welt._land_knoten[i]])
+		if welt.land[i][0] in ["bank", "liege"] and i < welt._land_knoten.size():
+			orte.append([welt.land[i][1], welt._land_knoten[i], welt.land[i][0] == "liege"])
 	for i in welt._gruen_stand.size():
 		if welt._gruen_stand[i][0] == "bank":
 			orte.append([welt._gruen_stand[i][1], welt._gruen_knoten[i]])
@@ -343,6 +345,7 @@ func _baenke_suchen() -> void:
 		var b: Dictionary = alt.get(o[0], {"k": o[0], "wer": null})
 		b.bild = o[1]
 		b.weg = weg
+		b.liege = o.size() > 2 and o[2] is bool and o[2]
 		_baenke.append(b)
 
 # Kuerzester Weg ueber freie Wiese vom naechsten Weg oder Gehsteig, [Weg, ..., Bank]
@@ -371,10 +374,10 @@ func _bank_weg(bank: Vector2i, zu: Dictionary) -> Array:
 # Angekommen auf t.von. true = er ist auf dem Weg zur Bank, sitzt oder geht zurueck
 func _bank_schritt(t) -> bool:
 	if t.bank == null:
-		if t.sitz_bild == null or randf() > 0.5:
+		if t.sitz_bild == null and t.lieg_bild == null or randf() > 0.5:
 			return false
 		for b in _baenke:
-			if b.weg[0] == t.von and not is_instance_valid(b.wer):
+			if b.weg[0] == t.von and not is_instance_valid(b.wer) and (t.lieg_bild if b.liege else t.sitz_bild) != null:
 				t.bank = b
 				b.wer = t
 				t.bank_weg = b.weg.slice(1)
@@ -382,7 +385,8 @@ func _bank_schritt(t) -> bool:
 		if t.bank == null:
 			return false
 	if t.von == t.bank.k and t.sitzt <= 0.0 and t.bank_weg.is_empty():
-		t.sitzt = randf_range(15.0, 40.0)
+		t.liegt = t.bank.liege   # auf der Liege ruht man laenger (Wunsch des Nutzers 31.12.2026)
+		t.sitzt = randf_range(30.0, 70.0) if t.liegt else randf_range(15.0, 40.0)
 		t.bank_weg = t.bank.weg.duplicate()
 		t.bank_weg.reverse()
 		t.bank_weg.pop_front()
@@ -487,8 +491,104 @@ func _garten_beginn(t) -> bool:
 	t.warten = 0.0
 	return true
 
+# ---- Spaziergang am Ufer, ab 1990 (Wunsch des Nutzers 31.12.2026): von der Strasse zum Gruenstreifen am Fluss, ein Stueck
+# am Wasser entlang, unterwegs auf eine Bank, an einer anderen Stelle wieder zur Strasse ----
+const UFER_AB := 1990
+const UFER_LEUTE := 16
+var _ufer: Dictionary = {}       # Strassenkachel -> [Abschnitt, Zeile, Weg bis zum Ufer]
+var _ufer_wege: Array = []       # je Abschnitt: alle Zugaenge
+
+func _ufer_suchen() -> void:
+	_ufer = {}
+	_ufer_wege = []
+	if _jahr < UFER_AB:
+		return
+	var zu := {}
+	for e in welt._gruen_stand:
+		zu[e[1]] = true
+	var haus: Dictionary = welt.haus_felder()
+	zu.merge(haus)
+	# x, auf dem man geht: neben Baeumen und Baenken vorbei; drueben ist der Streifen zwei Kacheln breit
+	for s in [[welt.GRUENSTREIFEN, 11.88], [welt.GRUEN_OST, 17.0]]:
+		var r: Rect2i = s[0]
+		var offen := false
+		for y in range(r.position.y, r.end.y):
+			var frei := true
+			for x in range(r.position.x, r.end.x):
+				var k := Vector2i(x, y)
+				frei = frei and welt._im_gruenstreifen(k) and not haus.has(k) and not welt.strassen.has(k) and not welt.schienen.has(k) and not welt.bagger_felder.has(k)
+			if not frei:
+				offen = false
+				continue
+			if not offen:
+				_ufer_wege.append([])
+				offen = true
+			var weg: Array = []
+			for x in range(r.position.x, r.end.x):
+				var k := Vector2i(x, y)
+				if not zu.has(k):
+					var w: Array = _bank_weg(k, zu)
+					if not w.is_empty() and w.size() <= 6 and (weg.is_empty() or w.size() < weg.size()):
+						weg = w
+			if weg.is_empty():
+				continue
+			var z: Array = [_ufer_wege.size() - 1, y, weg, float(s[1])]
+			_ufer_wege.back().append(z)
+			if not _ufer.has(weg[0]):
+				_ufer[weg[0]] = z
+
+# Sind wenige am Ufer, kommt dort jemand dazu, der gerade ohnehin nicht zu sehen ist
+func _ufer_leute() -> void:
+	if _ufer.is_empty() or _teile.filter(func(x): return x.garten == "ufer").size() >= UFER_LEUTE * 2 / 3:
+		return
+	var orte: Array = _ufer.keys().filter(func(k): return _anfang or not zu_sehen(welt.iso(Vector2(k))))
+	var frei: Array = _teile.filter(func(x): return x.art == "mensch" and x.garten == "" and x.bank == null and x.pfad.is_empty() and x.sitzt <= 0.0 and x.bild_v != null and (_anfang or not zu_sehen(x.position)))
+	frei.shuffle()
+	for t in frei.slice(0, 10 if _anfang else 1):
+		if orte.is_empty():
+			return
+		t.von = orte[randi() % orte.size()]
+		t.nach = t.von
+		_ufer_beginn(t, true)
+
+func _ufer_beginn(t, sicher: bool = false) -> bool:
+	if not _ufer.has(t.von) or t.bild_v == null or (not sicher and randf() > 0.6) or _teile.filter(func(x): return x.garten == "ufer").size() >= UFER_LEUTE:
+		return false
+	var a: Array = _ufer[t.von]
+	var ziele: Array = _ufer_wege[a[0]].filter(func(z): return absi(z[1] - a[1]) >= 4)
+	if ziele.is_empty():
+		return false
+	var b: Array = ziele[randi() % ziele.size()]
+	var p: Array = a[2].map(func(k): return Vector2(k) + Vector2(0.5, 0.5))
+	var schritt: int = signi(b[1] - a[1])
+	for y in range(a[1], b[1] + schritt, schritt):
+		p.append(Vector2(a[3], y + 0.5))
+	var hinaus: Array = b[2].map(func(k): return Vector2(k) + Vector2(0.5, 0.5))
+	hinaus.reverse()
+	t.garten = "ufer"
+	t.pfad = p + hinaus
+	t.nach = b[2][0]
+	t.anteil = 0.0
+	t.warten = 0.0
+	return true
+
+# Kommt er am Ufer an einer freien Bank vorbei, setzt er sich gern hin
+func _ufer_bank(t, k: Vector2) -> void:
+	if t.sitz_bild == null or randf() > 0.6:
+		return
+	for b in _baenke:
+		if not b.liege and not is_instance_valid(b.wer) and is_instance_valid(b.bild) and (Vector2(b.k) + Vector2(0.5, 0.5)).distance_to(k) < 0.8:
+			t.bank = b
+			b.wer = t
+			t.sitzt = randf_range(15.0, 40.0)
+			return
+
 func _spazieren(t, delta: float) -> void:
-	if not welt.garten_offen(t.garten) or t.pfad.size() < 2:   # fertig (oder der Garten ist weg): wieder auf dem Weg
+	var ufer: bool = t.garten == "ufer"
+	if ufer and t.sitzt > 0.0 and t.bank != null:
+		_sitzen(t, delta)
+		return
+	if not (ufer or welt.garten_offen(t.garten)) or t.pfad.size() < 2:   # fertig (oder der Garten ist weg): wieder auf dem Weg
 		t.pfad = []
 		t.garten = ""
 		t.von = t.nach
@@ -508,8 +608,19 @@ func _spazieren(t, delta: float) -> void:
 	if t.anteil >= 1.0:
 		t.pfad.pop_front()
 		t.anteil = 0.0
-		if t.pfad.size() > 2 and randf() < 0.6:   # stehen bleiben und schauen
+		if ufer:
+			_ufer_bank(t, k)
+			if t.bank != null:
+				return
+		if t.pfad.size() > 2 and randf() < (0.15 if ufer else 0.6):   # stehen bleiben und schauen
 			t.warten = randf_range(0.8, 3.0)
+	if ufer:
+		if dran(t, t.hoehe):
+			var ort: Vector2 = welt.iso(k)
+			t.position = Vector2(ort.x, _vor_haeusern(k, ort.x, ort.y))
+			t.hoehe = ort.y - t.position.y
+			t.queue_redraw()
+		return
 	if dran(t, t.hoehe):
 		setze_auf_garten(t, k, t.garten)
 		t.hoehe = t.hub_garten
@@ -541,20 +652,30 @@ func _bank_pruefen(t) -> void:
 func _sitzen(t, delta: float) -> void:
 	t.sitzt -= delta
 	if t.sitzt <= 0.0:
-		t.nach = t.bank_weg.pop_front()
+		t.liegt = false
+		if t.pfad.is_empty():
+			t.nach = t.bank_weg.pop_front()
+		else:   # am Ufer: von der Bank aus weiter
+			t.bank.wer = null
+			t.bank = null
 		return
 	var b = t.bank.bild
 	if is_instance_valid(b):
+		var s: Vector2 = LIEG if t.liegt else SITZ
 		t.position = b.position + Vector2(0, 1.0)
-		t.position.x += SITZ.x * b.scale.x
-		t.hoehe = (SITZ.y + welt.fuss_tief(b)) * b.scale.y
+		t.position.x += s.x * b.scale.x
+		t.hoehe = (s.y + welt.fuss_tief(b)) * b.scale.y
+		t.lieg_mass = LIEG_MASS * b.scale.y
 	if dran(t):
 		t.queue_redraw()
 
+const LIEG := Vector2(-7.0, -64.0)    # auf der Liege: unterer Rand des liegenden Menschen
+const LIEG_MASS := 170.0
 const SITZ := Vector2(42.0, -78.0)   # die Fuesse im Bild der Bank, von ihrem unteren Punkt aus (Bildpunkte)
 
 var _arbeiten: Array = []    # was noch nachzusehen ist
 var _erstes_mal := true
+var _anfang := false          # gerade geladen: da darf jeder ueberall stehen
 var _bild_nr := 0
 var _sicht := Rect2()        # der Teil der Karte, der gerade zu sehen ist
 var _winzig := false
@@ -587,15 +708,17 @@ func _process(delta: float) -> void:
 	_bank_takt -= delta
 	if _bank_takt <= 0.0:
 		_bank_takt = 20.0
-		_arbeiten.append_array([_baenke_suchen, _gaerten_suchen])
+		_arbeiten.append_array([_baenke_suchen, _gaerten_suchen, _ufer_suchen])
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 2.0
 		_arbeiten.append_array([_angleichen, welt.vorgarten.auffrischen, _parken_pruefen, _haeuser_pruefen, _ampeln_setzen, _schranken_setzen, sperren_setzen])
 		if _erstes_mal:   # beim Laden gleich alles
 			_erstes_mal = false
+			_anfang = true
 			for a in _arbeiten:
 				a.call()
+			_anfang = false
 			_arbeiten = []
 	if not _arbeiten.is_empty():   # sonst je Bild nur eine Arbeit, damit nichts ruckelt (29.12.2026)
 		(_arbeiten.pop_front() as Callable).call()
@@ -658,7 +781,7 @@ func _process(delta: float) -> void:
 				t.nach = _naechste_demo(t.von, vorher, t.tor)
 			elif t.art == "mensch" and _bank_schritt(t):
 				pass
-			elif t.art == "mensch" and _garten_beginn(t):
+			elif t.art == "mensch" and (_garten_beginn(t) or _ufer_beginn(t)):
 				break
 			elif t.art == "eis" and _eingaenge.has(t.von) and _eingaenge[t.von][0] == welt.vorgarten.PARK and _garten_beginn(t):   # mitten durch den Park
 				break

@@ -80,7 +80,7 @@ static func wuerfeln(welt, objs: Array, land_standard: Array, rng: RandomNumberG
 		var id: String = o["id"]
 		if FEST.has(id) or id == "greissler" or id in load("res://scripts/Treffpunkte.gd").PLAETZE:   # der Greissler kommt danach neben den Laden (BuildingMap._greissler_setzen)
 			continue
-		if id.begins_with("bauplatz_wehr") or id == "bauplatz_steg" or welt.Berg.platz(id):   # Plaetze im Fluss und am Berg liegen fest
+		if id.begins_with("bauplatz_wehr") or id == "bauplatz_steg" or welt.Berg.platz(id) or welt.Hochalm.platz(id):   # Plaetze im Fluss und am Berg liegen fest
 			pos[id] = o["kachel"]
 			for x in g:
 				for y in g:

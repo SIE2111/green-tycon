@@ -43,6 +43,7 @@ var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbret
 const BauFenster := preload("res://scripts/BauFenster.gd")
 const LagerFenster := preload("res://scripts/LagerFenster.gd")
 const FabrikFenster := preload("res://scripts/FabrikFenster.gd")
+const FilterFenster := preload("res://scripts/FilterFenster.gd")
 const WerFenster := preload("res://scripts/WerFenster.gd")
 var antrag = preload("res://scripts/Grundantrag.gd").new(self)   # Grund beim Buergermeister beantragen
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
@@ -1621,6 +1622,10 @@ var objs: Array = [
 	{"id": "bauplatz_alm2", "name": "Almplatz an der Klamm", "kachel": Vector2i(40, -31), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
 	{"id": "bauplatz_alm3", "name": "Almplatz beim Tunnel", "kachel": Vector2i(35, -26), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
 	{"id": "bauplatz_alm4", "name": "Almplatz unter der Burg", "kachel": Vector2i(31, -33), "groesse": 2, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 3000.0, "forsale": true, "hint": "Auf der Alm ist nur Platz für Almhütten."},
+	{"id": "bauplatz_hochalm", "name": "Hochalm am Schneegipfel", "kachel": Vector2i(51, -51), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Hoch oben weht der Wind stärker als im Tal: der beste Platz für ein Windrad."},
+	{"id": "bauplatz_hochalm2", "name": "Hochalm am Grat", "kachel": Vector2i(47, -47), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Hoch oben weht der Wind stärker als im Tal: der beste Platz für ein Windrad."},
+	{"id": "bauplatz_hochalm3", "name": "Hochalm über dem Wald", "kachel": Vector2i(55, -47), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Hoch oben weht der Wind stärker als im Tal: der beste Platz für ein Windrad."},
+	{"id": "bauplatz_hochalm4", "name": "Hochalm an der Kletterwand", "kachel": Vector2i(52, -43), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Hoch oben weht der Wind stärker als im Tal: der beste Platz für ein Windrad."},
 	{"id": "burg", "name": "Burg auf dem Berg", "kachel": Vector2i(30, -39), "groesse": 3, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Die alte Burg gehört der Stadt. Sie steht oben, weil man von dort weit sieht. Dicke Mauern halten im Sommer kühl, ganz ohne Strom."},
 	{"id": "bauplatz_wehr", "name": "Bauplatz im Fluss (Wehr)", "kachel": Vector2i(12, 9), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
 	{"id": "bauplatz_wehr2", "name": "Bauplatz im Fluss (Wehr 2)", "kachel": Vector2i(12, 2), "groesse": 4, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": 12000.0, "forsale": true, "hint": "Genau so breit wie der Fluss. Hier darf nur ein Wasserkraftwerk gebaut werden."},
@@ -2419,6 +2424,10 @@ func _ready() -> void:
 	for o in objs.duplicate():   # die Altstadt-Haeuser rund um den Dom gibt es nur in neuen Staedten (24.12.2026)
 		if String(o["id"]).begins_with("altbau_") and not _welt.objekt_pos.has(o["id"]):
 			objs.erase(o)
+		elif TileWorldScript.Hochalm.platz(o["id"]):   # kommt dazu, sobald die Hochalm steht (_hochalm_anlegen)
+			if not _welt.land.any(func(l): return l[0] == "hochalm"):
+				objs.erase(o)
+				_hoch_fehlt.append(o)
 		elif _berg_platz(o) and not _welt.objekt_pos.has(o["id"]) and _welt.land.any(func(l): return l[0] == "berg"):   # alte Stadt mit dem kleinen Berg
 			objs.erase(o)
 			if not String(o["id"]).begins_with("bauplatz_berg"):
@@ -3481,6 +3490,7 @@ func _arbeit_orte() -> void:
 	busbahnhof.tick()
 	treff.nachholen()
 	_berg_umzug()
+	_hochalm_anlegen()
 	_bergweg_neu()
 	_bergfuss_raeumen()
 
@@ -6092,16 +6102,50 @@ func _plot_neu(k: Vector2i, g: int, tiefe: int) -> void:
 		_show_toast("Bauplatz %dx%d angelegt. Für ein Gebäude braucht es mindestens %dx%d." % [g, tiefe, BAU_STANDARD, BAU_STANDARD])
 
 # Gefoerderter Baugrund im Wohnviertel (Wunsch des Nutzers 28.12.2026): kostet nur 30 %, dafuer nur fuer Wohnhaeuser
+# Die Hochalm mit dem Eisenbahntunnel kommt dazu, sobald das grosse Gleis liegt, auch in alten Staedten, wenn dort Platz ist
+var _hoch_fehlt: Array = []
+
+func _hochalm_anlegen() -> void:
+	var ring = _welt.aussenring
+	if _hoch_fehlt.is_empty() or _plan_mode or ring == null or ring.aussen < 0.0 or _ki_gesagt.has("hochalm") or not _welt.land.any(func(l): return l[0] == "gebirge"):
+		return
+	_ki_gesagt["hochalm"] = true
+	var H = TileWorldScript.Hochalm
+	var feld := Rect2i(H.ORT, Vector2i.ONE * H.GROESSE)
+	for x in range(feld.position.x, feld.end.x):
+		for y in range(feld.position.y, feld.end.y):
+			var k := Vector2i(x, y)
+			if _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k) or _welt.bach.has(k) or _welt.orte_zu.has(k):
+				return
+	for o in objs:
+		if not _berg_platz(o) and Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o))).intersects(feld):
+			return
+	for i in range(_welt.land.size() - 1, -1, -1):
+		if not _welt.land_fest(i) and feld.has_point(_welt.land[i][1]):
+			_welt.land.remove_at(i)
+	_welt.land.append(["hochalm", H.ORT, H.GROESSE])
+	_welt.baue_landschaft()
+	for o in _hoch_fehlt:
+		o["price"] = snappedf(float(o["price"]) * _lage_faktor(o["kachel"], 3, 3), 100.0)
+		objs.append(o)
+		_welt.objekt_pos[o["id"]] = o["kachel"]
+		_objekt_ui(o)
+		_place_bau_img(o)
+	_hoch_fehlt.clear()
+	_welt.setze_randbaeume(_year())
+	_welt.queue_redraw()
+	_welt.speichern()
+
 const FOERDERUNG := 0.3
 
 # Plaetze oben auf dem Berg (Berg.gd): brauchen keine Strasse, werden nie geteilt, zusammengelegt oder verschoben
 const BERG_BAU := ["wind", "riesenwindrad", "hoehenwind", "luftmess"]   # passt auch, wenn es sonst mehr Platz braucht
 
 static func _berg_platz(o: Dictionary) -> bool:
-	return TileWorldScript.Berg.platz(String(o.get("id", "")))
+	return TileWorldScript.Berg.platz(String(o.get("id", ""))) or TileWorldScript.Hochalm.platz(String(o.get("id", "")))
 
 static func _berg_passt(t: String, o: Dictionary) -> bool:
-	return _berg_platz(o) and (t in BERG_BAU and String(o["id"]).begins_with("bauplatz_berg") or BAU_PLOT.has(t) and String(o["id"]).begins_with(String(BAU_PLOT[t])))
+	return _berg_platz(o) and (t in BERG_BAU and (String(o["id"]).begins_with("bauplatz_berg") or String(o["id"]).begins_with("bauplatz_hochalm")) or BAU_PLOT.has(t) and String(o["id"]).begins_with(String(BAU_PLOT[t])))
 
 static func _gefoerdert(o: Dictionary) -> bool:
 	return String(o.get("id", "")).contains("_wohnbau_")
@@ -7084,8 +7128,11 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	_info_zeigen(titel, text, knoepfe, pos, i)
 
 # Kleines Fenster auf der Karte: Titel, Text, Knoepfe; rollt und laesst sich verschieben
-func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: int = -1) -> void:
+# fest: bleibt offen, auch wenn Max daneben tippt oder die Karte schiebt, und bleibt dort, wohin er es geschoben hat
+# (Stueck anbauen, Wunsch des Nutzers 31.12.2026)
+func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: int = -1, fest: bool = false) -> void:
 	_info_zu()
+	_info_fest = fest
 	_info_box = PanelContainer.new()
 	_info_box.z_index = 70
 	_info_box.add_theme_stylebox_override("panel", _leisten_kasten(Color(0.2, 0.15, 0.09), Color(0.85, 0.62, 0.25), 3))
@@ -7100,7 +7147,26 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 	var l0 := Label.new()
 	l0.text = titel
 	l0.add_theme_font_size_override("font_size", 20)
-	v.add_child(l0)
+	l0.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var griff := PanelContainer.new()   # Titelzeile zum Anfassen
+	var gst := StyleBoxFlat.new()
+	gst.bg_color = Color(0.36, 0.26, 0.13)
+	gst.set_corner_radius_all(6)
+	gst.content_margin_left = 8
+	gst.content_margin_right = 8
+	gst.content_margin_top = 3
+	gst.content_margin_bottom = 3
+	griff.add_theme_stylebox_override("panel", gst)
+	griff.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	var gz := HBoxContainer.new()
+	gz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	griff.add_child(gz)
+	gz.add_child(l0)
+	var hand := Label.new()
+	hand.text = "✋"
+	hand.add_theme_font_size_override("font_size", 16)
+	gz.add_child(hand)
+	v.add_child(griff)
 	var l1 := Label.new()
 	l1.text = text
 	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -7127,7 +7193,11 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 	rolle.custom_minimum_size = Vector2(innen.x, minf(innen.y, vp.y - unten - 40.0))
 	_info_box.reset_size()
 	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, 8.0, maxf(8.0, vp.y - unten - _info_box.size.y - 8.0)))
-	_zieh_info = preload("res://scripts/Ziehen.gd").new(_info_box, "objekt_info")   # am Rand oder Titel greifen und verschieben
+	_zieh_info = preload("res://scripts/Ziehen.gd").new(_info_box, "stueck" if fest else "objekt_info", griff)   # am Titel greifen und verschieben
+	if fest:
+		_zieh_info.anwenden.call_deferred()
+
+var _info_fest := false
 
 var _zieh_info = null
 var _rechts_ort := Vector2(-9999, -9999)
@@ -7214,7 +7284,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 				for seite in [-1, 1]:   # benannt nach der Fahrtrichtung (Wunsch des Nutzers 31.12.2026)
 					kn.append(["🔁 " + tr("Fahrtrichtung %s: Weiche %s") % [_fahrtrichtung(d), tr("rechts" if seite > 0 else "links")], _stueck_bauen.bind(k, art, d, ["🔁 Weiche", [[0, seite * 0.5, seite, seite]]])])
 			kn.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-			_info_zeigen("➕ Gleis ändern", "Wohin fährt der Zug, und auf welcher Seite soll es abzweigen? Am Ende der Kurve baust du weiter.", kn, pos)
+			_info_zeigen("➕ Gleis ändern", "Wohin fährt der Zug, und auf welcher Seite soll es abzweigen? Am Ende der Kurve baust du weiter.", kn, pos, -1, true)
 			_welt.markiere(k)
 			return
 	var richtungen: Array = _stueck_richtungen(k, art)
@@ -7237,7 +7307,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	if art == "gleis":
 		_prellbock_knopf(k, knoepfe)
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-	_info_zeigen("➕ %s anbauen" % name, "Es geht nach %s weiter." % _pfeil(f), knoepfe, pos)
+	_info_zeigen("➕ %s anbauen" % name, "Es geht nach %s weiter." % _pfeil(f), knoepfe, pos, -1, true)
 	_welt.markiere(k + f)
 
 func _hauptgleis(k: Vector2i) -> bool:
@@ -8295,7 +8365,7 @@ func _input(event: InputEvent) -> void:
 		_druck = {}
 	elif not _druck.is_empty() and (event is InputEventMouseMotion or event is InputEventScreenDrag) and event.position.distance_to(_druck["ort"]) > 12.0:
 		_druck = {}   # wer wischt, will die Karte schieben
-	if _info_box != null and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
+	if _info_box != null and not _info_fest and event is InputEventMouseButton and event.pressed and not doppelt and not _info_box.get_global_rect().has_point(zeiger):
 		_info_zu()
 	if not _plan_mode and not _spiel_an() and links and zeiger.y < get_viewport().get_visible_rect().size.y - _hand_height() and not (_info_box != null and _info_box.get_global_rect().has_point(zeiger)):
 		var signal_k: Vector2i = _stellwerk.unter((zeiger - _offset) / _scale) if _stellwerk != null else Vector2i(-9999, -9999)
@@ -10692,7 +10762,7 @@ func _plot_fuer(t: String) -> Dictionary:
 			continue
 		if o["owner"] == "player" and o["type"] == "leer" and (mini(int(o["groesse"]), _tiefe(o)) >= need or _berg_passt(t, o)):
 			# Grund am Gleis heben sich andere Gebaeude bis zuletzt auf
-			if best.is_empty() or int(o["groesse"]) * _tiefe(o) + (1000 if String(o["id"]).begins_with("gleis_") or String(o["id"]).begins_with("bauplatz_berg") else 0) < int(best["groesse"]) * _tiefe(best) + (1000 if String(best["id"]).begins_with("gleis_") or String(best["id"]).begins_with("bauplatz_berg") else 0):
+			if best.is_empty() or int(o["groesse"]) * _tiefe(o) + (1000 if String(o["id"]).begins_with("gleis_") or String(o["id"]).begins_with("bauplatz_berg") or String(o["id"]).begins_with("bauplatz_hochalm") else 0) < int(best["groesse"]) * _tiefe(best) + (1000 if String(best["id"]).begins_with("gleis_") or String(best["id"]).begins_with("bauplatz_berg") else 0):
 				best = o
 	return best
 
@@ -12995,15 +13065,9 @@ func _raum_angebote(id: String) -> Array:
 		var wk: String = _current["type"]
 		res.append({"label": "🏗️ Erfindungen bauen", "fenster": func(raum): BauFenster.new().oeffne(self, raum, wk)})
 	if filt.WERKE.has(id) and filt.staubt(id):   # umgebaut: hier raucht nichts mehr (Wunsch des Nutzers 29.12.2026)
-		res.append({"label": "🧯 Filter anbieten",
-			"intro": "Beim Sägen staubt es ordentlich. Eine Absaugung mit Filter schützt unsere Lungen. Was hast du?" if id == "saegewerk" else "Ein Filter? Lass hören. Was hast du dabei?",
-			"list_cb": func(): return filt.verkauf_liste(id),
-			"buy_cb": func(fid): return filt.verkaufen(id, String(fid))})
+		res.append({"label": "🧯 Filter anbieten", "fenster": func(raum): FilterFenster.new().oeffne(self, raum, id)})
 	if id == "fabrik" and String(_find("fabrik")["owner"]) != "player":
-		res.append({"label": "🧯 Brachvogel einen Filter anbieten",
-			"intro": "Was willst du schon wieder?",
-			"list_cb": func(): return [["angebot", "„Ein Filter würde die Luft sauber machen …“", true]],
-			"buy_cb": func(_x): return filt.anbieten_brachvogel()})
+		res.append({"label": "🧯 Brachvogel einen Filter anbieten", "fenster": func(raum): FilterFenster.new().oeffne(self, raum, "fabrik")})
 	var sorten: Array = mat.kaufbar().filter(func(s): return MaterialScript.SORTEN[s]["quelle"] == id and mat.beim_werk(s))
 	if not sorten.is_empty():
 		res.append({"label": "📦 Material für deine Fabriken kaufen",

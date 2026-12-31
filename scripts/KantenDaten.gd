@@ -275,4 +275,12 @@ const MASSE := {
 	"zementwerk_4": [32.0, 0.88889],
 	"zentrallager_1": [17.0, 0.88889],
 	"zisterne_1": [7.0, 0.86878],
+	"weingut_1": [56.0, 0.90995],
+	"brauerei_1": [10.0, 0.91429],
+	"weingarten_1": [9.0, 0.90141],
+	"hochalm": [24.0, 1.00000],
+	"hopfenfeld_1": [11.0, 0.90566],
+	"musikcafe_1": [14.0, 0.97462],
+	"tanzlokal_1": [7.0, 0.95050],
+	"oekoclub_1": [7.0, 0.96482],
 }

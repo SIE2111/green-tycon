@@ -23,7 +23,7 @@ const AUSSEN_BIS := N + 19    # Sueden
 const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
-const BILD_ERSATZ := {"weingut": "gasthaus", "brauerei": "milchhof", "musikcafe": "eiscafe", "tanzlokal": "kino", "oekoclub": "kletterhalle", "apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
+const BILD_ERSATZ := {"apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
@@ -78,9 +78,10 @@ const SCHORNSTEINE := {
 # auf dem Bildschirm genau dort liegen; sie brauchen keine Strasse und werden vor dem Bergbild gezeichnet.
 const BERG_PLAETZE := [Vector2i(22, -18), Vector2i(27, -21)]   # alter Berg (12 x 12), nur noch in alten Staedten; der neue: Berg.gd
 const Berg := preload("res://scripts/Berg.gd")
+const Hochalm := preload("res://scripts/Hochalm.gd")
 # Im Bild um so viel auf die Terrasse ruecken (Grundstueck und Spielstand bleiben gleich)
 const BERG_SCHUB := {Vector2i(22, -18): Vector2(30, 6), Vector2i(27, -21): Vector2(-4, 2)}
-const FESTE_OBJEKTE := ["gebirge", "berg"]   # immer auf der Karte, nicht verschieb- oder loeschbar
+const FESTE_OBJEKTE := ["gebirge", "berg", "hochalm"]   # immer auf der Karte, nicht verschieb- oder loeschbar
 # Sandwege der beiden Haeuser-Bloecke (bis zur Strasse)
 const HAUS_WEGE := [Vector2i(-17, 4), Vector2i(-16, 4), Vector2i(-15, 4), Vector2i(-14, 4), Vector2i(-13, 4), Vector2i(-12, 4), Vector2i(-11, 4), Vector2i(-10, 4), Vector2i(-9, 4),
 	Vector2i(38, 11), Vector2i(39, 11), Vector2i(40, 11), Vector2i(41, 11), Vector2i(42, 11), Vector2i(43, 11), Vector2i(44, 11), Vector2i(45, 11), Vector2i(46, 11)]
@@ -718,8 +719,10 @@ func mitte_y(a: Vector2, g: float, tiefe: float) -> float:
 
 # Sortierhoehe eines Gebaeudes: es liegt in einer Huelle, die in der Mitte des Grundstuecks steht
 func tiefe_von(n: Node2D) -> float:
-	if berg != null and n.get_parent() != _ebene and n.get_parent().get_parent() == berg.oben:   # auf dem Berg: gleich hinter ihm dran
-		return berg.position.y
+	if n.get_parent() != _ebene:   # auf dem Berg: gleich hinter ihm dran
+		for b in [berg, hochalm]:
+			if b != null and n.get_parent().get_parent() == b.oben:
+				return b.position.y
 	return n.position.y if n.get_parent() == _ebene else (n.get_parent() as Node2D).position.y
 
 # Sortierpunkt um `hub` nach oben, das Bild bleibt, wo es ist
@@ -1662,7 +1665,7 @@ func _rechne_zufahrten() -> void:
 	var ids: Array = haus_flaechen.keys()
 	ids.sort()
 	for oid in ids:
-		if not leere_plaetze.has(oid) and not haus_flaechen[oid][0] in BERG_PLAETZE and not Berg.platz(oid):
+		if not leere_plaetze.has(oid) and not haus_flaechen[oid][0] in BERG_PLAETZE and not Berg.platz(oid) and not Hochalm.platz(oid):
 			if not _zufahrt_fuer(haus_flaechen[oid][0], haus_flaechen[oid][1], voll, haus_einzug.get(oid, 0.0)):
 				ohne_weg[oid] = true
 
@@ -2150,6 +2153,7 @@ const KirmesDaten = preload("res://scripts/KirmesDaten.gd")
 const KirmesScript = preload("res://scripts/Kirmes.gd")
 const FeldFahrzeug = preload("res://scripts/FeldFahrzeug.gd")
 const Reben = preload("res://scripts/Reben.gd")
+const Tanzen = preload("res://scripts/Tanzen.gd")
 
 func _kirmes_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 	var leer := "res://assets/kirmes/%s.png" % id
@@ -2360,7 +2364,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 				s.queue_free()
 		alt.get_parent().queue_free()
 	var knoten := Node2D.new()   # Behaelter: Gebaeude + Zusaetze der Stufe
-	var am_berg: bool = Berg.platz(oid) and land.any(func(l): return str(l[0]) == "gebirge")
+	var am_berg: bool = Berg.platz(oid) and land.any(func(l): return str(l[0]) == "gebirge") or Hochalm.platz(oid)
 	if kachel in BERG_PLAETZE and not am_berg and Berg.platz(oid):
 		knoten.z_index = 1   # sonst verschwindet es hinter dem Berg
 	var tex: Texture2D = null
@@ -2393,6 +2397,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 				_raeder_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
 			if KirmesDaten.RAD.has(bild_id) and art != "baustelle":   # Riesenrad und Achterbahn bewegen sich
 				_kirmes_dran(spr, bild_id, farbstufe > 0 and not mit_rand.has(oid))
+			if Tanzen.DATEN.has(bild_id) and art != "baustelle" and not SIM and tex.get_width() == 768:   # nur beim eigenen Bild stimmen die Punkte
+				var tanz := Tanzen.new()
+				tanz.id = bild_id
+				tanz.position = spr.offset
+				spr.add_child(tanz)
 			if EntenWege.WEGE.has(bild_id) and art != "baustelle":
 				_enten_dran(spr, bild_id)
 			for p in SCHORNSTEINE.get(bild_id, []):
@@ -2424,7 +2433,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
 	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
 	if am_berg:   # genau auf die Terrasse im Bild
-		var schub: Vector2 = iso(Vector2(Berg.ort) + Berg.PLAETZE[oid]) - iso(Vector2(kachel) + Vector2(groesse, tiefe) / 2.0)
+		var schub: Vector2 = iso(Vector2(Hochalm.ORT) + Hochalm.PLAETZE[oid] if Hochalm.platz(oid) else Vector2(Berg.ort) + Berg.PLAETZE[oid]) - iso(Vector2(kachel) + Vector2(groesse, tiefe) / 2.0)
 		ort_unten += schub
 		huelle.position += schub
 	elif art != "leer" and BERG_SCHUB.has(kachel) and Berg.platz(oid):
@@ -2445,7 +2454,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	huelle.add_child(knoten)
-	(berg_oben() if am_berg else _ebene).add_child(huelle)
+	(hochalm_oben() if Hochalm.platz(oid) else berg_oben() if am_berg else _ebene).add_child(huelle)
 	_knoten[oid] = knoten
 	if bild_id == "sbahn_gleis":
 		var hinten := _sprite(gebaeude_bild("sbahn_hinten", 1), m)
@@ -2918,11 +2927,20 @@ func berg_oben() -> Node2D:
 		_ebene.add_child(berg)
 	return berg.oben
 
+var hochalm: Node2D = null    # Hochalm.gd: Windraeder, Kletterer und der Eisenbahntunnel
+
+func hochalm_oben() -> Node2D:
+	if hochalm == null:
+		hochalm = Hochalm.new()
+		hochalm.richte_ein(self)
+		_ebene.add_child(hochalm)
+	return hochalm.oben
+
 func haus_grenzen() -> Array:
 	var l: Array = vorgarten.grenzen().duplicate()
 	for oid in haus_flaechen:
 		var n: Node2D = _knoten.get(oid)
-		if n == null or leere_plaetze.has(oid) or oid == vorgarten.PARK or Berg.platz(oid):
+		if n == null or leere_plaetze.has(oid) or oid == vorgarten.PARK or Berg.platz(oid) or Hochalm.platz(oid):
 			continue
 		var a := Vector2(haus_flaechen[oid][0])
 		var e: Vector2 = a + Vector2(haus_flaechen[oid][1], haus_flaechen[oid][2])
@@ -4130,12 +4148,14 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - MOEBEL_MASS[id])
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
-	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "felsen", "teich", "bank", "liege", "gartentisch"]:
-		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id == "gebirge" else _baum_mat)
+	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "felsen", "teich", "bank", "liege", "gartentisch"]:
+		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm"] else _baum_mat)
 	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
 	if id == "gebirge":
 		berg_oben()
+	elif id == "hochalm":
+		hochalm_oben()
 	return knoten
 
 const DORFHAUS_MASS := 1.8   # Einfamilienhaus im Vergleich zu einer Kachel

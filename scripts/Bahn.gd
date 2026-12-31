@@ -1137,6 +1137,10 @@ func _fahre(z: Zug, delta: float) -> void:
 		if vorher != z.ort and (vorher - reihe) * (z.ort - reihe) <= 0.0:
 			_ausflug_start(reihe)
 
+# Im Eisenbahntunnel der Hochalm sieht man keinen Waggon
+func im_berg(p: Vector2) -> bool:
+	return welt.hochalm != null and welt.Hochalm.im_tunnel(p)
+
 func _zeige(z: Zug, grenzen: Array) -> void:
 	var schritt: float = ABSTAND * _mass(z)
 	for i in z.wagen.size():
@@ -1154,7 +1158,11 @@ func _zeige(z: Zug, grenzen: Array) -> void:
 				z.kurve._wagen[i].modulate.a = z.blass
 			s.visible = not kurvig
 			if kurvig:
-				z.kurve.setze(i, _stelle(z, y + halb), _stelle(z, y - halb))
+				var vorn: Vector2 = _stelle(z, y + halb)
+				var hinten: Vector2 = _stelle(z, y - halb)
+				z.kurve.setze(i, vorn, hinten)
+				if im_berg((vorn + hinten) / 2.0):
+					z.kurve.zeige(i, false)
 				continue
 		s.visible = kreis != null or y > -welt.RAND - HINAUS + 0.8 and y < welt.N + welt.RAND + HINAUS - 0.8
 		var blick: int = -z.richtung if z.wagen[i][2] else z.richtung

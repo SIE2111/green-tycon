@@ -48,6 +48,9 @@ var bild_v: Texture2D = null
 var bild_h: Texture2D = null
 var bild_mass := 0.0
 var sitz_bild: Texture2D = null   # auf der Bank (docs/sitzende_bogen.md); ohne Bild setzt sich niemand
+var lieg_bild: Texture2D = null   # auf der Liege (docs/leute_bogen.md)
+var liegt := false
+var lieg_mass := 24.0
 var bank = null              # Verkehr._baenke: dorthin geht er oder dort sitzt er
 var pfad: Array = []         # Spaziergang durch einen Garten: Punkte auf der Karte (Verkehr._spazieren)
 var warten := 0.0
@@ -184,6 +187,7 @@ func _waehle_bild() -> void:
 	if name_id == "mensch_jogger":
 		tempo = randf_range(0.5, 0.6)
 	sitz_bild = load(BILD_PFAD % (name_id + "_sitzt")) if ResourceLoader.exists(BILD_PFAD % (name_id + "_sitzt")) else null
+	lieg_bild = load(BILD_PFAD % (name_id + "_liegt")) if ResourceLoader.exists(BILD_PFAD % (name_id + "_liegt")) else null
 	var lack: int = randi() % int(BILDER[name_id][5])
 	if lack > 0:
 		name_id += "_f%d" % lack
@@ -215,6 +219,11 @@ func _wiegen(staerke: float) -> Array:   # [Drehung, Streckung]
 	return [sin(u * 1.7) * staerke, 1.0 + sin(u * 2.9) * staerke * 0.6]
 
 func _zeichne_bild() -> void:
+	if sitzt > 0.0 and liegt and lieg_bild != null:
+		var lb: float = lieg_mass * lieg_bild.get_width() / lieg_bild.get_height()
+		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, _wiegen(0.02)[1]))   # atmet ruhig
+		draw_texture_rect(lieg_bild, Rect2(-lb / 2.0, -lieg_mass, lb, lieg_mass), false)
+		return
 	if sitzt > 0.0 and sitz_bild != null:
 		var h: float = bild_mass * 0.8
 		var b: float = h * sitz_bild.get_width() / sitz_bild.get_height()

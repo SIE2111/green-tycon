@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-197 Bauwerke, 5 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+197 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (43)
@@ -75,18 +75,18 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | staubfilter | Staubfilter-Anlage | Umwelt und Verkehr | 1991 | 2x2 | 12000 | 48 | 0 | 135 | 0 | 0 | 25 | kann hinein |  |  | Rauchgasfilter-Module | ja | Holt Staub und Ruß aus der Stadtluft. |
 | parkride | Park-and-Ride-Bahnhof | Umwelt und Verkehr | 1991 | 4x4 | 24000 | 96 | -5 | 265 | 0 | 0 | 20 | kann hinein |  |  |  | ja | Autos bleiben draußen, alle fahren Bahn. |
 | kino | Kino | Freizeit | 1991 | 2x2 | 14000 | 56 | 0 | 265 | 3 | 0 | 23 | läuft allein |  |  |  | ja | Ein Film für viele braucht weniger Strom als viele Fernseher. |
-| weingut | Weingut | Versorgung | 1991 | 3x3 | 16000 | 64 | -1 | 300 | 2 | 0 | 12 | läuft allein |  |  |  | fehlt | Traubensaft und Wein vom Hügel nebenan. Die Schalen kommen als Dünger zurück in den Weingarten. |
-| musikcafe | Musikcafé | Freizeit | 1991 | 2x2 | 9000 | 36 | 0 | 141 | 3 | 0 | 8 | läuft allein |  |  |  | fehlt | Musik, Säfte und Kuchen aus der Region. Viele kommen zu Fuß oder mit dem Rad. |
+| weingut | Weingut | Versorgung | 1991 | 3x3 | 16000 | 64 | -1 | 300 | 2 | 0 | 12 | läuft allein |  |  |  | ja | Traubensaft und Wein vom Hügel nebenan. Die Schalen kommen als Dünger zurück in den Weingarten. |
+| musikcafe | Musikcafé | Freizeit | 1991 | 2x2 | 9000 | 36 | 0 | 141 | 3 | 0 | 8 | läuft allein |  |  |  | ja | Musik, Säfte und Kuchen aus der Region. Viele kommen zu Fuß oder mit dem Rad. |
 | restaurant | Bio-Restaurant | Freizeit | 1991 | 2x2 | 16000 | 64 | -1 | 300 | 3 | 0 | 27 | läuft allein |  |  |  | ja | Kocht mit Gemüse vom Biohof, fast ohne Abfall. |
 | mhkw | Müllheizkraftwerk | Energie | 1992 | 4x4 | 30500 | 122 | -4 | 465 | 0 | 0 | 51 | läuft allein |  |  |  | ja | Restmüll wird zu Wärme statt zu einer Müllhalde. |
 | holzsiedlung | Holzhaus-Siedlung | Wohnen | 1992 | 4x4 | 20000 | 80 | -3 | 400 | 0 | 100 | 3 | läuft allein |  |  |  | ja | Holz speichert CO2 in jeder Wand. |
 | almjause | Jausenstation | Freizeit | 1992 | 2x2 | 11000 | 44 | -1 | 166 | 3 | 0 | 5 | läuft allein |  |  |  | ja | Käse und Milch kommen von den Kühen nebenan. Das spart Lastwagen-Fahrten und Verpackung. |
-| brauerei | Brauerei | Versorgung | 1992 | 3x3 | 20000 | 80 | -2 | 375 | 2 | 0 | 25 | läuft allein |  |  |  | fehlt | Limonade und Bier in Pfandflaschen. Was vom Getreide übrig bleibt, der Treber, füttert die Kühe in der Nähe. |
+| brauerei | Brauerei | Versorgung | 1992 | 3x3 | 20000 | 80 | -2 | 375 | 2 | 0 | 25 | läuft allein |  |  |  | ja | Limonade und Bier in Pfandflaschen. Was vom Getreide übrig bleibt, der Treber, füttert die Kühe in der Nähe. |
 | sportplatz | Sportplatz | Freizeit | 1992 | 4x4 | 12000 | 48 | 0 | 100 | 4 | 0 | 5 | läuft allein |  |  |  | ja | Bewegung und Verein halten gesund und bringen alle zusammen. |
 | theater | Theater | Freizeit | 1992 | 3x3 | 24000 | 96 | 0 | 265 | 5 | 0 | 40 | läuft allein |  |  |  | ja | Große Geschichten live auf der Bühne, für Jung und Alt. |
 | flusskraft | Großes Flusskraftwerk | Energie | 1993 | 4x4 | 32000 | 128 | -24 | 1000 | 0 | 0 | 30 | läuft allein |  |  |  | ja | Bessere Turbinen holen viel mehr Strom aus dem Fluss. Die Fischtreppe lässt Fische vorbeischwimmen. |
 | gruendach | Gründach-Siedlung | Wohnen | 1993 | 3x3 | 11000 | 44 | -3 | 165 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
-| tanzlokal | Tanzlokal | Freizeit | 1993 | 3x3 | 15000 | 60 | 0 | 266 | 4 | 0 | 15 | läuft allein |  |  |  | fehlt | Dicke Wände und Fenster halten die Musik drinnen, damit die Nachbarn schlafen können. Lärm macht auf Dauer krank. |
+| tanzlokal | Tanzlokal | Freizeit | 1993 | 3x3 | 15000 | 60 | 0 | 266 | 4 | 0 | 15 | läuft allein |  |  |  | ja | Dicke Wände und Fenster halten die Musik drinnen, damit die Nachbarn schlafen können. Lärm macht auf Dauer krank. |
 | obsthof | Obsthof mit Imkerei | Versorgung | 1993 | 4x4 | 15000 | 60 | -2 | 300 | 0 | 0 | 25 | läuft allein |  |  |  | ja | Bienen bestäuben Bäume und Felder, und es gibt Honig. |
 | wind | Windrad | Energie | 1994 | 4x4 | 9000 | 36 | -5 | 135 | 0 | 0 | 15 | kann hinein |  |  | Kleinwindräder | ja | Sauberer Strom, solange der Wind weht. |
 | altlasten | Altlasten-Sanierung | Umwelt und Verkehr | 1994 | 4x4 | 26500 | 106 | -4 | 400 | 0 | 0 | 44 | läuft allein |  |  |  | ja | Reinigt vergifteten Boden aus der Industriezeit. |
@@ -138,7 +138,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | kunststoffwerk | Kunststoff-Recycling-Fabrik | Fabriken und Gewerbe | 2008 | 3x3 | 30000 | 120 | -6 | 565 | 0 | 0 | 50 | läuft allein |  | Kunststoff |  | ja | Aus alten Flaschen wird neues Material. |
 | carsharing | Car-Sharing-Zentrale | Umwelt und Verkehr | 2009 | 2x2 | 8000 | 32 | -2 | 135 | 0 | 0 | 13 | läuft allein |  |  |  | ja | Ein geteiltes Auto ersetzt zehn eigene. |
 | urbangarden | Stadtgarten-Netz | Versorgung | 2009 | 2x2 | 8000 | 32 | -2 | 135 | 0 | 0 | 13 | läuft allein |  |  |  | ja | Frisches Gemüse ohne Lastwagen und Plastik. |
-| oekoclub | Öko-Tanzclub | Freizeit | 2009 | 3x3 | 24000 | 96 | -2 | 433 | 5 | 0 | 20 | läuft allein |  |  |  | fehlt | Der Boden macht aus Tanzschritten ein wenig Strom für die Lichter. So einen Club gab es 2008 in Rotterdam. |
+| oekoclub | Öko-Tanzclub | Freizeit | 2009 | 3x3 | 24000 | 96 | -2 | 433 | 5 | 0 | 20 | läuft allein |  |  |  | ja | Der Boden macht aus Tanzschritten ein wenig Strom für die Lichter. So einen Club gab es 2008 in Rotterdam. |
 
 ## 2010er: Speichern, teilen, vernetzen (23)
 

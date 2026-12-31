@@ -279,45 +279,7 @@ func fremd_bauen(id: String) -> String:
 	map._rebuild_hand(true)
 	return "Abgemacht. Der %s ist in %d Tagen fertig. In einer eigenen Montagehalle zahlst du nur die Hälfte." % [_name(id), int(tage)]
 
-# ---- In der Fabrik verkaufen ----
-func verkauf_liste(werk: String) -> Array:
-	var l: Array = []
-	var namen: String = ", ".join(drin(werk).map(_name))
-	for e in einbau:
-		if e["werk"] == werk:
-			l.append(["info", "👷 %s wird eingebaut, noch %s." % [_name(e["id"]), map._tage_text(float(e["rest"]))], false])
-	var arbeiten_n: int = l.size()
-	var warten: String = warte_satz()
-	l.append(["info", "Filter eingebaut: %d von %d%s" % [drin(werk).filter(func(f): return not _ist_co2(f)).size(), int(WERKE[werk]["plaetze"]), " (%s)" % namen if namen != "" else ""], false])
-	if not staubt(werk):
-		l.append(["info", "✔ Hier kommt kein Dreck mehr heraus", false])
-		return l
-	if warten != "":   # einen zweiten gibt es erst, wenn der erste fertig ist
-		if FILTER.keys().any(func(id): return platz(werk, id) > 0 and int(map.prod.lager.get(id, 0)) > 0):
-			l.append(["info", "⛔ " + warten, false])
-		return l
-	for id in FILTER.keys():
-		if platz(werk, id) <= 0:
-			continue
-		if not (id in map.researched) or int(map.prod.lager.get(id, 0)) <= 0:
-			continue   # nur zeigen, was eingebaut werden kann
-		else:
-			var alt: String = _ersetzt(werk, id)
-			l.append([id, "🧯 %s einbauen%s · %s · du bekommst %d EUR" % [_name(id), " statt %s" % _name(alt) if alt != "" else "", _nutzen(werk, id, alt), int(_preis(id, alt))], true])
-	if l.size() == 1 and arbeiten_n == 0:
-		# Sagen, welcher Filter noch hineinpasst und was dafuer fehlt; "Noch kein Filter im Lager" verwirrte, wenn einer gerade erst eingebaut war (Nutzer, 29.12.2026)
-		var gut: Array = FILTER.keys().filter(func(id): return id in map.researched and platz(werk, id) > 0)
-		gut.sort_custom(func(a, b): return _wirkung(a) > _wirkung(b))
-		if gut.is_empty():
-			l.append(["info", "Hier passt nur noch ein besserer Filter: erst erfinden, dann bauen lassen.", false])
-		else:
-			var id: String = gut[0]
-			if map.prod.auftraege.any(func(a): return a["pid"] == id):
-				l.append(["info", "%s: wird gerade gebaut, passt hier noch %d-mal." % [_name(id), platz(werk, id)], false])
-			else:
-				l.append(["info", "%s passt hier noch %d-mal, im Lager liegt aber keiner: erst bauen lassen." % [_name(id), platz(werk, id)], false])
-	return l
-
+# ---- In der Fabrik verkaufen (Fenster: FilterFenster.gd) ----
 func _nutzen(werk: String, id: String, alt: String) -> String:
 	if _ist_co2(id):
 		return "CO2 -%d t" % int(_weniger_co2(werk, id))

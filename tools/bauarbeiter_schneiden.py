@@ -25,7 +25,7 @@ HOCH = 200
 def schneiden(quelle, ziel):
     frei.MAX_BREITE = 10 ** 6   # erst hier verkleinern, sonst hat jede Pose einen anderen Massstab
     for i in IDS:
-        frei.MIN_LOCH_JE_BILD[i + "_1"] = 150
+        frei.MIN_LOCH_JE_BILD[i + "_1"] = frei.NIE if "hammer" in i or "plan" in i else 150   # weisse Helme bleiben
     with tempfile.TemporaryDirectory() as t:
         schneide_raster(quelle, 5, 2, IDS, Path(t))
         bilder = {i: frei.freistellen(Path(t) / f"{i}_1.jpg") for i in IDS}

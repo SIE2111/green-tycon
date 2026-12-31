@@ -9,10 +9,15 @@ var _zieht := false
 var tipp: Callable   # nur antippen (ohne Schieben), falls gesetzt
 var _weit := 0.0
 
-func _init(fenster: Control, wie: String) -> void:
+# griff: nur dort anfassen (Titelzeile), sonst am ganzen Fenster
+func _init(fenster: Control, wie: String, griff: Control = null) -> void:
 	ziel = fenster
 	name = wie
 	fenster.mouse_filter = Control.MOUSE_FILTER_STOP
+	if griff != null:
+		griff.mouse_filter = Control.MOUSE_FILTER_STOP
+		griff.gui_input.connect(_eingabe)
+		return
 	fenster.gui_input.connect(_eingabe)
 
 func weg() -> Vector2:
@@ -23,7 +28,7 @@ func anwenden() -> void:
 	_schiebe(weg())
 
 func _schiebe(d: Vector2) -> Vector2:
-	if not ziel.is_inside_tree():
+	if not is_instance_valid(ziel) or not ziel.is_inside_tree():
 		return Vector2.ZERO
 	var max_p: Vector2 = (ziel.get_viewport_rect().size - ziel.size).max(Vector2.ZERO)
 	var neu: Vector2 = (ziel.global_position + d).clamp(Vector2.ZERO, max_p)

@@ -129,6 +129,8 @@ func doppel_messen() -> bool:
 	var fest := {}   # Berg, See, Container
 	for i in welt.land.size():
 		var g: int = int(welt.land[i][2])
+		if welt.land[i][0] == "hochalm":   # die Gleise laufen im Tunnel hindurch
+			continue
 		if welt.land_fest(i) or str(welt.land[i][0]).begins_with("box_") or g > 1:
 			for j in g * g:
 				fest[(welt.land[i][1] as Vector2i) + Vector2i(j % g, j / g)] = true
@@ -346,6 +348,8 @@ func baustelle(id: String, teil: float) -> Vector2:
 # In welche Richtung laeuft das Gleis an dieser Kachel? ZERO = in der Kurve, dort geht keine Strasse darueber
 func laeuft_hier(k: Vector2i) -> Vector2i:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
+	if welt.hochalm != null and Rect2i(welt.Hochalm.ORT, Vector2i.ONE * welt.Hochalm.GROESSE).has_point(k):
+		return Vector2i.ZERO
 	var xh: float = _ecke_x()
 	if minf(absf(m.y - _oben), absf(m.y - _unten)) < 2.0:
 		return Vector2i(1, 0) if m.x > minf(xh, _fern_x) + RADIUS + 1.0 and m.x < maxf(xh, _fern_x) - RADIUS - 1.0 else Vector2i.ZERO

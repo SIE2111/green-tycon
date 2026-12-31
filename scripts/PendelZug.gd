@@ -274,6 +274,8 @@ func _process(delta: float) -> void:
 		var hinten: float = vorn - _dir * WLAENGE * mass
 		var mitte: Vector2 = _punkt((vorn + hinten) / 2.0)   # genau auf dem Gleis, auch in Kurven
 		var n: Node2D = _wagen[i]
+		if draussen or not n.visible:
+			n.visible = not (draussen and welt.bahn.im_berg(mitte))
 		if _huellen.is_empty():
 			n.position = welt.iso(mitte)
 		else:
