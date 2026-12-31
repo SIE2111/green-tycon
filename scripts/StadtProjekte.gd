@@ -320,13 +320,22 @@ func joker() -> void:
 	if joker_geht() and map.aicoins.zahle(map.erftest.JOKER_COINS):
 		bewerb["joker"] = true
 
-# Die zweite Chance gleich statt in einem Monat (Wunsch des Nutzers 28.12.2026)
-func gleich_nochmal() -> bool:
-	if wartezeit() <= 0.0 or not map.aicoins.zahle(map.erftest.NOCHMAL_COINS):
-		return false
-	bewerb["warte"] = 0.0
+# Nicht genug richtig: fuer AI-Coins gehoert das Projekt gleich Max, ohne weitere Fragen (Wunsch des Nutzers 31.12.2026). "" = geht nicht
+const OHNE_COINS := 10
+const OHNE_FRAGEN := "⚡ Projekt gleich bekommen, ohne Fragen (10 AI-Coins)"
+
+func ohne_fragen() -> String:
+	if wartezeit() <= 0.0 or not map.aicoins.zahle(OHNE_COINS):
+		return ""
+	return _zuschlag(eintrag(bewerb["id"]), map.tr("Das Projekt gehört Ihnen!"))
+
+func _zuschlag(p: Dictionary, text: String) -> String:
+	bewerb = {}
+	bereit = p["id"]
+	if start():
+		return text + " " + map.tr("%s € jeden Monat, ein Jahr lang.") % map.projekte.punkte(p["geld"])
 	map.auftraege.auffrischen()
-	return true
+	return text + " " + map.tr("Starten Sie es am Auftragsbrett, sobald Sie %d Stunden am Tag Zeit haben.") % int(STUNDEN)
 
 # Eine Antwort zaehlt sofort. "" = es geht weiter, sonst das Ergebnis der Ausschreibung
 func antworte(gut: bool) -> String:
@@ -342,12 +351,7 @@ func antworte(gut: bool) -> String:
 	var von: int = bewerb["liste"].size()
 	var soll: int = noetig(p["id"])
 	if n >= soll:
-		bewerb = {}
-		bereit = p["id"]
-		var text: String = "%d von %d richtig: Das Projekt gehört Ihnen!" % [n, von]
-		if start():
-			return text + " %s € jeden Monat, ein Jahr lang." % map.projekte.punkte(p["geld"])
-		return text + " Starten Sie es am Auftragsbrett, sobald Sie %d Stunden am Tag Zeit haben." % int(STUNDEN)
+		return _zuschlag(p, map.tr("%d von %d richtig: Das Projekt gehört Ihnen!") % [n, von])
 	if int(bewerb["versuch"]) < 2:
 		var liste: Array = bewerb["liste"].duplicate()   # dieselben Fragen, anders gereiht
 		liste.shuffle()

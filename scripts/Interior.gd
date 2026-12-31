@@ -1110,15 +1110,18 @@ func _ausschreibung_menu() -> void:
 	_say(String(ausschreibung.AUFTRAG[f["projekt"]["id"]][0]))
 	_set_options([["▶ Was ist zu tun?", _ausschreibung_arbeit], ["« Zurück", _home_menu_back]])
 
-# Nicht genug richtig: die zweite Chance gibt es fuer AI-Coins gleich, sonst in einem Monat
+# Nicht genug richtig: fuer AI-Coins gehoert das Projekt gleich Max, sonst kommen die Fragen in einem Monat noch einmal
 func _nochmal_eintrag() -> Array:
 	if ausschreibung == null or ausschreibung.wartezeit() <= 0.0:
 		return []
-	return [["📝 " + tr("Ausschreibung") + ": " + tr(ausschreibung.map.erftest.NOCHMAL), func():
-		if ausschreibung.gleich_nochmal():
-			_ausschreibung_frage("")
-		else:
-			_say("Dir fehlen %d AI-Coins. Hol dir neue beim Knopf „AI-Coins“." % (ausschreibung.map.erftest.NOCHMAL_COINS - ausschreibung.map.aicoins.coins))]]
+	return [[ausschreibung.OHNE_FRAGEN, func():
+		var satz: String = ausschreibung.ohne_fragen()
+		if satz != "":
+			_say(satz)
+			_set_options([["« Zurück", _home_menu_back]])
+			return
+		_say("Dir fehlen %d AI-Coins." % (ausschreibung.OHNE_COINS - ausschreibung.map.aicoins.coins))
+		_set_options([["⚡ AI-Coins holen", func(): ausschreibung.map.aicoins.hole(_home_menu_back)], ["« Zurück", _home_menu_back]])]]
 
 func _ausschreibung_arbeit() -> void:
 	var t: String = tr("Das ist zu tun:")

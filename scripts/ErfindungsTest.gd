@@ -10,8 +10,7 @@ const NOETIG := 3
 const JOKER_COINS := 2   # Joker bei jeder Frage (Wunsch des Nutzers, seit 28.12.2026 2 statt 1): zwei falsche Antworten verschwinden
 const JOKER := "⭐ Joker: zwei falsche Antworten weg (2 AI-Coins)"
 const NOCHMAL_COINS := 5 # statt einen Monat zu warten (Wunsch des Nutzers 28.12.2026)
-const NOCHMAL := "🔁 Gleich noch einmal versuchen (5 AI-Coins)"          # Ausschreibung im Rathaus: dieselben Fragen
-const OHNE_FRAGEN := "⚡ Gleich erfinden, ohne Fragen (5 AI-Coins)"   # Erfindung: wer zahlt, muss nichts mehr beantworten (Wunsch des Nutzers 31.12.2026)
+const OHNE_FRAGEN := "⚡ Gleich erfinden, ohne Fragen (5 AI-Coins)"   # wer zahlt, muss nichts mehr beantworten (Wunsch des Nutzers 31.12.2026)
 
 var map
 var stand: Dictionary = {}      # Erfindung -> {"reihe", "nr", "gut"}, auch wenn Max das Fenster zwischendurch zumacht
