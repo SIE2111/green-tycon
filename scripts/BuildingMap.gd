@@ -2716,7 +2716,7 @@ func _walk_max_to(id: String, done: Callable, wozu: String = "") -> void:
 		return
 	_welt._rechne_zufahrten()
 	if not _angebunden(id):
-		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung („Einstellungen“, dann „Stadt planen“)." % String(_find(id)["name"]))
+		_show_toast("⚠️ Zu „%s“ führt keine Straße und kein Weg. Max kommt nicht hin. Bau erst eine Verbindung („Einstellungen“, dann „Stadt planen“)." % _schild_name(_find(id)))
 		return
 	_walking = true
 	_geht_zu = id
@@ -2747,7 +2747,7 @@ func _walk_max_to(id: String, done: Callable, wozu: String = "") -> void:
 	var dur_ges: float = gesamt / tempo
 	var info := ""
 	if _toast_bild != Engine.get_process_frames():   # sonst hat der Knopf gerade selbst etwas gesagt
-		var ziel: String = tr(String(_find(id)["name"]))
+		var ziel: String = tr(_schild_name(_find(id)))
 		info = "🚶 Max ist unterwegs: %s" % ziel if wozu == "" else "🚶 Max ist unterwegs: %s. Dort bestellt er %s." % [ziel, wozu]
 		_show_toast(info)
 	_max_walk = create_tween()
@@ -3366,7 +3366,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 			var d: Array = NEW_BUILDINGS[o["bau_t"]]
 			l.append(["🚧 " + String(d[0]), rest, maxf(rest, _neubau_tage(o["bau_t"]))])
 		elif o["type"] == "abriss":
-			l.append(["🔨 Abriss " + String(o["name"]), rest, maxf(rest, _bau_tage(float(o["price"])) * 0.1)])
+			l.append(["🔨 Abriss " + _schild_name(o), rest, maxf(rest, _bau_tage(float(o["price"])) * 0.1)])
 	for o in objs:
 		if _im_umbau(o):
 			l.append([_umbau_titel(o), float(o["modern_left"]), float(o["modern_ganz"])])
@@ -6015,9 +6015,9 @@ func _obj_verschiebe(o: Dictionary, k: Vector2i) -> void:
 	if _welt.ohne_weg.has(o["id"]):   # kein Weg dort: ein kleiner Weg zur naechsten Strasse wird gleich mitgebaut
 		var n: int = _weg_automatisch(o, 0.0)
 		if n < 0:
-			_show_toast("%s steht ohne Straße. Zieh es näher an eine Straße, dann baut sich der Weg von selbst." % String(o["name"]))
+			_show_toast("%s steht ohne Straße. Zieh es näher an eine Straße, dann baut sich der Weg von selbst." % _schild_name(o))
 		elif n > 0:
-			_show_toast("%s: ein kleiner Weg (%d Kacheln) zur Straße wurde gleich mitgebaut." % [String(o["name"]), n])
+			_show_toast("%s: ein kleiner Weg (%d Kacheln) zur Straße wurde gleich mitgebaut." % [_schild_name(o), n])
 
 # Baut einen kleinen Weg vom Gebaeude zur naechsten Strasse oder zum naechsten Weg der Stadt.
 # Gibt die Zahl der Kacheln zurueck, -1 wenn keiner moeglich ist (zu weit, Wasser oder Gebaeude im Weg).
@@ -6674,13 +6674,13 @@ func _plan_abreissen(o: Dictionary) -> void:
 	elif _im_umbau(o):
 		_show_toast("Hier sind gerade Handwerker. Warte, bis sie fertig sind.")
 	elif t == "denkmal" or t == "laden" or t == "greissler" or String(o["id"]) == MAX_HOME:
-		_show_toast("%s gehört fest zur Stadt. Du kannst es aber verschieben." % String(o["name"]))
+		_show_toast("%s gehört fest zur Stadt. Du kannst es aber verschieben." % _schild_name(o))
 	elif String(o["owner"]) != "player":
-		_show_toast("%s gehört dir nicht. Kauf es zuerst, dann darfst du es abreißen." % String(o["name"]))
+		_show_toast("%s gehört dir nicht. Kauf es zuerst, dann darfst du es abreißen." % _schild_name(o))
 	else:
 		var oid: String = o["id"]
 		var kosten: float = _hauspreis(o) * 0.1
-		_confirm_buy("%s wird abgerissen und ist dann weg. Das Grundstück behältst du.%s" % [String(o["name"]), " %d Leute ziehen weg." % _wohnen_hier(o) if _wohnen_hier(o) > 0 else ""], "%s €" % projekte.punkte(kosten), func():
+		_confirm_buy("%s wird abgerissen und ist dann weg. Das Grundstück behältst du.%s" % [_schild_name(o), " %d Leute ziehen weg." % _wohnen_hier(o) if _wohnen_hier(o) > 0 else ""], "%s €" % projekte.punkte(kosten), func():
 			_current = _find(oid)
 			if _current.is_empty():
 				return
@@ -7797,7 +7797,7 @@ func _plan_press(k: Vector2i) -> void:
 					break
 		if not o.is_empty():
 			_plan_grab = {"art": "obj", "id": o["id"], "g": int(o["groesse"]), "t": _tiefe(o), "off": k - (o["kachel"] as Vector2i)}
-			_show_toast("Du ziehst: %s. Lass los, wo der Rahmen grün ist." % String(o["name"]))
+			_show_toast("Du ziehst: %s. Lass los, wo der Rahmen grün ist." % _schild_name(o))
 			return
 		var i: int = _welt.land_index_nah(k)
 		if i >= 0 and _welt.land_fest(i):
@@ -7917,7 +7917,7 @@ func _plan_release(k: Vector2i) -> void:
 				_show_toast("Die Badeanstalt gehört an den Badesee und bleibt hier.")
 			elif String(o["id"]).begins_with("bauplatz_wehr"):
 				if _wehr_verschieben(o, ziel):
-					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
+					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
 				else:
 					_show_toast("Hier ist kein Platz im Fluss (Brücke, Bach, Kraftwerk oder Anlegestelle). Zieh es weiter flussauf oder flussab.")
 			elif _ist_wehr(String(o["id"])):
@@ -7929,12 +7929,12 @@ func _plan_release(k: Vector2i) -> void:
 				if _gleis_frei(soll, g, String(o["id"])):
 					_gleis_raeumen(soll, g, g)
 					_obj_verschiebe(o, soll)
-					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
+					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
 				else:
 					_show_toast("Hier ist am Gleis kein Platz (Straße, Ausweichgleis oder Gebäude im Weg).")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
-				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
+				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
 			else:
 				var nah := Vector2i(-9999, -9999)   # daneben: naechsten freien Platz in 5 Kacheln nehmen
 				var beste_d := 99
@@ -7946,9 +7946,9 @@ func _plan_release(k: Vector2i) -> void:
 							nah = z2
 				if nah.x > -9999:
 					_obj_verschiebe(o, nah)
-					_show_toast("Dort war es zu eng. %s steht jetzt am nächsten freien Platz." % String(o["name"]))
+					_show_toast("Dort war es zu eng. %s steht jetzt am nächsten freien Platz." % _schild_name(o))
 				else:
-					_show_toast("Hier ist kein Platz für %s (Straße, Wasser oder Gebäude im Weg). Zieh es an eine Stelle, wo der Rahmen grün ist." % String(o["name"]))
+					_show_toast("Hier ist kein Platz für %s (Straße, Wasser oder Gebäude im Weg). Zieh es an eine Stelle, wo der Rahmen grün ist." % _schild_name(o))
 	else:
 		var i: int = int(_plan_grab["i"])
 		var kiste: bool = str(_welt.land[i][0]).begins_with("box_")
