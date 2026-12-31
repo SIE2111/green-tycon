@@ -198,3 +198,23 @@ What does “three-litre car” mean here?|3 litres of fuel per 100 kilometres|3
 How much does it need for 300 kilometres?|9 litres|3 litres|6 litres|30 litres|3 litres × 3.
 What makes a car economical?|Being light and streamlined|Being heavy and square|A roof box|Little air in the tyres|Less weight and air drag save fuel.
 How do you drive economically?|Steadily and looking ahead|Full throttle and hard braking|In first gear|With open doors|Every needless braking costs energy.
+== naturpool
+Was macht das Wasser im Naturpool sauber?|Kies, Pflanzen und winzige Lebewesen|Chlor|Seife|Salz und Pfeffer|Die Lebewesen fressen, was im Wasser stört.
+Was braucht er im Gegensatz zu vielen anderen Pools nicht?|Chlor|Wasser|Pflege|Einen Rand|Das ist angenehm für Haut und Augen.
+Was zeigen viele Algen an?|Zu viele Nährstoffe im Wasser|Zu wenig Badegäste|Zu kaltes Wasser|Zu viel Kies|Laub herausfischen hilft, sonst düngt es die Algen.
+Was hilft den Tieren am Naturpool?|Eine Ausstiegshilfe am Rand|Laute Musik|Glatte steile Wände|Helles Licht in der Nacht|So kommen Igel und Frösche wieder heraus.
+--
+What keeps the water in a natural pool clean?|Gravel, plants and tiny living things|Chlorine|Soap|Salt and pepper|The tiny creatures eat what does not belong in the water.
+What does it not need, unlike many other pools?|Chlorine|Water|Care|An edge|That is pleasant for skin and eyes.
+What do lots of algae show?|Too many nutrients in the water|Too few swimmers|Water that is too cold|Too much gravel|Fishing out leaves helps, otherwise they feed the algae.
+What helps animals at the natural pool?|A ramp to climb out|Loud music|Smooth steep walls|Bright light at night|That way hedgehogs and frogs get out again.
+== poolroboter
+Warum deckt man ein Becken in der Nacht zu?|Damit weniger Wasser verdunstet|Damit es dunkel ist|Damit es leiser ist|Damit Regen draufsteht|Das empfiehlt auch das Umweltbundesamt.
+Wann verdunstet am meisten Wasser?|An heißen, windigen Tagen|Im Nebel|Bei Regen|Bei Schnee|Wärme und Wind nehmen das Wasser mit.
+Was macht er mit Laub im Becken?|Er fischt es heraus|Er lässt es liegen|Er kocht es|Er färbt es grün|Laub im Wasser düngt die Algen.
+Der Pool verliert 60 Liter am Tag. Wie viel ist das in einer Woche?|420 Liter|67 Liter|600 Liter|360 Liter|60 × 7 = 420.
+--
+Why do you cover a pool at night?|So that less water evaporates|So that it is dark|So that it is quieter|So that rain stands on it|The German Environment Agency recommends this too.
+When does the most water evaporate?|On hot, windy days|In fog|In the rain|In snow|Warmth and wind carry the water away.
+What does it do with leaves in the pool?|It fishes them out|It leaves them there|It cooks them|It dyes them green|Leaves in the water feed the algae.
+The pool loses 60 litres a day. How much is that in a week?|420 litres|67 litres|600 litres|360 litres|60 × 7 = 420.

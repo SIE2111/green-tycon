@@ -751,7 +751,7 @@ const T := {
 	"Erkennt Unkraut mit der Kamera und hackt es weg, ganz ohne Gift.": "Spots weeds with its camera and hoes them away, without any poison.",
 	"Zukunft im Spiel: hilft beim Aufräumen, trennt den Müll und repariert, statt wegzuwerfen.": "Future in the game: helps tidy up, sorts the waste and repairs instead of throwing away.",
 	"Kies, Pflanzen und winzige Lebewesen halten das Wasser sauber, ganz ohne Chlor.": "Gravel, plants and tiny living things keep the water clean, without any chlorine.",
-	"Zukunft im Spiel: putzt das Becken und deckt es in der Nacht zu. So verdunstet weniger Wasser.": "Future in the game: cleans the pool and covers it at night. That way less water evaporates.",
+	"Putzt das Becken von allein. Eine Abdeckung ist dabei: So verdunstet in der Nacht weniger Wasser.": "Cleans the pool on its own. It comes with a cover, so less water evaporates at night.",
 	"Roboter als Helfer": "Robots as helpers",
 	"Ein Roboter hilft der Umwelt nur, wenn er lange hält, sich reparieren lässt und mit sauberem Strom fährt.": "A robot only helps the environment if it lasts long, can be repaired and runs on clean electricity.",
 	"Warum soll ein Mähroboter in der Nacht stehen bleiben?": "Why should a robot mower stand still at night?",

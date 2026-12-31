@@ -134,7 +134,7 @@ static var NUTZEN := {
 	"algenduenger": ["🌱", "Düngt Felder ohne Chemie und schützt das Grundwasser."],
 	"haushelfer": ["🤖", "Zukunft im Spiel: hilft beim Aufräumen, trennt den Müll und repariert, statt wegzuwerfen."],
 	"naturpool": ["🏊", "Kies, Pflanzen und winzige Lebewesen halten das Wasser sauber, ganz ohne Chlor."],
-	"poolroboter": ["🤖", "Zukunft im Spiel: putzt das Becken und deckt es in der Nacht zu. So verdunstet weniger Wasser."],
+	"poolroboter": ["🤖", "Putzt das Becken von allein. Eine Abdeckung ist dabei: So verdunstet in der Nacht weniger Wasser."],
 	"nanosolar": ["✨", "Solarfolie für Fenster, Zelte und Autos."],
 	"bioplastik": ["🌽", "Kunststoff aus Pflanzen, der verrottet."],
 	"wasserrecycler": ["🚿", "Duschwasser wird gereinigt und noch einmal genutzt."],

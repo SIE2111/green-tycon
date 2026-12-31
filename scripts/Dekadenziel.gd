@@ -19,10 +19,10 @@ const ZIELE := {
 # Bauwerke: hoechstens drei Baustellen gleichzeitig (BAU_GLEICHZEITIG), das sind etwa 17 bis 22 neue Arten je Jahrzehnt
 const STADT_ZIELE := {
 	1980: {"einwohner": 6000, "zufrieden": 84, "bauwerke": 37, "ideen": 24},
-	1990: {"einwohner": 8200, "zufrieden": 95, "bauwerke": 75, "ideen": 44},
-	2000: {"einwohner": 10800, "zufrieden": 95, "bauwerke": 100, "ideen": 64},
-	2010: {"einwohner": 13000, "zufrieden": 95, "bauwerke": 124, "ideen": 85},
-	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 138, "ideen": 108},
+	1990: {"einwohner": 8200, "zufrieden": 95, "bauwerke": 75, "ideen": 46},
+	2000: {"einwohner": 10800, "zufrieden": 95, "bauwerke": 100, "ideen": 66},
+	2010: {"einwohner": 13000, "zufrieden": 95, "bauwerke": 124, "ideen": 87},
+	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 138, "ideen": 110},
 	2030: {"einwohner": 19000, "zufrieden": 95, "bauwerke": 155, "ideen": 131},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}

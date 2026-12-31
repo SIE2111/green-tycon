@@ -123,7 +123,7 @@ const LINIEN := {
 	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus"]],
 	"speicher": ["🔋", "Strom speichern", "Sonne und Wind liefern nicht immer. Gute Speicher machen sie erst richtig stark.", ["akku", "liion", "batteriezelle", "heimspeicher", "power2gas", "elektrolyseur", "h2tank", "festkoerper", "balkonspeicher", "salzbatterie"]],
 	"kreislauf": ["♻️", "Kreislauf statt Müll", "Erst vermeiden, dann reparieren, dann recyceln. So bleiben Rohstoffe für später.", ["kompostbox", "recyclingpapier", "plastikrecycler", "mehrwegbecher", "sortierkamera", "lithiumrecycling", "plastikenzym", "recyclingroboter", "bioplastik", "meeresplastik"]],
-	"roboter": ["🤖", "Roboter als Helfer", "Ein Roboter hilft der Umwelt nur, wenn er lange hält, sich reparieren lässt und mit sauberem Strom fährt.", ["saugroboter", "maehroboter", "beetroboter", "haushelfer", "poolroboter"]],
+	"roboter": ["🤖", "Roboter als Helfer", "Ein Roboter hilft der Umwelt nur, wenn er lange hält, sich reparieren lässt und mit sauberem Strom fährt.", ["poolroboter", "saugroboter", "maehroboter", "beetroboter", "haushelfer"]],
 }
 const VORWISSEN := 10       # je Vorgaenger in derselben Linie forscht Max so viel Prozent schneller
 const VORWISSEN_MAX := 3

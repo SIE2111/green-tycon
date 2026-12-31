@@ -41,6 +41,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 1991 | ♻️ Kunststoff-Recycler | Aus alten Plastikflaschen wird neuer Rohstoff. |
 | 1992 | 💡 Energiesparlampen | Gleiches Licht mit einem Fünftel des Stroms. |
 | 1992 | 🌻 Biodiesel-Motoren | Fährt mit Pflanzenöl statt mit Erdöl. |
+| 1992 | 🏊 Naturpools | Sauberes Badewasser ohne Chlor. |
 | 1993 | 🔥 Brennwertkessel | Nutzt sogar die Wärme im Abgas. |
 | 1993 | 🏠 Dreifach-Verglasung | Drei Scheiben halten die Kälte draußen. |
 | 1994 | 🚴 E-Bikes | Ersetzt viele kurze Autofahrten. |
@@ -55,6 +56,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 1997 | 🧊 A+-Kühlschränke | Kühlt mit der Hälfte des Stroms. |
 | 1998 | 🚌 Hybrid-Busse | Viele Leute fahren mit wenig Sprit. |
 | 1998 | 🌀 GFK-Rotorblätter | Leichte lange Flügel ernten mehr Wind. |
+| 1998 | 🤖 Poolroboter | Putzt das Becken, mit Abdeckung gegen Verdunsten. |
 | 1999 | 🚗 Drei-Liter-Autos | Nur drei Liter Sprit auf 100 Kilometer. |
 
 ## 2000er: Erneuerbare Energie wird groß
@@ -143,8 +145,6 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 2030 | 🌫️ CO2-Filtermodule | Filtert CO2 direkt aus der Luft. |
 | 2030 | 🏫 Raumluft-CO2-Filter | Saubere Luft in Schulen, das CO2 wird weiterverwendet. |
 | 2030 | 🤖 Haushaltshelfer-Roboter | Zukunft im Spiel: trennt Müll und repariert. |
-| 2031 | 🏊 Naturpools | Sauberes Badewasser ohne Chlor. |
-| 2032 | 🤖 Poolroboter | Zukunft im Spiel: putzt und deckt das Becken nachts ab. |
 | 2031 | 🟢 Algen-Biokraftstoff | Treibstoff aus Algen, die CO2 fressen. |
 | 2031 | 🤖 Solar-Pflegeroboter | Hält Solarparks sauber und pflegt die Blumenwiese darunter. |
 | 2032 | 🌱 Algen-Dünger | Düngt Felder ohne Chemie und schützt das Grundwasser. |

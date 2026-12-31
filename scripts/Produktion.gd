@@ -41,7 +41,7 @@ const FACH := {
 	"eautowerk": ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
 # Roboter fuer Haus und Garten (Wunsch des Nutzers 31.12.2026): bauen alle Montagehallen und das Technikwerk
-const ROBOTER := ["saugroboter", "maehroboter", "beetroboter", "haushelfer", "poolroboter"]
+const ROBOTER := ["poolroboter", "saugroboter", "maehroboter", "beetroboter", "haushelfer"]
 # Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
 var SPEZIAL := {
 	"gewerbe": ["windpumpe", "recyclingpapier", "algenduenger"] + ROBOTER,
