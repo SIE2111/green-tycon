@@ -19,7 +19,7 @@ Alle Ziele nutzen Werte, Gebäude und Erfindungen, die es im Spiel schon gibt. E
 |---|---|---|---|---|---|
 | 1980er | Saubere Luft, sauberes Wasser | Feinstaub höchstens 35 µg | Restmüll höchstens 115 kg | CO2 höchstens 450 t | Wasser 67 % |
 | 1990er | Müll trennen, erster Windstrom | Feinstaub höchstens 12 µg | Restmüll höchstens 68 kg | CO2 höchstens 345 t | Strom 40 % |
-| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 50 kg | CO2 höchstens 490 t | Strom 75 % |
+| 2000er | Energie aus Sonne und Wind | Feinstaub höchstens 12 µg | Restmüll höchstens 50 kg | CO2 höchstens 490 t | Strom 70 % |
 | 2010er | Strom speichern, CO2 einfangen | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 275 t | Strom 90 % |
 | 2020er | Natur und Kreislauf | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 110 t | Wasser 90 % |
 | 2030er | Klimaneutrale Stadt | Feinstaub höchstens 12 µg | Restmüll höchstens 42 kg | CO2 höchstens 0 t | Strom 95 % |
@@ -44,12 +44,12 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
-| 1980er | 6.000 | 84 % | 37 | 24 |
-| 1990er | 8.200 | 95 % | 75 | 46 |
-| 2000er | 10.800 | 95 % | 100 | 66 |
-| 2010er | 13.000 | 95 % | 124 | 87 |
-| 2020er | 16.000 | 95 % | 138 | 110 |
-| 2030er | 19.000 | 95 % | 155 | 131 |
+| 1980er | 6.000 | 84 % | 38 | 24 |
+| 1990er | 8.200 | 95 % | 78 | 46 |
+| 2000er | 10.800 | 95 % | 105 | 66 |
+| 2010er | 13.000 | 95 % | 130 | 87 |
+| 2020er | 16.000 | 95 % | 145 | 110 |
+| 2030er | 19.000 | 95 % | 162 | 131 |
 
 **Wegzug wegen der Luft:** Über 60 µg Feinstaub ziehen Menschen weg, bei 115 µg (Anfang 1980) etwa 2,5 % im Jahr, und niemand kommt dazu. Unter 3.500 Einwohner sinkt die Stadt deswegen nie.
 

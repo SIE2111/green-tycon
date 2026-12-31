@@ -150,22 +150,43 @@ func doppel_messen() -> bool:
 				fest[(welt.land[i][1] as Vector2i) + Vector2i(j % g, j / g)] = true
 	var n: int = ceili(ganz() / SCHRITT)
 	var schritt: float = ganz() / n
-	var halb: float = b.stand() + b.WEICHE
 	var weit: Array = []   # Kacheln bis zur naechsten Stelle ohne Platz
 	weit.resize(n)
 	var zu := false
 	for i in n:
 		var y: float = zu_y(i * schritt)
-		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < halb
+		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < b.weiche_ende(y > b.weiche)
 		weit[i] = 9999.0 if am_bhf or _rechts_frei(y, haus, fest) else 0.0
 		if fern_halt and _bei_fern(punkt(y)):   # dort liegt schon das Ausweichgleis im Bahnhof
 			weit[i] = 0.0
 		zu = zu or weit[i] == 0.0
+	if zu:   # keine Weiche auf einem Bahnuebergang: dann faengt das zweite Gleis erst dahinter an
+		for v in [1, -1]:
+			var weg := 99.0   # so weit ist die letzte Stelle ohne Platz her
+			for j in 2 * n:
+				var i: int = posmod(v * j, n)
+				weg = 0.0 if weit[i] == 0.0 else weg + schritt
+				var y: float = zu_y(i * schritt)
+				if weg > 0.0 and weg < b.WEICHE + 0.4 and welt.strassen.has(Vector2i(punkt(y).floor())) and not (y >= anfang and y <= ende and absf(y - b.weiche) < b.weiche_ende(y > b.weiche)):
+					for q in int(weg / schritt) + 1:
+						weit[posmod(i - v * q, n)] = 0.0
+					weg = 0.0
 	for r in 2:   # hin und zurueck, zweimal herum
 		for i in 2 * n:
 			weit[i % n] = minf(weit[i % n], weit[(i - 1 + n) % n] + schritt)
 		for i in range(2 * n - 1, -1, -1):
 			weit[i % n] = minf(weit[i % n], weit[(i + 1) % n] + schritt)
+	if zu:   # hoert das zweite Gleis gleich hinter dem Bahnhof wieder auf, dann schon an der Weiche dort: nicht zwei hintereinander
+		for s in 2:
+			var rand: int = roundi(lage(b.weiche + (b.weiche_ende(true) if s == 1 else -b.weiche_ende(false))) / schritt)
+			var v: int = -1 if s == 1 else 1   # lage waechst nach oben
+			if weit[posmod(rand + v, n)] < 2.0 * b.WEICHE + 2.0 * b.stand():
+				var q := 0
+				while weit[posmod(rand + v * q, n)] > 0.0 and q < n:
+					weit[posmod(rand + v * q, n)] = 0.0
+					q += 1
+				for j in range(1, ceili(b.WEICHE / schritt) + 1):   # die Weiche selbst
+					weit[posmod(rand - v * j, n)] = minf(weit[posmod(rand - v * j, n)], j * schritt)
 	var neu := PackedFloat32Array()
 	for i in n:
 		neu.append(smoothstep(0.0, 1.0, float(weit[i]) / b.WEICHE) if zu else 1.0)
@@ -213,6 +234,16 @@ func doppel_messen() -> bool:
 			welt.setze_randbaeume(welt._rand_jahr)
 	return anders
 
+# Alle Felder, die das zweite Gleis gern haette (Treffpunkte.gd raeumt dort unverkaufte Gruende weg)
+var _wunsch := {}
+func wunsch_felder() -> Dictionary:
+	if _wunsch.is_empty():
+		var n: int = ceili(ganz() / SCHRITT)
+		for i in n:
+			for k in _rechts_felder(zu_y(i * ganz() / n)):
+				_wunsch[k] = true
+	return _wunsch
+
 func _rechts_felder(y: float) -> Array:
 	var r: Vector2 = quer(y)
 	var p: Vector2 = punkt(y)
@@ -253,7 +284,7 @@ func _doppel_linien() -> Array:
 	for j in n + 1:
 		var i: int = (start + j) % n
 		var y: float = zu_y(i * schritt)
-		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < b.stand()
+		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < b.weiche_ende(y > b.weiche) + 0.3 and absf(_doppelt[i] - b.versatz(y) / b.NEBEN) < 0.12
 		if j == n or am_bhf or not _gebaut(i * schritt) or _doppelt[i] <= 0.0 and _doppelt[(i + 1) % n] <= 0.0 and _doppelt[(i + n - 1) % n] <= 0.0:
 			if l.size() > 1:
 				alle.append(l)
@@ -417,10 +448,11 @@ func _neben_linie() -> Array:
 	if b == null or not b.hat_weiche():
 		return []
 	var l: Array = []
-	var halb: float = b.stand() + b.WEICHE
+	var unten: float = b.weiche_ende(true)
+	var halb: float = (unten + b.weiche_ende(false)) / 2.0
 	var n: int = int(halb * 6.0)
 	for i in n + 1:
-		var y: float = b.weiche + halb - 2.0 * halb * i / n
+		var y: float = b.weiche + unten - 2.0 * halb * i / n
 		l.append(Vector2(b.bahnhof.x + b.GLEIS + b.versatz(y), y))
 	return l
 

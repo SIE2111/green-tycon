@@ -149,6 +149,53 @@ func _verdeckt(k: Vector2i, g: int, ausser: String = "") -> float:
 func _im_weg(k: Vector2i, g: int, tief: int = 0) -> Array:
 	return map.objs.filter(func(x): return not _weicht(x) and not (x["id"] == "gewerbegrund_1" and not map._buttons.has(x["id"])) and Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(k, Vector2i(g, tief if tief > 0 else g))))
 
+# Wo eine Weiche oder das zweite Gleis hinsoll, ruecken unverkaufte Gruende zur Seite (Wunsch des Nutzers 31.12.2026)
+func _gruende_vom_gleis(b) -> void:
+	var frei: Array = map.objs.filter(func(x): return x["type"] == "leer" and x["owner"] == "city" and (_weicht(x) or String(x["id"]).begins_with("gleis_")))
+	var zu := {}
+	for r in b.grund_im_weg(frei.map(func(x): return x["id"])):
+		for y in int(r[1]):
+			zu[Vector2i(b.spalte + 1, int(r[0]) + y)] = true
+	if b.kreis != null and b.kreis.doppel_teil > 0.0:
+		zu.merge(b.kreis.wunsch_felder())
+	var bewegt := false
+	for o in (frei if not zu.is_empty() else []):
+		var k: Vector2i = o["kachel"]
+		var g: int = int(o["groesse"])
+		var tief: int = map._tiefe(o)
+		if not range(g * tief).any(func(i): return zu.has(k + Vector2i(i % g, i / g))):
+			continue
+		var best := Vector2i(-999, 0)
+		var weit := INF
+		for i in 81:
+			var d := Vector2i(i % 9 - 4, i / 9 - 4)
+			if d != Vector2i.ZERO and Vector2(d).length() < weit and _platz_frei(k + d, g, tief, String(o["id"]), zu):
+				weit = Vector2(d).length()
+				best = k + d
+		bewegt = true
+		if best.x < -900:
+			_weg(o)   # kein Platz: er verschwindet, die Stadt bietet spaeter wieder einen an
+		else:
+			for i in range(map._welt.land.size() - 1, -1, -1):
+				if Rect2i(best, Vector2i(g, tief)).has_point(map._welt.land[i][1]):
+					map._welt.land.remove_at(i)
+			map._setze_lage(o, best, g, tief)
+	if bewegt:
+		_fertig()
+
+func _platz_frei(k: Vector2i, g: int, tief: int, ausser: String, zu: Dictionary) -> bool:
+	var w = map._welt
+	for i in g * tief:
+		var t: Vector2i = k + Vector2i(i % g, i / g)
+		if zu.has(t) or not w.kachel_gueltig(t) or w.strassen.has(t) or w.wege.has(t) or w.radwege.has(t) or w.schienen.has(t) or w.bach.has(t) or w.orte_zu.has(t):
+			return false
+		if t.x == w.bahn.spalte or w.bahn.im_weg(t) or w.boden.get(t, "gras") != "gras" or not map._obj_bei(t, ausser).is_empty():
+			return false
+		var li: int = w.land_index_bei(t)
+		if li >= 0 and (w.land_fest(li) or int(w.land[li][2]) > 1 or str(w.land[li][0]).begins_with("box_")):
+			return false
+	return true
+
 func _weg(o: Dictionary) -> void:
 	if map._buttons.has(o["id"]):
 		map._obj_entferne(o)
@@ -1128,7 +1175,9 @@ func _process(delta: float) -> void:
 		_bahnhof_vorplatz()
 		_bahnhof_umlegen()
 		if map._welt.bahn != null and not map._plan_mode and not map._buttons.is_empty():
-			map._welt.bahn.weiche_setzen()
+			var b = map._welt.bahn
+			b.weiche_setzen()
+			_gruende_vom_gleis(b)
 		_runde = (_runde + 1) % 3   # abwechselnd: Zusammen dauert es zu lange fuer ein Bild (29.12.2026)
 		if _runde == 2:
 			_schulpark_raeumen()

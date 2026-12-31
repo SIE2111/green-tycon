@@ -131,7 +131,74 @@ func stand(n: int = wagen_zahl) -> float:
 func versatz(y: float) -> float:
 	if not hat_weiche():
 		return 0.0
-	return NEBEN * smoothstep(0.0, 1.0, (stand() + WEICHE - absf(y - weiche)) / WEICHE)
+	return NEBEN * smoothstep(0.0, 1.0, (weiche_ende(y > weiche) - absf(y - weiche)) / WEICHE)
+
+# Keine Weiche auf einem Bahnuebergang (Wunsch des Nutzers 31.12.2026): kreuzt dort eine Strasse, laeuft das zweite Gleis noch
+# darueber hinweg, und die Weiche kommt erst dahinter. [oben, unten], in Kacheln; warten tun die Zuege wie bisher davor.
+var _dahinter: Array = [0.0, 0.0]
+var _gesucht := 0
+
+func weiche_ende(unten: bool) -> float:   # so weit von der Mitte ist die Weiche zu Ende
+	return stand() + WEICHE + float(_dahinter[1 if unten else 0])
+
+# So weit muessen die Weichen hinaus; 99 = es geht nicht, sie laege auf der Strasse
+func _hinaus(m: float, n: int) -> Array:
+	var neu: Array = [99.0, 99.0]
+	for s in 2:
+		var v: float = 1.0 if s == 1 else -1.0
+		var d := 0.0
+		while d <= 12.0:
+			var a: float = m + v * (stand(n) + d - 0.2)
+			var e: float = m + v * (stand(n) + d + WEICHE + 0.2)
+			if e < kreis.anfang + 3.0 or e > kreis.ende - 3.0:
+				break
+			var reihen: Array = range(floori(minf(a, e)), ceili(maxf(a, e)))
+			if not reihen.all(_reihe_geht):
+				break
+			if not reihen.any(func(y): return welt.strassen.has(Vector2i(spalte, y)) or welt.strassen.has(Vector2i(spalte + 1, y))):
+				neu[s] = d
+				break
+			d += 0.5
+	return neu
+
+func _ohne_strasse(m: float, n: int) -> bool:
+	return _weiche_geht(m, n) and _hinaus(m, n).max() < 99.0
+
+# Unverkaufter Grund, der einer Weiche hinter dem Bahnuebergang im Weg ist: [erste Reihe, Zahl der Reihen] zum Raeumen (Treffpunkte.gd)
+var _geraeumt := 0
+func grund_im_weg(angebote: Array) -> Array:
+	if kreis == null or not hat_weiche() or _geraeumt == _gesucht:
+		return []
+	_geraeumt = _gesucht
+	var jetzt: Array = _hinaus(weiche, wagen_zahl)
+	if jetzt.max() < 99.0:
+		return []
+	var merk: Dictionary = _belegt
+	_belegt_messen(angebote)
+	var ohne: Array = _hinaus(weiche, wagen_zahl)
+	_belegt = merk
+	var l: Array = []
+	for s in 2:
+		if jetzt[s] >= 99.0 and ohne[s] < 99.0:
+			var weit: int = ceili(stand() + float(ohne[s]) + WEICHE) + 1
+			l.append([floori(weiche) if s == 1 else floori(weiche) - weit, weit + 1])
+	return l
+
+func _belegt_messen(ohne: Array = []) -> void:
+	_belegt = {}
+	for id in welt.haus_flaechen:   # Bahngrund und Park-and-ride direkt am Gleis
+		var h: Array = welt.haus_flaechen[id]
+		if not id in ohne and h[0].x <= spalte + 1 and h[0].x + h[1] > spalte + 1:
+			for i in h[2]:
+				if not welt.gleis_unter_bahnhof(Vector2i(spalte + 1, h[0].y + i)):
+					_belegt[h[0].y + i] = true
+
+func _weichen_schieben() -> bool:
+	var neu: Array = _hinaus(weiche, wagen_zahl).map(func(d): return 0.0 if d >= 99.0 else d) if hat_weiche() else [0.0, 0.0]
+	if neu == _dahinter:
+		return false
+	_dahinter = neu
+	return true
 
 # ---- Zweites Gleis rundherum (Stadt-Projekt "gleis2", Ja des Nutzers 31.12.2026; Aussenring.gd) ----
 # Solange Max' Weiche zu ist, faehrt jeder Zug fuer sich, zwei in jede Richtung. Will Max' Zug hinaus oder soll einer
@@ -334,7 +401,7 @@ func _weiter_beide(delta: float) -> void:
 
 # Kachel, durch die das zweite Gleis laeuft: dort steht nichts, nur Strassen kreuzen
 func im_weg(k: Vector2i) -> bool:
-	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < stand() + WEICHE + 0.5 or kreis != null and kreis.doppel_felder.has(k) or not welt.gleis_halte.is_empty() and welt.bahnsteig(k)
+	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < weiche_ende(k.y + 0.5 > weiche) + 0.5 or kreis != null and kreis.doppel_felder.has(k) or not welt.gleis_halte.is_empty() and welt.bahnsteig(k)
 
 # Faehrt man hier von aussen auf das Gleis? Mit zweitem Gleis wartet man rechts schon eine Kachel frueher
 func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
@@ -346,43 +413,44 @@ func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
 func weiche_setzen() -> void:
 	if kreis == null or not welt.ring_pfad.is_empty():
 		return
-	_belegt.clear()
-	for h in welt.haus_flaechen.values():   # Bahngrund und Park-and-ride direkt am Gleis
-		if h[0].x <= spalte + 1 and h[0].x + h[1] > spalte + 1:
-			for i in h[2]:
-				if not welt.gleis_unter_bahnhof(Vector2i(spalte + 1, h[0].y + i)):
-					_belegt[h[0].y + i] = true
-	if hat_weiche() and _fuer == wagen_max() and _weiche_geht(weiche, wagen_zahl):
+	_belegt_messen()
+	# Liegt eine Weiche auf der Strasse, wird neu gesucht, aber nur, wenn sich etwas geaendert hat
+	var lage_jetzt: int = hash([welt.strassen.size(), _belegt, welt.schienen.size(), wagen_max()])
+	if hat_weiche() and _fuer == wagen_max() and _weiche_geht(weiche, wagen_zahl) and (_gesucht == lage_jetzt or _ohne_strasse(weiche, wagen_zahl)):
 		_fern_pruefen()
 		return
+	_gesucht = lage_jetzt
 	_fuer = wagen_max()
 	var neu := -999.0
 	var zahl: int = _fuer
-	if gemerkt.size() == 2 and _weiche_geht(float(gemerkt[0]), int(gemerkt[1])):
-		neu = float(gemerkt[0])
+	var alt: float = float(gemerkt[0]) if gemerkt.size() == 2 else weiche
+	if gemerkt.size() == 2 and _ohne_strasse(alt, int(gemerkt[1])):
+		neu = alt
 		zahl = int(gemerkt[1])
-	elif hat_weiche() and welt.gleis_halte.values().any(func(h): return h[3] and absf(h[0] + h[1] / 2.0 - weiche) < stand() + WEICHE):   # daran steht ein Bahnhof fuer zwei Gleise
+	elif alt > -900.0 and welt.gleis_halte.values().any(func(h): return h[3] and absf(h[0] + h[1] / 2.0 - alt) < stand() + WEICHE):   # daran steht ein Bahnhof fuer zwei Gleise
 		for n in range(_fuer, WAGEN_MIN - 1, -1):
-			if _weiche_geht(weiche, n):
-				neu = weiche
+			if _weiche_geht(alt, n):
+				neu = alt
 				zahl = n
 				break
 	gemerkt = []
-	for n in range(_fuer if neu < -900.0 else 0, WAGEN_MIN - 1, -1):
-		var d := 0.0
-		while d <= WEICHE_WEIT and neu < -900.0:
-			for s in [-d, d]:
-				if neu < -900.0 and _weiche_geht(bahnhof.y + 2.0 + s, n):
-					neu = bahnhof.y + 2.0 + s
-					zahl = n
-			d += 0.5
-		if neu > -900.0:
-			break
+	for geht in [_ohne_strasse, _weiche_geht]:   # keine Weiche auf einem Bahnuebergang, nur wenn es gar nicht anders geht
+		for n in range(_fuer if neu < -900.0 else 0, WAGEN_MIN - 1, -1):
+			var d := 0.0
+			while d <= WEICHE_WEIT and neu < -900.0:
+				for s in [-d, d]:
+					if neu < -900.0 and geht.call(bahnhof.y + 2.0 + s, n):
+						neu = bahnhof.y + 2.0 + s
+						zahl = n
+				d += 0.5
+			if neu > -900.0:
+				break
 	if neu == weiche and zahl == wagen_zahl:
 		_fern_pruefen()
 		return
 	weiche = neu
 	wagen_zahl = zahl
+	_weichen_schieben()
 	if hat_weiche():
 		for i in range(welt.land.size() - 1, -1, -1):   # Baeume weichen
 			if im_weg(welt.land[i][1]):
@@ -397,6 +465,10 @@ func weiche_setzen() -> void:
 	kreis.queue_redraw()
 
 func _fern_pruefen() -> void:
+	if _weichen_schieben():
+		_alle_weg()
+		_signale_weg()
+		kreis.queue_redraw()
 	var neu: bool = kreis.doppel_messen()
 	if neu and not kreis.doppel_fertig():   # noch im Bau: nur neu zeichnen
 		kreis.queue_redraw()
@@ -417,7 +489,7 @@ func _signale_aufstellen() -> void:
 	for r in [1, -1]:
 		for art in ["ein", "aus"]:
 			var x: float = bahnhof.x + GLEIS - r * 0.62   # in Fahrtrichtung rechts
-			var y: float = m - r * (stand() + WEICHE + 0.3) if art == "ein" else m + r * (stand() + 0.1)
+			var y: float = m - r * (weiche_ende(r < 0) + 0.3) if art == "ein" else m + r * (stand() + 0.1)
 			if r < 0 and hat_weiche() and (art == "aus" or breit(y) > 0.3):
 				x += NEBEN
 			for i in 3:   # nicht mitten auf der Strasse
@@ -494,16 +566,19 @@ func _weiche_geht(m: float, n: int) -> bool:
 	if m - halb - WEICHE < kreis.anfang + 3.0 or m + halb + WEICHE > kreis.ende - 3.0:
 		return false
 	for y in range(int(floor(m - halb - WEICHE)), int(ceil(m + halb + WEICHE))):
-		var g := Vector2i(spalte, y)
-		var k := Vector2i(spalte + 1, y)
-		var strasse: bool = welt.strassen.has(g)
-		if strasse and absf(y + 0.5 - m) < halb + 0.5:
+		if welt.strassen.has(Vector2i(spalte, y)) and absf(y + 0.5 - m) < halb + 0.5 or not _reihe_geht(y):
 			return false
-		if _belegt.has(y) or welt.schienen.has(k) or welt.boden.get(k, "gras") == "wasser" or not strasse and (welt.strassen.has(k) or welt.wege.has(k) or welt.radwege.has(k)):
-			return false
-		var li: int = welt.land_index_bei(k)
-		if li >= 0 and (welt.land_fest(li) or str(welt.land[li][0]).begins_with("box_") or int(welt.land[li][2]) > 1):
-			return false
+	return true
+
+# Ist in dieser Reihe neben dem grossen Gleis Platz fuer das zweite?
+func _reihe_geht(y: int) -> bool:
+	var k := Vector2i(spalte + 1, y)
+	var strasse: bool = welt.strassen.has(Vector2i(spalte, y))
+	if _belegt.has(y) or welt.schienen.has(k) or welt.boden.get(k, "gras") == "wasser" or not strasse and (welt.strassen.has(k) or welt.wege.has(k) or welt.radwege.has(k)):
+		return false
+	var li: int = welt.land_index_bei(k)
+	if li >= 0 and (welt.land_fest(li) or str(welt.land[li][0]).begins_with("box_") or int(welt.land[li][2]) > 1):
+		return false
 	return true
 
 func starte(w, k: Vector2i) -> void:

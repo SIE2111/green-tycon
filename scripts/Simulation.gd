@@ -461,7 +461,11 @@ func _bauen() -> void:
 		wohnen.sort_custom(func(a, b): return c._bau_preis(a) / float(c.WOHNPLAETZE[a]) < c._bau_preis(b) / float(c.WOHNPLAETZE[b]))
 		if _geld() > 60000.0 and not wohnen.is_empty():   # genug Geld: das groesste Haus, aber keines, das je Bewohner viel mehr kostet
 			var guenstig: float = c._bau_preis(wohnen[0]) / float(c.WOHNPLAETZE[wohnen[0]])
-			wohnen = wohnen.filter(func(t): return c._bau_preis(t) / float(c.WOHNPLAETZE[t]) < guenstig * 3.0)
+			# Hochhaeuser nur, wenn danach noch die Haelfte vom Geld fuer die Umwelt bleibt (31.12.2026)
+			var billigstes: String = wohnen[0]
+			wohnen = wohnen.filter(func(t): return c._bau_preis(t) / float(c.WOHNPLAETZE[t]) < guenstig * 3.0 and c._bau_preis(t) <= _geld() * 0.5)
+			if wohnen.is_empty():
+				wohnen = [billigstes]
 			wohnen.sort_custom(func(a, b): return int(c.WOHNPLAETZE[a]) > int(c.WOHNPLAETZE[b]))
 		if not wohnen.is_empty():
 			typen.push_front(wohnen[0])

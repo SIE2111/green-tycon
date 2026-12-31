@@ -8,7 +8,7 @@ extends RefCounted
 const ZIELE := {
 	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 35.0], ["muell", 115.0], ["co2", 450.0], ["wasser", 67.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 12.0], ["muell", 68.0], ["co2", 345.0], ["strom", 40.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und Moderner Bahnhof helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 50.0], ["co2", 490.0], ["strom", 75.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 50.0], ["co2", 490.0], ["strom", 70.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 12.0], ["muell", 42.0], ["co2", 275.0], ["strom", 90.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
 	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 110.0], ["wasser", 90.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
 	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 0.0], ["strom", 95.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus."],
@@ -18,12 +18,12 @@ const ZIELE := {
 # Erfindungen-Ziel knapp unter allem, was es im Jahrzehnt gibt: erst gegen Ende geschafft (Wunsch des Nutzers 22.12.2026)
 # Bauwerke: hoechstens drei Baustellen gleichzeitig (BAU_GLEICHZEITIG), das sind etwa 17 bis 22 neue Arten je Jahrzehnt
 const STADT_ZIELE := {
-	1980: {"einwohner": 6000, "zufrieden": 84, "bauwerke": 37, "ideen": 24},
-	1990: {"einwohner": 8200, "zufrieden": 95, "bauwerke": 75, "ideen": 46},
-	2000: {"einwohner": 10800, "zufrieden": 95, "bauwerke": 100, "ideen": 66},
-	2010: {"einwohner": 13000, "zufrieden": 95, "bauwerke": 124, "ideen": 87},
-	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 138, "ideen": 110},
-	2030: {"einwohner": 19000, "zufrieden": 95, "bauwerke": 155, "ideen": 131},
+	1980: {"einwohner": 6000, "zufrieden": 84, "bauwerke": 38, "ideen": 24},
+	1990: {"einwohner": 8200, "zufrieden": 95, "bauwerke": 78, "ideen": 46},
+	2000: {"einwohner": 10800, "zufrieden": 95, "bauwerke": 105, "ideen": 66},
+	2010: {"einwohner": 13000, "zufrieden": 95, "bauwerke": 130, "ideen": 87},
+	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 145, "ideen": 110},
+	2030: {"einwohner": 19000, "zufrieden": 95, "bauwerke": 162, "ideen": 131},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."

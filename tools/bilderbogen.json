@@ -38,5 +38,8 @@
  "38": {"spalten": 3, "reihen": 1, "ids": ["apotheke", "apotheke_2000", "apotheke_2020"]},
  "41": {"spalten": 2, "reihen": 2, "ids": ["montage_klein", "montagewerk", "lager_gross", "zentrallager"]},
  "43": {"spalten": 2, "reihen": 2, "ids": ["weingut", "brauerei", "weingarten", "hopfenfeld"]},
- "44": {"spalten": 3, "reihen": 1, "ids": ["musikcafe", "tanzlokal", "oekoclub"]}
+ "44": {"spalten": 3, "reihen": 1, "ids": ["musikcafe", "tanzlokal", "oekoclub"]},
+ "51": {"spalten": 3, "reihen": 1, "ids": ["punkthochhaus", "ziegelhochhaus", "solarhochhaus"]},
+ "52": {"spalten": 3, "reihen": 1, "ids": ["terrassenhaus", "passivhochhaus", "zwillingsturm"]},
+ "53": {"spalten": 1, "reihen": 1, "ids": ["sendeturm"]}
 }

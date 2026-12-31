@@ -14,11 +14,12 @@ const PLAETZE := {
 }
 const KLETTERN_AB := 1990
 # Kletterrouten: unten, oben, Platz der Sicherung (Punkte im 1400er Bild)
-const ROUTEN := [[Vector2(905, 770), Vector2(880, 588), Vector2(925, 790)], [Vector2(1052, 690), Vector2(1068, 520), Vector2(1030, 712)], [Vector2(830, 730), Vector2(812, 590), Vector2(850, 806)]]
+const ROUTEN := [[Vector2(905, 770), Vector2(880, 588), Vector2(925, 790)], [Vector2(1052, 690), Vector2(1068, 520), Vector2(1030, 712)], [Vector2(830, 730), Vector2(812, 590), Vector2(850, 806)],
+	[Vector2(570, 707), Vector2(590, 560), Vector2(552, 738)], [Vector2(956, 668), Vector2(939, 543), Vector2(985, 700)], [Vector2(322, 668), Vector2(342, 520), Vector2(300, 700)]]
 const BILD := "res://assets/verkehr/%s.png"
 const FARBEN := [[Color(0.85, 0.2, 0.18), Color(0.2, 0.68, 0.68), Color(0.45, 0.45, 0.48)], [Color(0.95, 0.8, 0.2), Color(0.95, 0.52, 0.18), Color(0.2, 0.26, 0.45)],
 	[Color(0.2, 0.4, 0.8), Color(0.6, 0.8, 0.5), Color(0.45, 0.32, 0.22)], [Color(0.95, 0.5, 0.15), Color(0.5, 0.35, 0.65), Color(0.15, 0.15, 0.18)]]
-const MENSCH := 29.0
+const MENSCH := 46.0   # groesser als in der Stadt, sonst sieht man sie an der grossen Wand kaum (31.12.2026)
 
 var welt = null
 var oben := Node2D.new()
@@ -93,10 +94,10 @@ func _zeichne() -> void:
 			_mensch("sichern", 1, unten, 3, false)
 			continue
 		var p: Vector2 = a.lerp(b, l["f"]) + Vector2(sin(l["f"] * 19.0) * 7.0, 0)
-		_wand.draw_line(b, p + Vector2(0, -MENSCH * 0.5), Color(0.9, 0.85, 0.7, 0.9), 1.4)   # Seil: oben umgelenkt, unten gesichert
-		_wand.draw_line(b, hand, Color(0.9, 0.85, 0.7, 0.75), 1.4)
+		_wand.draw_line(b, p + Vector2(0, -MENSCH * 0.5), Color(0.9, 0.85, 0.7, 0.9), 2.2)   # Seil: oben umgelenkt, unten gesichert
+		_wand.draw_line(b, hand, Color(0.9, 0.85, 0.7, 0.75), 2.2)
 		_mensch("sichern", 1 if zieht else 2, unten, 3, false)
-		_mensch("kletter_%d" % (i + 1), 1 if zieht else 2, p, i, true)
+		_mensch("kletter_%d" % (i % 3 + 1), 1 if zieht else 2, p, i % 3, true)
 
 func _mensch(wer: String, pose: int, fuss: Vector2, farbe: int, klettert: bool) -> void:
 	var tex: Texture2D = _bilder.get("%s_%d" % [wer, pose])

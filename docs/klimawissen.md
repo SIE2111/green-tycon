@@ -301,3 +301,11 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Das Umweltbundesamt empfiehlt, den Pool in der Nacht und bei Abwesenheit abzudecken: https://umweltbundesamt.de/themen/wasser/schwimmen-baden/fragen-antworten-thema-swimmingpool
 - In Österreich entstanden seit 1985 mehr als 20.000 private Schwimmteiche (https://www.baulinks.de/webplugin/2009/0616.php4), im Spiel ab 1992. Poolroboter gibt es nach Angabe des Herstellers Maytronics seit 1983 (https://www.maytronics.com/maytronics-timeline.html), im Spiel ab 1998; die Abdeckung liegt im Spiel dabei.
 - Der Haushaltshelfer ist Zukunft und im Text so gekennzeichnet. Ausstiegshilfe für Tiere, Glas-Recycling: Allgemeinwissen, nicht einzeln nachgeschlagen.
+
+## Hochhäuser und Aussichtsturm (31.12.2026)
+- Wohnpark Alterlaa in Wien: Terrassen und Balkone voller Pflanzen, das Grün reicht im Sommer die Fassade entlang bis in rund 40 m Höhe. Quellen: https://taz.de/Wohnsiedlung-aus-den-1970ern-in-Wien/!5325247/ und https://wien.orf.at/stories/3350032/
+- Passiv-Hochhaus: Bugginger Straße 50 in Freiburg (16 Stockwerke), Umbau 2011 fertig, Heizwärme 80 % weniger. Quelle: Fraunhofer ISE, https://www.ise.fraunhofer.de/de/forschungsprojekte/weingarten-2000-2013-modellhafte-stadtquartierssanierung-freiburg-weingarten.html
+- Solarzellen an der Hochhaus-Fassade: Forschungsprojekt PV-HoWoSan an einem 16-stöckigen Haus in Frankfurt, https://publica.fraunhofer.de/handle/publica/404039 (das Jahr 2004 im Spiel ist ein Spielwert).
+- Wohnungen in Mehrfamilienhäusern brauchen je Quadratmeter weniger Energie als Einfamilienhäuser und weniger Boden (Umweltbundesamt, siehe Wohnviertel). Ob sehr hohe Häuser mehr Beton je Wohnung brauchen, sagt das Spiel nicht, dafür fehlt uns eine Quelle.
+- Falken brüten heute meist an hohen Bauwerken, Nistkästen helfen ihnen: NABU, https://www.nabu.de/natur-und-artenwissen/voegel/vogelportraets/wanderfalke
+- Bewohner, Preise, CO2 und Prozente sind Spielwerte.
