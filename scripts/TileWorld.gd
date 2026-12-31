@@ -23,7 +23,7 @@ const AUSSEN_BIS := N + 19    # Sueden
 const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
-const BILD_ERSATZ := {"apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
+const BILD_ERSATZ := {"weingut": "gasthaus", "brauerei": "milchhof", "musikcafe": "eiscafe", "tanzlokal": "kino", "oekoclub": "kletterhalle", "apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
@@ -2149,6 +2149,7 @@ const BUS_VORN := 0.8    # Sortierhoehe vor den Bussen (0.5), hinter dem Verkehr
 const KirmesDaten = preload("res://scripts/KirmesDaten.gd")
 const KirmesScript = preload("res://scripts/Kirmes.gd")
 const FeldFahrzeug = preload("res://scripts/FeldFahrzeug.gd")
+const Reben = preload("res://scripts/Reben.gd")
 
 func _kirmes_dran(spr: Sprite2D, id: String, faerben: bool) -> void:
 	var leer := "res://assets/kirmes/%s.png" % id
@@ -2189,6 +2190,7 @@ func _sprite(tex: Texture2D, groesse: float) -> Sprite2D:
 # Damit sind Tueren und Autos ueberall etwa gleich gross (eine Lagerhalle ist nicht groesser als der Dom).
 # Fabriken und Werke fuellen ihren ganzen Grund (Wunsch des Nutzers 23.12.2026), darum stehen sie hier nicht mehr.
 const MASSSTAB := {
+	"musikcafe": 1.8, "weingut": 2.8, "tanzlokal": 2.5, "oekoclub": 2.6,
 	"sender": 1.7, "burg": 3.3, "almhuette": 1.45, "almstall": 1.5, "almjause": 1.45, "almsolar": 1.45,   # passen auf den Berg
 	"anlegestelle": 1.7,   # die Rampe endet am Gehsteig
 	"minirecycling": 1.1,   # Schuppen und Tonnen sollen neben Haeusern klein sein (Wunsch des Nutzers 25.12.2026)
@@ -2435,6 +2437,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		wagen.feld = bild_id
 		wagen.groesse = groesse
 		knoten.add_child(wagen)
+	if art != "leer" and art != "baustelle" and Reben.ARTEN.has(bild_id):   # Weingarten und Hopfenfeld
+		var reben := Reben.new()
+		reben.feld = bild_id
+		reben.groesse = groesse
+		knoten.add_child(reben)
 	knoten.modulate = Color(1, 1, 1, transparenz)
 	knoten.set_meta("alpha0", transparenz)
 	huelle.add_child(knoten)

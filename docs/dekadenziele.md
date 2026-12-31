@@ -45,11 +45,11 @@ Zu den drei Umweltzielen kommen vier Stadtziele (`STADT_ZIELE`). Bauwerke und Er
 | Jahrzehnt | Einwohner | Zufriedenheit | Bauwerke | Erfindungen |
 |---|---|---|---|---|
 | 1980er | 6.000 | 84 % | 37 | 24 |
-| 1990er | 8.200 | 95 % | 72 | 44 |
-| 2000er | 10.800 | 95 % | 95 | 64 |
-| 2010er | 13.000 | 95 % | 118 | 85 |
-| 2020er | 16.000 | 95 % | 132 | 105 |
-| 2030er | 19.000 | 95 % | 148 | 125 |
+| 1990er | 8.200 | 95 % | 75 | 44 |
+| 2000er | 10.800 | 95 % | 100 | 64 |
+| 2010er | 13.000 | 95 % | 124 | 85 |
+| 2020er | 16.000 | 95 % | 138 | 105 |
+| 2030er | 19.000 | 95 % | 155 | 125 |
 
 **Wegzug wegen der Luft:** Über 60 µg Feinstaub ziehen Menschen weg, bei 115 µg (Anfang 1980) etwa 2,5 % im Jahr, und niemand kommt dazu. Unter 3.500 Einwohner sinkt die Stadt deswegen nie.
 

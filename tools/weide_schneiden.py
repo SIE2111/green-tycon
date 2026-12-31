@@ -42,6 +42,9 @@ BOEGEN = {
                         "kroete", "eimer", "truhe"]),
     "bogen_S6": (3, 3, ["loch", "bank_hinten", "gartentisch_hinten", "jakobskreuzkraut", "herbstzeitlose",
                         "gaensebluemchen", "wiesenklee", "schilf", "kies"]),
+    # Weingarten und Hopfenfeld, siehe docs/reben_bogen.md (Ziel assets/felder)
+    "bogen_L1": (4, 3, ["rebe_1", "rebe_2", "rebe_3", "rebe_4", "hopfen_1", "hopfen_2", "hopfen_3", "hopfen_4",
+                        "winzer_1", "winzer_2", "hopfenbauer_1", "hopfenbauer_2"]),
 }
 
 
@@ -108,7 +111,7 @@ def main() -> None:
     for stamm, (spalten, reihen, namen) in BOEGEN.items():
         for p in ROOT.glob("assets/bogen_roh/%s.*" % stamm):
             if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-                ziel = ROOT / "assets" / {"S": "spiele", "F": "fluss", "K": "kirmes"}.get(stamm[6], "weide")
+                ziel = ROOT / "assets" / {"S": "spiele", "F": "fluss", "K": "kirmes", "L": "felder"}.get(stamm[6], "weide")
                 ziel.mkdir(parents=True, exist_ok=True)
                 schneide(p, spalten, reihen, namen, ziel)
 

@@ -274,3 +274,10 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 
 ## Kleinwindräder (30.12.2026, ErfindungsKatalog "windrad")
 - Kleine Anlagen mit etwa 10 kW haben 7 bis 11 m Rotordurchmesser und passen eher zu Bauernhöfen als zu einzelnen Häusern. Quelle: top agrar, https://www.topagrar.com/energie/news/planung-eines-kleinwindrades-teil-3-die-richtige-technik-12637649.html . Der Preis im Spiel (220 €) ist ein Spielwert, echte Anlagen kosten Zehntausende Euro.
+
+## Weingarten, Hopfen, Brauerei und Tanzlokale (31.12.2026)
+- Begrünte Gassen und eine geschlossene Pflanzendecke schützen den Boden im Weinbau vor Abtrag. Quellen: DLR Rheinland-Pfalz, Leitfaden Erosionsvorsorge im Pflanzen- und Weinbau (2024), https://www.dlr.rlp.de ; HLNUG, https://www.hlnug.de/fileadmin/dokumente/boden/Planung/Kompboden/msb_007_erosionsschutz.pdf
+- Hopfen erreicht nach etwa 70 Tagen die Gerüsthöhe von 7 m, an guten Tagen wächst er bis zu 35 cm. Quelle: Deutscher Hopfen, https://deutscher-hopfen.de/wp-content/uploads/2024/10/4_Arbeitsschritte-im-Hopfenjahr.pdf
+- Biertreber sind die Reste vom Malz und ein Eiweißfutter für Rinder, wegen der Transportkosten vor allem in der Nähe der Brauerei. Quelle: LfL Bayern, https://www.lfl.bayern.de/mam/cms07/ite/dateien/biertreber_merkblatt.pdf
+- Club Watt in Rotterdam (2008): Der Tanzboden macht aus Schritten etwas Strom, etwa 5 bis 10 Watt je Person, nur ein kleiner Teil vom Verbrauch. Quellen: https://unfccc.int/node/18198 ; https://www.domusweb.it/en/design/2009/02/05/sustainable-dance-club-rotterdam.html
+- Traubenschalen (Trester) als Dünger und Schallschutz bei Lokalen: Allgemeinwissen, nicht einzeln nachgeschlagen. Die Zahlen im Spiel sind vereinfacht.
