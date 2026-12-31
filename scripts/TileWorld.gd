@@ -1022,18 +1022,20 @@ const BAHNHOF_GLEISE := {"sbahn": [1, 2], "parkride": [0]}
 const GLEIS_SCHUB := -0.25
 const BAHNHOF_SCHUB := 0.16   # Moderner Bahnhof: das grosse Gleis laeuft zwischen den Bahnsteigen durch, dafuer beginnt er zwei Felder links davon
 const BAHNHOF_LINKS := 2
-var gleis_halte: Dictionary = {}   # Park-and-ride und Moderner Bahnhof am grossen Gleis: id -> [y, Groesse, fertig]; dort halten die Zuege
+const GLEIS_BAUTEN := ["parkride", "sbahn"]
+var fern_doppel: Dictionary = {}   # Bahnhoefe gegenueber, die ueber dem zweiten Gleis rundherum stehen
+var gleis_halte: Dictionary = {}   # Park-and-ride und Moderner Bahnhof am grossen Gleis: id -> [y, Groesse, fertig, an zwei Gleisen, gegenueber, Spalte des linken Gleises]; dort halten die Zuege
 
 # Der hintere Bahnsteig an zwei Gleisen steht ein Feld neben der Kachel des Bahnhofs: dort baut niemand
 func bahnsteig(k: Vector2i) -> bool:
 	for h in gleis_halte.values():
-		if h[3] and k.x == bahn.spalte - BAHNHOF_LINKS and k.y >= h[0] and k.y < h[0] + h[1]:
+		if h[3] and k.x == h[5] - BAHNHOF_LINKS and k.y >= h[0] and k.y < h[0] + h[1]:
 			return true
 	return false
 
 # Felder des zweiten Gleises, ueber denen ein Bahnhof fuer beide Gleise steht: Er ist dem Gleis nicht im Weg
 func gleis_unter_bahnhof(k: Vector2i) -> bool:
-	return k.x == bahn.spalte + 1 and gleis_halte.values().any(func(h): return h[3] and k.y >= h[0] and k.y < h[0] + h[1])
+	return gleis_halte.values().any(func(h): return h[3] and (k.x == h[5] + 1 or h[4] and k.x in [h[5] - 1, h[5]]) and k.y >= h[0] and k.y < h[0] + h[1])
 
 var bahnhoefe: Dictionary = {}   # id -> [Kachel, Groesse, Gleise]
 
@@ -2328,12 +2330,18 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if bild_id == "alte_fabrik" and groesse >= 5 and groesse == tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1]):
 		bild_id = "fabrikwerk"
 	# Park-and-ride am grossen Gleis: Bild ohne gemaltes Gleis, die echten Zuege fahren am Bahnsteig vorbei (Bahn.gd)
-	if bild_id == "parkride" and art != "leer" and bahn != null and kachel.x in [bahn.spalte, bahn.spalte + 1]:
+	var fs: int = bahn.fern_spalte() if bahn != null else -9999   # an der Geraden gegenueber (Wunsch des Nutzers 31.12.2026)
+	var fern_ab: int = kachel.x - fs + (BAHNHOF_LINKS if bild_id == "sbahn" else 0)
+	if bild_id in GLEIS_BAUTEN and art != "leer" and fs > -900 and fern_ab in [0, 1]:
+		bild_id += "_gleis"
+		var links: bool = fern_ab == 0 and fern_doppel.has(oid)   # das zweite Gleis rundherum liegt dort links
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", links or fern_ab == 1, true, fs - 1 if links else fs]
+	elif bild_id == "parkride" and art != "leer" and bahn != null and kachel.x in [bahn.spalte, bahn.spalte + 1]:
 		bild_id = "parkride_gleis"
-		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", kachel.x > bahn.spalte]   # das letzte: steht an zwei Gleisen
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", kachel.x > bahn.spalte, false, bahn.spalte]   # das vierte: steht an zwei Gleisen
 	elif bild_id == "sbahn" and art != "leer" and bahn != null and kachel.x in [bahn.spalte - BAHNHOF_LINKS, bahn.spalte - BAHNHOF_LINKS + 1]:
 		bild_id = "sbahn_gleis"   # vorderer Teil; der hintere Bahnsteig ist ein eigener Knoten hinter den Zuegen
-		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", kachel.x > bahn.spalte - BAHNHOF_LINKS]
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", kachel.x > bahn.spalte - BAHNHOF_LINKS, false, bahn.spalte]
 	else:
 		gleis_halte.erase(oid)
 	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
@@ -2368,7 +2376,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		else:
 			leere_plaetze.erase(oid)
 		queue_redraw()
-	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d|%s" % [bild_id, stufe, art, name_text, transparenz, signf(rauch), kachel, groesse, tiefe, spiegeln.has(oid)]
+	var sig := "%s|%d|%s|%s|%.2f|%s|%s|%d|%d|%s" % [bild_id, stufe, art, name_text, transparenz, signf(rauch), kachel, groesse, tiefe, str(spiegeln.has(oid)) + str(gleis_halte.get(oid, []).slice(3))]
 	var alt = _knoten.get(oid)
 	if alt != null and alt.get_meta("sig", "") == sig:
 		# nur die Rauchstaerke hat sich geaendert (Luft, Filter): Fahnen anpassen statt neu bauen
@@ -2446,6 +2454,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	var ort_unten: Vector2 = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
 	var zwei: float = bahn.NEBEN if gleis_halte.has(oid) and gleis_halte[oid][3] else 0.0   # so viel breiter ist der Platz fuer zwei Gleise
 	var am_rand: float = zwei - ceilf(zwei - 0.5)   # ein Feld davon steckt schon in der Kachel
+	if gleis_halte.has(oid) and gleis_halte[oid][4]:   # drueben liegt das Gleis eine Spur anders in seinem Feld
+		am_rand += aussenring._fern_x - (zwei if gleis_halte[oid][5] < fs else 0.0) - float(gleis_halte[oid][5]) - (bahn.GLEIS - floorf(bahn.GLEIS))
 	if bild_id == "parkride_gleis":   # Bahnsteigkante genau ans Gleis
 		ort_unten += iso(Vector2(GLEIS_SCHUB + am_rand, 0)) - iso(Vector2.ZERO)
 	elif bild_id == "sbahn_gleis":

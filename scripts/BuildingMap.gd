@@ -1206,6 +1206,8 @@ func _ki_monatstipp() -> void:
 			var gid: String = String(gruende[0]["id"])
 			_ki.wichtig("🏘️ Max, hinter dem Dom entsteht ein Wohnviertel. Der Baugrund kostet dort nur 30 %, wenn du Wohnhäuser baust. Ein Wohnblock braucht je Bewohner viel weniger Boden als einzelne Häuser: So bleibt mehr Wiese übrig.", "📍 Grund ansehen", func(): _ansehen(gid))
 			return
+	if _ki_freier_grund():
+		return
 	if _ki_badeanstalt():
 		return
 	_ki_monat += 1
@@ -1529,7 +1531,9 @@ func _missing(pid: String) -> Array:
 		if not (s in skills):
 			m.append("Skill " + String(SKILLS[s][0]))
 	for t in r[1]:
-		if not (t in tools):
+		if t == "windkanal" and _halle().is_empty():   # der Windkanal steht nur dort
+			m.append("Forschungshalle")
+		elif not (t in tools):
 			m.append(String(TOOLS[t][0]))
 		elif t == "windkanal" and not _halle_aktiv():
 			m.append("Forschungshalle mit Mitarbeiter")
@@ -1817,13 +1821,13 @@ func _save_game() -> void:
 		return
 	var od: Dictionary = {}
 	for o in objs:
-		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", ""), "bus_ort": o.get("bus_ort", []), "bus_feld": o.get("bus_feld", [])}
+		od[o["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"], "bau_t": o.get("bau_t", ""), "alt_t": o.get("alt_t", ""), "bau_left": o.get("bau_left", 0), "bau_ganz": o.get("bau_ganz", 0.0), "modern": o.get("modern", ""), "modern_left": o.get("modern_left", 0.0), "modern_ganz": o.get("modern_ganz", 0.0), "look": o.get("look", ""), "fern_doppel": o.has("fern_doppel"), "bus_ort": o.get("bus_ort", []), "bus_feld": o.get("bus_feld", [])}
 	var d: Dictionary = {
 		"v": 1, "tempo_v": 1, "uid": NetworkManager.user_id, "saved_at": Time.get_unix_time_from_system(), "year": int(TimelineManager.current_year), "capital": dash.player_capital, "co2": dash.current_co2,
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_aus": vertrag_aus, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "weiche": [_welt.bahn.weiche, _welt.bahn.wagen_zahl] if _welt.bahn != null and _welt.bahn.hat_weiche() else [], "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_aus": vertrag_aus, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "weiche": [_welt.bahn.weiche, _welt.bahn.wagen_zahl] + ([_welt.bahn.kreis._fern_y] if _welt.bahn.kreis.hat_fern() else []) if _welt.bahn != null and _welt.bahn.hat_weiche() else [], "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1965,6 +1969,8 @@ func _load_game() -> bool:
 			o["modern_ganz"] = float(s.get("modern_ganz", 0.0))
 			o["alt_t"] = s.get("alt_t", "")
 			o["look"] = s.get("look", "")
+			if s.get("fern_doppel", false):
+				o["fern_doppel"] = true
 			o["bus_ort"] = s.get("bus_ort", [])
 			o["bus_feld"] = s.get("bus_feld", [])
 			_sync_property(o)
@@ -3596,26 +3602,34 @@ func _gleis_art(o: Dictionary) -> String:
 # Wo beginnt ein Gleis-Bau? Beim Park-and-ride laeuft das grosse Gleis am Bahnsteig im Bild vorbei (Bild parkride_gleis_1 ohne
 # gemaltes Gleis), beim Modernen Bahnhof zwischen den Bahnsteigen durch (Wunsch des Nutzers 30.12.2026)
 # Liegt dort auch das zweite Gleis, beginnt er ein Feld weiter rechts und hat Platz fuer beide (Wunsch des Nutzers 31.12.2026)
-func _gleis_x(t: String, y: int) -> int:
-	return _welt.bahn.spalte - (0 if t == "parkride" else TileWorldScript.BAHNHOF_LINKS) + int(_gleis_doppel(y, _bau_g(t)))
+# fern: an der Geraden gegenueber, rechts draussen (Wunsch des Nutzers 31.12.2026)
+func _gleis_x(t: String, y: int, fern: bool = false) -> int:
+	var l: Array = _welt.bahn.gleis_lage(fern, y, _bau_g(t))
+	return l[0] - (0 if t == "parkride" else TileWorldScript.BAHNHOF_LINKS) + int(l[1])
 
-func _gleis_doppel(y: int, g: int) -> bool:
-	return range(y, y + g).any(func(r): return _welt.bahn.im_weg(Vector2i(_welt.bahn.spalte + 1, r)))
+func _gleis_doppel(y: int, g: int, fern: bool = false) -> bool:
+	return _welt.bahn.gleis_lage(fern, y, g)[1]
 
 # Erste freie Spalte rechts neben dem Gleis, dort liegt der Grund
-func _gleis_grund_x(y: int, g: int) -> int:
-	return _welt.bahn.spalte + 1 + int(_gleis_doppel(y, g))
+func _gleis_grund_x(y: int, g: int, fern: bool = false) -> int:
+	var l: Array = _welt.bahn.gleis_lage(fern, y, g)
+	return l[0] + 1 + int(l[1])
 
 # Passt der Bahnhof oder das Park-and-ride mit allem, was dazugehoert, an diese Stelle am grossen Gleis?
-func _bahnhof_frei(t: String, y: int, g: int, ausser: String = "") -> bool:
-	if not _gleis_frei(Vector2i(_gleis_x(t, y), y), g, ausser, true):
+func _bahnhof_frei(t: String, y: int, g: int, ausser: String = "", fern: bool = false) -> bool:
+	var l: Array = _welt.bahn.gleis_lage(fern, y, g)
+	if l[0] < -900 or not _gleis_frei(Vector2i(_gleis_x(t, y, fern), y), g, ausser, true):
 		return false
-	if t == "parkride" or not _gleis_doppel(y, g):
+	if t == "parkride" or not l[1]:
 		return true
-	return range(y, y + g).all(func(r): return _gleis_frei(Vector2i(_welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS, r), 1, ausser, true))
+	return range(y, y + g).all(func(r): return _gleis_frei(Vector2i(l[0] - TileWorldScript.BAHNHOF_LINKS, r), 1, ausser, true))
 
 func _am_haupt(k: Vector2i) -> bool:
-	return _welt.bahn != null and k.x >= _welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS and k.x <= _welt.bahn.spalte + 2
+	return _welt.bahn != null and (k.x >= _welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS and k.x <= _welt.bahn.spalte + 2 or _am_fern(k))
+
+func _am_fern(k: Vector2i) -> bool:
+	var ab: int = k.x - _welt.bahn.fern_spalte() if _welt.bahn != null else -99
+	return ab >= -TileWorldScript.BAHNHOF_LINKS and ab <= 2 and k.y > -_welt.RAND + 1 and k.y < _welt.N + _welt.RAND - 5
 
 # Ist dieser Platz am grossen Gleis frei? Die Spalte des Gleises darf dabei sein, Baeume weichen
 func _gleis_frei(k: Vector2i, g: int, ausser: String = "", bahnhof: bool = false) -> bool:
@@ -3624,9 +3638,10 @@ func _gleis_frei(k: Vector2i, g: int, ausser: String = "", bahnhof: bool = false
 		return false
 	if k.y < b.bahnhof.y + 4 and k.y + g > b.bahnhof.y:
 		return false
+	var fern: bool = b.ist_fern(k.x)   # dort darf er auf die Felder, die fuers Gleis freigehalten sind
 	for i in g * g:
 		var t := k + Vector2i(i % g, i / g)
-		if not _welt.kachel_gueltig(t) or not bahnhof and b.im_weg(t) or _welt.strassen.has(t) or _welt.schienen.has(t) or _welt.bach.has(t) or _welt.wege.has(t) or _welt.radwege.has(t) or _welt.reserviert.has(t) or _welt.boden.get(t, "gras") in ["wasser", "sand"]:
+		if not (_welt.BAULAND.has_point(t) if fern else _welt.kachel_gueltig(t)) or not bahnhof and b.im_weg(t) or _welt.strassen.has(t) or _welt.schienen.has(t) or _welt.bach.has(t) or _welt.wege.has(t) or _welt.radwege.has(t) or _welt.reserviert.has(t) or _welt.boden.get(t, "gras") in ["wasser", "sand"]:
 			return false
 		if auftraege.orte.belegt(t):
 			return false
@@ -3646,7 +3661,7 @@ func _gleis_raeumen(k: Vector2i, g: int, tiefe: int) -> void:
 	_land_raeumen(feld)
 
 func _bahnhof_raeumen(k: Vector2i, g: int) -> void:
-	var d := int(_gleis_doppel(k.y, g))   # an zwei Gleisen auch das Feld unter dem hinteren Bahnsteig
+	var d := int(_gleis_doppel(k.y, g, _am_fern(k)))   # an zwei Gleisen auch das Feld unter dem hinteren Bahnsteig
 	_gleis_raeumen(k - Vector2i(d, 0), g + d, g)
 
 # Beim Baubeginn rueckt das Gebaeude ganz ans grosse Gleis. true = der Platz ist fertig, nichts mehr teilen
@@ -3655,22 +3670,31 @@ func _gleis_anlegen(o: Dictionary, t: String) -> bool:
 		return false
 	var g: int = _bau_g(t)
 	var k0: Vector2i = o["kachel"]
+	var fern: bool = _am_fern(k0)
 	var best := Vector2i(-999, 0)
 	var note := -1
 	var spiel: int = maxi(0, _tiefe(o) - g)
 	for dy in range(-6, spiel + 7):   # auf dem Grund, sonst ein paar Felder daneben
-		var k := Vector2i(_gleis_x(t, k0.y + dy), k0.y + dy)
+		var k := Vector2i(_gleis_x(t, k0.y + dy, fern), k0.y + dy)
 		var n: int = StadtGenerator.zufahrt(_welt, k, g, "alle") + (100 - 10 * maxi(-dy, dy - spiel) if dy < 0 or dy > spiel else 200)
-		if n > note and _bahnhof_frei(t, k.y, g, String(o["id"])):
+		if n > note and _bahnhof_frei(t, k.y, g, String(o["id"]), fern):
 			note = n
 			best = k
 	if best.x < -900:
 		return false
 	_bahnhof_raeumen(best, g)
+	_fern_merken(o, best)
 	_setze_lage(o, best, g)
 	_welt.baue_landschaft()
 	_welt.speichern()
 	return true
+
+# Drueben liegt das zweite Gleis rundherum links vom grossen: steht der Bahnhof ueber beiden, merkt er es sich
+func _fern_merken(o: Dictionary, k: Vector2i) -> void:
+	if _am_fern(k) and _welt.bahn.gleis_lage(true, k.y, int(_bau_g(_gleis_art(o)) if _gleis_art(o) != "" else _gleis_g()))[0] < _welt.bahn.fern_spalte():
+		o["fern_doppel"] = true
+	else:
+		o.erase("fern_doppel")
 
 func _gleis_gruende() -> void:
 	if _welt.bahn == null or _plan_mode:
@@ -3809,6 +3833,18 @@ func _abstand_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
 func _gleis_grund_frei(k: Vector2i, g: int) -> bool:
 	return _gleis_frei(k, g) and (k.x > _welt.bahn.spalte + 1 or _gleis_frei(k - Vector2i(1, 0), g))
 
+# Dasselbe an der Geraden gegenueber, die Stellen am Ausweichgleis zuerst
+func _fern_orte(g: int) -> Array:
+	var l: Array = []
+	if _welt.bahn == null or _welt.bahn.fern_spalte() < -900:
+		return l
+	for y in range(-_welt.RAND + 2, _welt.N + _welt.RAND - 5):
+		if _welt.bahn.gleis_lage(true, y, g)[0] > -900:
+			l.append(Vector2i(_gleis_grund_x(y, g, true), y))
+	var mitte: float = _welt.bahn.kreis._fern_y if _welt.bahn.kreis.hat_fern() else _welt.N / 2.0
+	l.sort_custom(func(a, b): return absf(a.y + g / 2.0 - mitte) < absf(b.y + g / 2.0 - mitte))
+	return l
+
 func _gleis_orte(g: int) -> Array:
 	var mitte: float = _welt.bahn.bahnhof.y + 2.0
 	var orte: Array = []
@@ -3845,7 +3881,9 @@ func _bahn_passt(k: Vector2i) -> bool:
 func _bahn_anlegen() -> void:
 	if _bahn_ort.size() == 2:
 		_welt.lege_bahn(Vector2i(int(_bahn_ort[0]), int(_bahn_ort[1])))
-		_welt.bahn.gemerkt = _weiche_alt
+		_welt.bahn.gemerkt = _weiche_alt.slice(0, 2)
+		if _weiche_alt.size() > 2:
+			_welt.bahn.gemerkt_fern = float(_weiche_alt[2])
 		for o in objs:   # beim Laden standen sie schon da, bevor das Gleis lag: jetzt das Bild ohne gemalten Zug
 			if _gleis_art(o) != "":
 				_place_bau_img(o)
@@ -6275,6 +6313,17 @@ func _see_suchen(b: int, t: int) -> Vector2i:
 				beste = f.position + Vector2i(x, y)
 	return beste
 
+# K.I. erklaert einmal, dass man auch freie Wiese kaufen kann (Wunsch des Nutzers 31.12.2026), ausser Max hat es schon entdeckt
+func _ki_freier_grund() -> bool:
+	if _year() < 1981 or _ki_gesagt.has("freier_grund"):
+		return false
+	_ki_gesagt["freier_grund"] = true
+	if objs.any(func(o): return "_antrag_" in String(o["id"])):
+		return false
+	_ki.wichtig("🗺️ Max, wusstest du das? Du kannst auch freie Wiese kaufen, nicht nur Gründe mit Tafel. Tippe doppelt auf die Stelle, die dir gefällt, oder geh ins Rathaus. Weit draußen ist es am billigsten. Bau aber nur auf so viel Wiese, wie du brauchst: Dort versickert der Regen und Tiere leben dort.", "🏛️ Grund beantragen", func(): antrag.hin(""))
+	_ki_oeffnen = true
+	return true
+
 # K.I. sagt ab 1990, dass eine Badeanstalt fehlt (Wunsch des Nutzers)
 func _ki_badeanstalt() -> bool:
 	if _year() < int(BUILD_YEAR["badeanstalt"]) or _ki_gesagt.has("badeanstalt") or _find(TileWorldScript.Badesee.PLATZ).get("type", "") != "leer":
@@ -7970,9 +8019,10 @@ func _plan_release(k: Vector2i) -> void:
 			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
 				_show_toast("Das muss am Gleis bleiben: rechts am großen Gleis oder an deinen Schienen.")
 			elif _gleis_art(o) != "" and _am_haupt(ziel):
-				var soll := Vector2i(_gleis_x(_gleis_art(o), ziel.y), ziel.y)
-				if _bahnhof_frei(_gleis_art(o), ziel.y, g, String(o["id"])):
+				var soll := Vector2i(_gleis_x(_gleis_art(o), ziel.y, _am_fern(ziel)), ziel.y)
+				if _bahnhof_frei(_gleis_art(o), ziel.y, g, String(o["id"]), _am_fern(ziel)):
 					_bahnhof_raeumen(soll, g)
+					_fern_merken(o, soll)
 					_obj_verschiebe(o, soll)
 					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
 				else:
@@ -11172,9 +11222,7 @@ func _labor_bauen() -> void:
 		_ansehen(String(o["id"]))
 		_show_toast("Dein Labor wird gerade gebaut.")
 		return
-	_katalog_auf("bauen")
-	_shop_zeige.call_deferred(_decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
-	_show_toast("🔬 Die „Forschungshalle“ findest du bei den 1990ern.")
+	_katalog_auf("bauen", "Forschungshalle")   # gleich die Baukarte zeigen
 
 # Max geht in den Laden: Fritz begruesst ihn, dann waehlt er aus (Wunsch des Nutzers)
 func _zum_werkzeug(tid: String) -> void:
@@ -11399,8 +11447,19 @@ func fenster_mitte(root: Control) -> void:
 		var p := Vector2(maxf(6.0, minf(maxf(fenster_links(), (vp.x - fenster.size.x) / 2.0), vp.x - fenster.size.x - 6.0)), maxf(6.0, (vp.y - fenster.size.y) / 2.0)).round()
 		if fenster.position != p:
 			fenster.position = p
+	# Umbrechende Zeilen machen es beim Oeffnen kurz viel zu hoch, von selbst wird es nicht wieder kleiner: dann laege
+	# der untere Teil ausserhalb und nichts liesse sich rollen
+	var kuerzen := func():
+		var fenster = instance_from_id(nr)
+		if fenster == null or not fenster.is_inside_tree():
+			return
+		var h: float = maxf(fenster_rahmen().size.y, fenster.get_combined_minimum_size().y)
+		if fenster.size.y > h + 1.0:
+			fenster.size.y = h
 	root.resized.connect(f)
+	root.resized.connect(func(): kuerzen.call_deferred())
 	f.call_deferred()
+	kuerzen.call_deferred()
 
 # raum = der betretene Laden: dann liegt das Fenster dort statt ueber der Karte
 func _toggle_shop(raum: Node = null) -> void:
@@ -12422,9 +12481,7 @@ func _erf_schritt(pid: String) -> Array:
 					_close_sel()
 					_ansehen(_halle()["id"])
 					return
-				_bau_filter = "alle"
-				_set_cat("bauen")
-				_shop_zeige.call_deferred(_decade(int(BUILD_YEAR["forschungshalle"])), _katalog)
+				_katalog_auf("bauen", "Forschungshalle")   # gleich die Baukarte zeigen
 				_show_toast("Für den Windkanal brauchst du die Forschungshalle und mindestens einen Mitarbeiter.")]
 		if not (tid in tools):
 			return ["🔧 Erst Werkzeug kaufen", _zum_werkzeug.bind(tid)]
@@ -13211,6 +13268,12 @@ func _labor_ideen() -> Array:
 	return l
 
 var _labor_hier := false
+var _raum_weiter: Array = []   # [Knopf-Text, Funktion]: was als Naechstes zu tun ist, einmal im Raum gezeigt
+
+func _nimm_weiter() -> Array:
+	var w: Array = _raum_weiter
+	_raum_weiter = []
+	return w
 
 # Das Fragen-Fenster ist zu: Steht Max noch im Raum, sagt er, wie es weitergeht
 func _erf_test_zu(pid: String = "") -> void:
@@ -13235,6 +13298,11 @@ func _labor_start(pid: String) -> String:
 	if pid in _pending:
 		return "An %s arbeitet ihr schon, %s. Du siehst es im Tagesplan." % [PRODUCTS[pid][0], _inv_rest_text(pid)]
 	if not _missing(pid).is_empty():
+		var schritt: Array = _erf_schritt(pid)
+		if not schritt.is_empty():   # im Raum ein Knopf dorthin
+			_raum_weiter = [schritt[0], schritt[1]]
+		if _missing(pid).has("Forschungshalle"):
+			return "Dafür brauchst du ein eigenes Labor: die Forschungshalle mit Windkanal. Bauen kannst du sie ab %d." % int(BUILD_YEAR["forschungshalle"])
 		return "Dafür fehlt noch: %s. Kurse gibt es an der Uni, Werkzeug im Shop." % ", ".join(_missing(pid))
 	if _zeit_grund() != "":
 		return _zeit_grund()
@@ -13287,6 +13355,7 @@ func _raum_angebote(id: String) -> Array:
 	if (id == "altstadt_r" and lab_untermiete) or id == "geheimlabor" or String(ort.get("type", "")) in ["forschungshalle", "maxlabor"]:   # auch das Geheimlabor in Max' Villa ist ein richtiges Labor
 		res.append({"label": "💡 Was erfinden wir?",
 			"intro": "Hier wird aus einer Idee eine Erfindung. Was setzen wir um?",
+			"weiter_cb": _nimm_weiter,
 			"list_cb": func(): return _labor_ideen(),
 			"buy_cb": func(pid): return _labor_start(String(pid))})
 	var wart: String = String(ort.get("id", "")) if prod.WERKE.has(String(ort.get("id", ""))) else String(ort.get("type", ""))
@@ -13671,6 +13740,10 @@ func _place_bau_img(o: Dictionary) -> void:
 		rauch = maxf(0.08, rauch * (1.0 - sauber))
 		if sauber >= 0.5:
 			rauch = -rauch   # gereinigt: nur noch eine helle Fahne
+	if o.has("fern_doppel"):
+		_welt.fern_doppel[o["id"]] = true
+	else:
+		_welt.fern_doppel.erase(o["id"])
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
 	if t == "baustelle":
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
@@ -14975,12 +15048,12 @@ func _baustellen_vor(tage: float) -> void:
 			continue
 		fertig = true
 		if t == "abriss":
-			var war_bahn: bool = _welt.bahn != null and (o["kachel"].x in range(_welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS, _welt.bahn.spalte + 1) or o["kachel"].x == _welt.bahn.spalte + 1 and _gleis_doppel(o["kachel"].y, int(o["groesse"])))
+			var war_bahn: bool = _welt.bahn != null and (o["kachel"].x in range(_welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS, _welt.bahn.spalte + 1) or o["kachel"].x == _welt.bahn.spalte + 1 and _gleis_doppel(o["kachel"].y, int(o["groesse"])) or _am_fern(o["kachel"]))
 			o["type"] = "leer"
 			o["level"] = 0
 			o["bau_t"] = ""
 			if war_bahn:   # der leere Grund liegt wieder neben dem Gleis
-				var kb := Vector2i(_gleis_grund_x(o["kachel"].y, int(o["groesse"])), o["kachel"].y)
+				var kb := Vector2i(_gleis_grund_x(o["kachel"].y, int(o["groesse"]), _am_fern(o["kachel"])), o["kachel"].y)
 				for gb in [_gleis_g(), int(o["groesse"]), int(o["groesse"]) - 1]:
 					if _gleis_frei(kb, gb, String(o["id"])):
 						_setze_lage(o, kb, gb)

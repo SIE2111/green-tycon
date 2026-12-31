@@ -197,7 +197,7 @@ func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 		if alt != null:
 			alt.free()
 		ZugBild.zeichne(n, _wagen_name(nr), a - b, bild_breite / 224.0)
-		if nr == 0:
+		if _wagen_name(nr) == "zug_diesellok":
 			var qualm = n.get_node_or_null("Rauch")
 			if qualm == null:
 				qualm = welt.rauchfahne(bild_breite / 165.0)

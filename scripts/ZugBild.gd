@@ -9,6 +9,8 @@ const PFAD := "res://assets/verkehr/%s.png"
 const MASSE := {
 	"zug_diesellok_v": [172.0, 160.0, 164.0, 43.0, 59.0, 4.0],
 	"zug_diesellok_h": [52.0, 158.0, 163.0, 43.0, 58.0, 4.7],
+	"zug_elok_v": [175.0, 163.0, 168.0, 42.0, 52.0, 14.0],
+	"zug_elok_h": [49.0, 163.0, 168.0, 42.0, 52.0, 14.0],
 	"zug_gueter_v": [166.0, 170.0, 160.0, 52.0, 60.0, 4.0],
 	"zug_gueter_h": [57.0, 170.0, 160.0, 52.0, 60.0, 5.1],
 	"zug_wagen_alt_v": [175.0, 160.0, 171.0, 44.0, 48.0, 12.9],
@@ -16,6 +18,8 @@ const MASSE := {
 }
 const TIEF := 22.0    # so weit reichen Raeder und Trittbretter unter die Seitenwand
 const BOGEN := 8
+# Der gehobene Stromabnehmer ragt ueber das Dach: Umriss im Bild (_v, bei _h gespiegelt), Fuss, und wo er steht (laengs, Hoehe)
+const BUEGEL := {"zug_elok": [[Vector2(45, 0), Vector2(80, 0), Vector2(85, 27), Vector2(80, 35), Vector2(68, 33), Vector2(68, 27), Vector2(62, 23), Vector2(47, 18)], Vector2(72, 33), 0.74, 60.0]}
 
 static var _bilder: Dictionary = {}   # festhalten: der Zeichenauftrag merkt sich nur die Nummer des Bilds
 
@@ -84,5 +88,15 @@ static func zeichne(n: Node2D, name: String, richtung: Vector2, f: float) -> voi
 	for p in bogen:
 		stirn.append(Vector3(0, p.x, p.y))
 	flaeche.call(stirn, false)
+	if BUEGEL.has(name):
+		var bu: Array = BUEGEL[name]
+		var spiegel: bool = not vorn
+		var fuss: Vector2 = ort.call(bu[2], 0.5, bu[3])
+		var a: int = punkte.size()
+		for p in bu[0]:
+			var ab_fuss: Vector2 = p - bu[1]
+			punkte.append(fuss + Vector2(-ab_fuss.x if spiegel else ab_fuss.x, ab_fuss.y) * f)
+			uv.append(Vector2(g.x - p.x if spiegel else p.x, p.y) / g)
+		reihen.append_array(Array(Geometry2D.triangulate_polygon(PackedVector2Array(bu[0]))).map(func(i): return a + i))
 	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), reihen, punkte, PackedColorArray([Color.WHITE]), uv, PackedInt32Array(), PackedFloat32Array(), t.get_rid())

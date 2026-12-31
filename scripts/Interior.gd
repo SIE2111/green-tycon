@@ -800,6 +800,11 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 	var lst: Array = ad["list_cb"].call()
 	_say(text if text != "" else (String(ad["intro_cb"].call()) if ad.has("intro_cb") else String(ad["intro"])))
 	var entries: Array = []
+	var weiter: Array = ad["weiter_cb"].call() if ad.has("weiter_cb") else []
+	if not weiter.is_empty():   # ganz oben: der Weg zum naechsten Schritt
+		entries.append([String(weiter[0]), func():
+			_leave()
+			weiter[1].call_deferred()])
 	for it in lst:
 		var iid: String = String(it[0])
 		var b: Array = [String(it[1]), func():
@@ -809,7 +814,7 @@ func _angebot_zeigen(ad: Dictionary, text: String = "") -> void:
 	entries.append(["« Zurück", _home_menu_back])
 	_set_options(entries)
 	# nicht leistbare Eintraege grau
-	var n: int = 0
+	var n: int = 0 if weiter.is_empty() else 1
 	for it in lst:
 		if not bool(it[2]):
 			var btn := _options.get_child(n) as Button

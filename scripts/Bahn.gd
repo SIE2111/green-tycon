@@ -35,6 +35,7 @@ var _vorgelassen := false # der andere Zug war fuer Max' Zug schon einmal fruehe
 var weiche := -999.0      # y der Mitte des zweiten Gleises; -999 = keines
 var wagen_zahl := WAGEN_MAX
 var gemerkt: Array = []    # [weiche, wagen_zahl] aus dem Spielstand: beim Laden bleibt das zweite Gleis, wo es war
+var gemerkt_fern := -999.0 # dasselbe fuer das Ausweichgleis gegenueber
 var _fuer := 0            # fuer so viele Wagen wurde der Platz zuletzt gesucht
 var _signale: Array = []  # [Bahnsignal, Richtung, "ein" oder "aus", y]
 
@@ -95,6 +96,28 @@ func _wagen_weg(z: Zug) -> void:
 # ---- Zweites Gleis am Bahnhof ----
 func hat_weiche() -> bool:
 	return weiche > -900.0
+
+# ---- Bahnhoefe: am grossen Gleis quer ueber die Karte oder drueben an der Geraden gegenueber (fern) ----
+func fern_spalte() -> int:   # nur wenn sie rechts draussen liegt
+	return floori(kreis._fern_x) if kreis != null and kreis.aussen > 0.0 else -9999
+
+func ist_fern(x: int) -> bool:
+	return absi(x - fern_spalte()) <= 6
+
+# [Spalte des linken Gleises, liegen hier zwei?]; Spalte -9999 = hier geht es nicht (Weiche)
+func gleis_lage(fern: bool, y: int, g: int) -> Array:
+	if not fern:
+		return [spalte, range(y, y + g).any(func(r): return im_weg(Vector2i(spalte + 1, r)))]
+	var sp: int = fern_spalte()
+	var mitte: float = y + g / 2.0
+	if kreis.hat_fern():
+		var ab: float = absf(mitte - kreis._fern_y)
+		if ab <= stand() - g / 2.0 + 1.5:
+			return [sp, true]
+		if ab < stand() + WEICHE + g / 2.0:
+			return [-9999, false]
+	var d: Array = range(y, y + g + 1).map(func(r): return kreis.doppelt(kreis.fern_zu_y(r)))
+	return [sp - 1, true] if d.min() > 0.99 else ([sp, false] if d.max() <= 0.0 else [-9999, false])
 
 # Ab 2000 ein Wagen mehr (Wunsch des Nutzers 29.12.2026)
 func wagen_max() -> int:
@@ -258,7 +281,7 @@ func _fernplatz(z: Zug) -> float:
 	return kreis.ende + kreis.laenge - kreis.fern_d + halb if z.richtung > 0 else kreis.anfang - kreis.fern_d - halb
 
 func _darf_beide() -> bool:
-	return hat_weiche() and kreis.hat_fern() and not _gast_da() and (eigen == null or not is_instance_valid(eigen) or eigen.wege.is_empty() and not eigen.will_hinaus())
+	return hat_weiche() and kreis.hat_fern() and not kreis.doppel_fertig() and not _gast_da() and (eigen == null or not is_instance_valid(eigen) or eigen.wege.is_empty() and not eigen.will_hinaus())
 
 # Vier Zuege auf einem Gleis mit zwei Ausweichgleisen (Wunsch des Nutzers 31.12.2026): am Bahnhof und gegenueber wartet je
 # einer jeder Richtung. Erst tauschen die beiden der einen Richtung gleichzeitig die Plaetze, dann die der anderen.
@@ -365,6 +388,9 @@ func weiche_setzen() -> void:
 			if im_weg(welt.land[i][1]):
 				welt.land_loesche(i)
 	kreis.doppel_messen()
+	if gemerkt_fern > -900.0:
+		kreis.fern_merk = gemerkt_fern
+		gemerkt_fern = -999.0
 	kreis.fern_setzen()
 	_alle_weg()
 	_signale_weg()
@@ -531,8 +557,8 @@ func _neuer_zug(z: Zug) -> void:
 		z.gueter = _zug_nr % 3 == 0
 	if elektrisch:
 		folge = ["tw_kopf"]   # Schnellzug (Bogen V9): vorne und hinten ein Fuehrerstand, Wagen dazwischen
-		if z.gueter:   # eigene Lok fuer Gueterzuege: Prompt in docs/verkehr_ansichten.md
-			folge = ["zug_elok" if ResourceLoader.exists(BILD % "zug_elok_v") else "zug_elektro"]
+		if z.gueter:   # eigene Lok fuer Gueterzuege (Bogen V20)
+			folge = ["zug_elok"]
 	while folge.size() < wagen_zahl:
 		folge.append("zug_gueter" if z.gueter else (("tw_ende" if folge.size() == wagen_zahl - 1 else "tw_mitte") if elektrisch else "zug_wagen_alt"))
 	for i in folge.size():
@@ -555,7 +581,7 @@ func _neuer_zug(z: Zug) -> void:
 		z.kurve.welt = welt
 		z.kurve.anzahl = folge.size()
 		z.kurve.folge = folge
-		z.kurve.elektrisch = elektrisch
+		z.kurve.elektrisch = elektrisch and not z.gueter   # E-Lok und Gueterwagen drehen sich mit (ZugBild.gd)
 		add_child(z.kurve)
 
 # Hier steht der erste Wagen, wenn der Zug im Bahnhof haelt
@@ -721,6 +747,9 @@ func nah_bei(y: float) -> bool:
 		if fposmod((z.ort - y) * z.richtung + 1.8, ganz()) < _lang(z) + 3.6:
 			return true
 		var weit: float = fposmod((y - z.ort) * z.richtung, ganz())
+		var kurz: Array = _naechster_halt(z)   # haelt er vorher im Bahnhof, bleibt sie noch offen
+		if not kurz.is_empty() and (kurz[1] - z.ort) * z.richtung + 2.5 < weit:
+			continue
 		if not _ruht(z) and weit < VORLAUF and not (_frei and _platz(z) < weit - 1.0) and maxf(z.halt, 0.0) + (weit - 1.0) / TEMPO < VORLAUF_ZEIT:
 			return true
 	return false
@@ -1045,16 +1074,19 @@ func _naechster_halt(z: Zug) -> Array:
 		var h: Array = welt.gleis_halte[id]
 		if not h[2] or id in z.schon:
 			continue
-		var y: float = h[0] + h[1] / 2.0 + z.richtung * ABSTAND * (z.wagen.size() - 1) / 2.0
+		var y: float = h[0] + h[1] / 2.0
+		if h[4]:
+			y = kreis.fern_zu_y(y) + (0.0 if z.richtung < 0 else ganz())
+		y += z.richtung * ABSTAND * (z.wagen.size() - 1) / 2.0
 		if (y - z.ort) * z.richtung >= 0.0 and (best.is_empty() or (y - best[1]) * z.richtung < 0.0):
 			best = [id, y]
 	return best
 
 # Am Park-and-ride faehrt der Zug hinter dem Dach des Bahnsteigs vorbei
-func _hinter_bahnsteig(y: float, sortier: float, neben: float = 0.0) -> float:
+func _hinter_bahnsteig(y: float, sortier: float, neben: float = 0.0, fern: bool = false) -> float:
 	for id in welt.gleis_halte:
 		var h: Array = welt.gleis_halte[id]
-		if y > h[0] - 1.0 and y < h[0] + h[1] and welt._knoten.has(id):
+		if h[4] == fern and y > h[0] - 1.0 and y < h[0] + h[1] and welt._knoten.has(id):
 			return minf(sortier, welt.tiefe_von(welt._knoten[id]) - 0.6 + (y - h[0]) * 0.03 + neben * 0.15)
 	return sortier
 
@@ -1174,6 +1206,10 @@ func _zeige(z: Zug, grenzen: Array) -> void:
 				var vorn: Vector2 = _stelle(z, y + halb)
 				var hinten: Vector2 = _stelle(z, y - halb)
 				z.kurve.setze(i, vorn, hinten)
+				var m: Vector2 = (vorn + hinten) / 2.0
+				if absf(m.x - kreis._fern_x) < 1.5 and not welt.gleis_halte.is_empty():   # im Bahnhof gegenueber zwischen den Bahnsteigen
+					var h: float = welt.iso(m).y
+					z.kurve.tiefe(i, _hinter_bahnsteig(m.y, h, m.x - kreis._fern_x, true))
 				if im_berg((vorn + hinten) / 2.0):
 					z.kurve.zeige(i, false)
 				continue

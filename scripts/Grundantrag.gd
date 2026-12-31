@@ -134,12 +134,14 @@ func ecke(k: Vector2i) -> Vector2i:
 	for t in _tipps:
 		if (t - e).length() <= 1.5 or (not typ in map.BAU_GLEIS and Rect2i(t, Vector2i(g, g)).has_point(k)):
 			return t
-	if typ in map.BAU_GLEIS and map._welt.bahn != null and absi(k.x - map._welt.bahn.spalte) <= g and map._welt.bahn.spalte > -900:
-		for d in [0, 1, -1, 2, -2, 3, -3]:   # nur knapp daneben? Dann ein Stueck am Gleis entlang
-			var n := Vector2i(map._gleis_grund_x(e.y + d, g), e.y + d)
+	var fern: bool = map._welt.bahn != null and absi(k.x - map._welt.bahn.fern_spalte()) <= g + 2   # an der Geraden gegenueber
+	if typ in map.BAU_GLEIS and map._welt.bahn != null and (fern or absi(k.x - map._welt.bahn.spalte) <= g) and map._welt.bahn.spalte > -900:
+		for d in [0, 1, -1, 2, -2, 3, -3] + ([4, -4, 5, -5, 6, -6, 7, -7, 8, -8] if fern else []):   # nur knapp daneben? Dann ein Stueck am Gleis entlang
+			var n := Vector2i(map._gleis_grund_x(e.y + d, g, fern), e.y + d)
 			if geht(n):
 				return n
-		e.x = map._gleis_grund_x(e.y, g)
+		if not fern or map._welt.bahn.gleis_lage(true, e.y, g)[0] > -900:
+			e.x = map._gleis_grund_x(e.y, g, fern)
 	return e
 
 # nach_bagger: Huegel und Steine zaehlen nicht, die laesst Max vorher planieren
@@ -153,7 +155,8 @@ func geht(k: Vector2i, nach_bagger := false) -> bool:
 			return false
 	if typ in map.BAU_GLEIS:
 		if map._am_haupt(k):
-			return k.x == map._gleis_grund_x(k.y, g) and map._gleis_frei(k, g) and map._bahnhof_frei(typ, k.y, g)
+			var fern: bool = map._am_fern(k)
+			return k.x == map._gleis_grund_x(k.y, g, fern) and map._gleis_frei(k, g) and map._bahnhof_frei(typ, k.y, g, "", fern)
 		if not map._am_gleis(k, g):
 			return false
 	var w = map._welt
@@ -178,6 +181,11 @@ func _gute_stellen() -> Array:
 				l.append(k)
 			if l.size() >= 6:
 				break
+		var mehr := 0
+		for k in map._fern_orte(g):   # auch drueben, wo der Kreis draussen vorbeilaeuft
+			if mehr < 4 and geht(k) and not l.any(func(a): return a.x == k.x and absi(a.y - k.y) < g + 1):
+				l.append(k)
+				mehr += 1
 		return l
 	for o in map.objs:   # direkt neben dem gleichen Gebaeude, z. B. ein zweites Feld
 		if o["owner"] != "player" or (o["type"] != typ and String(o.get("bau_t", "")) != typ):
@@ -233,7 +241,7 @@ func _naechste(k: Vector2i) -> Vector2i:
 		for y in range(-24, 25):
 			alle.append(Vector2i(x, y))
 	if typ in map.BAU_GLEIS:
-		alle = map._gleis_orte(g).map(func(p): return p - k)
+		alle = (map._gleis_orte(g) + map._fern_orte(g)).map(func(p): return p - k)
 	alle.sort_custom(func(a, b): return a.length_squared() < b.length_squared())
 	for d in alle:
 		if geht(k + d) and einwand(k + d) == "":
@@ -336,7 +344,7 @@ func _angebot(t: String, gross: int, k: Vector2i) -> void:
 
 func _genehmige(k: Vector2i) -> String:
 	var oid: String = _kennung(Time.get_ticks_usec())
-	var links: int = mini(k.x, map._gleis_x(typ, k.y) - int(map._gleis_doppel(k.y, g))) if typ in map.BAU_GLEIS and map._am_haupt(k) else k.x
+	var links: int = mini(k.x, map._gleis_x(typ, k.y, map._am_fern(k)) - int(map._gleis_doppel(k.y, g, map._am_fern(k)))) if typ in map.BAU_GLEIS and map._am_haupt(k) else k.x
 	map._gleis_raeumen(Vector2i(links, k.y), k.x + g - links, g)   # Tafeln "Zu verkaufen" weichen
 	map._plot_anlegen(oid, map.tr("Grund für: %s") % _name(typ) if typ != "" else "Dein genehmigter Grund", k, g, g)
 	genehmigt[oid] = {"preis": float(map._find(oid)["price"]), "rest": FRIST}

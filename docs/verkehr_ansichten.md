@@ -38,15 +38,6 @@ Prompt (Bild der alten Diesellok bzw. des Personenwagens als Vorlage mitschicken
 > bottom left: exactly from the side, facing right; bottom right: exactly from the side, facing left.
 > No rails, no ground, no shadow, no text.
 
-## Elektrische Lok für Güterzüge (Bogen V20, kein Muss)
+## Elektrische Lok für Güterzüge (Bogen V20)
 
-Seit 31.12.2026 fahren auch Güterzüge. Nach der Oberleitung zieht sie bis zu diesem Bild der E-Triebwagen. Vorlage zum Hochladen: `assets/verkehr/zug_diesellok_v.png`. Links `zug_elok_v`, rechts `zug_elok_h`.
-
-```
-One wide image, 16:9 landscape, plain pure white background, with exactly TWO separate drawings side by side of the SAME electric freight locomotive.
-Use the uploaded picture as the reference for the camera angle, size, drawing style and colours.
-Isometric view from above at about 30 degrees. The locomotive: four axles, box-shaped body in dark green with a light grey roof, driver's cabs at both ends, one raised pantograph on the roof, no wires.
-Left: driving to the lower right, you see the front and the right side. Right: driving to the upper right, you see the back and the right side.
-Hand-drawn, thin dark ink outlines, soft watercolour shading, light from the upper left. Wide white space around both.
-No rails, no wagons, no people, no shadow on the ground, no text, no letters, no numbers, no logo.
-```
+Prompt: docs/elok_bogen.md

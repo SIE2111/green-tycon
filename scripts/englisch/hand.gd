@@ -1832,4 +1832,6 @@ const T := {
 	"🏗️ Alle Gebäude zeigen": "🏗️ Show all buildings",
 	"Hier geht gerade noch nichts.": "Nothing can be built here yet.",
 	"🔒 %s: ab %d": "🔒 %s: from %d",
+	"🗺️ Max, wusstest du das? Du kannst auch freie Wiese kaufen, nicht nur Gründe mit Tafel. Tippe doppelt auf die Stelle, die dir gefällt, oder geh ins Rathaus. Weit draußen ist es am billigsten. Bau aber nur auf so viel Wiese, wie du brauchst: Dort versickert der Regen und Tiere leben dort.": "🗺️ Max, did you know? You can also buy open meadow, not only plots with a sign. Double-tap the spot you like, or go to the town hall. Far outside it is cheapest. But only build on as much meadow as you need: rain soaks away there and animals live there.",
+	"🏛️ Grund beantragen": "🏛️ Apply for land",
 }

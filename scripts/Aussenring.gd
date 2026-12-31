@@ -71,6 +71,18 @@ func hat_fern() -> bool:
 # Es liegt in Richtung _aussen gesehen immer rechts. Wo daneben etwas steht, bleibt es bei einem Gleis (engen).
 # lage = Kacheln vom Anfang der Geraden aussen herum, 0 bis ganz()
 const SCHRITT := 0.5
+
+# ---- Bahnhoefe an der Geraden gegenueber (Wunsch des Nutzers 31.12.2026) ----
+var fern_merk := -999.0   # aus dem Spielstand: dort lag das Ausweichgleis
+
+# y wie in punkt() zu einer Zeile der Karte auf der Geraden gegenueber
+func fern_zu_y(zeile: float) -> float:
+	return anfang - ((anfang - _oben) + absf(_fern_x - _ecke_x()) + (zeile - _oben) - 4.0 * (RADIUS - PI * RADIUS / 4.0))
+
+# Steht am Ausweichgleis gegenueber ein Bahnhof fuer beide Gleise? Dann bleibt es, wo es ist
+func _fern_halt() -> bool:
+	return hat_fern() and welt.gleis_halte.values().any(func(h): return h[3] and h[4] and h[5] == floori(_fern_x) and absf(h[0] + h[1] / 2.0 - _fern_y) < welt.bahn.stand())
+
 var doppel_teil := 0.0           # so weit ist der Bau, 0 bis 1
 var doppel_felder: Dictionary = {}   # hier liegt es: dort wird nichts gebaut
 var engen: Array = []            # [lage, Laenge]: hier ist nur ein Gleis (samt den Boegen der Weichen)
@@ -117,7 +129,8 @@ func doppel_messen() -> bool:
 		doppel_felder = {}
 		_dsig = 0
 		return weg
-	var sig: int = hash([welt.haus_flaechen.hash(), welt.strassen.size(), welt.wege.size(), welt.radwege.size(), welt.schienen.hash(), welt.bach.size(), welt.orte_zu.size(), b.weiche, b.wagen_zahl])
+	var fern_halt: bool = _fern_halt()
+	var sig: int = hash([welt.haus_flaechen.hash(), welt.gleis_halte.hash(), fern_halt, welt.strassen.size(), welt.wege.size(), welt.radwege.size(), welt.schienen.hash(), welt.bach.size(), welt.orte_zu.size(), b.weiche, b.wagen_zahl])
 	if sig == _dsig:
 		return false
 	_dsig = sig
@@ -145,6 +158,8 @@ func doppel_messen() -> bool:
 		var y: float = zu_y(i * schritt)
 		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < halb
 		weit[i] = 9999.0 if am_bhf or _rechts_frei(y, haus, fest) else 0.0
+		if fern_halt and _bei_fern(punkt(y)):   # dort liegt schon das Ausweichgleis im Bahnhof
+			weit[i] = 0.0
 		zu = zu or weit[i] == 0.0
 	for r in 2:   # hin und zurueck, zweimal herum
 		for i in 2 * n:
@@ -251,7 +266,12 @@ func _doppel_linien() -> Array:
 func fern_setzen() -> bool:
 	var b = welt.bahn
 	var neu := -1.0
-	if b != null and b.hat_weiche() and not doppel_fertig():
+	if b != null and b.hat_weiche() and (fern_merk > -900.0 or _fern_halt()):
+		if fern_merk > -900.0:
+			_fern_y = fern_merk
+			fern_merk = -999.0
+		neu = anfang - fern_zu_y(_fern_y)
+	elif b != null and b.hat_weiche() and not doppel_fertig():
 		var halb: float = b.stand() + b.WEICHE + 0.5
 		var mitte: float = anfang + ende - b.weiche
 		var d := 0.0
@@ -260,7 +280,7 @@ func fern_setzen() -> bool:
 				var y: float = clampf(mitte + s, anfang + halb, ende - halb)
 				if neu < 0.0 and _fern_frei(y - halb, y + halb):
 					_fern_y = y
-					neu = (anfang - _oben) + absf(_fern_x - _ecke_x()) + (y - _oben) - 4.0 * (RADIUS - PI * RADIUS / 4.0)
+					neu = anfang - fern_zu_y(y)
 			d += 1.0
 	if absf(neu - fern_d) < 0.01:
 		return false
