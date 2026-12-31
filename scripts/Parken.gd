@@ -33,8 +33,11 @@ func auffrischen() -> void:
 	var alte := {}
 	for p in plaetze:
 		for b in p.autos:
-			alte[b] = p.autos[b]
+			if p.autos[b] != p.wer:   # wer gerade faehrt, wird geloescht und darf nicht gemerkt bleiben: am iPhone stuerzte das Spiel ab (31.12.2026)
+				alte[b] = p.autos[b]
 		if p.wer != null:
+			if p.wer.kommt:   # er zaehlt nicht mehr als geparkt: dafuer kommt wieder einer in den Verkehr
+				saldo -= 1
 			p.wer.queue_free()
 	plaetze.clear()
 	gesperrt.clear()
