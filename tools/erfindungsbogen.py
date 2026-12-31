@@ -165,3 +165,13 @@ for _nr, (_titel, _text) in TEXT.items():
     _art = [tuple(t.strip() for t in z.split("|")) for z in _text.strip().splitlines()]
     assert len(_art) == 9 and all(len(a) == 3 for a in _art), _nr
     BOGEN[_nr] = (_titel, 3, 3, _art)
+
+# Bogen A23 (31.12.2026): Roboter fuer Haus und Garten, nur 6 Dinge
+BOGEN["A23"] = ("Roboter für Haus und Garten", 3, 2, [
+    ("saugroboter", "Saugroboter", "round flat white robot vacuum cleaner with a green light ring and a small side brush, standing at its little charging station"),
+    ("maehroboter", "Mähroboter", "low green robot lawn mower with two big rear wheels on a small patch of fresh cut grass"),
+    ("beetroboter", "Beet-Roboter", "small friendly four-wheeled garden robot with a camera eye and a little hoe arm, pulling a weed next to a lettuce plant"),
+    ("haushelfer", "Haushaltshelfer-Roboter", "friendly white and green household robot with a round head, two simple arms and soft wheels instead of legs, holding a small stack of folded towels"),
+    ("naturpool", "Naturpool", "small oval natural swimming pool with clear blue water, a wooden deck on one side and gravel with reeds and water lilies on the other side"),
+    ("poolroboter", "Poolroboter", "blue and white pool cleaning robot with rubber tracks and round brushes, with a few water drops and a rolled up pool cover on its back"),
+])

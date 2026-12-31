@@ -113,8 +113,10 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | Jahr | Erfindung | Nutzen für die Umwelt |
 |---|---|---|
 | 2020 | 💧 Brennstoffzellen | Strom aus Wasserstoff, übrig bleibt nur Wasser. |
+| 2020 | 🤖 Saugroboter | Saugt mit wenig Strom, der Akku lässt sich tauschen. |
 | 2021 | 💧 Elektrolyseur-Module | Macht mit Ökostrom grünen Wasserstoff. |
 | 2021 | ☀️ Schwimm-PV-Plattformen | Solarstrom vom See, ohne Ackerland zu verbrauchen. |
+| 2021 | 🤖 Mähroboter | Mäht mit Akku statt Benzin, nur am Tag wegen der Igel. |
 | 2022 | 🛢️ Wasserstofftanks | Speichert Sommersonne für den Winter. |
 | 2022 | ♨️ Altbau-Wärmepumpen | Saubere Heizung auch für alte Häuser. |
 | 2022 | 🏠 Solar-Dachziegel | Das ganze Dach wird zum Kraftwerk. |
@@ -127,6 +129,7 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 | 2024 | 🌾 Agri-PV-Tracker | Oben Strom, unten Gemüse auf demselben Feld. |
 | 2025 | 🧠 KI-Netzsteuerungen | Verteilt Wind- und Solarstrom klug im Netz. |
 | 2025 | 🧪 Plastik-Enzyme | Zerlegt Plastik in seine Bausteine. |
+| 2025 | 🤖 Beet-Roboter | Hackt Unkraut weg, ganz ohne Gift. |
 | 2026 | 🤖 Recycling-Roboter | Baut alte Geräte auseinander und rettet Metalle. |
 | 2027 | ✈️ E-Fuel-Anlagen | Treibstoff aus Luft und Ökostrom für Schiffe und Flugzeuge. |
 | 2027 | 🧱 Grüner Zement | Zement fast ohne CO2, sonst einer der größten Klimasünder. |
@@ -139,6 +142,9 @@ Quelle im Spiel: `scripts/ErfindungsKatalog.gd` (Nutzen) und `PRODUCTS` / `PRODU
 |---|---|---|
 | 2030 | 🌫️ CO2-Filtermodule | Filtert CO2 direkt aus der Luft. |
 | 2030 | 🏫 Raumluft-CO2-Filter | Saubere Luft in Schulen, das CO2 wird weiterverwendet. |
+| 2030 | 🤖 Haushaltshelfer-Roboter | Zukunft im Spiel: trennt Müll und repariert. |
+| 2031 | 🏊 Naturpools | Sauberes Badewasser ohne Chlor. |
+| 2032 | 🤖 Poolroboter | Zukunft im Spiel: putzt und deckt das Becken nachts ab. |
 | 2031 | 🟢 Algen-Biokraftstoff | Treibstoff aus Algen, die CO2 fressen. |
 | 2031 | 🤖 Solar-Pflegeroboter | Hält Solarparks sauber und pflegt die Blumenwiese darunter. |
 | 2032 | 🌱 Algen-Dünger | Düngt Felder ohne Chemie und schützt das Grundwasser. |

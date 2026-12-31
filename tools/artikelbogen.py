@@ -101,8 +101,8 @@ BOGEN = {
 # Erfindungen: Bogen A9 bis A22
 BOGEN.update(erfindungsbogen.BOGEN)
 
-ZAHL = {4: "FOUR", 8: "EIGHT", 9: "NINE", 10: "TEN"}
-FORMAT = {(3, 3): "One square image", (2, 2): "One square image", (5, 2): "One very wide image, 16:9 landscape,", (4, 2): "One wide image, 16:9 landscape,"}
+ZAHL = {4: "FOUR", 6: "SIX", 8: "EIGHT", 9: "NINE", 10: "TEN"}
+FORMAT = {(3, 3): "One square image", (2, 2): "One square image", (5, 2): "One very wide image, 16:9 landscape,", (4, 2): "One wide image, 16:9 landscape,", (3, 2): "One wide image, 3:2 landscape,"}
 
 
 def prompt(spalten, reihen, artikel):

@@ -40,15 +40,17 @@ const FACH := {
 	"windradfabrik": ["miniwind", "windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "dachwindrad", "windpumpe"],
 	"eautowerk": ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
+# Roboter fuer Haus und Garten (Wunsch des Nutzers 31.12.2026): bauen alle Montagehallen und das Technikwerk
+const ROBOTER := ["saugroboter", "maehroboter", "beetroboter", "haushelfer", "poolroboter"]
 # Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
 var SPEZIAL := {
-	"gewerbe": ["windpumpe", "recyclingpapier", "algenduenger"],
+	"gewerbe": ["windpumpe", "recyclingpapier", "algenduenger"] + ROBOTER,
 	"saegewerk": ["kompostbox"],   # aus Holz, bei Sepp (Wunsch des Nutzers)
 	"giesserei": ["waermetauscher", "windrad", "turbine5", "turbine8", "gearless", "kwk", "h2tank", "fusionsmagnet"],
 	"glashuette": ["sparlampe", "solarwasser", "solarkollektor", "dreifachglas", "vakuumroehre", "solarmodul", "duennschicht", "perowskit"],
 	"zementwerk": ["daemmplatte", "betonspeicher", "hanfbeton", "gruenzement", "heilbeton"],
 }
-var MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"]
+var MONTAGE := ["sparlampe", "led", "solarrechner", "solarlader", "thermostat", "ebike", "wechselrichter", "smartmeter"] + ROBOTER
 # Eigene Werke (nur wenn gebaut): Max behaelt mehr vom Gewinn
 const EIGENE := ["montagewerk", "technikwerk", "solarfabrik", "fahrradfabrik", "windradfabrik", "eautowerk"]
 # Die Solarmodul-Fabrik baut zusaetzlich alles mit Solarzellen (die anderen Werke duerfen es weiterhin)

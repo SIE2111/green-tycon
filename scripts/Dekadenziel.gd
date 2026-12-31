@@ -22,8 +22,8 @@ const STADT_ZIELE := {
 	1990: {"einwohner": 8200, "zufrieden": 95, "bauwerke": 75, "ideen": 44},
 	2000: {"einwohner": 10800, "zufrieden": 95, "bauwerke": 100, "ideen": 64},
 	2010: {"einwohner": 13000, "zufrieden": 95, "bauwerke": 124, "ideen": 85},
-	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 138, "ideen": 105},
-	2030: {"einwohner": 19000, "zufrieden": 95, "bauwerke": 155, "ideen": 125},
+	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 138, "ideen": 108},
+	2030: {"einwohner": 19000, "zufrieden": 95, "bauwerke": 155, "ideen": 131},
 }
 const STADT := {"einwohner": ["👥", "Einwohner"], "zufrieden": ["😊", "Zufriedenheit"], "bauwerke": ["🏗️", "Verschiedene Bauwerke"], "ideen": ["💡", "Erfindungen"]}
 const STADT_TIPP := "Damit die Stadt wächst, braucht es Wohnungen, Arbeit, Freizeit und saubere Luft."

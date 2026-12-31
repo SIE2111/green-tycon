@@ -32,7 +32,7 @@ const BAUWERK := {
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
 var ERFINDUNG := {
 	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1},
-	"wasser": {"wasserspar": 3, "abwasserfilter": 5, "wasserrecycler": 6, "algenduenger": 5, "meeresplastik": 5},
+	"wasser": {"wasserspar": 3, "abwasserfilter": 5, "wasserrecycler": 6, "algenduenger": 5, "meeresplastik": 5, "beetroboter": 2, "naturpool": 2},
 	"strom": {"miniwind": 1, "solarmodul": 2, "heimspeicher": 2, "balkonkraft": 2, "kinetz": 3},
 	"recycling": {"kompostbox": 3, "recyclingpapier": 4, "plastikrecycler": 4, "mehrwegbecher": 3, "sortierkamera": 5, "lithiumrecycling": 3, "plastikenzym": 4, "recyclingroboter": 4},
 }
@@ -101,9 +101,11 @@ const QUIZ := {
 	2019: ["Was spart auf dem Schulweg das meiste CO2?", "Zu Fuß gehen oder Rad fahren", "Mit dem Auto gebracht werden", "Schneller fahren", "Füße und Fahrrad brauchen keinen Sprit. Das hält auch noch fit."],
 	2021: ["Was heißt „klimaneutral“?", "Nur so viel ausstoßen, wie wieder aufgenommen wird", "Das Wetter ist allen egal", "Immer 20 Grad", "Wälder und Moore nehmen CO2 auf. Mehr darf dann nicht mehr dazukommen."],
 	2022: ["Warum tauscht ein Elektro-Frachtschiff seine Akkus im Hafen?", "Dann muss es nicht warten, bis sie geladen sind", "Weil Akkus nicht nass werden dürfen", "Damit es schwerer wird", "Die Akkus stecken in Containern. Leere werden an Land mit grünem Strom geladen, volle fahren gleich mit."],
+	2023: ["Warum soll ein Mähroboter in der Nacht stehen bleiben?", "Dann sind die Igel unterwegs", "Im Dunkeln findet er das Gras nicht", "Er muss schlafen", "Igel laufen bei Gefahr nicht weg, sie rollen sich ein. Darum verbieten manche Städte das Mähen bei Nacht."],
 	2024: ["Was ist der Unterschied zwischen Wetter und Klima?", "Wetter ist heute, Klima ist der Durchschnitt vieler Jahre", "Es gibt keinen", "Klima gibt es nur im Sommer", "Ein kalter Tag widerlegt den Klimawandel nicht. Für das Klima schaut man auf etwa 30 Jahre."],
 	2025: ["Warum ist Zement ein Problem für das Klima?", "Beim Brennen gibt der Kalkstein CO2 ab", "Zement ist zu schwer", "Zement ist grau", "Das CO2 steckt im Stein selbst. Darum hilft hier Einfangen oder weniger Beton, zum Beispiel Bauen mit Holz."],
 	2030: ["Was hilft am besten gegen Müll?", "Dinge gar nicht erst wegwerfen", "Müll vergraben", "Größere Tonnen", "Erst vermeiden, dann reparieren, dann recyceln. Das spart auch CO2."],
+	2032: ["Wie geht einem Pool am wenigsten Wasser verloren?", "Man deckt ihn ab, wenn niemand badet", "Man lässt immer Licht an", "Man rührt oft um", "An heißen Tagen verdunsten viele Liter. Unter einer Abdeckung bleibt das Wasser im Becken und auch wärmer."],
 	2034: ["Worauf können wir beim Klimaschutz heute schon bauen?", "Auf Sonne und Wind", "Nur auf die Fusion", "Auf Zauberei", "Auf Fusion sollte niemand warten. Sonne, Wind und Energiesparen funktionieren schon jetzt."],
 }
 const QUIZ_COINS := 1   # AI-Coins, 23.12.2026 Wunsch des Nutzers (vorher 1.000 €); nur, wenn gleich die erste Antwort stimmt
@@ -121,6 +123,7 @@ const LINIEN := {
 	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus"]],
 	"speicher": ["🔋", "Strom speichern", "Sonne und Wind liefern nicht immer. Gute Speicher machen sie erst richtig stark.", ["akku", "liion", "batteriezelle", "heimspeicher", "power2gas", "elektrolyseur", "h2tank", "festkoerper", "balkonspeicher", "salzbatterie"]],
 	"kreislauf": ["♻️", "Kreislauf statt Müll", "Erst vermeiden, dann reparieren, dann recyceln. So bleiben Rohstoffe für später.", ["kompostbox", "recyclingpapier", "plastikrecycler", "mehrwegbecher", "sortierkamera", "lithiumrecycling", "plastikenzym", "recyclingroboter", "bioplastik", "meeresplastik"]],
+	"roboter": ["🤖", "Roboter als Helfer", "Ein Roboter hilft der Umwelt nur, wenn er lange hält, sich reparieren lässt und mit sauberem Strom fährt.", ["saugroboter", "maehroboter", "beetroboter", "haushelfer", "poolroboter"]],
 }
 const VORWISSEN := 10       # je Vorgaenger in derselben Linie forscht Max so viel Prozent schneller
 const VORWISSEN_MAX := 3

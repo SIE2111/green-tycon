@@ -198,3 +198,33 @@ What does autonomous mean?|Drives without a driver|Drives without wheels|Drives 
 What must the bus be able to do first?|Recognise people and stop|Hoot loudly|Drive fast|Play music|Safety comes first.
 Who does it help most in the country?|People without a car|Fish|Pilots|Nobody|It also comes where no other bus runs.
 What becomes free in town with fewer cars?|Parking spaces for trees and playgrounds|The sky|The river|Time|A car just stands around most of the time.
+== saugroboter
+Was hilft, damit ein Saugroboter viele Jahre hält?|Ein Akku, den man tauschen kann|Ein fest verklebter Akku|Eine schöne Farbe|Lautes Piepsen|Reparieren spart den Rohstoff für ein neues Gerät.
+Woher bekommt er seine Energie?|Aus einem Akku|Aus Benzin|Aus dem Staub|Aus der Luft|An der Ladestation tankt er wieder Strom.
+Warum braucht die Ladestation auch Strom, wenn der Roboter steht?|Sie ist im Standby|Sie heizt das Zimmer|Sie saugt weiter|Sie kühlt den Staub|Standby läuft Tag und Nacht, darum zählt er mit.
+Der Roboter braucht 40 kWh im Jahr. Wie viel sind das in 5 Jahren?|200 kWh|45 kWh|8 kWh|2.000 kWh|40 × 5 = 200.
+--
+What helps a robot vacuum last for many years?|A battery you can swap|A battery glued in place|A nice colour|Loud beeping|Repairing saves the raw materials for a new device.
+Where does it get its energy?|From a battery|From petrol|From the dust|From the air|It recharges at its station.
+Why does the charging station use power even when the robot is idle?|It is on standby|It heats the room|It keeps vacuuming|It cools the dust|Standby runs day and night, so it adds up.
+The robot uses 40 kWh a year. How much is that in 5 years?|200 kWh|45 kWh|8 kWh|2,000 kWh|40 × 5 = 200.
+== maehroboter
+Warum soll er nur am Tag fahren?|In der Nacht sind Igel unterwegs|Nachts wächst kein Gras|Er hat Angst im Dunkeln|Der Mond stört ihn|Viele Mähroboter erkennen kleine Tiere nicht sicher.
+Was macht ein Igel, wenn Gefahr kommt?|Er rollt sich ein|Er läuft schnell weg|Er fliegt davon|Er bellt|Gegen Messer helfen ihm die Stacheln nicht.
+Was ist besser als am Benzinmäher?|Er macht im Garten keine Abgase|Er riecht nach Blumen|Er mäht auch Bäume|Er braucht nie Strom|Mit Ökostrom ist er am saubersten.
+Was hilft Bienen im Rasen?|Eine Ecke mit Blumen stehen lassen|Jeden Tag alles mähen|Das Gras anmalen|Den Rasen pflastern|In hohem Gras finden Insekten Futter und Verstecke.
+--
+Why should it only drive during the day?|Hedgehogs are out at night|Grass does not grow at night|It is afraid of the dark|The moon disturbs it|Many robot mowers do not detect small animals reliably.
+What does a hedgehog do when danger comes?|It curls up|It runs away fast|It flies off|It barks|Its spines do not help against blades.
+What is better than with a petrol mower?|It makes no exhaust fumes in the garden|It smells of flowers|It mows trees too|It never needs power|It is cleanest with green electricity.
+What helps bees in the lawn?|Leaving a corner with flowers|Mowing everything every day|Painting the grass|Paving the lawn|Insects find food and shelter in tall grass.
+== beetroboter
+Wie entfernt der Beet-Roboter das Unkraut?|Er hackt es weg|Er spritzt Gift|Er singt ihm vor|Er deckt es mit Beton zu|Große Hackroboter fahren schon auf Feldern.
+Womit unterscheidet er Salat und Unkraut?|Mit einer Kamera|Mit der Nase|Mit einem Magneten|Mit einem Thermometer|Ein Programm hat an vielen Bildern gelernt.
+Warum ist weniger Unkrautgift gut?|Es kann sonst ins Grundwasser kommen|Es macht das Gemüse eckig|Es ist zu laut|Es lockt Regen an|Auch Insekten und Bodentiere haben etwas davon.
+100 Liter Spritzmittel, der Roboter spart 80 %. Wie viel bleibt?|20 Liter|80 Liter|180 Liter|8 Liter|100 − 80 = 20.
+--
+How does the bed robot remove weeds?|It hoes them away|It sprays poison|It sings to them|It covers them with concrete|Big hoeing robots already work in fields.
+How does it tell lettuce from weeds?|With a camera|With its nose|With a magnet|With a thermometer|A program has learned from many pictures.
+Why is less weedkiller good?|Otherwise it can get into the groundwater|It makes vegetables square|It is too loud|It attracts rain|Insects and soil animals benefit too.
+100 litres of spray, the robot saves 80%. How much is left?|20 litres|80 litres|180 litres|8 litres|100 − 80 = 20.
