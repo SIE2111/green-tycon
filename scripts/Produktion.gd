@@ -303,16 +303,30 @@ func produkte(werk: String) -> Array:
 func stoffe(pid: String) -> Array:
 	return STOFF.get(pid, ["kunststoff", "elektronik"])
 
-# Was fuer n Stueck noch fehlt: {Sorte: Menge}; vor 1990 nichts
-func fehlt_stoff(pid: String, n: int) -> Dictionary:
+# So viel Material braucht der Auftrag: {Sorte: Stueck}; vor 1990 nichts. Es kostet hoechstens ein Zehntel von dem,
+# was der Auftrag einbringt (Wunsch des Nutzers 31.12.2026): teure Ware braucht mehr, billige weniger.
+const STOFF_ANTEIL := 0.10
+
+func stoff_bedarf(werk: String, pid: String, n: int) -> Dictionary:
 	var f: Dictionary = {}
-	if not map._nur_produktion(pid):
+	if n <= 0 or not map._nur_produktion(pid):
 		return f
-	var je: int = int(ceil(float(n) / stoffe(pid).size()))
-	for s in stoffe(pid):
-		var rest: int = je - int(map.mat.bestand.get(s, 0))
-		if rest > 0:
-			f[s] = rest
+	var darf: float = auftrag_gewinn(werk, pid, n) * STOFF_ANTEIL
+	var sorten: Array = stoffe(pid)
+	var satz := func(l): return l.reduce(func(k, s): return k + float(map.mat.SORTEN[s]["preis"]), 0.0)
+	if darf < satz.call(sorten):   # kleiner Auftrag: nur die billigere Sorte
+		sorten = [sorten.reduce(func(m, s): return s if float(map.mat.SORTEN[s]["preis"]) < float(map.mat.SORTEN[m]["preis"]) else m)]
+	for s in sorten:
+		f[s] = maxi(1, int(darf / satz.call(sorten)))
+	return f
+
+# Was davon noch fehlt
+func fehlt_stoff(werk: String, pid: String, n: int) -> Dictionary:
+	var f: Dictionary = stoff_bedarf(werk, pid, n)
+	for s in f.keys():
+		f[s] -= int(map.mat.bestand.get(s, 0))
+		if f[s] <= 0:
+			f.erase(s)
 	return f
 
 func stoff_kosten(f: Dictionary) -> float:
@@ -320,6 +334,9 @@ func stoff_kosten(f: Dictionary) -> float:
 	for s in f:
 		k += f[s] * map.mat.preis(s)
 	return roundf(k)
+
+func stoff_preis(werk: String, pid: String, n: int) -> float:
+	return stoff_kosten(stoff_bedarf(werk, pid, n))
 
 func stoff_text(f: Dictionary) -> String:
 	return " und ".join(f.keys().map(func(s): return "%d %s%s" % [f[s], map.mat.name_von(s), " (aus deinem Werk, halb so teuer)" if map.mat.hat_gruen(s) else ""]))
@@ -438,7 +455,7 @@ func lager_erloes(werk: String, pid: String) -> float:
 	return roundf(vorrat_stueck(werk) * _preis(pid) * map.gewinn_faktor())
 
 func lager_gewinn(werk: String, pid: String) -> float:
-	return lager_erloes(werk, pid) - kosten(werk, pid) if hat_lager() else 0.0
+	return lager_erloes(werk, pid) - kosten(werk, pid) - stoff_preis(werk, pid, vorrat_stueck(werk)) if hat_lager() else 0.0
 
 # Bestellen im Werk (Fenster: BauFenster.gd), code = Erfindung|auftrag, |vorrat oder |material
 func bestellen(werk: String, code: String) -> String:
@@ -448,7 +465,7 @@ func bestellen(werk: String, code: String) -> String:
 	if voll(werk):
 		return "Eins nach dem anderen. Mehr Platz habe ich gerade nicht."
 	if art == "material":
-		var f: Dictionary = fehlt_stoff(pid, stueckzahl(werk))
+		var f: Dictionary = fehlt_stoff(werk, pid, stueckzahl(werk))
 		if not map._pay(stoff_kosten(f)):
 			return "Dafür reicht das Geld nicht."
 		for s in f:
@@ -458,8 +475,9 @@ func bestellen(werk: String, code: String) -> String:
 	var n: int = stueckzahl(werk) if art == "auftrag" else vorrat_stueck(werk)
 	if n <= 0:
 		return "Dein Lager ist voll. Erweitere es, bau ein größeres Lager oder warte, bis etwas verkauft ist."
-	if not fehlt_stoff(pid, n).is_empty():
-		return "Erst das Material: %s." % stoff_text(fehlt_stoff(pid, n))
+	var braucht: Dictionary = stoff_bedarf(werk, pid, n)
+	if not fehlt_stoff(werk, pid, n).is_empty():
+		return "Erst das Material: %s." % stoff_text(fehlt_stoff(werk, pid, n))
 	var nm: String = String(map.PRODUCTS[pid][0])
 	var zeit: float = dauer(werk, n)
 	var text := ""
@@ -468,16 +486,15 @@ func bestellen(werk: String, code: String) -> String:
 		var kunde: String = map.ideen.kunde(pid)
 		if kunde == "":
 			kunde = KUNDEN[randi() % KUNDEN.size()]
-		text = "Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro Gewinn." % [kunde, n, nm, map._tage_text(zeit), int(gewinn(werk, pid))]
+		text = "Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro." % [kunde, n, nm, map._tage_text(zeit), int(gewinn(werk, pid))]
 	else:
 		var k: float = kosten(werk, pid)
 		if not map._pay(k):
 			return "Dafür reicht das Geld nicht."
 		map.projekte.hergestellt(pid, k)
 		text = "Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro." % [n, nm, map._tage_text(zeit), int(k)]
-	if map._nur_produktion(pid):   # das Material wird verbaut
-		for s in stoffe(pid):
-			map.mat.bestand[s] = maxi(0, int(map.mat.bestand.get(s, 0)) - int(ceil(float(n) / stoffe(pid).size())))
+	for s in braucht:   # das Material wird verbaut
+		map.mat.bestand[s] = maxi(0, int(map.mat.bestand.get(s, 0)) - int(braucht[s]))
 	auftraege.append({"werk": werk, "pid": pid, "n": n, "art": art, "rest": zeit})
 	map._rebuild_hand(true)
 	return text

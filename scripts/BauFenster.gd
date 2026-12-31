@@ -329,7 +329,7 @@ func _kachel(e: Array) -> Button:
 	return b
 
 func _zusatz(e: Array) -> Array:   # kleine Zeile ganz unten auf dem Bild
-	return ["🧱 Material fehlt", WARN] if e[1] == "ware" and not _prod().fehlt_stoff(e[0], _prod().stueckzahl(werk)).is_empty() else []
+	return ["🧱 Material fehlt", WARN] if e[1] == "ware" and not _prod().fehlt_stoff(werk, e[0], _prod().stueckzahl(werk)).is_empty() else []
 
 func _kurz(e: Array) -> Array:
 	if e[1] == "filter":
@@ -388,7 +388,7 @@ func _karten(r: Control, pid: String) -> void:
 
 func _material_karte(r: Control, pid: String) -> void:
 	var p = _prod()
-	var f: Dictionary = p.fehlt_stoff(pid, p.stueckzahl(werk))
+	var f: Dictionary = p.fehlt_stoff(werk, pid, p.stueckzahl(werk))
 	if f.is_empty():
 		return
 	var teile: Array = f.keys().map(func(s): return "%d × %s%s" % [f[s], raum.tr(map.mat.name_von(s)), raum.tr(" (aus deinem Werk, halb so teuer)") if map.mat.hat_gruen(s) else ""])
@@ -402,11 +402,17 @@ func _kunde_karte(r: Control, pid: String) -> void:
 	if not p.kunde_da(pid):
 		_karte(r, "📋 Für einen Kunden", ["Dieses Jahr hat schon ein Kunde bestellt. Der nächste kommt %d." % (map._year() + 1)], GRAU)
 		return
-	var c := _karte(r, "📋 Für einen Kunden", ["%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n))], "Du verdienst %s €." % _pkt(p.gewinn(werk, pid))], GRUEN)
-	if p.fehlt_stoff(pid, n).is_empty():
+	var c := _karte(r, "📋 Für einen Kunden", ["%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n))], _kunde_satz(pid, n)], GRUEN)
+	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_knopf(c, "📋 Für Kunden bauen", func(): _tat(pid, "auftrag", true), 17)
 	else:
 		_text(c, "🔒 Erst Material kaufen", 15, GRAU)
+
+func _kunde_satz(pid: String, n: int) -> String:
+	var p = _prod()
+	if p.stoff_preis(werk, pid, n) <= 0.0:
+		return "Du verdienst %s €." % _pkt(p.gewinn(werk, pid))
+	return raum.tr("Der Kunde zahlt %s €. Material kostet %s €, dir bleiben %s €.") % [_pkt(p.gewinn(werk, pid)), _pkt(p.stoff_preis(werk, pid, n)), _pkt(p.gewinn(werk, pid) - p.stoff_preis(werk, pid, n))]
 
 func _lager_karte(r: Control, pid: String) -> void:
 	var p = _prod()
@@ -423,8 +429,8 @@ func _lager_karte(r: Control, pid: String) -> void:
 		return
 	var k: float = p.kosten(werk, pid)
 	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz()],
-		"Du bezahlst jetzt %s € und bekommst nach und nach %s €." % [_pkt(k), _pkt(p.lager_erloes(werk, pid))]], GRUEN)
-	if p.fehlt_stoff(pid, n).is_empty():
+		raum.tr("Material %s € und Herstellung %s €. Du bekommst nach und nach %s €.") % [_pkt(p.stoff_preis(werk, pid, n)), _pkt(k), _pkt(p.lager_erloes(werk, pid))] if p.stoff_preis(werk, pid, n) > 0.0 else "Du bezahlst jetzt %s € und bekommst nach und nach %s €." % [_pkt(k), _pkt(p.lager_erloes(werk, pid))]], GRUEN)
+	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_geld_knopf(c, "📦 Auf Lager bauen · %s €" % _pkt(k), k, func(): _tat(pid, "vorrat", true))
 	else:
 		_text(c, "🔒 Erst Material kaufen", 15, GRAU)

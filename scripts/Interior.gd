@@ -514,6 +514,7 @@ var zeit_cb: Callable = Callable()        # liefert "" oder den Grund, warum Max
 var erf_fenster: Callable = Callable()   # Alte Fabrik: Fenster mit den Bildern (FabrikFenster.gd)
 var kauf_liste_cb: Callable = Callable()   # liefert [id, Name, Preis, Listenpreis]
 var kauf_cb: Callable = Callable()         # (id, "kaufen"|"verhandeln") -> {text, preis, fertig}
+var grund_cb: Callable = Callable()       # Rathaus: Grund beantragen (Grundantrag.gd)
 var kauf_fokus: String = ""                # Grundstueck, ueber das Max verhandeln will
 var _gehandelt: Dictionary = {}
 var werk_titel: String = ""   # Werkhalle: welches Werk und was dort entsteht
@@ -1089,6 +1090,8 @@ func _rathaus_menu() -> void:
 	if ausschreibung != null and ausschreibung.ausschreibung_offen():
 		entries.push_front(["📝 Ausschreibung " + ("fortsetzen" if ausschreibung.angefangen() else "starten"), _ausschreibung_menu])
 	entries.append_array(_nochmal_eintrag())
+	if grund_cb.is_valid():
+		entries.append_array(grund_cb.call(self))
 	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
 	for o in _room["options"]:
 		var reply: String = o["reply"]

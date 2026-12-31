@@ -492,7 +492,7 @@ func _thema_text(t: String) -> String:
 		"arbeit":
 			return "Max kann arbeiten gehen: im Sägewerk, Stahlwerk, Zementwerk, in der Glashütte oder im Kraftwerk für 2.000 € im Monat, in der Alten Fabrik für 1.500 €.\n%s Leute haben gerade keine Arbeit. Neue Fabriken und Betriebe schaffen Arbeitsplätze, das macht die Stadt auch zufriedener." % map.projekte.punkte(float(map._leute()["ohne"]))
 		"grund":
-			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + (" Du kannst auch selbst eine Stelle auf der Karte aussuchen." if map._year() >= map.GRUND_WAHL_AB else " Eigene Plätze nebeneinander zählen zusammen.") + (" Für Wohnhäuser gibt es im Norden geförderten Baugrund, der kostet nur 30 %." if map.objs.any(func(o): return map._gefoerdert(o) and map._stadt_angebot(o)) else "")
+			return "Öffne „Bauen & Kaufen“ und wähle „Kaufen“. Dort siehst du alle freien Grundstücke mit Preis." + " Willst du eine andere Stelle, beantrage sie im Rathaus beim Bürgermeister. Draußen ist Grund am billigsten." + (" Für Wohnhäuser gibt es im Norden geförderten Baugrund, der kostet nur 30 %." if map.objs.any(func(o): return map._gefoerdert(o) and map._stadt_angebot(o)) else "")
 		"bauen", "neu":
 			var b := _moeglich(map.NEW_BUILDINGS.keys(), map.BUILD_YEAR, [])
 			var e := _moeglich(map.PRODUCT_ORDER, map.PRODUCT_YEAR, map.researched + map._pending + ["stahl"])

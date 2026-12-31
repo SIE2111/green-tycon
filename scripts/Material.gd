@@ -3,12 +3,13 @@ extends RefCounted
 # Besitzt er die gruene Quelle (z. B. das Wasserstoff-Stahlwerk), kostet es die Haelfte und macht kein CO2.
 # Fehlt einer Fabrik Material, steht sie still und verdient nichts; mehr passiert nicht.
 
+# Preis je Stueck (31.12.2026, Wunsch des Nutzers: Material war viel zu billig, jetzt zehnmal so viel)
 const SORTEN := {
-	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 4.0, "quelle": "giesserei", "wo": "im Stahlwerk", "gruen": "h2stahl"},
-	"glas": {"name": "Glas", "emoji": "🍾", "preis": 3.0, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
-	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 3.0, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
-	"holz": {"name": "Holz", "emoji": "🌲", "preis": 2.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "saegewerk"},   # auch die Gaertnerei (AUCH_GRUEN)
-	"elektronik": {"name": "Elektronik", "emoji": "🔌", "preis": 6.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "batterierecycling"},
+	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 40.0, "quelle": "giesserei", "wo": "im Stahlwerk", "gruen": "h2stahl"},
+	"glas": {"name": "Glas", "emoji": "🍾", "preis": 30.0, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
+	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 30.0, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
+	"holz": {"name": "Holz", "emoji": "🌲", "preis": 20.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "saegewerk"},   # auch die Gaertnerei (AUCH_GRUEN)
+	"elektronik": {"name": "Elektronik", "emoji": "🔌", "preis": 60.0, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "batterierecycling"},
 }
 # Was jede Fabrik im Monat braucht (je Sorte MENGE Stueck, mal Ausbaustufe)
 const FABRIKEN := {
@@ -34,15 +35,17 @@ const HERSTELLT := {
 }
 const AUCH_GRUEN := {"holz": "gaertnerei"}   # zweite eigene Quelle
 const IMMER_IM_WERK := ["glas"]   # auch mit Sammelstelle macht das Glas die Glashuette
-const MENGE := 10
-const PAKET := 60                # einmaliger Kauf
+const MENGE := 1
+const PAKET := 20                # einmaliger Kauf
 const PLATZ_HOF := 60            # ohne Lagerhalle liegt das Material im Hof
 const PLATZ_LAGER := 600
-const CO2_STUECK := 0.002        # t je Stueck aus einem alten Werk
+const CO2_STUECK := 0.01         # t je Stueck aus einem alten Werk
 # Bestellt wird im Werk, dann kommt ein Lastwagen (Wunsch des Nutzers 30.12.2026): so viele Tage dauert es
 const TAGE_WERK := 10.0
 const TAGE_EIGEN := 3.0          # aus Max' eigenem Werk
 const TAGE_IMPORT := 30.0        # Marco (Import-Export-Firma): alles auf einmal, aus Recycling, halb so viel CO2
+const BAU_MAX := 600             # so viele Stueck je Sorte braucht ein Bau hoechstens
+const CO2_BAU := 0.03            # Baumaterial kommt in grossen Mengen: je Stueck weniger CO2, damit die Ziele erreichbar bleiben
 const BONUS := 1.25              # Fabriken mit Material verdienen mehr als Gebaeude ohne
 
 # ---- Material zum BAUEN (ab 1990): jedes technische Bauwerk braucht Stoffe, die Max kauft oder selbst herstellt ----
@@ -83,7 +86,9 @@ static func bau_sorten(typ: String, bauj: int) -> Array:
 	return l.slice(0, n)
 
 func bau_stueck(typ: String) -> int:
-	return clampi(int(map._bau_preis(typ) / 2000.0), 10, PLATZ_HOF)
+	# je Sorte 2 bis 6 % vom Baupreis, alles zusammen hoechstens 10 % (Wunsch des Nutzers)
+	var satz: float = bau_sorten(typ, int(map.BUILD_YEAR.get(typ, 1980))).reduce(func(k, s): return k + float(SORTEN[s]["preis"]), 0.0)
+	return clampi(int(map._bau_preis(typ) / maxf(1000.0, satz * 10.0)), 10, BAU_MAX)
 
 func bau_liste(typ: String) -> Array:
 	if map._admin_zukunft:   # Admin baut zum Ausprobieren ohne Material
@@ -136,7 +141,7 @@ func vor(tage: float) -> void:
 		b["rest"] = float(b["rest"]) - tage
 		if float(b["rest"]) <= 0.0:
 			bestellt.erase(b)
-			_liefern(b["sorte"], int(b["n"]), 0.5 if b["imp"] else 1.0)
+			_liefern(b["sorte"], int(b["n"]), (0.5 if b["imp"] else 1.0) * (CO2_BAU if String(b.get("fuer", "")) != "" else 1.0))
 			da.append(b)
 	if da.is_empty():
 		return
@@ -166,13 +171,20 @@ func bau_verbrauchen(typ: String) -> void:
 	for sorte in bau_liste(typ):
 		bestand[sorte] = maxi(0, int(bestand.get(sorte, 0)) - n)
 
+# Was das fehlende Material fuer einen Bau kostet
+func bau_kosten(typ: String) -> float:
+	var k := 0.0
+	for sorte in bau_liste(typ):
+		k += bau_rest(typ, sorte) * preis(sorte)
+	return k
+
 # Direkt kaufen, was zum Bauen fehlt (Admin-Simulation)
 func bau_einkaufen(typ: String) -> void:
 	var n: int = bau_stueck(typ)
 	for sorte in bau_liste(typ):
 		var fehlt: int = n - int(bestand.get(sorte, 0))
 		if fehlt > 0 and map._pay(fehlt * preis(sorte)):
-			_liefern(sorte, fehlt)
+			_liefern(sorte, fehlt, CO2_BAU)
 
 # Sorten, die in den Werken zu kaufen sind: was die Fabriken brauchen und was fuer Neubauten gefragt ist
 func kaufbar() -> Array:

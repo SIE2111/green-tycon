@@ -95,7 +95,7 @@ const T := {
 	"Das Material ist da. Jetzt können wir %s bauen.": "The material is here. Now we can build %s.",
 	"Dein Lager ist voll. Erweitere die Lagerhalle oder warte, bis etwas verkauft ist.": "Your warehouse is full. Extend it or wait until something is sold.",
 	"Erst das Material: %s.": "The material first: %s.",
-	"Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro Gewinn.": "Done. Customer: %s, %d × %s. Delivery time: %s. After that you get %d euros profit.",
+	"Abgemacht. Besteller: %s, %d × %s. Lieferzeit: %s. Danach bekommst du %d Euro.": "Done. Customer: %s, %d × %s. Delivery time: %s. After that you get %d euros.",
 	"Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro.": "Done. %d × %s go into your warehouse. Delivery time: %s. That makes %d euros.",
 	"Geliefert: %d × %s. Du verdienst %d EUR.": "Delivered: %d × %s. You earn %d EUR.",
 	"%s ist fertig und liegt im Lager.": "%s is finished and in the warehouse.",

@@ -44,6 +44,7 @@ const BauFenster := preload("res://scripts/BauFenster.gd")
 const LagerFenster := preload("res://scripts/LagerFenster.gd")
 const FabrikFenster := preload("res://scripts/FabrikFenster.gd")
 const WerFenster := preload("res://scripts/WerFenster.gd")
+var antrag = preload("res://scripts/Grundantrag.gd").new(self)   # Grund beim Buergermeister beantragen
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
 var einsatz = preload("res://scripts/Einsatz.gd").new(self)   # Feuerwehr, Polizei, Rettung und der Brand alle zwei Jahre
@@ -1784,7 +1785,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1863,6 +1864,7 @@ func _load_game() -> bool:
 	prod.laden(d.get("produktion", {}))
 	handel.laden(d.get("handel", {}))
 	mat.laden(d.get("material", {}))
+	antrag.laden(d.get("antrag", {}))
 	filt.laden(d.get("filter", {}))
 	klima.quiz = d.get("quiz", {})
 	ziel.laden(d.get("ziel", {}))
@@ -1930,6 +1932,7 @@ func _after_load() -> void:
 	if dash != null:
 		dash.update_dashboard_ui()
 	_grundpreise_neu()
+	antrag.auffrischen()
 	_refresh_all()
 	_update_quest_ui()
 	_rebuild_hand(true)
@@ -3354,6 +3357,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	if _anzeige_tage >= 0.0:
 		l.append(["📢 Stellenanzeige", _anzeige_tage, 0.0])
 	l.append_array(auftraege.arbeiten())
+	l.append_array(antrag.arbeiten())
 	for e in ideen.laufend():
 		l.append(["💡 " + String(e[0]), float(e[1]), 0.0])
 	l.sort_custom(func(x, y): return float(x[1]) < float(y[1]))
@@ -4895,7 +4899,7 @@ func _strassennahe_kacheln() -> Array:
 
 # Unbebautes Grundstueck, das die Stadt noch verkauft und das beim Start zufaellig verteilt wurde
 func _stadt_angebot(o: Dictionary) -> bool:
-	return o["owner"] == "city" and o["type"] == "leer" and String(o["id"]).begins_with("start_")
+	return o["owner"] == "city" and o["type"] == "leer" and String(o["id"]).begins_with("start_") and not "_antrag_" in String(o["id"])
 
 # ---- Eigene leere Grundstuecke nebeneinander zaehlen zusammen ----
 const WIESE_PREIS := 500.0   # je Feld freie Wiese zwischen den Grundstuecken
@@ -5114,13 +5118,11 @@ func _grundstueck_fuer_bau(t: String) -> void:
 		_bau_ziel = t
 		if not _vergroessern(t).is_empty():
 			_land_dazu(t)
-		elif _year() >= GRUND_WAHL_AB:
-			_grund_waehlen(_bau_g(t), t)
 		else:
 			var a: Dictionary = _bestes_angebot(_bau_g(t), t)
-			if a.is_empty():
-				_set_cat("kaufen")
-				_show_toast("Gerade ist kein Grundstück groß genug. Ab %d suchst du dir die Stelle selbst aus." % GRUND_WAHL_AB)
+			if a.is_empty() or _year() >= GRUND_WAHL_AB:
+				antrag.hin(t)
+				_show_toast("Gerade ist kein Grundstück groß genug. Beantrage eines beim Bürgermeister.")
 				return
 			_grund_fuer[a["o"]["id"]] = t
 			_ansehen(a["o"]["id"])
@@ -5225,16 +5227,15 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 		_actions.move_child(nehmen, 2)
 	else:
 		nehmen.queue_free()
-	if _year() >= GRUND_WAHL_AB:
-		var selbst := Button.new()
-		selbst.focus_mode = Control.FOCUS_NONE
-		selbst.text = "🗺️ Lieber selbst eine Stelle auf der Karte wählen"
-		selbst.pressed.connect(func():
-			_blaettern = {}
-			_close()
-			_grund_waehlen(_bau_g(t), t))
-		_actions.add_child(selbst)
-		_actions.move_child(selbst, 4 if eigen and erstes >= 0 else 3)
+	var selbst := Button.new()   # eigene Stelle: das genehmigt der Buergermeister (Wunsch des Nutzers 31.12.2026)
+	selbst.focus_mode = Control.FOCUS_NONE
+	selbst.text = "🗺️ Andere Stelle beim Bürgermeister beantragen"
+	selbst.pressed.connect(func():
+		_blaettern = {}
+		_close()
+		antrag.hin(t))
+	_actions.add_child(selbst)
+	_actions.move_child(selbst, 4 if eigen and erstes >= 0 else 3)
 	_place_popup.call_deferred()
 	_neben_fenster.call_deferred(oid)   # das Fenster ist jetzt groesser als beim Oeffnen
 
@@ -5249,36 +5250,8 @@ var _grund_fuer: Dictionary = {}       # Grundstueck-Id -> Gebaeude, das dort hi
 func _grund_preis(g: int, k: Vector2i = Vector2i(999, 999)) -> float:
 	return float(_plot_dict("start_", "", k, g, g)["price"])
 
-func _grund_waehlen(g: int, t: String = "") -> void:
-	if not _money_ok(_grund_preis(g)):
-		_geld_fehlt(_grund_preis(g))
-		return
-	_grund_g = g
-	_grund_typ = t
-	_grund_zu = _belegte_kacheln(true)
-	_plan_oeffne("grund")
-	_plan_toggle.text = "✖ Abbrechen"
-	_show_toast("Grundstück %dx%d ab %d €%s: Klick auf die Stelle. Am Dom ist es teuer, weiter draußen billiger. Gelb = geht, Rot = kein Platz." % [g, g, int(_grund_preis(g)), " (%s)" % NEW_BUILDINGS[t][0] if t != "" else ""])
-
-# Das Grundstueck liegt mittig unter der Maus
-func _grund_ecke(k: Vector2i) -> Vector2i:
-	return k - Vector2i((_grund_g - 1) / 2, (_grund_g - 1) / 2)
-
 func _grund_frei(k: Vector2i) -> bool:
 	return range(_grund_g * _grund_g).all(func(i): return _welt.kachel_gueltig(k + Vector2i(i % _grund_g, i / _grund_g))) and _startplot_frei(k, _grund_g, _grund_g, _grund_zu, true)
-
-func _grund_kaufen(k: Vector2i) -> void:
-	if _welt.neben_gleis(k, _grund_g):
-		_show_toast("Zu nah am Gleis. Ein Feld dazwischen bleibt frei, nur der Bahnhof steht direkt daran.")
-		return
-	if not _grund_frei(k):
-		_show_toast("Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus." % [_grund_g, _grund_g])
-		return
-	var preis: float = _grund_preis(_grund_g, k)
-	if not _money_ok(preis):
-		_geld_fehlt(preis)
-		return
-	_confirm_buy("Grundstück %dx%d an dieser Stelle kaufen? Weiter weg vom Dom ist es billiger." % [_grund_g, _grund_g], "%d €" % int(preis), _grund_nehmen.bind(k, preis))
 
 func _grund_nehmen(k: Vector2i, preis: float) -> void:
 	if not _grund_frei(k) or not _pay(preis):
@@ -5386,21 +5359,27 @@ func _bergweg_neu() -> void:
 # Bis 30.12.2026 wuchs die Stadt vom Tunnel aus mit einer Sackgasse unter den Fuss des Bergs: einmal wegraeumen.
 # Was Max selbst gemalt hat (asphalt_neu) und was zu einem Gebaeude fuehrt, bleibt.
 func _bergfuss_raeumen() -> void:
-	if _plan_mode or _ki_gesagt.has("bergfuss"):
+	if _plan_mode or _ki_gesagt.has("bergfuss2"):
 		return
-	_ki_gesagt["bergfuss"] = true
+	_ki_gesagt["bergfuss2"] = true
 	var weg: Array = _welt.strassen.keys().filter(func(k): return _welt.am_bergfuss(k) and not _welt.asphalt_neu.has(k))
 	if weg.is_empty():
 		return
 	var arme := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var haus := func(k): return objs.any(func(o): return not _berg_platz(o) and Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o))).grow(1).has_point(k))
-	if weg.any(haus):   # nur die toten Enden
+	var vorher: Dictionary = _welt.strassen.duplicate()
+	var ohne: Array = _welt.ohne_weg.keys()
+	for k in weg:
+		_welt.strassen.erase(k)
+	_welt._rechne_zufahrten()
+	if _welt.ohne_weg.keys().any(func(id): return not id in ohne):   # ein Haus braucht sie: nur die toten Enden
+		_welt.strassen = vorher
 		var tot: Array = []
 		var i := 0
 		while i < weg.size():
 			var k: Vector2i = weg[i]
 			i += 1
-			if not haus.call(k) and arme.filter(func(d): return _welt.strassen.has(k + d) and not k + d in tot).size() <= 1:
+			if not haus.call(k) and arme.filter(func(d): return _welt.verbunden(k, d) and not k + d in tot).size() <= 1:
 				tot.append(k)
 				weg.erase(k)
 				i = 0
@@ -5731,6 +5710,8 @@ const LAGE_TEUER := 1.4
 const LAGE_BILLIG := 0.5
 
 func _lage_faktor(k: Vector2i, g: int, tiefe: int) -> float:
+	if _acker(k, g, tiefe):
+		return LAGE_BILLIG
 	var weit: float = (Vector2(k) + Vector2(g, tiefe) / 2.0).distance_to(DOM_MITTE)
 	return clampf(LAGE_TEUER - (weit - 6.0) * 0.03, LAGE_BILLIG, LAGE_TEUER)
 
@@ -5744,14 +5725,18 @@ const KACHEL_AUSSEN := 1000.0
 func _grund_kachelpreis(k: Vector2i, g: int, tiefe: int) -> float:
 	var weit: float = (Vector2(k) + Vector2(g, tiefe) / 2.0).distance_to(DOM_MITTE)
 	var je: float = clampf(KACHEL_INNEN - (weit - 6.0) * (KACHEL_INNEN - KACHEL_AUSSEN) / 30.0, KACHEL_AUSSEN, KACHEL_INNEN)
+	if _acker(k, g, tiefe):
+		je = KACHEL_AUSSEN
+	return snappedf(je * g * tiefe, 100.0)
+
+# Liegt der Grund zur Haelfte auf Acker? Dann ist er so billig wie ganz draussen
+func _acker(k: Vector2i, g: int, tiefe: int) -> bool:
 	var acker := 0
 	for x in g:
 		for y in tiefe:
 			if _welt != null and _welt.boden.get(k + Vector2i(x, y), "gras") == "feld":
 				acker += 1
-	if acker * 2 >= g * tiefe:
-		je = KACHEL_AUSSEN
-	return snappedf(je * g * tiefe, 100.0)
+	return acker * 2 >= g * tiefe
 
 # Preise aller Gruende, die noch zu kaufen sind, neu rechnen (beim Laden und jedes Jahr)
 func _grundpreise_neu() -> void:
@@ -5763,6 +5748,8 @@ func _grundpreise_neu() -> void:
 		o["price"] = snappedf(_grund_kachelpreis(o["kachel"], int(o["groesse"]), _tiefe(o)) * _zweck_faktor(o), 100.0)
 		if _zweck(o) == "bahn":
 			o["price"] = GLEIS_PREIS
+		if antrag.genehmigt.has(o["id"]):   # zugesagt ist zugesagt
+			o["price"] = float(antrag.genehmigt[o["id"]]["preis"])
 		if float(_kauf_preis.get(o["id"], 0.0)) > float(o["price"]):
 			_kauf_preis.erase(o["id"])
 
@@ -5776,6 +5763,8 @@ func _plot_dict(id: String, nm: String, k: Vector2i, g: int, tiefe: int = 0) -> 
 	preis = snappedf(preis * _zweck_faktor({"id": id}), 100.0)
 	if _zweck({"id": id}) == "bahn":
 		preis = GLEIS_PREIS
+	if AntragScript.fuer(id) in BAU_GLEIS:   # ein Bahnhof kostet am Gleis nie mehr als auf einem Bahngrund
+		preis = minf(preis, GLEIS_PREIS)
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": preis, "forsale": true, "hint": ""}
 
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
@@ -6115,12 +6104,20 @@ static func _zweck(o: Dictionary) -> String:
 	var id: String = String(o.get("id", ""))
 	if id.begins_with("gleis_") and id.ends_with("_bahn"):
 		return "bahn"
+	if "_antrag_" in id:   # vom Buergermeister genehmigt (Grundantrag.gd)
+		return "antrag"
 	return "wohn" if id.contains("_wohnbau_") else "industrie" if id.contains("_industrie_") else ""
 
+const AntragScript := preload("res://scripts/Grundantrag.gd")
+
 static func _zweck_faktor(o: Dictionary) -> float:
+	if _zweck(o) == "antrag":
+		return AntragScript.RABATT if AntragScript.fuer(String(o["id"])) != "" else 1.0
 	return {"wohn": FOERDERUNG, "industrie": INDUSTRIE}.get(_zweck(o), 1.0)
 
-static func _zweck_satz(o: Dictionary) -> String:
+func _zweck_satz(o: Dictionary) -> String:
+	if _zweck(o) == "antrag":
+		return antrag.satz(String(o["id"]))
 	return {"wohn": "🏘️ Geförderter Baugrund: Er kostet nur 30 %, dafür dürfen hier nur Wohnhäuser stehen.",
 		"industrie": "🏭 Industriegrund: Er kostet nur die Hälfte, dafür dürfen hier nur Fabriken, Hallen, Energie und Recycling stehen.",
 		"bahn": "🚆 Bahngrund: Er liegt direkt am großen Gleis. Er ist für Bahnhöfe gedacht, du darfst aber auch alles andere bauen."}.get(_zweck(o), "")
@@ -6129,6 +6126,8 @@ static func _zweck_satz(o: Dictionary) -> String:
 func _nur_fuer(o: Dictionary, t: String) -> bool:
 	if _berg_platz(o):   # auf den Kuppen Windraeder und Messstation, auf der Alm nur Huetten (BAU_PLOT)
 		return not _berg_passt(t, o)
+	if _zweck(o) == "antrag":
+		return not AntragScript.fuer(String(o["id"])) in ["", t]
 	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t) \
 		or _zweck(o) == "industrie" and not _ist_industrie(t)
 
@@ -6485,6 +6484,7 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_zeige_fertig_fenster(an)
 	if an:
 		_schritte = []
+		_stueck_orte = {}
 		_schritt_geld = 0.0
 		_schritt_getan = false
 		_schritt_letzt = _schritt_stand()
@@ -6497,7 +6497,9 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	if an:
 		_close()
 	else:
+		_info_zu()
 		if _plan_tool == "grund":
+			antrag.ende()
 			_plan_tool = "bewegen"
 			(_plan_buttons["bewegen"] as Button).button_pressed = true
 		_welt.markiere(Vector2i(-9999, -9999))
@@ -6535,6 +6537,7 @@ func _schritt_achten(delta: float) -> void:
 		_schritt_merken()
 
 func _schritt_zurueck() -> void:
+	_info_zu()
 	_schritt_merken()
 	if _schritte.is_empty():
 		_show_toast("Du bist wieder am Anfang.")
@@ -6555,6 +6558,8 @@ func _schritt_zurueck() -> void:
 	_schritt_letzt = _schritt_stand()
 	_fertig_stelle.call_deferred()
 	_show_toast("Ein Schritt zurück.")
+	if _stueck_orte.has(_schritte.size()):
+		_stueck_weiter.callv(_stueck_orte[_schritte.size()])
 
 # Planungsmodus oeffnen und gleich ein Werkzeug waehlen (von den Bauen-Karten aus)
 # Grosses Fenster unten in der Mitte, solange Max etwas aufstellt oder plant
@@ -6627,7 +6632,12 @@ func _zeige_fertig_fenster(an: bool) -> void:
 func _fertig_stelle() -> void:
 	if _fertig_fenster == null or not _fertig_fenster.visible:
 		return
-	if _plan_tool.begins_with("box_"):
+	var grund: bool = _plan_tool == "grund"
+	(_fertig_text.get_parent().get_child(1) as Button).visible = not grund
+	(_fertig_text.get_parent().get_child(2) as Button).text = "✖ Abbrechen" if grund else "✔ Fertig"
+	if grund:
+		_fertig_text.text = "🗺️ Tippe die Stelle an."
+	elif _plan_tool.begins_with("box_"):
 		var bpid: String = _plan_tool.substr(4)
 		_fertig_text.text = "%s aufstellen (%d von %d)\nKlick auf eine freie Stelle." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
 	else:
@@ -6902,7 +6912,7 @@ func _plan_oeffne(tid: String) -> void:
 	_set_plan_mode(true)
 	if _plan_buttons.has(tid):
 		(_plan_buttons[tid] as Button).button_pressed = true
-	_show_toast("Male oder setze es mit der Maus auf die Karte. Wenn du fertig bist, drück unten „Fertig“.")
+	_show_toast("Male oder setze es auf die Karte. Wenn du fertig bist, drück unten „Fertig“.")
 
 # ---- Doppelklick auf Container, Baum, Straße ...: zeigt, was es ist, und erlaubt Verschieben und Entfernen ----
 var _info_box: PanelContainer = null
@@ -6939,6 +6949,8 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	if not bhf.is_empty() and Rect2i(Vector2i(bhf["kachel"]) - Vector2i(2, 2), Vector2i(int(bhf["groesse"]) + 4, int(bhf["groesse"]) + 4)).has_point(k):
 		_open(bahnstrom.ID)   # Bahnhof und Gleis davor: das Bahnhofs-Fenster mit der Oberleitung
 		return
+	if box < 0 and _obj_bei(k).is_empty() and not _welt.strassen.has(k) and not _welt.wege.has(k):
+		k = _prellbock_nah(k)
 	var drauf: Dictionary = _obj_bei(k)   # ein freier Grund (z. B. am Schienenkreis) mit Gleis, Strasse oder Weg darauf hindert das Stueck-Fenster nicht
 	var verkehr_hier: bool = _welt.schienen.has(k) or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k)
 	if not _welt.kachel_gueltig(k) or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
@@ -7005,6 +7017,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel." + _zug_satz()
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		_prellbock_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
 		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _info_zu(); _welt.male(k, "gleis_weg"); _welt.speichern()])
@@ -7047,6 +7060,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		text = "Ein Bach mit flachem Ufer ist Heimat für Frösche, Libellen und kleine Fische. Bei Hitze kühlt er die Luft."
 		knoepfe.append(["➕ Bach weitermalen", func(): _info_zu(); _plan_oeffne("bach")])
 		knoepfe.append(["🗑️ Bach hier entfernen", func(): _info_zu(); _welt.male(k, "bach_weg"); _welt.speichern()])
+	elif drauf.is_empty() and _welt.boden.get(k, "gras") in ["gras", "feld"]:   # freie Wiese: diese Stelle beim Buergermeister beantragen
+		titel = "🌾 Freie Wiese"
+		text = "Hier gehört der Grund der Stadt. Im Rathaus kannst du ihn beantragen."
+		knoepfe.append(["🏛️ Beim Bürgermeister beantragen", func(): _info_zu(); antrag.hin("", k)])
 	else:
 		return
 	_info_zeigen(titel, text, knoepfe, pos, i)
@@ -7091,9 +7108,10 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 		_welt.markiere_flaeche(_welt.land[i][1], int(_welt.land[i][2]))
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var innen: Vector2 = v.get_combined_minimum_size()
-	rolle.custom_minimum_size = Vector2(innen.x, minf(innen.y, vp.y - _hand_height() - 40.0))
+	var unten: float = _hand_height() + (_fertig_fenster.size.y + 10.0 if _plan_mode and _fertig_fenster != null else 0.0)   # die Leiste „Zurück / Fertig“ bleibt frei
+	rolle.custom_minimum_size = Vector2(innen.x, minf(innen.y, vp.y - unten - 40.0))
 	_info_box.reset_size()
-	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, 8.0, maxf(8.0, vp.y - _hand_height() - _info_box.size.y - 8.0)))
+	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, 8.0, maxf(8.0, vp.y - unten - _info_box.size.y - 8.0)))
 	_zieh_info = preload("res://scripts/Ziehen.gd").new(_info_box, "objekt_info")   # am Rand oder Titel greifen und verschieben
 
 var _zieh_info = null
@@ -7142,10 +7160,30 @@ func _stueck_richtungen(k: Vector2i, art: String) -> Array:
 		frei.push_front(-(nachbarn[0] as Vector2i))
 	return frei
 
+# Am Ende von Gleis oder Strasse geht es von selbst geradeaus weiter, kein „Richtung drehen“ (Wunsch des Nutzers 31.12.2026).
+# Vector2i.ZERO = kein Ende: dort waehlt Max die Richtung
+func _stueck_vor(k: Vector2i, art: String) -> Vector2i:
+	if not art in ["gleis", "strasse"]:   # Wege und Radwege haben keine Kurven zur Wahl
+		return Vector2i.ZERO
+	var nachbarn: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return _welt.menge(art).has(k + d) and (art != "strasse" or _welt.verbunden(k, d)))
+	if art == "gleis" and _ist_gleisende(k):
+		nachbarn = _welt._schienen_bild.anschluesse(k)
+	elif art == "strasse":
+		nachbarn += _welt.schraeg_von(art, k)
+	if nachbarn.size() != 1:
+		return Vector2i.ZERO
+	var ab := -Vector2(nachbarn[0]).normalized()
+	return RICHTUNG8.reduce(func(m, d): return d if Vector2(d).normalized().dot(ab) > Vector2(m).normalized().dot(ab) + 0.01 else m)
+
 func _pfeil(d: Vector2i) -> String:
 	var v: Vector2 = _welt.iso(Vector2(d)) - _welt.iso(Vector2.ZERO)
 	var w: int = posmod(roundi(v.angle() / (PI / 4.0)), 8)
 	return tr(["rechts", "rechts unten", "unten", "links unten", "links", "links oben", "oben", "rechts oben"][w])   # Pfeil-Zeichen fehlen in der Schrift
+
+# Auf dem Bildschirm links oder rechts, nur ein genau senkrechtes Gleis geht nach oben oder unten
+func _fahrtrichtung(d: Vector2i) -> String:
+	var v: Vector2 = _welt.iso(Vector2(d)) - _welt.iso(Vector2.ZERO)
+	return tr(("rechts" if v.x > 0 else "links") if absf(v.x) > 1.0 else ("unten" if v.y > 0 else "oben"))
 
 func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> void:
 	# Mitten in einem Gleis (Wunsch des Nutzers 22.12.2026): hier eine Weiche einsetzen, die in einer grossen Kurve abzweigt
@@ -7154,28 +7192,33 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 		if durch.size() == 2:
 			# alle vier Kurven gleich zur Wahl, kein "Fahrtrichtung drehen" (Wunsch des Nutzers 26.12.2026)
 			var kn: Array = []
+			durch.sort_custom(func(a, b): return _welt.iso(Vector2(a)).x < _welt.iso(Vector2(b)).x)   # Fahrtrichtung links zuerst
 			for d in durch:
-				for seite in [1, -1]:
-					kn.append(["🔁 Weiche mit Kurve nach %s" % _pfeil(_dreh(d, seite)), _stueck_bauen.bind(k, art, d, ["🔁 Weiche", [[0, seite * 0.5, seite, seite]]])])
+				for seite in [-1, 1]:   # benannt nach der Fahrtrichtung (Wunsch des Nutzers 31.12.2026)
+					kn.append(["🔁 " + tr("Fahrtrichtung %s: Weiche %s") % [_fahrtrichtung(d), tr("rechts" if seite > 0 else "links")], _stueck_bauen.bind(k, art, d, ["🔁 Weiche", [[0, seite * 0.5, seite, seite]]])])
 			kn.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-			_info_zeigen("➕ Gleis ändern", "Wohin soll die Weiche abzweigen? Am Ende der Kurve baust du weiter.", kn, pos)
+			_info_zeigen("➕ Gleis ändern", "Wohin fährt der Zug, und auf welcher Seite soll es abzweigen? Am Ende der Kurve baust du weiter.", kn, pos)
 			_welt.markiere(k)
 			return
 	var richtungen: Array = _stueck_richtungen(k, art)
 	if richtungen.is_empty():
 		_show_toast("Hier ist rundherum schon alles belegt.")
 		return
-	if not richtungen.has(f):
+	var vor: Vector2i = _stueck_vor(k, art)
+	if vor != Vector2i.ZERO:
+		f = vor
+	elif not richtungen.has(f):
 		f = richtungen[0]
 	var name: String = {"strasse": "Straße", "pfad": "Weg", "gleis": "Gleis", "radweg": "Radweg"}[art]
 	var knoepfe: Array = []
-	knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
+	if vor == Vector2i.ZERO:
+		knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE + (STRASSEN_KURVEN if art == "strasse" and (f.x == 0 or f.y == 0) else [])):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
-	if art == "gleis" and _ist_gleisende(k):
-		knoepfe.append(["⛔ Prellbock entfernen" if _welt._schienen_bild.hat_prellbock(k) else "⛔ Prellbock setzen", func(): _info_zu(); _prellbock_tippen(k)])
+	if art == "gleis":
+		_prellbock_knopf(k, knoepfe)
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-	_info_zeigen("➕ %s anbauen" % name, "Wähle ein Stück. Es wird in Richtung %s angebaut und verbindet sich von selbst." % _pfeil(f), knoepfe, pos)
+	_info_zeigen("➕ %s anbauen" % name, "Es geht nach %s weiter." % _pfeil(f), knoepfe, pos)
 	_welt.markiere(k + f)
 
 func _hauptgleis(k: Vector2i) -> bool:
@@ -7193,6 +7236,13 @@ func _gleis_durch(k: Vector2i) -> Array:
 	return l
 
 func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
+	var erstes: bool = not _plan_mode
+	if not erstes:
+		_schritt_merken()   # jedes Stueck ist ein eigener Schritt
+	if erstes:   # unten erscheint „Zurück“ und „Fertig“ wie beim Malen (Wunsch des Nutzers 31.12.2026)
+		_plan_oeffne("hand")
+	_stueck_orte[_schritte.size()] = [k, art, f]
+	_schritt_getan = true
 	var werkzeug: String = art
 	if art == "gleis" and int(_welt.schienen.get(k, 1)) == 2:
 		werkzeug = "gleis_strom"
@@ -7200,6 +7250,8 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	var gebaut := 0
 	var zu_wenig := false
 	var pleite := false
+	var ende: Vector2i = k
+	var zuletzt: Vector2i = f
 	for strang in st[1]:
 		var ab: int = int(strang[0])
 		var t: Vector2i = k if ab == 0 or erster.size() < ab else erster[ab - 1]
@@ -7224,6 +7276,9 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 			quert = d if auf_strasse else Vector2i.ZERO
 			t = neu
 			if strang == st[1][0]:
+				ende = neu
+				zuletzt = d
+			if strang == st[1][0]:
 				erster.append(neu)
 	_info_zu()
 	_welt.speichern()
@@ -7235,10 +7290,23 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 		_show_toast("%s: %d Felder angebaut. Weiter ging es nicht, dort ist etwas im Weg." % [st[0], gebaut])
 	elif pleite:
 		pass   # es steht schon da, wie viel Geld fehlt
+	elif not erstes:
+		pass   # man sieht es, und das Fenster zum Weiterbauen ist offen
 	elif art == "gleis":
-		_show_toast("Angebaut. Gleis fertig? Dann tipp darauf und stell den Zug auf.")
+		_show_toast("Angebaut. Gleis fertig? Dann drück unten „Fertig“, tipp aufs Gleis und stell den Zug auf.")
 	else:
 		_show_toast("%s angebaut." % st[0])
+	_stueck_weiter(ende, art, zuletzt)
+
+var _stueck_orte: Dictionary = {}   # Zahl der Schritte davor -> [Kachel, Art, Richtung]: „Zurück“ macht dort das Fenster wieder auf
+
+# Am neuen Ende gleich weiterbauen, ohne wieder ins Menue zu gehen (Wunsch des Nutzers 31.12.2026)
+func _stueck_weiter(k: Vector2i, art: String, f: Vector2i) -> void:
+	if not _welt.menge(art).has(k) and not (art == "gleis" and _hauptgleis(k)):
+		return
+	if art == "gleis" and _welt.schienen.has(k) and _gleis_durch(k).size() > 1 or _stueck_richtungen(k, art).is_empty():   # angeschlossen: fertig
+		return
+	_stueck_fenster(k, art, f, Vector2(0, get_viewport().get_visible_rect().size.y / 2.0))
 
 # Der eigene Zug kommt erst, wenn Max sagt, dass das Gleis fertig ist (Wunsch des Nutzers 28.12.2026).
 # Wird am Gleis etwas geaendert, ist er wieder weg.
@@ -7496,7 +7564,7 @@ func _plan_press(k: Vector2i) -> void:
 		else:
 			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
 	elif _plan_tool == "grund":
-		_grund_kaufen(_grund_ecke(k))
+		antrag.tippen(antrag.ecke(k))
 	elif _plan_tool.begins_with("plot_"):
 		if _welt.neben_gleis(k, _plot_breite, _plot_tiefe):
 			_show_toast("Zu nah am Gleis. Ein Feld dazwischen bleibt frei.")
@@ -7601,7 +7669,7 @@ func _plan_vorschau(k: Vector2i) -> void:
 		var ob: Dictionary = _obj_unter_maus()   # zeigt, welches Gebaeude man greift
 		_welt.markiere_flaeche(ob["kachel"], int(ob["groesse"]), true, _tiefe(ob))
 	elif _plan_tool == "grund":
-		_welt.markiere_flaeche(_grund_ecke(k), _grund_g, _grund_frei(_grund_ecke(k)))
+		_welt.markiere_flaeche(antrag.ecke(k), antrag.g, antrag.geht(antrag.ecke(k)))
 	elif _plan_tool.begins_with("box_"):
 		_welt.markiere_flaeche(k, 1, _box_hindernis(k, _plan_tool) == "")
 	elif _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_"):
@@ -7817,7 +7885,23 @@ var _prell_letzt := Vector2i(-9999, -9999)
 func _ist_gleisende(k: Vector2i) -> bool:
 	return _welt.schienen.has(k) and _welt._schienen_bild != null and _welt._schienen_bild.anschluesse(k).size() == 1
 
+func _prellbock_knopf(k: Vector2i, knoepfe: Array) -> void:
+	if _ist_gleisende(k) and not _welt.strassen.has(k):
+		knoepfe.append(["⛔ Prellbock entfernen" if _welt._schienen_bild.hat_prellbock(k) else "⛔ Prellbock setzen", func(): _info_zu(); _prellbock_tippen(k)])
+
+# Der Prellbock ragt im Bild ueber das letzte Gleisfeld hinaus: ein Tipp knapp daneben meint auch das Gleisende
+func _prellbock_nah(k: Vector2i) -> Vector2i:
+	if _welt._schienen_bild == null or _welt.schienen.has(k):
+		return k
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var e := k + Vector2i(x, y)
+			if _welt.schienen.has(e) and _welt._schienen_bild.hat_prellbock(e) and _welt.iso(Vector2(e) + Vector2(0.5, 0.5) - Vector2(_welt._schienen_bild.anschluesse(e)[0]) * 0.35).distance_to(_welt.iso(Vector2(k) + Vector2(0.5, 0.5))) < 75.0:
+				return e
+	return k
+
 func _prellbock_tippen(k: Vector2i) -> void:
+	k = _prellbock_nah(k)
 	if not _ist_gleisende(k):
 		_show_toast("Der Prellbock kommt an ein Gleisende: Tippe auf das letzte Stück deiner Schienen.")
 		return
@@ -7920,7 +8004,7 @@ func _plan_input(event: InputEvent) -> bool:
 				_grund_druck = gb.position
 			elif _grund_druck.distance_to(gb.position) < 14.0:
 				_dragging = false
-				_grund_kaufen(_grund_ecke(_plan_tile_at_mouse()))
+				antrag.tippen(antrag.ecke(_plan_tile_at_mouse()))
 				return true
 		elif event is InputEventMouseMotion:
 			_plan_vorschau(_plan_tile_at_mouse())
@@ -9009,6 +9093,7 @@ func _advance_days(days: float) -> String:
 		prod.vor(step)
 		handel.vor(step)
 		mat.vor(step)
+		antrag.vor(step)
 		ideen.vor(step)
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
@@ -10684,16 +10769,12 @@ func _kauf_karten(leer: bool) -> void:
 		list = list.filter(_gefoerdert).slice(0, 3) + list.filter(func(o): return not _gefoerdert(o))
 	for o in list.slice(0, GRUND_SICHTBAR if leer else NEU_SICHTBAR):
 		var info: String = "Stadt" if o["owner"] == "city" else "Frau Kristall" if o["owner"] == "kristall" else "Viktor Brachvogel"
-		_hand_cards.add_child(_card({"wohn": "🏘️", "industrie": "🏭", "bahn": "🚆"}[_zweck(o)] if leer and _zweck(o) != "" else {"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ({"wohn": "Nur für Wohnhäuser. ", "industrie": "Nur für Fabriken, Hallen, Energie und Recycling. ", "bahn": "Nur für Bahnhöfe, direkt am Gleis. "}.get(_zweck(o), "") + "Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
+		_hand_cards.add_child(_card({"wohn": "🏘️", "industrie": "🏭", "bahn": "🚆", "antrag": "🏛️"}[_zweck(o)] if leer and _zweck(o) != "" else {"industrie": "🏭", "leer": "🌾"}.get(o["type"], "🏠"), String(o["name"]), "%d EUR · 👁 Ansehen" % int(o["price"]), ({"wohn": "Nur für Wohnhäuser. ", "industrie": "Nur für Fabriken, Hallen, Energie und Recycling. ", "bahn": "Direkt am Gleis. ", "antrag": "Vom Bürgermeister genehmigt. "}.get(_zweck(o), "") + "Größe %dx%d. Gehört: %s. Klick: erst ansehen." % [int(o["groesse"]), _tiefe(o), info]) if leer else "Gehört: %s. CO2 %d t. Klick: erst ansehen, dann entscheiden." % [info, int(o["emission"])], true, _ansehen.bind(String(o["id"]))))
 	if list.is_empty():
 		_hand_cards.add_child(_card("🎉", "Alles verkauft", "", "Hier gibt es gerade nichts zu kaufen.", true, Callable()))
 
 func _kauf_platzwahl() -> void:
-	var frei: bool = _year() >= GRUND_WAHL_AB
-	for g in range(BAU_STANDARD, BAU_MAX + 1):
-		_hand_cards.add_child(_card("📍" if frei else "🔒", "Grundstück %dx%d" % [g, g], "ab %d EUR · Platz aussuchen" % int(_grund_preis(g)) if frei else "ab %d" % GRUND_WAHL_AB, "Für Gebäude bis %dx%d. Klick, dann such dir auf der Karte die Stelle aus." % [g, g], frei and _money_ok(_grund_preis(g)), func():
-			_close_sel()
-			_grund_waehlen(g)))
+	_hand_cards.add_child(_card("🗺️", "Grund beantragen", "ab %d EUR" % int(_grund_preis(BAU_STANDARD)), "Du sagst dem Bürgermeister, was du bauen willst, und suchst dir die Stelle selbst aus. Klick: Max geht ins Rathaus.", true, antrag.hin.bind("")))
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
@@ -11538,7 +11619,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 	if not erf and _bau_filter == "kauf":
 		l.append(_gruppe(liste, 3, "Freie Grundstücke der Stadt", [_kauf_karten.bind(true)]))
 		l.append(_gruppe(liste, 4, "Häuser und Fabriken", [_kauf_karten.bind(false)]))
-		l.append(_gruppe(liste, 5, "Grundstück mit freier Platzwahl" + ("" if _year() >= GRUND_WAHL_AB else " (ab %d)" % GRUND_WAHL_AB), [_kauf_platzwahl]))
+		l.append(_gruppe(liste, 5, "Selbst eine Stelle aussuchen", [_kauf_platzwahl]))
 		return l
 	if _nur_hier and _hier_typen().is_empty():
 		var leer: VBoxContainer = _block(liste, 0)
@@ -12078,13 +12159,17 @@ func _bau_karte(t: String, nochmal: bool = false) -> PanelContainer:
 						break
 	return karte
 
-func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
-	var d: Array = NEW_BUILDINGS[t]
+func _bau_bild(t: String) -> Texture2D:
 	var bild: Texture2D = _karten_bild("res://assets/gebaeude_klein/%s.png" % t)   # siehe tools/vorschau_bilder.py
 	if bild == null:
 		bild = _karten_bild("res://assets/gebaeude/%s_1.png" % t)
 	if bild == null and TileWorldScript.BILD_ERSATZ.has(t):
 		bild = _karten_bild("res://assets/gebaeude_klein/%s.png" % TileWorldScript.BILD_ERSATZ[t])
+	return bild
+
+func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
+	var d: Array = NEW_BUILDINGS[t]
+	var bild: Texture2D = _bau_bild(t)
 	var zeilen: Array = [[String(d[0]), 15], [String(BauKatalogScript.NUTZEN[t]), 12]]
 	if bild == null:
 		zeilen.push_front([String(BUILD_EMOJI[t]), 32])
@@ -13829,7 +13914,8 @@ func _ausbau_satz(o: Dictionary, art: String) -> String:
 func _aktion_verschieben() -> void:
 	if _berg_platz(_current):   # liegt fest auf dem Berg
 		return
-	_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
+	if not antrag.genehmigt.has(_current["id"]) or _current["owner"] == "player":   # genehmigt ist genau diese Stelle
+		_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
 
 # Aus dem Lager-Reiter: gleich ins Werk gehen; bei mehreren darf Max waehlen
 func _hinein(ids: Array) -> void:
@@ -13962,6 +14048,7 @@ func _open_room_now(id: String) -> void:
 		room.problem_cb = auftraege.stadt.problem
 		room.entscheid_cb = auftraege.stadt.entscheide
 		room.ausschreibung = auftraege.stadt
+		room.grund_cb = antrag.eintraege
 	if id == "fabrik":
 		room.erf_fenster = func(raum): FabrikFenster.new().oeffne(self, raum, "fabrik")
 		room.ctx = {"year": _year()}

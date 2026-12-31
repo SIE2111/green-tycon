@@ -1096,6 +1096,8 @@ func _fahrbar(k: Vector2i) -> bool:
 func verbunden(k: Vector2i, d: Vector2i) -> bool:
 	if not _fahrbar(k) or not _fahrbar(k + d):
 		return false
+	if d.y != 0 and berg != null and (Berg.nur_autos(k) or Berg.nur_autos(k + d)):   # im Tunnel und am Bergfuss zweigt nichts ab (Meldung des Nutzers 31.12.2026)
+		return false
 	var q := Vector2i(d.y, d.x)
 	var breit := 0
 	for s in [1, -1]:   # quer ueber alle Strassen, die hier nebeneinander laufen
@@ -4235,9 +4237,9 @@ func setze_verkauf(oid: String, an: bool, zweck: String = "") -> void:
 	_poly(t, [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(1.5, -22), Vector2(-1.5, -22)], Color(0.36, 0.25, 0.15))
 	_poly(t, [Vector2(-21, -40), Vector2(21, -40), Vector2(21, -18), Vector2(-21, -18)], Color(0.3, 0.2, 0.12))
 	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -20), Vector2(-19, -20)], Color(0.97, 0.94, 0.82))
-	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], {"wohn": Color(0.2, 0.55, 0.25), "industrie": Color(0.2, 0.4, 0.7), "bahn": Color(0.9, 0.6, 0.1)}.get(zweck, Color(0.78, 0.2, 0.15)))
+	_poly(t, [Vector2(-19, -38), Vector2(19, -38), Vector2(19, -31), Vector2(-19, -31)], {"wohn": Color(0.2, 0.55, 0.25), "industrie": Color(0.2, 0.4, 0.7), "bahn": Color(0.9, 0.6, 0.1), "antrag": Color(0.55, 0.3, 0.65)}.get(zweck, Color(0.78, 0.2, 0.15)))
 	var l := Label.new()
-	l.text = {"wohn": "WOHNBAU", "industrie": "INDUSTRIE", "bahn": "BAHNGRUND"}.get(zweck, "ZU VERKAUFEN")
+	l.text = {"wohn": "WOHNBAU", "industrie": "INDUSTRIE", "bahn": "BAHNGRUND", "antrag": "RESERVIERT"}.get(zweck, "ZU VERKAUFEN")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 14)   # gross gesetzt und klein gezeichnet, sonst bleibt die Schrift leer; 14 passt auf die Tafel
 	l.clip_text = true
