@@ -840,7 +840,7 @@ const T := {
 	"🚜 Erst Bauernhof bauen": "🚜 Build a farm first",
 	"🚜 Bauernhof ist im Bau": "🚜 Farm is being built",
 	"💭 Erst nachdenken": "💭 Think first",
-	"ℹ️ Warum nicht?": "ℹ️ Why not?",
+	"❓ Warum nicht?": "❓ Why not?",
 	"💡 Erst erfinden": "💡 Invent first",
 	"🏭 Erst produzieren": "🏭 Produce first",
 	"🤝 Erst Abnehmer finden": "🤝 Find a buyer first",

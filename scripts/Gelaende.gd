@@ -197,6 +197,11 @@ func auffrischen() -> void:
 		return
 	var soll := {}
 	for a in arbeiten:
+		soll[Vector2i(int(a["k"][0]), int(a["k"][1]))] = true
+	if soll != w.planiert:
+		w.planiert = soll.duplicate()
+		w.baue_landschaft()
+	for a in arbeiten:
 		var k := Vector2i(int(a["k"][0]), int(a["k"][1]))
 		var g: int = int(a["g"])
 		var fertig: float = clampf(1.0 - float(a["rest"]) / float(TAGE[a["id"]]), 0.0, 1.0)
@@ -213,9 +218,7 @@ func auffrischen() -> void:
 		var i: int = _index(k)
 		if i >= 0 and i < w._land_knoten.size() and is_instance_valid(w._land_knoten[i]):
 			var h = w._land_knoten[i]
-			if h is Sprite2D:   # gemaltes Bild: verschwindet nach und nach
-				h.modulate.a = 1.0 - fertig * 0.8
-			else:
+			if not h is Sprite2D:
 				h.get_child(0).setze_rest(1.0 - fertig * 0.95)
 	for k in _bilder.keys():
 		if not soll.has(k):

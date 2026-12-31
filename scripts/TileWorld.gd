@@ -4135,11 +4135,12 @@ func markiere_flaeche(k: Vector2i, g: int, ok: bool = true, tiefe: int = 0) -> v
 	_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2(g, tiefe if tiefe > 0 else g))
 
 const Huegel = preload("res://scripts/Huegel.gd")
+var planiert: Dictionary = {}   # hier arbeitet der Bagger: gezeichneter Huegel, der flacher wird (Gelaende.gd)
 
 func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	var pfad: String = LANDSCHAFT_PFAD % id
 	var knoten: Node2D
-	if id in ["huegel", "steine"] and ResourceLoader.exists(LANDSCHAFT_PFAD % ("%s_%d" % [id, groesse])):
+	if id in ["huegel", "steine"] and not planiert.has(kachel) and ResourceLoader.exists(LANDSCHAFT_PFAD % ("%s_%d" % [id, groesse])):
 		knoten = _sprite(load(LANDSCHAFT_PFAD % ("%s_%d" % [id, groesse])), groesse)
 	elif id in ["huegel", "steine"]:   # Huegel.gd zeichnet sie
 		knoten = Node2D.new()
@@ -4167,7 +4168,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
 	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "badesee", "felsen", "teich", "bank", "liege", "gartentisch"] or id in ["huegel", "steine"] and knoten is Sprite2D:
-		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm", "badesee"] else _baum_mat)
+		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm", "badesee", "huegel", "steine"] else _baum_mat)
 	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
 	if id == "gebirge":

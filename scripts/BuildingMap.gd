@@ -6289,6 +6289,43 @@ func _nur_fuer(o: Dictionary, t: String) -> bool:
 	return String(o["id"]) == "ring_bahnhof" and not (t in BAU_GLEIS) or _gefoerdert(o) and not WOHNPLAETZE.has(t) \
 		or _zweck(o) == "industrie" and not _ist_industrie(t)
 
+# Wofuer ist dieser Grund da? "" = fuer alles
+func _nur_wofuer(o: Dictionary) -> String:
+	var oid: String = String(o.get("id", ""))
+	if oid == "":
+		return ""
+	if oid.begins_with("bauplatz_alm"):
+		return tr("Almhütten")
+	if _berg_platz(o):
+		return tr("Windräder, Messstation und Sender")
+	if _ist_see(o):
+		return tr("die Badeanstalt")
+	if oid == steg.PLATZ:
+		return tr("die Anlegestelle")
+	if _ist_wehr(oid):
+		return tr("Wasserkraftwerke")
+	if oid == "ring_bahnhof":
+		return tr("Bahnhöfe")
+	if _gefoerdert(o):
+		return tr("Wohnhäuser")
+	if _zweck(o) == "industrie":
+		return tr("Fabriken, Hallen, Energie und Recycling")
+	var t: String = AntragScript.fuer(oid) if _zweck(o) == "antrag" else ""
+	return tr(String(NEW_BUILDINGS[t][0])) if NEW_BUILDINGS.has(t) else ""
+
+func _nur_info(o: Dictionary) -> String:
+	return tr("„%s“ ist nur für: %s.") % [tr(String(o["name"])), _nur_wofuer(o)]
+
+# Max hat einen Grund gewaehlt, auf dem das nicht stehen darf: erst kurz sagen, dann weiter (Wunsch des Nutzers 31.12.2026)
+func _mit_info(t: String, weiter: Callable) -> Callable:
+	var o: Dictionary = _find(_bau_wunsch) if _bau_wunsch != "" else {}
+	if o.is_empty() or o["owner"] != "player" or o["type"] != "leer" or _nur_wofuer(o) == "" or (_platz_passt(t, o) if BAU_PLOT.has(t) else not _nur_fuer(o, t) and not _ist_wehr(String(o["id"]))):
+		return weiter
+	var satz: String = _nur_info(o) + "\n" + tr("Für das hier brauchst du einen anderen Platz: %s.") % tr(String(NEW_BUILDINGS[t][0]))
+	return func(): _confirm_buy(satz, "", func():
+		_bau_wunsch = ""
+		weiter.call(), "Hier geht das nicht", "📍 Anderen Platz suchen")
+
 # Bahngrund ist auch fuer alles andere frei (Wunsch des Nutzers 30.12.2026), wird dafuer aber erst zuletzt vorgeschlagen
 func _spart_auf(o: Dictionary, t: String) -> bool:
 	return _zweck(o) == "bahn" and not (t in BAU_GLEIS)
@@ -11819,6 +11856,14 @@ func _katalog_auf(art: String, wort: String = "") -> void:
 	x.pressed.connect(_close_sel)
 	geld_schild(kopf)
 	kopf.add_child(x)
+	var marke: Dictionary = _find(_bau_wunsch) if art == "bauen" and _bau_wunsch != "" else {}
+	if not marke.is_empty() and marke["type"] == "leer" and _nur_wofuer(marke) != "":   # dieser Grund ist nur fuer Bestimmtes
+		var nur := Label.new()
+		nur.text = "⚠️ " + _nur_info(marke)
+		nur.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nur.add_theme_font_size_override("font_size", 15)
+		nur.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+		vb.add_child(nur)
 	# Reiter und Filter bleiben beim Rollen oben stehen, das Suchfeld rollt mit (Wunsch des Nutzers 22.12.2026)
 	var sc := ScrollContainer.new()
 	sc.name = "ShopScroll"
@@ -12413,7 +12458,7 @@ func _sperre_knopf(t: String) -> String:
 	if _braucht_feld(t) != "":
 		return "%s Erst: %s" % [BUILD_EMOJI[VORHER[t]], tr(TYPE_NAMES[VORHER[t]])]
 	if not BAU_BRAUCHT.has(t):   # Mini-Recycling-Station
-		return "💭 Erst nachdenken" if t == "minirecycling" and not ideen.frei("minirecycling") else "ℹ️ Warum nicht?"
+		return "💭 Erst nachdenken" if t == "minirecycling" and not ideen.frei("minirecycling") else "❓ Warum nicht?"
 	if not (BAU_BRAUCHT[t] in researched):
 		return "💡 Erst erfinden"
 	return "🏭 Erst produzieren" if _nur_produktion(BAU_BRAUCHT[t]) else "🤝 Erst Abnehmer finden"
@@ -12583,6 +12628,10 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 			zeilen.append(["Du hast noch keinen Bauplatz %s." % _platz_wo(t), 11])
 		elif frei.is_empty():
 			zeilen.append(["Du hast noch kein freies Grundstück %dx%d." % [g, g], 11])
+			for o in objs:   # Max hat einen, aber der ist fuer etwas anderes
+				if o["owner"] == "player" and o["type"] == "leer" and o["id"] != _bau_wunsch and _nur_fuer(o, t) and _nur_wofuer(o) != "" and mini(int(o["groesse"]), _tiefe(o)) >= g:
+					zeilen.append(["⚠️ " + _nur_info(o), 12])
+					break
 		else:   # Max hat Grund, aber zu wenig: genau sagen, was er hat und was er braucht
 			var namen: Array = frei.slice(0, 3).map(func(o): return "%s %dx%d" % [o["name"], int(o["groesse"]), _tiefe(o)])
 			zeilen.append(["⚠️ Dein Grund ist zu klein: %s%s." % [", ".join(namen), " …" if frei.size() > 3 else ""], 12])
@@ -12590,8 +12639,8 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		zeilen.append(["Baukosten: %s €%s" % [projekte.punkte(_bau_preis(t)), auftraege.holz_zeile(t)], 13])
 		var dazu: Dictionary = {} if frei.is_empty() else _vergroessern(t)
 		if not dazu.is_empty():
-			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(dazu["kosten"]), _money_ok(float(dazu["kosten"])), _land_dazu.bind(t), bild)
-		return _katalog_karte(zeilen, "offen", "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else ("📍 Erst Grundstück kaufen" if frei.is_empty() else "📍 Größeren Grund kaufen"), true, _grundstueck_fuer_bau.bind(t), bild)
+			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(dazu["kosten"]), _money_ok(float(dazu["kosten"])), _mit_info(t, _land_dazu.bind(t)), bild)
+		return _katalog_karte(zeilen, "offen", "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else ("📍 Erst Grundstück kaufen" if frei.is_empty() else "📍 Größeren Grund kaufen"), true, _mit_info(t, _grundstueck_fuer_bau.bind(t)), bild)
 	if markiert and not plaetze.is_empty() and not plaetze.any(func(o): return o["id"] == _bau_wunsch):   # markierter Grund zu klein: dort vergroessern statt woanders bauen
 		var mehr_land: Dictionary = _vergroessern(t)
 		if String(mehr_land.get("id", "")) == _bau_wunsch:
@@ -12608,6 +12657,8 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 	else:
 		waehlen = true
 		zeilen.append([(("Auf dem markierten Grundstück darf das nicht stehen. " if _nur_fuer(_find(_bau_wunsch), t) else "Das markierte Grundstück ist zu klein. ") if markiert else "") + "✔ %d %s. Den Platz wählst du gleich aus." % [plaetze.size(), "anderes passt" if plaetze.size() == 1 else "deiner Grundstücke passen"], 11])
+	if markiert and _nur_fuer(_find(_bau_wunsch), t):
+		waehlen = not BAU_PLOT.has(t)
 	var los := func() -> void:
 		_close_sel()
 		if waehlen:
@@ -12615,8 +12666,8 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		else:
 			_bau_fragen(t)
 	if _bau_voll():
-		return _katalog_karte(zeilen, "offen", _bau_voll_knopf(), true, func(): _bau_voll_fragen(los), bild)
-	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), los, bild)
+		return _katalog_karte(zeilen, "offen", _bau_voll_knopf(), true, _mit_info(t, func(): _bau_voll_fragen(los)), bild)
+	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), _mit_info(t, los), bild)
 
 # Eigene freie Grundstuecke, auf die das Gebaeude passt; das kleinste zuerst
 func _plaetze_fuer(t: String) -> Array:
