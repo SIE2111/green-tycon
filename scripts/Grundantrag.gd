@@ -138,7 +138,15 @@ func ecke(k: Vector2i) -> Vector2i:
 		e.x = map._welt.bahn.spalte + 1
 	return e
 
-func geht(k: Vector2i) -> bool:
+# nach_bagger: Huegel und Steine zaehlen nicht, die laesst Max vorher planieren
+func geht(k: Vector2i, nach_bagger := false) -> bool:
+	var weg := {}
+	if nach_bagger:
+		for l in map.gelaende.im_feld(k, g):
+			for i in int(l[2]) * int(l[2]):
+				weg[(l[1] as Vector2i) + Vector2i(i % int(l[2]), i / int(l[2]))] = true
+		if weg.is_empty():
+			return false
 	if typ in map.BAU_GLEIS:
 		if map._am_haupt(k):
 			return k.x == map._welt.bahn.spalte + 1 and map._gleis_frei(k, g) and map._gleis_frei(Vector2i(map._gleis_x(typ), k.y), g)
@@ -147,7 +155,7 @@ func geht(k: Vector2i) -> bool:
 	var w = map._welt
 	for i in g * g:
 		var t := k + Vector2i(i % g, i / g)
-		if not w.kachel_gueltig(t) or _zu.has(t) or w.radwege.has(t) or map.auftraege.orte.belegt(t):
+		if not w.kachel_gueltig(t) or (_zu.has(t) and not weg.has(t)) or w.radwege.has(t) or map.auftraege.orte.belegt(t):
 			return false
 	# eigene Schienen duerfen daneben liegen, ausser wo jemand Ruhe braucht
 	if not w.flaeche_frei(k, g, g, typ != "" and not map._braucht_ruhe({"type": typ})):
@@ -236,6 +244,8 @@ func _kennung(n: int) -> String:
 	return "start_%d_antrag_%s" % [n, typ if typ != "" else "frei"]
 
 func tippen(k: Vector2i) -> void:
+	if not geht(k) and geht(k, true) and map.gelaende.frage(k, g, 0, [typ, g, k.x, k.y]):
+		return
 	if not geht(k):
 		map._show_toast("Hier geht das nicht. Dieses Gebäude braucht einen Platz direkt am Gleis." if typ in map.BAU_GLEIS else "Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus." % [g, g])
 		return

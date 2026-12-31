@@ -5,6 +5,7 @@ const Arbeiter = preload("res://scripts/Bauarbeiter.gd")
 const PROJEKT_ARTEN := {   # wer beim Stadt-Projekt arbeitet
 	"bahn": ["hammer", "tragen", "plan", "schaufel"], "gleis2": ["hammer", "schaufel", "tragen", "plan"],
 	"belag": ["bohrer", "schaufel", "schaufel", "plan"], "glasfaser": ["schaufel", "bohrer", "plan"],
+	"erde": ["schaufel", "plan"],
 	"fenster": ["tragen", "plan", "hammer"], "solar": ["tragen", "hammer", "plan"],
 }
 const SONST := ["schaufel", "hammer", "tragen", "plan"]
@@ -23,6 +24,9 @@ func auffrischen() -> void:
 	for o in map.objs:
 		if o.has("kachel") and (o["type"] == "baustelle" or w.umbau_orte.has(String(o["id"]))):
 			soll["%s/%s" % [o["id"], o["kachel"]]] = o
+	for a in map.gelaende.arbeiten:
+		var ort := Vector2(float(a["k"][0]) + float(a["g"]) * 0.5, float(a["k"][1]) + float(a["g"]) + 0.3)
+		soll["erde/%s" % ort] = {"id": "erde", "ort": ort}
 	var p: Dictionary = map.auftraege.stadt.arbeitsort() if map.auftraege != null else {}
 	if not p.is_empty():
 		soll["projekt/%s/%s" % [p["id"], (p["ort"] as Vector2).snappedf(0.5)]] = p

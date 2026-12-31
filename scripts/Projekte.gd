@@ -877,6 +877,8 @@ func beitraege(k: String) -> Array:
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s (jedes Jahr)" % [n, map._aufsteller_name(cid)], n * float(map.CONTAINER[cid][3]))
 		elif n > 0 and k == "muell":
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s" % [n, map._aufsteller_name(cid)], _umrechnen(k, n * float(map.CONTAINER[cid][4]) * stadt))
+	if k == "zufrieden" and map.gelaende.freude() > 0.0:
+		_dazu(l, "⛰️", "Hügel in der Landschaft", map.gelaende.freude())
 	if k == "wasser":
 		_dazu(l, "🌊️", "Der Fluss lebt wieder (%d von 4)" % map.auftraege.schritt, map.auftraege.wasser())
 		if map.auftraege.laeuft:

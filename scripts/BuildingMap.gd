@@ -45,6 +45,7 @@ const LagerFenster := preload("res://scripts/LagerFenster.gd")
 const FabrikFenster := preload("res://scripts/FabrikFenster.gd")
 const FilterFenster := preload("res://scripts/FilterFenster.gd")
 const WerFenster := preload("res://scripts/WerFenster.gd")
+var gelaende = preload("res://scripts/Gelaende.gd").new(self)   # Huegel und Steine, planieren
 var antrag = preload("res://scripts/Grundantrag.gd").new(self)   # Grund beim Buergermeister beantragen
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
@@ -1728,18 +1729,20 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["bach", "🌊 Bach"], ["bach_weg", "❌ Bach weg"],
-	["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"], ["gras", "🌱 Wiese"],
-	["wasser", "💧 Wasser"], ["feld", "🌾 Acker"], ["sand", "🏖️ Sand"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
+	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
+	["neu_steine", "🪨 Steine"], ["neu_felsen", "🪨 Felsen"], ["planieren", "🚜 Planieren"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
-	["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "⛱️ Gartentisch mit Sessel"],
-	["neu_felsen", "🪨 Felsen"], ["neu_teich", "💧 Teich (2x2)"], ["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
+	["gras", "🌱 Wiese"], ["wasser", "💧 Wasser"], ["bach", "🌊 Bach"], ["bach_weg", "❌ Bach weg"], ["neu_teich", "💧 Teich (2x2)"], ["sand", "🏖️ Sand"], ["feld", "🌾 Acker"],
+	["", "Schmuck"], ["neu_bank", "🪑 Bank"], ["neu_liege", "🛋️ Liege"], ["neu_gartentisch", "⛱️ Gartentisch mit Sessel"],
+	["neu_brunnen", "⛲ Brunnenplatz (2x2)"],
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
 const PLAN_PREIS := {"bach": 60, "pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
-const PLAN_GROESSE := {"neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
+const PLAN_GROESSE := {"neu_huegel2": 2, "neu_huegel3": 3, "neu_huegel4": 4, "neu_steine": 1, "neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
 # Natur bindet CO2: Tonnen pro Jahr je Objekt (Baeume, Wald, See ...)
 const NATUR_CO2 := {"baum_laub": 0.03, "baum_nadel": 0.03, "wald": 0.15, "huegel_wald": 0.5, "see": 0.4, "teich": 0.1, "bauernhof_felder": 0.3, "brunnen": 0.02}
@@ -1808,7 +1811,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1888,6 +1891,7 @@ func _load_game() -> bool:
 	handel.laden(d.get("handel", {}))
 	mat.laden(d.get("material", {}))
 	antrag.laden(d.get("antrag", {}))
+	gelaende.laden(d.get("gelaende", {}))
 	filt.laden(d.get("filter", {}))
 	klima.quiz = d.get("quiz", {})
 	ziel.laden(d.get("ziel", {}))
@@ -3385,6 +3389,8 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 		l.append(["📢 Stellenanzeige", _anzeige_tage, 0.0])
 	l.append_array(auftraege.arbeiten())
 	l.append_array(antrag.arbeiten())
+	for a in gelaende.arbeiten:
+		l.append([gelaende.titel(a), float(a["rest"]), float(gelaende.TAGE[a["id"]])])
 	for e in ideen.laufend():
 		l.append(["💡 " + String(e[0]), float(e[1]), 0.0])
 	l.sort_custom(func(x, y): return float(x[1]) < float(y[1]))
@@ -3498,6 +3504,8 @@ func _arbeit_orte() -> void:
 	_bergweg_neu()
 	_bergfuss_raeumen()
 	_badesee_anlegen()
+	gelaende.anlegen()
+	gelaende.auffrischen()
 
 func _tor_strassen_vor() -> void:
 	if not _plan_mode:
@@ -6464,6 +6472,15 @@ func _teilung_wiederherstellen(m: Dictionary) -> void:
 		_welt.teilung.append(e)
 	_welt.speichern()
 
+# Huegel kosten weniger, wenn noch Erde vom Planieren da ist
+func _plan_preis(tid: String) -> float:
+	if tid.begins_with("neu_huegel") or tid == "neu_steine":
+		return gelaende.setz_preis(_plan_land_id(tid), int(PLAN_GROESSE[tid]))
+	return float(PLAN_PREIS.get(tid, 0))
+
+func _plan_land_id(tid: String) -> String:
+	return "huegel" if tid.begins_with("neu_huegel") else tid.substr(4)
+
 func _build_plan_ui() -> void:
 	_plan_box = VBoxContainer.new()
 	_plan_box.z_index = 45   # offen liegt es ueber allen Menues, siehe _set_plan_mode()
@@ -6488,6 +6505,15 @@ func _build_plan_ui() -> void:
 	_plan_tools.add_child(hinweis)
 	var gruppe := ButtonGroup.new()
 	for spec in PLAN_TOOLS:
+		if spec[0] == "":   # Ueberschrift einer Gruppe
+			var u := Label.new()
+			u.text = spec[1]
+			u.add_theme_font_size_override("font_size", 14)
+			u.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+			u.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+			u.add_theme_constant_override("outline_size", 5)
+			_plan_tools.add_child(u)
+			continue
 		var b := Button.new()
 		b.text = spec[1]
 		b.toggle_mode = true
@@ -6497,8 +6523,10 @@ func _build_plan_ui() -> void:
 		var tid: String = spec[0]
 		b.pressed.connect(func():
 			_plan_tool = tid
-			if PLAN_PREIS.has(tid):   # beim Waehlen gleich sagen, was es kostet
-				_show_toast(("%s: %d € je Stück." if tid.begins_with("neu_") or tid == "signal" else "%s: %d € je Feld.") % [tr(spec[1]), int(PLAN_PREIS[tid])]))
+			if tid == "planieren":
+				_show_toast("Tippe auf einen Hügel oder Steine. Ein Bagger macht den Boden eben.")
+			elif _plan_preis(tid) > 0.0:   # beim Waehlen gleich sagen, was es kostet
+				_show_toast(("%s: %d € je Stück." if tid.begins_with("neu_") or tid == "signal" else "%s: %d € je Feld.") % [tr(spec[1]), int(_plan_preis(tid))]))
 		_plan_buttons[tid] = b
 		_plan_tools.add_child(b)
 		if tid == PLOT_TOOL:
@@ -7072,6 +7100,8 @@ const LAND_NAMEN := {
 	"baum_nadel": ["Tanne", "🌲", "Bäume binden CO2 und filtern Staub aus der Luft."],
 	"wald": ["Wald", "🌲", "Ein Wald bindet viel CO2 und ist Heimat für Tiere."],
 	"felsen": ["Felsen", "🪨", "Ein Felsen. Er steht nur zur Zierde da."],
+	"huegel": ["Hügel", "⛰️", "Hügel machen die Landschaft schön, das freut die Leute. An einem Weinhang scheint die Sonne steiler auf die Reben und kalte Luft fließt ab."],
+	"steine": ["Steine", "🪨", "Zwischen Steinen finden Eidechsen und Käfer Unterschlupf."],
 	"bank": ["Bank", "🪑", "Hier können sich Leute ausruhen. Das macht die Stadt schöner."],
 	"liege": ["Liege", "🛋️", "Eine Liege zum Sonnen und Ausruhen im Grünen."],
 	"gartentisch": ["Gartentisch mit Sessel", "⛱️", "Ein Platz zum Sitzen im Freien, mit Sonnenschirm."],
@@ -7142,6 +7172,13 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 			titel = lid.capitalize()
 		if _welt.land_fest(i):
 			text = "Das gehört fest zur Landschaft und bleibt."
+		elif lid in gelaende.IDS and gelaende.laeuft_bei(_welt.land[i][1]):
+			text = "🚜 Hier arbeitet gerade der Bagger."
+		elif lid in gelaende.IDS:
+			var hk: Vector2i = _welt.land[i][1]
+			var hg: int = int(_welt.land[i][2])
+			knoepfe.append(["🚜 " + tr("Planieren") + " (%s €)" % projekte.punkte(gelaende.kosten(_welt.land[i])), func(): _info_zu(); gelaende.frage(hk, hg)])
+			knoepfe.append(["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh es an die neue Stelle. Der Bagger dafür kostet %d €." % int(gelaende.schieb_preis(lid, hg)))])
 		else:
 			knoepfe.append(["✋ Verschieben", func(): _info_zu(); _plan_oeffne("bewegen"); _show_toast("Zieh es mit der Maus an die neue Stelle. Wenn du fertig bist, drück „Fertig“.")])
 			knoepfe.append(["🗑️ Entfernen", func():
@@ -7671,12 +7708,30 @@ func _obj_unter_maus() -> Dictionary:
 					beste = o
 	return beste
 
+func _plan_greif_land(i: int, k: Vector2i) -> void:
+	var l: Array = _welt.land[i]
+	if str(l[0]) in gelaende.IDS:
+		if gelaende.laeuft_bei(l[1]):
+			_show_toast("🚜 Hier arbeitet gerade der Bagger.")
+			return
+		var preis: float = gelaende.schieb_preis(str(l[0]), int(l[2]))
+		if not _money_ok(preis):
+			_geld_fehlt(preis)
+			return
+		_show_toast("Zieh es an die neue Stelle. Der Bagger dafür kostet %d €." % int(preis))
+	_plan_grab = {"art": "land", "i": i, "g": int(l[2]), "off": k - (l[1] as Vector2i)}
+
 func _plan_press(k: Vector2i) -> void:
 	_plan_grab = {}
+	if _plan_tool == "planieren":
+		var j: int = _welt.land_index_nah(k)
+		if j < 0 or not gelaende.frage(_welt.land[j][1], int(_welt.land[j][2])):
+			_show_toast("Hier ist nichts zum Planieren. Tippe auf einen Hügel oder Steine.")
+		return
 	if _plan_tool == "bewegen":
 		var vorne: int = _box_unter_maus(true)   # Container, Boxen, Brunnen und Baeume gehen vor dem Haus dahinter
 		if vorne >= 0:
-			_plan_grab = {"art": "land", "i": vorne, "g": int(_welt.land[vorne][2]), "off": k - (_welt.land[vorne][1] as Vector2i)}
+			_plan_greif_land(vorne, k)
 			return
 		var o := _obj_unter_maus()
 		var br: Vector2i = _bruecke_bei(k)
@@ -7703,13 +7758,14 @@ func _plan_press(k: Vector2i) -> void:
 		if i >= 0 and _welt.land_fest(i):
 			_show_toast("Der See und der Berg sind fest und lassen sich nicht verschieben.")
 		elif i >= 0:
-			_plan_grab = {"art": "land", "i": i, "g": int(_welt.land[i][2]), "off": k - (_welt.land[i][1] as Vector2i)}
+			_plan_greif_land(i, k)
 		else:
 			_show_toast("Hier ist nichts zum Verschieben.")
 	elif _plan_tool == "weg":
 		var vorne: int = _box_unter_maus(true)
 		if vorne >= 0 and not _welt.land_fest(vorne):
-			_welt.land_loesche(vorne)
+			if not gelaende.frage(_welt.land[vorne][1], int(_welt.land[vorne][2])):   # Huegel und Steine: da muss der Bagger her
+				_welt.land_loesche(vorne)
 			return
 		var o := _obj_bei(k)
 		if not o.is_empty():
@@ -7725,7 +7781,8 @@ func _plan_press(k: Vector2i) -> void:
 		if i >= 0 and _welt.land_fest(i):
 			_show_toast("Der See und der Berg sind fest und lassen sich nicht entfernen.")
 		elif i >= 0:
-			_welt.land_loesche(i)
+			if not gelaende.frage(_welt.land[i][1], int(_welt.land[i][2])):
+				_welt.land_loesche(i)
 		elif _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k):   # Strassenstueck wegnehmen
 			_welt.male(k, "strasse_weg" if _welt.strassen.has(k) else ("pfad_weg" if _welt.wege.has(k) else "radweg_weg"))
 			_welt.speichern()
@@ -7758,16 +7815,18 @@ func _plan_press(k: Vector2i) -> void:
 				_show_toast("%s Danach bringt jedes Stück %d EUR Miete im Monat." % [stand, int(_aufsteller_miete(bpid))])
 	elif _plan_tool.begins_with("neu_"):
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
-		var preis: float = float(PLAN_PREIS.get(_plan_tool, 0))
+		var preis: float = _plan_preis(_plan_tool)
+		var lid: String = _plan_land_id(_plan_tool)
 		if _plan_platz_frei(k, g) and not _money_ok(preis):
 			_geld_fehlt(preis)
 		elif _plan_platz_frei(k, g):
 			_plan_bezahlen(preis)
-			_welt.land_neu(_plan_tool.substr(4), k, g)
-			var bind: float = NATUR_CO2.get(_plan_tool.substr(4), 0.0)
+			_welt.land_neu(lid, k, g)
+			gelaende.gesetzt(lid, g)
+			var bind: float = NATUR_CO2.get(lid, 0.0)
 			if bind > 0.0:
 				_show_toast("Gesetzt. Das bindet etwa %s t CO2 pro Jahr. Gesamt: %s t pro Jahr." % [str(snappedf(bind, 0.01)), str(snappedf(_natur_co2(), 0.1))])
-		else:
+		elif not gelaende.frage(k, g):
 			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
 	elif _plan_tool == "grund":
 		antrag.tippen(antrag.ecke(k))
@@ -7776,7 +7835,7 @@ func _plan_press(k: Vector2i) -> void:
 			_show_toast("Zu nah am Gleis. Ein Feld dazwischen bleibt frei.")
 		elif _plan_platz_frei(k, _plot_breite, "", _plot_tiefe):
 			_plot_neu(k, _plot_breite, _plot_tiefe)
-		else:
+		elif not gelaende.frage(k, _plot_breite, _plot_tiefe):
 			_show_toast("Dort ist kein Platz (Gebäude, Straße oder Wasser).")
 
 func _plan_release(k: Vector2i) -> void:
@@ -7849,6 +7908,9 @@ func _plan_release(k: Vector2i) -> void:
 		var i: int = int(_plan_grab["i"])
 		var kiste: bool = str(_welt.land[i][0]).begins_with("box_")
 		if (_box_hindernis(ziel, str(_welt.land[i][0])) == "") if kiste else _plan_platz_frei(ziel, g):
+			var preis: float = gelaende.schieb_preis(str(_welt.land[i][0]), g) if str(_welt.land[i][0]) in gelaende.IDS else 0.0
+			if preis > 0.0 and ziel != _welt.land[i][1]:
+				_plan_bezahlen(preis)
 			_welt.land_verschiebe(i, ziel)
 		else:
 			_show_toast("Dort ist kein Platz.")
@@ -7886,7 +7948,7 @@ func _plan_vorschau(k: Vector2i) -> void:
 		var ob: Dictionary = _obj_unter_maus()   # zeigt, welches Gebaeude man greift
 		_welt.markiere_flaeche(ob["kachel"], int(ob["groesse"]), true, _tiefe(ob))
 	elif _plan_tool == "grund":
-		_welt.markiere_flaeche(antrag.ecke(k), antrag.g, antrag.geht(antrag.ecke(k)))
+		_welt.markiere_flaeche(antrag.ecke(k), antrag.g, antrag.geht(antrag.ecke(k)) or antrag.geht(antrag.ecke(k), true))
 	elif _plan_tool.begins_with("box_"):
 		_welt.markiere_flaeche(k, 1, _box_hindernis(k, _plan_tool) == "")
 	elif _plan_tool.begins_with("neu_") or _plan_tool.begins_with("plot_"):
@@ -8050,6 +8112,8 @@ func _plan_paint_eins(k: Vector2i) -> void:
 # Malt ein Feld und kassiert dafuer. Liegt dort schon eines, kostet nur die Art aendern nichts (Oberleitung: der Unterschied).
 # false = das Geld reicht nicht
 func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:   # neu_belag: "Neue Strasse", gleich mit Asphalt
+	if not werkzeug.ends_with("_weg") and not werkzeug in ["gras", "sperre", "signal", "prellbock"] and gelaende.frage(k, 1):   # erst planieren
+		return false
 	if neu_belag and _welt.bahn_pflaster.has(k):   # hier bleibt es Pflaster, also auch nichts kassieren
 		_show_toast("🚃 Wo die Straßenbahn fährt, bleibt das Pflaster.")
 		neu_belag = false
@@ -8684,7 +8748,7 @@ func _einnahme_jahr(o: Dictionary) -> float:
 		# Alle Aufrufer nehmen das noch mal umsatz_faktor(), darum hier wieder geteilt.
 		var u: float = maxf(0.01, umsatz_faktor())
 		var wert: float = _grund_bauwert(o["type"]) * stufen_faktor(int(o["level"]))
-		return clampf(grund * stufen_faktor(int(o["level"])) * u, ERTRAG_MIN * wert, ERTRAG_MAX * wert) / u
+		return clampf(grund * stufen_faktor(int(o["level"])) * u, ERTRAG_MIN * wert, ERTRAG_MAX * wert) / u * (gelaende.HANG if gelaende.am_hang(o) else 1.0)
 	return grund * stufen_faktor(int(o["level"]))
 
 # Was im Monat je Bewohner uebrig bleibt, nach Reparaturen und Heizung: alte Haeuser verheizen viel
@@ -8790,7 +8854,7 @@ func _zufrieden() -> float:
 	var l: Dictionary = _leute()
 	var quote: float = float(l["ohne"]) / maxf(1.0, float(l["erwerb"]))
 	var arbeit: float = 1.0 - clampf(quote * 1.5, 0.0, 1.0)
-	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + handel.freude() + auftraege.freude()) - _demo_abzug()) - ziel.problem("zufrieden")
+	return maxf(0.0, minf(100.0, 0.25 * klima.wert("luft") + 0.1 * klima.wert("wasser") + 0.1 * klima.wert("recycling") + 0.05 * klima.wert("strom") + 30.0 * arbeit + _freizeit() + _wohn_freude() + gelaende.freude() + handel.freude() + auftraege.freude()) - _demo_abzug()) - ziel.problem("zufrieden")
 
 # Ab 2000 ziehen Demonstranten vor Brachvogels Werke, die noch ohne Filter qualmen: Das druckt die Stimmung.
 const DEMO_AB := 2000
@@ -9311,6 +9375,7 @@ func _advance_days(days: float) -> String:
 		handel.vor(step)
 		mat.vor(step)
 		antrag.vor(step)
+		gelaende.vor(step)
 		ideen.vor(step)
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
@@ -10504,7 +10569,7 @@ func _confirm_buy(what: String, price: String, cb: Callable, title: String = "Ka
 	else:
 		v.add_child(l1)
 	var l2 := Label.new()
-	l2.text = "Preis: " + price
+	l2.text = tr("Preis:") + " " + price
 	l2.visible = price != ""
 	l2.add_theme_font_size_override("font_size", 18)
 	l2.add_theme_color_override("font_color", Color(0.6, 0.1, 0.1))
@@ -11055,13 +11120,13 @@ func _bau_katalog_stadtbild() -> void:
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
-		bild += [["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
+		bild += [["neu_huegel2", "⛰️", "Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️", "Hügel (3x3)"], ["neu_huegel4", "⛰️", "Großer Hügel (4x4)"], ["neu_steine", "🪨", "Steine"], ["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
 	for spec in bild:
 		var tid2: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), "", tid2, "je Stück")
 
 func _plan_karte(emoji: String, titel: String, text: String, tid: String, je: String) -> void:
-	var preis: int = int(PLAN_PREIS.get(tid, 0))
+	var preis: int = int(_plan_preis(tid))
 	_hand_cards.add_child(_card(emoji, titel, ("%d EUR je Feld" if je == "je Feld" else "%d EUR je Stück") % preis, text, _money_ok(preis), func(): _plan_oeffne(tid)))
 
 # Bauen-Reiter: Aufsteller (Erfindungen aus der Werkstatt)
@@ -13756,6 +13821,8 @@ func _bringt(o: Dictionary) -> String:
 		l.append(werte)
 	if BauKatalogScript.FREUDE.has(t):
 		l.append("😊 mehr Zufriedenheit")
+	if t == "weingarten":
+		l.append("⛰️ am Hang: 20 % mehr Ertrag" if gelaende.am_hang(o) else "⛰️ neben einem Hügel 20 % mehr Ertrag")
 	var satz: String = String(BauKatalogScript.NUTZEN.get(t, ""))
 	var aus_t := ""
 	if not l.is_empty():

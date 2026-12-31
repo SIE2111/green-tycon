@@ -29,6 +29,7 @@ var seite := 1                # 1 = Ostufer, -1 = Westufer: dort steht der Bagge
 var fertig := 0.0             # wie weit die Arbeit ist, 0 bis 1
 var uhr := 0.0
 var zufall := 0
+var steine := false            # beim Planieren (Schritt 4, Gelaende.gd): Steine statt Erde
 var laster: Texture2D = null
 var fisch := "forelle"
 
@@ -86,7 +87,7 @@ func _bagger() -> void:
 	var w: float = lerpf(von, nach, dreh)
 	var tief: float = smoothstep(0.0, 0.1, t) - smoothstep(0.2, 0.34, t)
 	var ab: float = smoothstep(0.52, 0.57, t) - smoothstep(0.6, 0.66, t)
-	var im_wasser: bool = (dreh < 0.5) != hinein
+	var im_wasser: bool = (dreh < 0.5) != hinein and schritt != 4
 	var z: float = lerpf(44.0, -7.0 if im_wasser else 12.0, tief)
 	z = lerpf(z, 30.0, ab)
 	var voll: bool = t > 0.15 and t < 0.57
@@ -149,6 +150,9 @@ func _arm(r: Vector2, z: float, voll: bool, ab: float, im_wasser: bool, tief: fl
 			2:
 				for i in 7:
 					draw_circle(last + Vector2(i * 3 - 9, absf(i - 3.0) * 1.6 - 4), 3.6, Color(0.7, 0.67, 0.6).darkened(0.07 * (i % 3)))
+			4:
+				for i in 7:
+					draw_circle(last + Vector2(i * 3 - 9, absf(i - 3.0) * 1.6 - 4), 3.8, (Color(0.62, 0.61, 0.58) if steine else Color(0.48, 0.34, 0.22)).darkened(0.08 * (i % 3)))
 	draw_set_transform_matrix(ts)
 	draw_texture(SCHAUFEL, Vector2(-140, -20))
 	var t2: Transform2D = _zwischen(Vector2(54, 52), Vector2(245, 42), knie, hand, 0.35, f)
@@ -213,8 +217,9 @@ func _haufen(k: Vector2) -> void:
 		var gr: Vector2 = tex.get_size() * lerpf(0.26, 0.44, sqrt(voll))
 		draw_texture_rect(tex, Rect2(m - gr * Vector2(0.5, 0.62), gr), false)
 	match schritt:
-		2:
+		2, 4:
 			var g: float = lerpf(0.45, 1.0, voll)
+			var erdig: bool = schritt == 4 and not steine
 			var berg: Array = []
 			for i in 17:
 				var a: float = PI * i / 16.0
@@ -222,12 +227,12 @@ func _haufen(k: Vector2) -> void:
 			for i in range(1, 12):
 				var a: float = PI * i / 12.0
 				berg.append(m + Vector2(cos(a) * 44.0, sin(a) * 15.0) * g)
-			_flaeche(berg, Color(0.68, 0.65, 0.58))
+			_flaeche(berg, Color(0.47, 0.34, 0.22) if erdig else Color(0.68, 0.65, 0.58))
 			for i in 46:
 				var a: float = rng.randf_range(-0.92, 0.92)
 				var hoch: float = rng.randf_range(-0.35, 0.95) * sqrt(1.0 - a * a)
 				var f: float = rng.randf_range(0.5, 0.82)
-				draw_circle(m + Vector2(a * 40.0, -hoch * 27.0) * g, rng.randf_range(1.8, 3.6), Color(f, f * 0.97, f * 0.89))
+				draw_circle(m + Vector2(a * 40.0, -hoch * 27.0) * g, rng.randf_range(1.8, 3.6), Color(f * 0.75, f * 0.54, f * 0.35) if erdig else Color(f, f * 0.97, f * 0.89))
 
 func _huetchen(k: Vector2) -> void:
 	var m: Vector2 = _p(k.x, k.y)

@@ -285,3 +285,9 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Biertreber sind die Reste vom Malz und ein Eiweißfutter für Rinder, wegen der Transportkosten vor allem in der Nähe der Brauerei. Quelle: LfL Bayern, https://www.lfl.bayern.de/mam/cms07/ite/dateien/biertreber_merkblatt.pdf
 - Club Watt in Rotterdam (2008): Der Tanzboden macht aus Schritten etwas Strom, etwa 5 bis 10 Watt je Person, nur ein kleiner Teil vom Verbrauch. Quellen: https://unfccc.int/node/18198 ; https://www.domusweb.it/en/design/2009/02/05/sustainable-dance-club-rotterdam.html
 - Traubenschalen (Trester) als Dünger und Schallschutz bei Lokalen: Allgemeinwissen, nicht einzeln nachgeschlagen. Die Zahlen im Spiel sind vereinfacht.
+
+## Hügel, Steine und Planieren (31.12.2026)
+- Eine 1 cm dicke Schicht Humusboden braucht 100 bis 300 Jahre, ein starker Regen kann sie wegspülen. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/themen/boden-landwirtschaft/kleine-bodenkunde/entwicklung-des-bodens
+- Beim Bauen muss die gute oberste Erde (Mutterboden) aufgehoben und wieder verwendet werden (in Deutschland § 202 Baugesetzbuch, „Schutz des Mutterbodens“; Wortlaut nicht im Original nachgeschlagen). Quelle: https://rewis.io/gesetze/baugb/s/zweiter-teil-bbaug-270/ . Im Spiel hebt der Bagger die Erde für den nächsten Hügel auf.
+- Am Weinhang trifft die Sonne steiler auf die Reben, kalte Luft fließt ins Tal ab. Quellen: HLNUG, https://www.hlnug.de/static/medien/boden/fisbo/wbsa/texte/5-1-bewertung.pdf ; https://www.wandernundmehr.at/faq/warum-reben-am-hang . Die 20 % mehr Ertrag sind ein Spielwert.
+- Steinhaufen als Versteck für Eidechsen und Käfer: Allgemeinwissen, nicht einzeln nachgeschlagen.

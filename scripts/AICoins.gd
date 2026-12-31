@@ -145,6 +145,9 @@ func _arbeiten() -> Array:
 		l.append([JOB, float(m._job["rest"]), func(): m._job["rest"] = 0.0005])
 	for f in m.auftraege.arbeiten():
 		l.append([f[0], float(f[1]), func(): m.auftraege.rest = 0.0005])
+	for a in m.gelaende.arbeiten:
+		var hang: Dictionary = a
+		l.append([m.gelaende.titel(hang), float(hang["rest"]), func(): hang["rest"] = 0.0005])
 	if m._anzeige_tage > 0.0:
 		l.append(["📢 Stellenanzeige", float(m._anzeige_tage), func(): m._anzeige_tage = 0.0005])
 	l.sort_custom(func(x, y): return float(x[1]) < float(y[1]))

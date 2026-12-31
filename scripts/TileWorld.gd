@@ -1354,6 +1354,8 @@ func _draw() -> void:
 					boden.erase(Vector2i(x, y))
 	# Hintergrund: Wiese auch in den Ecken ausserhalb der Raute
 	draw_rect(Rect2(Vector2.ZERO, size), BODEN_FARBE["gras_schoen"] * Color(0.92, 0.92, 0.92))
+	# Gebuendelte Flaechen zaehlen fuer Godot nicht zur Groesse: ohne das hier fehlte weit draussen der ganze Boden (31.12.2026)
+	RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, Rect2(-size, size * 3.0))
 	var von := -RAND - 2
 	var bis := N + RAND + 2
 	_fuelle(Vector2(-RAND - 130, -RAND - 130), Vector2(N + RAND + 130, N + RAND + 130), "gras_schoen")   # dieselbe Wiese bis zum Bildrand
@@ -2848,6 +2850,9 @@ func setze_luft(k: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter("staub", 0.0 if gruen >= 1.0 else matt)
 	# Boden: gelblich-grauer Schleier
 	self_modulate = Color(1, 1, 1).lerp(Color(0.9, 0.9, 0.85), luft) if dunst_an else Color(1, 1, 1)
+	for i in mini(land.size(), _land_knoten.size()):   # Huegel sind ein Stueck Wiese
+		if str(land[i][0]) == "huegel" and is_instance_valid(_land_knoten[i]) and _land_knoten[i].get_child_count() > 0:
+			_land_knoten[i].get_child(0).self_modulate = self_modulate
 	# Dunstwolken: nur neu starten, wenn sich die Stufe aendert
 	var stufe := int(round(_belastung * 10.0))
 	if stufe != _dunst_stufe:
@@ -4129,10 +4134,21 @@ func markiere_flaeche(k: Vector2i, g: int, ok: bool = true, tiefe: int = 0) -> v
 	_marker.color = Color(1, 1, 0.3, 0.45) if ok else Color(1, 0.3, 0.3, 0.5)
 	_marker.polygon = _flaeche(Vector2(k), Vector2(k) + Vector2(g, tiefe if tiefe > 0 else g))
 
+const Huegel = preload("res://scripts/Huegel.gd")
+
 func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	var pfad: String = LANDSCHAFT_PFAD % id
 	var knoten: Node2D
-	if ResourceLoader.exists(pfad):
+	if id in ["huegel", "steine"] and ResourceLoader.exists(LANDSCHAFT_PFAD % ("%s_%d" % [id, groesse])):
+		knoten = _sprite(load(LANDSCHAFT_PFAD % ("%s_%d" % [id, groesse])), groesse)
+	elif id in ["huegel", "steine"]:   # Huegel.gd zeichnet sie
+		knoten = Node2D.new()
+		var h: Node2D = Huegel.new(self, kachel, groesse, id == "steine")
+		h.material = material
+		h.self_modulate = self_modulate
+		h.natur.material = _baum_mat
+		knoten.add_child(h)
+	elif ResourceLoader.exists(pfad):
 		knoten = _sprite(load(pfad), groesse)
 		if EntenWege.WEGE.has(id):
 			_enten_dran.call_deferred(knoten, id)   # erst, wenn Groesse und Lage feststehen
@@ -4150,7 +4166,7 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - MOEBEL_MASS[id])
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
-	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "badesee", "felsen", "teich", "bank", "liege", "gartentisch"]:
+	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "badesee", "felsen", "teich", "bank", "liege", "gartentisch"] or id in ["huegel", "steine"] and knoten is Sprite2D:
 		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm", "badesee"] else _baum_mat)
 	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
