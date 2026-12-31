@@ -1,6 +1,6 @@
 # Bauwerke: Metadaten
 
-205 Bauwerke, 7 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
+205 Bauwerke, 0 noch ohne Bild. Erzeugt mit `python tools/bauwerke_liste.py`, nicht von Hand ändern.
 Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauwerke.csv`. Bild-Prompts: `docs/gebaeude_prompts.md`.
 
 ## 1980er: Sparsam wohnen, Rauch und Wasser reinigen (45)
@@ -37,7 +37,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | sender | Wetter- und Warnsender | Umwelt und Verkehr | 1983 | 2x2 | 7000 | 28 | 0 | 60 | 2 | 0 | 2 | läuft allein |  |  |  | ja | Bei Smog warnt das Radio: Auto stehen lassen. 1985 gab es im Ruhrgebiet Smog-Alarm. |
 | biohof | Bio-Bauernhof | Versorgung | 1983 | 4x4 | 13000 | 52 | -3 | 260 | 0 | 0 | 22 | läuft allein |  |  |  | ja | Frisches Essen aus der Nähe, ohne Gift auf dem Acker. |
 | abgaspruef | Abgas-Prüfstelle | Umwelt und Verkehr | 1984 | 2x2 | 10500 | 42 | 0 | 135 | 0 | 0 | 12 | kann hinein |  |  | Katalysatoren | ja | Findet Autos, die zu viel Dreck machen. |
-| punkthochhaus | Punkt-Hochhaus | Wohnen | 1984 | 3x3 | 52000 | 208 | -1 | 390 | 0 | 240 | 3 | läuft allein |  |  |  | fehlt | Zwölf Stockwerke auf wenig Boden: Rundherum bleibt Platz für Wiese und Bäume. |
+| punkthochhaus | Punkt-Hochhaus | Wohnen | 1984 | 3x3 | 52000 | 208 | -1 | 390 | 0 | 240 | 3 | läuft allein |  |  |  | ja | Zwölf Stockwerke auf wenig Boden: Rundherum bleibt Platz für Wiese und Bäume. |
 | reihenhaus | Energiespar-Reihenhäuser | Wohnen | 1984 | 3x3 | 12000 | 48 | -2 | 240 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Gut gedämmt, Wand an Wand: wenig Heizung, viele Nachbarn. |
 | almhuette | Almhütte | Freizeit | 1984 | 2x2 | 7000 | 28 | 0 | 100 | 2 | 0 | 3 | läuft allein |  |  |  | ja | Urlaub auf dem Berg vor der Haustür: Wer nicht weit wegfährt oder fliegt, spart viel CO2. |
 | markthalle | Bauernmarkt-Halle | Einkaufen | 1985 | 3x3 | 14000 | 56 | -2 | 280 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Regionale Waren statt Verpackungsmüll. |
@@ -47,7 +47,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | solarhaus | Erste Solarhäuser | Wohnen | 1987 | 2x2 | 14000 | 56 | -2 | 160 | 0 | 40 | 3 | läuft allein |  |  |  | ja | Große Südfenster und Kollektoren fangen die Sonne ein. |
 | almstall | Almstall mit Kühen | Versorgung | 1987 | 2x2 | 7500 | 30 | 0 | 91 | 1 | 0 | 2 | läuft allein |  |  |  | ja | Kühe fressen junge Büsche ab. So bleibt die Almwiese offen, und Kräuter, Bienen und Schmetterlinge haben Platz. |
 | energieberatung | Energieberatung | Energie | 1987 | 2x2 | 7000 | 28 | -4 | 70 | 0 | 0 | 5 | läuft allein |  |  |  | ja | Hier lernen die Leute, dicht zu machen und weniger zu heizen. Das spart Kohle und Geld. |
-| terrassenhaus | Terrassen-Hochhaus | Wohnen | 1988 | 4x4 | 90000 | 360 | -2 | 675 | 0 | 400 | 3 | läuft allein |  |  |  | fehlt | Jede Wohnung hat eine Terrasse voller Pflanzen. In Wien-Alterlaa wachsen sie so bis in 40 Meter Höhe. |
+| terrassenhaus | Terrassen-Hochhaus | Wohnen | 1988 | 4x4 | 90000 | 360 | -2 | 675 | 0 | 400 | 3 | läuft allein |  |  |  | ja | Jede Wohnung hat eine Terrasse voller Pflanzen. In Wien-Alterlaa wachsen sie so bis in 40 Meter Höhe. |
 | solarthermie | Solarthermie-Feld | Energie | 1988 | 4x4 | 12000 | 48 | -2 | 135 | 0 | 0 | 20 | kann hinein |  |  | Solarkollektoren | ja | Die Sonne macht warmes Wasser für die Stadt. |
 | luftmess | Luftmessstation | Umwelt und Verkehr | 1988 | 2x2 | 6000 | 24 | 0 | 50 | 1 | 0 | 3 | läuft allein |  |  |  | ja | Sie misst den Dreck in der Luft und warnt bei Smog. Sauber machen müssen ihn andere. |
 | froschteich | Froschteich | Freizeit | 1989 | 3x3 | 3500 | 14 | 0 | 0 | 2 | 0 | 1 | läuft allein |  |  |  | ja | Ein Zuhause für Frösche, Libellen und Vögel. Je mehr Arten, desto gesünder ist die Natur. |
@@ -91,7 +91,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | gruendach | Gründach-Siedlung | Wohnen | 1993 | 3x3 | 11000 | 44 | -3 | 165 | 0 | 0 | 18 | läuft allein |  |  | Wärmedämm-Platten | ja | Wiesen auf dem Dach kühlen und halten Regen fest. |
 | tanzlokal | Tanzlokal | Freizeit | 1993 | 3x3 | 15000 | 60 | 0 | 266 | 4 | 0 | 15 | läuft allein |  |  |  | ja | Dicke Wände und Fenster halten die Musik drinnen, damit die Nachbarn schlafen können. Lärm macht auf Dauer krank. |
 | obsthof | Obsthof mit Imkerei | Versorgung | 1993 | 4x4 | 15000 | 60 | -2 | 300 | 0 | 0 | 25 | läuft allein |  |  |  | ja | Bienen bestäuben Bäume und Felder, und es gibt Honig. |
-| ziegelhochhaus | Ziegel-Hochhaus | Wohnen | 1994 | 3x3 | 82000 | 328 | -3 | 615 | 0 | 280 | 3 | läuft allein |  |  |  | fehlt | Läden unten, Wohnungen oben: Viele Wege gehen zu Fuß. Dicke Ziegelwände und gute Fenster halten warm. |
+| ziegelhochhaus | Ziegel-Hochhaus | Wohnen | 1994 | 3x3 | 82000 | 328 | -3 | 615 | 0 | 280 | 3 | läuft allein |  |  |  | ja | Läden unten, Wohnungen oben: Viele Wege gehen zu Fuß. Dicke Ziegelwände und gute Fenster halten warm. |
 | wind | Windrad | Energie | 1994 | 4x4 | 9000 | 36 | -5 | 135 | 0 | 0 | 15 | kann hinein |  |  | Kleinwindräder | ja | Sauberer Strom, solange der Wind weht. |
 | altlasten | Altlasten-Sanierung | Umwelt und Verkehr | 1994 | 4x4 | 26500 | 106 | -4 | 400 | 0 | 0 | 44 | läuft allein |  |  |  | ja | Reinigt vergifteten Boden aus der Industriezeit. |
 | naturkaufhaus | Natur-Kaufhaus | Einkaufen | 1994 | 3x3 | 22000 | 88 | -2 | 440 | 0 | 0 | 37 | läuft allein |  |  |  | ja | Kleidung und Möbel ohne Gift und mit fairem Lohn. |
@@ -113,7 +113,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | maxvilla | Max' Zukunftshaus mit Geheimlabor | Wohnen | 2000 | 4x4 | 25000 | 100 | -2 | 0 | 0 | 0 | 42 | läuft allein |  |  |  | ja | Sehr modern und grün: Solardach, Holz, Wärmepumpe. Im Keller liegt Max' Geheimlabor. |
 | passivblock | Passivhaus-Wohnblock | Wohnen | 2000 | 3x3 | 60000 | 240 | -5 | 450 | 0 | 160 | 3 | läuft allein |  |  |  | ja | Passivhaus: so gut gedämmt, dass Sonne, Menschen und Geräte fast zum Heizen reichen. |
-| sendeturm | Aussichts- und Sendeturm | Freizeit | 2000 | 3x3 | 48000 | 192 | 0 | 600 | 5 | 0 | 18 | läuft allein |  |  |  | fehlt | Von der Plattform siehst du, wie grün die Stadt geworden ist. Messgeräte prüfen oben Wind und Luft, und im Nistkasten brüten Falken. |
+| sendeturm | Aussichts- und Sendeturm | Freizeit | 2000 | 3x3 | 48000 | 192 | 0 | 600 | 5 | 0 | 18 | läuft allein |  |  |  | ja | Von der Plattform siehst du, wie grün die Stadt geworden ist. Messgeräte prüfen oben Wind und Luft, und im Nistkasten brüten Falken. |
 | zentrallager | Zentrallager, vollautomatisch | Fabriken und Gewerbe | 2000 | 4x4 | 30000 | 120 | 0 | 0 | 0 | 0 | 5 | kann hinein |  |  |  | ja | 200 Plätze, Roboter-Kräne holen die Ware. Hohe Regale brauchen weniger Boden, beim Bremsen gewinnen die Kräne Strom zurück. |
 | gaskombi | Gas-Kombikraftwerk | Energie | 2000 | 4x4 | 44000 | 176 | -7 | 665 | 0 | 0 | 73 | läuft allein |  |  | Brennwertkessel | ja | Halb so viel CO2 wie Kohle: eine Brücke zum Ökostrom. |
 | biogas | Biogasanlage | Energie | 2000 | 3x3 | 16500 | 66 | -7 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Macht aus Mist und Speiseresten Energie. |
@@ -130,7 +130,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | offshore | Offshore-Windpark | Energie | 2003 | 4x4 | 24500 | 98 | -10 | 400 | 0 | 0 | 41 | läuft allein |  |  |  | ja | Auf dem Meer weht der Wind fast immer. |
 | solarsiedlung | Solarsiedlung | Wohnen | 2003 | 4x4 | 28000 | 112 | -5 | 520 | 0 | 120 | 3 | läuft allein |  |  |  | ja | Jedes Dach macht Strom, der Rest geht ins Netz. |
 | tierpark | Tierpark | Freizeit | 2003 | 5x5 | 35000 | 140 | -2 | 435 | 6 | 0 | 58 | läuft allein |  |  |  | ja | Schützt bedrohte Tiere und zeigt, warum Natur wichtig ist. |
-| solarhochhaus | Solar-Hochhaus | Wohnen | 2004 | 3x3 | 105000 | 365 | -6 | 787 | 0 | 300 | 3 | läuft allein |  |  |  | fehlt | Auch die Wände machen Strom: Solarzellen an der Fassade fangen die tiefe Wintersonne ein. |
+| solarhochhaus | Solar-Hochhaus | Wohnen | 2004 | 3x3 | 105000 | 365 | -6 | 787 | 0 | 300 | 3 | läuft allein |  |  |  | ja | Auch die Wände machen Strom: Solarzellen an der Fassade fangen die tiefe Wintersonne ein. |
 | gruencenter | Grünes Einkaufszentrum | Einkaufen | 2004 | 6x6 | 42000 | 168 | -4 | 840 | 0 | 0 | 70 | läuft allein |  |  |  | ja | Alles an einem Ort, geheizt mit Erdwärme. |
 | passivhaus | Passivhaus-Siedlung | Wohnen | 2005 | 4x4 | 18500 | 74 | -7 | 300 | 0 | 0 | 31 | läuft allein |  |  |  | ja | Häuser, die fast ohne Heizung warm bleiben. |
 | emissionsamt | Emissionshandel-Büro | Umwelt und Verkehr | 2005 | 2x2 | 10000 | 40 | -3 | 165 | 0 | 0 | 17 | läuft allein |  |  |  | ja | Wer CO2 macht, muss dafür bezahlen. |
@@ -153,7 +153,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | klimablock | Klima-Wohnblock | Wohnen | 2010 | 3x3 | 75000 | 300 | -7 | 550 | 0 | 180 | 3 | läuft allein |  |  |  | ja | Sehr gut gedämmt, Solarzellen und Gründach: Das Haus braucht wenig Energie und macht selbst Strom. |
 | buergersolar | Bürger-Solardächer | Energie | 2010 | 2x2 | 17000 | 68 | -6 | 265 | 0 | 0 | 28 | läuft allein |  |  |  | ja | Alle machen mit und verdienen am Sonnenstrom. |
 | plusenergiehaus | Plusenergie-Häuser | Wohnen | 2011 | 2x2 | 22000 | 88 | -4 | 240 | 0 | 60 | 3 | läuft allein |  |  |  | ja | Machen mehr Energie, als die Familien brauchen. |
-| passivhochhaus | Passiv-Hochhaus | Wohnen | 2012 | 3x3 | 120000 | 365 | -7 | 900 | 0 | 320 | 3 | läuft allein |  |  |  | fehlt | Dick gedämmt und mit frischer Luft ohne Wärmeverlust. In Freiburg braucht so ein umgebautes Hochhaus nur noch ein Fünftel der Heizung. |
+| passivhochhaus | Passiv-Hochhaus | Wohnen | 2012 | 3x3 | 120000 | 365 | -7 | 900 | 0 | 320 | 3 | läuft allein |  |  |  | ja | Dick gedämmt und mit frischer Luft ohne Wärmeverlust. In Freiburg braucht so ein umgebautes Hochhaus nur noch ein Fünftel der Heizung. |
 | smartgrid | Smart-Grid-Quartier | Energie | 2012 | 2x2 | 38000 | 152 | -6 | 600 | 0 | 0 | 63 | läuft allein |  |  |  | ja | Strom fließt genau dorthin, wo er gebraucht wird. |
 | kletterhalle | Kletterhalle | Freizeit | 2012 | 3x3 | 26000 | 104 | -1 | 335 | 4 | 0 | 43 | läuft allein |  |  |  | ja | Eine alte Fabrikhalle wird zum Sportplatz für jedes Wetter. |
 | pumpspeicher | Pumpspeicher-Kraftwerk | Energie | 2013 | 4x4 | 52000 | 208 | -7 | 835 | 0 | 0 | 87 | läuft allein |  |  |  | ja | Ein See auf dem Berg speichert Ökostrom. |
@@ -183,7 +183,7 @@ Preis und Bauzeit gelten ohne Rabatte. Die gleichen Daten für Excel: `docs/bauw
 | h2tankstelle | H2-Tankstelle | Umwelt und Verkehr | 2020 | 2x2 | 13500 | 54 | -3 | 270 | 0 | 0 | 23 | läuft allein |  |  |  | ja | Lastwagen und Busse tanken Wasserstoff. |
 | grosswp | Großwärmepumpe-Fernwärme | Energie | 2021 | 3x3 | 39500 | 158 | -8 | 790 | 0 | 0 | 66 | läuft allein |  |  |  | ja | Holt Wärme aus dem Fluss für die ganze Stadt. |
 | klimahaus | Mehrgenerationen-Klimahaus | Wohnen | 2021 | 4x4 | 42000 | 168 | -5 | 800 | 0 | 160 | 3 | läuft allein |  |  |  | ja | Jung und Alt teilen sich Garten, Küche und Energie. |
-| zwillingsturm | Zwillingstürme mit Garten-Brücke | Wohnen | 2022 | 4x4 | 180000 | 365 | -9 | 1350 | 0 | 480 | 3 | läuft allein |  |  |  | fehlt | Zwei Türme teilen sich Wärmepumpe, Werkstatt, Leihräder und einen Garten auf der Brücke. Teilen spart Platz und Geld. |
+| zwillingsturm | Zwillingstürme mit Garten-Brücke | Wohnen | 2022 | 4x4 | 180000 | 365 | -9 | 1350 | 0 | 480 | 3 | läuft allein |  |  |  | ja | Zwei Türme teilen sich Wärmepumpe, Werkstatt, Leihräder und einen Garten auf der Brücke. Teilen spart Platz und Geld. |
 | stadtwald | Stadtwald | Umwelt und Verkehr | 2022 | 5x5 | 22500 | 90 | -7 | 450 | 0 | 0 | 38 | läuft allein |  |  |  | ja | Bindet CO2, kühlt und ist für alle da. |
 | riesenwindrad | Riesen-Windrad | Energie | 2022 | 3x3 | 46000 | 184 | -9 | 735 | 0 | 0 | 77 | läuft allein |  |  |  | ja | Ein einziges Windrad für 20.000 Menschen. |
 | dachrestaurant | Dachgarten-Restaurant | Freizeit | 2022 | 2x2 | 32000 | 128 | -1 | 535 | 4 | 0 | 53 | läuft allein |  |  |  | ja | Das Gemüse wächst direkt neben dem Tisch. |

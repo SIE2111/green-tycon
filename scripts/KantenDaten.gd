@@ -289,4 +289,11 @@ const MASSE := {
 	"musikcafe_1": [14.0, 0.97462],
 	"tanzlokal_1": [7.0, 0.95050],
 	"oekoclub_1": [7.0, 0.96482],
+	"punkthochhaus_1": [34.0, 0.98462],
+	"ziegelhochhaus_1": [18.0, 0.99482],
+	"solarhochhaus_1": [17.0, 0.98462],
+	"terrassenhaus_1": [17.0, 0.80000],
+	"passivhochhaus_1": [17.0, 0.99482],
+	"zwillingsturm_1": [18.0, 0.98969],
+	"sendeturm_1": [16.0, 0.98462],
 }
