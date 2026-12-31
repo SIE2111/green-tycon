@@ -416,6 +416,31 @@ func draussen_zu(k: Vector2i) -> bool:
 		return false
 	return _gleis_zu.has(k) or boden.get(Vector2i(k.x, clampi(k.y, -RAND, N + RAND - 1)), "gras") in ["wasser", "sand"]
 
+# Draussen darf eine Strasse im rechten Winkel ueber das grosse Gleis (Wunsch des Nutzers 31.12.2026), nicht in der Kurve
+func gleis_queren(k: Vector2i) -> bool:
+	if not _gleis_zu.has(k) or aussenring == null or not BAULAND.has_point(k):
+		return false
+	if boden.get(Vector2i(k.x, clampi(k.y, -RAND, N + RAND - 1)), "gras") in ["wasser", "sand"]:
+		return false
+	var r: Vector2i = aussenring.laeuft_hier(k)
+	if r == Vector2i.ZERO or strassen.has(k + r) or strassen.has(k - r):
+		return false
+	return strassen.has(k + Vector2i(r.y, r.x)) or strassen.has(k - Vector2i(r.y, r.x))
+
+# Umkehrung von iso()
+func kachel_genau(p: Vector2) -> Vector2:
+	var d: float = p.x / (KACHEL_B / 2.0) - float(N + 2 * RAND)
+	var s: float = p.y / (KACHEL_H / 2.0) - 2.0 * RAND
+	return Vector2(s + d, s - d) / 2.0
+
+# Steht jemand an dieser Stelle auf dem grossen Gleis? (Bautrupp.gd)
+func bahn_nah(p: Vector2) -> bool:
+	if aussenring == null:
+		return false
+	var y: float = aussenring.y_bei(p)
+	var q: float = (p - aussenring.punkt(y)).dot(aussenring.quer(y))
+	return q > -0.5 and q < (1.7 if aussenring.doppelt(y) > 0.0 else 0.5) and p.distance_to(aussenring.punkt(y)) < 2.0
+
 # Gelbe Markierung auf einer Kachel (Planungsmodus); Vector2i(-999, -999) = aus
 func markiere(k: Vector2i) -> void:
 	if _marker == null:
@@ -447,7 +472,7 @@ func ufer_ende() -> int:
 
 # Werkzeug anwenden: strasse, strasse_weg, gras, wasser, feld, sand. Gibt true zurueck, wenn sich etwas aendert.
 func male(k: Vector2i, werkzeug: String) -> bool:
-	if not kachel_gueltig(k):
+	if not kachel_gueltig(k) and not (werkzeug in ["strasse", "strasse_alt"] and gleis_queren(k)) and not (werkzeug == "strasse_weg" and strassen.has(k)):
 		return false
 	var geaendert := false
 	if werkzeug in ["strasse", "strasse_alt", "autobahn"] and not strassen.has(k) and zu_nah_am_wasser(k):

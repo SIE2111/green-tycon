@@ -3406,7 +3406,7 @@ func _process(delta: float) -> void:
 	elif _arbeiten.is_empty() and _ui_acc >= 0.5:
 		_ui_acc = 0.0
 		_runde += 1
-		_arbeiten = [_arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
+		_arbeiten = [_bautrupp.auffrischen, _arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
 		if _runde % 2 == 0:
 			_arbeiten.append(_update_info_bar)
 		if _runde % 4 == 1:
@@ -3417,6 +3417,7 @@ func _process(delta: float) -> void:
 # Was mehrmals in der Sekunde nachzusehen ist, laeuft nacheinander, je Bild nur ein Teil: Alles auf einmal ruckelte
 # in grossen Staedten (29.12.2026, gemessen im Jahr 2000)
 var _arbeiten: Array = []
+var _bautrupp = preload("res://scripts/Bautrupp.gd").new(self)
 var _runde := 0
 var _tick_nr := 0
 var _laeuft_da := false
@@ -4387,8 +4388,8 @@ func _strassen_zu_gebaeuden() -> void:
 					zu[(l[1] as Vector2i) + Vector2i(i, j)] = true
 	var neu := false
 	for o in objs:
-		if o["owner"] == "player" or o["type"] in ["leer", "baustelle", "abriss", "saegewerk"] or o["id"] == kohle.ID:
-			continue   # Saegewerk und Kohlelager haben Sandwege
+		if o["owner"] == "player" or o["type"] in ["leer", "baustelle", "abriss", "saegewerk"] or o["id"] == kohle.ID or _berg_platz(o):
+			continue   # auf den Berg fuehrt keine Strasse; Saegewerk und Kohlelager haben Sandwege
 		var k: Vector2i = o["kachel"]
 		var g: int = int(o["groesse"])
 		var tief: int = _tiefe(o)
@@ -6953,7 +6954,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		k = _prellbock_nah(k)
 	var drauf: Dictionary = _obj_bei(k)   # ein freier Grund (z. B. am Schienenkreis) mit Gleis, Strasse oder Weg darauf hindert das Stueck-Fenster nicht
 	var verkehr_hier: bool = _welt.schienen.has(k) or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k)
-	if not _welt.kachel_gueltig(k) or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
+	if not _welt.kachel_gueltig(k) and not _welt.strassen.has(k) or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
 		return   # Gebaeude haben ihr eigenes Fenster
 	var ort: String = auftraege.orte.unter(k) if box < 0 else ""
 	if ort != "":   # fertiger Ort aus einem Spiel
@@ -7134,8 +7135,10 @@ const STRASSEN_KURVEN := [
 # Gleise (Wunsch des Nutzers 22.12.2026): keine Kreuzungen und keine 90°-Kurven, nur Weichen.
 # Kleine Kurve 45°, grosse Kurve zweimal 22,5°, die Weiche zweigt auf eine grosse Kurve ab.
 # Schritt x.5 = halber Schritt (22,5°, auf den Kacheln ein Rösselsprung wie 2 vor, 1 zur Seite).
+const DOPPELGLEIS_AB := 1990
 const GLEIS_STUECKE := [
 	["📏 Gerade", [[0, 0, 0, 0]]],
+	["📏 Doppelgleis gerade", [[0, 0, 0, 0], ["neben", 0, 0, 0]]],   # zwei Gleise auf einmal, ab 1990 (Ja des Nutzers 31.12.2026)
 	["Kleine Kurve 45° rechts", [[0, 0, 1, 1]]],
 	["Kleine Kurve 45° links", [[0, 0, -1, -1]]],
 	["Große Kurve rechts (2 × 22,5°)", [[0, 0, 0.5, 1, 1]]],
@@ -7215,6 +7218,8 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 		knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE + (STRASSEN_KURVEN if art == "strasse" and (f.x == 0 or f.y == 0) else [])):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
+	if art == "gleis" and (_year() < DOPPELGLEIS_AB or f.x != 0 and f.y != 0):
+		knoepfe = knoepfe.filter(func(b): return b[0] != "📏 Doppelgleis gerade")
 	if art == "gleis":
 		_prellbock_knopf(k, knoepfe)
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
@@ -7229,7 +7234,7 @@ func _gleis_durch(k: Vector2i) -> Array:
 	if _hauptgleis(k):   # das grosse Gleis laeuft immer in y-Richtung durch
 		return [Vector2i(0, 1), Vector2i(0, -1)]
 	var m: Dictionary = _welt.menge("gleis")
-	var l: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return m.has(k + d))
+	var l: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return m.has(k + d) and not (_welt._schienen_bild != null and _welt._schienen_bild._quer_im_block(k, d)))   # das Gleis daneben zaehlt nicht
 	for d in _welt.schraeg_von("gleis", k):
 		if not l.has(d):
 			l.append(d)
@@ -7252,7 +7257,15 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	var pleite := false
 	var ende: Vector2i = k
 	var zuletzt: Vector2i = f
+	var doppelt: bool = st[1].any(func(x): return x[0] is String)
 	for strang in st[1]:
+		if strang[0] is String:   # das zweite Gleis rechts daneben
+			if gebaut > 0:
+				var g: Array = _gleis_daneben(k, f, erster.size(), werkzeug)
+				gebaut += int(g[0])
+				zu_wenig = zu_wenig or g[1]
+				pleite = pleite or g[2]
+			continue
 		var ab: int = int(strang[0])
 		var t: Vector2i = k if ab == 0 or erster.size() < ab else erster[ab - 1]
 		if ab > 0 and erster.size() < ab:
@@ -7263,7 +7276,7 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 			var d: Vector2i = _dreh(f, int(w)) if is_equal_approx(w, roundf(w)) else _dreh(f, floori(w)) + _dreh(f, ceili(w))
 			var neu: Vector2i = t + d
 			var auf_strasse: bool = art == "gleis" and _welt.strassen.has(neu)
-			if (quert != Vector2i.ZERO and d != quert) or (auf_strasse and not _uebergang_passt(neu, d)) or not _stueck_passt(neu, art) or (art == "gleis" and _welt.schienen.has(neu)):   # Gleise kreuzen sich nicht
+			if (quert != Vector2i.ZERO and d != quert) or (auf_strasse and not _uebergang_passt(neu, d)) or not _stueck_passt(neu, art, doppelt) or (art == "gleis" and _welt.schienen.has(neu)):   # Gleise kreuzen sich nicht
 				zu_wenig = true
 				break
 			if not _welt.menge(art).has(neu):
@@ -7286,7 +7299,9 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	_welt.queue_redraw()
 	if _welt._schienen_bild != null:
 		_welt._schienen_bild.queue_redraw()
-	if zu_wenig:
+	if zu_wenig and art == "strasse" and _welt._gleis_zu.has(ende + zuletzt):
+		_show_toast("Über das große Gleis geht die Straße nur gerade, im rechten Winkel und nicht in einer Kurve.")
+	elif zu_wenig:
 		_show_toast("%s: %d Felder angebaut. Weiter ging es nicht, dort ist etwas im Weg." % [st[0], gebaut])
 	elif pleite:
 		pass   # es steht schon da, wie viel Geld fehlt
@@ -7297,6 +7312,22 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	else:
 		_show_toast("%s angebaut." % st[0])
 	_stueck_weiter(ende, art, zuletzt)
+
+# Zweites Gleis rechts neben dem neuen Stueck: [gebaut, etwas im Weg, zu wenig Geld]. Beim Weiterbauen liegt sein Anfang schon da
+func _gleis_daneben(k: Vector2i, f: Vector2i, n: int, werkzeug: String) -> Array:
+	var gebaut := 0
+	for i in n + 1:
+		var neu: Vector2i = k + _dreh(f, 2) + f * i
+		if _welt.schienen.has(neu):
+			continue
+		if not _stueck_passt(neu, "gleis", true) or _welt.strassen.has(neu) and not _uebergang_passt(neu, f):
+			if i == 0:   # neben dem Anfang ist noch kein Platz: ein Feld spaeter beginnen
+				continue
+			return [gebaut, true, false]
+		if not _male_bezahlt(neu, werkzeug, false):
+			return [gebaut, false, true]
+		gebaut += 1
+	return [gebaut, false, false]
 
 var _stueck_orte: Dictionary = {}   # Zahl der Schritte davor -> [Kachel, Art, Richtung]: „Zurück“ macht dort das Fenster wieder auf
 
@@ -7381,8 +7412,8 @@ func _weiche_umstellen() -> void:
 func _ort_im_weg(t: Vector2i, art: String) -> bool:
 	return auftraege.orte.kern().has(t) if art in ["pfad", "radweg"] else auftraege.orte.belegt(t)
 
-func _stueck_passt(t: Vector2i, art: String) -> bool:
-	if not _welt.kachel_gueltig(t) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):
+func _stueck_passt(t: Vector2i, art: String, doppelt: bool = false) -> bool:
+	if not _welt.kachel_gueltig(t) and not (art == "strasse" and _welt.gleis_queren(t)) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):
 		return false
 	if art == "strasse" and not _welt.strassen.has(t) and _welt.zu_nah_am_wasser(t):
 		return false
@@ -7394,7 +7425,7 @@ func _stueck_passt(t: Vector2i, art: String) -> bool:
 	if art == "gleis":
 		if _welt.bahn != null and (t.x == _welt.bahn.spalte or _welt.bahn.im_weg(t)):
 			return false
-		if _gleis_block(t):
+		if _gleis_block(t) and not doppelt:
 			return false   # vier Gleisfelder im Quadrat gaeben eine Schleife
 		return not _gleis_zu_nah(t)
 	return true
@@ -7603,8 +7634,13 @@ func _plan_release(k: Vector2i) -> void:
 		if not o.is_empty():
 			if _berg_platz(o):
 				_show_toast("Der Bauplatz am Berg bleibt am Berg.")
+			elif String(o["id"]).begins_with("bauplatz_wehr"):
+				if _wehr_verschieben(o, ziel):
+					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % String(o["name"]))
+				else:
+					_show_toast("Hier ist kein Platz im Fluss (Brücke, Bach, Kraftwerk oder Anlegestelle). Zieh es weiter flussauf oder flussab.")
 			elif _ist_wehr(String(o["id"])):
-				_show_toast("Der Bauplatz im Fluss bleibt im Fluss. Grundstücke an Land kommen nie ins Wasser.")
+				_show_toast("Die Anlegestelle bleibt hier, neben der Straße am Ufer.")
 			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
 				_show_toast("Das muss am Gleis bleiben: rechts am großen Gleis oder an deinen Schienen.")
 			elif _gleis_art(o) != "" and _am_haupt(ziel):
@@ -7659,7 +7695,11 @@ func _plan_vorschau(k: Vector2i) -> void:
 		var ziel: Vector2i = k - (_plan_grab["off"] as Vector2i)
 		var ausser: String = String(_plan_grab["id"]) if _plan_grab["art"] == "obj" else ""
 		var gt: int = int(_plan_grab.get("t", _plan_grab["g"]))
-		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser, gt), gt)
+		var gut: bool = _plan_platz_frei(ziel, int(_plan_grab["g"]), ausser, gt)
+		if ausser.begins_with("bauplatz_wehr"):
+			ziel = _wehr_ziel(_find(ausser), ziel)
+			gut = _wehr_frei(_find(ausser), ziel)
+		_welt.markiere_flaeche(ziel, int(_plan_grab["g"]), gut, gt)
 		if _plan_grab["art"] == "obj":
 			_welt.geist(ausser, ziel, int(_plan_grab["g"]), gt)
 	elif _plan_tool == "bewegen" and _box_unter_maus(true) >= 0:
@@ -10554,6 +10594,51 @@ func _wehr_zurueck() -> void:
 			neu = true
 	if neu:
 		_welt.speichern()
+
+# Wasserkraft und ihre leeren Plaetze darf Max flussauf und flussab ziehen (Wunsch des Nutzers 31.12.2026).
+# Leere Plaetze der Stadt zaehlen nicht als Hindernis, sie weichen aus.
+func _wehr_ziel(o: Dictionary, ziel: Vector2i) -> Vector2i:   # immer quer ueber den ganzen Fluss
+	return Vector2i((o["kachel"] as Vector2i).x, ziel.y)
+
+func _wehr_frei(o: Dictionary, k: Vector2i) -> bool:
+	var g: int = int(o["groesse"])
+	if not _wehr_im_wasser(k, g):
+		return false
+	for i in g * g:
+		var t: Vector2i = k + Vector2i(i % g, i / g)
+		if not _welt.kachel_gueltig(t) or _welt.strassen.has(t) or _welt.schienen.has(t):
+			return false
+		var b := _obj_bei(t, String(o["id"]))
+		if not b.is_empty() and not _wehr_leer(b):
+			return false
+	return true
+
+func _wehr_leer(o: Dictionary) -> bool:
+	return String(o["id"]).begins_with("bauplatz_wehr") and o["type"] == "leer"
+
+func _wehr_verschieben(o: Dictionary, ziel: Vector2i) -> bool:
+	var k: Vector2i = _wehr_ziel(o, ziel)
+	if not _wehr_frei(o, k):
+		return false
+	var g: int = int(o["groesse"])
+	var vorher: Vector2i = o["kachel"]
+	var weg: Array = objs.filter(func(b): return b != o and _wehr_leer(b) and absi((b["kachel"] as Vector2i).y - k.y) < g)
+	var neu: Array = []   # [Platz, Ort]: erst suchen, dann ziehen
+	for b in weg:
+		var ort := Vector2i(-999, -999)
+		for r in range(0, 60):
+			for y in [vorher.y - r, vorher.y + r]:
+				var t := Vector2i(vorher.x, y)
+				if ort.x < -900 and absi(y - k.y) >= g and _wehr_frei(b, t) and not neu.any(func(n): return absi(n[1].y - y) < g) \
+						and not objs.any(func(c): return c != o and not weg.has(c) and _wehr_leer(c) and absi((c["kachel"] as Vector2i).y - y) < g):
+					ort = t
+		if ort.x < -900:
+			return false
+		neu.append([b, ort])
+	for n in neu:
+		_obj_verschiebe(n[0], n[1])
+	_obj_verschiebe(o, k)
+	return true
 
 func _wehr_im_wasser(k: Vector2i, g: int) -> bool:
 	for i in g * g:

@@ -51,6 +51,9 @@ class Zug:
 	var zurueck := false       # schiebt rueckwaerts bis in den Bahnhof
 	var steht := false         # faehrt der andere auch: wartet, bis der da ist
 	var drueben := false       # war in dieser Runde schon am Ausweichgleis gegenueber
+	var gueter := false        # Gueterzug oder Personenzug: je Richtung einer (Wunsch des Nutzers 31.12.2026)
+	var extra := false         # faehrt nur, solange beide Gleise frei sind (_frei)
+	var blass := 1.0           # 0 = unsichtbar: erscheint und verschwindet nach und nach
 	var kurve = null           # die Wagen ausserhalb der Geraden und in den Weichen (RundZug.gd)
 
 var eigen = null          # SchienenZug.gd
@@ -76,6 +79,8 @@ func _alle_weg() -> void:
 	for z in _zuege:
 		_wagen_weg(z)
 	_zuege.clear()
+	_frei = false
+	_beide = false
 	_warten = 1.0
 
 func _wagen_weg(z: Zug) -> void:
@@ -104,8 +109,143 @@ func versatz(y: float) -> float:
 		return 0.0
 	return NEBEN * smoothstep(0.0, 1.0, (stand() + WEICHE - absf(y - weiche)) / WEICHE)
 
+# ---- Zweites Gleis rundherum (Stadt-Projekt "gleis2", Ja des Nutzers 31.12.2026; Aussenring.gd) ----
+# Solange Max' Weiche zu ist, faehrt jeder Zug fuer sich, zwei in jede Richtung. Will Max' Zug hinaus oder soll einer
+# abbiegen, fahren die beiden ersten heim, die anderen verschwinden, und alles laeuft wie mit einem Gleis.
+const DAVOR := 2.5         # Abstand zum Zug davor
+var _frei := false
+
+func setze_doppel(teil: float) -> void:
+	if kreis == null or teil == kreis.doppel_teil:
+		return
+	kreis.doppel_teil = teil
+	kreis.doppel_messen()
+	if kreis.doppel_fertig():
+		kreis.fern_setzen()
+		_alle_weg()
+	_signale_weg()
+	kreis.queue_redraw()
+
+# So weit rechts faehrt ein Zug der Richtung -1 an dieser Stelle
+func spur(y: float) -> float:
+	return NEBEN * kreis.doppelt(y) if _frei else versatz(y)
+
+# So weit rechts liegt noch ein Gleis
+func breit(y: float) -> float:
+	return NEBEN * kreis.doppelt(y) if kreis != null and kreis.doppel_fertig() else versatz(y)
+
+func _darf_frei() -> bool:
+	return kreis != null and kreis.doppel_fertig() and hat_weiche() and not _gast_da() and (eigen == null or not is_instance_valid(eigen) or eigen.wege.is_empty() and not eigen.will_hinaus())
+
+# Beginn und Ende der freien Fahrt, die Zuege drei und vier
+func _frei_pruefen(delta: float) -> void:
+	var darf: bool = _darf_frei()
+	if not _frei:
+		if darf and _zuege.size() == 2 and _zuege.all(func(z): return z.abzweig == null and not z.zurueck and z.ort == _halteplatz(z)):
+			_frei = true
+			_beide = true
+			for z in _zuege:
+				z.steht = false
+				z.gehalten = true
+				z.halt = 3.0
+		return
+	for i in range(_zuege.size() - 1, -1, -1):
+		var z: Zug = _zuege[i]
+		if darf:
+			z.steht = false
+			z.blass = minf(1.0, z.blass + delta / 1.5)
+		elif z.extra:
+			z.blass -= delta / 1.5
+			if z.blass <= 0.0:
+				_wagen_weg(z)
+				_zuege.remove_at(i)
+	if darf:
+		if _zuege.size() < 4:
+			_extra_dazu()
+	elif _zuege.size() == 2 and _zuege.all(func(z): return z.steht):
+		_frei = false
+		_beide = false
+		_dran = 0
+		for z in _zuege:
+			z.steht = false
+			z.drueben = false
+			z.halt = 3.0
+
+# Ein dritter und vierter Zug beginnen drueben, mit Abstand zum anderen in ihrer Richtung und nie auf einem einzelnen Gleis
+func _extra_dazu() -> void:
+	for r in [1, -1]:
+		if _zuege.any(func(z): return z.extra and z.richtung == r):
+			continue
+		var erster: Zug = _zuege[0] if _zuege[0].richtung == r else _zuege[1]
+		var z := Zug.new()
+		z.richtung = r
+		z.neben = r < 0
+		z.extra = true
+		z.gueter = r > 0
+		z.blass = 0.0
+		var lang: float = ABSTAND * (wagen_zahl - 1)
+		for d in range(0, 60, 3):
+			var y: float = erster.ort + r * (ganz() / 2.0 + d)
+			if not _neben_bahnhof(y, r, lang) and _platz_da(y - r * (lang + 1.5), lang + 3.0, r):
+				_neuer_zug(z)
+				z.ort = _y_runde(y, r)
+				z.gehalten = r * (_halteplatz(z) - z.ort) < 0.0 and z.ort >= kreis.anfang and z.ort <= kreis.ende
+				_zuege.append(z)
+				return
+	return
+
+func _neben_bahnhof(y: float, r: int, lang: float) -> bool:   # nicht mitten auf der Geraden am Bahnhof anfangen
+	return [y, y - r * lang].any(func(q): return kreis.lage(q) > kreis.laenge)
+
+# Die Stelle so gezaehlt, dass es in dieser Richtung bis zur Geraden weitergeht (_runde)
+func _y_runde(y: float, r: int) -> float:
+	var u: float = kreis.lage(y)
+	return kreis.anfang - u if r < 0 else kreis.ende + kreis.laenge - u
+
+# Ist auf diesem Stueck (von y an in Richtung r) weder ein einzelnes Gleis noch ein Zug derselben Richtung?
+func _platz_da(y: float, lang: float, r: int) -> bool:
+	for e in kreis.engen:
+		if _trifft(y * r, lang, _eng_ab(e, r), e[1]):
+			return false
+	return not _zuege.any(func(z): return z.richtung == r and _trifft(y * r - 8.0, lang + 16.0, (z.ort - r * _lang(z)) * r, _lang(z)))
+
+func _trifft(a: float, la: float, b: float, lb: float) -> bool:
+	return fposmod(b - a, ganz()) < la or fposmod(a - b, ganz()) < lb
+
+# Beginn eines einzelnen Gleisstuecks, in Fahrtrichtung v gezaehlt
+func _eng_ab(e: Array, v: int) -> float:
+	return float(e[0]) - kreis.anfang if v < 0 else kreis.anfang - float(e[0]) - float(e[1])
+
+# Darf z hinein? Es ist kein Zug darin, und dahinter hat er ganz Platz
+func _eng_frei(z: Zug, e: Array) -> bool:
+	var ab: float = _eng_ab(e, z.richtung)
+	for o in _zuege:
+		if o == z:
+			continue
+		var v: int = o.richtung
+		var heck: float = (o.ort - v * _lang(o)) * v - 1.1
+		if _trifft(heck, _lang(o) + 2.2, _eng_ab(e, v), e[1]):
+			return false
+		if v == z.richtung and fposmod(heck - ab - float(e[1]), ganz()) < _lang(z) + 2.2 + DAVOR + 0.5:
+			return false
+	return true
+
+# So viele Kacheln darf der Zug jetzt noch fahren
+func _platz(z: Zug) -> float:
+	var v: int = z.richtung
+	var spitze: float = z.ort * v + 1.1
+	var weit := 40.0
+	for o in _zuege:
+		if o != z and o.richtung == v:
+			weit = minf(weit, fposmod((o.ort - v * _lang(o)) * v - 1.1 - spitze, ganz()) - DAVOR)
+	for e in (kreis.engen if _frei else []):
+		var d: float = fposmod(_eng_ab(e, v) - spitze, ganz())
+		if d < weit and not _eng_frei(z, e):
+			weit = d - 0.6
+	return maxf(0.0, weit)
+
 # ---- Ausweichgleis gegenueber ----
-var _beide := false        # beide Zuege sind unterwegs
+var _beide := false        # mehrere Zuege sind unterwegs, sie warten in den Ausweichgleisen aufeinander
 
 # Waehrend beide fahren, ruht einer nur, wenn er auf den anderen wartet
 func _ruht(z: Zug) -> bool:
@@ -119,26 +259,64 @@ func _fernplatz(z: Zug) -> float:
 func _darf_beide() -> bool:
 	return hat_weiche() and kreis.hat_fern() and not _gast_da() and (eigen == null or not is_instance_valid(eigen) or eigen.wege.is_empty() and not eigen.will_hinaus())
 
-# Beide sind da: weiter geht es, vom Bahnhof aus wird neu entschieden, ob beide oder nur einer faehrt
-func _weiter_beide() -> void:
+# Vier Zuege auf einem Gleis mit zwei Ausweichgleisen (Wunsch des Nutzers 31.12.2026): am Bahnhof und gegenueber wartet je
+# einer jeder Richtung. Erst tauschen die beiden der einen Richtung gleichzeitig die Plaetze, dann die der anderen.
+# Will Max' Zug hinaus, verschwinden die beiden zusaetzlichen, die ersten zwei fahren heim, und es faehrt nur noch einer.
+var _paar := 1             # diese Richtung ist unterwegs
+
+func _weiter_beide(delta: float) -> void:
+	var darf: bool = _darf_beide()
+	for i in range(_zuege.size() - 1, 1, -1):
+		var z: Zug = _zuege[i]
+		z.blass = clampf(z.blass + (delta if darf else -delta) / 1.5, 0.0, 1.0)
+		if z.blass <= 0.0 and not darf:
+			_wagen_weg(z)
+			_zuege.remove_at(i)
 	if not _zuege.all(func(z): return z.steht):
 		return
+	var fern: Array = _zuege.filter(func(z): return z.ort != _halteplatz(z) and not z.extra)   # noch nicht daheim
+	if darf and _zuege.size() == 2 and fern.is_empty():
+		for r in [1, -1]:
+			var z := Zug.new()
+			z.richtung = r
+			z.neben = r < 0
+			z.gueter = r > 0
+			z.extra = true
+			z.blass = 0.01
+			_neuer_zug(z)
+			z.ort = _fernplatz(z)
+			z.drueben = true
+			z.steht = true
+			_zuege.append(z)
+		_paar = 1
+	elif _zuege.size() > 2:
+		if not darf:
+			return   # erst verschwinden die zusaetzlichen
+		_paar = -_paar
+	elif not fern.is_empty():
+		_paar = fern[0].richtung
+	else:
+		_beide = false
+		_dran = 0
+		for z in _zuege:
+			z.steht = false
+			z.drueben = false
+			z.halt = 3.0
+		return
 	for z in _zuege:
-		z.steht = false
-		z.halt = 3.0
-	if not _zuege[0].drueben:
-		_beide = _darf_beide()
+		if z.richtung == _paar:
+			z.steht = false
+			z.halt = 3.0
 
 # Kachel, durch die das zweite Gleis laeuft: dort steht nichts, nur Strassen kreuzen
 func im_weg(k: Vector2i) -> bool:
-	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < stand() + WEICHE + 0.5
+	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < stand() + WEICHE + 0.5 or kreis != null and kreis.doppel_felder.has(k)
 
 # Faehrt man hier von aussen auf das Gleis? Mit zweitem Gleis wartet man rechts schon eine Kachel frueher
 func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
 	if nach.x == spalte and von.x < spalte:
 		return true
-	var breit: bool = versatz(nach.y + 0.5) > 0.3
-	return von.x > nach.x and nach.x == (spalte + 1 if breit else spalte)
+	return von.x > nach.x and nach.x == (spalte + 1 if breit(nach.y + 0.5) > 0.3 else spalte)
 
 # Sucht die Stelle fuer das zweite Gleis: nah am Bahnhof und so, dass wartende Zuege keine Strasse versperren (Treffpunkte.gd)
 func weiche_setzen() -> void:
@@ -174,13 +352,18 @@ func weiche_setzen() -> void:
 		for i in range(welt.land.size() - 1, -1, -1):   # Baeume weichen
 			if im_weg(welt.land[i][1]):
 				welt.land_loesche(i)
+	kreis.doppel_messen()
 	kreis.fern_setzen()
 	_alle_weg()
 	_signale_weg()
 	kreis.queue_redraw()
 
 func _fern_pruefen() -> void:
-	if kreis.fern_setzen():
+	var neu: bool = kreis.doppel_messen()
+	if neu and not kreis.doppel_fertig():   # noch im Bau: nur neu zeichnen
+		kreis.queue_redraw()
+		neu = false
+	if kreis.fern_setzen() or neu:
 		_alle_weg()
 		_signale_weg()
 		kreis.queue_redraw()
@@ -196,9 +379,9 @@ func _signale_aufstellen() -> void:
 	for r in [1, -1]:
 		for art in ["ein", "aus"]:
 			var x: float = bahnhof.x + GLEIS - r * 0.62   # in Fahrtrichtung rechts
-			if r < 0 and art == "aus" and hat_weiche():
-				x += NEBEN
 			var y: float = m - r * (stand() + WEICHE + 0.3) if art == "ein" else m + r * (stand() + 0.1)
+			if r < 0 and hat_weiche() and (art == "aus" or breit(y) > 0.3):
+				x += NEBEN
 			for i in 3:   # nicht mitten auf der Strasse
 				if welt.strassen.has(Vector2i(floori(x), floori(y))):
 					y += -r if art == "ein" else r * 0.5
@@ -206,6 +389,21 @@ func _signale_aufstellen() -> void:
 			s.position = welt.iso(Vector2(x, y))
 			welt._ebene.add_child(s)
 			_signale.append([s, r, art, y])
+	if kreis.doppel_fertig():   # vor jedem Stueck mit nur einem Gleis
+		for e in kreis.engen:
+			for r in [1, -1]:
+				var y: float = kreis.zu_y(float(e[0]) - 0.7 if r < 0 else float(e[0]) + float(e[1]) + 0.7)
+				var q: Vector2 = kreis.quer(y)
+				var ort: Vector2 = kreis.punkt(y) + q * (NEBEN * kreis.doppelt(y) + 0.62 if r < 0 else -0.62)
+				if welt.strassen.has(Vector2i(ort.floor())) or absf(y - weiche) < stand() + 2.0:   # am Bahnhof stehen schon welche
+					continue
+				var s = load("res://scripts/Bahnsignal.gd").new()
+				s.position = welt.iso(ort)
+				s.set_meta("eng", e)
+				s.set_meta("blick", Vector2(q.y, -q.x) * -r)
+				welt._ebene.add_child(s)
+				_signale.append([s, r, "eng", y])
+		return
 	if not hat_weiche() or not kreis.hat_fern():
 		return
 	for r in [1, -1]:   # drueben faehrt er in die andere Richtung, rechts ist also auf der anderen Seite
@@ -221,6 +419,12 @@ func _signale_stellen() -> void:
 		_signale_aufstellen()
 	for s in _signale:
 		var frei := false
+		if s[2] == "eng":
+			for z in _zuege:
+				if z.richtung == s[1] and not _ruht(z) and fposmod((float(s[3]) - z.ort) * z.richtung, ganz()) < 14.0:
+					frei = not _frei or _eng_frei(z, s[0].get_meta("eng"))
+			s[0].setze(welt.verkehr._jahr >= 1990, frei, s[0].get_meta("blick"))
+			continue
 		for i in _zuege.size():
 			var z: Zug = _zuege[i]
 			if z.richtung != s[1] or _ruht(z):
@@ -309,10 +513,14 @@ func _neuer_zug(z: Zug) -> void:
 	if not hat_weiche():   # mit zwei Zuegen behaelt jeder seine Richtung
 		z.richtung = -1 if _zug_nr % 2 == 1 else 1
 	var folge: Array = ["zug_diesellok"]
+	if not hat_weiche():
+		z.gueter = _zug_nr % 3 == 0
 	if elektrisch:
 		folge = ["tw_kopf"]   # Schnellzug (Bogen V9): vorne und hinten ein Fuehrerstand, Wagen dazwischen
+		if z.gueter:   # eigene Lok fuer Gueterzuege: Prompt in docs/verkehr_ansichten.md
+			folge = ["zug_elok" if ResourceLoader.exists(BILD % "zug_elok_v") else "zug_elektro"]
 	while folge.size() < wagen_zahl:
-		folge.append(("tw_ende" if folge.size() == wagen_zahl - 1 else "tw_mitte") if elektrisch else ("zug_gueter" if _zug_nr % 3 == 0 else "zug_wagen_alt"))
+		folge.append("zug_gueter" if z.gueter else (("tw_ende" if folge.size() == wagen_zahl - 1 else "tw_mitte") if elektrisch else "zug_wagen_alt"))
 	for i in folge.size():
 		var s := Sprite2D.new()
 		s.centered = false
@@ -350,6 +558,7 @@ func _losfahren() -> void:
 		var z: Zug = _zuege[i]
 		z.richtung = 1 if i == 0 else -1
 		z.neben = i == 1
+		z.gueter = i == 1
 		_neuer_zug(z)
 		z.ort = _halteplatz(z)
 		z.gehalten = true
@@ -357,6 +566,8 @@ func _losfahren() -> void:
 	_zuege[0].halt = 3.0
 	_zuege[1].halt = 3.0
 	_beide = _darf_beide()
+	for z in _zuege:
+		z.steht = _beide
 
 # Einmal herum: von vorn beginnen. Ist der Zug drueben gerade nicht im Bild, kommt dort ein anderer.
 func _runde(z: Zug, vorher: float) -> void:
@@ -379,7 +590,7 @@ func _runde(z: Zug, vorher: float) -> void:
 
 # In der Schraege ist eine Kachel auf dem Bildschirm laenger oder kuerzer: die Wagen ruecken nach, damit keine Luecke entsteht
 func _mass(z: Zug) -> float:
-	if kreis == null or not elektrisch:   # Diesellok und alte Wagen drehen sich wirklich mit (ZugBild.gd)
+	if kreis == null or not elektrisch or z.gueter:   # Diesellok und alte Wagen drehen sich wirklich mit (ZugBild.gd)
 		return 1.0
 	var d: Vector2 = _stelle(z, z.ort - z.richtung * 0.2) - _stelle(z, z.ort - z.richtung * 1.2)
 	if d.length() < 0.01:
@@ -481,6 +692,25 @@ func _vorlauf(z: Zug) -> float:
 			weit = minf(weit, (h[1] - z.ort) * v + 2.5)
 	return weit
 
+# Wie zug_nah, aber irgendwo draussen im Kreis; y wie in Aussenring.punkt()
+func nah_bei(y: float) -> bool:
+	if _ausflug or kreis == null:
+		return false
+	if _gast_da():
+		var g: Array = gast.auf_gleis()
+		var lang: float = absf(g[1] - g[0])
+		if fposmod((g[1] - y) * gast.vor + 1.5, ganz()) < lang + 3.0 or not gast.rueck and fposmod((y - g[1]) * gast.vor, ganz()) < VORLAUF_ZEIT * 2.4 + 2.0:
+			return true
+	for z in _zuege:
+		if z.abzweig != null:
+			continue
+		if fposmod((z.ort - y) * z.richtung + 1.8, ganz()) < _lang(z) + 3.6:
+			return true
+		var weit: float = fposmod((y - z.ort) * z.richtung, ganz())
+		if not _ruht(z) and weit < VORLAUF and not (_frei and _platz(z) < weit - 1.0) and maxf(z.halt, 0.0) + (weit - 1.0) / TEMPO < VORLAUF_ZEIT:
+			return true
+	return false
+
 # Kommt gerade ein Zug an diese Kachel-Zeile? Dann warten die Fahrzeuge am Bahnuebergang
 func zug_nah(zeile: int) -> bool:
 	if _ausflug:
@@ -497,6 +727,8 @@ func zug_nah(zeile: int) -> bool:
 			return true
 		var v: int = -z.richtung if z.zurueck else z.richtung
 		var weit: float = fposmod((zeile + 0.5 - (da.y if v > 0 else da.x)) * v, ganz())
+		if _frei and _platz(z) < weit - 1.0:   # er muss vorher noch warten
+			continue
 		if weit < _vorlauf(z) and _dauer(z, v, weit) < VORLAUF_ZEIT and not _rot(z, v, weit):   # steht er vor einem roten Signal, bleibt sie offen
 			return true
 	return false
@@ -637,6 +869,10 @@ func _process(delta: float) -> void:
 			_vorgelassen = true
 	if not hat_weiche() and kreis != null and not _gast_da():
 		_einer_dreht(_zuege[0])
+	if not welt.ring_pfad.is_empty() or kreis == null:
+		pass
+	else:
+		_frei_pruefen(delta)
 	var grenzen: Array = welt.verkehr._haeuser if not welt.verkehr._haeuser.is_empty() else welt.haus_grenzen()
 	for i in _zuege.size():
 		var z: Zug = _zuege[i]
@@ -645,8 +881,8 @@ func _process(delta: float) -> void:
 			if _ausflug:
 				return
 		_zeige(z, grenzen)
-	if _beide:
-		_weiter_beide()
+	if _beide and not _frei:
+		_weiter_beide(delta)
 	if kreis == null and _zuege.size() == 1:
 		var z: Zug = _zuege[0]
 		var weg: bool = z.ort < -welt.RAND - HINAUS - ABSTAND * 3 if z.richtung < 0 else z.ort > welt.N + welt.RAND + HINAUS + ABSTAND * 3
@@ -674,7 +910,7 @@ func _drin(z: Zug, y: float) -> float:
 func _stelle(z: Zug, y: float) -> Vector2:
 	var t: float = _drin(z, y)
 	if t <= 0.0:
-		return kreis.punkt(y) + Vector2((versatz(y) if z.neben else 0.0) + (kreis.fern_versatz(y) if z.richtung == int(kreis.aussen) else 0.0), 0.0)
+		return kreis.punkt(y) + (kreis.quer(y) * spur(y) if z.neben else Vector2.ZERO) + Vector2((kreis.fern_versatz(y) if z.richtung == int(kreis.aussen) else 0.0), 0.0)
 	var a: Dictionary = z.abzweig
 	if t >= a["laenge"]:
 		if a["durch"]:
@@ -834,7 +1070,14 @@ func _fahre(z: Zug, delta: float) -> void:
 	var kurz: Array = _naechster_halt(z)
 	if not kurz.is_empty():
 		tempo = minf(tempo, TEMPO * clampf(0.25 + absf(kurz[1] - z.ort) / 7.0, 0.25, 1.0))
-	if _beide and not z.drueben:   # gegenueber auf den anderen warten
+	if _frei or _beide:   # Abstand zum Zug davor
+		var platz: float = _platz(z)
+		if platz < 0.02:
+			return
+		tempo = minf(tempo, minf(TEMPO * clampf(platz / 6.0, 0.12, 1.0), platz / maxf(delta, 0.001)))
+	if _frei:
+		pass
+	elif _beide and not z.drueben:   # gegenueber auf den anderen warten
 		var bis_fern: float = (_fernplatz(z) - z.ort) * z.richtung
 		tempo = minf(tempo, TEMPO * clampf(0.25 + absf(bis_fern) / 7.0, 0.25, 1.0))
 		if bis_fern >= 0.0 and bis_fern <= tempo * delta:
@@ -871,7 +1114,7 @@ func _fahre(z: Zug, delta: float) -> void:
 		z.halt = HALT
 		z.gehalten = true
 		if _beide:
-			z.steht = true
+			z.steht = not _frei or not z.extra and not _darf_frei()
 			return
 		if hat_weiche() and not _gast_da():   # jetzt ist die Strecke frei, der andere faehrt los
 			_vorgelassen = false if eigen == null or not is_instance_valid(eigen) or eigen._zug == null or not is_instance_valid(eigen._zug) or z.richtung != eigen._zug.vor else _vorgelassen
@@ -881,7 +1124,7 @@ func _fahre(z: Zug, delta: float) -> void:
 				_beide = true
 				for x in _zuege:
 					x.halt = 3.0
-					x.steht = false
+					x.steht = true   # _weiter_beide schickt sie los
 					x.drueben = false
 			return
 	if kreis != null:
@@ -897,13 +1140,16 @@ func _zeige(z: Zug, grenzen: Array) -> void:
 	for i in z.wagen.size():
 		var y: float = z.ort - z.richtung * schritt * i
 		var s: Sprite2D = z.wagen[i][0]
-		var neben: float = versatz(y) if z.neben else 0.0
+		var neben: float = spur(y) if z.neben else 0.0
 		if kreis != null:
 			var halb: float = z.richtung * 0.95 * schritt / ABSTAND
-			var a := Vector2(versatz(y + halb) if z.neben else 0.0, 0.0)
-			var b := Vector2(versatz(y - halb) if z.neben else 0.0, 0.0)
+			var a := Vector2(spur(y + halb) if z.neben else 0.0, 0.0)
+			var b := Vector2(spur(y - halb) if z.neben else 0.0, 0.0)
 			var kurvig: bool = y < kreis.anfang + 1.0 or y > kreis.ende - 1.0 or absf(a.x - b.x) > 0.03 or z.abzweig != null and _drin(z, y + z.richtung) > 0.0
 			z.kurve.zeige(i, kurvig)
+			if s.modulate.a != z.blass:
+				s.modulate.a = z.blass
+				z.kurve._wagen[i].modulate.a = z.blass
 			s.visible = not kurvig
 			if kurvig:
 				z.kurve.setze(i, _stelle(z, y + halb), _stelle(z, y - halb))

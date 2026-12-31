@@ -149,6 +149,31 @@ G|Who showed the world's first electric railway with an outside power supply in 
 G|What were engines heated with before there was diesel and electricity?|With coal|With petrol|With natural gas|With peat compost|The coal turned water into steam, and the steam drove the wheels.
 E|In which country does almost the whole railway run on electricity?|Switzerland|Ireland|Estonia|Greece|It has many mountains, lots of water power and hardly any coal of its own.
 E|Over which pass has Europe's first mountain railway run since 1854?|The Semmering|The Grossglockner|The Brocken|The Vesuvius|Carl von Ghega built it in Austria with 16 viaducts. Today it is a World Heritage Site.
+== gleis2
+T|Why can two tracks carry many more trains than one?|No train has to wait for the oncoming one|The trains get lighter|The rails are thicker then|The engines have more electricity|On one track trains can only pass each other at passing places. One of them always has to wait there.
+T|What is the crushed stone under the sleepers for?|It holds the track in place and lets rain drain away|It makes the ride louder|It conducts the electricity|It heats the track in winter|The sharp stones lock together. So the track stays put and does not stand in water.
+T|How does a train get from one track to the other?|Over a switch|The driver steers|With a crane|Across the platform|A train has no steering wheel. The switch moves a piece of rail and so guides the wheels.
+T|What are railway rails made of?|Steel|Copper|Aluminium|Concrete|Steel is hard and tough. It bears even heavy goods trains for many years.
+T|A line is divided into sections with signals. What is the rule in every section?|Only one train may be in it at a time|All trains must sound the horn|Only electric engines may run|Every train must stop there|Only when the train has left does the next one get green. So nobody runs into the train ahead.
+T|Why must two tracks be far enough apart?|So trains can pass each other safely|So people can park in between|So it looks nicer|So there is enough crushed stone|Trains are wider than their rails. And at high speed the air pushes sideways too.
+U|A tonne of goods travels by goods train instead of by lorry. What happens to the CO2?|There is much less of it|It stays the same|It doubles|There is slightly more|Per tonne and kilometre a goods train makes only about one sixth of the CO2 of a lorry.
+U|Why does a train roll with so little energy?|Steel wheels on steel rails hardly slow it down|It always goes downhill|It has no wheels|The wagons are empty|A rubber tyre changes shape as it rolls, and that costs energy. A steel wheel hardly does.
+U|Lizards live in the stones beside the old track. What does the builder do?|Make new heaps of stones for them first|Cover the stones quickly|Take the lizards to the zoo|Just carry on building|Lizards are protected. Railway banks are a warm place for them to sunbathe.
+U|Where do old wooden sleepers soaked in tar oil go?|Hand them in as hazardous waste|Use them as a garden bed|Burn them in the fireplace|Leave them in the forest|Tar oil protects the wood but it is poisonous. Such sleepers never belong in a garden.
+V|A train has passed but the barrier stays down. Why?|Another one may come on the second track|The barrier must be broken|The train is coming straight back|It is lunch break|With two tracks one train often hides the other. Wait until the barrier is fully open.
+V|Why do all trains on our double track keep to the same side?|So each direction has its own track|The other side is always closed|Because the doors are only on the right|So the sun does not dazzle|It is like on the road: if you keep to one side, you never meet anyone head-on.
+S|The city needs a strip of a field for the track. What is fair?|Talk to the farmer and pay for it|Just take the strip|Build at night|Tell the farmer nothing|Whoever gives up land must be paid for it. Together you often find the best way.
+S|One track stays open during the work. What helps the commuters?|An honest timetable and extra buses|No information at all|Dearer tickets|A sign saying “Your own fault”|If people know when something runs, they stay with the railway and do not go back to the car.
+M|One track carries 4 trains an hour, two tracks carry 14. How many more is that in 10 hours?|100|10|140|40|14 - 4 = 10 more trains an hour. In 10 hours that is 100.
+M|There is a sleeper every 60 centimetres. How many do you need for 600 metres?|About 1,000|About 100|About 360|About 10,000|600 metres are 60,000 centimetres. 60,000 : 60 = 1,000 sleepers.
+M|One metre of rail weighs 60 kilograms. How heavy are both rails over 100 metres?|12,000 kg|6,000 kg|1,200 kg|600 kg|A track has two rails, so 200 metres of rail. 200 × 60 = 12,000 kg, which is 12 tonnes.
+M|One goods train replaces 40 lorries. 3 more trains run each day. How many lorries is that in 5 days?|600|120|200|60|3 × 40 = 120 lorries a day. In 5 days that is 600.
+D|What is the plural of “railway”?|railways|railwaies|railwayes|railway|After a vowel, the y stays: way, ways.
+D|Which word is spelled correctly?|sleeper|sleaper|sleepper|slieper|It comes from “to sleep” and is written with a double e.
+G|Between which cities did the first German steam railway run in 1835?|Nuremberg and Fürth|Berlin and Hamburg|Munich and Vienna|Cologne and Bonn|The engine was called Adler, which means eagle. It needed only a few minutes for a good 6 kilometres.
+G|In which country did the world's first high-speed train on its own new line run in 1964?|Japan|Italy|Canada|Egypt|The Shinkansen ran between Tokyo and Osaka at more than 200 km/h.
+E|Which railway line is the longest in the world?|The Trans-Siberian Railway|The Semmering Railway|The Vienna Western Railway|The Ludwig Railway|It runs a good 9,000 kilometres from Moscow to Vladivostok on the Pacific.
+E|Between which countries do trains run through a tunnel under the sea?|France and England|Spain and Morocco|Italy and Greece|Iceland and Norway|The Channel Tunnel is about 50 kilometres long and was opened in 1994.
 == fernwaerme
 T|What flows through district heating pipes?|Hot water|Hot oil|Smoke|Warm sand|Water can carry a lot of heat and is not poisonous.
 T|What passes the heat from the network to the heating in a house?|A heat exchanger|A fan|A fridge|A tap|The heat passes through thin plates, but the water does not mix.

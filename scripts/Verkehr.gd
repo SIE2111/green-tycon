@@ -820,16 +820,39 @@ const SCHRANKE_AB := 1990
 const SchrankeScript = preload("res://scripts/Schranke.gd")
 var _schranken: Dictionary = {}   # Kreuzungs-Kachel -> [Schranke, Schranke]
 
+# Strassen ueber das grosse Gleis draussen (Wunsch des Nutzers 31.12.2026): jede Kachel im Gleis -> Kachel in der Mitte
+var _aussen_zone: Dictionary = {}
+
+func _aussen_uebergaenge() -> Dictionary:
+	_aussen_zone.clear()
+	var l: Dictionary = {}
+	if welt.aussenring == null:
+		return l
+	for k in welt.strassen:
+		if not welt._gleis_zu.has(k) or welt.aussenring.laeuft_hier(k) == Vector2i.ZERO:
+			continue
+		var m: Vector2i = welt.aussenring.auf_mitte(k)
+		_aussen_zone[k] = m
+		if k != m:
+			continue
+		var y: float = welt.aussenring.y_bei(Vector2(k) + Vector2(0.5, 0.5))
+		var in_x: bool = welt.aussenring.laeuft_hier(k).x == 0
+		var q: Vector2 = welt.aussenring.quer(y) * (welt.bahn.NEBEN if welt.aussenring.doppel_fertig() and welt.aussenring.doppelt(y) > 0.3 else 0.0)
+		var weit: float = q.x if in_x else q.y   # auf dieser Seite liegt noch ein Gleis
+		var p: Vector2 = welt.aussenring.punkt(y)
+		l[k] = [p.x if in_x else p.y, in_x, maxf(0.0, weit), maxf(0.0, -weit), y]
+	return l
+
 # Alle Bahnuebergaenge: Kachel -> [Mitte des Gleises quer zur Strasse (Kacheln), Strasse laeuft in x-Richtung?]
 func _uebergaenge() -> Dictionary:
-	var l: Dictionary = {}
+	var l: Dictionary = _aussen_uebergaenge()
 	if _jahr < SCHRANKE_AB:
-		return l
+		return {}
 	for k in welt.strassen:
 		var quer_x: bool = welt.strassen.has(k + Vector2i(1, 0)) or welt.strassen.has(k + Vector2i(-1, 0))
 		var quer_y: bool = welt.strassen.has(k + Vector2i(0, 1)) or welt.strassen.has(k + Vector2i(0, -1))
 		if welt.bahn != null and k.x == welt.bahn.spalte and quer_x:
-			l[k] = [welt.bahn.bahnhof.x + welt.bahn.GLEIS, true, welt.bahn.versatz(k.y + 0.5)]   # am Ende: so weit rechts liegt dort noch ein Gleis
+			l[k] = [welt.bahn.bahnhof.x + welt.bahn.GLEIS, true, welt.bahn.breit(k.y + 0.5)]   # am Ende: so weit rechts liegt dort noch ein Gleis
 		elif welt.schienen.has(k):
 			var gleis_y: bool = welt.schienen.has(k + Vector2i(0, 1)) or welt.schienen.has(k + Vector2i(0, -1))
 			if gleis_y and quer_x:
@@ -853,13 +876,14 @@ func _schranken_setzen() -> void:
 		var neue: Array = []
 		# Rechtsverkehr: jede Schranke steht rechts von den Autos, die auf das Gleis zufahren, der Arm geht quer ueber die Strasse
 		for seite in [-1, 1]:
+			var weiter: float = 0.0 if soll[k].size() < 3 else (float(soll[k][2]) if seite > 0 else (-float(soll[k][3]) if soll[k].size() > 3 else 0.0))
 			var pfosten: Vector2
 			var ende: Vector2
 			if in_x:
-				pfosten = Vector2(gleis + seite * 0.66 + (float(soll[k][2]) if seite > 0 and soll[k].size() > 2 else 0.0), k.y + (0.92 if seite < 0 else 0.08))
+				pfosten = Vector2(gleis + seite * 0.66 + weiter, k.y + (0.92 if seite < 0 else 0.08))
 				ende = Vector2(pfosten.x, k.y + (0.12 if seite < 0 else 0.88))
 			else:
-				pfosten = Vector2(k.x + (0.08 if seite < 0 else 0.92), gleis + seite * 0.66)
+				pfosten = Vector2(k.x + (0.08 if seite < 0 else 0.92), gleis + seite * 0.66 + weiter)
 				ende = Vector2(k.x + (0.88 if seite < 0 else 0.12), pfosten.y)
 			var sch = SchrankeScript.new()
 			sch.set_meta("lage", soll[k])
@@ -906,7 +930,8 @@ func sperren_setzen() -> void:
 
 func _schranken_schalten() -> void:
 	for k in _schranken:
-		var zu: bool = welt.bahn != null and (welt.bahn.eigen_nah(k) if welt.schienen.has(k) else k.x == welt.bahn.spalte and welt.bahn.zug_nah(k.y))
+		var lage: Array = _schranken[k][0].get_meta("lage")
+		var zu: bool = welt.bahn != null and (welt.bahn.nah_bei(lage[4]) if lage.size() > 4 else welt.bahn.eigen_nah(k) if welt.schienen.has(k) else k.x == welt.bahn.spalte and welt.bahn.zug_nah(k.y))
 		for sch in _schranken[k]:
 			sch.zu = zu
 
@@ -962,6 +987,11 @@ func _rot(t) -> bool:
 			return _schranken.has(auf) and not _schranken[auf].all(func(sch): return sch.ist_frei())
 		if t.nach.x == welt.bahn.spalte and t.von.x != t.nach.x:   # steht schon auf dem zweiten Gleis: weiterfahren
 			return false
+	if _aussen_zone.has(t.nach) and welt.bahn != null:   # draussen ueber das grosse Gleis
+		if _aussen_zone.has(t.von) or t.anteil > _haltelinie(t):
+			return false
+		var mitte: Vector2i = _aussen_zone[t.nach]
+		return welt.bahn.nah_bei(welt.aussenring.y_bei(Vector2(mitte) + Vector2(0.5, 0.5))) or _schranken.has(mitte) and not _schranken[mitte].all(func(sch): return sch.ist_frei())
 	# Schranke noch nicht ganz oben: weiter warten
 	if _schranken.has(t.nach) and not _schranken.has(t.von) and t.anteil <= _haltelinie(t) and not _schranken[t.nach].all(func(sch): return sch.ist_frei()):
 		return true

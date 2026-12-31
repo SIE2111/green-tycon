@@ -67,11 +67,188 @@ func starte(w) -> void:
 func hat_fern() -> bool:
 	return fern_d >= 0.0
 
+# ---- Zweites Gleis rundherum (Stadt-Projekt "gleis2", Ja des Nutzers 31.12.2026) ----
+# Es liegt in Richtung _aussen gesehen immer rechts. Wo daneben etwas steht, bleibt es bei einem Gleis (engen).
+# lage = Kacheln vom Anfang der Geraden aussen herum, 0 bis ganz()
+const SCHRITT := 0.5
+var doppel_teil := 0.0           # so weit ist der Bau, 0 bis 1
+var doppel_felder: Dictionary = {}   # hier liegt es: dort wird nichts gebaut
+var engen: Array = []            # [lage, Laenge]: hier ist nur ein Gleis (samt den Boegen der Weichen)
+var _doppelt := PackedFloat32Array()
+var _dsig := 0
+
+func doppel_fertig() -> bool:
+	return doppel_teil >= 1.0 and not _doppelt.is_empty()
+
+func ganz() -> float:
+	return laenge + ende - anfang
+
+func lage(y: float) -> float:
+	return fposmod(anfang - y, ganz())
+
+# y (wie in punkt()) zu einer lage
+func zu_y(u: float) -> float:
+	u = fposmod(u, ganz())
+	return anfang - u if u <= laenge else anfang - u + ganz()
+
+# Nach rechts, quer zum Gleis
+func quer(y: float) -> Vector2:
+	if y >= anfang and y <= ende:
+		return Vector2(1, 0)
+	var u: float = lage(y)
+	var t: Vector2 = (punkt(zu_y(u + 0.25)) - punkt(zu_y(u - 0.25))).normalized()
+	return Vector2(-t.y, t.x)
+
+# 0 = nur ein Gleis, 1 = das zweite liegt ganz daneben, dazwischen in den Weichen
+func doppelt(y: float) -> float:
+	var n: int = _doppelt.size()
+	if n == 0:
+		return 0.0
+	var i: float = lage(y) / ganz() * n
+	return lerpf(_doppelt[int(i) % n], _doppelt[(int(i) + 1) % n], i - floorf(i))
+
+# Neu messen, wenn sich etwas geaendert hat; true = es liegt jetzt anders
+func doppel_messen() -> bool:
+	var b = welt.bahn
+	if doppel_teil <= 0.0 or b == null or not b.hat_weiche():
+		var weg: bool = not _doppelt.is_empty()
+		_doppelt = PackedFloat32Array()
+		engen = []
+		doppel_felder = {}
+		_dsig = 0
+		return weg
+	var sig: int = hash([welt.haus_flaechen.hash(), welt.strassen.size(), welt.wege.size(), welt.radwege.size(), welt.schienen.hash(), welt.bach.size(), welt.orte_zu.size(), b.weiche, b.wagen_zahl])
+	if sig == _dsig:
+		return false
+	_dsig = sig
+	var haus := {}
+	for h in welt.haus_flaechen.values():
+		for x in int(h[1]):
+			for y in int(h[2]):
+				haus[(h[0] as Vector2i) + Vector2i(x, y)] = true
+	var fest := {}   # Berg, See, Container
+	for i in welt.land.size():
+		var g: int = int(welt.land[i][2])
+		if welt.land_fest(i) or str(welt.land[i][0]).begins_with("box_") or g > 1:
+			for j in g * g:
+				fest[(welt.land[i][1] as Vector2i) + Vector2i(j % g, j / g)] = true
+	var n: int = ceili(ganz() / SCHRITT)
+	var schritt: float = ganz() / n
+	var halb: float = b.stand() + b.WEICHE
+	var weit: Array = []   # Kacheln bis zur naechsten Stelle ohne Platz
+	weit.resize(n)
+	var zu := false
+	for i in n:
+		var y: float = zu_y(i * schritt)
+		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < halb
+		weit[i] = 9999.0 if am_bhf or _rechts_frei(y, haus, fest) else 0.0
+		zu = zu or weit[i] == 0.0
+	for r in 2:   # hin und zurueck, zweimal herum
+		for i in 2 * n:
+			weit[i % n] = minf(weit[i % n], weit[(i - 1 + n) % n] + schritt)
+		for i in range(2 * n - 1, -1, -1):
+			weit[i % n] = minf(weit[i % n], weit[(i + 1) % n] + schritt)
+	var neu := PackedFloat32Array()
+	for i in n:
+		neu.append(smoothstep(0.0, 1.0, float(weit[i]) / b.WEICHE) if zu else 1.0)
+	engen = []
+	if zu:
+		var start: int = weit.find(0.0)
+		var i := 0
+		while i < n:   # zu kurze Stuecke lohnen sich nicht: ein ganzer Zug muss darauf warten koennen
+			var j := i
+			while j < n and neu[(start + j) % n] > 0.0:
+				j += 1
+			if j > i:
+				var voll: int = range(i, j).filter(func(q): return neu[(start + q) % n] > 0.999).size()
+				if voll * schritt < 2.0 * b.stand() - 0.6:
+					for q in range(i, j):
+						neu[(start + q) % n] = 0.0
+			i = j + 1
+		i = 0
+		while i < n:
+			var j := i
+			while j < n and neu[(start + j) % n] <= 0.999:
+				j += 1
+			if j > i:
+				engen.append([fposmod((start + i) * schritt, ganz()), (j - i) * schritt])
+			i = j + 1
+		if engen.size() > 1:   # die erste und die letzte gehoeren zusammen, dazwischen liegt nur der Anfang der Messung
+			var l: Array = engen[-1]
+			if absf(fposmod(float(l[0]) + float(l[1]) - float(engen[0][0]) + 1.0, ganz()) - 1.0) < schritt * 0.6:
+				engen[0] = [l[0], float(l[1]) + float(engen[0][1])]
+				engen.pop_back()
+	var anders: bool = neu != _doppelt
+	_doppelt = neu
+	if anders:
+		doppel_felder = {}
+		for i in n:
+			if neu[i] > 0.0:
+				for q in _rechts_felder(zu_y(i * schritt)):
+					doppel_felder[q] = true
+					if q.x < -welt.RAND or q.y < -welt.RAND or q.x >= welt.N + welt.RAND or q.y >= welt.N + welt.RAND:
+						welt._gleis_zu[q] = true
+		for i in range(welt.land.size() - 1, -1, -1):   # Baeume weichen
+			if int(welt.land[i][2]) == 1 and doppel_felder.has(welt.land[i][1]) and not welt.land_fest(i):
+				welt.land_loesche(i)
+		if not (welt._rand_stand.is_empty() and welt._rand_reihen.is_empty()):
+			welt.setze_randbaeume(welt._rand_jahr)
+	return anders
+
+func _rechts_felder(y: float) -> Array:
+	var r: Vector2 = quer(y)
+	var p: Vector2 = punkt(y)
+	var l: Array = []
+	for q in [welt.bahn.NEBEN - 0.2, welt.bahn.NEBEN + 0.35]:
+		var k := Vector2i((p + r * q).floor())
+		if not l.has(k):
+			l.append(k)
+	return l
+
+func _rechts_frei(y: float, haus: Dictionary, fest: Dictionary) -> bool:
+	var p: Vector2 = punkt(y)
+	var g := Vector2i(p.floor())
+	for k in _rechts_felder(y):
+		if haus.has(k) or fest.has(k) or welt.orte_zu.has(k) or welt.schienen.has(k):
+			return false
+		for m in [welt.strassen, welt.wege, welt.radwege, welt.bach]:   # quer darueber geht, der Laenge nach nicht
+			if m.has(k) and not m.has(g):
+				return false
+		if welt.boden.get(k, "gras") == "wasser" and not _ueber_fluss(Vector2(k) + Vector2(0.5, 0.5)):
+			return false
+	return true
+
+# Waehrend des Baus waechst es vom Bahnhof aus rundherum
+func _gebaut(u: float) -> bool:
+	return doppel_teil >= 1.0 or fposmod(u - lage(welt.bahn.weiche), ganz()) <= doppel_teil * ganz()
+
+# Die Stuecke des zweiten Gleises; das am Bahnhof zeichnet _neben_linie samt den Weichen
+func _doppel_linien() -> Array:
+	var alle: Array = []
+	var n: int = _doppelt.size()
+	if n == 0:
+		return alle
+	var b = welt.bahn
+	var schritt: float = ganz() / n
+	var start: int = int(lage(b.weiche) / schritt)
+	var l: Array = []
+	for j in n + 1:
+		var i: int = (start + j) % n
+		var y: float = zu_y(i * schritt)
+		var am_bhf: bool = y >= anfang and y <= ende and absf(y - b.weiche) < b.stand()
+		if j == n or am_bhf or not _gebaut(i * schritt) or _doppelt[i] <= 0.0 and _doppelt[(i + 1) % n] <= 0.0 and _doppelt[(i + n - 1) % n] <= 0.0:
+			if l.size() > 1:
+				alle.append(l)
+			l = []
+			continue
+		l.append(punkt(y) + quer(y) * b.NEBEN * _doppelt[i])
+	return alle
+
 # Genau auf halbem Weg, damit beide Zuege gleich lang brauchen; steht dort etwas, ein Stueck daneben. true = hat sich geaendert
 func fern_setzen() -> bool:
 	var b = welt.bahn
 	var neu := -1.0
-	if b != null and b.hat_weiche():
+	if b != null and b.hat_weiche() and not doppel_fertig():
 		var halb: float = b.stand() + b.WEICHE + 0.5
 		var mitte: float = anfang + ende - b.weiche
 		var d := 0.0
@@ -158,6 +335,37 @@ func felder() -> Dictionary:
 					l[Vector2i((p + Vector2(aussen * q, 0)).floor())] = true
 	return l
 
+# Bis hierher sind Oberleitung oder zweites Gleis gerade gebaut (StadtProjekte.arbeitsort)
+func baustelle(id: String, teil: float) -> Vector2:
+	if id == "bahn":
+		var l: Array = _teilstueck(maxf(teil, 0.01))
+		return l[-1]
+	var y: float = zu_y(lage(welt.bahn.weiche) + teil * ganz())
+	return punkt(y) + quer(y) * welt.bahn.NEBEN
+
+# In welche Richtung laeuft das Gleis an dieser Kachel? ZERO = in der Kurve, dort geht keine Strasse darueber
+func laeuft_hier(k: Vector2i) -> Vector2i:
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	var xh: float = _ecke_x()
+	if minf(absf(m.y - _oben), absf(m.y - _unten)) < 2.0:
+		return Vector2i(1, 0) if m.x > minf(xh, _fern_x) + RADIUS + 1.0 and m.x < maxf(xh, _fern_x) - RADIUS - 1.0 else Vector2i.ZERO
+	return Vector2i(0, 1) if absf(m.x - _fern_x) < 2.0 and m.y > _oben + RADIUS + 1.0 and m.y < _unten - RADIUS - 1.0 else Vector2i.ZERO
+
+# Die Kachel mit dem Gleis selbst, zu einer Kachel direkt daneben
+func auf_mitte(k: Vector2i) -> Vector2i:
+	if laeuft_hier(k).x != 0:
+		return Vector2i(k.x, floori(_oben if absf(k.y - _oben) < absf(k.y - _unten) else _unten))
+	return Vector2i(floori(_fern_x), k.y)
+
+# y (wie in punkt()) der naechsten Stelle des Gleises
+func y_bei(p: Vector2) -> float:
+	var nah := 0
+	for i in _aussen.size():
+		if p.distance_squared_to(_aussen[i]) < p.distance_squared_to(_aussen[nah]):
+			nah = i
+	var t: Vector2 = ((_aussen[mini(nah + 1, _aussen.size() - 1)] as Vector2) - _aussen[maxi(nah - 1, 0)]).normalized()
+	return zu_y(float(_summe[nah]) + (p - (_aussen[nah] as Vector2)).dot(t))
+
 # Liegt das Gleis draussen dicht an dieser Kachel? (Tiere.gd)
 func nah(k: Vector2i) -> bool:
 	var m := Vector2(k) + Vector2(0.5, 0.5)
@@ -217,11 +425,23 @@ func _draw() -> void:
 func _alles() -> void:
 	for i in 2:
 		if not _fluss[i].is_empty():
-			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, _oben if i == 0 else _unten)
+			var y: float = _oben if i == 0 else _unten
+			var u := 0.0   # liegt hier auch das zweite Gleis?
+			var seite: float = aussen if i == 0 else -aussen
+			if not _doppelt.is_empty():
+				var mitte := Vector2((float(_fluss[i][0]) + float(_fluss[i][1])) / 2.0, y)
+				var nah := 0
+				for j in _aussen.size():
+					if mitte.distance_squared_to(_aussen[j]) < mitte.distance_squared_to(_aussen[nah]):
+						nah = j
+				u = welt.bahn.NEBEN if _gebaut(_summe[nah]) and _doppelt[int(float(_summe[nah]) / ganz() * _doppelt.size())] > 0.0 else 0.0
+			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, y, -0.55 - (u if seite < 0.0 else 0.0), 0.55 + (u if seite > 0.0 else 0.0))
 	var gleise: Array = [[_linie, true]]
 	var neben := _neben_linie()
 	if not neben.is_empty():
 		gleise.append([neben, false])
+	for l in _doppel_linien():
+		gleise.append([l, false, "zwei"])
 	var fern := _fern_linie()
 	if not fern.is_empty():
 		gleise.append([fern, false])
@@ -250,10 +470,11 @@ func _alles() -> void:
 		for i in draht.size():
 			draht[i] += HOCH
 		_st.zug(draht, Color(0.15, 0.15, 0.17), 2.0)
-		var mast := _versetzt(-0.5 if am_neben else 0.55, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
-		var innen: PackedVector2Array = PackedVector2Array() if am_neben or aussen < 0.0 else _versetzt(-0.55, linie, g[1])   # nicht zwischen den Gleisen
-		for i in range(21 if am_neben else 0, linie.size() - (20 if am_neben else 0), 17 if am_neben else 3):
-			if not _ueber_fluss(linie[i]):
+		var zwei: bool = g.size() > 2 and g[2] is String
+		var mast := _versetzt(-0.5 if am_neben or zwei else 0.55, linie, g[1])   # am zweiten Gleis stehen die Masten rechts
+		var innen: PackedVector2Array = PackedVector2Array() if am_neben or zwei or aussen < 0.0 else _versetzt(-0.55, linie, g[1])   # nicht zwischen den Gleisen
+		for i in range(21 if am_neben else 0, linie.size() - (20 if am_neben else 0), 17 if am_neben else (6 if zwei else 3)):
+			if not _ueber_fluss(linie[i]) and not Kiesbett.uebergang(welt, linie[i]):   # kein Mast auf der Strasse
 				var fuss: Vector2 = innen[i] if not innen.is_empty() and _bei_fern(linie[i]) else mast[i]
 				_st.linie(fuss, fuss + HOCH + Vector2(0, -8), Color(0.35, 0.37, 0.4), 4.0)
 				_st.linie(fuss + HOCH, draht[i], Color(0.35, 0.37, 0.4), 2.0)
@@ -292,19 +513,19 @@ func _ueber_fluss(p: Vector2) -> bool:
 	return not f.is_empty() and p.x > float(f[0]) - 0.7 and p.x < float(f[1]) + 0.7 and (p.y < -welt.RAND or p.y > welt.N + welt.RAND)
 
 # Eiserne Bahnbruecke: Pfeiler im Wasser, Traeger an der Seite, Fahrbahn
-func _bruecke(x0: float, x1: float, y: float) -> void:
+func _bruecke(x0: float, x1: float, y: float, q0: float = -0.55, q1: float = 0.55) -> void:
 	var unter := Vector2(0, 15)
 	for i in 4:
 		var x: float = lerpf(x0 + 0.5, x1 - 0.5, i / 3.0)
-		for q in [-0.4, 0.45]:
+		for q in [q0 + 0.15, q1 - 0.1]:
 			var fuss: Vector2 = welt.iso(Vector2(x, y + q)) + Vector2(0, 34)
 			var rund := PackedVector2Array()
 			for e in 14:
 				rund.append(fuss + Vector2.from_angle(TAU * e / 14.0) * Vector2(13.0, 6.5))
 			_st.flaeche(rund, Color(0.0, 0.05, 0.1, 0.25))
 			_st.linie(fuss, fuss - Vector2(0, 34), Color(0.52, 0.5, 0.47), 13.0, false)
-	var v0: Vector2 = welt.iso(Vector2(x0, y + 0.55))
-	var v1: Vector2 = welt.iso(Vector2(x1, y + 0.55))
+	var v0: Vector2 = welt.iso(Vector2(x0, y + q1))
+	var v1: Vector2 = welt.iso(Vector2(x1, y + q1))
 	_st.flaeche(PackedVector2Array([v0, v1, v1 + unter, v0 + unter]), Color(0.29, 0.33, 0.36))
 	_st.linie(v0 + unter, v1 + unter, Color(0.16, 0.18, 0.2), 2.5)
 	var naht := PackedVector2Array()
@@ -312,6 +533,6 @@ func _bruecke(x0: float, x1: float, y: float) -> void:
 		var o: Vector2 = v0.lerp(v1, i / 12.0)
 		naht.append_array([o, o + unter])
 	_st.viele(naht, Color(0.2, 0.23, 0.26), 2.0)
-	_st.flaeche(PackedVector2Array([welt.iso(Vector2(x0, y - 0.55)), welt.iso(Vector2(x1, y - 0.55)), v1, v0]), Color(0.45, 0.47, 0.48))
-	for q in [-0.55, 0.55]:
+	_st.flaeche(PackedVector2Array([welt.iso(Vector2(x0, y + q0)), welt.iso(Vector2(x1, y + q0)), v1, v0]), Color(0.45, 0.47, 0.48))
+	for q in [q0, q1]:
 		_st.linie(welt.iso(Vector2(x0, y + q)), welt.iso(Vector2(x1, y + q)), Color(0.36, 0.4, 0.43), 5.0)
