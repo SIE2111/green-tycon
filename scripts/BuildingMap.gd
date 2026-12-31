@@ -1811,7 +1811,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_aus": vertrag_aus, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1887,6 +1887,11 @@ func _load_game() -> bool:
 	werkstatt = d.get("werkstatt", {})
 	vertrag_rest = d.get("vertrag_rest", {})
 	vertrag_anteil = d.get("vertrag_anteil", {})
+	vertrag_aus = d.get("vertrag_aus", {})
+	if not d.has("vertrag_aus"):   # aeltere Staende
+		for pid in vertrag_anteil:
+			if not licenses.has(pid) and not werkstatt.has(pid):
+				vertrag_aus[pid] = "werk" if FABRIK_NO.has(pid) else "fabrik"
 	prod.laden(d.get("produktion", {}))
 	handel.laden(d.get("handel", {}))
 	mat.laden(d.get("material", {}))
@@ -6125,19 +6130,22 @@ var _hoch_fehlt: Array = []
 
 func _hochalm_anlegen() -> void:
 	var ring = _welt.aussenring
-	if _hoch_fehlt.is_empty() or _plan_mode or ring == null or ring.aussen < 0.0 or _ki_gesagt.has("hochalm") or not _welt.land.any(func(l): return l[0] == "gebirge"):
+	if _hoch_fehlt.is_empty() or _plan_mode or ring == null or ring.aussen < 0.0 or int(_ki_gesagt.get("hochalm", 0)) >= _year() or not _welt.land.any(func(l): return l[0] == "gebirge"):
 		return
-	_ki_gesagt["hochalm"] = true
+	_ki_gesagt["hochalm"] = _year()   # steht etwas im Weg: naechstes Jahr noch einmal
 	var H = TileWorldScript.Hochalm
 	var feld := Rect2i(H.ORT, Vector2i.ONE * H.GROESSE)
 	for x in range(feld.position.x, feld.end.x):
 		for y in range(feld.position.y, feld.end.y):
 			var k := Vector2i(x, y)
-			if _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k) or _welt.bach.has(k) or _welt.orte_zu.has(k):
+			if _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.schienen.has(k) or _welt.orte_zu.has(k):
 				return
 	for o in objs:
 		if not _berg_platz(o) and Rect2i(o["kachel"], Vector2i(int(o["groesse"]), _tiefe(o))).intersects(feld):
 			return
+	for k in _welt.bach.keys():   # ein Bach darf bleiben: Er kommt dann aus der Alm heraus (Wunsch des Nutzers 31.12.2026)
+		if feld.has_point(k):
+			_welt.bach.erase(k)
 	for i in range(_welt.land.size() - 1, -1, -1):
 		if not _welt.land_fest(i) and feld.has_point(_welt.land[i][1]):
 			_welt.land.remove_at(i)
@@ -9184,9 +9192,44 @@ func _license_deal(pid: String, mode: String) -> String:
 const VERTRAG_TAGE := 12.0 * TAGE_MONAT   # genau zwoelf Monatszahlungen
 var vertrag_rest: Dictionary = {}     # Erfindung -> Tage, die der Vertrag noch laeuft
 var vertrag_anteil: Dictionary = {}   # Erfindung -> Anteil im letzten Vertrag
+var vertrag_aus: Dictionary = {}      # Erfindung -> "fabrik" oder "werk": zu Ende, Max kann verlaengern
+
+func _vertrag_bis(pid: String) -> String:   # "14.3.1996"
+	var tag: int = int(_days_done + float(vertrag_rest.get(pid, VERTRAG_TAGE)))
+	var jahr: int = _year() + tag / 365
+	tag %= 365
+	var mon := 0
+	while tag >= MONATSLAENGE[mon]:
+		tag -= MONATSLAENGE[mon]
+		mon += 1
+	return "%d.%d.%d" % [tag + 1, mon + 1, jahr]
+
+# Zu Ende gegangene Vertraege, die man gleich verlaengern kann; wo = "fabrik", "werk" oder "" fuer alle
+func vertrag_offen(wo: String = "") -> Array:
+	return vertrag_aus.keys().filter(func(pid): return (wo == "" or vertrag_aus[pid] == wo) and pid in researched and not sold.has(pid) and not licenses.has(pid) and not werkstatt.has(pid) and _aktiv(pid) and not _nur_produktion(pid))
+
+func _vertrag_wert(pid: String) -> float:   # so viel jeden Monat, wenn er weiterlaeuft
+	return _wk_monat(pid) if vertrag_aus.get(pid, "") == "werk" else _license_revenue(pid) * _anteil_basis(pid) / 12.0
+
+func vertrag_verlaengern(wo: String = "") -> String:
+	var n := 0
+	var geld := 0.0
+	for pid in vertrag_offen(wo):
+		if vertrag_aus[pid] == "werk":
+			_wk_abschluss(pid + "|ok")
+		else:
+			_license_deal(pid, "annehmen")
+		if licenses.has(pid) or werkstatt.has(pid):
+			n += 1
+			geld += _wk_monat(pid) if werkstatt.has(pid) else _lic_einnahme(pid) / 12.0
+	if _ki != null:
+		_ki.vergiss("Willst du verlängern?")
+	_rebuild_hand()
+	return tr("1 Vertrag läuft ein Jahr weiter: %s € jeden Monat.") % projekte.punkte(geld) if n == 1 else tr("%d Verträge laufen ein Jahr weiter: zusammen %s € jeden Monat.") % [n, projekte.punkte(geld)]
 
 func _vertrag_neu(pid: String, rate: float) -> void:
 	vertrag_rest[pid] = VERTRAG_TAGE
+	vertrag_aus.erase(pid)
 	vertrag_anteil[pid] = rate
 	deal_year[pid] = _year()
 
@@ -9205,6 +9248,7 @@ func _vertraege_vor(tage: float) -> void:
 			continue
 		vertrag_anteil[pid] = float(licenses.get(pid, werkstatt.get(pid, 0.0)))
 		vertrag_rest.erase(pid)
+		vertrag_aus[pid] = "fabrik" if licenses.has(pid) else "werk"
 		licenses.erase(pid)
 		werkstatt.erase(pid)
 		_wk_gehandelt.erase(pid)
@@ -9215,14 +9259,15 @@ func _vertraege_vor(tage: float) -> void:
 	_rebuild_hand()
 	if _ki == null:
 		return
-	var je: Dictionary = {}   # Werk -> Namen: Max soll wissen, was wohin gehoert
-	for pid in aus:
-		var o: String = prod.werk_ziel(_wk_ort(pid)) if FABRIK_NO.has(pid) else "fabrik"
-		je[o] = je.get(o, []) + [tr(String(PRODUCTS[pid][0]))]
-	var ort: String = je.keys()[0]
-	var wo: Dictionary = _find(ort)
-	_ki.vergiss("Ein Jahr ist um")
-	_ki.wichtig("⏳ Ein Jahr ist um, der Vertrag ist zu Ende. %s. Geh hin und schließ ihn neu ab, sonst bekommst du dafür kein Geld mehr." % "; ".join(je.keys().map(func(o): return "%s: %s" % [tr(String(_find(o).get("name", ""))), ", ".join(je[o])])), "📍 Zeig mir: %s" % wo.get("name", ""), _ansehen.bind(ort))
+	var alle: Array = vertrag_offen()
+	if alle.is_empty():
+		return
+	var geld: float = alle.reduce(func(g, pid): return g + _vertrag_wert(pid), 0.0)
+	var namen: Array = alle.slice(0, 5).map(func(pid): return tr(String(PRODUCTS[pid][0])))
+	if alle.size() > 5:
+		namen.append(tr("%d weitere") % (alle.size() - 5))
+	_ki.vergiss("Willst du verlängern?")
+	_ki.wichtig("⏳ Ein Jahr ist um, der Vertrag ist zu Ende: %s. Willst du verlängern? Dann bekommst du weiter %s € jeden Monat." % [", ".join(namen), projekte.punkte(geld)], "🤝 Ja, ein Jahr verlängern", func(): _toast_msg(vertrag_verlaengern()))
 
 # Spaetere Dekaden: weniger Stunden je Erfindung, damit man alle 20 einer Dekade schafft
 func _zeit_faktor(pid: String) -> float:

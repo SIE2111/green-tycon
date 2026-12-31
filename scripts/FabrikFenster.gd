@@ -62,6 +62,7 @@ func _uebersicht() -> void:
 			var r = raum
 			queue_free()
 			map.WerFenster.new().oeffne(map, r, ""), 15)
+	_verlaengern_zeile("fabrik")
 	if alles.is_empty():
 		_luft()
 		_mittig("Du hast noch nichts, das die Fabrik bauen kann. Erfinde zuerst etwas!", 20)
@@ -79,7 +80,7 @@ func _uebersicht() -> void:
 func _kurz(e: Array) -> Array:
 	match String(e[1]):
 		"vertrag":
-			return ["🤝 Vertrag %d %%" % roundi(float(e[3][3]) * 100.0), GRUEN]
+			return ["🤝 %d %% · %s € jeden Monat" % [roundi(float(e[3][3]) * 100.0), _pkt(e[2])], GRUEN]
 		"verkauft":
 			return ["✔ Rechte verkauft", GRAU]
 		"nein":
@@ -87,8 +88,10 @@ func _kurz(e: Array) -> Array:
 	return ["⏳ Vertrag zu Ende", WARN] if map.vertrag_anteil.has(e[0]) else ["💡 noch kein Vertrag", GOLD]
 
 func _zusatz(e: Array) -> Array:
-	if e[1] in ["offen", "vertrag"]:
-		return [raum.tr("%s € jeden Monat") % _pkt(e[2]), GRUEN if e[1] == "vertrag" else GRAU]
+	if e[1] == "vertrag":
+		return _vertrag_rest(e[0])
+	if e[1] == "offen":
+		return [raum.tr("%s € jeden Monat") % _pkt(e[2]), GRAU]
 	return []
 
 # ---- Seite 2: Anteil oder Rechte ----
@@ -104,7 +107,7 @@ func _karten(r: Control, pid: String) -> void:
 			_karte(r, "✖ Das baut er nicht", [String(e[8])], GRAU)
 			return
 		"vertrag":
-			_karte(r, "🤝 Vertrag läuft", ["Die Fabrik baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(e[3]) * 100.0), _pkt(_monat(e, float(e[3])))], "⏳ Der Vertrag läuft noch %s." % map._vertrag_text(pid)], GRUEN)
+			_karte(r, "🤝 Vertrag läuft", ["Die Fabrik baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(e[3]) * 100.0), _pkt(_monat(e, float(e[3])))], _rest_satz(pid)], GRUEN)
 			return
 	if int(e[4]) > map._year():
 		_karte(r, "⏳ Gerade nicht", [raum.tr("Brachvogel redet erst %d wieder darüber.") % int(e[4])], GRAU)

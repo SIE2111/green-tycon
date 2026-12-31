@@ -254,6 +254,8 @@ func _uebersicht() -> void:
 		_mittig(_prod().voll_satz(werk), 20)
 		_luft()
 		return
+	if not map._wk_offen(werk).is_empty():
+		_verlaengern_zeile("werk")
 	var alles := _alles()
 	if alles.is_empty():
 		_luft()
@@ -328,14 +330,35 @@ func _kachel(e: Array) -> Button:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return b
 
+# Wie lange der Vertrag noch laeuft (Wunsch des Nutzers 31.12.2026); im letzten Monat orange
+func _vertrag_rest(pid: String) -> Array:
+	return [raum.tr("⏳ noch %s") % raum.tr(map._vertrag_text(pid)), WARN if float(map.vertrag_rest.get(pid, 99.0)) <= 31.0 else GRAU]
+
+func _rest_satz(pid: String) -> String:
+	return raum.tr("⏳ Der Vertrag läuft noch %s, bis %s. Danach kannst du verlängern.") % [raum.tr(map._vertrag_text(pid)), map._vertrag_bis(pid)]
+
+# Zu Ende gegangene Vertraege mit einem Knopf alle verlaengern
+func _verlaengern_zeile(wo: String) -> void:
+	var l: Array = map.vertrag_offen(wo)
+	if l.is_empty():
+		return
+	var z := HBoxContainer.new()
+	z.add_theme_constant_override("separation", 8)
+	_v.add_child(z)
+	_text(z, "⏳ 1 Vertrag ist zu Ende. Verlängern?" if l.size() == 1 else "⏳ %d Verträge sind zu Ende. Verlängern?" % l.size(), 17, WARN).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_knopf(z, raum.tr("🤝 Ein Jahr verlängern · +%s € jeden Monat") % _pkt(l.reduce(func(g, pid): return g + map._vertrag_wert(pid), 0.0)), func():
+		_melde(map.vertrag_verlaengern(wo)), 16)
+
 func _zusatz(e: Array) -> Array:   # kleine Zeile ganz unten auf dem Bild
+	if map.werkstatt.has(e[0]):
+		return _vertrag_rest(e[0])
 	return ["🧱 Material fehlt", WARN] if e[1] == "ware" and not _prod().fehlt_stoff(werk, e[0], _prod().stueckzahl(werk)).is_empty() else []
 
 func _kurz(e: Array) -> Array:
 	if e[1] == "filter":
 		return ["🧯 Filter · %s €" % _pkt(_filter_preis(e[0])), Color(0.65, 0.88, 1.0)]
 	if e[1] == "vertrag":
-		return ["🤝 %s € im Monat" % _pkt(map._wk_monat(e[0])), GRUEN]
+		return ["⏳ Vertrag zu Ende", WARN] if map.vertrag_aus.has(e[0]) else ["🤝 %s € im Monat" % _pkt(map._wk_monat(e[0])), GRUEN]
 	return ["bis %s € Gewinn" % _pkt(e[2]), GRUEN] if e[2] > 0.0 else ["📋 dieses Jahr schon bestellt", GRAU]
 
 func _filter_preis(id: String) -> float:
@@ -438,7 +461,7 @@ func _lager_karte(r: Control, pid: String) -> void:
 func _vertrag_karte(r: Control, pid: String) -> void:
 	var monat: float = map._wk_monat(pid)
 	if map.werkstatt.has(pid):
-		_karte(r, "🤝 Anteil-Vertrag läuft", ["Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(map.werkstatt[pid]) * 100.0), _pkt(monat)], "⏳ Der Vertrag läuft noch %s." % map._vertrag_text(pid)], GRUEN)
+		_karte(r, "🤝 Anteil-Vertrag läuft", ["Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(float(map.werkstatt[pid]) * 100.0), _pkt(monat)], _rest_satz(pid)], GRUEN)
 		return
 	var c := _karte(r, "🤝 Anteil-Vertrag", ["Das Werk baut und verkauft selbst. Du bekommst %d %%, das sind %s € jeden Monat." % [roundi(map._anteil_basis(pid) * 100.0), _pkt(monat)], "⏳ Der Vertrag gilt ein Jahr."], GRUEN)
 	var z := HBoxContainer.new()
