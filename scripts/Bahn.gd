@@ -389,6 +389,8 @@ func _signale_aufstellen() -> void:
 			s.position = welt.iso(Vector2(x, y))
 			welt._ebene.add_child(s)
 			_signale.append([s, r, art, y])
+	if kreis == null:   # Simulation: nur eine Gerade
+		return
 	if kreis.doppel_fertig():   # vor jedem Stueck mit nur einem Gleis
 		for e in kreis.engen:
 			for r in [1, -1]:
