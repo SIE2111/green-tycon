@@ -7386,6 +7386,8 @@ const STUECKE := [
 ]
 # Grosse Kurve (Wunsch des Nutzers 30.12.2026): Ist das Feld innen frei, macht TileWorld daraus einen weiten Bogen
 const STRASSEN_KURVEN := [
+	["Kleine Kurve rechts", [[0, 0, 2]], "eng"],
+	["Kleine Kurve links", [[0, 0, -2]], "eng"],
 	["Große Kurve rechts", [[0, 0, 0, 2, 2]]],
 	["Große Kurve links", [[0, 0, 0, -2, -2]]],
 ]
@@ -7543,6 +7545,8 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 				gebaut += 1
 			if d.x != 0 and d.y != 0:
 				_welt.schraeg_verbinden(art, t, neu)
+			if st.size() > 2 and i == 2:   # die Ecke bleibt eng, auch wenn innen Platz fuer einen grossen Bogen ist
+				_welt.eng[t] = true
 			quert = d if auf_strasse else Vector2i.ZERO
 			t = neu
 			if strang == st[1][0]:

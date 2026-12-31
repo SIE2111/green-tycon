@@ -496,6 +496,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			if boden.get(k, "gras") != "wasser" and (not strassen.has(k) or typeof(strassen[k]) == TYPE_BOOL or ist_parkplatz(k)):
 				strassen[k] = "pflaster"
 				asphalt_neu.erase(k)
+				eng.erase(k)
 				geaendert = true
 		"bruecke":   # moderne Bruecke ab 2000: Strasse ueber Wasser
 			if boden.get(k, "gras") == "wasser" and not strassen.has(k):
@@ -513,6 +514,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				geaendert = true
 		"strasse_weg":
 			asphalt_neu.erase(k)
+			eng.erase(k)
 			geaendert = strassen.erase(k)
 		"pfad":
 			if boden.get(k, "gras") != "wasser" and not wege.has(k):
@@ -559,12 +561,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "bach": bach})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "bach": bach.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -578,6 +580,7 @@ func plan_setze(stand: Dictionary) -> void:
 	sperren = stand["sperren"].duplicate()
 	signale = stand["signale"].duplicate()
 	asphalt_neu = stand["asphalt_neu"].duplicate()
+	eng = stand["eng"].duplicate()
 	bach = stand["bach"].duplicate()
 	if verkehr != null:
 		verkehr.sperren_setzen()
@@ -614,6 +617,7 @@ func laden() -> void:
 		sperren = d.get("sperren", {})
 		signale = d.get("signale", {})
 		asphalt_neu = d.get("asphalt_neu", {})
+		eng = d.get("eng", {})
 		bach = d.get("bach", {})
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
@@ -3376,6 +3380,7 @@ var kurven: Dictionary = {}
 # Biegt eine Strasse ab und ist das Feld innen in der Ecke frei, geht sie in einem weiten Bogen ueber drei Felder. Das Wegenetz
 # bleibt gleich, nur Bild und Fahrlinie aendern sich. Wird das Feld innen verbaut, ist es wieder eine enge Kurve.
 const GROSS_R := 1.5            # Halbmesser der Mittellinie, die enge Kurve hat 0.5
+var eng: Dictionary = {}        # Ecken, die Max als kleine Kurve gebaut hat: bleiben eng (Wunsch des Nutzers 31.12.2026)
 var grosse: Dictionary = {}     # Strassenkachel -> Mittelpunkt des Bogens
 var _gross_ecken: Dictionary = {}   # Kachel der Ecke -> die zwei Richtungen
 var _enge: Dictionary = {}      # enge moderne Kurven, fuer die Leitplanken
@@ -3392,7 +3397,7 @@ func _grosse_kurven_suchen() -> void:
 		var zahl := 0
 		for n in VIER:
 			zahl += int(strassen.has(k + n))
-		if zahl != 2:
+		if zahl != 2 or eng.has(k):
 			continue
 		var l: Array = arme_von(k)
 		if l.size() != 2 or l[0] == -(l[1] as Vector2i):
