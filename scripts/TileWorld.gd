@@ -1023,6 +1023,18 @@ const GLEIS_SCHUB := -0.25
 const BAHNHOF_SCHUB := 0.16   # Moderner Bahnhof: das grosse Gleis laeuft zwischen den Bahnsteigen durch, dafuer beginnt er zwei Felder links davon
 const BAHNHOF_LINKS := 2
 var gleis_halte: Dictionary = {}   # Park-and-ride und Moderner Bahnhof am grossen Gleis: id -> [y, Groesse, fertig]; dort halten die Zuege
+
+# Der hintere Bahnsteig an zwei Gleisen steht ein Feld neben der Kachel des Bahnhofs: dort baut niemand
+func bahnsteig(k: Vector2i) -> bool:
+	for h in gleis_halte.values():
+		if h[3] and k.x == bahn.spalte - BAHNHOF_LINKS and k.y >= h[0] and k.y < h[0] + h[1]:
+			return true
+	return false
+
+# Felder des zweiten Gleises, ueber denen ein Bahnhof fuer beide Gleise steht: Er ist dem Gleis nicht im Weg
+func gleis_unter_bahnhof(k: Vector2i) -> bool:
+	return k.x == bahn.spalte + 1 and gleis_halte.values().any(func(h): return h[3] and k.y >= h[0] and k.y < h[0] + h[1])
+
 var bahnhoefe: Dictionary = {}   # id -> [Kachel, Groesse, Gleise]
 
 # Liegt die Kachel genau vor einem Gleis im Bahnhof? Richtung zum Bahnhof, sonst null
@@ -2316,12 +2328,12 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	if bild_id == "alte_fabrik" and groesse >= 5 and groesse == tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1]):
 		bild_id = "fabrikwerk"
 	# Park-and-ride am grossen Gleis: Bild ohne gemaltes Gleis, die echten Zuege fahren am Bahnsteig vorbei (Bahn.gd)
-	if bild_id == "parkride" and art != "leer" and bahn != null and kachel.x == bahn.spalte:
+	if bild_id == "parkride" and art != "leer" and bahn != null and kachel.x in [bahn.spalte, bahn.spalte + 1]:
 		bild_id = "parkride_gleis"
-		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle"]
-	elif bild_id == "sbahn" and art != "leer" and bahn != null and kachel.x == bahn.spalte - BAHNHOF_LINKS:
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", kachel.x > bahn.spalte]   # das letzte: steht an zwei Gleisen
+	elif bild_id == "sbahn" and art != "leer" and bahn != null and kachel.x in [bahn.spalte - BAHNHOF_LINKS, bahn.spalte - BAHNHOF_LINKS + 1]:
 		bild_id = "sbahn_gleis"   # vorderer Teil; der hintere Bahnsteig ist ein eigener Knoten hinter den Zuegen
-		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle"]
+		gleis_halte[oid] = [kachel.y, groesse, art != "baustelle", kachel.x > bahn.spalte - BAHNHOF_LINKS]
 	else:
 		gleis_halte.erase(oid)
 	# kleiner gezeichnete Haeuser stehen mitten auf dem Grund: so weit muss der Weg hinein
@@ -2432,10 +2444,12 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			knoten.add_child(zusatz)
 			_stufen_zusaetze(zusatz, m, stufe)
 	var ort_unten: Vector2 = unten(kachel, groesse, tiefe) - Vector2(0, (kante - m) * KACHEL_H / 2.0)
+	var zwei: float = bahn.NEBEN if gleis_halte.has(oid) and gleis_halte[oid][3] else 0.0   # so viel breiter ist der Platz fuer zwei Gleise
+	var am_rand: float = zwei - ceilf(zwei - 0.5)   # ein Feld davon steckt schon in der Kachel
 	if bild_id == "parkride_gleis":   # Bahnsteigkante genau ans Gleis
-		ort_unten += iso(Vector2(GLEIS_SCHUB, 0)) - iso(Vector2.ZERO)
+		ort_unten += iso(Vector2(GLEIS_SCHUB + am_rand, 0)) - iso(Vector2.ZERO)
 	elif bild_id == "sbahn_gleis":
-		ort_unten += iso(Vector2(BAHNHOF_SCHUB, 0)) - iso(Vector2.ZERO)
+		ort_unten += iso(Vector2(BAHNHOF_SCHUB + am_rand, 0)) - iso(Vector2.ZERO)
 	var huelle := Node2D.new()   # steht in der Mitte des Grundstuecks, danach wird sortiert (mitte_y)
 	huelle.position = Vector2(ort_unten.x, mitte_y(Vector2(kachel), groesse, tiefe))
 	knoten.position = Vector2(0, ort_unten.y - huelle.position.y)
@@ -2465,8 +2479,9 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 	_knoten[oid] = knoten
 	if bild_id == "sbahn_gleis":
 		var hinten := _sprite(gebaeude_bild("sbahn_hinten", 1), m)
-		hinten.position = Vector2(ort_unten.x, huelle.position.y - 1.0)
-		hinten.offset.y += (ort_unten.y - hinten.position.y) / hinten.scale.y
+		var ort_hinten: Vector2 = ort_unten - iso(Vector2(zwei, 0)) + iso(Vector2.ZERO)
+		hinten.position = Vector2(ort_hinten.x, huelle.position.y - 1.0)
+		hinten.offset.y += (ort_hinten.y - hinten.position.y) / hinten.scale.y
 		hinten.modulate = knoten.modulate
 		var teile: Array = knoten.get_meta("bilder", [])
 		if not teile.is_empty():   # gleiche Farbstufe, und auf der Baustelle genauso durchsichtig
@@ -4107,7 +4122,7 @@ func flaeche_frei(k: Vector2i, g: int, tiefe: int = 0, eigene_ok: bool = false) 
 	for x in g:
 		for y in (tiefe if tiefe > 0 else g):
 			var t := k + Vector2i(x, y)
-			if draussen_zu(t) or strassen.has(t) or schienen.has(t) or bach.has(t) or reserviert.has(t) or boden.get(t, "gras") in ["wasser", "sand"]:
+			if draussen_zu(t) or strassen.has(t) or schienen.has(t) or bach.has(t) or reserviert.has(t) or not gleis_halte.is_empty() and bahnsteig(t) or boden.get(t, "gras") in ["wasser", "sand"]:
 				return false
 	return true
 

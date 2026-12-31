@@ -135,7 +135,11 @@ func ecke(k: Vector2i) -> Vector2i:
 		if (t - e).length() <= 1.5 or (not typ in map.BAU_GLEIS and Rect2i(t, Vector2i(g, g)).has_point(k)):
 			return t
 	if typ in map.BAU_GLEIS and map._welt.bahn != null and absi(k.x - map._welt.bahn.spalte) <= g and map._welt.bahn.spalte > -900:
-		e.x = map._welt.bahn.spalte + 1
+		for d in [0, 1, -1, 2, -2, 3, -3]:   # nur knapp daneben? Dann ein Stueck am Gleis entlang
+			var n := Vector2i(map._gleis_grund_x(e.y + d, g), e.y + d)
+			if geht(n):
+				return n
+		e.x = map._gleis_grund_x(e.y, g)
 	return e
 
 # nach_bagger: Huegel und Steine zaehlen nicht, die laesst Max vorher planieren
@@ -149,7 +153,7 @@ func geht(k: Vector2i, nach_bagger := false) -> bool:
 			return false
 	if typ in map.BAU_GLEIS:
 		if map._am_haupt(k):
-			return k.x == map._welt.bahn.spalte + 1 and map._gleis_frei(k, g) and map._gleis_frei(Vector2i(map._gleis_x(typ), k.y), g)
+			return k.x == map._gleis_grund_x(k.y, g) and map._gleis_frei(k, g) and map._bahnhof_frei(typ, k.y, g)
 		if not map._am_gleis(k, g):
 			return false
 	var w = map._welt
@@ -247,7 +251,7 @@ func tippen(k: Vector2i) -> void:
 	if not geht(k) and geht(k, true) and map.gelaende.frage(k, g, 0, [typ, g, k.x, k.y]):
 		return
 	if not geht(k):
-		map._show_toast("Hier geht das nicht. Dieses Gebäude braucht einen Platz direkt am Gleis." if typ in map.BAU_GLEIS else "Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus." % [g, g])
+		map._show_toast("Hier ist am Gleis kein Platz: Straße, Wasser, Bahnhof oder ein Haus ist im Weg. Tippe ein Stück weiter auf das Gleis." if typ in map.BAU_GLEIS else "Hier ist kein Platz für %dx%d. Nimm eine Wiese ohne Straße, Wasser oder Haus." % [g, g])
 		return
 	var was: String = map.tr("Grund %dx%d") % [g, g] + (map.tr(" für: %s") % _name(typ) if typ != "" else "")
 	var dazu: String = map.tr("Du darfst dort nur das bauen, dafür kostet der Grund 20 % weniger.") if typ != "" else map.tr("Du darfst dort bauen, was du willst.")
@@ -332,7 +336,7 @@ func _angebot(t: String, gross: int, k: Vector2i) -> void:
 
 func _genehmige(k: Vector2i) -> String:
 	var oid: String = _kennung(Time.get_ticks_usec())
-	var links: int = mini(k.x, map._gleis_x(typ)) if typ in map.BAU_GLEIS and map._am_haupt(k) else k.x
+	var links: int = mini(k.x, map._gleis_x(typ, k.y) - int(map._gleis_doppel(k.y, g))) if typ in map.BAU_GLEIS and map._am_haupt(k) else k.x
 	map._gleis_raeumen(Vector2i(links, k.y), k.x + g - links, g)   # Tafeln "Zu verkaufen" weichen
 	map._plot_anlegen(oid, map.tr("Grund für: %s") % _name(typ) if typ != "" else "Dein genehmigter Grund", k, g, g)
 	genehmigt[oid] = {"preis": float(map._find(oid)["price"]), "rest": FRIST}

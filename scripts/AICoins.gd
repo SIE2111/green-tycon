@@ -196,6 +196,24 @@ func schliesse() -> void:
 		_fenster.queue_free()
 		_fenster = null
 
+# Aus einem anderen Fenster heraus: liegt darueber, beim Zumachen geht es dort weiter
+var _ebene: CanvasLayer = null
+var _danach := Callable()
+
+func hole(danach: Callable) -> void:
+	_ebene = CanvasLayer.new()
+	_ebene.layer = 61
+	m.add_child(_ebene)
+	_danach = danach
+	oeffne()
+
+func _zu() -> void:
+	schliesse()
+	if _ebene != null:
+		_ebene.queue_free()
+		_ebene = null
+		_danach.call()
+
 func oeffne() -> void:
 	schliesse()
 	var vp: Vector2 = m.get_viewport().get_visible_rect().size
@@ -224,7 +242,7 @@ func oeffne() -> void:
 	links.custom_minimum_size = Vector2(44, 0)
 	kopf.add_child(links)
 	_text(kopf, "⚡ %d AI-Coins" % coins, 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_knopf(kopf, "✖", schliesse).custom_minimum_size = Vector2(44, 44)
+	_knopf(kopf, "✖", _zu).custom_minimum_size = Vector2(44, 44)
 	var spalten := HBoxContainer.new()
 	spalten.add_theme_constant_override("separation", 14)
 	v.add_child(spalten)
@@ -275,7 +293,7 @@ func oeffne() -> void:
 	for t in TAUSCH:
 		var c: int = t[0]
 		_karte(tausch, "%s €" % m.projekte.punkte(geld_fuer(c)), "⚡ %d" % c, Color(0.12, 0.38, 0.32), coins >= c, func(): tauschen(c))
-	m.add_child(_fenster)
+	(_ebene if _ebene != null else m).add_child(_fenster)
 
 # So viel Geld gibt es fuer c Coins: in jedem Jahrzehnt mehr (wie die Neubaupreise)
 func geld_fuer(c: int) -> int:

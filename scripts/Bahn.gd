@@ -34,6 +34,7 @@ var gast = null           # Max' eigener Zug (PendelZug.gd), solange er auf dem 
 var _vorgelassen := false # der andere Zug war fuer Max' Zug schon einmal frueher dran
 var weiche := -999.0      # y der Mitte des zweiten Gleises; -999 = keines
 var wagen_zahl := WAGEN_MAX
+var gemerkt: Array = []    # [weiche, wagen_zahl] aus dem Spielstand: beim Laden bleibt das zweite Gleis, wo es war
 var _fuer := 0            # fuer so viele Wagen wurde der Platz zuletzt gesucht
 var _signale: Array = []  # [Bahnsignal, Richtung, "ein" oder "aus", y]
 
@@ -310,7 +311,7 @@ func _weiter_beide(delta: float) -> void:
 
 # Kachel, durch die das zweite Gleis laeuft: dort steht nichts, nur Strassen kreuzen
 func im_weg(k: Vector2i) -> bool:
-	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < stand() + WEICHE + 0.5 or kreis != null and kreis.doppel_felder.has(k)
+	return hat_weiche() and k.x == spalte + 1 and absf(k.y + 0.5 - weiche) < stand() + WEICHE + 0.5 or kreis != null and kreis.doppel_felder.has(k) or not welt.gleis_halte.is_empty() and welt.bahnsteig(k)
 
 # Faehrt man hier von aussen auf das Gleis? Mit zweitem Gleis wartet man rechts schon eine Kachel frueher
 func auf_gleis(von: Vector2i, nach: Vector2i) -> bool:
@@ -326,14 +327,25 @@ func weiche_setzen() -> void:
 	for h in welt.haus_flaechen.values():   # Bahngrund und Park-and-ride direkt am Gleis
 		if h[0].x <= spalte + 1 and h[0].x + h[1] > spalte + 1:
 			for i in h[2]:
-				_belegt[h[0].y + i] = true
+				if not welt.gleis_unter_bahnhof(Vector2i(spalte + 1, h[0].y + i)):
+					_belegt[h[0].y + i] = true
 	if hat_weiche() and _fuer == wagen_max() and _weiche_geht(weiche, wagen_zahl):
 		_fern_pruefen()
 		return
 	_fuer = wagen_max()
 	var neu := -999.0
 	var zahl: int = _fuer
-	for n in range(_fuer, WAGEN_MIN - 1, -1):
+	if gemerkt.size() == 2 and _weiche_geht(float(gemerkt[0]), int(gemerkt[1])):
+		neu = float(gemerkt[0])
+		zahl = int(gemerkt[1])
+	elif hat_weiche() and welt.gleis_halte.values().any(func(h): return h[3] and absf(h[0] + h[1] / 2.0 - weiche) < stand() + WEICHE):   # daran steht ein Bahnhof fuer zwei Gleise
+		for n in range(_fuer, WAGEN_MIN - 1, -1):
+			if _weiche_geht(weiche, n):
+				neu = weiche
+				zahl = n
+				break
+	gemerkt = []
+	for n in range(_fuer if neu < -900.0 else 0, WAGEN_MIN - 1, -1):
 		var d := 0.0
 		while d <= WEICHE_WEIT and neu < -900.0:
 			for s in [-d, d]:
@@ -848,7 +860,8 @@ func sortier(kachel: Vector2, ort: Vector2) -> float:
 	if absf(kachel.x - bahnhof.x - GLEIS) < 1.5 and kachel.y > bahnhof.y - 1.5 and kachel.y < bahnhof.y + 5.5:
 		y = maxf(y, _haus.position.y + 1.0 + ort.y * 0.0001)
 	y = welt.verkehr._vor_haeusern(kachel, ort.x, y)
-	return _hinter_bahnsteig(kachel.y, y) if absf(kachel.x - bahnhof.x - GLEIS) < 0.3 else y
+	var neben: float = kachel.x - bahnhof.x - GLEIS
+	return _hinter_bahnsteig(kachel.y, y, neben) if neben > -0.3 and neben < NEBEN + 0.3 else y
 
 func _process(delta: float) -> void:
 	if welt == null or welt.verkehr == null:
@@ -1038,11 +1051,11 @@ func _naechster_halt(z: Zug) -> Array:
 	return best
 
 # Am Park-and-ride faehrt der Zug hinter dem Dach des Bahnsteigs vorbei
-func _hinter_bahnsteig(y: float, sortier: float) -> float:
+func _hinter_bahnsteig(y: float, sortier: float, neben: float = 0.0) -> float:
 	for id in welt.gleis_halte:
 		var h: Array = welt.gleis_halte[id]
 		if y > h[0] - 1.0 and y < h[0] + h[1] and welt._knoten.has(id):
-			return minf(sortier, welt.tiefe_von(welt._knoten[id]) - 0.6 + (y - h[0]) * 0.05)
+			return minf(sortier, welt.tiefe_von(welt._knoten[id]) - 0.6 + (y - h[0]) * 0.03 + neben * 0.15)
 	return sortier
 
 func _fahre(z: Zug, delta: float) -> void:
@@ -1176,7 +1189,7 @@ func _zeige(z: Zug, grenzen: Array) -> void:
 		if y > bahnhof.y - 1.5 and y < bahnhof.y + 5.5:   # vor dem Bahnhof gezeichnet
 			sortier = maxf(sortier, _haus.position.y + 1.0 + ort.y * 0.0001)
 		welt.verkehr._haeuser = grenzen
-		sortier = _hinter_bahnsteig(y, welt.verkehr._vor_haeusern(kachel, ort.x, sortier))
+		sortier = _hinter_bahnsteig(y, welt.verkehr._vor_haeusern(kachel, ort.x, sortier), neben)
 		s.position = Vector2(ort.x, sortier)
 		var tex: Vector2 = s.texture.get_size()
 		s.offset = Vector2(-tex.x / 2.0, -tex.y + tex.x / 4.0 + (ort.y - sortier) / f)

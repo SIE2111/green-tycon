@@ -1823,7 +1823,7 @@ func _save_game() -> void:
 		"population": population, "zuzug": _zuzug, "wegzug": _wegzug, "zu_summe": _zu_summe, "weg_summe": _weg_summe, "researched": researched, "pending": _pending, "inv_left": _inv_left, "inv_halb": true,
 		"artikel": laden_art.speichern(), "lehre": lehre.speichern(), "erftest": erftest.speichern(), "einsatz": einsatz.speichern(), "auftraege": auftraege.speichern(), "learning": _learning, "learn_hpd": _learn_hpd, "skills": skills, "tools": tools, "lab_level": lab_level,
 		"stock": stock, "awards": _awards, "quest_i": _quest_i, "quest_drawn": _quest_drawn, "ended": _ended,
-		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_aus": vertrag_aus, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
+		"max_loc": _max_loc, "home_visits": _home_visits, "home_lab_seen": _home_lab_seen, "huber_miete": huber_miete, "besuche": _besuche, "days_done": _days_done, "hunger": _hunger_in, "licenses": licenses, "vertrag_aus": vertrag_aus, "vertrag_rest": vertrag_rest, "vertrag_anteil": vertrag_anteil, "werkstatt": werkstatt, "produktion": prod.speichern(), "material": mat.speichern(), "antrag": antrag.speichern(), "gelaende": gelaende.speichern(), "handel": handel.speichern(), "filter": filt.speichern(), "quiz": klima.quiz, "ziel": ziel.speichern(), "verkauft": projekte.verkauft, "lagerkosten": projekte.lagerkosten, "mitarbeiter": mitarbeiter, "werk_ma": werk_ma, "bewerber": _bewerber, "bewerber_fach": _bewerber_fach, "team": team, "anzeige_tage": _anzeige_tage, "box_bau": _box_bau, "lab_left": _lab_left, "lab_untermiete": lab_untermiete, "ideen_ecke": ideen.speichern(), "bude": bude, "matpakete": matpakete, "fabrikjob": _job, "ai_coins": aicoins.coins, "bau_extra": _bau_extra, "bahn": _bahn_ort, "weiche": [_welt.bahn.weiche, _welt.bahn.wagen_zahl] if _welt.bahn != null and _welt.bahn.hat_weiche() else [], "kohle": kohle.speichern(), "lage_v": _lage_v, "gleis_v": _gleis_v, "brach": brach.speichern(), "bahnstrom": bahnstrom.elektrisch, "steg": steg.speichern(), "ki_gesagt": _ki_gesagt, "res_year": res_year, "sold": sold, "deal_year": deal_year, "lic_earned": lic_earned, "lic_blocked": _lic_blocked,
 		"objs": od,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -1924,6 +1924,7 @@ func _load_game() -> bool:
 	lab_untermiete = bool(d.get("lab_untermiete", false))
 	huber_miete = float(d.get("huber_miete", UNTERMIETE_MONAT))
 	_bahn_ort = d.get("bahn", [])
+	_weiche_alt = d.get("weiche", [])
 	kohle.laden(d.get("kohle", {}))
 	_lage_v = int(d.get("lage_v", 0))
 	_gleis_v = int(d.get("gleis_v", 0))
@@ -3594,14 +3595,30 @@ func _gleis_art(o: Dictionary) -> String:
 
 # Wo beginnt ein Gleis-Bau? Beim Park-and-ride laeuft das grosse Gleis am Bahnsteig im Bild vorbei (Bild parkride_gleis_1 ohne
 # gemaltes Gleis), beim Modernen Bahnhof zwischen den Bahnsteigen durch (Wunsch des Nutzers 30.12.2026)
-func _gleis_x(t: String) -> int:
-	return _welt.bahn.spalte - (0 if t == "parkride" else TileWorldScript.BAHNHOF_LINKS)
+# Liegt dort auch das zweite Gleis, beginnt er ein Feld weiter rechts und hat Platz fuer beide (Wunsch des Nutzers 31.12.2026)
+func _gleis_x(t: String, y: int) -> int:
+	return _welt.bahn.spalte - (0 if t == "parkride" else TileWorldScript.BAHNHOF_LINKS) + int(_gleis_doppel(y, _bau_g(t)))
+
+func _gleis_doppel(y: int, g: int) -> bool:
+	return range(y, y + g).any(func(r): return _welt.bahn.im_weg(Vector2i(_welt.bahn.spalte + 1, r)))
+
+# Erste freie Spalte rechts neben dem Gleis, dort liegt der Grund
+func _gleis_grund_x(y: int, g: int) -> int:
+	return _welt.bahn.spalte + 1 + int(_gleis_doppel(y, g))
+
+# Passt der Bahnhof oder das Park-and-ride mit allem, was dazugehoert, an diese Stelle am grossen Gleis?
+func _bahnhof_frei(t: String, y: int, g: int, ausser: String = "") -> bool:
+	if not _gleis_frei(Vector2i(_gleis_x(t, y), y), g, ausser, true):
+		return false
+	if t == "parkride" or not _gleis_doppel(y, g):
+		return true
+	return range(y, y + g).all(func(r): return _gleis_frei(Vector2i(_welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS, r), 1, ausser, true))
 
 func _am_haupt(k: Vector2i) -> bool:
 	return _welt.bahn != null and k.x >= _welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS and k.x <= _welt.bahn.spalte + 2
 
 # Ist dieser Platz am grossen Gleis frei? Die Spalte des Gleises darf dabei sein, Baeume weichen
-func _gleis_frei(k: Vector2i, g: int, ausser: String = "") -> bool:
+func _gleis_frei(k: Vector2i, g: int, ausser: String = "", bahnhof: bool = false) -> bool:
 	var b = _welt.bahn
 	if b.kreis != null and (k.y < b.kreis.anfang + 2.0 or k.y + g > b.kreis.ende - 2.0):
 		return false
@@ -3609,7 +3626,7 @@ func _gleis_frei(k: Vector2i, g: int, ausser: String = "") -> bool:
 		return false
 	for i in g * g:
 		var t := k + Vector2i(i % g, i / g)
-		if not _welt.kachel_gueltig(t) or b.im_weg(t) or _welt.strassen.has(t) or _welt.schienen.has(t) or _welt.bach.has(t) or _welt.wege.has(t) or _welt.radwege.has(t) or _welt.reserviert.has(t) or _welt.boden.get(t, "gras") in ["wasser", "sand"]:
+		if not _welt.kachel_gueltig(t) or not bahnhof and b.im_weg(t) or _welt.strassen.has(t) or _welt.schienen.has(t) or _welt.bach.has(t) or _welt.wege.has(t) or _welt.radwege.has(t) or _welt.reserviert.has(t) or _welt.boden.get(t, "gras") in ["wasser", "sand"]:
 			return false
 		if auftraege.orte.belegt(t):
 			return false
@@ -3628,6 +3645,10 @@ func _gleis_raeumen(k: Vector2i, g: int, tiefe: int) -> void:
 			_obj_entferne(o)
 	_land_raeumen(feld)
 
+func _bahnhof_raeumen(k: Vector2i, g: int) -> void:
+	var d := int(_gleis_doppel(k.y, g))   # an zwei Gleisen auch das Feld unter dem hinteren Bahnsteig
+	_gleis_raeumen(k - Vector2i(d, 0), g + d, g)
+
 # Beim Baubeginn rueckt das Gebaeude ganz ans grosse Gleis. true = der Platz ist fertig, nichts mehr teilen
 func _gleis_anlegen(o: Dictionary, t: String) -> bool:
 	if not t in BAU_GLEIS or not _am_haupt(o["kachel"]):
@@ -3638,14 +3659,14 @@ func _gleis_anlegen(o: Dictionary, t: String) -> bool:
 	var note := -1
 	var spiel: int = maxi(0, _tiefe(o) - g)
 	for dy in range(-6, spiel + 7):   # auf dem Grund, sonst ein paar Felder daneben
-		var k := Vector2i(_gleis_x(t), k0.y + dy)
+		var k := Vector2i(_gleis_x(t, k0.y + dy), k0.y + dy)
 		var n: int = StadtGenerator.zufahrt(_welt, k, g, "alle") + (100 - 10 * maxi(-dy, dy - spiel) if dy < 0 or dy > spiel else 200)
-		if n > note and _gleis_frei(k, g, String(o["id"])):
+		if n > note and _bahnhof_frei(t, k.y, g, String(o["id"])):
 			note = n
 			best = k
 	if best.x < -900:
 		return false
-	_gleis_raeumen(best, g, g)
+	_bahnhof_raeumen(best, g)
 	_setze_lage(o, best, g)
 	_welt.baue_landschaft()
 	_welt.speichern()
@@ -3655,7 +3676,7 @@ func _gleis_gruende() -> void:
 	if _welt.bahn == null or _plan_mode:
 		return
 	for o in objs.duplicate():   # unverkaufte Gruende mit Abstand zum Gleis (bis 30.12.2026) verschwinden, neue kommen unten dazu
-		if String(o["id"]).begins_with("gleis_") and o["type"] == "leer" and o["owner"] == "city" and (_zweck(o) != "bahn" or o["kachel"].x != _welt.bahn.spalte + 1):
+		if String(o["id"]).begins_with("gleis_") and o["type"] == "leer" and o["owner"] == "city" and (_zweck(o) != "bahn" or not o["kachel"].x in [_welt.bahn.spalte + 1, _gleis_grund_x(o["kachel"].y, int(o["groesse"]))]):
 			_obj_entferne(o)
 			_gleis_warten.erase("neu")
 	# Was noch mit Abstand am grossen Gleis steht oder gar nicht am Gleis, rueckt heran: so nah wie moeglich an der alten Stelle
@@ -3667,20 +3688,20 @@ func _gleis_gruende() -> void:
 		var k: Vector2i = o["kachel"]
 		var alt: bool = k.x == _welt.bahn.spalte + 2 or k.x + g == _welt.bahn.spalte - 1
 		var neu_bild: bool = art == "sbahn" and k.x == _welt.bahn.spalte + 1 and not range(-1, g + 1, g + 1).any(func(y): return _welt.schienen.has(k + Vector2i(1, y)) or _welt.schienen.has(k + Vector2i(2, y)))   # stand mit gemaltem Zug daneben
-		if k.x == _gleis_x(art) or not alt and not neu_bild and _am_gleis(k, g):
+		if k.x == _gleis_x(art, k.y) or not alt and not neu_bild and _am_gleis(k, g):
 			continue
 		_gleis_warten[o["id"]] = Time.get_ticks_msec() + 60000   # geht es nicht, erst in einer Minute wieder suchen
 		var best := Vector2i(-999, 0)
 		var note := INF
 		for y in range(k.y - 40, k.y + 41):
-			var z := Vector2i(_gleis_x(art), y)
+			var z := Vector2i(_gleis_x(art, y), y)
 			var n: float = absf(y - k.y) + (0.0 if StadtGenerator.zufahrt(_welt, z, g, "alle") > 0 else 8.0)
-			if n < note and _gleis_frei(z, g, String(o["id"])):
+			if n < note and _bahnhof_frei(art, y, g, String(o["id"])):
 				note = n
 				best = z
 		if best.x < -900:
 			continue
-		_gleis_raeumen(best, g, g)
+		_bahnhof_raeumen(best, g)
 		_setze_lage(o, best, g)
 		_welt._rechne_zufahrten()
 		if _welt.ohne_weg.has(o["id"]):
@@ -3705,7 +3726,7 @@ func _gleis_gruende() -> void:
 	for k in _gleis_orte(g):
 		if frei + neu >= GLEIS_PLOTS:
 			break
-		if not _gleis_frei(k - Vector2i(1, 0), g, "") or not _gleis_frei(k, g, ""):   # ein eben angelegter liegt schon da
+		if not _gleis_grund_frei(k, g):   # ein eben angelegter liegt schon da
 			continue
 		nr += 1
 		neu += 1
@@ -3785,18 +3806,22 @@ func _abstand_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
 	return best
 
 # Freie Flaechen rechts am grossen Gleis: mit Strasse daneben zuerst, dann moeglichst nah am Bahnhof
+func _gleis_grund_frei(k: Vector2i, g: int) -> bool:
+	return _gleis_frei(k, g) and (k.x > _welt.bahn.spalte + 1 or _gleis_frei(k - Vector2i(1, 0), g))
+
 func _gleis_orte(g: int) -> Array:
 	var mitte: float = _welt.bahn.bahnhof.y + 2.0
 	var orte: Array = []
 	for y in range(-_welt.RAND, _welt.N + _welt.RAND - g):
-		var k := Vector2i(_welt.bahn.spalte + 1, y)
-		if _gleis_frei(k, g) and _gleis_frei(k - Vector2i(1, 0), g):
+		var k := Vector2i(_gleis_grund_x(y, g), y)
+		if _gleis_grund_frei(k, g):
 			var weit: float = absf(y + g / 2.0 - (_welt.bahn.weiche if _welt.bahn.hat_weiche() else mitte))   # das Ausweichgleis braucht Platz, ab 2000 noch etwas mehr
-			orte.append([k, absf(y + g / 2.0 - mitte) + (60.0 if weit < _welt.bahn.stand(7) + _welt.bahn.WEICHE + g / 2.0 + 1.0 else 0.0) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0) + (0.0 if _gleis_frei(k - Vector2i(3, 0), g) else 30.0)])   # links Platz fuer den Modernen Bahnhof
+			orte.append([k, absf(y + g / 2.0 - mitte) + (60.0 if weit < _welt.bahn.stand(7) + _welt.bahn.WEICHE + g / 2.0 + 1.0 else 0.0) - (100.0 if StadtGenerator.zufahrt(_welt, k, g, "alle") > 0 else 0.0) + (0.0 if _bahnhof_frei("sbahn", y, g) else 30.0)])   # links Platz fuer den Modernen Bahnhof
 	orte.sort_custom(func(a, b): return a[1] < b[1])
 	return orte.map(func(e): return e[0])
 
 # ---- Eisenbahn: freie Spalte fuer das Gleis und 4x4 fuer den alten Bahnhof suchen ----
+var _weiche_alt: Array = []
 var _bahn_ort: Array = []   # [x, y], steht im Spielstand, damit die Bahn nicht umzieht
 
 func _bahn_passt(k: Vector2i) -> bool:
@@ -3820,6 +3845,10 @@ func _bahn_passt(k: Vector2i) -> bool:
 func _bahn_anlegen() -> void:
 	if _bahn_ort.size() == 2:
 		_welt.lege_bahn(Vector2i(int(_bahn_ort[0]), int(_bahn_ort[1])))
+		_welt.bahn.gemerkt = _weiche_alt
+		for o in objs:   # beim Laden standen sie schon da, bevor das Gleis lag: jetzt das Bild ohne gemalten Zug
+			if _gleis_art(o) != "":
+				_place_bau_img(o)
 		return
 	var alle: Array = []
 	for x in range(-_welt.RAND, _welt.N + _welt.RAND - 4):
@@ -7941,9 +7970,9 @@ func _plan_release(k: Vector2i) -> void:
 			elif _gleis_art(o) != "" and not _am_gleis(ziel, g):
 				_show_toast("Das muss am Gleis bleiben: rechts am großen Gleis oder an deinen Schienen.")
 			elif _gleis_art(o) != "" and _am_haupt(ziel):
-				var soll := Vector2i(_gleis_x(_gleis_art(o)), ziel.y)
-				if _gleis_frei(soll, g, String(o["id"])):
-					_gleis_raeumen(soll, g, g)
+				var soll := Vector2i(_gleis_x(_gleis_art(o), ziel.y), ziel.y)
+				if _bahnhof_frei(_gleis_art(o), ziel.y, g, String(o["id"])):
+					_bahnhof_raeumen(soll, g)
 					_obj_verschiebe(o, soll)
 					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
 				else:
@@ -14946,12 +14975,12 @@ func _baustellen_vor(tage: float) -> void:
 			continue
 		fertig = true
 		if t == "abriss":
-			var war_bahn: bool = _welt.bahn != null and o["kachel"].x in [_welt.bahn.spalte, _welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS]
+			var war_bahn: bool = _welt.bahn != null and (o["kachel"].x in range(_welt.bahn.spalte - TileWorldScript.BAHNHOF_LINKS, _welt.bahn.spalte + 1) or o["kachel"].x == _welt.bahn.spalte + 1 and _gleis_doppel(o["kachel"].y, int(o["groesse"])))
 			o["type"] = "leer"
 			o["level"] = 0
 			o["bau_t"] = ""
 			if war_bahn:   # der leere Grund liegt wieder neben dem Gleis
-				var kb := Vector2i(_welt.bahn.spalte + 1, o["kachel"].y)
+				var kb := Vector2i(_gleis_grund_x(o["kachel"].y, int(o["groesse"])), o["kachel"].y)
 				for gb in [_gleis_g(), int(o["groesse"]), int(o["groesse"]) - 1]:
 					if _gleis_frei(kb, gb, String(o["id"])):
 						_setze_lage(o, kb, gb)

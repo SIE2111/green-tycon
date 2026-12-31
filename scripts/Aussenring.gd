@@ -125,7 +125,8 @@ func doppel_messen() -> bool:
 	for h in welt.haus_flaechen.values():
 		for x in int(h[1]):
 			for y in int(h[2]):
-				haus[(h[0] as Vector2i) + Vector2i(x, y)] = true
+				if not welt.gleis_unter_bahnhof((h[0] as Vector2i) + Vector2i(x, y)):
+					haus[(h[0] as Vector2i) + Vector2i(x, y)] = true
 	var fest := {}   # Berg, See, Container
 	for i in welt.land.size():
 		var g: int = int(welt.land[i][2])
