@@ -1912,7 +1912,7 @@ func _zeichne_moderne_bruecken(liste: Array) -> void:
 		var d: Vector2i = e[1]
 		var n: int = e[2]
 		if range(n).all(func(i): return strassen.has(a + d * i)):
-			reihen.append([a, d, n, _rampe_land(a - d, -d), _rampe_land(a + d * n, d), e[0]])
+			reihen.append([a, d, n, _rampe_land(a - d, -d, KREUZ_RAMPE), _rampe_land(a + d * n, d, KREUZ_RAMPE), e[0]])
 	_neue_reihen = reihen
 	for reihe in reihen:
 		_bruecke_unten(reihe)
@@ -1955,9 +1955,9 @@ const BRUECKE_BETON := [Color(0.72, 0.70, 0.65), Color(0.55, 0.54, 0.51), Color(
 var _neue_reihen: Array = []    # [erste Wasserkachel, Richtung, Laenge, Rampenkacheln davor, danach]
 
 # So viele gerade Strassenfelder (hoechstens zwei) taugen am Ufer als Rampe
-func _rampe_land(k: Vector2i, d: Vector2i) -> int:
+func _rampe_land(k: Vector2i, d: Vector2i, hoechstens: int = 2) -> int:
 	var n := 0
-	while n < 2:
+	while n < hoechstens:
 		var t: Vector2i = k + d * n
 		if not strassen.has(t) or boden.get(t, "gras") == "wasser" or ist_parkplatz(t) or _ist_autobahn(t) or not schraeg_von("strasse", t).is_empty():
 			break
@@ -1991,6 +1991,7 @@ func neue_bruecke_hub(kachel: Vector2) -> float:
 
 # ---- Ueber- und Unterfuehrungen am Gleis (Wunsch des Nutzers 1.1.2027) ----
 const UEBER_HOCH := 82.0    # Zug und Fahrdraht passen darunter
+const KREUZ_RAMPE := 5      # Felder Rampe je Seite, soweit die Strasse gerade ist (Wunsch des Nutzers 1.1.2027: nicht so steil)
 const UNTER_TIEF := 22.0
 var kreuzung: Dictionary = {}      # erstes Feld -> ["ueber"/"unter", Richtung der Strasse, Laenge]
 var kreuz_felder: Dictionary = {}  # Feld -> "ueber"/"unter": hier gibt es keinen Bahnuebergang
