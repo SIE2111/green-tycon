@@ -3,7 +3,7 @@ extends Node2D
 # auch mit dem grossen Gleis. welt.schienen: Kachel -> 1 (ohne Strom) oder 2 (mit Oberleitung).
 
 const RICHTUNGEN := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-const HOCH := Vector2(0, -105)   # Hoehe des Fahrdrahts, wie beim grossen Gleis
+const HOCH := Vector2(0, -70)   # Hoehe des Fahrdrahts: dort, wo die Stromabnehmer auf den Zugbildern enden
 
 # Eigene Bilder gehen vor (docs/schienen_prompts.md); ohne Bild zeichnet der Code
 const Kiesbett := preload("res://scripts/Kiesbett.gd")
@@ -207,7 +207,7 @@ func _draw() -> void:
 			var fuss: Vector2 = welt.iso(Vector2(k) + Vector2(-0.05, 0.5))
 			var kopf: Vector2 = fuss + HOCH + Vector2(0, -8)
 			if _mast != null:   # Bild steht unten mittig auf dem Fusspunkt
-				var h := 125.0
+				var h := 90.0
 				var b: float = h * _mast.get_width() / _mast.get_height()
 				draw_texture_rect(_mast, Rect2(fuss - Vector2(b / 2.0, h), Vector2(b, h)), false)
 			else:

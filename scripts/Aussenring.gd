@@ -6,7 +6,7 @@ extends Node2D
 const ABSTAND := 1.2      # so weit neben der Karte liegt die Gerade gegenueber vom Bahnhof (in Kacheln)
 const RADIUS := 8.0       # so weich sind die Ecken
 const LUFT := 0.6         # erst so weit hinter dem Kartenrand beginnt die Kurve
-const HOCH := Vector2(0, -105)
+const HOCH := preload("res://scripts/Schienen.gd").HOCH
 
 var welt
 var elektrisch := false

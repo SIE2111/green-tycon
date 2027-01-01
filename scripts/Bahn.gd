@@ -609,7 +609,7 @@ func _draw() -> void:
 		draw_line(_punkt(x + s, von), _punkt(x + s, bis), Color(0.24, 0.24, 0.26), 4.0, true)
 		draw_line(_punkt(x + s, von) + Vector2(0, -1.5), _punkt(x + s, bis) + Vector2(0, -1.5), Color(0.72, 0.73, 0.76), 1.5, true)
 	if elektrisch or draht > 0.0:   # Masten und Fahrdraht
-		var hoch := Vector2(0, -105)
+		var hoch: Vector2 = preload("res://scripts/Schienen.gd").HOCH
 		if not elektrisch:
 			von = lerpf(float(bahnhof.y), von, draht)
 			bis = lerpf(float(bahnhof.y), bis, draht)
