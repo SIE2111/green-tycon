@@ -1,6 +1,6 @@
 # Bilder für die Bergsteiger (M17) und das größere Wasserkraftwerk (SW4)
 
-Beides läuft schon im Spiel: Die Bergsteiger sind bis dahin einfach gezeichnet, das Kraftwerk behält beim Ausbau sein jetziges Haus.
+Die Bergsteiger (M17) sind im Spiel; das Kraftwerk behält beim Ausbau sein jetziges Haus.
 
 | Bogen | Was | Vorlage mitschicken | Speichern als |
 |---|---|---|---|

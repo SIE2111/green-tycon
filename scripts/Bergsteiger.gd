@@ -79,6 +79,8 @@ func _mensch(l: Dictionary) -> void:
 	var tex: Texture2D = _bilder.get("%d%s" % [l["i"] % 4 + 1, "h" if hoch else "v"])
 	if tex != null:   # 200 Punkte = aufrecht, wie die Kletterer
 		var g: Vector2 = tex.get_size() * 46.0 / 200.0
+		if not hoch:   # die Vorderansicht ist nach links unten gemalt, die Rueckansicht nach rechts oben
+			draw_set_transform(l["p"] + Vector2(0, -absf(s) * 1.2), s * 0.03, Vector2(-seite * mass, mass))
 		draw_texture_rect(tex, Rect2(-g.x / 2.0, -g.y, g.x, g.y), false, Color(1, 1, 1, l["a"]))
 		return
 	var f: Array = FARBEN[l["i"] % 4].map(func(c): return Color(c, l["a"]))

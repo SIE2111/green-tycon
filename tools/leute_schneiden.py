@@ -36,6 +36,8 @@ def koerper_mitte(b):
 if __name__ == "__main__":
     frei.MAX_BREITE = 10 ** 6
     for name, (spalten, ids, mass_id, hoch) in BOGEN.items():
+        if sys.argv[1:] and name not in sys.argv[1:]:   # python tools/leute_schneiden.py M17
+            continue
         q = [p for p in (ROOT / "assets/bogen_roh").glob(f"bogen_{name}.*") if p.suffix != ".import"]
         if not q:
             print(f"bogen_{name} fehlt")
