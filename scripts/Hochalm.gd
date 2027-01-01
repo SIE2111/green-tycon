@@ -19,7 +19,9 @@ const KLETTERN_AB := 1990
 # Die Schlucht zwischen den beiden Bergen (Wunsch des Nutzers 1.1.2027, nur Schmuck): Mitte in Kacheln, Massstab, Feld, das frei bleibt
 const SCHLUCHT := Vector2(49.75, -34.35)
 const SCHLUCHT_MASS := 0.68
+const HINTEN_ECKE := Vector2(200, -820)   # stausee_hinten.png in den Punkten von schlucht.png (tools/stausee_hinten.py)
 const SCHLUCHT_FELD := Rect2i(46, -37, 6, 10)   # dort baut niemand
+const HINTEN_GRUND := [Vector2(180, -780), Vector2(1700, -780), Vector2(1330, 40), Vector2(700, 60)]   # dort liegt das neue Gelaende
 var schlucht: Sprite2D = null
 var damm: Node2D = null              # Staumauer.gd
 # Wanderer gehen ueber die Haengebruecke (Wunsch des Nutzers 1.1.2027): Weg ueber die Bretter, Punkte in schlucht.png
@@ -115,11 +117,25 @@ func richte_ein(w) -> void:
 		schlucht.offset = Vector2(0, (w.iso(SCHLUCHT).y - schlucht.position.y) / SCHLUCHT_MASS + (schlucht.texture.get_height() - 795) / 2.0)
 		schlucht.material = w._berg_mat
 		w._ebene.add_child(schlucht)
+		var hinten := Sprite2D.new()   # Felswand um den Stausee und Berge dahinter (1.1.2027), hinter allem der Schlucht
+		hinten.texture = load("res://assets/landschaft/stausee_hinten.png")
+		hinten.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		hinten.centered = false
+		hinten.scale = Vector2.ONE * SCHLUCHT_MASS
+		hinten.position = Vector2(schlucht_ort(HINTEN_ECKE).x, mini(position.y, w.unten(Vector2i(30, -38), 18).y) - 4.0)   # hinter beide Berge einsortiert
+		hinten.offset = Vector2(0, (schlucht_ort(HINTEN_ECKE).y - hinten.position.y) / SCHLUCHT_MASS)
+		hinten.material = w._berg_mat
+		w._ebene.add_child(hinten)
 		_fluss = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/schlucht", Rect2((schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS, Vector2(1468, 795)))
 		schlucht.add_child(_fluss)
 		_wasserfall()
 		_wehr_dazu()
 		_wanderer_dazu()
+
+# Liegt diese Kachel in den Bergen hinter dem Stausee? Dort baut niemand.
+func im_gelaende(k: Vector2i) -> bool:
+	var p: Vector2 = (welt.iso(Vector2(k) + Vector2(0.5, 0.5)) - welt.iso(SCHLUCHT)) / SCHLUCHT_MASS + Vector2(734, 397.5)
+	return Geometry2D.is_point_in_polygon(p, PackedVector2Array(HINTEN_GRUND))
 
 # Punkt in schlucht.png -> Bildschirm der Karte
 func schlucht_ort(p: Vector2) -> Vector2:
