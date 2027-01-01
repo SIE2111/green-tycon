@@ -36,6 +36,11 @@ for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebag
     frei.MIN_LOCH_JE_BILD[_i + "_1"] = 120
 
 
+# grosse Ideen (A24): weisses und Glas bleiben, unter dem Raddach die Luecken weg
+for _i in ["spuelkasten", "daemmfenster", "parkautomat"]:
+    frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
+frei.MIN_LOCH_JE_BILD["radhaus_1"] = 200
+
 frei.MIN_LOCH_JE_BILD["russfilter_1"] = 900   # Luecken im Gestell, nicht der Glanz am Kessel
 
 
@@ -95,7 +100,13 @@ if __name__ == "__main__":
         if pfad is None or (nur and nr not in nur) or (not nur and all((ROOT / f"assets/items/{i}.png").exists() for i in ids)):
             continue
         print(f"Bogen {nr}: {titel}")
-        for i, b in teile(pfad, sp, re_, ids).items():
+        bilder = teile(pfad, sp, re_, ids)
+        if "radhaus" in ids:   # das Glasdach (obere Haelfte) bleibt ganz, unten zwischen den Raedern sind die Luecken weg
+            frei.MIN_LOCH_JE_BILD["radhaus_1"] = frei.NIE
+            dach = teile(pfad, sp, re_, ids)["radhaus"]
+            bilder["radhaus"].paste(dach.crop((0, 0, dach.width, dach.height // 2)), (0, 0))
+            frei.MIN_LOCH_JE_BILD["radhaus_1"] = 200
+        for i, b in bilder.items():
             b.thumbnail((GROESSE, GROESSE), Image.LANCZOS)
             b.save(ROOT / f"assets/items/{i}.png")
     pfad = finde("ki_roboter")
