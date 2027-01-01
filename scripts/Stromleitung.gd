@@ -1,12 +1,15 @@
 extends Node
-# Stromleitung vom Wasserkraftwerk in der Schlucht in die Stadt (Wunsch des Nutzers 1.1.2027, Bogen ST1, tools/strom_schneiden.py):
-# Stahlmasten bis zur Umspannstation, dahinter Holzmasten. Die Draehte zeichnet das Spiel. Die Masten suchen sich freie Felder;
-# baut Max dort etwas, ruecken sie von selbst zur Seite. Nur Schmuck.
+# Stromnetz (Wunsch des Nutzers 1.1.2027, Bogen ST1, tools/strom_schneiden.py): Alle fertigen Kraftwerke haengen an der
+# Umspannstation, jedes ueber Holzmasten bis zum naechsten Punkt im Netz. Ist die Staumauer fertig, kommt die Hochspannung vom
+# Krafthaus ueber Stahlmasten dazu. Die Draehte zeichnet das Spiel. Die Masten suchen sich freie Felder; baut Max dort etwas,
+# ruecken sie von selbst zur Seite. Nur Schmuck.
 
 const HausOrt := Vector2(838, 700)          # dort gehen die Draehte am Krafthaus ab (Punkt in schlucht.png)
 const ZIEL := Vector2i(44, -7)              # hier etwa steht die Umspannstation
 const STADT := Vector2i(34, 4)              # dorthin laufen die Holzmasten
 const ABSTAND := 6.0                        # Kacheln von Mast zu Mast
+const HOLZ_ABSTAND := 5.5
+const KEIN := Vector2i(9999, 9999)          # kein freies Feld gefunden
 # [Bild, Mass, Fuss im Bild, Haken im Bild]
 const ARTEN := {
 	"mast": ["strommast", 0.34, Vector2(200, 780), [Vector2(72, 300), Vector2(32, 475), Vector2(325, 180), Vector2(367, 305)]],
@@ -16,33 +19,35 @@ const ARTEN := {
 
 var welt = null
 var haus_ort := Vector2.ZERO   # Kachelmitte vom Schalthaus neben der Station
-var teile: Array = []      # [Art, Kachel, gespiegelt], vom Kraftwerk zur Stadt
+var teile: Array = []      # [Art, Kachel, gespiegelt]
+var leitungen: Array = []  # [Nummer in teile, Nummer in teile]
+var anschluesse: Array = [] # [Nummer in teile, Kachelmitte Kraftwerk, Groesse]
+var kraftwerke: Array = []  # [Kachel, Groesse] aller fertigen Kraftwerke (BuildingMap._strom_anschliessen)
+var wasser := false        # Staumauer fertig?
 var _knoten: Array = []
 var _draehte: Node2D = null
 var _sig := 0
 var _takt := 0.0
-var _da := true
 
-func zeigen(an: bool) -> void:
-	_da = an
-	for n in _knoten:
-		n.visible = an
-	if _draehte != null:
-		_draehte.visible = an
+func setzen(neue: Array, mit_wasser: bool) -> void:
+	if neue != kraftwerke or mit_wasser != wasser:
+		kraftwerke = neue
+		wasser = mit_wasser
+		_takt = 0.0
 
 func _process(delta: float) -> void:
 	_takt -= delta
 	if _takt > 0.0:
 		return
 	_takt = 3.0
-	var sig: int = hash([welt.strassen.size(), welt.haus_flaechen.size(), welt.land.size(), welt.schienen.size(), welt.wege.size(), welt.bach.size(), welt.wanderwege.size()])
+	var sig: int = hash([welt.strassen.size(), welt.haus_flaechen.size(), welt.land.size(), welt.schienen.size(), welt.wege.size(), welt.bach.size(), welt.wanderwege.size(), kraftwerke, wasser])
 	if sig != _sig:
 		_sig = sig
 		_bauen()
 
 # Umspannstation oder Schalthaus unter diesem Punkt der Karte?
 func unter(p: Vector2) -> bool:
-	return _da and _knoten.any(func(n): return n is Sprite2D and n.has_meta("station") and (n as Sprite2D).get_rect().has_point((p - n.position) / n.scale))
+	return _knoten.any(func(n): return n is Sprite2D and n.has_meta("station") and (n as Sprite2D).get_rect().has_point((p - n.position) / n.scale))
 
 func _besetzt() -> Dictionary:
 	var l: Dictionary = welt.land_felder()
@@ -52,6 +57,10 @@ func _besetzt() -> Dictionary:
 		for x in int(h[1]):
 			for y in int(h[1]):
 				l[(h[0] as Vector2i) + Vector2i(x, y)] = true
+	for b in welt.bahnhof_kies.values():   # lange Bahnsteige am Modernen Bahnhof
+		for x in range(int(b[0]) - 1, int(b[1]) + 2):
+			for y in range(int(b[2]) - 5, int(b[3]) + 6):
+				l[Vector2i(x, y)] = true
 	return l
 
 # Naechstes freies Quadrat (groesse) um k
@@ -70,40 +79,90 @@ func _frei(k: Vector2i, groesse: int, zu: Dictionary) -> Vector2i:
 							ok = false
 				if ok:
 					return t
-	return k
+	return KEIN
 
 func _bauen() -> void:
+	_weg()
+	teile = []
+	leitungen = []
+	anschluesse = []
+	if not wasser and kraftwerke.is_empty():
+		return
 	var zu: Dictionary = _besetzt()
-	var start: Vector2 = welt.hochalm.schlucht_ort(HausOrt)
-	var d: Vector2 = start - welt.iso(welt.Hochalm.SCHLUCHT) + Vector2(0, 40)
-	var von: Vector2 = welt.Hochalm.SCHLUCHT + Vector2(d.x / 64.0 + d.y / 32.0, d.y / 32.0 - d.x / 64.0)   # Kachel unter dem Krafthaus
 	var station: Vector2i = _frei(ZIEL, 3, zu)
-	var neu: Array = []
+	if station == KEIN:
+		station = ZIEL
 	var bis := Vector2(station) + Vector2(1.5, 1.5)
-	var n: int = maxi(1, int(von.distance_to(bis) / ABSTAND))
-	for i in n:
-		var p: Vector2 = von.lerp(bis, (i + 0.35) / n)
-		neu.append(["mast", Vector2(_frei(Vector2i(p.floor()), 1, zu)) + Vector2(0.5, 0.5)])
-	neu.append(["station", bis])
-	for x in 3:   # das Schalthaus steht daneben, dort kommt kein Mast hin
+	for x in 3:   # Station und Schalthaus: dort kommt kein Mast hin
 		for y in 3:
 			zu[station + Vector2i(x, y)] = true
 	var haus: Vector2i = _frei(station + Vector2i(-1, 3), 2, zu)
+	if haus == KEIN:
+		haus = station + Vector2i(-1, 3)
 	haus_ort = Vector2(haus) + Vector2(1.0, 1.0)
 	for x in 2:
 		for y in 2:
 			zu[haus + Vector2i(x, y)] = true
+	teile.append(["station", bis, false])
+	var start := Vector2.ZERO
+	if wasser and welt.hochalm != null and welt.hochalm.schlucht != null:
+		start = welt.hochalm.schlucht_ort(HausOrt)
+		var d: Vector2 = start - welt.iso(welt.Hochalm.SCHLUCHT) + Vector2(0, 40)
+		var von: Vector2 = welt.Hochalm.SCHLUCHT + Vector2(d.x / 64.0 + d.y / 32.0, d.y / 32.0 - d.x / 64.0)   # Kachel unter dem Krafthaus
+		var n: int = maxi(1, int(von.distance_to(bis) / ABSTAND))
+		var davor := -1
+		for i in n:
+			var nr: int = _mast("mast", von.lerp(bis, (i + 0.35) / n), zu, von if davor < 0 else teile[davor][1])
+			if nr < 0:
+				continue
+			if davor >= 0:
+				leitungen.append([davor, nr])
+			davor = nr
+		if davor >= 0:
+			leitungen.append([davor, 0])
+		else:
+			start = Vector2.ZERO
+	var netz: Array = [0]   # hier kann eine Holzleitung abzweigen
 	var m: int = maxi(1, int(bis.distance_to(Vector2(STADT)) / 4.5))
+	var davor_stadt := 0
 	for i in mini(m, 4):
-		var p: Vector2 = bis.lerp(Vector2(STADT), (i + 1.0) / m)
-		neu.append(["holz", Vector2(_frei(Vector2i(p.floor()), 1, zu)) + Vector2(0.5, 0.5)])
-	var davor: Vector2 = von
-	for t in neu:   # Querarme quer zur Leitung
-		var r: Vector2 = t[1] - davor
-		t.append(t[0] != "station" and absf(r.y) > absf(r.x))
-		davor = t[1]
-	teile = neu
+		var nr: int = _mast("holz", bis.lerp(Vector2(STADT), (i + 1.0) / m), zu, teile[davor_stadt][1])
+		if nr >= 0:
+			leitungen.append([davor_stadt, nr])
+			davor_stadt = nr
+			netz.append(nr)
+	var offen: Array = kraftwerke.map(func(k): return [Vector2(k[0]) + Vector2.ONE * float(k[1]) / 2.0, float(k[1])])
+	offen.sort_custom(func(a, b): return a[0].distance_squared_to(bis) < b[0].distance_squared_to(bis))
+	for k in offen:
+		var mitte: Vector2 = k[0]
+		var nah: int = netz[0]
+		for i in netz:
+			if teile[i][1].distance_to(mitte) < teile[nah][1].distance_to(mitte):
+				nah = i
+		var ziel: Vector2 = mitte + (teile[nah][1] - mitte).limit_length(k[1] / 2.0 + 0.8)   # Mast gleich neben dem Werk
+		var weit: float = teile[nah][1].distance_to(ziel)
+		var schritte: int = maxi(1, int(ceil(weit / HOLZ_ABSTAND)))
+		var von_k: Vector2 = teile[nah][1]
+		var letzt: int = nah
+		for i in schritte:
+			var nr: int = _mast("holz", von_k.lerp(ziel, (i + 1.0) / schritte), zu, teile[letzt][1])
+			if nr >= 0:
+				leitungen.append([letzt, nr])
+				letzt = nr
+				netz.append(nr)
+		anschluesse.append([letzt, mitte, k[1]])
 	_zeigen_neu(start)
+
+# Mast auf dem naechsten freien Feld bei p; Querarme quer zur Leitung. Gibt die Nummer in teile zurueck (-1: kein Platz)
+func _mast(art: String, p: Vector2, zu: Dictionary, davor: Vector2) -> int:
+	var f: Vector2i = _frei(Vector2i(p.floor()), 1, zu)
+	if f == KEIN:
+		return -1
+	zu[f] = true
+	var k: Vector2 = Vector2(f) + Vector2(0.5, 0.5)
+	var r: Vector2 = k - davor
+	teile.append([art, k, absf(r.y) > absf(r.x)])
+	return teile.size() - 1
 
 func _haken(t: Array) -> Array:
 	var a: Array = ARTEN[t[0]]
@@ -111,7 +170,6 @@ func _haken(t: Array) -> Array:
 	return a[3].map(func(h): return fuss + (h - a[2]) * Vector2(-1.0 if t[2] else 1.0, 1.0) * a[1])
 
 func _zeigen_neu(start: Vector2) -> void:
-	_weg()
 	for t in teile:
 		var a: Array = ARTEN[t[0]]
 		var s := Sprite2D.new()
@@ -126,27 +184,32 @@ func _zeigen_neu(start: Vector2) -> void:
 		if t[0] == "station":
 			s.set_meta("station", true)
 		s.position = welt.iso(t[1])
-		s.visible = _da
 		welt._ebene.add_child(s)
 		_knoten.append(s)
 	_haus()
 	var seile: Array = []   # [von, bis, Durchhang]
-	var davor: Array = [start, start + Vector2(4, 3), start + Vector2(8, 6), start + Vector2(12, 9)]
-	var davor_k := Vector2.ZERO
-	for i in teile.size():
-		var t: Array = teile[i]
-		var h: Array = _haken(t)
-		if t[0] == "station":
-			var g: Array = _geruest(t, (t[1] - davor_k).normalized())
-			_spannen(seile, davor, g, 14.0)
-			_spannen(seile, g, h, 6.0)   # kurz hinunter zum Trafo
-		else:
-			_spannen(seile, davor, h, 14.0)
-		davor = h
-		davor_k = t[1]
+	var haken: Array = teile.map(_haken)
+	var geruest: Array = []
+	if start != Vector2.ZERO:   # Hochspannung vom Wasserkraftwerk: Sie endet am Geruest
+		var vorletzt: int = -1
+		for l in leitungen:
+			if l[1] == 0:
+				vorletzt = l[0]
+		geruest = _geruest(teile[0], (teile[0][1] - teile[vorletzt][1]).normalized())
+		_spannen(seile, geruest, haken[0], 6.0)   # kurz hinunter zum Trafo
+		var erste: int = 0
+		while teile[erste][0] != "mast":
+			erste += 1
+		_spannen(seile, [start, start + Vector2(4, 3), start + Vector2(8, 6), start + Vector2(12, 9)], haken[erste], 14.0)
+	for l in leitungen:
+		var bei: Array = geruest if l[1] == 0 and not geruest.is_empty() else haken[l[1]]
+		_spannen(seile, haken[l[0]], bei, 14.0)
+	for a in anschluesse:   # vom letzten Mast hinunter ins Werk
+		var ende: Vector2 = a[1] + (teile[a[0]][1] - a[1]).limit_length(float(a[2]) * 0.25)
+		var p: Vector2 = welt.iso(ende) + Vector2(0, -40)
+		_spannen(seile, haken[a[0]], [p + Vector2(-7, 0), p, p + Vector2(7, 0)], 8.0)
 	_draehte = Node2D.new()
 	_draehte.z_index = 3   # hoch oben, ueber Haeusern und Baeumen
-	_draehte.visible = _da
 	_draehte.draw.connect(func():
 		for s in seile:
 			var p := PackedVector2Array()
@@ -162,7 +225,6 @@ func _haus() -> void:
 	var tuer: Vector2 = welt.iso(haus_ort) + Vector2(-34, 22)
 	var weg := Node2D.new()
 	weg.position.y = minf(station.y, tuer.y) - 60.0   # liegt unter allem, was hier steht
-	weg.visible = _da
 	weg.draw.connect(func():
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 7
@@ -184,7 +246,6 @@ func _haus() -> void:
 	s.scale = Vector2.ONE * 0.32
 	s.set_meta("station", true)
 	s.position = welt.iso(haus_ort)
-	s.visible = _da
 	welt._ebene.add_child(s)
 	_knoten.append(s)
 
@@ -210,7 +271,6 @@ func _geruest(t: Array, r: Vector2) -> Array:
 	var hoch := Vector2(0, -96)
 	var n := Node2D.new()
 	n.position = (a + b) / 2.0
-	n.visible = _da
 	a -= n.position
 	b -= n.position
 	var punkte: Array = []

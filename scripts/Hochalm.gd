@@ -26,7 +26,6 @@ var damm: Node2D = null              # Staumauer.gd
 const STEG := [Vector2(520, 275), Vector2(565, 288), Vector2(630, 320), Vector2(700, 358), Vector2(770, 385), Vector2(830, 400), Vector2(890, 412), Vector2(955, 435), Vector2(1030, 478), Vector2(1100, 505)]
 var _steg: Node2D = null
 var _wanderer: Array = []
-var _strom: Node = null       # Stromleitung.gd, sobald das Kraftwerk fertig ist
 var _wehr: Node2D = null     # kleines gemaltes Wehr, wo die Schlucht in den Bach uebergeht (tools/wehr_klein.py)
 var _fluss: Node2D = null    # das gemalte Wasser der Schlucht fliesst (Wasserlauf.gd)
 # Der Bach vom grossen Berg laeuft ueber die Wiese und faellt als Wasserfall in den Fluss der Schlucht (Punkte in schlucht.png, Breite)
@@ -115,12 +114,6 @@ func setze_damm(da: float) -> void:
 	if damm != null:
 		damm.visible = da > 0.0
 		damm.setze(da)
-	if _strom == null and da >= 1.0:
-		_strom = preload("res://scripts/Stromleitung.gd").new()
-		_strom.welt = welt
-		welt.add_child(_strom)
-	if _strom != null:
-		_strom.zeigen(da >= 1.0)
 
 func _wanderer_dazu() -> void:
 	_steg = Node2D.new()
@@ -229,7 +222,7 @@ func unter(p: Vector2) -> String:
 		return ""
 	var q: Vector2 = (p - schlucht_ort(Vector2.ZERO)) / SCHLUCHT_MASS
 	var art: String = damm.unter(q)
-	if art == "" and _strom != null and _strom.unter(p):
+	if art == "" and welt.strom != null and welt.strom.unter(p):
 		art = "station"
 	return art
 

@@ -3198,6 +3198,7 @@ func _setze_seilbahn(kachel: Vector2i, groesse: int) -> void:
 	_ebene.add_child(seilbahn)
 
 var badesee: Node2D = null    # Badesee.gd: Badegaeste
+var strom: Node = null        # Stromleitung.gd: alle Kraftwerke am Netz
 var hochalm: Node2D = null    # Hochalm.gd: Windraeder, Kletterer und der Eisenbahntunnel
 
 func hochalm_oben() -> Node2D:

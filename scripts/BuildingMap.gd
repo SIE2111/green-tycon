@@ -3490,7 +3490,7 @@ func _process(delta: float) -> void:
 	elif _arbeiten.is_empty() and _ui_acc >= 0.5:
 		_ui_acc = 0.0
 		_runde += 1
-		_arbeiten = [_bautrupp.auffrischen, _arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
+		_arbeiten = [_bautrupp.auffrischen, _strom_anschliessen, _arbeit_ziele, _arbeit_werke, _arbeit_gleise, _arbeit_orte, _tor_strassen_vor, _arbeit_welt]
 		if _runde % 2 == 0:
 			_arbeiten.append(_update_info_bar)
 		if _runde % 4 == 1:
@@ -3515,6 +3515,27 @@ func _tage_vor() -> void:
 	_advance_days(tage)
 	_hunger_tick(tage)
 	erftest.vor(tage)
+
+# Alle fertigen Kraftwerke kommen ans Stromnetz (Wunsch des Nutzers 1.1.2027, Stromleitung.gd). Neue hier eintragen.
+const AM_NETZ := ["kraftwerk", "grosskraftwerk", "kleinwasser", "flusskraft", "pumpspeicher", "speicher", "wind", "windpark", "offshore", "riesenwindrad", "hoehenwind", "repowering",
+	"solar", "solarturm", "buergersolar", "agripv", "almsolar", "biogas", "biomasse", "biomethan", "bhkw", "mhkw", "gaskombi", "geothermie", "hybridkraftwerk", "fusion", "raumsolar", "energieinsel"]
+func _strom_anschliessen() -> void:
+	var l: Array = []
+	for o in objs:
+		var art: String = String(o["type"])
+		if art in ["leer", "baustelle", "abriss"] or int(o.get("level", 0)) <= 0:
+			continue
+		if art in AM_NETZ or String(o["id"]) in ["kraftwerk", "grosskraftwerk"]:
+			l.append([o["kachel"], maxi(int(o["groesse"]), _tiefe(o))])
+	var hoch = _welt.hochalm
+	var wasser: bool = hoch != null and hoch.damm != null and hoch.damm.teil >= 1.0
+	if _welt.strom == null:
+		if l.is_empty() and not wasser:
+			return
+		_welt.strom = preload("res://scripts/Stromleitung.gd").new()
+		_welt.strom.welt = _welt
+		_welt.add_child(_welt.strom)
+	_welt.strom.setzen(l, wasser)
 
 func _arbeit_ziele() -> void:
 	# letztes Ziel geschafft: sofort ins neue Jahrzehnt, auch lange vor dem zehnten Jahr (Wunsch des Nutzers 29.12.2026)
@@ -7725,20 +7746,22 @@ func _kraftwerk_info(art: String, pos: Vector2) -> void:
 	var texte := {
 		"krafthaus": ["⚡ Wasserkraftwerk", "Das Wasser aus dem Stausee schießt durch das Rohr herunter und dreht hier die Turbine. Der Generator macht daraus Strom, ganz ohne Rauch."],
 		"mauer": ["🌊 Staumauer", "Der Stausee ist ein Vorrat: Brauchen viele gleichzeitig Strom, läuft mehr Wasser zum Kraftwerk. Etwas Wasser fließt immer weiter, für Fische und Pflanzen."],
-		"station": ["🔌 Umspannstation", "Vom Kraftwerk kommt der Strom mit hoher Spannung, so geht unterwegs wenig verloren. Hier wird die Spannung für die Häuser kleiner gemacht."],
+		"station": ["🔌 Umspannstation", "Hier kommt der Strom aller Kraftwerke zusammen. Dann wird die Spannung für die Häuser kleiner gemacht."],
 	}
 	var knoepfe: Array = []
 	var hoch = _welt.hochalm
-	if hoch.damm.teil < 1.0:
+	var damm_da: bool = hoch != null and hoch.damm != null and hoch.damm.teil >= 1.0
+	if art != "station" and not damm_da:
 		texte[art][1] = "Hier wird noch gebaut. Ist alles fertig, macht das Wasser Strom für die Stadt."
-	else:
-		if art != "mauer":
-			var halb: float = auftraege.stadt.FREMD_WERT if auftraege.stadt.verloren.has("staudamm") else 1.0
-			texte[art][1] += "\n" + "➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom" % [str(snappedf(15.0 * halb, 0.1)).trim_suffix(".0").replace(".", ","), str(snappedf(8.0 * halb, 0.1)).trim_suffix(".0")]
+	elif damm_da:
 		if art == "station":
 			knoepfe.append(["⚡ Zum Wasserkraftwerk", func(): _info_zu(); _center_on(hoch.schlucht_ort(hoch.damm.HAUS))])
-		elif hoch._strom != null:
-			knoepfe.append(["🔌 Wohin geht der Strom?", func(): _info_zu(); _center_on(_welt.iso(hoch._strom.haus_ort))])
+		else:
+			if art == "krafthaus":
+				var halb: float = auftraege.stadt.FREMD_WERT if auftraege.stadt.verloren.has("staudamm") else 1.0
+				texte[art][1] += "\n" + "➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom" % [str(snappedf(15.0 * halb, 0.1)).trim_suffix(".0").replace(".", ","), str(snappedf(8.0 * halb, 0.1)).trim_suffix(".0")]
+			if _welt.strom != null:
+				knoepfe.append(["🔌 Wohin geht der Strom?", func(): _info_zu(); _center_on(_welt.iso(_welt.strom.haus_ort))])
 	_info_zeigen(texte[art][0], texte[art][1], knoepfe, pos)
 
 func _hauptgleis(k: Vector2i) -> bool:
@@ -8892,6 +8915,8 @@ func _input(event: InputEvent) -> void:
 			_weiche_umstellen()
 			return
 		var kraft: String = _welt.hochalm.unter((zeiger - _offset) / _scale) if _welt.hochalm != null else ""
+		if kraft == "" and _welt.strom != null and _welt.strom.unter((zeiger - _offset) / _scale):
+			kraft = "station"
 		if kraft != "":
 			doppelt = false
 			_druck = {}

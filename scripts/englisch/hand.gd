@@ -1929,6 +1929,7 @@ const T := {
 	"🌊 Staumauer": "🌊 Dam",
 	"Der Stausee ist ein Vorrat: Brauchen viele gleichzeitig Strom, läuft mehr Wasser zum Kraftwerk. Etwas Wasser fließt immer weiter, für Fische und Pflanzen.": "The reservoir is a store: when many people need electricity at once, more water runs to the power plant. Some water always keeps flowing, for fish and plants.",
 	"🔌 Umspannstation": "🔌 Substation",
+	"Hier kommt der Strom aller Kraftwerke zusammen. Dann wird die Spannung für die Häuser kleiner gemacht.": "This is where the electricity from all power plants comes together. Then the voltage is lowered for the houses.",
 	"Vom Kraftwerk kommt der Strom mit hoher Spannung, so geht unterwegs wenig verloren. Hier wird die Spannung für die Häuser kleiner gemacht.": "Electricity comes from the power plant at high voltage, so little is lost on the way. Here the voltage is lowered for the houses.",
 	"Hier wird noch gebaut. Ist alles fertig, macht das Wasser Strom für die Stadt.": "Still under construction. When everything is finished, the water will make electricity for the city.",
 	"➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom": "➕ %s t less CO2 per year, %s %% more clean electricity",
