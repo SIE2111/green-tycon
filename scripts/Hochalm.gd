@@ -16,6 +16,11 @@ const PLAETZE := {
 	"bauplatz_hochalm3": Vector2(7.18, 2.46), "bauplatz_hochalm4": Vector2(3.26, 6.38),
 }
 const KLETTERN_AB := 1990
+# Die Schlucht zwischen den beiden Bergen (Wunsch des Nutzers 1.1.2027, nur Schmuck): Mitte in Kacheln, Massstab, Feld, das frei bleibt
+const SCHLUCHT := Vector2(48.7, -33.3)
+const SCHLUCHT_MASS := 0.68
+const SCHLUCHT_FELD := Rect2i(46, -36, 5, 9)   # dort baut niemand
+var schlucht: Sprite2D = null
 # Kletterrouten: unten, oben, Platz der Sicherung (Punkte im 1400er Bild)
 const ROUTEN := [[Vector2(905, 770), Vector2(880, 588), Vector2(925, 790)], [Vector2(1052, 690), Vector2(1068, 520), Vector2(1030, 712)], [Vector2(830, 730), Vector2(812, 590), Vector2(850, 806)],
 	[Vector2(570, 707), Vector2(590, 560), Vector2(552, 738)], [Vector2(956, 668), Vector2(939, 543), Vector2(985, 700)], [Vector2(322, 668), Vector2(342, 520), Vector2(300, 700)]]
@@ -60,6 +65,15 @@ func richte_ein(w) -> void:
 	bogen.material = w._berg_mat
 	w._ebene.add_child(bogen)
 	_bogen = bogen
+	if w.land.any(func(l): return l[0] == "gebirge"):
+		schlucht = Sprite2D.new()
+		schlucht.texture = load("res://assets/landschaft/schlucht.png")
+		schlucht.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		schlucht.scale = Vector2.ONE * SCHLUCHT_MASS
+		schlucht.position = Vector2(w.iso(SCHLUCHT).x, position.y + 2.0)   # ueber dem Rand beider Berge
+		schlucht.offset = Vector2(0, (w.iso(SCHLUCHT).y - schlucht.position.y) / SCHLUCHT_MASS)
+		schlucht.material = w._berg_mat
+		w._ebene.add_child(schlucht)
 	for i in ROUTEN.size():
 		_wer.append({"f": randf(), "warten": 0.0, "t": randf()})
 	for n in ["kletter_1", "kletter_2", "kletter_3", "sichern"]:

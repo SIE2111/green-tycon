@@ -414,6 +414,8 @@ func kachel_gueltig(k: Vector2i) -> bool:
 var _gleis_zu: Dictionary = {}
 
 func draussen_zu(k: Vector2i) -> bool:
+	if hochalm != null and hochalm.schlucht != null and Hochalm.SCHLUCHT_FELD.has_point(k):
+		return true
 	if k.x >= -RAND and k.y >= -RAND and k.x < N + RAND and k.y < N + RAND:
 		return false
 	return _gleis_zu.has(k) or boden.get(Vector2i(k.x, clampi(k.y, -RAND, N + RAND - 1)), "gras") in ["wasser", "sand"]
