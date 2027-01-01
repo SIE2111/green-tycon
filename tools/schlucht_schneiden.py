@@ -1,10 +1,15 @@
 # Bogen U1 (Ueberfuehrung) und SW1 (Schlucht mit Wehr; gleiche Lage wie S8) -> assets/landschaft/ueberfuehrung.png und schlucht.png
 # Magenta wird herausgerechnet, auch zwischen den Gelaenderstaeben. Prompts: docs/ueberfuehrung_bogen.md, docs/schlucht_bogen.md
+import glob
 import numpy as np
 from PIL import Image
 
-for quelle, ziel in [('bogen_U1', 'ueberfuehrung'), ('bogen_SW1', 'schlucht')]:
-    p = np.asarray(Image.open('assets/bogen_roh/%s.jpeg' % quelle).convert('RGB')).astype(float)
+import sys
+# Nur die genannten schneiden (python tools/schlucht_schneiden.py unterfuehrung): Die anderen Bilder wurden danach noch bearbeitet
+for quelle, ziel in [('bogen_U1', 'ueberfuehrung'), ('bogen_SW1', 'schlucht'), ('bogen_U2', 'unterfuehrung')]:
+    if ziel not in sys.argv[1:]:
+        continue
+    p = np.asarray(Image.open(glob.glob('assets/bogen_roh/%s.*g' % quelle)[0]).convert('RGB')).astype(float)
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     m = np.clip((np.minimum(r, b) - g - 20) / 180.0, 0, 1)      # Anteil Magenta
     a = 1 - m

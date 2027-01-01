@@ -2243,34 +2243,44 @@ func kreuz_stelle(k: Vector2i, uebergaenge: Dictionary) -> Array:
 		return []
 	return [a, quer, n]
 
-# Die Strasse taucht ab: Boden des Grabens und hintere Mauer (die vordere sieht man von hier aus nicht)
+# Die Strasse taucht ab (gemaltes Bild, Bogen U2, `python tools/schlucht_schneiden.py unterfuehrung`). Es liegt im Boden,
+# die Gleise laufen ueber die Decke. Senkrecht bleibt senkrecht: jeder Streifen wird nur laengs der Strasse verschoben.
+# Fuer beide Strassenrichtungen dasselbe Bild, in der anderen steht es von selbst gespiegelt.
+const UNTER_BILD := preload("res://assets/landschaft/unterfuehrung.png")
+const UNTER_BODEN := [Vector2(62, 40), Vector2(1335, 500)]   # Strassenmitte an beiden Enden im Bild: die Bodenhoehe
+const UNTER_DURCH := [470.0, 905.0]    # hier beginnt und endet die Betondecke
+const UNTER_MASS := 0.62               # Welt-Pixel je Bild-Pixel in der Hoehe
+const UNTER_WEICH := [25.0, 190.0]     # wie UEBER_WEICH
+
 func _unterfuehrung(r: Array) -> void:
-	var n: int = r[2]
 	var dv := Vector2(r[1])
-	var qv := Vector2(dv.y, dv.x)
-	var a: Vector2 = Vector2(r[0]) + qv * 0.5
-	for w in [[-float(r[3]), 0.0], [float(n), float(n + int(r[4]))]]:
-		var hinten := PackedVector2Array()
-		var tief := PackedVector2Array()
-		var vorn := PackedVector2Array()
-		for i in 13:
-			var s: float = lerpf(w[0], w[1], i / 12.0)
-			var ab := Vector2(0, -_hub_bei(s, r))   # Hub ist hier negativ: nach unten
-			hinten.append(iso(a + dv * s - qv * 0.47))
-			tief.append(iso(a + dv * s - qv * 0.47) + ab)
-			vorn.append(iso(a + dv * s + qv * 0.47))
-		for i in 12:
-			_mauerfeld(tief[i], tief[i + 1], vorn[i + 1], vorn[i], Color(0.30, 0.30, 0.31))
-			_mauerfeld(hinten[i], hinten[i + 1], tief[i + 1], tief[i], BRUECKE_BETON[0] if dv.x != 0.0 else BRUECKE_BETON[1])
-		draw_polyline(hinten, BRUECKE_BETON[2], 1.6, true)
-		draw_polyline(tief, BRUECKE_BETON[2], 1.0, true)
-		draw_polyline(vorn, Color(0.86, 0.84, 0.78), 3.0, true)
-	# Deckel unter dem Gleis: Betonkanten zu beiden Seiten
-	for s in [0.0, float(n)]:
-		var l: Vector2 = iso(a + dv * s - qv * 0.55)
-		var v: Vector2 = iso(a + dv * s + qv * 0.55)
-		draw_colored_polygon(PackedVector2Array([l, v, v + Vector2(0, 9), l + Vector2(0, 9)]), BRUECKE_BETON[1])
-		draw_line(l, v, Color(0.86, 0.84, 0.78), 3.0, true)
+	var a: Vector2 = Vector2(r[0]) + Vector2(dv.y, dv.x) * 0.5
+	var n: float = r[2]
+	var bild: Vector2 = UNTER_BILD.get_size()
+	var xs: Array = [UNTER_DURCH[0], UNTER_DURCH[1]]
+	for i in 7:
+		var e: float = lerpf(0.0, UNTER_WEICH[1], i / 6.0)
+		xs.append_array([e, bild.x - e])
+	xs.sort()
+	var ecke := func(x: float, y: float) -> Vector2:
+		var s: float
+		if x < UNTER_DURCH[0]:
+			s = remap(x, UNTER_BODEN[0].x, UNTER_DURCH[0], -float(r[3]), -0.45)
+		elif x < UNTER_DURCH[1]:
+			s = remap(x, UNTER_DURCH[0], UNTER_DURCH[1], -0.45, n + 0.45)   # etwas breiter als die Gleise: so schaut das Tor hervor
+		else:
+			s = remap(x, UNTER_DURCH[1], UNTER_BODEN[1].x, n + 0.45, n + float(r[4]))
+		var boden_y: float = remap(x, UNTER_BODEN[0].x, UNTER_BODEN[1].x, UNTER_BODEN[0].y, UNTER_BODEN[1].y)
+		return iso(a + dv * s) + Vector2(0, (y - boden_y) * UNTER_MASS)
+	for j in xs.size() - 1:
+		var x0: float = xs[j]
+		var x1: float = xs[j + 1]
+		if x1 - x0 < 1.0:
+			continue
+		var f0 := _weich(x0, bild.x, UNTER_WEICH)
+		var f1 := _weich(x1, bild.x, UNTER_WEICH)
+		draw_polygon(PackedVector2Array([ecke.call(x0, 0.0), ecke.call(x1, 0.0), ecke.call(x1, bild.y), ecke.call(x0, bild.y)]), PackedColorArray([f0, f1, f1, f0]),
+			PackedVector2Array([Vector2(x0, 0) / bild, Vector2(x1, 0) / bild, Vector2(x1, bild.y) / bild, Vector2(x0, bild.y) / bild]), UNTER_BILD)
 
 # Unter der Fahrbahn: Schatten auf dem Wasser (Boegen, Pfeiler und Mauern sind im gemalten Bild)
 func _bruecke_unten(r: Array) -> void:
@@ -2287,12 +2297,6 @@ func _bruecke_unten(r: Array) -> void:
 	for e in [Vector2(0.1, -0.42), Vector2(n - 0.1, -0.42), Vector2(n - 0.1, 0.5), Vector2(0.1, 0.5)]:
 		schatten.append(iso(a + dv * e.x + qv * e.y))
 	draw_colored_polygon(schatten, Color(0.05, 0.12, 0.16, 0.42))
-
-# Viereck in zwei Dreiecken: laeuft eine Seite auf null zusammen, meldet Godot sonst einen Fehler
-func _mauerfeld(a: Vector2, b: Vector2, c: Vector2, d: Vector2, farbe: Color) -> void:
-	for f in [[a, b, c], [a, c, d]]:
-		if absf((f[1] - f[0]).cross(f[2] - f[0])) > 0.5:
-			draw_colored_polygon(PackedVector2Array(f), farbe)
 
 # Gemaltes Brueckenstueck (tools/deko_schneiden.py). Im Bild laeuft es von links unten nach rechts oben; hier wird
 # es so verzerrt, dass seine Fahrbahn genau auf den Kacheln liegt. Lange Bruecken bestehen aus mehreren Stuecken.
@@ -2335,6 +2339,11 @@ const UEBER_MITTE := [Vector2(100, 66), Vector2(440, 150), Vector2(900, 243), Ve
 	Vector2(1420, 418), Vector2(1620, 522), Vector2(1980, 715), Vector2(2300, 870)]
 const UEBER_DURCH := [1060.0, 1380.0]   # hier beginnt und endet das ebene Stueck
 const UEBER_MASS := 0.45                # Welt-Pixel je Bild-Pixel in der Hoehe
+const UEBER_WEICH := [90.0, 390.0]      # Bild-Punkte vom Rand: dort beginnt das Bild und ist es ganz da (weicher Uebergang zur Strasse, 1.1.2027)
+
+# Deckkraft an der Stelle x im Bild: an beiden Enden laeuft es weich in die Strasse aus
+static func _weich(x: float, breit: float, bereich: Array) -> Color:
+	return Color(1, 1, 1, smoothstep(bereich[0], bereich[1], minf(x, breit - x)))
 
 func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
 	var dv := Vector2(r[1])
@@ -2346,6 +2355,7 @@ func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
 		xs.append(bild.x * i / 48.0)
 	for p in UEBER_MITTE:
 		xs.append(p.x)
+	xs.append_array([UEBER_WEICH[0], UEBER_WEICH[1], bild.x - UEBER_WEICH[1], bild.x - UEBER_WEICH[0]])
 	xs.sort()
 	var ecke := func(x: float, y: float) -> Vector2:
 		var s: float
@@ -2367,7 +2377,9 @@ func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
 			continue
 		var pts := PackedVector2Array([ecke.call(x0, 0.0), ecke.call(x1, 0.0), ecke.call(x1, bild.y), ecke.call(x0, bild.y)])
 		var uvs := PackedVector2Array([Vector2(x0, 0) / bild, Vector2(x1, 0) / bild, Vector2(x1, bild.y) / bild, Vector2(x0, bild.y) / bild])
-		z.draw_colored_polygon(pts, Color.WHITE, uvs, UEBER_BILD)
+		var f0 := _weich(x0, bild.x, UEBER_WEICH)
+		var f1 := _weich(x1, bild.x, UEBER_WEICH)
+		z.draw_polygon(pts, PackedColorArray([f0, f1, f1, f0]), uvs, UEBER_BILD)
 
 # Steinbruecke mit drei Boegen (Bogen BR1): unverzerrt in einem Stueck, nur senkrecht schraeg gestellt, damit die beiden
 # Strassenenden im Bild auf der Strasse liegen (1.1.2027: in Streifen verbogen sah die Seite nicht gut aus).

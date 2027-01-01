@@ -1,6 +1,6 @@
 # Bild: Unterführung unter dem Gleis (1.1.2027)
 
-Bis das Bild da ist, zeichnet der Code die Unterführung mit grauen Flächen. Bild speichern als `assets/bogen_roh/bogen_U2.png`.
+Das Bild ist im Spiel (`assets/bogen_roh/bogen_U2.png`, schneiden mit `python tools/schlucht_schneiden.py unterfuehrung`; nach einem neuen Bild UNTER_BODEN und UNTER_DURCH in TileWorld.gd neu ablesen).
 
 ```
 Isometrisches Spielbild im gezeichneten Cartoon-Stil (klare dunkle Umrisse, warme matte Farben, kindgerecht), Blick schräg von oben, isometrisch 2:1.
