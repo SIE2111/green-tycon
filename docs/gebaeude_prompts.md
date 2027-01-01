@@ -1031,3 +1031,10 @@ Kommen als Sammelbilder, Bogen 22 und 23 in `docs/bilderbogen.md`. Die Bilder si
 | froschteich | Froschteich | 1982 | 3x3 | natural frog pond biotope with reeds, water lilies, a wooden boardwalk and a small lookout hide, wildflower meadow, willow trees and a pile of dead wood for insects |
 | luftmess | Luftmessstation | 1983 | 2x2 | 1980s air quality monitoring station: a white container cabin with intake pipes and round filter heads on the roof, a slim lattice mast with a wind vane and anemometer, a warning lamp, lawn and a small gravel path |
 | energieberatung | Energieberatung | 1984 | 2x2 | friendly energy advice centre in a renovated townhouse, half of the front wall opened to show thick insulation layers, new double-glazed windows, a small model boiler and radiators in the shop window, bench and flower tubs |
+
+## Zimmer für Brachvogels neue Werke (assets/zimmer_grosskraftwerk.png, assets/zimmer_chemiewerk.png)
+
+Bis die Bilder da sind, zeigt das Spiel die Räume vom Kraftwerk und vom Stahlwerk.
+
+- **zimmer_grosskraftwerk**: Gezeichnetes Cartoon-Bild im selben Stil wie die anderen Zimmer, Querformat 16:9, Leitwarte eines großen Kohlekraftwerks der 1980er: lange Pulte mit runden Zeigern und Lämpchen, großes Fenster mit Blick auf zwei Kühltürme mit Dampf und einen rauchenden Schornstein. Keine Personen, keine Schrift, unten freier Boden.
+- **zimmer_chemiewerk**: Gezeichnetes Cartoon-Bild im selben Stil wie die anderen Zimmer, Querformat 16:9, Halle eines alten Chemiewerks der 1980er: große Kessel und Tanks, viele Rohre mit Ventilen, Fässer, ein Pult mit Zeigern, trübe Fenster. Keine Personen, keine Schrift, unten freier Boden.

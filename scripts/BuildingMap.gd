@@ -11346,6 +11346,8 @@ func _verschmutzer_tipp(o: Dictionary) -> String:
 	var t: Array = []
 	if o["owner"] == "player":
 		t.append("Sauber umbauen: dann 0 t CO2.")
+	elif brach.vor_start(id):
+		t.append("Läuft noch auf kleiner Flamme. Ab dem Jahr 2000 fährt Brachvogel das Werk voll hoch.")
 	elif _unverkaeuflich(o):
 		t.append("Unverkäuflich: Brachvogel gibt sie nicht her. Gegen Staub hilft hier nichts, gegen CO2 nur saubere Werke anderswo.")
 	elif o["forsale"]:
@@ -14290,7 +14292,7 @@ func _raum_angebote(id: String) -> Array:
 	if id == "werkhalle" and prod.WERKE.has(String(_current.get("type", ""))):   # eigene Fabrik, die auch Erfindungen baut
 		var wk: String = _current["type"]
 		res.append({"label": "🏗️ Erfindungen bauen", "fenster": func(raum): BauFenster.new().oeffne(self, raum, wk)})
-	if filt.WERKE.has(id) and filt.staubt(id):   # umgebaut: hier raucht nichts mehr (Wunsch des Nutzers 29.12.2026)
+	if filt.WERKE.has(id) and filt.staubt(id) and not brach.vor_start(id):   # umgebaut: hier raucht nichts mehr (Wunsch des Nutzers 29.12.2026)
 		res.append({"label": "🧯 Filter anbieten", "fenster": func(raum): FilterFenster.new().oeffne(self, raum, id)})
 	if id == "fabrik" and String(_find("fabrik")["owner"]) != "player":
 		res.append({"label": "🧯 Brachvogel einen Filter anbieten", "fenster": func(raum): FilterFenster.new().oeffne(self, raum, "fabrik")})
@@ -14405,6 +14407,8 @@ func _kauf_liste(raum: String) -> Array:
 const FABRIK_AB := 2020
 
 func _unverkaeuflich(o: Dictionary) -> bool:
+	if String(o["owner"]) == "korf" and brach.vor_start(String(o["id"])):   # bis 2000 gibt Brachvogel sie nicht her
+		return true
 	return String(o["id"]) == "fabrik" and String(o["owner"]) == "korf" and not buerger.aktiv()
 
 # mode: "kaufen" oder "verhandeln". Antwort: {text, preis, fertig}
@@ -14412,6 +14416,8 @@ func _kauf_handel(id: String, mode: String) -> Dictionary:
 	var o: Dictionary = _find(id)
 	if o.is_empty() or String(o["owner"]) == "player":
 		return {"text": "Das gehört Ihnen doch schon.", "preis": 0.0, "fertig": true}
+	if brach.vor_start(id):
+		return {"text": "Das Werk brauche ich noch. Kommen Sie nach dem Jahr 2000 wieder.", "preis": 0.0, "fertig": true}
 	if _unverkaeuflich(o):
 		return {"text": "Meine Alte Fabrik? Niemals! Und Ihren Filterkram können Sie behalten.", "preis": 0.0, "fertig": true}
 	var p: float = float(_kauf_preis.get(id, o["price"]))

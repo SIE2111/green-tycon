@@ -108,6 +108,28 @@ const ROOMS := {
 			{"label": "Wem gehört das Kraftwerk?", "reply": "Viktor Brachvogel. Er verdient gut daran und will nichts ändern."},
 		],
 	},
+	"grosskraftwerk": {
+		"title": "Großkraftwerk – Leitwarte", "ersatz": "kraftwerk", "npc_ersatz": "kraftwerk",
+		"wall": Color(0.28, 0.3, 0.34), "floor": Color(0.14, 0.14, 0.16),
+		"props": "📟  🔌  ⚡  🌡️",
+		"npc": "Schichtleiter Kurt", "icon": "🧑‍💼", "color": Color(0.75, 0.72, 0.85),
+		"greeting": "Das ist Brachvogels Großkraftwerk. Hier wird Tag und Nacht Kohle verbrannt. Nichts anfassen!",
+		"options": [
+			{"label": "Was kommt aus den Türmen?", "reply": "Aus den dicken Kühltürmen kommt Wasserdampf. CO2 und Staub kommen aus dem Schornstein daneben."},
+			{"label": "Warum ist Kohle so schlimm?", "reply": "Für jede Kilowattstunde Strom macht Kohle mehr CO2 als Öl oder Gas. Sonne und Wind verbrennen gar nichts."},
+		],
+	},
+	"chemiewerk": {
+		"title": "Chemiewerk – Büro", "ersatz": "giesserei", "npc_ersatz": "giesserei",
+		"wall": Color(0.34, 0.36, 0.3), "floor": Color(0.18, 0.18, 0.16),
+		"props": "⚙️  🔥  📋",
+		"npc": "Werkmeister Moser", "icon": "🧑‍🔧", "color": Color(0.8, 0.85, 0.65),
+		"greeting": "Willkommen im Chemiewerk. Bitte nichts öffnen und nicht zu tief einatmen.",
+		"options": [
+			{"label": "Was wird hier gemacht?", "reply": "Grundstoffe für Farben, Dünger und Kunststoff. Vieles davon wird aus Erdöl und Erdgas gemacht."},
+			{"label": "Warum so viel Dreck?", "reply": "Die Anlagen brauchen viel Hitze, und die kommt aus Kohle. Dabei entstehen CO2 und Abgase."},
+		],
+	},
 	"rathaus": {
 		"title": "Rathaus – Büro des Bürgermeisters",
 		"wall": Color(0.45, 0.2, 0.22), "floor": Color(0.3, 0.2, 0.14),

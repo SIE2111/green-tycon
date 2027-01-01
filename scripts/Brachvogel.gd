@@ -28,6 +28,14 @@ var stand: Dictionary = {}   # id -> gespeicherter Zustand der neuen Werke
 var preis0: Dictionary = {}  # id -> Preis zu Spielbeginn
 var _preis_jahr: int = 0
 var _letztes_jahr: int = 0
+var _versuch_jahr: int = 0   # kein Platz: erst naechstes Jahr wieder suchen (die Suche ist teuer)
+
+var geteilt: bool = false   # vor 2000: die drei Werke stossen zusammen so viel aus wie vorher die Alte Fabrik allein
+
+# Die zwei Werke stehen und rauchen von Beginn an (Wunsch des Nutzers 1.1.2027), aber auf kleiner Flamme: die Summe mit
+# der Alten Fabrik bleibt gleich. Bis 2000 nicht zu kaufen und ohne Filter, dann faehrt Brachvogel alle voll hoch.
+func vor_start(id: String) -> bool:
+	return not neu_da and NEUE.any(func(n): return n["id"] == id)
 
 func _init(karte = null) -> void:
 	map = karte
@@ -38,11 +46,12 @@ func speichern() -> Dictionary:
 		var o: Dictionary = map._find(n["id"])
 		if not o.is_empty():
 			st[n["id"]] = {"owner": o["owner"], "type": o["type"], "level": o["level"], "emission": o["emission"], "forsale": o["forsale"]}
-	return {"neu": neu_da, "lindner": lindner, "teil": teilfilter, "ort": ort, "stand": st, "letztes": _letztes_jahr}
+	return {"neu": neu_da, "lindner": lindner, "teil": teilfilter, "geteilt": geteilt, "ort": ort, "stand": st, "letztes": _letztes_jahr}
 
 func laden(d: Dictionary) -> void:
 	neu_da = bool(d.get("neu", false))
 	lindner = bool(d.get("lindner", false))
+	geteilt = bool(d.get("geteilt", false))
 	teilfilter = d.get("teil", [])
 	ort = d.get("ort", {})
 	stand = d.get("stand", {})
@@ -54,19 +63,20 @@ func gefiltert(id: String) -> bool:
 # ---- Takt (alle 0.25 s): neue Werke anlegen, Preise nachziehen, Lindner ----
 func tick() -> void:
 	var j: int = map._year()
-	if j >= AB and neu_da:
+	var fehlt: Array = NEUE.filter(func(n): return map._find(n["id"]).is_empty())
+	if not fehlt.is_empty() and j != _versuch_jahr:
+		for n in fehlt:
+			if not _anlegen(n):
+				_versuch_jahr = j
+	if j < AB and not neu_da and not geteilt:
+		_teilen()
+	if j >= AB and not neu_da and NEUE.all(func(n): return not map._find(n["id"]).is_empty()):
+		neu_da = true
 		for n in NEUE:
-			if map._find(n["id"]).is_empty():
-				_anlegen(n, false)
-	if j >= AB and not neu_da:
-		var alle := true
-		for n in NEUE:
-			if map._find(n["id"]).is_empty() and not _anlegen(n, true):
-				alle = false
-		if alle:
-			neu_da = true
-			if map._ki != null:
-				map._ki.wichtig("🏭 Max, Brachvogel hat zwei neue Werke gebaut: ein Kohle-Großkraftwerk und ein Chemiewerk! Das CO2 steigt wieder. Und seine Alte Fabrik qualmt jedes Jahr mehr. Die Bürger sind wütend und gehen vor den Werken demonstrieren.", "📍 Werk ansehen", func(): map._ansehen("grosskraftwerk"))
+			_anwerfen(n)
+		geteilt = false
+		if map._ki != null:
+			map._ki.wichtig("🏭 Max, Brachvogel fährt sein Kohle-Großkraftwerk, das Chemiewerk und die Alte Fabrik voll hoch! Das CO2 steigt wieder. Und seine Alte Fabrik qualmt jedes Jahr mehr. Die Bürger sind wütend und gehen vor den Werken demonstrieren.", "📍 Werk ansehen", func(): map._ansehen("grosskraftwerk"))
 	if j >= LINDNER_JAHR and not lindner:
 		_lindner()
 	if j != _preis_jahr:
@@ -159,7 +169,42 @@ func _suche(nahe: Vector2) -> Array:
 			return [k.x, k.y]
 	return []
 
-func _anlegen(n: Dictionary, neu: bool) -> bool:
+# Anteil je Werk vor 2000: so viel von der vollen Menge, dass alle drei zusammen die alte Fabrik ergeben
+func _klein(n: Dictionary) -> float:
+	var voll: float = float(map.start_emission.get("fabrik", 130.0))
+	return roundf(float(n["emission"]) * voll / NEUE.reduce(func(s, x): return s + float(x["emission"]), voll))
+
+func _teilen() -> void:
+	var f: Dictionary = map._find("fabrik")
+	if f.is_empty() or NEUE.any(func(n): return map._find(n["id"]).is_empty()):
+		return
+	geteilt = true
+	for n in NEUE:
+		var o: Dictionary = map._find(n["id"])
+		o["emission"] = _klein(n)
+		o["hint"] = n["hint"]
+		f["emission"] = float(f["emission"]) - _klein(n)   # das CO2 der Stadt bleibt gleich
+		map._place_bau_img(o)
+	map._refresh_all()
+
+func _anwerfen(n: Dictionary) -> void:
+	var o: Dictionary = map._find(n["id"])
+	if o.is_empty() or String(o["owner"]) != "korf" or String(o["type"]) != "industrie":
+		return
+	var plus: float = float(n["emission"]) - float(o["emission"])
+	if geteilt:   # die Alte Fabrik laeuft auch wieder voll
+		var f: Dictionary = map._find("fabrik")
+		if not f.is_empty():
+			f["emission"] = float(f["emission"]) + _klein(n)
+			plus += _klein(n)
+	o["emission"] = n["emission"]
+	o["forsale"] = true
+	o["hint"] = n["hint"]
+	map._cut_co2(-plus)
+	map._place_bau_img(o)
+	map._refresh_all()
+
+func _anlegen(n: Dictionary) -> bool:
 	var id: String = n["id"]
 	if ort.get(id, []).size() != 2:
 		var nahe := Vector2(map._find("kraftwerk").get("kachel", Vector2i(19, 2)))
@@ -175,7 +220,7 @@ func _anlegen(n: Dictionary, neu: bool) -> bool:
 	for i in range(w.land.size() - 1, -1, -1):   # Baeume weichen dem Werk
 		if f.intersects(Rect2i(w.land[i][1], Vector2i.ONE * int(w.land[i][2]))) and not w.land_fest(i):
 			w.land_loesche(i)
-	var o := {"id": id, "name": n["name"], "kachel": k, "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": n["emission"], "price": n["preis"], "forsale": true, "hint": n["hint"]}
+	var o := {"id": id, "name": n["name"], "kachel": k, "groesse": 4, "rect": Rect2(), "owner": "korf", "type": "industrie", "level": 1, "emission": n["emission"] if neu_da else _klein(n) if geteilt else 0.0, "price": n["preis"], "forsale": neu_da, "hint": n["hint"]}
 	if stand.has(id):   # geladener Spielstand
 		var s: Dictionary = stand[id]
 		o["owner"] = s["owner"]
@@ -190,7 +235,4 @@ func _anlegen(n: Dictionary, neu: bool) -> bool:
 	map._strassen_zu_gebaeuden()
 	map._refresh_all()
 	map._layout()
-	if neu and map.dash != null:   # neues Werk, neues CO2
-		map.dash.current_co2 += float(n["emission"])
-		map.dash.update_dashboard_ui()
 	return true

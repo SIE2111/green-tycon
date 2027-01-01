@@ -478,3 +478,5 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Alle Gleise sind so hell wie das gemalte Gleis am alten Bahnhof (1.1.2027, Wunsch des Nutzers): Farben in Kiesbett.gd (SCHWELLE, SCHIENE, HOLZ), Kies aus tools/kiesbett.py. Nie wieder dunkle Schwellen oder dunklen Schotter.
 - Eine Straße längs auf dem großen Gleis gibt es nicht (1.1.2027; BuildingMap._gleis_strassen_raeumen bei jedem Laden), dort lagen sonst auf der ganzen Länge Bretter.
 - Material fürs Erfinden nach Größe (1.1.2027, Wunsch des Nutzers; BuildingMap.MUSTER_GROSS, KLEINGERAET): Fahrzeuge, große Windkraft und Häuser deutlich teurer, kleine Haushaltsroboter billig. Neue große Erfindungen dort eintragen.
+- Brachvogels Großkraftwerk und Chemiewerk stehen und rauchen von Beginn an (1.1.2027, Wunsch des Nutzers; Brachvogel._teilen): bis 1999 stoßen sie mit der Alten Fabrik zusammen so viel aus wie vorher die Alte Fabrik allein (130 t), nicht zu kaufen, ohne Filter; ab 2000 laufen alle drei voll.
+  Man kommt in beide hinein (Räume in Interior.ROOMS und WerkTexte.UMGEBAUT; eigene Zimmerbilder fehlen noch, bis dahin die von Kraftwerk und Stahlwerk).
