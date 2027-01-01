@@ -410,3 +410,5 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Bäume halten vom großen Gleis ein Feld neben dem Schotter Abstand, auch am Außenring und am zweiten Gleis (1.1.2027, Wunsch des Nutzers; TileWorld.baum_zu_nah). Alte Stände räumt _baeume_vom_gleis einmal auf.
 - Fußweg aus Asphalt ab 1990 zusätzlich zum Sandweg (1.1.2027, Wunsch des Nutzers; Plan-Werkzeug "pfad_asphalt", welt.wege[k] = "asphalt", glatte Kanten ohne Fransen).
 - Ziehen an einem Fenster oder an der Leiste „Zurück / Fertig“ schiebt nie die Karte mit (1.1.2027, Wunsch des Nutzers; BuildingMap._input: _dragging nur, wenn dort keine Bedienung liegt).
+- Steht ein Gebäude dort, wo das zweite Gleis hinsoll, zieht es von selbst um, nie abgerissen; Denkmäler und Bahnhöfe bleiben (1.1.2027, Wunsch des Nutzers; Treffpunkte._haeuser_vom_gleis).
+- Ein fertiger Bahnhof (Moderner Bahnhof, Park-and-ride am großen Gleis) bekommt an beiden Enden von selbst ein Signal, auch gegenüber (1.1.2027; Treffpunkte._bahnhof_signale).

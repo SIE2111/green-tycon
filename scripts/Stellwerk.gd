@@ -69,7 +69,7 @@ func _gleis(k: Vector2i) -> bool:
 	return welt.schienen.has(k) or _gross(k)
 
 func _gross(k: Vector2i) -> bool:
-	return welt.bahn != null and k.x == welt.bahn.spalte and not welt.schienen.has(k)
+	return welt.bahn != null and (k.x == welt.bahn.spalte or k.x == welt.bahn.fern_spalte()) and not welt.schienen.has(k)
 
 # Das Signal schaut das Gleis entlang, dem Zug entgegen; es gilt fuer beide Richtungen, zu sehen ist immer die Seite mit den Lampen
 func _blick(k: Vector2i) -> Vector2:
@@ -79,7 +79,8 @@ func _blick(k: Vector2i) -> Vector2:
 
 func _fuss(k: Vector2i) -> Vector2:
 	if _gross(k):
-		return Vector2(welt.bahn.bahnhof.x + welt.bahn.GLEIS - DANEBEN, k.y + 0.5)
+		var x: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS if k.x == welt.bahn.spalte else welt.bahn.kreis._fern_x   # gegenueber
+		return Vector2(x - DANEBEN, k.y + 0.5)
 	var n: Array = welt._schienen_bild.anschluesse(k)
 	var r := Vector2(0, 1) if n.is_empty() else Vector2(n[0]).normalized()
 	var q := r.orthogonal()

@@ -1072,8 +1072,13 @@ func _rot(z: Zug, v: int, weg: float) -> bool:
 					y = z.abzweig["y"] + z.richtung * float(z.abzweig["summe"][i])
 			if y == INF:
 				continue
-		elif k.x != spalte or _drin(z, y) > 0.0:
-			continue
+		else:
+			if k.x == fern_spalte() and k.x != spalte:   # am Gleis gegenueber
+				y = kreis.fern_zu_y(y)
+			elif k.x != spalte:
+				continue
+			if _drin(z, y) > 0.0:
+				continue
 		var weit: float = (y - spitze) * v - 1.7
 		if weit >= 0.0 and weit <= weg:
 			return true
