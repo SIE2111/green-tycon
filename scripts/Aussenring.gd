@@ -510,6 +510,11 @@ func _alles() -> void:
 		gleise.append([fern, false])
 	_st.zeichne(self)   # erst die Bruecken, dann der Kies
 	var kies := Kiesbett.new()
+	for h in welt.bahnhof_kies.values():   # im Modernen Bahnhof alles grau zwischen den Bahnsteigen
+		var x: float = h[0] + 0.3
+		while x < h[1] - 0.1:
+			kies.strecke(welt, [Vector2(x, h[2]), Vector2(x, h[3])])
+			x += 0.4
 	for g in gleise:
 		kies.strecke(welt, g[0], g[1], _ueber_fluss)
 	kies.zeichne(self)

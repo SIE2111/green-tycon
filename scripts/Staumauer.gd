@@ -40,6 +40,13 @@ func setze(t: float) -> void:
 				n.visible = teil >= 1.0   # Wasser erst, wenn alles fertig ist
 		queue_redraw()
 
+# Krafthaus oder Mauer unter diesem Punkt (in schlucht.png)?
+func unter(q: Vector2) -> String:
+	var m: Vector2 = KRAFTHAUS.get_size() * HAUS_MASS
+	if teil > 0.4 and Rect2(HAUS - Vector2(m.x / 2.0, m.y), m).has_point(q):
+		return "krafthaus"
+	return "mauer" if teil > 0.0 and Rect2(MAUER_ORT, MAUER.get_size() * MAUER_MASS).has_point(q) else ""
+
 func _draw() -> void:
 	if teil >= 1.0:
 		_see()

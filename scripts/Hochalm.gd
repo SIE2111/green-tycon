@@ -27,6 +27,7 @@ const STEG := [Vector2(520, 275), Vector2(565, 288), Vector2(630, 320), Vector2(
 var _steg: Node2D = null
 var _wanderer: Array = []
 var _strom: Node = null       # Stromleitung.gd, sobald das Kraftwerk fertig ist
+var _wehr: Node2D = null     # kleines gemaltes Wehr, wo die Schlucht in den Bach uebergeht (tools/wehr_klein.py)
 var _fluss: Node2D = null    # das gemalte Wasser der Schlucht fliesst (Wasserlauf.gd)
 # Der Bach vom grossen Berg laeuft ueber die Wiese und faellt als Wasserfall in den Fluss der Schlucht (Punkte in schlucht.png, Breite)
 const FALL := [[Vector2(-22, 425), 20.0], [Vector2(30, 462), 18.0], [Vector2(110, 482), 16.0], [Vector2(200, 482), 15.0], [Vector2(260, 486), 15.0], [Vector2(292, 500), 15.0], [Vector2(306, 545), 14.0], [Vector2(312, 600), 16.0],
@@ -87,6 +88,7 @@ func richte_ein(w) -> void:
 		_fluss = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/schlucht", Rect2((schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS, Vector2(1468, 795)))
 		schlucht.add_child(_fluss)
 		_wasserfall()
+		_wehr_dazu()
 		_wanderer_dazu()
 	for i in ROUTEN.size():
 		_wer.append({"f": randf(), "warten": 0.0, "t": randf()})
@@ -188,6 +190,49 @@ func _wasserfall() -> void:
 	load("res://scripts/Berg.gd").band(n, ort, FALL.map(func(f): return f[1]))
 	schlucht.add_child(n)
 
+# Zweites Wehr am Ausgang der Schlucht (Wunsch des Nutzers 1.1.2027): Dort faellt das Wasser noch eine Stufe in den Bach,
+# so sieht man keine Kante mehr zwischen dem gemalten Fluss und dem Bach der Karte
+const WEHR := Rect2(418, 714, 192, 107)   # Punkte in schlucht.png
+func _wehr_dazu() -> void:
+	var b := Sprite2D.new()
+	b.texture = load("res://assets/landschaft/wehr_klein.png")
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	b.material = welt._berg_mat
+	b.centered = false
+	var null_punkt: Vector2 = (schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS
+	b.position = null_punkt + WEHR.position
+	b.scale = WEHR.size / b.texture.get_size()
+	schlucht.add_child(b)
+	_wehr = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/wehr_klein", Rect2(null_punkt + WEHR.position, WEHR.size))
+	_wehr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	schlucht.add_child(_wehr)
+	var rand := Node2D.new()   # Steine und Gras an beiden Enden, damit es nicht aufgesetzt wirkt
+	rand.material = welt._berg_mat
+	rand.position = null_punkt
+	rand.draw.connect(func():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 12
+		for s in [[422, 772, 9], [432, 786, 7], [414, 783, 6], [576, 815, 9], [590, 806, 10], [604, 793, 8], [562, 822, 6], [601, 812, 6]]:
+			_brocken(rand, Vector2(s[0], s[1]), s[2], rng)
+		for i in 26:
+			var g := Vector2(rng.randf_range(572, 618), 0)
+			g.y = 832.0 - (g.x - 572.0) * 0.62 + rng.randf_range(-4, 5)
+			if i % 4 == 0:
+				g = Vector2(rng.randf_range(404, 428), rng.randf_range(780, 796))
+			for h in 3:
+				rand.draw_line(g, g + Vector2((h - 1) * 3.0, -rng.randf_range(6, 13)), Color(0.36, 0.46, 0.2) if h != 1 else Color(0.52, 0.62, 0.28), 1.8, true))
+	schlucht.add_child(rand)
+
+# Was liegt hier (Punkt auf der Karte)? "krafthaus", "mauer", "station" oder ""
+func unter(p: Vector2) -> String:
+	if damm == null or not damm.visible:
+		return ""
+	var q: Vector2 = (p - schlucht_ort(Vector2.ZERO)) / SCHLUCHT_MASS
+	var art: String = damm.unter(q)
+	if art == "" and _strom != null and _strom.unter(p):
+		art = "station"
+	return art
+
 static func _brocken(n: Node2D, p: Vector2, m: float, rng: RandomNumberGenerator) -> void:
 	var g: float = rng.randf_range(0.48, 0.64)
 	var ecken: Array = []
@@ -219,6 +264,7 @@ func _process(delta: float) -> void:
 			_fluss.farbe(welt._berg_mat)
 			if damm != null:
 				damm.farbe(welt._berg_mat)
+			_wehr.farbe(welt._berg_mat)
 		var breit: bool = _doppelt_hier()
 		welt.tunnel_breite("hochalm", breit, _bogen, welt.unten(ORT, GROESSE), TUNNEL_ECKE_BREIT if breit else TUNNEL_ECKE)
 	if welt.verkehr == null:

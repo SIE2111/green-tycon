@@ -40,6 +40,10 @@ func _process(delta: float) -> void:
 		_sig = sig
 		_bauen()
 
+# Umspannstation oder Schalthaus unter diesem Punkt der Karte?
+func unter(p: Vector2) -> bool:
+	return _da and _knoten.any(func(n): return n is Sprite2D and n.has_meta("station") and (n as Sprite2D).get_rect().has_point((p - n.position) / n.scale))
+
 func _besetzt() -> Dictionary:
 	var l: Dictionary = welt.land_felder()
 	for d in [welt.strassen, welt.schienen, welt.wege, welt.bach, welt.wanderwege, welt.orte_zu]:
@@ -119,6 +123,8 @@ func _zeigen_neu(start: Vector2) -> void:
 		s.scale = Vector2.ONE * float(a[1])
 		if t[0] == "mast":
 			s.self_modulate = Color(0.72, 0.74, 0.8)   # dunkler, sonst verschwindet das feine Gitter in der Wiese
+		if t[0] == "station":
+			s.set_meta("station", true)
 		s.position = welt.iso(t[1])
 		s.visible = _da
 		welt._ebene.add_child(s)
@@ -176,6 +182,7 @@ func _haus() -> void:
 	s.centered = false
 	s.offset = Vector2(-300, -470)
 	s.scale = Vector2.ONE * 0.32
+	s.set_meta("station", true)
 	s.position = welt.iso(haus_ort)
 	s.visible = _da
 	welt._ebene.add_child(s)

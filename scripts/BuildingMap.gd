@@ -7390,7 +7390,8 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		k = _prellbock_nah(k)
 	var drauf: Dictionary = _obj_bei(k)   # ein freier Grund (z. B. am Schienenkreis) mit Gleis, Strasse oder Weg darauf hindert das Stueck-Fenster nicht
 	var verkehr_hier: bool = _welt.schienen.has(k) or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k)
-	if not _welt.kachel_gueltig(k) and not _welt.strassen.has(k) or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
+	var grosses: bool = box < 0 and _grosses_gleis(k)
+	if not _welt.kachel_gueltig(k) and not _welt.strassen.has(k) and not grosses or (not drauf.is_empty() and not (verkehr_hier and drauf["type"] == "leer")):
 		return   # Gebaeude haben ihr eigenes Fenster
 	var ort: String = auftraege.orte.unter(k) if box < 0 else ""
 	if ort != "":   # fertiger Ort aus einem Spiel
@@ -7403,7 +7404,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	var text: String = ""
 	var knoepfe: Array = []   # [Text, Callable]
 	var i: int = box if box >= 0 else _welt.land_index_bei(k)
-	if i < 0 and not _welt.strassen.has(k) and not _welt.wege.has(k) and not _welt.radwege.has(k):
+	if i < 0 and not grosses and not _welt.strassen.has(k) and not _welt.wege.has(k) and not _welt.radwege.has(k):
 		i = _welt.land_index_nah(k)   # Baeume sind hoch: auch ein Klick auf die Krone trifft
 	var br: Vector2i = _bruecke_bei(k) if box < 0 else KEINE_BRUECKE
 	if br != KEINE_BRUECKE:
@@ -7457,6 +7458,11 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
 		text += _zug_satz()
+	elif grosses:   # zweites Gleis und der Kreis draussen: dort zweigt nichts ab (Meldung des Nutzers 1.1.2027)
+		titel = "🛤️ Großes Gleis"
+		text = "Hier fahren die großen Züge im Kreis um die Stadt. Eine Weiche für dein Gleis geht nur auf der Strecke am Bahnhof." + _zug_satz()
+		_signal_knoepfe(k, knoepfe)
+		_zug_knopf(knoepfe)
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel." + _zug_satz()
@@ -7707,6 +7713,33 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	knoepfe.append(["‹ Zurück", func(): _objekt_info(k, pos)])
 	_info_zeigen("➕ %s anbauen" % name, "Es geht nach %s weiter." % _pfeil(f), knoepfe, pos, -1, true)
 	_welt.markiere(k + f)
+
+# Irgendein grosses Gleis: am Bahnhof, das zweite daneben oder der Kreis draussen; Strassen darueber haben ihr eigenes Fenster
+func _grosses_gleis(k: Vector2i) -> bool:
+	if _welt.bahn == null or _welt.schienen.has(k) or _welt.strassen.has(k):
+		return false
+	return _hauptgleis(k) or _welt.bahn.im_weg(k) or _welt.aussenring != null and _welt.aussenring.felder().has(k)
+
+# Krafthaus, Staumauer und Umspannstation angetippt (Wunsch des Nutzers 1.1.2027): sagt, was sie tun
+func _kraftwerk_info(art: String, pos: Vector2) -> void:
+	var texte := {
+		"krafthaus": ["⚡ Wasserkraftwerk", "Das Wasser aus dem Stausee schießt durch das Rohr herunter und dreht hier die Turbine. Der Generator macht daraus Strom, ganz ohne Rauch."],
+		"mauer": ["🌊 Staumauer", "Der Stausee ist ein Vorrat: Brauchen viele gleichzeitig Strom, läuft mehr Wasser zum Kraftwerk. Etwas Wasser fließt immer weiter, für Fische und Pflanzen."],
+		"station": ["🔌 Umspannstation", "Vom Kraftwerk kommt der Strom mit hoher Spannung, so geht unterwegs wenig verloren. Hier wird die Spannung für die Häuser kleiner gemacht."],
+	}
+	var knoepfe: Array = []
+	var hoch = _welt.hochalm
+	if hoch.damm.teil < 1.0:
+		texte[art][1] = "Hier wird noch gebaut. Ist alles fertig, macht das Wasser Strom für die Stadt."
+	else:
+		if art != "mauer":
+			var halb: float = auftraege.stadt.FREMD_WERT if auftraege.stadt.verloren.has("staudamm") else 1.0
+			texte[art][1] += "\n" + "➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom" % [str(snappedf(15.0 * halb, 0.1)).trim_suffix(".0").replace(".", ","), str(snappedf(8.0 * halb, 0.1)).trim_suffix(".0")]
+		if art == "station":
+			knoepfe.append(["⚡ Zum Wasserkraftwerk", func(): _info_zu(); _center_on(hoch.schlucht_ort(hoch.damm.HAUS))])
+		elif hoch._strom != null:
+			knoepfe.append(["🔌 Wohin geht der Strom?", func(): _info_zu(); _center_on(_welt.iso(hoch._strom.haus_ort))])
+	_info_zeigen(texte[art][0], texte[art][1], knoepfe, pos)
 
 func _hauptgleis(k: Vector2i) -> bool:
 	return _welt.bahn != null and k.x == _welt.bahn.spalte and not _welt.schienen.has(k)
@@ -8737,6 +8770,7 @@ func _plan_stueck_art(ort: Vector2) -> String:
 
 var _lang_offen: String = ""   # nach dem langen Druecken oeffnet das Loslassen das Haus nicht noch einmal
 var _klick_ort := Vector2.ZERO
+var _kraft_druck: String = ""   # Krafthaus, Mauer oder Umspannstation unter dem Finger
 var _tipp_zeit: int = 0
 
 func _antippen(oid: String) -> void:
@@ -8857,12 +8891,21 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_weiche_umstellen()
 			return
-		var box: int = _box_unter_maus(doppelt)   # ein einzelner Tipp durch die Baumkrone oeffnet weiter das Haus
+		var kraft: String = _welt.hochalm.unter((zeiger - _offset) / _scale) if _welt.hochalm != null else ""
+		if kraft != "":
+			doppelt = false
+			_druck = {}
+		_kraft_druck = kraft   # erst beim Loslassen, sonst geht das Fenster beim Schieben der Karte auf
+		var box: int = -1 if kraft != "" else _box_unter_maus(doppelt)   # ein einzelner Tipp durch die Baumkrone oeffnet weiter das Haus
 		if box >= 0:
 			get_viewport().set_input_as_handled()   # der Klick gilt der Box, nicht dem Haus dahinter
 		var haus: Dictionary = {} if box >= 0 else _obj_unter_maus()
 		if doppelt and (haus.is_empty() or not _knopf_trifft(haus, _buttons[haus["id"]], zeiger)):   # ein Haus davor hat Vorrang
 			_objekt_info(_welt.kachel_bei((zeiger - _offset) / _scale), zeiger, box)
+	if _kraft_druck != "" and event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if zeiger.distance_to(_klick_ort) < WISCH_AB and not _plan_mode and not _spiel_an():
+			_kraftwerk_info(_kraft_druck, zeiger)
+		_kraft_druck = ""
 	# Rechtsklick (ohne zu schieben) auf Strasse, Weg oder Gleis: Fenster mit den Stuecken
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:

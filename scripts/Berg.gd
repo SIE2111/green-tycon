@@ -21,11 +21,13 @@ const PLAETZE := {
 const WEG := [Vector2(700, 585), Vector2(760, 578), Vector2(825, 586), Vector2(864, 612), Vector2(862, 640), Vector2(790, 672), Vector2(757, 695), Vector2(764, 718),
 	Vector2(830, 742), Vector2(915, 757), Vector2(948, 780), Vector2(935, 808), Vector2(850, 838)]
 # Der Wanderweg vom Gipfel bis zur Strasse im Tal (Wunsch des Nutzers 1.1.2027): oben im Zickzack bis zum Burgweg,
-# nach der Alm neben dem Tunnel hinunter
+# nach der Alm ueber den Bach (kleine Holzbruecke), durch die Tannen und hinten hinunter, wo man ihn nicht mehr sieht
 const GIPFEL := [Vector2(712, 182), Vector2(726, 212), Vector2(721, 246), Vector2(741, 280), Vector2(776, 310), Vector2(770, 352), Vector2(786, 392), Vector2(826, 420),
 	Vector2(828, 456), Vector2(818, 494), Vector2(806, 528), Vector2(826, 560), Vector2(864, 612)]
-const TAL := [Vector2(850, 838), Vector2(806, 854), Vector2(772, 878), Vector2(752, 916), Vector2(755, 958), Vector2(744, 994), Vector2(751, 1032), Vector2(741, 1070),
-	Vector2(718, 1104), Vector2(700, 1166)]
+const TAL := [Vector2(850, 838), Vector2(800, 850), Vector2(745, 843), Vector2(692, 833), Vector2(640, 826), Vector2(590, 822), Vector2(540, 830), Vector2(488, 774), Vector2(471, 786), Vector2(449, 794),
+	Vector2(427, 811), Vector2(402, 822), Vector2(375, 820), Vector2(351, 806), Vector2(331, 787), Vector2(316, 768), Vector2(314, 750), Vector2(320, 736), Vector2(309, 726), Vector2(284, 727),
+	Vector2(262, 731), Vector2(238, 723), Vector2(211, 715), Vector2(190, 708), Vector2(181, 707)]
+const BRUECKE := 6                         # von TAL[6] bis TAL[7] geht es ueber den Bach
 const WIESE := [Vector2(800, 845), Vector2(860, 850), Vector2(760, 835), Vector2(710, 820), Vector2(880, 880)]
 const RINNE := [Vector2(577, 640), Vector2(590, 672), Vector2(616, 692), Vector2(602, 728), Vector2(582, 757), Vector2(545, 780), Vector2(505, 806), Vector2(470, 832), Vector2(440, 852), Vector2(428, 872),
 	Vector2(422, 905), Vector2(414, 940), Vector2(400, 975), Vector2(388, 1005), Vector2(372, 1030), Vector2(336, 1051), Vector2(312, 1064)]
@@ -139,6 +141,7 @@ func _rinne(bis: int) -> void:
 	n.material = wasser
 	band(n, RINNE.slice(0, bis).map(func(p): return welt.iso(kachel(p)) - position), BREIT.slice(0, bis))
 	add_child(n)
+	move_child(n, 0)   # unter dem Wanderweg und seiner Bruecke
 
 # Fliessendes Wasser entlang der Punkte `ort` (das Material kommt vom Knoten n); auch fuer den Wasserfall in die Schlucht (Hochalm.gd)
 static func band(n: Node2D, ort: Array, breit: Array) -> void:
@@ -185,7 +188,10 @@ func _steig() -> void:
 			var rng := RandomNumberGenerator.new()   # ausgetreten: mal breiter, mal schmaler, nie ganz gerade
 			rng.seed = 21
 			var p := PackedVector2Array()
+			var steg: Array = []   # dort liegt die Holzbruecke statt des Wegs
 			for i in o.size() - 1:
+				if weg == TAL and i == BRUECKE:
+					steg = [p.size(), p.size() + 7]
 				for j in 8:
 					var q: Vector2 = o[i].cubic_interpolate(o[i + 1], o[maxi(0, i - 1)], o[mini(o.size() - 1, i + 2)], j / 8.0)
 					p.append(q + Vector2(rng.randf_range(-1.8, 1.8), rng.randf_range(-1.2, 1.2)))
@@ -197,6 +203,8 @@ func _steig() -> void:
 				breit.append(w)
 			for stil in [[7.0, Color(0.42, 0.40, 0.24, 0.28)], [2.0, Color(0.48, 0.40, 0.27, 0.55)], [-1.0, Color(0.70, 0.61, 0.45)]]:
 				for i in p.size() - 1:
+					if not steg.is_empty() and i >= steg[0] and i <= steg[1]:
+						continue
 					var d: float = breit[i] + stil[0]
 					if stil[1].a < 1.0:   # durchsichtiger Rand: nur Striche, sonst wird es fleckig
 						n.draw_line(p[i], p[i + 1], stil[1], d)
@@ -204,6 +212,8 @@ func _steig() -> void:
 					n.draw_line(p[i], p[i + 1], stil[1], d)
 					n.draw_circle(p[i], d / 2.0, stil[1])
 			for i in p.size() - 1:   # Steinchen auf dem Weg und Gras am Rand
+				if not steg.is_empty() and i >= steg[0] and i <= steg[1]:
+					continue
 				var quer: Vector2 = (p[i + 1] - p[i]).orthogonal().normalized()
 				if rng.randf() < 0.4:
 					n.draw_circle(p[i] + quer * rng.randf_range(-3.0, 3.0), rng.randf_range(0.8, 1.8), Color(0.54, 0.48, 0.37) if rng.randf() < 0.6 else Color(0.84, 0.77, 0.62))
@@ -211,12 +221,64 @@ func _steig() -> void:
 					var g: Vector2 = p[i] + quer * (breit[i] * 0.5 + rng.randf_range(0.0, 2.5)) * (1.0 if rng.randf() < 0.5 else -1.0)
 					for h in 3:
 						n.draw_line(g, g + Vector2((h - 1) * 2.5, -rng.randf_range(3.0, 6.0)), Color(0.38, 0.46, 0.24) if h != 1 else Color(0.52, 0.58, 0.30), 1.3)
-			for i in range(5, p.size(), 17):   # rot-weiss-rote Markierung wie bei Wanderweg.gd
+			for i in range(5, p.size() - 8, 17):   # rot-weiss-rote Markierung wie bei Wanderweg.gd
+				if not steg.is_empty() and i >= steg[0] - 2 and i <= steg[1] + 2:
+					continue
 				var q: Vector2 = p[i] + Vector2(13, -12)
 				n.draw_rect(Rect2(q - Vector2(7, 6), Vector2(14, 12)), Color(0.32, 0.22, 0.14))
 				for s in 3:
 					n.draw_rect(Rect2(q + Vector2(-6, -5 + s * 3.3), Vector2(12, 3.4)), Color(0.97, 0.97, 0.94) if s == 1 else Color(0.82, 0.14, 0.12)))
 	add_child(n)
+	_holzsteg()
+
+# Kleine Holzbruecke des Wanderwegs ueber den Bach: Bretter und hinteres Gelaender unter den Leuten, das vordere davor
+func _holzsteg() -> void:
+	var a: Vector2 = welt.iso(kachel(TAL[BRUECKE]))
+	var b: Vector2 = welt.iso(kachel(TAL[BRUECKE + 1]))
+	var laengs: Vector2 = (b - a).normalized()
+	a -= laengs * 6.0
+	b += laengs * 6.0
+	var quer := Vector2(9, 5.5)
+	var dunkel := Color(0.17, 0.12, 0.08)
+	var brett := Node2D.new()
+	brett.position = -position
+	brett.draw.connect(func():
+		for e in [a, b]:   # Auflager aus Stein
+			for j in 5:
+				var m: Vector2 = e + quer * (j - 2) * 0.55 + Vector2(0, 5)
+				brett.draw_circle(m, 5.2, dunkel)
+				brett.draw_circle(m, 4.1, Color(0.55, 0.56, 0.54).lightened(0.05 * (j % 3)))
+		brett.draw_colored_polygon(PackedVector2Array([a - quer + Vector2(0, 12), a + quer + Vector2(0, 12), b + quer + Vector2(0, 12), b - quer + Vector2(0, 12)]), Color(0.1, 0.16, 0.18, 0.3))
+		brett.draw_line(a + quer + Vector2(0, 4), b + quer + Vector2(0, 4), dunkel, 8.0)
+		brett.draw_line(a + quer + Vector2(0, 3), b + quer + Vector2(0, 3), Color(0.40, 0.28, 0.17), 5.0)
+		var n: int = int(a.distance_to(b) / 7.0)
+		for i in n:
+			var p: Vector2 = a.lerp(b, (i + 0.06) / n)
+			var q: Vector2 = a.lerp(b, (i + 0.9) / n)
+			var h: float = 0.09 * ((i * 7) % 4)
+			brett.draw_colored_polygon(PackedVector2Array([p - quer * 1.14, p + quer * 1.14, q + quer * 1.14, q - quer * 1.14]), dunkel)
+			brett.draw_colored_polygon(PackedVector2Array([p - quer, p + quer, q + quer, q - quer]), Color(0.68, 0.51, 0.32).darkened(h))
+		for i in 4:
+			_gelaender(brett, a.lerp(b, i / 4.0) - quer, a.lerp(b, (i + 1) / 4.0) - quer, i == 3))
+	add_child(brett)
+	for i in 4:
+		var von: Vector2 = a.lerp(b, i / 4.0) + quer
+		var bis: Vector2 = a.lerp(b, (i + 1) / 4.0) + quer
+		var g := Node2D.new()
+		g.position = Vector2(von.x, maxf(von.y, bis.y) + 2.0)   # sortiert sich vor die Leute auf der Bruecke
+		var ab: Vector2 = g.position
+		g.draw.connect(func(): _gelaender(g, von - ab, bis - ab, i == 3))
+		oben.add_child(g)
+
+static func _gelaender(n: Node2D, von: Vector2, bis: Vector2, letzter: bool) -> void:
+	var dunkel := Color(0.17, 0.12, 0.08)
+	var hell := Color(0.58, 0.42, 0.26)
+	for h in [7.0, 14.0]:
+		n.draw_line(von + Vector2(0, -h), bis + Vector2(0, -h), dunkel, 3.4)
+		n.draw_line(von + Vector2(0, -h - 0.4), bis + Vector2(0, -h - 0.4), hell, 2.0)
+	for p in ([von, bis] if letzter else [von]):
+		n.draw_line(p + Vector2(0, 3), p + Vector2(0, -18), dunkel, 4.6)
+		n.draw_line(p + Vector2(0, 2), p + Vector2(0, -17), hell.lightened(0.08), 2.8)
 
 func _process(delta: float) -> void:
 	_takt -= delta
@@ -269,6 +331,8 @@ func _gehen(l: Dictionary, delta: float) -> void:
 	var k := Vector2(r.x / 64.0 + r.y / 32.0, r.y / 32.0 - r.x / 64.0)   # Richtung in Kacheln
 	t.richtung = Vector2(signf(k.x), 0) if absf(k.x) > absf(k.y) else Vector2(0, signf(k.y))
 	t.position = p
+	if l["wandert"]:   # hinten am Abhang verschwinden sie langsam
+		t.modulate.a = clampf(p.distance_to(welt.iso(kachel(TAL.back()))) / 40.0, 0.0, 1.0)
 	t.queue_redraw()
 
 # Weidezaun und Kuehe, sobald der Almstall steht

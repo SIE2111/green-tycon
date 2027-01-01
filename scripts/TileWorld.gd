@@ -1084,6 +1084,7 @@ const BAHNHOF_SCHUB := 0.16   # Moderner Bahnhof: das grosse Gleis laeuft zwisch
 const BAHNHOF_LINKS := 2
 const GLEIS_BAUTEN := ["parkride", "sbahn"]
 var fern_doppel: Dictionary = {}   # Bahnhoefe gegenueber, die ueber dem zweiten Gleis rundherum stehen
+var bahnhof_kies: Dictionary = {}  # id -> [x von, bis, y von, bis]: Schotter zwischen den Bahnsteigen (Bahnsteig.gd, Aussenring.gd)
 var gleis_halte: Dictionary = {}   # Park-and-ride und Moderner Bahnhof am grossen Gleis: id -> [y, Groesse, fertig, an zwei Gleisen, gegenueber, Spalte des linken Gleises]; dort halten die Zuege
 
 # Der hintere Bahnsteig an zwei Gleisen steht ein Feld neben der Kachel des Bahnhofs: dort baut niemand
@@ -2699,6 +2700,11 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 			teile.append(hinten)
 		_ebene.add_child(hinten)
 		knoten.tree_exiting.connect(hinten.queue_free)
+		if art != "baustelle":   # lange Bahnsteige, Schotter dazwischen und die Fussgaengerbruecke
+			var steig = load("res://scripts/Bahnsteig.gd").new()
+			_ebene.add_child(steig)
+			steig.richte_ein(self, oid, kachel, groesse, BAHNHOF_SCHUB + am_rand, zwei)
+			knoten.tree_exiting.connect(steig.queue_free)
 	if solardach.has(oid) and knoten.has_meta("bilder"):
 		_solardach_dran(oid)
 	if bild_id in ["busbahnhof", "ladepark"] and art != "baustelle" and not orte.is_empty():
