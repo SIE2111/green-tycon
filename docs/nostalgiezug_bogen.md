@@ -22,3 +22,20 @@ All wheels stand on the ground. No driver and no passengers. No smoke and no ste
 Very important: wide empty pure white space between all six drawings and around them. Nothing touches or overlaps a neighbour.
 Plain pure white background, no rails, no ground, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
+
+## Bogen V22: Dampflok genau von vorne und von hinten
+
+Das schräge Bild der Lok (V21) mit anhängen, dann diesen Text an Gemini:
+
+```
+Zeichne genau die Dampflok aus dem angehängten Bild noch einmal, in zwei Ansichten nebeneinander (2 x 1, beide gleich groß,
+mit breitem Abstand):
+1. links: genau von VORNE, sie fährt auf den Betrachter zu (Rauchkammertür rund in der Mitte, Schlot oben, zwei Puffer,
+   rote Pufferbohle, Laternen).
+2. rechts: genau von HINTEN (Rückwand des Führerhauses mit zwei runden Fenstern, Kohlenkasten, zwei Puffer, Schlussleuchten).
+Blick leicht von oben (etwa 30 Grad), genau in der Mitte der Lok, keine Seitenwand sichtbar, senkrecht stehend.
+Gleicher Zeichenstil, gleiche Farben, schwarze Umrisslinien. Hintergrund einfarbig reines Magenta (#FF00FF).
+Kein Gleis, kein Boden, kein Schatten, kein Dampf, keine Schrift.
+```
+
+Ablegen als `assets/bogen_roh/bogen_V22.png`, dann `python tools/nostalgie_schneiden.py` und das Projekt einmal importieren.

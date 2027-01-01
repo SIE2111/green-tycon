@@ -24,14 +24,15 @@ func zeigen() -> void:
 		return
 	if map._schienenzug != null and is_instance_valid(map._schienenzug):
 		map._schienenzug.signal_suchen()
-	for k in welt.signale.keys():
-		if not _gleis(k):
-			welt.signale.erase(k)
+	# Nie hier loeschen: Beim Laden steht das grosse Gleis noch nicht, sonst waeren alle Signale dort weg (Meldung des Nutzers
+	# 1.1.2027). Ein Signal ohne Gleis sieht man nur nicht; wer eigene Schienen wegnimmt, nimmt es mit (TileWorld.male).
 	for k in _da.keys():
-		if not welt.signale.has(k):
+		if not welt.signale.has(k) or not _gleis(k):
 			_da[k].queue_free()
 			_da.erase(k)
 	for k in welt.signale:
+		if not _gleis(k):
+			continue
 		if not _da.has(k):
 			var neu = load("res://scripts/Bahnsignal.gd").new()
 			welt._ebene.add_child(neu)

@@ -23,7 +23,13 @@ func _ready() -> void:
 	_auslauf = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/kraftwerk_haus", Rect2(HAUS - Vector2(m.x / 2.0, m.y), m))
 	for n in [_strahl, _auslauf]:
 		n.visible = teil >= 1.0
-		add_child(n)
+	add_child(_strahl)
+	var steg := Sprite2D.new()   # die Bruecke liegt vor dem Wasser, das sonst darueber floesse (Meldung des Nutzers)
+	steg.texture = BRUECKE
+	steg.centered = false
+	steg.use_parent_material = true
+	add_child(steg)
+	add_child(_auslauf)
 
 func farbe(wie: ShaderMaterial) -> void:
 	for n in [_strahl, _auslauf]:
@@ -53,7 +59,6 @@ func _draw() -> void:
 	var g: Vector2 = MAUER.get_size()
 	var h: float = g.y * clampf(teil / 0.9, 0.05, 1.0)   # die Mauer waechst von unten
 	draw_texture_rect_region(MAUER, Rect2(MAUER_ORT + Vector2(0, g.y - h) * MAUER_MASS, Vector2(g.x, h) * MAUER_MASS), Rect2(0, g.y - h, g.x, h))
-	draw_texture(BRUECKE, Vector2.ZERO)
 	if teil > 0.6:
 		_rohr()
 	if teil > 0.4:

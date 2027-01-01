@@ -100,4 +100,12 @@ func _verteile(w, orte: Array, arten: Array, zahl: int, nr: int) -> Array:
 		var a: int = orte.size() * i / zahl
 		var b: int = orte.size() * (i + 1) / zahl
 		l.append(_neu(w, arten[i % arten.size()], orte.slice(a, mini(b, a + 4)), absi(nr) % 97 + i))
+		if arten[i % arten.size()] in ["schaufel", "bohrer"]:   # wer graebt, hat einen Erdhaufen neben sich
+			var h: Node2D = preload("res://scripts/Erdhaufen.gd").new()
+			h.nr = absi(nr) % 97 + i
+			var ort: Vector2 = orte[a] + Vector2(0.2, -0.22)
+			var pos: Vector2 = w.iso(ort)
+			h.position = pos if w.verkehr == null else Vector2(pos.x, w.verkehr._vor_haeusern(ort, pos.x, pos.y))
+			w._ebene.add_child(h)
+			l.append(h)
 	return l

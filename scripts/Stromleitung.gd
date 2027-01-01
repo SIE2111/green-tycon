@@ -222,7 +222,7 @@ func _zeigen_neu(start: Vector2) -> void:
 # Schalthaus mit Kiesweg zur Station (Wunsch des Nutzers 1.1.2027), Bild aus tools/strom_schneiden.py
 func _haus() -> void:
 	var station: Vector2 = welt.iso(teile.filter(func(t): return t[0] == "station")[0][1])
-	var tuer: Vector2 = welt.iso(haus_ort) + Vector2(-34, 22)
+	var tuer: Vector2 = welt.iso(haus_ort) + Vector2(-23, 15)
 	var weg := Node2D.new()
 	weg.position.y = minf(station.y, tuer.y) - 60.0   # liegt unter allem, was hier steht
 	weg.draw.connect(func():
@@ -243,7 +243,7 @@ func _haus() -> void:
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.centered = false
 	s.offset = Vector2(-300, -470)
-	s.scale = Vector2.ONE * 0.32
+	s.scale = Vector2.ONE * 0.22   # Tuer so hoch wie bei den Nachbarn (Meldung des Nutzers 1.1.2027)
 	s.set_meta("station", true)
 	s.position = welt.iso(haus_ort)
 	welt._ebene.add_child(s)

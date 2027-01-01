@@ -20,10 +20,8 @@ const PLAETZE := {
 # Weg von der Alm hinauf zum Burgtor, danach die Wiese darunter (alles Punkte im 1400er Bild, nicht gespiegelt)
 const WEG := [Vector2(700, 585), Vector2(760, 578), Vector2(825, 586), Vector2(864, 612), Vector2(862, 640), Vector2(790, 672), Vector2(757, 695), Vector2(764, 718),
 	Vector2(830, 742), Vector2(915, 757), Vector2(948, 780), Vector2(935, 808), Vector2(850, 838)]
-# Der Wanderweg vom Gipfel bis zur Strasse im Tal (Wunsch des Nutzers 1.1.2027): oben im Zickzack bis zum Burgweg,
+# Der Wanderweg vom Burgtor ins Tal (Wunsch des Nutzers 1.1.2027, der Steig auf den Gipfel ist wieder weg):
 # nach der Alm ueber den Bach (kleine Holzbruecke), durch die Tannen und hinten hinunter, wo man ihn nicht mehr sieht
-const GIPFEL := [Vector2(712, 182), Vector2(726, 212), Vector2(721, 246), Vector2(741, 280), Vector2(776, 310), Vector2(770, 352), Vector2(786, 392), Vector2(826, 420),
-	Vector2(828, 456), Vector2(818, 494), Vector2(806, 528), Vector2(826, 560), Vector2(864, 612)]
 const TAL := [Vector2(850, 838), Vector2(800, 850), Vector2(745, 843), Vector2(692, 833), Vector2(640, 826), Vector2(590, 822), Vector2(540, 830), Vector2(488, 774), Vector2(471, 786), Vector2(449, 794),
 	Vector2(427, 811), Vector2(402, 822), Vector2(375, 820), Vector2(351, 806), Vector2(331, 787), Vector2(316, 768), Vector2(314, 750), Vector2(320, 736), Vector2(309, 726), Vector2(284, 727),
 	Vector2(262, 731), Vector2(238, 723), Vector2(211, 715), Vector2(190, 708), Vector2(181, 707)]
@@ -52,6 +50,7 @@ void fragment() {
 }"
 
 var welt = null
+const Hochalm := preload("res://scripts/Hochalm.gd")
 var oben := Node2D.new()
 var wasser := ShaderMaterial.new()
 static var eingang := false   # steht der gemauerte Eingang auf der hinteren Seite (tools/tunnel_hinten.py)? Nicht, solange der alte Weg dort liegt
@@ -183,7 +182,7 @@ func _steig() -> void:
 	var n := Node2D.new()
 	n.position = -position
 	n.draw.connect(func():
-		for weg in [GIPFEL, TAL]:
+		for weg in [TAL]:
 			var o: Array = weg.map(func(p): return welt.iso(kachel(p)))
 			var rng := RandomNumberGenerator.new()   # ausgetreten: mal breiter, mal schmaler, nie ganz gerade
 			rng.seed = 21
@@ -230,55 +229,127 @@ func _steig() -> void:
 					n.draw_rect(Rect2(q + Vector2(-6, -5 + s * 3.3), Vector2(12, 3.4)), Color(0.97, 0.97, 0.94) if s == 1 else Color(0.82, 0.14, 0.12)))
 	add_child(n)
 	_holzsteg()
+	_gipfel()
 
-# Kleine Holzbruecke des Wanderwegs ueber den Bach: Bretter und hinteres Gelaender unter den Leuten, das vordere davor
+# Gipfelkreuz und Kletterer an der Felswand darunter (Wunsch des Nutzers 1.1.2027). Punkte in gebirge.png
+const KREUZ := Vector2(1116, 46)
+const ROUTEN := [[Vector2(1215, 470), Vector2(1168, 262), Vector2(1250, 486)], [Vector2(1012, 478), Vector2(1058, 268), Vector2(978, 494)], [Vector2(1128, 335), Vector2(1112, 120), Vector2(1148, 352)]]
+var _wand: Node2D = null
+
+func _bild_ort(p: Vector2) -> Vector2:
+	return welt.unten(ort, GROESSE) + p - Vector2(1152, 1721)
+
+func _gipfel() -> void:
+	var kreuz := Node2D.new()
+	kreuz.position = _bild_ort(KREUZ) - position
+	kreuz.draw.connect(func():
+		var dunkel := Color(0.20, 0.13, 0.08)
+		for s in [-22.0, 22.0]:   # Spanndraehte
+			kreuz.draw_line(Vector2(0, -38), Vector2(s, 6), Color(0.25, 0.25, 0.27, 0.8), 1.2)
+		for stil in [[8.0, dunkel], [5.0, Color(0.55, 0.38, 0.22)]]:
+			kreuz.draw_line(Vector2(0, 2), Vector2(0, -52), stil[1], stil[0])
+			kreuz.draw_line(Vector2(-16, -38), Vector2(16, -38), stil[1], stil[0])
+		kreuz.draw_line(Vector2(-1.5, 0), Vector2(-1.5, -50), Color(0.74, 0.56, 0.34), 1.5)
+		kreuz.draw_line(Vector2(-15, -39.5), Vector2(15, -39.5), Color(0.74, 0.56, 0.34), 1.5)
+		kreuz.draw_circle(Vector2(0, -38), 4.5, dunkel)
+		kreuz.draw_circle(Vector2(0, -38), 3.2, Color(0.93, 0.76, 0.28))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 9
+		for m in [Vector2(-7, 4), Vector2(7, 5), Vector2(0, 7)]:
+			Hochalm._brocken(kreuz, m, rng.randf_range(4.5, 6.5), rng))
+	add_child(kreuz)
+	_wand = load("res://scripts/Kletterer.gd").new(ROUTEN.map(func(r): return r.map(_bild_ort)))
+	_wand.position = -position
+	add_child(_wand)
+
+# Kleine Holzbruecke des Wanderwegs ueber den Bach: Bretter und hinteres Gelaender unter den Leuten, das vordere davor.
+# Leicht gewoelbt auf Steinen, mit runden Pfosten und Kreuzstreben (1.1.2027, Wunsch des Nutzers: schoener)
+const STEG_HUB := 9.0                       # so hoch woelbt sie sich in der Mitte
+const STEG_QUER := Vector2(10, 6)           # halbe Breite
+const HOLZ_DUNKEL := Color(0.20, 0.13, 0.08)
+
+static func _steg_punkt(a: Vector2, b: Vector2, t: float) -> Vector2:
+	return a.lerp(b, t) - Vector2(0, sin(t * PI) * STEG_HUB)
+
 func _holzsteg() -> void:
 	var a: Vector2 = welt.iso(kachel(TAL[BRUECKE]))
 	var b: Vector2 = welt.iso(kachel(TAL[BRUECKE + 1]))
 	var laengs: Vector2 = (b - a).normalized()
 	a -= laengs * 6.0
 	b += laengs * 6.0
-	var quer := Vector2(9, 5.5)
-	var dunkel := Color(0.17, 0.12, 0.08)
+	var quer := STEG_QUER
 	var brett := Node2D.new()
 	brett.position = -position
 	brett.draw.connect(func():
-		for e in [a, b]:   # Auflager aus Stein
-			for j in 5:
-				var m: Vector2 = e + quer * (j - 2) * 0.55 + Vector2(0, 5)
-				brett.draw_circle(m, 5.2, dunkel)
-				brett.draw_circle(m, 4.1, Color(0.55, 0.56, 0.54).lightened(0.05 * (j % 3)))
-		brett.draw_colored_polygon(PackedVector2Array([a - quer + Vector2(0, 12), a + quer + Vector2(0, 12), b + quer + Vector2(0, 12), b - quer + Vector2(0, 12)]), Color(0.1, 0.16, 0.18, 0.3))
-		brett.draw_line(a + quer + Vector2(0, 4), b + quer + Vector2(0, 4), dunkel, 8.0)
-		brett.draw_line(a + quer + Vector2(0, 3), b + quer + Vector2(0, 3), Color(0.40, 0.28, 0.17), 5.0)
+		var schatten := PackedVector2Array()
+		var unten := PackedVector2Array()
+		for i in 13:
+			var p: Vector2 = a.lerp(b, i / 12.0)
+			schatten.append(p + quer + Vector2(3, 17 - sin(i / 12.0 * PI) * 3.0))
+			unten.append(p - quer + Vector2(3, 13))
+		unten.reverse()
+		schatten.append_array(unten)
+		brett.draw_colored_polygon(schatten, Color(0.06, 0.12, 0.14, 0.28))
+		for i in 12:   # Tragbalken als Bogen, hinten und vorne
+			for s in [-1.0, 1.0]:
+				var p: Vector2 = _steg_punkt(a, b, i / 12.0) + quer * s
+				var q: Vector2 = _steg_punkt(a, b, (i + 1) / 12.0) + quer * s
+				brett.draw_line(p + Vector2(0, 5), q + Vector2(0, 5), HOLZ_DUNKEL, 9.0)
+				brett.draw_line(p + Vector2(0, 4), q + Vector2(0, 4), Color(0.45, 0.30, 0.17), 6.0)
+				brett.draw_line(p + Vector2(0, 2.5), q + Vector2(0, 2.5), Color(0.60, 0.43, 0.24), 2.0)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4
 		var n: int = int(a.distance_to(b) / 7.0)
 		for i in n:
-			var p: Vector2 = a.lerp(b, (i + 0.06) / n)
-			var q: Vector2 = a.lerp(b, (i + 0.9) / n)
-			var h: float = 0.09 * ((i * 7) % 4)
-			brett.draw_colored_polygon(PackedVector2Array([p - quer * 1.14, p + quer * 1.14, q + quer * 1.14, q - quer * 1.14]), dunkel)
-			brett.draw_colored_polygon(PackedVector2Array([p - quer, p + quer, q + quer, q - quer]), Color(0.68, 0.51, 0.32).darkened(h))
+			var p: Vector2 = _steg_punkt(a, b, (i + 0.04) / n)
+			var q: Vector2 = _steg_punkt(a, b, (i + 0.92) / n)
+			var r: float = rng.randf_range(0.9, 2.2)
+			var farbe := Color(0.72, 0.54, 0.33).darkened(rng.randf_range(0.0, 0.25))
+			brett.draw_colored_polygon(PackedVector2Array([p - quer * 1.2, p + quer * 1.2, q + quer * 1.2, q - quer * 1.2]), HOLZ_DUNKEL)
+			brett.draw_colored_polygon(PackedVector2Array([p - quer * 1.05, p + quer * 1.05, q + quer * 1.05, q - quer * 1.05]), farbe)
+			brett.draw_line(p - quer, p + quer, farbe.lightened(0.22), 1.0)
+			for s in [-0.75, 0.75]:
+				brett.draw_circle(p.lerp(q, 0.5) + quer * s * r / 1.6, 0.9, HOLZ_DUNKEL)
+		for ende in [[a, -1.0], [b, 1.0]]:   # Steine an beiden Ufern, sie fassen die Balken
+			var e: Vector2 = ende[0] + laengs * ende[1] * 3.0
+			for s in [-1.35, 1.35]:
+				for j in 4:
+					var m: Vector2 = e + quer * s + Vector2(rng.randf_range(-5, 5), rng.randf_range(1, 9))
+					Hochalm._brocken(brett, m, rng.randf_range(3.5, 6.0), rng)
+				for j in 5:
+					var g: Vector2 = e + quer * s + Vector2(rng.randf_range(-9, 9), rng.randf_range(5, 11))
+					for h in 3:
+						brett.draw_line(g, g + Vector2((h - 1) * 2.5, -rng.randf_range(4, 8)), Color(0.38, 0.47, 0.23) if h != 1 else Color(0.56, 0.64, 0.31), 1.4)
 		for i in 4:
-			_gelaender(brett, a.lerp(b, i / 4.0) - quer, a.lerp(b, (i + 1) / 4.0) - quer, i == 3))
+			_gelaender(brett, a, b, -quer, i))
 	add_child(brett)
 	for i in 4:
-		var von: Vector2 = a.lerp(b, i / 4.0) + quer
-		var bis: Vector2 = a.lerp(b, (i + 1) / 4.0) + quer
 		var g := Node2D.new()
-		g.position = Vector2(von.x, maxf(von.y, bis.y) + 2.0)   # sortiert sich vor die Leute auf der Bruecke
+		g.position = Vector2(a.lerp(b, i / 4.0).x, maxf(a.lerp(b, i / 4.0).y, a.lerp(b, (i + 1) / 4.0).y) + quer.y + 2.0)   # sortiert sich vor die Leute auf der Bruecke
 		var ab: Vector2 = g.position
-		g.draw.connect(func(): _gelaender(g, von - ab, bis - ab, i == 3))
+		g.draw.connect(func(): _gelaender(g, a - ab, b - ab, quer, i))
 		oben.add_child(g)
 
-static func _gelaender(n: Node2D, von: Vector2, bis: Vector2, letzter: bool) -> void:
-	var dunkel := Color(0.17, 0.12, 0.08)
-	var hell := Color(0.58, 0.42, 0.26)
-	for h in [7.0, 14.0]:
-		n.draw_line(von + Vector2(0, -h), bis + Vector2(0, -h), dunkel, 3.4)
-		n.draw_line(von + Vector2(0, -h - 0.4), bis + Vector2(0, -h - 0.4), hell, 2.0)
-	for p in ([von, bis] if letzter else [von]):
-		n.draw_line(p + Vector2(0, 3), p + Vector2(0, -18), dunkel, 4.6)
-		n.draw_line(p + Vector2(0, 2), p + Vector2(0, -17), hell.lightened(0.08), 2.8)
+# Ein Feld (von vier) Gelaender auf der Seite "quer": Handlauf im Bogen, Kreuzstreben, runde Pfosten mit Kappe
+static func _gelaender(n: Node2D, a: Vector2, b: Vector2, quer: Vector2, feld: int) -> void:
+	var hell := Color(0.66, 0.48, 0.29)
+	var von: Vector2 = _steg_punkt(a, b, feld / 4.0) + quer
+	var bis: Vector2 = _steg_punkt(a, b, (feld + 1) / 4.0) + quer
+	for s in [[von + Vector2(0, -2), bis + Vector2(0, -13)], [von + Vector2(0, -13), bis + Vector2(0, -2)]]:
+		n.draw_line(s[0], s[1], HOLZ_DUNKEL, 3.0)
+		n.draw_line(s[0], s[1], Color(0.52, 0.37, 0.22), 1.6)
+	for i in 4:
+		var p: Vector2 = _steg_punkt(a, b, (feld + i / 4.0) / 4.0) + quer + Vector2(0, -16)
+		var q: Vector2 = _steg_punkt(a, b, (feld + (i + 1) / 4.0) / 4.0) + quer + Vector2(0, -16)
+		n.draw_line(p, q, HOLZ_DUNKEL, 5.0)
+		n.draw_line(p, q, hell, 3.2)
+		n.draw_line(p + Vector2(0, -1), q + Vector2(0, -1), hell.lightened(0.25), 1.0)
+	for p in ([von, bis] if feld == 3 else [von]):
+		n.draw_line(p + Vector2(0, 4), p + Vector2(0, -19), HOLZ_DUNKEL, 6.0)
+		n.draw_line(p + Vector2(0, 3), p + Vector2(0, -18), hell.darkened(0.12), 4.0)
+		n.draw_line(p + Vector2(-1, 3), p + Vector2(-1, -18), hell.lightened(0.18), 1.4)
+		n.draw_circle(p + Vector2(0, -20), 3.6, HOLZ_DUNKEL)
+		n.draw_circle(p + Vector2(0, -20), 2.4, hell.lightened(0.15))
 
 func _process(delta: float) -> void:
 	_takt -= delta
@@ -293,6 +364,9 @@ func _process(delta: float) -> void:
 		return
 	for l in _leute:
 		_gehen(l, delta)
+	_wand.visible = welt.verkehr._jahr >= Hochalm.KLETTERN_AB
+	if _wand.visible and welt.verkehr.zu_sehen(_bild_ort(Vector2(1116, 300))):
+		_wand.lauf(delta)
 
 func _dazu() -> void:
 	var t = load("res://scripts/VerkehrTeil.gd").new()
@@ -301,9 +375,9 @@ func _dazu() -> void:
 	oben.add_child(t)
 	var weg: Array = WEG.duplicate()
 	weg.append(WIESE[_leute.size() % WIESE.size()])
-	var wandert: bool = _leute.size() >= 7   # die uebrigen gehen den ganzen Wanderweg vom Gipfel bis ins Tal
+	var wandert: bool = _leute.size() >= 7   # die uebrigen gehen vom Burgtor bis ins Tal
 	if wandert:
-		weg = GIPFEL + WEG.slice(4) + TAL.slice(1)
+		weg = WEG + TAL.slice(1)
 	var i: int = randi_range(1, weg.size() - 2)
 	_leute.append({"t": t, "weg": weg, "i": i, "zu": 1 if randf() < 0.5 else -1, "f": randf(), "warten": 0.0, "seite": randf_range(-2.0, 2.0) if wandert else randf_range(-5.0, 5.0), "wandert": wandert})
 
@@ -330,6 +404,8 @@ func _gehen(l: Dictionary, delta: float) -> void:
 	var r: Vector2 = b - a
 	var k := Vector2(r.x / 64.0 + r.y / 32.0, r.y / 32.0 - r.x / 64.0)   # Richtung in Kacheln
 	t.richtung = Vector2(signf(k.x), 0) if absf(k.x) > absf(k.y) else Vector2(0, signf(k.y))
+	if l["wandert"] and TAL[BRUECKE] in [weg[l["i"]], weg[l["i"] + l["zu"]]] and TAL[BRUECKE + 1] in [weg[l["i"]], weg[l["i"] + l["zu"]]]:
+		p.y -= sin(l["f"] * PI) * STEG_HUB   # oben ueber den Bogen der Holzbruecke
 	t.position = p
 	if l["wandert"]:   # hinten am Abhang verschwinden sie langsam
 		t.modulate.a = clampf(p.distance_to(welt.iso(kachel(TAL.back()))) / 40.0, 0.0, 1.0)

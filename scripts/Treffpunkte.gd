@@ -248,12 +248,12 @@ func _bahnhof_signale(b) -> void:
 	var w = map._welt
 	for id in w.gleis_halte:
 		var h: Array = w.gleis_halte[id]
-		if not h[2] or map._ki_gesagt.has("signal_" + String(id)):
+		if not h[2] or map._ki_gesagt.has("signal2_" + String(id)):
 			continue
 		var sp: int = b.fern_spalte() if h[4] else b.spalte
 		if sp < -900:
 			continue
-		map._ki_gesagt["signal_" + String(id)] = true
+		map._ki_gesagt["signal2_" + String(id)] = true
 		for ende in [[h[0] - 1, -1], [h[0] + h[1], 1]]:
 			var k := Vector2i(sp, ende[0])
 			for i in 3:   # nicht mitten auf der Strasse

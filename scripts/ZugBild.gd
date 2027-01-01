@@ -42,6 +42,13 @@ static func _iso(v: Vector2) -> Vector2:
 # Wie das ganze Bild liegt: [Name, Bild, Transform ab der Gleismitte]
 static func _ganz(name: String, richtung: Vector2, f: float) -> Array:
 	var d: Vector2 = _iso(richtung.normalized())
+	# Laeuft das Gleis am Schirm fast senkrecht, passt das schraege Bild nicht (Meldung des Nutzers 1.1.2027): dann die
+	# Ansicht von vorne oder hinten, sobald es sie gibt (docs/nostalgiezug_bogen.md, Bogen V22)
+	var gerade: String = name + ("_vorn" if d.y > 0.0 else "_hinten")
+	if absf(d.x) < absf(d.y) * 0.35 and (_bilder.has(gerade) or ResourceLoader.exists(PFAD % gerade)):
+		if not _bilder.has(gerade):
+			_bilder[gerade] = load(PFAD % gerade)
+		return [gerade, _bilder[gerade], Transform2D(Vector2(f, 0), Vector2(0, f), Vector2.ZERO)]
 	var bild: String = name + ("_v" if d.y > 0.0 else "_h")
 	if not _bilder.has(bild):
 		_bilder[bild] = load(PFAD % bild)
@@ -51,7 +58,8 @@ static func _ganz(name: String, richtung: Vector2, f: float) -> Array:
 static func schlot(name: String, richtung: Vector2, f: float) -> Vector2:
 	var g: Array = _ganz(name, richtung, f)
 	var gr: Vector2 = g[1].get_size()
-	return g[2] * (GANZ[g[0]] - Vector2(gr.x / 2.0, gr.y - gr.x / 4.0))
+	var punkt: Vector2 = GANZ.get(g[0], Vector2(gr.x / 2.0, 6.0))   # von vorne oder hinten: der Schlot oben in der Mitte
+	return g[2] * (punkt - Vector2(gr.x / 2.0, gr.y - gr.x / 4.0))
 
 # richtung: wohin der Wagen faehrt (Kacheln), f: Bildpunkte im Spiel je Punkt im Bild
 static func zeichne(n: Node2D, name: String, richtung: Vector2, f: float) -> void:
