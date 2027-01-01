@@ -66,12 +66,13 @@ def fels(art, x, unten, mass, spiegeln=False):
     n = n.resize((int(n.width * mass), int(n.height * mass)), Image.LANCZOS)
     if spiegeln:
         n = n.transpose(Image.FLIP_LEFT_RIGHT)
+    n = weich(n, 28, 30)   # keine geraden Schnittkanten am Fuss und an den Seiten (1.1.2027)
     bild.alpha_composite(n, ort(x - n.width / 2, unten - n.height))
 
 
 # hintere, hoehere Stufe, dann die Wand direkt hinter dem See (ihr Fuss liegt unter dem Wasser)
 for art, x, unten, m, sp in [('b', 520, -80, 0.75, True), ('a', 1330, -110, 0.7, False), ('c', 1080, -120, 0.75, True), ('b', 760, -110, 0.68, False),
-        ('a', 590, 100, 0.85, False), ('b', 1390, 70, 0.85, True), ('c', 850, 55, 0.9, False), ('b', 1150, 45, 0.9, False), ('a', 990, 40, 0.6, True)]:
+        ('a', 585, 190, 0.85, False), ('b', 1390, 70, 0.85, True), ('c', 850, 55, 0.9, False), ('b', 1150, 45, 0.9, False), ('a', 990, 40, 0.6, True)]:
     fels(art, x, unten, m, sp)
 
 # Tannen auf den Stufen und an den Seiten
@@ -85,7 +86,7 @@ rng = np.random.default_rng(8)
 baeume = [(x + rng.uniform(-18, 18), y + rng.uniform(-14, 14), m) for x, y, m in [
     (480, -250, 0.7), (530, -235, 0.55), (600, -205, 0.6), (720, -200, 0.5), (760, -215, 0.62), (1120, -215, 0.55), (1170, -222, 0.68),
     (1220, -232, 0.5), (1380, -265, 0.7), (1440, -260, 0.55), (470, -105, 0.75), (520, -90, 0.6), (900, -135, 0.45), (940, -128, 0.55),
-    (1300, -150, 0.6), (1360, -158, 0.75), (1420, -140, 0.55), (660, -380, 0.4), (700, -385, 0.5), (1080, -400, 0.45), (1120, -390, 0.38)]]
+    (470, 205, 0.6), (505, 196, 0.45), (545, 212, 0.65), (590, 200, 0.5), (415, 226, 0.7), (450, 232, 0.55), (490, 234, 0.5), (1300, -150, 0.6), (1360, -158, 0.75), (1420, -140, 0.55), (660, -380, 0.4), (700, -385, 0.5), (1080, -400, 0.45), (1120, -390, 0.38)]]
 for x, y, m in sorted(baeume, key=lambda b: b[1]):
     n = tanne.resize((int(89 * m), int(216 * m)), Image.LANCZOS)
     if rng.random() < 0.5:

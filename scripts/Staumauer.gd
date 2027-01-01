@@ -16,6 +16,8 @@ const SEE := [Vector2(700, 201), Vector2(755, 201), Vector2(824, 209), Vector2(8
 	Vector2(1140, 150), Vector2(1165, 124), Vector2(1110, 108), Vector2(1055, 115), Vector2(1000, 138), Vector2(960, 122), Vector2(900, 130), Vector2(846, 122), Vector2(832, 160), Vector2(800, 184), Vector2(740, 185)]
 const ROHR := [Vector2(1040, 318), Vector2(1030, 404), Vector2(962, 522), Vector2(928, 622), Vector2(884, 662)]   # gerade Stuecke mit Knicken
 const RAND := Color(0.16, 0.17, 0.18)
+const MUND := Vector2(1280, -15)   # hier muendet der Bergbach: dort keine Steine (Wunsch des Nutzers 1.1.2027)
+const MUND_WEIT := 62.0
 
 var _strahl: Node2D = null   # Wasser an Mauer und Krafthaus (Wasserlauf.gd)
 var _auslauf: Node2D = null
@@ -107,7 +109,16 @@ func _see() -> void:
 
 # Schmaler Rand aus Steinen am Ufer (Wunsch des Nutzers 1.1.2027)
 func _steine(ufer: PackedVector2Array) -> void:
-	draw_polyline(ufer, Color(0.50, 0.48, 0.42), 9.0)
+	var stueck := PackedVector2Array()
+	for q in ufer:   # der Rand hat an der Muendung eine Luecke
+		if q.distance_to(MUND) > MUND_WEIT:
+			stueck.append(q)
+			continue
+		if stueck.size() > 1:
+			draw_polyline(stueck, Color(0.50, 0.48, 0.42), 9.0)
+		stueck = PackedVector2Array()
+	if stueck.size() > 1:
+		draw_polyline(stueck, Color(0.50, 0.48, 0.42), 9.0)
 	var brocken = load("res://scripts/Hochalm.gd")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
@@ -121,7 +132,8 @@ func _steine(ufer: PackedVector2Array) -> void:
 		rest -= l
 	orte.sort_custom(func(a, b): return a.y < b.y)
 	for o in orte:
-		brocken._brocken(self, o, rng.randf_range(4.5, 9.5), rng)
+		if o.distance_to(MUND) > MUND_WEIT:
+			brocken._brocken(self, o, rng.randf_range(4.5, 9.5), rng)
 
 # Druckrohr wie in echt: gerade Stuecke, Flanschringe, Betonsockel in Gras und Steinen (1.1.2027, die weiche Schlange sah nicht natuerlich aus)
 func _rohr() -> void:

@@ -65,7 +65,7 @@ func _bergbach() -> void:
 	bett.draw.connect(func():
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 21
-		for i in range(2, ort.size() - 1):   # Steine und Gras am Ufer
+		for i in range(2, ort.size() - 3):   # Steine und Gras am Ufer, an der Muendung in den Stausee keine
 			for j in 4:
 				var p: Vector2 = ort[i].lerp(ort[i + 1], j / 4.0)
 				var quer: Vector2 = (ort[i + 1] - ort[i]).normalized().orthogonal() * Vector2(1.0, 0.6)
