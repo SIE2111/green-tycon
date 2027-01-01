@@ -1806,6 +1806,7 @@ const T := {
 	"Unter Parkplatz und Autobahn geht kein Bach durch.": "A stream can't run under a car park or motorway.",
 	"Hier fließt der Bach. Ein Parkplatz geht nur daneben.": "The stream runs here. A car park only fits next to it.",
 	"Über Straßen und Wege kommt von selbst eine kleine Brücke.": "Small bridges over the stream appear by themselves where roads and paths cross.",
+	"Der Bach geht nur quer unter dem Gleis durch, nicht in der Kurve.": "A stream can only pass straight under the track, not at a curve.",
 	"Der Ort verschwindet von der Karte. Deine AI-Coins behältst du.": "The place disappears from the map. You keep your AI coins.",
 	"Entfernt: %s. Mit „Zurück“ holst du es wieder.": "Removed: %s. Tap “Back” to get it again.",
 	"Urlaub auf dem Berg vor der Haustür: Wer nicht weit wegfährt oder fliegt, spart viel CO2.": "A mountain holiday close to home: if you don't travel or fly far, you save a lot of CO2.",

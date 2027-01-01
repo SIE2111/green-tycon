@@ -8236,6 +8236,10 @@ func _plan_paint_eins(k: Vector2i) -> void:
 	if _plan_tool == "bach" and (_welt.ist_parkplatz(k) or _welt._ist_autobahn(k)):
 		_show_toast("Unter Parkplatz und Autobahn geht kein Bach durch.")
 		return
+	if _plan_tool == "bach" and not _welt.kachel_gueltig(k) and _welt._gleis_zu.has(k) and not _welt.bach.has(k) and not _welt.bach_quert(k):
+		_show_toast("Der Bach geht nur quer unter dem Gleis durch, nicht in der Kurve.")
+		_plan_painting = false
+		return
 	if _plan_tool == "parkplatz" and _welt.bach.has(k):
 		_show_toast("Hier fließt der Bach. Ein Parkplatz geht nur daneben.")
 		return
@@ -11335,7 +11339,7 @@ func _kauf_platzwahl() -> void:
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
 	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]]
-	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["bach", "🌊", "Bach", "Über Straßen und Wege kommt von selbst eine kleine Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
+	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	if _year() >= 1990:

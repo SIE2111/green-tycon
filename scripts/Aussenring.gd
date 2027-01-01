@@ -232,6 +232,8 @@ func doppel_messen() -> bool:
 				welt.land_loesche(i)
 		if not (welt._rand_stand.is_empty() and welt._rand_reihen.is_empty()):
 			welt.setze_randbaeume(welt._rand_jahr)
+		if not welt.bach.is_empty():   # Bruecken unter dem zweiten Gleis neu setzen
+			welt.queue_redraw()
 	return anders
 
 # Alle Felder, die das zweite Gleis gern haette (Treffpunkte.gd raeumt dort unverkaufte Gruende weg)

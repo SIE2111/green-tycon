@@ -412,3 +412,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Ziehen an einem Fenster oder an der Leiste „Zurück / Fertig“ schiebt nie die Karte mit (1.1.2027, Wunsch des Nutzers; BuildingMap._input: _dragging nur, wenn dort keine Bedienung liegt).
 - Steht ein Gebäude dort, wo das zweite Gleis hinsoll, zieht es von selbst um, nie abgerissen; Denkmäler und Bahnhöfe bleiben (1.1.2027, Wunsch des Nutzers; Treffpunkte._haeuser_vom_gleis).
 - Ein fertiger Bahnhof (Moderner Bahnhof, Park-and-ride am großen Gleis) bekommt an beiden Enden von selbst ein Signal, auch gegenüber (1.1.2027; Treffpunkte._bahnhof_signale).
+- Der Bach fließt auch unter dem großen Gleis draußen und dem zweiten Gleis durch, quer, nicht in der Kurve, mit Brücke (1.1.2027, Wunsch des Nutzers; TileWorld.bach_quert, Bach._gleise_auf).

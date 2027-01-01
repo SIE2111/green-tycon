@@ -215,7 +215,7 @@ func _pflanzen_pruefen() -> void:
 			for y in range(-1, 2):
 				var t: Vector2i = k + Vector2i(x, y)
 				if not frei.has(t):
-					frei[t] = welt.boden.get(t, "gras") == "gras" and not (welt.strassen.has(t) or welt.wege.has(t) or welt.radwege.has(t) or welt.schienen.has(t) or welt.orte_zu.has(t) or haus.has(t) or welt.neben_gleis(t, 1, 1))
+					frei[t] = welt.boden.get(t, "gras") == "gras" and not (welt.strassen.has(t) or welt.wege.has(t) or welt.radwege.has(t) or welt.schienen.has(t) or welt.orte_zu.has(t) or haus.has(t) or welt.neben_gleis(t, 1, 1) or welt._gleis_zu.has(t))
 	var stand: int = hash([welt.bach.keys(), frei])
 	if stand == _pflanzen_stand:
 		return
@@ -314,6 +314,13 @@ func stege(wege: Dictionary) -> void:
 	var neu: Array = []
 	for k in welt.bach:
 		var m := Vector2(k) + Vector2(0.5, 0.5)
+		var draussen: Array = _gleise_auf(k)   # grosses Gleis rundherum und das zweite daneben
+		for g in draussen:
+			var q := Vector2(-g[1].y, g[1].x)
+			for s in [-1, 1]:
+				neu.append(["stein", g[0] + q * s * 0.44, g[1], s])
+		if not draussen.is_empty():
+			continue
 		if welt.strassen.has(k):
 			var laengs := _achse(k, func(t, n): return welt.verbunden(t, n))
 			var art: String = "stahl" if welt._modern(k) else "stein"
@@ -342,6 +349,25 @@ func stege(wege: Dictionary) -> void:
 	if neu != _stand:
 		_stand = neu
 		_gelaender_neu.call_deferred()
+
+# Wo laeuft auf dieser Kachel ein grosses Gleis? Je Gleis [Punkt, Richtung]
+func _gleise_auf(k: Vector2i) -> Array:
+	var kr = welt.aussenring
+	if kr == null or welt.strassen.has(k):
+		return []
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	var funde: Array = []
+	for linie in [kr._aussen] + kr._doppel_linien():
+		var best: Array = []
+		for i in linie.size() - 1:
+			var a: Vector2 = linie[i]
+			var ab: Vector2 = linie[i + 1] - a
+			var p: Vector2 = a + ab * clampf((m - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			if Vector2i(p.floor()) == k and (best.is_empty() or p.distance_squared_to(m) < (best[0] as Vector2).distance_squared_to(m)):
+				best = [p.snapped(Vector2(0.001, 0.001)), ab.normalized()]
+		if not best.is_empty() and not funde.any(func(f): return (f[0] as Vector2).distance_to(best[0]) < 0.5):
+			funde.append(best)
+	return funde
 
 # In welche Richtung geht der Weg ueber den Bach? Quer zum Bach, wenn beides moeglich ist
 func _achse(k: Vector2i, geht: Callable) -> Vector2:

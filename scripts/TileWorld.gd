@@ -429,6 +429,15 @@ func gleis_queren(k: Vector2i) -> bool:
 		return false
 	return strassen.has(k + Vector2i(r.y, r.x)) or strassen.has(k - Vector2i(r.y, r.x))
 
+# Ein Bach fliesst auch draussen unter dem grossen Gleis durch (Wunsch des Nutzers 1.1.2027): quer darunter, nicht daran entlang
+func bach_quert(k: Vector2i) -> bool:
+	if not _gleis_zu.has(k) or aussenring == null or not BAULAND.has_point(k):
+		return false
+	if boden.get(Vector2i(k.x, clampi(k.y, -RAND, N + RAND - 1)), "gras") in ["wasser", "sand"]:
+		return false
+	var r: Vector2i = aussenring.laeuft_hier(k)
+	return r != Vector2i.ZERO and not bach.has(k + r) and not bach.has(k - r)
+
 # Umkehrung von iso()
 func kachel_genau(p: Vector2) -> Vector2:
 	var d: float = p.x / (KACHEL_B / 2.0) - float(N + 2 * RAND)
@@ -474,7 +483,8 @@ func ufer_ende() -> int:
 
 # Werkzeug anwenden: strasse, strasse_weg, gras, wasser, feld, sand. Gibt true zurueck, wenn sich etwas aendert.
 func male(k: Vector2i, werkzeug: String) -> bool:
-	if not kachel_gueltig(k) and not (werkzeug in ["strasse", "strasse_alt"] and gleis_queren(k)) and not (werkzeug == "strasse_weg" and strassen.has(k)):
+	if not kachel_gueltig(k) and not (werkzeug in ["strasse", "strasse_alt"] and gleis_queren(k)) and not (werkzeug == "strasse_weg" and strassen.has(k)) \
+			and not (werkzeug == "bach" and bach_quert(k)) and not (werkzeug == "bach_weg" and bach.has(k)):
 		return false
 	var geaendert := false
 	if werkzeug in ["strasse", "strasse_alt", "autobahn"] and not strassen.has(k) and zu_nah_am_wasser(k):
