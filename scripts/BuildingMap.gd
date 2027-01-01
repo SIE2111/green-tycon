@@ -1364,13 +1364,16 @@ func _team_abgleich() -> void:
 			n = _freier_name()
 		team.append([n, faecher[i % faecher.size()]])
 
-# Bei zwei Erfindungen macht Max die erste und das Team die zweite, sonst arbeiten alle zusammen
+# Max macht die erste Erfindung, je zwei Mitarbeiter als Team die naechste; wer uebrig ist, hilft Max
 func _team_aufgabe(i: int) -> String:
 	if _pending.is_empty():
 		return "wartet auf eine neue Erfindung (im Labor: „Was erfinden wir?“)"
-	var zwei: bool = _pending.size() > 1 and _erf_plaetze() > 1
-	var pid: String = _pending[1 if zwei and i > 0 else 0]
-	return "%s %s, %s" % ["erfindet" if i == 0 or zwei and i == 1 else "hilft bei", PRODUCTS[pid][0], _inv_rest_text(pid)]
+	var k: int = mini(_pending.size(), _erf_plaetze())
+	var nr: int = 0
+	if i > 0 and (i - 1) / TEAM_GROESSE + 1 < k:
+		nr = (i - 1) / TEAM_GROESSE + 1
+	var pid: String = _pending[nr]
+	return "%s %s, %s" % ["erfindet" if i == 0 or nr > 0 else "hilft bei", PRODUCTS[pid][0], _inv_rest_text(pid)]
 
 func _team_zeilen() -> Array:
 	var l: Array = [["info", "🧑 Max · Chef · %s" % _team_aufgabe(0), false]]
@@ -1384,7 +1387,7 @@ func _team_karten() -> void:
 	if _halle().is_empty():
 		return
 	_neue_zeile()
-	_hand_cards.add_child(_card("👥", "Dein Team", "%d von %d" % [mitarbeiter, _halle_plaetze()], "Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft Max: Die Erfindung ist schneller fertig, oder das Team erfindet gleichzeitig eine zweite. Wer das Fach kann, hilft noch mehr." % int(MA_GEHALT), true, Callable(), "kopf"))
+	_hand_cards.add_child(_card("👥", "Dein Team", "%d von %d" % [mitarbeiter, _halle_plaetze()], "Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft mit. Je zwei sind ein Team und erfinden gleichzeitig eine eigene Sache. Wer das Fach kann, hilft noch mehr." % int(MA_GEHALT), true, Callable(), "kopf"))
 	_hand_cards.add_child(_card("🧑", "Max", "Chef", _team_aufgabe(0), true, Callable()))
 	for i in team.size():
 		_hand_cards.add_child(_card(lehre.FACH.get(String(team[i][1]), ["", "🧑‍🔬"])[1], String(team[i][0]), _fach_text(String(team[i][1])), _team_aufgabe(i + 1), true, Callable()))
@@ -10035,22 +10038,34 @@ func _tage_kurz(n: int) -> String:
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
 const ZEIT_FAKTOR := 0.25   # Kurse, Praktika und Erfindungen dauern nur so viel von der alten Zeit
-# Max allein erfindet eine Sache zur Zeit; hat er Mitarbeiter, geht eine zweite gleichzeitig (Wunsch des Nutzers 1.1.2027).
-# Die Stunden im Labor werden dann geteilt (_advance_days), zusammen wird also nicht mehr erfunden.
+# Max erfindet eine Sache, dazu je zwei Mitarbeiter als Team eine eigene (Wunsch des Nutzers 1.1.2027: 4 Mitarbeiter = 3 Erfindungen).
+const TEAM_GROESSE := 2
+
 func _erf_plaetze() -> int:
-	return 2 if mitarbeiter > 0 and not _halle().is_empty() else 1
+	return 1 + (0 if _halle().is_empty() else mitarbeiter / TEAM_GROESSE)
+
+# Stunden am Tag fuer die Erfindung an Platz nr, wenn k gleichzeitig laufen. Platz 0 ist Max; wer in keinem
+# beschaeftigten Team ist, hilft dort mit. Zusammen wird dadurch nicht mehr erfunden als vorher.
+func _platz_stunden(nr: int, k: int) -> float:
+	if k <= 1:
+		return _research_hours()
+	var team_h: float = TEAM_GROESSE * MA_BONUS_STUNDEN
+	if nr > 0:
+		return team_h
+	return maxf(minf(_free_hours(), ARBEITSTAG * RESEARCH_SHARE), _research_hours() - team_h * (k - 1))
 
 # Stunden am Tag fuer diese Erfindung, wenn sie laeuft oder jetzt dazukommt
 func _erf_je_stunden(pid: String) -> float:
-	var n: int = _pending.size() + (0 if pid in _pending else 1)
-	return _research_hours() / clampi(n, 1, _erf_plaetze())
+	var nr: int = _pending.find(pid)
+	var k: int = clampi(_pending.size() + (0 if nr >= 0 else 1), 1, _erf_plaetze())
+	return _platz_stunden(clampi(nr if nr >= 0 else _pending.size(), 0, k - 1), k)
 
 # Hat Max Zeit fuer eine neue Erfindung? Leer = ja, sonst der Grund.
 func _zeit_grund() -> String:
 	if _free_hours() < 2.0:
 		return "Dein Tag ist voll: Kurse und Arbeit brauchen deine Zeit (frei: %d h). Warte, bis etwas davon fertig ist." % int(_free_hours())
-	if _pending.size() >= 2 and _erf_plaetze() == 2:
-		return "Ihr erfindet schon zwei Sachen: %s und %s. Warte, bis eine davon fertig ist." % [PRODUCTS[String(_pending[0])][0], PRODUCTS[String(_pending[1])][0]]
+	if _erf_plaetze() > 1 and _pending.size() >= _erf_plaetze():
+		return "Alle sind beschäftigt: %d Erfindungen laufen gleichzeitig. Warte, bis eine davon fertig ist." % _pending.size()
 	if _pending.size() >= _erf_plaetze():
 		return "Du erfindest schon: %s. Es geht immer nur eine Erfindung zur Zeit. Warte, bis sie fertig ist." % PRODUCTS[String(_pending[0])][0]
 	return ""
@@ -10213,19 +10228,23 @@ func _advance_days(days: float, nur_rest: bool = false) -> String:
 			msg += "Skill gelernt: %s! " % SKILLS[sid][0]
 		msg += lehre.vor(step)
 		auftraege.vor(step)
-		var hours: float = free * step
-		# Alle belegten Plaetze arbeiten gleichzeitig und teilen sich die Stunden
-		while not _pending.is_empty():
+		var tage: float = step
+		# Max und jedes Team arbeiten gleichzeitig an ihrer Erfindung
+		while not _pending.is_empty() and free > 0.0:
 			var dran: Array = _pending.slice(0, _erf_plaetze())
-			var teil: float = hours / dran.size()
+			var raten: Array = []
+			var dt: float = tage
+			for i in dran.size():
+				raten.append(_platz_stunden(i, dran.size()))
+				if float(raten[i]) > 0.0:
+					dt = minf(dt, float(_inv_left.get(dran[i], 0.0)) / float(raten[i]))
 			var fertig: Array = []
-			for pid in dran:
-				var rest: float = float(_inv_left.get(pid, 0.0))
-				var take: float = minf(teil, rest)
-				hours -= take
-				_inv_left[pid] = rest - take
-				if rest - take <= 0.0001:
-					fertig.append(pid)
+			for i in dran.size():
+				var rest: float = float(_inv_left.get(dran[i], 0.0)) - float(raten[i]) * dt
+				_inv_left[dran[i]] = rest
+				if rest <= 0.0001:
+					fertig.append(dran[i])
+			tage -= dt
 			if fertig.is_empty():
 				break
 			for pid in fertig:
@@ -10479,8 +10498,8 @@ func _update_tasks_panel() -> void:
 		_springbar(ll, func() -> Variant: return "uni")
 		box.add_child(ll)
 	var nr := 0
-	var je: float = fr / maxf(1.0, float(mini(_pending.size(), _erf_plaetze())))   # Stunden je Erfindung am Tag
 	for pid in _pending:
+		var je: float = _erf_je_stunden(pid)
 		var tot: float = float(_inv_hours(pid))
 		var rest: float = float(_inv_left.get(pid, tot))
 		var dran: bool = nr < _erf_plaetze()
@@ -15459,8 +15478,8 @@ func _open_room_now(id: String) -> void:
 		if not _pending.is_empty():
 			var p0: String = String(_pending[0])
 			work = "%s (%s)." % [PRODUCTS[p0][0], _inv_rest_text(p0)]
-			if _pending.size() > 1 and _erf_plaetze() > 1:
-				work += " %s (%s)." % [PRODUCTS[String(_pending[1])][0], _inv_rest_text(String(_pending[1]))]
+			for nr in range(1, mini(_pending.size(), _erf_plaetze())):
+				work += " %s (%s)." % [PRODUCTS[String(_pending[nr])][0], _inv_rest_text(String(_pending[nr]))]
 		room.ctx = {"year": _year(), "visits": _home_visits, "lab_seen": _home_lab_seen, "working": work, "skills": names_sk, "learning": names_ln}
 		_home_visits += 1
 		_home_lab_seen = lab_level

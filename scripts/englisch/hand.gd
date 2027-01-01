@@ -2108,5 +2108,5 @@ const T := {
 	"🧱 Dieses Haus kannst du ab %d dämmen lassen.": "🧱 You can have this house insulated from %d on.",
 	"🧱 Haus dämmen": "🧱 Insulate the house",
 	"Ein gedämmtes Haus braucht nur noch halb so viel Wärme. Das spart CO2.": "An insulated house needs only half as much heat. That saves CO2.",
-	"Ihr erfindet schon zwei Sachen: %s und %s. Warte, bis eine davon fertig ist.": "You are already inventing two things: %s and %s. Wait until one of them is finished.",
+	"Alle sind beschäftigt: %d Erfindungen laufen gleichzeitig. Warte, bis eine davon fertig ist.": "Everyone is busy: %d inventions are running at the same time. Wait until one of them is finished.",
 }
