@@ -428,7 +428,10 @@ var _test_bis: int = 0       # so lange bleibt der fertige Ort noch stehen
 
 func _test_fenster() -> void:
 	_test_ende(true)
-	var v := _neues_fenster("🔑 Alle Spiele testen", 720.0)
+	if map._area.has_node("ProjektTest"):
+		map._show_toast("Erst den laufenden Projekt-Test beenden.")
+		return
+	var v := _neues_fenster("🔑 Alles testen", 720.0)
 	_text(v, "Nur zum Ausprobieren: keine AI-Coins, danach ist alles wie vorher.", 14, Color(0.8, 0.85, 0.8))
 	var g := GridContainer.new()
 	g.columns = 2
@@ -438,6 +441,20 @@ func _test_fenster() -> void:
 		var id: String = i
 		var name_: String = "%s %s" % [KLEIN[id][1], KLEIN[id][0]] if KLEIN.has(id) else "🌊 %s" % FLUSS_TUN[int(id.substr(1))][0]
 		_knopf(g, name_, _test_start.bind(id)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text(v, "Stadt-Projekte", 18, Color(1.0, 0.86, 0.45))
+	var pg := GridContainer.new()
+	pg.columns = 2
+	pg.add_theme_constant_override("h_separation", 8)
+	v.add_child(pg)
+	for p in stadt.LISTE:
+		var pid: String = p["id"]
+		_knopf(pg, "%s %s" % [p["emoji"], tr(p["name"])], _projekt_test.bind(pid)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map.fenster_rollbar(v.get_parent())
+
+func _projekt_test(id: String) -> void:
+	_test_ende(true)
+	schliesse()
+	preload("res://scripts/ProjektTest.gd").new().starte(map, id)
 
 func _test_start(id: String) -> void:
 	_test_ende(true)
@@ -687,7 +704,7 @@ func oeffne() -> void:
 	map._close()
 	var v := _neues_fenster("📋 Auftragsbrett", 620.0)
 	if map._ist_admin():
-		_knopf(v, "🔑 Admin: alle Spiele testen", _test_fenster)
+		_knopf(v, "🔑 Admin: Spiele und Projekte testen", _test_fenster)
 	_stadt_teil(v)
 	_text(v, "🟢 Hilfe für die Leute", 18, Color(0.7, 1.0, 0.7))
 	if _am_brett().is_empty():

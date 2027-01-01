@@ -2443,6 +2443,7 @@ func _gebaeude_pfade() -> Array:
 	return l
 
 func _ready() -> void:
+	preload("res://scripts/ProjektTest.gd").zuruecklegen()   # App mitten im Projekt-Test beendet: alter Stand zurueck
 	if Anbieter.meldung != "":   # Konto im Web gerade mit Apple oder Google verknuepft
 		get_tree().create_timer(2.5).timeout.connect(func(): _show_toast(Anbieter.nimm_meldung()))
 	_bilder_vorladen(_gebaeude_pfade())

@@ -154,6 +154,7 @@ const GROSS_AB := 10000.0
 const FREMD_WERT := 0.5        # baut es ein anderer, bringt es der Stadt nur die Haelfte
 const THEMEN := {"T": "🔧 Technik", "U": "🌿 Umwelt", "V": "🟢 Verkehr", "S": "👥 Soziales", "M": "🔢 Mathe", "D": "📖 Sprache", "G": "🏺 Geschichte", "E": "🌍 Geografie"}
 var bewerb: Dictionary = {}    # {"id", "liste": [Nummern], "nr", "gut", "versuch", "warte": Tage bis zum 2. Versuch}
+var test_id: String = ""       # Admin probiert dieses Projekt aus (ProjektTest.gd)
 var bereit: String = ""        # Ausschreibung gewonnen, Projekt noch nicht gestartet
 var verloren: Dictionary = {}  # id -> true: baut ein anderer
 var fremd: String = ""         # daran baut der andere gerade
@@ -245,6 +246,8 @@ func wartet_auf_erfindung() -> Dictionary:
 func naechstes() -> Dictionary:
 	if aktiv != "":
 		return eintrag(aktiv)
+	if test_id != "":
+		return {} if fertig(test_id) else eintrag(test_id)
 	for p in LISTE:
 		if not fertig(p["id"]) and not verloren.has(p["id"]) and not entfaellt(p["id"]) and _hat_erfindung(p) and map._year() >= int(p["ab"]):
 			return p
