@@ -1205,7 +1205,7 @@ var _ki_monat: int = 0
 func _nichts_zu_tun() -> bool:
 	if not _bau_voll() and NEW_BUILDINGS.keys().any(func(t): return _build_ok(t) and _bau_sperre(t) == "" and _owned_of_type(t).is_empty() and _money_ok(_bau_preis(t))):
 		return false
-	return not (_pending.is_empty() and _erf_offen().any(func(p): return _missing(p).is_empty() and _money_ok(_mat_preis(p))))
+	return not (_pending.size() < _erf_plaetze() and _erf_offen().any(func(p): return not p in _pending and _missing(p).is_empty() and _money_ok(_mat_preis(p))))
 
 func _ki_monatstipp() -> void:
 	if _ki == null or _ki._nachricht != "" or TileWorldScript.SIM:
@@ -1364,12 +1364,13 @@ func _team_abgleich() -> void:
 			n = _freier_name()
 		team.append([n, faecher[i % faecher.size()]])
 
-# Alle arbeiten zusammen an der einen Erfindung
+# Bei zwei Erfindungen macht Max die erste und das Team die zweite, sonst arbeiten alle zusammen
 func _team_aufgabe(i: int) -> String:
 	if _pending.is_empty():
 		return "wartet auf eine neue Erfindung (im Labor: „Was erfinden wir?“)"
-	var pid: String = _pending[0]
-	return "%s %s, %s" % ["erfindet" if i == 0 else "hilft bei", PRODUCTS[pid][0], _inv_rest_text(pid)]
+	var zwei: bool = _pending.size() > 1 and _erf_plaetze() > 1
+	var pid: String = _pending[1 if zwei and i > 0 else 0]
+	return "%s %s, %s" % ["erfindet" if i == 0 or zwei and i == 1 else "hilft bei", PRODUCTS[pid][0], _inv_rest_text(pid)]
 
 func _team_zeilen() -> Array:
 	var l: Array = [["info", "🧑 Max · Chef · %s" % _team_aufgabe(0), false]]
@@ -1383,7 +1384,7 @@ func _team_karten() -> void:
 	if _halle().is_empty():
 		return
 	_neue_zeile()
-	_hand_cards.add_child(_card("👥", "Dein Team", "%d von %d" % [mitarbeiter, _halle_plaetze()], "Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft Max: Die Erfindung ist schneller fertig. Wer das Fach kann, hilft noch mehr." % int(MA_GEHALT), true, Callable(), "kopf"))
+	_hand_cards.add_child(_card("👥", "Dein Team", "%d von %d" % [mitarbeiter, _halle_plaetze()], "Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft Max: Die Erfindung ist schneller fertig, oder das Team erfindet gleichzeitig eine zweite. Wer das Fach kann, hilft noch mehr." % int(MA_GEHALT), true, Callable(), "kopf"))
 	_hand_cards.add_child(_card("🧑", "Max", "Chef", _team_aufgabe(0), true, Callable()))
 	for i in team.size():
 		_hand_cards.add_child(_card(lehre.FACH.get(String(team[i][1]), ["", "🧑‍🔬"])[1], String(team[i][0]), _fach_text(String(team[i][1])), _team_aufgabe(i + 1), true, Callable()))
@@ -1882,7 +1883,7 @@ func _schneller_umrechnen(d: Dictionary) -> void:
 func _inv_rest_text(pid: String) -> String:
 	if _research_hours() <= 0.0:
 		return "keine freie Zeit"
-	return "noch " + _tage_text(float(_inv_left.get(pid, float(_inv_hours(pid)))) / _research_hours())
+	return "noch " + _tage_text(float(_inv_left.get(pid, float(_inv_hours(pid)))) / _erf_je_stunden(pid))
 
 func _load_game() -> bool:
 	if TileWorldScript.SIM or not FileAccess.file_exists(SAVE_PATH):
@@ -10026,7 +10027,7 @@ const ERFIND_MIN_TAGE := 20.0   # keine Erfindung ist in weniger Tagen fertig (2
 
 # Wie viele Tage braucht Max fuer eine Erfindung (bei seinen Forschungsstunden am Tag)?
 func _inv_tage(pid: String) -> int:
-	return maxi(1, int(ceil(float(_inv_hours(pid)) / maxf(0.1, _research_hours()))))
+	return maxi(1, int(ceil(float(_inv_hours(pid)) / maxf(0.1, _erf_je_stunden(pid)))))
 
 func _tage_kurz(n: int) -> String:
 	return "1 Tag" if n == 1 else "%d Tage" % n
@@ -10034,14 +10035,22 @@ func _tage_kurz(n: int) -> String:
 # Forschen geht pro Tag nur mit 20 % der Tageszeit (Rest: Pausen, Material besorgen, Versuche auswerten)
 const RESEARCH_SHARE := 0.25
 const ZEIT_FAKTOR := 0.25   # Kurse, Praktika und Erfindungen dauern nur so viel von der alten Zeit
-# Immer nur eine Erfindung zur Zeit (Wunsch des Nutzers 23.12.2026); Mitarbeiter helfen mit und machen sie schneller (MA_BONUS_STUNDEN)
+# Max allein erfindet eine Sache zur Zeit; hat er Mitarbeiter, geht eine zweite gleichzeitig (Wunsch des Nutzers 1.1.2027).
+# Die Stunden im Labor werden dann geteilt (_advance_days), zusammen wird also nicht mehr erfunden.
 func _erf_plaetze() -> int:
-	return 1
+	return 2 if mitarbeiter > 0 and not _halle().is_empty() else 1
+
+# Stunden am Tag fuer diese Erfindung, wenn sie laeuft oder jetzt dazukommt
+func _erf_je_stunden(pid: String) -> float:
+	var n: int = _pending.size() + (0 if pid in _pending else 1)
+	return _research_hours() / clampi(n, 1, _erf_plaetze())
 
 # Hat Max Zeit fuer eine neue Erfindung? Leer = ja, sonst der Grund.
 func _zeit_grund() -> String:
 	if _free_hours() < 2.0:
 		return "Dein Tag ist voll: Kurse und Arbeit brauchen deine Zeit (frei: %d h). Warte, bis etwas davon fertig ist." % int(_free_hours())
+	if _pending.size() >= 2 and _erf_plaetze() == 2:
+		return "Ihr erfindet schon zwei Sachen: %s und %s. Warte, bis eine davon fertig ist." % [PRODUCTS[String(_pending[0])][0], PRODUCTS[String(_pending[1])][0]]
 	if _pending.size() >= _erf_plaetze():
 		return "Du erfindest schon: %s. Es geht immer nur eine Erfindung zur Zeit. Warte, bis sie fertig ist." % PRODUCTS[String(_pending[0])][0]
 	return ""
@@ -15450,6 +15459,8 @@ func _open_room_now(id: String) -> void:
 		if not _pending.is_empty():
 			var p0: String = String(_pending[0])
 			work = "%s (%s)." % [PRODUCTS[p0][0], _inv_rest_text(p0)]
+			if _pending.size() > 1 and _erf_plaetze() > 1:
+				work += " %s (%s)." % [PRODUCTS[String(_pending[1])][0], _inv_rest_text(String(_pending[1]))]
 		room.ctx = {"year": _year(), "visits": _home_visits, "lab_seen": _home_lab_seen, "working": work, "skills": names_sk, "learning": names_ln}
 		_home_visits += 1
 		_home_lab_seen = lab_level

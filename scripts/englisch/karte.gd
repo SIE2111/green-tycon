@@ -58,7 +58,7 @@ const T := {
 	"🧑 Max · Chef · %s": "🧑 Max · Boss · %s",
 	"Noch niemand eingestellt: „📢 Mitarbeiter suchen oder einstellen“": "Nobody hired yet: “📢 Find or hire staff”",
 	"Dein Team": "Your team",
-	"Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft Max: Die Erfindung ist schneller fertig. Wer das Fach kann, hilft noch mehr.": "Hire in the research hall: “📢 Find or hire staff”. Each costs %d € every month and helps Max: the invention is finished faster. Whoever knows the subject helps even more.",
+	"Einstellen in der Forschungshalle: „📢 Mitarbeiter suchen oder einstellen“. Jeder kostet %d € jeden Monat und hilft Max: Die Erfindung ist schneller fertig, oder das Team erfindet gleichzeitig eine zweite. Wer das Fach kann, hilft noch mehr.": "Hire in the research hall: “📢 Find or hire staff”. Each costs %d € every month and helps Max: the invention is finished faster, or the team invents a second one at the same time. Whoever knows the subject helps even more.",
 	"Max": "Max",
 	"Chef": "Boss",
 	"Ein Mitarbeiter wurde entlassen. Das spart %d EUR im Monat.": "A member of staff was let go. That saves %d EUR per month.",
