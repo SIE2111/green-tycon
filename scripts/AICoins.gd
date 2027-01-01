@@ -179,14 +179,18 @@ func _bezahlen() -> void:
 	var menge: int = mini(PAKETE[_paket][0], gratis_rest())   # im kleinsten Paket steckt der letzte Rest
 	if menge <= 0:
 		return
-	m._ki_gesagt["coins_gratis"] = GRATIS_MAX - gratis_rest() + menge
+	m._ki_gesagt[_gratis_key()] = GRATIS_MAX - gratis_rest() + menge
 	coins += menge
 	auffrischen()
 	m._show_toast("⚡ +%d AI-Coins. Testphase: Es wurde nichts bezahlt." % menge)
 	oeffne()
 
+# Gratis gilt je Jahrzehnt (Wunsch des Nutzers 1.1.2027)
+func _gratis_key() -> String:
+	return "coins_gratis_%d" % m._decade(m._year())
+
 func gratis_rest() -> int:
-	return maxi(0, GRATIS_MAX - int(m._ki_gesagt.get("coins_gratis", 0)))
+	return maxi(0, GRATIS_MAX - int(m._ki_gesagt.get(_gratis_key(), 0)))
 
 func _geht(paket: int) -> bool:
 	return int(PAKETE[paket][0]) <= gratis_rest() or (paket == 0 and gratis_rest() > 0)
@@ -266,8 +270,8 @@ func oeffne() -> void:
 	while _paket > 0 and not _geht(_paket):
 		_paket -= 1
 	var geht: bool = _geht(_paket)
-	_links(kauf, "Testphase: Du bekommst höchstens %d AI-Coins gratis." % GRATIS_MAX, 14, MATT)
-	_links(kauf, "Noch %d übrig." % rest if geht else "Alle gratis AI-Coins sind verbraucht. Neue verdienst du mit Spielen und Quizfragen.", 14, HELL)
+	_links(kauf, "Testphase: Du bekommst %d AI-Coins gratis je Jahrzehnt." % GRATIS_MAX, 14, MATT)
+	_links(kauf, "Noch %d übrig." % rest if geht else "Für dieses Jahrzehnt sind alle gratis AI-Coins verbraucht. Neue verdienst du mit Spielen und Quizfragen.", 14, HELL)
 	var reihe := HBoxContainer.new()
 	reihe.add_theme_constant_override("separation", 8)
 	kauf.add_child(reihe)

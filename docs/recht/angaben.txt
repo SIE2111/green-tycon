@@ -3,5 +3,5 @@
 NAME=Michael Siedler
 ANSCHRIFT=Warchalowskigasse 8a, 2700 Wiener Neustadt, Österreich
 MAIL=support@homearchive.at
-STAND=29. Dezember 2026
-STAND_EN=29 December 2026
+STAND=1. Jänner 2027
+STAND_EN=1 January 2027
