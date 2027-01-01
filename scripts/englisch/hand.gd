@@ -1850,4 +1850,8 @@ const T := {
 	"Von der Plattform siehst du, wie grün die Stadt geworden ist. Messgeräte prüfen oben Wind und Luft, und im Nistkasten brüten Falken.": "From the platform you can see how green the town has become. Instruments up there check wind and air, and falcons breed in the nest box.",
 	"🛤️ Bahnübergang": "🛤️ Level crossing",
 	"Auf der Straße geht keine Weiche. Tipp das Gleis daneben an.": "A switch cannot go on the road. Tap the track next to it.",
+	"🚶 Fußweg aus Asphalt (ab 1990)": "🚶 Asphalt footpath (from 1990)",
+	"Fußweg aus Asphalt": "Asphalt footpath",
+	"Glatt für Kinderwagen und Rollstuhl. Wer gut zu Fuß gehen kann, lässt öfter das Auto stehen.": "Smooth for prams and wheelchairs. Where walking is easy, people leave the car at home more often.",
+	"Asphaltierte Fußwege gibt es erst ab dem Jahr 1990.": "Asphalt footpaths are only available from 1990.",
 }

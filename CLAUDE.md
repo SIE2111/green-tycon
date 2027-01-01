@@ -408,3 +408,5 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Strom-Ziel der 2000er seit 31.12.2026 70 % statt 75 %, sonst brauchte der Testspieler drei bis fünf Jahre Verlängerung. Er baut Hochhäuser nur, wenn danach die Hälfte vom Geld bleibt.
 - Tunnelportale sind breiter (1.1.2027, Wunsch des Nutzers: zwei Gleise und die Autobahn passen durch): tools/tunnel_breit.py streckt sie beim Schneiden (PORTAL in hochalm_schneiden.py und berg_schneiden.py). Danach TUNNEL_ECKE in Hochalm.gd und Berg.gd anpassen (die Skripte drucken die Werte).
 - Bäume halten vom großen Gleis ein Feld neben dem Schotter Abstand, auch am Außenring und am zweiten Gleis (1.1.2027, Wunsch des Nutzers; TileWorld.baum_zu_nah). Alte Stände räumt _baeume_vom_gleis einmal auf.
+- Fußweg aus Asphalt ab 1990 zusätzlich zum Sandweg (1.1.2027, Wunsch des Nutzers; Plan-Werkzeug "pfad_asphalt", welt.wege[k] = "asphalt", glatte Kanten ohne Fransen).
+- Ziehen an einem Fenster oder an der Leiste „Zurück / Fertig“ schiebt nie die Karte mit (1.1.2027, Wunsch des Nutzers; BuildingMap._input: _dragging nur, wenn dort keine Bedienung liegt).

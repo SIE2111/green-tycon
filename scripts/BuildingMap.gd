@@ -1759,7 +1759,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
 	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
 	["neu_steine", "🪨 Steine"], ["neu_felsen", "🪨 Felsen"], ["planieren", "🚜 Planieren"],
@@ -1770,7 +1770,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"bach": 60, "pfad": 50, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
+const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_huegel2": 2, "neu_huegel3": 3, "neu_huegel4": 4, "neu_steine": 1, "neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -6922,8 +6922,10 @@ func _zeige_fertig_fenster(an: bool) -> void:
 			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 				_fertig_zieht = ev.pressed
 			elif ev is InputEventMouseMotion and _fertig_zieht:
-				_fertig_fenster.position += ev.relative
-				_fertig_versatz += ev.relative)
+				var platz: Vector2 = (get_viewport().get_visible_rect().size - _fertig_fenster.size).max(Vector2.ZERO)
+				var neu: Vector2 = (_fertig_fenster.position + ev.relative).clamp(Vector2.ZERO, platz)   # bleibt ganz im Bild
+				_fertig_versatz += neu - _fertig_fenster.position
+				_fertig_fenster.position = neu)
 		var pk: StyleBoxFlat = _leisten_kasten(Color(0.11, 0.2, 0.17, 0.96), Color(1.0, 0.79, 0.23), 4)
 		pk.set_corner_radius_all(16)
 		pk.content_margin_left = 16
@@ -7632,6 +7634,8 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	var werkzeug: String = art
 	if art == "gleis" and int(_welt.schienen.get(k, 1)) == 2:
 		werkzeug = "gleis_strom"
+	if art == "pfad" and typeof(_welt.wege.get(k)) == TYPE_STRING:   # am Asphaltweg geht es mit Asphalt weiter
+		werkzeug = "pfad_asphalt"
 	var erster: Array = []   # Kacheln des ersten Strangs
 	var gebaut := 0
 	var zu_wenig := false
@@ -7793,7 +7797,7 @@ func _weiche_umstellen() -> void:
 
 # Wege und Radwege duerfen bis an den Zaun, alles andere haelt den ganzen Platz frei (Wunsch des Nutzers 29.12.2026)
 func _ort_im_weg(t: Vector2i, art: String) -> bool:
-	return auftraege.orte.kern().has(t) if art in ["pfad", "radweg"] else auftraege.orte.belegt(t)
+	return auftraege.orte.kern().has(t) if art in ["pfad", "pfad_asphalt", "radweg"] else auftraege.orte.belegt(t)
 
 func _stueck_passt(t: Vector2i, art: String, doppelt: bool = false) -> bool:
 	if not _welt.kachel_gueltig(t) and not (art == "strasse" and _welt.gleis_queren(t)) or _welt.boden.get(t, "gras") == "wasser" or _welt._ist_autobahn(t):
@@ -8191,12 +8195,16 @@ const BRUECKE_PREIS := 10000.0   # einmalig je Wasserfeld, moderne Bruecke ab 20
 var _autobahn_hinweis: bool = false
 
 func _plan_paint_eins(k: Vector2i) -> void:
-	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "autobahn", "strasse_weg", "pfad", "pfad_weg", "radweg", "radweg_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
 	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock", "signal"] and _ort_im_weg(k, _plan_tool):
 		_show_toast("Hier ist ein Ort aus deinen Spielen. Zieh ihn zuerst mit „Verschieben“ weg.")
+		_plan_painting = false
+		return
+	if _plan_tool == "pfad_asphalt" and _year() < 1990:
+		_show_toast("Asphaltierte Fußwege gibt es erst ab dem Jahr 1990.")
 		_plan_painting = false
 		return
 	if _plan_tool == "autobahn":
@@ -8299,6 +8307,9 @@ func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:  
 				preis = 0.0
 		"pfad":
 			if _welt.wege.has(k):
+				preis = 0.0
+		"pfad_asphalt":
+			if typeof(_welt.wege.get(k)) == TYPE_STRING:
 				preis = 0.0
 		"radweg":
 			if _welt.radwege.has(k):
@@ -8572,7 +8583,7 @@ func _lang_pruefen() -> void:
 		_objekt_info(_welt.kachel_bei((ort - _offset) / _scale), ort, box)
 # Welches Stueck liegt unter dem Finger, und darf langes Druecken im Planmodus dort das Stueck-Fenster oeffnen?
 # Nur mit Werkzeugen, die beim Druecken nichts kaputt machen (Wunsch des Nutzers 22.12.2026)
-const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "strasse_alt", "pfad", "radweg", "gleis", "gleis_strom"]
+const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "strasse_alt", "pfad", "pfad_asphalt", "radweg", "gleis", "gleis_strom"]
 
 func _plan_stueck_art(ort: Vector2) -> String:
 	if not _plan_tool in PLAN_LANG_WERKZEUG:
@@ -8736,7 +8747,8 @@ func _input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			_set_zoom(_zoom - 0.23)
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
-			_dragging = mb.pressed
+			# Wer an einem Fenster oder einer Leiste zieht, schiebt nicht die Karte mit (Wunsch des Nutzers 1.1.2027)
+			_dragging = mb.pressed and not _auf_bedienung(zeiger, _area)
 			_drag_moved = 0.0
 	elif event is InputEventMouseMotion and _dragging:
 		var rel: Vector2 = (event as InputEventMouseMotion).relative
@@ -11326,6 +11338,8 @@ func _bau_katalog_stadtbild() -> void:
 	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["bach", "🌊", "Bach", "Über Straßen und Wege kommt von selbst eine kleine Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
+	if _year() >= 1990:
+		_plan_karte("🚶", "Fußweg aus Asphalt", "Glatt für Kinderwagen und Rollstuhl. Wer gut zu Fuß gehen kann, lässt öfter das Auto stehen.", "pfad_asphalt", "je Feld")
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
 		bild += [["neu_huegel2", "⛰️", "Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️", "Hügel (3x3)"], ["neu_huegel4", "⛰️", "Großer Hügel (4x4)"], ["neu_steine", "🪨", "Steine"], ["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]

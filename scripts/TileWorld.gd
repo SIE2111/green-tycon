@@ -112,7 +112,7 @@ var strassen: Dictionary = {}  # Vector2i -> true
 var schienen: Dictionary = {}  # Vector2i -> 1 (ohne Strom) oder 2 (mit Oberleitung), selbst verlegt
 var _schienen_bild: Node2D = null
 var haus_flaechen: Dictionary = {}  # id -> [Kachel, Groesse] (Gebaeude-Grundstuecke, fuer den Gehweg)
-var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern)
+var wege: Dictionary = {}      # Vector2i -> true (schmale Wege, z. B. zu Haeusern) oder "asphalt" (Fussweg ab 1990)
 var bach: Dictionary = {}      # Vector2i -> true: Max' Bach (Wunsch des Nutzers 29.12.2026), zeichnet Bach.gd
 var baeche = preload("res://scripts/Bach.gd").new(self)
 var radwege: Dictionary = {}   # Vector2i -> true (eigene Radwege, Wunsch des Nutzers 22.12.2026)
@@ -519,6 +519,10 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 		"pfad":
 			if boden.get(k, "gras") != "wasser" and not wege.has(k):
 				wege[k] = true
+				geaendert = true
+		"pfad_asphalt":   # auch ein Sandweg wird so asphaltiert
+			if boden.get(k, "gras") != "wasser" and typeof(wege.get(k)) != TYPE_STRING:
+				wege[k] = "asphalt"
 				geaendert = true
 		"pfad_weg":
 			geaendert = wege.erase(k)
@@ -1505,17 +1509,20 @@ func _draw() -> void:
 		if strassen.has(k) or _baender.has(k):   # auf Gehsteig und Radweg kein Weg (Wunsch des Nutzers)
 			continue
 		var pm := Vector2(k) + Vector2(0.5, 0.5)
-		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), "pfad_rand")
-		_fuelle(pm - Vector2(rp, rp), pm + Vector2(rp, rp), "pfad")
+		var glatt: bool = typeof(alle[k]) == TYPE_STRING   # asphaltiert: gerader, heller Randstein statt Kies und Gras
+		var weg_belag: String = "asphalt" if glatt else "pfad"
+		var saum: String = "platz" if glatt else "pfad_rand"
+		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), saum)
+		_fuelle(pm - Vector2(rp, rp), pm + Vector2(rp, rp), weg_belag)
 		for d in schraeg_von("pfad", k):
-			_fuelle_schraeg(pm, d, rp + 0.03, "pfad_rand")
-			_fuelle_schraeg(pm, d, rp, "pfad")
+			_fuelle_schraeg(pm, d, rp + 0.03, saum)
+			_fuelle_schraeg(pm, d, rp, weg_belag)
 		var zum_ort: Vector2i = _zum_ort(k, func(t): return alle.has(t) or strassen.has(t)) if wege.has(k) else Vector2i.ZERO
 		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
 			var an_band: bool = _baender.has(k + n)   # Weg endet an der Gehsteigkante
 			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus or an_band or n == zum_ort):
-				if bach.has(k):
+				if bach.has(k) or glatt:
 					continue   # ueber dem Bach liegt ein Steg, dort waechst kein Gras
 				var nv0 := Vector2(n)   # offene Seite: hier ist echter Rand
 				var q0 := Vector2(absf(nv0.y), absf(nv0.x))
@@ -1537,8 +1544,10 @@ func _draw() -> void:
 			var b2 := pm + nv2 * weit + quer2 * rp
 			var lo2 := Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y))
 			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
-			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, "pfad_rand")
-			_fuelle(lo2, hi2, "pfad")
+			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, saum)
+			_fuelle(lo2, hi2, weg_belag)
+			if glatt:
+				continue
 			var von2: Vector2 = pm + nv2 * rp
 			var bis2: Vector2 = pm + nv2 * minf(weit, 0.5)
 			fransen.append([von2 + quer2 * rp, bis2 + quer2 * rp, quer2])
