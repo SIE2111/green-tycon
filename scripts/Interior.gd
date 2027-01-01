@@ -1094,7 +1094,8 @@ func _rathaus_menu() -> void:
 		entries.push_front(["⚠️ Problem beim Projekt", _problem_menu])
 	if ausschreibung != null and ausschreibung.ausschreibung_offen():
 		entries.push_front(["📝 Ausschreibung " + ("fortsetzen" if ausschreibung.angefangen() else "starten"), _ausschreibung_menu])
-	entries.append_array(_nochmal_eintrag())
+	if ausschreibung != null and ausschreibung.wartezeit() > 0.0:
+		entries.append_array(_ohne_eintrag())
 	if grund_cb.is_valid():
 		entries.append_array(grund_cb.call(self))
 	entries.append(["🏷️ Grundstück oder Gebäude kaufen", _kauf_menu])
@@ -1113,11 +1114,11 @@ func _ausschreibung_menu() -> void:
 		_ausschreibung_frage("")
 		return
 	_say(String(ausschreibung.AUFTRAG[f["projekt"]["id"]][0]))
-	_set_options([["▶ Was ist zu tun?", _ausschreibung_arbeit], ["« Zurück", _home_menu_back]])
+	_set_options([["▶ Was ist zu tun?", _ausschreibung_arbeit]] + _ohne_eintrag() + [["« Zurück", _home_menu_back]])
 
-# Nicht genug richtig: fuer AI-Coins gehoert das Projekt gleich Max, sonst kommen die Fragen in einem Monat noch einmal
-func _nochmal_eintrag() -> Array:
-	if ausschreibung == null or ausschreibung.wartezeit() <= 0.0:
+# Fuer AI-Coins gehoert das Projekt gleich Max, ohne Fragen: steht schon zu Beginn da und bleibt bei jeder Frage
+func _ohne_eintrag() -> Array:
+	if ausschreibung == null or ausschreibung.wartezeit() <= 0.0 and not ausschreibung.ausschreibung_offen():
 		return []
 	return [[ausschreibung.OHNE_FRAGEN, func():
 		var satz: String = ausschreibung.ohne_fragen()
@@ -1135,13 +1136,13 @@ func _ausschreibung_arbeit() -> void:
 		i += 1
 		t += "\n%d. %s%s" % [i, tr(a), "" if a.ends_with("?") else "."]
 	_say(t)
-	_set_options([["▶ Weiter", _ausschreibung_regeln], ["« Zurück", _home_menu_back]])
+	_set_options([["▶ Weiter", _ausschreibung_regeln]] + _ohne_eintrag() + [["« Zurück", _home_menu_back]])
 
 func _ausschreibung_regeln() -> void:
 	var f: Dictionary = ausschreibung.frage()
 	var wer: String = "Auch der Bürgermeister muss sich bewerben. " if buergermeister else ""
 	_say(wer + "%s: Ich stelle %d Fragen, %d müssen richtig sein. Dann gehört das Projekt Ihnen." % [f["projekt"]["name"], f["von"], f["noetig"]] + (" Das ist Ihre letzte Chance." if int(f["versuch"]) > 1 else ""))
-	_set_options([["▶ Los geht's", _ausschreibung_frage.bind("")], ["« Zurück", _home_menu_back]])
+	_set_options([["▶ Los geht's", _ausschreibung_frage.bind("")]] + _ohne_eintrag() + [["« Zurück", _home_menu_back]])
 
 func _ausschreibung_frage(vorweg: String) -> void:
 	var f: Dictionary = ausschreibung.frage()
@@ -1158,19 +1159,19 @@ func _ausschreibung_frage(vorweg: String) -> void:
 		entries.append([ausschreibung.map.erftest.JOKER, func():
 			ausschreibung.joker()
 			_ausschreibung_frage("")])
-	_set_options(entries)
+	_set_options(entries + _ohne_eintrag())
 
 func _ausschreibung_antwort(f: Dictionary, gut: bool) -> void:
 	var ende: String = ausschreibung.antworte(gut)
 	var hinweis: String = "" if gut else tr("Falsch. Richtig ist: %s.") % String(f["antworten"][0]).trim_suffix(".") + " " + String(f["warum"])
 	if ende != "":
 		_say((hinweis + "\n" if hinweis != "" else "") + tr(ende))
-		_set_options(_nochmal_eintrag() + [["« Zurück", _home_menu_back]])
+		_set_options(_ohne_eintrag() + [["« Zurück", _home_menu_back]])
 	elif gut:
 		_ausschreibung_frage(tr("Richtig!") + " ")
 	else:
 		_say(hinweis)
-		_set_options([["▶ Nächste Frage", _ausschreibung_frage.bind("")]])
+		_set_options([["▶ Nächste Frage", _ausschreibung_frage.bind("")]] + _ohne_eintrag())
 
 func _problem_menu() -> void:
 	var p: Array = problem_cb.call()

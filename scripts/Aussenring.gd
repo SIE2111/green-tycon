@@ -120,6 +120,21 @@ func doppelt(y: float) -> float:
 	return lerpf(_doppelt[int(i) % n], _doppelt[(int(i) + 1) % n], i - floorf(i))
 
 # Neu messen, wenn sich etwas geaendert hat; true = es liegt jetzt anders
+# Passt zwischen zwei einzelne Stuecke kein ganzer Zug, sind sie eines: Wer dazwischen wartet, ragt sonst noch ins
+# vorige hinein und alle Zuege bleiben fuer immer stehen (Meldung 1.1.2027)
+func _engen_zusammen(platz: float) -> void:
+	var i := 0
+	while engen.size() > 1 and i < engen.size():
+		var a: Array = engen[i]
+		var b: Array = engen[(i + 1) % engen.size()]
+		var luecke: float = fposmod(float(b[0]) - float(a[0]) - float(a[1]), ganz())
+		if luecke < platz or luecke > ganz() - 1.0:
+			engen[i] = [a[0], maxf(float(a[1]), fposmod(float(b[0]) - float(a[0]), ganz()) + float(b[1]))]
+			engen.remove_at((i + 1) % engen.size())
+			i = 0
+		else:
+			i += 1
+
 func doppel_messen() -> bool:
 	var b = welt.bahn
 	if doppel_teil <= 0.0 or b == null or not b.hat_weiche():
@@ -217,6 +232,7 @@ func doppel_messen() -> bool:
 			if absf(fposmod(float(l[0]) + float(l[1]) - float(engen[0][0]) + 1.0, ganz()) - 1.0) < schritt * 0.6:
 				engen[0] = [l[0], float(l[1]) + float(engen[0][1])]
 				engen.pop_back()
+	_engen_zusammen(welt.bahn.ABSTAND * welt.bahn.WAGEN_MAX + welt.bahn.DAVOR + 3.7)
 	var anders: bool = neu != _doppelt
 	_doppelt = neu
 	if anders:

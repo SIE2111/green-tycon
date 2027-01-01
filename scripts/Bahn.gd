@@ -56,6 +56,7 @@ class Zug:
 	var gueter := false        # Gueterzug oder Personenzug: je Richtung einer (Wunsch des Nutzers 31.12.2026)
 	var extra := false         # faehrt nur, solange beide Gleise frei sind (_frei)
 	var blass := 1.0           # 0 = unsichtbar: erscheint und verschwindet nach und nach
+	var hat := {}              # einzelne Gleisstuecke, die er fuer sich hat (Beginn -> true)
 	var kurve = null           # die Wagen ausserhalb der Geraden und in den Weichen (RundZug.gd)
 
 var eigen = null          # SchienenZug.gd
@@ -314,6 +315,8 @@ func _eng_frei(z: Zug, e: Array) -> bool:
 		if o == z:
 			continue
 		var v: int = o.richtung
+		if o.hat.has(e[0]):   # er faehrt schon darauf zu
+			return false
 		var heck: float = (o.ort - v * _lang(o)) * v - 1.1
 		if _trifft(heck, _lang(o) + 2.2, _eng_ab(e, v), e[1]):
 			return false
@@ -331,8 +334,14 @@ func _platz(z: Zug) -> float:
 			weit = minf(weit, fposmod((o.ort - v * _lang(o)) * v - 1.1 - spitze, ganz()) - DAVOR)
 	for e in (kreis.engen if _frei else []):
 		var d: float = fposmod(_eng_ab(e, v) - spitze, ganz())
-		if d < weit and not _eng_frei(z, e):
-			weit = d - 0.6
+		if z.hat.has(e[0]):   # gehoert ihm, bis auch der letzte Wagen draussen ist
+			if d > 6.0 and not _trifft(spitze - _lang(z) - 2.2, _lang(z) + 2.2, _eng_ab(e, v), e[1]):
+				z.hat.erase(e[0])
+		elif d < weit:
+			if not _eng_frei(z, e):
+				weit = d - 0.6
+			elif d < 4.0:   # gleich reservieren, sonst fahren zwei von beiden Seiten hinein
+				z.hat[e[0]] = true
 	return maxf(0.0, weit)
 
 # ---- Ausweichgleis gegenueber ----

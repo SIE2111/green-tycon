@@ -342,12 +342,13 @@ func joker() -> void:
 	if joker_geht() and map.aicoins.zahle(map.erftest.JOKER_COINS):
 		bewerb["joker"] = true
 
-# Nicht genug richtig: fuer AI-Coins gehoert das Projekt gleich Max, ohne weitere Fragen (Wunsch des Nutzers 31.12.2026). "" = geht nicht
+# Fuer AI-Coins gehoert das Projekt gleich Max, ohne (weitere) Fragen: schon zu Beginn, bei jeder Frage und nach dem Durchfallen
+# (Wunsch des Nutzers 31.12.2026 und 1.1.2027). "" = geht nicht
 const OHNE_COINS := 10
 const OHNE_FRAGEN := "⚡ Projekt gleich bekommen, ohne Fragen (10 AI-Coins)"
 
 func ohne_fragen() -> String:
-	if wartezeit() <= 0.0 or not map.aicoins.zahle(OHNE_COINS):
+	if wartezeit() <= 0.0 and frage().is_empty() or not map.aicoins.zahle(OHNE_COINS):
 		return ""
 	return _zuschlag(eintrag(bewerb["id"]), map.tr("Das Projekt gehört Ihnen!"))
 

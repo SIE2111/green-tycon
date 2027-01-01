@@ -7937,6 +7937,9 @@ func _zug_waehlen(alter: bool) -> void:
 	else:
 		_show_toast("Der Zug steht auf deinem Gleis. Stell die Weiche um, dann fährt er aufs große Gleis." if _schienenzug.hat_anschluss() else "Der Zug steht auf deinem Gleis.")
 	_schienenzug.pruefen()
+	var q = _schienenzug._zug   # hinschwenken: er steht ganz hinten auf dem Gleis und war oft nicht im Bild (Meldung 1.1.2027)
+	if q != null and is_instance_valid(q):
+		_center_on(_welt.iso(q._punkt(q._s - q._spanne / 2.0)))
 
 # Was Max' Zug an der Weiche macht
 func _zug_satz() -> String:
@@ -9938,12 +9941,69 @@ func _stadt_zeile(box: VBoxContainer) -> void:
 	voll.bg_color = STADT_BLAU
 	pb.add_theme_stylebox_override("fill", voll)
 	box.add_child(pb)
+	var baustelle := func() -> Variant:
+		var ort: Dictionary = st.arbeitsort()
+		return ort.get("ort", "rathaus")   # wartet ein Problem, geht es ins Rathaus
+	_springbar(l, baustelle)
+	_springbar(pb, baustelle)
 	if st.offen != 0:
 		var b := Button.new()
 		b.text = "⚠️ Ins Rathaus gehen"
 		b.add_theme_font_size_override("font_size", 13)
 		b.pressed.connect(func(): _hinein(["rathaus"]))
 		box.add_child(b)
+
+# Tipp auf eine Zeile im Tagesplan springt dorthin, wo gerade gearbeitet wird (Wunsch des Nutzers 1.1.2027).
+# wo liefert die Kennung eines Gebaeudes oder eine Kachel (Vector2); "" = nirgends
+func _springbar(c: Control, wo: Callable) -> void:
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var druck: Array = [Vector2.INF]
+	c.gui_input.connect(func(e: InputEvent):
+		if not (e is InputEventMouseButton) or e.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if e.pressed:
+			druck[0] = e.global_position
+		elif e.global_position.distance_to(druck[0]) < 14.0:   # kein Rollen
+			_spring_hin.call_deferred(wo.call()))
+
+func _spring_hin(ziel: Variant) -> void:
+	if ziel is Vector2:
+		_center_on(_welt.iso(ziel))
+	elif ziel is String and not _find(ziel).is_empty():   # hinschwenken und gruen umranden wie bei „fertig“
+		_fertig_id = ""
+		_fertig_warte.erase(ziel)
+		_fertig_warte.push_front(ziel)
+
+# Wo laeuft die Arbeit mit diesem Titel (wie in _laufende_arbeiten)?
+func _arbeit_wo(titel: String) -> Variant:
+	for o in objs:
+		if o["type"] == "baustelle" and NEW_BUILDINGS.has(o["bau_t"]) and titel == "🚧 " + String(NEW_BUILDINGS[o["bau_t"]][0]):
+			return String(o["id"])
+		if o["type"] == "abriss" and titel == "🔨 Abriss " + _schild_name(o) or _im_umbau(o) and titel == _umbau_titel(o):
+			return String(o["id"])
+	for e in filt.arbeiten():
+		if e[0] == titel:
+			return String(filt.werk_obj(e[3]["werk"]).get("id", ""))
+	for a in prod.auftraege:
+		if titel == "🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]]:
+			if not _find(String(a["werk"])).is_empty():
+				return String(a["werk"])
+			for o in objs:
+				if o["type"] == a["werk"] and o["owner"] == "player":
+					return String(o["id"])
+	for a in gelaende.arbeiten:
+		if titel == gelaende.titel(a):
+			return Vector2(float(a["k"][0]), float(a["k"][1])) + Vector2.ONE * float(a["g"]) / 2.0
+	if titel.begins_with("🔬"):
+		return _buero_id()
+	if titel == "👷 Fabrikarbeit":
+		return String(_job.get("ort", ""))
+	if titel.begins_with("🚢"):
+		for o in objs:
+			if o["type"] == "handelsfirma":
+				return String(o["id"])
+	return ""
 
 const MAX_ZEITZEILEN := 9   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
 
@@ -10044,12 +10104,14 @@ func _update_tasks_panel() -> void:
 		l.text = "%s %s: %d h/Tag, noch %d Tage" % [sd[1], sd[0], int(_learn_hpd.get(sid, 0.0)), int(ceil(float(_learning[sid])))]
 		l.add_theme_font_size_override("font_size", 13)
 		l.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
+		_springbar(l, func() -> Variant: return "uni")
 		_mit_turbo(box, l, "🎓 " + String(sd[0]))
 	if lehre.laeuft != "":
 		var ll := Label.new()
 		ll.text = lehre.zeile()
 		ll.add_theme_font_size_override("font_size", 13)
 		ll.add_theme_color_override("font_color", Color(0.65, 0.8, 1.0))
+		_springbar(ll, func() -> Variant: return "uni")
 		box.add_child(ll)
 	var nr := 0
 	var je: float = fr / maxf(1.0, float(mini(_pending.size(), _erf_plaetze())))   # Stunden je Erfindung am Tag
@@ -10064,6 +10126,7 @@ func _update_tasks_panel() -> void:
 			l2.text = "⏳ %s wartet (dann etwa %s)" % [PRODUCTS[pid][0], _tage_lang(tot / maxf(je, 0.1)) if fr > 0.0 else "–"]
 		l2.add_theme_font_size_override("font_size", 13)
 		l2.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
+		_springbar(l2, func() -> Variant: return _buero_id())
 		_mit_turbo(box, l2, "💡 " + String(PRODUCTS[pid][0]))
 		if dran:
 			var pb := ProgressBar.new()
@@ -10085,6 +10148,8 @@ func _update_tasks_panel() -> void:
 		var titel: String = arbeiten[i][0]
 		if titel.begins_with("🔬"):
 			titel = "🔬 Labor-Ausbau"
+		var wofuer: String = arbeiten[i][0]
+		_springbar(la, func() -> Variant: return _arbeit_wo(wofuer))
 		_mit_turbo(box, la, titel)
 		if float(arbeiten[i][2]) > 0.0:
 			var ab := ProgressBar.new()
@@ -10115,6 +10180,8 @@ func _update_tasks_panel() -> void:
 		lw.custom_minimum_size = Vector2(250, 0)
 		lw.add_theme_font_size_override("font_size", 13)
 		lw.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
+		var wk: String = _wk_ort(pid)
+		_springbar(lw, func() -> Variant: return wk)
 		box.add_child(lw)
 	if _last_done != "" and Time.get_ticks_msec() - _last_done_ms < 45000:
 		var ld := Label.new()
