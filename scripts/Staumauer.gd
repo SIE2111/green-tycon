@@ -4,8 +4,12 @@ extends Node2D
 const MAUER := preload("res://assets/landschaft/staumauer.png")           # Bogen SW3, `python tools/staumauer_schneiden.py`
 const KRAFTHAUS := preload("res://assets/landschaft/kraftwerk_haus.png")
 const BRUECKE := preload("res://assets/landschaft/schlucht_bruecke.png")  # die Haengebruecke liegt vor der Mauer
-const MAUER_ORT := Vector2(677, 184)
-const MAUER_MASS := 0.46
+# Viel groesser (Meldung 1.1.2027): um GROSS gewachsen, der Fuss in der Mitte bleibt stehen, See und Rohr gehen mit
+const GROSS := 1.5
+const FUSS := Vector2(861, 466)      # Mitte unten der Mauer
+const MAUER_MASS := 0.46 * GROSS
+const MAUER_ORT := FUSS - Vector2(800, 612) * Vector2(0.5, 1.0) * MAUER_MASS
+const KRONE_HUB := (FUSS.y - 201.0) * (GROSS - 1.0)   # so viel hoeher liegt die Mauerkrone
 const HAUS := Vector2(800, 752)      # Mitte unten des Krafthauses
 const HAUS_MASS := 0.28
 const SEE := [Vector2(700, 201), Vector2(755, 201), Vector2(824, 209), Vector2(898, 230), Vector2(971, 267), Vector2(1027, 308), Vector2(1075, 275), Vector2(1128, 230), Vector2(1108, 200), Vector2(1092, 164),
@@ -67,12 +71,13 @@ func _draw() -> void:
 
 func _see() -> void:
 	var p := PackedVector2Array()
-	for i in SEE.size():   # weiches Ufer
+	var see: Array = SEE.map(func(q): return Vector2(FUSS.x + (q.x - FUSS.x) * GROSS, q.y - KRONE_HUB))
+	for i in see.size():   # weiches Ufer
 		for j in 4:
-			p.append((SEE[i] as Vector2).cubic_interpolate(SEE[(i + 1) % SEE.size()], SEE[posmod(i - 1, SEE.size())], SEE[(i + 2) % SEE.size()], j / 4.0))
+			p.append((see[i] as Vector2).cubic_interpolate(see[(i + 1) % see.size()], see[posmod(i - 1, see.size())], see[(i + 2) % see.size()], j / 4.0))
 	var f := PackedColorArray()
 	for q in p:
-		f.append(Color(0.52, 0.72, 0.76).lerp(Color(0.28, 0.50, 0.58), clampf((q.y - 110.0) / 150.0, 0.0, 1.0)))
+		f.append(Color(0.52, 0.72, 0.76).lerp(Color(0.28, 0.50, 0.58), clampf((q.y + KRONE_HUB - 110.0) / 150.0, 0.0, 1.0)))
 	draw_polygon(p, f)
 	var ufer := p.slice(20)
 	ufer.append(p[0])
@@ -81,21 +86,23 @@ func _see() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for i in 30:   # Wellen
-		var q := Vector2(rng.randf_range(720, 1100), rng.randf_range(130, 260))
+		var q := Vector2(FUSS.x + rng.randf_range(-141, 239) * GROSS, rng.randf_range(130, 260) - KRONE_HUB)
 		var l: float = rng.randf_range(10, 28)
 		if Geometry2D.is_point_in_polygon(q, p) and Geometry2D.is_point_in_polygon(q + Vector2(l, 0), p):
 			draw_line(q, q + Vector2(l, 0), Color(0.88, 0.95, 0.97, 0.55), 1.5)
 
 # Druckrohr wie in echt: gerade Stuecke, Flanschringe, Betonsockel in Gras und Steinen (1.1.2027, die weiche Schlange sah nicht natuerlich aus)
 func _rohr() -> void:
-	var p := PackedVector2Array([ROHR[0]])
-	for i in range(1, ROHR.size() - 1):   # nur die Knicke sind rund
-		var m: Vector2 = ROHR[i]
-		var vor: Vector2 = m + (ROHR[i - 1] - m).normalized() * 16.0
-		var nach: Vector2 = m + (ROHR[i + 1] - m).normalized() * 16.0
+	var rohr: Array = ROHR.duplicate()
+	rohr[0] = FUSS + (ROHR[0] - FUSS) * GROSS   # Anfang am rechten Ende der Mauer
+	var p := PackedVector2Array([rohr[0]])
+	for i in range(1, rohr.size() - 1):   # nur die Knicke sind rund
+		var m: Vector2 = rohr[i]
+		var vor: Vector2 = m + (rohr[i - 1] - m).normalized() * 16.0
+		var nach: Vector2 = m + (rohr[i + 1] - m).normalized() * 16.0
 		for j in 7:
 			p.append(vor.lerp(m, j / 6.0).lerp(m.lerp(nach, j / 6.0), j / 6.0))
-	p.append(ROHR.back())
+	p.append(rohr.back())
 	var stellen: Array = []   # [Punkt, Richtung] alle 34 Bildpunkte
 	var rest := 20.0
 	for i in p.size() - 1:
