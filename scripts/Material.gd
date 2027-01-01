@@ -354,6 +354,10 @@ func kauf_liste(sorten: Array, imp: bool = false) -> Array:
 			l.append([sorte + "|voll", "%s %s: %d da, mehr Platz ist nicht%s" % [sd["emoji"], sd["name"], da, "" if platz() == PLATZ_LAGER else " (bau eine Lagerhalle)"], false])
 		else:
 			l.append([sorte + ("|import" if imp else "|kauf"), "%s %d %s bestellen · %d EUR · in %d Tagen da (im Lager: %d)" % [sd["emoji"], menge, sd["name"], int(k), int(TAGE_IMPORT if imp else liefer_tage(sorte)), da], map._money_ok(k)])
+		var bau: String = map._mat_wunsch   # der ganze Auftrag in einer Zeile (Wunsch des Nutzers 1.1.2027)
+		if bau != "" and map.NEW_BUILDINGS.has(bau) and sorte in bau_liste(bau) and bau_rest(bau, sorte) > 0:
+			var rest: int = bau_rest(bau, sorte)
+			l.append([sorte + ("|auftragimport" if imp else "|auftrag"), "🛒 %d %s für %s bestellen · %d EUR · in %d Tagen da" % [rest, sd["name"], map.tr(map.NEW_BUILDINGS[bau][0]), int(rest * preis(sorte)), int(TAGE_IMPORT if imp else liefer_tage(sorte))], map._money_ok(rest * preis(sorte))])
 		if weg > 0:
 			l.append(["x|info", "🚚 Unterwegs: %d %s, noch %s" % [weg, sd["name"], map._tage_text(ankunft(sorte))], false])
 		if imp:
@@ -380,6 +384,14 @@ func handeln(code: String) -> String:
 			if not bestelle(sorte, menge, "", teile[1] == "import"):
 				return "Dafür reicht das Geld nicht."
 			text = "Abgemacht: %d Stück %s kommen in %d Tagen." % [menge, name_von(sorte), int(bestellt.back()["ganz"])]
+		"auftrag", "auftragimport":
+			var bau: String = map._mat_wunsch
+			if bau == "" or bau_rest(bau, sorte) <= 0:
+				return ""
+			var rest: int = bau_rest(bau, sorte)
+			if not bestelle(sorte, rest, bau, teile[1] == "auftragimport"):
+				return "Dafür reicht das Geld nicht."
+			text = "Abgemacht: %d Stück %s kommen in %d Tagen." % [rest, name_von(sorte), int(bestellt.back()["ganz"])]
 		"vertrag":
 			vertrag[sorte] = true
 			text = "Der Vertrag steht. Ab jetzt kommt jeden Monat so viel %s, wie deine Fabriken brauchen." % name_von(sorte)

@@ -413,3 +413,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Steht ein Gebäude dort, wo das zweite Gleis hinsoll, zieht es von selbst um, nie abgerissen; Denkmäler und Bahnhöfe bleiben (1.1.2027, Wunsch des Nutzers; Treffpunkte._haeuser_vom_gleis).
 - Ein fertiger Bahnhof (Moderner Bahnhof, Park-and-ride am großen Gleis) bekommt an beiden Enden von selbst ein Signal, auch gegenüber (1.1.2027; Treffpunkte._bahnhof_signale).
 - Der Bach fließt auch unter dem großen Gleis draußen und dem zweiten Gleis durch, quer, nicht in der Kurve, mit Brücke (1.1.2027, Wunsch des Nutzers; TileWorld.bach_quert, Bach._gleise_auf).
+- Baumaterial (1.1.2027, Wunsch des Nutzers): Im Werk steht eine Zeile für den ganzen Auftrag (BuildingMap._mat_wunsch, Material.kauf_liste „auftrag“). Mit Liefervertrag für die Sorte wird beim Bauen von selbst bestellt, Lieferung in 10 Tagen (_mat_vertrag_bestellen).

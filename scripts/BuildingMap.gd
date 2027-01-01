@@ -12595,14 +12595,40 @@ func _mat_kaufen(t: String, sorte: String) -> void:
 	if not _money_ok(k):
 		_geld_fehlt(k)
 		return
+	if mat.vertrag.has(sorte):   # mit Liefervertrag muss Max nirgends hin
+		_mat_vertrag_bestellen(t)
+		return
 	if mat.beim_werk(sorte):   # erst ins Werk, dort bestellen (Wunsch des Nutzers 30.12.2026)
 		_mat_holen(t, String(MaterialScript.SORTEN[sorte]["quelle"]))
 		return
 	mat.bestelle(sorte, fehlt, t)
-	_show_toast("🚚 %d %s bestellt (%s €). In %s ist alles da." % [fehlt, mat.name_von(sorte), projekte.punkte(k), _tage_text(mat.ankunft(sorte))])
+	_show_toast("🚚 %d %s bestellt (%s €). Lieferzeit: %s." % [fehlt, mat.name_von(sorte), projekte.punkte(k), _tage_text(mat.ankunft(sorte))])
 	_rebuild_hand(true)
 
 var _mat_wunsch := ""   # fuer dieses Bauwerk holt Max gerade Material
+
+# Mit Liefervertrag kommt das Baumaterial von selbst (Wunsch des Nutzers 1.1.2027). Bestellt wird, was fehlt, dazu ein
+# Monatsbedarf der Fabriken, damit sie nichts davon wegarbeiten. false = kein Vertrag dafuer oder nichts zu bestellen
+func _mat_vertrag_bestellen(t: String) -> bool:
+	var teile: Array = []
+	var summe := 0.0
+	for s in mat.bau_liste(t):
+		var fehlt: int = mat.bau_rest(t, s)
+		if fehlt <= 0 or not mat.vertrag.has(s):
+			continue
+		var n: int = fehlt + mat.bedarf(s)
+		var k: float = n * mat.preis(s)
+		if not _money_ok(k):
+			_geld_fehlt(k)
+			return true
+		mat.bestelle(s, n, t)
+		summe += k
+		teile.append("%d %s" % [n, tr(mat.name_von(s))])
+	if teile.is_empty():
+		return false
+	_show_toast("🚚 Dein Liefervertrag bringt %s (%s €). Lieferzeit: %s." % [", ".join(teile), projekte.punkte(summe), _tage_text(mat.TAGE_WERK)])
+	_rebuild_hand(true)
+	return true
 
 # Max geht ins Werk (oder zu Marco), dort steht seine Bestellung ganz oben
 func _mat_holen(t: String, wohin: String) -> void:
@@ -15175,7 +15201,9 @@ func _do_new(t: String) -> void:
 		_show_toast(_bau_voll_satz())
 		return
 	if mat.bau_fehlt(t) != "":
-		_show_toast(mat.bau_meldung(t, mat.bau_fehlt(t)))
+		_mat_wunsch = t   # im Werk steht dann die Bestellung fuer diesen Bau
+		if not _mat_vertrag_bestellen(t):
+			_show_toast(mat.bau_meldung(t, mat.bau_fehlt(t)))
 		return
 	if not _pay(preis):
 		return

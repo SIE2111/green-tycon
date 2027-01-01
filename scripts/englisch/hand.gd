@@ -1856,4 +1856,6 @@ const T := {
 	"Glatt für Kinderwagen und Rollstuhl. Wer gut zu Fuß gehen kann, lässt öfter das Auto stehen.": "Smooth for prams and wheelchairs. Where walking is easy, people leave the car at home more often.",
 	"Asphaltierte Fußwege gibt es erst ab dem Jahr 1990.": "Asphalt footpaths are only available from 1990.",
 	"🛤️ %s ist dem zweiten Gleis ausgewichen.": "🛤️ %s has moved out of the way of the second track.",
+	"🚚 Dein Liefervertrag bringt %s (%s €). Lieferzeit: %s.": "🚚 Your supply contract is bringing %s (€%s). Delivery time: %s.",
+	"🛒 %d %s für %s bestellen · %d EUR · in %d Tagen da": "🛒 Order %d %s for %s · %d EUR · arrives in %d days",
 }
