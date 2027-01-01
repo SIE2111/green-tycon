@@ -259,11 +259,15 @@ func _rechts_felder(y: float) -> Array:
 func _rechts_frei(y: float, haus: Dictionary, fest: Dictionary) -> bool:
 	var p: Vector2 = punkt(y)
 	var g := Vector2i(p.floor())
+	var q: Vector2 = quer(y)
+	var laengs := Vector2i(roundi(q.y), roundi(q.x))   # Richtung des Gleises, in den Boegen schraeg
+	var gerade: bool = absf(q.x) > 0.98 or absf(q.y) > 0.98
 	for k in _rechts_felder(y):
 		if haus.has(k) or fest.has(k) or welt.orte_zu.has(k) or welt.schienen.has(k):
 			return false
 		for m in [welt.strassen, welt.wege, welt.radwege, welt.bach]:   # quer darueber geht, der Laenge nach nicht
-			if m.has(k) and not m.has(g):
+			# ein Strassenende, das nur von der Seite heranreicht, stoert nicht: sonst zwei Weichen hintereinander (Meldung 1.1.2027)
+			if m.has(k) and not m.has(g) and (not gerade or m.has(k + laengs) or m.has(k - laengs)):
 				return false
 		if welt.boden.get(k, "gras") == "wasser" and not _ueber_fluss(Vector2(k) + Vector2(0.5, 0.5)):
 			return false

@@ -75,7 +75,7 @@ func _frei(k: Vector2i, groesse: int, zu: Dictionary) -> Vector2i:
 				for x in groesse:
 					for y in groesse:
 						var f: Vector2i = t + Vector2i(x, y)
-						if zu.has(f) or welt.boden.get(f, "gras") != "gras" or welt.draussen_zu(f):
+						if zu.has(f) or welt.boden.get(f, "gras") != "gras" or welt.draussen_zu(f) or welt.baum_zu_nah(f):
 							ok = false
 				if ok:
 					return t
