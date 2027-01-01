@@ -128,7 +128,10 @@ func _engen_zusammen(platz: float) -> void:
 		var a: Array = engen[i]
 		var b: Array = engen[(i + 1) % engen.size()]
 		var luecke: float = fposmod(float(b[0]) - float(a[0]) - float(a[1]), ganz())
-		if luecke < platz or luecke > ganz() - 1.0:
+		# am Bahnhof liegen immer zwei Gleise: Die Stuecke davor und danach nie zusammenzaehlen, sonst haelt ein wartender
+		# Zug den Gegenzug fuer immer auf (Meldung 1.1.2027)
+		var bahnhof: bool = fposmod(lage(welt.bahn.weiche) - float(a[0]) - float(a[1]), ganz()) < luecke
+		if (luecke < platz and not bahnhof) or luecke > ganz() - 1.0:
 			engen[i] = [a[0], maxf(float(a[1]), fposmod(float(b[0]) - float(a[0]), ganz()) + float(b[1]))]
 			engen.remove_at((i + 1) % engen.size())
 			i = 0
@@ -233,6 +236,17 @@ func doppel_messen() -> bool:
 				engen[0] = [l[0], float(l[1]) + float(engen[0][1])]
 				engen.pop_back()
 	_engen_zusammen(welt.bahn.ABSTAND * welt.bahn.WAGEN_MAX + welt.bahn.DAVOR + 3.7)
+	# Die zwei Zuege, die im Bahnhof warten, ragen mit ihren Enden bis an die Weichen: Dort zaehlt noch nichts als einzelnes Gleis
+	var bhf: float = lage(b.weiche)
+	var halb: float = b.stand() + 1.6
+	for e in engen:
+		var vor: float = fposmod(bhf - float(e[0]), ganz())   # so weit nach seinem Beginn liegt der Bahnhof
+		var nach: float = fposmod(float(e[0]) - bhf, ganz())
+		if vor > float(e[1]) and vor - float(e[1]) < halb or vor <= float(e[1]) and vor < ganz() / 2.0:
+			e[1] = maxf(1.0, vor - halb)
+		elif nach < halb:
+			e[0] = fposmod(bhf + halb, ganz())
+			e[1] = maxf(1.0, float(e[1]) - (halb - nach))
 	var anders: bool = neu != _doppelt
 	_doppelt = neu
 	if anders:

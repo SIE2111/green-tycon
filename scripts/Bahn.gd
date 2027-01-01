@@ -206,6 +206,40 @@ func _weichen_schieben() -> bool:
 # abbiegen, fahren die beiden ersten heim, die anderen verschwinden, und alles laeuft wie mit einem Gleis.
 const DAVOR := 2.5         # Abstand zum Zug davor
 var _frei := false
+# Blockabschnitte (Wunsch des Nutzers 1.1.2027): Das Doppelgleis ist in gleich lange Abschnitte geteilt, vor jedem steht
+# ein Signal; ein Zug faehrt erst hinein, wenn kein anderer seiner Richtung darin ist. So passen mehrere Zuege je Richtung.
+var je := 2                 # so viele Zuege je Richtung hat Max bestellt
+const BLOCK_LUFT := 14.0    # so viel laenger als ein Zug ist ein Abschnitt mindestens
+const JE_MAX := 3
+
+func block() -> float:
+	var n: float = floorf(ganz() / (ABSTAND * (wagen_zahl - 1) + BLOCK_LUFT))
+	return ganz() / maxf(1.0, n)
+
+# So viele Zuege je Richtung passen: Auf den Stuecken mit nur einem Gleis muessen sie aufeinander warten, und zwischen
+# zwei Zuegen bleibt immer ein Abschnitt frei
+func max_je() -> int:
+	if kreis == null or not kreis.doppel_fertig():
+		return 1
+	var eng := 0.0
+	for e in kreis.engen:
+		eng += float(e[1])
+	return clampi(int((ganz() - eng) / (2.0 * block())), 1, JE_MAX)
+
+func _zu_viel(z: Zug) -> bool:
+	var n := 0
+	for o in _zuege:
+		if o.richtung == z.richtung:
+			n += 1
+		if o == z:
+			break
+	return n > mini(je, max_je())
+
+func _in_enge(ab: float, lang: float, v: int) -> bool:
+	return kreis.engen.any(func(e): return _trifft(ab, lang, _eng_ab(e, v), e[1]))
+
+func _block_belegt(z: Zug, v: int, ab: float, lang: float) -> bool:
+	return _zuege.any(func(o): return o != z and o.richtung == v and _trifft(ab, lang, (o.ort - v * _lang(o)) * v - 1.1, _lang(o) + 2.2))
 
 func setze_doppel(teil: float) -> void:
 	if kreis == null or teil == kreis.doppel_teil:
@@ -243,16 +277,20 @@ func _frei_pruefen(delta: float) -> void:
 		return
 	for i in range(_zuege.size() - 1, -1, -1):
 		var z: Zug = _zuege[i]
-		if darf:
+		if darf and not (z.extra and _zu_viel(z)):
 			z.steht = false
 			z.blass = minf(1.0, z.blass + delta / 1.5)
-		elif z.extra:
+		else:
+			if z.steht:   # wer im Bahnhof wartet, gibt das naechste einzelne Gleisstueck wieder her
+				z.hat.clear()
+			if not z.extra:
+				continue
 			z.blass -= delta / 1.5
 			if z.blass <= 0.0:
 				_wagen_weg(z)
 				_zuege.remove_at(i)
 	if darf:
-		if _zuege.size() < 4:
+		if _zuege.size() < 2 * mini(je, max_je()):
 			_extra_dazu()
 	elif _zuege.size() == 2 and _zuege.all(func(z): return z.steht):
 		_frei = false
@@ -266,14 +304,15 @@ func _frei_pruefen(delta: float) -> void:
 # Ein dritter und vierter Zug beginnen drueben, mit Abstand zum anderen in ihrer Richtung und nie auf einem einzelnen Gleis
 func _extra_dazu() -> void:
 	for r in [1, -1]:
-		if _zuege.any(func(z): return z.extra and z.richtung == r):
+		var zahl: int = _zuege.filter(func(z): return z.richtung == r).size()
+		if zahl >= mini(je, max_je()):
 			continue
 		var erster: Zug = _zuege[0] if _zuege[0].richtung == r else _zuege[1]
 		var z := Zug.new()
 		z.richtung = r
 		z.neben = r < 0
 		z.extra = true
-		z.gueter = r > 0
+		z.gueter = (r > 0) == (zahl % 2 == 1)
 		z.blass = 0.0
 		var lang: float = ABSTAND * (wagen_zahl - 1)
 		for d in range(0, 60, 3):
@@ -320,7 +359,7 @@ func _eng_frei(z: Zug, e: Array) -> bool:
 		var heck: float = (o.ort - v * _lang(o)) * v - 1.1
 		if _trifft(heck, _lang(o) + 2.2, _eng_ab(e, v), e[1]):
 			return false
-		if v == z.richtung and fposmod(heck - ab - float(e[1]), ganz()) < _lang(z) + 2.2 + DAVOR + 0.5:
+		if v == z.richtung and fposmod(heck - ab - float(e[1]), ganz()) < _lang(z) + 2.2 + DAVOR + 0.5 + (block() if _frei else 0.0):
 			return false
 	return true
 
@@ -332,6 +371,12 @@ func _platz(z: Zug) -> float:
 	for o in _zuege:
 		if o != z and o.richtung == v:
 			weit = minf(weit, fposmod((o.ort - v * _lang(o)) * v - 1.1 - spitze, ganz()) - DAVOR)
+	if _frei:   # nie in einen belegten Blockabschnitt; auf einem einzelnen Gleisstueck wird dafuer nicht angehalten
+		var b: float = block()
+		var d: float = b - fposmod(spitze, b)
+		var lang: float = _lang(z) + 2.2
+		if d - 0.3 < weit and _block_belegt(z, v, spitze + d, b - 0.01) and not _in_enge(spitze + d - 0.3 - lang, lang, v):
+			weit = d - 0.3
 	for e in (kreis.engen if _frei else []):
 		var d: float = fposmod(_eng_ab(e, v) - spitze, ganz())
 		if z.hat.has(e[0]):   # gehoert ihm, bis auch der letzte Wagen draussen ist
@@ -524,6 +569,20 @@ func _signale_aufstellen() -> void:
 				s.set_meta("blick", Vector2(q.y, -q.x) * -r)
 				welt._ebene.add_child(s)
 				_signale.append([s, r, "eng", y])
+		var b: float = block()
+		for r in [1, -1]:
+			for i in int(round(ganz() / b)):
+				var ab: float = i * b
+				var y: float = kreis.zu_y(fposmod(ab + kreis.anfang if r < 0 else kreis.anfang - ab, ganz()))
+				var q: Vector2 = kreis.quer(y)
+				var ort: Vector2 = kreis.punkt(y) + q * (NEBEN * kreis.doppelt(y) + 0.62 if r < 0 else -0.62)
+				if welt.strassen.has(Vector2i(ort.floor())) or absf(y - weiche) < stand() + 4.0 or _in_enge(ab - 2.0, 4.0, r):
+					continue
+				var s = load("res://scripts/Bahnsignal.gd").new()
+				s.position = welt.iso(ort)
+				s.set_meta("blick", Vector2(q.y, -q.x) * -r)
+				welt._ebene.add_child(s)
+				_signale.append([s, r, "block", ab])
 		return
 	if not hat_weiche() or not kreis.hat_fern():
 		return
@@ -540,6 +599,11 @@ func _signale_stellen() -> void:
 		_signale_aufstellen()
 	for s in _signale:
 		var frei := false
+		if s[2] == "block":   # Rot, solange ein Zug dieser Richtung im Abschnitt dahinter ist
+			s[0].visible = _frei
+			if _frei:
+				s[0].setze(welt.verkehr._jahr >= 1990, not _block_belegt(null, s[1], float(s[3]), block() - 0.01), s[0].get_meta("blick"))
+			continue
 		if s[2] == "eng":
 			for z in _zuege:
 				if z.richtung == s[1] and not _ruht(z) and fposmod((float(s[3]) - z.ort) * z.richtung, ganz()) < 14.0:

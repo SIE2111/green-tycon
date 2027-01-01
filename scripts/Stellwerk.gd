@@ -4,7 +4,8 @@ extends Node
 # kommt: der eigene (PendelZug.gd) und auch die grossen Zuege (Bahn.gd). Antippen stellt es um.
 
 const DANEBEN := 0.62      # so weit neben dem Gleis steht der Mast, in Kacheln
-const VON_SELBST := "🔴 Dieses Signal stellt sich selbst: Es bleibt auf Rot, bis das große Gleis frei ist."
+const VON_SELBST := "🔴 Dieses Signal stellt sich selbst. Sobald das große Gleis frei ist, wird es grün und dein Zug fährt."
+const WEICHE_ZU := "🔴 Dieses Signal bleibt rot, weil deine Weiche auf geradeaus steht. Tippe auf die Weiche und stell sie um."
 const VOR := 0.7           # so weit davor haelt der Zug
 
 var welt
@@ -24,6 +25,11 @@ func zeigen() -> void:
 		return
 	if map._schienenzug != null and is_instance_valid(map._schienenzug):
 		map._schienenzug.signal_suchen()
+		# Das Signal vor der Weiche steht nie auf "immer Halt": Sonst wartet ein grosser Zug auf Max' Gleis fuer immer davor
+		# und alle Zuege stehen (Meldung des Nutzers 1.1.2027)
+		var vor: Vector2i = map._schienenzug.signal_k
+		if not welt.signale.get(vor, true):
+			welt.signale[vor] = true
 	# Nie hier loeschen: Beim Laden steht das grosse Gleis noch nicht, sonst waeren alle Signale dort weg (Meldung des Nutzers
 	# 1.1.2027). Ein Signal ohne Gleis sieht man nur nicht; wer eigene Schienen wegnimmt, nimmt es mit (TileWorld.male).
 	for k in _da.keys():
@@ -110,10 +116,10 @@ func unter(p: Vector2) -> Vector2i:
 	return Vector2i(-9999, -9999)
 
 func stellen(k: Vector2i) -> void:
+	if k == map._schienenzug.signal_k:
+		map._show_toast(VON_SELBST if map._schienenzug.weiche_offen() else WEICHE_ZU)
+		return
 	welt.signale[k] = not welt.signale[k]
 	zeigen()
 	welt.speichern()
-	if k == map._schienenzug.signal_k and welt.signale[k]:
-		map._show_toast(VON_SELBST)
-		return
 	map._show_toast("🟢 Signal auf Fahrt: Der Zug darf weiter." if welt.signale[k] else "🔴 Signal auf Halt: Der Zug bleibt davor stehen.")

@@ -403,6 +403,7 @@ func vor(tage: float) -> void:
 		map.auftraege.auffrischen()
 		if map._ki != null:
 			map._ki.zeige("🏛️ Max, deine zweite Chance für das Projekt %s ist da! Geh ins Rathaus, es kommen dieselben Fragen." % eintrag(bewerb["id"])["name"])
+			map._ki.nur_solange(func(): return not bewerb.is_empty())
 
 # Der andere baut auch ein Jahr lang, Max bekommt dafuer nichts
 func _fremd_monat() -> void:
@@ -471,6 +472,7 @@ func monat() -> void:
 		offen = int(stand[aktiv])
 		if map._ki != null:
 			map._ki.zeige("⚠️ Max, beim Projekt %s gibt es %s! Geh ins Rathaus. Bis dahin kommt kein Geld." % [eintrag(aktiv)["name"], "eine Frage an dich" if String(_anlass()[1]) == "frage" else "ein Problem"])
+			map._ki.nur_solange(func(): return offen != 0)
 
 # Uebersprungenes Jahr (Wunsch des Nutzers 29.12.2026): Das Projekt laeuft weiter, ohne im Rathaus auf Max zu warten
 func springe(los: Callable) -> void:

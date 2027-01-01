@@ -151,6 +151,7 @@ func vor(tage: float) -> void:
 	if fuer != "" and map.NEW_BUILDINGS.has(fuer) and bau_fehlt(fuer) == "" and map._ki != null:
 		var nm: String = String(map.NEW_BUILDINGS[fuer][0])
 		map._ki.wichtig("%s Jetzt kannst du bauen: %s." % [text, nm], "🏗️ Zur Baukarte", func(): map._katalog_auf("bauen", nm))
+		map._ki.nur_solange(func(): return not map.objs.any(func(o): return o["owner"] == "player" and o["type"] == fuer))
 	else:
 		map._show_toast(text)
 	map._rebuild_hand(true)

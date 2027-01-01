@@ -1254,6 +1254,7 @@ func _ki_monatstipp() -> void:
 					continue
 				_ki_gesagt["erf_" + pid] = true
 				_ki.zeige("💡 Max, jetzt kannst du etwas Neues erfinden: %s. %s Schau im Reiter „Erfinden“ nach!" % [PRODUCTS[pid][0], String(KatalogScript.NUTZEN.get(pid, ["", ""])[1])])
+				_ki.nur_solange(func(): return not (pid in researched) and not _pending.has(pid))
 				return
 
 # Mitarbeiter direkt an der Forschungshalle suchen (dieselben Karten stehen auch im Bauen-Fenster)
@@ -3536,20 +3537,33 @@ func _nachholen(sekunden: float) -> void:
 	if dash == null or TileWorldScript.SIM:
 		return
 	var tage_ganz := 0.0
+	var je_sekunde: float = DAYS_PER_YEAR / YEAR_SECONDS * ARBEITS_UHR   # Normaltempo: bezahltes Tempo zaehlt nur, solange man zuschaut
+	handel.pause = true   # nichts Neues von selbst bestellen
 	while sekunden > 0.0 and tage_ganz < DAYS_PER_YEAR and not _ended and not einfuehrung.offen() and not ziel.zeugnis_offen() and _baut_weiter():
-		zeit_faktor = float(ZEIT_STUFEN[_zeit_stufe()][1])
-		var je_sekunde: float = DAYS_PER_YEAR / YEAR_SECONDS * ARBEITS_UHR * zeit_faktor
 		var tage: float = minf(1.0, sekunden * je_sekunde)
 		sekunden -= tage / je_sekunde
 		tage_ganz += tage
-		_zeit_vor(tage, true)
+		_advance_days(tage, true)
+	handel.pause = false
 	if tage_ganz < 1.0:
 		return
 	_bau_extra_pruefen()
 	dash.update_dashboard_ui()
 	_update_tasks_panel()
 	_save_game()
-	_show_toast(tr("Während du weg warst, ging die Arbeit weiter: %d Tage sind vergangen.") % int(tage_ganz))
+	_show_toast(tr("Während du weg warst, stand der Kalender still. Deine angefangene Arbeit ging %d Tage weiter.") % int(tage_ganz))
+
+var _rest_monat := 0.0
+
+# Das laufende Stadt-Projekt und der Lehrauftrag gehen auch ohne Kalender Monat fuer Monat weiter und werden dafuer bezahlt
+func _rest_monat_vor(tage: float) -> void:
+	_rest_monat += tage
+	while _rest_monat >= TAGE_MONAT:
+		_rest_monat -= TAGE_MONAT
+		var lohn: float = auftraege.stadt.geld_monat() + lehre.geld_monat()
+		if dash != null:
+			dash.player_capital += lohn
+		auftraege.stadt.monat()
 
 func _tage_vor() -> void:
 	var tage: float = _tage_offen
@@ -3974,6 +3988,7 @@ func _bahn_passt(k: Vector2i) -> bool:
 func _bahn_anlegen() -> void:
 	if _bahn_ort.size() == 2:
 		_welt.lege_bahn(Vector2i(int(_bahn_ort[0]), int(_bahn_ort[1])))
+		_welt.bahn.je = int(_ki_gesagt.get("zuege", 2))
 		_welt.bahn.gemerkt = _weiche_alt.slice(0, 2)
 		if _weiche_alt.size() > 2:
 			_welt.bahn.gemerkt_fern = float(_weiche_alt[2])
@@ -6474,6 +6489,7 @@ func _ki_freier_grund() -> bool:
 	if objs.any(func(o): return "_antrag_" in String(o["id"])):
 		return false
 	_ki.wichtig("🗺️ Max, wusstest du das? Du kannst auch freie Wiese kaufen, nicht nur Gründe mit Tafel. Tippe doppelt auf die Stelle, die dir gefällt, oder geh ins Rathaus. Weit draußen ist es am billigsten. Bau aber nur auf so viel Wiese, wie du brauchst: Dort versickert der Regen und Tiere leben dort.", "🏛️ Grund beantragen", func(): antrag.hin(""))
+	_ki.nur_solange(func(): return not objs.any(func(o): return "_antrag_" in String(o["id"])))
 	_ki_oeffnen = true
 	return true
 
@@ -6483,6 +6499,7 @@ func _ki_badeanstalt() -> bool:
 		return false
 	_ki_gesagt["badeanstalt"] = true
 	_ki.wichtig("🏊 Max, an unserem Badesee ist fast niemand. Es fehlt eine Badeanstalt mit Umkleiden, Duschen und Rettungsschwimmern! Bau eine, dann kommen die Badegäste und die Leute sind zufriedener. Und wer hier badet, muss nicht weit wegfahren.", "📍 Zum Badesee", func(): _ansehen(TileWorldScript.Badesee.PLATZ))
+	_ki.nur_solange(func(): return _find(TileWorldScript.Badesee.PLATZ).get("type", "") == "leer")
 	_ki_oeffnen = true
 	return true
 
@@ -7214,6 +7231,7 @@ func _ki_container() -> bool:
 		return false
 	_ki_gesagt["container_tipp"] = true
 	_ki.wichtig("♻️ Max, deine Recycling-Station steht! Stell jetzt Container in der Stadt auf: Altglas (%d €) und Altpapier (%d €), einmalig je Stück. Was dort landet, ist kein Restmüll mehr. Am besten dort, wo viele Leute wohnen." % [int(_aufsteller_preis("altglas")), int(_aufsteller_preis("altpapier"))], "🍾 Container aufstellen", _aufsteller_starten.bind("altglas"))
+	_ki.nur_solange(func(): return not CONTAINER.keys().any(func(c): return _aufsteller_anzahl(c) > 0))
 	_ki_oeffnen = true
 	return true
 
@@ -7453,6 +7471,8 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		return
 	if box < 0 and _obj_bei(k).is_empty() and not _welt.strassen.has(k) and not _welt.wege.has(k):
 		k = _prellbock_nah(k)
+	if _popup.visible:   # nie zwei Fenster uebereinander
+		_close()
 	var drauf: Dictionary = _obj_bei(k)   # ein freier Grund (z. B. am Schienenkreis) mit Gleis, Strasse oder Weg darauf hindert das Stueck-Fenster nicht
 	var verkehr_hier: bool = _welt.schienen.has(k) or _welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k)
 	var grosses: bool = box < 0 and _grosses_gleis(k)
@@ -7520,17 +7540,21 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🛤️ Großes Gleis"
 		text = "Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab."
 		knoepfe.append(["🔁 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		_weiche_weg_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
+		_mehr_zuege_knoepfe(knoepfe)
 		text += _zug_satz()
 	elif grosses:   # zweites Gleis und der Kreis draussen: dort zweigt nichts ab (Meldung des Nutzers 1.1.2027)
 		titel = "🛤️ Großes Gleis"
 		text = "Hier fahren die großen Züge im Kreis um die Stadt. Eine Weiche für dein Gleis geht nur auf der Strecke am Bahnhof." + _zug_satz()
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
+		_mehr_zuege_knoepfe(knoepfe)
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel." + _zug_satz()
+		_weiche_weg_knopf(k, knoepfe)
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 		_prellbock_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
@@ -7986,6 +8010,81 @@ func _zug_waehlen(alter: bool) -> void:
 		_center_on(_welt.iso(q._punkt(q._s - q._spanne / 2.0)))
 
 # Was Max' Zug an der Weiche macht
+# Mehr Zuege auf dem grossen Gleis (Wunsch des Nutzers 1.1.2027): mit dem zweiten Gleis, je Richtung, bis nichts mehr passt
+func _mehr_zuege_knoepfe(knoepfe: Array) -> void:
+	var b = _welt.bahn
+	if b == null or b.kreis == null:
+		return
+	if not b.kreis.doppel_fertig():
+		knoepfe.append(["🚆 Mehr Züge?", func():
+			_info_zu()
+			_show_toast("Mehr Züge gehen erst mit dem zweiten Gleis. Das ist ein Projekt der Stadt im Rathaus.")])
+		return
+	var n: int = mini(b.je, b.max_je())
+	if n < b.max_je():
+		knoepfe.append(["➕ Noch ein Zug je Richtung (jetzt %d)" % n, func(): _zuege_stellen(n + 1)])
+	else:
+		knoepfe.append(["🚫 Mehr Züge gehen nicht", func():
+			_info_zu()
+			_show_toast("Mehr Züge passen nicht auf die Strecke: Zwischen zwei Zügen muss immer ein Abschnitt frei bleiben.")])
+	if n > 1:
+		knoepfe.append(["➖ Ein Zug weniger je Richtung", func(): _zuege_stellen(n - 1)])
+
+func _zuege_stellen(n: int) -> void:
+	_info_zu()
+	_ki_gesagt["zuege"] = n
+	_welt.bahn.je = n
+	_save_game()
+	if _schienenzug != null and _schienenzug.weiche_offen():
+		_show_toast("Gemerkt. Alle Züge fahren, sobald deine Weiche auf geradeaus steht.")
+	else:
+		_show_toast("🚆 Gemerkt: %d Züge je Richtung. Die Signale halten sie auseinander." % n)
+
+# Weiche wieder wegnehmen (Wunsch des Nutzers 1.1.2027): Das Stueck von Max' Gleis, das ans grosse Gleis fuehrt, kommt
+# weg, sein uebriges Gleis bleibt liegen. Gilt fuer die Weiche in der Naehe der angetippten Stelle.
+func _weiche_bei(k: Vector2i) -> Vector2i:
+	var beste := Vector2i(-9999, -9999)
+	if _schienenzug == null or _welt.bahn == null:
+		return beste
+	for s in _welt.schienen:
+		if _schienenzug._weiche(s) != Vector2i.ZERO and absi(s.y - k.y) <= 6 and absi(s.x - k.x) <= 4 and (s - k).length() < (beste - k).length():
+			beste = s
+	return beste
+
+func _weiche_weg_knopf(k: Vector2i, knoepfe: Array) -> void:
+	var w: Vector2i = _weiche_bei(k)
+	if w.x > -9000:
+		knoepfe.append(["🗑️ Weiche wegnehmen", func():
+			_info_zu()
+			_confirm_buy("Das kurze Stück vom großen Gleis zu deinem Gleis kommt weg. Der Rest deines Gleises bleibt liegen.", "", func(): _weiche_weg(w), "Wirklich entfernen?", "Ja, entfernen")])
+
+func _weiche_weg(w: Vector2i) -> void:
+	if _welt.bahn.auf_eigenem_gleis():   # ein grosser Zug ist gerade darauf
+		_show_toast("Gerade ist ein Zug auf dieser Weiche. Versuch es gleich noch einmal.")
+		return
+	if _schienenzug.unterwegs():   # sein eigener Zug dreht seine Runde: er kommt sofort herein
+		_schienenzug._zug._drinnen()
+	var offen: Array = [w]
+	while not offen.is_empty():
+		var s: Vector2i = offen.pop_back()
+		if not _welt.schienen.has(s):
+			continue
+		var weiter: Array = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)].filter(func(d): return _welt.schienen.has(s + d))
+		for d in _welt.schraeg_von("gleis", s):
+			if _welt.schienen.has(s + d) and not weiter.has(d):
+				weiter.append(d)
+		if s != w and weiter.size() > 1:   # hier zweigt schon etwas anderes ab
+			continue
+		_welt.schienen.erase(s)   # direkt: am grossen Gleis nimmt das Mal-Werkzeug nichts weg
+		_welt.signale.erase(s)
+		for d in weiter:
+			if absi((s + d).x - _welt.bahn.spalte) <= 2:
+				offen.append(s + d)
+	_welt.queue_redraw()
+	_welt._schienen_bild.queue_redraw()
+	_welt.speichern()
+	_show_toast("🛤️ Die Weiche ist weg.")
+
 func _zug_satz() -> String:
 	if _schienenzug == null or not _schienenzug.aufgestellt() or _schienenzug._zug == null or not is_instance_valid(_schienenzug._zug):
 		return ""
@@ -9441,6 +9540,7 @@ func _wohn_arbeit_melden() -> void:
 		_rat_art = art
 		if art != "":
 			_ki.zeige(_wohn_arbeit_rat())
+			_ki.nur_solange(func(): return _wohn_arbeit_noetig() and _wohn_arbeit_art() == art)
 
 # Jedes Jahr: Zufriedene Leute ziehen zu, wenn es eine Wohnung und Arbeit gibt. Unzufriedene ziehen weg.
 # In die Zufriedenheit zaehlen Luft, Wasser, Recycling, Arbeit und Freizeit.
@@ -9861,13 +9961,15 @@ func _monatsabrechnung() -> void:
 	mat.monat()
 	dash.update_dashboard_ui()
 
-func _advance_days(days: float) -> String:
+# nur_rest = Max war weg: Der Kalender steht, nur das Angefangene geht weiter (Wunsch des Nutzers 1.1.2027)
+func _advance_days(days: float, nur_rest: bool = false) -> String:
 	var msg := ""
 	var left: float = days
 	while left > 0.0:
 		var step: float = minf(left, 5.0)
 		left -= step
-		_monat_tage += step
+		if not nur_rest:
+			_monat_tage += step
 		_anzeige_vor(step)
 		_baustellen_vor(step)
 		prod.vor(step)
@@ -9879,7 +9981,10 @@ func _advance_days(days: float) -> String:
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
 			_monatsabrechnung()
-		_vertraege_vor(step)
+		if nur_rest:
+			_rest_monat_vor(step)
+		else:
+			_vertraege_vor(step)
 		var free: float = _research_hours()
 		var finished: Array = []
 		for sid in _learning.keys():
@@ -13484,6 +13589,7 @@ func _huber_zurueck() -> void:
 
 func _ki_sagt_huber() -> void:
 	_ki.wichtig("Labor 2 bekommst du jetzt direkt bei Frau Huber: Geh zu ihr in die Altstadt Ost und verhandle über das Zimmer. Deine %d € sind wieder da." % int(LAB_COSTS[1]), "🛏️ Zu Frau Huber", _zu_frau_huber)
+	_ki.nur_solange(func(): return not lab_untermiete and _lab_left <= 0.0)
 	_ki_oeffnen = true
 
 func _lab_ask() -> void:
@@ -15554,6 +15660,7 @@ func _baustellen_vor(tage: float) -> void:
 		if bt in PRIVAT and bude == "miete":
 			if _ki != null:
 				_ki.zeige("🏡 Max ist umgezogen! Die alte Bude kostet noch %d € jeden Monat. Klick sie an: Du kannst den Mietvertrag kündigen oder das Haus kaufen." % int(MIETE_MONAT))
+				_ki.nur_solange(func(): return bude == "miete")
 		if bt in PRIVAT and (_max_loc == MAX_HOME or _find(_max_loc).get("type", "") in PRIVAT):   # Max zieht um
 			_max_loc = String(o["id"])
 			_place_max()

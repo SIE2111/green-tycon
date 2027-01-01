@@ -25,6 +25,7 @@ var map
 var reisen: Array = []           # {art, ware, n, rest, ganz, erloes, gewinn}
 var preise: Dictionary = {}      # ausgehandelt: "ek|kaffee" -> Faktor, gilt bis zum naechsten Geschaeft mit dieser Ware
 var immer: Array = []            # Dauerauftraege: diese Waren kauft Marco von selbst nach
+var pause := false               # Max ist weg: nichts Neues bestellen, nur Laufendes zu Ende
 # Faire und Bio-Ware in den Laeden macht die Leute zufriedener, ein Jahr lang nach jeder Lieferung
 const FAIR := ["kaffee", "baumwolle", "olivenoel"]
 const FAIR_TAGE := 365.0
@@ -225,7 +226,7 @@ func vor(tage: float) -> void:
 		if r["art"] == "import" and r["ware"] in FAIR:
 			fair[r["ware"]] = FAIR_TAGE
 			text += " Die Leute freuen sich über faire Bio-Ware: +%d %% Zufriedenheit für ein Jahr." % int(FAIR_FREUDE)
-		if r["art"] == "import" and r["ware"] in immer:
+		if r["art"] == "import" and r["ware"] in immer and not pause:
 			if map._owned_of_type("handelsfirma").is_empty():
 				immer.erase(r["ware"])
 			elif map._money_ok(kosten("import", r["ware"], "schiff")):

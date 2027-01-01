@@ -244,7 +244,13 @@ func _kopf(pfad: String) -> Texture2D:
 func aktiv() -> void:
 	_leerlauf = 0.0
 
+var _pruef := 0.0
+
 func _process(delta: float) -> void:
+	_pruef += delta
+	if _pruef >= 1.0:
+		_pruef = 0.0
+		_veraltetes_weg()
 	_leerlauf += delta
 	if _leerlauf >= LEERLAUF_SEKUNDEN:
 		_leerlauf = 0.0
@@ -325,6 +331,38 @@ func _server(prompt: String, gedrosselt: bool, direkt: bool = false, spielwissen
 var _wichtig: Array = []   # [Text auf dem Knopf, was er tut]
 var _danach: Array = []    # die letzte Meldung, die warten musste
 var _tat_knopf := false
+var _gilt := Callable()     # sagt, ob die wartende Meldung noch stimmt
+
+# Nach zeige() oder wichtig(): Die Meldung verschwindet von selbst, sobald die Bedingung nicht mehr stimmt
+# (Meldung des Nutzers 1.1.2027: K.I. meldete Probleme, die schon geloest waren)
+func nur_solange(bedingung: Callable) -> void:
+	if not _danach.is_empty() and _danach[3] == null:
+		_danach[3] = bedingung
+	else:
+		_gilt = bedingung
+
+func _veraltetes_weg() -> void:
+	if not _danach.is_empty() and _danach[3] is Callable and (_danach[3] as Callable).is_valid() and not (_danach[3] as Callable).call():
+		_danach = []
+	if _nachricht != "" and _gilt.is_valid() and not _gilt.call():
+		_gilt = Callable()
+		_loesche()
+
+func _loesche() -> void:
+	_nachricht = ""
+	_wichtig = []
+	_quiz = []
+	_aussehen(false)
+	_naechste()
+
+func _naechste() -> void:
+	if _danach.is_empty():
+		return
+	var d: Array = _danach
+	_danach = []
+	zeige(d[0], d[1], d[2])
+	if d[3] is Callable:
+		_gilt = d[3]
 
 func wichtig(t: String, knopf: String, tat: Callable) -> void:
 	_wichtig = []
@@ -341,14 +379,7 @@ func vergiss(teil: String) -> void:
 	if not _danach.is_empty() and teil in str(_danach[0]):
 		_danach = []
 	if teil in _nachricht and not _box.visible:
-		_nachricht = ""
-		_wichtig = []
-		_quiz = []
-		_aussehen(false)
-		if not _danach.is_empty():
-			var d: Array = _danach
-			_danach = []
-			zeige(d[0], d[1], d[2])
+		_loesche()
 
 func aufmachen() -> void:
 	if _nachricht != "":
@@ -373,8 +404,9 @@ func _tat_zeigen(w: Array) -> void:
 
 func zeige(t: String, gesicht: String = ROBOTER_NEU, quiz: Array = []) -> void:
 	if not _wichtig.is_empty() and _nachricht != "":
-		_danach = [t, gesicht, quiz]
+		_danach = [t, gesicht, quiz, null]
 		return
+	_gilt = Callable()
 	_nachricht = Stadt.t(t)
 	_quiz = quiz
 	_gesicht = gesicht
@@ -386,6 +418,7 @@ func _knopf_klick() -> void:
 		_frage.text = ""
 		_blase_zu()
 		return
+	_veraltetes_weg()
 	var t := _nachricht
 	var hatte_nachricht: bool = t != ""   # gelbe Meldung: nur lesen; fragen geht, wenn keine Meldung wartet (Wunsch des Nutzers)
 	var gesicht: String = _gesicht if t != "" else ROBOTER_BILD
@@ -408,10 +441,7 @@ func _knopf_klick() -> void:
 		var w: Array = _wichtig
 		_wichtig = []
 		_tat_zeigen(w)
-		if not _danach.is_empty():
-			var d: Array = _danach
-			_danach = []
-			zeige(d[0], d[1], d[2])
+		_naechste()
 	_frage.visible = not hatte_nachricht
 	if _frage.visible:
 		_frage.grab_focus()

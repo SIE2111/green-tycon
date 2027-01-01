@@ -26,6 +26,10 @@ const WASSER := [Vector2(870, 330), Vector2(960, 300), Vector2(1060, 370), Vecto
 
 static var _tex := {}
 
+# Max' aufgestellte Liegen beim See (Meldung 1.1.2027: "Warum niemand auf Liege"): Auch dorthin legen sich Badegaeste
+const LIEGT := ["jute", "studentin", "opa", "einkauf", "jogger", "buero"]
+const UM_DEN_SEE := 8    # so viele Felder um den See zaehlen noch dazu
+
 var welt = null
 var ort := Vector2i.ZERO
 var offen := false       # steht die Badeanstalt?
@@ -49,22 +53,68 @@ func _process(delta: float) -> void:
 	if welt.verkehr == null or not welt.verkehr.zu_sehen(_auf_karte(Vector2(1000, 600))):
 		return
 	_neu -= delta
-	if _neu <= 0.0 and gaeste.size() < (MIT if offen else OHNE):
+	if _neu <= 0.0:
 		_kommt()
 		_neu = randf_range(1.0, 4.0) if offen else randf_range(12.0, 40.0)
 	for g in gaeste.duplicate():
 		_schritt(g, delta)
 	queue_redraw()
 
+func _liegen_da() -> Array:
+	var r := Rect2i(ort, Vector2i(GROESSE, GROESSE)).grow(UM_DEN_SEE)
+	var l: Array = []
+	var belegt: Array = welt.verkehr._baenke.filter(func(b): return is_instance_valid(b.wer)).map(func(b): return b.k)
+	for i in welt.land.size():
+		var k: Vector2i = welt.land[i][1]
+		if welt.land[i][0] == "liege" and r.has_point(k) and i < welt._land_knoten.size() and not k in belegt and gaeste.all(func(g): return g.get("stuhl", null) != k):
+			l.append([k, welt._land_knoten[i]])
+	return l
+
+# Karte -> Punkt im Bild
+func _im_bild(p: Vector2) -> Vector2:
+	return (p - welt.unten(ort, GROESSE)) / MASS + Vector2(900.0, 971.0)
+
+func _wer_neu() -> int:   # wer am seltensten da ist
+	var wer: Array = range(1, 5)
+	wer.shuffle()
+	wer.sort_custom(func(a, b): return gaeste.filter(func(x): return x["wer"] == a).size() < gaeste.filter(func(x): return x["wer"] == b).size())
+	return wer[0]
+
+func _auf_die_liege(g: Dictionary) -> void:
+	var b = g["knoten"]
+	var s := Sprite2D.new()
+	var tex: Texture2D = load("res://assets/verkehr/mensch_%s_liegt.png" % LIEGT.pick_random())
+	var lang: float = welt.verkehr.LIEG_MASS * b.scale.y
+	var k: float = lang / tex.get_height()
+	s.texture = tex
+	s.centered = false
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.scale = Vector2(k, k)
+	s.offset = Vector2(-tex.get_width() / 2.0, (welt.verkehr.LIEG.y + welt.fuss_tief(b)) * b.scale.y / k - tex.get_height())
+	s.position = b.position + Vector2(welt.verkehr.LIEG.x * b.scale.x, 1.0)
+	welt._ebene.add_child(s)
+	g["bild"] = s
+
+func _stehe_auf(g: Dictionary) -> void:
+	var s = g.get("bild", null)
+	if s != null and is_instance_valid(s):
+		s.queue_free()
+	g.erase("bild")
+
 func _kommt() -> void:
+	var stuehle: Array = _liegen_da() if offen else []
+	if not stuehle.is_empty():
+		var st: Array = stuehle.pick_random()
+		var ziel: Vector2 = _im_bild((st[1] as Node2D).position)
+		gaeste.append({"wer": _wer_neu(), "p": EINGANG[0], "ziele": [ziel], "art": "geht", "danach": "liegt", "zeit": 0.0, "platz": -1, "runden": 0, "links": false, "uhr": randf() * 9.0, "stuhl": st[0], "knoten": st[1]})
+		return
+	if gaeste.filter(func(g): return g["platz"] >= 0).size() >= (MIT if offen else OHNE):
+		return
 	var frei: Array = range(LIEGEN.size()).filter(func(i): return gaeste.all(func(g): return g["platz"] != i))
 	if frei.is_empty():
 		return
 	var i: int = frei.pick_random()
-	var wer: Array = range(1, 5)   # wer am seltensten da ist
-	wer.shuffle()
-	wer.sort_custom(func(a, b): return gaeste.filter(func(x): return x["wer"] == a).size() < gaeste.filter(func(x): return x["wer"] == b).size())
-	var g := {"wer": wer[0], "p": EINGANG[0], "ziele": [], "art": "geht", "danach": "liegt", "zeit": 0.0, "platz": i, "runden": randi_range(1, 3), "links": false, "uhr": randf() * 9.0}
+	var g := {"wer": _wer_neu(), "p": EINGANG[0], "ziele": [], "art": "geht", "danach": "liegt", "zeit": 0.0, "platz": i, "runden": randi_range(1, 3), "links": false, "uhr": randf() * 9.0}
 	g["ziele"] = _zum_platz(i)
 	gaeste.append(g)
 
@@ -73,6 +123,18 @@ func _zum_platz(i: int) -> Array:
 
 func _schritt(g: Dictionary, delta: float) -> void:
 	g["uhr"] += delta
+	if g.has("stuhl") and not is_instance_valid(g["knoten"]):   # die Liege ist weg
+		_stehe_auf(g)
+		gaeste.erase(g)
+		return
+	if g.has("stuhl") and g["art"] == "liegt":
+		g["zeit"] -= delta
+		if g["zeit"] <= 0.0:
+			_stehe_auf(g)
+			g["art"] = "geht"
+			g["danach"] = "weg"
+			g["ziele"] = [EINGANG[0]]
+		return
 	if g["art"] == "liegt":
 		g["zeit"] -= delta
 		if g["zeit"] > 0.0:
@@ -97,6 +159,8 @@ func _schritt(g: Dictionary, delta: float) -> void:
 			"liegt":
 				g["art"] = "liegt"
 				g["zeit"] = randf_range(25.0, 60.0)
+				if g.has("stuhl"):
+					_auf_die_liege(g)
 			"schwimmt":
 				g["art"] = "schwimmt"
 				g["danach"] = "raus"
@@ -160,6 +224,8 @@ func _draw() -> void:
 	schatten.zeichne(self)
 	wellen.zeichne(self)
 	for g in l:
+		if g.has("bild"):   # liegt auf einer Liege, eigenes Bild
+			continue
 		var p: Vector2 = _auf_karte(g["p"]) - position
 		var t: Texture2D = _bild(g["wer"], g["art"])
 		var gr: Vector2 = t.get_size() * MENSCH / 200.0

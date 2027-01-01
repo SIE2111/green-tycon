@@ -550,6 +550,7 @@ func vor(tage: float) -> void:
 					if not map._owned_of_type("handelsfirma").is_empty():
 						wege.append("Alles auf einmal verkauft Marco in deiner Import-Export-Firma ins Ausland.")
 					map._ki.zeige("📦 Max, %d × %s liegen jetzt in deinem Lager. %s" % [n, nm, " ".join(wege)])
+					map._ki.nur_solange(func(): return int(lager.get(pid, 0)) > 0)
 		map._rebuild_hand(true)
 
 # So viele Stueck je Ware verkaufen sich im Monat (bei 6.000 Einwohnern etwa 20).

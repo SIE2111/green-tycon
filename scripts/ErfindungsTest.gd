@@ -50,6 +50,7 @@ func vor(t: float) -> void:
 			warten.erase(pid)
 			if map._ki != null and not (pid in map.researched):
 				map._ki.zeige("💡 Max, du kannst es bei %s noch einmal versuchen! Geh ins Labor, es kommen dieselben Fragen." % map.PRODUCTS[pid][0])
+				map._ki.nur_solange(func(): return not (pid in map.researched) and not map._pending.has(pid))
 
 func _antwort(pid: String, gut: bool) -> void:
 	stand[pid]["nr"] = int(stand[pid]["nr"]) + 1
