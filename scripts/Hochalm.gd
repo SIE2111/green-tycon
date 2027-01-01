@@ -17,10 +17,13 @@ const PLAETZE := {
 }
 const KLETTERN_AB := 1990
 # Die Schlucht zwischen den beiden Bergen (Wunsch des Nutzers 1.1.2027, nur Schmuck): Mitte in Kacheln, Massstab, Feld, das frei bleibt
-const SCHLUCHT := Vector2(48.7, -33.3)
+const SCHLUCHT := Vector2(49.75, -34.35)
 const SCHLUCHT_MASS := 0.68
-const SCHLUCHT_FELD := Rect2i(46, -36, 5, 9)   # dort baut niemand
+const SCHLUCHT_FELD := Rect2i(46, -37, 6, 10)   # dort baut niemand
 var schlucht: Sprite2D = null
+# Der Bach vom grossen Berg laeuft ueber die Wiese und faellt als Wasserfall in den Fluss der Schlucht (Punkte in schlucht.png, Breite)
+const FALL := [[Vector2(-22, 425), 20.0], [Vector2(30, 462), 18.0], [Vector2(110, 482), 16.0], [Vector2(200, 482), 15.0], [Vector2(260, 486), 15.0], [Vector2(292, 500), 15.0], [Vector2(306, 545), 14.0], [Vector2(312, 600), 16.0],
+	[Vector2(335, 645), 18.0], [Vector2(400, 690), 20.0], [Vector2(470, 715), 22.0]]
 # Kletterrouten: unten, oben, Platz der Sicherung (Punkte im 1400er Bild)
 const ROUTEN := [[Vector2(905, 770), Vector2(880, 588), Vector2(925, 790)], [Vector2(1052, 690), Vector2(1068, 520), Vector2(1030, 712)], [Vector2(830, 730), Vector2(812, 590), Vector2(850, 806)],
 	[Vector2(570, 707), Vector2(590, 560), Vector2(552, 738)], [Vector2(956, 668), Vector2(939, 543), Vector2(985, 700)], [Vector2(322, 668), Vector2(342, 520), Vector2(300, 700)]]
@@ -67,13 +70,14 @@ func richte_ein(w) -> void:
 	_bogen = bogen
 	if w.land.any(func(l): return l[0] == "gebirge"):
 		schlucht = Sprite2D.new()
-		schlucht.texture = load("res://assets/landschaft/schlucht.png")
+		schlucht.texture = load("res://assets/landschaft/schlucht_fels.png")   # mit Felswaenden bis zum Boden (tools/schlucht_waende.py)
 		schlucht.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		schlucht.scale = Vector2.ONE * SCHLUCHT_MASS
 		schlucht.position = Vector2(w.iso(SCHLUCHT).x, position.y + 2.0)   # ueber dem Rand beider Berge
-		schlucht.offset = Vector2(0, (w.iso(SCHLUCHT).y - schlucht.position.y) / SCHLUCHT_MASS)
+		schlucht.offset = Vector2(0, (w.iso(SCHLUCHT).y - schlucht.position.y) / SCHLUCHT_MASS + (schlucht.texture.get_height() - 795) / 2.0)
 		schlucht.material = w._berg_mat
 		w._ebene.add_child(schlucht)
+		_wasserfall()
 	for i in ROUTEN.size():
 		_wer.append({"f": randf(), "warten": 0.0, "t": randf()})
 	for n in ["kletter_1", "kletter_2", "kletter_3", "sichern"]:
@@ -81,6 +85,40 @@ func richte_ein(w) -> void:
 			var pfad: String = BILD % ("%s_%d" % [n, i])
 			if ResourceLoader.exists(pfad):
 				_bilder["%s_%d" % [n, i]] = load(pfad)
+
+# Punkt in schlucht.png -> Bildschirm der Karte
+func schlucht_ort(p: Vector2) -> Vector2:
+	return welt.iso(SCHLUCHT) + (p - Vector2(734, 397.5)) * SCHLUCHT_MASS
+
+func _wasserfall() -> void:
+	var bett := Node2D.new()     # Steine am Rand, damit der Bach nicht einfach auf der Wiese liegt
+	var ort: Array = FALL.map(func(f): return schlucht_ort(f[0]) - schlucht.position)
+	bett.scale = Vector2.ONE / SCHLUCHT_MASS
+	bett.material = welt._berg_mat
+	bett.draw.connect(func():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		for i in ort.size() - 1:
+			if FALL[i][0].y > 480 and FALL[i][0].y < 600:   # an der Wand haengt nichts
+				continue
+			for j in 5:
+				var p: Vector2 = ort[i].lerp(ort[i + 1], j / 5.0)
+				for seite in [-1.0, 1.0]:
+					var r: float = rng.randf_range(4.0, 8.0)
+					var g: float = rng.randf_range(0.5, 0.68)
+					var m: Vector2 = p + Vector2(0, seite * FALL[i][1] * 0.62) + Vector2(rng.randf_range(-3, 3), 0)
+					bett.draw_set_transform(m, rng.randf_range(-0.3, 0.3), Vector2(1.0, 0.65))
+					bett.draw_circle(Vector2.ZERO, r + 1.5, Color(0.2, 0.2, 0.2))
+					bett.draw_circle(Vector2.ZERO, r, Color(g, g, g * 0.97))
+					bett.draw_circle(Vector2(-r * 0.2, -r * 0.3), r * 0.55, Color(g + 0.12, g + 0.12, g + 0.1)))
+	schlucht.add_child(bett)
+	var n := Node2D.new()
+	n.scale = bett.scale
+	welt.berg_oben()
+	welt.berg._rinne(14)
+	n.material = welt.berg.wasser
+	load("res://scripts/Berg.gd").band(n, ort, FALL.map(func(f): return f[1]))
+	schlucht.add_child(n)
 
 # Liegt das zweite Gleis bis zum Tunnel?
 func _doppelt_hier() -> bool:

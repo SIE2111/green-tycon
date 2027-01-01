@@ -20,6 +20,12 @@ const PLAETZE := {
 # Weg von der Alm hinauf zum Burgtor, danach die Wiese darunter (alles Punkte im 1400er Bild, nicht gespiegelt)
 const WEG := [Vector2(700, 585), Vector2(760, 578), Vector2(825, 586), Vector2(864, 612), Vector2(862, 640), Vector2(790, 672), Vector2(757, 695), Vector2(764, 718),
 	Vector2(830, 742), Vector2(915, 757), Vector2(948, 780), Vector2(935, 808), Vector2(850, 838)]
+# Der Wanderweg vom Gipfel bis zur Strasse im Tal (Wunsch des Nutzers 1.1.2027): oben im Zickzack bis zum Burgweg,
+# nach der Alm neben dem Tunnel hinunter
+const GIPFEL := [Vector2(712, 182), Vector2(733, 214), Vector2(708, 250), Vector2(742, 288), Vector2(778, 322), Vector2(752, 362), Vector2(790, 398), Vector2(836, 428),
+	Vector2(806, 466), Vector2(846, 492), Vector2(800, 520), Vector2(822, 548), Vector2(850, 580), Vector2(864, 612)]
+const TAL := [Vector2(850, 838), Vector2(800, 858), Vector2(752, 890), Vector2(758, 930), Vector2(772, 966), Vector2(738, 994), Vector2(772, 1020), Vector2(736, 1046), Vector2(764, 1070),
+	Vector2(740, 1092), Vector2(712, 1112), Vector2(700, 1166)]
 const WIESE := [Vector2(800, 845), Vector2(860, 850), Vector2(760, 835), Vector2(710, 820), Vector2(880, 880)]
 const RINNE := [Vector2(577, 640), Vector2(590, 672), Vector2(616, 692), Vector2(602, 728), Vector2(582, 757), Vector2(545, 780), Vector2(505, 806), Vector2(470, 832), Vector2(440, 852), Vector2(428, 872),
 	Vector2(422, 905), Vector2(414, 940), Vector2(400, 975), Vector2(388, 1005), Vector2(372, 1030), Vector2(336, 1051), Vector2(312, 1064)]
@@ -37,7 +43,7 @@ void fragment() {
 	float a = texture(rausch, vec2(UV.x * 0.55, l * 0.5)).r;
 	float b = texture(rausch, vec2(UV.x * 0.9 + 0.4, l * 0.8 + 0.3)).r;
 	float schaum = smoothstep(mix(0.60, 0.42, steil), mix(0.80, 0.70, steil), a * 0.6 + b * 0.4);
-	vec3 f = mix(vec3(0.22, 0.52, 0.70), vec3(0.42, 0.70, 0.82), b);
+	vec3 f = mix(vec3(0.28, 0.50, 0.60), vec3(0.48, 0.68, 0.75), b);
 	float rand = min(UV.x, 1.0 - UV.x);
 	f = mix(f, vec3(0.95, 0.98, 1.0), max(schaum * 0.85, 0.5 * (1.0 - smoothstep(0.0, 0.16, rand))));
 	COLOR = vec4(mix(f, f * vec3(0.72, 0.76, 0.72), trueb), smoothstep(0.0, 0.14, rand + (a - 0.5) * 0.16) * smoothstep(0.0, 0.25, UV.y) * ende * 0.95);
@@ -77,6 +83,7 @@ func richte_ein(w) -> void:
 	oben.position = -position
 	oben.y_sort_enabled = true
 	_wasser()
+	_steig()
 	add_child(oben)
 	var bogen := Sprite2D.new()   # eigener Knoten vor den Autos
 	bogen.texture = load("res://assets/landschaft/gebirge_tunnel.png")
@@ -106,7 +113,6 @@ func _eingang_pruefen() -> void:
 	_hinten.visible = eingang
 
 func _wasser() -> void:
-	var n := Node2D.new()
 	var m: ShaderMaterial = wasser
 	m.shader = Shader.new()
 	m.shader.code = WASSER
@@ -120,16 +126,30 @@ func _wasser() -> void:
 	tex.generate_mipmaps = true
 	tex.noise = r
 	m.set_shader_parameter("rausch", tex)
-	n.material = m
+	_rinne(RINNE.size())
+
+var _bach: Node2D = null
+
+# Der Bach in der Rinne, nur die ersten `bis` Punkte: Mit der Schlucht biegt er vorher zum Wasserfall ab (Hochalm.gd)
+func _rinne(bis: int) -> void:
+	if _bach != null:
+		_bach.queue_free()
+	_bach = Node2D.new()
+	var n := _bach
+	n.material = wasser
+	band(n, RINNE.slice(0, bis).map(func(p): return welt.iso(kachel(p)) - position), BREIT.slice(0, bis))
+	add_child(n)
+
+# Fliessendes Wasser entlang der Punkte `ort` (das Material kommt vom Knoten n); auch fuer den Wasserfall in die Schlucht (Hochalm.gd)
+static func band(n: Node2D, ort: Array, breit: Array) -> void:
 	var links := PackedVector2Array()
 	var rechts := PackedVector2Array()
 	var lang := PackedFloat32Array([0.0])
-	var ort: Array = RINNE.map(func(p): return welt.iso(kachel(p)) - position)
 	var fein: Array = []
 	for i in ort.size() - 1:
 		for j in 4:
-			fein.append([ort[i].cubic_interpolate(ort[i + 1], ort[maxi(0, i - 1)], ort[mini(ort.size() - 1, i + 2)], j / 4.0), lerpf(BREIT[i], BREIT[i + 1], j / 4.0)])
-	fein.append([ort.back(), BREIT.back()])
+			fein.append([ort[i].cubic_interpolate(ort[i + 1], ort[maxi(0, i - 1)], ort[mini(ort.size() - 1, i + 2)], j / 4.0), lerpf(breit[i], breit[i + 1], j / 4.0)])
+	fein.append([ort.back(), breit.back()])
 	var farbe := PackedColorArray()
 	for i in fein.size():
 		var tang: Vector2 = (fein[mini(i + 1, fein.size() - 1)][0] - fein[maxi(0, i - 1)][0]).normalized()
@@ -150,7 +170,32 @@ func _wasser() -> void:
 			c.append_array([farbe[i], farbe[i]])
 			if i > 0:
 				idx.append_array([i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2])
-		RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), idx, p, c, u))
+		RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), idx, p, c, u)
+		var kasten := Rect2(p[0], Vector2.ZERO)
+		for q in p:
+			kasten = kasten.expand(q)
+		RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, kasten.grow(20)))
+
+func _steig() -> void:
+	var n := Node2D.new()
+	n.position = -position
+	n.draw.connect(func():
+		for weg in [GIPFEL, TAL]:
+			var o: Array = weg.map(func(p): return welt.iso(kachel(p)))
+			var p := PackedVector2Array()
+			for i in o.size() - 1:
+				for j in 6:
+					p.append(o[i].cubic_interpolate(o[i + 1], o[maxi(0, i - 1)], o[mini(o.size() - 1, i + 2)], j / 6.0))
+			p.append(o.back())
+			for stil in [[12.0, Color(0.33, 0.27, 0.2, 0.8)], [8.0, Color(0.74, 0.67, 0.53)]]:
+				for i in p.size() - 1:
+					n.draw_line(p[i], p[i + 1], stil[1], stil[0])
+					n.draw_circle(p[i], stil[0] / 2.0, stil[1])
+			for i in range(5, p.size(), 17):   # rot-weiss-rote Markierung wie bei Wanderweg.gd
+				var q: Vector2 = p[i] + Vector2(13, -12)
+				n.draw_rect(Rect2(q - Vector2(7, 6), Vector2(14, 12)), Color(0.32, 0.22, 0.14))
+				for s in 3:
+					n.draw_rect(Rect2(q + Vector2(-6, -5 + s * 3.3), Vector2(12, 3.4)), Color(0.97, 0.97, 0.94) if s == 1 else Color(0.82, 0.14, 0.12)))
 	add_child(n)
 
 func _process(delta: float) -> void:
@@ -160,7 +205,7 @@ func _process(delta: float) -> void:
 		_eingang_pruefen()
 		_tunnel_pruefen()
 		_kuehe()
-		while _leute.size() < 7:
+		while _leute.size() < 12:
 			_dazu()
 	if welt.verkehr == null or not welt.verkehr.zu_sehen(welt.iso(Vector2(ort) + Vector2(7, 7))):
 		return
@@ -174,15 +219,18 @@ func _dazu() -> void:
 	oben.add_child(t)
 	var weg: Array = WEG.duplicate()
 	weg.append(WIESE[_leute.size() % WIESE.size()])
+	var wandert: bool = _leute.size() >= 7   # die uebrigen gehen den ganzen Wanderweg vom Gipfel bis ins Tal
+	if wandert:
+		weg = GIPFEL + WEG.slice(4) + TAL.slice(1)
 	var i: int = randi_range(1, weg.size() - 2)
-	_leute.append({"t": t, "weg": weg, "i": i, "zu": 1 if randf() < 0.5 else -1, "f": randf(), "warten": 0.0, "seite": randf_range(-5.0, 5.0)})
+	_leute.append({"t": t, "weg": weg, "i": i, "zu": 1 if randf() < 0.5 else -1, "f": randf(), "warten": 0.0, "seite": randf_range(-2.0, 2.0) if wandert else randf_range(-5.0, 5.0), "wandert": wandert})
 
 # Hinauf zur Burg, kurz hinein, wieder hinunter auf die Alm, dort stehen bleiben und zurueck
 func _gehen(l: Dictionary, delta: float) -> void:
 	var t = l["t"]
 	if l["warten"] > 0.0:
 		l["warten"] -= delta
-		t.visible = l["i"] > 0 or l["warten"] <= 0.0   # in der Burg sieht man sie nicht
+		t.visible = l["wandert"] or l["i"] > 0 or l["warten"] <= 0.0   # in der Burg sieht man sie nicht
 		return
 	var weg: Array = l["weg"]
 	var a: Vector2 = welt.iso(kachel(weg[l["i"]]))

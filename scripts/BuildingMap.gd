@@ -7544,6 +7544,13 @@ const STRASSEN_KURVEN := [
 	["Große Kurve rechts", [[0, 0, 0, 2, 2]]],
 	["Große Kurve links", [[0, 0, 0, -2, -2]]],
 ]
+# Laeuft die Strasse schraeg, geht es mit 45° wieder auf eine gerade Strasse (Wunsch des Nutzers 1.1.2027, vorher gab es nur „Gerade“)
+const SCHRAEG_KURVEN := [
+	["Kleine Kurve rechts", [[0, 1, 1]]],
+	["Kleine Kurve links", [[0, -1, -1]]],
+	["Große Kurve rechts", [[0, 0, 1, 1]]],
+	["Große Kurve links", [[0, 0, -1, -1]]],
+]
 # Gleise (Wunsch des Nutzers 22.12.2026): keine Kreuzungen und keine 90°-Kurven, nur Weichen.
 # Kleine Kurve 45°, grosse Kurve zweimal 22,5°, die Weiche zweigt auf eine grosse Kurve ab.
 # Schritt x.5 = halber Schritt (22,5°, auf den Kacheln ein Rösselsprung wie 2 vor, 1 zur Seite).
@@ -7632,7 +7639,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	var knoepfe: Array = []
 	if vor == Vector2i.ZERO:
 		knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
-	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE + (STRASSEN_KURVEN if art == "strasse" and (f.x == 0 or f.y == 0) else [])):
+	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE + ([] if art != "strasse" else STRASSEN_KURVEN if f.x == 0 or f.y == 0 else SCHRAEG_KURVEN)):
 		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
 	if art == "gleis" and (_year() < DOPPELGLEIS_AB or f.x != 0 and f.y != 0):
 		knoepfe = knoepfe.filter(func(b): return b[0] != "📏 Doppelgleis gerade")
