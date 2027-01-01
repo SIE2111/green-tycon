@@ -75,7 +75,7 @@ func _karten(r: Control, pid: String) -> void:
 		if voll:
 			_text(c, raum.tr("⛔ Ausgebucht: %d von %d Plätzen belegt.") % [p.laufende(w).size(), p.plaetze(w)], 16, WARN)
 		else:
-			_text(c, raum.tr("Für einen Kunden: %d Stück, du verdienst %s €.") % [p.stueckzahl(w), _pkt(p.gewinn(w, pid))] if p.kunde_da(pid) else "Dieses Jahr geht nur auf Lager, ein Kunde hat schon bestellt.", 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_text(c, raum.tr("Für einen Kunden: %d Stück, du verdienst %s €.") % [p.kunden_stueck(w, pid), _pkt(p.gewinn(w, pid))] if p.kunde_da(pid) else ("Diesen Monat gibt es keinen Kunden, es geht nur auf Lager." if p.nachfrage(pid) <= 0.0 else "Dieses Jahr geht nur auf Lager, ein Kunde hat schon bestellt."), 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_knopf(c, "📍 Hingehen", map.zum_werk.bind(p.werk_ziel(w)), 15).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	if werke.is_empty():
 		var w: String = _fehlt(pid)[0]

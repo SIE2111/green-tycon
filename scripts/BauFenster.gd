@@ -352,7 +352,13 @@ func _verlaengern_zeile(wo: String) -> void:
 func _zusatz(e: Array) -> Array:   # kleine Zeile ganz unten auf dem Bild
 	if map.werkstatt.has(e[0]):
 		return _vertrag_rest(e[0])
-	return ["🧱 Material fehlt", WARN] if e[1] == "ware" and not _prod().fehlt_stoff(werk, e[0], _prod().stueckzahl(werk)).is_empty() else []
+	if e[1] != "ware":
+		return []
+	if _prod().nachfrage(e[0]) <= 0.0:
+		return ["🤷 Kein Käufer", GRAU]
+	if not _prod().fehlt_stoff(werk, e[0], _prod().mat_stueck(werk, e[0])).is_empty():
+		return ["🧱 Material fehlt", WARN]
+	return ["🔥 Sehr gefragt", GRUEN] if _prod().nachfrage(e[0]) > 1.0 else []
 
 func _kurz(e: Array) -> Array:
 	if e[1] == "filter":
@@ -411,7 +417,7 @@ func _karten(r: Control, pid: String) -> void:
 
 func _material_karte(r: Control, pid: String) -> void:
 	var p = _prod()
-	var f: Dictionary = p.fehlt_stoff(werk, pid, p.stueckzahl(werk))
+	var f: Dictionary = p.fehlt_stoff(werk, pid, p.mat_stueck(werk, pid))
 	if f.is_empty():
 		return
 	var teile: Array = f.keys().map(func(s): return "%d × %s%s" % [f[s], raum.tr(map.mat.name_von(s)), raum.tr(" (aus deinem Werk, halb so teuer)") if map.mat.hat_gruen(s) else ""])
@@ -421,11 +427,15 @@ func _material_karte(r: Control, pid: String) -> void:
 
 func _kunde_karte(r: Control, pid: String) -> void:
 	var p = _prod()
-	var n: int = p.stueckzahl(werk)
+	var n: int = p.kunden_stueck(werk, pid)
 	if not p.kunde_da(pid):
-		_karte(r, "📋 Für einen Kunden", ["Dieses Jahr hat schon ein Kunde bestellt. Der nächste kommt %d." % (map._year() + 1)], GRAU)
+		var warum: String = "Diesen Monat will das niemand kaufen. Nächsten Monat kann es anders sein."
+		if p.nachfrage(pid) > 0.0:
+			warum = "Dieses Jahr hat schon ein Kunde bestellt. Der nächste kommt %d." % (map._year() + 1)
+		_karte(r, "📋 Für einen Kunden", [warum], GRAU)
 		return
-	var c := _karte(r, "📋 Für einen Kunden", ["%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n))], _kunde_satz(pid, n)], GRUEN)
+	var lust: String = "Nachfrage diesen Monat: wenig." if p.nachfrage(pid) < 1.0 else ("Nachfrage diesen Monat: sehr groß!" if p.nachfrage(pid) > 1.0 else "Nachfrage diesen Monat: normal.")
+	var c := _karte(r, "📋 Für einen Kunden", [lust, "%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n))], _kunde_satz(pid, n)], GRUEN)
 	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_knopf(c, "📋 Für Kunden bauen", func(): _tat(pid, "auftrag", true), 17)
 	else:

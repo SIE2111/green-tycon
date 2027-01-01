@@ -446,11 +446,30 @@ func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
 	return roundf(n * _preis(pid) * anteil * (2.0 if doppelt(werk, pid) else 1.0) * map.gewinn_faktor())
 
 func gewinn(werk: String, pid: String) -> float:
-	return auftrag_gewinn(werk, pid, stueckzahl(werk))
+	return auftrag_gewinn(werk, pid, kunden_stueck(werk, pid))
+
+# Nachfrage der Kunden, je Erfindung und Monat verschieden (Wunsch des Nutzers 1.1.2027): 0 = niemand will es,
+# 0.5 = wenig, 1 = normal, 1.5 = viel. Fest je Monat, damit erneutes Oeffnen nichts aendert.
+func nachfrage(pid: String) -> float:
+	var monat: int = clampi(int(map._days_done / map.TAGE_MONAT), 0, 11)
+	var wurf: int = hash("%s|%d|%d" % [pid, map._year(), monat]) % 100
+	if wurf < 20:
+		return 0.0
+	if wurf < 35:
+		return 0.5
+	return 1.0 if wurf < 75 else 1.5
+
+# So viele bestellt der Kunde in diesem Monat
+func kunden_stueck(werk: String, pid: String) -> int:
+	return int(round(stueckzahl(werk) * nachfrage(pid)))
+
+# Fuer so viele wird Material gebraucht: Kundenauftrag oder Lager, was mehr ist
+func mat_stueck(werk: String, pid: String) -> int:
+	return maxi(kunden_stueck(werk, pid) if kunde_da(pid) else 0, vorrat_stueck(werk))
 
 # Jede Erfindung bestellt nur ein Kunde im Jahr
 func kunde_da(pid: String) -> bool:
-	return int(auftrag_jahr.get(pid, 0)) != map._year()
+	return int(auftrag_jahr.get(pid, 0)) != map._year() and nachfrage(pid) > 0.0
 
 # Was die Ware aus dem Lager nach und nach einbringt, und was davon bleibt
 func lager_erloes(werk: String, pid: String) -> float:
@@ -467,14 +486,16 @@ func bestellen(werk: String, code: String) -> String:
 	if voll(werk):
 		return "Eins nach dem anderen. Mehr Platz habe ich gerade nicht."
 	if art == "material":
-		var f: Dictionary = fehlt_stoff(werk, pid, stueckzahl(werk))
+		var f: Dictionary = fehlt_stoff(werk, pid, mat_stueck(werk, pid))
 		if not map._pay(stoff_kosten(f)):
 			return "Dafür reicht das Geld nicht."
 		for s in f:
 			map.mat._liefern(s, int(f[s]))
 		map._rebuild_hand(true)
 		return "Das Material ist da. Jetzt können wir %s bauen." % map.PRODUCTS[pid][0]
-	var n: int = stueckzahl(werk) if art == "auftrag" else vorrat_stueck(werk)
+	var n: int = kunden_stueck(werk, pid) if art == "auftrag" else vorrat_stueck(werk)
+	if art == "auftrag" and not kunde_da(pid):
+		return "Dafür gibt es gerade keinen Kunden."
 	if n <= 0:
 		return "Dein Lager ist voll. Erweitere es, bau ein größeres Lager oder warte, bis etwas verkauft ist."
 	var braucht: Dictionary = stoff_bedarf(werk, pid, n)

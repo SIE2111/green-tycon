@@ -2145,4 +2145,12 @@ const T := {
 	"🔒 %s · erst: %s": "🔒 %s · first: %s",
 	"Mit zwei Mitarbeitern erfindet ein Team gleichzeitig eine zweite Sache.": "With two staff, a team invents a second thing at the same time.",
 	"Dir fehlen noch %d Erfindungen.": "You still need %d inventions.",
+	"🤷 Kein Käufer": "🤷 No buyer",
+	"🔥 Sehr gefragt": "🔥 In high demand",
+	"Diesen Monat will das niemand kaufen. Nächsten Monat kann es anders sein.": "Nobody wants to buy this this month. Next month may be different.",
+	"Nachfrage diesen Monat: wenig.": "Demand this month: low.",
+	"Nachfrage diesen Monat: sehr groß!": "Demand this month: very high!",
+	"Nachfrage diesen Monat: normal.": "Demand this month: normal.",
+	"Dafür gibt es gerade keinen Kunden.": "There is no customer for this right now.",
+	"Diesen Monat gibt es keinen Kunden, es geht nur auf Lager.": "No customer this month, only for stock.",
 }
