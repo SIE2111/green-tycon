@@ -1919,4 +1919,8 @@ const T := {
 	"❌ Wanderweg weg": "❌ Remove hiking trail",
 	"Wanderweg": "Hiking trail",
 	"Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere.": "Marked, even across the mountains. Staying on the trail protects plants and animals.",
+	"🚆 Normalen Zug nehmen": "🚆 Use the normal train",
+	"🚆 Nostalgiezug nehmen": "🚆 Use the vintage train",
+	"🚆 Gleis fertig: Nostalgiezug aufstellen": "🚆 Track is finished: put the vintage train on it",
+	"Der Nostalgiezug steht auf deinem Gleis. Seine Dampflok verbrennt Kohle und raucht, darum fährt so ein Zug heute nur noch für Ausflüge.": "The vintage train is on your track. Its steam engine burns coal and smokes, so trains like this only run for excursions today.",
 }

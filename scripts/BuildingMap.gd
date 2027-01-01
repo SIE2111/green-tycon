@@ -7854,17 +7854,33 @@ func _zug_knopf(knoepfe: Array) -> void:
 					_weiche_umstellen()
 				_schienenzug._zug.losschicken()
 				_show_toast("Dein Zug fährt zur Weiche. Ist das große Gleis frei, dreht er eine Runde um die Stadt und kommt zurück.")])
-	knoepfe.append(["🚆 Zug wegnehmen" if da else "🚆 Gleis fertig: Zug aufstellen", func():
-		_info_zu()
-		if da:
+	if da:   # Welcher Zug? (Wunsch des Nutzers 1.1.2027)
+		if not _schienenzug.unterwegs():
+			var alter: bool = _schienenzug.nostalgie()
+			knoepfe.append(["🚆 Normalen Zug nehmen" if alter else "🚆 Nostalgiezug nehmen", func():
+				_info_zu()
+				_zug_waehlen(not alter)])
+		knoepfe.append(["🚆 Zug wegnehmen", func():
+			_info_zu()
 			_ki_gesagt.erase("zug_sig")
-		elif _schienenzug.zu_kurz():
-			_show_toast("Für einen Zug ist das Gleis noch zu kurz. Er braucht mindestens 4 Felder.")
-			return
-		else:
-			_ki_gesagt["zug_sig"] = _schienenzug.signatur()
-			_show_toast("Der Zug steht auf deinem Gleis. Stell die Weiche um, dann fährt er aufs große Gleis." if _schienenzug.hat_anschluss() else "Der Zug steht auf deinem Gleis.")
-		_schienenzug.pruefen()])
+			_schienenzug.pruefen()])
+	else:
+		for alter in [false, true]:
+			knoepfe.append(["🚆 Gleis fertig: Nostalgiezug aufstellen" if alter else "🚆 Gleis fertig: Zug aufstellen", func():
+				_info_zu()
+				if _schienenzug.zu_kurz():
+					_show_toast("Für einen Zug ist das Gleis noch zu kurz. Er braucht mindestens 4 Felder.")
+					return
+				_ki_gesagt["zug_sig"] = _schienenzug.signatur()
+				_zug_waehlen(alter)])
+
+func _zug_waehlen(alter: bool) -> void:
+	_ki_gesagt["zug_nostalgie"] = alter
+	if alter:
+		_show_toast("Der Nostalgiezug steht auf deinem Gleis. Seine Dampflok verbrennt Kohle und raucht, darum fährt so ein Zug heute nur noch für Ausflüge.")
+	else:
+		_show_toast("Der Zug steht auf deinem Gleis. Stell die Weiche um, dann fährt er aufs große Gleis." if _schienenzug.hat_anschluss() else "Der Zug steht auf deinem Gleis.")
+	_schienenzug.pruefen()
 
 # Was Max' Zug an der Weiche macht
 func _zug_satz() -> String:

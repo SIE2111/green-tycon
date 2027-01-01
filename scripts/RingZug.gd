@@ -16,6 +16,7 @@ var welt
 var weg: Array = []        # Punkte der Schleife (Kachel-Koordinaten, Kachelmitte), geschlossen
 var halt_bei: int = -1     # Index des Bahnhofsfelds im Weg
 var elektrisch := false
+var nostalgie := false      # Dampflok und alte Wagen (Wunsch des Nutzers 1.1.2027)
 var bahnhof := Rect2()      # Grund des Bahnhofs: steht dort das Bahnhofsbild, faehrt der Zug sichtbar auf dem hinteren Gleis
 var bahnhof_id := ""
 var _laenge := 0.0
@@ -187,6 +188,8 @@ func _bild(n: Node2D) -> Sprite2D:
 	return sp
 
 func _wagen_name(nr: int) -> String:
+	if nostalgie:
+		return "zug_dampflok" if nr == 0 else ("zug_nostalgie_gruen" if nr % 2 == 1 else "zug_nostalgie_rot")
 	return "zug_diesellok" if nr == 0 else "zug_wagen_alt"
 
 # Ohne Oberleitung: Diesellok und Personenwagen wie beim grossen Zug. Die Bilder gibt es schraeg nach unten (_v)
@@ -197,12 +200,13 @@ func _lok_bild(n: Node2D, nr: int, a: Vector2, b: Vector2) -> bool:
 		if alt != null:
 			alt.free()
 		ZugBild.zeichne(n, _wagen_name(nr), a - b, bild_breite / 224.0)
-		if _wagen_name(nr) == "zug_diesellok":
+		if _wagen_name(nr) in ["zug_diesellok", "zug_dampflok"]:
 			var qualm = n.get_node_or_null("Rauch")
 			if qualm == null:
 				qualm = welt.rauchfahne(bild_breite / 165.0)
+				qualm.dampf = nostalgie
 				n.add_child(qualm)
-			qualm.position = Vector2(0, -0.31 * bild_breite)   # am Dach der Lok
+			qualm.position = ZugBild.schlot("zug_dampflok", a - b, bild_breite / 224.0) if nostalgie else Vector2(0, -0.31 * bild_breite)   # am Schlot, sonst am Dach
 		return true
 	var d: Vector2 = welt.iso(a) - welt.iso(b)
 	var pfad := "res://assets/verkehr/%s_%s.png" % [_wagen_name(nr), "v" if d.y > 0.0 else "h"]

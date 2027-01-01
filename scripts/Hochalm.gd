@@ -22,6 +22,10 @@ const SCHLUCHT_MASS := 0.68
 const SCHLUCHT_FELD := Rect2i(46, -37, 6, 10)   # dort baut niemand
 var schlucht: Sprite2D = null
 var damm: Node2D = null              # Staumauer.gd
+# Wanderer gehen ueber die Haengebruecke (Wunsch des Nutzers 1.1.2027): Weg ueber die Bretter, Punkte in schlucht.png
+const STEG := [Vector2(520, 275), Vector2(565, 288), Vector2(630, 320), Vector2(700, 358), Vector2(770, 385), Vector2(830, 400), Vector2(890, 412), Vector2(955, 435), Vector2(1030, 478), Vector2(1100, 505)]
+var _steg: Node2D = null
+var _wanderer: Array = []
 # Der Bach vom grossen Berg laeuft ueber die Wiese und faellt als Wasserfall in den Fluss der Schlucht (Punkte in schlucht.png, Breite)
 const FALL := [[Vector2(-22, 425), 20.0], [Vector2(30, 462), 18.0], [Vector2(110, 482), 16.0], [Vector2(200, 482), 15.0], [Vector2(260, 486), 15.0], [Vector2(292, 500), 15.0], [Vector2(306, 545), 14.0], [Vector2(312, 600), 16.0],
 	[Vector2(335, 645), 18.0], [Vector2(400, 690), 20.0], [Vector2(470, 715), 22.0]]
@@ -79,6 +83,7 @@ func richte_ein(w) -> void:
 		schlucht.material = w._berg_mat
 		w._ebene.add_child(schlucht)
 		_wasserfall()
+		_wanderer_dazu()
 	for i in ROUTEN.size():
 		_wer.append({"f": randf(), "warten": 0.0, "t": randf()})
 	for n in ["kletter_1", "kletter_2", "kletter_3", "sichern"]:
@@ -100,9 +105,48 @@ func setze_damm(da: float) -> void:
 		damm.position = (schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS
 		damm.material = welt._berg_mat
 		schlucht.add_child(damm)
+		schlucht.move_child(_steg, -1)   # die Wanderer gehen vor der Mauer
 	if damm != null:
 		damm.visible = da > 0.0
 		damm.setze(da)
+
+func _wanderer_dazu() -> void:
+	_steg = Node2D.new()
+	schlucht.add_child(_steg)
+	var null_punkt: Vector2 = (schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS
+	var weg: Array = STEG.map(func(p): return null_punkt + p)
+	for i in 3:
+		var f = load("res://scripts/VerkehrTeil.gd").new()
+		f.figur(["mensch_jogger", "mensch_opa", "mensch_maedchen"][i])
+		f.scale = Vector2.ONE * 0.8 / SCHLUCHT_MASS   # so gross wie die Wanderer am Berg
+		_steg.add_child(f)
+		_wanderer.append({"t": f, "weg": weg, "i": i * 3, "zu": 1 if i != 1 else -1, "f": randf(), "warten": 0.0})
+		f.position = weg[i * 3]
+
+func _wandern(delta: float) -> void:
+	for l in _wanderer:
+		if l["warten"] > 0.0:   # kurz schauen
+			l["warten"] -= delta
+			continue
+		var weg: Array = l["weg"]
+		if l["i"] + l["zu"] < 0 or l["i"] + l["zu"] >= weg.size():
+			l["zu"] = -l["zu"]
+			l["warten"] = randf_range(2.0, 6.0)
+			continue
+		var a: Vector2 = weg[l["i"]]
+		var b: Vector2 = weg[l["i"] + l["zu"]]
+		var t = l["t"]
+		l["f"] += delta * 24.0 / maxf(1.0, a.distance_to(b) * SCHLUCHT_MASS)
+		t.schritt += delta
+		if l["f"] >= 1.0:
+			l["f"] = 0.0
+			l["i"] += l["zu"]
+			continue
+		var r: Vector2 = b - a
+		var k := Vector2(r.x / 64.0 + r.y / 32.0, r.y / 32.0 - r.x / 64.0)   # Richtung in Kacheln
+		t.richtung = Vector2(signf(k.x), 0) if absf(k.x) > absf(k.y) else Vector2(0, signf(k.y))
+		t.position = a.lerp(b, l["f"])
+		t.queue_redraw()
 
 func _wasserfall() -> void:
 	var bett := Node2D.new()     # Steine am Rand, damit der Bach nicht einfach auf der Wiese liegt
@@ -165,6 +209,8 @@ func _process(delta: float) -> void:
 		welt.tunnel_breite("hochalm", breit, _bogen, welt.unten(ORT, GROESSE), TUNNEL_ECKE_BREIT if breit else TUNNEL_ECKE)
 	if welt.verkehr == null:
 		return
+	if _steg != null and welt.verkehr.zu_sehen(welt.iso(SCHLUCHT)):
+		_wandern(delta)
 	_wand.visible = welt.verkehr._jahr >= KLETTERN_AB
 	if not _wand.visible or not welt.verkehr.zu_sehen(_ort(Vector2(900, 700))):
 		return

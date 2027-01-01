@@ -128,6 +128,9 @@ func signatur() -> int:
 func aufgestellt() -> bool:
 	return int(map._ki_gesagt.get("zug_sig", -1)) == signatur()
 
+func nostalgie() -> bool:
+	return bool(map._ki_gesagt.get("zug_nostalgie", false))
+
 # Die Weiche stellt Max von Hand: offen = sein Zug darf auf das grosse Gleis
 func weiche_offen() -> bool:
 	return bool(map._ki_gesagt.get("zug_weiche", false))
@@ -201,7 +204,7 @@ func zu_kurz() -> bool:
 
 func pruefen() -> void:
 	_t = 0.0
-	var sig: int = hash([signatur(), _lang(), welt.bahn.weiche if welt.bahn != null else 0.0, welt.bahn.wagen_zahl if welt.bahn != null else 0]) if aufgestellt() else -1
+	var sig: int = hash([signatur(), _lang(), welt.bahn.weiche if welt.bahn != null else 0.0, welt.bahn.wagen_zahl if welt.bahn != null else 0, nostalgie()]) if aufgestellt() else -1
 	if sig != -1 and unterwegs() and signatur() == _gleis_sig:
 		return   # erst, wenn er wieder daheim ist
 	_gleis_sig = signatur()
@@ -241,7 +244,8 @@ func pruefen() -> void:
 			lang += Vector2(strecke[i]).distance_to(Vector2(strecke[i + 1]))
 		hoechstens = clampi(int((lang - 2.5) / 2.15), 1, hoechstens)
 	z.anzahl = clampi(strecke.size() / 3, 1, hoechstens)   # bis zu vier Wagen, ab 2000 fuenf, so lang wie das Gleis es zulaesst
-	z.elektrisch = strom
+	z.nostalgie = nostalgie()
+	z.elektrisch = strom and not z.nostalgie   # die Dampflok faehrt auch unter dem Fahrdraht mit Dampf
 	welt.add_child(z)
 	_zug = z
 

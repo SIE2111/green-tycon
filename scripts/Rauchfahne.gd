@@ -7,6 +7,7 @@ const LEBEN := 2.4
 
 var welt = null
 var gross := 1.0             # 1 = grosse Lok
+var dampf := false           # Dampflok: heller Dampf statt Dieselruss
 var _wolken: Array = []      # [Ort auf der Karte, Tempo, Alter, Breite]
 var _uhr := 0.0
 static var _bild: Texture2D = null   # einmal erzeugen und festhalten, sonst erscheinen leere Kaestchen
@@ -35,4 +36,4 @@ func _draw() -> void:
 	for w in _wolken:
 		var alt: float = w[2] / LEBEN
 		var g := Vector2(w[3], w[3] * t.get_height() / t.get_width()) * lerpf(0.35, 1.0, alt)
-		draw_texture_rect(t, Rect2(w[0] - g / 2.0, g), false, Color(0.25, 0.24, 0.23).lerp(Color(0.45, 0.44, 0.43), alt) * Color(1, 1, 1, 0.75 * (1.0 - alt)))
+		draw_texture_rect(t, Rect2(w[0] - g / 2.0, g), false, (Color(0.78, 0.77, 0.76).lerp(Color(0.95, 0.95, 0.95), alt) if dampf else Color(0.25, 0.24, 0.23).lerp(Color(0.45, 0.44, 0.43), alt)) * Color(1, 1, 1, 0.75 * (1.0 - alt)))

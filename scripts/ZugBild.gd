@@ -15,6 +15,16 @@ const MASSE := {
 	"zug_gueter_h": [57.0, 170.0, 160.0, 52.0, 60.0, 5.1],
 	"zug_wagen_alt_v": [175.0, 160.0, 171.0, 44.0, 48.0, 12.9],
 	"zug_wagen_alt_h": [49.0, 160.0, 171.0, 44.0, 48.0, 14.8],
+	"zug_nostalgie_gruen_v": [175.0, 160.0, 171.0, 44.0, 57.0, 10.0],
+	"zug_nostalgie_gruen_h": [49.0, 160.0, 171.0, 44.0, 57.0, 10.0],
+	"zug_nostalgie_rot_v": [175.0, 160.0, 171.0, 44.0, 57.0, 10.0],
+	"zug_nostalgie_rot_h": [49.0, 160.0, 171.0, 44.0, 57.0, 10.0],
+}
+# Die Dampflok ist kein Kasten (Schlot, Kessel): sie wird als ganzes Bild gezeichnet und in Kurven nur ein wenig geneigt.
+# Punkt: Muendung des Schlots im Bild, dort steigt der Dampf auf
+const GANZ := {
+	"zug_dampflok_v": Vector2(168, 50),
+	"zug_dampflok_h": Vector2(171, 4),
 }
 const TIEF := 22.0    # so weit reichen Raeder und Trittbretter unter die Seitenwand
 const BOGEN := 8
@@ -24,13 +34,35 @@ const BUEGEL := {"zug_elok": [[Vector2(45, 0), Vector2(80, 0), Vector2(85, 27), 
 static var _bilder: Dictionary = {}   # festhalten: der Zeichenauftrag merkt sich nur die Nummer des Bilds
 
 static func kann(name: String) -> bool:
-	return MASSE.has(name + "_v")
+	return MASSE.has(name + "_v") or GANZ.has(name + "_v")
 
 static func _iso(v: Vector2) -> Vector2:
 	return Vector2(v.x - v.y, (v.x + v.y) * 0.5)
 
+# Wie das ganze Bild liegt: [Name, Bild, Transform ab der Gleismitte]
+static func _ganz(name: String, richtung: Vector2, f: float) -> Array:
+	var d: Vector2 = _iso(richtung.normalized())
+	var bild: String = name + ("_v" if d.y > 0.0 else "_h")
+	if not _bilder.has(bild):
+		_bilder[bild] = load(PFAD % bild)
+	var neigung: float = clampf(atan2(absf(d.y), absf(d.x)) - atan(0.5), -0.45, 0.45) * (1.0 if (d.x >= 0.0) == (d.y > 0.0) else -1.0)
+	return [bild, _bilder[bild], Transform2D(neigung, Vector2.ZERO) * Transform2D(Vector2(-f if d.x < 0.0 else f, 0), Vector2(0, f), Vector2.ZERO)]
+
+static func schlot(name: String, richtung: Vector2, f: float) -> Vector2:
+	var g: Array = _ganz(name, richtung, f)
+	var gr: Vector2 = g[1].get_size()
+	return g[2] * (GANZ[g[0]] - Vector2(gr.x / 2.0, gr.y - gr.x / 4.0))
+
 # richtung: wohin der Wagen faehrt (Kacheln), f: Bildpunkte im Spiel je Punkt im Bild
 static func zeichne(n: Node2D, name: String, richtung: Vector2, f: float) -> void:
+	if GANZ.has(name + "_v"):
+		var g: Array = _ganz(name, richtung, f)
+		var gr: Vector2 = g[1].get_size()
+		n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		n.draw_set_transform_matrix(g[2])
+		n.draw_texture(g[1], Vector2(-gr.x / 2.0, -gr.y + gr.x / 4.0))
+		n.draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	var u: Vector2 = richtung.normalized()
 	var vorn: bool = u.x + u.y > 0.0        # man sieht die Stirnseite, sonst das Heck
 	if not vorn:
