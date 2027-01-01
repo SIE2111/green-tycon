@@ -31,14 +31,17 @@ const GLEICHZEITIG := 2
 const GLEICHZEITIG_WERK := {"gewerbe": 1, "fabrik": 3}
 # Grosse Dinge (Autos, Busse, Zuege, Flugzeuge) passen nicht in die kleine Werkstatt der Gewerbehalle:
 # die baut Max' Technikwerk oder sein E-Auto-Werk (Wunsch des Nutzers)
-const GROSS := ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "autobus", "wasserstoffzug", "eflug"]
+# Grosses (Wunsch des Nutzers 1.1.2027: "LKW nur in Fabrik oder grosser Montagehalle, alles was groesser ist"): Fahrzeuge,
+# grosse Windkraft, Haus-Bausaetze, Pools. Nur Technikwerk, grosse Montagehalle und die Fachfabrik bauen das.
+const GROSS := ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "autobus", "wasserstoffzug", "eflug",
+	"windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "niedrigenergiehaus", "plusenergie", "naturpool", "raumsolarantenne", "fusionsmagnet", "fusionproto"]
 # Werke, die alles bauen, was aus ihrem Material besteht (zusaetzlich zu SPEZIAL): Stahl, Glas, Holz
 const AUS_STOFF := {"giesserei": "stahl", "glashuette": "glas", "saegewerk": "holz"}
 # Max' eigene Fachfabriken (nur wenn gebaut): bauen Erfindungen aus ihrem Fach
 const FACH := {
-	"fahrradfabrik": ["fahrradanhaenger", "ebike", "lastenrad", "eroller"],
+	"fahrradfabrik": ["fahrradanhaenger", "lastenrad", "eroller"],
 	"windradfabrik": ["miniwind", "windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "dachwindrad", "windpumpe"],
-	"eautowerk": ["hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
+	"eautowerk": ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
 # Roboter fuer Haus und Garten (Wunsch des Nutzers 31.12.2026): bauen alle Montagehallen und das Technikwerk
 const ROBOTER := ["poolroboter", "saugroboter", "maehroboter", "beetroboter", "haushelfer"]
@@ -355,6 +358,8 @@ func kann(werk: String, pid: String) -> bool:
 		return false
 	if FACH.has(werk):
 		return pid in FACH[werk]
+	if pid in GROSS:
+		return werk in ["montagewerk", "technikwerk"]
 	if AUS_STOFF.has(werk) and STOFF.has(pid) and AUS_STOFF[werk] in STOFF[pid]:
 		return true
 	if werk == "montagewerk":   # alles wie die Werkstatt, dazu Elektrogeraete
@@ -402,7 +407,7 @@ func werk_ziel(werk: String) -> String:
 
 func werk_text(pid: String) -> String:
 	if werke_fuer(pid).is_empty() and pid in GROSS:
-		return "dein Technikwerk (erst bauen: Bauen, ab 1990)"
+		return "deine große Montagehalle oder dein Technikwerk (erst bauen: Bauen)"
 	return " oder ".join(werke_fuer(pid).map(ort_name))   # immer das Gebaeude, nie der Name des Grundstuecks
 
 func stueckzahl(werk: String) -> int:

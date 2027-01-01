@@ -81,7 +81,7 @@ const T := {
 	" und %d Stück mehr Platz": " and room for %d more pieces",
 	"🏗️ Halle erweitern: 1 Auftrag mehr%s · einmalig %d EUR": "🏗️ Extend hall: 1 more order%s · %d EUR one-off",
 	" (aus deinem Werk, halb so teuer)": " (from your works, half the price)",
-	"dein Technikwerk (erst bauen: Bauen, ab 1990)": "your tech works (build it first: Build, from 1990)",
+	"deine große Montagehalle oder dein Technikwerk (erst bauen: Bauen)": "your large assembly hall or your tech works (build it first: Build)",
 	" oder ": " or ",
 	"⛔ Ausgebucht: ": "⛔ Fully booked: ",
 	"Wir sind ausgebucht! ": "We're fully booked! ",
