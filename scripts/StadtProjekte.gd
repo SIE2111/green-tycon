@@ -13,8 +13,12 @@ const LISTE := [
 		"satz": "Gelbe Natriumlampen statt alter Quecksilberlampen: gleich hell, viel weniger Strom und CO2."},
 	{"id": "tram", "geld": 8000.0, "ab": 1986, "emoji": "🚃", "name": "Elektrische Straßenbahn", "bild": "res://assets/verkehr/strassenbahn_v.png", "werte": {"co2": 10.0, "luft": 4.0},
 		"satz": "In eine Straßenbahn passen so viele Leute wie in sehr viele Autos: weniger Abgase und CO2."},
+	{"id": "staudamm", "geld": 10000.0, "ab": 1988, "emoji": "🌊", "name": "Staumauer und Wasserkraftwerk", "bild": "", "werte": {"co2": 15.0, "strom": 8.0},
+		"satz": "Der Stausee in der Schlucht hebt Wasser auf. Brauchen viele gleichzeitig Strom, laufen in wenigen Minuten die Turbinen, ganz ohne Rauch."},
 	{"id": "belag", "geld": 7000.0, "ab": 1990, "emoji": "🛣️", "name": "Neuer Straßenbelag", "bild": "", "werte": {"co2": 4.0, "luft": 1.0},
 		"satz": "Auf glattem Asphalt rollen Autos und Räder leiser und leichter als auf Pflaster. In der Innenstadt bleiben die Pflastersteine."},
+	{"id": "seilbahn", "geld": 8000.0, "ab": 1990, "emoji": "⛰️", "name": "Seilbahn auf den Berg", "bild": "", "werte": {"co2": 3.0, "zufrieden": 4.0},
+		"satz": "Ein Motor in der Station zieht alle Gondeln mit Strom. So kommen alle ohne Auto und ohne Abgase auf den Berg. Oben bitte auf den Wegen bleiben, dort wachsen seltene Blumen."},
 	{"id": "solar", "geld": 6000.0, "ab": 1991, "emoji": "☀️", "name": "Solardächer auf Schulen", "bild": "", "werte": {"co2": 6.0, "strom": 3.0},
 		"satz": "Solarzellen auf den Schulen machen Strom aus Sonnenlicht, ganz ohne Rauch."},
 	{"id": "fenster", "geld": 6000.0, "ab": 1993, "braucht": "dreifachglas", "emoji": "🪟", "name": "Fenstertausch", "bild": "", "werte": {"co2": 8.0, "luft": 1.0},
@@ -55,7 +59,9 @@ const STRAFE_GELD := [1000.0, 1500.0, 2000.0, 3000.0]
 const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 	"lampen": ["Die alten Quecksilberlampen stapeln sich im Lager. Wohin damit?", "Als Sondermüll abgeben", "In den Restmüll werfen", "Quecksilber ist giftig. Als Sondermüll wird es sicher gesammelt."],
 	"tram": ["Die Straßenbahn quietscht laut in der Kurve.", "Schienen schmieren und schleifen lassen", "Die Fahrgäste sollen sich die Ohren zuhalten", "Gepflegte Schienen sind leise. Dann fahren auch mehr Leute gern mit."],
+	"staudamm": ["Die Turbinen könnten noch mehr Wasser brauchen. Dann wäre der Bach darunter trocken.", "Immer genug Wasser im Bach lassen", "Den ganzen Bach in das Rohr leiten", "Dieses Restwasser brauchen Fische, Krebse und Pflanzen zum Leben."],
 	"belag": ["Wohin mit den alten Pflastersteinen?", "In der Innenstadt wieder verwenden", "Auf die Deponie kippen", "Natursteine halten sehr lange. Wer sie wieder verwendet, spart Geld und neues Material."],
+	"seilbahn": ["Genau dort, wo eine Stütze stehen soll, wachsen seltene Blumen.", "Die Stütze ein Stück weiter aufstellen", "Die Blumen einfach zubetonieren", "Auf dem Berg wachsen Pflanzen sehr langsam. Ein paar Meter Abstand retten sie."],
 	"mauern": ["Womit sollen die alten Steine gereinigt werden?", "Sanft, mit feinem Strahl und wenig Druck", "Mit starker Säure", "Säure greift den Stein an. Sanft gereinigt hält er noch viele Jahre."],
 	"solar": ["Ein Schuldach ist alt und undicht.", "Zuerst das Dach reparieren, dann die Solarzellen", "Die Solarzellen trotzdem gleich drauf", "Solarzellen bleiben viele Jahre oben. Das Dach darunter muss halten."],
 	"fenster": ["In den neuen Zimmern beschlagen die Wände.", "Den Leuten zeigen, wie man kurz und kräftig lüftet", "Löcher in die neuen Fenster bohren", "Neue Fenster sind dicht. Kurz ganz öffnen bringt die feuchte Luft hinaus."],
@@ -75,7 +81,9 @@ const PROBLEM_EIGEN := {   # je Projekt eines, kommt zuerst
 const FRAGEN := {   # zur Halbzeit eine Quizfrage: [Frage, richtig, falsch, Erklaerung, falsch]
 	"lampen": ["Wie viel Licht macht eine Natriumlampe aus gleich viel Strom wie eine Quecksilberlampe?", "Etwa doppelt so viel", "Nur halb so viel", "Darum spart die Stadt damit Strom.", "Genau gleich viel"],
 	"tram": ["Welche Spannung braucht eine Straßenbahn aus der Oberleitung?", "Etwa 600 bis 750 Volt Gleichstrom", "230 Volt wie aus der Steckdose", "Die meisten Straßenbahnen fahren mit 600 bis 750 Volt, die große Eisenbahn bei uns mit 15.000 Volt.", "15.000 Volt wie die Eisenbahn"],
+	"staudamm": ["Wozu staut man das Wasser zu einem See?", "Um Strom zu machen, wenn man ihn braucht", "Damit das Wasser wärmer wird", "Der See ist ein Vorrat. Das Wasser bleibt oben, bis viele gleichzeitig Strom brauchen.", "Um mehr Regen zu bekommen"],
 	"belag": ["Auf welcher Straße sind Autos am lautesten?", "Auf Kopfsteinpflaster", "Auf glattem Asphalt", "Auf Pflaster rumpeln die Reifen über jede Fuge. Glatter Asphalt ist leiser.", "Auf allen gleich laut"],
+	"seilbahn": ["Wo sitzt der Motor einer Seilbahn?", "In einer der beiden Stationen", "In jeder Gondel", "Ein einziger Motor bewegt das Seil und damit alle Gondeln. Sie brauchen keinen Tank und keinen Akku.", "Oben auf jeder Stütze"],
 	"mauern": ["Woher kommt der schwarze Belag auf alten Mauern?", "Aus Ruß und Abgasen", "Stein wird im Alter von selbst schwarz", "Ruß, Staub und Abgase bilden auf dem Stein dunkle Krusten.", "Die Baumeister haben ihn schwarz gestrichen"],
 	"solar": ["Liefert eine Solarzelle auch bei Wolken Strom?", "Ja, aber weniger", "Nein, gar nicht", "Auch das Licht durch die Wolken lässt sich nutzen.", "Sogar mehr als bei Sonne"],
 	"fenster": ["Welches Fenster hält die Wärme am besten im Haus?", "Eines mit drei Scheiben", "Eines mit einer dicken Scheibe", "Das Gas zwischen den Scheiben hält die Wärme zurück, nicht das Glas selbst.", "Eines ohne Rahmen"],
@@ -119,7 +127,9 @@ const Sprache := preload("res://scripts/Sprache.gd")
 const AUFTRAG := {
 	"lampen": ["Unsere Straßen haben alte Quecksilberlampen. Sie brauchen viel Strom, und Quecksilber ist giftig. Neue Natriumlampen machen aus gleich viel Strom doppelt so viel Licht.", ["Zählen, wo Lampen stehen und wo es zu dunkel ist", "Strom abschalten, alte Lampen abbauen und als Sondermüll abgeben", "Neue Lampen auf die Masten setzen und parallel anschließen", "Prüfen, ob alle leuchten und niemanden blenden"]],
 	"tram": ["Die Stadt bekommt eine elektrische Straßenbahn rund um Rathaus, Universität und Unipark. Eine volle Bahn ersetzt sehr viele Autos und hat keinen Auspuff.", ["Die Strecke und die Haltestellen planen", "Schienen in die Straße legen und verschweißen", "Masten setzen und die Oberleitung spannen", "Haltestellen bauen und Probe fahren"]],
+	"staudamm": ["In der Schlucht zwischen den Bergen fällt das Wasser tief hinunter. Eine Mauer staut es zu einem See, und ein Kraftwerk macht daraus Strom ohne Rauch. Dann verbrennt das Kohlekraftwerk weniger Kohle.", ["Den Fels prüfen und den Wanderweg mit den Leuten absprechen", "Den Fluss umleiten und die Mauer aus Beton gießen", "Druckrohr, Turbine und Generator einbauen", "Den See langsam füllen und immer genug Wasser im Bach lassen"]],
 	"belag": ["Die alten Pflasterstraßen sind laut und holprig. Glatter Asphalt ist leiser, und Radfahrer bekommen einen eigenen Weg. In der Innenstadt bleibt das Pflaster.", ["Pflaster aufnehmen und die Steine aufheben", "Schotter einfüllen und fest pressen", "Heißen Asphalt verteilen und walzen", "Radwege, Gehsteige und Zebrastreifen anlegen"]],
+	"seilbahn": ["Viele Leute wünschen sich eine Seilbahn auf unseren Berg. Sie fährt mit Strom: kein Stau, keine Abgase, und auch wer nicht gut zu Fuß ist, kommt hinauf.", ["Mit Fachleuten Plätze suchen, wo der Bau der Natur am wenigsten schadet", "Talstation und Bergstation bauen, mit Einstieg ohne Stufen", "Stützen aufstellen und das Stahlseil darüber ziehen", "Gondeln einhängen, Bremsen prüfen und Probe fahren"]],
 	"solar": ["Auf die Schuldächer kommen Solarzellen. Sie machen aus Sonnenlicht Strom für die Klassenzimmer, ganz ohne Rauch.", ["Dächer prüfen: Sind sie dicht, tragen sie das Gewicht, scheint die Sonne darauf?", "Gestelle montieren und Solarmodule festschrauben", "Kabel legen und den Wechselrichter anschließen", "Alles prüfen und eine Anzeige in den Schulgang hängen"]],
 	"fenster": ["Schulen, Ämter und alte Wohnhäuser haben noch Fenster mit nur einer Scheibe. Dort geht viel Wärme verloren. Deine Dreifach-Verglasung hält sie drinnen.", ["Alle Fenster genau ausmessen", "Die neuen Fenster in der Glashütte bestellen", "Alte Fenster ausbauen und Glas und Holz getrennt sammeln", "Neue Fenster einsetzen, rundherum dämmen und das Lüften erklären"]],
 	"bahn": ["Unsere Züge fahren noch mit Diesel. Das macht Ruß und CO2. Mit einer Oberleitung fahren sie elektrisch, leiser und ohne Auspuff.", ["Die Strecke vermessen und Plätze für die Masten aussuchen", "Fundamente gießen und Masten aufstellen", "Den Fahrdraht aus Kupfer spannen und isolieren", "Strom einschalten, Probe fahren und die Lokführer schulen"]],
@@ -198,8 +208,20 @@ func eintrag(id: String) -> Dictionary:
 func fertig(id: String) -> bool:
 	return int(stand.get(id, 0)) >= MONATE
 
+var _platz_da: Array = [0, false]   # Jahr, Platz fuer die Talstation
+
 # In aelteren Staenden hat Max die Oberleitung schon selbst gebaut: dann gibt es das Projekt nicht mehr
 func entfaellt(id: String) -> bool:
+	if id == "staudamm":   # erst wenn Berg, Hochalm und Schlucht da sind
+		return map._welt == null or map._welt.hochalm == null or map._welt.hochalm.schlucht == null
+	if id == "seilbahn":   # braucht den grossen Berg und einen freien Platz davor
+		if map._welt == null or map._welt.berg == null:
+			return true
+		if not map._find(map._welt.Seilbahn.PLATZ).is_empty():
+			return false
+		if int(_platz_da[0]) != map._year():   # einmal im Jahr nachsehen
+			_platz_da = [map._year(), map._seilbahn_suchen().x != -9999]
+		return not _platz_da[1]
 	if id == "gleis2":   # alte Staedte ohne Platz am Bahnhof
 		var b = map._welt.bahn if map._welt != null else null
 		return b != null and b.kreis != null and not b.hat_weiche()
@@ -623,6 +645,10 @@ func auffrischen() -> void:
 	if w.bahn != null:   # Masten und Fahrdraht wachsen am grossen Gleis entlang
 		w.bahn.setze_draht(float(stand.get("bahn", 0)) / MONATE)
 		w.bahn.setze_doppel(float(stand.get("gleis2", 0)) / MONATE)
+	if w.hochalm != null:
+		w.hochalm.setze_damm(clampf(float(stand.get("staudamm", 0)) / MONATE, 0.0, 1.0))
+	if w.seilbahn != null and is_instance_valid(w.seilbahn):
+		w.seilbahn.setze(clampf(float(stand.get("seilbahn", 0)) / MONATE, 0.0, 1.0))
 	if float(stand.get("tram", 0)) > 0.0:   # zuerst: auf der Strecke bleibt Pflaster, davon haengen die Lampen ab
 		_strecke(w, mitte)
 	_letztes = Vector2.INF
@@ -695,8 +721,13 @@ func arbeitsort() -> Dictionary:
 				if ab < nah and w.im_kern(k) and str(w.strassen[k]) == "true" and w.boden.get(k, "gras") != "wasser" and map._bautrupp._sichtbar(Vector2(k) + Vector2(0.5, 0.5)):
 					nah = ab
 					ort = Vector2(k) + Vector2(0.5, 0.5)
+		"staudamm":
+			if w.hochalm != null and w.hochalm.schlucht != null:
+				ort = w.kachel_genau(w.hochalm.schlucht_ort(Vector2(690, 780)))
 		"solar":
 			haus = ["altschule", "schule", "kindergarten"][clampi(int(ceil(3 * teil)) - 1, 0, 2)]
+		"seilbahn":
+			haus = w.Seilbahn.PLATZ
 		"fenster":
 			haus = _fenster_haus
 		"mauern":

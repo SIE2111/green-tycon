@@ -478,8 +478,10 @@ var _st := Strich.new()   # alle Striche auf einmal
 func _draw() -> void:
 	if _linie.is_empty():
 		return
+	_vorn = []
 	_alles()
 	_st.zeichne(self)
+	_boegen_vorn.call_deferred(_vorn)
 
 func _alles() -> void:
 	for i in 2:
@@ -494,7 +496,9 @@ func _alles() -> void:
 					if mitte.distance_squared_to(_aussen[j]) < mitte.distance_squared_to(_aussen[nah]):
 						nah = j
 				u = welt.bahn.NEBEN if _gebaut(_summe[nah]) and _doppelt[int(float(_summe[nah]) / ganz() * _doppelt.size())] > 0.0 else 0.0
-			_bruecke(float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, y, -0.55 - (u if seite < 0.0 else 0.0), 0.55 + (u if seite > 0.0 else 0.0))
+			var b: Array = [float(_fluss[i][0]) - 0.7, float(_fluss[i][1]) + 0.7, y, -0.55 - (u if seite < 0.0 else 0.0), 0.55 + (u if seite > 0.0 else 0.0)]
+			_bruecke(b[0], b[1], b[2], b[3], b[4])
+			_vorn.append(b)
 	var gleise: Array = [[_linie, true]]
 	var neben := _neben_linie()
 	if not neben.is_empty():
@@ -571,27 +575,126 @@ func _ueber_fluss(p: Vector2) -> bool:
 	var f: Array = _fluss[0 if p.y < 0.0 else 1]
 	return not f.is_empty() and p.x > float(f[0]) - 0.7 and p.x < float(f[1]) + 0.7 and (p.y < -welt.RAND or p.y > welt.N + welt.RAND)
 
-# Eiserne Bahnbruecke: Pfeiler im Wasser, Traeger an der Seite, Fahrbahn
+# Alte Eisenbahnbruecke aus gruenem Stahl (Wunsch des Nutzers 1.1.2027): Steinpfeiler, Fahrbahn und auf jeder Seite ein Fachwerkbogen.
+# Der hintere Bogen liegt am Boden unter dem Zug, der vordere steht in Stuecken davor, damit der Zug dahinter faehrt.
+# Gemalter Bogen von der Seite (docs/seilbahn_staumauer_bogen.md, BR2): assets/landschaft/bahnbruecke_bogen.png, ohne Bild gezeichnet
+const BOGEN_BILD := "res://assets/landschaft/bahnbruecke_bogen.png"
+const BOGEN_FELDER := 10
+const BOGEN_HOCH := 112.0
+const GRUEN := [Color(0.27, 0.44, 0.34), Color(0.40, 0.60, 0.47), Color(0.10, 0.17, 0.14), Color(0.20, 0.33, 0.26)]   # Flaeche, Licht, Umriss, dunkel
+const TRAEGER := Vector2(0, 15)
+var _bogen_knoten: Array = []
+var _vorn: Array = []
+var _bogen_stand: Array = []
+
 func _bruecke(x0: float, x1: float, y: float, q0: float = -0.55, q1: float = 0.55) -> void:
-	var unter := Vector2(0, 15)
-	for i in 4:
-		var x: float = lerpf(x0 + 0.5, x1 - 0.5, i / 3.0)
-		for q in [q0 + 0.15, q1 - 0.1]:
-			var fuss: Vector2 = welt.iso(Vector2(x, y + q)) + Vector2(0, 34)
-			var rund := PackedVector2Array()
-			for e in 14:
-				rund.append(fuss + Vector2.from_angle(TAU * e / 14.0) * Vector2(13.0, 6.5))
-			_st.flaeche(rund, Color(0.0, 0.05, 0.1, 0.25))
-			_st.linie(fuss, fuss - Vector2(0, 34), Color(0.52, 0.5, 0.47), 13.0, false)
+	for ende_x in [x0 + 0.35, x1 - 0.35]:   # Widerlager aus Stein an den Ufern
+		for q in [q0 - 0.1, q1 + 0.1]:
+			_pfeiler(Vector2(ende_x, y + q), 0.34, 30.0)
+	_bogen(_st, x0, x1, y + q0, 0, BOGEN_FELDER, self)
 	var v0: Vector2 = welt.iso(Vector2(x0, y + q1))
 	var v1: Vector2 = welt.iso(Vector2(x1, y + q1))
-	_st.flaeche(PackedVector2Array([v0, v1, v1 + unter, v0 + unter]), Color(0.29, 0.33, 0.36))
-	_st.linie(v0 + unter, v1 + unter, Color(0.16, 0.18, 0.2), 2.5)
-	var naht := PackedVector2Array()
-	for i in 13:
-		var o: Vector2 = v0.lerp(v1, i / 12.0)
-		naht.append_array([o, o + unter])
-	_st.viele(naht, Color(0.2, 0.23, 0.26), 2.0)
-	_st.flaeche(PackedVector2Array([welt.iso(Vector2(x0, y + q0)), welt.iso(Vector2(x1, y + q0)), v1, v0]), Color(0.45, 0.47, 0.48))
-	for q in [q0, q1]:
-		_st.linie(welt.iso(Vector2(x0, y + q)), welt.iso(Vector2(x1, y + q)), Color(0.36, 0.4, 0.43), 5.0)
+	_st.flaeche(PackedVector2Array([v0, v1, v1 + TRAEGER * 1.6, v0 + TRAEGER * 1.6]), Color(0.05, 0.08, 0.08, 0.35))   # Schatten unter der Fahrbahn
+	_st.flaeche(PackedVector2Array([welt.iso(Vector2(x0, y + q0)), welt.iso(Vector2(x1, y + q0)), v1, v0]), Color(0.38, 0.35, 0.31))
+	var bohlen := PackedVector2Array()
+	for i in range(1, 27):   # Holzbohlen zwischen den Traegern
+		var x: float = lerpf(x0, x1, i / 27.0)
+		bohlen.append_array([welt.iso(Vector2(x, y + q0)), welt.iso(Vector2(x, y + q1))])
+	_st.viele(bohlen, Color(0.27, 0.24, 0.21), 1.6)
+
+func _pfeiler(m: Vector2, b: float, hoch: float) -> void:
+	var l: Vector2 = welt.iso(m + Vector2(-b, b))
+	var v: Vector2 = welt.iso(m + Vector2(b, b))
+	var r: Vector2 = welt.iso(m + Vector2(b, -b))
+	var h: Vector2 = welt.iso(m - Vector2(b, b))
+	var ab := Vector2(0, hoch)
+	_st.flaeche(PackedVector2Array([l, v, v + ab, l + ab]), Color(0.62, 0.59, 0.53))
+	_st.flaeche(PackedVector2Array([v, r, r + ab, v + ab]), Color(0.47, 0.45, 0.41))
+	_st.flaeche(PackedVector2Array([h, r, v, l]), Color(0.71, 0.68, 0.61))
+	for i in range(1, 3):   # Steinlagen
+		var o: Vector2 = ab * i / 3.0
+		_st.zug(PackedVector2Array([l + o, v + o, r + o]), Color(0.3, 0.28, 0.25, 0.7), 1.2)
+	_st.zug(PackedVector2Array([l, v, r, h, l]), GRUEN[2], 1.5)
+	_st.zug(PackedVector2Array([l, l + ab, v + ab, r + ab, r]), GRUEN[2], 1.5)
+	_st.linie(v, v + ab, GRUEN[2], 1.3)
+
+# Stellt die vorderen Boegen auf; erst nach dem Zeichnen, denn dabei darf man keine Knoten anlegen
+func _boegen_vorn(neu: Array) -> void:
+	if neu == _bogen_stand:
+		return
+	_bogen_stand = neu
+	for n in _bogen_knoten:
+		if is_instance_valid(n):
+			n.queue_free()
+	_bogen_knoten.clear()
+	for b in neu:   # [x0, x1, y, q0, q1]
+		for i in BOGEN_FELDER:
+			var n := Node2D.new()
+			n.position.y = welt.iso(Vector2(lerpf(b[0], b[1], (i + 0.5) / BOGEN_FELDER), b[2] + b[4])).y + 10.0
+			n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			n.draw.connect(func():
+				n.draw_set_transform(-n.position)
+				var st := Strich.new()
+				if i in [3, 4, 5, 6, 7]:   # Querstreben oben zwischen den zwei Boegen
+					var f: float = float(i) / BOGEN_FELDER
+					var x: float = lerpf(b[0], b[1], f)
+					var auf: Vector2 = _bogen_oben(f)
+					var vorn: Vector2 = welt.iso(Vector2(x, b[2] + b[4])) + auf
+					var hinten: Vector2 = welt.iso(Vector2(x, b[2] + b[3])) + auf
+					st.linie(vorn, hinten, GRUEN[2], 7.0)
+					st.linie(vorn, hinten, GRUEN[0], 4.2)
+				_bogen(st, b[0], b[1], b[2] + b[4], i, i + 1, n)
+				st.zeichne(n))
+			welt._ebene.add_child(n)
+			_bogen_knoten.append(n)
+
+func _bogen_oben(f: float) -> Vector2:
+	return Vector2(0, -12.0 - BOGEN_HOCH * 4.0 * f * (1.0 - f))
+
+# Ein Fachwerkbogen von Feld von bis Feld bis, y = Kachelreihe seiner Ebene
+func _bogen(st, x0: float, x1: float, y: float, von: int, bis: int, ziel: CanvasItem) -> void:
+	var unten := func(f: float) -> Vector2: return welt.iso(Vector2(lerpf(x0, x1, f), y))
+	if ResourceLoader.exists(BOGEN_BILD):
+		st.zeichne(ziel)
+		var tex: Texture2D = load(BOGEN_BILD)
+		var hoch := Vector2(0, -welt.iso(Vector2(x1 - x0, 0)).length() * tex.get_height() / tex.get_width())
+		var a: float = float(von) / BOGEN_FELDER
+		var b: float = float(bis) / BOGEN_FELDER
+		var ua: Vector2 = unten.call(a) + TRAEGER
+		var ub: Vector2 = unten.call(b) + TRAEGER
+		ziel.draw_colored_polygon(PackedVector2Array([ua, ub, ub + hoch, ua + hoch]), Color.WHITE, PackedVector2Array([Vector2(a, 1), Vector2(b, 1), Vector2(b, 0), Vector2(a, 0)]), tex)
+		return
+	for lage in [[3.0, GRUEN[2]], [0.0, GRUEN[0]]]:   # erst der dunkle Umriss, dann die Farbe
+		for i in range(von, bis):
+			var f0: float = float(i) / BOGEN_FELDER
+			var f1: float = float(i + 1) / BOGEN_FELDER
+			var u0: Vector2 = unten.call(f0)
+			var u1: Vector2 = unten.call(f1)
+			var o0: Vector2 = u0 + _bogen_oben(f0)
+			var o1: Vector2 = u1 + _bogen_oben(f1)
+			var d: float = lage[0]
+			var farbe: Color = lage[1]
+			var schmal: Color = farbe if d > 0.0 else GRUEN[3]
+			if i < BOGEN_FELDER / 2:   # Streben, zur Mitte hin geneigt
+				st.linie(o0, u1, schmal, 2.6 + d * 0.7)
+			else:
+				st.linie(u0, o1, schmal, 2.6 + d * 0.7)
+			st.linie(u0, o0, farbe, 4.2 + d * 0.8)
+			if i == BOGEN_FELDER - 1:
+				st.linie(u1, o1, farbe, 4.2 + d * 0.8)
+			var mitte: Vector2 = unten.call((f0 + f1) / 2.0) + _bogen_oben((f0 + f1) / 2.0)   # der Bogen selbst, rund
+			st.zug(PackedVector2Array([o0, mitte, o1]), farbe, 8.0 + d)
+			var rand := Vector2(0, d / 2.0)
+			st.flaeche(PackedVector2Array([u0 - rand, u1 - rand, u1 + TRAEGER + rand, u0 + TRAEGER + rand]), farbe)
+	for i in range(von, bis):   # Licht und Nieten
+		var f0: float = float(i) / BOGEN_FELDER
+		var f1: float = float(i + 1) / BOGEN_FELDER
+		var u0: Vector2 = unten.call(f0)
+		var u1: Vector2 = unten.call(f1)
+		var licht := Vector2(0, -2.5)
+		st.zug(PackedVector2Array([u0 + _bogen_oben(f0) + licht, unten.call((f0 + f1) / 2.0) + _bogen_oben((f0 + f1) / 2.0) + licht, u1 + _bogen_oben(f1) + licht]), GRUEN[1], 1.8)
+		st.linie(u0 + Vector2(0, 1.5), u1 + Vector2(0, 1.5), GRUEN[1], 1.6)
+		for k in 5:
+			st.kreis(u0.lerp(u1, (k + 0.5) / 5.0) + Vector2(0, 10), 1.0, GRUEN[2])
+		if i > 0:
+			st.kreis(u0 + _bogen_oben(f0), 2.2, GRUEN[1])

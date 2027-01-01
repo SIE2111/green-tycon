@@ -2530,6 +2530,8 @@ func setze_bau(oid: String, anteil: float) -> void:
 func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: int, art: String, name_text: String, transparenz: float = 1.0, rauch: float = 0.0, tiefe: int = 0) -> void:
 	if tiefe <= 0:
 		tiefe = groesse
+	if oid == Seilbahn.PLATZ:
+		_setze_seilbahn(kachel, groesse)
 	# Alte Fabrik (5 x 5): das grosse Werksgelaende mit Bueroturm, Portal und Versand
 	if bild_id == "alte_fabrik" and groesse >= 5 and groesse == tiefe and ResourceLoader.exists(GEBAEUDE_PFAD % ["fabrikwerk", 1]):
 		bild_id = "fabrikwerk"
@@ -2640,7 +2642,7 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		knoten.set_meta("bilder", bilder)
 		knoten.set_meta("bild_id", bild_id if art != "baustelle" else "")
 		knoten.set_meta("farbstufe", farbstufe)
-	elif bild_id == "unipark":
+	elif bild_id in ["unipark", "seilbahn"]:
 		pass   # alles einzeln: Vorgarten.gd
 	elif art == "leer":
 		knoten.add_child(_bauplatz(groesse, tiefe, name_text))
@@ -3181,6 +3183,19 @@ func berg_oben() -> Node2D:
 		berg.richte_ein(self)
 		_ebene.add_child(berg)
 	return berg.oben
+
+const Seilbahn := preload("res://scripts/Seilbahn.gd")
+var seilbahn: Node2D = null
+
+func _setze_seilbahn(kachel: Vector2i, groesse: int) -> void:
+	berg_oben()
+	if berg == null or seilbahn != null and is_instance_valid(seilbahn) and seilbahn.ort == kachel:
+		return
+	if seilbahn != null and is_instance_valid(seilbahn):
+		seilbahn.weg()
+	seilbahn = Seilbahn.new()
+	seilbahn.richte_ein(self, kachel, groesse)
+	_ebene.add_child(seilbahn)
 
 var badesee: Node2D = null    # Badesee.gd: Badegaeste
 var hochalm: Node2D = null    # Hochalm.gd: Windraeder, Kletterer und der Eisenbahntunnel

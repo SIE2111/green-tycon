@@ -49,6 +49,31 @@ G|Who built the first electric tram for passengers in 1881?|Werner von Siemens|R
 G|What pulled trams before they were electric?|Horses|Oxen|Dogs|Camels|Horse trams already ran on rails, because wagons roll more easily there.
 E|Near which city did the first electric tram run in 1881?|Berlin|Munich|London|New York|It ran in Lichterfelde, which is part of Berlin today.
 E|Which city has one of the largest tram networks in the world?|Melbourne in Australia|Reykjavik in Iceland|Venice in Italy|Cairo in Egypt|About 250 kilometres of line are in use there.
+== staudamm
+T|What does the water turn in a hydroelectric power station?|A turbine|A propeller on the roof|A coffee grinder|A gear wheel in the lake|The water pushes against the blades of the turbine. It spins and drives the generator.
+T|Which machine turns the spinning of the turbine into electricity?|The generator|The transformer|The compressor|The thermostat|In the generator magnets spin past copper coils. That makes electricity.
+T|Why is a dam much thicker at the bottom than at the top?|The water pushes hardest at the bottom|It is colder at the bottom|To make more room for fish|To make it look nicer|The deeper the water, the greater the pressure.
+T|What gives a hydroelectric power station more power?|More height and more water|Warmer water|Bluer water|A longer jetty|The power depends on how far the water falls and how much of it flows.
+T|What is the pipe called that leads from the reservoir to the turbine?|Penstock|Exhaust|Gutter|Drainpipe|The further down it goes, the harder the water pushes inside.
+T|How quickly can a storage power station supply electricity?|Within a few minutes|After a week|Not until the next day|After three months|You open the valve, the water rushes out and the turbine starts up.
+U|Why does running a hydroelectric power station make hardly any CO2?|Nothing is burned|The water cools the air|The lake is very deep|The electricity is cold|The water just flows through the turbine and then on into the stream.
+U|Why must some water always stay in the stream below the dam?|So that fish and plants can live there|So that the stream sounds louder|So that the dam does not fall over|So that boats can sail|This is called residual flow. Without it the stream dries up.
+U|What helps fish to get past an obstacle in the river?|A fish ladder|A traffic light|A net across the river|A loud noise|They swim up step by step through small pools.
+U|What is a disadvantage of a reservoir?|It floods a piece of nature|It makes the water salty|It uses up coal|It makes black smoke|That is why people check carefully where a reservoir does the least harm.
+V|Trucks bring cement to the building site in the gorge. How do you avoid trips?|Use sand and stones from nearby|Drive half empty|Fetch every bag separately|Always take the longest way|Concrete is mostly made of sand, gravel and stones.
+V|The mountain road is narrow. Who usually goes first at a tight spot if both can give way equally well?|The one driving uphill|The one driving downhill|The one who honks louder|The bigger car|Starting again uphill is harder.
+S|Hikers love the gorge. What do you do before building?|Talk to them and keep the trail|Close the gorge without explaining|Blow up the trail in secret|Laugh at the hikers|People who are asked early often have good ideas and are more likely to join in.
+S|A worker finds a fine crack in the new dam. What do you do?|Report it at once and have it checked|Paint over it|Say nothing|Wait until next year|With a dam, safety comes first. It is monitored for its whole life.
+M|3 cubic metres of water flow out of the lake every second. How many is that in a minute?|180|63|30|300|3 × 60 = 180 cubic metres.
+M|One cubic metre of water weighs one tonne. How many kilograms are 5 cubic metres?|5,000|500|50|50,000|A tonne has 1,000 kilograms, 5 × 1,000 = 5,000.
+M|The dam is 40 metres high. It grows by 5 metres every month. How long does it take?|8 months|5 months|10 months|45 months|40 ÷ 5 = 8.
+M|The lake holds 600,000 cubic metres and is three quarters full. How much water is in it?|450,000 cubic metres|150,000 cubic metres|400,000 cubic metres|200,000 cubic metres|One quarter is 150,000, so three quarters are 450,000.
+D|What is the plural of “gorge”?|gorges|gorgies|gorge's|gorgen|Just add an s.
+D|Which word is spelled correctly?|reservoir|reservoire|reservour|resevoir|The word comes from French, that is why it ends in -oir.
+G|What did water power many centuries ago, long before there was electricity?|Mills for grinding grain|Street lamps|Fridges|Lifts in skyscrapers|The water wheel turned the heavy millstones.
+G|In 1882 one of the first hydroelectric stations for electric light started in Appleton. Which country was that in?|USA|Japan|Egypt|Australia|The town is in the state of Wisconsin on the Fox River.
+E|In which Austrian state are the big reservoirs of Kaprun?|Salzburg|Vienna|Burgenland|Upper Austria|They lie high up in the Hohe Tauern mountains.
+E|In which country is the famous Hoover Dam?|USA|Canada|Spain|India|It dams the Colorado River between the states of Nevada and Arizona.
 == belag
 T|What glues the little stones in asphalt together?|Bitumen|Sugar|Plaster|Cement|Bitumen is black and sticky. Cement is the glue in concrete.
 T|What is bitumen made from?|Crude oil|Wood|Sand|Coal|It is left over when crude oil is processed in a refinery.
@@ -74,6 +99,31 @@ G|Which people built paved roads across half of Europe 2,000 years ago?|The Roma
 G|Who applied for a patent for his petrol car in 1886?|Carl Benz|Henry Ford|Thomas Edison|Ferdinand Porsche|His car had three wheels. Soon better roads were needed.
 E|To which city did the famous road “Via Appia” belong?|Rome|Paris|Athens|Cologne|That is also why we say “All roads lead to Rome”.
 E|On which double continent is the very long road “Pan-American Highway”?|America|Asia|Africa|Europe|It leads from Alaska to South America. Only a piece in the jungle near Panama is missing.
+== seilbahn
+T|What pulls the cabins up the mountain?|A cable moved by an electric motor|A diesel engine in every cabin|The wind|A tractor on the alpine pasture|The motor stands in the station. The cabins themselves have none.
+T|What is the cable of a cable car made of?|Many thin steel wires|Wool|A garden hose|Glass|Many wires together are strong and can still bend.
+T|Why do the cabins going down help the ones going up?|Their weight helps to pull the cable|They push air|They make the cable shorter|They cool the motor|All of them hang on the same cable. So the motor needs less force.
+T|Why are there pylons between the valley and the top?|They hold the cable high above the ground|They measure the time|They make electricity from wind|They keep the clouds away|Without pylons the cable would sag too low.
+T|What does the cable run over at the top of a pylon?|Over rollers|Over toothbrushes|Over wooden magnets|Over sponges|Rollers turn along with it. So the cable rubs and wears less.
+T|What happens if the wind is too strong?|The cable car stops|It goes twice as fast|The cabins are cut off|Nothing at all|A wind gauge gives an early warning. First everyone can get off.
+U|Why does the cable car make no exhaust fumes on the mountain?|Its motor runs on electricity|It only runs at night|The wind carries everything away|The cabins are small|It is really clean if the electricity comes from water, wind or sun too.
+U|Why should hikers stay on the paths on the alpine pasture?|So that plants are not trampled and animals are not disturbed|So that their shoes stay clean|Because the grass is poisonous|Because otherwise they have to pay|High up on the mountain plants grow back very slowly.
+U|Where does the rubbish go after a snack on the mountain?|Back down to the valley|Under a stone|Into the stream|Into the meadow|Otherwise a plastic bottle lies there for many decades.
+U|Where is the best place for the pylons?|Where hardly any rare plants and animals live|In the middle of the stream|Where the birds nest|Always in the thickest forest|Experts look for the spots where building does the least harm.
+V|What is the best way for guests to get to the valley station?|By bus, by bike or on foot|Everyone alone in a car|By truck|By helicopter|Making only the trip up the mountain clean is not enough.
+V|What does a cable car do when there is a traffic jam below?|It floats above it and keeps going|It waits too|It goes backwards|It lands on the road|It has its own way through the air.
+S|What should the entrance be like so that people in wheelchairs can ride too?|No steps and a wide door|A steep staircase|A ladder|Very narrow|People with prams benefit from it too.
+S|Many people want the cable car, a few worry about the peace on the pasture. What do you do?|Listen to everyone and agree on rules|Keep quiet about the worries|Only talk to your friends|Build secretly at night|For example, it stops in the evening so that the animals have peace.
+M|4 people fit into one cabin. 60 cabins go up in an hour. How many people is that?|240|64|150|400|60 × 4 = 240.
+M|The cable pulls the cabins 5 metres every second. How far do they get in a minute?|300 metres|65 metres|12 metres|500 metres|5 × 60 = 300 metres.
+M|The valley station is at 450 metres, the top station at 1,200 metres. How much height does the cable car climb?|750 metres|850 metres|1,650 metres|650 metres|1,200 − 450 = 750 metres.
+M|200 guests take the cable car instead of a car. There would be 2 people in each car. How many cars stay parked?|100|400|198|50|200 ÷ 2 = 100.
+D|What is the plural of “valley”?|valleys|vallies|valleies|valley's|After a vowel the y stays, just add an s.
+D|Which word is spelled correctly?|mountain|mountin|mountian|moutain|It starts like “mount” and ends in -ain.
+G|What moved simple cable cars and lifts long ago, before there were engines?|The muscles of people and animals|Batteries|Solar cells|Petrol|The weight of water was used for pulling too.
+G|Since when have there been electric motors that drive machines and railways?|Since the 19th century|Since the Stone Age|Since the Middle Ages|Only since 1990|The first electric railways ran around 1880.
+E|What is the big mountain range called that runs through Austria, Switzerland and Italy?|The Alps|The Urals|The Andes|The Himalayas|There are especially many cable cars there.
+E|Which mountain is the highest in Austria?|The Großglockner|The Schneeberg|The Dachstein|The Kahlenberg|It is 3,798 metres high.
 == solar
 T|What does a solar cell do?|It turns light into electricity|It turns wind into electricity|It stores rain|It turns electricity into light|When light hits the cell, current flows, with no moving parts.
 T|What are most solar cells made of?|Silicon|Iron|Copper|Rubber|Silicon is made from quartz sand.

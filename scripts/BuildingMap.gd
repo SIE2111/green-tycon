@@ -61,7 +61,7 @@ const MAX_LEVEL := 4
 # Welches Gebaeudebild (assets/gebaeude/<bild>_<stufe>.png) gehoert zu welchem Ort?
 # Neubauten verwenden ihren Typ als Bildnamen (z. B. biomasse_1.png).
 const BILD := {
-	"dom": "dom", "burg": "burg", "friedhof": "friedhof", "unipark": "unipark", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
+	"dom": "dom", "burg": "burg", "friedhof": "friedhof", "unipark": "unipark", "talstation": "seilbahn", "rathaus": "rathaus", "fabrik": "alte_fabrik", "giesserei": "giesserei", "zementwerk": "zementwerk", "glashuette": "glashuette", "kraftwerk": "kohlekraftwerk", "kohlelager": "kohlelager", "grosskraftwerk": "grosskraftwerk", "chemiewerk": "chemiewerk",
 	"uni": "universitaet", "gewerbe": "gewerbehalle", "altstadt_w": "wohnblock_west", "altstadt_r": "wohnblock_ost",
 	"altstadt_l": "studentenbude", "werkzeugladen": "laden", "greissler": "greissler",
 	"altbau_1": "wohnblock_ost", "altbau_2": "wohnblock_west", "altbau_3": "wohnblock_ost", "altbau_4": "wohnblock_west", "altbau_5": "wohnblock_ost", "altbau_6": "wohnblock_west",
@@ -3543,6 +3543,7 @@ func _arbeit_orte() -> void:
 	_bergweg_neu()
 	_bergfuss_raeumen()
 	_badesee_anlegen()
+	_seilbahn_anlegen()
 	gelaende.anlegen()
 	gelaende.auffrischen()
 
@@ -5921,6 +5922,8 @@ func _plot_dict(id: String, nm: String, k: Vector2i, g: int, tiefe: int = 0) -> 
 		preis = SEE_PREIS
 	if AntragScript.fuer(id) in BAU_GLEIS:   # ein Bahnhof kostet am Gleis nie mehr als auf einem Bahngrund
 		preis = minf(preis, GLEIS_PREIS)
+	if id == TileWorldScript.Seilbahn.PLATZ:   # gehoert immer der Stadt
+		return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "denkmal", "level": 1, "emission": 0.0, "price": 0.0, "forsale": false, "hint": "Ein Motor in der Station zieht alle Gondeln mit Strom. So kommen alle ohne Auto und ohne Abgase auf den Berg."}
 	return {"id": id, "name": nm, "kachel": k, "groesse": g, "tiefe": tiefe, "rect": Rect2(), "owner": "city", "type": "leer", "level": 0, "emission": 0.0, "price": preis, "forsale": true, "hint": ""}
 
 # Klickflaeche und Markierungsring fuer ein Objekt anlegen
@@ -6277,6 +6280,42 @@ const FOERDERUNG := 0.3
 static func _ist_see(o: Dictionary) -> bool:
 	return String(o.get("id", "")) == TileWorldScript.Badesee.PLATZ
 
+# Stadt-Projekt "Seilbahn auf den Berg" (Wunsch des Nutzers 1.1.2027): Hat es begonnen, sucht sich die Talstation einen Platz an der Strasse unten am Berg
+func _seilbahn_anlegen() -> void:
+	if not auftraege.stadt.stand.has("seilbahn") or _plan_mode or _spiel_an() or _welt.berg == null or not _find(TileWorldScript.Seilbahn.PLATZ).is_empty():
+		return
+	if int(_ki_gesagt.get("seilbahn_platz", 0)) >= _year():   # kein Platz: naechstes Jahr noch einmal
+		return
+	var k: Vector2i = _seilbahn_suchen()
+	if k.x == -9999:
+		_ki_gesagt["seilbahn_platz"] = _year()
+		return
+	_land_raeumen(Rect2i(k, Vector2i(2, 2)))
+	_welt.baue_landschaft()
+	_plot_anlegen(TileWorldScript.Seilbahn.PLATZ, "Talstation der Seilbahn", k, 2, 2)
+	_weg_automatisch(_find(TileWorldScript.Seilbahn.PLATZ), 0.0, true)
+	_welt.queue_redraw()
+	_refresh_all()
+	_layout()
+	_welt.speichern()
+
+const SEILBAHN_AB := Vector2(21.0, 14.0)   # am liebsten hier (Kacheln ab Berg.ort), rechts vor dem Berg an der Strassenecke
+
+func _seilbahn_suchen() -> Vector2i:
+	var zu: Dictionary = _fest_belegt()
+	var mitte: Vector2 = Vector2(TileWorldScript.Berg.ort) + SEILBAHN_AB
+	var beste := Vector2i(-9999, -9999)
+	var wert := 7.0
+	for x in range(floori(mitte.x) - 8, floori(mitte.x) + 8):
+		for y in range(floori(mitte.y) - 8, floori(mitte.y) + 8):
+			var k := Vector2i(x, y)
+			var d: float = (Vector2(k) + Vector2.ONE).distance_to(mitte)
+			if d >= wert or not [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)].all(func(f): return _feld_leer(f, zu)):
+				continue
+			wert = d
+			beste = k
+	return beste
+
 func _badesee_anlegen() -> void:
 	if _welt.badesee != null:
 		_welt.badesee.setze_offen(objs.any(func(o): return o["type"] == "badeanstalt" and o["owner"] == "player"))
@@ -6308,17 +6347,7 @@ var _see_warten := 0
 # Freie Flaeche b x t, moeglichst nah an der Stadt, aber ausserhalb der letzten Haeuser. Summen ueber alle Felder, damit es schnell geht.
 func _see_suchen(b: int, t: int) -> Vector2i:
 	var f: Rect2i = TileWorldScript.SPIELFELD
-	var zu: Dictionary = {}
-	for i in _welt.land.size():
-		var l: Array = _welt.land[i]
-		if _welt.land_fest(i) or str(l[0]).begins_with("box_") or str(l[0]).begins_with("dorf_haus") or str(l[0]) in ["brunnen", "bauernhof_felder"]:
-			for n in int(l[2]) * int(l[2]):
-				zu[(l[1] as Vector2i) + Vector2i(n % int(l[2]), n / int(l[2]))] = true
-	for o in objs:
-		if o.has("kachel") and not _berg_platz(o):
-			for x in int(o["groesse"]):
-				for y in _tiefe(o):
-					zu[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
+	var zu: Dictionary = _fest_belegt()
 	var w: int = f.size.x + 1
 	var summe := PackedInt32Array()
 	summe.resize(w * (f.size.y + 1))
@@ -6326,7 +6355,7 @@ func _see_suchen(b: int, t: int) -> Vector2i:
 		var reihe := 0
 		for x in f.size.x:
 			var k: Vector2i = f.position + Vector2i(x, y)
-			if zu.has(k) or _welt.orte_zu.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt._gleis_zu.has(k) or _welt.am_bergfuss(k) or not _welt.flaeche_frei(k, 1):
+			if not _feld_leer(k, zu):
 				reihe += 1
 			summe[(y + 1) * w + x + 1] = summe[y * w + x + 1] + reihe
 	var beste := Vector2i(-9999, -9999)
@@ -6341,6 +6370,24 @@ func _see_suchen(b: int, t: int) -> Vector2i:
 				wert = d
 				beste = f.position + Vector2i(x, y)
 	return beste
+
+func _feld_leer(k: Vector2i, zu: Dictionary) -> bool:
+	return not (zu.has(k) or _welt.orte_zu.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt._gleis_zu.has(k) or _welt.am_bergfuss(k) or not _welt.flaeche_frei(k, 1))
+
+# Felder mit Gebaeuden oder festen Dingen
+func _fest_belegt() -> Dictionary:
+	var zu: Dictionary = {}
+	for i in _welt.land.size():
+		var l: Array = _welt.land[i]
+		if _welt.land_fest(i) or str(l[0]).begins_with("box_") or str(l[0]).begins_with("dorf_haus") or str(l[0]) in ["brunnen", "bauernhof_felder"]:
+			for n in int(l[2]) * int(l[2]):
+				zu[(l[1] as Vector2i) + Vector2i(n % int(l[2]), n / int(l[2]))] = true
+	for o in objs:
+		if o.has("kachel") and not _berg_platz(o):
+			for x in int(o["groesse"]):
+				for y in _tiefe(o):
+					zu[(o["kachel"] as Vector2i) + Vector2i(x, y)] = true
+	return zu
 
 # K.I. erklaert einmal, dass man auch freie Wiese kaufen kann (Wunsch des Nutzers 31.12.2026), ausser Max hat es schon entdeckt
 func _ki_freier_grund() -> bool:
@@ -8081,7 +8128,9 @@ func _plan_release(k: Vector2i) -> void:
 		_welt.geist_weg(String(_plan_grab["id"]))
 		var o := _find(String(_plan_grab["id"]))
 		if not o.is_empty():
-			if _berg_platz(o):
+			if o["id"] == TileWorldScript.Seilbahn.PLATZ:
+				_show_toast("Die Talstation gehört an den Berg und bleibt hier.")
+			elif _berg_platz(o):
 				_show_toast("Der Bauplatz am Berg bleibt am Berg.")
 			elif _ist_see(o):
 				_show_toast("Die Badeanstalt gehört an den Badesee und bleibt hier.")
@@ -14706,7 +14755,7 @@ func _ausbau_satz(o: Dictionary, art: String) -> String:
 	return was + "\n➕ " + " · ".join(l)
 
 func _aktion_verschieben() -> void:
-	if _berg_platz(_current):   # liegt fest auf dem Berg
+	if _berg_platz(_current) or _current["id"] == TileWorldScript.Seilbahn.PLATZ:   # liegt fest am Berg
 		return
 	if not antrag.genehmigt.has(_current["id"]) or _current["owner"] == "player":   # genehmigt ist genau diese Stelle
 		if not _ist_gedaemmt(_current):

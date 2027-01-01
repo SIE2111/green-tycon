@@ -4,6 +4,8 @@ extends RefCounted
 const Arbeiter = preload("res://scripts/Bauarbeiter.gd")
 const PROJEKT_ARTEN := {   # wer beim Stadt-Projekt arbeitet
 	"bahn": ["hammer", "tragen", "plan", "schaufel"], "gleis2": ["hammer", "schaufel", "tragen", "plan"],
+	"seilbahn": ["schaufel", "tragen", "hammer", "plan"],
+	"staudamm": ["schaufel", "bohrer", "tragen", "plan"],
 	"belag": ["bohrer", "schaufel", "schaufel", "plan"], "glasfaser": ["schaufel", "bohrer", "plan"],
 	"erde": ["schaufel", "plan"],
 	"fenster": ["tragen", "plan", "hammer"], "solar": ["tragen", "hammer", "plan"],

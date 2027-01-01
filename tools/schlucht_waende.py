@@ -61,7 +61,11 @@ links = wand([(0, 455), (100, 500), (200, 545), (240, 600)], [(0, 60), (80, 150)
 # die zackige, helle Kante der Platte weg: aussen ein Stueck abnehmen, aber nicht am Wasser
 a = np.asarray(s.getchannel('A')).astype(float)
 eng = np.asarray(s.getchannel('A').filter(ImageFilter.MinFilter(13)).filter(ImageFilter.GaussianBlur(1.5))).astype(float)
-s2 = s.copy()
+p = np.asarray(s).copy().astype(int)        # Rest vom Magenta am linken Rand
+rosa = (p[..., 0] > p[..., 1] + 10) & (p[..., 2] > p[..., 1] + 2) & (np.arange(B)[None, :] < 340)
+p[..., 0][rosa] = p[..., 1][rosa] + 4
+p[..., 2][rosa] = p[..., 1][rosa] - 12
+s2 = Image.fromarray(np.clip(p, 0, 255).astype('uint8'), 'RGBA')
 s2.putalpha(Image.fromarray(np.minimum(a, eng).astype('uint8')))
 g = Image.new('RGBA', (B, H + RAND), (0, 0, 0, 0))
 g.alpha_composite(rechts)
@@ -69,16 +73,27 @@ g.alpha_composite(links)
 g.alpha_composite(s2, (0, 0))
 # rechts laeuft alles weich in die Felswand der Hochalm
 p = np.asarray(g).astype(float)
-p[..., 3] *= np.clip((1330 - np.arange(B)) / 110.0, 0, 1)[None, :]
+p[..., 3] *= np.clip((1330 - np.arange(B)) / 110.0, 0, 1)[None, :] * np.clip(np.arange(B) / 22.0, 0, 1)[None, :]
 g = Image.fromarray(p.astype('uint8'), 'RGBA')
 # Tannen am Fuss der Wand, freigestellt aus dem Hochalm-Bild (die helle Wiese faellt weg)
 t = np.asarray(h.crop((2183, 832, 2272, 1048))).astype(float)
 t[..., 3] *= np.clip((150 - t[..., :3].mean(axis=2)) / 20.0, 0, 1)
+yy, xx = np.mgrid[0:t.shape[0], 0:t.shape[1]]     # nur diese eine Tanne, die Nachbarn im Ausschnitt fallen weg
+halb = np.where(yy < 182, 4 + yy / 182 * 42, 11)
+t[..., 3] *= np.clip((halb - abs(xx - 48)) / 2.0, 0, 1) * np.clip((212 - yy) / 6.0, 0, 1)
 tanne = Image.fromarray(t.astype('uint8'), 'RGBA')
 for x, y, m in TANNEN:      # Fuss und Groesse
     n = tanne.resize((int(89 * m), int(216 * m)), Image.LANCZOS)
     if (x // 10) % 2:
         n = n.transpose(Image.FLIP_LEFT_RIGHT)
+    g.alpha_composite(n, (int(x - n.width / 2), int(y - n.height)))
+# Felsbrocken vor dem Stamm, der von einer Tanne der Hochalm unten hervorschaut
+f = np.asarray(s.crop((386, 638, 458, 694))).astype(float)
+yy, xx = np.mgrid[0:56, 0:72]
+f[..., 3] *= np.clip((1 - ((xx - 36) / 34) ** 2 - ((yy - 28) / 26) ** 2) * 6, 0, 1)
+stein = Image.fromarray(f.astype('uint8'), 'RGBA')
+for x, y, m in [(722, 812, 1.2), (785, 808, 1.0), (752, 818, 1.5)]:
+    n = stein.resize((int(72 * m), int(56 * m)), Image.LANCZOS)
     g.alpha_composite(n, (int(x - n.width / 2), int(y - n.height)))
 g.save('assets/landschaft/schlucht_fels.png')
 print(g.size)
