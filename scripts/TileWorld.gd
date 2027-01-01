@@ -1981,13 +1981,15 @@ func _bruecken_decks() -> void:
 			if r.size() > 5:
 				_ueberfuehrung_bild(n, r)
 				return
-			_bruecke_pfeiler(n, r)
-			_bruecke_bild(n, r))
+			if int(r[2]) >= 3:
+				_stein_bild(n, r)
+			else:
+				_bruecke_bild(n, r))
 		_ebene.add_child(n)
 		_deck_knoten.append(n)
 
 # Die moderne Bruecke steigt schon auf dem Ufer an und steht auf Pfeilern hoch ueber dem Wasser (Wunsch des Nutzers 25.12.2026)
-const BRUECKE_HOCH := 40.0      # Welt-Pixel ueber dem Wasser
+const BRUECKE_HOCH := 56.0      # Welt-Pixel ueber dem Wasser
 const BRUECKE_RAMPE := 1.35     # Kacheln bis zur vollen Hoehe, wenn am Ufer kein Platz ist
 const BRUECKE_BETON := [Color(0.72, 0.70, 0.65), Color(0.55, 0.54, 0.51), Color(0.18, 0.17, 0.16)]   # vorn, seitlich, Linie
 var _neue_reihen: Array = []    # [erste Wasserkachel, Richtung, Laenge, Rampenkacheln davor, danach]
@@ -2106,7 +2108,7 @@ func _unterfuehrung(r: Array) -> void:
 		draw_colored_polygon(PackedVector2Array([l, v, v + Vector2(0, 9), l + Vector2(0, 9)]), BRUECKE_BETON[1])
 		draw_line(l, v, Color(0.86, 0.84, 0.78), 3.0, true)
 
-# Unter der Fahrbahn: Schatten auf dem Wasser, Rampenmauern am Ufer und Betonpfeiler
+# Unter der Fahrbahn: Schatten auf dem Wasser (Boegen, Pfeiler und Mauern sind im gemalten Bild)
 func _bruecke_unten(r: Array) -> void:
 	var n: int = r[2]
 	if r.size() > 5 and r[5] == "unter":
@@ -2121,60 +2123,6 @@ func _bruecke_unten(r: Array) -> void:
 	for e in [Vector2(0.1, -0.42), Vector2(n - 0.1, -0.42), Vector2(n - 0.1, 0.5), Vector2(0.1, 0.5)]:
 		schatten.append(iso(a + dv * e.x + qv * e.y))
 	draw_colored_polygon(schatten, Color(0.05, 0.12, 0.16, 0.42))
-	# Rampe: Mauer vorn, dazu die Stirn zum Wasser am hinteren Ufer (nur die sieht man)
-	for w in [[-float(r[3]), 0.0], [float(n), float(n + int(r[4]))]]:
-		if w[1] - w[0] < 0.5:
-			continue
-		var unten := PackedVector2Array()
-		var oben := PackedVector2Array()
-		for i in 13:
-			var s: float = lerpf(w[0], w[1], i / 12.0)
-			var p: Vector2 = iso(a + dv * s + qv * 0.47)
-			unten.append(p)
-			oben.append(p - Vector2(0, _hub_bei(s, r)))
-		for i in 12:
-			if (unten[i] - oben[i]).length() + (unten[i + 1] - oben[i + 1]).length() > 0.5:
-				_mauerfeld(unten[i], unten[i + 1], oben[i + 1], oben[i], BRUECKE_BETON[0] if dv.x != 0.0 else BRUECKE_BETON[1])
-		draw_polyline(unten, BRUECKE_BETON[2], 1.4, true)
-	if int(r[3]) > 0:
-		var h := Vector2(0, -_hub_bei(0.0, r))
-		var v: Vector2 = iso(a + qv * 0.47)
-		var hi: Vector2 = iso(a - qv * 0.47)
-		draw_colored_polygon(PackedVector2Array([v, hi, hi + h, v + h]), BRUECKE_BETON[1] if dv.x != 0.0 else BRUECKE_BETON[0])
-		draw_line(v, v + h, BRUECKE_BETON[2], 1.3, true)
-
-func _bruecke_pfeiler(z: CanvasItem, r: Array) -> void:
-	var n: int = r[2]
-	if n < 3 or r.size() > 5:
-		return
-	var dv := Vector2(r[1])
-	var qv := Vector2(dv.y, dv.x)
-	var a: Vector2 = Vector2(r[0]) + qv * 0.5
-	var rampe_vor: float = 0.4 if int(r[3]) > 0 else BRUECKE_RAMPE
-	var rampe_nach: float = 0.4 if int(r[4]) > 0 else BRUECKE_RAMPE
-	var von: float = maxf(1.0, rampe_vor)
-	var bis: float = n - maxf(1.0, rampe_nach)
-	var pfeiler: int = maxi(2, roundi((bis - von) / 1.6) + 1)   # gleichmaessig verteilt
-	var orte: Array = []
-	for i in pfeiler:
-		orte.append(lerpf(von, bis, float(i) / (pfeiler - 1)))
-	if n == 4 and int(r[0].x) == 12 and dv.x != 0.0:   # ueber den Fluss: die Fahrrinne der Schiffe bleibt frei
-		orte = [2.0, 3.25]
-	for s in orte:
-		var hoch := Vector2(0, -_hub_bei(s, r))
-		var p1: Vector2 = a + dv * (s - 0.1) - qv * 0.36
-		var p2: Vector2 = a + dv * (s + 0.1) + qv * 0.36
-		var links: Vector2 = iso(Vector2(p1.x, p2.y))
-		var vorn: Vector2 = iso(p2)
-		var rechts: Vector2 = iso(Vector2(p2.x, p1.y))
-		# Wellen am Fuss
-		z.draw_colored_polygon(PackedVector2Array([iso(p1 - Vector2(0.06, 0.06)), iso(Vector2(p2.x + 0.06, p1.y - 0.06)), iso(p2 + Vector2(0.07, 0.07)), iso(Vector2(p1.x - 0.06, p2.y + 0.06))]), Color(0.85, 0.92, 0.92, 0.45))
-		z.draw_colored_polygon(PackedVector2Array([links, vorn, vorn + hoch, links + hoch]), BRUECKE_BETON[0])
-		z.draw_colored_polygon(PackedVector2Array([vorn, rechts, rechts + hoch, vorn + hoch]), BRUECKE_BETON[1])
-		for f in [[links, vorn], [vorn, rechts]]:   # nasser, dunkler Fuss
-			z.draw_colored_polygon(PackedVector2Array([f[0], f[1], f[1] + hoch * 0.14, f[0] + hoch * 0.14]), Color(0.30, 0.36, 0.32, 0.55))
-		z.draw_polyline(PackedVector2Array([links + hoch, links, vorn, rechts, rechts + hoch]), BRUECKE_BETON[2], 1.6, true)
-		z.draw_line(vorn, vorn + hoch, BRUECKE_BETON[2], 1.3, true)
 
 # Viereck in zwei Dreiecken: laeuft eine Seite auf null zusammen, meldet Godot sonst einen Fehler
 func _mauerfeld(a: Vector2, b: Vector2, c: Vector2, d: Vector2, farbe: Color) -> void:
@@ -2225,37 +2173,76 @@ const UEBER_DURCH := [1060.0, 1380.0]   # hier beginnt und endet das ebene Stuec
 const UEBER_MASS := 0.45                # Welt-Pixel je Bild-Pixel in der Hoehe
 
 func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
+	_auf_rampen(z, r, UEBER_BILD, UEBER_MITTE, UEBER_DURCH, UEBER_MASS, INF, UEBER_MASS)
+
+# Steinbruecke mit drei Boegen (Bogen BR1): wie die Ueberfuehrung. Unter der Fahrbahn wird das Bild gestaucht,
+# damit die Pfeiler im Wasser stehen und die Mauern der Rampen nicht tief in den Boden ragen.
+const STEIN_BILD := preload("res://assets/landschaft/bruecke_stein.png")
+const STEIN_MITTE := [Vector2(100, 75), Vector2(440, 150), Vector2(900, 241), Vector2(1050, 282), Vector2(1400, 410),
+	Vector2(1550, 484), Vector2(1900, 670), Vector2(2300, 880)]
+const STEIN_DURCH := [560.0, 1690.0]   # von Widerlager zu Widerlager: das liegt ueber dem Wasser
+const STEIN_MASS := 0.40
+const STEIN_RAND := 85.0               # so weit unter der Mitte (Bild-Pixel) endet die Fahrbahn
+
+func _stein_bild(z: CanvasItem, r: Array) -> void:
+	_auf_rampen(z, r, STEIN_BILD, STEIN_MITTE, STEIN_DURCH, STEIN_MASS, STEIN_RAND, 0.27)
+
+func _auf_rampen(z: CanvasItem, r: Array, tex: Texture2D, linie: Array, durch: Array, mass: float, rand: float, mass_unten: float) -> void:
 	var dv := Vector2(r[1])
 	var a: Vector2 = Vector2(r[0]) + Vector2(dv.y, dv.x) * 0.5
 	var n: float = r[2]
-	var bild: Vector2 = UEBER_BILD.get_size()
-	var xs: Array = [0.0, bild.x, UEBER_DURCH[0], UEBER_DURCH[1]]
+	var bild: Vector2 = tex.get_size()
+	var xs: Array = [0.0, bild.x, durch[0], durch[1]]
 	for i in 49:
 		xs.append(bild.x * i / 48.0)
-	for p in UEBER_MITTE:
+	for p in linie:
 		xs.append(p.x)
 	xs.sort()
 	var ecke := func(x: float, y: float) -> Vector2:
 		var s: float
-		if x < UEBER_DURCH[0]:
-			s = remap(x, UEBER_MITTE[0].x, UEBER_DURCH[0], -float(r[3]), 0.0)
-		elif x < UEBER_DURCH[1]:
-			s = remap(x, UEBER_DURCH[0], UEBER_DURCH[1], 0.0, n)
+		if x < durch[0]:
+			s = remap(x, linie[0].x, durch[0], -float(r[3]), 0.0)
+		elif x < durch[1]:
+			s = remap(x, durch[0], durch[1], 0.0, n)
 		else:
-			s = remap(x, UEBER_DURCH[1], UEBER_MITTE[-1].x, n, n + float(r[4]))
+			s = remap(x, durch[1], linie[-1].x, n, n + float(r[4]))
 		var i := 1
-		while i < UEBER_MITTE.size() - 1 and x > UEBER_MITTE[i].x:
+		while i < linie.size() - 1 and x > linie[i].x:
 			i += 1
-		var mitte: float = remap(x, UEBER_MITTE[i - 1].x, UEBER_MITTE[i].x, UEBER_MITTE[i - 1].y, UEBER_MITTE[i].y)
-		return iso(a + dv * s) + Vector2(0, (y - mitte) * UEBER_MASS - _hub_bei(s, r))
+		var mitte: float = remap(x, linie[i - 1].x, linie[i].x, linie[i - 1].y, linie[i].y)
+		var hub: float = _hub_bei(s, r)
+		var ab: float = y - mitte
+		var tief: float = ab * mass
+		if ab > rand:   # unter der Fahrbahn: am Ufer flacher als ueber dem Wasser
+			tief = rand * mass + (ab - rand) * lerpf(0.12, mass_unten, clampf(hub / BRUECKE_HOCH, 0.0, 1.0))
+		return iso(a + dv * s) + Vector2(0, tief - hub)
 	for j in xs.size() - 1:
 		var x0: float = xs[j]
 		var x1: float = xs[j + 1]
 		if x1 - x0 < 1.0:
 			continue
-		var pts := PackedVector2Array([ecke.call(x0, 0.0), ecke.call(x1, 0.0), ecke.call(x1, bild.y), ecke.call(x0, bild.y)])
-		var uvs := PackedVector2Array([Vector2(x0, 0) / bild, Vector2(x1, 0) / bild, Vector2(x1, bild.y) / bild, Vector2(x0, bild.y) / bild])
-		z.draw_colored_polygon(pts, Color.WHITE, uvs, UEBER_BILD)
+		var m0: float = remap(clampf(x0, linie[0].x, linie[-1].x), linie[0].x, linie[-1].x, linie[0].y, linie[-1].y)
+		var m1: float = m0
+		for i in range(1, linie.size()):   # Knick: Ende der Fahrbahn im Bild
+			for e in 2:
+				var x: float = [x0, x1][e]
+				if x >= linie[i - 1].x and x <= linie[i].x:
+					var y: float = remap(x, linie[i - 1].x, linie[i].x, linie[i - 1].y, linie[i].y)
+					if e == 0:
+						m0 = y
+					else:
+						m1 = y
+		var k0: Array = [0.0, bild.y]
+		var k1: Array = [0.0, bild.y]
+		if rand < INF:
+			k0 = [0.0, clampf(m0 + rand, 1.0, bild.y - 1.0), bild.y]
+			k1 = [0.0, clampf(m1 + rand, 1.0, bild.y - 1.0), bild.y]
+		for i in k0.size() - 1:
+			var pts := PackedVector2Array([ecke.call(x0, k0[i]), ecke.call(x1, k1[i]), ecke.call(x1, k1[i + 1]), ecke.call(x0, k0[i + 1])])
+			var uvs := PackedVector2Array([Vector2(x0, k0[i]) / bild, Vector2(x1, k1[i]) / bild, Vector2(x1, k1[i + 1]) / bild, Vector2(x0, k0[i + 1]) / bild])
+			for f in [[0, 1, 2], [0, 2, 3]]:   # als zwei Dreiecke; laeuft eines auf null zusammen, faellt es weg
+				if absf((pts[f[1]] - pts[f[0]]).cross(pts[f[2]] - pts[f[0]])) > 0.5:
+					z.draw_colored_polygon(PackedVector2Array([pts[f[0]], pts[f[1]], pts[f[2]]]), Color.WHITE, PackedVector2Array([uvs[f[0]], uvs[f[1]], uvs[f[2]]]), tex)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):

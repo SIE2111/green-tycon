@@ -580,6 +580,8 @@ func _ueber_fluss(p: Vector2) -> bool:
 # Gemalter Bogen von der Seite (docs/seilbahn_staumauer_bogen.md, BR2): assets/landschaft/bahnbruecke_bogen.png, ohne Bild gezeichnet
 const BOGEN_BILD := "res://assets/landschaft/bahnbruecke_bogen.png"
 const BOGEN_FELDER := 10
+var _bogen_tex: Texture2D = null
+const BOGEN_PROFIL := [0.0, 0.121, 0.188, 0.23, 0.254, 0.263, 0.254, 0.23, 0.188, 0.121, 0.0]   # Hoehe im gemalten Bild je Feld, mal Laenge
 const BOGEN_HOCH := 112.0
 const GRUEN := [Color(0.27, 0.44, 0.34), Color(0.40, 0.60, 0.47), Color(0.10, 0.17, 0.14), Color(0.20, 0.33, 0.26)]   # Flaeche, Licht, Umriss, dunkel
 const TRAEGER := Vector2(0, 15)
@@ -639,6 +641,8 @@ func _boegen_vorn(neu: Array) -> void:
 					var f: float = float(i) / BOGEN_FELDER
 					var x: float = lerpf(b[0], b[1], f)
 					var auf: Vector2 = _bogen_oben(f)
+					if ResourceLoader.exists(BOGEN_BILD):
+						auf = TRAEGER - Vector2(0, (BOGEN_PROFIL[i] - 0.012) * (welt.iso(Vector2(b[1], 0)) - welt.iso(Vector2(b[0], 0))).length())
 					var vorn: Vector2 = welt.iso(Vector2(x, b[2] + b[4])) + auf
 					var hinten: Vector2 = welt.iso(Vector2(x, b[2] + b[3])) + auf
 					st.linie(vorn, hinten, GRUEN[2], 7.0)
@@ -656,8 +660,10 @@ func _bogen(st, x0: float, x1: float, y: float, von: int, bis: int, ziel: Canvas
 	var unten := func(f: float) -> Vector2: return welt.iso(Vector2(lerpf(x0, x1, f), y))
 	if ResourceLoader.exists(BOGEN_BILD):
 		st.zeichne(ziel)
-		var tex: Texture2D = load(BOGEN_BILD)
-		var hoch := Vector2(0, -welt.iso(Vector2(x1 - x0, 0)).length() * tex.get_height() / tex.get_width())
+		if _bogen_tex == null:   # festhalten, sonst bleibt nur eine weisse Flaeche
+			_bogen_tex = load(BOGEN_BILD)
+		var tex: Texture2D = _bogen_tex
+		var hoch := Vector2(0, -(welt.iso(Vector2(x1, y)) - welt.iso(Vector2(x0, y))).length() * tex.get_height() / tex.get_width())
 		var a: float = float(von) / BOGEN_FELDER
 		var b: float = float(bis) / BOGEN_FELDER
 		var ua: Vector2 = unten.call(a) + TRAEGER

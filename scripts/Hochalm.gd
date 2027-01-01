@@ -79,7 +79,6 @@ func richte_ein(w) -> void:
 		schlucht.material = w._berg_mat
 		w._ebene.add_child(schlucht)
 		_wasserfall()
-		_wehr()
 	for i in ROUTEN.size():
 		_wer.append({"f": randf(), "warten": 0.0, "t": randf()})
 	for n in ["kletter_1", "kletter_2", "kletter_3", "sichern"]:
@@ -134,64 +133,6 @@ func _wasserfall() -> void:
 	n.material = welt.berg.wasser
 	load("res://scripts/Berg.gd").band(n, ort, FALL.map(func(f): return f[1]))
 	schlucht.add_child(n)
-
-# Kleines Wehr aus Feldsteinen, wo der Fluss der Schlucht in den Bach uebergeht (Wunsch des Nutzers 1.1.2027). Punkte in schlucht.png
-const WEHR := [Vector2(338, 716), Vector2(372, 744), Vector2(412, 766), Vector2(456, 783), Vector2(508, 796)]
-func _wehr() -> void:
-	var ab: Vector2 = (schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS
-	var mauer := Node2D.new()
-	mauer.position = ab
-	mauer.material = welt._berg_mat
-	mauer.draw.connect(func():
-		# Becken unter dem Wehr, laeuft weich in den Bach aus
-		var n := 12
-		for i in n:
-			var a: float = i / float(n)
-			var b: float = (i + 1) / float(n)
-			var l := func(t: float) -> Vector2: return Vector2(352, 742).bezier_interpolate(Vector2(362, 800), Vector2(404, 800), Vector2(418, 866), t)
-			var r := func(t: float) -> Vector2: return Vector2(512, 806).bezier_interpolate(Vector2(534, 818), Vector2(528, 838), Vector2(520, 866), t)
-			var fa := Color(0.55, 0.72, 0.76, 1.0 - a * a)
-			var fb := Color(0.55, 0.72, 0.76, 1.0 - b * b)
-			mauer.draw_polygon([l.call(a), r.call(a), r.call(b), l.call(b)], [fa, fa, fb, fb]))
-	schlucht.add_child(mauer)
-	var steine := Node2D.new()
-	steine.position = ab
-	steine.material = welt._berg_mat
-	steine.draw.connect(func():
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 11
-		for reihe in 2:   # unten die vordere, oben die hintere Reihe
-			for i in 13:
-				var t: float = (i + 0.5 * reihe) / 12.5 * (WEHR.size() - 1)
-				var k: int = mini(int(t), WEHR.size() - 2)
-				var p: Vector2 = (WEHR[k] as Vector2).lerp(WEHR[k + 1], t - k) + Vector2(0, 12.0 - 13.0 * reihe)
-				_brocken(steine, p, rng.randf_range(10, 13), rng)
-		for p in [Vector2(330, 722), Vector2(346, 752), Vector2(360, 784), Vector2(384, 806), Vector2(520, 800), Vector2(540, 822), Vector2(533, 846), Vector2(402, 834)]:
-			_brocken(steine, p, rng.randf_range(12, 19), rng)
-		for p in [Vector2(330, 760), Vector2(372, 824), Vector2(556, 838), Vector2(390, 856), Vector2(544, 864)]:   # Gras am Ufer
-			for j in 7:
-				steine.draw_line(p, p + Vector2((j - 3) * 4.0, -rng.randf_range(14, 26)), Color(0.36, 0.48, 0.22) if j % 2 == 0 else Color(0.5, 0.6, 0.28), 2.5))
-	schlucht.add_child(steine)
-	for f in [[Vector2(390, 742), 26.0], [Vector2(432, 759), 28.0], [Vector2(476, 775), 25.0]]:   # drei Ueberlaeufe zwischen den Steinen
-		var n := Node2D.new()
-		n.position = ab
-		n.material = welt.berg.wasser
-		n.modulate = Color(1.5, 1.22, 1.12)   # hell wie der Fluss im Bild
-		var o: Vector2 = f[0]
-		load("res://scripts/Berg.gd").band(n, [o + Vector2(10, -10), o, o + Vector2(-3, 12), o + Vector2(-4, 30), o + Vector2(0, 44)], [f[1] * 0.8, f[1], f[1], f[1] * 1.1, f[1] * 1.3])
-		schlucht.add_child(n)
-	var schaum := Node2D.new()
-	schaum.position = ab
-	schaum.draw.connect(func():
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 4
-		for i in 60:
-			var t: float = rng.randf()
-			var p: Vector2 = Vector2(380, 782).lerp(Vector2(486, 818), t) + Vector2(rng.randf_range(-8, 8), rng.randf_range(-4, 16))
-			schaum.draw_set_transform(p, 0.0, Vector2(1.7, 0.7))
-			schaum.draw_circle(Vector2.ZERO, rng.randf_range(2.0, 5.0), Color(0.9, 0.95, 0.96, rng.randf_range(0.35, 0.7))))
-	schaum.material = welt._berg_mat
-	schlucht.add_child(schaum)
 
 static func _brocken(n: Node2D, p: Vector2, m: float, rng: RandomNumberGenerator) -> void:
 	var g: float = rng.randf_range(0.48, 0.64)

@@ -1,9 +1,9 @@
-# Bogen U1 (Ueberfuehrung) und S8 (Schlucht) -> assets/landschaft/ueberfuehrung.png und schlucht.png
+# Bogen U1 (Ueberfuehrung) und SW1 (Schlucht mit Wehr; gleiche Lage wie S8) -> assets/landschaft/ueberfuehrung.png und schlucht.png
 # Magenta wird herausgerechnet, auch zwischen den Gelaenderstaeben. Prompts: docs/ueberfuehrung_bogen.md, docs/schlucht_bogen.md
 import numpy as np
 from PIL import Image
 
-for quelle, ziel in [('bogen_U1', 'ueberfuehrung'), ('bogen_S8', 'schlucht')]:
+for quelle, ziel in [('bogen_U1', 'ueberfuehrung'), ('bogen_SW1', 'schlucht')]:
     p = np.asarray(Image.open('assets/bogen_roh/%s.jpeg' % quelle).convert('RGB')).astype(float)
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     m = np.clip((np.minimum(r, b) - g - 20) / 180.0, 0, 1)      # Anteil Magenta
@@ -16,5 +16,7 @@ for quelle, ziel in [('bogen_U1', 'ueberfuehrung'), ('bogen_S8', 'schlucht')]:
     a[a < 0.12] = 0
     bild = Image.fromarray(np.dstack([farbe, a * 255]).astype('uint8'), 'RGBA')
     box = bild.getchannel('A').point(lambda x: 255 if x > 40 else 0).getbbox()
+    if ziel == 'schlucht':
+        box = (556, 38, 556 + 1468, 38 + 795)   # fester Ausschnitt: Staumauer.gd und Hochalm.gd rechnen in diesen Punkten
     bild.crop(box).save('assets/landschaft/%s.png' % ziel)
     print(ziel, bild.size, box)

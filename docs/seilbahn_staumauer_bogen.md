@@ -1,16 +1,16 @@
 # Bilder für Gemini: Schlucht, Staumauer, Seilbahn und Brücken (1.1.2027)
 
-Fünf Bilder. Bis sie da sind, zeichnet das Spiel alles selbst. Zu jedem Bild steht, welche Vorlage du mitschickst.
+Fünf Bilder, SW1, SB1, BR1 und BR2 sind seit 1.1.2027 im Spiel. Offen ist nur SW2; bis dahin zeichnet das Spiel die Staumauer selbst. Zu jedem Bild steht, welche Vorlage du mitschickst.
 
 | Nr. | Was | Vorlage mitschicken | Speichern als |
 |---|---|---|---|
-| S9 | Schlucht mit kleinem Wehr | schlucht_vorlage.png | `assets/bogen_roh/bogen_S9.png` |
-| S10 | Schlucht mit Staumauer, Stausee und Kraftwerk | das fertige Bild S9 | `assets/bogen_roh/bogen_S10.png` |
+| SW1 | Schlucht mit kleinem Wehr | schlucht_vorlage.png | `assets/bogen_roh/bogen_SW1.png` |
+| SW2 | Schlucht mit Staumauer, Stausee und Kraftwerk | das fertige Bild SW1 | `assets/bogen_roh/bogen_SW2.png` |
 | SB1 | Seilbahn: Talstation, Bergstation, Stütze, Gondel | stil_berg.jpg | `assets/bogen_roh/bogen_SB1.png` |
 | BR1 | Straßenbrücke über den Fluss | bruecke_vorlage.png | `assets/bogen_roh/bogen_BR1.png` |
 | BR2 | Alte grüne Eisenbahnbrücke: der Stahlbogen | bahnbruecke_vorlage.jpg | `assets/bogen_roh/bogen_BR2.png` |
 
-## S9: Schlucht mit Wehr
+## SW1: Schlucht mit Wehr
 
 ```
 Bearbeite das mitgeschickte Bild. Alles bleibt genau gleich: Größe, Ausschnitt, Felsen, Wiesen, Tannen, Hängebrücke, Wasserfall, Farben, Zeichenstil und der Hintergrund in reinem Magenta (#FF00FF).
@@ -21,7 +21,7 @@ Das Becken läuft nach links unten in einen schmalen, ruhigen Bach aus, der am B
 NICHT zeichnen: Menschen, Tiere, Häuser, Text.
 ```
 
-## S10: Schlucht mit Staumauer und Kraftwerk
+## SW2: Schlucht mit Staumauer und Kraftwerk
 
 ```
 Bearbeite das mitgeschickte Bild. Größe, Ausschnitt, Felsen, Wiesen, Tannen, Hängebrücke, Wehr, Farben, Zeichenstil und der Hintergrund in reinem Magenta (#FF00FF) bleiben genau gleich.

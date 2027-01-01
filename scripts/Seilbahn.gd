@@ -10,6 +10,8 @@ const STATION_HOCH := 62.0
 const SPUR := 19.0         # halber Abstand der zwei Seile
 const TEMPO := 85.0        # Punkte je Sekunde
 const GONDELN := 10
+const RAD_TAL := Vector2(-51, -62)   # gelbes Umlenkrad in den gemalten Stationen, ab der Mitte am Boden; die Talstation steht gespiegelt
+const RAD_BERG := Vector2(26, -48)   # die Tore zeigen zum Seil
 const RAND := Color(0.16, 0.17, 0.18)
 const FARBEN := [Color(0.84, 0.22, 0.18), Color(0.95, 0.76, 0.2), Color(0.22, 0.5, 0.78)]
 const BILD := "res://assets/landschaft/seilbahn_%s.png"
@@ -34,10 +36,10 @@ func richte_ein(w, kachel: Vector2i, g: int) -> void:
 	for n in ["tal", "berg", "stuetze", "gondel"]:
 		if ResourceLoader.exists(BILD % n):
 			_bilder[n] = load(BILD % n)
-	var punkte: Array = [_tal_ort + Vector2(0, -STATION_HOCH)]
+	var punkte: Array = [_tal_ort + (RAD_TAL if _bilder.has("tal") else Vector2(0, -STATION_HOCH))]
 	for s in STUETZEN:
 		punkte.append(w.iso(berg.kachel(s)) + Vector2(0, -HOCH))
-	punkte.append(w.iso(berg.kachel(ALM)) + Vector2(0, -STATION_HOCH))
+	punkte.append(w.iso(berg.kachel(ALM)) + (RAD_BERG if _bilder.has("berg") else Vector2(0, -STATION_HOCH)))
 	for i in punkte.size() - 1:   # zwischen den Stuetzen haengt das Seil durch
 		for j in 16:
 			var f: float = j / 16.0
@@ -54,6 +56,7 @@ func richte_ein(w, kachel: Vector2i, g: int) -> void:
 			_station(_tal, _tal_ort - _tal.position, 1.25))
 	for n in [_fest, _tal]:
 		n.material = w._berg_mat
+		n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		w._ebene.add_child(n)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_fest.texture_filter = texture_filter
@@ -103,15 +106,15 @@ func _draw() -> void:
 		var hinauf: bool = s < _laenge
 		if not hinauf:
 			s = 2.0 * _laenge - s
-		var da: float = clampf(minf(s, _laenge - s) / 26.0, 0.0, 1.0)   # in der Station verschwindet sie
+		var da: float = clampf((minf(s, _laenge - s) - 12.0) / 34.0, 0.0, 1.0)   # in der Station verschwindet sie
 		if da > 0.0:
 			_gondel(_ort(s) - position + Vector2(-SPUR if hinauf else SPUR, 0), FARBEN[i % FARBEN.size()], da)
 
 func _gondel(o: Vector2, f: Color, da: float) -> void:
 	if _bilder.has("gondel"):
 		var tex: Texture2D = _bilder["gondel"]
-		var g: Vector2 = tex.get_size() * 58.0 / tex.get_height()
-		draw_texture_rect(tex, Rect2(o - Vector2(g.x / 2.0, 3), g), false, Color(1, 1, 1, da))
+		var g: Vector2 = tex.get_size() * 62.0 / tex.get_height()
+		draw_texture_rect(tex, Rect2(o - Vector2(g.x * 0.55, 5), g), false, Color(1, 1, 1, da))
 		return
 	var rand := Color(RAND, da)
 	draw_line(o, o + Vector2(0, 17), rand, 3.0)
@@ -134,8 +137,8 @@ func _zeichne_fest() -> void:
 		var s: Vector2 = STUETZEN[i]
 		var o: Vector2 = welt.iso(berg.kachel(s)) - ab
 		if _bilder.has("stuetze"):
-			var g: Vector2 = _bilder["stuetze"].get_size() * (HOCH + 12.0) / _bilder["stuetze"].get_height()
-			_fest.draw_texture_rect(_bilder["stuetze"], Rect2(o - Vector2(g.x / 2.0, g.y - 6.0), g), false)
+			var g: Vector2 = _bilder["stuetze"].get_size() * HOCH / 0.69 / _bilder["stuetze"].get_height()   # die Rollen liegen auf Seilhoehe
+			_fest.draw_texture_rect(_bilder["stuetze"], Rect2(o - Vector2(g.x / 2.0, g.y * 0.91), g), false)
 			continue
 		_fest.draw_rect(Rect2(o + Vector2(-15, -5), Vector2(30, 11)), RAND)
 		_fest.draw_rect(Rect2(o + Vector2(-13, -4), Vector2(26, 8)), Color(0.68, 0.68, 0.65))
@@ -154,7 +157,9 @@ func _station(n: Node2D, o: Vector2, m: float) -> void:
 	var bild: String = "berg" if n == _fest else "tal"
 	if _bilder.has(bild):
 		var g: Vector2 = _bilder[bild].get_size() * 190.0 * m / _bilder[bild].get_width()
-		n.draw_texture_rect(_bilder[bild], Rect2(o - Vector2(g.x / 2.0, g.y - 42.0), g), false)
+		n.draw_set_transform(o, 0.0, Vector2(-1.0 if bild == "tal" else 1.0, 1.0))
+		n.draw_texture_rect(_bilder[bild], Rect2(Vector2(-g.x / 2.0, 42.0 - g.y), g), false)
+		n.draw_set_transform(Vector2.ZERO)
 		return
 	var r := Vector2(64, -32) * m
 	var l := Vector2(-64, -32) * m
