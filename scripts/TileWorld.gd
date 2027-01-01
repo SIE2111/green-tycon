@@ -178,7 +178,7 @@ const PLAN_MIN := -RAND - 2
 const PLAN_MAX := N + RAND + 1
 # Bis zum Strich ganz aussen (Kartenrand.gd) darf Max bauen; das grosse Gleis liegt innerhalb (Wunsch des Nutzers 29.12.2026)
 # Seit 30.12.2026 liegt der Strich ein gutes Stueck weiter draussen, die Karte war voll (Wunsch des Nutzers)
-const BAULAND := Rect2i(-RAND - 16, -RAND - 20, N + 2 * RAND + 32, N + 2 * RAND + 40)
+const BAULAND := Rect2i(-RAND - 16, -RAND - 54, N + 2 * RAND + 44, N + 2 * RAND + 74)   # oben und rechts auch um Gleisschleife und Huegelland (1.1.2027)
 const SPIELFELD := Rect2i(-RAND - 14, -RAND - 18, N + 2 * RAND + 28, N + 2 * RAND + 36)   # dort suchen die Spiele einen Platz
 var _ebene: Node2D             # Gebaeude + Landschaft, nach Tiefe sortiert
 var verkehr: Node2D = null
@@ -418,6 +418,8 @@ var _gleis_zu: Dictionary = {}
 
 func draussen_zu(k: Vector2i) -> bool:
 	if hochalm != null and hochalm.schlucht != null and (Hochalm.SCHLUCHT_FELD.has_point(k) or hochalm.im_gelaende(k)):
+		return true
+	if hochalm != null and (Hinterland.HUEGEL.has_point(Vector2(k)) or Hinterland.STEINE.has_point(Vector2(k))):
 		return true
 	if k.x >= -RAND and k.y >= -RAND and k.x < N + RAND and k.y < N + RAND:
 		return false
@@ -3370,6 +3372,7 @@ func _setze_seilbahn(kachel: Vector2i, groesse: int) -> void:
 
 var badesee: Node2D = null    # Badesee.gd: Badegaeste
 var strom: Node = null        # Stromleitung.gd: alle Kraftwerke am Netz
+const Hinterland = preload("res://scripts/Hinterland.gd")
 var hochalm: Node2D = null    # Hochalm.gd: Windraeder, Kletterer und der Eisenbahntunnel
 
 func hochalm_oben() -> Node2D:
