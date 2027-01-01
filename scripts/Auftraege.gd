@@ -151,6 +151,7 @@ var _leiste_text: Label = null
 var _spiel: String = ""      # Auftrag, der gerade auf der Karte laeuft
 var _leben: Array = []       # Schilf und Fische auf der Karte
 var _leben_stufe: int = -1
+var _leben_bruecken: int = 0   # wird eine Bruecke gebaut oder verschoben, wird neu verteilt
 var weiden: Array = []       # fertige Weiden auf der Karte, genau wie gebaut, nur Schmuck (Weidezaun.gd, zeige)
 var _weiden_bild: Array = []
 var _weiden_zeit: int = 0
@@ -2294,10 +2295,18 @@ func _trennen_wahl(tonne: String) -> void:
 		_daneben("trennen", "♻️ %s %d von %d richtig, nötig sind %d. Der Auftrag hängt noch am Brett." % [rueck, _richtig, DINGE_ZAHL, DINGE_GUT])
 
 # ---- Der Fluss lebt: Schilf und Blumen ab Schritt 2, Kies ab 3, springende Fische ab 4 ----
+# Eine Bruecke ragt ueber die Reihen davor und dahinter
+func _bei_bruecke(k: Vector2i) -> bool:
+	return range(-3, 3).any(func(dy): return map._welt.strassen.has(k + Vector2i(0, dy)))
+
 func _leben_auffrischen() -> void:
-	if _leben_stufe == schritt or map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
+	if map._welt == null or map._welt._ebene == null or map._welt.boden.is_empty():
+		return
+	var bruecken: int = hash(map._welt._neue_reihen)
+	if _leben_stufe == schritt and _leben_bruecken == bruecken:
 		return
 	_leben_stufe = schritt
+	_leben_bruecken = bruecken
 	for n in _leben:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -2313,6 +2322,8 @@ func _leben_auffrischen() -> void:
 		var r: Array = reihen[y]
 		for k in r:
 			if w.strassen.has(k) or not map._obj_bei(k).is_empty():   # nicht unter dem Steg
+				continue
+			if _bei_bruecke(k):   # sonst laege Kies oder Schilf auf der Fahrbahn (1.1.2027)
 				continue
 			var rand := false
 			for d in [Vector2i(1, 0), Vector2i(-1, 0)]:
