@@ -2155,4 +2155,5 @@ const T := {
 	"📱 Du spielst gerade auf einem anderen Gerät": "📱 You are playing on another device right now",
 	"Damit nichts durcheinanderkommt, ist das Spiel hier angehalten.": "So that nothing gets mixed up, the game is paused here.",
 	"▶ Hier weiterspielen": "▶ Continue playing here",
+	"📍 Werk ansehen": "📍 Show the plant",
 }

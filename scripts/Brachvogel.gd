@@ -66,7 +66,7 @@ func tick() -> void:
 		if alle:
 			neu_da = true
 			if map._ki != null:
-				map._ki.zeige("🏭 Max, Brachvogel hat zwei neue Werke gebaut: ein Kohle-Großkraftwerk und ein Chemiewerk! Das CO2 steigt wieder. Und seine Alte Fabrik qualmt jedes Jahr mehr. Die Bürger sind wütend und gehen vor den Werken demonstrieren.")
+				map._ki.wichtig("🏭 Max, Brachvogel hat zwei neue Werke gebaut: ein Kohle-Großkraftwerk und ein Chemiewerk! Das CO2 steigt wieder. Und seine Alte Fabrik qualmt jedes Jahr mehr. Die Bürger sind wütend und gehen vor den Werken demonstrieren.", "📍 Werk ansehen", func(): map._ansehen("grosskraftwerk"))
 	if j >= LINDNER_JAHR and not lindner:
 		_lindner()
 	if j != _preis_jahr:
