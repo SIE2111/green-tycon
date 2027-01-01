@@ -1175,6 +1175,17 @@ func _ki_bauhinweise(dt: float) -> void:
 		_ki.sage("halle_personal")
 
 # Admin (Wunsch des Nutzers): der Spieler "admin" darf alles, auch im fertigen Spiel (Name ist vergeben, nur mit Passwort)
+# Wunsch des Nutzers (1.1.2027): In seinem Konto „Michael“ sind Staumauer und Seilbahn einmal gleich fertig
+func _projekte_fuer_michael() -> void:
+	if String(NetworkManager.user_name).strip_edges().to_lower() != "michael" or _ki_gesagt.has("michael_v1"):
+		return
+	_ki_gesagt["michael_v1"] = true
+	var stadt = auftraege.stadt
+	for id in ["staudamm", "seilbahn"]:
+		stadt.stand[id] = stadt.MONATE
+		if stadt.aktiv == id:
+			stadt.aktiv = ""
+
 func _ist_admin() -> bool:
 	return OS.is_debug_build() or String(NetworkManager.user_name).strip_edges().to_lower() == "admin"
 
@@ -1959,6 +1970,7 @@ func _load_game() -> bool:
 	matpakete = d.get("matpakete", [])
 	_job = d.get("fabrikjob", {})
 	_ki_gesagt = d.get("ki_gesagt", {})
+	_projekte_fuer_michael()
 	res_year = d.get("res_year", {})
 	sold = d.get("sold", {})
 	deal_year = d.get("deal_year", {})
