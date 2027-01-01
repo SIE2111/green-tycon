@@ -3561,7 +3561,6 @@ func _nachholen(sekunden: float) -> void:
 	dash.update_dashboard_ui()
 	_update_tasks_panel()
 	_save_game()
-	_show_toast(tr("Während du weg warst, stand der Kalender still. Deine angefangene Arbeit ging %d Tage weiter.") % int(tage_ganz))
 
 var _rest_monat := 0.0
 

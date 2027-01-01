@@ -1935,7 +1935,6 @@ const T := {
 	"➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom": "➕ %s t less CO2 per year, %s %% more clean electricity",
 	"⚡ Zum Wasserkraftwerk": "⚡ To the hydroelectric plant",
 	"🔌 Wohin geht der Strom?": "🔌 Where does the electricity go?",
-	"Während du weg warst, stand der Kalender still. Deine angefangene Arbeit ging %d Tage weiter.": "While you were away the calendar stood still. Your unfinished work went on for %d days.",
 	"🔑 Alles testen": "🔑 Test everything",
 	"🔑 Admin: Spiele und Projekte testen": "🔑 Admin: test games and projects",
 	"Stadt-Projekte": "City projects",
