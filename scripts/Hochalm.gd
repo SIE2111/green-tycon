@@ -46,6 +46,43 @@ static func platz(oid: String) -> bool:
 static func im_tunnel(p: Vector2) -> bool:
 	return p.x > ORT.x + 0.8 and p.x < ORT.x + 11.0 and p.y > ORT.y + 5.0 and p.y < ORT.y + TUNNEL.y - 0.9
 
+# Bergbach vom Gletscher zum Stausee (Wunsch des Nutzers 1.1.2027), Punkte im 1400er Bild mit halber Breite in Kartenpunkten.
+# Steht die Mauer noch nicht, faellt er am Ende ueber die Felskante in die Schlucht
+const BERGBACH := [[Vector2(690, 128), 2.0], [Vector2(682, 158), 3.5], [Vector2(688, 196), 5.0], [Vector2(668, 218), 6.0], [Vector2(632, 222), 6.5], [Vector2(600, 237), 7.0], [Vector2(560, 238), 7.5], [Vector2(516, 254), 8.0],
+	[Vector2(486, 276), 8.5], [Vector2(440, 282), 9.0], [Vector2(412, 304), 9.5], [Vector2(418, 332), 10.0], [Vector2(396, 352), 11.0], [Vector2(388, 372), 12.0], [Vector2(372, 380), 13.0]]
+const BERGFALL := [[Vector2(372, 380), 11.0], [Vector2(360, 398), 11.0], [Vector2(354, 430), 12.0], [Vector2(350, 480), 13.0], [Vector2(330, 540), 14.0]]
+var _bergfall: Node2D = null
+func _bergbach() -> void:
+	if not welt.land.any(func(l): return l[0] == "gebirge"):
+		return
+	welt.berg_oben()
+	var bett := Node2D.new()
+	bett.position = -position
+	bett.material = welt._berg_mat
+	var ort: Array = BERGBACH.map(func(f): return _ort(f[0]))
+	bett.draw.connect(func():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 21
+		for i in range(2, ort.size() - 1):   # Steine und Gras am Ufer
+			for j in 4:
+				var p: Vector2 = ort[i].lerp(ort[i + 1], j / 4.0)
+				var quer: Vector2 = (ort[i + 1] - ort[i]).normalized().orthogonal() * Vector2(1.0, 0.6)
+				for seite in [-1.0, 1.0]:
+					var q: Vector2 = p + quer * seite * (BERGBACH[i][1] + rng.randf_range(1.0, 3.0))
+					if rng.randf() < 0.55:
+						_brocken(bett, q, rng.randf_range(2.2, 4.6), rng)
+					else:
+						for h in 3:
+							bett.draw_line(q, q + Vector2((h - 1) * 2.0, -rng.randf_range(4, 8)), Color(0.40, 0.52, 0.22) if h != 1 else Color(0.55, 0.66, 0.30), 1.2))
+	add_child(bett)
+	for l in [BERGBACH, BERGFALL]:
+		var n := Node2D.new()
+		n.position = -position
+		n.material = welt.berg.wasser
+		load("res://scripts/Berg.gd").band(n, l.map(func(f): return _ort(f[0])), l.map(func(f): return f[1]))
+		add_child(n)
+		_bergfall = n
+
 # Punkt im 1400er Bild -> Bildschirm der Karte
 func _ort(p: Vector2) -> Vector2:
 	return welt.unten(ORT, GROESSE) + Vector2((p.x - 700.0) * 2304.0 / 1400.0, p.y * 2304.0 / 1400.0 - 1612.0)
@@ -56,6 +93,7 @@ func richte_ein(w) -> void:
 	_wand.position = -position
 	_wand.setze(ROUTEN.map(func(r): return r.map(_ort)))
 	add_child(_wand)
+	_bergbach()
 	oben.position = -position
 	oben.y_sort_enabled = true
 	add_child(oben)
@@ -97,6 +135,8 @@ func setze_damm(da: float) -> void:
 		damm.material = welt._berg_mat
 		schlucht.add_child(damm)
 		schlucht.move_child(_steg, -1)   # die Wanderer gehen vor der Mauer
+	if _bergfall != null:
+		_bergfall.visible = da < 1.0
 	if damm != null:
 		damm.visible = da > 0.0
 		damm.setze(da)

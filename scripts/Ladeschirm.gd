@@ -13,10 +13,20 @@ var _t := 0.0
 var _wechselt := false
 var _bilder := 0
 
-static func zeige(knoten: Node):
+static func zeige(knoten: Node, satz: String = "Spielstand wird geladen ..."):
+	for n in knoten.get_tree().root.get_children():   # schon da (vom Anmelden): nur der Satz wechselt
+		if n.has_method("wechsle") and not n.is_queued_for_deletion():
+			n._text.text = satz
+			return n
 	var l = load("res://scripts/Ladeschirm.gd").new()
 	knoten.get_tree().root.add_child(l)
+	l._text.text = satz
 	return l
+
+static func schliesse(knoten: Node) -> void:
+	for n in knoten.get_tree().root.get_children():
+		if n.has_method("wechsle"):
+			n.weg()
 
 func _ready() -> void:
 	layer = 120

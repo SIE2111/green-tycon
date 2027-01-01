@@ -4,7 +4,7 @@ Aufruf im Projektordner: python tools/schilder.py   danach im Spiel importieren 
 import math
 import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 os.makedirs('assets/schilder', exist_ok=True)
@@ -121,6 +121,59 @@ b, d = warnung()                   # Kinder
 mensch(d, 67, 118, 54, SCHWARZ)
 mensch(d, 96, 118, 44, SCHWARZ)
 fertig(b, 'kinder')
+
+for name, zahl in [('tempo30', '30'), ('tempo50', '50'), ('tempo100', '100'), ('tempo130', '130')]:
+    b, d = neu()
+    kreis(d, 80, 80, 76, RAND)
+    kreis(d, 80, 80, 74, ROT)
+    kreis(d, 80, 80, 56, WEISS)
+    f = ImageFont.truetype('arialbd.ttf', (72 if len(zahl) == 2 else 52) * F)
+    d.text((80 * F, 79 * F), zahl, fill=SCHWARZ, font=f, anchor='mm')
+    fertig(b, name)
+
+b, d = neu()                       # Einfahrt verboten
+kreis(d, 80, 80, 76, RAND)
+kreis(d, 80, 80, 73, WEISS)
+kreis(d, 80, 80, 68, ROT)
+d.rounded_rectangle([v * F for v in (32, 67, 128, 93)], 4 * F, fill=WEISS)
+fertig(b, 'einfahrt_verboten')
+
+
+def eckig(oben=8, unten=152):
+    b, d = neu()
+    d.rounded_rectangle([v * F for v in (6, oben - 2, 154, unten + 2)], 12 * F, fill=RAND)
+    d.rounded_rectangle([v * F for v in (9, oben + 1, 151, unten - 1)], 10 * F, fill=WEISS)
+    d.rounded_rectangle([v * F for v in (14, oben + 6, 146, unten - 6)], 7 * F, fill=BLAU)
+    return b, d
+
+
+b, d = eckig(42, 118)              # Einbahnstrasse
+d.polygon(k((28, 70), (92, 70), (92, 54), (134, 80), (92, 106), (92, 90), (28, 90)), fill=WEISS)
+fertig(b, 'einbahn')
+
+b, d = eckig()                     # Schutzweg
+d.polygon(k((80, 20), (140, 138), (20, 138)), fill=WEISS)
+for x in (40, 62, 84, 106):
+    d.polygon(k((x + 3, 122), (x + 13, 122), (x + 15, 134), (x, 134)), fill=SCHWARZ)
+mensch(d, 80, 120, 74, SCHWARZ)
+fertig(b, 'schutzweg')
+
+b, d = eckig()                     # Parken
+d.text((80 * F, 80 * F), 'P', fill=WEISS, font=ImageFont.truetype('arialbd.ttf', 122 * F), anchor='mm')
+fertig(b, 'parken')
+
+b, d = neu()                       # Rueckseiten rund und eckig
+kreis(d, 80, 80, 76, RAND)
+kreis(d, 80, 80, 73, GRAU)
+for y in (62, 98):
+    strich(d, [(50, y), (110, y)], 6, '#6f757c')
+fertig(b, 'hinten_rund')
+b, d = neu()
+d.rounded_rectangle([v * F for v in (6, 40, 154, 120)], 12 * F, fill=RAND)
+d.rounded_rectangle([v * F for v in (9, 43, 151, 117)], 10 * F, fill=GRAU)
+for y in (62, 98):
+    strich(d, [(50, y), (110, y)], 6, '#6f757c')
+fertig(b, 'hinten_eck')
 
 for name in ('hinten_drei', 'hinten_vorrang'):   # Rueckseiten
     b, d = neu()

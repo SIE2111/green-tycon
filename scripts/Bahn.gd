@@ -538,6 +538,10 @@ func _signale_weg() -> void:
 		s[0].queue_free()
 	_signale.clear()
 
+# Unter der Hochalm steht kein Signal, es haenge sonst vor dem Tunnel in der Luft
+func _an_alm(ort: Vector2) -> bool:
+	return welt.hochalm != null and Rect2(welt.Hochalm.ORT, Vector2.ONE * (welt.Hochalm.GROESSE + 0.5)).has_point(ort)
+
 func _signale_aufstellen() -> void:
 	var m: float = weiche if hat_weiche() else bahnhof.y + 2.0
 	for r in [1, -1]:
@@ -561,7 +565,7 @@ func _signale_aufstellen() -> void:
 				var y: float = kreis.zu_y(float(e[0]) - 0.7 if r < 0 else float(e[0]) + float(e[1]) + 0.7)
 				var q: Vector2 = kreis.quer(y)
 				var ort: Vector2 = kreis.punkt(y) + q * (NEBEN * kreis.doppelt(y) + 0.62 if r < 0 else -0.62)
-				if welt.strassen.has(Vector2i(ort.floor())) or absf(y - weiche) < stand() + 2.0:   # am Bahnhof stehen schon welche
+				if welt.strassen.has(Vector2i(ort.floor())) or _an_alm(ort) or absf(y - weiche) < stand() + 2.0:   # am Bahnhof stehen schon welche
 					continue
 				var s = load("res://scripts/Bahnsignal.gd").new()
 				s.position = welt.iso(ort)
@@ -576,7 +580,7 @@ func _signale_aufstellen() -> void:
 				var y: float = kreis.zu_y(fposmod(ab + kreis.anfang if r < 0 else kreis.anfang - ab, ganz()))
 				var q: Vector2 = kreis.quer(y)
 				var ort: Vector2 = kreis.punkt(y) + q * (NEBEN * kreis.doppelt(y) + 0.62 if r < 0 else -0.62)
-				if welt.strassen.has(Vector2i(ort.floor())) or absf(y - weiche) < stand() + 4.0 or _in_enge(ab - 2.0, 4.0, r):
+				if welt.strassen.has(Vector2i(ort.floor())) or _an_alm(ort) or absf(y - weiche) < stand() + 4.0 or _in_enge(ab - 2.0, 4.0, r):
 					continue
 				var s = load("res://scripts/Bahnsignal.gd").new()
 				s.position = welt.iso(ort)
@@ -594,7 +598,43 @@ func _signale_aufstellen() -> void:
 			welt._ebene.add_child(s)
 			_signale.append([s, r, art + "_fern", y])
 
+# Hinter einem Bahnsteig braucht es kein zweites Signal: Das am Ende vom Bahnsteig gilt auch fuer die Weiche dahinter
+# (Meldung des Nutzers 1.1.2027). Liefert seine Kachel
+func _am_steig(s: Array, werk) -> Variant:
+	if werk == null or werk.steige.is_empty():
+		return null
+	if not s[0].has_meta("kachel"):   # Ort auf der Karte, aus der Lage im Bild zurueckgerechnet
+		var p: Vector2 = s[0].position - welt.iso(Vector2.ZERO)
+		s[0].set_meta("kachel", Vector2(p.x / 128.0 + p.y / 64.0, p.y / 64.0 - p.x / 128.0))
+	var ort: Vector2 = s[0].get_meta("kachel")
+	for k in werk.steige:
+		if not welt.signale.has(k) or absf(ort.x - k.x - 0.5) > 3.0:
+			continue
+		var r: int = int(werk.steige[k][0])
+		var weit: float = (ort.y - k.y - 0.5) * r
+		if r == (-s[1] if k.x == fern_spalte() and k.x != spalte else s[1]) and weit > -6.0 and weit < 10.0:
+			return k
+	return null
+
 func _signale_stellen() -> void:
+	_signale_stellen_alle()
+	var werk = eigen.map._stellwerk if eigen != null and is_instance_valid(eigen) else null
+	if werk == null:
+		return
+	werk.weiche_rot.clear()
+	for s in _signale:
+		var k = _am_steig(s, werk)
+		if k != null:
+			s[0].visible = false
+			var ein: bool = String(s[2]).begins_with("ein") and _zuege.any(func(z):
+				var weit: float = (float(s[3]) - z.ort) * z.richtung
+				return z.richtung == s[1] and not _ruht(z) and weit > 0.0 and weit < 14.0 and _gast_im_weg(z))
+			if ein or s[2] == "eng" and s[0].has_meta("halt_jetzt"):
+				werk.weiche_rot[k] = true
+		elif s[2] != "block":   # steht der Bahnhof nicht mehr da, kommt es wieder
+			s[0].visible = true
+
+func _signale_stellen_alle() -> void:
 	if _signale.is_empty():
 		_signale_aufstellen()
 	for s in _signale:
@@ -605,9 +645,12 @@ func _signale_stellen() -> void:
 				s[0].setze(welt.verkehr._jahr >= 1990, not _block_belegt(null, s[1], float(s[3]), block() - 0.01), s[0].get_meta("blick"))
 			continue
 		if s[2] == "eng":
+			s[0].remove_meta("halt_jetzt")
 			for z in _zuege:
 				if z.richtung == s[1] and not _ruht(z) and fposmod((float(s[3]) - z.ort) * z.richtung, ganz()) < 14.0:
 					frei = not _frei or _eng_frei(z, s[0].get_meta("eng"))
+					if not frei:
+						s[0].set_meta("halt_jetzt", true)
 			s[0].setze(welt.verkehr._jahr >= 1990, frei, s[0].get_meta("blick"))
 			continue
 		for i in _zuege.size():

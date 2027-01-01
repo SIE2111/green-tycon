@@ -312,6 +312,7 @@ func _oval(m: Vector2, r: float) -> PackedVector2Array:
 # In _draw nach allen Wegen: Holzbohlen, wo ein Weg ueber den Bach geht, und die Gelaender dazu
 func stege(wege: Dictionary) -> void:
 	var neu: Array = []
+	_linien_neu()
 	for k in welt.bach:
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var draussen: Array = _gleise_auf(k)   # grosses Gleis rundherum und das zweite daneben
@@ -350,14 +351,32 @@ func stege(wege: Dictionary) -> void:
 		_stand = neu
 		_gelaender_neu.call_deferred()
 
+# Alle Linien der grossen Gleise und die Felder, durch die sie laufen: einmal je Zeichnen, neu nur, wenn sich das Gleis aendert
+var _linien: Array = []
+var _linien_zahl := 0
+var _linien_feld: Dictionary = {}
+func _linien_neu() -> void:
+	var kr = welt.aussenring
+	_linien = [] if kr == null else [kr._aussen] + kr._doppel_linien()
+	var zahl: int = hash(_linien)
+	if zahl == _linien_zahl:
+		return
+	_linien_zahl = zahl
+	_linien_feld = {}
+	for linie in _linien:
+		for i in linie.size() - 1:
+			var n: int = ceili((linie[i] as Vector2).distance_to(linie[i + 1]) / 0.05) + 1
+			for j in n + 1:
+				_linien_feld[Vector2i((linie[i] as Vector2).lerp(linie[i + 1], float(j) / n).floor())] = true
+
 # Wo laeuft auf dieser Kachel ein grosses Gleis? Je Gleis [Punkt, Richtung]
 func _gleise_auf(k: Vector2i) -> Array:
 	var kr = welt.aussenring
-	if kr == null or welt.strassen.has(k):
+	if kr == null or not _linien_feld.has(k) or welt.strassen.has(k):
 		return []
 	var m := Vector2(k) + Vector2(0.5, 0.5)
 	var funde: Array = []
-	for linie in [kr._aussen] + kr._doppel_linien():
+	for linie in _linien:
 		var best: Array = []
 		for i in linie.size() - 1:
 			var a: Vector2 = linie[i]

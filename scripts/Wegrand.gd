@@ -10,14 +10,17 @@ const LAMPE_MASS := 0.2
 const LAMPE_ALLE := 3                # jedes dritte Feld
 const TAFEL := 17.0                  # so breit, Menschen sind 36 hoch
 const MAST := 30.0
-const HINTEN := {"vorrang": "hinten_vorrang"}   # alle anderen: hinten_drei
+const HINTEN := {"vorrang": "hinten_vorrang", "einfahrt_verboten": "hinten_rund", "tempo30": "hinten_rund", "tempo50": "hinten_rund", "tempo100": "hinten_rund", "tempo130": "hinten_rund"}   # alle anderen: hinten_drei
 
 class Tafel extends Node2D:
 	var bild: Texture2D
 	var hoehe := 0.0
+	var links := false   # Pfeil der Einbahn zeigt nach links
 	func _draw() -> void:
 		draw_line(Vector2(0, hoehe), Vector2(0, hoehe - MAST), Color(0.24, 0.25, 0.27), 2.6)
 		draw_line(Vector2(-0.3, hoehe), Vector2(-0.3, hoehe - MAST), Color(0.68, 0.70, 0.73), 1.4)
+		if links:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 		draw_texture_rect(bild, Rect2(-TAFEL / 2.0, hoehe - MAST - TAFEL * 0.62, TAFEL, TAFEL), false)
 
 var v                                 # Verkehr.gd
@@ -30,7 +33,7 @@ func setze() -> void:
 	var ueber: Dictionary = v._uebergaenge()
 	var schulen: Array = w.haus_flaechen.keys().filter(func(id): return String(id).split("_")[0] in ["altschule", "schule", "kindergarten", "niedrigschule"])
 	var baenke: Array = w.land.filter(func(l): return str(l[0]) == "bank" and w.wege.has(l[1])).map(func(l): return l[1])
-	var stand: int = hash([baenke, w.strassen, w.wege, w.radwege, w.kurven.size(), w.grosse.size(), ueber.keys(), schulen.map(func(id): return w.haus_flaechen[id]), v._kreuzungen.keys(), v._jahr >= v.AMPEL_AB, w.kreuz_felder.size()])
+	var stand: int = hash([baenke, w.strassen, w.wege, w.radwege, w.kurven.size(), w.grosse.size(), ueber.keys(), schulen.map(func(id): return w.haus_flaechen[id]), v._kreuzungen.keys(), v._jahr >= v.AMPEL_AB, w.kreuz_felder.size(), w.regeln])
 	if stand == _stand:
 		return
 	_stand = stand
@@ -39,6 +42,7 @@ func setze() -> void:
 	_wegtafeln(soll)
 	_strassentafeln(soll, ueber)
 	_schulen(soll, schulen)
+	_regeltafeln(soll)
 	for s in _da.keys():
 		if not soll.has(s):
 			_da[s].queue_free()
@@ -59,7 +63,8 @@ func _stelle(art: String, ort: Vector2) -> Node2D:
 		n.offset = -LAMPE_FUSS + Vector2(0, (p.y - sortier) / LAMPE_MASS)
 	else:
 		n = Tafel.new()
-		n.bild = load(BILD % art)
+		n.bild = load(BILD % art.trim_suffix("<"))
+		n.links = art.ends_with("<")
 		n.hoehe = p.y - sortier
 	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	n.position = Vector2(p.x, sortier)
@@ -140,6 +145,36 @@ func _strassentafeln(soll: Dictionary, ueber: Dictionary) -> void:
 				if _strasse(t) and range(1, weit).all(func(i): return w.strassen.has(k + n * i)) and not w._gleis_zu.has(t):
 					_tafel(soll, "bahn_schranke" if v._jahr >= v.AMPEL_AB else "bahn", t, -n, 0.0)
 					break
+
+# Was Max selbst bestimmt (Verkehrsregeln.gd): Einbahn, Tempo, Schilder; Autobahnen haben von selbst 130
+func _regeltafeln(soll: Dictionary) -> void:
+	var ein: Dictionary = w.regeln["einbahn"]
+	var tempo: Dictionary = w.regeln["tempo"]
+	for k in ein:
+		var d: Vector2i = ein[k]
+		if w.arme_von(k).size() != 2:
+			continue
+		if not ein.has(k + d):   # Ende: von hier darf niemand hinein
+			_tafel(soll, "einfahrt_verboten", k, -d, -0.35)
+		if not ein.keys().any(func(a): return absi(a.x - k.x) + absi(a.y - k.y) == 1 and a + ein[a] == k):   # Anfang
+			var ort: Vector2 = mitte(k) - Vector2(d) * 0.35 + rechts(d) * (0.46 if w._modern(k) else w.STRASSE_BREITE / 2.0 + 0.1)
+			soll[["einbahn", k, d]] = ["einbahn" + ("<" if w.iso(Vector2(d)).x < w.iso(Vector2.ZERO).x else ""), ort]
+	var felder: Dictionary = {}
+	for k in w.strassen:
+		if w._ist_autobahn(k):
+			felder[k] = 130
+	felder.merge(tempo, true)
+	for k in felder:
+		for d in w.arme_von(k):
+			if felder.get(k - d, 0) == felder[k] and w.verbunden(k, -d) or ein.get(k, d) != d:
+				continue   # nur am Anfang, und nicht fuer die verbotene Richtung
+			var rand: float = 0.52 if w._ist_autobahn(k) else (0.46 if w._modern(k) else w.STRASSE_BREITE / 2.0 + 0.1)
+			var art: String = "tempo%d" % felder[k]
+			soll[[art, k, d]] = [art if d.x < 0 or d.y < 0 else "hinten_rund", mitte(k) + Vector2(d) * 0.1 + rechts(d) * rand]
+	for k in w.regeln["schild"]:
+		var arme: Array = w.arme_von(k) if w.strassen.has(k) else SEITEN.filter(func(n): return w.wege.has(k + n) or w.radwege.has(k + n) or w.strassen.has(k + n))
+		var q := Vector2(0, 1) if arme.is_empty() or arme[0].x != 0 else Vector2(1, 0)
+		soll[["hand", w.regeln["schild"][k], k]] = [w.regeln["schild"][k], mitte(k) + q * (0.46 if w._modern(k) or w.ist_parkplatz(k) else 0.38)]
 
 # Achtung, Kinder: an der Strasse vor Schule und Kindergarten, aus beiden Richtungen
 func _schulen(soll: Dictionary, schulen: Array) -> void:

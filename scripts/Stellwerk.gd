@@ -21,6 +21,7 @@ func _process(delta: float) -> void:
 # Signale am Modernen Bahnhof und am Park-and-ride: je Gleis eines, in Fahrtrichtung am Ende vom Bahnsteig und rechts vom Gleis
 # (Wunsch des Nutzers 1.1.2027). Kachel -> [Richtung auf der Karte (-1 nach oben, 1 nach unten), Fuss]. Nur Zuege dieser Richtung halten davor.
 var steige: Dictionary = {}
+var weiche_rot: Dictionary = {}   # Bahnsteig-Signale, hinter denen gerade die Weiche belegt ist (Bahn._signale_stellen)
 
 func _steige_messen() -> void:
 	steige.clear()
@@ -105,7 +106,7 @@ func zeigen() -> void:
 # bis sein Zug hinausdarf; eines am grossen Gleis ist rot, solange sein Zug auf der Weiche ist. false in welt.signale = immer Halt.
 const NAH := 10.0
 func halt(k: Vector2i) -> bool:
-	if not welt.signale.get(k, true):
+	if not welt.signale.get(k, true) or weiche_rot.has(k):
 		return true
 	var s = map._schienenzug
 	if s == null or not is_instance_valid(s):

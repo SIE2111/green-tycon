@@ -29,16 +29,17 @@ var _strassen: Array = []  # Felder, auf denen eine Strasse das Gleis kreuzt
 func starte(w) -> void:
 	welt = w
 	Kiesbett.vorbereiten(self)
-	welt.draw.connect(_strassen_neu)   # eine neue Strasse ueber das Gleis braucht Bretter
+	if not welt.draw.is_connected(_strassen_neu):
+		welt.draw.connect(_strassen_neu)   # eine neue Strasse ueber das Gleis braucht Bretter
 	var xh: float = w.bahn.bahnhof.x + w.bahn.GLEIS
 	anfang = -w.RAND - LUFT
 	ende = w.N + w.RAND + LUFT
-	_oben = anfang - RADIUS
 	_unten = ende + RADIUS
 	# rundherum auf der groesseren Seite, dort liegt die Stadt
 	var fern: float = w.N + w.RAND + ABSTAND if xh < w.N / 2.0 else -w.RAND - ABSTAND
 	_fern_x = fern
 	aussen = signf(fern - xh)
+	_oben = HINTEN if _hinten_frei(floori(xh)) else anfang - RADIUS
 	var p := [Vector2(xh, anfang), Vector2(xh, _oben), Vector2(fern, _oben), Vector2(fern, _unten), Vector2(xh, _unten), Vector2(xh, ende)]
 	_aussen = [p[0]]
 	for i in range(1, 5):
@@ -55,6 +56,9 @@ func starte(w) -> void:
 		_summe.append(float(_summe[i]) + (_aussen[i] as Vector2).distance_to(_aussen[i + 1]))
 	laenge = _summe[-1]
 	_linie = _aussen.duplicate()
+	_fluss = []
+	_wunsch = {}
+	_dsig = 0
 	var stuecke: int = int(ende - anfang)
 	for i in range(1, stuecke):
 		_linie.append(Vector2(xh, lerpf(ende, anfang, float(i) / stuecke)))
@@ -62,6 +66,32 @@ func starte(w) -> void:
 		var xs: Array = range(-w.RAND, w.N + w.RAND).filter(func(x): return w.boden.get(Vector2i(x, y), "gras") == "wasser")
 		_fluss.append([xs.min(), xs.max() + 1] if not xs.is_empty() else [])
 	queue_redraw()
+
+# Schleife hinter den Bergen (Wunsch des Nutzers 1.1.2027): Der Zug faehrt unter der Hochalm durch, kommt hinten heraus und
+# faehrt durch Huegel und Steinfeld (Hinterland.gd) zurueck. Steht in einer alten Stadt etwas auf der Strecke, biegt das
+# Gleis wie frueher schon im Berg ab.
+const HINTEN := -58.0
+# Nach dem Laden, oder wenn die Hochalm gerade erst dazugekommen ist (BuildingMap._arbeit_gleise): true = das Gleis liegt jetzt anders
+func hinten_pruefen() -> bool:
+	if _oben == HINTEN or not _hinten_frei(floori(_ecke_x())):
+		return false
+	starte(welt)
+	welt._gleis_zu.merge(felder())
+	fern_d = -1.0   # das Ausweichgleis gegenueber liegt an derselben Stelle, aber weiter weg vom Bahnhof
+	return true
+
+func _hinten_frei(x: int) -> bool:
+	if aussen < 0.0 or not welt.land.any(func(l): return str(l[0]) == "hochalm"):
+		return false
+	var streifen := Rect2i(x - 1, floori(HINTEN) - 2, 4, floori(anfang) - floori(HINTEN) + 2)
+	for m in [welt.strassen, welt.wege, welt.radwege, welt.schienen, welt.bach, welt.orte_zu]:
+		for k in m:
+			if streifen.has_point(k):
+				return false
+	for h in welt.haus_flaechen.values():
+		if streifen.intersects(Rect2i(h[0], Vector2i(int(h[1]), int(h[2])))):
+			return false
+	return not welt.objekt_pos.values().any(func(k): return streifen.grow_individual(6, 6, 0, 0).has_point(k))
 
 # ---- Ausweichgleis gegenueber vom Bahnhof (Wunsch des Nutzers 30.12.2026) ----
 func hat_fern() -> bool:
@@ -153,7 +183,10 @@ func doppel_messen() -> bool:
 		return false
 	_dsig = sig
 	var haus := {}
-	for h in welt.haus_flaechen.values():
+	for id in welt.haus_flaechen:
+		if welt.Hochalm.platz(id):   # oben auf der Alm, die Gleise laufen darunter im Tunnel
+			continue
+		var h: Array = welt.haus_flaechen[id]
 		for x in int(h[1]):
 			for y in int(h[2]):
 				if not welt.gleis_unter_bahnhof((h[0] as Vector2i) + Vector2i(x, y)):

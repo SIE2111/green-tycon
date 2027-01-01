@@ -66,6 +66,7 @@ var baujahr := 1980
 var von := Vector2i.ZERO
 var nach := Vector2i.ZERO
 var anteil := 0.0
+var gang := 1.0               # Tempolimit: mal so schnell wie sonst (Verkehr._tempo)
 var tempo := 0.4              # Kacheln pro Sekunde
 var richtung := Vector2(1, 0) # in Kachel-Koordinaten
 var spur := Vector2.INF

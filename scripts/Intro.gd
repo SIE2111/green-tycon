@@ -198,4 +198,4 @@ func _finish() -> void:
 	cfg.load(SETTINGS_FILE)
 	cfg.set_value("spiel", "intro_gesehen_" + NetworkManager.user_id, true)   # je Konto, einmal
 	cfg.save(SETTINGS_FILE)
-	get_tree().change_scene_to_file(NEXT_SCENE)
+	load("res://scripts/Ladeschirm.gd").zeige(self).wechsle(NEXT_SCENE)

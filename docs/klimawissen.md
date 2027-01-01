@@ -314,3 +314,6 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 
 - Ausbau vom Wasserkraftwerk in der Schlucht (1.1.2027, scripts/Turbine.gd): Dass bessere Laufräder und Generatoren mehr Strom aus demselben Wasser holen, ist echt. Die Zahlen (je Stufe 8 t CO2 und 4 % Strom) sind Spielwerte.
 - Parkplatz aus Sand (1.1.2027): Auf unbefestigtem Boden versickert Regen und füllt das Grundwasser auf, auf Asphalt läuft er in den Kanal. Quelle: Umweltbundesamt, Thema Bodenversiegelung.
+
+- Verkehrszeichen (1.1.2027, scripts/Verkehrsregeln.gd): Auf Autobahnen spart Tempo 100 deutlich mehr CO2 als Tempo 130, Tempolimits senken auch Lärm und Schadstoffe, Tempo 30 macht Städte leiser. Quelle: Umweltbundesamt, https://www.umweltbundesamt.de/themen/verkehr/nachhaltige-mobilitaet/tempolimit . Im Spiel ändern die Schilder nur den Verkehr, nicht die CO2-Werte.
+- Hochspannung (1.1.2027, scripts/Stromnetz.gd): Die Verluste wachsen mit dem Quadrat der Stromstärke; bei höherer Spannung fließt für dieselbe Leistung weniger Strom, also geht weniger als Wärme verloren. Quelle: https://www.ingenieur.de/technik/fachbereiche/energie/wie-funktionieren-eigentlich-hochspannungsleitungen/

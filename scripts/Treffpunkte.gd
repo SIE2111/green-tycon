@@ -149,6 +149,17 @@ func _verdeckt(k: Vector2i, g: int, ausser: String = "") -> float:
 func _im_weg(k: Vector2i, g: int, tief: int = 0) -> Array:
 	return map.objs.filter(func(x): return not _weicht(x) and not (x["id"] == "gewerbegrund_1" and not map._buttons.has(x["id"])) and Rect2i(_ort(x), Vector2i(int(x["groesse"]), map._tiefe(x))).intersects(Rect2i(k, Vector2i(g, tief if tief > 0 else g))))
 
+# Stuende ein Bahngrund hier einer Weiche oder dem zweiten Gleis im Weg?
+func bleibt_frei(b, k: Vector2i, g: int) -> bool:
+	if b.kreis == null:
+		return true
+	if b.hat_weiche() and k.x <= b.spalte + 1 and absf(k.y + g / 2.0 - b.weiche) < b.stand() + b.WEICHE + g / 2.0 + 1.0:
+		return false
+	if b.kreis.doppel_teil <= 0.0:
+		return true
+	var zu: Dictionary = b.kreis.wunsch_felder()
+	return not range(g * g).any(func(i): return zu.has(k + Vector2i(i % g, i / g)))
+
 # Wo eine Weiche oder das zweite Gleis hinsoll, ruecken unverkaufte Gruende zur Seite (Wunsch des Nutzers 31.12.2026)
 func _gruende_vom_gleis(b) -> void:
 	var frei: Array = map.objs.filter(func(x): return x["type"] == "leer" and x["owner"] == "city" and (_weicht(x) or String(x["id"]).begins_with("gleis_")))
@@ -167,7 +178,7 @@ func _gruende_vom_gleis(b) -> void:
 			continue
 		var best := Vector2i(-999, 0)
 		var weit := INF
-		for i in 81:
+		for i in (0 if String(o["id"]).begins_with("gleis_") else 81):   # Bahngruende gehoeren ans Gleis: statt daneben entsteht anderswo einer
 			var d := Vector2i(i % 9 - 4, i / 9 - 4)
 			if d != Vector2i.ZERO and Vector2(d).length() < weit and _platz_frei(k + d, g, tief, String(o["id"]), zu):
 				weit = Vector2(d).length()

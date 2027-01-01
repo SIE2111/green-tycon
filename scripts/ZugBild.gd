@@ -25,6 +25,8 @@ const MASSE := {
 const GANZ := {
 	"zug_dampflok_v": Vector2(168, 50),
 	"zug_dampflok_h": Vector2(171, 4),
+	"zug_dampflok_vorn": Vector2(162, 131),
+	"zug_dampflok_hinten": Vector2(162, 43),
 }
 const TIEF := 22.0    # so weit reichen Raeder und Trittbretter unter die Seitenwand
 const BOGEN := 8
@@ -43,17 +45,20 @@ static func _iso(v: Vector2) -> Vector2:
 static func _ganz(name: String, richtung: Vector2, f: float) -> Array:
 	var d: Vector2 = _iso(richtung.normalized())
 	# Laeuft das Gleis am Schirm fast senkrecht, passt das schraege Bild nicht (Meldung des Nutzers 1.1.2027): dann die
-	# Ansicht von vorne oder hinten, sobald es sie gibt (docs/nostalgiezug_bogen.md, Bogen V22)
+	# Ansicht von vorne oder hinten, gezeichnet mit `python tools/dampflok_gerade.py`, bis Bogen V22 da ist
 	var gerade: String = name + ("_vorn" if d.y > 0.0 else "_hinten")
-	if absf(d.x) < absf(d.y) * 0.35 and (_bilder.has(gerade) or ResourceLoader.exists(PFAD % gerade)):
+	if absf(d.x) < absf(d.y) * 0.5 and (_bilder.has(gerade) or ResourceLoader.exists(PFAD % gerade)):
 		if not _bilder.has(gerade):
 			_bilder[gerade] = load(PFAD % gerade)
 		return [gerade, _bilder[gerade], Transform2D(Vector2(f, 0), Vector2(0, f), Vector2.ZERO)]
 	var bild: String = name + ("_v" if d.y > 0.0 else "_h")
 	if not _bilder.has(bild):
 		_bilder[bild] = load(PFAD % bild)
-	var neigung: float = clampf(atan2(absf(d.y), absf(d.x)) - atan(0.5), -0.45, 0.45) * (1.0 if (d.x >= 0.0) == (d.y > 0.0) else -1.0)
-	return [bild, _bilder[bild], Transform2D(neigung, Vector2.ZERO) * Transform2D(Vector2(-f if d.x < 0.0 else f, 0), Vector2(0, f), Vector2.ZERO)]
+	# Nicht drehen, nur scheren: Die Lok folgt dem Gleis, Schlot und Fuehrerhaus bleiben senkrecht (1.1.2027)
+	var breit: float = clampf(absf(d.x), 0.72, 1.12)
+	var steil: float = breit * minf(absf(d.y) / maxf(absf(d.x), 0.01), 1.6) - 0.5
+	var ab: float = steil if d.y > 0.0 else -steil   # im Bild _v geht es nach rechts hinunter, im Bild _h hinauf
+	return [bild, _bilder[bild], Transform2D(Vector2(-breit * f if d.x < 0.0 else breit * f, ab * f), Vector2(0, f), Vector2.ZERO)]
 
 static func schlot(name: String, richtung: Vector2, f: float) -> Vector2:
 	var g: Array = _ganz(name, richtung, f)

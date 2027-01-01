@@ -146,6 +146,7 @@ func _ready() -> void:
 	if g["sitzung"] != "":
 		_meldung("Anmeldung läuft ...")
 		NetworkManager.merken = true
+		load("res://scripts/Ladeschirm.gd").zeige(self, "Anmeldung läuft ...")
 		NetworkManager.anmeldung_fortsetzen()
 	# Entwickler-Abkuerzung: nur im Godot-Editor, nie in einem exportierten Spiel
 	if OS.has_feature("editor"):
@@ -210,6 +211,7 @@ func _on_login_pressed() -> void:
 		return
 	_merken_wie_gewaehlt()
 	_meldung("Anmeldung läuft ...")
+	load("res://scripts/Ladeschirm.gd").zeige(self, "Anmeldung läuft ...")
 	NetworkManager.sign_in(wer, password_input.text)
 
 func _on_signup_pressed() -> void:
@@ -228,6 +230,7 @@ func _on_signup_pressed() -> void:
 		return
 	_merken_wie_gewaehlt()
 	_meldung("Registrierung läuft ...")
+	load("res://scripts/Ladeschirm.gd").zeige(self, "Registrierung läuft ...")
 	NetworkManager.sign_up(wer, password_input.text, city_input.text.strip_edges(), mail)
 
 func _karte_einpassen() -> void:
@@ -242,6 +245,7 @@ func _merken_wie_gewaehlt() -> void:
 		NetworkManager.anmeldung_vergessen()
 
 func _on_auth_error(message: String) -> void:
+	load("res://scripts/Ladeschirm.gd").schliesse(self)
 	_meldung(message, true)
 	if NetworkManager.offline_moeglich() and _offline == null:
 		_offline = Button.new()

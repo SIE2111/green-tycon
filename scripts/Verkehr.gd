@@ -242,7 +242,32 @@ func _kartenrand() -> Array:
 	return welt.strassen.keys().filter(func(k): return (k.x == lo or k.y == lo or k.x == hi or k.y == hi) and not welt.ist_parkplatz(k))
 
 # Kuerzeste Fahrt ueber Strassen, ohne die Startkachel; [] = keine Verbindung
+# Wie schnell hier gefahren wird (Verkehrsregeln.gd): ohne Schild 50, auf der Autobahn 130. Gebremst und beschleunigt wird weich
+func _tempo(t, delta: float) -> float:
+	var hier: int = 130 if welt._ist_autobahn(t.nach) and welt._ist_autobahn(t.von) else 50
+	hier = mini(int(welt.regeln["tempo"].get(t.nach, hier)), int(welt.regeln["tempo"].get(t.von, 130)))
+	var soll: float = 1.3 if t.blaulicht else {30: 0.6, 50: 1.0, 100: 1.6, 130: 2.0}.get(hier, 1.0)
+	if welt.kurven.has(t.nach) or welt.kurven.has(t.von) or _rot(t):
+		soll = minf(soll, 1.0)
+	t.gang = move_toward(t.gang, soll, delta * 0.8)
+	return t.gang
+
+func regeln_setzen() -> void:
+	welt.Regeln.aufraeumen(welt)
+	_ampeln_setzen()
+	_wegrand_setzen()
+
+# Kommt man sonst nicht hin (Feuerwehr, Laster), gilt die Einbahn nicht
 func _fahrt(a: Vector2i, b: Vector2i, bus: bool = false) -> Array:
+	var weg: Array = _fahrt_suchen(a, b, bus)
+	if weg.is_empty() and a != b and not welt.regeln["einbahn"].is_empty():
+		var merk: Dictionary = welt.regeln["einbahn"]
+		welt.regeln["einbahn"] = {}
+		weg = _fahrt_suchen(a, b, bus)
+		welt.regeln["einbahn"] = merk
+	return weg
+
+func _fahrt_suchen(a: Vector2i, b: Vector2i, bus: bool) -> Array:
 	var vorher := {a: a}
 	var schlange: Array = [a]
 	var i := 0
@@ -739,7 +764,7 @@ func _process(delta: float) -> void:
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 2.0
-		_arbeiten.append_array([_angleichen, welt.vorgarten.auffrischen, _parken_pruefen, _haeuser_pruefen, _ampeln_setzen, _schranken_setzen, sperren_setzen, _wegrand_setzen])
+		_arbeiten.append_array([_angleichen, welt.vorgarten.auffrischen, _parken_pruefen, _haeuser_pruefen, _ampeln_setzen, _schranken_setzen, sperren_setzen, regeln_setzen])
 		if _erstes_mal:   # beim Laden gleich alles
 			_erstes_mal = false
 			_anfang = true
@@ -781,7 +806,7 @@ func _process(delta: float) -> void:
 			elif t.pause <= 0.0 and t.art == "einsatz":
 				einsatz.naechster_halt(t)
 		elif not (fahrzeug and _zu_nah(t, ab)):
-			var weiter: float = t.anteil + delta * t.tempo
+			var weiter: float = t.anteil + delta * t.tempo * (_tempo(t, delta) if fahrzeug else 1.0)
 			if fahrzeug and not t.blaulicht and _rot(t):   # vor der Kreuzung an der Haltelinie warten
 				weiter = minf(weiter, _haltelinie(t))
 			t.anteil = weiter
@@ -914,7 +939,7 @@ const AMPEL_ORTE := {Vector2i(-1, 0): Vector2(-0.12, 0.95), Vector2i(1, 0): Vect
 var _ampel_stand := 0
 
 func _ampeln_setzen() -> void:
-	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB, welt.wege, welt.radwege, welt.asphalt, welt.asphalt_weite, welt.asphalt_neu, welt.bahn_pflaster])
+	var stand: int = hash([welt.strassen, _haeuser, _jahr >= AMPEL_AB, welt.wege, welt.radwege, welt.asphalt, welt.asphalt_weite, welt.asphalt_neu, welt.bahn_pflaster, welt.regeln["ampel"]])
 	if stand == _ampel_stand:   # nichts gebaut, nichts verschoben
 		return
 	_ampel_stand = stand
@@ -934,6 +959,11 @@ func _ampeln_setzen() -> void:
 		for k in alle:
 			if not soll.keys().any(func(o): return absi(o.x - k.x) + absi(o.y - k.y) < AMPEL_ABSTAND):
 				soll[k] = true
+	for k in welt.regeln["ampel"]:   # Max entscheidet selbst (Verkehrsregeln.gd)
+		if welt.regeln["ampel"][k] == "aus":
+			soll.erase(k)
+		elif welt.arme_von(k).size() >= 3:
+			soll[k] = true
 	for k in _kreuzungen.keys():
 		if not soll.has(k):
 			for a in _kreuzungen[k]:
@@ -969,6 +999,8 @@ func _ampeln_setzen() -> void:
 # Die kleine Ampel fuer Fussgaenger und Raeder steht nur, wo es Gehsteig, Weg oder Radweg gibt (Wunsch des Nutzers
 # 30.12.2026): an der neuen Strasse, oder wenn an der Kreuzung ein Weg oder Radweg ankommt
 func _ampel_fuss(k: Vector2i, seite: Vector2i) -> bool:
+	if welt.regeln["ampel"].has(k):
+		return welt.regeln["ampel"][k] == "voll"
 	return welt._modern(k) or welt._modern(k + seite) or SEITEN.any(func(s): return not welt.strassen.has(k + s) and (welt.wege.has(k + s) or welt.radwege.has(k + s)))
 
 # ---- Bahnschranken (ab 1990): wo eine Strasse ein Gleis kreuzt, auf beiden Seiten des Gleises ----

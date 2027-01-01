@@ -47,6 +47,8 @@ const FilterFenster := preload("res://scripts/FilterFenster.gd")
 const WerFenster := preload("res://scripts/WerFenster.gd")
 var turbine = preload("res://scripts/Turbine.gd").new(self)   # Wasserkraftwerk ausbauen
 var gelaende = preload("res://scripts/Gelaende.gd").new(self)   # Huegel und Steine, planieren
+var regeln = preload("res://scripts/Verkehrsregeln.gd").new(self)   # Ampeln, Einbahnen, Tempo, Schilder
+var stromnetz = preload("res://scripts/Stromnetz.gd").new(self)   # Umspannstationen und Masten von Hand
 var antrag = preload("res://scripts/Grundantrag.gd").new(self)   # Grund beim Buergermeister beantragen
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
 var lehre = LehreScript.new(self)   # Max lehrt ab 2000 an der Uni
@@ -1772,8 +1774,9 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["parkplatz_sand", "🅿️ Parkplatz aus Sand"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["landstrasse", "🛣️ Landstraße (ohne Gehsteig)"], ["zeichen", "🚸 Ampel und Schilder"], ["parkplatz", "🅿️ Parkplatz"], ["parkplatz_sand", "🅿️ Parkplatz aus Sand"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
 	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
+	["", "Strom"], ["umspann", "🔌 Umspannstation (3x3)"], ["holzmast", "⚡ Mast aus Holz"], ["strommast", "⚡ Hochspannungsmast"],
 	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
 	["neu_steine", "🪨 Steine"], ["neu_felsen", "🪨 Felsen"], ["planieren", "🚜 Planieren"],
 	["neu_baum_laub", "🌳 Laubbaum setzen"], ["neu_baum_nadel", "🌲 Tanne setzen"],
@@ -1783,7 +1786,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "parkplatz_sand": 80, "gleis": 250, "gleis_strom": 350, "signal": 400,
+const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "landstrasse": 120, "strasse": 150, "parkplatz": 200, "parkplatz_sand": 80, "gleis": 250, "gleis_strom": 350, "signal": 400, "umspann": 5000, "holzmast": 100, "strommast": 500,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_huegel2": 2, "neu_huegel3": 3, "neu_huegel4": 4, "neu_steine": 1, "neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -3586,16 +3589,21 @@ func _strom_anschliessen() -> void:
 		if art in ["leer", "baustelle", "abriss"] or int(o.get("level", 0)) <= 0:
 			continue
 		if art in AM_NETZ or String(o["id"]) in ["kraftwerk", "grosskraftwerk"]:
-			l.append([o["kachel"], maxi(int(o["groesse"]), _tiefe(o))])
+			if not String(o["id"]).begins_with("bauplatz_berg") and not String(o["id"]).begins_with("bauplatz_alm") and not String(o["id"]).begins_with("bauplatz_hochalm"):   # oben am Berg liegt ein Erdkabel, Masten stuenden unten in der Wiese (Meldung des Nutzers 1.1.2027)
+				l.append([o["kachel"], maxi(int(o["groesse"]), _tiefe(o))])
 	var hoch = _welt.hochalm
 	var wasser: bool = hoch != null and hoch.damm != null and hoch.damm.teil >= 1.0
 	if _welt.strom == null:
-		if l.is_empty() and not wasser:
+		if l.is_empty() and not wasser and _welt.stromnetz["masten"].is_empty() and _welt.stromnetz["stationen"] == null:
 			return
-		_welt.strom = preload("res://scripts/Stromleitung.gd").new()
-		_welt.strom.welt = _welt
-		_welt.add_child(_welt.strom)
+		_strom_neu()
 	_welt.strom.setzen(l, wasser)
+
+func _strom_neu() -> Node:
+	_welt.strom = preload("res://scripts/Stromleitung.gd").new()
+	_welt.strom.welt = _welt
+	_welt.add_child(_welt.strom)
+	return _welt.strom
 
 func _arbeit_ziele() -> void:
 	# letztes Ziel geschafft: sofort ins neue Jahrzehnt, auch lange vor dem zehnten Jahr (Wunsch des Nutzers 29.12.2026)
@@ -3618,6 +3626,9 @@ func _arbeit_werke() -> void:
 	buerger.tick()
 
 func _arbeit_gleise() -> void:
+	if _welt.aussenring != null and not _plan_mode and _welt.aussenring.hinten_pruefen():
+		_welt.setze_randbaeume(_year())
+		_welt.queue_redraw()
 	_gleis_gruende()
 	_gleis_abstand()
 	netz.ring_auffrischen(_welt)
@@ -3940,6 +3951,8 @@ func _abstand_platz(o: Dictionary, g: int, tief: int) -> Vector2i:
 
 # Freie Flaechen rechts am grossen Gleis: mit Strasse daneben zuerst, dann moeglichst nah am Bahnhof
 func _gleis_grund_frei(k: Vector2i, g: int) -> bool:
+	if not treff.bleibt_frei(_welt.bahn, k, g):   # sonst raeumt ihn die Stadt gleich wieder weg, und so ging es endlos hin und her (1.1.2027)
+		return false
 	return _gleis_frei(k, g) and (k.x > _welt.bahn.spalte + 1 or _gleis_frei(k - Vector2i(1, 0), g))
 
 # Dasselbe an der Geraden gegenueber, die Stellen am Ausweichgleis zuerst
@@ -7607,6 +7620,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		text = "Stellplätze für Autos. Hier versickert kaum Regen, darum bau ihn nur so groß wie nötig."
 		if _welt.sandpark.has(k):
 			text = "Auf Sand versickert der Regen und füllt das Grundwasser auf. Das ist besser für die Natur als Asphalt."
+		regeln.knoepfe(k, knoepfe, pos)
 		knoepfe.append(["🗑️ Parkplatz hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
 	elif _welt.strassen.has(k):
 		titel = "🛣️ Straße"
@@ -7615,6 +7629,10 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 			text += " Mit Gehsteig und Radweg: Wer radelt oder zu Fuß geht, macht kein CO2."
 		if not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
 			knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "strasse", Vector2i.ZERO, pos)])
+		if _welt.ist_land(k):
+			titel = "🛣️ Landstraße"
+		if _welt.boden.get(k, "gras") != "wasser":
+			regeln.knoepfe(k, knoepfe, pos)
 		if _welt.sperren.has(k):
 			text = "Gesperrt: Autos drehen hier um, Leute und Räder kommen vorbei."
 			knoepfe.append(["🚧 Sperre wegnehmen", func(): _info_zu(); _sperre_tippen(k)])
@@ -7632,11 +7650,13 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🚲 Radweg"
 		text = "Wer Rad fährt, macht kein CO2 und keinen Feinstaub. Neben einer Straße wird daraus Radweg und Gehsteig."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "radweg", Vector2i.ZERO, pos)])
+		regeln.knoepfe(k, knoepfe, pos)
 		knoepfe.append(["🗑️ Radweg hier entfernen", func(): _info_zu(); _welt.male(k, "radweg_weg"); _welt.speichern()])
 	elif _welt.wege.has(k):
 		titel = "🥾 Kleiner Weg"
 		text = "Ein Fußweg zu den Häusern."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "pfad", Vector2i.ZERO, pos)])
+		regeln.knoepfe(k, knoepfe, pos)
 		knoepfe.append(["🗑️ Weg hier entfernen", func(): _info_zu(); _welt.male(k, "pfad_weg"); _welt.speichern()])
 	elif _welt.bach.has(k):
 		titel = "🌊 Bach"
@@ -7862,6 +7882,9 @@ func _grosses_gleis(k: Vector2i) -> bool:
 
 # Krafthaus, Staumauer und Umspannstation angetippt (Wunsch des Nutzers 1.1.2027): sagt, was sie tun
 func _kraftwerk_info(art: String, pos: Vector2) -> void:
+	if art.begins_with("netz_"):
+		stromnetz.fenster(int(art.trim_prefix("netz_")), pos)
+		return
 	var texte := {
 		"krafthaus": ["⚡ Wasserkraftwerk", "Das Wasser aus dem Stausee schießt durch das Rohr herunter und dreht hier die Turbine. Der Generator macht daraus Strom, ganz ohne Rauch."],
 		"mauer": ["🌊 Staumauer", "Der Stausee ist ein Vorrat: Brauchen viele gleichzeitig Strom, läuft mehr Wasser zum Kraftwerk. Etwas Wasser fließt immer weiter, für Fische und Pflanzen."],
@@ -7882,6 +7905,11 @@ func _kraftwerk_info(art: String, pos: Vector2) -> void:
 				texte[art][1] += turbine.info(knoepfe)
 			if _welt.strom != null:
 				knoepfe.append(["🔌 Wohin geht der Strom?", func(): _info_zu(); _center_on(_welt.iso(_welt.strom.haus_ort))])
+	if art == "station":
+		var nr: int = maxi(0, _welt.strom.teil_bei((pos - _offset) / _scale))
+		if _welt.strom.teile[nr][0] != "station":
+			nr = 0
+		knoepfe += stromnetz.knoepfe(nr)
 	_info_zeigen(texte[art][0], texte[art][1], knoepfe, pos)
 
 func _hauptgleis(k: Vector2i) -> bool:
@@ -7911,6 +7939,8 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 		werkzeug = "gleis_strom"
 	if art == "pfad" and typeof(_welt.wege.get(k)) == TYPE_STRING:   # am Asphaltweg geht es mit Asphalt weiter
 		werkzeug = "pfad_asphalt"
+	if art == "strasse" and _welt.ist_land(k):
+		werkzeug = "landstrasse"
 	var erster: Array = []   # Kacheln des ersten Strangs
 	var gebaut := 0
 	var zu_wenig := false
@@ -8342,6 +8372,15 @@ func _plan_press(k: Vector2i) -> void:
 		if j < 0 or not gelaende.frage(_welt.land[j][1], int(_welt.land[j][2])):
 			_show_toast("Hier ist nichts zum Planieren. Tippe auf einen Hügel oder Steine.")
 		return
+	if _plan_tool in ["bewegen", "weg"] and _welt.strom != null:   # Umspannstation und Masten
+		var teil: int = _welt.strom.teil_bei((_zeiger_pos() - _offset) / _scale)
+		if teil >= 0 and (_obj_unter_maus().is_empty() or _welt.strom.teile[teil][0] == "station"):
+			if _plan_tool == "weg":
+				stromnetz.entfernen(teil)
+			else:
+				_plan_grab = {"art": "strom", "teil": teil, "k": k}
+				_show_toast("Du ziehst: %s." % tr(stromnetz.NAME[_welt.strom.teile[teil][0]]))
+			return
 	if _plan_tool == "bewegen":
 		var vorne: int = _box_unter_maus(true)   # Container, Boxen, Brunnen und Baeume gehen vor dem Haus dahinter
 		if vorne >= 0:
@@ -8468,6 +8507,13 @@ func _plan_release(k: Vector2i) -> void:
 			_bruecke_setzen(neu)
 			_show_toast("Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.")
 		return
+	if _plan_grab["art"] == "strom":
+		var teil: int = _plan_grab["teil"]
+		_plan_grab = {}
+		_welt.markiere(Vector2i(-9999, -9999))
+		if teil < _welt.strom.teile.size():
+			stromnetz.verschiebe(teil, k)
+		return
 	if _plan_grab["art"] == "ort":
 		var satz: String = auftraege.orte.setze(k - (_plan_grab["k"] as Vector2i))
 		_plan_grab = {}
@@ -8538,6 +8584,13 @@ func _plan_vorschau(k: Vector2i) -> void:
 	if not _plan_grab.is_empty() and _plan_grab["art"] == "ort":
 		auftraege.orte.folge(k - (_plan_grab["k"] as Vector2i))
 		_welt.markiere(Vector2i(-9999, -9999))
+	elif not _plan_grab.is_empty() and _plan_grab["art"] == "strom":
+		var gs: int = 3 if _welt.strom.teile[_plan_grab["teil"]][0] == "station" else 1
+		var ks: Vector2i = k - Vector2i.ONE * (gs / 2)
+		_welt.markiere_flaeche(ks, gs, _welt.strom.ist_frei(ks, gs, _plan_grab["teil"]))
+	elif stromnetz.WERKZEUG.has(_plan_tool):
+		var gw: int = 3 if _plan_tool == "umspann" else 1
+		_welt.markiere_flaeche(k, gw, _welt.strom == null or _welt.strom.ist_frei(k, gw))
 	elif not _plan_grab.is_empty() and _plan_grab["art"] == "bruecke":
 		var alt: Array = _plan_grab["felder"]
 		var neu: Array = _bruecke_ziel(alt, k - (_plan_grab["k"] as Vector2i))
@@ -8649,11 +8702,11 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		_male_bezahlt(k, _plan_tool)
 		return
-	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "parkplatz_sand", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "landstrasse", "parkplatz", "parkplatz_sand", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
-	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock", "signal"] and _ort_im_weg(k, _plan_tool):
+	if not _plan_tool.ends_with("_weg") and not _plan_tool in ["sperre", "prellbock", "signal", "zeichen", "umspann", "holzmast", "strommast"] and _ort_im_weg(k, _plan_tool):
 		_show_toast("Hier ist ein Ort aus deinen Spielen. Zieh ihn zuerst mit „Verschieben“ weg.")
 		_plan_painting = false
 		return
@@ -8706,6 +8759,18 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		if _welt.strassen.has(k) and not _welt.ist_parkplatz(k) and not _welt._doppelt(k):
 			return   # beim Ziehen ueber eine Strasse bleibt die Strasse
+	if stromnetz.WERKZEUG.has(_plan_tool):
+		if not _plan_painting or k != _prell_letzt:
+			_prell_letzt = k
+			stromnetz.setzen(_plan_tool, k)
+		_plan_painting = false
+		return
+	if _plan_tool == "zeichen":
+		if not _plan_painting or k != _prell_letzt:
+			_prell_letzt = k
+			_zeichen_tippen(k)
+		_plan_painting = false
+		return
 	if _plan_tool == "sperre":   # Antippen setzt sie, noch einmal antippen nimmt sie weg
 		if not _plan_painting or k != _prell_letzt:
 			_prell_letzt = k
@@ -8742,7 +8807,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_show_toast("Schienen müssen ans Netz: Fang am großen Gleis, an deinen Schienen oder an den Gleisen vom Bahnhof an.")
 		_plan_painting = false
 		return
-	if _plan_tool in ["strasse", "strasse_alt"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
+	if _plan_tool in ["strasse", "strasse_alt", "landstrasse"] and not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
 		_show_toast("Straßen halten zwei Felder Abstand zum Wasser. Eigene Brücken gibt es ab 1990." if _year() < BRUECKE_AB else "Straßen halten zwei Felder Abstand zum Wasser. Näher geht es nur zu einer Brücke: Bau zuerst die Brücke.")
 		return
 	_male_bezahlt(k, _plan_tool, _plan_tool == "strasse")
@@ -8757,6 +8822,9 @@ func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:  
 		neu_belag = false
 	var preis: float = float(PLAN_PREIS.get(werkzeug, 0))
 	match werkzeug:
+		"landstrasse":
+			if _welt.ist_land(k):
+				preis = 0.0
 		"strasse", "strasse_alt":
 			if _welt.strassen.has(k) and not (neu_belag and not _welt.asphalt_hier(k)):
 				preis = 0.0
@@ -8865,6 +8933,15 @@ func _signal_knoepfe(k: Vector2i, knoepfe: Array) -> void:
 		knoepfe.append(["🗑️ Signal entfernen", func(): _info_zu(); _welt.signale.erase(k); _stellwerk.zeigen(); _welt.speichern()])
 	elif _stellwerk.sperre(k) == "":
 		knoepfe.append(["🔴 Signal setzen (%d €)" % int(PLAN_PREIS["signal"]), func(): _info_zu(); _signal_setzen(k)])
+
+func _zeichen_tippen(k: Vector2i) -> void:
+	_info_zu()
+	var l: Array = []
+	regeln.knoepfe(k, l, _zeiger_pos())
+	if l.is_empty() or _welt.boden.get(k, "gras") == "wasser":
+		_show_toast("Tipp auf eine Kreuzung, eine Straße oder einen Weg.")
+	else:
+		l[0][1].call()
 
 # Strassensperre setzen oder wegnehmen (Wunsch des Nutzers 27.12.2026)
 func _sperre_tippen(k: Vector2i) -> void:
@@ -9044,7 +9121,7 @@ func _lang_pruefen() -> void:
 		_objekt_info(_welt.kachel_bei((ort - _offset) / _scale), ort, box)
 # Welches Stueck liegt unter dem Finger, und darf langes Druecken im Planmodus dort das Stueck-Fenster oeffnen?
 # Nur mit Werkzeugen, die beim Druecken nichts kaputt machen (Wunsch des Nutzers 22.12.2026)
-const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "strasse_alt", "pfad", "pfad_asphalt", "radweg", "gleis", "gleis_strom"]
+const PLAN_LANG_WERKZEUG := ["hand", "bewegen", "strasse", "strasse_alt", "landstrasse", "pfad", "pfad_asphalt", "radweg", "gleis", "gleis_strom"]
 
 func _plan_stueck_art(ort: Vector2) -> String:
 	if not _plan_tool in PLAN_LANG_WERKZEUG:
@@ -9186,6 +9263,10 @@ func _input(event: InputEvent) -> void:
 		var kraft: String = _welt.hochalm.unter((zeiger - _offset) / _scale) if _welt.hochalm != null else ""
 		if kraft == "" and _welt.strom != null and _welt.strom.unter((zeiger - _offset) / _scale):
 			kraft = "station"
+		elif kraft == "" and _welt.strom != null:
+			var mast: int = _welt.strom.teil_bei((zeiger - _offset) / _scale)
+			if mast >= 0 and (_obj_unter_maus().is_empty() or doppelt):   # ein Haus davor geht vor
+				kraft = "netz_%d" % mast
 		if kraft != "":
 			doppelt = false
 			_druck = {}
@@ -11907,7 +11988,7 @@ func _kauf_platzwahl() -> void:
 
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
-	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]]
+	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."], ["landstrasse", "🛣️", "Landstraße", "Dunkler Asphalt ohne Gehsteig, mit runden Kanten."]]
 	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["parkplatz_sand", "🅿️", "Parkplatz aus Sand", "An einer Straße oder einem Sandweg. Hier versickert der Regen im Boden."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["wanderweg", "🥾", "Wanderweg", "Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
@@ -11916,6 +11997,8 @@ func _bau_katalog_stadtbild() -> void:
 		for spec in [["ueberfuehrung", "🛤️", "Überführung"], ["unterfuehrung", "🕳️", "Unterführung"]]:   # Wunsch des Nutzers 1.1.2027: war nicht zu finden
 			var kp: float = KREUZ_PREIS[spec[0]]
 			_hand_cards.add_child(_card(spec[1], spec[2], tr("%s € einmalig") % projekte.punkte(kp), "Autos fahren ohne Warten über oder unter dem Gleis durch. Sie kommt an einen Bahnübergang.", _money_ok(kp), func(): _katalog_zu(); _kreuz_zeigen()))
+	for spec in [["umspann", "🔌", "Umspannstation", "Macht die Spannung für die Häuser kleiner."], ["holzmast", "⚡", "Mast aus Holz", "Trägt den Strom zu den Häusern."], ["strommast", "⚡", "Hochspannungsmast", "Bringt viel Strom weit weg."]]:
+		_plan_karte(spec[1], spec[2], spec[3], spec[0], "je Stück")
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
 		bild += [["neu_huegel2", "⛰️", "Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️", "Hügel (3x3)"], ["neu_huegel4", "⛰️", "Großer Hügel (4x4)"], ["neu_steine", "🪨", "Steine"], ["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
@@ -13484,6 +13567,17 @@ func _am_altbau(t: String) -> bool:
 func _ist_gedaemmt(o: Dictionary) -> bool:
 	return String(o["id"]).begins_with("altbau_") and (o["type"] == AM_ALTBAU or String(o.get("bau_t", "")) == AM_ALTBAU)
 
+# Knopf im Fenster eines alten Hauses: dort sucht man die Daemmung zuerst (Frage des Nutzers 1.1.2027)
+func _altbau_knopf(o: Dictionary) -> void:
+	var nr: int = _altbauten().find(o)
+	if nr < 0:
+		return
+	if _year() < int(BUILD_YEAR[AM_ALTBAU]):
+		_add_hinweis(tr("🧱 Dieses Haus kannst du ab %d dämmen lassen.") % int(BUILD_YEAR[AM_ALTBAU]))
+		return
+	_add_action("🧱 Haus dämmen", _bau_preis(AM_ALTBAU), func(): _altbau_fragen(nr))
+	_add_hinweis("Ein gedämmtes Haus braucht nur noch halb so viel Wärme. Das spart CO2.")
+
 func _altbau_fragen(nr: int = 0) -> void:
 	var t: String = AM_ALTBAU
 	var haeuser: Array = _altbauten()
@@ -14502,7 +14596,7 @@ func _refresh_all() -> void:
 			b.text = "🏠 Max"
 			b.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
 		if o["id"] == "werkzeugladen":
-			b.text = "🛒 Werkzeug-Laden"
+			b.text = ""   # kein Schriftzug auf der Karte (Wunsch des Nutzers 1.1.2027), der Türknopf reicht
 			b.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
 			b.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 			b.add_theme_constant_override("outline_size", 6)
@@ -15028,6 +15122,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 			_add_action("🤝 Im Büro verhandeln: %s (%d EUR)" % [_kauf_buero_name(o), int(o["price"])], 0.0, func(): _kauf_im_buero(String(o["id"])))
 		else:
 			_info.text += "\n\n" + String(o["hint"])
+			_altbau_knopf(o)
 		if o["type"] == "leer" and _zweck(o) != "":
 			_info.text += "\n\n" + _zweck_satz(o)
 		if _aus_liste:
