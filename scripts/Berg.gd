@@ -9,7 +9,7 @@ static var ort := ORT                     # wo er in dieser Stadt steht (TileWor
 const GROESSE := 18
 const STRASSE := -22                       # diese Reihe (die aeussere Ringstrasse) laeuft im Tunnel
 const PORTAL := 11.0                       # so weit rechts von ort.x kommt sie heraus
-const TUNNEL_ECKE := Vector2(423 - 1152, 1228 - 1721)   # linke obere Ecke des Bogens, von der vordersten Ecke aus
+const TUNNEL_ECKE := Vector2(289 - 1152, 1200 - 1721)   # linke obere Ecke des Bogens, von der vordersten Ecke aus
 # Bauplatz -> Mitte im Bild (Kacheln ab ORT, siehe punkt() in tools/berg_schneiden.py)
 const PLAETZE := {
 	"burg": Vector2(1.6, 0.7), "bauplatz_berg": Vector2(6.07, -2.13), "bauplatz_berg2": Vector2(-1.95, 7.26),

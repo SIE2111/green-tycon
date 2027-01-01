@@ -6,7 +6,7 @@ extends Node2D
 const ORT := Vector2i(50, -48)     # davor bleibt Platz fuer den Bach vom grossen Berg
 const GROESSE := 18
 const TUNNEL := Vector2(8.75, 16.2)           # Mitte der Oeffnung (Kacheln ab ORT)
-const TUNNEL_ECKE := Vector2(-617, -629)     # linke obere Ecke von hochalm_tunnel.png, von der vordersten Ecke aus
+const TUNNEL_ECKE := Vector2(-685, -676)     # linke obere Ecke von hochalm_tunnel.png, von der vordersten Ecke aus
 # Bauplatz -> Mitte im Bild (Kacheln ab ORT, druckt tools/hochalm_schneiden.py)
 const PLAETZE := {
 	"bauplatz_hochalm": Vector2(3.12, -1.6), "bauplatz_hochalm2": Vector2(-1.05, 2.58),

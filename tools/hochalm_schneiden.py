@@ -4,6 +4,7 @@
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import tunnel_breit
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 im = Image.open('assets/bogen_roh/bogen_B5.jpg').convert('RGB')
@@ -53,10 +54,20 @@ def zuschnitt(arr):
     return r.resize((2304, round(r.height * 2304 / r.width)), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT)
 
 
-g = zuschnitt(np.dstack([farbe, alpha_berg * 255]))
+
+
+def fertig(px, py):   # 1932er Bild -> Punkt im fertigen (gespiegelten) Bild
+    k = 2304 / (2 * HB)
+    return (M + HB - px) * k, (py - 400) * k
+
+
+# breiter, damit beide Gleise durchpassen (tools/tunnel_breit.py)
+PORTAL = dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.65, hoch=1.14, schieb=22.0)
+UM = [fertig(*p) for p in [(1215, 1230), (1330, 1190), (1445, 1190), (1470, 1300), (1470, 1375), (1455, 1398), (1411, 1400), (1313, 1434), (1240, 1440), (1190, 1330)]]
+g = tunnel_breit.setze(zuschnitt(np.dstack([farbe, alpha_berg * 255])), UM, **PORTAL)
 g.save('assets/landschaft/hochalm.png')
 rand = maske([(1215, 1230), (1330, 1190), (1445, 1190), (1470, 1300), (1470, 1375), (1411, 1391), (1313, 1424), (1300, 1428), (1240, 1435), (1190, 1330)], 1.0) * (1 - maske(OEFFNUNG, 0.6))
-v = zuschnitt(np.dstack([farbe, rand * alpha * 255]))
+v = tunnel_breit.strecke(zuschnitt(np.dstack([farbe, rand * alpha * 255])), **PORTAL)
 box = v.getbbox()
 v.crop(box).save('assets/landschaft/hochalm_tunnel.png')
 print('hochalm', g.size, 'Ecke unten', (1152, round((U - 400) * 2304 / (2 * HB))), 'tunnel (TUNNEL_ECKE in Hochalm.gd):', (box[0] - 1152, box[1] - round((U - 400) * 2304 / (2 * HB))))

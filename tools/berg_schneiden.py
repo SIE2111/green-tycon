@@ -5,6 +5,7 @@ import os
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+import tunnel_breit
 
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 im = Image.open('assets/bogen_roh/bogen_B2.jpeg').convert('RGB')
@@ -62,14 +63,20 @@ def zuschnitt(arr):
     k = B / r.width
     r = r.resize((B, round(r.height * k * (HB / 2) / HH)), Image.LANCZOS)
     return r.transpose(Image.FLIP_LEFT_RIGHT)
-g = zuschnitt(b)
+def fertig(x, y):   # 1400er Bild -> Punkt im fertigen (gespiegelten) Bild
+    k = B / (2 * HB)
+    return (M + HB - x) * k, (y - 150) * k * (HB / 2) / HH
+# breiter, damit auch die Autobahn Platz hat (tools/tunnel_breit.py)
+PORTAL = dict(cx=806.0, cy=1448.0, steig=-0.16, breit=1.35, hoch=1.1)
+UM = [fertig(*p) for p in [(795, 925), (990, 945), (1000, 1000), (990, 1092), (930, 1100), (855, 1078), (800, 1100), (790, 1000)]]
+g = tunnel_breit.setze(zuschnitt(b), UM, **PORTAL)
 g.save('assets/landschaft/gebirge.png')
 print(g.size)
 # Vorderes Stueck: Mauer und Fels links und ueber der Oeffnung (im Spiel verschwinden die Autos dahinter)
 vorn = maske([(800, 930), (985, 955), (985, 1090), (925, 1086), (855, 1066), (800, 1100)], 1.2) * (1 - maske(OEFFNUNG, 0.7))
 vorn = maske([(803, 933), (981, 962), (978, 1084), (936, 1084), (936, 1079), (850, 1064), (832, 1068), (805, 1000)], 1.0) * (1 - maske(OEFFNUNG, 0.8))
 hinter = maske([(925, 960), (1095, 940), (1110, 1040), (1000, 1110), (935, 1085)], 2) * (1 - maske(OEFFNUNG, 0.8))
-v = zuschnitt(np.dstack([farbe, np.maximum(vorn, hinter) * alpha * 255]).astype('uint8'))
+v = tunnel_breit.strecke(zuschnitt(np.dstack([farbe, np.maximum(vorn, hinter) * alpha * 255]).astype('uint8')), **PORTAL)
 box = v.getbbox()
 v.crop(box).save('assets/landschaft/gebirge_tunnel.png')
 print('bergtunnel', box)
