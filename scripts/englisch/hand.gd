@@ -1880,4 +1880,8 @@ const T := {
 	"Schnellere Zeit": "Faster time",
 	"Für ein Spieljahr, bei der Uhr": "For one game year, at the clock",
 	"ab 10": "from 10",
+	"🥾 Wanderweg": "🥾 Hiking trail",
+	"❌ Wanderweg weg": "❌ Remove hiking trail",
+	"Wanderweg": "Hiking trail",
+	"Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere.": "Marked, even across the mountains. Staying on the trail protects plants and animals.",
 }

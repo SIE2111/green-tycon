@@ -484,7 +484,37 @@ func ufer_ende() -> int:
 	return 17 if strassen.has(Vector2i(16, 0)) and strassen.has(Vector2i(16, 2)) else UFER_OST
 
 # Werkzeug anwenden: strasse, strasse_weg, gras, wasser, feld, sand. Gibt true zurueck, wenn sich etwas aendert.
+# Wanderwege gehen ueberall hin, wo Bauland ist, auch ueber die Berge und die Schlucht, nur nicht ins Wasser
+const Wanderweg := preload("res://scripts/Wanderweg.gd")
+var wanderwege: Dictionary = {}
+var _wander_knoten: Array = []
+
+func wander_ok(k: Vector2i) -> bool:
+	return (BAULAND.has_point(k) or Wanderweg.im_berg(self, k)) and boden.get(k, "gras") != "wasser"
+
+func wander_zeichnen() -> void:
+	if _wander_knoten.is_empty():
+		for berg_seite in [false, true]:
+			var n: Node2D = Wanderweg.new()
+			n.welt = self
+			n.am_berg = berg_seite
+			n.position = Vector2(0, mitte_y(Vector2(Hochalm.ORT), Hochalm.GROESSE, Hochalm.GROESSE) + 3.0 if berg_seite else -100000.0)
+			_ebene.add_child(n)
+			_wander_knoten.append(n)
+	for n in _wander_knoten:
+		n.queue_redraw()
+
 func male(k: Vector2i, werkzeug: String) -> bool:
+	if werkzeug == "wanderweg" or werkzeug == "wanderweg_weg":
+		var neu: bool = werkzeug == "wanderweg"
+		if neu == wanderwege.has(k) or neu and not wander_ok(k):
+			return false
+		if neu:
+			wanderwege[k] = true
+		else:
+			wanderwege.erase(k)
+		wander_zeichnen()
+		return true
 	if not kachel_gueltig(k) and not (werkzeug in ["strasse", "strasse_alt"] and gleis_queren(k)) and not (werkzeug == "strasse_weg" and strassen.has(k)) \
 			and not (werkzeug == "bach" and bach_quert(k)) and not (werkzeug == "bach_weg" and bach.has(k)):
 		return false
@@ -584,12 +614,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung, "wanderwege": wanderwege})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate(), "wanderwege": wanderwege.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -607,6 +637,8 @@ func plan_setze(stand: Dictionary) -> void:
 	bach = stand["bach"].duplicate()
 	kreuzung = stand["kreuzung"].duplicate()
 	kreuz_auffrischen()
+	wanderwege = stand["wanderwege"].duplicate()
+	wander_zeichnen()
 	if verkehr != null:
 		verkehr.sperren_setzen()
 	queue_redraw()
@@ -646,6 +678,7 @@ func laden() -> void:
 		bach = d.get("bach", {})
 		kreuzung = d.get("kreuzung", {})
 		kreuz_auffrischen()
+		wanderwege = d.get("wanderwege", {})
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
 		if sg is Dictionary:
@@ -4133,6 +4166,8 @@ func baue_landschaft() -> void:
 	for l in land:
 		_land_knoten.append(_zeige_landschaft(l[0], l[1], l[2]))
 	_zeichne_zugaenge()
+	if not wanderwege.is_empty():
+		wander_zeichnen()
 
 # Schmaler Zugang vom Sandweg zu jedem Einfamilienhaus (liegt unter dem Hausbild, sonst laeuft er ueber Vordach und Waende, 28.12.2026)
 func _zeichne_zugaenge() -> void:

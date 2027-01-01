@@ -1759,7 +1759,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
 	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
 	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
 	["neu_steine", "🪨 Steine"], ["neu_felsen", "🪨 Felsen"], ["planieren", "🚜 Planieren"],
@@ -1770,7 +1770,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
+const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_huegel2": 2, "neu_huegel3": 3, "neu_huegel4": 4, "neu_steine": 1, "neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -8235,6 +8235,11 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			_kreuz_tippen(k)
 		_plan_painting = false
 		return
+	if _plan_tool.begins_with("wanderweg"):   # auch ueber die Berge, darum ohne die Pruefungen fuer gebaute Wege
+		if _plan_tool == "wanderweg" and not _welt.wanderwege.has(k) and not _welt.wander_ok(k):
+			return
+		_male_bezahlt(k, _plan_tool)
+		return
 	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
@@ -8336,7 +8341,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 # Malt ein Feld und kassiert dafuer. Liegt dort schon eines, kostet nur die Art aendern nichts (Oberleitung: der Unterschied).
 # false = das Geld reicht nicht
 func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:   # neu_belag: "Neue Strasse", gleich mit Asphalt
-	if not werkzeug.ends_with("_weg") and not werkzeug in ["gras", "sperre", "signal", "prellbock"] and gelaende.frage(k, 1):   # erst planieren
+	if not werkzeug.ends_with("_weg") and not werkzeug in ["gras", "sperre", "signal", "prellbock", "wanderweg"] and gelaende.frage(k, 1):   # erst planieren
 		return false
 	if neu_belag and _welt.bahn_pflaster.has(k):   # hier bleibt es Pflaster, also auch nichts kassieren
 		_show_toast("🚃 Wo die Straßenbahn fährt, bleibt das Pflaster.")
@@ -8357,6 +8362,9 @@ func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:  
 				preis = 0.0
 		"radweg":
 			if _welt.radwege.has(k):
+				preis = 0.0
+		"wanderweg":
+			if _welt.wanderwege.has(k):
 				preis = 0.0
 		"bach":
 			if _welt.bach.has(k):
@@ -11406,7 +11414,7 @@ func _kauf_platzwahl() -> void:
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
 	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]]
-	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
+	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["wanderweg", "🥾", "Wanderweg", "Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	if _year() >= 1990:
