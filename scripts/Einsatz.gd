@@ -7,7 +7,7 @@ extends RefCounted
 # Bilder: docs/brand_bogen.md (Bogen B1) und Bogen V17/V18 in docs/verkehrsbogen.md; V18 fehlt noch, bis dahin gezeichnete Wagen ab 2000.
 
 const STATION := {"feuer": "feuerwehr", "tank": "feuerwehr", "polizei": "polizei", "rettung": "rettung"}
-const PAUSE := {"feuer": Vector2(480, 900), "polizei": Vector2(150, 300), "rettung": Vector2(240, 480)}   # Sekunden daheim; seltener (Wunsch des Nutzers 27.12.2026), nie zwei zugleich
+const PAUSE := {"feuer": Vector2(480, 900), "polizei": Vector2(40, 80), "rettung": Vector2(240, 480)}   # Sekunden daheim; seltener (Wunsch des Nutzers 27.12.2026), nie zwei zugleich; Polizei oefter (1.1.2027)
 const ABSTAND := Vector2(1.8, 2.2)   # Jahre zwischen zwei Braenden
 const LOESCHEN := 14.0
 const HOECHSTENS := 120.0            # kommt die Feuerwehr nicht durch, geht das Feuer von selbst aus
@@ -92,7 +92,7 @@ func _streifen() -> void:
 			"polizei":   # Streife durch die Stadt, manchmal eilig
 				var orte: Array = v._startplaetze(true).filter(func(k): return map._welt.im_kern(k))
 				if orte.size() > 1:
-					_los(d, [[orte.pick_random(), 4.0, randf() < 0.4], [orte.pick_random(), 3.0, false]])
+					_los(d, [[orte.pick_random(), 4.0, randf() < 0.7], [orte.pick_random(), 3.0, false]])
 			"feuer":     # Uebungsfahrt ohne Blaulicht
 				var orte: Array = v._startplaetze(true).filter(func(k): return map._welt.im_kern(k))
 				if not orte.is_empty():

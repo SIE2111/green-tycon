@@ -474,3 +474,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Großes (1.1.2027, Wunsch des Nutzers; Produktion.GROSS: Fahrzeuge samt Elektro-Lieferwagen, große Windkraft, Haus-Bausätze, Naturpools) bauen nur Technikwerk, große Montagehalle und die Fachfabrik, nie Gewerbehalle, kleine Montagehalle, Stahlwerk, Glashütte oder Sägewerk. Neue große Erfindungen dort eintragen.
 
 - Bilder der großen Ideen (1.1.2027; Bogen A24 bis A28 in tools/erfindungsbogen.py, je 5x2, schneiden mit `python tools/artikel_schneiden.py`): bis sie da sind, zeigt die Karte das Emoji. Neue große Ideen brauchen dort ein Bild.
+- Polizei fährt öfter (1.1.2027, Wunsch des Nutzers: „sehr wenig Polizeieinsätze“; Einsatz.PAUSE alle 40 bis 80 s, meist mit Blaulicht); Feuerwehr und Rettung bleiben selten, weiterhin nie zwei zugleich.
