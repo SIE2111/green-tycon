@@ -1872,4 +1872,12 @@ const T := {
 	"🏠 Altes Haus wählen · %d €": "🏠 Choose an old house · €%d",
 	"👷 Die Handwerker dämmen jetzt das alte Haus. Bezahlt: %d EUR. Das dauert %s, danach sinkt das CO2 um %d t.": "👷 The workers are insulating the old house now. Paid: %d EUR. It takes %s, then CO2 drops by %d t.",
 	"🧱 Handwerker dämmen dieses Haus. Noch %s.": "🧱 Workers are insulating this house. %s to go.",
+	"Schneller": "Faster",
+	"Ganz schnell": "Very fast",
+	"Noch %d Tage bezahlt.": "%d more days paid.",
+	"Schneller kostet AI-Coins und gilt ein Spieljahr.": "Faster costs AI Coins and lasts one game year.",
+	"⏩ Dein schnelles Jahr ist um. Die Zeit läuft wieder normal. Tipp auf die Uhr, wenn du wieder schneller willst.": "⏩ Your fast year is over. Time runs normally again. Tap the clock if you want it faster.",
+	"Schnellere Zeit": "Faster time",
+	"Für ein Spieljahr, bei der Uhr": "For one game year, at the clock",
+	"ab 10": "from 10",
 }

@@ -1248,7 +1248,7 @@ var _runde := 0
 func _process(delta: float) -> void:
 	if map == null or map._welt == null:
 		return
-	uhr = fposmod(uhr + delta * map.zeit_faktor / (STUNDE if uhr >= 8.0 and uhr < 18.0 else NACHTSTUNDE), 24.0)
+	uhr = fposmod(uhr + delta * maxf(1.0, map.zeit_faktor) / (STUNDE if uhr >= 8.0 and uhr < 18.0 else NACHTSTUNDE), 24.0)
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 1.0

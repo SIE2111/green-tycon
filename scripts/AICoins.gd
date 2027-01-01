@@ -250,6 +250,7 @@ func oeffne() -> void:
 	var info: VBoxContainer = _spalte(spalten, "Wofür sind AI-Coins gut?", 0.62)
 	_zeile(info, "⚡", "Sofort fertig", "1 Coin für je %d Tage, die noch fehlen" % int(TAGE_JE_COIN), "ab 1")
 	_zeile(info, "⏩", "Jahr überspringen", "Tipp auf die Uhr", str(SPRUNG))
+	_zeile(info, "⏩", "Schnellere Zeit", "Für ein Spieljahr, bei der Uhr", "ab 10")
 	_zeile(info, "⭐", "Joker bei Fragen", "Zwei falsche Antworten verschwinden", str(load("res://scripts/ErfindungsTest.gd").JOKER_COINS))
 	_zeile(info, "🚧", "Vierter Bau", "Sonst gehen nur drei gleichzeitig", str(BAU_EXTRA))
 	info.add_child(HSeparator.new())

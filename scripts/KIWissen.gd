@@ -532,7 +532,7 @@ func _thema_text(t: String) -> String:
 		"material":
 			return "Für Erfindungen bezahlst du das Material automatisch, wenn du anfängst. Fabriken brauchen auch Material: Stahl, Glas, Kunststoff, Holz oder Elektronik. Bestell es im Werk oder schließ einen Liefervertrag ab, sonst steht die Fabrik still. Auch für Neubauten bestellst du es im Werk, nach etwa 10 Tagen ist es da. Aus eigenen grünen Werken ist es halb so teuer!"
 		"zeit":
-			return "Die Zeit läuft langsam, solange du nichts tust, und beim Bauen und Herstellen auch. Tipp auf die Uhr oben rechts, dann kannst du ein Jahr überspringen."
+			return "Die Zeit läuft langsam, solange du nichts tust, und beim Bauen und Herstellen auch. Tipp auf die Uhr oben rechts, dann kannst du die Zeit schneller stellen oder ein Jahr überspringen."
 		"speichern":
 			return "Das Spiel speichert von selbst. Unter „Einstellungen“ findest du alles Weitere, auch den Neustart."
 		"ziel":

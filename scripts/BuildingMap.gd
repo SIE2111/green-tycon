@@ -3435,7 +3435,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	return l
 
 func _process(delta: float) -> void:
-	_zeit_laden()
+	zeit_faktor = float(ZEIT_STUFEN[_zeit_stufe()][1])
 	_schieben_vor()
 	_bilder_vor()
 	_lang_pruefen()
@@ -3461,6 +3461,7 @@ func _process(delta: float) -> void:
 	if dash != null and not _ended and not einfuehrung.offen() and not ziel.zeugnis_offen():   # beim Lesen steht die Zeit
 		var tempo: float = (ARBEITS_UHR if _laeuft_da else LEERLAUF) * zeit_faktor
 		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
+		_zeit_verbrauchen(tage)
 		if _days_done + tage >= DAYS_PER_YEAR:
 			_tage_vor()
 			_next_year()
@@ -3470,7 +3471,7 @@ func _process(delta: float) -> void:
 			if _tick_nr == 0:
 				_tage_vor()
 		_bau_extra_pruefen()
-	TileWorldScript.FeldFahrzeug.uhr += delta * zeit_faktor
+	TileWorldScript.FeldFahrzeug.uhr += delta * maxf(1.0, zeit_faktor)
 	_ui_acc += delta
 	if _schieb_still:
 		pass   # beim Schieben warten die Pruefungen
@@ -3988,8 +3989,8 @@ func _draw_clock() -> void:
 	var zb: float = font.get_string_size(datum, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	_clock.draw_rect(Rect2(c + Vector2(-zb / 2.0 - 5.0, -27.0), Vector2(zb + 10.0, 16.0)), Color(0.05, 0.16, 0.09))
 	_clock.draw_string(font, c + Vector2(-zb / 2.0, -14.5), datum, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.55, 1.0, 0.6) if _etwas_laeuft() else Color(1.0, 0.75, 0.35))   # orange: Die Zeit laeuft langsam (steht im Tagesplan)
-	if zeit_faktor < 1.0:   # Max hat die Zeit langsamer gestellt
-		_clock.draw_string(font, c + Vector2(12.0, 21.5), "½" if zeit_faktor > 0.4 else "¼", HORIZONTAL_ALIGNMENT_CENTER, 18.0, 12, Color(1.0, 0.75, 0.35))
+	if zeit_faktor > 0.5:   # Max hat die Zeit schneller gestellt
+		_clock.draw_string(font, c + Vector2(12.0, 21.5), "2×" if zeit_faktor < 1.5 else "4×", HORIZONTAL_ALIGNMENT_CENTER, 18.0, 12, Color(1.0, 0.75, 0.35))
 	if not _plan_mode:   # Zeichen "vorspulen": Antippen oeffnet _uhr_fenster
 		var m2: Vector2 = c + Vector2(0, 23.0)
 		_clock.draw_circle(m2, 10.5, Color(0.93, 0.87, 0.70), true, -1.0, true)
@@ -8802,26 +8803,44 @@ func _input(event: InputEvent) -> void:
 const MONATE := ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 
 # Uhr angetippt: Datum, Rest des Jahres, CO2-Soll und "Jahr ueberspringen" (Wunsch des Nutzers 27.12.2026)
-# Die Zeit darf langsamer laufen, nie schneller als normal (Wunsch des Nutzers 27.12.2026); gemerkt in einstellungen.cfg
+# Wie schnell die Zeit laeuft (Wunsch des Nutzers 1.1.2027): Normal ist das fruehere "Langsam" und gratis, "Schneller"
+# das fruehere Normal und "Ganz schnell" doppelt so schnell kosten AI-Coins je Spieljahr. Bezahlte Tage bleiben erhalten,
+# wenn Max zurueckschaltet. Im Spielstand: _ki_gesagt["tempo"] (Stufe) und "tempo_rest" (Stufe -> Spieltage)
 const MONATSLAENGE := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-const ZEIT_STUFEN := [["Normal", 1.0, ""], ["Langsam", 0.5, " ½"], ["Sehr langsam", 0.25, " ¼"]]
-var zeit_faktor := 1.0
-var _zeit_geladen := false
+const ZEIT_STUFEN := [["Normal", 0.5, 0], ["Schneller", 1.0, 10], ["Ganz schnell", 2.0, 20]]
+var zeit_faktor := 0.5
 
-func _zeit_laden() -> void:
-	if _zeit_geladen:
+func _zeit_rest(i: int) -> float:
+	return float((_ki_gesagt.get("tempo_rest", {}) as Dictionary).get(str(i), 0.0))
+
+func _zeit_stufe() -> int:
+	var i: int = int(_ki_gesagt.get("tempo", 0))
+	return i if i > 0 and i < ZEIT_STUFEN.size() and _zeit_rest(i) > 0.0 else 0
+
+# false = zu wenig AI-Coins
+func _zeit_setzen(i: int) -> bool:
+	if i > 0 and _zeit_rest(i) <= 0.0:
+		if not aicoins.zahle(int(ZEIT_STUFEN[i][2])):
+			return false
+		var rest: Dictionary = _ki_gesagt.get("tempo_rest", {})
+		rest[str(i)] = float(DAYS_PER_YEAR)
+		_ki_gesagt["tempo_rest"] = rest
+	_ki_gesagt["tempo"] = i
+	zeit_faktor = float(ZEIT_STUFEN[i][1])
+	_clock.queue_redraw()
+	_save_game()
+	return true
+
+# Im Takt: die bezahlten Tage verbrauchen
+func _zeit_verbrauchen(tage: float) -> void:
+	var i: int = _zeit_stufe()
+	if i == 0:
 		return
-	_zeit_geladen = true
-	var c := ConfigFile.new()
-	if c.load("user://einstellungen.cfg") == OK:
-		zeit_faktor = clampf(float(c.get_value("spiel", "zeit_faktor", 1.0)), 0.25, 1.0)
-
-func _zeit_setzen(f: float) -> void:
-	zeit_faktor = f
-	var c := ConfigFile.new()
-	c.load("user://einstellungen.cfg")
-	c.set_value("spiel", "zeit_faktor", f)
-	c.save("user://einstellungen.cfg")
+	var rest: Dictionary = _ki_gesagt["tempo_rest"]
+	rest[str(i)] = float(rest[str(i)]) - tage
+	if float(rest[str(i)]) <= 0.0:
+		_ki_gesagt["tempo"] = 0
+		_show_toast("⏩ Dein schnelles Jahr ist um. Die Zeit läuft wieder normal. Tipp auf die Uhr, wenn du wieder schneller willst.")
 
 func _zeit_wahl() -> Control:
 	var reihe := HFlowContainer.new()
@@ -8832,9 +8851,12 @@ func _zeit_wahl() -> Control:
 	l.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05))
 	reihe.add_child(l)
 	var knoepfe: Array = []
+	var info := Label.new()
+	info.add_theme_font_size_override("font_size", 15)
+	info.add_theme_color_override("font_color", Color(0.35, 0.25, 0.12))
 	var faerben := func():
 		for i in knoepfe.size():
-			var an: bool = is_equal_approx(zeit_faktor, ZEIT_STUFEN[i][1])
+			var an: bool = _zeit_stufe() == i
 			var st := StyleBoxFlat.new()
 			st.bg_color = Color(0.25, 0.52, 0.3) if an else Color(0.8, 0.73, 0.58)
 			st.set_corner_radius_all(8)
@@ -8843,16 +8865,22 @@ func _zeit_wahl() -> Control:
 				knoepfe[i].add_theme_stylebox_override(n, st)
 			for n in ["font_color", "font_hover_color", "font_pressed_color"]:
 				knoepfe[i].add_theme_color_override(n, Color.WHITE if an else Color(0.2, 0.13, 0.06))
-	for z in ZEIT_STUFEN:
+			var preis: int = int(ZEIT_STUFEN[i][2])
+			knoepfe[i].text = tr(ZEIT_STUFEN[i][0]) + ("" if preis == 0 or _zeit_rest(i) > 0.0 else " · %d ⚡" % preis)
+		var s: int = _zeit_stufe()
+		info.text = tr("Noch %d Tage bezahlt.") % ceili(_zeit_rest(s)) if s > 0 else tr("Schneller kostet AI-Coins und gilt ein Spieljahr.")
+	for i in ZEIT_STUFEN.size():
 		var b := Button.new()
-		b.text = z[0]
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 17)
 		b.pressed.connect(func():
-			_zeit_setzen(z[1])
-			faerben.call())
+			var ging: bool = _zeit_setzen(i)
+			faerben.call()
+			if not ging:
+				info.text = tr("Dir fehlen %d AI-Coins.") % (int(ZEIT_STUFEN[i][2]) - aicoins.coins))
 		knoepfe.append(b)
 		reihe.add_child(b)
+	reihe.add_child(info)
 	faerben.call()
 	return reihe
 
