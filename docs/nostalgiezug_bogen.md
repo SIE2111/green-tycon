@@ -1,0 +1,24 @@
+# Nostalgiezug: Dampflok und alte Personenwagen (Bogen V21)
+
+Für Max' eigenes Gleis: Beim Aufstellen wählt man den Zug, dazu kommt der Nostalgiezug mit Dampflok.
+
+- Bild zum Hochladen dazu: `assets/verkehr/zug_diesellok_v.png` (Größe, Blickwinkel, Stil)
+- Ein Bild im Querformat 16:9, oben von vorne, unten von hinten
+- Fertiges Bild einfach hier schicken, geschnitten wird es als `zug_dampflok`, `zug_nostalgie_gruen` und `zug_nostalgie_rot`
+
+## Prompt zum Kopieren
+
+```
+One wide image, 16:9 landscape, with exactly SIX separate drawings arranged in a grid of 3 columns and 2 rows: three different railway vehicles, each one shown twice.
+Use the uploaded picture as the reference for the camera angle, size, length, drawing style and line thickness. Do not draw the diesel locomotive itself.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees.
+Top row: the vehicle drives towards the lower right corner of the picture: you see its front and one long side, and the roof from above.
+Bottom row: the same vehicle drives towards the upper right corner of the picture: you see its back and one long side, and the roof from above. Same design, same colours and same size as the drawing above it.
+Column 1: old European tank steam locomotive from about 1900, without a separate tender: black round boiler, short chimney, brass dome, dark green driver's cab with a slightly rounded roof and small windows at the back, coal bunker behind the cab, red wheels with connecting rods, red buffer beam, two round lamps.
+Column 2: old wooden passenger coach from about 1900, dark green, open entrance platforms with iron railings at both ends, a row of tall windows with cream frames, slightly rounded dark grey roof.
+Column 3: the same kind of old passenger coach, but dark wine red with cream window frames.
+All wheels stand on the ground. No driver and no passengers. No smoke and no steam. All three vehicles are drawn equally long.
+Very important: wide empty pure white space between all six drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no rails, no ground, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```
