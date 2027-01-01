@@ -6791,7 +6791,7 @@ func _plan_abreissen(o: Dictionary) -> void:
 		_show_toast("Hier wird noch gearbeitet. Warte, bis die Baustelle fertig ist.")
 	elif _im_umbau(o):
 		_show_toast("Hier sind gerade Handwerker. Warte, bis sie fertig sind.")
-	elif t == "denkmal" or t == "laden" or t == "greissler" or String(o["id"]) == MAX_HOME:
+	elif t == "denkmal" or t == "laden" or t == "greissler" or String(o["id"]) == MAX_HOME or _ist_gedaemmt(o):
 		_show_toast("%s gehört fest zur Stadt. Du kannst es aber verschieben." % _schild_name(o))
 	elif String(o["owner"]) != "player":
 		_show_toast("%s gehört dir nicht. Kauf es zuerst, dann darfst du es abreißen." % _schild_name(o))
@@ -11425,6 +11425,9 @@ func anzahl_siedlungshaeuser_oder_null() -> int:
 
 # Vor jedem Bau noch einmal fragen, auch wenn Max schon auf einem Grundstueck steht
 func _bau_fragen(t: String) -> void:
+	if _am_altbau(t):
+		_altbau_fragen()
+		return
 	var plot: Dictionary = _plot_fuer(t)
 	var zusammen: bool = plot.is_empty() and not BAU_PLOT.has(t) and not (t in BAU_GLEIS) and not _zusammen_platz(_bau_g(t), t).is_empty()
 	if not _build_ok(t) or _bau_sperre(t) != "" or (plot.is_empty() and not zusammen):
@@ -12882,6 +12885,9 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		if mat.bau_fehlt(t) != "" and _braucht_feld(t) == "":   # Material fehlt: je Sorte ein Kaufen-Knopf, dazu „Erst erfinden“, wenn das auch fehlt
 			return _material_karte(t, zeilen, bild)
 		return _katalog_karte(zeilen, "offen", _sperre_knopf(t), true, _sperre_hilfe.bind(t), bild)
+	if _am_altbau(t):
+		zeilen.append(["✔ Kein Neubau: Handwerker dämmen ein altes Haus in der Innenstadt.", 11])
+		return _katalog_karte(zeilen, "offen", "🏠 Altes Haus wählen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), _mit_info(t, _altbau_fragen), bild)
 	var plaetze: Array = _plaetze_fuer(t)
 	var markiert: bool = _bau_wunsch != "" and not _find(_bau_wunsch).is_empty()
 	if plaetze.is_empty() and (BAU_PLOT.has(t) or _zusammen_platz(_bau_g(t), t).is_empty()):
@@ -12932,6 +12938,42 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 		return _katalog_karte(zeilen, "offen", _bau_voll_knopf(), true, _mit_info(t, func(): _bau_voll_fragen(los)), bild)
 	return _katalog_karte(zeilen, "offen", "Bauen · %d €" % int(_bau_preis(t)), _money_ok(_bau_preis(t)), _mit_info(t, los), bild)
 
+# Altbau-Daemmung ist kein Neubau (Wunsch des Nutzers 1.1.2027): Handwerker daemmen ein altes Altstadt-Haus,
+# das Haus bleibt stehen und sieht aus wie vorher. Staedte ohne Altstadt-Haeuser bauen wie bisher.
+const AM_ALTBAU := "daemmung"
+
+func _altbauten() -> Array:
+	return objs.filter(func(o): return String(o["id"]).begins_with("altbau_") and o["type"] == "denkmal")
+
+func _am_altbau(t: String) -> bool:
+	return t == AM_ALTBAU and not _altbauten().is_empty()
+
+func _ist_gedaemmt(o: Dictionary) -> bool:
+	return String(o["id"]).begins_with("altbau_") and (o["type"] == AM_ALTBAU or String(o.get("bau_t", "")) == AM_ALTBAU)
+
+func _altbau_fragen(nr: int = 0) -> void:
+	var t: String = AM_ALTBAU
+	var haeuser: Array = _altbauten()
+	if not _build_ok(t) or _bau_sperre(t) != "" or haeuser.is_empty():
+		_card_build(t)
+		return
+	if _bau_voll():
+		_bau_voll_fragen(_altbau_fragen.bind(nr))
+		return
+	if not _money_ok(_bau_preis(t)):
+		_geld_fehlt(_bau_preis(t))
+		return
+	var o: Dictionary = haeuser[posmod(nr, haeuser.size())]
+	_close()
+	_close_sel()
+	var knoepfe: Array = []
+	if haeuser.size() > 1:
+		knoepfe.append(["🏠 Anderes Haus zeigen", func(): _altbau_fragen(nr + 1)])
+	_confirm_buy("Handwerker dämmen „%s“. Danach braucht das Haus nur noch halb so viel Wärme.\nDauer: %s." % [o["name"], _tage_text(_neubau_tage(t))], "%d €" % int(_bau_preis(t)), func():
+		_current = o
+		_do_new(t)
+		_rebuild_hand(), "🧱 Haus dämmen?", "Ja, dämmen", false, _katalog_auf.bind("bauen"), knoepfe, String(o["id"]))
+
 # Eigene freie Grundstuecke, auf die das Gebaeude passt; das kleinste zuerst
 func _plaetze_fuer(t: String) -> Array:
 	var l: Array = objs.filter(func(o): return o["owner"] == "player" and o["type"] == "leer" and (_platz_passt(t, o) if BAU_PLOT.has(t) else (not _ist_wehr(String(o["id"])) and (mini(int(o["groesse"]), _tiefe(o)) >= _bau_g(t) or _berg_passt(t, o)))))
@@ -12944,6 +12986,9 @@ func _plaetze_fuer(t: String) -> Array:
 # Erst das Gebaeude, dann der Platz: Liste der passenden Grundstuecke, ein Klick zeigt die Stelle auf der Karte
 func _platz_waehlen(t: String) -> void:
 	_close()
+	if _am_altbau(t):
+		_altbau_fragen()
+		return
 	if not BAU_PLOT.has(t) and not _blaetter_liste(t).is_empty():   # gleich blaettern: eigene Plaetze, dann Bauland zum Kaufen (Wunsch des Nutzers 29.12.2026)
 		_bau_wunsch = ""
 		_blaettern_start(t)
@@ -13840,6 +13885,9 @@ func _place_bau_img(o: Dictionary) -> void:
 		stufe = 4 if kohle.stufe >= 2 else 1   # mit Dach ein eigenes Bild
 	else:
 		stufe = clampi(int(o["level"]), 1, 3)
+	if _ist_gedaemmt(o):   # das alte Haus bleibt, wie es ist
+		bild = String(BILD[o["id"]])
+		stufe = 1
 	if bild in ["studentenbude", "maxhaus", "maxvilla"] and String(o["id"]) == _buero_id():
 		bild += "_rot"   # hier hat Max sein Buero: gemalte rote Tuer
 	var name_text: String = String(o["name"])
@@ -13861,8 +13909,10 @@ func _place_bau_img(o: Dictionary) -> void:
 	else:
 		_welt.fern_doppel.erase(o["id"])
 	_welt.zeige(String(o["id"]), o["kachel"], int(o["groesse"]), bild, stufe, art, name_text, transparenz, rauch, _tiefe(o))
-	if t == "baustelle":
+	if t == "baustelle" and not _ist_gedaemmt(o):
 		_welt.setze_bau(String(o["id"]), _bau_anteil(o))
+	elif t == "baustelle":   # am alten Haus wird nur gearbeitet: Staub, das Haus bleibt da
+		_welt.setze_umbau(String(o["id"]), true, true)
 	elif _im_umbau(o) or filt.baut(o):
 		_welt.setze_umbau(String(o["id"]), true, _mit_zaun(o))
 	_welt.setze_verkauf(String(o["id"]), t == "leer" and String(o["owner"]) == "city" and bool(o.get("forsale", false)), _zweck(o))
@@ -13880,7 +13930,7 @@ func _mit_zaun(o: Dictionary) -> bool:   # im Wasser kein Bauzaun
 # Restzeit an Baustellen und Umbauten laufend zeigen
 func _restzeiten() -> void:
 	for o in objs:
-		if o["type"] == "baustelle" and _welt != null:
+		if o["type"] == "baustelle" and _welt != null and not _ist_gedaemmt(o):
 			_welt.setze_bau(String(o["id"]), _bau_anteil(o))
 		elif _welt != null and o["type"] != "leer":
 			_welt.setze_umbau(String(o["id"]), _im_umbau(o) or filt.baut(o), _mit_zaun(o))
@@ -14445,6 +14495,9 @@ func _build_actions_roh(o: Dictionary) -> void:
 				_set_cat("kaufen"))
 		return
 	if o["type"] == "baustelle":
+		if _ist_gedaemmt(o):
+			_info.text += "\n\n🧱 Handwerker dämmen dieses Haus. Noch %s." % _tage_text(float(o["bau_left"]))
+			return
 		_info.text += "\n\n🚧 Hier entsteht: %s. Noch %s Bauzeit." % [String(NEW_BUILDINGS[o["bau_t"]][0]), _tage_text(float(o["bau_left"]))]
 		return
 	if o["type"] == "abriss":
@@ -14613,7 +14666,8 @@ func _aktion_verschieben() -> void:
 	if _berg_platz(_current):   # liegt fest auf dem Berg
 		return
 	if not antrag.genehmigt.has(_current["id"]) or _current["owner"] == "player":   # genehmigt ist genau diese Stelle
-		_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
+		if not _ist_gedaemmt(_current):
+			_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
 
 # Aus dem Lager-Reiter: gleich ins Werk gehen; bei mehreren darf Max waehlen
 func _hinein(ids: Array) -> void:
@@ -15244,12 +15298,19 @@ func _do_new(t: String) -> void:
 		if not _mat_vertrag_bestellen(t):
 			_show_toast(mat.bau_meldung(t, mat.bau_fehlt(t)))
 		return
+	if _am_altbau(t) and not _current in _altbauten():   # nie als eigenes Haus auf einen Grund
+		_current = _altbauten()[0]
+	var altbau: bool = _am_altbau(t)
 	if not _pay(preis):
 		return
 	mat.bau_verbrauchen(t)
 	auftraege.holz_weg(t)
 	var yrs: float = _neubau_tage(t)
-	var rest: int = 0 if _gleis_anlegen(_current, t) else _teile_grundstueck(_current, _bau_g(t))
+	var rest: int = 0
+	if altbau:
+		_current["owner"] = "player"
+	elif not _gleis_anlegen(_current, t):
+		rest = _teile_grundstueck(_current, _bau_g(t))
 	_current["type"] = "baustelle"
 	_current["bau_t"] = t
 	_current["look"] = _haus_look if t == "einfamilienhaus" else ""
@@ -15264,6 +15325,9 @@ func _do_new(t: String) -> void:
 	var folge: String = "danach steht das Gebäude" + (" und senkt das CO2 um %d t" % int(d[2]) if float(d[2]) > 0.0 else "")
 	if rest > 0:
 		folge += ". Auf dem Grundstück ist noch Platz für %s" % ("ein weiteres Gebäude" if rest == 1 else "weitere Gebäude")
+	if altbau:
+		_show_popup("👷 Die Handwerker dämmen jetzt das alte Haus. Bezahlt: %d EUR. Das dauert %s, danach sinkt das CO2 um %d t." % [int(preis), _tage_text(yrs), int(d[2])])
+		return
 	_show_popup("Baustelle eröffnet: %s. Bezahlt: %d EUR. Die Bauzeit beträgt %s, %s." % [d[0], int(preis), _tage_text(yrs), folge])
 
 func _advance_construction() -> String:

@@ -1864,4 +1864,12 @@ const T := {
 	"Entfernt. Hier ist wieder ein Bahnübergang.": "Removed. This is a level crossing again.",
 	"Tippe auf einen Bahnübergang. Vor und nach dem Gleis muss die Straße mindestens ein Feld gerade sein.": "Tap a level crossing. The road must run straight for at least one tile before and after the track.",
 	"Gebaut für %s €. Autos warten hier nie mehr an der Schranke: Das spart Sprit und CO2.": "Built for €%s. Cars never wait at the barrier here again: that saves fuel and CO2.",
+	"🏠 Anderes Haus zeigen": "🏠 Show another house",
+	"Handwerker dämmen „%s“. Danach braucht das Haus nur noch halb so viel Wärme.\nDauer: %s.": "Workers will insulate “%s”. After that the house needs only half as much heat.\nTime: %s.",
+	"🧱 Haus dämmen?": "🧱 Insulate the house?",
+	"Ja, dämmen": "Yes, insulate",
+	"✔ Kein Neubau: Handwerker dämmen ein altes Haus in der Innenstadt.": "✔ Not a new building: workers insulate an old house downtown.",
+	"🏠 Altes Haus wählen · %d €": "🏠 Choose an old house · €%d",
+	"👷 Die Handwerker dämmen jetzt das alte Haus. Bezahlt: %d EUR. Das dauert %s, danach sinkt das CO2 um %d t.": "👷 The workers are insulating the old house now. Paid: %d EUR. It takes %s, then CO2 drops by %d t.",
+	"🧱 Handwerker dämmen dieses Haus. Noch %s.": "🧱 Workers are insulating this house. %s to go.",
 }
