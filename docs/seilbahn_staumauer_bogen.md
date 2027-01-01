@@ -1,6 +1,6 @@
 # Bilder für Gemini: Schlucht, Staumauer, Seilbahn und Brücken (1.1.2027)
 
-Fünf Bilder, SW1, SB1, BR1 und BR2 sind seit 1.1.2027 im Spiel. Offen ist nur SW2; bis dahin zeichnet das Spiel die Staumauer selbst. Zu jedem Bild steht, welche Vorlage du mitschickst.
+Fünf Bilder, SW1, SB1, BR1 und BR2 sind seit 1.1.2027 im Spiel. SW2 entfällt: Mauer und Kraftwerk kommen aus SW3 (unten). Zu jedem Bild steht, welche Vorlage du mitschickst.
 
 | Nr. | Was | Vorlage mitschicken | Speichern als |
 |---|---|---|---|
