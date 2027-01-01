@@ -479,4 +479,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Eine Straße längs auf dem großen Gleis gibt es nicht (1.1.2027; BuildingMap._gleis_strassen_raeumen bei jedem Laden), dort lagen sonst auf der ganzen Länge Bretter.
 - Material fürs Erfinden nach Größe (1.1.2027, Wunsch des Nutzers; BuildingMap.MUSTER_GROSS, KLEINGERAET): Fahrzeuge, große Windkraft und Häuser deutlich teurer, kleine Haushaltsroboter billig. Neue große Erfindungen dort eintragen.
 - Brachvogels Großkraftwerk und Chemiewerk stehen und rauchen von Beginn an (1.1.2027, Wunsch des Nutzers; Brachvogel._teilen): bis 1999 stoßen sie mit der Alten Fabrik zusammen so viel aus wie vorher die Alte Fabrik allein (130 t), nicht zu kaufen, ohne Filter; ab 2000 laufen alle drei voll.
-  Man kommt in beide hinein (Räume in Interior.ROOMS und WerkTexte.UMGEBAUT; eigene Zimmerbilder fehlen noch, bis dahin die von Kraftwerk und Stahlwerk).
+  Solange sie Brachvogel gehören, geht Max nicht hinein: Filter und Kauf regelt er in der Alten Fabrik; Räume erst, wenn er sie (ab 2000) gekauft hat (Wunsch des Nutzers, Brachvogel.bei_brachvogel).

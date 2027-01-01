@@ -324,6 +324,8 @@ func wo_verkaufen(id: String) -> String:
 		return "Gerade hat kein Werk Platz für %s. Brauchen die Werke später mehr, sage ich es dir. Bis dahin kann Marco ihn ins Ausland verkaufen (Import-Export-Firma)." % _name(id)
 	var t: String = "Verkaufen kannst du %s hier: %s. Geh in das Werk und wähle „Filter anbieten“." % [_name(id), ", ".join(orte_)]
 	t += " Unter „Erfinden“ siehst du auch, wer noch einen Filter braucht."
+	if WERKE.keys().any(func(w): return map.brach.bei_brachvogel(w) and platz(w, id) > 0):
+		t += " Für Großkraftwerk und Chemiewerk gehst du zu Brachvogel in die Alte Fabrik."
 	return t if einbau.is_empty() else t + " " + warte_satz()
 
 func _weniger_co2(werk: String, id: String) -> float:

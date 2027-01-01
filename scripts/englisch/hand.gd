@@ -2182,4 +2182,10 @@ const T := {
 	"Die Hitze kommt aus grünem Strom, und gebrauchter Kunststoff wird wieder zu Rohstoff. Das Prinzip ist noch jung und wird weiter erforscht.": "The heat comes from green electricity, and used plastic becomes raw material again. This is still new and being researched.",
 	"Die Öfen liefen mit Kohle, und die Rohstoffe kamen fast alle aus Erdöl. Die Abgase rochen bis in die Stadt.": "The furnaces ran on coal, and nearly all raw materials came from oil. The fumes could be smelled in town.",
 	"Nein. Hier verbrennt nichts mehr.": "No. Nothing is burned here any more.",
+	"Guten Tag, Chef! Noch brennt hier Tag und Nacht Kohle. Wann bauen wir um?": "Good day, boss! Coal still burns here day and night. When do we convert?",
+	"Willkommen in deinem Chemiewerk. Bitte nichts öffnen und nicht zu tief einatmen.": "Welcome to your chemical works. Please don't open anything and don't breathe in too deeply.",
+	"🧯 Filter fürs Großkraftwerk anbieten": "🧯 Offer a filter for the large power plant",
+	"🧯 Filter fürs Chemiewerk anbieten": "🧯 Offer a filter for the chemical works",
+	" Du hast einen passenden Filter: biete ihn Brachvogel in der Alten Fabrik an.": " You have a suitable filter: offer it to Brachvogel in the old factory.",
+	" Für Großkraftwerk und Chemiewerk gehst du zu Brachvogel in die Alte Fabrik.": " For the large power plant and the chemical works, go to Brachvogel in the old factory.",
 }

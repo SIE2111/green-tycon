@@ -35,7 +35,15 @@ var geteilt: bool = false   # vor 2000: die drei Werke stossen zusammen so viel 
 # Die zwei Werke stehen und rauchen von Beginn an (Wunsch des Nutzers 1.1.2027), aber auf kleiner Flamme: die Summe mit
 # der Alten Fabrik bleibt gleich. Bis 2000 nicht zu kaufen und ohne Filter, dann faehrt Brachvogel alle voll hoch.
 func vor_start(id: String) -> bool:
-	return not neu_da and NEUE.any(func(n): return n["id"] == id)
+	return not neu_da and ist_neu(id)
+
+# Eines der zwei neuen Werke?
+func ist_neu(id: String) -> bool:
+	return NEUE.any(func(n): return n["id"] == id)
+
+# Solange das Werk ihm gehoert, ist Max dafuer in der Alten Fabrik richtig; hinein kann er erst, wenn er es gekauft hat
+func bei_brachvogel(id: String) -> bool:
+	return ist_neu(id) and String(map._find(id).get("owner", "")) == "korf"
 
 func _init(karte = null) -> void:
 	map = karte

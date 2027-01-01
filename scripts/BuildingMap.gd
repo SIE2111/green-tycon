@@ -11590,7 +11590,7 @@ func _build_visible(t: String) -> bool:
 func zum_werk(oid: String) -> void:
 	if is_instance_valid(_raum_offen):
 		_raum_offen._leave.call_deferred()
-	_ansehen.call_deferred(oid)
+	_ansehen.call_deferred("fabrik" if brach.bei_brachvogel(oid) else oid)
 
 func zum_bauen(typ: String) -> void:
 	if is_instance_valid(_raum_offen):
@@ -13031,6 +13031,9 @@ func _filter_karten() -> void:
 		elif passt.any(func(f): return int(prod.lager.get(f, 0)) > 0):
 			text += " Du hast einen passenden Filter: geh hinein und biete ihn an."
 			knopf = "🧯 Filter anbieten"
+			if brach.bei_brachvogel(id):
+				text = "Eingebaut: %d von %d Filtern." % [filt._rauchfilter(id).size(), int(filt.WERKE[id]["plaetze"])] + " Du hast einen passenden Filter: biete ihn Brachvogel in der Alten Fabrik an."
+				cb = _ansehen.bind("fabrik")
 		elif passt.any(func(f): return f in researched):
 			text += " Bau zuerst einen Filter, zum Beispiel in der Gewerbehalle."
 			knopf = "🏭 Jetzt bauen lassen"
@@ -14296,6 +14299,11 @@ func _raum_angebote(id: String) -> Array:
 		res.append({"label": "🧯 Filter anbieten", "fenster": func(raum): FilterFenster.new().oeffne(self, raum, id)})
 	if id == "fabrik" and String(_find("fabrik")["owner"]) != "player":
 		res.append({"label": "🧯 Brachvogel einen Filter anbieten", "fenster": func(raum): FilterFenster.new().oeffne(self, raum, "fabrik")})
+	if id == "fabrik":   # in seine neuen Werke geht Max nicht hinein, er regelt alles hier (Wunsch des Nutzers 1.1.2027)
+		for n in brach.NEUE:
+			var wk: String = n["id"]
+			if brach.bei_brachvogel(wk) and filt.staubt(wk) and not brach.vor_start(wk):
+				res.append({"label": "🧯 Filter fürs %s anbieten" % ("Großkraftwerk" if wk == "grosskraftwerk" else "Chemiewerk"), "fenster": func(raum): FilterFenster.new().oeffne(self, raum, wk)})
 	var sorten: Array = mat.kaufbar().filter(func(s): return MaterialScript.SORTEN[s]["quelle"] == id and mat.beim_werk(s))
 	if not sorten.is_empty():
 		res.append({"label": "📦 Material für deine Fabriken kaufen",
@@ -14935,6 +14943,8 @@ func _raum_key(o: Dictionary) -> String:
 	if t in PRIVAT:   # nur dort, wo Max wohnt
 		return "wohnzimmer" if String(o["id"]) == _heim_id() else ""
 	if String(o["id"]) == MAX_HOME and _heim_id() != MAX_HOME:
+		return ""
+	if brach.bei_brachvogel(String(o["id"])):   # erst nach dem Kauf (Wunsch des Nutzers 1.1.2027)
 		return ""
 	if String(o["id"]) == "altstadt_r":   # hier mietet Max bei Frau Huber sein Labor
 		return "altstadt_r" if lab_untermiete or _huber_frei() else ""
