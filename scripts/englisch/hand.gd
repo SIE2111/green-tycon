@@ -2153,4 +2153,7 @@ const T := {
 	"Nachfrage diesen Monat: normal.": "Demand this month: normal.",
 	"Dafür gibt es gerade keinen Kunden.": "There is no customer for this right now.",
 	"Diesen Monat gibt es keinen Kunden, es geht nur auf Lager.": "No customer this month, only for stock.",
+	"📱 Du spielst gerade auf einem anderen Gerät": "📱 You are playing on another device right now",
+	"Damit nichts durcheinanderkommt, ist das Spiel hier angehalten.": "So that nothing gets mixed up, the game is paused here.",
+	"▶ Hier weiterspielen": "▶ Continue playing here",
 }

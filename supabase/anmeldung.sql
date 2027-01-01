@@ -287,3 +287,39 @@ begin
 end $$;
 revoke all on function greentycoon.spiel_support_vorbereiten(text) from public, anon, authenticated;
 grant execute on function greentycoon.spiel_support_vorbereiten(text) to service_role;
+
+-- 1.1.2027: immer nur ein Geraet zur Zeit (Migration greentycoon_ein_geraet). spiel_speichern bleibt fuer alte Builds.
+alter table greentycoon.spieler add column if not exists geraet text;
+
+create function greentycoon.spiel_geraet(p_sitzung text, p_geraet text, p_nehmen boolean default false) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := greentycoon._wer(p_sitzung);
+declare g text;
+begin
+  if v is null then return jsonb_build_object('ok', false, 'fehler', 'sitzung'); end if;
+  if coalesce(p_geraet, '') = '' or length(p_geraet) > 64 then return jsonb_build_object('ok', false, 'fehler', 'geraet'); end if;
+  if p_nehmen then update greentycoon.spieler set geraet = p_geraet where id = v; end if;
+  select geraet into g from greentycoon.spieler where id = v;
+  return jsonb_build_object('ok', true, 'aktiv', g is null or g = p_geraet);
+end $$;
+
+create function greentycoon.spiel_sichern(p_sitzung text, p_spielstand text, p_karte text, p_saved_at double precision, p_geraet text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v uuid := greentycoon._wer(p_sitzung);
+declare g text;
+begin
+  if v is null then return jsonb_build_object('ok', false, 'fehler', 'sitzung'); end if;
+  select geraet into g from greentycoon.spieler where id = v for update;
+  if g is not null and g is distinct from p_geraet then return jsonb_build_object('ok', false, 'fehler', 'woanders'); end if;
+  if length(coalesce(p_spielstand,'')) > 3000000 or length(coalesce(p_karte,'')) > 3000000 then
+    return jsonb_build_object('ok', false, 'fehler', 'gross'); end if;
+  insert into greentycoon.staende (spieler_id, spielstand, karte, saved_at) values (v, p_spielstand, p_karte, p_saved_at)
+  on conflict (spieler_id) do update set spielstand = excluded.spielstand, karte = excluded.karte, saved_at = excluded.saved_at, geaendert = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke all on function greentycoon.spiel_geraet(text, text, boolean) from public;
+revoke all on function greentycoon.spiel_sichern(text, text, text, double precision, text) from public;
+grant execute on function greentycoon.spiel_geraet(text, text, boolean) to anon, authenticated;
+grant execute on function greentycoon.spiel_sichern(text, text, text, double precision, text) to anon, authenticated;
+notify pgrst, 'reload schema';

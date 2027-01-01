@@ -12,6 +12,9 @@ const METHODEN := {0: "GET", 1: "HEAD", 2: "POST", 3: "PUT", 4: "DELETE", 5: "OP
 var _js_bereit: bool = false
 var _rueckrufe: Array = []   # JavaScript-Rueckrufe muessen festgehalten werden, sonst raeumt Godot sie ab
 
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # auch bei angehaltenem Spiel (anderes Geraet hat uebernommen)
+
 func anfrage(methode: int, url: String, headers: PackedStringArray, body: String = "", sekunden: float = 30.0) -> Dictionary:
 	if OS.has_feature("web"):
 		return await _browser(methode, url, headers, body, sekunden)
