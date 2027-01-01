@@ -13,14 +13,31 @@ const SEE := [Vector2(700, 201), Vector2(755, 201), Vector2(824, 209), Vector2(8
 const ROHR := [Vector2(1040, 318), Vector2(1030, 404), Vector2(962, 522), Vector2(928, 622), Vector2(884, 662)]   # gerade Stuecke mit Knicken
 const RAND := Color(0.16, 0.17, 0.18)
 
+var _strahl: Node2D = null   # Wasser an Mauer und Krafthaus (Wasserlauf.gd)
+var _auslauf: Node2D = null
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var m: Vector2 = KRAFTHAUS.get_size() * HAUS_MASS
+	_strahl = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/staumauer", Rect2(MAUER_ORT, MAUER.get_size() * MAUER_MASS))
+	_auslauf = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/kraftwerk_haus", Rect2(HAUS - Vector2(m.x / 2.0, m.y), m))
+	for n in [_strahl, _auslauf]:
+		n.visible = teil >= 1.0
+		add_child(n)
+
+func farbe(wie: ShaderMaterial) -> void:
+	for n in [_strahl, _auslauf]:
+		if n != null:
+			n.farbe(wie)
 
 var teil := 1.0   # so weit ist der Bau: Die Mauer waechst, dann Krafthaus und Rohr, zum Schluss fuellt sich der See
 
 func setze(t: float) -> void:
 	if not is_equal_approx(t, teil):
 		teil = t
+		for n in [_strahl, _auslauf]:
+			if n != null:
+				n.visible = teil >= 1.0   # Wasser erst, wenn alles fertig ist
 		queue_redraw()
 
 func _draw() -> void:

@@ -26,6 +26,8 @@ var damm: Node2D = null              # Staumauer.gd
 const STEG := [Vector2(520, 275), Vector2(565, 288), Vector2(630, 320), Vector2(700, 358), Vector2(770, 385), Vector2(830, 400), Vector2(890, 412), Vector2(955, 435), Vector2(1030, 478), Vector2(1100, 505)]
 var _steg: Node2D = null
 var _wanderer: Array = []
+var _strom: Node = null       # Stromleitung.gd, sobald das Kraftwerk fertig ist
+var _fluss: Node2D = null    # das gemalte Wasser der Schlucht fliesst (Wasserlauf.gd)
 # Der Bach vom grossen Berg laeuft ueber die Wiese und faellt als Wasserfall in den Fluss der Schlucht (Punkte in schlucht.png, Breite)
 const FALL := [[Vector2(-22, 425), 20.0], [Vector2(30, 462), 18.0], [Vector2(110, 482), 16.0], [Vector2(200, 482), 15.0], [Vector2(260, 486), 15.0], [Vector2(292, 500), 15.0], [Vector2(306, 545), 14.0], [Vector2(312, 600), 16.0],
 	[Vector2(335, 645), 18.0], [Vector2(400, 690), 20.0], [Vector2(470, 715), 22.0]]
@@ -82,6 +84,8 @@ func richte_ein(w) -> void:
 		schlucht.offset = Vector2(0, (w.iso(SCHLUCHT).y - schlucht.position.y) / SCHLUCHT_MASS + (schlucht.texture.get_height() - 795) / 2.0)
 		schlucht.material = w._berg_mat
 		w._ebene.add_child(schlucht)
+		_fluss = load("res://scripts/Wasserlauf.gd").neu("res://assets/landschaft/schlucht", Rect2((schlucht_ort(Vector2.ZERO) - schlucht.position) / SCHLUCHT_MASS, Vector2(1468, 795)))
+		schlucht.add_child(_fluss)
 		_wasserfall()
 		_wanderer_dazu()
 	for i in ROUTEN.size():
@@ -109,6 +113,12 @@ func setze_damm(da: float) -> void:
 	if damm != null:
 		damm.visible = da > 0.0
 		damm.setze(da)
+	if _strom == null and da >= 1.0:
+		_strom = preload("res://scripts/Stromleitung.gd").new()
+		_strom.welt = welt
+		welt.add_child(_strom)
+	if _strom != null:
+		_strom.zeigen(da >= 1.0)
 
 func _wanderer_dazu() -> void:
 	_steg = Node2D.new()
@@ -205,6 +215,10 @@ func _process(delta: float) -> void:
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 1.0
+		if _fluss != null:
+			_fluss.farbe(welt._berg_mat)
+			if damm != null:
+				damm.farbe(welt._berg_mat)
 		var breit: bool = _doppelt_hier()
 		welt.tunnel_breite("hochalm", breit, _bogen, welt.unten(ORT, GROESSE), TUNNEL_ECKE_BREIT if breit else TUNNEL_ECKE)
 	if welt.verkehr == null:
