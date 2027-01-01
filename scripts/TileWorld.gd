@@ -2214,8 +2214,8 @@ func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
 # Strassenenden im Bild auf der Strasse liegen (1.1.2027: in Streifen verbogen sah die Seite nicht gut aus).
 # Die Widerlager liegen an den Ufern, die Autos fahren der gemalten Fahrbahn nach.
 const STEIN_BILD := preload("res://assets/landschaft/bruecke_stein.png")
-const STEIN_MITTE := [Vector2(100, 75), Vector2(440, 150), Vector2(900, 241), Vector2(1050, 282), Vector2(1400, 410),
-	Vector2(1550, 484), Vector2(1900, 670), Vector2(2300, 880)]   # Mitte der Fahrbahn im Bild, erstes und letztes am Boden
+const STEIN_MITTE := [Vector2(100, 107), Vector2(440, 182), Vector2(900, 273), Vector2(1050, 314), Vector2(1400, 442),
+	Vector2(1550, 516), Vector2(1900, 702), Vector2(2300, 912)]   # Mitte der Fahrbahn im Bild, erstes und letztes am Boden
 const STEIN_DURCH := [560.0, 1690.0]   # von Widerlager zu Widerlager: das liegt ueber dem Wasser
 const STEIN_WEICH := 230.0             # so viele Bild-Punkte laufen an den Enden weich aus
 
