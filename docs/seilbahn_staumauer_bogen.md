@@ -71,3 +71,15 @@ Farbe: dunkles Grün wie alter Brückenlack, mit Nietenreihen, ein paar kleinen 
 NICHT zeichnen: Schienen, Fahrbahn, Züge, Pfeiler, Wasser, Ufer, Himmel, Schatten, Menschen, Text.
 Hintergrund: eine einzige Farbe, reines Magenta (#FF00FF), auch in allen Öffnungen zwischen den Streben. Querformat, der Bogen füllt die Breite, mit wenig Rand.
 ```
+
+## SW3: Kraftwerkshaus und Staumauer einzeln
+
+Statt SW2: zwei einzelne Bilder, die das Spiel selbst in die Schlucht stellt. Vorlage mitschicken: `assets/landschaft/schlucht.png` (Stil und Farben). Speichern als `assets/bogen_roh/bogen_SW3.png`.
+
+```
+Zeichne zwei einzelne Spielbilder im selben gezeichneten Cartoon-Stil wie die Vorlage (dünne dunkle Umrisse, matte warme Farben, weiche Aquarell-Schattierung, Licht von links oben), Blick schräg von oben, isometrisch 2:1. Die Vorlage dient nur für Stil und Farben, zeichne die Schlucht nicht nach. Die zwei Bilder stehen nebeneinander mit viel Abstand und berühren sich nicht.
+Links: ein kleines WASSERKRAFTWERK um 1990 an einem Bergbach. Gemauerter Sockel aus runden Feldsteinen, helle verputzte Wände, rotes Ziegeldach als Satteldach. Die lange Seite mit drei hohen Rundbogenfenstern zeigt nach RECHTS UNTEN, die Giebelseite mit einem grünen Holztor zeigt nach LINKS UNTEN. Hinten rechts kommt ein kurzes Stück dickes graugrünes Druckrohr an das Haus heran. Unten an der langen Seite fließt aus einer niedrigen Steinöffnung ein wenig weißes Wasser. Neben dem Haus ein paar Steine und Grasbüschel.
+Rechts: eine gebogene STAUMAUER aus hellgrauem Beton, wie sie in einer engen Felsschlucht steht. Man sieht die nach außen gewölbte Vorderseite von schräg vorne: oben breit, unten schmal, oben ein schmaler Weg mit Geländer, feine Fugen, ein paar dunkle Wasserspuren und etwas Moos. Unten in der Mitte eine kleine runde Öffnung, aus der ein Wasserstrahl kommt. Links und rechts endet die Mauer an ein paar Felsbrocken.
+NICHT zeichnen: Stausee, Schlucht, Wiese rundherum, Menschen, Tiere, Strommasten, Text.
+Hintergrund: eine einzige Farbe, reines Magenta (#FF00FF). Beide Bilder sind vollständig zu sehen, mit Rand. Querformat, so groß wie möglich.
+```
