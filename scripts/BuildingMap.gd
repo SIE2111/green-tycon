@@ -1923,6 +1923,7 @@ func _load_game() -> bool:
 	_home_lab_seen = int(d["home_lab_seen"])
 	_besuche = d.get("besuche", {})
 	_days_done = float(d["days_done"])
+	_letzte_uhr = float(d.get("saved_at", 0.0))   # was seither vergangen ist, wird gleich nachgeholt
 	_hunger_in = float(d.get("hunger", 120.0))
 	licenses = d.get("licenses", {})
 	werkstatt = d.get("werkstatt", {})
@@ -3472,17 +3473,9 @@ func _process(delta: float) -> void:
 		_laeuft_da = _etwas_laeuft()
 	if dash != null and not _ended and not einfuehrung.offen() and not ziel.zeugnis_offen():   # beim Lesen steht die Zeit
 		var tempo: float = (ARBEITS_UHR if _laeuft_da else LEERLAUF) * zeit_faktor
-		var tage: float = delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo
-		_zeit_verbrauchen(tage)
-		if _days_done + tage >= DAYS_PER_YEAR:
-			_tage_vor()
-			_next_year()
-		else:
-			_days_done += tage
-			_tage_offen += tage
-			if _tick_nr == 0:
-				_tage_vor()
+		_zeit_vor(delta * DAYS_PER_YEAR / YEAR_SECONDS * tempo, _tick_nr == 0)
 		_bau_extra_pruefen()
+	_pause_pruefen()
 	TileWorldScript.FeldFahrzeug.uhr += delta * maxf(1.0, zeit_faktor)
 	_ui_acc += delta
 	if _schieb_still:
@@ -3506,6 +3499,56 @@ var _runde := 0
 var _tick_nr := 0
 var _laeuft_da := false
 var _tage_offen := 0.0
+
+# So viele Spieltage gehen vorbei; rechnen: gleich weiterrechnen, sonst erst gesammelt
+func _zeit_vor(tage: float, rechnen: bool) -> void:
+	_zeit_verbrauchen(tage)
+	if _days_done + tage >= DAYS_PER_YEAR:
+		_tage_vor()
+		_next_year()
+	else:
+		_days_done += tage
+		_tage_offen += tage
+		if rechnen:
+			_tage_vor()
+
+# ---- Im Hintergrund wird weitergebaut (Wunsch des Nutzers 1.1.2027) ----
+# War die App weg (Hintergrund, Ruhezustand, geschlossen), vergeht die Zeit beim Zurueckkommen nach, als waere sie offen
+# gewesen: nur solange etwas in Arbeit ist, und hoechstens ein Spieljahr. Gemessen an der echten Uhr, nicht an Ereignissen
+# des Fensters: Am PC laeuft das Spiel ohne Fokus weiter, das darf nicht doppelt zaehlen.
+const PAUSE_AB := 30.0     # Sekunden ohne ein einziges Bild
+var _letzte_uhr := 0.0     # echte Uhr beim letzten Bild, nach dem Laden: Zeit des Speicherns
+
+func _pause_pruefen() -> void:
+	var jetzt: float = Time.get_unix_time_from_system()
+	var weg: float = jetzt - _letzte_uhr if _letzte_uhr > 0.0 else 0.0
+	_letzte_uhr = jetzt
+	if weg > PAUSE_AB:
+		_nachholen(weg)
+
+# Geht ohne Max wirklich etwas voran? Ein Stadt-Projekt mit offener Frage im Rathaus oder eine Erfindung ohne freie
+# Zeit stehen still, dafuer soll kein Jahr vergehen
+func _baut_weiter() -> bool:
+	return not _laufende_arbeiten(false).is_empty() or not _learning.is_empty() or not _pending.is_empty() and _research_hours() > 0.0 or auftraege.stadt.laeuft() and auftraege.stadt.offen == 0
+
+func _nachholen(sekunden: float) -> void:
+	if dash == null or TileWorldScript.SIM:
+		return
+	var tage_ganz := 0.0
+	while sekunden > 0.0 and tage_ganz < DAYS_PER_YEAR and not _ended and not einfuehrung.offen() and not ziel.zeugnis_offen() and _baut_weiter():
+		zeit_faktor = float(ZEIT_STUFEN[_zeit_stufe()][1])
+		var je_sekunde: float = DAYS_PER_YEAR / YEAR_SECONDS * ARBEITS_UHR * zeit_faktor
+		var tage: float = minf(1.0, sekunden * je_sekunde)
+		sekunden -= tage / je_sekunde
+		tage_ganz += tage
+		_zeit_vor(tage, true)
+	if tage_ganz < 1.0:
+		return
+	_bau_extra_pruefen()
+	dash.update_dashboard_ui()
+	_update_tasks_panel()
+	_save_game()
+	_show_toast(tr("Während du weg warst, ging die Arbeit weiter: %d Tage sind vergangen.") % int(tage_ganz))
 
 func _tage_vor() -> void:
 	var tage: float = _tage_offen
