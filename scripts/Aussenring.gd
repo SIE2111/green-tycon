@@ -148,7 +148,7 @@ func doppel_messen() -> bool:
 		_dsig = 0
 		return weg
 	var fern_halt: bool = _fern_halt()
-	var sig: int = hash([welt.haus_flaechen.hash(), welt.gleis_halte.hash(), fern_halt, welt.strassen.size(), welt.wege.size(), welt.radwege.size(), welt.schienen.hash(), welt.bach.size(), welt.orte_zu.size(), b.weiche, b.wagen_zahl])
+	var sig: int = hash([welt.haus_flaechen.hash(), welt.gleis_halte.hash(), fern_halt, welt.strassen.size(), welt.wege.size(), welt.radwege.size(), welt.schienen.hash(), welt.bach.size(), welt.orte_zu.size(), b.weiche, b.wagen_zahl, ohne])
 	if sig == _dsig:
 		return false
 	_dsig = sig
@@ -162,6 +162,12 @@ func doppel_messen() -> bool:
 	for i in welt.land.size():
 		var g: int = int(welt.land[i][2])
 		if welt.land[i][0] == "hochalm":   # die Gleise laufen im Tunnel hindurch
+			continue
+		if welt.land[i][0] == "gebirge":   # der Kreis streift nur seine hinterste Reihe, dort verdeckt ihn der Berg
+			for j in range(g, g * g):
+				fest[(welt.land[i][1] as Vector2i) + Vector2i(j % g, j / g)] = true
+			for x in g:
+				haus.erase((welt.land[i][1] as Vector2i) + Vector2i(x, 0))   # die Burg belegt den ganzen Berg
 			continue
 		if welt.land_fest(i) or str(welt.land[i][0]).begins_with("box_") or g > 1:
 			for j in g * g:
@@ -178,6 +184,15 @@ func doppel_messen() -> bool:
 		if fern_halt and _bei_fern(punkt(y)):   # dort liegt schon das Ausweichgleis im Bahnhof
 			weit[i] = 0.0
 		zu = zu or weit[i] == 0.0
+	for k in ohne:   # hier hat Max das zweite Gleis weggenommen: nach beiden Seiten ein Stueck
+		var m: int = roundi(u_bei(k) / schritt)
+		for v in [1, -1]:
+			for j in range(0 if v > 0 else 1, n):
+				var i: int = posmod(m + v * j, n)
+				if weit[i] == 0.0 or _am_bahnhof(zu_y(i * schritt)) or j * schritt > OHNE_WEIT:
+					break
+				weit[i] = 0.0
+				zu = true
 	if zu:   # keine Weiche auf einem Bahnuebergang: dann faengt das zweite Gleis erst dahinter an
 		for v in [1, -1]:
 			var weg := 99.0   # so weit ist die letzte Stelle ohne Platz her
@@ -295,13 +310,76 @@ func _rechts_frei(y: float, haus: Dictionary, fest: Dictionary) -> bool:
 	for k in _rechts_felder(y):
 		if haus.has(k) or fest.has(k) or welt.orte_zu.has(k) or welt.schienen.has(k):
 			return false
-		for m in [welt.strassen, welt.wege, welt.radwege, welt.bach]:   # quer darueber geht, der Laenge nach nicht
+		for m in [welt.strassen, welt.wege, welt.radwege]:   # quer darueber geht, der Laenge nach nicht; der Bach fliesst immer darunter durch (1.1.2027)
 			# ein Strassenende, das nur von der Seite heranreicht, stoert nicht: sonst zwei Weichen hintereinander (Meldung 1.1.2027)
 			if m.has(k) and not m.has(g) and (not gerade or m.has(k + laengs) or m.has(k - laengs)):
 				return false
 		if welt.boden.get(k, "gras") == "wasser" and not _ueber_fluss(Vector2(k) + Vector2(0.5, 0.5)):
 			return false
 	return true
+
+# ---- Zweites Gleis stueckweise wegnehmen (Wunsch des Nutzers 1.1.2027) ----
+const OHNE_WEIT := 9.0   # Kacheln nach jeder Seite
+var ohne: Array = []   # je Stueck eine Kachel, gespeichert in BuildingMap._ki_gesagt["gleis2_ohne"]
+
+func _am_bahnhof(y: float) -> bool:
+	var b = welt.bahn
+	return y >= anfang and y <= ende and absf(y - b.weiche) < b.weiche_ende(y > b.weiche)
+
+func u_bei(k: Vector2i) -> float:
+	var m := Vector2(k) + Vector2(0.5, 0.5)
+	if absf(m.x - welt.bahn.bahnhof.x - welt.bahn.GLEIS) < 2.5 and m.y >= anfang and m.y <= ende:
+		return lage(m.y)
+	return lage(y_bei(m))
+
+# Was liegt an dieser Kachel? "weg" = hier laesst sich das zweite Gleis wegnehmen, "neu" = wieder legen,
+# "weiche" = zwischen zwei Weichen, weil etwas im Weg ist, "" = Bahnhof oder gar kein zweites Gleis
+func stelle(k: Vector2i) -> String:
+	if not doppel_fertig():
+		return ""
+	var u: float = u_bei(k)
+	for e in engen:
+		if fposmod(u - float(e[0]), ganz()) < float(e[1]):
+			return "neu" if not _ohne_in(e).is_empty() else "weiche"
+	return "" if _am_bahnhof(zu_y(u)) else "weg"
+
+func _ohne_in(e: Array) -> Array:
+	return ohne.filter(func(q): return fposmod(u_bei(q) - float(e[0]), ganz()) < float(e[1]))
+
+func nimm_weg(k: Vector2i) -> void:
+	ohne.append(k)
+
+func leg_wieder(k: Vector2i) -> void:
+	for e in engen:
+		if fposmod(u_bei(k) - float(e[0]), ganz()) < float(e[1]):
+			for q in _ohne_in(e):
+				ohne.erase(q)
+
+# Was dem zweiten Gleis auf diesem einzelnen Stueck im Weg ist: {"haus": [Ids], "wege": {Kachel: true}, "gleis": bool, "ort": Id}
+func im_weg_hier(k: Vector2i) -> Dictionary:
+	var f := {"haus": [], "wege": {}, "gleis": false, "ort": "", "land": false}
+	for e in engen:
+		if fposmod(u_bei(k) - float(e[0]), ganz()) >= float(e[1]):
+			continue
+		for i in int(float(e[1]) / SCHRITT) + 1:
+			var y: float = zu_y(float(e[0]) + i * SCHRITT)
+			if _am_bahnhof(y):
+				continue
+			for q in _rechts_felder(y):
+				for oid in welt.haus_flaechen:
+					var h: Array = welt.haus_flaechen[oid]
+					if Rect2i(h[0], Vector2i(int(h[1]), int(h[2]))).has_point(q) and oid != "burg" and not welt.gleis_unter_bahnhof(q) and not f["haus"].has(oid):
+						f["haus"].append(oid)
+				if welt.schienen.has(q):
+					f["gleis"] = true
+				var li: int = welt.land_index_bei(q)
+				if li >= 0 and (welt.land_fest(li) or str(welt.land[li][0]).begins_with("box_") or int(welt.land[li][2]) > 1):
+					f["land"] = true
+				if welt.orte_zu.has(q):
+					f["ort"] = str(welt.orte_zu[q])
+				if not _rechts_frei(y, {}, {}) and (welt.strassen.has(q) or welt.wege.has(q) or welt.radwege.has(q)) and not welt.orte_zu.has(q):
+					f["wege"][q] = true
+	return f
 
 # Waehrend des Baus waechst es vom Bahnhof aus rundherum
 func _gebaut(u: float) -> bool:

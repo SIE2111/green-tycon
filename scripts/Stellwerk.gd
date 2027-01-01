@@ -18,11 +18,64 @@ func _process(delta: float) -> void:
 	if _t >= 0.5:
 		zeigen()
 
+# Signale am Modernen Bahnhof und am Park-and-ride: je Gleis eines, in Fahrtrichtung am Ende vom Bahnsteig und rechts vom Gleis
+# (Wunsch des Nutzers 1.1.2027). Kachel -> [Richtung auf der Karte (-1 nach oben, 1 nach unten), Fuss]. Nur Zuege dieser Richtung halten davor.
+var steige: Dictionary = {}
+
+func _steige_messen() -> void:
+	steige.clear()
+	if welt.bahn == null or welt.bahn.kreis == null:
+		return
+	for id in welt.gleis_halte:
+		var h: Array = welt.gleis_halte[id]
+		var sp: int = welt.bahn.fern_spalte() if h[4] else welt.bahn.spalte
+		if not h[2] or sp < -900:
+			continue
+		var links: float = welt.bahn.kreis._fern_x if h[4] else welt.bahn.bahnhof.x + welt.bahn.GLEIS
+		if h[4] and h[3] and int(h[5]) < sp:
+			links -= welt.bahn.NEBEN
+		var rechts: float = links + (welt.bahn.NEBEN if h[3] else 0.0)
+		var kies: Array = welt.bahnhof_kies.get(id, [0, 0, float(h[0]), float(h[0] + h[1])])
+		var neu: Array = []
+		for r in [-1, 1]:
+			var y: float = float(kies[2]) - 0.35 if r < 0 else float(kies[3]) + 0.35
+			for i in 3:   # nicht mitten auf der Strasse
+				if welt.strassen.has(Vector2i(sp, floori(y))):
+					y += r
+			var k := Vector2i(sp, floori(y))
+			neu.append(k)
+			steige[k] = [r, Vector2(rechts + DANEBEN if r < 0 else links - DANEBEN, y)]
+		var merk: String = "signal3_" + String(id)   # die Kacheln von zuletzt: Wird der Bahnsteig laenger, ziehen sie mit
+		var alt: Array = map._ki_gesagt.get(merk, [])
+		if alt == neu:
+			continue
+		for i in 2:
+			if alt.is_empty() or welt.signale.has(alt[i]):   # was Max weggenommen hat, bleibt weg
+				var an: bool = true if alt.is_empty() else welt.signale[alt[i]]
+				if not alt.is_empty():
+					welt.signale.erase(alt[i])
+				if not welt.strassen.has(neu[i]):
+					welt.signale[neu[i]] = an
+		if alt.is_empty() and map._ki_gesagt.has("signal2_" + String(id)):   # bis heute standen sie am Ende des Hauses, mitten zwischen den Gleisen
+			for a in [[h[0] - 1, -1], [h[0] + h[1], 1]]:
+				for i in 4:
+					var k := Vector2i(sp, a[0] + a[1] * i)
+					if welt.signale.has(k) and not neu.has(k):
+						welt.signale.erase(k)
+						break
+		map._ki_gesagt[merk] = neu
+		welt.speichern.call_deferred()
+
+# Gilt dieses Signal fuer einen Zug, der auf der Karte in diese Richtung faehrt?
+func gilt(k: Vector2i, r: int) -> bool:
+	return not steige.has(k) or r == 0 or int(steige[k][0]) == r
+
 # Alle Signale so hinstellen, wie sie in welt.signale stehen; ohne Gleis verschwindet auch das Signal
 func zeigen() -> void:
 	_t = 0.0
 	if welt == null or welt.verkehr == null:
 		return
+	_steige_messen()
 	if map._schienenzug != null and is_instance_valid(map._schienenzug):
 		map._schienenzug.signal_suchen()
 		# Das Signal vor der Weiche steht nie auf "immer Halt": Sonst wartet ein grosser Zug auf Max' Gleis fuer immer davor
@@ -80,11 +133,15 @@ func _gross(k: Vector2i) -> bool:
 
 # Das Signal schaut das Gleis entlang, dem Zug entgegen; es gilt fuer beide Richtungen, zu sehen ist immer die Seite mit den Lampen
 func _blick(k: Vector2i) -> Vector2:
+	if steige.has(k):
+		return Vector2(0, -int(steige[k][0]))
 	var n: Array = [] if _gross(k) else welt._schienen_bild.anschluesse(k)
 	var r := Vector2(0, 1) if n.is_empty() else Vector2(n[0]).normalized()
 	return -r if r.x + r.y < -0.01 else r
 
 func _fuss(k: Vector2i) -> Vector2:
+	if steige.has(k):
+		return steige[k][1]
 	if _gross(k):
 		var x: float = welt.bahn.bahnhof.x + welt.bahn.GLEIS if k.x == welt.bahn.spalte else welt.bahn.kreis._fern_x   # gegenueber
 		return Vector2(x - DANEBEN, k.y + 0.5)

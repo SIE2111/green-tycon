@@ -262,9 +262,11 @@ func _on_auth_error(message: String) -> void:
 func _on_profile_loaded(profile: Dictionary) -> void:
 	# War vorher jemand anderer angemeldet, stehen Jahr, Lager und Besitz noch im Speicher: Das neue Konto uebernahm sie (29.12.2026)
 	ResetManager.reset_alles()
+	var sanduhr = load("res://scripts/Ladeschirm.gd").zeige(self)
 	if not profile.get("test_modus", false):
 		_meldung("Spielstand wird geladen ...")
 		if not await CloudSpeicher.herunterladen():   # neuerer Stand aus der Cloud, falls vorhanden
+			sanduhr.weg()
 			_meldung("Dein Spielstand lässt sich gerade nicht laden. Prüfe dein Internet und versuche es noch einmal.", true)
 			return
 	var getippt: String = city_input.text.strip_edges()
@@ -284,8 +286,9 @@ func _on_profile_loaded(profile: Dictionary) -> void:
 		var next_scene := "res://scenes/MainMap.tscn"
 		if ResourceLoader.exists("res://scenes/Intro.tscn") and not _intro_seen():
 			next_scene = "res://scenes/Intro.tscn"
-		get_tree().change_scene_to_file(next_scene)
+		sanduhr.wechsle(next_scene)
 	else:
+		sanduhr.weg()
 		print("Login erfolgreich. Profil geladen: ", profile)
 
 func _intro_seen() -> bool:

@@ -170,6 +170,8 @@ func _exit_tree() -> void:
 
 # Steht gleich voraus ein eigenes Signal auf Halt? Wer schon daran vorbei ist, faehrt weiter.
 func _rot_voraus(delta: float) -> bool:
+	var eigen = welt.bahn.eigen if welt.bahn != null else null
+	var werk = eigen.map._stellwerk if eigen != null and is_instance_valid(eigen) else null
 	for k in welt.signale:
 		if welt.signale[k]:
 			continue
@@ -188,6 +190,10 @@ func _rot_voraus(delta: float) -> bool:
 					stellen.append(float(_abschnitte[i]))
 			_signal_s[k] = stellen
 		for s in _signal_s[k]:
+			if werk != null and werk.steige.has(k):   # am Bahnhof hat jede Richtung ihr eigenes Signal
+				var i: int = clampi(_abschnitte.bsearch(s), 1, weg.size() - 2)
+				if not werk.gilt(k, signi(roundi((weg[i + 1].y - weg[i - 1].y) * _dir * 10.0))):
+					continue
 			var weit: float = _dir * (s - _s) - VOR_SIGNAL
 			if weit >= 0.0 and weit <= tempo * delta:
 				return true

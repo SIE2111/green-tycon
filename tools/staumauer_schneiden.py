@@ -18,6 +18,14 @@ s.putalpha(a)
 speichern(s.crop((0, 0, h, s.height)), 'kraftwerk_haus', 700)
 speichern(s.crop((h, 0, s.width, s.height)), 'staumauer', 800)
 
+# Bogen SW4 (docs/bergsteiger_kraftwerk_bogen.md): Krafthaus nach Ausbau 1 und 2, im selben Massstab
+if any(os.path.exists(f'assets/bogen_roh/bogen_SW4.{e}') for e in ('png', 'jpg', 'jpeg')):
+    s = frei('bogen_SW4')
+    s.putalpha(s.getchannel('A').filter(ImageFilter.MinFilter(3)))
+    eins, zwei = (b.crop(b.getbbox()) for b in (s.crop((0, 0, s.width // 2, s.height)), s.crop((s.width // 2, 0, s.width, s.height))))
+    speichern(eins, 'kraftwerk_haus_1', 740)
+    speichern(zwei, 'kraftwerk_haus_2', round(740 * zwei.width / eins.width))
+
 # Die Haengebruecke als eigenes Stueck aus schlucht.png: Sie liegt vor der Mauer. Punkte im Bild (Gitter mit halben Werten ab 550/80)
 def p(*werte):
     return [(550 + x / 2.0, 80 + y / 2.0) for x, y in werte]

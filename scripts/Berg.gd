@@ -235,6 +235,10 @@ func _steig() -> void:
 const KREUZ := Vector2(1116, 46)
 const ROUTEN := [[Vector2(1215, 470), Vector2(1168, 262), Vector2(1250, 486)], [Vector2(1012, 478), Vector2(1058, 268), Vector2(978, 494)], [Vector2(1128, 335), Vector2(1112, 120), Vector2(1148, 352)]]
 var _wand: Node2D = null
+# Bergsteigergruppe (Bergsteiger.gd): vom Almboden ueber das rechte Schneefeld und den Grat zum Kreuz
+const AUFSTIEG := [Vector2(1222, 582), Vector2(1246, 548), Vector2(1262, 515), Vector2(1290, 478), Vector2(1330, 442), Vector2(1348, 414), Vector2(1312, 396), Vector2(1292, 362), Vector2(1306, 328), Vector2(1284, 297), Vector2(1250, 284),
+	Vector2(1246, 252), Vector2(1222, 222), Vector2(1190, 204), Vector2(1196, 172), Vector2(1168, 142), Vector2(1162, 112), Vector2(1140, 86), Vector2(1126, 58)]
+var _gruppe: Node2D = null
 
 func _bild_ort(p: Vector2) -> Vector2:
 	return welt.unten(ort, GROESSE) + p - Vector2(1152, 1721)
@@ -261,6 +265,9 @@ func _gipfel() -> void:
 	_wand = load("res://scripts/Kletterer.gd").new(ROUTEN.map(func(r): return r.map(_bild_ort)))
 	_wand.position = -position
 	add_child(_wand)
+	_gruppe = load("res://scripts/Bergsteiger.gd").new(AUFSTIEG.map(_bild_ort))
+	_gruppe.position = -position
+	add_child(_gruppe)
 
 # Kleine Holzbruecke des Wanderwegs ueber den Bach: Bretter und hinteres Gelaender unter den Leuten, das vordere davor.
 # Leicht gewoelbt auf Steinen, mit runden Pfosten und Kreuzstreben (1.1.2027, Wunsch des Nutzers: schoener)
@@ -360,13 +367,15 @@ func _process(delta: float) -> void:
 		_kuehe()
 		while _leute.size() < 12:
 			_dazu()
-	if welt.verkehr == null or not welt.verkehr.zu_sehen(welt.iso(Vector2(ort) + Vector2(7, 7))):
+	if welt.verkehr == null or not (welt.verkehr.zu_sehen(welt.iso(Vector2(ort) + Vector2(7, 7))) or welt.verkehr.zu_sehen(_bild_ort(Vector2(1180, 300)))):
 		return
 	for l in _leute:
 		_gehen(l, delta)
 	_wand.visible = welt.verkehr._jahr >= Hochalm.KLETTERN_AB
-	if _wand.visible and welt.verkehr.zu_sehen(_bild_ort(Vector2(1116, 300))):
+	_gruppe.visible = _wand.visible
+	if _wand.visible and [150, 320, 520].any(func(y): return welt.verkehr.zu_sehen(_bild_ort(Vector2(1160, y)))):
 		_wand.lauf(delta)
+		_gruppe.lauf(delta)
 
 func _dazu() -> void:
 	var t = load("res://scripts/VerkehrTeil.gd").new()

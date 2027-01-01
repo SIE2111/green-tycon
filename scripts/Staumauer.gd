@@ -50,6 +50,21 @@ func setze(t: float) -> void:
 				n.visible = teil >= 1.0   # Wasser erst, wenn alles fertig ist
 		queue_redraw()
 
+# Krafthaus nach dem Ausbau (Turbine.gd): Bilder kraftwerk_haus_1 und _2 (Bogen SW4), ohne Bild bleibt das alte
+var _haus: Texture2D = KRAFTHAUS
+var _ausbau := 0
+func setze_ausbau(stufe: int) -> void:
+	if stufe == _ausbau:
+		return
+	_ausbau = stufe
+	_haus = KRAFTHAUS
+	for i in range(stufe, 0, -1):
+		var pfad: String = "res://assets/landschaft/kraftwerk_haus_%d.png" % i
+		if ResourceLoader.exists(pfad):
+			_haus = load(pfad)
+			break
+	queue_redraw()
+
 # Krafthaus oder Mauer unter diesem Punkt (in schlucht.png)?
 func unter(q: Vector2) -> String:
 	var m: Vector2 = KRAFTHAUS.get_size() * HAUS_MASS
@@ -66,8 +81,8 @@ func _draw() -> void:
 	if teil > 0.6:
 		_rohr()
 	if teil > 0.4:
-		var m: Vector2 = KRAFTHAUS.get_size() * HAUS_MASS
-		draw_texture_rect(KRAFTHAUS, Rect2(HAUS - Vector2(m.x / 2.0, m.y), m), false)
+		var m: Vector2 = _haus.get_size() * HAUS_MASS
+		draw_texture_rect(_haus, Rect2(HAUS - Vector2(m.x / 2.0, m.y), m), false)
 
 func _see() -> void:
 	var p := PackedVector2Array()
@@ -81,8 +96,7 @@ func _see() -> void:
 	draw_polygon(p, f)
 	var ufer := p.slice(20)
 	ufer.append(p[0])
-	draw_polyline(ufer, Color(0.55, 0.52, 0.45), 6.0)
-	draw_polyline(ufer, RAND, 1.5)
+	_steine(ufer)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for i in 30:   # Wellen
@@ -90,6 +104,24 @@ func _see() -> void:
 		var l: float = rng.randf_range(10, 28)
 		if Geometry2D.is_point_in_polygon(q, p) and Geometry2D.is_point_in_polygon(q + Vector2(l, 0), p):
 			draw_line(q, q + Vector2(l, 0), Color(0.88, 0.95, 0.97, 0.55), 1.5)
+
+# Schmaler Rand aus Steinen am Ufer (Wunsch des Nutzers 1.1.2027)
+func _steine(ufer: PackedVector2Array) -> void:
+	draw_polyline(ufer, Color(0.50, 0.48, 0.42), 9.0)
+	var brocken = load("res://scripts/Hochalm.gd")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var orte: Array = []
+	var rest := 0.0
+	for i in ufer.size() - 1:
+		var l: float = ufer[i].distance_to(ufer[i + 1])
+		while rest < l:
+			orte.append(ufer[i].lerp(ufer[i + 1], rest / l) + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 2)))
+			rest += rng.randf_range(7.0, 13.0)
+		rest -= l
+	orte.sort_custom(func(a, b): return a.y < b.y)
+	for o in orte:
+		brocken._brocken(self, o, rng.randf_range(4.5, 9.5), rng)
 
 # Druckrohr wie in echt: gerade Stuecke, Flanschringe, Betonsockel in Gras und Steinen (1.1.2027, die weiche Schlange sah nicht natuerlich aus)
 func _rohr() -> void:

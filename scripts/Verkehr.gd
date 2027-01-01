@@ -309,6 +309,7 @@ func _angleichen() -> void:
 	_holz_angleichen()
 	_park_leute()
 	_ufer_leute()
+	_ufer_sitzen()
 	# Alte Autos gehen mit der Zeit in den Ruhestand, neue Modelle kommen nach
 	for t in _teile:
 		if t.art in Teilnehmer.FAHRZEUGE and t.art != "einsatz" and t.veraltet(_jahr):
@@ -574,14 +575,40 @@ func _ufer_beginn(t, sicher: bool = false) -> bool:
 
 # Kommt er am Ufer an einer freien Bank vorbei, setzt er sich gern hin
 func _ufer_bank(t, k: Vector2) -> void:
-	if t.sitz_bild == null or randf() > 0.6:
+	if t.sitz_bild == null or randf() > 0.9:
 		return
 	for b in _baenke:
 		if not b.liege and not is_instance_valid(b.wer) and is_instance_valid(b.bild) and (Vector2(b.k) + Vector2(0.5, 0.5)).distance_to(k) < 0.8:
 			t.bank = b
 			b.wer = t
-			t.sitzt = randf_range(15.0, 40.0)
+			t.sitzt = randf_range(30.0, 80.0)
 			return
+
+# Am Fluss sitzt immer jemand (Wunsch des Nutzers 1.1.2027): Auf leere Baenke, die gerade nicht im Bild sind, setzt sich einer,
+# der auch nicht zu sehen ist; beim Laden gleich
+func _ufer_sitzen() -> void:
+	var am_fluss: Array = _baenke.filter(func(b): return not b.liege and is_instance_valid(b.bild) and (welt.GRUENSTREIFEN.grow(1).has_point(b.k) or welt.GRUEN_OST.grow(1).has_point(b.k)))
+	var leer: Array = am_fluss.filter(func(b): return not is_instance_valid(b.wer) and (_anfang or not zu_sehen(b.bild.position)))
+	var fehlen: int = ceili(am_fluss.size() * 0.7) - am_fluss.filter(func(b): return is_instance_valid(b.wer)).size()
+	if fehlen <= 0 or leer.is_empty():
+		return
+	var frei: Array = _teile.filter(func(x): return x.art == "mensch" and x.sitz_bild != null and x.garten == "" and x.bank == null and x.pfad.is_empty() and x.sitzt <= 0.0 and (_anfang or not zu_sehen(x.position)))
+	leer.shuffle()
+	frei.shuffle()
+	for i in mini(mini(fehlen, leer.size()), mini(frei.size(), 6 if _anfang else 1)):
+		var t = frei[i]
+		var b: Dictionary = leer[i]
+		t.bank = b
+		b.wer = t
+		t.liegt = false
+		t.von = b.k
+		t.nach = b.k
+		t.anteil = 0.0
+		t.warten = 0.0
+		t.sitzt = randf_range(20.0, 90.0)
+		t.bank_weg = b.weg.duplicate()
+		t.bank_weg.reverse()
+		t.bank_weg.pop_front()
 
 func _spazieren(t, delta: float) -> void:
 	var ufer: bool = t.garten == "ufer"
@@ -712,7 +739,7 @@ func _process(delta: float) -> void:
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 2.0
-		_arbeiten.append_array([_angleichen, welt.vorgarten.auffrischen, _parken_pruefen, _haeuser_pruefen, _ampeln_setzen, _schranken_setzen, sperren_setzen])
+		_arbeiten.append_array([_angleichen, welt.vorgarten.auffrischen, _parken_pruefen, _haeuser_pruefen, _ampeln_setzen, _schranken_setzen, sperren_setzen, _wegrand_setzen])
 		if _erstes_mal:   # beim Laden gleich alles
 			_erstes_mal = false
 			_anfang = true
@@ -871,6 +898,13 @@ func vor_haeusern_y(kachel: Vector2, x: float, sortier: float, haeuser: Array, r
 # ---- Ampeln an den Kreuzungen, ab dem zweiten Jahrzehnt ----
 const AMPEL_AB := 1990
 const AMPEL_ABSTAND := 12   # Kacheln zwischen zwei Ampel-Kreuzungen
+var _wegrand = null   # Laternen am Fussweg und Verkehrstafeln (Wegrand.gd)
+func _wegrand_setzen() -> void:
+	if _wegrand == null:
+		_wegrand = load("res://scripts/Wegrand.gd").new()
+		_wegrand.v = self
+	_wegrand.setze()
+
 const AmpelScript = preload("res://scripts/Ampel.gd")
 var _kreuzungen: Dictionary = {}   # Kachel -> [Ampel Achse 0, Ampel Achse 1]
 var _ampel_uhr := 0.0

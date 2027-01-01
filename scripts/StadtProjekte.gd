@@ -653,6 +653,7 @@ func auffrischen() -> void:
 		w.bahn.setze_doppel(float(stand.get("gleis2", 0)) / MONATE)
 	if w.hochalm != null:
 		w.hochalm.setze_damm(clampf(float(stand.get("staudamm", 0)) / MONATE, 0.0, 1.0))
+		map.turbine.zeigen()
 	if w.seilbahn != null and is_instance_valid(w.seilbahn):
 		w.seilbahn.setze(clampf(float(stand.get("seilbahn", 0)) / MONATE, 0.0, 1.0))
 	if float(stand.get("tram", 0)) > 0.0:   # zuerst: auf der Strecke bleibt Pflaster, davon haengen die Lampen ab

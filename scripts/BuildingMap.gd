@@ -45,6 +45,7 @@ const LagerFenster := preload("res://scripts/LagerFenster.gd")
 const FabrikFenster := preload("res://scripts/FabrikFenster.gd")
 const FilterFenster := preload("res://scripts/FilterFenster.gd")
 const WerFenster := preload("res://scripts/WerFenster.gd")
+var turbine = preload("res://scripts/Turbine.gd").new(self)   # Wasserkraftwerk ausbauen
 var gelaende = preload("res://scripts/Gelaende.gd").new(self)   # Huegel und Steine, planieren
 var antrag = preload("res://scripts/Grundantrag.gd").new(self)   # Grund beim Buergermeister beantragen
 var erftest = preload("res://scripts/ErfindungsTest.gd").new(self)   # vier Fragen vor jeder Erfindung
@@ -1771,7 +1772,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["parkplatz_sand", "🅿️ Parkplatz aus Sand"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
 	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
 	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
 	["neu_steine", "🪨 Steine"], ["neu_felsen", "🪨 Felsen"], ["planieren", "🚜 Planieren"],
@@ -1782,7 +1783,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "gleis": 250, "gleis_strom": 350, "signal": 400,
+const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "strasse": 150, "parkplatz": 200, "parkplatz_sand": 80, "gleis": 250, "gleis_strom": 350, "signal": 400,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_huegel2": 2, "neu_huegel3": 3, "neu_huegel4": 4, "neu_steine": 1, "neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -3442,6 +3443,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 		l.append(["📢 Stellenanzeige", _anzeige_tage, 0.0])
 	l.append_array(auftraege.arbeiten())
 	l.append_array(antrag.arbeiten())
+	l.append_array(turbine.arbeiten())
 	for a in gelaende.arbeiten:
 		l.append([gelaende.titel(a), float(a["rest"]), float(gelaende.TAGE[a["id"]])])
 	for e in ideen.laufend():
@@ -3989,6 +3991,8 @@ func _bahn_anlegen() -> void:
 	if _bahn_ort.size() == 2:
 		_welt.lege_bahn(Vector2i(int(_bahn_ort[0]), int(_bahn_ort[1])))
 		_welt.bahn.je = int(_ki_gesagt.get("zuege", 2))
+		if _welt.bahn.kreis != null:
+			_welt.bahn.kreis.ohne = _ki_gesagt.get("gleis2_ohne", []).duplicate()
 		_welt.bahn.gemerkt = _weiche_alt.slice(0, 2)
 		if _weiche_alt.size() > 2:
 			_welt.bahn.gemerkt_fern = float(_weiche_alt[2])
@@ -7351,7 +7355,43 @@ func _bruecke_setzen(reihe: Array) -> void:
 	_welt._rechne_zufahrten()
 
 # Ueber- oder Unterfuehrung statt Bahnuebergang (Wunsch des Nutzers 1.1.2027). Noch einmal antippen nimmt sie weg
-func _kreuz_tippen(k: Vector2i) -> void:
+# Auch im Fenster vom Bahnuebergang und ueber die Suche, nicht nur in „Stadt planen“ (Wunsch des Nutzers 1.1.2027)
+func _kreuz_da(k: Vector2i) -> String:
+	for a in _welt.kreuzung:
+		var e: Array = _welt.kreuzung[a]
+		for i in int(e[2]):
+			var f: Vector2i = a + (e[1] as Vector2i) * i
+			if absi(f.x - k.x) + absi(f.y - k.y) <= 1:
+				return String(e[0])
+	return ""
+
+func _kreuz_knoepfe(k: Vector2i, knoepfe: Array) -> bool:
+	var da: String = _kreuz_da(k)
+	if da != "":
+		knoepfe.append(["🗑️ Unterführung entfernen" if da == "unter" else "🗑️ Überführung entfernen", func(): _info_zu(); _kreuz_tippen(k)])
+		return true
+	if _welt.verkehr == null or _welt.kreuz_stelle(k, _welt.verkehr._uebergaenge()).is_empty():
+		return false
+	for art in [["ueberfuehrung", "🛤️ Überführung bauen (%s €)"], ["unterfuehrung", "🕳️ Unterführung bauen (%s €)"]]:
+		knoepfe.append([tr(art[1]) % projekte.punkte(KREUZ_PREIS[art[0]]), func(): _info_zu(); _kreuz_tippen(k, art[0])])
+	return true
+
+# Suche: zum naechsten passenden Bahnuebergang schwenken und sein Fenster oeffnen
+func _kreuz_zeigen() -> void:
+	if _year() < BRUECKE_AB:
+		_show_toast("Über- und Unterführungen gibt es erst ab dem Jahr %d." % BRUECKE_AB)
+		return
+	var ueber: Dictionary = _welt.verkehr._uebergaenge()
+	var orte: Array = ueber.keys().filter(func(k): return _kreuz_da(k) == "" and not _welt.kreuz_stelle(k, ueber).is_empty())
+	if orte.is_empty():
+		_show_toast("Gerade passt kein Bahnübergang. Vor und nach dem Gleis muss die Straße mindestens ein Feld gerade sein.")
+		return
+	var mitte := Vector2(_welt.kachel_bei((get_viewport().get_visible_rect().size / 2.0 - _offset) / _scale))
+	orte.sort_custom(func(a, b): return Vector2(a).distance_to(mitte) < Vector2(b).distance_to(mitte))
+	_center_on(_welt.iso(Vector2(orte[0]) + Vector2(0.5, 0.5)))
+	_objekt_info(orte[0], Vector2(24, get_viewport().get_visible_rect().size.y / 3.0))
+
+func _kreuz_tippen(k: Vector2i, art: String = _plan_tool) -> void:
 	if _year() < BRUECKE_AB:
 		_show_toast("Über- und Unterführungen gibt es erst ab dem Jahr %d." % BRUECKE_AB)
 		return
@@ -7368,11 +7408,11 @@ func _kreuz_tippen(k: Vector2i) -> void:
 	if stelle.is_empty():
 		_show_toast("Tippe auf einen Bahnübergang. Vor und nach dem Gleis muss die Straße mindestens ein Feld gerade sein.")
 		return
-	var preis: float = KREUZ_PREIS[_plan_tool]
+	var preis: float = KREUZ_PREIS[art]
 	if not _money_ok(preis):
 		_geld_fehlt(preis)
 		return
-	_welt.kreuzung[stelle[0]] = ["unter" if _plan_tool.begins_with("unter") else "ueber", stelle[1], stelle[2]]
+	_welt.kreuzung[stelle[0]] = ["unter" if art.begins_with("unter") else "ueber", stelle[1], stelle[2]]
 	_plan_bezahlen(preis)
 	_kreuz_fertig()
 	_show_toast("Gebaut für %s €. Autos warten hier nie mehr an der Schranke: Das spart Sprit und CO2." % projekte.punkte(preis))
@@ -7543,6 +7583,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		_weiche_weg_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
+		_zweites_gleis_knopf(k, knoepfe)
 		_mehr_zuege_knoepfe(knoepfe)
 		text += _zug_satz()
 	elif grosses:   # zweites Gleis und der Kreis draussen: dort zweigt nichts ab (Meldung des Nutzers 1.1.2027)
@@ -7550,6 +7591,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		text = "Hier fahren die großen Züge im Kreis um die Stadt. Eine Weiche für dein Gleis geht nur auf der Strecke am Bahnhof." + _zug_satz()
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
+		_zweites_gleis_knopf(k, knoepfe)
 		_mehr_zuege_knoepfe(knoepfe)
 	elif _welt.schienen.has(k):
 		titel = "🛤️ Gleis"
@@ -7563,6 +7605,8 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	elif _welt.ist_parkplatz(k):
 		titel = "🅿️ Parkplatz"
 		text = "Stellplätze für Autos. Hier versickert kaum Regen, darum bau ihn nur so groß wie nötig."
+		if _welt.sandpark.has(k):
+			text = "Auf Sand versickert der Regen und füllt das Grundwasser auf. Das ist besser für die Natur als Asphalt."
 		knoepfe.append(["🗑️ Parkplatz hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
 	elif _welt.strassen.has(k):
 		titel = "🛣️ Straße"
@@ -7605,6 +7649,13 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		knoepfe.append(["🏛️ Beim Bürgermeister beantragen", func(): _info_zu(); antrag.hin("", k)])
 	else:
 		return
+	if box < 0 and _year() >= BRUECKE_AB and (grosses or _welt.strassen.has(k) or _welt.schienen.has(k)):
+		var kreuz: Array = []
+		if _kreuz_knoepfe(k, kreuz):
+			if _kreuz_da(k) == "":
+				titel = "🛤️ Bahnübergang"
+				text = "Hier warten Autos, bis der Zug vorbei ist. Mit einer Überführung oder Unterführung fährt jeder ohne Warten durch."
+			knoepfe = kreuz + knoepfe
 	_info_zeigen(titel, text, knoepfe, pos, i)
 
 # Kleines Fenster auf der Karte: Titel, Text, Knoepfe; rollt und laesst sich verschieben
@@ -7827,7 +7878,8 @@ func _kraftwerk_info(art: String, pos: Vector2) -> void:
 		else:
 			if art == "krafthaus":
 				var halb: float = auftraege.stadt.FREMD_WERT if auftraege.stadt.verloren.has("staudamm") else 1.0
-				texte[art][1] += "\n" + "➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom" % [str(snappedf(15.0 * halb, 0.1)).trim_suffix(".0").replace(".", ","), str(snappedf(8.0 * halb, 0.1)).trim_suffix(".0")]
+				texte[art][1] += "\n" + "➕ %s t CO2 weniger im Jahr, %s %% mehr sauberer Strom" % [str(snappedf(15.0 * halb + turbine.co2(), 0.1)).trim_suffix(".0").replace(".", ","), str(snappedf(8.0 * halb + turbine.strom(), 0.1)).trim_suffix(".0")]
+				texte[art][1] += turbine.info(knoepfe)
 			if _welt.strom != null:
 				knoepfe.append(["🔌 Wohin geht der Strom?", func(): _info_zu(); _center_on(_welt.iso(_welt.strom.haus_ort))])
 	_info_zeigen(texte[art][0], texte[art][1], knoepfe, pos)
@@ -7971,32 +8023,50 @@ func _zug_knopf(knoepfe: Array) -> void:
 				_show_toast("Dein Zug ist auf dem großen Gleis. Nach seiner Runde kommt er von selbst zurück.")
 			else:
 				_schienenzug._zug.umdrehen()])
-		if _schienenzug.hat_anschluss() and not _schienenzug.unterwegs():
-			knoepfe.append(["🚆 Zug aufs große Gleis schicken", func():
-				_info_zu()
-				if not _schienenzug.weiche_offen():
-					_weiche_umstellen()
-				_schienenzug._zug.losschicken()
-				_show_toast("Dein Zug fährt zur Weiche. Ist das große Gleis frei, dreht er eine Runde um die Stadt und kommt zurück.")])
-	if da:   # Welcher Zug? (Wunsch des Nutzers 1.1.2027)
-		if not _schienenzug.unterwegs():
-			var alter: bool = _schienenzug.nostalgie()
-			knoepfe.append(["🚆 Normalen Zug nehmen" if alter else "🚆 Nostalgiezug nehmen", func():
-				_info_zu()
-				_zug_waehlen(not alter)])
-		knoepfe.append(["🚆 Zug wegnehmen", func():
+	knoepfe.append(["🚆 Zug aufs Gleis schicken", _zug_schicken_fenster])
+	if da:
+		knoepfe.append(["🗑️ Zug wegnehmen", _zug_weg_fenster])
+
+# Erst sagen, was man will, dann den Zug aussuchen (Wunsch des Nutzers 1.1.2027)
+func _zug_schicken_fenster() -> void:
+	var wahl: Array = []
+	if _schienenzug != null and not _welt.schienen.is_empty():
+		wahl.append(["🚆 Mein moderner Zug", func(): _zug_schicken(false)])
+		wahl.append(["🚆 Mein Nostalgiezug", func(): _zug_schicken(true)])
+	_stadtzug_knopf(wahl, true)
+	_zug_wahl_zeigen("🚆 Welcher Zug soll fahren?", wahl)
+
+func _zug_weg_fenster() -> void:
+	var wahl: Array = []
+	if _schienenzug != null and _schienenzug.aufgestellt():
+		wahl.append(["🗑️ Meinen Nostalgiezug" if _schienenzug.nostalgie() else "🗑️ Meinen modernen Zug", func():
 			_info_zu()
 			_ki_gesagt.erase("zug_sig")
-			_schienenzug.pruefen()])
-	else:
-		for alter in [false, true]:
-			knoepfe.append(["🚆 Gleis fertig: Nostalgiezug aufstellen" if alter else "🚆 Gleis fertig: Zug aufstellen", func():
-				_info_zu()
-				if _schienenzug.zu_kurz():
-					_show_toast("Für einen Zug ist das Gleis noch zu kurz. Er braucht mindestens 4 Felder.")
-					return
-				_ki_gesagt["zug_sig"] = _schienenzug.signatur()
-				_zug_waehlen(alter)])
+			_schienenzug.pruefen()
+			_show_toast("Dein Zug ist weg. Das Gleis bleibt liegen.")])
+	_stadtzug_knopf(wahl, false)
+	_zug_wahl_zeigen("🗑️ Welcher Zug soll weg?", wahl)
+
+func _zug_wahl_zeigen(titel: String, wahl: Array) -> void:
+	var pos: Vector2 = _info_box.position if _info_box != null and is_instance_valid(_info_box) else Vector2(0, get_viewport().get_visible_rect().size.y / 2.0)
+	_info_zeigen(titel, "", wahl, pos)
+
+func _zug_schicken(alter: bool) -> void:
+	_info_zu()
+	if _schienenzug.unterwegs():
+		_show_toast("Dein Zug ist auf dem großen Gleis. Nach seiner Runde kommt er von selbst zurück.")
+		return
+	if _schienenzug.zu_kurz():
+		_show_toast("Für einen Zug ist das Gleis noch zu kurz. Er braucht mindestens 4 Felder.")
+		return
+	_ki_gesagt["zug_sig"] = _schienenzug.signatur()
+	_zug_waehlen(alter)
+	if not _schienenzug.hat_anschluss() or _schienenzug._zug == null or not is_instance_valid(_schienenzug._zug):
+		return
+	if not _schienenzug.weiche_offen():
+		_weiche_umstellen()
+	_schienenzug._zug.losschicken()
+	_show_toast("Dein Zug fährt zur Weiche. Ist das große Gleis frei, dreht er eine Runde um die Stadt und kommt zurück.")
 
 func _zug_waehlen(alter: bool) -> void:
 	_ki_gesagt["zug_nostalgie"] = alter
@@ -8009,26 +8079,35 @@ func _zug_waehlen(alter: bool) -> void:
 	if q != null and is_instance_valid(q):
 		_center_on(_welt.iso(q._punkt(q._s - q._spanne / 2.0)))
 
-# Was Max' Zug an der Weiche macht
-# Mehr Zuege auf dem grossen Gleis (Wunsch des Nutzers 1.1.2027): mit dem zweiten Gleis, je Richtung, bis nichts mehr passt
-func _mehr_zuege_knoepfe(knoepfe: Array) -> void:
+# Mehr oder weniger Zuege der Stadt auf dem grossen Gleis (Wunsch des Nutzers 1.1.2027): mit dem zweiten Gleis, je Richtung
+func _stadtzug_knopf(wahl: Array, mehr: bool) -> void:
 	var b = _welt.bahn
 	if b == null or b.kreis == null:
 		return
-	if not b.kreis.doppel_fertig():
-		knoepfe.append(["🚆 Mehr Züge?", func():
+	var n: int = mini(b.je, b.max_je())
+	if not mehr:
+		if b.kreis.doppel_fertig() and n > 1:
+			wahl.append(["🗑️ Stadtzüge: einen weniger je Richtung (jetzt %d)" % n, func(): _zuege_stellen(n - 1)])
+	elif not b.kreis.doppel_fertig():
+		wahl.append(["🔒 Noch ein Stadtzug je Richtung", func():
 			_info_zu()
 			_show_toast("Mehr Züge gehen erst mit dem zweiten Gleis. Das ist ein Projekt der Stadt im Rathaus.")])
-		return
-	var n: int = mini(b.je, b.max_je())
-	if n < b.max_je():
-		knoepfe.append(["➕ Noch ein Zug je Richtung (jetzt %d)" % n, func(): _zuege_stellen(n + 1)])
+	elif n < b.max_je():
+		wahl.append(["🚆 Noch ein Stadtzug je Richtung (jetzt %d)" % n, func(): _zuege_stellen(n + 1)])
 	else:
-		knoepfe.append(["🚫 Mehr Züge gehen nicht", func():
+		wahl.append(["🚫 Mehr Stadtzüge gehen nicht", func():
 			_info_zu()
 			_show_toast("Mehr Züge passen nicht auf die Strecke: Zwischen zwei Zügen muss immer ein Abschnitt frei bleiben.")])
-	if n > 1:
-		knoepfe.append(["➖ Ein Zug weniger je Richtung", func(): _zuege_stellen(n - 1)])
+
+# Ohne eigenes Gleis fehlen die zwei Knoepfe aus _zug_knopf
+func _mehr_zuege_knoepfe(knoepfe: Array) -> void:
+	if _welt.bahn == null or _welt.bahn.kreis == null:
+		return
+	var da: Array = knoepfe.map(func(q): return q[0])
+	if not da.has("🚆 Zug aufs Gleis schicken"):
+		knoepfe.append(["🚆 Zug aufs Gleis schicken", _zug_schicken_fenster])
+	if not da.has("🗑️ Zug wegnehmen") and _welt.bahn.kreis.doppel_fertig() and mini(_welt.bahn.je, _welt.bahn.max_je()) > 1:
+		knoepfe.append(["🗑️ Zug wegnehmen", _zug_weg_fenster])
 
 func _zuege_stellen(n: int) -> void:
 	_info_zu()
@@ -8039,6 +8118,49 @@ func _zuege_stellen(n: int) -> void:
 		_show_toast("Gemerkt. Alle Züge fahren, sobald deine Weiche auf geradeaus steht.")
 	else:
 		_show_toast("🚆 Gemerkt: %d Züge je Richtung. Die Signale halten sie auseinander." % n)
+
+# Zweites Gleis und seine Weichen wegnehmen oder wieder legen (Wunsch des Nutzers 1.1.2027). Das grosse Gleis selbst
+# bleibt immer liegen: ohne geschlossenen Kreis faehrt kein Zug mehr.
+func _zweites_gleis_knopf(k: Vector2i, knoepfe: Array) -> void:
+	var kr = _welt.bahn.kreis
+	match kr.stelle(k) if kr != null else "":
+		"weg":
+			knoepfe.append(["🗑️ Zweites Gleis hier wegnehmen", func():
+				_info_zu()
+				_confirm_buy("Das zweite Gleis kommt auf diesem Stück weg, an jedem Ende liegt dann eine Weiche. Die Züge warten dort aufeinander. Du kannst es jederzeit wieder legen.", "", func(): kr.nimm_weg(k); _gleis2_neu("🛤️ Das zweite Gleis ist hier weg."), "Wirklich entfernen?", "Ja, entfernen")])
+		"neu":
+			knoepfe.append(["➕ Zweites Gleis wieder legen", func(): _info_zu(); kr.leg_wieder(k); _gleis2_neu("🛤️ Das zweite Gleis liegt wieder.")])
+		"weiche":
+			knoepfe.append(["🗑️ Weichen hier wegnehmen", func(): _info_zu(); _weichen_raus(k)])
+
+func _gleis2_neu(satz: String) -> void:
+	_ki_gesagt["gleis2_ohne"] = _welt.bahn.kreis.ohne.duplicate()
+	_welt.bahn._fern_pruefen()
+	_save_game()
+	_show_toast(satz)
+
+# Zwei Weichen gibt es nur, wo dem zweiten Gleis etwas im Weg ist: Strassen und Wege raeumt Max weg, sonst steht da, was es ist
+func _weichen_raus(k: Vector2i) -> void:
+	var f: Dictionary = _welt.bahn.kreis.im_weg_hier(k)
+	if not f["haus"].is_empty():
+		var o: Dictionary = _find(f["haus"][0])
+		_show_toast(tr("Hier ist für das zweite Gleis kein Platz: %s steht im Weg. Verschieb es in „Stadt planen“, dann verschwinden die Weichen von selbst.") % tr(String(o.get("name", "Ein Gebäude"))))
+	elif f["ort"] != "":
+		_show_toast("Hier ist für das zweite Gleis kein Platz: Ein Ort aus einem Spiel steht im Weg. Verschieb ihn in „Stadt planen“, dann verschwinden die Weichen von selbst.")
+	elif f["land"]:
+		_show_toast("Hier ist für das zweite Gleis kein Platz: Ein Hügel, Wald, Teich oder Container steht im Weg. Räum ihn in „Stadt planen“ weg, dann verschwinden die Weichen von selbst.")
+	elif f["gleis"]:
+		_show_toast("Dein eigenes Gleis liegt dort, wo das zweite Gleis hinsoll. Nimm es weg, dann verschwinden die Weichen von selbst.")
+	elif not f["wege"].is_empty():
+		_confirm_buy("Neben dem Gleis liegt eine Straße oder ein Weg. Dieses Stück kommt weg, dann geht das zweite Gleis ohne Weichen durch.", "", func():
+			for q in f["wege"]:
+				for menge in [_welt.strassen, _welt.wege, _welt.radwege]:
+					menge.erase(q)
+			_welt.queue_redraw()
+			_welt.speichern()
+			_gleis2_neu("🛤️ Das zweite Gleis geht jetzt durch."), "Weichen wegnehmen?", "Ja, wegnehmen")
+	else:
+		_show_toast("Hier braucht es die Weichen: Daneben ist kein Platz für ein zweites Gleis.")
 
 # Weiche wieder wegnehmen (Wunsch des Nutzers 1.1.2027): Das Stueck von Max' Gleis, das ans grosse Gleis fuehrt, kommt
 # weg, sein uebriges Gleis bleibt liegen. Gilt fuer die Weiche in der Naehe der angetippten Stelle.
@@ -8309,9 +8431,10 @@ func _plan_press(k: Vector2i) -> void:
 		var g: int = int(PLAN_GROESSE.get(_plan_tool, 1))
 		var preis: float = _plan_preis(_plan_tool)
 		var lid: String = _plan_land_id(_plan_tool)
-		if _plan_platz_frei(k, g) and not _money_ok(preis):
+		var platz: bool = _plan_platz_frei(k, g)
+		if platz and not _money_ok(preis):
 			_geld_fehlt(preis)
-		elif _plan_platz_frei(k, g):
+		elif platz:
 			_plan_bezahlen(preis)
 			_welt.land_neu(lid, k, g)
 			gelaende.gesetzt(lid, g)
@@ -8526,7 +8649,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		_male_bezahlt(k, _plan_tool)
 		return
-	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "parkplatz_sand", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
@@ -8571,10 +8694,10 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_show_toast("Der Bach geht nur quer unter dem Gleis durch, nicht in der Kurve.")
 		_plan_painting = false
 		return
-	if _plan_tool == "parkplatz" and _welt.bach.has(k):
+	if _plan_tool.begins_with("parkplatz") and _welt.bach.has(k):
 		_show_toast("Hier fließt der Bach. Ein Parkplatz geht nur daneben.")
 		return
-	if _plan_tool == "parkplatz":
+	if _plan_tool.begins_with("parkplatz"):
 		if _welt.schienen.has(k) or (_welt.bahn != null and (k.x == _welt.bahn.spalte or _welt.bahn.im_weg(k))):
 			_show_toast("Hier liegt ein Gleis. Ein Parkplatz geht nur daneben.")
 			return
@@ -8637,8 +8760,8 @@ func _male_bezahlt(k: Vector2i, werkzeug: String, neu_belag := false) -> bool:  
 		"strasse", "strasse_alt":
 			if _welt.strassen.has(k) and not (neu_belag and not _welt.asphalt_hier(k)):
 				preis = 0.0
-		"parkplatz":
-			if _welt.ist_parkplatz(k):
+		"parkplatz", "parkplatz_sand":
+			if _welt.ist_parkplatz(k) and _welt.sandpark.has(k) == (werkzeug == "parkplatz_sand"):
 				preis = 0.0
 		"pfad":
 			if _welt.wege.has(k):
@@ -9309,7 +9432,7 @@ func _einnahme_jahr(o: Dictionary) -> float:
 		# Alle Aufrufer nehmen das noch mal umsatz_faktor(), darum hier wieder geteilt.
 		var u: float = maxf(0.01, umsatz_faktor())
 		var wert: float = _grund_bauwert(o["type"]) * stufen_faktor(int(o["level"]))
-		return clampf(grund * stufen_faktor(int(o["level"])) * u, ERTRAG_MIN * wert, ERTRAG_MAX * wert) / u * (gelaende.HANG if gelaende.am_hang(o) else 1.0)
+		return clampf(grund * stufen_faktor(int(o["level"])) * u, ERTRAG_MIN * wert, ERTRAG_MAX * wert) / u * (gelaende.HANG if gelaende.am_hang(o) else 1.0) * (turbine.preis_mal() if o["type"] in turbine.WASSER else 1.0)
 	return grund * stufen_faktor(int(o["level"]))
 
 # Was im Monat je Bewohner uebrig bleibt, nach Reparaturen und Heizung: alte Haeuser verheizen viel
@@ -9949,7 +10072,7 @@ func _monatsabrechnung() -> void:
 	for pid in werkstatt:
 		projekte.buche(pid, 0, _wk_einnahme(pid) / 12.0, _wk_einnahme(pid) / 12.0)
 	_produce()
-	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + lehre.geld_monat() + auftraege.stadt.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
+	var rein: float = _lohn_monat() + ideen.geld_monat() + bahnstrom.geld_monat() + turbine.geld_monat() + lehre.geld_monat() + auftraege.stadt.geld_monat() + _aufsteller_miete_summe() + (_year_income() + float(_license_income()[0])) / 12.0 + _sell()
 	var neu: float = float(dash.player_capital) + rein - _leben_monat() - MA_GEHALT * (mitarbeiter + _werk_ma_summe()) - filt.gebuehr_monat() - _labor_miete() - _wartung_monat()
 	if neu < 0.0:
 		neu = 0.0
@@ -9977,6 +10100,7 @@ func _advance_days(days: float, nur_rest: bool = false) -> String:
 		mat.vor(step)
 		antrag.vor(step)
 		gelaende.vor(step)
+		turbine.vor(step)
 		ideen.vor(step)
 		while _monat_tage >= TAGE_MONAT:
 			_monat_tage -= TAGE_MONAT
@@ -10141,6 +10265,8 @@ func _arbeit_wo(titel: String) -> Variant:
 			for o in objs:
 				if o["type"] == a["werk"] and o["owner"] == "player":
 					return String(o["id"])
+	if turbine.rest() > 0.0 and titel == turbine.titel():
+		return turbine.ort()
 	for a in gelaende.arbeiten:
 		if titel == gelaende.titel(a):
 			return Vector2(float(a["k"][0]), float(a["k"][1])) + Vector2.ONE * float(a["g"]) / 2.0
@@ -11782,11 +11908,14 @@ func _kauf_platzwahl() -> void:
 # Bauen-Fenster: Strassen, Wege, Baeume
 func _bau_katalog_stadtbild() -> void:
 	var strassen_karten: Array = [["strasse", "🛣️", "Neue Straße", "Asphalt mit Radweg, Gehsteig und Laternen."], ["strasse_alt", "🧱", "Alte Straße", "Pflasterstraße wie früher."]]
-	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["wanderweg", "🥾", "Wanderweg", "Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
+	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["parkplatz_sand", "🅿️", "Parkplatz aus Sand", "An einer Straße oder einem Sandweg. Hier versickert der Regen im Boden."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["wanderweg", "🥾", "Wanderweg", "Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	if _year() >= 1990:
 		_plan_karte("🚶", "Fußweg aus Asphalt", "Glatt für Kinderwagen und Rollstuhl. Wer gut zu Fuß gehen kann, lässt öfter das Auto stehen.", "pfad_asphalt", "je Feld")
+		for spec in [["ueberfuehrung", "🛤️", "Überführung"], ["unterfuehrung", "🕳️", "Unterführung"]]:   # Wunsch des Nutzers 1.1.2027: war nicht zu finden
+			var kp: float = KREUZ_PREIS[spec[0]]
+			_hand_cards.add_child(_card(spec[1], spec[2], tr("%s € einmalig") % projekte.punkte(kp), "Autos fahren ohne Warten über oder unter dem Gleis durch. Sie kommt an einen Bahnübergang.", _money_ok(kp), func(): _katalog_zu(); _kreuz_zeigen()))
 	var bild: Array = [["neu_baum_laub", "🌳", "Laubbaum"], ["neu_baum_nadel", "🌲", "Tanne"], ["neu_bank", "🪑", "Bank"], ["neu_liege", "🛋️", "Liege"], ["neu_gartentisch", "⛱️", "Gartentisch mit Sessel"]]
 	if _year() >= 1990:
 		bild += [["neu_huegel2", "⛰️", "Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️", "Hügel (3x3)"], ["neu_huegel4", "⛰️", "Großer Hügel (4x4)"], ["neu_steine", "🪨", "Steine"], ["neu_teich", "💧", "Teich (2x2)"], ["neu_brunnen", "⛲", "Brunnenplatz (2x2)"], ["neu_felsen", "🪨", "Felsen"]]
@@ -12630,7 +12759,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		if _nur_hier:
 			gefunden = gefunden.filter(_hier_erlaubt)
 		var such: String = _suchwort.strip_edges().to_lower()
-		if not _nur_hier and gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
+		if not _nur_hier and gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank", "überführung", "unterführung", "bahnübergang", "schranke"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
 			l.append(_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
 			return l
 		if gefunden.is_empty():
@@ -13906,6 +14035,8 @@ func _raum_angebote(id: String) -> Array:
 		ort = _current
 	res.append_array(_wunsch_eintraege(id))   # deswegen ist Max hier: ganz oben
 	res.append_array(_mat_eintraege(id))
+	if id == "rathaus":
+		res.append_array(turbine.eintraege())
 	if id in ["forschungshalle", "maxlabor"] or id == String(_halle().get("id", "-")):
 		res.append({"label": "📢 Mitarbeiter suchen oder einstellen",
 			"intro": "Der Windkanal braucht Leute. Jeder kostet %d € jeden Monat." % int(MA_GEHALT),
@@ -14868,6 +14999,11 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_personal_aktionen()
 	if o["type"] == steg.TYP and o["owner"] == "player":
 		steg.aktionen()
+	if o["type"] in turbine.WASSER and o["owner"] == "player":
+		if turbine.preis_satz() != "":
+			_info.text += "\n\n" + turbine.preis_satz()
+		if turbine.kann_reden():
+			_add_action(turbine.knopf()[0], 0.0, turbine.knopf()[1])
 	if o["id"] == bahnstrom.ID:
 		bahnstrom.aktionen()
 		_gleich_kaufen_knopf(o)
@@ -14990,8 +15126,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 		return
 	if prod.AUSBAU.has(o["type"]):
 		_info.text += "\n\n🔧 Gleichzeitig gehen %s." % prod.auftraege_text(prod.plaetze(o["type"]))
-	var turbine: bool = o["type"] in ["kleinwasser", "flusskraft"]
-	if turbine:
+	if o["type"] in turbine.WASSER:
 		_info.text += "\n\n⚡ Turbinen Stufe %d von %d. Jede größere Turbine holt mehr Strom aus demselben Fluss: mehr Geld, mehr sauberer Strom, weniger CO2. Die Fischtreppe bleibt, damit die Fische vorbeikommen." % [int(o["level"]), MAX_LEVEL]
 	if o["type"] in ["forschungshalle", "maxlabor"] and o["owner"] == "player":   # Labor-Stufe und Mitarbeiter gleich hier (Wunsch des Nutzers)
 		if _lab_left > 0.0:
@@ -15011,7 +15146,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 	if (_max_stufe(o["type"]) == 2 or prod.LAGER.has(o["type"])) and int(o["level"]) < _max_stufe(o["type"]) and not _bau_voll():
 		_add_action(("🏗️ Dazubauen: %s, dauert %s" if prod.LAGER.has(o["type"]) else "🏗️ Erweitern: %s, dauert %s") % [prod.ausbau_text(o["type"]), _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 	elif int(o["level"]) < _max_stufe(o["type"]) and not nur_umbau and not _bau_voll():
-		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if turbine else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
+		_add_action("%s (Stufe %d), dauert %s" % ["⚙️ Größere Turbine einbauen" if o["type"] in turbine.WASSER else "Modernisieren", int(o["level"]) + 1, _tage_text(_umbau_tage(o, "stufe"))], _hauspreis(o) * 0.3, _do_extend)
 		_add_hinweis(_ausbau_satz(o, "stufe"))
 	if (o["type"] == "industrie" or o["type"] == "wohn") and not _bau_voll():
 		_add_action("Umbauen (sauber machen), dauert %s" % _tage_text(_umbau_tage(o, "umbau")), _altpreis(o) * 0.5, _do_convert)

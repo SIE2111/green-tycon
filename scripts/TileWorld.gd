@@ -548,9 +548,16 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			if boden.get(k, "gras") != "wasser" and not _ist_autobahn(k):
 				strassen[k] = "autobahn"
 				geaendert = true
-		"parkplatz":   # auch auf einer doppelten Strasse; eine einzelne Strasse bleibt frei
-			if boden.get(k, "gras") != "wasser" and not schienen.has(k) and not ist_parkplatz(k) and (not strassen.has(k) or _doppelt(k)):
+		"parkplatz", "parkplatz_sand":   # auch auf einer doppelten Strasse; eine einzelne Strasse bleibt frei
+			var sand: bool = werkzeug == "parkplatz_sand"
+			if ist_parkplatz(k):   # nur der Belag wechselt
+				geaendert = sandpark.has(k) != sand
+			if boden.get(k, "gras") != "wasser" and not schienen.has(k) and (geaendert or not ist_parkplatz(k)) and (not strassen.has(k) or ist_parkplatz(k) or _doppelt(k)):
 				strassen[k] = "parkplatz"
+				if sand:
+					sandpark[k] = true
+				else:
+					sandpark.erase(k)
 				wege.erase(k)
 				radwege.erase(k)
 				geaendert = true
@@ -569,12 +576,15 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			if boden.get(k, "gras") != "wasser" and not wege.has(k):
 				wege[k] = true
 				geaendert = true
+				_bank_ruecken(k)
 		"pfad_asphalt":   # auch ein Sandweg wird so asphaltiert
 			if boden.get(k, "gras") != "wasser" and typeof(wege.get(k)) != TYPE_STRING:
 				wege[k] = "asphalt"
 				geaendert = true
+				_bank_ruecken(k)
 		"pfad_weg":
 			geaendert = wege.erase(k)
+			_bank_ruecken(k)
 		"radweg":
 			if boden.get(k, "gras") != "wasser" and not radwege.has(k) and not strassen.has(k) and not wege.has(k) and not schienen.has(k):
 				radwege[k] = true
@@ -602,7 +612,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			_schienen_bild.queue_redraw()
 		if werkzeug.begins_with("pfad"):
 			baue_landschaft()   # Zugaenge zu den Haeusern neu zeichnen
-		if werkzeug in ["strasse", "parkplatz", "bruecke", "wasser", "bach", "gleis", "gleis_strom"]:
+		if werkzeug in ["strasse", "parkplatz", "parkplatz_sand", "bruecke", "wasser", "bach", "gleis", "gleis_strom"]:
 			var i := land_index_bei(k)
 			if i >= 0 and not land_fest(i):
 				land.remove_at(i)
@@ -614,12 +624,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung, "wanderwege": wanderwege})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "sandpark": sandpark, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung, "wanderwege": wanderwege})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate(), "wanderwege": wanderwege.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "sandpark": sandpark.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate(), "wanderwege": wanderwege.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -632,6 +642,7 @@ func plan_setze(stand: Dictionary) -> void:
 	prellbock = stand["prellbock"].duplicate()
 	sperren = stand["sperren"].duplicate()
 	signale = stand["signale"].duplicate()
+	sandpark = stand.get("sandpark", {}).duplicate()
 	asphalt_neu = stand["asphalt_neu"].duplicate()
 	eng = stand["eng"].duplicate()
 	bach = stand["bach"].duplicate()
@@ -673,6 +684,7 @@ func laden() -> void:
 		prellbock = d.get("prellbock", {})
 		sperren = d.get("sperren", {})
 		signale = d.get("signale", {})
+		sandpark = d.get("sandpark", {})
 		asphalt_neu = d.get("asphalt_neu", {})
 		eng = d.get("eng", {})
 		bach = d.get("bach", {})
@@ -1114,6 +1126,7 @@ func bahnhof_richtung(k: Vector2i) -> Vector2i:
 var sperren: Dictionary = {}     # Strassensperren: hier drehen Autos um (Wunsch des Nutzers 27.12.2026)
 var _lampen_bilder: Array = [preload("res://assets/landschaft/strassenlampe.png"), preload("res://assets/landschaft/led_lampe.png")]
 var led_lampen := false          # Stadt-Projekt LED fertig (StadtProjekte.gd)
+var sandpark: Dictionary = {}    # Parkplatz aus Sand (Wunsch des Nutzers 1.1.2027), auch an einem Sandweg
 var signale: Dictionary = {}     # eigene Signale (Stellwerk.gd): Kachel -> true = Fahrt, false = Halt
 var prellbock: Dictionary = {}   # Gleisende mit Prellbock (Wunsch des Nutzers 26.12.2026)
 var gleis_trenn: Dictionary = {}   # Kachel -> Nachbar, mit dem sich das Gleis nicht verbindet (Abzweig am Schienenkreis)
@@ -1269,6 +1282,7 @@ func _einfahrten() -> Array:
 		gesehen[start] = true
 		var schlange: Array = [start]
 		var kanten: Array = []
+		var wegkanten: Array = []   # Sandparkplatz an einem Sandweg
 		var i := 0
 		while i < schlange.size():
 			var k: Vector2i = schlange[i]
@@ -1280,6 +1294,10 @@ func _einfahrten() -> Array:
 						schlange.append(k + n)
 				elif _fahrbar(k + n) and boden.get(k + n, "gras") != "wasser" and not _ist_autobahn(k + n):
 					kanten.append([k, n])
+				elif sandpark.has(k) and ist_sandweg(k + n):
+					wegkanten.append([k, n])
+		if kanten.is_empty():
+			kanten = wegkanten
 		var gerade: Array = kanten.filter(func(e): return arme_von(e[0] + e[1]).size() <= 1 and verbunden(e[0] + e[1], e[1]))
 		if not gerade.is_empty():
 			l.append_array(gerade)
@@ -1288,18 +1306,21 @@ func _einfahrten() -> Array:
 			l.append(kanten[kanten.size() / 2])
 	return l
 
+func ist_sandweg(k: Vector2i) -> bool:
+	return wege.has(k) and typeof(wege[k]) != TYPE_STRING and not strassen.has(k)
+
 func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 	var park: Array = strassen.keys().filter(func(k): return ist_parkplatz(k) and boden.get(k, "gras") != "wasser")
 	park.sort_custom(func(a, b): return a.x + a.y < b.x + b.y or (a.x + a.y == b.x + b.y and a.x < b.x))   # hinten zuerst
 	for k in park:
-		_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, belag)
+		_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, "pfad" if sandpark.has(k) else belag)
 	for e in _einfahrten():   # ueber den Gehsteig bis an die Fahrbahn
 		var nv := Vector2(e[1])
 		var q := Vector2(absf(nv.y), absf(nv.x)) * 0.3
 		var m := Vector2(e[0]) + Vector2(0.5, 0.5)
 		var bis: float = 1.0 - (MODERN_FAHRBAHN if _modern(e[0] + e[1]) else r) + 0.02
 		var tiefe: Vector2 = m + nv * bis
-		_fuelle(_min2(m + nv * 0.5 - q, tiefe + q), _max2(m + nv * 0.5 - q, tiefe + q), belag)
+		_fuelle(_min2(m + nv * 0.5 - q, tiefe + q), _max2(m + nv * 0.5 - q, tiefe + q), "pfad" if sandpark.has(e[0]) else belag)
 	var autobahnen: Array = []
 	for k in strassen.keys():
 		if _ist_autobahn(k) and boden.get(k, "gras") != "wasser":
@@ -1326,11 +1347,23 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 				var a2: Vector2 = m2 + nv2 * teil.x - q2
 				var b2: Vector2 = m2 + nv2 * teil.y + q2
 				_form(_flaeche(Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y)), Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))), Color(0.98, 0.85, 0.25))
+	var sandrand: Array = []
 	var ein: Dictionary = {}   # vor der Einfahrt parkt niemand
 	for e in _einfahrten():
 		ein[e[0]] = true
 	for k in park:   # Parkbuchten: zwei je Kachel, weisse Linien; die Autos stellt Parken.gd hinein
 		var kv2 := Vector2(k)
+		if sandpark.has(k):   # ausgefahrener Rand, zwischen den Buchten liegen Balken statt Linien
+			for n in VIER:
+				if not strassen.has(k + n) and not ist_sandweg(k + n):
+					var sq := Vector2(absi(n.y), absi(n.x)) * 0.5
+					var sm: Vector2 = kv2 + Vector2(0.5, 0.5) + Vector2(n) * 0.49
+					sandrand.append([sm - sq, sm + sq, Vector2(n)])
+			if not ein.has(k):
+				for y in [0.03, 0.5]:
+					_form(_flaeche(kv2 + Vector2(0.12, y), kv2 + Vector2(0.3, y + 0.045)), Color(0.42, 0.30, 0.19))
+					_form(_flaeche(kv2 + Vector2(0.12, y), kv2 + Vector2(0.3, y + 0.018)), Color(0.62, 0.47, 0.31))
+			continue
 		for n in VIER:   # Bordstein zur Wiese
 			if not strassen.has(k + n):
 				var nv := Vector2(n)
@@ -1342,6 +1375,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 		for y in [0.02, 0.49, 0.96]:
 			_form(_flaeche(kv2 + Vector2(0.1, y), kv2 + Vector2(0.9, y + 0.03)), Color(0.92, 0.92, 0.9, 0.85))
 	_stapel_zeichnen()
+	_fransen_zeichnen(sandrand)
 
 const PFLASTER_FARBE := {"gehweg": Color(1.22, 1.18, 1.1)}
 
@@ -1558,6 +1592,8 @@ func _draw() -> void:
 	# Kleine Wege: schmal, mit Rand, verbinden sich mit Nachbar-Wegen und mit Strassen
 	var rp := PFAD_BREITE / 2.0
 	var fransen: Array = []   # unregelmaessiger Rand, nach allen Wegen gezeichnet
+	var fransen_glatt: Array = []   # Fussweg aus Asphalt: nur ein wenig Gras und Broesel
+	wegkurven.clear()
 	_rechne_zufahrten()
 	var alle: Dictionary = wege.duplicate()
 	for k in zufahrten.keys():
@@ -1569,25 +1605,13 @@ func _draw() -> void:
 		var glatt: bool = typeof(alle[k]) == TYPE_STRING   # asphaltiert: gerader, heller Randstein statt Kies und Gras
 		var weg_belag: String = "asphalt" if glatt else "pfad"
 		var saum: String = "platz" if glatt else "pfad_rand"
-		_fuelle(pm - Vector2(rp + 0.03, rp + 0.03), pm + Vector2(rp + 0.03, rp + 0.03), saum)
-		_fuelle(pm - Vector2(rp, rp), pm + Vector2(rp, rp), weg_belag)
-		for d in schraeg_von("pfad", k):
-			_fuelle_schraeg(pm, d, rp + 0.03, saum)
-			_fuelle_schraeg(pm, d, rp, weg_belag)
 		var zum_ort: Vector2i = _zum_ort(k, func(t): return alle.has(t) or strassen.has(t)) if wege.has(k) else Vector2i.ZERO
-		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var arme: Array = []   # [Richtung, wie weit ab der Mitte]
+		for n in VIER:
 			var zum_haus: bool = zufahrten.has(k) and n in zufahrten[k]
 			var an_band: bool = _baender.has(k + n)   # Weg endet an der Gehsteigkante
 			if not (alle.has(k + n) or strassen.has(k + n) or zum_haus or an_band or n == zum_ort):
-				if bach.has(k) or glatt:
-					continue   # ueber dem Bach liegt ein Steg, dort waechst kein Gras
-				var nv0 := Vector2(n)   # offene Seite: hier ist echter Rand
-				var q0 := Vector2(absf(nv0.y), absf(nv0.x))
-				fransen.append([pm + nv0 * rp - q0 * rp, pm + nv0 * rp + q0 * rp, nv0])
 				continue
-			var nv2 := Vector2(n)
-			var quer2 := Vector2(abs(nv2.y), abs(nv2.x))
-			var a2 := pm + nv2 * rp - quer2 * rp
 			# zur Strasse weiter, bis an ihren Rand (die Strasse ist schmaler als die Kachel)
 			var weit: float = 0.5 + ((1.0 - STRASSE_BREITE) / 2.0 if strassen.has(k + n) else 0.0)
 			if _modern(k + n):
@@ -1598,19 +1622,67 @@ func _draw() -> void:
 				weit = 1.0   # bis unter das Gras der Koppel oder Weide
 			if an_band:
 				weit = 0.56   # ueber den Rasenrand bis an den Gehsteig
-			var b2 := pm + nv2 * weit + quer2 * rp
-			var lo2 := Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y))
-			var hi2 := Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))
-			_fuelle(lo2 - quer2 * 0.03, hi2 + quer2 * 0.03, saum)
-			_fuelle(lo2, hi2, weg_belag)
-			if glatt:
-				continue
-			var von2: Vector2 = pm + nv2 * rp
-			var bis2: Vector2 = pm + nv2 * minf(weit, 0.5)
-			fransen.append([von2 + quer2 * rp, bis2 + quer2 * rp, quer2])
-			fransen.append([von2 - quer2 * rp, bis2 - quer2 * rp, -quer2])
+			arme.append([n, weit])
+		var schraege: Array = schraeg_von("pfad", k)
+		var gerade: bool = bach.has(k)   # dort liegt ein Steg
+		# Wechselt der Weg nur die Richtung, liegt dort ein Viertelkreis statt einer Ecke (Wunsch des Nutzers 1.1.2027)
+		var bogen: bool = not gerade and schraege.is_empty() and arme.size() == 2 and arme[0][0] != -(arme[1][0] as Vector2i)
+		var rund: bool = not gerade and not bogen and (arme.size() < 2 or not schraege.is_empty())
+		if bogen:
+			wegkurven[k] = [arme[0][0], arme[1][0]]
+		for lage in [[saum, 0.03], [weg_belag, 0.0]]:
+			var halb_w: float = rp + lage[1]
+			if rund:
+				_fuelle_kreis(pm, halb_w, lage[0])
+			elif not bogen:
+				_fuelle(pm - Vector2(halb_w, halb_w), pm + Vector2(halb_w, halb_w), lage[0])
+			for d in schraege:
+				_fuelle_schraeg(pm, d, halb_w, lage[0])
+			for a in arme:
+				var nv := Vector2(a[0])
+				var qr := Vector2(absf(nv.y), absf(nv.x)) * halb_w
+				var armab: Vector2 = pm + nv * (0.49 if bogen else 0.0)
+				var armbis: Vector2 = pm + nv * float(a[1])
+				_fuelle(_min2(armab, armbis) - qr, _max2(armab, armbis) + qr, lage[0])
+			if not gerade:
+				for a in arme:   # Ecken innen rund, auch an Abzweigungen
+					for b in arme:
+						if Vector2i(b[0]) == Vector2i(-a[0].y, a[0].x):
+							_modern_bogen(pm, a[0], b[0], 0.5 - halb_w, 0.5 + halb_w, lage[0])
+		if gerade and glatt:
+			continue
+		var kanten: Array = fransen_glatt if glatt else fransen
+		if bogen:
+			var ecke: Vector2 = pm + (Vector2(arme[0][0]) + Vector2(arme[1][0])) * 0.5
+			for i in 5:
+				var w0 := -Vector2(arme[1][0]).lerp(Vector2(arme[0][0]), i / 5.0).normalized()
+				var w1 := -Vector2(arme[1][0]).lerp(Vector2(arme[0][0]), (i + 1) / 5.0).normalized()
+				kanten.append([ecke + w0 * (0.5 + rp), ecke + w1 * (0.5 + rp), (w0 + w1).normalized()])
+				if i % 2 == 0:
+					kanten.append([ecke + w0 * (0.5 - rp), ecke + w1 * (0.5 - rp), -(w0 + w1).normalized()])
+			continue
+		for a in arme:
+			var nv := Vector2(a[0])
+			var qr := Vector2(absf(nv.y), absf(nv.x))
+			var von2: Vector2 = pm + nv * rp
+			var bis2: Vector2 = pm + nv * minf(a[1], 0.5)
+			kanten.append([von2 + qr * rp, bis2 + qr * rp, qr])
+			kanten.append([von2 - qr * rp, bis2 - qr * rp, -qr])
+		if rund:
+			for i in 8:
+				var w := Vector2.from_angle(TAU * i / 8.0)
+				if not arme.any(func(a): return w.dot(Vector2(a[0])) > 0.5) and not schraege.any(func(d): return w.dot(Vector2(d).normalized()) > 0.5):
+					var q := w.orthogonal() * 0.09
+					kanten.append([pm + w * rp - q, pm + w * rp + q, w])
+		elif not gerade:
+			for n in VIER:
+				if not arme.any(func(a): return a[0] == n):   # offene Seite: hier ist echter Rand
+					var nv0 := Vector2(n)
+					var q0 := Vector2(absf(nv0.y), absf(nv0.x))
+					kanten.append([pm + nv0 * rp - q0 * rp, pm + nv0 * rp + q0 * rp, nv0])
 	_stapel_zeichnen()
 	_fransen_zeichnen(fransen)
+	_fransen_zeichnen(fransen_glatt, 0.15, true)
 	# Gerade Wege von der Seitenmitte der Grundstuecke
 	var fransen_stich: Array = []
 	for st in stiche:
@@ -1652,7 +1724,18 @@ func _stich_bis_gehsteig(a: Vector2, b: Vector2) -> Vector2:
 		t += 0.1
 	return b
 
-func _fransen_zeichnen(kanten: Array, dicht: float = 0.12) -> void:
+func _fuelle_kreis(m: Vector2, r: float, art: String) -> void:
+	for i in 12:
+		var a: Vector2 = m + Vector2.from_angle(TAU * i / 12.0) * r
+		var b: Vector2 = m + Vector2.from_angle(TAU * (i + 1) / 12.0) * r
+		var tex: Texture2D = _texturen.get(TEXTUR_VON.get(art, art))
+		var g: float = TEXTUR_GROESSE.get(art, TEXTUR_KACHELN)
+		if tex == null:
+			_form(PackedVector2Array([iso(m), iso(a), iso(b)]), BODEN_FARBE[art])
+		else:
+			_form(PackedVector2Array([iso(m), iso(a), iso(b)]), PFLASTER_FARBE.get(art, Color.WHITE), PackedVector2Array([m / g, a / g, b / g]), tex)
+
+func _fransen_zeichnen(kanten: Array, dicht: float = 0.12, fein: bool = false) -> void:
 	for kante in kanten:
 		var a: Vector2 = kante[0]
 		var b: Vector2 = kante[1]
@@ -1667,6 +1750,14 @@ func _fransen_zeichnen(kanten: Array, dicht: float = 0.12) -> void:
 			var tief: float = 0.03 + float((h / 9) % 6) * 0.016   # deutlich unregelmaessig (Wunsch des Nutzers 22.12.2026)
 			var p: Vector2 = mitte - entlang * lang / 2.0
 			var q: Vector2 = mitte + entlang * lang / 2.0
+			if fein:   # Asphalt: ein Bueschel Gras waechst herein oder der Rand ist etwas ausgebrochen
+				var s: float = 0.018 + float((h / 9) % 4) * 0.008
+				if (h / 31) % 3 == 0:
+					_fuelle(_min2(p + aus * 0.04, q - aus * s), _max2(p + aus * 0.04, q - aus * s), "gras")
+				elif (h / 31) % 3 == 1:
+					_fuelle(_min2(p, q + aus * (s + 0.025)), _max2(p, q + aus * (s + 0.025)), "pfad_rand")
+					_fuelle(_min2(p, q + aus * s), _max2(p, q + aus * s), "asphalt")
+				continue
 			if (h / 31) % 3 == 0:   # Graszunge in den Weg hinein
 				_fuelle(_min2(p + aus * 0.035, q - aus * tief), _max2(p + aus * 0.035, q - aus * tief), "gras")
 			else:                   # Kies quillt etwas auf die Wiese, manchmal in zwei Stufen
@@ -3647,6 +3738,7 @@ func _rad_zacken(a: Vector2, b: Vector2, aus: Vector2, art: String, klein: float
 
 # Wo die Strasse einen Bogen macht: Kachel -> die zwei Richtungen (beim Zeichnen gemerkt)
 var kurven: Dictionary = {}
+var wegkurven: Dictionary = {}   # das gleiche fuer Fusswege
 
 # ---- Grosse Kurven (Wunsch des Nutzers 30.12.2026) ----
 # Biegt eine Strasse ab und ist das Feld innen in der Ecke frei, geht sie in einem weiten Bogen ueber drei Felder. Das Wegenetz
@@ -3754,6 +3846,9 @@ func haus_bei(t: Vector2i) -> String:
 func kurven_ort(p: Vector2) -> Vector2:
 	var k := Vector2i(floori(p.x), floori(p.y))
 	if not kurven.has(k):
+		if wegkurven.has(k):   # Fussweg
+			var wc: Vector2 = Vector2(k) + Vector2(0.5, 0.5) + (Vector2(wegkurven[k][0]) + Vector2(wegkurven[k][1])) * 0.5
+			return wc + (p - wc).normalized() * maxf(absf(p.x - wc.x), absf(p.y - wc.y))
 		return p
 	var c: Vector2 = grosse[k] if grosse.has(k) else Vector2(k) + Vector2(0.5, 0.5) + (Vector2(kurven[k][0]) + Vector2(kurven[k][1])) * 0.5
 	var v: Vector2 = p - c
@@ -4345,6 +4440,13 @@ func land_loesche(i: int) -> void:
 	baue_landschaft()
 	speichern()
 
+func _bank_ruecken(k: Vector2i) -> void:   # unter oder neben einer Bank hat sich der Weg geaendert
+	for d in [Vector2i.ZERO] + VIER:
+		var i: int = land_index_bei(k + d)
+		if i >= 0 and str(land[i][0]) == "bank":
+			baue_landschaft.call_deferred()
+			return
+
 func land_neu(id: String, k: Vector2i, g: int) -> void:
 	land.append([id, k, g])
 	baue_landschaft()
@@ -4444,6 +4546,8 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 	if MOEBEL_MASS.has(id):   # so gross, dass ein Mensch darauf sitzen kann
 		knoten.scale *= MOEBEL_MASS[id]
 		knoten.position.y -= groesse * KACHEL_H / 2.0 * (1.0 - MOEBEL_MASS[id])
+		if id == "bank" and wege.has(kachel):
+			_bank_an_weg(knoten, kachel)
 	# Natur mit Wiese wird bei Smog grau und welk (wie die Baeume), Blumen auch: am Anfang blass,
 	# mit sauberer Luft bunt (Wunsch des Nutzers 25.12.2026)
 	if id.begins_with("baum") or id.begins_with("beet") or id in ["blumenkuebel", "wald", "berg", "gebirge", "hochalm", "badesee", "felsen", "teich", "bank", "liege", "gartentisch"] or id in ["huegel", "steine"] and knoten is Sprite2D:
@@ -4461,6 +4565,14 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		badesee.richte_ein(self, kachel)
 		_ebene.add_child(badesee)
 	return knoten
+
+# Eine Bank auf einem Fussweg (Sand oder Asphalt, Wunsch des Nutzers 1.1.2027) steht hinten am Rand und schaut auf den Weg, in der Mitte geht man vorbei
+func _bank_an_weg(n: Node2D, k: Vector2i) -> void:
+	var laeuft := func(d: Vector2i) -> bool: return [k + d, k - d].any(func(t): return wege.has(t) or strassen.has(t) or zufahrten.has(t))
+	var quer: bool = laeuft.call(Vector2i(1, 0)) and not laeuft.call(Vector2i(0, 1))
+	if quer and n is Sprite2D:
+		n.flip_h = true
+	n.position += iso(Vector2(0.0, -0.3) if quer else Vector2(-0.3, 0.0)) - iso(Vector2.ZERO)
 
 const DORFHAUS_MASS := 1.8   # Einfamilienhaus im Vergleich zu einer Kachel
 const MOEBEL_MASS := {"bank": 0.38, "liege": 0.42, "gartentisch": 0.5}   # im Vergleich zur Kachel (Menschen sind 36 Pixel hoch)

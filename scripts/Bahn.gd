@@ -1146,6 +1146,8 @@ func _rot(z: Zug, v: int, weg: float) -> bool:
 			if y == INF:
 				continue
 		else:
+			if werk != null and not werk.gilt(k, -v if k.x == fern_spalte() and k.x != spalte else v):   # am Bahnhof hat jede Richtung ihr eigenes
+				continue
 			if k.x == fern_spalte() and k.x != spalte:   # am Gleis gegenueber
 				y = kreis.fern_zu_y(y)
 			elif k.x != spalte:

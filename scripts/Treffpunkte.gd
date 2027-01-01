@@ -243,27 +243,6 @@ func _an_strasse(k: Vector2i, g: int, tief: int) -> bool:
 				return true
 	return false
 
-# Ein fertiger Bahnhof bekommt an beiden Enden ein Signal, einmal je Bahnhof (Wunsch des Nutzers 1.1.2027)
-func _bahnhof_signale(b) -> void:
-	var w = map._welt
-	for id in w.gleis_halte:
-		var h: Array = w.gleis_halte[id]
-		if not h[2] or map._ki_gesagt.has("signal2_" + String(id)):
-			continue
-		var sp: int = b.fern_spalte() if h[4] else b.spalte
-		if sp < -900:
-			continue
-		map._ki_gesagt["signal2_" + String(id)] = true
-		for ende in [[h[0] - 1, -1], [h[0] + h[1], 1]]:
-			var k := Vector2i(sp, ende[0])
-			for i in 3:   # nicht mitten auf der Strasse
-				if w.strassen.has(k):
-					k.y += ende[1]
-			if not w.strassen.has(k) and not w.signale.has(k):
-				w.signale[k] = true
-		map._stellwerk.zeigen()
-		w.speichern()
-
 func _platz_frei(k: Vector2i, g: int, tief: int, ausser: String, zu: Dictionary) -> bool:
 	var w = map._welt
 	for i in g * tief:
@@ -1260,7 +1239,6 @@ func _process(delta: float) -> void:
 			b.weiche_setzen()
 			_gruende_vom_gleis(b)
 			_haeuser_vom_gleis(b)
-			_bahnhof_signale(b)
 		_runde = (_runde + 1) % 3   # abwechselnd: Zusammen dauert es zu lange fuer ein Bild (29.12.2026)
 		if _runde == 2:
 			_schulpark_raeumen()

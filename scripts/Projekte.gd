@@ -107,7 +107,7 @@ func einnahmen() -> Array:
 				werk += geld_monat(o)[0]
 			else:
 				haus += geld_monat(o)[0]
-	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["💭 Max' Ideen", map.ideen.geld_monat()], ["🎓 Lehrauftrag an der Uni", map.lehre.geld_monat()], ["🏙️ Stadt-Projekt", map.auftraege.stadt.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
+	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["⚡ Strom vom Wasserkraftwerk", map.turbine.geld_monat()], ["💭 Max' Ideen", map.ideen.geld_monat()], ["🎓 Lehrauftrag an der Uni", map.lehre.geld_monat()], ["🏙️ Stadt-Projekt", map.auftraege.stadt.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
 		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
 
 # Alles, was im Monat bezahlt wird: [Name, Euro]
@@ -877,6 +877,10 @@ func beitraege(k: String) -> Array:
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s (jedes Jahr)" % [n, map._aufsteller_name(cid)], n * float(map.CONTAINER[cid][3]))
 		elif n > 0 and k == "muell":
 			_dazu(l, map.CONTAINER[cid][1], "%d × %s" % [n, map._aufsteller_name(cid)], _umrechnen(k, n * float(map.CONTAINER[cid][4]) * stadt))
+	if k in ["co2", "strom"]:
+		_dazu(l, "⚡", "Wasserkraftwerk ausgebaut", map.turbine.co2() if k == "co2" else map.turbine.strom())
+		if map.turbine.rest() > 0.0:
+			_dazu(l, "👷", "Wasserkraftwerk ausbauen", float(map.turbine.STUFEN[map.turbine.stufe()][k]), true)
 	if k == "zufrieden" and map.gelaende.freude() > 0.0:
 		_dazu(l, "⛰️", "Hügel in der Landschaft", map.gelaende.freude())
 	if k == "wasser":

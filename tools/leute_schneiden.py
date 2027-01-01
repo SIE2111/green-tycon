@@ -19,6 +19,7 @@ BOGEN = {
     "M13": (5, [f"tanz_{i}_{p}" for p in (1, 2) for i in range(1, 6)], "tanz_1_2", 200),
     "M14": (4, [f"{n}_{p}" for p in (1, 2) for n in ("kletter_1", "kletter_2", "kletter_3", "sichern")], "sichern_1", 200),
     "M15": (4, LIEGT, "mensch_arbeiter_liegt", 200),
+    "M16": (4, [f"bergsteiger_{i}_{a}" for a in ("h", "v") for i in range(1, 5)], "bergsteiger_1_v", 200),   # docs/bergsteiger_kraftwerk_bogen.md
 }
 
 

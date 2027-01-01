@@ -228,7 +228,8 @@ func _zeichne_bild() -> void:
 		var h: float = bild_mass * 0.8
 		var b: float = h * sitz_bild.get_width() / sitz_bild.get_height()
 		var ruhig: Array = _wiegen(0.03)
-		draw_set_transform(Vector2(0, hoehe), ruhig[0], Vector2(1.0, ruhig[1]))
+		var um: bool = bank != null and is_instance_valid(bank.bild) and bank.bild is Sprite2D and bank.bild.flip_h   # Bank gespiegelt am Weg
+		draw_set_transform(Vector2(0, hoehe), ruhig[0], Vector2(-1.0 if um else 1.0, ruhig[1]))
 		draw_texture_rect(sitz_bild, Rect2(-b / 2.0, -h, b, h), false)
 		return
 	var fahrzeug: bool = art in FAHRZEUGE

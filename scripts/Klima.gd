@@ -201,7 +201,7 @@ func _luft_roh() -> float:
 
 func wert(k: String) -> float:
 	var minus: float = map.kohle.wasser_minus() - map.auftraege.wasser() if k == "wasser" else 0.0   # Kohlelager am Fluss, Flussprojekt
-	var v: float = clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) + map.auftraege.stadt.umwelt(k) - minus, 0.0, 100.0)
+	var v: float = clampf(_luft_roh() if k == "luft" else float(WERTE[k]["start"]) + _punkte(k) + map.auftraege.stadt.umwelt(k) + (map.turbine.strom() if k == "strom" else 0.0) - minus, 0.0, 100.0)
 	return maxf(0.0, v - _problem(k))   # neue Probleme des Jahrzehnts (Dekadenziel.PROBLEME)
 
 func _problem(k: String) -> float:

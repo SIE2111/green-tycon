@@ -135,6 +135,10 @@ func _zeige(liste: VBoxContainer, wort: String, p: PanelContainer) -> void:
 			zeilen.append(["📍 %s · zeigen" % oname, func():
 				zu()
 				map.auftraege.orte.zeig(ort)])
+	if passt(wort, ["Überführung", "Unterführung", "Bahnübergang Schranke Brücke Tunnel"]):
+		zeilen.append(["🛤️ Überführung oder Unterführung · bauen", func():
+			zu()
+			map._kreuz_zeigen()])
 	for t in typen(wort):
 		if map._bau_objekt(t).is_empty() or map._mehrmals(t):
 			var nm: String = String(map.NEW_BUILDINGS[t][0])

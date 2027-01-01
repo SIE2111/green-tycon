@@ -311,3 +311,6 @@ Regeln, Zahlen (Höhen, Plätze, Stück Holz, Eimer) und Lohn sind Spielwerte. G
 - Bewohner, Preise, CO2 und Prozente sind Spielwerte.
 - Speicherkraftwerk (Stadt-Projekt ab 1988): Stauseen fangen Gebirgsbäche auf, das Wasser treibt tiefer liegende Turbinen an, schon nach etwa eineinhalb Minuten gibt es Strom. Quelle: Land Steiermark, Arbeitsblatt Ich tu's, https://ich-tus.steiermark.at/cms/dokumente/12958919_180986971/32dc976b/UE11_AB3_Teil2.pdf . Die Punkte für CO2 und Strom sind Spielwerte.
 - Seilbahn (ab 1990): Ein fester Antrieb mit Strom zieht alle Kabinen, dort entstehen keine Abgase und es braucht keinen Akku. Quelle: Bayerisches Verkehrsministerium, https://stmb.bayern.de/vum/seilbahn/urbane_seilbahnen/grundlagen/index.php . CO2 und Zufriedenheit sind Spielwerte.
+
+- Ausbau vom Wasserkraftwerk in der Schlucht (1.1.2027, scripts/Turbine.gd): Dass bessere Laufräder und Generatoren mehr Strom aus demselben Wasser holen, ist echt. Die Zahlen (je Stufe 8 t CO2 und 4 % Strom) sind Spielwerte.
+- Parkplatz aus Sand (1.1.2027): Auf unbefestigtem Boden versickert Regen und füllt das Grundwasser auf, auf Asphalt läuft er in den Kanal. Quelle: Umweltbundesamt, Thema Bodenversiegelung.

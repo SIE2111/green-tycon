@@ -45,7 +45,7 @@ func auffrischen() -> void:
 	for start in alle:
 		if gesehen.has(start):
 			continue
-		var p := {"k": {start: true}, "ein": {}, "tor": null, "buchten": [], "autos": {}, "wer": null, "takt": randf_range(4.0, 25.0)}
+		var p := {"k": {start: true}, "ein": {}, "tor": null, "buchten": [], "autos": {}, "wer": null, "takt": randf_range(4.0, 25.0), "strasse": null, "zu": []}
 		gesehen[start] = true
 		var reihe: Array = [start]
 		while not reihe.is_empty():
@@ -59,6 +59,7 @@ func auffrischen() -> void:
 			if p.k.has(e[0]):
 				p.ein[e[0]] = e[1]
 				p.tor = e[0]
+		_zufahrt(p)
 		for k in p.k:
 			if not p.ein.has(k):
 				p.buchten.append(Vector3i(k.x, k.y, 0))
@@ -77,6 +78,40 @@ func auffrischen() -> void:
 		plaetze.append(p)
 	for b in alte:
 		alte[b].queue_free()
+
+# Ein Sandparkplatz liegt auch an einem Sandweg (Wunsch des Nutzers 1.1.2027): Die Autos fahren ueber ihn zur Strasse.
+# zu = Felder des Wegs von der Strasse bis zum Tor
+func _zufahrt(p: Dictionary) -> void:
+	if p.tor == null:
+		return
+	var w = verkehr.welt
+	var start: Vector2i = p.tor + p.ein[p.tor]
+	if w.strassen.has(start):
+		p.strasse = start
+		return
+	var vor := {start: start}
+	var reihe: Array = [start]
+	while not reihe.is_empty() and vor.size() < 150:
+		var k: Vector2i = reihe.pop_front()
+		for n in verkehr.SEITEN:
+			var u: Vector2i = k + n
+			if vor.has(u) or p.k.has(u):
+				continue
+			if verkehr._ist_weg(u, true):
+				p.strasse = u
+				p.zu = [k]
+				while vor[p.zu[-1]] != p.zu[-1]:
+					p.zu.append(vor[p.zu[-1]])
+				return
+			if w.ist_sandweg(u) and not w.schienen.has(u) and (w.bahn == null or u.x != w.bahn.spalte):
+				vor[u] = k
+				reihe.append(u)
+
+func _strasse(p: Dictionary) -> Vector2i:
+	return p.strasse if p.get("strasse") != null else p.tor + p.ein[p.tor]
+
+func _hin_zur_strasse(p: Dictionary) -> Vector2:   # Richtung vom letzten Feld davor auf die Strasse
+	return Vector2(p.ein[p.tor]) if p.get("zu", []).is_empty() else Vector2(_strasse(p) - p.zu[0])
 
 func _auto(b: Vector3i):
 	var t = verkehr.Teilnehmer.new()
@@ -154,7 +189,7 @@ func tick(delta: float) -> void:
 			_fahren(p, delta)
 			continue
 		p.takt -= delta
-		if p.takt > 0.0 or p.tor == null:
+		if p.takt > 0.0 or p.tor == null or p.has("strasse") and p.strasse == null:
 			continue
 		p.takt = randf_range(abstand[0], abstand[1])
 		if p.autos.size() < p.buchten.size() * voll and saldo < SALDO and (saldo <= 0 or randf() < 0.5):
@@ -165,7 +200,7 @@ func tick(delta: float) -> void:
 
 # Ein Auto aus der Naehe bekommt den Parkplatz als Ziel
 func _holen(p: Dictionary) -> void:
-	var s: Vector2i = p.tor + p.ein[p.tor]
+	var s: Vector2i = _strasse(p)
 	if verkehr._teile.any(func(t): return t.ziel_park == s):
 		return
 	var nah = null
@@ -182,12 +217,12 @@ func _holen(p: Dictionary) -> void:
 
 # Verkehr.gd: Das Auto ist auf einer neuen Kachel. true = es biegt jetzt auf den Parkplatz ab
 func hinein(t) -> bool:
-	if t.ziel_park != t.von or not plaetze.any(func(p): return p.tor != null and p.tor + p.ein[p.tor] == t.von):   # Parkplatz oder Ladepark?
+	if t.ziel_park != t.von or not plaetze.any(func(p): return p.tor != null and _strasse(p) == t.von):   # Parkplatz oder Ladepark?
 		return false
 	t.ziel_park = Vector2i(-9999, -9999)
 	t.fahrt = []
 	for p in plaetze:
-		if p.tor == null or p.tor + p.ein[p.tor] != t.von or p.wer != null or p.autos.size() >= p.buchten.size() * voll:
+		if p.tor == null or _strasse(p) != t.von or p.wer != null or p.autos.size() >= p.buchten.size() * voll:
 			continue
 		var vor: Dictionary = _frei(p, p.autos)
 		var wahl: Array = p.buchten.filter(func(b): return vor.has(b) and _geht_noch(p, b))
@@ -196,7 +231,8 @@ func hinein(t) -> bool:
 		var b: Vector3i = wahl.pick_random()
 		var weg: Array = _weg(p, b)
 		weg.reverse()
-		t.pfad_park = [Vector2(p.tor) + Vector2(0.5, 0.5) + Vector2(p.ein[p.tor]) * 0.35]
+		t.pfad_park = p.get("zu", []).map(func(k): return Vector2(k) + Vector2(0.5, 0.5))
+		t.pfad_park.append(Vector2(p.tor) + Vector2(0.5, 0.5) + Vector2(p.ein[p.tor]) * 0.35)
 		t.pfad_park.append_array(weg.map(mitte))
 		t.pfad_park.append(mitte(b))
 		t.ort_park = t.heck + t.blick * clampf(t.laenge() * 0.7, 0.25, 0.6) * 0.5 if t.heck != Vector2.INF else Vector2(t.von) + Vector2(0.5, 0.5)
@@ -220,9 +256,13 @@ func _hinaus(p: Dictionary) -> void:
 	if weg.is_empty():
 		return
 	var n := Vector2(p.ein[p.tor])
-	var s := Vector2(p.tor) + n + Vector2(0.5, 0.5)
+	var s := Vector2(_strasse(p)) + Vector2(0.5, 0.5)
 	t.pfad_park = weg.map(mitte)
 	t.pfad_park.append(Vector2(p.tor) + Vector2(0.5, 0.5) + n * 0.2)
+	var zu: Array = p.get("zu", []).duplicate()
+	zu.reverse()
+	t.pfad_park.append_array(zu.map(func(k): return Vector2(k) + Vector2(0.5, 0.5)))
+	n = _hin_zur_strasse(p)
 	t.pfad_park.append(s - n * clampf(t.laenge() * 0.7, 0.25, 0.6) * 0.5)
 	t.bucht = b
 	t.kommt = false
@@ -232,7 +272,7 @@ func _hinaus(p: Dictionary) -> void:
 func _fahren(p: Dictionary, delta: float) -> void:
 	var t = p.wer
 	var ziel: Vector2 = t.pfad_park[0]
-	var s: Vector2i = p.tor + p.ein[p.tor]
+	var s: Vector2i = _strasse(p)
 	if not t.kommt and t.pfad_park.size() == 1 and not gesperrt.has(s):   # erst schauen, ob die Strasse frei ist
 		if verkehr._teile.any(func(a): return a.art in verkehr.Teilnehmer.FAHRZEUGE and (a.von == s or a.nach == s)):
 			_setze(t, t.ort_park)
@@ -270,7 +310,7 @@ func _fahren(p: Dictionary, delta: float) -> void:
 	p.autos.erase(t.bucht)
 	saldo -= 1
 	t.von = s   # weiter im Verkehr
-	t.nach = verkehr._naechste(s, p.tor, true)
+	t.nach = verkehr._naechste(s, p.tor if p.get("zu", []).is_empty() else p.zu[0], true)
 	t.anteil = 0.0
 	t.richtung = t.blick
 	t.heck = t.ort_park - t.blick * clampf(t.laenge() * 0.7, 0.25, 0.6) * 0.5

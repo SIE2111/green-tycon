@@ -61,13 +61,48 @@ def fertig(px, py):   # 1932er Bild -> Punkt im fertigen (gespiegelten) Bild
     return (M + HB - px) * k, (py - 400) * k
 
 
+# Im Tunnel laufen die Gleise gerade weiter und verschwinden im Dunkeln (Meldung des Nutzers 1.1.2027: die linke Mauer
+# schnitt in die Schienen). Der Boden folgt deshalb der Richtung des Gleises (2 nach rechts, 1 nach oben), nicht der gemalten Kante.
+def boden_im_tunnel(g, m):
+    def vor(p):   # wie tunnel_breit.strecke
+        a, e = 1 / m['breit'], 1 / m['hoch']
+        c = m['cx'] - (m['cx'] + m['schieb']) * a
+        d = m['steig'] * (a - e)
+        f = m['cy'] + m['steig'] * (c - m['cx']) - m['cy'] * e + m['steig'] * m['cx'] * e
+        X = (p[0] - c) / a
+        return X, (p[1] - d * X - f) / e
+    o = [vor(fertig(*p)) for p in OEFFNUNG]
+    rechts, links = o[0], o[-1]
+    def bild(punkte):
+        b = Image.new('L', g.size, 0)
+        ImageDraw.Draw(b).polygon(punkte, fill=255)
+        return np.asarray(b.filter(ImageFilter.GaussianBlur(0.8))).astype(float) / 255
+    yy, xx = np.mgrid[0:g.height, 0:g.width].astype(float)
+    offen = bild(o)
+    unter = np.clip(yy - (links[1] + 2 - 0.5 * (xx - links[0])) + 0.5, 0, 1) * offen
+    mund = links[1] + (rechts[1] - links[1]) / (rechts[0] - links[0]) * (xx - links[0])
+    tiefe = np.clip((mund - yy) / 95.0, 0, 1)
+    p = np.asarray(g).astype(float)
+    dunkel = np.array([27, 27, 31, 255.0])
+    b = np.zeros_like(p)
+    b[..., :3] = dunkel[:3]
+    b[..., 3] = 255 * (0.42 + 0.56 * tiefe ** 0.8)
+    # Kante zwischen Wand und Boden
+    kante = np.clip(1.6 - np.abs(yy - (links[1] + 2 - 0.5 * (xx - links[0]))) / 1.4, 0, 1) * offen
+    q = p * (1 - unter[..., None]) + b * unter[..., None]
+    q[..., :3] = q[..., :3] * (1 - kante[..., None] * 0.75) + 18 * kante[..., None] * 0.75
+    q[..., 3] = np.maximum(q[..., 3], 255 * kante)
+    return Image.fromarray(np.clip(q + 0.5, 0, 255).astype('uint8'), 'RGBA')
+
+
 # Zwei Portale (Wunsch des Nutzers 1.1.2027): schmal, mittig auf dem einen Gleis, und breit, mittig zwischen zwei Gleisen
 # (tools/tunnel_breit.py). schieb = entlang der Mauer, 82 Punkte je Kachel quer zum Gleis
 UM = [fertig(*p) for p in [(1215, 1230), (1330, 1190), (1445, 1190), (1470, 1300), (1470, 1375), (1455, 1398), (1411, 1400), (1313, 1434), (1240, 1440), (1190, 1330)]]
 rand = maske([(1215, 1230), (1330, 1190), (1445, 1190), (1470, 1300), (1470, 1375), (1411, 1391), (1313, 1424), (1300, 1428), (1240, 1435), (1190, 1330)], 1.0) * (1 - maske(OEFFNUNG, 0.6))
 for endung, PORTAL in [('', dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.0, hoch=1.0, schieb=37.0)),
-                       ('_breit', dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.65, hoch=1.14, schieb=-12.0))]:
+                       ('_breit', dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.9, hoch=1.2, schieb=8.0))]:
     g = tunnel_breit.setze(zuschnitt(np.dstack([farbe, alpha_berg * 255])), UM, **PORTAL)
+    g = boden_im_tunnel(g, PORTAL)
     g.save('assets/landschaft/hochalm%s.png' % endung)
     v = tunnel_breit.strecke(zuschnitt(np.dstack([farbe, rand * alpha * 255])), **PORTAL)
     box = v.getbbox()

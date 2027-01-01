@@ -29,6 +29,8 @@ func auffrischen() -> void:
 	for a in map.gelaende.arbeiten:
 		var ort := Vector2(float(a["k"][0]) + float(a["g"]) * 0.5, float(a["k"][1]) + float(a["g"]) + 0.3)
 		soll["erde/%s" % ort] = {"id": "erde", "ort": ort}
+	if map.turbine.rest() > 0.0 and map.turbine.ort() != Vector2.ZERO:
+		soll["turbine"] = {"id": "staudamm", "ort": map.turbine.ort()}
 	var p: Dictionary = map.auftraege.stadt.arbeitsort() if map.auftraege != null else {}
 	if not p.is_empty():
 		soll["projekt/%s/%s" % [p["id"], (p["ort"] as Vector2).snappedf(0.5)]] = p
