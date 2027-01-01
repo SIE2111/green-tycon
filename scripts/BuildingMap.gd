@@ -14109,7 +14109,7 @@ var _eintritt: Dictionary = {}   # id -> Button
 var _eintritt_ebene: Control = null
 
 func _eintritt_knopf(oid: String) -> Button:
-	var b := Button.new()
+	var b: Button = preload("res://scripts/TuerKnopf.gd").new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = "Hineingehen"
 	b.add_theme_font_size_override("font_size", 16)
@@ -14133,6 +14133,8 @@ func _eintritt_farbe(b: Button, art: String) -> void:
 	var farben: Array = {"rot": [Color(0.78, 0.16, 0.12), Color(0.92, 0.28, 0.2), Color(0.58, 0.1, 0.08)],
 		"gruen": [Color(0.2, 0.55, 0.28), Color(0.3, 0.72, 0.38), Color(0.14, 0.4, 0.2)],
 		"grau": [Color(0.42, 0.44, 0.46), Color(0.55, 0.57, 0.6), Color(0.3, 0.31, 0.33)]}[art]
+	if b.has_meta("laden") and art == "grau":   # hell, sonst sieht man den grauen Einkaufswagen nicht
+		farben = [Color(0.96, 0.93, 0.85), Color(1.0, 0.98, 0.93), Color(0.82, 0.79, 0.7)]
 	for i in 3:
 		if not b.has_meta("laden"):   # alle aus einem Bild, dann zeichnet die Grafikkarte sie auf einmal (tools/tuerknopf.py)
 			var sb := StyleBoxTexture.new()
@@ -14192,6 +14194,8 @@ func _kreis_auffrischen() -> void:
 # Welche Knoepfe es gibt und ihre Farbe viermal je Sekunde, dazwischen wandern sie nur mit der Karte mit
 var _eintritt_an: Array = []   # [Haus, Knopf, wird dort gearbeitet?, Versatz nach oben]
 var _eintritt_zeit := 0
+const EINTRITT_MASS := 1.0    # Groesse des Knopfs je Zoom der Karte
+const EINTRITT_KLEIN := 0.4
 var _eintritt_stand := []
 
 func _eintritt_auffrischen() -> void:
@@ -14201,6 +14205,9 @@ func _eintritt_auffrischen() -> void:
 		_eintritt_zeit = Time.get_ticks_msec() + 250
 		_eintritt_neu()
 	var schirm: Rect2 = Rect2(Vector2.ZERO, _area.size).grow(60.0)
+	# Weit herausgezoomt sind die Knoepfe klein, nah dran so gross wie frueher (Wunsch des Nutzers 1.1.2027).
+	# Nur Max' Buero (rot) und das Ziel, zu dem er gerade geht, bleiben etwas groesser.
+	var klein: float = clampf(_welt.scale.x * EINTRITT_MASS, EINTRITT_KLEIN, 1.0)
 	for e in _eintritt_an:
 		var b: Button = e[1]
 		var p: Vector2 = _welt.dach_punkt(e[0]["id"])
@@ -14209,7 +14216,10 @@ func _eintritt_auffrischen() -> void:
 			p = _offset + (r.position + Vector2(r.size.x * 0.5, r.size.y * 0.25)) * _scale
 		b.visible = schirm.has_point(p)
 		if b.visible:
-			b.position = p - b.size / 2.0 - Vector2(0, b.size.y if e[3] else 0.0)
+			var mass: float = maxf(klein, 0.6) if b.get_meta("farbe", "") == "rot" or (_walking and _geht_zu == e[0]["id"]) else klein
+			b.pivot_offset = b.size / 2.0
+			b.scale = Vector2.ONE * mass
+			b.position = p - b.size / 2.0 - Vector2(0, b.size.y * (0.5 + 0.5 * mass) if e[3] else 0.0)
 			if e[2]:
 				(b.get_meta("kreis") as Node2D).rotation = Time.get_ticks_msec() / 1000.0 * 3.0   # der kleine Kreis dreht sich
 
