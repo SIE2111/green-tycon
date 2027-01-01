@@ -174,16 +174,17 @@ func _draw() -> void:
 				if welt.strassen.has(Vector2i(p.floor())):   # am Uebergang liegen die Schwellen unter den Brettern
 					s += 0.27
 					continue
-				st.linie(welt.iso(p - quer), welt.iso(p + quer), Color(0.36, 0.25, 0.17), 5.0, false)
+				st.linie(welt.iso(p - quer), welt.iso(p + quer), Kiesbett.SCHWELLE_RAND, 5.4, false)
+				st.linie(welt.iso(p - quer), welt.iso(p + quer), Kiesbett.SCHWELLE, 3.2, false)
 				s += 0.27
 			s -= laenge
 	for linie in teile:
 		for ab in [-0.17, 0.17]:
 			var p := _versetzt(linie, ab)
-			st.zug(p, Color(0.24, 0.24, 0.26), 4.0)
+			st.zug(p, Kiesbett.SCHIENE, 3.6)
 			for i in p.size():
 				p[i] += Vector2(0, -1.5)
-			st.zug(p, Color(0.72, 0.73, 0.76), 1.5)
+			st.zug(p, Kiesbett.SCHIENE_GLANZ, 1.6)
 	st.zeichne(self)
 	for k in welt.schienen:
 		if hat_prellbock(k):

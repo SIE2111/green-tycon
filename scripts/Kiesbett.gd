@@ -6,9 +6,14 @@ extends RefCounted
 const BILD := preload("res://assets/boden/kiesbett.png")
 const HALB := 0.5          # halbe Breite des Streifens in Kacheln (die Steine liegen dicht bis 0,4)
 const LANG := 4.0          # so viele Kacheln ist das Bild lang
+# Farben aller Gleise, so hell wie das gemalte Gleis am alten Bahnhof (Wunsch des Nutzers 1.1.2027)
+const SCHWELLE_RAND := Color(0.32, 0.23, 0.15)
+const SCHWELLE := Color(0.68, 0.52, 0.35)
+const SCHIENE := Color(0.33, 0.32, 0.32)
+const SCHIENE_GLANZ := Color(0.80, 0.80, 0.79)
 const BRETT := 0.34
-const HOLZ := Color(0.42, 0.33, 0.25)
-const FUGE := Color(0.24, 0.18, 0.13)
+const HOLZ := Color(0.64, 0.52, 0.38)
+const FUGE := Color(0.43, 0.33, 0.23)
 
 var _p := PackedVector2Array()
 var _uv := PackedVector2Array()

@@ -85,7 +85,8 @@ func _draw() -> void:
 		kies.zeichne(self)
 		var y: float = y0 + 0.1
 		while y < y1:
-			st.linie(_iso(Vector2(xh - 0.28, y)), _iso(Vector2(xh + 0.28, y)), Color(0.36, 0.25, 0.17), 5.0)
+			st.linie(_iso(Vector2(xh - 0.28, y)), _iso(Vector2(xh + 0.28, y)), Kiesbett.SCHWELLE_RAND, 5.4)
+			st.linie(_iso(Vector2(xh - 0.28, y)), _iso(Vector2(xh + 0.28, y)), Kiesbett.SCHWELLE, 3.2)
 			y += 0.27
 		var luecke: float = 0.55   # die andere Richtung ist an der Weiche unterbrochen
 		var gerade: Array = []
@@ -106,10 +107,10 @@ func _draw() -> void:
 	st.zeichne(self)
 
 func _schiene(st, p: PackedVector2Array) -> void:
-	st.zug(p, Color(0.24, 0.24, 0.26), 4.0)
+	st.zug(p, Kiesbett.SCHIENE, 3.6)
 	for i in p.size():
 		p[i] += Vector2(0, -1.5)
-	st.zug(p, Color(0.72, 0.73, 0.76), 1.5)
+	st.zug(p, Kiesbett.SCHIENE_GLANZ, 1.6)
 
 func _versetzt(linie: Array, ab: float) -> PackedVector2Array:
 	var p := PackedVector2Array()

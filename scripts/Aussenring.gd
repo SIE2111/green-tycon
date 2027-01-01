@@ -668,10 +668,10 @@ func _alles() -> void:
 	for g in gleise:
 		for ab in [-0.17, 0.17]:
 			var s := _versetzt(ab, g[0], g[1])
-			_st.zug(s, Color(0.24, 0.24, 0.26), 4.0)
+			_st.zug(s, Kiesbett.SCHIENE, 3.6)
 			for i in s.size():
 				s[i] += Vector2(0, -1.5)
-			_st.zug(s, Color(0.72, 0.73, 0.76), 1.5)
+			_st.zug(s, Kiesbett.SCHIENE_GLANZ, 1.6)
 	if not elektrisch and draht <= 0.0:
 		return
 	if not elektrisch:   # im Bau: vom Bahnhof aus rundherum, das zweite Gleis kommt zum Schluss
@@ -719,7 +719,8 @@ func _schwellen(linie: Array, rund: bool) -> void:
 			schwellen.append(welt.iso(p - quer))
 			schwellen.append(welt.iso(p + quer))
 		rest -= lang
-	_st.viele(schwellen, Color(0.36, 0.25, 0.17), 5.0)
+	_st.viele(schwellen, Kiesbett.SCHWELLE_RAND, 5.4)
+	_st.viele(schwellen, Kiesbett.SCHWELLE, 3.2)
 
 func _ueber_fluss(p: Vector2) -> bool:
 	var f: Array = _fluss[0 if p.y < 0.0 else 1]

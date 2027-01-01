@@ -475,3 +475,5 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 
 - Bilder der großen Ideen (1.1.2027; Bogen A24 bis A28 in tools/erfindungsbogen.py, je 5x2, schneiden mit `python tools/artikel_schneiden.py`): bis sie da sind, zeigt die Karte das Emoji. Neue große Ideen brauchen dort ein Bild.
 - Polizei fährt öfter (1.1.2027, Wunsch des Nutzers: „sehr wenig Polizeieinsätze“; Einsatz.PAUSE alle 40 bis 80 s, meist mit Blaulicht); Feuerwehr und Rettung bleiben selten, weiterhin nie zwei zugleich.
+- Alle Gleise sind so hell wie das gemalte Gleis am alten Bahnhof (1.1.2027, Wunsch des Nutzers): Farben in Kiesbett.gd (SCHWELLE, SCHIENE, HOLZ), Kies aus tools/kiesbett.py. Nie wieder dunkle Schwellen oder dunklen Schotter.
+- Eine Straße längs auf dem großen Gleis gibt es nicht (1.1.2027; BuildingMap._gleis_strassen_raeumen bei jedem Laden), dort lagen sonst auf der ganzen Länge Bretter.

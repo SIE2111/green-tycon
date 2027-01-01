@@ -1,4 +1,5 @@
 extends Node2D
+const Kiesbett := preload("res://scripts/Kiesbett.gd")
 # Die Eisenbahn: ein gerades Gleis quer ueber die ganze Karte, der alte Bahnhof und fahrende Zuege.
 # Draussen geht es als Kreis weiter (kreis, Aussenring.gd): _ort laeuft dann ueber die Gerade hinaus, einmal herum und beginnt von vorn.
 # Am Bahnhof liegt ein zweites Gleis mit zwei Weichen (Wunsch des Nutzers 28.12.2026): Zwei Zuege fahren gegeneinander und weichen
@@ -716,14 +717,15 @@ func _draw() -> void:
 	var x: float = bahnhof.x + GLEIS
 	var von: float = -welt.RAND - HINAUS
 	var bis: float = welt.N + welt.RAND + HINAUS
-	draw_colored_polygon(PackedVector2Array([_punkt(x - 0.36, von), _punkt(x + 0.36, von), _punkt(x + 0.36, bis), _punkt(x - 0.36, bis)]), Color(0.56, 0.52, 0.47))
+	draw_colored_polygon(PackedVector2Array([_punkt(x - 0.36, von), _punkt(x + 0.36, von), _punkt(x + 0.36, bis), _punkt(x - 0.36, bis)]), Color(0.76, 0.70, 0.60))
 	var y: float = von + 0.1
 	while y < bis:   # Schwellen
-		draw_line(_punkt(x - 0.28, y), _punkt(x + 0.28, y), Color(0.36, 0.25, 0.17), 5.0)
+		draw_line(_punkt(x - 0.28, y), _punkt(x + 0.28, y), Kiesbett.SCHWELLE_RAND, 5.4)
+		draw_line(_punkt(x - 0.28, y), _punkt(x + 0.28, y), Kiesbett.SCHWELLE, 3.2)
 		y += 0.27
 	for s in [-0.17, 0.17]:   # Schienen
-		draw_line(_punkt(x + s, von), _punkt(x + s, bis), Color(0.24, 0.24, 0.26), 4.0, true)
-		draw_line(_punkt(x + s, von) + Vector2(0, -1.5), _punkt(x + s, bis) + Vector2(0, -1.5), Color(0.72, 0.73, 0.76), 1.5, true)
+		draw_line(_punkt(x + s, von), _punkt(x + s, bis), Kiesbett.SCHIENE, 3.6, true)
+		draw_line(_punkt(x + s, von) + Vector2(0, -1.5), _punkt(x + s, bis) + Vector2(0, -1.5), Kiesbett.SCHIENE_GLANZ, 1.6, true)
 	if elektrisch or draht > 0.0:   # Masten und Fahrdraht
 		var hoch: Vector2 = preload("res://scripts/Schienen.gd").HOCH
 		if not elektrisch:

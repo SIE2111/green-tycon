@@ -3650,6 +3650,7 @@ func _arbeit_orte() -> void:
 	_hochalm_anlegen()
 	_bergweg_neu()
 	_bergfuss_raeumen()
+	_gleis_strassen_raeumen()
 	_badesee_anlegen()
 	_seilbahn_anlegen()
 	gelaende.anlegen()
@@ -5621,6 +5622,29 @@ func _bergweg_neu() -> void:
 		_welt.male(k, "pfad_weg")
 	_welt.queue_redraw()
 	_welt.speichern()
+
+# Eine Strasse, die LAENGS auf dem grossen Gleis liegt (alte Staende, 1.1.2027), gibt es nicht: dort lagen auf der ganzen
+# Laenge Bretter. Quer darueber (Strasse links oder rechts daneben) bleibt der Bahnuebergang.
+func _gleis_strassen_raeumen() -> void:
+	var b = _welt.bahn
+	if _plan_mode or b == null:
+		return
+	var x := int(floor(b.bahnhof.x + b.GLEIS))
+	var weg: Array = []
+	for k in _welt.strassen:
+		var laengs: bool = k.x == x and k.y >= -_welt.RAND and k.y < _welt.N + _welt.RAND and str(_welt.strassen[k]) in ["true", "pflaster", "landstrasse"]
+		if laengs and not _welt.strassen.has(k + Vector2i(1, 0)) and not _welt.strassen.has(k - Vector2i(1, 0)) and not _welt.kreuz_felder.has(k):
+			weg.append(k)
+	if weg.is_empty():
+		return
+	for k in weg:
+		_welt.strassen.erase(k)
+	_welt._rechne_zufahrten()
+	_welt.queue_redraw()
+	b.queue_redraw()
+	if b.kreis != null:
+		b.kreis.queue_redraw()
+	_welt.verkehr._schranken_setzen()
 
 # Bis 30.12.2026 wuchs die Stadt vom Tunnel aus mit einer Sackgasse unter den Fuss des Bergs: einmal wegraeumen.
 # Was Max selbst gemalt hat (asphalt_neu) und was zu einem Gebaeude fuehrt, bleibt.
