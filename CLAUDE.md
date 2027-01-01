@@ -472,3 +472,5 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Unterführung gemalt (1.1.2027, Bogen U2, docs/unterfuehrung_bogen.md; TileWorld._unterfuehrung, im Boden, die Gleise laufen über die Decke). Über- und Unterführung laufen an beiden Enden weich in die Straße aus (UEBER_WEICH, UNTER_WEICH; Meldung „Übergang verbessern“). `tools/schlucht_schneiden.py` schneidet nur die als Argument genannten Bilder.
 - Nach dem Nachholen im Hintergrund kommt keine Meldung (1.1.2027, Wunsch des Nutzers).
 - Großes (1.1.2027, Wunsch des Nutzers; Produktion.GROSS: Fahrzeuge samt Elektro-Lieferwagen, große Windkraft, Haus-Bausätze, Naturpools) bauen nur Technikwerk, große Montagehalle und die Fachfabrik, nie Gewerbehalle, kleine Montagehalle, Stahlwerk, Glashütte oder Sägewerk. Neue große Erfindungen dort eintragen.
+
+- Bilder der großen Ideen (1.1.2027; Bogen A24 bis A28 in tools/erfindungsbogen.py, je 5x2, schneiden mit `python tools/artikel_schneiden.py`): bis sie da sind, zeigt die Karte das Emoji. Neue große Ideen brauchen dort ein Bild.

@@ -175,3 +175,65 @@ BOGEN["A23"] = ("Roboter für Haus und Garten", 3, 2, [
     ("naturpool", "Naturpool", "small oval natural swimming pool with clear blue water, a wooden deck on one side and gravel with reeds and water lilies on the other side"),
     ("poolroboter", "Poolroboter", "blue and white pool cleaning robot with rubber tracks and round brushes, with a few water drops and a rolled up pool cover on its back"),
 ])
+
+# Bogen A24 bis A28 (1.1.2027): die grossen Ideen aus scripts/Ideenliste.gd, je Jahrzehnt zehn
+BOGEN["A24"] = ("Große Ideen 1990er", 5, 2, [
+    ("glascontainer", "Glas-Sammelcontainer", "a dark green steel bottle bank container with two round openings, a few green, brown and clear glass bottles beside it"),
+    ("regentank", "Regenwasser-Tanks", "large dark green plastic rainwater tank connected to a short piece of roof gutter and downpipe, with a small tap"),
+    ("laermholz", "Lärmschutzwände aus Altholz", "short section of a noise barrier made of weathered reused wooden planks between two steel posts"),
+    ("muellwagen", "Müllwagen mit Kammern", "1990s rubbish truck with two separate loading chambers in two different colours"),
+    ("parkautomat", "Solar-Parkscheinautomaten", "parking ticket machine on a post with a small tilted solar panel on top"),
+    ("radhaus", "Fahrrad-Überdachungen", "bicycle shelter with a curved glass roof on steel posts with three bicycles underneath"),
+    ("spuelkasten", "Sparspülkästen", "white toilet cistern with two flush buttons, a small and a big one, with a water drop"),
+    ("daemmfenster", "Dämmfenster zum Nachrüsten", "house window with a wooden frame and double glazing, one corner cut away to show the two panes and the gap between them"),
+    ("komposttonne", "Kompost-Tonnen", "brown plastic compost wheelie bin with an open lid full of vegetable scraps"),
+    ("fischtreppe", "Fischtreppen aus Fertigteilen", "concrete and wooden fish ladder made of small stepped pools with flowing water and two jumping fish"),
+])
+BOGEN["A25"] = ("Große Ideen 2000er", 5, 2, [
+    ("solarhalte", "Solar-Buswartehäuser", "small bus stop shelter with glass walls and a solar panel roof, with a lit timetable sign"),
+    ("pfandautomat", "Pfand-Rückgabeautomaten", "reverse vending machine with a round opening, a plastic bottle half inserted"),
+    ("radleih", "Fahrrad-Leihstationen", "bicycle rental station with a terminal post and three identical bicycles locked in a rack"),
+    ("holzfertig", "Holz-Fertighäuser", "small prefabricated wooden house, one wall panel being set in place, large windows"),
+    ("gruendachmatte", "Gründach-Matten", "rolled up green roof mat of sedum plants, partly unrolled on a piece of flat roof"),
+    ("hausklaer", "Kleine Kläranlagen fürs Haus", "small home sewage treatment tank buried in soil, cut open to show three chambers with water getting cleaner"),
+    ("solarpumpe", "Solar-Wasserpumpen", "water pump powered by a small solar panel, clear water pouring into a stone trough"),
+    ("muellpresse", "Solar-Müllpressen", "public litter bin with a built-in solar panel lid"),
+    ("trinksaeule", "Trinkwasser-Säulen", "drinking water column made of steel with a tap, a reusable bottle being filled"),
+    ("erdsonde", "Erdwärme-Sonden", "geothermal probe, a block of soil cut open to show a long U-shaped pipe going deep down, red and blue"),
+])
+BOGEN["A26"] = ("Große Ideen 2010er", 5, 2, [
+    ("ladelaterne", "Lade-Laternen", "street lamp post with a charging socket and a cable plugged into a small electric car front"),
+    ("carport", "Solar-Carports", "car parking roof made of solar panels on steel posts with one small electric car underneath"),
+    ("radturm", "Fahrrad-Parktürme", "tall round bicycle parking tower cut open to show bicycles stored on several levels"),
+    ("modulholz", "Stapelbare Holz-Wohnungen", "three stacked wooden apartment modules with windows and small balconies"),
+    ("pflanzwand", "Grüne Pflanzenwände", "free standing green plant wall panel full of different leaves and flowers in a steel frame"),
+    ("windbaum", "Windbäume", "tree shaped metal mast with many small leaf like wind turbines on its branches"),
+    ("duschwaerme", "Wärme-Duschwannen", "shower tray with a coiled copper heat exchanger visible underneath, cut open, with warm water drops"),
+    ("altplastikbank", "Möbel aus Altplastik", "park bench made of colourful recycled plastic planks"),
+    ("smarttonne", "Schlaue Mülltonnen", "grey rubbish bin with a small sensor on the lid and three radio signal arcs above it"),
+    ("luftsaeule", "Luftmess-Säulen", "slim air quality measuring column with small vents and a green light ring"),
+])
+BOGEN["A27"] = ("Große Ideen 2020er", 5, 2, [
+    ("baumgrube", "Schwammstadt-Baumkästen", "young tree in a block of soil cut open to show a box of gravel and honeycomb cells holding rain water around the roots"),
+    ("solarzaun", "Solar-Zäune", "fence made of upright solar panels between wooden posts on a strip of grass"),
+    ("kuehlhalte", "Kühle Haltestellen", "wooden bus stop with a plant covered roof and fine water mist spraying"),
+    ("holzturm", "Holz-Windradtürme", "wind turbine tower made of curved laminated wood segments with white rotor blades"),
+    ("steckerspeicher", "Stecker-Speicher", "small compact home battery box with a power cable and plug, a little sun symbol shaped light"),
+    ("akkutausch", "Akku-Tauschstationen", "battery swap cabinet with several compartments, one door open showing a battery, an electric cargo scooter beside it"),
+    ("paketbox", "Solar-Paketstationen", "parcel locker station with many doors and a solar panel roof, one door open with a parcel"),
+    ("trockenklo", "Wasserlose Stadt-Toiletten", "small wooden waterless public toilet cabin with a vent pipe and a plant roof"),
+    ("reihenpumpe", "Wärmepumpen-Pakete für Reihenhäuser", "large outdoor heat pump unit with a fan, connected by insulated pipes to three tiny terraced houses"),
+    ("laermgruen", "Begrünte Lärmwände", "noise barrier wall overgrown with climbing plants"),
+])
+BOGEN["A28"] = ("Große Ideen 2030er (Zukunft)", 5, 2, [
+    ("solarladen", "Solar-Fensterläden", "house window with two open wooden shutters covered with solar cells"),
+    ("reparaturbot", "Reparatur-Roboter", "friendly repair robot with two small arms fixing an old radio on a workbench"),
+    ("steckstein", "Haus-Bausteine zum Wiederverwenden", "stack of interlocking wooden building blocks with round pegs, one block being placed on top"),
+    ("algenwand", "Algen-Fassaden", "facade panel of glass tubes filled with bright green algae water with small bubbles"),
+    ("kapselbahn", "Lieferkapseln", "small rounded electric delivery capsule on a short elevated rail with a parcel visible through its window"),
+    ("nebelnetze", "Nebel-Sammelnetze", "tall fine mesh net between two poles catching fog, water drops running into a gutter and a jug"),
+    ("schattenfolie", "Solar-Schattendächer", "large sail shaped sun shade with thin flexible solar film on three poles"),
+    ("spuelroboter", "Verpackungs-Spülroboter", "dishwashing machine with a robot arm stacking clean reusable food containers"),
+    ("pflanzdrohne", "Baumpflanz-Drohnen", "flying drone dropping seed pods onto small sprouting tree seedlings on a slope"),
+    ("waermeturm", "Wärme-Speichertürme", "tall insulated heat storage tower cut open to show warm red water on top and blue water at the bottom"),
+])

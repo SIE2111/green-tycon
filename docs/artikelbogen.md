@@ -524,3 +524,123 @@ The objects:
 5. row 2, column 2: small oval natural swimming pool with clear blue water, a wooden deck on one side and gravel with reeds and water lilies on the other side
 6. row 2, column 3: blue and white pool cleaning robot with rubber tracks and round brushes, with a few water drops and a rolled up pool cover on its back
 ```
+
+## Bogen A24: Große Ideen 1990er
+Von links nach rechts, oben zuerst: Glas-Sammelcontainer (`glascontainer`), Regenwasser-Tanks (`regentank`), Lärmschutzwände aus Altholz (`laermholz`), Müllwagen mit Kammern (`muellwagen`), Solar-Parkscheinautomaten (`parkautomat`), Fahrrad-Überdachungen (`radhaus`), Sparspülkästen (`spuelkasten`), Dämmfenster zum Nachrüsten (`daemmfenster`), Kompost-Tonnen (`komposttonne`), Fischtreppen aus Fertigteilen (`fischtreppe`)
+
+```
+One very wide image, 16:9 landscape, with exactly TEN separate single objects arranged in a grid of 5 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style and level of detail.
+Style: warm, softly painted game item illustrations with thin dark outlines and gentle shading, rich natural colours, friendly, for a children's city building game.
+Every object is seen slightly from above at a three-quarter angle, light from the upper left. Big simple shapes that stay readable when the picture is only 64 pixels wide.
+Very important: all objects are drawn at about the same size in the picture, no matter how big they are in reality. Parts that belong to one object touch each other, so that each object is one compact group.
+Very important: wide empty pure white space between all objects and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo, no people.
+The objects:
+1. row 1, column 1: a dark green steel bottle bank container with two round openings, a few green, brown and clear glass bottles beside it
+2. row 1, column 2: large dark green plastic rainwater tank connected to a short piece of roof gutter and downpipe, with a small tap
+3. row 1, column 3: short section of a noise barrier made of weathered reused wooden planks between two steel posts
+4. row 1, column 4: 1990s rubbish truck with two separate loading chambers in two different colours
+5. row 1, column 5: parking ticket machine on a post with a small tilted solar panel on top
+6. row 2, column 1: bicycle shelter with a curved glass roof on steel posts with three bicycles underneath
+7. row 2, column 2: white toilet cistern with two flush buttons, a small and a big one, with a water drop
+8. row 2, column 3: house window with a wooden frame and double glazing, one corner cut away to show the two panes and the gap between them
+9. row 2, column 4: brown plastic compost wheelie bin with an open lid full of vegetable scraps
+10. row 2, column 5: concrete and wooden fish ladder made of small stepped pools with flowing water and two jumping fish
+```
+
+## Bogen A25: Große Ideen 2000er
+Von links nach rechts, oben zuerst: Solar-Buswartehäuser (`solarhalte`), Pfand-Rückgabeautomaten (`pfandautomat`), Fahrrad-Leihstationen (`radleih`), Holz-Fertighäuser (`holzfertig`), Gründach-Matten (`gruendachmatte`), Kleine Kläranlagen fürs Haus (`hausklaer`), Solar-Wasserpumpen (`solarpumpe`), Solar-Müllpressen (`muellpresse`), Trinkwasser-Säulen (`trinksaeule`), Erdwärme-Sonden (`erdsonde`)
+
+```
+One very wide image, 16:9 landscape, with exactly TEN separate single objects arranged in a grid of 5 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style and level of detail.
+Style: warm, softly painted game item illustrations with thin dark outlines and gentle shading, rich natural colours, friendly, for a children's city building game.
+Every object is seen slightly from above at a three-quarter angle, light from the upper left. Big simple shapes that stay readable when the picture is only 64 pixels wide.
+Very important: all objects are drawn at about the same size in the picture, no matter how big they are in reality. Parts that belong to one object touch each other, so that each object is one compact group.
+Very important: wide empty pure white space between all objects and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo, no people.
+The objects:
+1. row 1, column 1: small bus stop shelter with glass walls and a solar panel roof, with a lit timetable sign
+2. row 1, column 2: reverse vending machine with a round opening, a plastic bottle half inserted
+3. row 1, column 3: bicycle rental station with a terminal post and three identical bicycles locked in a rack
+4. row 1, column 4: small prefabricated wooden house, one wall panel being set in place, large windows
+5. row 1, column 5: rolled up green roof mat of sedum plants, partly unrolled on a piece of flat roof
+6. row 2, column 1: small home sewage treatment tank buried in soil, cut open to show three chambers with water getting cleaner
+7. row 2, column 2: water pump powered by a small solar panel, clear water pouring into a stone trough
+8. row 2, column 3: public litter bin with a built-in solar panel lid
+9. row 2, column 4: drinking water column made of steel with a tap, a reusable bottle being filled
+10. row 2, column 5: geothermal probe, a block of soil cut open to show a long U-shaped pipe going deep down, red and blue
+```
+
+## Bogen A26: Große Ideen 2010er
+Von links nach rechts, oben zuerst: Lade-Laternen (`ladelaterne`), Solar-Carports (`carport`), Fahrrad-Parktürme (`radturm`), Stapelbare Holz-Wohnungen (`modulholz`), Grüne Pflanzenwände (`pflanzwand`), Windbäume (`windbaum`), Wärme-Duschwannen (`duschwaerme`), Möbel aus Altplastik (`altplastikbank`), Schlaue Mülltonnen (`smarttonne`), Luftmess-Säulen (`luftsaeule`)
+
+```
+One very wide image, 16:9 landscape, with exactly TEN separate single objects arranged in a grid of 5 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style and level of detail.
+Style: warm, softly painted game item illustrations with thin dark outlines and gentle shading, rich natural colours, friendly, for a children's city building game.
+Every object is seen slightly from above at a three-quarter angle, light from the upper left. Big simple shapes that stay readable when the picture is only 64 pixels wide.
+Very important: all objects are drawn at about the same size in the picture, no matter how big they are in reality. Parts that belong to one object touch each other, so that each object is one compact group.
+Very important: wide empty pure white space between all objects and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo, no people.
+The objects:
+1. row 1, column 1: street lamp post with a charging socket and a cable plugged into a small electric car front
+2. row 1, column 2: car parking roof made of solar panels on steel posts with one small electric car underneath
+3. row 1, column 3: tall round bicycle parking tower cut open to show bicycles stored on several levels
+4. row 1, column 4: three stacked wooden apartment modules with windows and small balconies
+5. row 1, column 5: free standing green plant wall panel full of different leaves and flowers in a steel frame
+6. row 2, column 1: tree shaped metal mast with many small leaf like wind turbines on its branches
+7. row 2, column 2: shower tray with a coiled copper heat exchanger visible underneath, cut open, with warm water drops
+8. row 2, column 3: park bench made of colourful recycled plastic planks
+9. row 2, column 4: grey rubbish bin with a small sensor on the lid and three radio signal arcs above it
+10. row 2, column 5: slim air quality measuring column with small vents and a green light ring
+```
+
+## Bogen A27: Große Ideen 2020er
+Von links nach rechts, oben zuerst: Schwammstadt-Baumkästen (`baumgrube`), Solar-Zäune (`solarzaun`), Kühle Haltestellen (`kuehlhalte`), Holz-Windradtürme (`holzturm`), Stecker-Speicher (`steckerspeicher`), Akku-Tauschstationen (`akkutausch`), Solar-Paketstationen (`paketbox`), Wasserlose Stadt-Toiletten (`trockenklo`), Wärmepumpen-Pakete für Reihenhäuser (`reihenpumpe`), Begrünte Lärmwände (`laermgruen`)
+
+```
+One very wide image, 16:9 landscape, with exactly TEN separate single objects arranged in a grid of 5 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style and level of detail.
+Style: warm, softly painted game item illustrations with thin dark outlines and gentle shading, rich natural colours, friendly, for a children's city building game.
+Every object is seen slightly from above at a three-quarter angle, light from the upper left. Big simple shapes that stay readable when the picture is only 64 pixels wide.
+Very important: all objects are drawn at about the same size in the picture, no matter how big they are in reality. Parts that belong to one object touch each other, so that each object is one compact group.
+Very important: wide empty pure white space between all objects and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo, no people.
+The objects:
+1. row 1, column 1: young tree in a block of soil cut open to show a box of gravel and honeycomb cells holding rain water around the roots
+2. row 1, column 2: fence made of upright solar panels between wooden posts on a strip of grass
+3. row 1, column 3: wooden bus stop with a plant covered roof and fine water mist spraying
+4. row 1, column 4: wind turbine tower made of curved laminated wood segments with white rotor blades
+5. row 1, column 5: small compact home battery box with a power cable and plug, a little sun symbol shaped light
+6. row 2, column 1: battery swap cabinet with several compartments, one door open showing a battery, an electric cargo scooter beside it
+7. row 2, column 2: parcel locker station with many doors and a solar panel roof, one door open with a parcel
+8. row 2, column 3: small wooden waterless public toilet cabin with a vent pipe and a plant roof
+9. row 2, column 4: large outdoor heat pump unit with a fan, connected by insulated pipes to three tiny terraced houses
+10. row 2, column 5: noise barrier wall overgrown with climbing plants
+```
+
+## Bogen A28: Große Ideen 2030er (Zukunft)
+Von links nach rechts, oben zuerst: Solar-Fensterläden (`solarladen`), Reparatur-Roboter (`reparaturbot`), Haus-Bausteine zum Wiederverwenden (`steckstein`), Algen-Fassaden (`algenwand`), Lieferkapseln (`kapselbahn`), Nebel-Sammelnetze (`nebelnetze`), Solar-Schattendächer (`schattenfolie`), Verpackungs-Spülroboter (`spuelroboter`), Baumpflanz-Drohnen (`pflanzdrohne`), Wärme-Speichertürme (`waermeturm`)
+
+```
+One very wide image, 16:9 landscape, with exactly TEN separate single objects arranged in a grid of 5 columns and 2 rows.
+Use the uploaded picture only as a reference for drawing style and level of detail.
+Style: warm, softly painted game item illustrations with thin dark outlines and gentle shading, rich natural colours, friendly, for a children's city building game.
+Every object is seen slightly from above at a three-quarter angle, light from the upper left. Big simple shapes that stay readable when the picture is only 64 pixels wide.
+Very important: all objects are drawn at about the same size in the picture, no matter how big they are in reality. Parts that belong to one object touch each other, so that each object is one compact group.
+Very important: wide empty pure white space between all objects and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo, no people.
+The objects:
+1. row 1, column 1: house window with two open wooden shutters covered with solar cells
+2. row 1, column 2: friendly repair robot with two small arms fixing an old radio on a workbench
+3. row 1, column 3: stack of interlocking wooden building blocks with round pegs, one block being placed on top
+4. row 1, column 4: facade panel of glass tubes filled with bright green algae water with small bubbles
+5. row 1, column 5: small rounded electric delivery capsule on a short elevated rail with a parcel visible through its window
+6. row 2, column 1: tall fine mesh net between two poles catching fog, water drops running into a gutter and a jug
+7. row 2, column 2: large sail shaped sun shade with thin flexible solar film on three poles
+8. row 2, column 3: dishwashing machine with a robot arm stacking clean reusable food containers
+9. row 2, column 4: flying drone dropping seed pods onto small sprouting tree seedlings on a slope
+10. row 2, column 5: tall insulated heat storage tower cut open to show warm red water on top and blue water at the bottom
+```
