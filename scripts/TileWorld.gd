@@ -523,6 +523,13 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				radwege.erase(k)
 				geaendert = true
 		"strasse_weg":
+			if kreuz_felder.has(k):   # mit der Strasse geht auch die Ueber- oder Unterfuehrung
+				for a in kreuzung.keys():
+					for i in int(kreuzung[a][2]):
+						if a + (kreuzung[a][1] as Vector2i) * i == k:
+							kreuzung.erase(a)
+							break
+				kreuz_auffrischen()
 			asphalt_neu.erase(k)
 			eng.erase(k)
 			geaendert = strassen.erase(k)
@@ -575,12 +582,12 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate()}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
@@ -596,6 +603,8 @@ func plan_setze(stand: Dictionary) -> void:
 	asphalt_neu = stand["asphalt_neu"].duplicate()
 	eng = stand["eng"].duplicate()
 	bach = stand["bach"].duplicate()
+	kreuzung = stand["kreuzung"].duplicate()
+	kreuz_auffrischen()
 	if verkehr != null:
 		verkehr.sperren_setzen()
 	queue_redraw()
@@ -633,6 +642,8 @@ func laden() -> void:
 		asphalt_neu = d.get("asphalt_neu", {})
 		eng = d.get("eng", {})
 		bach = d.get("bach", {})
+		kreuzung = d.get("kreuzung", {})
+		kreuz_auffrischen()
 		var sg = d.get("schraeg", {})
 		schraeg = {"strasse": {}, "pfad": {}, "gleis": {}, "radweg": {}}
 		if sg is Dictionary:
@@ -1896,6 +1907,12 @@ func _zeichne_moderne_bruecken(liste: Array) -> void:
 			frei.erase(a + d * n)
 			n += 1
 		reihen.append([a, d, n, _rampe_land(a - d, -d), _rampe_land(a + d * n, d)])
+	for a in kreuzung:   # Ueber- und Unterfuehrungen am Gleis
+		var e: Array = kreuzung[a]
+		var d: Vector2i = e[1]
+		var n: int = e[2]
+		if range(n).all(func(i): return strassen.has(a + d * i)):
+			reihen.append([a, d, n, _rampe_land(a - d, -d), _rampe_land(a + d * n, d), e[0]])
 	_neue_reihen = reihen
 	for reihe in reihen:
 		_bruecke_unten(reihe)
@@ -1907,6 +1924,8 @@ var _deck_knoten: Array = []
 var _deck_stand: Array = []
 
 func deck_sortier(r: Array) -> float:
+	if r.size() > 5:   # Ueberfuehrung: liegt ueber dem Zug, der darunter durchfaehrt
+		return iso(Vector2(r[0]) + Vector2(r[1]) * int(r[2]) + Vector2(Vector2i(r[1].y, r[1].x))).y + 24.0
 	return iso(Vector2(r[0]) - Vector2(r[1]) * (float(r[3]) + 0.3)).y
 
 func _bruecken_decks() -> void:
@@ -1918,6 +1937,8 @@ func _bruecken_decks() -> void:
 			n.queue_free()
 	_deck_knoten.clear()
 	for r in _neue_reihen:
+		if r.size() > 5 and r[5] == "unter":   # die Unterfuehrung liegt ganz im Boden
+			continue
 		var n := Node2D.new()
 		n.position = Vector2(0, deck_sortier(r))
 		n.draw.connect(func():
@@ -1947,12 +1968,14 @@ func _rampe_land(k: Vector2i, d: Vector2i) -> int:
 
 # Hoehe der Fahrbahn, s in Kacheln ab der ersten Wasserkachel (auf dem Ufer davor also negativ)
 func _hub_bei(s: float, r: Array) -> float:
-	if int(r[2]) < 3:   # ganz kurze Bruecken bleiben flach
+	if int(r[2]) < 3 and r.size() < 6:   # ganz kurze Bruecken bleiben flach
 		return 0.0
 	var h := 1.0
 	for seite in [[s, float(r[3])], [float(r[2]) - s, float(r[4])]]:
 		var lang: float = seite[1] + 0.4 if seite[1] > 0.0 else BRUECKE_RAMPE
 		h = minf(h, smoothstep(0.0, lang, seite[0] + seite[1]))
+	if r.size() > 5:
+		return (UEBER_HOCH if r[5] == "ueber" else -UNTER_TIEF) * h
 	return BRUECKE_HOCH * h
 
 # So hoch liegt die Fahrbahn der modernen Bruecke an dieser Stelle; 0 = keine Bruecke
@@ -1966,10 +1989,91 @@ func neue_bruecke_hub(kachel: Vector2) -> float:
 			return _hub_bei(s, r)
 	return 0.0
 
+# ---- Ueber- und Unterfuehrungen am Gleis (Wunsch des Nutzers 1.1.2027) ----
+const UEBER_HOCH := 82.0    # Zug und Fahrdraht passen darunter
+const UNTER_TIEF := 22.0
+var kreuzung: Dictionary = {}      # erstes Feld -> ["ueber"/"unter", Richtung der Strasse, Laenge]
+var kreuz_felder: Dictionary = {}  # Feld -> "ueber"/"unter": hier gibt es keinen Bahnuebergang
+
+func kreuz_auffrischen() -> void:
+	kreuz_felder.clear()
+	for a in kreuzung:
+		var e: Array = kreuzung[a]
+		for i in int(e[2]):
+			kreuz_felder[a + (e[1] as Vector2i) * i] = e[0]
+	if _schienen_bild != null:
+		_schienen_bild.queue_redraw()
+	if aussenring != null:
+		aussenring.queue_redraw()
+	queue_redraw()
+
+# In der Unterfuehrung unter dem Gleis: dort sieht man kein Fahrzeug
+func unter_deckel(p: Vector2) -> bool:
+	return kreuz_felder.get(Vector2i(p.floor()), "") == "unter"
+
+# Wo darf Max eine bauen? Auf oder neben einem Bahnuebergang mit gerader Strasse davor und danach.
+# uebergaenge = Verkehr._uebergaenge(). [erstes Feld, Richtung, Laenge] oder leer
+func kreuz_stelle(k: Vector2i, uebergaenge: Dictionary) -> Array:
+	var fund := Vector2i(-9999, -9999)
+	for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if uebergaenge.has(k + d):
+			fund = k + d
+			break
+	if fund.x == -9999:
+		return []
+	var quer := Vector2i(1, 0) if uebergaenge[fund][1] else Vector2i(0, 1)
+	var a: Vector2i = fund
+	var b: Vector2i = fund
+	var kuenftig: Dictionary = {}   # hier kommt vielleicht noch das zweite Gleis
+	if aussenring != null:
+		for f in aussenring.wunsch_felder():
+			kuenftig[f] = true
+	var gleis := func(t: Vector2i) -> bool: return strassen.has(t) and (kuenftig.has(t) or schienen.has(t) or (bahn != null and (t.x == bahn.spalte or bahn.im_weg(t))))
+	while gleis.call(a - quer) and (b - a).length() < 3.0:
+		a -= quer
+	while gleis.call(b + quer) and (b - a).length() < 3.0:
+		b += quer
+	var n: int = (b - a).x + (b - a).y + 1
+	if _rampe_land(a - quer, -quer) < 1 or _rampe_land(a + quer * n, quer) < 1:
+		return []
+	return [a, quer, n]
+
+# Die Strasse taucht ab: Boden des Grabens und hintere Mauer (die vordere sieht man von hier aus nicht)
+func _unterfuehrung(r: Array) -> void:
+	var n: int = r[2]
+	var dv := Vector2(r[1])
+	var qv := Vector2(dv.y, dv.x)
+	var a: Vector2 = Vector2(r[0]) + qv * 0.5
+	for w in [[-float(r[3]), 0.0], [float(n), float(n + int(r[4]))]]:
+		var hinten := PackedVector2Array()
+		var tief := PackedVector2Array()
+		var vorn := PackedVector2Array()
+		for i in 13:
+			var s: float = lerpf(w[0], w[1], i / 12.0)
+			var ab := Vector2(0, -_hub_bei(s, r))   # Hub ist hier negativ: nach unten
+			hinten.append(iso(a + dv * s - qv * 0.47))
+			tief.append(iso(a + dv * s - qv * 0.47) + ab)
+			vorn.append(iso(a + dv * s + qv * 0.47))
+		for i in 12:
+			_mauerfeld(tief[i], tief[i + 1], vorn[i + 1], vorn[i], Color(0.30, 0.30, 0.31))
+			_mauerfeld(hinten[i], hinten[i + 1], tief[i + 1], tief[i], BRUECKE_BETON[0] if dv.x != 0.0 else BRUECKE_BETON[1])
+		draw_polyline(hinten, BRUECKE_BETON[2], 1.6, true)
+		draw_polyline(tief, BRUECKE_BETON[2], 1.0, true)
+		draw_polyline(vorn, Color(0.86, 0.84, 0.78), 3.0, true)
+	# Deckel unter dem Gleis: Betonkanten zu beiden Seiten
+	for s in [0.0, float(n)]:
+		var l: Vector2 = iso(a + dv * s - qv * 0.55)
+		var v: Vector2 = iso(a + dv * s + qv * 0.55)
+		draw_colored_polygon(PackedVector2Array([l, v, v + Vector2(0, 9), l + Vector2(0, 9)]), BRUECKE_BETON[1])
+		draw_line(l, v, Color(0.86, 0.84, 0.78), 3.0, true)
+
 # Unter der Fahrbahn: Schatten auf dem Wasser, Rampenmauern am Ufer und Betonpfeiler
 func _bruecke_unten(r: Array) -> void:
 	var n: int = r[2]
-	if n < 3:
+	if r.size() > 5 and r[5] == "unter":
+		_unterfuehrung(r)
+		return
+	if n < 3 and r.size() < 6:
 		return
 	var dv := Vector2(r[1])
 	var qv := Vector2(dv.y, dv.x)
@@ -2002,7 +2106,7 @@ func _bruecke_unten(r: Array) -> void:
 
 func _bruecke_pfeiler(z: CanvasItem, r: Array) -> void:
 	var n: int = r[2]
-	if n < 3:
+	if n < 3 or r.size() > 5:
 		return
 	var dv := Vector2(r[1])
 	var qv := Vector2(dv.y, dv.x)
@@ -2049,9 +2153,10 @@ const BRUECKE_BREIT := 0.96                   # Kacheln
 
 func _bruecke_bild(z: CanvasItem, r: Array) -> void:
 	var d: Vector2i = r[1]
-	var vor: int = r[3] if int(r[2]) >= 3 else 0
+	var hoch: bool = int(r[2]) >= 3 or r.size() > 5   # mit Rampen
+	var vor: int = r[3] if hoch else 0
 	var start: Vector2i = (r[0] as Vector2i) - d * vor
-	var n: int = int(r[2]) + vor + (int(r[4]) if int(r[2]) >= 3 else 0)
+	var n: int = int(r[2]) + vor + (int(r[4]) if hoch else 0)
 	var stuecke: int = 1   # ein durchgehendes Stueck: aneinandergesetzte Bilder gaben eine Kante in der Mitte (Wunsch des Nutzers 26.12.2026)
 	var lang: float = float(n) / stuecke
 	var dv := Vector2(d)

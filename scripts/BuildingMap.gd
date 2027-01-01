@@ -1759,7 +1759,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["parkplatz", "🅿️ Parkplatz"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"],
 	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
 	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
 	["neu_steine", "🪨 Steine"], ["neu_felsen", "🪨 Felsen"], ["planieren", "🚜 Planieren"],
@@ -7207,6 +7207,38 @@ func _bruecke_setzen(reihe: Array) -> void:
 	_welt.speichern()
 	_welt._rechne_zufahrten()
 
+# Ueber- oder Unterfuehrung statt Bahnuebergang (Wunsch des Nutzers 1.1.2027). Noch einmal antippen nimmt sie weg
+func _kreuz_tippen(k: Vector2i) -> void:
+	if _year() < BRUECKE_AB:
+		_show_toast("Über- und Unterführungen gibt es erst ab dem Jahr %d." % BRUECKE_AB)
+		return
+	for a in _welt.kreuzung.keys():
+		var e: Array = _welt.kreuzung[a]
+		for i in int(e[2]):
+			var f: Vector2i = a + (e[1] as Vector2i) * i
+			if absi(f.x - k.x) + absi(f.y - k.y) <= 1:
+				_welt.kreuzung.erase(a)
+				_kreuz_fertig()
+				_show_toast("Entfernt. Hier ist wieder ein Bahnübergang.")
+				return
+	var stelle: Array = _welt.kreuz_stelle(k, _welt.verkehr._uebergaenge())
+	if stelle.is_empty():
+		_show_toast("Tippe auf einen Bahnübergang. Vor und nach dem Gleis muss die Straße mindestens ein Feld gerade sein.")
+		return
+	var preis: float = KREUZ_PREIS[_plan_tool]
+	if not _money_ok(preis):
+		_geld_fehlt(preis)
+		return
+	_welt.kreuzung[stelle[0]] = ["unter" if _plan_tool.begins_with("unter") else "ueber", stelle[1], stelle[2]]
+	_plan_bezahlen(preis)
+	_kreuz_fertig()
+	_show_toast("Gebaut für %s €. Autos warten hier nie mehr an der Schranke: Das spart Sprit und CO2." % projekte.punkte(preis))
+
+func _kreuz_fertig() -> void:
+	_welt.kreuz_auffrischen()
+	_welt.verkehr._schranken_setzen()
+	_welt.speichern()
+
 # ---- Moderne Bruecken verschieben oder entfernen (Wunsch des Nutzers 26.12.2026) ----
 const KEINE_BRUECKE := Vector2i(-9999, -9999)
 
@@ -8191,10 +8223,17 @@ func _plan_paint(k: Vector2i) -> void:
 	_plan_paint_eins(k)
 
 const AUTOBAHN_PREIS := 800.0
+const KREUZ_PREIS := {"ueberfuehrung": 20000.0, "unterfuehrung": 30000.0}
 const BRUECKE_PREIS := 10000.0   # einmalig je Wasserfeld, moderne Bruecke ab 2000
 var _autobahn_hinweis: bool = false
 
 func _plan_paint_eins(k: Vector2i) -> void:
+	if KREUZ_PREIS.has(_plan_tool):   # ein Antippen je Stelle
+		if not _plan_painting or k != _prell_letzt:
+			_prell_letzt = k
+			_kreuz_tippen(k)
+		_plan_painting = false
+		return
 	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "parkplatz", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")

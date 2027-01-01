@@ -21,7 +21,8 @@ static func vorbereiten(ziel: CanvasItem) -> void:
 
 # Liegt hier eine Strasse? Dann keine Steine und keine Schwellen
 static func uebergang(welt, p: Vector2) -> bool:
-	return welt.strassen.has(Vector2i(p.floor()))
+	var k := Vector2i(p.floor())
+	return welt.strassen.has(k) and not welt.kreuz_felder.has(k)   # Ueber- oder Unterfuehrung: keine Bretter
 
 # linie in Kachel-Koordinaten; ohne(p) = true laesst ein Stueck aus (Bruecke)
 func strecke(welt, linie: Array, rund := false, ohne := Callable()) -> void:

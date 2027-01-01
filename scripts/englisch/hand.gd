@@ -1858,4 +1858,10 @@ const T := {
 	"🛤️ %s ist dem zweiten Gleis ausgewichen.": "🛤️ %s has moved out of the way of the second track.",
 	"🚚 Dein Liefervertrag bringt %s (%s €). Lieferzeit: %s.": "🚚 Your supply contract is bringing %s (€%s). Delivery time: %s.",
 	"🛒 %d %s für %s bestellen · %d EUR · in %d Tagen da": "🛒 Order %d %s for %s · %d EUR · arrives in %d days",
+	"🛤 Überführung (ab 1990)": "🛤 Overpass (from 1990)",
+	"🕳️ Unterführung (ab 1990)": "🕳️ Underpass (from 1990)",
+	"Über- und Unterführungen gibt es erst ab dem Jahr %d.": "Overpasses and underpasses are only available from %d.",
+	"Entfernt. Hier ist wieder ein Bahnübergang.": "Removed. This is a level crossing again.",
+	"Tippe auf einen Bahnübergang. Vor und nach dem Gleis muss die Straße mindestens ein Feld gerade sein.": "Tap a level crossing. The road must run straight for at least one tile before and after the track.",
+	"Gebaut für %s €. Autos warten hier nie mehr an der Schranke: Das spart Sprit und CO2.": "Built for €%s. Cars never wait at the barrier here again: that saves fuel and CO2.",
 }

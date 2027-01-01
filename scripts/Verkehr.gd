@@ -955,6 +955,8 @@ func _aussen_uebergaenge() -> Dictionary:
 		if not welt._gleis_zu.has(k) or welt.aussenring.laeuft_hier(k) == Vector2i.ZERO:
 			continue
 		var m: Vector2i = welt.aussenring.auf_mitte(k)
+		if welt.kreuz_felder.has(m):
+			continue
 		_aussen_zone[k] = m
 		if k != m:
 			continue
@@ -986,6 +988,8 @@ func _uebergaenge() -> Dictionary:
 
 func _schranken_setzen() -> void:
 	var soll: Dictionary = _uebergaenge()
+	for k in welt.kreuz_felder:
+		soll.erase(k)
 	for k in _schranken.keys():
 		if not soll.has(k) or _schranken[k][0].get_meta("lage") != soll[k]:
 			for sch in _schranken[k]:
@@ -1101,6 +1105,8 @@ func _haltelinie(t) -> float:
 
 # Faehrt t auf eine Ampel zu, die nicht gruen ist, und kann noch halten?
 func _rot(t) -> bool:
+	if welt.kreuz_felder.has(t.nach) or welt.kreuz_felder.has(t.von):   # Ueber- oder Unterfuehrung: nie warten
+		return false
 	# Bahnuebergang: warten, wenn ein Zug kommt
 	if welt.bahn != null and absi(t.nach.x - welt.bahn.spalte) <= 1 and t.anteil <= _haltelinie(t):
 		if welt.bahn.auf_gleis(t.von, t.nach):
@@ -1171,6 +1177,12 @@ func _setze_ort(t, delta: float) -> void:
 		if hub <= 0.0 and Rect2(b.x + 3.0, b.y - 1.0, 1.5, 3.0).has_point(kachel):
 			sortier = maxf(sortier, welt.bruecken_tiefe + 7.0 + ort.y * 0.001)
 	sortier = _vor_haeusern(kachel, ort.x, sortier)
+	for r in welt._neue_reihen:   # oben auf der Ueberfuehrung: vor ihrem Bild
+		if r.size() > 5 and r[5] == "ueber" and welt.neue_bruecke_hub(kachel) > 1.0:
+			var s: float = (kachel - Vector2(r[0])).dot(Vector2(r[1]))
+			if s >= -float(r[3]) and s <= float(int(r[2]) + int(r[4])):
+				sortier = maxf(sortier, welt.deck_sortier(r) + 1.0 + ort.y * 0.001)
+	t.self_modulate.a = 0.0 if welt.unter_deckel(kachel) else 1.0
 	if im_busbahnhof != null and welt._knoten.has(im_busbahnhof):   # vor dem Bussteig, hinter Baum und Schild
 		sortier = welt.tiefe_von(welt._knoten[im_busbahnhof]) + 0.5
 	if t.bank != null and is_instance_valid(t.bank.bild) and (t.von == t.bank.k or t.nach == t.bank.k):   # vor der Bank, nicht dahinter
