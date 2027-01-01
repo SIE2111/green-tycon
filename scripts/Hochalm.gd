@@ -6,7 +6,10 @@ extends Node2D
 const ORT := Vector2i(50, -48)     # davor bleibt Platz fuer den Bach vom grossen Berg
 const GROESSE := 18
 const TUNNEL := Vector2(8.75, 16.2)           # Mitte der Oeffnung (Kacheln ab ORT)
-const TUNNEL_ECKE := Vector2(-685, -676)     # linke obere Ecke von hochalm_tunnel.png, von der vordersten Ecke aus
+const TUNNEL_ECKE := Vector2(-580, -618)     # linke obere Ecke von hochalm_tunnel.png, von der vordersten Ecke aus
+const TUNNEL_ECKE_BREIT := Vector2(-719, -685)   # mit Doppelgleis
+var _bogen: Sprite2D = null
+var _takt := 0.0
 # Bauplatz -> Mitte im Bild (Kacheln ab ORT, druckt tools/hochalm_schneiden.py)
 const PLAETZE := {
 	"bauplatz_hochalm": Vector2(3.12, -1.6), "bauplatz_hochalm2": Vector2(-1.05, 2.58),
@@ -56,6 +59,7 @@ func richte_ein(w) -> void:
 	bogen.offset = w.unten(ORT, GROESSE) + TUNNEL_ECKE - bogen.position
 	bogen.material = w._berg_mat
 	w._ebene.add_child(bogen)
+	_bogen = bogen
 	for i in ROUTEN.size():
 		_wer.append({"f": randf(), "warten": 0.0, "t": randf()})
 	for n in ["kletter_1", "kletter_2", "kletter_3", "sichern"]:
@@ -64,7 +68,19 @@ func richte_ein(w) -> void:
 			if ResourceLoader.exists(pfad):
 				_bilder["%s_%d" % [n, i]] = load(pfad)
 
+# Liegt das zweite Gleis bis zum Tunnel?
+func _doppelt_hier() -> bool:
+	if welt.aussenring == null:
+		return false
+	var mund: Vector2 = Vector2(ORT) + TUNNEL
+	return welt.aussenring._doppel_linien().any(func(l): return l.any(func(p): return p.distance_to(mund) < 3.0))
+
 func _process(delta: float) -> void:
+	_takt -= delta
+	if _takt <= 0.0:
+		_takt = 1.0
+		var breit: bool = _doppelt_hier()
+		welt.tunnel_breite("hochalm", breit, _bogen, welt.unten(ORT, GROESSE), TUNNEL_ECKE_BREIT if breit else TUNNEL_ECKE)
 	if welt.verkehr == null:
 		return
 	_wand.visible = welt.verkehr._jahr >= KLETTERN_AB

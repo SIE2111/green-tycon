@@ -3020,6 +3020,22 @@ func _als_baum(n: Node, mat: ShaderMaterial = _baum_mat) -> void:
 	for c in n.get_children():
 		_als_baum(c, mat)
 
+# Tunnel im Berg: schmal fuer eine Strasse oder ein Gleis, breit fuer Autobahn oder Doppelgleis (Wunsch des Nutzers 1.1.2027)
+var _bergbilder: Dictionary = {}
+
+func tunnel_breite(id: String, breit: bool, bogen: Sprite2D, unten_ort: Vector2, ecke: Vector2) -> void:
+	var ende: String = "_breit" if breit else ""
+	var knoten = _bergbilder.get(id)
+	if is_instance_valid(knoten):
+		var bild: Texture2D = load(LANDSCHAFT_PFAD % (id + ende))
+		for s in [knoten] + knoten.find_children("*", "Sprite2D", true, false):
+			if s is Sprite2D and s.texture != null and s.texture != bild and s.texture.resource_path.get_file().begins_with(id):
+				s.texture = bild
+	var vorn: Texture2D = load(LANDSCHAFT_PFAD % ((id if id == "hochalm" else "gebirge") + "_tunnel" + ende))
+	if bogen.texture != vorn:
+		bogen.texture = vorn
+		bogen.offset = unten_ort + ecke - bogen.position
+
 # Durchsicht: Was vor dem Gebaeude `oid` steht und es verdeckt, wird halb durchsichtig.
 # oid = "" stellt alles wieder her.
 var _durchsichtig: Array = []
@@ -4336,6 +4352,8 @@ func _zeige_landschaft(id: String, kachel: Vector2i, groesse: int) -> Node2D:
 		_als_baum(knoten, _blumen_mat if id.begins_with("beet") or id == "blumenkuebel" else _berg_mat if id in ["gebirge", "hochalm", "badesee", "huegel", "steine"] else _baum_mat)
 	_sortier_hoch(knoten, groesse * KACHEL_H / 2.0 * (DORFHAUS_MASS if id.begins_with("dorf_haus") else BOX_MASS if id.begins_with("box_") else float(MOEBEL_MASS.get(id, 1.0))))
 	_ebene.add_child(knoten)
+	if id in ["gebirge", "hochalm"]:
+		_bergbilder[id] = knoten
 	if id == "gebirge":
 		berg_oben()
 	elif id == "hochalm":

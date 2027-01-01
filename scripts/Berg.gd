@@ -9,7 +9,9 @@ static var ort := ORT                     # wo er in dieser Stadt steht (TileWor
 const GROESSE := 18
 const STRASSE := -22                       # diese Reihe (die aeussere Ringstrasse) laeuft im Tunnel
 const PORTAL := 11.0                       # so weit rechts von ort.x kommt sie heraus
-const TUNNEL_ECKE := Vector2(289 - 1152, 1200 - 1721)   # linke obere Ecke des Bogens, von der vordersten Ecke aus
+const TUNNEL_ECKE := Vector2(423 - 1152, 1228 - 1721)        # linke obere Ecke des Bogens, von der vordersten Ecke aus
+const TUNNEL_ECKE_BREIT := Vector2(289 - 1152, 1200 - 1721)  # mit Autobahn
+var _bogen: Sprite2D = null
 # Bauplatz -> Mitte im Bild (Kacheln ab ORT, siehe punkt() in tools/berg_schneiden.py)
 const PLAETZE := {
 	"burg": Vector2(1.6, 0.7), "bauplatz_berg": Vector2(6.07, -2.13), "bauplatz_berg2": Vector2(-1.95, 7.26),
@@ -84,6 +86,7 @@ func richte_ein(w) -> void:
 	bogen.offset = w.unten(ort, GROESSE) + TUNNEL_ECKE - bogen.position
 	bogen.material = w._berg_mat
 	w._ebene.add_child(bogen)
+	_bogen = bogen
 	_hinten = Sprite2D.new()   # vor den Autos, aber hinter den Tannen des Bergs
 	_hinten.texture = load("res://assets/landschaft/gebirge_tunnel_hinten.png")
 	_hinten.centered = false
@@ -93,6 +96,10 @@ func richte_ein(w) -> void:
 	_hinten.material = w._berg_mat
 	w._ebene.add_child(_hinten)
 	_eingang_pruefen()
+
+func _tunnel_pruefen() -> void:
+	var autobahn: bool = range(ort.x - 2, ort.x + GROESSE + 2).any(func(x): return welt._ist_autobahn(Vector2i(x, STRASSE)))
+	welt.tunnel_breite("gebirge", autobahn, _bogen, welt.unten(ort, GROESSE), TUNNEL_ECKE_BREIT if autobahn else TUNNEL_ECKE)
 
 func _eingang_pruefen() -> void:
 	eingang = welt.strassen.has(Vector2i(ort.x - 2, STRASSE)) and not welt.wege.has(Vector2i(ort.x - 1, STRASSE + 1))
@@ -151,6 +158,7 @@ func _process(delta: float) -> void:
 	if _takt <= 0.0:
 		_takt = 1.0
 		_eingang_pruefen()
+		_tunnel_pruefen()
 		_kuehe()
 		while _leute.size() < 7:
 			_dazu()

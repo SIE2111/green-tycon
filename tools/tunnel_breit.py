@@ -20,7 +20,7 @@ def setze(bild, ecken, **maße):
     ImageDraw.Draw(m).polygon(ecken, fill=255)
     m = m.filter(ImageFilter.GaussianBlur(7))
     gross = strecke(Image.merge('RGBA', (m, m, m, Image.new('L', bild.size, 255))), **maße).getchannel('R')
-    w = (np.asarray(gross).astype(float) / 255)[..., None]
+    w = (np.maximum(np.asarray(m), np.asarray(gross)).astype(float) / 255)[..., None]   # auch dort, wo das alte Portal war
 
     def vor(x):   # Farben mal Deckkraft, sonst bekommen durchsichtige Stellen Saeume
         p = np.asarray(x).astype(float)

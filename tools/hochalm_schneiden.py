@@ -61,16 +61,18 @@ def fertig(px, py):   # 1932er Bild -> Punkt im fertigen (gespiegelten) Bild
     return (M + HB - px) * k, (py - 400) * k
 
 
-# breiter, damit beide Gleise durchpassen (tools/tunnel_breit.py)
-PORTAL = dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.65, hoch=1.14, schieb=22.0)
+# Zwei Portale (Wunsch des Nutzers 1.1.2027): schmal, mittig auf dem einen Gleis, und breit, mittig zwischen zwei Gleisen
+# (tools/tunnel_breit.py). schieb = entlang der Mauer, 82 Punkte je Kachel quer zum Gleis
 UM = [fertig(*p) for p in [(1215, 1230), (1330, 1190), (1445, 1190), (1470, 1300), (1470, 1375), (1455, 1398), (1411, 1400), (1313, 1434), (1240, 1440), (1190, 1330)]]
-g = tunnel_breit.setze(zuschnitt(np.dstack([farbe, alpha_berg * 255])), UM, **PORTAL)
-g.save('assets/landschaft/hochalm.png')
 rand = maske([(1215, 1230), (1330, 1190), (1445, 1190), (1470, 1300), (1470, 1375), (1411, 1391), (1313, 1424), (1300, 1428), (1240, 1435), (1190, 1330)], 1.0) * (1 - maske(OEFFNUNG, 0.6))
-v = tunnel_breit.strecke(zuschnitt(np.dstack([farbe, rand * alpha * 255])), **PORTAL)
-box = v.getbbox()
-v.crop(box).save('assets/landschaft/hochalm_tunnel.png')
-print('hochalm', g.size, 'Ecke unten', (1152, round((U - 400) * 2304 / (2 * HB))), 'tunnel (TUNNEL_ECKE in Hochalm.gd):', (box[0] - 1152, box[1] - round((U - 400) * 2304 / (2 * HB))))
+for endung, PORTAL in [('', dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.0, hoch=1.0, schieb=37.0)),
+                       ('_breit', dict(cx=675.0, cy=1259.0, steig=0.28, breit=1.65, hoch=1.14, schieb=-12.0))]:
+    g = tunnel_breit.setze(zuschnitt(np.dstack([farbe, alpha_berg * 255])), UM, **PORTAL)
+    g.save('assets/landschaft/hochalm%s.png' % endung)
+    v = tunnel_breit.strecke(zuschnitt(np.dstack([farbe, rand * alpha * 255])), **PORTAL)
+    box = v.getbbox()
+    v.crop(box).save('assets/landschaft/hochalm_tunnel%s.png' % endung)
+    print('hochalm', endung, g.size, 'Ecke unten', (1152, round((U - 400) * 2304 / (2 * HB))), 'TUNNEL_ECKE', (box[0] - 1152, box[1] - round((U - 400) * 2304 / (2 * HB))))
 
 
 def kachel(px, py):
