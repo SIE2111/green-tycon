@@ -10,8 +10,8 @@ const STATION_HOCH := 62.0
 const SPUR := 19.0         # halber Abstand der zwei Seile
 const TEMPO := 85.0        # Punkte je Sekunde
 const GONDELN := 10
-const RAD_TAL := Vector2(-51, -62)   # gelbes Umlenkrad in den gemalten Stationen, ab der Mitte am Boden; die Talstation steht gespiegelt
-const RAD_BERG := Vector2(26, -48)   # die Tore zeigen zum Seil
+const RAD_TAL := Vector2(-8, -66)    # Talstation: das Seil laeuft hinten ins Dach; Bergstation: gelbes Umlenkrad im Tor (ab der Mitte am Boden)
+const RAD_BERG := Vector2(26, -48)
 const RAND := Color(0.16, 0.17, 0.18)
 const FARBEN := [Color(0.84, 0.22, 0.18), Color(0.95, 0.76, 0.2), Color(0.22, 0.5, 0.78)]
 const BILD := "res://assets/landschaft/seilbahn_%s.png"
@@ -50,7 +50,7 @@ func richte_ein(w, kachel: Vector2i, g: int) -> void:
 	position.y = w.mitte_y(Vector2(kachel), g, g) + 2.0
 	_fest.position.y = w.berg.position.y + 1.5
 	_fest.draw.connect(_zeichne_fest)
-	_tal.position.y = position.y - 1.0
+	_tal.position.y = position.y + 1.0   # vor Seil und Gondeln: sie verschwinden im Haus
 	_tal.draw.connect(func():
 		if teil > 0.0:
 			_station(_tal, _tal_ort - _tal.position, 1.25))
@@ -157,9 +157,7 @@ func _station(n: Node2D, o: Vector2, m: float) -> void:
 	var bild: String = "berg" if n == _fest else "tal"
 	if _bilder.has(bild):
 		var g: Vector2 = _bilder[bild].get_size() * 190.0 * m / _bilder[bild].get_width()
-		n.draw_set_transform(o, 0.0, Vector2(-1.0 if bild == "tal" else 1.0, 1.0))
-		n.draw_texture_rect(_bilder[bild], Rect2(Vector2(-g.x / 2.0, 42.0 - g.y), g), false)
-		n.draw_set_transform(Vector2.ZERO)
+		n.draw_texture_rect(_bilder[bild], Rect2(o + Vector2(-g.x / 2.0, 42.0 - g.y), g), false)
 		return
 	var r := Vector2(64, -32) * m
 	var l := Vector2(-64, -32) * m

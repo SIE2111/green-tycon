@@ -22,10 +22,10 @@ const WEG := [Vector2(700, 585), Vector2(760, 578), Vector2(825, 586), Vector2(8
 	Vector2(830, 742), Vector2(915, 757), Vector2(948, 780), Vector2(935, 808), Vector2(850, 838)]
 # Der Wanderweg vom Gipfel bis zur Strasse im Tal (Wunsch des Nutzers 1.1.2027): oben im Zickzack bis zum Burgweg,
 # nach der Alm neben dem Tunnel hinunter
-const GIPFEL := [Vector2(712, 182), Vector2(733, 214), Vector2(708, 250), Vector2(742, 288), Vector2(778, 322), Vector2(752, 362), Vector2(790, 398), Vector2(836, 428),
-	Vector2(806, 466), Vector2(846, 492), Vector2(800, 520), Vector2(822, 548), Vector2(850, 580), Vector2(864, 612)]
-const TAL := [Vector2(850, 838), Vector2(800, 858), Vector2(752, 890), Vector2(758, 930), Vector2(772, 966), Vector2(738, 994), Vector2(772, 1020), Vector2(736, 1046), Vector2(764, 1070),
-	Vector2(740, 1092), Vector2(712, 1112), Vector2(700, 1166)]
+const GIPFEL := [Vector2(712, 182), Vector2(726, 212), Vector2(721, 246), Vector2(741, 280), Vector2(776, 310), Vector2(770, 352), Vector2(786, 392), Vector2(826, 420),
+	Vector2(828, 456), Vector2(818, 494), Vector2(806, 528), Vector2(826, 560), Vector2(864, 612)]
+const TAL := [Vector2(850, 838), Vector2(806, 854), Vector2(772, 878), Vector2(752, 916), Vector2(755, 958), Vector2(744, 994), Vector2(751, 1032), Vector2(741, 1070),
+	Vector2(718, 1104), Vector2(700, 1166)]
 const WIESE := [Vector2(800, 845), Vector2(860, 850), Vector2(760, 835), Vector2(710, 820), Vector2(880, 880)]
 const RINNE := [Vector2(577, 640), Vector2(590, 672), Vector2(616, 692), Vector2(602, 728), Vector2(582, 757), Vector2(545, 780), Vector2(505, 806), Vector2(470, 832), Vector2(440, 852), Vector2(428, 872),
 	Vector2(422, 905), Vector2(414, 940), Vector2(400, 975), Vector2(388, 1005), Vector2(372, 1030), Vector2(336, 1051), Vector2(312, 1064)]
@@ -182,15 +182,35 @@ func _steig() -> void:
 	n.draw.connect(func():
 		for weg in [GIPFEL, TAL]:
 			var o: Array = weg.map(func(p): return welt.iso(kachel(p)))
+			var rng := RandomNumberGenerator.new()   # ausgetreten: mal breiter, mal schmaler, nie ganz gerade
+			rng.seed = 21
 			var p := PackedVector2Array()
 			for i in o.size() - 1:
-				for j in 6:
-					p.append(o[i].cubic_interpolate(o[i + 1], o[maxi(0, i - 1)], o[mini(o.size() - 1, i + 2)], j / 6.0))
+				for j in 8:
+					var q: Vector2 = o[i].cubic_interpolate(o[i + 1], o[maxi(0, i - 1)], o[mini(o.size() - 1, i + 2)], j / 8.0)
+					p.append(q + Vector2(rng.randf_range(-1.8, 1.8), rng.randf_range(-1.2, 1.2)))
 			p.append(o.back())
-			for stil in [[12.0, Color(0.33, 0.27, 0.2, 0.8)], [8.0, Color(0.74, 0.67, 0.53)]]:
+			var breit: Array = []
+			var w := 9.0
+			for i in p.size():
+				w = clampf(w + rng.randf_range(-1.4, 1.4), 6.5, 12.0)
+				breit.append(w)
+			for stil in [[7.0, Color(0.42, 0.40, 0.24, 0.28)], [2.0, Color(0.48, 0.40, 0.27, 0.55)], [-1.0, Color(0.70, 0.61, 0.45)]]:
 				for i in p.size() - 1:
-					n.draw_line(p[i], p[i + 1], stil[1], stil[0])
-					n.draw_circle(p[i], stil[0] / 2.0, stil[1])
+					var d: float = breit[i] + stil[0]
+					if stil[1].a < 1.0:   # durchsichtiger Rand: nur Striche, sonst wird es fleckig
+						n.draw_line(p[i], p[i + 1], stil[1], d)
+						continue
+					n.draw_line(p[i], p[i + 1], stil[1], d)
+					n.draw_circle(p[i], d / 2.0, stil[1])
+			for i in p.size() - 1:   # Steinchen auf dem Weg und Gras am Rand
+				var quer: Vector2 = (p[i + 1] - p[i]).orthogonal().normalized()
+				if rng.randf() < 0.4:
+					n.draw_circle(p[i] + quer * rng.randf_range(-3.0, 3.0), rng.randf_range(0.8, 1.8), Color(0.54, 0.48, 0.37) if rng.randf() < 0.6 else Color(0.84, 0.77, 0.62))
+				if rng.randf() < 0.45:
+					var g: Vector2 = p[i] + quer * (breit[i] * 0.5 + rng.randf_range(0.0, 2.5)) * (1.0 if rng.randf() < 0.5 else -1.0)
+					for h in 3:
+						n.draw_line(g, g + Vector2((h - 1) * 2.5, -rng.randf_range(3.0, 6.0)), Color(0.38, 0.46, 0.24) if h != 1 else Color(0.52, 0.58, 0.30), 1.3)
 			for i in range(5, p.size(), 17):   # rot-weiss-rote Markierung wie bei Wanderweg.gd
 				var q: Vector2 = p[i] + Vector2(13, -12)
 				n.draw_rect(Rect2(q - Vector2(7, 6), Vector2(14, 12)), Color(0.32, 0.22, 0.14))

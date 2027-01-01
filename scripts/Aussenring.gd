@@ -590,9 +590,9 @@ var _vorn: Array = []
 var _bogen_stand: Array = []
 
 func _bruecke(x0: float, x1: float, y: float, q0: float = -0.55, q1: float = 0.55) -> void:
-	for ende_x in [x0 + 0.35, x1 - 0.35]:   # Widerlager aus Stein an den Ufern
-		for q in [q0 - 0.1, q1 + 0.1]:
-			_pfeiler(Vector2(ende_x, y + q), 0.34, 30.0)
+	_st.zeichne(self)   # Gleise darunter zuerst
+	_ufersteine(x0 + 0.5, y, q0, q1)
+	_ufersteine(x1 - 0.5, y, q0, q1)
 	_bogen(_st, x0, x1, y + q0, 0, BOGEN_FELDER, self)
 	var v0: Vector2 = welt.iso(Vector2(x0, y + q1))
 	var v1: Vector2 = welt.iso(Vector2(x1, y + q1))
@@ -604,21 +604,23 @@ func _bruecke(x0: float, x1: float, y: float, q0: float = -0.55, q1: float = 0.5
 		bohlen.append_array([welt.iso(Vector2(x, y + q0)), welt.iso(Vector2(x, y + q1))])
 	_st.viele(bohlen, Color(0.27, 0.24, 0.21), 1.6)
 
-func _pfeiler(m: Vector2, b: float, hoch: float) -> void:
-	var l: Vector2 = welt.iso(m + Vector2(-b, b))
-	var v: Vector2 = welt.iso(m + Vector2(b, b))
-	var r: Vector2 = welt.iso(m + Vector2(b, -b))
-	var h: Vector2 = welt.iso(m - Vector2(b, b))
-	var ab := Vector2(0, hoch)
-	_st.flaeche(PackedVector2Array([l, v, v + ab, l + ab]), Color(0.62, 0.59, 0.53))
-	_st.flaeche(PackedVector2Array([v, r, r + ab, v + ab]), Color(0.47, 0.45, 0.41))
-	_st.flaeche(PackedVector2Array([h, r, v, l]), Color(0.71, 0.68, 0.61))
-	for i in range(1, 3):   # Steinlagen
-		var o: Vector2 = ab * i / 3.0
-		_st.zug(PackedVector2Array([l + o, v + o, r + o]), Color(0.3, 0.28, 0.25, 0.7), 1.2)
-	_st.zug(PackedVector2Array([l, v, r, h, l]), GRUEN[2], 1.5)
-	_st.zug(PackedVector2Array([l, l + ab, v + ab, r + ab, r]), GRUEN[2], 1.5)
-	_st.linie(v, v + ab, GRUEN[2], 1.3)
+# Die Bruecke liegt an beiden Enden auf einem Haufen Natursteine mit Gras (1.1.2027, die eckigen Sockel sahen nicht natuerlich aus)
+func _ufersteine(x: float, y: float, q0: float, q1: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x * 100.0) + int(y * 10.0)
+	var brocken = load("res://scripts/Hochalm.gd")
+	for q in [q0 - 0.3, q1 + 0.3]:
+		var orte: Array = []
+		for i in 11:
+			var ab := Vector2(rng.randf_range(-0.42, 0.42), rng.randf_range(-0.16, 0.16))
+			orte.append([welt.iso(Vector2(x, y + q) + ab), lerpf(13.0, 5.0, absf(ab.x) / 0.42) * rng.randf_range(0.7, 1.25)])
+		orte.sort_custom(func(u, v): return u[0].y < v[0].y)   # hintere zuerst
+		for o in orte:
+			brocken._brocken(self, o[0], o[1], rng)
+		for i in 6:   # Gras zwischen den Steinen
+			var g: Vector2 = welt.iso(Vector2(x + rng.randf_range(-0.55, 0.55), y + q + rng.randf_range(-0.05, 0.25)))
+			for h in 4:
+				_st.linie(g, g + Vector2((h - 1.5) * 3.0, -rng.randf_range(5.0, 11.0)), Color(0.38, 0.46, 0.24) if h % 2 == 0 else Color(0.52, 0.58, 0.30), 1.5)
 
 # Stellt die vorderen Boegen auf; erst nach dem Zeichnen, denn dabei darf man keine Knoten anlegen
 func _boegen_vorn(neu: Array) -> void:
