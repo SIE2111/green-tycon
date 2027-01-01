@@ -33,6 +33,9 @@ const WEICHE_WEIT := 28.0 # so weit vom Bahnhof darf das zweite Gleis liegen
 const WEICHE := 3.4       # so lang ist der Bogen einer Weiche
 var gast = null           # Max' eigener Zug (PendelZug.gd), solange er auf dem grossen Gleis ist
 var _vorgelassen := false # der andere Zug war fuer Max' Zug schon einmal frueher dran
+const GEDULD := 30.0       # so lange wartet der andere Zug hoechstens auf Max' Zug (Meldung 1.1.2027: er stand fuer immer, Max' Zug fuhr Runde um Runde)
+var _durst := 0.0          # so lange wartet er schon
+var _durst_dran := 0
 var weiche := -999.0      # y der Mitte des zweiten Gleises; -999 = keines
 var wagen_zahl := WAGEN_MAX
 var gemerkt: Array = []    # [weiche, wagen_zahl] aus dem Spielstand: beim Laden bleibt das zweite Gleis, wo es war
@@ -1047,7 +1050,7 @@ func _lang(z: Zug) -> float:
 
 # 0 = noch warten, 1 = nur ein Stueck hinaus und zurueck, 2 = ganze Runde
 func gast_start(g, runde: bool) -> int:
-	if _beide or _ausflug or _gast_da() or _zuege.is_empty() or _zuege.any(func(z): return z.abzweig != null or z.zurueck):
+	if _beide or _ausflug or _gast_da() or _zuege.is_empty() or _durst > GEDULD or _zuege.any(func(z): return z.abzweig != null or z.zurueck):
 		return 0
 	var z: Zug = _zuege[_dran] if hat_weiche() else _zuege[0]
 	if runde and z.richtung == g.vor:
@@ -1096,9 +1099,14 @@ func _process(delta: float) -> void:
 	if _ausflug:
 		return
 	_signale_stellen()
+	if _durst_dran != _dran or _beide or _zuege.size() < 2:
+		_durst_dran = _dran
+		_durst = 0.0
+	else:
+		_durst += delta
 	if eigen != null and is_instance_valid(eigen) and not _zuege.any(func(z): return z.abzweig != null or not z.zurueck and _naechste_weiche(z) != null):
 		eigen.platz_machen(false)
-	if hat_weiche() and not _beide and not _gast_da() and not _vorgelassen and eigen != null and is_instance_valid(eigen) and eigen.will_hinaus():
+	if hat_weiche() and not _beide and not _gast_da() and not _vorgelassen and _durst < GEDULD and eigen != null and is_instance_valid(eigen) and eigen.will_hinaus():
 		var d: Zug = _zuege[_dran]
 		if d.richtung != eigen._zug.vor and d.halt > 0.0 and d.ort == _halteplatz(d) and d.abzweig == null and not d.zurueck:   # Max' Zug wartet: der andere faehrt zuerst
 			_dran = 1 - _dran
@@ -1367,6 +1375,8 @@ func _fahre(z: Zug, delta: float) -> void:
 			_vorgelassen = false if eigen == null or not is_instance_valid(eigen) or eigen._zug == null or not is_instance_valid(eigen._zug) or z.richtung != eigen._zug.vor else _vorgelassen
 			_dran = 1 - _dran
 			_zuege[_dran].halt = 3.0
+			if _durst > GEDULD:   # er hat lange gewartet: jetzt faehrt er seine ganze Runde, auch wenn Max' Zug hinaus will
+				_vorgelassen = true
 			if _zuege.all(func(x): return x.abzweig == null and not x.zurueck and x.ort == _halteplatz(x)) and _darf_beide():
 				_beide = true
 				for x in _zuege:
