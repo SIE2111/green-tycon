@@ -477,3 +477,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Polizei fährt öfter (1.1.2027, Wunsch des Nutzers: „sehr wenig Polizeieinsätze“; Einsatz.PAUSE alle 40 bis 80 s, meist mit Blaulicht); Feuerwehr und Rettung bleiben selten, weiterhin nie zwei zugleich.
 - Alle Gleise sind so hell wie das gemalte Gleis am alten Bahnhof (1.1.2027, Wunsch des Nutzers): Farben in Kiesbett.gd (SCHWELLE, SCHIENE, HOLZ), Kies aus tools/kiesbett.py. Nie wieder dunkle Schwellen oder dunklen Schotter.
 - Eine Straße längs auf dem großen Gleis gibt es nicht (1.1.2027; BuildingMap._gleis_strassen_raeumen bei jedem Laden), dort lagen sonst auf der ganzen Länge Bretter.
+- Material fürs Erfinden nach Größe (1.1.2027, Wunsch des Nutzers; BuildingMap.MUSTER_GROSS, KLEINGERAET): Fahrzeuge, große Windkraft und Häuser deutlich teurer, kleine Haushaltsroboter billig. Neue große Erfindungen dort eintragen.

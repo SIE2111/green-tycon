@@ -9823,7 +9823,18 @@ func _inv_material(pid: String) -> float:
 	var c: float = float(PRODUCTS[pid][2])
 	if c <= 100.0:
 		return 0.0
-	return float(int(round(c * 0.15 / 10.0)) * 10)
+	var k: float = float(int(round(c * 0.15 / 10.0)) * 10)
+	if pid in KLEINGERAET:
+		return float(int(round(k * 0.4 / 10.0)) * 10)
+	return maxf(k, float(MUSTER_GROSS.get(pid, 0.0)))
+
+# Das Material fuer das erste Muster richtet sich nach der Groesse (Wunsch des Nutzers 1.1.2027: ein Auto kostet viel mehr
+# als ein Poolroboter). Grosses kostet mindestens so viel, kleine Helfer nur 40 % vom Wert nach der Lizenz.
+const MUSTER_GROSS := {"ebike": 10000.0, "hybridauto": 12000.0, "dreiliter": 12000.0, "eauto": 14000.0, "pluginhybrid": 14000.0, "etaxi": 14000.0,
+	"hybridbus": 20000.0, "ebus": 24000.0, "autobus": 28000.0, "wasserstoffzug": 40000.0, "eflug": 45000.0,
+	"windrad": 5000.0, "gearless": 9000.0, "rotorblatt": 8000.0, "turbine5": 18000.0, "turbine8": 30000.0,
+	"niedrigenergiehaus": 7000.0, "plusenergie": 12000.0}
+const KLEINGERAET := ["poolroboter", "saugroboter", "maehroboter"]
 
 # Das Material bezahlt Max automatisch, wenn er mit der Erfindung anfaengt
 var matpakete: Array = []       # frueher im Shop gekaufte Pakete aus alten Spielstaenden, gelten noch
