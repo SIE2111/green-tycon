@@ -1,0 +1,20 @@
+# Bogen U1 (Ueberfuehrung) und S8 (Schlucht) -> assets/landschaft/ueberfuehrung.png und schlucht.png
+# Magenta wird herausgerechnet, auch zwischen den Gelaenderstaeben. Prompts: docs/ueberfuehrung_bogen.md, docs/schlucht_bogen.md
+import numpy as np
+from PIL import Image
+
+for quelle, ziel in [('bogen_U1', 'ueberfuehrung'), ('bogen_S8', 'schlucht')]:
+    p = np.asarray(Image.open('assets/bogen_roh/%s.jpeg' % quelle).convert('RGB')).astype(float)
+    r, g, b = p[..., 0], p[..., 1], p[..., 2]
+    m = np.clip((np.minimum(r, b) - g - 20) / 180.0, 0, 1)      # Anteil Magenta
+    a = 1 - m
+    farbe = (p - m[..., None] * np.array([250.0, 0.0, 250.0])) / np.maximum(a, 0.05)[..., None]
+    farbe = np.clip(farbe, 0, 255)
+    rest = np.maximum(np.minimum(farbe[..., 0], farbe[..., 2]) - farbe[..., 1] - 12, 0)   # Rosa-Saum
+    farbe[..., 0] -= rest
+    farbe[..., 2] -= rest
+    a[a < 0.12] = 0
+    bild = Image.fromarray(np.dstack([farbe, a * 255]).astype('uint8'), 'RGBA')
+    box = bild.getchannel('A').point(lambda x: 255 if x > 40 else 0).getbbox()
+    bild.crop(box).save('assets/landschaft/%s.png' % ziel)
+    print(ziel, bild.size, box)

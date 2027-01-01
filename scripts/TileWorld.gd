@@ -1943,6 +1943,9 @@ func _bruecken_decks() -> void:
 		n.position = Vector2(0, deck_sortier(r))
 		n.draw.connect(func():
 			n.draw_set_transform(-n.position)
+			if r.size() > 5:
+				_ueberfuehrung_bild(n, r)
+				return
 			_bruecke_pfeiler(n, r)
 			_bruecke_bild(n, r))
 		_ebene.add_child(n)
@@ -2074,7 +2077,7 @@ func _bruecke_unten(r: Array) -> void:
 	if r.size() > 5 and r[5] == "unter":
 		_unterfuehrung(r)
 		return
-	if n < 3 and r.size() < 6:
+	if r.size() > 5 or n < 3:
 		return
 	var dv := Vector2(r[1])
 	var qv := Vector2(dv.y, dv.x)
@@ -2177,6 +2180,47 @@ func _bruecke_bild(z: CanvasItem, r: Array) -> void:
 				pts.append(mitte + laengs * u + quer * e.y - Vector2(0, _hub_bei(s - vor, r)))
 				uvs.append((BRUECKE_MITTE + BRUECKE_LAENGS * (u if absf(u) > 0.5 else u * 0.95) + BRUECKE_QUER * e.y) / mass)
 			z.draw_colored_polygon(pts, Color.WHITE, uvs, BRUECKE_NEU)
+
+# Ueberfuehrung aus dem gemalten Bild (Bogen U1): in senkrechten Streifen auf die Rampen gelegt, so passt sie zu jeder Laenge,
+# und die Fahrbahn liegt genau dort, wo die Autos fahren. Punkte im Bild: Mitte der Fahrbahn, Enden der Durchfahrt.
+const UEBER_BILD := preload("res://assets/landschaft/ueberfuehrung.png")
+const UEBER_MITTE := [Vector2(100, 66), Vector2(440, 150), Vector2(900, 243), Vector2(1050, 286), Vector2(1250, 357),
+	Vector2(1420, 418), Vector2(1620, 522), Vector2(1980, 715), Vector2(2300, 870)]
+const UEBER_DURCH := [1060.0, 1380.0]   # hier beginnt und endet das ebene Stueck
+const UEBER_MASS := 0.45                # Welt-Pixel je Bild-Pixel in der Hoehe
+
+func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
+	var dv := Vector2(r[1])
+	var a: Vector2 = Vector2(r[0]) + Vector2(dv.y, dv.x) * 0.5
+	var n: float = r[2]
+	var bild: Vector2 = UEBER_BILD.get_size()
+	var xs: Array = [0.0, bild.x, UEBER_DURCH[0], UEBER_DURCH[1]]
+	for i in 49:
+		xs.append(bild.x * i / 48.0)
+	for p in UEBER_MITTE:
+		xs.append(p.x)
+	xs.sort()
+	var ecke := func(x: float, y: float) -> Vector2:
+		var s: float
+		if x < UEBER_DURCH[0]:
+			s = remap(x, UEBER_MITTE[0].x, UEBER_DURCH[0], -float(r[3]), 0.0)
+		elif x < UEBER_DURCH[1]:
+			s = remap(x, UEBER_DURCH[0], UEBER_DURCH[1], 0.0, n)
+		else:
+			s = remap(x, UEBER_DURCH[1], UEBER_MITTE[-1].x, n, n + float(r[4]))
+		var i := 1
+		while i < UEBER_MITTE.size() - 1 and x > UEBER_MITTE[i].x:
+			i += 1
+		var mitte: float = remap(x, UEBER_MITTE[i - 1].x, UEBER_MITTE[i].x, UEBER_MITTE[i - 1].y, UEBER_MITTE[i].y)
+		return iso(a + dv * s) + Vector2(0, (y - mitte) * UEBER_MASS - _hub_bei(s, r))
+	for j in xs.size() - 1:
+		var x0: float = xs[j]
+		var x1: float = xs[j + 1]
+		if x1 - x0 < 1.0:
+			continue
+		var pts := PackedVector2Array([ecke.call(x0, 0.0), ecke.call(x1, 0.0), ecke.call(x1, bild.y), ecke.call(x0, bild.y)])
+		var uvs := PackedVector2Array([Vector2(x0, 0) / bild, Vector2(x1, 0) / bild, Vector2(x1, bild.y) / bild, Vector2(x0, bild.y) / bild])
+		z.draw_colored_polygon(pts, Color.WHITE, uvs, UEBER_BILD)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):
