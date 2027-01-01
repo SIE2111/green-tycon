@@ -1989,7 +1989,6 @@ func _bruecken_decks() -> void:
 		_deck_knoten.append(n)
 
 # Die moderne Bruecke steigt schon auf dem Ufer an und steht auf Pfeilern hoch ueber dem Wasser (Wunsch des Nutzers 25.12.2026)
-const BRUECKE_HOCH := 56.0      # Welt-Pixel ueber dem Wasser
 const BRUECKE_RAMPE := 1.35     # Kacheln bis zur vollen Hoehe, wenn am Ufer kein Platz ist
 const BRUECKE_BETON := [Color(0.72, 0.70, 0.65), Color(0.55, 0.54, 0.51), Color(0.18, 0.17, 0.16)]   # vorn, seitlich, Linie
 var _neue_reihen: Array = []    # [erste Wasserkachel, Richtung, Laenge, Rampenkacheln davor, danach]
@@ -2016,7 +2015,7 @@ func _hub_bei(s: float, r: Array) -> float:
 		h = minf(h, smoothstep(0.0, lang, seite[0] + seite[1]))
 	if r.size() > 5:
 		return (UEBER_HOCH if r[5] == "ueber" else -UNTER_TIEF) * h
-	return BRUECKE_HOCH * h
+	return _stein_hub(s, float(r[2]))
 
 # So hoch liegt die Fahrbahn der modernen Bruecke an dieser Stelle; 0 = keine Bruecke
 func neue_bruecke_hub(kachel: Vector2) -> float:
@@ -2025,7 +2024,12 @@ func neue_bruecke_hub(kachel: Vector2) -> float:
 		var ab: Vector2 = kachel - Vector2(r[0])
 		var quer: float = ab.y if d.x != 0.0 else ab.x
 		var s: float = ab.dot(d)
-		if quer >= 0.0 and quer < 1.0 and s >= -float(r[3]) and s <= float(int(r[2]) + int(r[4])):
+		var vor: float = float(r[3])
+		var nach: float = float(r[4])
+		if r.size() == 5 and int(r[2]) >= 3:   # die Steinbruecke reicht so weit wie ihr Bild
+			vor = (STEIN_DURCH[0] - STEIN_MITTE[0].x) / (STEIN_DURCH[1] - STEIN_DURCH[0]) * int(r[2])
+			nach = (STEIN_MITTE[-1].x - STEIN_DURCH[1]) / (STEIN_DURCH[1] - STEIN_DURCH[0]) * int(r[2])
+		if quer >= 0.0 and quer < 1.0 and s >= -vor and s <= float(r[2]) + nach:
 			return _hub_bei(s, r)
 	return 0.0
 
@@ -2173,76 +2177,79 @@ const UEBER_DURCH := [1060.0, 1380.0]   # hier beginnt und endet das ebene Stuec
 const UEBER_MASS := 0.45                # Welt-Pixel je Bild-Pixel in der Hoehe
 
 func _ueberfuehrung_bild(z: CanvasItem, r: Array) -> void:
-	_auf_rampen(z, r, UEBER_BILD, UEBER_MITTE, UEBER_DURCH, UEBER_MASS, INF, UEBER_MASS)
-
-# Steinbruecke mit drei Boegen (Bogen BR1): wie die Ueberfuehrung. Unter der Fahrbahn wird das Bild gestaucht,
-# damit die Pfeiler im Wasser stehen und die Mauern der Rampen nicht tief in den Boden ragen.
-const STEIN_BILD := preload("res://assets/landschaft/bruecke_stein.png")
-const STEIN_MITTE := [Vector2(100, 75), Vector2(440, 150), Vector2(900, 241), Vector2(1050, 282), Vector2(1400, 410),
-	Vector2(1550, 484), Vector2(1900, 670), Vector2(2300, 880)]
-const STEIN_DURCH := [560.0, 1690.0]   # von Widerlager zu Widerlager: das liegt ueber dem Wasser
-const STEIN_MASS := 0.40
-const STEIN_RAND := 85.0               # so weit unter der Mitte (Bild-Pixel) endet die Fahrbahn
-
-func _stein_bild(z: CanvasItem, r: Array) -> void:
-	_auf_rampen(z, r, STEIN_BILD, STEIN_MITTE, STEIN_DURCH, STEIN_MASS, STEIN_RAND, 0.27)
-
-func _auf_rampen(z: CanvasItem, r: Array, tex: Texture2D, linie: Array, durch: Array, mass: float, rand: float, mass_unten: float) -> void:
 	var dv := Vector2(r[1])
 	var a: Vector2 = Vector2(r[0]) + Vector2(dv.y, dv.x) * 0.5
 	var n: float = r[2]
-	var bild: Vector2 = tex.get_size()
-	var xs: Array = [0.0, bild.x, durch[0], durch[1]]
+	var bild: Vector2 = UEBER_BILD.get_size()
+	var xs: Array = [0.0, bild.x, UEBER_DURCH[0], UEBER_DURCH[1]]
 	for i in 49:
 		xs.append(bild.x * i / 48.0)
-	for p in linie:
+	for p in UEBER_MITTE:
 		xs.append(p.x)
 	xs.sort()
 	var ecke := func(x: float, y: float) -> Vector2:
 		var s: float
-		if x < durch[0]:
-			s = remap(x, linie[0].x, durch[0], -float(r[3]), 0.0)
-		elif x < durch[1]:
-			s = remap(x, durch[0], durch[1], 0.0, n)
+		if x < UEBER_DURCH[0]:
+			s = remap(x, UEBER_MITTE[0].x, UEBER_DURCH[0], -float(r[3]), 0.0)
+		elif x < UEBER_DURCH[1]:
+			s = remap(x, UEBER_DURCH[0], UEBER_DURCH[1], 0.0, n)
 		else:
-			s = remap(x, durch[1], linie[-1].x, n, n + float(r[4]))
+			s = remap(x, UEBER_DURCH[1], UEBER_MITTE[-1].x, n, n + float(r[4]))
 		var i := 1
-		while i < linie.size() - 1 and x > linie[i].x:
+		while i < UEBER_MITTE.size() - 1 and x > UEBER_MITTE[i].x:
 			i += 1
-		var mitte: float = remap(x, linie[i - 1].x, linie[i].x, linie[i - 1].y, linie[i].y)
-		var hub: float = _hub_bei(s, r)
-		var ab: float = y - mitte
-		var tief: float = ab * mass
-		if ab > rand:   # unter der Fahrbahn: am Ufer flacher als ueber dem Wasser
-			tief = rand * mass + (ab - rand) * lerpf(0.12, mass_unten, clampf(hub / BRUECKE_HOCH, 0.0, 1.0))
-		return iso(a + dv * s) + Vector2(0, tief - hub)
+		var mitte: float = remap(x, UEBER_MITTE[i - 1].x, UEBER_MITTE[i].x, UEBER_MITTE[i - 1].y, UEBER_MITTE[i].y)
+		return iso(a + dv * s) + Vector2(0, (y - mitte) * UEBER_MASS - _hub_bei(s, r))
 	for j in xs.size() - 1:
 		var x0: float = xs[j]
 		var x1: float = xs[j + 1]
 		if x1 - x0 < 1.0:
 			continue
-		var m0: float = remap(clampf(x0, linie[0].x, linie[-1].x), linie[0].x, linie[-1].x, linie[0].y, linie[-1].y)
-		var m1: float = m0
-		for i in range(1, linie.size()):   # Knick: Ende der Fahrbahn im Bild
-			for e in 2:
-				var x: float = [x0, x1][e]
-				if x >= linie[i - 1].x and x <= linie[i].x:
-					var y: float = remap(x, linie[i - 1].x, linie[i].x, linie[i - 1].y, linie[i].y)
-					if e == 0:
-						m0 = y
-					else:
-						m1 = y
-		var k0: Array = [0.0, bild.y]
-		var k1: Array = [0.0, bild.y]
-		if rand < INF:
-			k0 = [0.0, clampf(m0 + rand, 1.0, bild.y - 1.0), bild.y]
-			k1 = [0.0, clampf(m1 + rand, 1.0, bild.y - 1.0), bild.y]
-		for i in k0.size() - 1:
-			var pts := PackedVector2Array([ecke.call(x0, k0[i]), ecke.call(x1, k1[i]), ecke.call(x1, k1[i + 1]), ecke.call(x0, k0[i + 1])])
-			var uvs := PackedVector2Array([Vector2(x0, k0[i]) / bild, Vector2(x1, k1[i]) / bild, Vector2(x1, k1[i + 1]) / bild, Vector2(x0, k0[i + 1]) / bild])
-			for f in [[0, 1, 2], [0, 2, 3]]:   # als zwei Dreiecke; laeuft eines auf null zusammen, faellt es weg
-				if absf((pts[f[1]] - pts[f[0]]).cross(pts[f[2]] - pts[f[0]])) > 0.5:
-					z.draw_colored_polygon(PackedVector2Array([pts[f[0]], pts[f[1]], pts[f[2]]]), Color.WHITE, PackedVector2Array([uvs[f[0]], uvs[f[1]], uvs[f[2]]]), tex)
+		var pts := PackedVector2Array([ecke.call(x0, 0.0), ecke.call(x1, 0.0), ecke.call(x1, bild.y), ecke.call(x0, bild.y)])
+		var uvs := PackedVector2Array([Vector2(x0, 0) / bild, Vector2(x1, 0) / bild, Vector2(x1, bild.y) / bild, Vector2(x0, bild.y) / bild])
+		z.draw_colored_polygon(pts, Color.WHITE, uvs, UEBER_BILD)
+
+# Steinbruecke mit drei Boegen (Bogen BR1): unverzerrt in einem Stueck, nur senkrecht schraeg gestellt, damit die beiden
+# Strassenenden im Bild auf der Strasse liegen (1.1.2027: in Streifen verbogen sah die Seite nicht gut aus).
+# Die Widerlager liegen an den Ufern, die Autos fahren der gemalten Fahrbahn nach.
+const STEIN_BILD := preload("res://assets/landschaft/bruecke_stein.png")
+const STEIN_MITTE := [Vector2(100, 75), Vector2(440, 150), Vector2(900, 241), Vector2(1050, 282), Vector2(1400, 410),
+	Vector2(1550, 484), Vector2(1900, 670), Vector2(2300, 880)]   # Mitte der Fahrbahn im Bild, erstes und letztes am Boden
+const STEIN_DURCH := [560.0, 1690.0]   # von Widerlager zu Widerlager: das liegt ueber dem Wasser
+const STEIN_WEICH := 230.0             # so viele Bild-Punkte laufen an den Enden weich aus
+
+# Gerade am Boden durch die beiden Enden
+func _stein_boden(x: float) -> float:
+	return remap(x, STEIN_MITTE[0].x, STEIN_MITTE[-1].x, STEIN_MITTE[0].y, STEIN_MITTE[-1].y)
+
+# Hoehe je Bild-Punkt; etwas mehr als in der Breite, damit die Fahrbahn so breit wie die Strasse wirkt
+func _stein_mass(n: float) -> float:
+	return n * 64.0 / (STEIN_DURCH[1] - STEIN_DURCH[0]) * 1.3
+
+func _stein_hub(s: float, n: float) -> float:
+	var x: float = remap(s, 0.0, n, STEIN_DURCH[0], STEIN_DURCH[1])
+	if x <= STEIN_MITTE[0].x or x >= STEIN_MITTE[-1].x:
+		return 0.0
+	var i := 1
+	while i < STEIN_MITTE.size() - 1 and x > STEIN_MITTE[i].x:
+		i += 1
+	var mitte: float = remap(x, STEIN_MITTE[i - 1].x, STEIN_MITTE[i].x, STEIN_MITTE[i - 1].y, STEIN_MITTE[i].y)
+	return maxf(0.0, _stein_boden(x) - mitte) * _stein_mass(n)
+
+func _stein_bild(z: CanvasItem, r: Array) -> void:
+	var dv := Vector2(r[1])
+	var a: Vector2 = Vector2(r[0]) + Vector2(dv.y, dv.x) * 0.5
+	var n: float = r[2]
+	var bild: Vector2 = STEIN_BILD.get_size()
+	var ecke := func(x: float, y: float) -> Vector2:
+		return iso(a + dv * remap(x, STEIN_DURCH[0], STEIN_DURCH[1], 0.0, n)) + Vector2(0, (y - _stein_boden(x)) * _stein_mass(n))
+	var xs: Array = [0.0, STEIN_WEICH, bild.x - STEIN_WEICH, bild.x]
+	for i in 3:
+		var pts := PackedVector2Array([ecke.call(xs[i], 0.0), ecke.call(xs[i + 1], 0.0), ecke.call(xs[i + 1], bild.y), ecke.call(xs[i], bild.y)])
+		var uvs := PackedVector2Array([Vector2(xs[i], 0) / bild, Vector2(xs[i + 1], 0) / bild, Vector2(xs[i + 1], bild.y) / bild, Vector2(xs[i], bild.y) / bild])
+		var links := Color(1, 1, 1, 0.0 if i == 0 else 1.0)
+		var rechts := Color(1, 1, 1, 0.0 if i == 2 else 1.0)
+		z.draw_polygon(pts, PackedColorArray([links, rechts, rechts, links]), uvs, STEIN_BILD)
 
 func gebaeude_bild(id: String, stufe: int) -> Texture2D:
 	if BILD_ERSATZ.has(id) and not ResourceLoader.exists(GEBAEUDE_PFAD % [id, 1]):
