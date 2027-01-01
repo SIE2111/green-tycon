@@ -531,6 +531,14 @@ func karte(liste: VBoxContainer) -> void:
 			unten.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			unten.custom_minimum_size.x = 170
 		v.add_child(unten)
+		if not gut:
+			var tipp := Button.new()
+			tipp.text = "💡 Tipp"
+			tipp.focus_mode = Control.FOCUS_NONE
+			tipp.mouse_filter = Control.MOUSE_FILTER_STOP
+			tipp.custom_minimum_size = Vector2(0, 38)
+			tipp.pressed.connect(func(): map.ziel_tipp.oeffne(z))
+			v.add_child(tipp)
 		pc.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not Wischen.gewischt:
 				map._ziel_hilfe(z[0]))

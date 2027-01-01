@@ -304,6 +304,7 @@ func auf() -> void:
 	_fuellen()
 
 func zu() -> void:
+	map.ziel_tipp.zu()
 	if fenster != null:
 		fenster.queue_free()
 		fenster = null

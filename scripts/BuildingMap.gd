@@ -28,6 +28,7 @@ var klima = KlimaScript.new(self)      # Luft, Wasser, Strom, Recycling, Klimage
 var musik: Node = null   # Hintergrundmusik (scripts/Musik.gd)
 var _mus_b: Button
 var einfuehrung = preload("res://scripts/Einfuehrung.gd").new(self)   # K.I. erklaert beim ersten Start die Kennzahlen
+var ziel_tipp = preload("res://scripts/ZielTipp.gd").new(self)   # Knopf "Tipp" bei jedem Jahrzehnt-Ziel
 var ziel = preload("res://scripts/Dekadenziel.gd").new(self)   # Umweltziel je Jahrzehnt, Verlaengerung
 var filt = FilterScript.new(self)        # Filter, Brachvogel und Lindner
 const KohleScript = preload("res://scripts/Kohle.gd")
