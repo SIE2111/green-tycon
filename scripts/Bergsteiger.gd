@@ -1,7 +1,7 @@
 extends Node2D
 # Bergsteigergruppe am grossen Berg (Wunsch des Nutzers 1.1.2027): fuenf Leute am Seil steigen ueber das Schneefeld zum
 # Gipfelkreuz, rasten dort, winken und gehen wieder hinunter. Nur Schmuck. Den Weg gibt Berg.gd vor (Punkte der Karte).
-# Bilder: Bogen M16 in docs/bergsteiger_kraftwerk_bogen.md (bergsteiger_<1..4>_h von hinten, _v von vorn), bis dahin gezeichnet.
+# Bilder: Bogen M17 in docs/bergsteiger_kraftwerk_bogen.md (bergsteiger_<1..4>_h von hinten, _v von vorn), bis dahin gezeichnet.
 
 const BILD := "res://assets/verkehr/bergsteiger_%d_%s.png"
 const LEUTE := 5

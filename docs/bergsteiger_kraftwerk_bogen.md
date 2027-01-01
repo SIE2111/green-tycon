@@ -1,15 +1,15 @@
-# Bilder für die Bergsteiger (M16) und das größere Wasserkraftwerk (SW4)
+# Bilder für die Bergsteiger (M17) und das größere Wasserkraftwerk (SW4)
 
 Beides läuft schon im Spiel: Die Bergsteiger sind bis dahin einfach gezeichnet, das Kraftwerk behält beim Ausbau sein jetziges Haus.
 
 | Bogen | Was | Vorlage mitschicken | Speichern als |
 |---|---|---|---|
-| M16 | vier Bergsteiger, von hinten und von vorne | `assets/landschaft/gebirge.png` | `assets/bogen_roh/bogen_M16.png` (oder .jpg) |
+| M17 | vier Bergsteiger, von hinten und von vorne | `assets/landschaft/gebirge.png` | `assets/bogen_roh/bogen_M17.png` (oder .jpg) |
 | SW4 | Wasserkraftwerk nach Ausbau 1 und 2 | `assets/landschaft/kraftwerk_haus.png` | `assets/bogen_roh/bogen_SW4.png` |
 
-Danach: `python tools/leute_schneiden.py` (M16) und `python tools/staumauer_schneiden.py` (SW4).
+Danach: `python tools/leute_schneiden.py` (M17) und `python tools/staumauer_schneiden.py` (SW4).
 
-## Bogen M16: Bergsteigergruppe
+## Bogen M17: Bergsteigergruppe
 
 | Spalte | oben, von hinten | unten, von vorne |
 |---|---|---|
