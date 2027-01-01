@@ -3099,6 +3099,17 @@ func land_bereinigen() -> void:
 var _rand_knoten: Array = []
 var _rand_stand := []
 var _rand_jahr := 1980
+# Baeume halten vom grossen Gleis ein Feld neben dem Schotter Abstand (Wunsch des Nutzers 1.1.2027)
+func baum_zu_nah(k: Vector2i) -> bool:
+	if bahn != null and absi(k.x - bahn.spalte) <= 2:
+		return true
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var t := k + Vector2i(x, y)
+			if _gleis_zu.has(t) or aussenring != null and aussenring.doppel_felder.has(t):
+				return true
+	return false
+
 var rand_belegt := Callable()   # BuildingMap: steht hier ein Gebaeude oder Grundstueck?
 
 var _kartenrand: Node2D = null   # Strich: bis hierher kann man bauen
@@ -3135,7 +3146,7 @@ func setze_randbaeume(jahr: int) -> void:
 				continue
 			if orte_zu.has(k):   # kein Baum mitten auf einer Weide
 				continue
-			if (bahn != null and absi(k.x - bahn.spalte) <= 1) or (rand_belegt.is_valid() and rand_belegt.call(k)):
+			if baum_zu_nah(k) or (rand_belegt.is_valid() and rand_belegt.call(k)):
 				continue
 			if [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].any(func(d): return schienen.has(k + d) or strassen.has(k + d) or wege.has(k + d)):
 				continue   # Baeume verdecken keine Gleise, Strassen und Wege

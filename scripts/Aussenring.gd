@@ -228,7 +228,7 @@ func doppel_messen() -> bool:
 					if q.x < -welt.RAND or q.y < -welt.RAND or q.x >= welt.N + welt.RAND or q.y >= welt.N + welt.RAND:
 						welt._gleis_zu[q] = true
 		for i in range(welt.land.size() - 1, -1, -1):   # Baeume weichen
-			if int(welt.land[i][2]) == 1 and doppel_felder.has(welt.land[i][1]) and not welt.land_fest(i):
+			if int(welt.land[i][2]) == 1 and not welt.land_fest(i) and (doppel_felder.has(welt.land[i][1]) or str(welt.land[i][0]).begins_with("baum") and welt.baum_zu_nah(welt.land[i][1])):
 				welt.land_loesche(i)
 		if not (welt._rand_stand.is_empty() and welt._rand_reihen.is_empty()):
 			welt.setze_randbaeume(welt._rand_jahr)

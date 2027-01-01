@@ -4258,6 +4258,19 @@ func _baeume_vom_weg() -> void:
 		_welt.baue_landschaft()
 		_welt.speichern()
 
+# Baeume, die schon zu nah am grossen Gleis stehen, kommen einmal weg; spaeter selbst gepflanzte bleiben
+func _baeume_vom_gleis() -> void:
+	if _awards.get("baeume_gleis", false) or _welt.aussenring == null:
+		return
+	_awards["baeume_gleis"] = true
+	var vorher: int = _welt.land.size()
+	for i in range(_welt.land.size() - 1, -1, -1):
+		if str(_welt.land[i][0]).begins_with("baum") and not _welt.land_fest(i) and _welt.baum_zu_nah(_welt.land[i][1]):
+			_welt.land.remove_at(i)
+	if _welt.land.size() != vorher:
+		_welt.baue_landschaft()
+		_welt.speichern()
+
 # Rund um Fabriken und Werke liegt Sand statt Wiese (Wunsch des Nutzers 22.12.2026): ein Feld breit und auf dem eigenen Grund (23.12.2026), nur auf freier Wiese.
 # Jedes Werk einmal, danach darf der Spieler es im Planen wieder umfaerben.
 func _werk_sand() -> void:
@@ -4291,6 +4304,7 @@ func _werk_lage() -> void:
 	_fabrik_vergroessern()
 	_werk_sand()
 	_baeume_vom_weg()
+	_baeume_vom_gleis()
 	if _lage_v == 1:
 		_saege_lichtung()
 	if _lage_v >= 1:
