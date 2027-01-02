@@ -14880,7 +14880,7 @@ func _place_bau_img(o: Dictionary) -> void:
 	var rauch: float = _rauch_staerke if float(o["emission"]) > 0.0 else 0.0
 	# neue und umgebaute Fabriken rauchen gar nicht mehr (Wunsch des Nutzers 29.12.2026)
 	var sauber: float = filt.rauch_weniger(String(o["id"]))   # jeder Filter im Werk: weniger und hellerer Rauch (Wunsch des Nutzers)
-	if rauch > 0.0 and filt.staubt(String(o["id"])):   # ein altes Werk ohne Filter qualmt immer deutlich
+	if float(o["emission"]) > 0.0 and filt.staubt(String(o["id"])):   # ein altes Werk ohne Filter qualmt immer deutlich
 		rauch = maxf(rauch, 0.6)
 	if sauber > 0.0 and rauch > 0.0:
 		rauch = maxf(0.08, rauch * (1.0 - sauber))
