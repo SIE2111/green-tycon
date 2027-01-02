@@ -195,8 +195,31 @@ func hallen_plaetze(werk: String, stufe: int) -> int:
 		return int(AUSBAU[werk][clampi(stufe, 1, 2) - 1]) if stufe <= 2 else maxi(int(AUSBAU[werk][1]), stufe + 1)   # alte Staende: Stufe 4 hatte 5
 	return int(GLEICHZEITIG_WERK.get(werk, GLEICHZEITIG)) + (stufe - 1 if werk == "lagerhalle" else 0)
 
+# Grosse Dinge (Wunsch des Nutzers 2.1.2027) brauchen drei Plaetze und mindestens drei Arbeiter im Werk
+const GROSS_PLAETZE := 3
+const GROSS_LEUTE := 3
+
+func braucht_plaetze(pid: String) -> int:
+	return GROSS_PLAETZE if pid in GROSS else 1
+
+func belegt(werk: String) -> int:
+	var n := 0
+	for a in laufende(werk) + serien_in(werk):
+		n += braucht_plaetze(a["pid"])
+	return n
+
 func voll(werk: String) -> bool:
-	return laufende(werk).size() + serien_in(werk).size() >= plaetze(werk)
+	return belegt(werk) >= plaetze(werk)
+
+# "" = das grosse Ding kann hier gebaut werden, sonst was fehlt
+func gross_sperre(werk: String, pid: String) -> String:
+	if not pid in GROSS:
+		return ""
+	if int(map.werk_ma.get(werk, 0)) < GROSS_LEUTE:
+		return map.tr("Dafür brauchst du %d Arbeiter in diesem Werk, jetzt sind es %d.") % [GROSS_LEUTE, int(map.werk_ma.get(werk, 0))]
+	if plaetze(werk) - belegt(werk) < GROSS_PLAETZE:
+		return map.tr("Dafür müssen %d Plätze frei sein. Warte, bis etwas fertig ist, oder erweitere die Halle.") % GROSS_PLAETZE
+	return ""
 
 # Beschriftung fuer den Knopf in der Halle: wie voll ist dieses Lager?
 func lager_kurz(t: String) -> String:
@@ -686,6 +709,8 @@ func bestellen(werk: String, code: String) -> String:
 			map.mat._liefern(s, int(f[s]))
 		map._rebuild_hand(true)
 		return "Das Material ist da. Jetzt können wir %s bauen." % map.PRODUCTS[pid][0]
+	if gross_sperre(werk, pid) != "":
+		return gross_sperre(werk, pid)
 	var n: int = kunden_stueck(werk, pid) if art == "auftrag" else vorrat_stueck(werk, pid)
 	if art == "auftrag" and not kunde_da(pid):
 		return "Dafür gibt es gerade keinen Kunden."
@@ -826,6 +851,8 @@ func serie_start(werk: String, pid: String) -> String:
 		return ""
 	if voll(werk):
 		return voll_satz(werk)
+	if gross_sperre(werk, pid) != "":
+		return gross_sperre(werk, pid)
 	serien.append({"werk": werk, "pid": pid, "n": serie_stueck(werk, pid), "rest": serie_jahre(pid) * 12})
 	map._rebuild_hand(true)
 	return "Abgemacht. Jeden Monat %d × %s, %d Jahre lang." % [serie_stueck(werk, pid), map.PRODUCTS[pid][0], serie_jahre(pid)]

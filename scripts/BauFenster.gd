@@ -159,14 +159,14 @@ func _stand() -> void:
 	var plaetze: int = p.plaetze(werk)
 	var satz: String = "🔧 Gerade läuft nichts, %s gleichzeitig möglich." % p.auftraege_text(plaetze)
 	if p.voll(werk):
-		satz = "⛔ Ausgebucht: %d von %d Plätzen belegt." % [l.size(), plaetze]
+		satz = "⛔ Ausgebucht: %d von %d Plätzen belegt." % [mini(p.belegt(werk), plaetze), plaetze]
 	elif not l.is_empty():
-		satz = "🔧 %d von %d Plätzen belegt." % [l.size(), plaetze]
+		satz = "🔧 %d von %d Plätzen belegt." % [p.belegt(werk), plaetze]
 	var reihen: Array = p.serien_in(werk)
 	if not reihen.is_empty() and not p.voll(werk):
-		satz = "🔧 %d von %d Plätzen belegt." % [l.size() + reihen.size(), plaetze]
+		satz = "🔧 %d von %d Plätzen belegt." % [p.belegt(werk), plaetze]
 	elif p.voll(werk):
-		satz = "⛔ Ausgebucht: %d von %d Plätzen belegt." % [l.size() + reihen.size(), plaetze]
+		satz = "⛔ Ausgebucht: %d von %d Plätzen belegt." % [mini(p.belegt(werk), plaetze), plaetze]
 	_text(z, satz, 17, WARN if p.voll(werk) else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for a in p.ausbau_zeile(werk):
 		if not a[2]:
@@ -455,10 +455,26 @@ func _kunde_karte(r: Control, pid: String) -> void:
 		return
 	var lust: String = "Nachfrage diesen Monat: wenig." if p.nachfrage(pid) < 1.0 else ("Nachfrage diesen Monat: sehr groß!" if p.nachfrage(pid) > 1.0 else "Nachfrage diesen Monat: normal.")
 	var c := _karte(r, "📋 Für einen Kunden", [lust, "%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n, pid))], _kunde_satz(pid, n)], GRUEN)
+	if _gross_karte(c, pid):
+		return
 	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_knopf(c, "📋 Für Kunden bauen", func(): _tat(pid, "auftrag", true), 17)
 	else:
 		_text(c, "🔒 Erst Material kaufen", 15, GRAU)
+
+# Grosses braucht 3 Plaetze und 3 Arbeiter: sagen, was fehlt, Arbeiter gleich hier einstellen. true = gesperrt
+func _gross_karte(c: Control, pid: String) -> bool:
+	var p = _prod()
+	if not pid in p.GROSS:
+		return false
+	var warum: String = p.gross_sperre(werk, pid)
+	if warum == "":
+		_text(c, "Braucht 3 Plätze und 3 Arbeiter.", 15, GRAU)
+		return false
+	_text(c, "🔒 " + warum, 15, WARN).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if int(map.werk_ma.get(werk, 0)) < p.GROSS_LEUTE:
+		_knopf(c, raum.tr("👷 Arbeiter einstellen · %d € jeden Monat") % int(map.MA_GEHALT), func(): _melde(map._werk_ma_tat(werk, "ein")), 16)
+	return true
 
 func _kunde_satz(pid: String, n: int) -> String:
 	var p = _prod()
@@ -484,6 +500,8 @@ func _serie_karte(r: Control, pid: String) -> void:
 	if p.gross_wert(pid):
 		zeilen.insert(1, raum.tr("1 Stück kostet %s €, dir bleiben %s € je Stück.") % [_pkt(p.GROSS_WERT[pid][0]), _pkt(p.GROSS_WERT[pid][2])])
 	var c := _karte(r, "🔁 Serienvertrag", zeilen, GRUEN)
+	if _gross_karte(c, pid):
+		return
 	if p.voll(werk):
 		_text(c, "🔒 Kein Platz frei", 15, GRAU)
 	else:
@@ -508,6 +526,8 @@ func _lager_karte(r: Control, pid: String) -> void:
 	var k: float = p.kosten(werk, pid)
 	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz(pid)],
 		raum.tr("Material %s € und Herstellung %s €. Du bekommst nach und nach %s €.") % [_pkt(p.stoff_preis(werk, pid, n)), _pkt(k), _pkt(p.lager_erloes(werk, pid))] if p.stoff_preis(werk, pid, n) > 0.0 else "Du bezahlst jetzt %s € und bekommst nach und nach %s €." % [_pkt(k), _pkt(p.lager_erloes(werk, pid))]], GRUEN)
+	if _gross_karte(c, pid):
+		return
 	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_geld_knopf(c, "📦 Auf Lager bauen · %s €" % _pkt(k), k, func(): _tat(pid, "vorrat", true))
 	else:

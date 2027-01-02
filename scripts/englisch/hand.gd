@@ -2320,4 +2320,8 @@ const T := {
 	"Bauen, soweit Platz ist": "Build as far as there is room",
 	"1 Stück kostet %s €. Nach Material, Teilen und Löhnen bleiben dir %s € je Stück, zusammen %s €.": "1 piece costs %s €. After material, parts and wages you keep %s € per piece, %s € in total.",
 	"1 Stück kostet %s €, dir bleiben %s € je Stück.": "1 piece costs %s €, you keep %s € per piece.",
+	"Dafür brauchst du %d Arbeiter in diesem Werk, jetzt sind es %d.": "You need %d workers in this plant for that, right now there are %d.",
+	"Dafür müssen %d Plätze frei sein. Warte, bis etwas fertig ist, oder erweitere die Halle.": "%d slots must be free for that. Wait until something is done or enlarge the hall.",
+	"Braucht 3 Plätze und 3 Arbeiter.": "Needs 3 slots and 3 workers.",
+	"👷 Arbeiter einstellen · %d € jeden Monat": "👷 Hire a worker · %d € every month",
 }
