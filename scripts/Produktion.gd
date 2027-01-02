@@ -773,7 +773,7 @@ func serie_geht(werk: String) -> bool:
 	return braucht_besitz(werk) and da(werk)
 
 func serie_stueck(werk: String) -> int:
-	return maxi(2, frei(werk) / 24)
+	return maxi(2, frei(werk) / 12)   # 2.1.2027 verdoppelt: sonst brachten Serien nur halb so viel wie Kundenauftraege
 
 func serie_jahre(pid: String) -> int:
 	return 2 + absi(hash("%s|%d" % [pid, int(modelle.get(pid, 0))])) % 2
