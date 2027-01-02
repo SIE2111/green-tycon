@@ -277,6 +277,13 @@ func _zeichne_bild() -> void:
 		steil = false
 		v.x = (-1.0 if v.x < 0.0 else 1.0) * absf(v.y) / 0.9
 		zeigt = Vector2(v.x / 64.0 + v.y / 32.0, v.y / 32.0 - v.x / 64.0).normalized()
+	if fahrzeug and not steil:   # ganz quer gibt es kein Bild: in der Kurve bleibt es immer leicht schraeg, sonst wird es platt (2.1.2027)
+		if absf(v.y) > absf(v.x) * 0.04:
+			_neigung = signf(v.y)
+		if absf(v.y) < absf(v.x) * QUER:
+			v.y = _neigung * absf(v.x) * QUER
+			zeigt = Vector2(v.x / 64.0 + v.y / 32.0, v.y / 32.0 - v.x / 64.0).normalized()
+			t = bild_v if v.y > 0.0 else bild_h
 	var faktor: float = bild_mass / float(t.get_width() if fahrzeug else t.get_height())
 	var g: Vector2 = t.get_size() * faktor
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2(1.0, 0.5))
@@ -360,6 +367,8 @@ func _aufschrift(g: Vector2, v: Vector2, t: Texture2D, unten: float) -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(-40.0, 11.5), "MAX", HORIZONTAL_ALIGNMENT_CENTER, 80.0, 32, Color(0.08, 0.34, 0.17) if lieferung == "rad" else Color(0.06, 0.22, 0.11))
 	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
 
+const QUER := 0.34   # flacher als diese Steigung wird kein Fahrzeug gezeichnet
+var _neigung := 1.0
 const STEIL := 1.2   # ab dieser Steigung auf dem Bildschirm gilt die Ansicht von vorn oder hinten
 static var _lacke: Dictionary = {}   # Bild -> Lackfarbe, einmal aus dem Bild gelesen
 

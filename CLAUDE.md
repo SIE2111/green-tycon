@@ -509,3 +509,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Max' Transporter fährt nur noch, wenn Ware fertig wird (2.1.2027, Wunsch des Nutzers; BuildingMap.liefern, Verkehr.lieferungen). Der Autotransporter verschwindet nach dem Abladen, bis das Bild liefer_auto_leer da ist (docs/geschaefte_bogen.md 3b).
 - Demonstranten ab 2000 vor jedem qualmenden Werk ohne Filter, egal wem es gehört (2.1.2027, Wunsch des Nutzers; BuildingMap._demo_werke).
 - Randrollen beim Ziehen nur schmal (RAND_FINGER 36) und erst nach 0,45 s am Rand (2.1.2027: sonst rollte die Karte beim Verschieben dauernd mit).
+- Fahrzeuge in Kurven (2.1.2027): nie ganz quer gezeichnet, mindestens leicht schräg (VerkehrTeil.QUER), sonst platt mit kastigem Schatten.
