@@ -8,7 +8,7 @@ extends RefCounted
 const ZIELE := {
 	1980: ["Saubere Luft, sauberes Wasser, weniger CO2", [["staub", 35.0], ["muell", 115.0], ["co2", 450.0], ["wasser", 67.0]], "Filter machen die Luft sauber und bringen Geld. Für weniger CO2: Spar auf die Gewerbehalle und bau sie sauber um. Das hat bis 1989 Zeit, das Geld vom Stadt-Projekt hilft dabei."],
 	1990: ["Müll trennen, erster Windstrom, weniger CO2", [["staub", 12.0], ["muell", 68.0], ["co2", 345.0], ["strom", 40.0]], "Mehr Autos bringen mehr Feinstaub: Fernwärme, Park-and-ride und Moderner Bahnhof helfen. Recyclinghof und große Recyclinganlage helfen beim Müll, Windrad und Windpark beim Strom. Alte Werke umbauen spart viel CO2."],
-	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 50.0], ["co2", 490.0], ["strom", 70.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
+	2000: ["Energie aus Sonne und Wind, weniger CO2", [["staub", 12.0], ["muell", 50.0], ["co2", 400.0], ["strom", 70.0]], "Offshore-Windpark und Solarpark bringen viel sauberen Strom. Kauf noch ein altes Werk und bau es um."],
 	2010: ["Strom speichern, CO2 einfangen", [["staub", 12.0], ["muell", 42.0], ["co2", 275.0], ["strom", 90.0]], "Speicher und Solardächer helfen beim Strom. Ab 2014 fängt der CO2-Wäscher im Kraftwerk die Hälfte vom CO2."],
 	2020: ["Natur und Kreislauf, weniger CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 110.0], ["wasser", 90.0]], "Moor und Auwald reinigen das Wasser, die Kreislauf-Fabrik macht aus Altem Neues. Das Kohlekraftwerk muss weg."],
 	2030: ["Klimaneutrale Stadt ohne CO2", [["staub", 12.0], ["muell", 42.0], ["co2", 0.0], ["strom", 95.0]], "Bau die letzten alten Werke um. Geothermie und große Windräder liefern den Rest vom Strom, CO2-Filter und CO2-Speicher gleichen den Rest aus."],
@@ -145,7 +145,7 @@ func _start(k: String) -> float:
 
 # So viel CO2 darf vom Stand zu Beginn des Jahrzehnts hoechstens bleiben. In den 2000ern bauen Brachvogels neue Werke
 # viel CO2 dazu und kosten viel Geld, danach geht es schneller (mit der Simulation abgestimmt, 26.12.2026)
-const CO2_REST := {1980: 1.0, 1990: 0.9, 2000: 1.0, 2010: 0.86, 2020: 0.7, 2030: 0.6}
+const CO2_REST := {1980: 1.0, 1990: 0.9, 2000: 0.9, 2010: 0.86, 2020: 0.7, 2030: 0.6}
 
 func _ziel_wert(k: String, fest: float) -> float:
 	var s: float = _start(k)

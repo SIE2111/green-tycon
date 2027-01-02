@@ -501,3 +501,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Große Produkte (2.1.2027, Wunsch des Nutzers; Produktion.GROSS_WERT, ab 1990): wenige Stück, echter Preis, Gewinn je Stück nach Material (z. B. Hybrid-Bus 350.000 €, 2 im Monat, 3.000 € je Stück). Kundenauftrag = Menge eines halben Jahres. Neue große Produkte dort eintragen.
 - Große Dinge (Produktion.GROSS) brauchen beim Bauen 3 Plätze und mindestens 3 Arbeiter im Werk (2.1.2027, Wunsch des Nutzers; braucht_plaetze, gross_sperre).
 - Lagerplatz je Stück (2.1.2027, Wunsch des Nutzers; Produktion.platz_je): klein 1, große Dinge 5, Busse/Züge/Rotorblätter/Bausätze 20; Großes nur in große Lagerhalle oder Zentrallager. Unverkauftes aus Serien liegt im Lager, ohne Platz ruht die Serie.
+- CO2-Ziel der 2000er seit 2.1.2027: höchstens 400 t und mindestens 10 % unter dem Stand zu Beginn (Wunsch des Nutzers, 490 war zu leicht).
