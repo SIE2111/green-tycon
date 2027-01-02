@@ -510,3 +510,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Demonstranten ab 2000 vor jedem qualmenden Werk ohne Filter, egal wem es gehört (2.1.2027, Wunsch des Nutzers; BuildingMap._demo_werke).
 - Randrollen beim Ziehen nur schmal (RAND_FINGER 36) und erst nach 0,45 s am Rand (2.1.2027: sonst rollte die Karte beim Verschieben dauernd mit).
 - Fahrzeuge in Kurven (2.1.2027): nie ganz quer gezeichnet, mindestens leicht schräg (VerkehrTeil.QUER), sonst platt mit kastigem Schatten.
+- Sicherheit im Verkehr (2.1.2027, Wunsch des Nutzers; Verkehr._abstand, _kreuzung_belegt): mehr Abstand, auf der Kreuzung immer nur ein Fahrzeug, die anderen warten an der Haltelinie; wer 9 s steht, darf in die Kreuzung, nie durch den Vordermann. Messen nur im laufenden Spiel (Engine.time_scale), in einer _process-Schleife stehen Züge still und alles staut sich scheinbar.

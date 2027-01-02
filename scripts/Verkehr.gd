@@ -856,9 +856,17 @@ func _process(delta: float) -> void:
 				einsatz.naechster_halt(t)
 		elif not (fahrzeug and _zu_nah(t, ab)):
 			var weiter: float = t.anteil + delta * t.tempo * (_tempo(t, delta) if fahrzeug else 1.0)
-			if fahrzeug and not t.blaulicht and _rot(t):   # vor der Kreuzung an der Haltelinie warten
-				weiter = minf(weiter, _haltelinie(t))
+			var ampel: bool = fahrzeug and not t.blaulicht and _rot(t)   # vor der Kreuzung an der Haltelinie warten
+			if ampel or (fahrzeug and not t.blaulicht and t.draengt <= 0.0 and _kreuzung_belegt(t, ab)):
+				weiter = maxf(t.anteil, minf(weiter, _haltelinie(t)))
+			if weiter > t.anteil + 0.0001 or ampel:
+				t.steht = 0.0
+				t.draengt -= delta
+			else:
+				_stau(t, delta)
 			t.anteil = weiter
+		else:
+			_stau(t, delta)
 		while t.anteil >= 1.0:
 			t.anteil -= 1.0
 			var vorher: Vector2i = t.von
@@ -918,18 +926,45 @@ func _process(delta: float) -> void:
 		_teile.erase(t)
 		t.queue_free()
 
+# Damit sich nie alle gegenseitig blockieren: wer lange steht, darf kurz durch
+const GEDULD := 9.0
+func _stau(t, delta: float) -> void:
+	t.steht += delta
+	if t.steht > GEDULD:
+		t.steht = 0.0
+		t.draengt = 2.5
+
+# Immer nur ein Fahrzeug auf der Kreuzung, die anderen warten an der Haltelinie (Wunsch des Nutzers 2.1.2027: Sicherheit)
+func _kreuzung_belegt(t, ab: Dictionary) -> bool:
+	var k: Vector2i = t.nach
+	if k == t.von or t.anteil > _haltelinie(t) or strassen_arme(k).size() < 3:
+		return false
+	for a in ab.get(k, []):   # faehrt gerade hinaus
+		if a != t and a.von != a.nach and a.anteil < (a.laenge() + t.laenge()) / 2.0:
+			return true
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if k + d == t.von:
+			continue
+		for a in ab.get(k + d, []):   # aus einer anderen Richtung schon ueber der Haltelinie
+			if a != t and a.nach == k and a.anteil > _haltelinie(a) + 0.01:
+				return true
+	return false
+
 # Faehrt dicht davor ein anderes Fahrzeug in meine Richtung? Dann warten.
+func _abstand(a, t) -> float:   # Sicherheitsabstand: halbe Laengen (im Bild etwas laenger als gerechnet) und eine Luecke
+	return (a.laenge() + t.laenge()) * 0.62 + 0.3
+
 func _zu_nah(t, ab: Dictionary) -> bool:
 	if is_instance_valid(welt.strassenbahn) and welt.strassenbahn.im_weg(t):
 		return true
 	if t.nach != t.von and parken.gesperrt.has(t.nach):   # dort faehrt gerade eines auf den oder vom Parkplatz
 		return true
 	for a in ab.get(t.von, []):
-		if a != t and a.nach == t.nach and a.anteil > t.anteil and a.anteil - t.anteil < (a.laenge() + t.laenge()) / 2.0 + 0.1:
+		if a != t and a.nach == t.nach and a.anteil > t.anteil and a.anteil - t.anteil < _abstand(a, t):
 			return true
 	if t.nach != t.von:
 		for a in ab.get(t.nach, []):
-			if a != t and a.nach != t.von and a.nach != a.von and 1.0 + a.anteil - t.anteil < (a.laenge() + t.laenge()) / 2.0 + 0.1:
+			if a != t and a.nach != t.von and a.nach != a.von and 1.0 + a.anteil - t.anteil < _abstand(a, t):
 				return true
 	return false
 
