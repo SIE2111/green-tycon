@@ -6,11 +6,11 @@ extends RefCounted
 # Preis je kg, Elektronik je Chip (2.1.2027: Mengen in echten Einheiten, damit sie mit der Stueckzahl mitwachsen).
 # je: so viel war frueher „ein Stueck“, damit Fabriken, Bauwerke und altes Lager gleich viel wert bleiben
 const SORTEN := {
-	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 0.05, "je": 800, "quelle": "giesserei", "wo": "im Stahlwerk", "gruen": "h2stahl"},
-	"glas": {"name": "Glas", "emoji": "🍾", "preis": 0.04, "je": 750, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
-	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 0.1, "je": 300, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
-	"holz": {"name": "Holz", "emoji": "🌲", "preis": 0.04, "je": 500, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "saegewerk"},   # auch die Gaertnerei (AUCH_GRUEN)
-	"elektronik": {"name": "Elektronik", "emoji": "🔌", "preis": 0.5, "je": 120, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "batterierecycling"},
+	"stahl": {"name": "Stahl", "emoji": "🔩", "preis": 0.5, "je": 800, "quelle": "giesserei", "wo": "im Stahlwerk", "gruen": "h2stahl"},
+	"glas": {"name": "Glas", "emoji": "🍾", "preis": 0.4, "je": 750, "quelle": "glashuette", "wo": "in der Glashütte", "gruen": "altglas"},
+	"kunststoff": {"name": "Kunststoff", "emoji": "🧴", "preis": 1.0, "je": 300, "quelle": "fabrik", "wo": "in der Alten Fabrik", "gruen": "kunststoffwerk"},
+	"holz": {"name": "Holz", "emoji": "🌲", "preis": 0.4, "je": 500, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "saegewerk"},   # auch die Gaertnerei (AUCH_GRUEN)
+	"elektronik": {"name": "Elektronik", "emoji": "🔌", "preis": 5.0, "je": 120, "quelle": "gewerbe", "wo": "in der Gewerbehalle", "gruen": "batterierecycling"},
 }
 # Was jede Fabrik im Monat braucht (je Sorte MENGE Stueck, mal Ausbaustufe)
 const FABRIKEN := {

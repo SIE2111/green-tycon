@@ -2338,4 +2338,6 @@ const T := {
 	"Bedarf: etwa %d im Monat.": "Demand: about %d a month.",
 	"%d Stück, dafür werden %d Lagerplätze reserviert.": "%d pieces, %d storage places are reserved for them.",
 	"Fertig in %s: Dann kommen alle auf einmal ins Lager und werden nach und nach verkauft, zusammen für %s €.": "Done in %s: then they all arrive in the warehouse at once and are sold bit by bit, for %s € in total.",
+	"Material für 1 Stück: %s €": "Material for 1 piece: %s €",
+	"🧾 Stückliste für 1 Stück": "🧾 Parts list for 1 piece",
 }

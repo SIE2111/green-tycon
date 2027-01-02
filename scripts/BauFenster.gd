@@ -426,6 +426,7 @@ func _karten(r: Control, pid: String) -> void:
 		return
 	if pid in _prod().produkte(werk):
 		_material_karte(r, pid)
+		_liste_karte(r, pid)
 		_kunde_karte(r, pid)
 		_serie_karte(r, pid)
 		_lager_karte(r, pid)
@@ -441,6 +442,16 @@ func _material_karte(r: Control, pid: String) -> void:
 	var k: float = p.stoff_kosten(f)
 	var c := _karte(r, "🧱 Erst Material kaufen", [raum.tr("Es fehlen: %s") % " + ".join(teile)], WARN)
 	_geld_knopf(c, "🛒 Material kaufen · %s €" % _pkt(k), k, func(): _tat(pid, "material", false))
+
+# Stueckliste (Wunsch des Nutzers 2.1.2027): woraus ein Stueck besteht und was das kostet
+func _liste_karte(r: Control, pid: String) -> void:
+	var p = _prod()
+	if not map._nur_produktion(pid):
+		return
+	var f: Dictionary = p.stoff_bedarf(werk, pid, 1)
+	var zeilen: Array = f.keys().map(func(s): return "%s %s × %s € = %s €" % [map.mat.SORTEN[s]["emoji"], map.mat.menge_text(s, f[s]), str(float(map.mat.SORTEN[s]["preis"])).trim_suffix(".0").replace(".", ","), _pkt(roundf(f[s] * float(map.mat.SORTEN[s]["preis"])))])
+	zeilen.append(raum.tr("Material für 1 Stück: %s €") % _pkt(p._stoff_liste(pid, 1)))
+	_karte(r, "🧾 Stückliste für 1 Stück", zeilen, GRAU)
 
 func _kunde_karte(r: Control, pid: String) -> void:
 	var p = _prod()

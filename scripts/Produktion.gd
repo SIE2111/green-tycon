@@ -125,7 +125,10 @@ func gross_wert(pid: String) -> bool:
 func lager_wert(pid: String) -> float:
 	if gross_wert(pid):
 		return float(GROSS_WERT[pid][2]) + _stoff_liste(pid, 1)
-	return _preis(pid) * map.gewinn_faktor()
+	var w: float = _preis(pid) * map.gewinn_faktor()
+	if map._nur_produktion(pid):   # wie beim Kunden: das Material zahlt der Kaeufer mit (2.1.2027, echte Materialpreise)
+		w += _stoff_liste(pid, 100) / 100.0
+	return w
 
 func ist_ewerk() -> bool:
 	var o: Dictionary = map._owned_of_type("eautowerk")
@@ -674,7 +677,7 @@ func kosten(werk: String, pid: String) -> float:
 	var n: int = vorrat_stueck(werk)
 	var k: float = n * _preis(pid) * (0.3 if doppelt(werk, pid) else 0.5)
 	if map._nur_produktion(pid):   # was das Material kostet, ist bei der Herstellung schon abgezogen
-		k = maxf(0.0, k + 0.1 * _anteil_geld(werk, pid, n) - _stoff_liste(pid, n))
+		k = k + 0.1 * _anteil_geld(werk, pid, n)   # das Material kommt extra dazu und im Verkaufspreis zurueck
 	return roundf(k)
 
 # Gewinn bei einem Kundenauftrag, Anteil am Preis je Jahrzehnt

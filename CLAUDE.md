@@ -502,3 +502,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
 - Große Dinge (Produktion.GROSS) brauchen beim Bauen 3 Plätze und mindestens 3 Arbeiter im Werk (2.1.2027, Wunsch des Nutzers; braucht_plaetze, gross_sperre).
 - Lagerplatz je Stück (2.1.2027, Wunsch des Nutzers; Produktion.platz_je): klein 1, große Dinge 5, Busse/Züge/Rotorblätter/Bausätze 20; Großes nur in große Lagerhalle oder Zentrallager. Unverkauftes aus Serien liegt im Lager, ohne Platz ruht die Serie.
 - CO2-Ziel der 2000er seit 2.1.2027: höchstens 400 t und mindestens 10 % unter dem Stand zu Beginn (Wunsch des Nutzers, 490 war zu leicht).
+- Echte Materialpreise (2.1.2027, Wunsch des Nutzers; Material.SORTEN je kg/Chip: Stahl 0,50, Glas 0,40, Kunststoff 1, Holz 0,40, Chip 5 €); der Käufer zahlt das Material mit (auch aus dem Lager). Im Bau-Fenster steht die Stückliste für 1 Stück.
