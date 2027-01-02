@@ -2259,14 +2259,20 @@ func _unterfuehrung(r: Array) -> void:
 		var e: float = lerpf(0.0, UNTER_WEICH[1], i / 6.0)
 		xs.append_array([e, bild.x - e])
 	xs.sort()
+	# Die Decke behaelt ihre Form (sonst laufen ihre Kanten schief zu den Gleisen) und liegt mittig unter ihnen.
+	# Sie ist im Bild hoeher als der Boden, deshalb 0,4 Felder weiter: dann sieht sie mittig aus (Wunsch des Nutzers 2.1.2027)
+	var mitte: float = n / 2.0 + 0.4
+	var halb: float = (UNTER_DURCH[1] - UNTER_DURCH[0]) * UNTER_MASS * 0.95 / KACHEL_B   # halbe Laenge in Feldern
+	var von: float = mitte - halb
+	var bis: float = mitte + halb
 	var ecke := func(x: float, y: float) -> Vector2:
 		var s: float
 		if x < UNTER_DURCH[0]:
-			s = remap(x, UNTER_BODEN[0].x, UNTER_DURCH[0], -float(r[3]), -0.45)
+			s = remap(x, UNTER_BODEN[0].x, UNTER_DURCH[0], -float(r[3]), von)
 		elif x < UNTER_DURCH[1]:
-			s = remap(x, UNTER_DURCH[0], UNTER_DURCH[1], -0.45, n + 0.45)   # etwas breiter als die Gleise: so schaut das Tor hervor
+			s = remap(x, UNTER_DURCH[0], UNTER_DURCH[1], von, bis)
 		else:
-			s = remap(x, UNTER_DURCH[1], UNTER_BODEN[1].x, n + 0.45, n + float(r[4]))
+			s = remap(x, UNTER_DURCH[1], UNTER_BODEN[1].x, bis, maxf(bis + 1.0, n + float(r[4])))
 		var boden_y: float = remap(x, UNTER_BODEN[0].x, UNTER_BODEN[1].x, UNTER_BODEN[0].y, UNTER_BODEN[1].y)
 		return iso(a + dv * s) + Vector2(0, (y - boden_y) * UNTER_MASS)
 	for j in xs.size() - 1:
