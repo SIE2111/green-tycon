@@ -14076,15 +14076,7 @@ func _bau_karte_roh(t: String, nochmal: bool = false) -> PanelContainer:
 			zeilen.append(["⚠️ Dein Grund ist zu klein: %s%s." % [", ".join(namen), " …" if frei.size() > 3 else ""], 12])
 			zeilen.append(["Du brauchst %dx%d." % [g, g], 12])
 		zeilen.append(["Baukosten: %s €%s" % [projekte.punkte(_bau_preis(t)), auftraege.holz_zeile(t)], 13])
-		var dazu: Dictionary = {} if frei.is_empty() else _vergroessern(t)
-		if not dazu.is_empty():
-			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(dazu["kosten"]), _money_ok(float(dazu["kosten"])), _mit_info(t, _land_dazu.bind(t)), bild)
 		return _katalog_karte(zeilen, "offen", "📍 Erst Bauplatz kaufen" if BAU_PLOT.has(t) else ("📍 Erst Grundstück kaufen" if frei.is_empty() else "📍 Größeren Grund kaufen"), true, _mit_info(t, _grundstueck_fuer_bau.bind(t)), bild)
-	if markiert and not plaetze.is_empty() and not plaetze.any(func(o): return o["id"] == _bau_wunsch):   # markierter Grund zu klein: dort vergroessern statt woanders bauen
-		var mehr_land: Dictionary = _vergroessern(t)
-		if String(mehr_land.get("id", "")) == _bau_wunsch:
-			zeilen.append(["„%s“ ist dafür zu klein. Du brauchst %dx%d." % [_find(_bau_wunsch)["name"], _bau_g(t), _bau_g(t)], 12])
-			return _katalog_karte(zeilen, "offen", "➕ Land dazukaufen · %d €" % int(mehr_land["kosten"]), _money_ok(float(mehr_land["kosten"])), _land_dazu.bind(t), bild)
 	var waehlen := false   # erst fragen, auf welchem Grundstueck
 	if plaetze.is_empty():
 		zeilen.append(["✔ Deine Grundstücke nebeneinander werden dafür zusammengelegt.", 11])
