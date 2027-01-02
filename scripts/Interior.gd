@@ -450,7 +450,7 @@ const ROOMS := {
 	"autohaus": {
 		"title": "Autohaus", "im_bild": true, "ersatz": "verkaufsladen", "npc_ersatz": "laden",
 		"wall": Color(0.55, 0.65, 0.68), "floor": Color(0.36, 0.34, 0.32),
-		"props": "🚗  🔌  🛠",
+		"props": "🚗  🔌  🪴",
 		"npc": "Verkäufer Bruno", "icon": "👨‍💼", "color": Color(0.85, 0.95, 1.0),
 		"greeting": "Willkommen, Max! In den großen Fenstern stehen unsere Autos. Dazu verkaufen wir Zubehör.",
 		"options": [
