@@ -43,6 +43,13 @@ const FACH := {
 	"windradfabrik": ["miniwind", "windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "dachwindrad", "windpumpe"],
 	"eautowerk": ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
+# Das Hybrid-Werk baut erst nur das; alles aus FACH["eautowerk"] erst nach dem Umbau zum E-Auto-Werk
+const HYBRID := ["ebike", "hybridauto", "dreiliter", "hybridbus"]
+# Was in Max' Fachgeschaeften steht: das verkauft sich dreimal so oft (Wunsch des Nutzers 2.1.2027)
+const LADEN := {
+	"radladen": ["dynamo", "nabendynamo", "alurad", "pedelec", "fahrradanhaenger", "lastenrad", "eroller"],
+	"autohaus": ["ebike", "hybridauto", "dreiliter", "eauto", "pluginhybrid", "etaxi", "wallbox"],
+}
 # Roboter fuer Haus und Garten (Wunsch des Nutzers 31.12.2026): bauen alle Montagehallen und das Technikwerk
 const ROBOTER := ["poolroboter", "saugroboter", "maehroboter", "beetroboter", "haushelfer"]
 # Wer baut was? Alles, was hier nicht steht, bauen Montagewerk und Werkstatt.
@@ -79,20 +86,30 @@ var auftraege: Array = []             # {werk, pid, n, art, rest (Tage)}
 var lager: Dictionary = {}            # Erfindung -> Stueck im Lager
 var gefertigt: Dictionary = {}        # Erfindung -> true, sobald einmal gebaut
 var auftrag_jahr: Dictionary = {}     # Erfindung -> Jahr des letzten Kundenauftrags
+var serien: Array = []                 # Serienvertraege: {werk, pid, n (Stueck je Monat), rest (Monate)}
+var modelle: Dictionary = {}           # Erfindung -> so viele Serien sind ausgelaufen
 
 func _init(karte = null) -> void:
 	map = karte
 
 func speichern() -> Dictionary:
-	return {"auftraege": auftraege, "lager": lager, "gefertigt": gefertigt, "auftrag_jahr": auftrag_jahr}
+	return {"auftraege": auftraege, "lager": lager, "gefertigt": gefertigt, "auftrag_jahr": auftrag_jahr, "serien": serien, "modelle": modelle}
 
 func laden(d: Dictionary) -> void:
 	auftraege = d.get("auftraege", [])
 	lager = d.get("lager", {})
 	gefertigt = d.get("gefertigt", {})
 	auftrag_jahr = d.get("auftrag_jahr", {})
+	serien = d.get("serien", [])
+	modelle = d.get("modelle", {})
+
+func ist_ewerk() -> bool:
+	var o: Dictionary = map._owned_of_type("eautowerk")
+	return map._year() >= map.E_WERK_AB if o.is_empty() else bool(o.get("ewerk", false))
 
 func werk_name(werk: String) -> String:
+	if werk == "eautowerk":
+		return "E-Auto-Werk" if ist_ewerk() else "Hybrid-Werk"
 	return String(WERKE[werk]["name"]) if WERKE.has(werk) else "Deine Halle"
 
 func hat_lager() -> bool:
@@ -154,7 +171,7 @@ func hallen_plaetze(werk: String, stufe: int) -> int:
 	return int(GLEICHZEITIG_WERK.get(werk, GLEICHZEITIG)) + (stufe - 1 if werk == "lagerhalle" else 0)
 
 func voll(werk: String) -> bool:
-	return laufende(werk).size() >= plaetze(werk)
+	return laufende(werk).size() + serien_in(werk).size() >= plaetze(werk)
 
 # Beschriftung fuer den Knopf in der Halle: wie voll ist dieses Lager?
 func lager_kurz(t: String) -> String:
@@ -254,6 +271,8 @@ func auftraege_text(n: int) -> String:
 # Satz, wenn alle Plaetze belegt sind: ausgebucht, und wann der naechste frei wird
 func voll_satz(werk: String) -> String:
 	var l: Array = laufende(werk)
+	if l.is_empty() and not serien_in(werk).is_empty():
+		return "Alle Plätze sind mit Serien belegt. Beende eine oder erweitere die Halle."
 	var frueh: float = INF
 	for a in l:
 		frueh = minf(frueh, float(a["rest"]))
@@ -357,6 +376,8 @@ func kann(werk: String, pid: String) -> bool:
 	if werk == "fabrik":
 		return false
 	if FACH.has(werk):
+		if werk == "eautowerk" and not ist_ewerk():
+			return pid in HYBRID
 		return pid in FACH[werk]
 	if pid in GROSS:
 		return werk in ["montagewerk", "technikwerk"]
@@ -474,7 +495,7 @@ func mat_stueck(werk: String, pid: String) -> int:
 
 # Jede Erfindung bestellt nur ein Kunde im Jahr
 func kunde_da(pid: String) -> bool:
-	return int(auftrag_jahr.get(pid, 0)) != map._year() and nachfrage(pid) > 0.0
+	return serie_von(pid).is_empty() and int(auftrag_jahr.get(pid, 0)) != map._year() and nachfrage(pid) > 0.0
 
 # Was die Ware aus dem Lager nach und nach einbringt, und was davon bleibt
 func lager_erloes(werk: String, pid: String) -> float:
@@ -581,10 +602,105 @@ func vor(tage: float) -> void:
 
 # So viele Stueck je Ware verkaufen sich im Monat (bei 6.000 Einwohnern etwa 20).
 # Mit dem Verkaufsladen dreimal so viele, jede Ausbaustufe noch einmal so viele dazu.
-func absatz() -> int:
+func absatz(pid: String = "") -> int:
 	var n: int = maxi(2, int(map.population / 25.0 / 12.0))
 	var laden: Dictionary = map._owned_of_type("verkaufsladen")
-	return n if laden.is_empty() else n * (2 + int(laden["level"]))
+	var mal: int = 1 if laden.is_empty() else 2 + int(laden["level"])
+	for t in LADEN:   # im Fachgeschaeft gehen Raeder und Autos besser weg
+		if pid in LADEN[t] and not map._owned_of_type(t).is_empty():
+			mal += 1 + int(map._owned_of_type(t)["level"])   # zum Verkaufsladen dazu
+	return n * mal
+
+# Jeden Monat verkauft sich von jeder Ware unterschiedlich viel (Wunsch des Nutzers 2.1.2027): 50 bis 150 %.
+# Fest je Monat, damit Anzeige und Buchung dasselbe zeigen.
+func schwankung(pid: String) -> float:
+	var monat: int = clampi(int(map._days_done / map.TAGE_MONAT), 0, 11)
+	return 0.5 + (hash("v|%s|%d|%d" % [pid, map._year(), monat]) % 101) / 100.0
+
+# So viele gehen in diesem Monat aus dem Lager, hoechstens so viele, wie da sind
+func verkauft_stueck(pid: String) -> int:
+	return mini(int(lager.get(pid, 0)), maxi(1, roundi(absatz(pid) * schwankung(pid))))
+
+# Aus einer Serie: die neuen und was vom letzten Monat noch dasteht
+func serie_verkauft(s: Dictionary) -> int:
+	return mini(int(s["n"]) + int(s.get("halde", 0)), maxi(1, roundi(int(s["n"]) * schwankung(s["pid"]))))
+
+# ---- Serienvertraege (Wunsch des Nutzers 2.1.2027): in Max' eigenen Werken jeden Monat gleich viele, 2 oder 3 Jahre lang,
+# dann gibt es neuere Modelle. Das Material wird jeden Monat gleich mitbezahlt.
+func serie_von(pid: String) -> Dictionary:
+	for s in serien:
+		if s["pid"] == pid:
+			return s
+	return {}
+
+func serien_in(werk: String) -> Array:
+	return serien.filter(func(s): return s["werk"] == werk)
+
+func serie_geht(werk: String) -> bool:
+	return braucht_besitz(werk) and da(werk)
+
+func serie_stueck(werk: String) -> int:
+	return maxi(2, frei(werk) / 24)
+
+func serie_jahre(pid: String) -> int:
+	return 2 + absi(hash("%s|%d" % [pid, int(modelle.get(pid, 0))])) % 2
+
+func serie_netto(werk: String, pid: String, n: int) -> float:
+	return auftrag_gewinn(werk, pid, n) - stoff_preis(werk, pid, n)
+
+func serie_start(werk: String, pid: String) -> String:
+	if not serie_geht(werk) or not serie_von(pid).is_empty() or not map._aktiv(pid):
+		return ""
+	if voll(werk):
+		return voll_satz(werk)
+	serien.append({"werk": werk, "pid": pid, "n": serie_stueck(werk), "rest": serie_jahre(pid) * 12})
+	map._rebuild_hand(true)
+	return "Abgemacht. Jeden Monat %d × %s, %d Jahre lang." % [serie_stueck(werk), map.PRODUCTS[pid][0], serie_jahre(pid)]
+
+func serie_ende(pid: String) -> String:
+	serien.erase(serie_von(pid))
+	map._rebuild_hand(true)
+	return "Die Serie ist beendet, der Platz ist wieder frei."
+
+func serien_monat() -> float:
+	var sum := 0.0
+	for s in serien:
+		if da(s["werk"]) and map._aktiv(s["pid"]):
+			sum += serie_netto(s["werk"], s["pid"], int(s["n"])) / int(s["n"]) * serie_verkauft(s)
+	return sum
+
+func _serien_buchen() -> void:
+	for s in serien.duplicate():
+		var pid: String = s["pid"]
+		if not da(s["werk"]):
+			serien.erase(s)
+			continue
+		var n: int = int(s["n"])
+		if map._aktiv(pid):
+			var stueck: int = serie_verkauft(s)
+			var g: float = roundf(serie_netto(s["werk"], pid, n) / n * stueck)
+			s["halde"] = int(s.get("halde", 0)) + n - stueck
+			gefertigt[pid] = true
+			map.projekte.buche(pid, stueck, g, g)
+			if map.dash != null:
+				map.dash.player_capital += g
+				map.dash.update_dashboard_ui()
+			s["rest"] = int(s["rest"]) - 1
+		else:
+			s["rest"] = 0
+		if int(s["rest"]) > 0:
+			continue
+		serien.erase(s)
+		if int(s.get("halde", 0)) > 0 and hat_lager():   # was noch dasteht, kommt ins Lager
+			lager[pid] = int(lager.get(pid, 0)) + int(s["halde"])
+		modelle[pid] = int(modelle.get(pid, 0)) + 1
+		if map._ki != null:
+			var ziel: String = werk_ziel(s["werk"])
+			var satz: String = "🔁 Max, die Serie %s ist ausgelaufen: Es gibt jetzt neuere Modelle." % map.PRODUCTS[pid][0]
+			if ziel != "" and map._aktiv(pid):
+				map._ki.wichtig(satz + " Für das neue Modell kannst du einen neuen Vertrag abschließen.", "📍 Zum Werk", map._ansehen.bind(ziel))
+			else:
+				map._ki.zeige(satz)
 
 # So viel Geld bringt das Lager in diesem Monat (fuer die Uebersicht)
 func verkauf_monat() -> float:
@@ -593,21 +709,21 @@ func verkauf_monat() -> float:
 	var sum := 0.0
 	for pid in lager:
 		if not map.filt.FILTER.has(pid) and map._aktiv(pid):
-			sum += mini(int(lager[pid]), absatz()) * _preis(pid)
+			sum += verkauft_stueck(pid) * _preis(pid)
 	return sum * map.gewinn_faktor()
 
 # Jeden Monat verkauft sich ein Teil aus dem Lager (mehr Einwohner = mehr Kaeufer)
 func monat() -> void:
+	_serien_buchen()
 	if not hat_lager():
 		return
-	var nachfrage: int = absatz()
 	var erloes := 0.0
 	for pid in lager.keys():
 		if map.filt.FILTER.has(pid):
 			continue   # Filter verkauft Max selbst an die Fabriken
 		if not map._aktiv(pid):
 			continue   # veraltet: bleibt liegen
-		var stueck: int = mini(int(lager[pid]), nachfrage)
+		var stueck: int = verkauft_stueck(pid)
 		var geld: float = stueck * _preis(pid) * map.gewinn_faktor()
 		erloes += geld
 		map.projekte.buche(pid, stueck, geld, geld - map.projekte.entnommen(pid, stueck))

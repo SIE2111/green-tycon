@@ -23,7 +23,7 @@ const AUSSEN_BIS := N + 19    # Sueden
 const AUSSEN_OST := N + 21    # Osten, hinter dem Saegewerk im Wald
 const GEBAEUDE_PFAD := "res://assets/gebaeude/%s_%d.png"
 const LANDSCHAFT_PFAD := "res://assets/landschaft/%s.png"
-const BILD_ERSATZ := {"punkthochhaus": "wohnblock_west", "terrassenhaus": "waldturm", "ziegelhochhaus": "holzhochhaus", "solarhochhaus": "holzhochhaus", "passivhochhaus": "holzhochhaus", "zwillingsturm": "waldturm", "sendeturm": "sender", "apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
+const BILD_ERSATZ := {"punkthochhaus": "wohnblock_west", "terrassenhaus": "waldturm", "ziegelhochhaus": "holzhochhaus", "solarhochhaus": "holzhochhaus", "passivhochhaus": "holzhochhaus", "zwillingsturm": "waldturm", "sendeturm": "sender", "apotheke": "arzt", "apotheke_2000": "arzt_2000", "apotheke_2020": "arzt_2020", "altschule": "wohnblock_west", "altschule_2000": "kletterhalle", "altschule_2020": "kletterhalle", "feuerwehr": "gewerbehalle", "rettung": "energieberatung", "krankenhaus": "wohnblock_ost", "arzt": "einfamilienhaus", "polizei": "wohnblock_west", "feuerwehr_2000": "kletterhalle", "rettung_2000": "emissionsamt", "krankenhaus_2000": "niedrigschule", "arzt_2000": "emissionsamt", "polizei_2000": "emissionsamt", "feuerwehr_2020": "kletterhalle", "rettung_2020": "emissionsamt", "krankenhaus_2020": "modulhaus", "arzt_2020": "druckhaus", "polizei_2020": "emissionsamt", "kindergarten": "einfamilienhaus_bungalow", "schule": "wohnblock_west", "bankhaus": "theater", "supermarkt": "milchhof", "kindergarten_2000": "klimahaus", "schule_2000": "niedrigschule", "bankhaus_2000": "emissionsamt", "supermarkt_2000": "naturkaufhaus", "kindergarten_2020": "druckhaus", "schule_2020": "modulhaus", "bankhaus_2020": "emissionsamt", "supermarkt_2020": "naturkaufhaus", "greissler": "laden", "fischzucht": "froschteich", "dachgartenblock": "gartenblock", "minirecycling": "altglas", "grosskraftwerk": "kraftwerk", "chemiewerk": "giesserei", "technikwerk": "montagewerk", "verkaufsladen": "naturkaufhaus", "radladen": "radwerkstatt", "autohaus": "verkaufsladen", "flusskraft": "kleinwasser", "maxhaus": "solarhaus", "maxvilla": "plusenergiehaus", "maxlabor": "forschungshalle", "niedrigblock": "wohnblock_west", "passivblock": "wohnblock_ost", "klimablock": "wohnblock_west"}   # solange das eigene Bild fehlt
 const BODEN_PFAD := "res://assets/boden/%s.png"
 const TEXTUR_KACHELN := 2.0   # eine Textur deckt 2 x 2 Kacheln
 # Eigene Groesse je Boden-Art (wie viele Kacheln eine Textur abdeckt)
@@ -2810,6 +2810,8 @@ func zeige(oid: String, kachel: Vector2i, groesse: int, bild_id: String, stufe: 
 		knoten.set_meta("bilder", bilder)
 		knoten.set_meta("bild_id", bild_id if art != "baustelle" else "")
 		knoten.set_meta("farbstufe", farbstufe)
+		if WERBUNG.has(bild_id) and art != "baustelle":
+			_werbetafel(knoten, bild_id, groesse, tiefe)
 	elif bild_id in ["unipark", "seilbahn"]:
 		pass   # alles einzeln: Vorgarten.gd
 	elif art == "leer":
@@ -4852,6 +4854,38 @@ func _bauplatz(groesse: int, tiefe: int, name_text: String) -> Node2D:
 	return n
 
 # Kleine Tafel "Zu verkaufen" vorne auf jedem Grundstueck, das man kaufen kann (Wunsch des Nutzers 22.12.2026)
+# Vor jedem Verkaufsladen steht eine Werbetafel, was es dort gibt (Wunsch des Nutzers 2.1.2027)
+const WERBUNG := {
+	"radladen": ["FAHRRÄDER", "und Zubehör", Color(0.18, 0.55, 0.32)],
+	"autohaus": ["AUTOS", "und Zubehör", Color(0.16, 0.38, 0.68)],
+	"verkaufsladen": ["ERFINDUNGEN", "aus Max' Lager", Color(0.75, 0.42, 0.1)],
+}
+
+func _werbetafel(kn: Node2D, id: String, g: int, tf: int) -> void:
+	var w: Array = WERBUNG[id]
+	var gx := Vector2(KACHEL_B, KACHEL_H) / 2.0 * g
+	var gy := Vector2(-KACHEL_B, KACHEL_H) / 2.0 * tf
+	var t := Node2D.new()
+	t.position = -(gx + gy) * 0.1 + Vector2(-gx.x * 0.3, -2)   # vorne links neben dem Eingang
+	t.z_index = 1   # vor Baeumen und Hecken, sonst sieht man sie nicht
+	for x in [-46.0, 46.0]:
+		_poly(t, [Vector2(x - 2, 0), Vector2(x + 2, 0), Vector2(x + 2, -24), Vector2(x - 2, -24)], Color(0.3, 0.3, 0.32))
+	_poly(t, [Vector2(-68, -72), Vector2(68, -72), Vector2(68, -20), Vector2(-68, -20)], Color(0.2, 0.15, 0.1))
+	_poly(t, [Vector2(-66, -70), Vector2(66, -70), Vector2(66, -22), Vector2(-66, -22)], Color(0.98, 0.95, 0.85))
+	_poly(t, [Vector2(-66, -70), Vector2(66, -70), Vector2(66, -44), Vector2(-66, -44)], w[2])
+	for z in [[w[0], -68.0, 16, Color.WHITE], [w[1], -43.0, 14, Color(0.22, 0.16, 0.1)]]:
+		var l := Label.new()
+		l.text = z[0]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size", int(z[2]) * 3)   # gross gesetzt und klein gezeichnet, sonst unscharf
+		l.clip_text = true
+		l.add_theme_color_override("font_color", z[3])
+		l.size = Vector2(396, 66)
+		l.scale = Vector2(1, 1) / 3.0
+		l.position = Vector2(-66, float(z[1]))
+		t.add_child(l)
+	kn.add_child(t)
+
 func setze_verkauf(oid: String, an: bool, zweck: String = "") -> void:
 	var kn = _knoten.get(oid)
 	if kn == null or not is_instance_valid(kn):

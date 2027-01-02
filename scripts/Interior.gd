@@ -436,6 +436,28 @@ const ROOMS := {
 			{"label": "Wie verkaufen wir noch mehr?", "reply": "Bau den Laden aus: Jede Stufe schafft mehr Stück im Monat. Und das Lager muss voll genug sein."},
 		],
 	},
+	"radladen": {
+		"title": "Fahrrad-Geschäft", "im_bild": true, "ersatz": "verkaufsladen", "npc_ersatz": "laden",
+		"wall": Color(0.55, 0.65, 0.68), "floor": Color(0.36, 0.34, 0.32),
+		"props": "🚲  🔧  🎒",
+		"npc": "Verkäuferin Rosa", "icon": "👨‍💼", "color": Color(0.85, 0.95, 1.0),
+		"greeting": "Hallo Max! Im Fenster stehen unsere Räder. Dazu gibt es Helme, Körbe und Licht.",
+		"options": [
+			{"label": "Was verkaufen wir an Zubehör?", "reply": "Helme, Schlösser, Körbe, Taschen und Licht. Mit Korb und Tasche kann man auch ohne Auto einkaufen."},
+			{"label": "Was ist gut am Reparieren?", "reply": "Ein repariertes Rad fährt viele Jahre weiter. So muss kein neues gebaut werden, das spart Metall und Energie."},
+		],
+	},
+	"autohaus": {
+		"title": "Autohaus", "im_bild": true, "ersatz": "verkaufsladen", "npc_ersatz": "laden",
+		"wall": Color(0.55, 0.65, 0.68), "floor": Color(0.36, 0.34, 0.32),
+		"props": "🚗  🔌  🛠",
+		"npc": "Verkäufer Bruno", "icon": "👨‍💼", "color": Color(0.85, 0.95, 1.0),
+		"greeting": "Willkommen, Max! In den großen Fenstern stehen unsere Autos. Dazu verkaufen wir Zubehör.",
+		"options": [
+			{"label": "Was verkaufen wir an Zubehör?", "reply": "Leichtlaufreifen, Dachträger, Matten und Ladekabel. Leichtlaufreifen mit richtigem Luftdruck sparen Sprit."},
+			{"label": "Welches Auto ist am saubersten?", "reply": "Das kleine, sparsame. Und noch sauberer ist die Fahrt, die man mit Rad, Bus oder Bahn macht."},
+		],
+	},
 	"forschungshalle": {
 		"title": "Max' Forschungshalle – Windkanal", "im_bild": true,
 		"wall": Color(0.5, 0.56, 0.62), "floor": Color(0.3, 0.3, 0.32),

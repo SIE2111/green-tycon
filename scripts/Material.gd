@@ -29,7 +29,7 @@ const HERSTELLT := {
 	"altglas": "Scherben für die Glashütte", "kompost": "Komposterde", "biogas": "Biogas aus Abfällen", "biodiesel": "Biodiesel", "biomethan": "Biomethan",
 	"kunststoffwerk": "Kunststoff aus alten Verpackungen", "h2stahl": "Stahl mit Wasserstoff", "gaertnerei": "Holz und Pflanzen", "saegewerk": "Holz aus nachhaltigem Wald",
 	"batterierecycling": "Elektronik-Teile aus alten Akkus", "fahrradfabrik": "Fahrräder", "solarfabrik": "Solarmodule",
-	"windradfabrik": "Windräder", "eautowerk": "E-Autos", "batteriefabrik": "Batterien", "wpfabrik": "Wärmepumpen",
+	"windradfabrik": "Windräder", "eautowerk": "sparsame Autos", "batteriefabrik": "Batterien", "wpfabrik": "Wärmepumpen",
 	"co2fabrik": "Ziegel aus CO2", "kreislauf": "neue Waren aus alten Sachen", "montagewerk": "Max' Elektrogeräte (Zusammenbau)", "technikwerk": "Max' Motoren, Kessel und Recycler",
 	"pellet": "Wärme aus Holzpellets", "biomasse": "Strom und Wärme aus Holz",
 }

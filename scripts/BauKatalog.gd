@@ -30,6 +30,8 @@ const NUTZEN := {
 	"montage_klein": "Hier baust du Filter und Erfindungen selbst: ein Auftrag, erweitert zwei gleichzeitig. Kurze Wege sparen Lastwagen-Fahrten.",
 	"technikwerk": "Dein eigenes Werk für Mechanik und Kunststoff: Motoren, Kessel, Recycler und Fahrzeuge. Dir bleibt doppelt so viel Gewinn. Zwei Aufträge, erweitert vier gleichzeitig.",
 	"montagewerk": "Zwei Aufträge, erweitert vier gleichzeitig, auch Filter. Ab 1990 bringen Elektrogeräte hier doppelt so viel Gewinn. In Serie bleibt weniger Abfall.",
+	"radladen": "Räder gleich in der Stadt kaufen und reparieren: So bleibt das Auto öfter stehen.",
+	"autohaus": "Sparsame Autos brauchen weniger Sprit, und weniger Sprit heißt weniger CO2.",
 	"verkaufsladen": "Deine Erfindungen direkt in der Stadt kaufen: kurze Wege, weniger Lieferwagen, weniger Verpackung.",
 	"handelsfirma": "Einkäufer Marco besorgt Ware aus aller Welt und verkauft sie weiter. Die Preise verhandelst du.",
 	"recycling": "Aus Schrott, Papier und Holz werden neue Rohstoffe.",
@@ -129,7 +131,7 @@ const NUTZEN := {
 	"repowering": "Ein neues Windrad ersetzt drei alte.",
 	"plusenergiehaus": "Machen mehr Energie, als die Familien brauchen.",
 	"unverpackt": "Einkaufen mit eigenen Gläsern, ganz ohne Plastik.",
-	"eautowerk": "Baut Autos ohne Auspuff, mit Strom vom eigenen Dach.",
+	"eautowerk": "Baut sparsame Autos und Hybride, später E-Autos: weniger Sprit, weniger CO2.",
 	"holzhochhaus": "Zehn Stockwerke aus Holz statt aus Beton.",
 	"klimapark": "Büros und Werkstätten, die keinen Strom einkaufen müssen.",
 	"dachparkcenter": "Unten einkaufen, oben im Park spielen.",
@@ -242,7 +244,7 @@ const ART := {
 	"gaertnerei": "versorgung", "biohof": "versorgung", "bauernhof": "versorgung", "trinkwasser": "versorgung", "obsthof": "versorgung", "forschungszentrum": "arbeit", "gewaechshaus": "versorgung", "aquaponik": "versorgung", "urbangarden": "versorgung", "vertfarm": "versorgung", "klaeranlage": "versorgung", "entsalzung": "versorgung",
 	"reihenhaus": "wohnen", "einfamilienhaus": "wohnen", "solarhaus": "wohnen", "holzsiedlung": "wohnen", "sonnenhaus": "wohnen", "solarsiedlung": "wohnen", "plusenergiehaus": "wohnen", "holzhochhaus": "wohnen", "klimahaus": "wohnen", "modulhaus": "wohnen", "druckhaus": "wohnen", "waldturm": "wohnen", "klimaviertel": "wohnen", "gruendach": "wohnen", "daemmung": "wohnen", "passivhaus": "wohnen", "waermepumpe": "wohnen",
 	"maxhaus": "wohnen", "maxvilla": "wohnen", "dachgartenblock": "wohnen", "gartenblock": "wohnen", "niedrigblock": "wohnen", "punkthochhaus": "wohnen", "terrassenhaus": "wohnen", "ziegelhochhaus": "wohnen", "solarhochhaus": "wohnen", "passivhochhaus": "wohnen", "zwillingsturm": "wohnen", "sendeturm": "freizeit", "passivblock": "wohnen", "klimablock": "wohnen", "maxlabor": "arbeit", "fahrradfabrik": "arbeit", "saegewerk": "arbeit", "solarfabrik": "arbeit", "gewerbepark": "arbeit", "windradfabrik": "arbeit", "kunststoffwerk": "arbeit", "eautowerk": "arbeit", "klimapark": "arbeit", "batteriefabrik": "arbeit", "wpfabrik": "arbeit", "gruenlogistik": "arbeit", "co2fabrik": "arbeit", "forschungshalle": "arbeit", "batterierecycling": "arbeit", "kreislauf": "arbeit", "h2stahl": "arbeit", "lagerhalle": "arbeit", "lager_gross": "arbeit", "zentrallager": "arbeit", "montage_klein": "arbeit", "montagewerk": "arbeit", "technikwerk": "arbeit", "handelsfirma": "arbeit",
-	"verkaufsladen": "einkauf", "bioladen": "einkauf", "markthalle": "einkauf", "naturkaufhaus": "einkauf", "gruencenter": "einkauf", "reparaturhaus": "einkauf", "unverpackt": "einkauf", "dachparkcenter": "einkauf", "nullmuell": "einkauf", "marktgarten": "einkauf",
+	"verkaufsladen": "einkauf", "radladen": "einkauf", "autohaus": "einkauf", "bioladen": "einkauf", "markthalle": "einkauf", "naturkaufhaus": "einkauf", "gruencenter": "einkauf", "reparaturhaus": "einkauf", "unverpackt": "einkauf", "dachparkcenter": "einkauf", "nullmuell": "einkauf", "marktgarten": "einkauf",
 	"windpark": "energie", "solarturm": "energie", "riesenwindrad": "energie", "hybridkraftwerk": "energie", "hoehenwind": "energie", "fernwaerme": "energie", "solarthermie": "energie", "kleinwasser": "energie", "flusskraft": "energie", "bhkw": "energie", "mhkw": "energie", "wind": "energie", "biomasse": "energie", "gaskombi": "energie", "solardach": "energie", "biogas": "energie", "pellet": "energie", "erdwaerme": "energie", "offshore": "energie", "biodiesel": "energie", "solarthermiegross": "energie", "solar": "energie", "buergersolar": "energie", "smartgrid": "energie", "pumpspeicher": "energie", "speicher": "energie", "biomethan": "energie", "repowering": "energie", "wasserstoff": "energie", "grosswp": "energie", "waermespeicher": "energie", "agripv": "energie", "carport": "energie", "geothermie": "energie", "supratrasse": "energie", "fusion": "energie", "raumsolar": "energie", "energieinsel": "energie", "ledstrasse": "energie",
 }
 

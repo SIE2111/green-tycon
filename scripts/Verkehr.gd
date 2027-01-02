@@ -219,6 +219,28 @@ func _bus_schritt(t, vorher: Vector2i) -> bool:
 # ---- Lastwagen: kommen vom Kartenrand, halten an einem Werk und fahren wieder hinaus ----
 const LADEZEIT := 5.0   # Sekunden am Werk
 
+var liefer_orte: Array = []   # [Art, Fabrik, Geschaeft]: Max' Transporter
+
+func _neuer_liefer(l: Array) -> void:
+	var start: Vector2i = _tor(l[1])
+	var ziel: Vector2i = _tor(l[2])
+	if start == Vector2i(-99, -99) or ziel == Vector2i(-99, -99):
+		return
+	var hin: Array = _fahrt(start, ziel)
+	var zurueck: Array = _fahrt(ziel, start)
+	if hin.is_empty() or zurueck.is_empty():
+		return
+	var t = Teilnehmer.new()
+	t.lieferung = l[0]
+	t.richte_ein("laster", _jahr)
+	t.von = start
+	t.nach = start
+	t.fahrt = hin
+	t.rueckfahrt = zurueck
+	t.pause = randf_range(5.0, 40.0)   # erst wird geladen
+	add_child(t)
+	_teile.append(t)
+
 func _laster_soll() -> int:
 	return 0 if fabriken.is_empty() else clampi(ceili(fabriken.size() * 0.6), 2, 10)
 
@@ -328,8 +350,11 @@ func _angleichen() -> void:
 		for i in -fehlt:
 			_teile.erase(da[i])
 			da[i].queue_free()
-	if _teile.filter(func(t): return t.art == "laster").size() < _laster_soll():
+	if _teile.filter(func(t): return t.art == "laster" and t.lieferung == "").size() < _laster_soll():
 		_neuer_laster()
+	for l in liefer_orte:
+		if not _teile.any(func(t): return t.art == "laster" and t.lieferung == l[0]):
+			_neuer_liefer(l)
 	_demo_angleichen()
 	_holz_angleichen()
 	_park_leute()

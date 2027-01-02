@@ -27,6 +27,7 @@ const BILDER := {
 	"einsatz_polizei_alt": ["polizei", 1900, 2000, 52.0, 1, 1], "einsatz_rettung_alt": ["rettung", 1900, 2000, 60.0, 1, 1],
 	"einsatz_feuer": ["feuer", 2000, 2020, 86.0, 1, 1], "einsatz_feuer_e": ["feuer", 2020, 2100, 86.0, 1, 1],
 	"einsatz_polizei": ["polizei", 2000, 2100, 54.0, 1, 1], "einsatz_rettung": ["rettung", 2000, 2100, 66.0, 1, 1],
+	"liefer_rad": ["liefer_rad", 1900, 2100, 124.0, 1, 1], "liefer_auto": ["liefer_auto", 1900, 2100, 124.0, 1, 1],   # Max' Transporter, Bogen V23
 	"bus_alt": ["bus", 1900, 2000, 88.0, 1, 1], "bus": ["bus", 2000, 2010, 90.0, 1, 1], "ebus": ["bus", 2010, 2100, 90.0, 1, 1],
 	"mensch_arbeiter": ["mensch", 1900, 2000, 36.0, 3, 1], "mensch_einkauf": ["mensch", 1900, 2100, 35.0, 2, 1],
 	"mensch_schulkind": ["mensch", 1900, 2100, 28.0, 2, 1], "mensch_opa": ["mensch", 1900, 2100, 34.0, 2, 1],
@@ -62,6 +63,7 @@ var ansichten := {"_vorn": null, "_hinten": null}
 var rollt := false   # Rollstuhl: kein Wippen
 
 var art := "mensch"
+var lieferung := ""   # "rad" oder "auto": Max' Transporter mit seinem Namen darauf
 var baujahr := 1980
 var von := Vector2i.ZERO
 var nach := Vector2i.ZERO
@@ -174,6 +176,8 @@ func _waehle_bild() -> void:
 	var gruppe: String = "e" + art if art in ["auto", "laster"] and elektro else art
 	if art == "einsatz":
 		gruppe = "feuer" if dienst == "tank" and not ResourceLoader.exists(BILD_PFAD % "einsatz_tank_v") else dienst
+	if lieferung != "" and ResourceLoader.exists(BILD_PFAD % ("liefer_%s_v" % lieferung)):
+		gruppe = "liefer_" + lieferung
 	var wahl: Array = []
 	for id in BILDER:
 		var b: Array = BILDER[id]
@@ -278,6 +282,11 @@ func _zeichne_bild() -> void:
 		_schritt_alt = schritt
 		draw_set_transform(Vector2(0, hoehe - wippen), ruht[0], Vector2(-1.0 if v.x < 0.0 else 1.0, ruht[1]))
 		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
+	if lieferung != "":   # die Aufschrift zeichnet das Spiel, sonst stuende sie gespiegelt da
+		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+		var oben: float = unten - g.y * 0.62 - 8.0
+		_kasten(Rect2(-18.0, oben, 36.0, 15.0), Color(0.97, 0.96, 0.9), Color(0.16, 0.45, 0.25), 3.0)
+		draw_string(ThemeDB.fallback_font, Vector2(-18.0, oben + 12.0), "MAX", HORIZONTAL_ALIGNMENT_CENTER, 36.0, 12, Color(0.1, 0.35, 0.18))
 	if fahrzeug:   # der Rauch kommt nach dem Bild, sonst verdeckt es ihn
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		_auspuff(g.x / 64.0 * 0.68)

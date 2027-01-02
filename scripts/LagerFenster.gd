@@ -6,11 +6,13 @@ extends "res://scripts/BauFenster.gd"
 var _stand_vorher := ""
 
 func _titel_text() -> String:
-	return ("🏪 %s" if werk == "verkaufsladen" else "📦 %s") % raum.tr(String(map.NEW_BUILDINGS[werk][0])) if _wahl == "" else raum.tr(String(map.PRODUCTS[_wahl][0]))
+	return ("🏪 %s" if werk == "verkaufsladen" or map.prod.LADEN.has(werk) else "📦 %s") % raum.tr(String(map.NEW_BUILDINGS[werk][0])) if _wahl == "" else raum.tr(String(map.PRODUCTS[_wahl][0]))
 
 func _begruessung() -> String:
 	if werk == "verkaufsladen":
 		return "Alles aus deinem Lager steht hier in den Regalen."
+	if map.prod.LADEN.has(werk):
+		return "Das steht bei uns zum Verkauf, Max."
 	var h: Dictionary = _halle_hier()
 	return "Das ist unser Lager, Max." if int(h["belegt"]) < int(h["platz"]) else "Unser Lager ist voll belegt, Max."
 
@@ -78,7 +80,7 @@ func _stand() -> void:
 	z.add_theme_constant_override("separation", 8)
 	_v.add_child(z)
 	_text(z, "Noch frei: %d von %d Plätzen." % [frei, platz], 17, ROT if frei == 0 else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if map._owned_of_type("verkaufsladen").is_empty() and map._year() >= int(map.BUILD_YEAR["verkaufsladen"]):
+	if not p.LADEN.has(werk) and map._owned_of_type("verkaufsladen").is_empty() and map._year() >= int(map.BUILD_YEAR["verkaufsladen"]):
 		_knopf(z, "🏪 Verkaufsladen bauen: 3-mal so viel verkaufen", map.zum_bauen.bind("verkaufsladen"), 15)
 	if p.LAGER.has(werk):
 		for a in p.ausbau_zeile(werk):
@@ -106,7 +108,7 @@ func _stand() -> void:
 	_v.add_child(u)
 	_text(u, "📦 Im Lager: %d" % int(h["summe"]), 15, GRUEN)
 	_text(u, "🔒 Kommt noch: %d" % (int(h["belegt"]) - int(h["summe"])), 15, Color(0.6, 0.8, 1.0))
-	_text(u, "Jeden Monat verkaufen sich bis zu %d Stück je Ware." % p.absatz(), 15, GRAU)
+	_text(u, "Im Schnitt verkaufen sich etwa %d Stück je Ware, jeden Monat anders." % p.absatz(p.LADEN[werk][0] if p.LADEN.has(werk) else ""), 15, GRAU)
 
 func _alles() -> Array:
 	var h: Dictionary = _halle_hier()
@@ -115,6 +117,8 @@ func _alles() -> Array:
 	for pid in h["kommt"]:
 		if not pid in l:
 			l.append(pid)
+	if _prod().LADEN.has(werk):   # im Fachgeschaeft nur Raeder oder nur Autos
+		l = l.filter(func(pid): return pid in _prod().LADEN[werk])
 	return l.map(func(pid): return [pid, "filter" if map.filt.FILTER.has(pid) else "ware", 0.0])
 
 func _uebersicht() -> void:
@@ -186,8 +190,8 @@ func _karten(r: Control, pid: String) -> void:
 		if not firma.is_empty():
 			_knopf(alt, "📍 Zu Marco", map.zum_werk.bind(String(firma["id"])), 16)
 	elif n > 0:
-		var m: int = mini(n, p.absatz())
-		_karte(r, "📦 %d Stück im Lager" % n, ["%d verkaufen sich jeden Monat, von selbst." % m, "Das bringt %s € jeden Monat." % _pkt(m * p._preis(pid) * map.gewinn_faktor())], GRUEN)
+		var m: int = p.verkauft_stueck(pid)
+		_karte(r, "📦 %d Stück im Lager" % n, ["Diesen Monat verkaufen sich %d. Jeden Monat ist es anders." % m, "Das bringt diesen Monat %s €." % _pkt(m * p._preis(pid) * map.gewinn_faktor())], GRUEN)
 	for a in _kommt(pid):
 		var c := _karte(r, "🔒 %d Stück kommen noch" % int(a["n"]), [], Color(0.6, 0.8, 1.0))
 		_text(c, raum.tr("Aus: %s") % raum.tr(p.ort_name(a["werk"])), 16)

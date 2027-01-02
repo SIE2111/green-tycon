@@ -108,7 +108,7 @@ func einnahmen() -> Array:
 			else:
 				haus += geld_monat(o)[0]
 	return _ohne_null([["👔 Aus Max' Firma" if map._chef() else "🧑‍🔧 Max' Nebenjob", map._lohn_monat()], ["🚆 Strom für die Bahn", map.bahnstrom.geld_monat()], ["⚡ Strom vom Wasserkraftwerk", map.turbine.geld_monat()], ["💭 Max' Ideen", map.ideen.geld_monat()], ["🎓 Lehrauftrag an der Uni", map.lehre.geld_monat()], ["🏙️ Stadt-Projekt", map.auftraege.stadt.geld_monat()], ["🏠 Gebäude", haus], ["🏭 Fabriken", werk],
-		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
+		["💡 Lizenzen und Werkstatt", map._license_income()[0] / 12.0], ["🔧 Eigenbau", map._own_sales() / 12.0], ["📦 Verkauf aus dem Lager", map.prod.verkauf_monat()], ["🔁 Serienverträge", map.prod.serien_monat()], ["🧰 Aufsteller (Miete)", map._aufsteller_miete_summe()]])
 
 # Alles, was im Monat bezahlt wird: [Name, Euro]
 func ausgaben() -> Array:
@@ -217,11 +217,12 @@ func produkte() -> Array:
 			-1.0, clampf(1.0 - float(a["rest"]) / maxf(0.1, ganz), 0.0, 1.0)))
 		if prod.WERKE.has(a["werk"]) and prod.werk_ziel(a["werk"]) != "":
 			l[l.size() - 1]["ziele"] = [prod.werk_ziel(a["werk"])]
+	for s in prod.serien:
+		l.append(_produkt(s["pid"], int(s["n"]), "🔁 Serie: jeden Monat, noch %d Monate" % int(s["rest"]), -1.0, -1.0))
 	for h in map.handel.reisen:
 		l.append({"emoji": map.handel.emoji_von(h["art"], h["ware"]), "name": map.handel.name_von(h["art"], h["ware"]), "stueck": int(h["n"]), "wert": -1.0,
 			"text": "🚢 Marco verkauft es, noch %s, dann +%s €" % [map._tage_text(float(h["rest"])), punkte(h["erloes"])], "anteil": clampf(1.0 - float(h["rest"]) / float(h["ganz"]), 0.0, 1.0)})
 	# 2. Liegt fertig da
-	var im_monat: int = prod.absatz()
 	for pid in prod.lager:
 		var n: int = int(prod.lager[pid])
 		if n <= 0:
@@ -234,7 +235,7 @@ func produkte() -> Array:
 		elif not prod.hat_lager():
 			t = "⚠️ ohne Lager kein Verkauf"
 		else:
-			t = "📦 im Lager, %d verkaufen sich im Monat" % mini(n, im_monat)
+			t = "📦 im Lager, diesen Monat verkaufen sich %d" % prod.verkauft_stueck(pid)
 		l.append(_produkt(pid, n, t, n * float(map.PRODUCTS[pid][1])))
 	# 3. Erfunden, aber noch nie hergestellt: sagen, wo das geht
 	for pid in map.researched:

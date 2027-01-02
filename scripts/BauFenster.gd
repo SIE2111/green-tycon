@@ -162,6 +162,11 @@ func _stand() -> void:
 		satz = "⛔ Ausgebucht: %d von %d Plätzen belegt." % [l.size(), plaetze]
 	elif not l.is_empty():
 		satz = "🔧 %d von %d Plätzen belegt." % [l.size(), plaetze]
+	var reihen: Array = p.serien_in(werk)
+	if not reihen.is_empty() and not p.voll(werk):
+		satz = "🔧 %d von %d Plätzen belegt." % [l.size() + reihen.size(), plaetze]
+	elif p.voll(werk):
+		satz = "⛔ Ausgebucht: %d von %d Plätzen belegt." % [l.size() + reihen.size(), plaetze]
 	_text(z, satz, 17, WARN if p.voll(werk) else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for a in p.ausbau_zeile(werk):
 		if not a[2]:
@@ -170,6 +175,15 @@ func _stand() -> void:
 		var preis: float = map.halle_preis(werk)
 		_geld_knopf(z, "🏗️ Halle erweitern · einmalig %s €" % _pkt(preis), preis, func():
 			_melde(map.halle_erweitern(werk)))
+	if not reihen.is_empty():
+		var sf := HFlowContainer.new()
+		sf.add_theme_constant_override("h_separation", 8)
+		sf.add_theme_constant_override("v_separation", 6)
+		_v.add_child(sf)
+		for s in reihen:
+			var pid: String = s["pid"]
+			_knopf(sf, raum.tr("🔁 %d × %s im Monat · noch %d Monate · ✖ beenden") % [int(s["n"]), raum.tr(String(map.PRODUCTS[pid][0])), int(s["rest"])], func():
+				_melde(p.serie_ende(pid)), 14)
 	if l.is_empty():
 		return
 	var reihe := HFlowContainer.new()
@@ -352,6 +366,8 @@ func _verlaengern_zeile(wo: String) -> void:
 func _zusatz(e: Array) -> Array:   # kleine Zeile ganz unten auf dem Bild
 	if map.werkstatt.has(e[0]):
 		return _vertrag_rest(e[0])
+	if not _prod().serie_von(e[0]).is_empty():
+		return ["🔁 Serie läuft", GRUEN]
 	if e[1] != "ware":
 		return []
 	if _prod().nachfrage(e[0]) <= 0.0:
@@ -411,6 +427,7 @@ func _karten(r: Control, pid: String) -> void:
 	if pid in _prod().produkte(werk):
 		_material_karte(r, pid)
 		_kunde_karte(r, pid)
+		_serie_karte(r, pid)
 		_lager_karte(r, pid)
 	if pid in map._wk_offen(werk):
 		_vertrag_karte(r, pid)
@@ -430,7 +447,9 @@ func _kunde_karte(r: Control, pid: String) -> void:
 	var n: int = p.kunden_stueck(werk, pid)
 	if not p.kunde_da(pid):
 		var warum: String = "Diesen Monat will das niemand kaufen. Nächsten Monat kann es anders sein."
-		if p.nachfrage(pid) > 0.0:
+		if not p.serie_von(pid).is_empty():
+			warum = "Dafür läuft schon ein Serienvertrag."
+		elif p.nachfrage(pid) > 0.0:
 			warum = "Dieses Jahr hat schon ein Kunde bestellt. Der nächste kommt %d." % (map._year() + 1)
 		_karte(r, "📋 Für einen Kunden", [warum], GRAU)
 		return
@@ -446,6 +465,27 @@ func _kunde_satz(pid: String, n: int) -> String:
 	if p.stoff_preis(werk, pid, n) <= 0.0:
 		return "Du verdienst %s €." % _pkt(p.gewinn(werk, pid))
 	return raum.tr("Der Kunde zahlt %s €. Material kostet %s €, dir bleiben %s €.") % [_pkt(p.gewinn(werk, pid)), _pkt(p.stoff_preis(werk, pid, n)), _pkt(p.gewinn(werk, pid) - p.stoff_preis(werk, pid, n))]
+
+func _serie_karte(r: Control, pid: String) -> void:
+	var p = _prod()
+	if not p.serie_geht(werk):
+		return
+	var s: Dictionary = p.serie_von(pid)
+	if not s.is_empty():
+		_karte(r, "🔁 Serienvertrag läuft", [raum.tr("%d Stück jeden Monat, noch %d Monate.") % [int(s["n"]), int(s["rest"])], raum.tr("Diesen Monat verkaufen sich %d.") % p.serie_verkauft(s)], GRUEN)
+		return
+	if not map._aktiv(pid):
+		return
+	var n: int = p.serie_stueck(werk)
+	var c := _karte(r, "🔁 Serienvertrag", [raum.tr("Jeden Monat %d Stück, %d Jahre lang. Dann gibt es neuere Modelle.") % [n, p.serie_jahre(pid)],
+		raum.tr("Dir bleiben etwa %s € im Monat, mal mehr, mal weniger. Das Material ist schon abgezogen.") % _pkt(p.serie_netto(werk, pid, n))], GRUEN)
+	if p.voll(werk):
+		_text(c, "🔒 Kein Platz frei", 15, GRAU)
+	else:
+		_knopf(c, "🔁 Serie starten", func():
+			var t: String = p.serie_start(werk, pid)
+			_wahl = ""
+			_melde(t), 17)
 
 func _lager_karte(r: Control, pid: String) -> void:
 	var p = _prod()
