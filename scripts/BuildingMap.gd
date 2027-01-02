@@ -7075,6 +7075,13 @@ func _plan_abreissen(o: Dictionary) -> void:
 # Aktionsmenue waehlen nur ihr Werkzeug, beendet wird es mit demselben Knopf.
 func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_mode = an
+	if an:   # beim Planen bleibt kein grosses Fenster offen (2.1.2027)
+		if _sel_open:
+			_close_sel()
+		if projekte != null:
+			projekte.zu()
+		if _shop_panel != null:
+			_toggle_shop()
 	_knoepfe_oben()
 	_rund_platz.call_deferred()
 	if not an:
@@ -11456,6 +11463,8 @@ func _build_hand() -> void:
 	_rebuild_hand(true)
 
 func _set_cat(cid: String) -> void:
+	if _plan_mode:   # sonst liegt das Band ueber dem Fenster und man kommt nicht mehr hinaus (2.1.2027)
+		_set_plan_mode(false)
 	var laden_offen: bool = _shop_panel != null
 	if laden_offen:
 		_toggle_shop()
@@ -11592,6 +11601,8 @@ func _open_detail(kind: String) -> void:
 	if _sel_open and _cat == cid:
 		_close_sel()
 		return
+	if _plan_mode:
+		_set_plan_mode(false)
 	_cat = cid
 	_sel_open = true
 	_sel_win.visible = true
