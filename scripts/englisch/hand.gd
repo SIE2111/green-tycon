@@ -2333,4 +2333,9 @@ const T := {
 	"Jedes Stück braucht %d Lagerplätze.": "Each piece needs %d storage places.",
 	"🔁 %s: %d × %s jeden Monat, noch %d Monate%s": "🔁 %s: %d × %s every month, %d months left%s",
 	" · ruht, Lager voll": " · paused, warehouse full",
+	"Du bezahlst jetzt %s € (Material %s € und Herstellung %s €).": "You pay %s € now (material %s € and production %s €).",
+	"Du bezahlst jetzt %s €.": "You pay %s € now.",
+	"Bedarf: etwa %d im Monat.": "Demand: about %d a month.",
+	"%d Stück, dafür werden %d Lagerplätze reserviert.": "%d pieces, %d storage places are reserved for them.",
+	"Fertig in %s: Dann kommen alle auf einmal ins Lager und werden nach und nach verkauft, zusammen für %s €.": "Done in %s: then they all arrive in the warehouse at once and are sold bit by bit, for %s € in total.",
 }

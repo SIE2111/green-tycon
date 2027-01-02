@@ -528,10 +528,13 @@ func _lager_karte(r: Control, pid: String) -> void:
 		_knopf(zu, "📍 Zum Lager", _zum_lager, 16)
 		return
 	var k: float = p.kosten(werk, pid)
-	if pid in p.GROSS:
-		_text(r, raum.tr("Jedes Stück braucht %d Lagerplätze.") % p.platz_je(pid), 14, GRAU)
-	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz(pid)],
-		raum.tr("Material %s € und Herstellung %s €. Du bekommst nach und nach %s €.") % [_pkt(p.stoff_preis(werk, pid, n)), _pkt(k), _pkt(p.lager_erloes(werk, pid))] if p.stoff_preis(werk, pid, n) > 0.0 else "Du bezahlst jetzt %s € und bekommst nach und nach %s €." % [_pkt(k), _pkt(p.lager_erloes(werk, pid))]], GRUEN)
+	# Klar der Reihe nach (Wunsch des Nutzers 2.1.2027): Bedarf, reservierter Platz, Lieferung auf einmal, dann Verkauf
+	var plaetze: int = n * p.platz_je(pid)
+	var geld: String = raum.tr("Du bezahlst jetzt %s € (Material %s € und Herstellung %s €).") % [_pkt(k + p.stoff_preis(werk, pid, n)), _pkt(p.stoff_preis(werk, pid, n)), _pkt(k)] if p.stoff_preis(werk, pid, n) > 0.0 else raum.tr("Du bezahlst jetzt %s €.") % _pkt(k)
+	var c := _karte(r, titel, [raum.tr("Bedarf: etwa %d im Monat.") % p.absatz(pid),
+		raum.tr("%d Stück, dafür werden %d Lagerplätze reserviert.") % [n, plaetze],
+		raum.tr("Fertig in %s: Dann kommen alle auf einmal ins Lager und werden nach und nach verkauft, zusammen für %s €.") % [map._tage_text(p.dauer(werk, n)), _pkt(p.lager_erloes(werk, pid))],
+		geld], GRUEN)
 	if _gross_karte(c, pid):
 		return
 	if p.fehlt_stoff(werk, pid, n).is_empty():
