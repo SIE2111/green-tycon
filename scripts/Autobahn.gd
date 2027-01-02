@@ -221,13 +221,11 @@ func _zeichne(n: Node2D, k: Vector2i) -> void:
 			ecken = PackedVector2Array([oben.call(t0), oben.call(t1), oben.call(t1, -7.0), oben.call(t0, -7.0)])
 			farbe = BETON
 		_vieleck(n, ecken, farbe)
-	# Durchlass: dunkle Oeffnung an der vorderen Boeschung
+	# Durchlass: gemauertes Tunnelportal in der vorderen Boeschung (Wunsch des Nutzers 2.1.2027)
 	if durchlass.has(k):
 		for d in [Vector2i(1, 0), Vector2i(0, 1)]:
 			if d in aussen and Vector2i(absi(d.x), absi(d.y)) == durchlass[k]:
-				var l: Vector2 = _kante(d, 0.2, 0.0)
-				var r: Vector2 = _kante(d, 0.8, 0.0)
-				_vieleck(n, PackedVector2Array([_p(k, l.x, l.y, 0.0), _p(k, l.x, l.y, HOCH - 8.0), _p(k, r.x, r.y, HOCH - 8.0), _p(k, r.x, r.y, 0.0)]), Color(0.13, 0.12, 0.11))
+				_portal(n, k, d)
 	_vieleck(n, PackedVector2Array([oben.call(a), oben.call(Vector2(b.x, a.y)), oben.call(b), oben.call(Vector2(a.x, b.y))]), ASPHALT)
 	var m := Vector2(0.5, 0.5)
 	# Spurlinie: zwei Spuren je Fahrbahn
@@ -250,6 +248,29 @@ func _zeichne(n: Node2D, k: Vector2i) -> void:
 			var p0: Vector2 = _kante(d, 0.17 + i * 0.33, e)
 			n.draw_line(oben.call(p0), oben.call(p0, 7.0), PLANKE.darkened(0.35), 1.6)
 		n.draw_line(oben.call(_kante(d, 0.0, e), 7.0), oben.call(_kante(d, 1.0, e), 7.0), PLANKE, 2.6)
+
+# Portal an der Kante d: Steinwand mit Deckplatte, darin ein Bogen aus Keilsteinen und die dunkle Roehre
+func _portal(n: Node2D, k: Vector2i, d: Vector2i) -> void:
+	var pt := func(t: float, h: float) -> Vector2:
+		var uv: Vector2 = _kante(d, t, 0.0)
+		return _p(k, uv.x, uv.y, h)
+	var bogen := func(halb: float, kaempfer: float, scheitel: float) -> PackedVector2Array:
+		var l := PackedVector2Array([pt.call(0.5 - halb, 0.0)])
+		for i in 11:
+			var w: float = PI * i / 10.0
+			l.append(pt.call(0.5 - halb * cos(w), kaempfer + (scheitel - kaempfer) * sin(w)))
+		l.append(pt.call(0.5 + halb, 0.0))
+		return l
+	var wand: Color = BETON.darkened(0.06 if d.x != 0 else 0.16)
+	_vieleck(n, PackedVector2Array([pt.call(0.0, 0.0), pt.call(0.0, HOCH + 3.0), pt.call(1.0, HOCH + 3.0), pt.call(1.0, 0.0)]), wand)
+	var ring: PackedVector2Array = bogen.call(0.43, HOCH * 0.42, HOCH + 0.5)
+	var loch: PackedVector2Array = bogen.call(0.34, HOCH * 0.42, HOCH - 4.0)
+	_vieleck(n, ring, Color(0.80, 0.76, 0.66))
+	for i in range(1, ring.size() - 1, 2):   # Fugen zwischen den Steinen
+		n.draw_line(loch[i], ring[i], wand.darkened(0.35), 1.0)
+	_vieleck(n, loch, Color(0.10, 0.09, 0.09))
+	_vieleck(n, bogen.call(0.25, HOCH * 0.3, HOCH - 10.0), Color(0.03, 0.03, 0.04))
+	_vieleck(n, PackedVector2Array([pt.call(0.0, HOCH + 3.0), pt.call(0.0, HOCH + 6.0), pt.call(1.0, HOCH + 6.0), pt.call(1.0, HOCH + 3.0)]), BETON.lightened(0.2))
 
 # Flache Rampenfuesse ergeben Dreiecke mit doppelten Ecken: dann Dreieck fuer Dreieck
 func _vieleck(n: Node2D, p: PackedVector2Array, farbe: Color) -> void:

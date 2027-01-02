@@ -7625,6 +7625,9 @@ func _box_unter_maus(auch_baeume: bool = false) -> int:
 	return i
 
 func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
+	if _welt.autobahn.ist_block(k):   # die Autobahn hat ihr eigenes Baumenue
+		_autobahn_menue(k, pos)
+		return
 	if box >= 0:
 		k = _welt.land[box][1]
 	var bhf: Dictionary = _find(bahnstrom.ID)
@@ -7872,7 +7875,8 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 	l1.add_theme_font_size_override("font_size", 15)
 	v.add_child(l1)
 	var gitter := GridContainer.new()
-	gitter.columns = 2 if knoepfe.size() > 1 else 1
+	var bilder: bool = knoepfe.filter(func(e): return e.size() > 2).size() >= 3   # viele Bildchen: drei kleinere nebeneinander
+	gitter.columns = 3 if bilder else (2 if knoepfe.size() > 1 else 1)
 	gitter.add_theme_constant_override("h_separation", 6)
 	gitter.add_theme_constant_override("v_separation", 6)
 	v.add_child(gitter)
@@ -7880,14 +7884,14 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 		var b := Button.new()
 		b.text = kn[0]
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(250, 52)
+		b.custom_minimum_size = Vector2(190 if bilder else 250, 52)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(kn[1])
 		_als_knopf(b)
 		if kn.size() > 2:   # Bildchen zum Stueck, der Name steht darunter (Wunsch des Nutzers 2.1.2027)
 			b.text = ""
-			b.custom_minimum_size = Vector2(250, 104)
+			b.custom_minimum_size = Vector2(190, 84) if bilder else Vector2(250, 104)
 			var bild := Control.new()
 			bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			bild.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -8907,6 +8911,116 @@ func _autobahn_halt(text: String) -> void:
 	_show_toast(text)
 	_plan_painting = false
 
+# Nach jedem Strich oder Antippen geht das Baumenue am Ende auf (Wunsch des Nutzers 2.1.2027), auch bei der Autobahn
+func _baumenue_nach_strich(pos: Vector2) -> void:
+	var art: String = {"strasse": "strasse", "strasse_alt": "strasse", "landstrasse": "strasse", "autobahn": "strasse", "pfad": "pfad", "pfad_asphalt": "pfad",
+		"radweg": "radweg", "gleis": "gleis", "gleis_strom": "gleis"}.get(_plan_tool, "")
+	var k: Vector2i = _plan_last
+	if art == "" or k.x < -9000:
+		return
+	if _welt.autobahn.ist_block(k):
+		_autobahn_menue(k, pos)
+	elif _welt.menge(art).has(k) and not _welt._ist_autobahn(k) and _welt.boden.get(k, "gras") != "wasser":
+		_stueck_fenster(k, art, Vector2i.ZERO, pos)
+
+var _ab_richtung := Vector2i(1, 0)
+
+func _autobahn_menue(k: Vector2i, pos: Vector2) -> void:
+	var ab = _welt.autobahn
+	var a: Vector2i = ab.anker(k)
+	var arme: Array = ab.arme(a)
+	var d: Vector2i = -(arme[0] as Vector2i) if arme.size() == 1 else _ab_richtung
+	var knoepfe: Array = []
+	if arme.size() != 1:
+		knoepfe.append(["🔄 Richtung drehen", func():
+			_ab_richtung = _dreh(_ab_richtung, 2)
+			_autobahn_menue(k, pos)])
+	for e in [["📏 Gerade", 0, [[0, 0, 0]]], ["Kurve rechts", 2, [[0, 0, 2]]], ["Kurve links", -2, [[0, 0, -2]]]]:
+		var dreh: int = e[1]
+		knoepfe.append([e[0], _autobahn_stueck.bind(a, d, dreh, pos), aendern.stueck_bild.bind(d, e[2])])
+	if ab.achse(a) != Vector2i.ZERO and not ab.felder(a).any(func(t): return ab.durchlass.has(t)):
+		knoepfe.append(["🛣️ Tunnel für eine Straße", _autobahn_tunnel.bind(a, k, pos)])
+	if ab.achse(a) != Vector2i.ZERO:   # Auf- und Abfahrt gleich hier, rechts oder links (Wunsch des Nutzers 2.1.2027)
+		for e in [["🚗 Auf-/Abfahrt rechts", 2, 1], ["🚗 Auf-/Abfahrt links", -2, -1]]:
+			knoepfe.append([e[0], _autobahn_abfahrt.bind(a, _dreh(d, int(e[1])), pos), aendern.stueck_bild.bind(d, [[0, 0, 0, 0, 0], [2, int(e[2]), int(e[2]) * 2]])])
+	knoepfe.append(["🗑️ Autobahn hier entfernen", func(): _stueck_weg(k, "strasse_weg", "strasse", pos)])
+	_info_zeigen("🛣️ Autobahn", tr("Jedes Stück kostet %s €. Mehr Autos heißt mehr CO2.") % projekte.punkte(AUTOBAHN_PREIS * 4.0), knoepfe, pos, -1, true)
+	_welt.markiere_flaeche(a, 2)
+
+# Ein Stueck anhaengen; eine Kurve sind zwei: erst geradeaus, dann zur Seite
+func _autobahn_stueck(a: Vector2i, d: Vector2i, dreh: int, pos: Vector2) -> void:
+	var erstes: bool = not _plan_mode
+	if erstes:
+		_plan_oeffne("hand")
+	else:
+		_schritt_merken()
+	_schritt_getan = true
+	var ende: Vector2i = a
+	var schritte: Array = [d] if dreh == 0 else [d, _dreh(d, dreh)]
+	var tool_alt: String = _plan_tool
+	_plan_painting = true
+	for r in schritte:
+		var neu: Vector2i = ende + (r as Vector2i) * 2
+		_autobahn_bauen(neu)
+		if not _welt.autobahn.bloecke.has(neu):
+			break
+		ende = neu
+	_plan_painting = false
+	_plan_tool = tool_alt
+	_ab_richtung = schritte[-1]
+	_autobahn_menue(ende, pos)
+
+# Auf- und Abfahrt an dieser Seite des Stuecks: auf das erste der zwei Felder daneben, das frei ist
+func _autobahn_abfahrt(a: Vector2i, seite: Vector2i, pos: Vector2) -> void:
+	var ab = _welt.autobahn
+	var ziele: Array = ab.felder(a).map(func(t): return (t as Vector2i) + seite).filter(func(t): return not ab.felder(a).has(t))
+	for t in ziele:
+		if ab.rampen.has(t):
+			_show_toast("Hier ist schon eine Auffahrt.")
+			return
+	var erstes: bool = not _plan_mode
+	if erstes:
+		_plan_oeffne("hand")
+	else:
+		_schritt_merken()
+	_schritt_getan = true
+	var n: int = ab.rampen.size()
+	_plan_painting = true
+	for t in ziele:
+		if not ab.betrifft(t) and _autobahn_frei(t) and _welt.boden.get(t, "gras") != "wasser":
+			_auffahrt_bauen(t)
+		if ab.rampen.size() > n:
+			break
+	_plan_painting = false
+	if ab.rampen.size() == n and _money_ok(float(PLAN_PREIS["auffahrt"])):
+		_show_toast("Auf dieser Seite ist kein Platz für eine Auffahrt.")
+	_autobahn_menue(a, pos)
+
+# Strasse quer unter der Autobahn durch, mit je einem Feld Strasse davor und dahinter, wo Platz ist
+func _autobahn_tunnel(a: Vector2i, k: Vector2i, pos: Vector2) -> void:
+	var ab = _welt.autobahn
+	var erstes: bool = not _plan_mode
+	if erstes:
+		_plan_oeffne("hand")
+	else:
+		_schritt_merken()
+	_schritt_getan = true
+	_plan_painting = true
+	_durchlass_bauen(k)
+	_plan_painting = false
+	var tool_alt: String = _plan_tool
+	_plan_tool = "strasse"
+	for t in ab.felder(a):
+		if not ab.durchlass.has(t):
+			continue
+		var quer: Vector2i = ab.durchlass[t]
+		for s in [t + quer, t - quer]:
+			if not ab.betrifft(s) and not _welt.strassen.has(s) and _autobahn_frei(s) and _welt.boden.get(s, "gras") != "wasser":
+				_male_bezahlt(s, "strasse")
+	_plan_tool = tool_alt
+	_autobahn_fertig()
+	_autobahn_menue(a, pos)
+
 func _autobahn_frei(t: Vector2i) -> bool:
 	var land_i: int = _welt.land_index_bei(t)
 	return _welt.kachel_gueltig(t) and not _tile_belegt(t) and not _welt.schienen.has(t) and not _welt.bach.has(t) and not _welt.ist_parkplatz(t) \
@@ -9367,10 +9481,12 @@ func _plan_input(event: InputEvent) -> bool:
 				return true
 			_plan_painting = mb.pressed
 			if mb.pressed:
+				_info_zu()
 				_plan_last = Vector2i(-9999, -9999)
 				_plan_paint(_plan_tile_at_mouse())
 			else:
 				_welt.speichern()
+				_baumenue_nach_strich(mb.position)
 			return true
 		if mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_dragging = mb.pressed
@@ -12403,7 +12519,7 @@ func _bau_katalog_stadtbild() -> void:
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
 	# Autobahn auch hier, nicht nur in „Stadt planen“; vor 2000 grau mit dem Jahr (Wunsch des Nutzers 2.1.2027)
 	for spec in [["autobahn", "🛣️", "Autobahn", "Vier Spuren mit Leitplanken. Mehr Autos heißt mehr CO2: Bahn und Rad sind besser.", AUTOBAHN_PREIS * 4.0],
-			["auffahrt", "↗️", "Auf- und Abfahrt", "Neben ein gerades Stück Autobahn setzen, dann eine Straße heranführen.", float(PLAN_PREIS["auffahrt"])]]:
+			["auffahrt", "🚗", "Auf- und Abfahrt", "Neben ein gerades Stück Autobahn setzen, dann eine Straße heranführen.", float(PLAN_PREIS["auffahrt"])]]:
 		var aid: String = spec[0]
 		var ab_da: bool = _year() >= 2000
 		var ap: float = spec[4]

@@ -16,6 +16,7 @@ func _init(fenster: Control, wie: String, griff: Control = null) -> void:
 	fenster.mouse_filter = Control.MOUSE_FILTER_STOP
 	if griff != null:
 		griff.mouse_filter = Control.MOUSE_FILTER_STOP
+		griff.set_meta("zieh_griff", true)   # dort verschiebt der Finger das Fenster, er rollt nicht (Wischen.gd)
 		griff.gui_input.connect(_eingabe)
 		return
 	fenster.gui_input.connect(_eingabe)

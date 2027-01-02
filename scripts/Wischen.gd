@@ -61,6 +61,8 @@ func _merke() -> void:
 	while c != null:
 		if c is Range and not c is ProgressBar or c is LineEdit or c is TextEdit:
 			return   # Scrollbalken, Regler und Textfelder behalten ihr eigenes Ziehen
+		if c.has_meta("zieh_griff"):
+			return   # am Titel wird das Fenster verschoben (Wunsch des Nutzers 2.1.2027)
 		if c is ScrollContainer and (_kann(c.get_v_scroll_bar()) or _kann(c.get_h_scroll_bar())):
 			_ziel = c
 			_anfang = Vector2(c.scroll_horizontal, c.scroll_vertical)
