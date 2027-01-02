@@ -123,6 +123,8 @@ func veraltet(jahr: int) -> bool:
 func richte_ein(neue_art: String, jahr: int) -> void:
 	art = neue_art
 	baujahr = jahr - randi() % 8
+	if kurier != "":   # Boten gibt es erst ab 2022, sonst blieben sie Strichfiguren
+		baujahr = jahr
 	farbe = KLEIDUNG[randi() % KLEIDUNG.size()]
 	haar = HAARE[randi() % HAARE.size()]
 	match art:
