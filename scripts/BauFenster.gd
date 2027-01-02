@@ -437,7 +437,7 @@ func _material_karte(r: Control, pid: String) -> void:
 	var f: Dictionary = p.fehlt_stoff(werk, pid, p.mat_stueck(werk, pid))
 	if f.is_empty():
 		return
-	var teile: Array = f.keys().map(func(s): return "%d × %s%s" % [f[s], raum.tr(map.mat.name_von(s)), raum.tr(" (aus deinem Werk, halb so teuer)") if map.mat.hat_gruen(s) else ""])
+	var teile: Array = f.keys().map(func(s): return "%s%s" % [map.mat.menge_text(s, f[s]), raum.tr(" (aus deinem Werk, halb so teuer)") if map.mat.hat_gruen(s) else ""])
 	var k: float = p.stoff_kosten(f)
 	var c := _karte(r, "🧱 Erst Material kaufen", [raum.tr("Es fehlen: %s") % " + ".join(teile)], WARN)
 	_geld_knopf(c, "🛒 Material kaufen · %s €" % _pkt(k), k, func(): _tat(pid, "material", false))

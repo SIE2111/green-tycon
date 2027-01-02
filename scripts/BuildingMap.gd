@@ -10604,6 +10604,9 @@ func _arbeit_wo(titel: String) -> Variant:
 				return String(o["id"])
 	return ""
 
+const PLAN_BAUEN := Color(1.0, 0.72, 0.3)
+const PLAN_HERSTELLEN := Color(0.88, 0.66, 1.0)
+const PLAN_LIEFERN := Color(0.82, 0.84, 0.86)
 const MAX_ZEITZEILEN := 9   # mehr Arbeiten zeigt der Tagesplan nur als Anzahl
 
 func _update_tasks_panel() -> void:
@@ -10743,8 +10746,10 @@ func _update_tasks_panel() -> void:
 		la.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		la.custom_minimum_size = Vector2(250, 0)
 		la.add_theme_font_size_override("font_size", 13)
-		la.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
 		var titel: String = arbeiten[i][0]
+		# Gebaut wird orange, hergestellt und verschifft violett, Lieferungen grau (Wunsch des Nutzers 2.1.2027)
+		var farbe: Color = PLAN_HERSTELLEN if titel.begins_with("🏭") or titel.begins_with("🚢") else PLAN_LIEFERN if titel.begins_with("🚚") else PLAN_BAUEN
+		la.add_theme_color_override("font_color", farbe)
 		if titel.begins_with("🔬"):
 			titel = "🔬 Labor-Ausbau"
 		var wofuer: String = arbeiten[i][0]
@@ -10757,6 +10762,9 @@ func _update_tasks_panel() -> void:
 			ab.max_value = float(arbeiten[i][2])
 			ab.step = 0.01
 			ab.value = float(arbeiten[i][2]) - float(arbeiten[i][1])
+			var fuell := StyleBoxFlat.new()
+			fuell.bg_color = farbe.darkened(0.2)
+			ab.add_theme_stylebox_override("fill", fuell)
 			box.add_child(ab)
 		if titel == "👷 Fabrikarbeit":
 			_job_knopf(box)
@@ -10778,7 +10786,7 @@ func _update_tasks_panel() -> void:
 		lw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lw.custom_minimum_size = Vector2(250, 0)
 		lw.add_theme_font_size_override("font_size", 13)
-		lw.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55))
+		lw.add_theme_color_override("font_color", PLAN_HERSTELLEN)
 		var wk: String = _wk_ort(pid)
 		_springbar(lw, func() -> Variant: return wk)
 		box.add_child(lw)
@@ -13449,8 +13457,7 @@ var _tool_wunsch: String = ""   # dieses Werkzeug steht im Shop in seinem Jahrze
 # Gesperrtes Bauwerk: der Knopf sagt, was zuerst kommt, und ein Klick fuehrt dorthin
 # Wunsch des Nutzers: Fehlt Material, heisst der Knopf „Kaufen“, je fehlender Sorte einer; fehlt auch eine Erfindung, ein zweiter
 func _material_karte(t: String, zeilen: Array, bild: Texture2D) -> PanelContainer:
-	var n: int = mat.bau_stueck(t)
-	var fehlen: Array = mat.bau_liste(t).filter(func(s): return int(mat.bestand.get(s, 0)) < n)
+	var fehlen: Array = mat.bau_liste(t).filter(func(s): return int(mat.bestand.get(s, 0)) < mat.bau_menge(t, s))
 	var erste: String = fehlen[0]
 	var karte: PanelContainer = _katalog_karte(zeilen, "offen", _mat_knopf_text(t, erste), true, _mat_kaufen.bind(t, erste), bild)
 	var v: VBoxContainer = karte.get_child(0)
@@ -13490,7 +13497,7 @@ func _mat_knopf_text(t: String, sorte: String) -> String:
 	var fehlt: int = mat.bau_rest(t, sorte)
 	if fehlt == 0:
 		return "🚚 %s unterwegs, noch %s" % [mat.name_von(sorte), _tage_text(mat.ankunft(sorte))]
-	return "🛒 Bestellen: %d %s (%s €)" % [fehlt, mat.name_von(sorte), projekte.punkte(_mat_fehlpreis(t, sorte))]
+	return "🛒 Bestellen: %s (%s €)" % [mat.menge_text(sorte, fehlt), projekte.punkte(_mat_fehlpreis(t, sorte))]
 
 func _mat_kaufen(t: String, sorte: String) -> void:
 	var fehlt: int = mat.bau_rest(t, sorte)
@@ -13508,7 +13515,7 @@ func _mat_kaufen(t: String, sorte: String) -> void:
 		_mat_holen(t, String(MaterialScript.SORTEN[sorte]["quelle"]))
 		return
 	mat.bestelle(sorte, fehlt, t)
-	_show_toast("🚚 %d %s bestellt (%s €). Lieferzeit: %s." % [fehlt, mat.name_von(sorte), projekte.punkte(k), _tage_text(mat.ankunft(sorte))])
+	_show_toast("🚚 %s bestellt (%s €). Lieferzeit: %s." % [mat.menge_text(sorte, fehlt), projekte.punkte(k), _tage_text(mat.ankunft(sorte))])
 	_rebuild_hand(true)
 
 var _mat_wunsch := ""   # fuer dieses Bauwerk holt Max gerade Material
@@ -13529,7 +13536,7 @@ func _mat_vertrag_bestellen(t: String) -> bool:
 			return true
 		mat.bestelle(s, n, t)
 		summe += k
-		teile.append("%d %s" % [n, tr(mat.name_von(s))])
+		teile.append(mat.menge_text(s, n))
 	if teile.is_empty():
 		return false
 	_show_toast("🚚 Dein Liefervertrag bringt %s (%s €). Lieferzeit: %s." % [", ".join(teile), projekte.punkte(summe), _tage_text(mat.TAGE_WERK)])

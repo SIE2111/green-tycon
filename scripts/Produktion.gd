@@ -327,22 +327,145 @@ func produkte(werk: String) -> Array:
 func stoffe(pid: String) -> Array:
 	return STOFF.get(pid, ["kunststoff", "elektronik"])
 
-# So viel Material braucht der Auftrag: {Sorte: Stueck}; vor 1990 nichts. Es kostet hoechstens ein Zehntel von dem,
-# was der Auftrag einbringt (Wunsch des Nutzers 31.12.2026): teure Ware braucht mehr, billige weniger.
-const STOFF_ANTEIL := 0.10
+# Material (2.1.2027, Wunsch des Nutzers: es muss mit der Stueckzahl mitwachsen): je Stueck ein Rezept in kg und Chips,
+# mal die Menge. Vor 1990 braucht es keines. Die Einheiten sind billig (Material.SORTEN), so kostet es je Stueck
+# hoechstens ein Fuenftel vom Verkaufspreis.
+const REZEPT := {
+	"windrad": {"stahl": 600, "kunststoff": 100, "elektronik": 40},
+	"alurad": {"stahl": 14},
+	"biodieselmotor": {"kunststoff": 15, "elektronik": 10},
+	"brennwert": {"stahl": 45, "elektronik": 8},
+	"dreifachglas": {"glas": 30, "holz": 10},
+	"plastikrecycler": {"kunststoff": 20, "elektronik": 10},
+	"solarmodul": {"glas": 12, "elektronik": 6},
+	"sparlampe": {"glas": 1, "elektronik": 8},
+	"waermerueck": {"stahl": 25, "kunststoff": 8},
+	"naturpool": {"stahl": 200, "kunststoff": 120, "elektronik": 10},
+	"ebike": {"stahl": 800, "kunststoff": 100, "elektronik": 50},
+	"pelletpresse": {"stahl": 120, "holz": 30},
+	"akku": {"kunststoff": 3, "elektronik": 12},
+	"mehrwegbecher": {"stahl": 60, "kunststoff": 20},
+	"wechselrichter": {"kunststoff": 5, "elektronik": 20},
+	"gearless": {"stahl": 650, "elektronik": 73},
+	"niedrigenergiehaus": {"holz": 1000, "glas": 250},
+	"partikelfilter": {"stahl": 12, "kunststoff": 4},
+	"aplusfridge": {"kunststoff": 25, "elektronik": 10},
+	"hybridauto": {"stahl": 680, "kunststoff": 97, "elektronik": 59},
+	"hybridbus": {"stahl": 810, "kunststoff": 130, "elektronik": 54},
+	"poolroboter": {"kunststoff": 8, "elektronik": 8},
+	"rotorblatt": {"kunststoff": 400, "glas": 600},
+	"dreiliter": {"stahl": 600, "kunststoff": 100, "elektronik": 50},
+	"nabendynamo": {"stahl": 1, "elektronik": 2},
+	"pedelec": {"stahl": 18, "elektronik": 10},
+	"waermepumpe": {"kunststoff": 20, "elektronik": 30},
+	"pelletkessel": {"stahl": 150, "holz": 40},
+	"fairlampe": {"kunststoff": 1, "elektronik": 3},
+	"vakuumroehre": {"glas": 40, "stahl": 15},
+	"biogasmodul": {"kunststoff": 40, "elektronik": 50},
+	"led": {"kunststoff": 0.5, "elektronik": 4},
+	"duennschicht": {"glas": 10, "elektronik": 12},
+	"energierouter": {"kunststoff": 0.5, "elektronik": 8},
+	"fussbodenheizung": {"kunststoff": 60, "elektronik": 10},
+	"eauto": {"stahl": 700, "kunststoff": 120, "elektronik": 60},
+	"turbine5": {"stahl": 720, "kunststoff": 190, "elektronik": 97},
+	"windfern": {"kunststoff": 2, "elektronik": 30},
+	"co2app": {"kunststoff": 0.2, "elektronik": 4},
+	"hanfdaemm": {"holz": 100},
+	"steckdose": {"kunststoff": 0.3, "elektronik": 3},
+	"liion": {"kunststoff": 8, "elektronik": 40},
+	"solarlader": {"kunststoff": 0.3, "elektronik": 3},
+	"aerogel": {"kunststoff": 25, "elektronik": 4},
+	"solartasche": {"kunststoff": 0.5, "elektronik": 3},
+	"pluginhybrid": {"stahl": 800, "kunststoff": 150, "elektronik": 90},
+	"smartmeter": {"kunststoff": 1, "elektronik": 12},
+	"betonspeicher": {"kunststoff": 50, "elektronik": 15},
+	"heimspeicher": {"kunststoff": 20, "elektronik": 60},
+	"batteriezelle": {"kunststoff": 5, "elektronik": 30},
+	"kwk": {"kunststoff": 40, "elektronik": 60},
+	"thermostat": {"kunststoff": 0.4, "elektronik": 6},
+	"etaxi": {"stahl": 680, "kunststoff": 150, "elektronik": 151},
+	"wallbox": {"kunststoff": 4, "elektronik": 10},
+	"dachwindrad": {"kunststoff": 12, "elektronik": 8},
+	"eroller": {"kunststoff": 6, "elektronik": 10},
+	"schnelllader": {"kunststoff": 60, "elektronik": 80},
+	"solarradweg": {"kunststoff": 100, "elektronik": 80},
+	"ebus": {"stahl": 1180, "kunststoff": 230, "elektronik": 103},
+	"plusenergie": {"holz": 2500, "glas": 800},
+	"lastenrad": {"holz": 15, "stahl": 25},
+	"power2gas": {"kunststoff": 400, "elektronik": 80},
+	"smarthome": {"kunststoff": 120, "elektronik": 24},
+	"sortierkamera": {"kunststoff": 440, "elektronik": 88},
+	"lithiumrecycling": {"kunststoff": 480, "elektronik": 97},
+	"turbine8": {"stahl": 1090, "kunststoff": 340, "elektronik": 131},
+	"brennstoffzelle": {"kunststoff": 560, "elektronik": 114},
+	"saugroboter": {"kunststoff": 4, "elektronik": 20},
+	"elektrolyseur": {"kunststoff": 580, "elektronik": 118},
+	"maehroboter": {"kunststoff": 12, "elektronik": 30},
+	"schwimmpv": {"kunststoff": 540, "elektronik": 108},
+	"altbauwp": {"kunststoff": 540, "elektronik": 110},
+	"h2tank": {"kunststoff": 610, "elektronik": 123},
+	"kurierrad": {"stahl": 25, "elektronik": 12},
+	"paketrad": {"stahl": 60, "elektronik": 20},
+	"solarziegel": {"kunststoff": 550, "elektronik": 112},
+	"thermobox": {"kunststoff": 3},
+	"wasserstoffzug": {"stahl": 2870, "kunststoff": 280, "elektronik": 77},
+	"balkonkraft": {"kunststoff": 5, "elektronik": 15},
+	"festkoerper": {"kunststoff": 640, "elektronik": 128},
+	"hanfbeton": {"holz": 300},
+	"agritracker": {"kunststoff": 560, "elektronik": 114},
+	"balkonspeicher": {"kunststoff": 8, "elektronik": 20},
+	"perowskit": {"glas": 14, "elektronik": 20},
+	"beetroboter": {"kunststoff": 20, "elektronik": 60},
+	"kinetz": {"kunststoff": 650, "elektronik": 131},
+	"plastikenzym": {"kunststoff": 720, "elektronik": 144},
+	"recyclingroboter": {"kunststoff": 730, "elektronik": 147},
+	"efuel": {"kunststoff": 770, "elektronik": 154},
+	"gruenzement": {"kunststoff": 770, "elektronik": 156},
+	"eflug": {"stahl": 1000, "kunststoff": 1000, "elektronik": 200},
+	"autobus": {"stahl": 1760, "kunststoff": 390, "elektronik": 295},
+	"co2modul": {"kunststoff": 730, "elektronik": 147},
+	"haushelfer": {"kunststoff": 30, "elektronik": 150},
+	"raumluft": {"kunststoff": 810, "elektronik": 164},
+	"algenkraft": {"kunststoff": 800, "elektronik": 161},
+	"solarroboter": {"kunststoff": 850, "elektronik": 171},
+	"algenduenger": {"kunststoff": 220, "elektronik": 44},
+	"bioplastik": {"kunststoff": 830, "elektronik": 168},
+	"nanosolar": {"kunststoff": 830, "elektronik": 168},
+	"fusionsmagnet": {"kunststoff": 970, "elektronik": 195},
+	"quanten": {"kunststoff": 900, "elektronik": 180},
+	"wasserrecycler": {"kunststoff": 200, "elektronik": 42},
+	"fusionproto": {"kunststoff": 1030, "elektronik": 208},
+	"wetterki": {"kunststoff": 900, "elektronik": 181},
+	"photosynthese": {"kunststoff": 940, "elektronik": 188},
+	"salzbatterie": {"kunststoff": 920, "elektronik": 186},
+	"meeresplastik": {"kunststoff": 880, "elektronik": 176},
+	"supraleiter": {"kunststoff": 860, "elektronik": 174},
+	"heilbeton": {"kunststoff": 860, "elektronik": 174},
+	"plasmaverwerter": {"kunststoff": 980, "elektronik": 197},
+	"fassadenmodul": {"kunststoff": 950, "elektronik": 192},
+	"raumsolarantenne": {"kunststoff": 1010, "elektronik": 203},
+}
 
-func stoff_bedarf(werk: String, pid: String, n: int) -> Dictionary:
+# So viel Material braucht der Auftrag: {Sorte: kg oder Chips}
+func stoff_bedarf(_werk: String, pid: String, n: int) -> Dictionary:
 	var f: Dictionary = {}
 	if n <= 0 or not map._nur_produktion(pid):
 		return f
-	var darf: float = auftrag_gewinn(werk, pid, n) * STOFF_ANTEIL
-	var sorten: Array = stoffe(pid)
-	var satz := func(l): return l.reduce(func(k, s): return k + float(map.mat.SORTEN[s]["preis"]), 0.0)
-	if darf < satz.call(sorten):   # kleiner Auftrag: nur die billigere Sorte
-		sorten = [sorten.reduce(func(m, s): return s if float(map.mat.SORTEN[s]["preis"]) < float(map.mat.SORTEN[m]["preis"]) else m)]
-	for s in sorten:
-		f[s] = maxi(1, int(darf / satz.call(sorten)))
+	var rezept: Dictionary = REZEPT.get(pid, {})
+	if rezept.is_empty():
+		for s in stoffe(pid):
+			rezept[s] = _preis(pid) * 0.1 / stoffe(pid).size() / float(map.mat.SORTEN[s]["preis"])
+	for s in rezept:
+		f[s] = maxi(1, ceili(n * float(rezept[s]) - 0.001))
 	return f
+
+# Listenpreis ohne den Rabatt der eigenen gruenen Quelle: Den zahlt der Kunde mit
+func _stoff_liste(pid: String, n: int) -> float:
+	var f: Dictionary = stoff_bedarf("", pid, n)
+	var k := 0.0
+	for s in f:
+		k += f[s] * float(map.mat.SORTEN[s]["preis"])
+	return roundf(k)
 
 # Was davon noch fehlt
 func fehlt_stoff(werk: String, pid: String, n: int) -> Dictionary:
@@ -363,7 +486,7 @@ func stoff_preis(werk: String, pid: String, n: int) -> float:
 	return stoff_kosten(stoff_bedarf(werk, pid, n))
 
 func stoff_text(f: Dictionary) -> String:
-	return " und ".join(f.keys().map(func(s): return "%d %s%s" % [f[s], map.mat.name_von(s), " (aus deinem Werk, halb so teuer)" if map.mat.hat_gruen(s) else ""]))
+	return " und ".join(f.keys().map(func(s): return "%s%s" % [map.mat.menge_text(s, f[s]), " (aus deinem Werk, halb so teuer)" if map.mat.hat_gruen(s) else ""]))
 
 # Die Alte Fabrik macht nur Material (Kunststoff), sie baut keine Erfindungen (Wunsch des Nutzers).
 # Was kein Spezialwerk hat: Elektrogeraete (MONTAGE) baut das Montagewerk, den Rest das Technikwerk; extern die Werkstatt.
@@ -459,13 +582,23 @@ func vorrat_stueck(werk: String) -> int:
 
 # Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
 func kosten(werk: String, pid: String) -> float:
-	return roundf(vorrat_stueck(werk) * _preis(pid) * (0.3 if doppelt(werk, pid) else 0.5))
+	var n: int = vorrat_stueck(werk)
+	var k: float = n * _preis(pid) * (0.3 if doppelt(werk, pid) else 0.5)
+	if map._nur_produktion(pid):   # was das Material kostet, ist bei der Herstellung schon abgezogen
+		k = maxf(0.0, k + 0.1 * _anteil_geld(werk, pid, n) - _stoff_liste(pid, n))
+	return roundf(k)
 
 # Gewinn bei einem Kundenauftrag, Anteil am Preis je Jahrzehnt
 const ANTEIL := {1980: 0.10, 1990: 0.16, 2000: 0.15, 2010: 0.05, 2020: 0.04, 2030: 0.03}   # im eigenen Werk das Doppelte
 var verdient := 0.0       # nur fuer den Bericht der Simulation
 
+# Was der Kunde zahlt: Max' Anteil, ab 1990 dazu das Material (ein Zehntel vom Anteil ging schon immer dafuer weg)
 func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
+	if n > 0 and map._nur_produktion(pid):
+		return roundf(0.9 * _anteil_geld(werk, pid, n)) + _stoff_liste(pid, n)
+	return _anteil_geld(werk, pid, n)
+
+func _anteil_geld(werk: String, pid: String, n: int) -> float:
 	var anteil: float = ANTEIL[clampi(map._year() / 10 * 10, 1980, 2030)]
 	if float(map.PRODUCTS[pid][1]) <= map.LICENSE_TEUER:   # bei billiger Ware muss mehr bleiben, als das Material kostet
 		anteil = maxf(0.10, anteil)

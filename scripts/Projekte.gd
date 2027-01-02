@@ -92,7 +92,7 @@ func geld_monat(o: Dictionary) -> Array:
 			return [0.0, 0.0]
 		var k := 0.0
 		for s in map.mat.FABRIKEN[t]:
-			k += map.mat.MENGE * maxi(1, int(o["level"])) * map.mat.preis(s)
+			k += map.mat.MENGE * map.mat.je(s) * maxi(1, int(o["level"])) * map.mat.preis(s)
 		return [map.mat.umsatz(o), k]
 	var ware: Array = map._ware(o)   # alte und umgebaute Werke verkaufen auch, was sie herstellen
 	return [(map._einnahme_jahr(o) * map.umsatz_faktor() + (ware[1] * float(map.PRODUCTS[ware[0]][1]) * map.gewinn_faktor() if not ware.is_empty() else 0.0)) / 12.0, 0.0]
@@ -570,8 +570,8 @@ func _produkte(liste: VBoxContainer) -> void:
 		var d: Dictionary = map.mat.SORTEN[s]
 		var n: int = int(map.mat.bestand[s])
 		var b: int = map.mat.bedarf(s)
-		_produkt_zeile(liste, {"emoji": d["emoji"], "name": "%s (Material)" % d["name"], "stueck": n, "wert": n * float(d["preis"]), "anteil": -1.0,
-			"text": "🏭 für deine Fabriken, %d im Monat" % b if b > 0 else "wird gerade nicht gebraucht"}, leise)
+		_produkt_zeile(liste, {"emoji": d["emoji"], "name": "%s (Material)" % d["name"], "stueck": n, "menge": map.mat.menge_text(s, n), "wert": n * float(d["preis"]), "anteil": -1.0,
+			"text": "🏭 für deine Fabriken, %s im Monat" % map.mat.menge_text(s, b) if b > 0 else "wird gerade nicht gebraucht"}, leise)
 
 # Kleines Bild der Erfindung mit goldenem Rand: antippen zeigt, was sie ist (Wunsch des Nutzers 30.12.2026)
 func _erf_bild(pid: String) -> Button:
@@ -620,7 +620,7 @@ func _produkt_zeile(liste: VBoxContainer, z: Dictionary, leise: Color) -> void:
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n.clip_text = true
 	r.add_child(n)
-	r.add_child(_fest("%s Stück" % punkte(z["stueck"]) if z["stueck"] > 0 else "", 90.0, 14))
+	r.add_child(_fest(z["menge"] if z.has("menge") else ("%s Stück" % punkte(z["stueck"]) if z["stueck"] > 0 else ""), 90.0, 14))
 	if z["anteil"] >= 0.0:   # noch im Bau, bringt noch kein Geld: Balken an der Stelle der Betraege
 		var b := _balken(z["anteil"], BLAU, 12.0)
 		b.custom_minimum_size.x = BREITEN["wert"] + BREITEN["geld"] + ABSTAND
