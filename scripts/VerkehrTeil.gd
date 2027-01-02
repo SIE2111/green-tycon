@@ -41,6 +41,9 @@ const BILDER := {
 	"demo_1": ["demo", 1900, 2100, 52.0, 1, 1], "demo_2": ["demo", 1900, 2100, 52.0, 1, 1],
 	"demo_3": ["demo", 1900, 2100, 52.0, 1, 1], "demo_4": ["demo", 1900, 2100, 52.0, 1, 1],
 	"eis_alt": ["eis", 1900, 2000, 50.0, 1, 1], "eis_rad": ["eis", 2000, 2100, 50.0, 1, 1],   # Eisverkaeufer, Bogen V19
+	# Bogen R2: Boten und Zusteller, Art = Erfindung. Ohne Bild faehrt ein normales Rad mit gemalter Kiste
+	"kurier_rad": ["kurierrad", 2022, 2100, 40.0, 1, 1], "kurier_botin": ["kurierrad", 2022, 2100, 40.0, 1, 1],
+	"kurier_essen": ["thermobox", 2022, 2100, 40.0, 1, 1], "kurier_paket": ["paketrad", 2022, 2100, 44.0, 1, 1],
 	"rad_mann": ["rad", 1900, 2100, 40.0, 2, 1], "rad_frau": ["rad", 1900, 2100, 40.0, 2, 1],
 	"rad_kind": ["rad", 1990, 2100, 33.0, 1, 1], "rad_lasten": ["rad", 2005, 2100, 40.0, 2, 1],
 }
@@ -64,6 +67,7 @@ var rollt := false   # Rollstuhl: kein Wippen
 
 var art := "mensch"
 var kurier := ""   # "kurierrad", "thermobox" oder "paketrad": Bote oder Zusteller mit Kiste am Rad
+var eigenes_bild := false   # gemalter Bote (Bogen R2): dann keine Kiste dazumalen
 var lieferung := ""   # "rad" oder "auto": Max' Transporter mit seinem Namen darauf
 var baujahr := 1980
 var von := Vector2i.ZERO
@@ -179,10 +183,13 @@ func _waehle_bild() -> void:
 		gruppe = "feuer" if dienst == "tank" and not ResourceLoader.exists(BILD_PFAD % "einsatz_tank_v") else dienst
 	if lieferung != "" and ResourceLoader.exists(BILD_PFAD % ("liefer_%s_v" % lieferung)):
 		gruppe = "liefer_" + lieferung
+	eigenes_bild = kurier != "" and BILDER.keys().any(func(i): return BILDER[i][0] == kurier and ResourceLoader.exists(BILD_PFAD % (i + "_v")))
+	if eigenes_bild:
+		gruppe = kurier
 	var wahl: Array = []
 	for id in BILDER:
 		var b: Array = BILDER[id]
-		if kurier != "" and (id == "rad_kind" or (id == "rad_lasten") != (kurier == "paketrad")):
+		if kurier != "" and not eigenes_bild and (id == "rad_kind" or (id == "rad_lasten") != (kurier == "paketrad")):
 			continue
 		if (b[0] == gruppe or id == "muellwagen" and gruppe == "eauto") and baujahr >= int(b[1]) and baujahr < int(b[2]) and ResourceLoader.exists(BILD_PFAD % (id + "_v")):
 			for i in int(b[4]) * (1 if id == "muellwagen" else 3):
@@ -285,7 +292,7 @@ func _zeichne_bild() -> void:
 		_schritt_alt = schritt
 		draw_set_transform(Vector2(0, hoehe - wippen), ruht[0], Vector2(-1.0 if v.x < 0.0 else 1.0, ruht[1]))
 		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
-	if kurier != "":
+	if kurier != "" and not eigenes_bild:
 		_kiste(g, v, unten)
 	if lieferung != "" and not steil:
 		_aufschrift(g, v, t, unten)

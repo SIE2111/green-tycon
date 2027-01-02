@@ -571,3 +571,28 @@ Column 4: father with a helmet riding a cargo bicycle, a laughing child sits in 
 Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
 Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
 ```
+
+## Bogen R2: Boten und Zusteller
+
+| Spalte | Name | id | im Spiel |
+|---|---|---|---|
+| 1 | Fahrradbote | `kurier_rad` | 2022 bis 2040 |
+| 2 | Fahrradbotin | `kurier_botin` | 2022 bis 2040 |
+| 3 | Essenszusteller | `kurier_essen` | 2022 bis 2040 |
+| 4 | Paketzustellerin | `kurier_paket` | 2022 bis 2040 |
+
+```
+One wide image, 16:9 landscape, with exactly EIGHT separate drawings arranged in a grid of 4 columns and 2 rows: four different cyclists, each one shown twice.
+Use the uploaded picture only as a reference for the camera angle, the drawing style and the colours. Do not draw the building.
+Style: hand-drawn isometric city building game, thin dark ink outlines, soft watercolour shading, warm natural colours, friendly, for children aged 12 and up. Light from the upper left.
+Camera: isometric view from above at about 30 degrees, exactly like in the uploaded picture. The streets in the game run diagonally.
+Top row: the cyclist rides towards the lower right corner of the picture: you see the face and the front wheel first.
+Bottom row: the same cyclist rides towards the upper right corner of the picture: you see the back and the rear wheel first. Same design, same colours and same size as the drawing above it.
+Both wheels stand on the ground, feet on the pedals, the gaps inside the wheels are pure white. Slightly big head and simple strong colours, so that the figure stays readable at only 45 pixels height. All four are drawn equally high.
+Column 1: young male bicycle courier with a helmet and a big square yellow messenger backpack on a slim electric bicycle
+Column 2: young female bicycle courier with a helmet and a blue jacket on an electric bicycle with a yellow box on the rear rack
+Column 3: food delivery rider with a helmet and an orange jacket on an electric bicycle, carrying a big square red insulated food box on the back
+Column 4: female parcel deliverer with a helmet on a three-wheeled electric cargo bicycle with a large box full of brown parcels behind the seat
+Very important: wide empty pure white space between all eight drawings and around them. Nothing touches or overlaps a neighbour.
+Plain pure white background, no shadow on the ground, no street, no grid lines, no frames, no text, no letters, no numbers, no labels, no logo.
+```

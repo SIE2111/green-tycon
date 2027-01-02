@@ -146,6 +146,12 @@ BOGEN = {
         ("rad_kind", "Kind mit Helm", 1990, 2040, "child with a blue helmet riding a small red bicycle"),
         ("rad_lasten", "Lastenrad", 2010, 2040, "father with a helmet riding a cargo bicycle, a laughing child sits in the wooden box in front"),
     ]),
+    "R2": ("Boten und Zusteller", "rad", [
+        ("kurier_rad", "Fahrradbote", 2022, 2040, "young male bicycle courier with a helmet and a big square yellow messenger backpack on a slim electric bicycle"),
+        ("kurier_botin", "Fahrradbotin", 2022, 2040, "young female bicycle courier with a helmet and a blue jacket on an electric bicycle with a yellow box on the rear rack"),
+        ("kurier_essen", "Essenszusteller", 2022, 2040, "food delivery rider with a helmet and an orange jacket on an electric bicycle, carrying a big square red insulated food box on the back"),
+        ("kurier_paket", "Paketzustellerin", 2022, 2040, "female parcel deliverer with a helmet on a three-wheeled electric cargo bicycle with a large box full of brown parcels behind the seat"),
+    ]),
 }
 WAS = {
     "boot": ("river boats", "the boat sails towards the lower right corner of the picture: you see its bow and one long side, and the deck from above",
