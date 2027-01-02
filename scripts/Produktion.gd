@@ -39,7 +39,7 @@ const GROSS := ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "plugi
 const AUS_STOFF := {"giesserei": "stahl", "glashuette": "glas", "saegewerk": "holz"}
 # Max' eigene Fachfabriken (nur wenn gebaut): bauen Erfindungen aus ihrem Fach
 const FACH := {
-	"fahrradfabrik": ["fahrradanhaenger", "lastenrad", "eroller"],
+	"fahrradfabrik": ["dynamo", "nabendynamo", "alurad", "pedelec", "fahrradanhaenger", "lastenrad", "eroller"],
 	"windradfabrik": ["miniwind", "windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "dachwindrad", "windpumpe"],
 	"eautowerk": ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
@@ -70,7 +70,7 @@ var STOFF := {
 	"gearless": ["stahl", "elektronik"], "rotorblatt": ["kunststoff", "glas"], "waermerueck": ["stahl", "kunststoff"],
 	"partikelfilter": ["stahl", "kunststoff"], "mehrwegbecher": ["stahl", "kunststoff"], "sparlampe": ["glas", "elektronik"],
 	"waermetauscher": ["stahl"], "daemmplatte": ["holz"], "hanfbeton": ["holz"],
-	"pelletkessel": ["stahl", "holz"], "hanfdaemm": ["holz"], "lastenrad": ["holz", "stahl"], "fahrradanhaenger": ["holz", "stahl"],
+	"pelletkessel": ["stahl", "holz"], "hanfdaemm": ["holz"], "lastenrad": ["holz", "stahl"], "alurad": ["stahl"], "nabendynamo": ["stahl", "elektronik"], "pedelec": ["stahl", "elektronik"], "fahrradanhaenger": ["holz", "stahl"],
 }
 const KUNDEN := ["die Stadtwerke", "das Rathaus", "ein Händler aus der Nachbarstadt", "eine Baugenossenschaft"]
 

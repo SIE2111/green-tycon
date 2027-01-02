@@ -218,3 +218,13 @@ Why do you cover a pool at night?|So that less water evaporates|So that it is da
 When does the most water evaporate?|On hot, windy days|In fog|In the rain|In snow|Warmth and wind carry the water away.
 What does it do with leaves in the pool?|It fishes them out|It leaves them there|It cooks them|It dyes them green|Leaves in the water feed the algae.
 The pool loses 60 litres a day. How much is that in a week?|420 litres|67 litres|600 litres|360 litres|60 × 7 = 420.
+== alurad
+Was ist gut an einem leichten Fahrrad?|Man tritt sich leichter|Es braucht Benzin|Es raucht mehr|Es fährt von selbst|Wer leichter fährt, lässt das Auto öfter stehen.
+Was stößt ein Fahrrad beim Fahren aus?|Keine Abgase|Viel Ruß|Schwefel|Rauch|Angetrieben wird es nur mit Muskeln.
+Warum soll man altes Aluminium sammeln?|Wieder einschmelzen spart viel Energie|Es wächst sonst nach|Es ist giftig|Es wird sonst zu Holz|Recycling braucht nur etwa 5 von 100 Teilen Energie.
+Was ist auf kurzen Wegen in der Stadt oft am schnellsten?|Das Fahrrad|Der Lastwagen|Das Flugzeug|Das Schiff|Es gibt keinen Stau und keine Parkplatzsuche.
+--
+What is good about a light bicycle?|It is easier to pedal|It needs petrol|It smokes more|It rides by itself|If riding is easy, the car stays at home more often.
+What does a bicycle give off while riding?|No fumes|Lots of soot|Sulphur|Smoke|Only muscles drive it.
+Why should old aluminium be collected?|Melting it again saves much energy|It grows back otherwise|It is poisonous|It turns into wood|Recycling needs only about 5 of 100 parts of the energy.
+What is often fastest on short trips in town?|The bicycle|The lorry|The plane|The ship|No traffic jam and no search for parking.

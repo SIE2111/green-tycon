@@ -31,7 +31,7 @@ const BAUWERK := {
 }
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
 var ERFINDUNG := {
-	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1},
+	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1, "alurad": 1, "pedelec": 2},
 	"wasser": {"wasserspar": 3, "abwasserfilter": 5, "wasserrecycler": 6, "algenduenger": 5, "meeresplastik": 5, "beetroboter": 2, "naturpool": 2},
 	"strom": {"miniwind": 1, "solarmodul": 2, "heimspeicher": 2, "balkonkraft": 2, "kinetz": 3},
 	"recycling": {"kompostbox": 3, "recyclingpapier": 4, "plastikrecycler": 4, "mehrwegbecher": 3, "sortierkamera": 5, "lithiumrecycling": 3, "plastikenzym": 4, "recyclingroboter": 4},
@@ -120,7 +120,7 @@ const LINIEN := {
 	"rauch": ["🏭", "Saubere Schornsteine", "Erst fing man Staub, dann Schwefel, dann Stickoxide. CO2 einzufangen ist am schwersten.", ["russfilter", "staubfang", "ofenfilter", "kraftfilter", "rauchfilter", "denox", "partikelfilter", "co2waesche", "co2modul"]],
 	"sparen": ["💡", "Strom sparen", "Strom, den keiner braucht, muss niemand machen. Eine LED braucht über 80 % weniger Strom als eine Glühbirne.", ["sparlampe", "aplusfridge", "led", "steckdose", "energierouter", "smartmeter", "smarthome"]],
 	"heizen": ["🏠", "Warm ohne Kohle", "Erst dämmen, dann sauber heizen. Eine gute Wärmepumpe macht aus 1 Teil Strom etwa 3 bis 4 Teile Wärme.", ["daemmplatte", "waermerueck", "brennwert", "dreifachglas", "niedrigenergiehaus", "waermepumpe", "fussbodenheizung", "hanfdaemm", "aerogel", "thermostat", "plusenergie", "altbauwp"]],
-	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus"]],
+	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "alurad", "nabendynamo", "pedelec", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus"]],
 	"speicher": ["🔋", "Strom speichern", "Sonne und Wind liefern nicht immer. Gute Speicher machen sie erst richtig stark.", ["akku", "liion", "batteriezelle", "heimspeicher", "power2gas", "elektrolyseur", "h2tank", "festkoerper", "balkonspeicher", "salzbatterie"]],
 	"kreislauf": ["♻️", "Kreislauf statt Müll", "Erst vermeiden, dann reparieren, dann recyceln. So bleiben Rohstoffe für später.", ["kompostbox", "recyclingpapier", "plastikrecycler", "mehrwegbecher", "sortierkamera", "lithiumrecycling", "plastikenzym", "recyclingroboter", "bioplastik", "meeresplastik"]],
 	"roboter": ["🤖", "Roboter als Helfer", "Ein Roboter hilft der Umwelt nur, wenn er lange hält, sich reparieren lässt und mit sauberem Strom fährt.", ["poolroboter", "saugroboter", "maehroboter", "beetroboter", "haushelfer"]],

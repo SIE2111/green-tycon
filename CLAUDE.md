@@ -482,3 +482,4 @@ Offen (durch den Umbau weitgehend ersetzt): Phase 5d (scrollbare Weltkarte, ca. 
   Solange sie Brachvogel gehören, geht Max nicht hinein: Filter und Kauf regelt er in der Alten Fabrik; Räume erst, wenn er sie (ab 2000) gekauft hat (Wunsch des Nutzers, Brachvogel.bei_brachvogel).
 - Der Strich ganz außen liegt um alles herum, auch um Gleisschleife und Hügelland (1.1.2027, Wunsch des Nutzers; TileWorld.BAULAND). Neue Dinge draußen müssen innerhalb liegen.
 - Max' eigener Zug darf den anderen großen Zug nie aushungern (1.1.2027, Meldung des Nutzers; Bahn.GEDULD 30 s, _durst): Wartet der so lange, bleibt Max' Zug daheim, bis er seine Runde gefahren ist.
+- Fahrrad (2.1.2027, Wunsch des Nutzers): Die Fahrradfabrik baut auch den Dynamo; neue Erfindungen alurad (1990), nabendynamo und pedelec (2000, „E-Bike“; die Kennung „ebike“ ist der Elektro-Lieferwagen). Bilder Bogen A29.

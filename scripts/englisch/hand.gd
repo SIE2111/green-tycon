@@ -2188,4 +2188,10 @@ const T := {
 	"🧯 Filter fürs Chemiewerk anbieten": "🧯 Offer a filter for the chemical works",
 	" Du hast einen passenden Filter: biete ihn Brachvogel in der Alten Fabrik an.": " You have a suitable filter: offer it to Brachvogel in the old factory.",
 	" Für Großkraftwerk und Chemiewerk gehst du zu Brachvogel in die Alte Fabrik.": " For the large power plant and the chemical works, go to Brachvogel in the old factory.",
+	"Leichtes Alu-Fahrrad": "Light aluminium bicycle",
+	"Nabendynamo mit LED-Licht": "Hub dynamo with LED light",
+	"E-Bike": "E-bike",
+	"Leicht und schnell: Das Auto bleibt öfter stehen.": "Light and fast: the car stays at home more often.",
+	"Licht aus der Radnabe, ganz ohne Batterie.": "Light from the wheel hub, no battery at all.",
+	"Der Motor hilft beim Treten, auch bergauf.": "The motor helps you pedal, even uphill.",
 }

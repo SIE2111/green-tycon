@@ -225,6 +225,11 @@ BOGEN["A27"] = ("Große Ideen 2020er", 5, 2, [
     ("reihenpumpe", "Wärmepumpen-Pakete für Reihenhäuser", "large outdoor heat pump unit with a fan, connected by insulated pipes to three tiny terraced houses"),
     ("laermgruen", "Begrünte Lärmwände", "noise barrier wall overgrown with climbing plants"),
 ])
+BOGEN["A29"] = ("Fahrrad", 3, 1, [
+    ("alurad", "Leichtes Alu-Fahrrad", "modern light aluminium city bicycle with gears, side view"),
+    ("nabendynamo", "Nabendynamo mit LED-Licht", "bicycle front wheel with a thick hub dynamo and a small bright LED headlight"),
+    ("pedelec", "E-Bike", "electric bicycle with a battery on the down tube and a motor at the pedals, side view"),
+])
 BOGEN["A28"] = ("Große Ideen 2030er (Zukunft)", 5, 2, [
     ("solarladen", "Solar-Fensterläden", "house window with two open wooden shutters covered with solar cells"),
     ("reparaturbot", "Reparatur-Roboter", "friendly repair robot with two small arms fixing an old radio on a workbench"),

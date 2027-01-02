@@ -198,3 +198,23 @@ What makes it different from a simple hybrid?|You can charge it at a socket|It h
 When is it really economical?|If you charge it often|If you never charge it|If the battery stays empty|If it is red|Without charging it runs on petrol and is heavier.
 It drives 50 km electrically. Your trip is 12 km there and 12 km back. Is that enough?|Yes, 24 km|No, 62 km|No, 144 km|Only downhill|12 + 12 = 24.
 What does this car have two of?|Drives|Steering wheels|Roofs|Drivers|Two drives also means more material.
+== nabendynamo
+Wo sitzt ein Nabendynamo?|In der Mitte vom Rad|Im Sattel|In der Klingel|Im Lenkergriff|Er dreht sich einfach mit dem Rad mit.
+Was braucht er nicht?|Batterien|Räder|Kabel|Bewegung|Den Strom macht man selbst beim Fahren.
+Was braucht eine LED im Vergleich zur Glühbirne?|Viel weniger Strom|Viel mehr Strom|Benzin|Wasser|Darum wird das Licht bei wenig Kraft hell.
+Warum ist Licht am Rad wichtig?|Damit man gesehen wird|Damit man schneller ist|Damit das Rad leichter wird|Gegen Regen|Im Dunkeln rettet Licht Leben.
+--
+Where does a hub dynamo sit?|In the middle of the wheel|In the saddle|In the bell|In the handlebar grip|It simply turns with the wheel.
+What does it not need?|Batteries|Wheels|Cables|Motion|You make the power yourself by riding.
+How much power does an LED need compared with a bulb?|Much less|Much more|Petrol|Water|So the light gets bright with little effort.
+Why are bike lights important?|So that you are seen|So that you are faster|To make the bike lighter|Against rain|In the dark, light saves lives.
+== pedelec
+Wann hilft der Motor beim Pedelec?|Nur wenn man tritt|Immer, auch im Stand|Nur in der Nacht|Nie|Ohne Treten gibt es keine Hilfe.
+Bis zu welchem Tempo hilft der Motor in Europa?|25 km/h|100 km/h|5 km/h|200 km/h|Schneller geht es nur mit eigener Kraft.
+Wie viel Strom braucht ein E-Bike auf 100 Kilometern?|Etwa 1 Kilowattstunde|Etwa 100|Etwa 1000|Gar keinen|Ein E-Auto braucht fünfzehnmal so viel oder mehr.
+Was macht man mit einem alten Akku?|Zur Sammelstelle bringen|In den Restmüll werfen|Verbrennen|In den Fluss werfen|Darin stecken wertvolle Stoffe.
+--
+When does the motor of a pedelec help?|Only while you pedal|Always, even standing|Only at night|Never|No pedalling, no help.
+Up to what speed does the motor help in Europe?|25 km/h|100 km/h|5 km/h|200 km/h|Faster only with your own strength.
+How much electricity does an e-bike need for 100 kilometres?|About 1 kilowatt hour|About 100|About 1000|None at all|An electric car needs fifteen times as much or more.
+What do you do with an old battery?|Take it to a collection point|Put it in the rubbish|Burn it|Throw it in the river|It holds valuable materials.
