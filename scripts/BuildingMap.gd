@@ -7716,14 +7716,14 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		_prellbock_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
-		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _info_zu(); _welt.male(k, "gleis_weg"); _welt.speichern()])
+		knoepfe.append(["🗑️ Gleis hier entfernen", func(): _stueck_weg(k, "gleis_weg", "gleis", pos)])
 	elif _welt.ist_parkplatz(k):
 		titel = "🅿️ Parkplatz"
 		text = "Stellplätze für Autos. Hier versickert kaum Regen, darum bau ihn nur so groß wie nötig."
 		if _welt.sandpark.has(k):
 			text = "Auf Sand versickert der Regen und füllt das Grundwasser auf. Das ist besser für die Natur als Asphalt."
 		regeln.knoepfe(k, knoepfe, pos)
-		knoepfe.append(["🗑️ Parkplatz hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
+		knoepfe.append(["🗑️ Parkplatz hier entfernen", func(): _stueck_weg(k, "strasse_weg", "strasse", pos)])
 	elif _welt.strassen.has(k):
 		titel = "🛣️ Straße"
 		text = "Fahrzeuge und Leute nutzen sie, um zu den Häusern zu kommen."
@@ -7740,7 +7740,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 			knoepfe.append(["🚧 Sperre wegnehmen", func(): _info_zu(); _sperre_tippen(k)])
 		elif _sperre_geht(k):
 			knoepfe.append(["🚧 Für Autos sperren", func(): _info_zu(); _sperre_tippen(k)])
-		knoepfe.append(["🗑️ Straße hier entfernen", func(): _info_zu(); _welt.male(k, "strasse_weg"); _welt.speichern()])
+		knoepfe.append(["🗑️ Straße hier entfernen", func(): _stueck_weg(k, "strasse_weg", "strasse", pos)])
 	elif _welt.boden.get(k, "gras") == "wasser" and _year() < BRUECKE_AB:   # sagen, ab wann es geht (Wunsch des Nutzers)
 		titel = "🌊 Der Fluss"
 		text = "Eigene Brücken kannst du ab 1990 bauen. Bis dahin führt nur die alte Steinbrücke über den Fluss."
@@ -7753,18 +7753,18 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		text = "Wer Rad fährt, macht kein CO2 und keinen Feinstaub. Neben einer Straße wird daraus Radweg und Gehsteig."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "radweg", Vector2i.ZERO, pos)])
 		regeln.knoepfe(k, knoepfe, pos)
-		knoepfe.append(["🗑️ Radweg hier entfernen", func(): _info_zu(); _welt.male(k, "radweg_weg"); _welt.speichern()])
+		knoepfe.append(["🗑️ Radweg hier entfernen", func(): _stueck_weg(k, "radweg_weg", "radweg", pos)])
 	elif _welt.wege.has(k):
 		titel = "🥾 Kleiner Weg"
 		text = "Ein Fußweg zu den Häusern."
 		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "pfad", Vector2i.ZERO, pos)])
 		regeln.knoepfe(k, knoepfe, pos)
-		knoepfe.append(["🗑️ Weg hier entfernen", func(): _info_zu(); _welt.male(k, "pfad_weg"); _welt.speichern()])
+		knoepfe.append(["🗑️ Weg hier entfernen", func(): _stueck_weg(k, "pfad_weg", "pfad", pos)])
 	elif _welt.bach.has(k):
 		titel = "🌊 Bach"
 		text = "Ein Bach mit flachem Ufer ist Heimat für Frösche, Libellen und kleine Fische. Bei Hitze kühlt er die Luft."
 		knoepfe.append(["➕ Bach weitermalen", func(): _info_zu(); _plan_oeffne("bach")])
-		knoepfe.append(["🗑️ Bach hier entfernen", func(): _info_zu(); _welt.male(k, "bach_weg"); _welt.speichern()])
+		knoepfe.append(["🗑️ Bach hier entfernen", func(): _stueck_weg(k, "bach_weg", "bach", pos)])
 	elif drauf.is_empty() and _welt.boden.get(k, "gras") in ["gras", "feld"]:   # freie Wiese: diese Stelle beim Buergermeister beantragen
 		titel = "🌾 Freie Wiese"
 		text = "Hier gehört der Grund der Stadt. Im Rathaus kannst du ihn beantragen."
@@ -7780,9 +7780,31 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 			knoepfe = kreuz + knoepfe
 	_info_zeigen(titel, text, knoepfe, pos, i)
 
+# Stueck wegnehmen wie beim Anbauen (Wunsch des Nutzers 2.1.2027): oben „Zurück / Fertig“, und gleich geht das Fenster
+# zum naechsten Stueck auf, damit man eines nach dem anderen wegnehmen kann
+var _weg_schritt := Vector2i.ZERO
+
+func _stueck_weg(k: Vector2i, was: String, art: String, pos: Vector2) -> void:
+	_info_zu()
+	var erstes: bool = not _plan_mode
+	if erstes:
+		_plan_oeffne("aendern_gleis" if art == "gleis" else "aendern_strasse")
+	else:
+		_schritt_merken()   # jedes Stueck ist ein eigener Schritt
+	_schritt_getan = true
+	_welt.male(k, was)
+	_welt.speichern()
+	var menge: Dictionary = _welt.bach if art == "bach" else _welt.menge(art)
+	for d in [_weg_schritt, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(-2, -1), Vector2i(-1, -2)]:
+		if d != Vector2i.ZERO and menge.has(k + d):
+			_weg_schritt = d
+			_objekt_info(k + d, pos)
+			_welt.markiere(k + d)
+			return
+
 func _aendern_tippen(k: Vector2i, pos: Vector2) -> void:
 	var gleis: bool = _plan_tool == "aendern_gleis"
-	var da: bool = (_welt.schienen.has(k) or _grosses_gleis(k)) if gleis else _welt.strassen.has(k)
+	var da: bool = (_welt.schienen.has(k) or _grosses_gleis(k)) if gleis else (_welt.strassen.has(k) or _welt.wege.has(k) or _welt.radwege.has(k) or _welt.bach.has(k))
 	if gleis and not da:
 		var n: Vector2i = _prellbock_nah(k)
 		da = _welt.schienen.has(n)
@@ -7856,6 +7878,24 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(kn[1])
 		_als_knopf(b)
+		if kn.size() > 2:   # Bildchen zum Stueck, der Name steht darunter (Wunsch des Nutzers 2.1.2027)
+			b.text = ""
+			b.custom_minimum_size = Vector2(250, 104)
+			var bild := Control.new()
+			bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bild.set_anchors_preset(Control.PRESET_FULL_RECT)
+			var malen: Callable = kn[2]
+			bild.draw.connect(func(): malen.call(bild))
+			b.add_child(bild)
+			var nm := Label.new()
+			nm.text = kn[0]
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			nm.clip_text = true
+			nm.add_theme_font_size_override("font_size", 15)
+			nm.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+			nm.offset_top = -24
+			nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(nm)
 		if String(kn[0]).begins_with("🗑️"):
 			_rot_knopf(b)
 		gitter.add_child(b)
@@ -8002,7 +8042,7 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 	if vor == Vector2i.ZERO:
 		knoepfe.append(["🔄 Richtung drehen (jetzt %s)" % _pfeil(f), func(): _stueck_fenster(k, art, richtungen[(richtungen.find(f) + 1) % richtungen.size()], pos)])
 	for st in (GLEIS_STUECKE if art == "gleis" else STUECKE + ([] if art != "strasse" else STRASSEN_KURVEN if f.x == 0 or f.y == 0 else SCHRAEG_KURVEN)):
-		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st)])
+		knoepfe.append([st[0], _stueck_bauen.bind(k, art, f, st), aendern.stueck_bild.bind(f, st[1])])
 	if art == "gleis" and (_year() < DOPPELGLEIS_AB or f.x != 0 and f.y != 0):
 		knoepfe = knoepfe.filter(func(b): return b[0] != "📏 Doppelgleis gerade")
 	if art == "gleis":

@@ -241,6 +241,58 @@ func _zeichne_bild(c: Control, d: Vector2i, seite: int) -> void:
 	c.draw_colored_polygon(PackedVector2Array([spitze + e * 13.0, spitze + n * 9.0, spitze - n * 9.0]), GRUEN)
 	c.draw_circle(o, 7.0, Color(1.0, 0.35, 0.27))
 
+# Bildchen zu einem Stueck beim Anbauen: grau das Ende, das schon da ist, gruen mit Pfeil das neue (2.1.2027).
+# Rechnet die Schritte genau wie BuildingMap._stueck_bauen
+func stueck_bild(c: Control, f: Vector2i, straenge: Array) -> void:
+	var welt = map._welt
+	var null_p: Vector2 = welt.iso(Vector2.ZERO)
+	var linien: Array = []
+	var erster: Array = []
+	var quer: Vector2 = Vector2(map._dreh(f, 2)).normalized()
+	for strang in straenge:
+		if strang[0] is String:   # das zweite Gleis daneben
+			linien.append(linien[0].map(func(p): return p + quer * 0.9))
+			continue
+		var ab: int = int(strang[0])
+		var t := Vector2i.ZERO if ab == 0 or erster.size() < ab else erster[ab - 1] as Vector2i
+		var punkte: Array = [Vector2(t)]
+		for i in range(1, strang.size()):
+			var w: float = float(strang[i])
+			var d: Vector2i = map._dreh(f, int(w)) if is_equal_approx(w, roundf(w)) else map._dreh(f, floori(w)) + map._dreh(f, ceili(w))
+			t += d
+			punkte.append(Vector2(t))
+			if linien.is_empty():
+				erster.append(t)
+		linien.append(punkte)
+	var alt: Array = [Vector2(f) * -1.6, Vector2.ZERO]
+	var bild: Array = []
+	var r := Rect2(welt.iso(alt[0]) - null_p, Vector2.ZERO).expand(Vector2.ZERO)
+	for l in linien:
+		var pts: Array = []
+		for i in l.size():   # Knicke rund machen (Catmull-Rom)
+			if i == l.size() - 1:
+				pts.append(welt.iso(l[i]) - null_p)
+				break
+			var p1: Vector2 = l[i]
+			var p2: Vector2 = l[i + 1]
+			var p0: Vector2 = l[i - 1] if i > 0 else p1 - Vector2(f).normalized() * p1.distance_to(p2)
+			var p3: Vector2 = l[i + 2] if i + 2 < l.size() else p2 + (p2 - p1)
+			for j in 6:
+				pts.append(welt.iso(p1.cubic_interpolate(p2, p0, p3, j / 6.0)) - null_p)
+		for p in pts:
+			r = r.expand(p)
+		bild.append(pts)
+	var m: float = minf((c.size.x - 50.0) / maxf(1.0, r.size.x), (c.size.y - 44.0) / maxf(1.0, r.size.y))
+	var o: Vector2 = Vector2(c.size.x / 2.0, (c.size.y - 22.0) / 2.0) - r.get_center() * m
+	c.draw_line(o + (welt.iso(alt[0]) - null_p) * m, o, Color(0.68, 0.63, 0.55), 7.0, true)
+	for pts in bild:
+		var linie := PackedVector2Array(pts.map(func(p): return o + p * m))
+		c.draw_polyline(linie, GRUEN, 6.0, true)
+		var spitze: Vector2 = linie[linie.size() - 1]
+		var e: Vector2 = (spitze - linie[linie.size() - 2]).normalized()
+		var n := Vector2(-e.y, e.x)
+		c.draw_colored_polygon(PackedVector2Array([spitze + e * 11.0, spitze + n * 8.0, spitze - n * 8.0]), GRUEN)
+
 # Auf der Karte: gruen, wo gebaut wird, rot, wo etwas im Weg ist
 func _zeige_vorschau(k: Vector2i, d: Vector2i, seite: int, felder: int) -> void:
 	vorschau_weg()
