@@ -8,7 +8,7 @@ extends Node2D
 const BILD := "res://assets/verkehr/%s.png"
 const NAMEN := ["ampel_rot", "ampel_orange", "ampel_gruen", "ampel_rotorange", "ampel_aus", "fussampel_rot", "fussampel_gruen", "fussampel_aus"]
 const HOCH := 60.0
-const HOCH_FUSS := 46.0
+const HOCH_FUSS := 32.0
 const NEBEN := Vector2(16, 3)        # die kleine Ampel steht rechts neben der grossen
 const ROT := Color(1.0, 0.2, 0.15)
 const ORANGE := Color(1.0, 0.6, 0.1)
