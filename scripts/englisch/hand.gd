@@ -2324,4 +2324,11 @@ const T := {
 	"Dafür müssen %d Plätze frei sein. Warte, bis etwas fertig ist, oder erweitere die Halle.": "%d slots must be free for that. Wait until something is done or enlarge the hall.",
 	"Braucht 3 Plätze und 3 Arbeiter.": "Needs 3 slots and 3 workers.",
 	"👷 Arbeiter einstellen · %d € jeden Monat": "👷 Hire a worker · %d € every month",
+	"📦 Max, die Serie %s ruht: Im Lager ist kein Platz. Du brauchst %s.": "📦 Max, the series %s is paused: the warehouse is full. You need %s.",
+	"eine große Lagerhalle oder ein Zentrallager": "a large warehouse or a central warehouse",
+	"mehr Lagerplatz": "more storage space",
+	"⛔ Kein großes Lager": "⛔ No large warehouse",
+	"Große Dinge brauchen viel Platz und kommen nur in die große Lagerhalle oder ins Zentrallager.": "Big things need lots of space and only fit into the large or central warehouse.",
+	"🏗️ Große Lagerhalle bauen": "🏗️ Build a large warehouse",
+	"Jedes Stück braucht %d Lagerplätze.": "Each piece needs %d storage places.",
 }

@@ -117,7 +117,6 @@ func laden(d: Dictionary) -> void:
 	for s in serien:   # alte Serien grosser Produkte auf die neuen, kleinen Stueckzahlen
 		if GROSS_WERT.has(s["pid"]):
 			s["n"] = int(GROSS_WERT[s["pid"]][1])
-			s.erase("halde")
 
 func gross_wert(pid: String) -> bool:
 	return GROSS_WERT.has(pid) and map._nur_produktion(pid)
@@ -165,11 +164,45 @@ func doppelt(werk: String, pid: String) -> bool:
 		return map._year() >= 1990 and pid in MONTAGE
 	return werk in EIGENE
 
+# Lagerplaetze je Stueck (Wunsch des Nutzers 2.1.2027): Grosses braucht viel Platz und passt nur in ein grosses Lager
+const PLATZ_RIESIG := ["hybridbus", "ebus", "autobus", "wasserstoffzug", "eflug", "rotorblatt", "gearless", "turbine5",
+	"turbine8", "niedrigenergiehaus", "plusenergie", "raumsolarantenne", "fusionsmagnet", "fusionproto"]
+const GROSSE_LAGER := ["lager_gross", "zentrallager"]
+
+func platz_je(pid: String) -> int:
+	if pid in PLATZ_RIESIG:
+		return 20
+	return 5 if pid in GROSS else 1
+
+func stueck_summe() -> int:
+	var n := 0
+	for pid in lager.keys():
+		if not map.filt.FILTER.has(pid):
+			n += int(lager[pid])
+	return n
+
+# So viele Stueck dieser Ware passen noch hinein (mit dem, was schon unterwegs ist)
+func frei_fuer(pid: String) -> int:
+	var frei_plaetze: int = lager_platz() - lager_belegt()
+	if pid in GROSS:
+		var gross := 0
+		for t in eigene_lager():
+			if t in GROSSE_LAGER:
+				gross += platz_in(t)
+		for p in lager:
+			if p in GROSS:
+				gross -= int(lager[p]) * platz_je(p)
+		for a in auftraege:
+			if a["art"] == "vorrat" and a["pid"] in GROSS:
+				gross -= int(a["n"]) * platz_je(a["pid"])
+		frei_plaetze = mini(frei_plaetze, gross)
+	return maxi(0, frei_plaetze) / platz_je(pid)
+
 func lager_summe() -> int:
 	var n := 0
 	for pid in lager.keys():
 		if not map.filt.FILTER.has(pid):   # Filter sind Werkzeug fuers Werk und brauchen keinen Lagerplatz
-			n += int(lager[pid])
+			n += int(lager[pid]) * platz_je(pid)
 	return n
 
 # Im Lager und schon dorthin unterwegs
@@ -177,7 +210,7 @@ func lager_belegt() -> int:
 	var n := lager_summe()
 	for a in auftraege:
 		if a["art"] == "vorrat" and not map.filt.FILTER.has(a["pid"]):
-			n += int(a["n"])
+			n += int(a["n"]) * platz_je(a["pid"])
 	return n
 
 func laufende(werk: String) -> Array:
@@ -258,19 +291,22 @@ func verteilt() -> Dictionary:
 
 func _lege(h: Dictionary, orte: Array, pid: String, n: int, was: String) -> void:
 	var filter: bool = map.filt.FILTER.has(pid)
+	if pid in GROSS and orte.any(func(t): return t in GROSSE_LAGER):
+		orte = orte.filter(func(t): return t in GROSSE_LAGER)
+	var pj: int = 1 if filter else platz_je(pid)
 	for t in orte:
 		if n <= 0:
 			return
 		var e: Dictionary = h[t]
-		var hin: int = n if filter or t == orte[-1] else mini(n, int(e["platz"]) - int(e["belegt"]))   # was zu viel ist, liegt im letzten
+		var hin: int = n if filter or t == orte[-1] else mini(n, (int(e["platz"]) - int(e["belegt"])) / pj)   # was zu viel ist, liegt im letzten
 		if hin <= 0:
 			continue
 		e[was][pid] = int(e[was].get(pid, 0)) + hin
 		n -= hin
 		if not filter:
-			e["belegt"] += hin
+			e["belegt"] += hin * pj
 			if was == "da":
-				e["summe"] += hin
+				e["summe"] += hin * pj
 
 func lager_platz() -> int:
 	var n := 0
@@ -629,7 +665,7 @@ func bestellt_text() -> String:
 # Auf Vorrat geht nur, was noch ins Lager passt
 func vorrat_stueck(werk: String, pid: String = "") -> int:
 	var hoechstens: int = int(GROSS_WERT[pid][1]) if pid != "" and gross_wert(pid) else stueckzahl(werk)
-	return clampi(lager_platz() - lager_belegt(), 0, hoechstens)
+	return clampi(frei_fuer(pid) if pid != "" else lager_platz() - lager_belegt(), 0, hoechstens)
 
 # Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
 func kosten(werk: String, pid: String) -> float:
@@ -819,7 +855,11 @@ func verkauft_stueck(pid: String) -> int:
 
 # Aus einer Serie: die neuen und was vom letzten Monat noch dasteht
 func serie_verkauft(s: Dictionary) -> int:
-	return mini(int(s["n"]) + int(s.get("halde", 0)), maxi(1, roundi(int(s["n"]) * schwankung(s["pid"]))))
+	return mini(int(s["n"]), maxi(1, roundi(int(s["n"]) * schwankung(s["pid"]))))
+
+# Passt das Unverkaufte nicht mehr ins Lager, ruht die Serie in diesem Monat
+func pausiert(s: Dictionary) -> bool:
+	return hat_lager() and int(s["n"]) - serie_verkauft(s) > frei_fuer(s["pid"])
 
 # ---- Serienvertraege (Wunsch des Nutzers 2.1.2027): in Max' eigenen Werken jeden Monat gleich viele, 2 oder 3 Jahre lang,
 # dann gibt es neuere Modelle. Das Material wird jeden Monat gleich mitbezahlt.
@@ -865,7 +905,7 @@ func serie_ende(pid: String) -> String:
 func serien_monat() -> float:
 	var sum := 0.0
 	for s in serien:
-		if da(s["werk"]) and map._aktiv(s["pid"]):
+		if da(s["werk"]) and map._aktiv(s["pid"]) and not pausiert(s):
 			sum += serie_netto(s["werk"], s["pid"], int(s["n"])) / int(s["n"]) * serie_verkauft(s)
 	return sum
 
@@ -876,10 +916,17 @@ func _serien_buchen() -> void:
 			serien.erase(s)
 			continue
 		var n: int = int(s["n"])
+		if map._aktiv(pid) and pausiert(s):
+			if map._ki != null:
+				var wo: String = "eine große Lagerhalle oder ein Zentrallager" if pid in GROSS else "mehr Lagerplatz"
+				map._ki.zeige("📦 Max, die Serie %s ruht: Im Lager ist kein Platz. Du brauchst %s." % [map.PRODUCTS[pid][0], wo])
+				map._ki.nur_solange(func(): return serien.has(s) and pausiert(s))
+			continue
 		if map._aktiv(pid):
 			var stueck: int = serie_verkauft(s)
 			var g: float = roundf(serie_netto(s["werk"], pid, n) / n * stueck)
-			s["halde"] = int(s.get("halde", 0)) + n - stueck
+			if hat_lager() and n > stueck:
+				lager[pid] = int(lager.get(pid, 0)) + n - stueck
 			gefertigt[pid] = true
 			map.projekte.buche(pid, stueck, g, g)
 			if map.dash != null:
@@ -891,8 +938,6 @@ func _serien_buchen() -> void:
 		if int(s["rest"]) > 0:
 			continue
 		serien.erase(s)
-		if int(s.get("halde", 0)) > 0 and hat_lager():   # was noch dasteht, kommt ins Lager
-			lager[pid] = int(lager.get(pid, 0)) + int(s["halde"])
 		modelle[pid] = int(modelle.get(pid, 0)) + 1
 		if map._ki != null:
 			var ziel: String = werk_ziel(s["werk"])

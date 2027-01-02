@@ -14605,7 +14605,7 @@ func _raum_angebote(id: String) -> Array:
 			"buy_cb": func(code): return handel.handeln("import", String(code))})
 		res.append({"label": "📤 Export: deine Produkte im Ausland verkaufen",
 			"intro": "Im Ausland verkaufe ich bis zu %d Stück auf einmal, dafür etwas billiger als zu Hause." % handel.EXPORT_MENGE,
-			"intro_cb": func(): return "Im Lager liegen %d Stück, bestellt sind %d. Im Ausland verkaufe ich bis zu %d Stück auf einmal, etwas billiger als zu Hause. Verkaufen kann ich nur, was schon im Lager liegt." % [prod.lager_summe(), prod.lager_belegt() - prod.lager_summe(), handel.EXPORT_MENGE],
+			"intro_cb": func(): return "Im Lager liegen %d Stück, bestellt sind %d. Im Ausland verkaufe ich bis zu %d Stück auf einmal, etwas billiger als zu Hause. Verkaufen kann ich nur, was schon im Lager liegt." % [prod.stueck_summe(), prod.auftraege.filter(func(a): return a["art"] == "vorrat" and not filt.FILTER.has(a["pid"])).reduce(func(m, a): return m + int(a["n"]), 0), handel.EXPORT_MENGE],
 			"list_cb": func(): return handel.liste("export"),
 			"buy_cb": func(code): return handel.handeln("export", String(code))})
 	if prod.LAGER.has(id):

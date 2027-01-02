@@ -518,12 +518,18 @@ func _lager_karte(r: Control, pid: String) -> void:
 		_knopf(ohne, "🏗️ Lagerhalle bauen", map.zum_bauen.bind("lagerhalle"), 16)
 		return
 	var n: int = p.vorrat_stueck(werk, pid)
+	if n <= 0 and pid in p.GROSS and p.lager_platz() > p.lager_belegt():
+		var ohne_platz := _karte(r, "⛔ Kein großes Lager", ["Große Dinge brauchen viel Platz und kommen nur in die große Lagerhalle oder ins Zentrallager."], ROT)
+		_knopf(ohne_platz, "🏗️ Große Lagerhalle bauen", map.zum_bauen.bind("lager_gross"), 16)
+		return
 	if n <= 0:
 		var belegt: String = "Kein Platz, er ist reserviert für %s." % p.bestellt_text() if p.lager_summe() < p.lager_platz() else "Dein Lager ist voll. Erweitere es, bau ein größeres oder warte, bis etwas verkauft ist."
 		var zu := _karte(r, "⛔ Lager voll", [belegt], ROT)
 		_knopf(zu, "📍 Zum Lager", _zum_lager, 16)
 		return
 	var k: float = p.kosten(werk, pid)
+	if pid in p.GROSS:
+		_text(r, raum.tr("Jedes Stück braucht %d Lagerplätze.") % p.platz_je(pid), 14, GRAU)
 	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz(pid)],
 		raum.tr("Material %s € und Herstellung %s €. Du bekommst nach und nach %s €.") % [_pkt(p.stoff_preis(werk, pid, n)), _pkt(k), _pkt(p.lager_erloes(werk, pid))] if p.stoff_preis(werk, pid, n) > 0.0 else "Du bezahlst jetzt %s € und bekommst nach und nach %s €." % [_pkt(k), _pkt(p.lager_erloes(werk, pid))]], GRUEN)
 	if _gross_karte(c, pid):
