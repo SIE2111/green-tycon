@@ -12255,6 +12255,17 @@ func _bau_katalog_stadtbild() -> void:
 	for spec in strassen_karten + [["parkplatz", "🅿️", "Parkplatz", "Stellplätze neben einer Straße, die Einfahrt kommt von selbst."], ["parkplatz_sand", "🅿️", "Parkplatz aus Sand", "An einer Straße oder einem Sandweg. Hier versickert der Regen im Boden."], ["pfad", "🥾", "Kleiner Weg", "Schmaler Weg zu Häusern."], ["radweg", "🚲", "Radweg", "Neben einer Straße mit Gehsteig."], ["wanderweg", "🥾", "Wanderweg", "Markiert, auch über die Berge. Wer auf dem Weg bleibt, schont Pflanzen und Tiere."], ["bach", "🌊", "Bach", "Unter Straßen, Wegen und Gleisen fließt er durch, mit kleiner Brücke."], ["gleis", "🛤️", "Schienen", "Gleis ohne Stromleitung."], ["gleis_strom", "⚡", "Schienen mit Strom", "Gleis mit Oberleitung für E-Züge."]]:
 		var tid: String = spec[0]
 		_plan_karte(String(spec[1]), String(spec[2]), String(spec[3]), tid, "je Feld")
+	# Autobahn auch hier, nicht nur in „Stadt planen“; vor 2000 grau mit dem Jahr (Wunsch des Nutzers 2.1.2027)
+	for spec in [["autobahn", "🛣️", "Autobahn", "Vier Spuren mit Leitplanken. Mehr Autos heißt mehr CO2: Bahn und Rad sind besser.", AUTOBAHN_PREIS * 4.0],
+			["auffahrt", "↗️", "Auf- und Abfahrt", "Neben ein gerades Stück Autobahn setzen, dann eine Straße heranführen.", float(PLAN_PREIS["auffahrt"])]]:
+		var aid: String = spec[0]
+		var ab_da: bool = _year() >= 2000
+		var ap: float = spec[4]
+		_hand_cards.add_child(_card(spec[1], spec[2], tr("%s € je Stück") % projekte.punkte(ap) if ab_da else "🔒 ab 2000",
+				spec[3] if ab_da else "Autobahnen kannst du ab dem Jahr 2000 bauen.", ab_da and _money_ok(ap),
+				func():
+					if _autobahn_jahr():
+						_plan_oeffne(aid)))
 	if _year() >= 1990:
 		_plan_karte("🚶", "Fußweg aus Asphalt", "Glatt für Kinderwagen und Rollstuhl. Wer gut zu Fuß gehen kann, lässt öfter das Auto stehen.", "pfad_asphalt", "je Feld")
 		for spec in [["ueberfuehrung", "🛤️", "Überführung"], ["unterfuehrung", "🕳️", "Unterführung"]]:   # Wunsch des Nutzers 1.1.2027: war nicht zu finden
@@ -13105,7 +13116,7 @@ func _katalog_schritte(liste: VBoxContainer) -> Array:
 		if _nur_hier:
 			gefunden = gefunden.filter(_hier_erlaubt)
 		var such: String = _suchwort.strip_edges().to_lower()
-		if not _nur_hier and gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank", "überführung", "unterführung", "bahnübergang", "schranke"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
+		if not _nur_hier and gefunden.is_empty() and such.length() >= 3 and ["straße", "strasse", "autobahn", "auffahrt", "parkplatz", "parken", "weg", "schienen", "gleis", "baum", "bank", "überführung", "unterführung", "bahnübergang", "schranke"].any(func(s): return s.begins_with(such) or such.begins_with(s)):
 			l.append(_gruppe(liste, 1, "Straßen, Wege und Bäume", [_bau_katalog_stadtbild]))
 			return l
 		if gefunden.is_empty():

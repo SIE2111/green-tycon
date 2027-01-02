@@ -2284,4 +2284,9 @@ const T := {
 	"🛒 Bestellen: %s (%s €)": "🛒 Order: %s (%s €)",
 	"🚚 %s bestellt (%s €). Lieferzeit: %s.": "🚚 %s ordered (%s €). Delivery time: %s.",
 	"🏭 für deine Fabriken, %s im Monat": "🏭 for your factories, %s each month",
+	"Vier Spuren mit Leitplanken. Mehr Autos heißt mehr CO2: Bahn und Rad sind besser.": "Four lanes with guard rails. More cars mean more CO2: trains and bikes are better.",
+	"Neben ein gerades Stück Autobahn setzen, dann eine Straße heranführen.": "Place it next to a straight piece of motorway, then lead a road up to it.",
+	"%s € je Stück": "€%s each",
+	"🔒 ab 2000": "🔒 from 2000",
+	"Autobahnen kannst du ab dem Jahr 2000 bauen.": "You can build motorways from the year 2000.",
 }
