@@ -237,6 +237,7 @@ func _bus_schritt(t, vorher: Vector2i) -> bool:
 const LADEZEIT := 5.0   # Sekunden am Werk
 
 var liefer_orte: Array = []   # [Art, Fabrik, Geschaeft]: Max' Transporter
+var lieferungen: Dictionary = {}   # Art -> so viele Fahrten stehen an (nur wenn Ware fertig wurde)
 var kuriere: Array = []       # erfundene Dienste auf dem Rad: "kurierrad", "thermobox", "paketrad"
 const JE_DIENST := 3
 
@@ -256,9 +257,10 @@ func _neuer_liefer(l: Array) -> void:
 	t.nach = start
 	t.fahrt = hin
 	t.rueckfahrt = zurueck
-	t.pause = randf_range(5.0, 40.0)   # erst wird geladen
+	t.pause = randf_range(3.0, 8.0)   # erst wird geladen
 	add_child(t)
 	_teile.append(t)
+	lieferungen[l[0]] = int(lieferungen[l[0]]) - 1
 
 func _laster_soll() -> int:
 	return 0 if fabriken.is_empty() else clampi(ceili(fabriken.size() * 0.6), 2, 10)
@@ -352,6 +354,8 @@ func _laster_weiter(t) -> void:
 		t.rueckfahrt = []
 		t.pause = LADEZEIT
 		t.nach = t.von
+		if t.lieferung != "":   # abgeladen: leer zurueck
+			t.leer_faehrt()
 	elif t.fahrt.is_empty():
 		t.fertig = true
 	else:
@@ -372,7 +376,7 @@ func _angleichen() -> void:
 	if _teile.filter(func(t): return t.art == "laster" and t.lieferung == "").size() < _laster_soll():
 		_neuer_laster()
 	for l in liefer_orte:
-		if not _teile.any(func(t): return t.art == "laster" and t.lieferung == l[0]):
+		if int(lieferungen.get(l[0], 0)) > 0 and not _teile.any(func(t): return t.art == "laster" and t.lieferung == l[0]):
 			_neuer_liefer(l)
 	_kurier_angleichen()
 	_demo_angleichen()

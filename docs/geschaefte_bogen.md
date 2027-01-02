@@ -54,6 +54,19 @@ All wheels stand on the ground. Very important: wide empty pure white space betw
 Plain pure white background, no road, no ground, no shadow on the ground, no people, no text, no letters, no numbers, no logo.
 ```
 
+## 3b. Bogen V23b: der leere Autotransporter (`liefer_auto_leer`)
+
+Vorlage: das fertige Bild `assets/verkehr/liefer_auto_v.png` hochladen. Nach dem Abladen fährt der Transporter damit leer zurück.
+
+```
+One wide image, 16:9 landscape, with exactly TWO drawings side by side: the same car transporter truck as in the uploaded picture, but completely EMPTY, with no cars on it. Both ramp levels are bare metal rails, you can see through between them.
+Same green cab, same colours, same size, same camera angle, same drawing style and line thickness as the uploaded picture. The plain empty cream panel on the side of the cab stays.
+Left drawing: the truck drives towards the lower right corner of the picture: you see its front and one long side.
+Right drawing: the truck drives towards the upper right corner: you see its back and one long side.
+All wheels stand on the ground. Wide empty pure white space between the two drawings and around them.
+Plain pure white background, no road, no ground, no shadow on the ground, no people, no text, no letters, no numbers, no logo.
+```
+
 ## 4. Bogen A29: drei Fahrrad-Erfindungen
 
 Der Prompt steht in `docs/artikelbogen.md` unter „Bogen A29“.

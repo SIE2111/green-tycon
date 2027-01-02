@@ -152,7 +152,7 @@ func _lindner() -> void:
 		teilfilter.append(id)
 		n += 1
 	if n > 0 and map._ki != null:
-		map._ki.zeige("📜 Max, Bürgermeister Lindner hat Brachvogel unter Druck gesetzt: Er baut jetzt in %d seiner Werke Filter ein. Das senkt ihr CO2 um etwa 40 %%, ganz sauber werden sie damit nicht. Die Alte Fabrik macht er nicht sauber, vor ihr demonstrieren die Bürger weiter. Im Großkraftwerk und im Chemiewerk nimmt er jetzt auch deine Filter, gegen den Feinstaub." % n)
+		map._ki.zeige("📜 Max, die Demonstranten sind so laut, dass Bürgermeister Lindner Brachvogel unter Druck setzt: Er muss %d seiner Werke drosseln, das senkt ihr CO2 um etwa 40 %%. Im Großkraftwerk und im Chemiewerk nimmt er jetzt auch deine Filter. Bis sie drin sind, demonstrieren die Bürger weiter." % n)
 	map._refresh_all()
 
 # ---- Platz suchen und das Werk anlegen ----

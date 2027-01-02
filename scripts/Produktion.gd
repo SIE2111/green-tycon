@@ -796,6 +796,7 @@ func vor(tage: float) -> void:
 		var n: int = int(a["n"])
 		var nm: String = String(map.PRODUCTS[pid][0])
 		gefertigt[pid] = true
+		map.liefern(pid)
 		if a["art"] == "auftrag":
 			var g: float = auftrag_gewinn(a["werk"], pid, n)
 			if gross_wert(pid) and not a.has("v"):   # alter Auftrag mit grosser Stueckzahl: zum alten Gewinn
@@ -931,6 +932,7 @@ func _serien_buchen() -> void:
 			if hat_lager() and n > stueck:
 				lager[pid] = int(lager.get(pid, 0)) + n - stueck
 			gefertigt[pid] = true
+			map.liefern(pid)
 			map.projekte.buche(pid, stueck, g, g)
 			if map.dash != null:
 				map.dash.player_capital += g

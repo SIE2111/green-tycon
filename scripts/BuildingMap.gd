@@ -1163,7 +1163,7 @@ func _ki_bauhinweise(dt: float) -> void:
 		return
 	if not _ki_gesagt.has("demo") and not _demo_werke().is_empty():
 		_ki_gesagt["demo"] = true
-		_ki.zeige("📢 Max, vor Brachvogels Werken marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk ohne Filter etwas). Brachvogel will keine Filter. Kaufe die Werke, oder warte, bis der Druck auf den Bürgermeister zu groß wird.")
+		_ki.zeige("📢 Max, vor den Werken ohne Filter marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk etwas). Bau Filter ein. Brachvogel nimmt erst welche, wenn der Druck auf den Bürgermeister zu groß wird.")
 		return
 	var brett: String = auftraege.ki_tipp() if _ki._nachricht == "" else ""
 	if brett != "":
@@ -3704,6 +3704,14 @@ func _kurier_arten() -> Array:
 	if _year() < 2022:
 		return []
 	return ["kurierrad", "thermobox", "paketrad"].filter(func(p): return p in researched)
+
+# Ware ist fertig: dann (nur dann) faehrt Max' Transporter einmal ins Fachgeschaeft (Wunsch des Nutzers 2.1.2027)
+func liefern(pid: String) -> void:
+	if _welt == null or _welt.verkehr == null:
+		return
+	for e in [["rad", "radladen"], ["auto", "autohaus"]]:
+		if pid in prod.LADEN[e[1]]:
+			_welt.verkehr.lieferungen[e[0]] = mini(2, int(_welt.verkehr.lieferungen.get(e[0], 0)) + 1)
 
 func _liefer_ziele() -> Array:
 	var res: Array = []
@@ -8824,7 +8832,7 @@ func _plan_vorschau(k: Vector2i) -> void:
 
 # Beim Ziehen oder Malen an den Rand: die Karte rollt mit
 const RAND_SCHIEBEN := 26.0
-const RAND_FINGER := 90.0   # am Handy: so nah am Rand schiebt ein gezogenes Gebaeude die Karte mit
+const RAND_FINGER := 36.0   # am Handy: so nah am Rand schiebt ein gezogenes Gebaeude die Karte mit
 const RAND_TEMPO := 380.0
 
 var _greif_warte: Dictionary = {}   # Finger liegt beim Verschieben, noch nichts aufgehoben
@@ -8833,7 +8841,7 @@ const GREIF_NACH := 300   # Millisekunden Festhalten
 func _greif_pruefen() -> void:
 	if _greif_warte.is_empty():
 		return
-	if not _plan_mode or _plan_tool != "bewegen" or _finger.size() >= 2 or _zeiger_pos().distance_to(_greif_warte["ort"]) > 14.0:
+	if not _plan_mode or _plan_tool != "bewegen" or _finger.size() >= 2 or _zeiger_pos().distance_to(_greif_warte["ort"]) > 22.0:
 		_greif_warte = {}   # gewischt: die Karte schieben
 	elif Time.get_ticks_msec() - int(_greif_warte["zeit"]) >= GREIF_NACH:
 		_greif_warte = {}
@@ -8841,7 +8849,11 @@ func _greif_pruefen() -> void:
 		if not _plan_grab.is_empty():
 			_dragging = false
 
+var _rand_seit := 0.0   # so lange liegt der Zeiger schon im Randstreifen
+
 func _rand_schieben(delta: float) -> void:
+	if not _plan_grab.is_empty():
+		_dragging = false   # wer etwas traegt, schiebt nicht zugleich die Karte
 	if _plan_mode and not _plan_grab.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _finger.is_empty() and DisplayServer.get_name() != "Android" and not DisplayServer.is_touchscreen_available():
 		_plan_release(_plan_tile_at_mouse())   # Loslassen ging verloren: trotzdem absetzen
 		return
@@ -8862,6 +8874,10 @@ func _rand_schieben(delta: float) -> void:
 	elif mp.y > unten - zone and mp.y < unten + zone:
 		d.y = -clampf(1.0 - (unten - mp.y) / zone, 0.0, 1.0)
 	if d == Vector2.ZERO:
+		_rand_seit = 0.0
+		return
+	_rand_seit += delta
+	if _rand_seit < 0.45:   # erst wenn der Finger am Rand bleibt (2.1.2027: sonst rollte die Karte beim Ziehen dauernd mit)
 		return
 	var alt := _pan
 	_pan += d.clampf(-1.0, 1.0) * RAND_TEMPO * delta
@@ -10089,13 +10105,13 @@ const DEMO_AB := 2000
 const DEMO_JE_WERK := 4.0
 const DEMO_MAX := 12.0
 
-func _demo_werke() -> Array:
+func _demo_werke() -> Array:   # jedes Werk, das noch qualmt und keinen Filter hat, egal wem es gehoert (Wunsch des Nutzers 2.1.2027)
 	var liste: Array = []
 	if _year() < DEMO_AB:
 		return liste
-	for o in objs:
-		if String(o["owner"]) == "korf" and String(o["type"]) == "industrie" and float(o.get("emission", 0.0)) > 0.0 and filt.drin(String(o["id"])).is_empty() and not brach.gefiltert(String(o["id"])):
-			liste.append(o)
+	for w in filt.WERKE:
+		if w != "saegewerk" and filt.staubt(w) and not brach.vor_start(w) and filt.drin(w).is_empty():
+			liste.append(filt.werk_obj(w))
 	return liste
 
 func _demo_abzug() -> float:
