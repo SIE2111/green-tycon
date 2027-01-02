@@ -45,6 +45,11 @@ func ist_neu(id: String) -> bool:
 func bei_brachvogel(id: String) -> bool:
 	return ist_neu(id) and String(map._find(id).get("owner", "")) == "korf"
 
+# In allen seinen Werken sagt Brachvogel Nein zu Max' Filtern. Erst wenn die Demonstranten so laut werden, dass der
+# Buergermeister Druck macht (2005), nehmen die angeschlossenen Werke welche (Wunsch des Nutzers 2.1.2027)
+func sperrt_filter(id: String) -> bool:
+	return bei_brachvogel(id) and not lindner
+
 func _init(karte = null) -> void:
 	map = karte
 
@@ -147,7 +152,7 @@ func _lindner() -> void:
 		teilfilter.append(id)
 		n += 1
 	if n > 0 and map._ki != null:
-		map._ki.zeige("📜 Max, Bürgermeister Lindner hat Brachvogel unter Druck gesetzt: Er baut jetzt in %d seiner Werke Filter ein. Das senkt ihr CO2 um etwa 40 %%, ganz sauber werden sie damit nicht. Die Alte Fabrik macht er nicht sauber, vor ihr demonstrieren die Bürger weiter." % n)
+		map._ki.zeige("📜 Max, Bürgermeister Lindner hat Brachvogel unter Druck gesetzt: Er baut jetzt in %d seiner Werke Filter ein. Das senkt ihr CO2 um etwa 40 %%, ganz sauber werden sie damit nicht. Die Alte Fabrik macht er nicht sauber, vor ihr demonstrieren die Bürger weiter. Im Großkraftwerk und im Chemiewerk nimmt er jetzt auch deine Filter, gegen den Feinstaub." % n)
 	map._refresh_all()
 
 # ---- Platz suchen und das Werk anlegen ----

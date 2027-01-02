@@ -3,7 +3,7 @@ extends "res://scripts/BauFenster.gd"
 # Gerechnet und eingebaut wird in Filter.gd. In der Alten Fabrik sagt Brachvogel immer Nein, dafuer steht dort, wer ihn nimmt.
 
 func _nie() -> bool:
-	return werk == "fabrik"
+	return werk == "fabrik" or map.brach.sperrt_filter(werk)
 
 func _titel_text() -> String:
 	return "🧯 Filter anbieten" if _wahl == "" else "Filter einbauen"
@@ -68,7 +68,9 @@ func _alles() -> Array:
 func _uebersicht() -> void:
 	if _meldung != "":
 		_kasten_text("✔ " + raum.tr(_meldung) if not _nie() else raum.tr(_meldung))
-	if _nie():
+	if map.brach.sperrt_filter(werk) or (werk == "fabrik" and not map.brach.lindner and map._year() >= map.brach.AB):
+		_text(_v, "✖ Brachvogel will keine Filter. Erst wenn der Druck der Demonstranten auf den Bürgermeister zu groß wird, muss er nachgeben.", 17, WARN).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elif _nie():
 		_text(_v, "✖ Brachvogel will keine Filter. Andere Werke schon.", 17, WARN)
 	else:
 		_stand()

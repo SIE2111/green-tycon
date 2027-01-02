@@ -1163,7 +1163,7 @@ func _ki_bauhinweise(dt: float) -> void:
 		return
 	if not _ki_gesagt.has("demo") and not _demo_werke().is_empty():
 		_ki_gesagt["demo"] = true
-		_ki.zeige("📢 Max, vor Brachvogels Werken marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk ohne Filter etwas). Kaufe die Werke oder bring Brachvogel dazu, Filter einzubauen.")
+		_ki.zeige("📢 Max, vor Brachvogels Werken marschieren Demonstranten! Sie wollen saubere Luft. Das drückt die Zufriedenheit in der Stadt (je Werk ohne Filter etwas). Brachvogel will keine Filter. Kaufe die Werke, oder warte, bis der Druck auf den Bürgermeister zu groß wird.")
 		return
 	var brett: String = auftraege.ki_tipp() if _ki._nachricht == "" else ""
 	if brett != "":

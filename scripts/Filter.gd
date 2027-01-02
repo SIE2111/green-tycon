@@ -206,7 +206,7 @@ func luft_von(id: String) -> float:
 
 # So viele Filter dieser Art kann das Werk brauchen: freie Plaetze und solche mit einem schwaecheren Filter
 func platz(werk: String, id: String) -> int:
-	if map.brach.vor_start(werk) or not staubt(werk) or (WERKE[werk].has("nur") and not id in WERKE[werk]["nur"]):
+	if map.brach.vor_start(werk) or map.brach.sperrt_filter(werk) or not staubt(werk) or (WERKE[werk].has("nur") and not id in WERKE[werk]["nur"]):
 		return 0
 	if _ist_co2(id):
 		return 1 if werk in FILTER[id]["nur"] and not (id in geplant(werk)) and not _rauchfilter(werk).is_empty() else 0

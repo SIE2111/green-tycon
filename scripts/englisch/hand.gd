@@ -2343,7 +2343,6 @@ const T := {
 	", dann +%s € einmalig": ", then +%s € once",
 	", Verkauf zusammen %s €": ", sales in total %s €",
 	"⏳ %s, noch %s%s": "⏳ %s, %s left%s",
-	"🔁 Serie: jeden Monat, noch %d Monate": "🔁 Series: every month, %d months left",
 	"gesamt": "total",
 	"Jedes Stück kostet %s €. Mehr Autos heißt mehr CO2.": "Each piece costs %s €. More cars mean more CO2.",
 	"Kurve rechts": "Curve right",
@@ -2356,4 +2355,5 @@ const T := {
 	"Hier ist schon eine Auffahrt.": "There is already a ramp here.",
 	"Auf dieser Seite ist kein Platz für eine Auffahrt.": "No room for a ramp on this side.",
 	"🛣️ Tunnel für eine Straße": "🛣️ Tunnel for a road",
+	"✖ Brachvogel will keine Filter. Erst wenn der Druck der Demonstranten auf den Bürgermeister zu groß wird, muss er nachgeben.": "✖ Brachvogel wants no filters. Only when the protesters put too much pressure on the mayor does he have to give in.",
 }
