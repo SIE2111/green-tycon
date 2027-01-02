@@ -262,7 +262,7 @@ func setze(weg: Vector2i) -> String:
 	b.zeige(daten(ort))
 	b.queue_redraw()
 	if ok:
-		return "" if weg == Vector2i.ZERO else "%s steht jetzt hier. Zum Speichern unten „Fertig“." % name_von(ort)
+		return "" if weg == Vector2i.ZERO else "%s steht jetzt hier. Zum Speichern oben „Fertig“." % name_von(ort)
 	return FEST.get(ort, "Dort ist kein Platz.")
 
 # Max nimmt einen fertigen Ort ganz weg (Wunsch des Nutzers 29.12.2026)

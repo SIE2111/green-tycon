@@ -35,6 +35,18 @@ const GLEICHZEITIG_WERK := {"gewerbe": 1, "fabrik": 3}
 # grosse Windkraft, Haus-Bausaetze, Pools. Nur Technikwerk, grosse Montagehalle und die Fachfabrik bauen das.
 const GROSS := ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "autobus", "wasserstoffzug", "eflug",
 	"windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "niedrigenergiehaus", "plusenergie", "naturpool", "raumsolarantenne", "fusionsmagnet", "fusionproto"]
+# Grosse Produkte (Wunsch des Nutzers 2.1.2027): wenige Stueck, echter Preis, viel mehr Gewinn je Stueck.
+# [Preis je Stueck in Euro, Stueck im Monat (Serie), Gewinn je Stueck nach Material]
+const GROSS_WERT := {
+	"ebike": [30000, 10, 250], "hybridauto": [18000, 15, 400], "dreiliter": [15000, 15, 300], "hybridbus": [350000, 2, 3000],
+	"eauto": [30000, 15, 400], "pluginhybrid": [35000, 12, 500], "etaxi": [40000, 10, 700], "ebus": [550000, 2, 4500],
+	"autobus": [600000, 2, 5000], "wasserstoffzug": [5000000, 1, 12000], "eflug": [8000000, 1, 15000],
+	"windrad": [3000, 15, 200], "rotorblatt": [150000, 4, 900], "gearless": [300000, 2, 1800], "turbine5": [6000000, 1, 8000],
+	"turbine8": [12000000, 1, 12000], "niedrigenergiehaus": [150000, 3, 1500], "plusenergie": [300000, 2, 3000],
+	"naturpool": [25000, 6, 700], "raumsolarantenne": [20000000, 1, 20000], "fusionsmagnet": [15000000, 1, 18000],
+	"fusionproto": [50000000, 1, 25000],
+}
+const GROSS_MONATE := 6   # ein Kundenauftrag ist die Menge eines halben Jahres
 # Werke, die alles bauen, was aus ihrem Material besteht (zusaetzlich zu SPEZIAL): Stahl, Glas, Holz
 const AUS_STOFF := {"giesserei": "stahl", "glashuette": "glas", "saegewerk": "holz"}
 # Max' eigene Fachfabriken (nur wenn gebaut): bauen Erfindungen aus ihrem Fach
@@ -102,6 +114,19 @@ func laden(d: Dictionary) -> void:
 	auftrag_jahr = d.get("auftrag_jahr", {})
 	serien = d.get("serien", [])
 	modelle = d.get("modelle", {})
+	for s in serien:   # alte Serien grosser Produkte auf die neuen, kleinen Stueckzahlen
+		if GROSS_WERT.has(s["pid"]):
+			s["n"] = int(GROSS_WERT[s["pid"]][1])
+			s.erase("halde")
+
+func gross_wert(pid: String) -> bool:
+	return GROSS_WERT.has(pid) and map._nur_produktion(pid)
+
+# So viel bringt ein Stueck aus dem Lager (oder im Export), Material eingerechnet
+func lager_wert(pid: String) -> float:
+	if gross_wert(pid):
+		return float(GROSS_WERT[pid][2]) + _stoff_liste(pid, 1)
+	return _preis(pid) * map.gewinn_faktor()
 
 func ist_ewerk() -> bool:
 	var o: Dictionary = map._owned_of_type("eautowerk")
@@ -559,7 +584,9 @@ func stueckzahl(werk: String) -> int:
 
 const TEMPO := 1.0   # 26.12.2026 Kalender doppelt so schnell, in Minuten gleich; Erfindungen bauen geht doppelt so schnell (Wunsch des Nutzers 22.12.2026)
 
-func dauer(werk: String, n: int) -> float:
+func dauer(werk: String, n: int, pid: String = "") -> float:
+	if pid != "" and gross_wert(pid):
+		return GROSS_MONATE * 365.0 / 12.0 / TEMPO
 	return clampf(n * 365.0 / float(frei(werk)), 30.0, 365.0) / TEMPO
 
 # Womit Max je Stueck rechnen kann (Auftrag, Vorrat, Lager, Export). Teure Ware (ueber LICENSE_TEUER) zaehlt
@@ -577,11 +604,14 @@ func bestellt_text() -> String:
 	return ", ".join(l)
 
 # Auf Vorrat geht nur, was noch ins Lager passt
-func vorrat_stueck(werk: String) -> int:
-	return clampi(lager_platz() - lager_belegt(), 0, stueckzahl(werk))
+func vorrat_stueck(werk: String, pid: String = "") -> int:
+	var hoechstens: int = int(GROSS_WERT[pid][1]) if pid != "" and gross_wert(pid) else stueckzahl(werk)
+	return clampi(lager_platz() - lager_belegt(), 0, hoechstens)
 
 # Herstellung auf Vorrat: die Haelfte vom Verkaufspreis, im eigenen Werk nur 30 %
 func kosten(werk: String, pid: String) -> float:
+	if gross_wert(pid):   # grosse Produkte: nur das Material, der Gewinn ist nach Material gerechnet
+		return 0.0
 	var n: int = vorrat_stueck(werk)
 	var k: float = n * _preis(pid) * (0.3 if doppelt(werk, pid) else 0.5)
 	if map._nur_produktion(pid):   # was das Material kostet, ist bei der Herstellung schon abgezogen
@@ -594,6 +624,8 @@ var verdient := 0.0       # nur fuer den Bericht der Simulation
 
 # Was der Kunde zahlt: Max' Anteil, ab 1990 dazu das Material (ein Zehntel vom Anteil ging schon immer dafuer weg)
 func auftrag_gewinn(werk: String, pid: String, n: int) -> float:
+	if n > 0 and gross_wert(pid):
+		return n * float(GROSS_WERT[pid][2]) + _stoff_liste(pid, n)
 	if n > 0 and map._nur_produktion(pid):
 		return roundf(0.9 * _anteil_geld(werk, pid, n)) + _stoff_liste(pid, n)
 	return _anteil_geld(werk, pid, n)
@@ -620,11 +652,13 @@ func nachfrage(pid: String) -> float:
 
 # So viele bestellt der Kunde in diesem Monat
 func kunden_stueck(werk: String, pid: String) -> int:
+	if gross_wert(pid):
+		return roundi(int(GROSS_WERT[pid][1]) * GROSS_MONATE * nachfrage(pid))
 	return int(round(stueckzahl(werk) * nachfrage(pid)))
 
 # Fuer so viele wird Material gebraucht: Kundenauftrag oder Lager, was mehr ist
 func mat_stueck(werk: String, pid: String) -> int:
-	return maxi(kunden_stueck(werk, pid) if kunde_da(pid) else 0, vorrat_stueck(werk))
+	return maxi(kunden_stueck(werk, pid) if kunde_da(pid) else 0, vorrat_stueck(werk, pid))
 
 # Jede Erfindung bestellt nur ein Kunde im Jahr
 func kunde_da(pid: String) -> bool:
@@ -632,10 +666,10 @@ func kunde_da(pid: String) -> bool:
 
 # Was die Ware aus dem Lager nach und nach einbringt, und was davon bleibt
 func lager_erloes(werk: String, pid: String) -> float:
-	return roundf(vorrat_stueck(werk) * _preis(pid) * map.gewinn_faktor())
+	return roundf(vorrat_stueck(werk, pid) * lager_wert(pid))
 
 func lager_gewinn(werk: String, pid: String) -> float:
-	return lager_erloes(werk, pid) - kosten(werk, pid) - stoff_preis(werk, pid, vorrat_stueck(werk)) if hat_lager() else 0.0
+	return lager_erloes(werk, pid) - kosten(werk, pid) - stoff_preis(werk, pid, vorrat_stueck(werk, pid)) if hat_lager() else 0.0
 
 # Bestellen im Werk (Fenster: BauFenster.gd), code = Erfindung|auftrag, |vorrat oder |material
 func bestellen(werk: String, code: String) -> String:
@@ -652,7 +686,7 @@ func bestellen(werk: String, code: String) -> String:
 			map.mat._liefern(s, int(f[s]))
 		map._rebuild_hand(true)
 		return "Das Material ist da. Jetzt können wir %s bauen." % map.PRODUCTS[pid][0]
-	var n: int = kunden_stueck(werk, pid) if art == "auftrag" else vorrat_stueck(werk)
+	var n: int = kunden_stueck(werk, pid) if art == "auftrag" else vorrat_stueck(werk, pid)
 	if art == "auftrag" and not kunde_da(pid):
 		return "Dafür gibt es gerade keinen Kunden."
 	if n <= 0:
@@ -661,7 +695,7 @@ func bestellen(werk: String, code: String) -> String:
 	if not fehlt_stoff(werk, pid, n).is_empty():
 		return "Erst das Material: %s." % stoff_text(fehlt_stoff(werk, pid, n))
 	var nm: String = String(map.PRODUCTS[pid][0])
-	var zeit: float = dauer(werk, n)
+	var zeit: float = dauer(werk, n, pid if art == "auftrag" else "")
 	var text := ""
 	if art == "auftrag":
 		auftrag_jahr[pid] = map._year()
@@ -677,7 +711,7 @@ func bestellen(werk: String, code: String) -> String:
 		text = "Abgemacht. %d × %s kommen in dein Lager. Lieferzeit: %s. Das macht %d Euro." % [n, nm, map._tage_text(zeit), int(k)]
 	for s in braucht:   # das Material wird verbaut
 		map.mat.bestand[s] = maxi(0, int(map.mat.bestand.get(s, 0)) - int(braucht[s]))
-	auftraege.append({"werk": werk, "pid": pid, "n": n, "art": art, "rest": zeit})
+	auftraege.append({"werk": werk, "pid": pid, "n": n, "art": art, "rest": zeit, "v": 2})
 	map._rebuild_hand(true)
 	return text
 
@@ -700,6 +734,8 @@ func vor(tage: float) -> void:
 		gefertigt[pid] = true
 		if a["art"] == "auftrag":
 			var g: float = auftrag_gewinn(a["werk"], pid, n)
+			if gross_wert(pid) and not a.has("v"):   # alter Auftrag mit grosser Stueckzahl: zum alten Gewinn
+				g = roundf(0.9 * _anteil_geld(a["werk"], pid, n)) + _stoff_liste(pid, n)
 			verdient += g
 			if map.dash != null:
 				map.dash.player_capital += g
@@ -737,6 +773,8 @@ func vor(tage: float) -> void:
 # Mit dem Verkaufsladen dreimal so viele, jede Ausbaustufe noch einmal so viele dazu.
 func absatz(pid: String = "") -> int:
 	var n: int = maxi(2, int(map.population / 25.0 / 12.0))
+	if pid != "" and gross_wert(pid):
+		n = maxi(1, ceili(int(GROSS_WERT[pid][1]) / 4.0))
 	var laden: Dictionary = map._owned_of_type("verkaufsladen")
 	var mal: int = 1 if laden.is_empty() else 2 + int(laden["level"])
 	for t in LADEN:   # im Fachgeschaeft gehen Raeder und Autos besser weg
@@ -772,7 +810,9 @@ func serien_in(werk: String) -> Array:
 func serie_geht(werk: String) -> bool:
 	return braucht_besitz(werk) and da(werk)
 
-func serie_stueck(werk: String) -> int:
+func serie_stueck(werk: String, pid: String = "") -> int:
+	if pid != "" and gross_wert(pid):
+		return int(GROSS_WERT[pid][1])
 	return maxi(2, frei(werk) / 12)   # 2.1.2027 verdoppelt: sonst brachten Serien nur halb so viel wie Kundenauftraege
 
 func serie_jahre(pid: String) -> int:
@@ -786,9 +826,9 @@ func serie_start(werk: String, pid: String) -> String:
 		return ""
 	if voll(werk):
 		return voll_satz(werk)
-	serien.append({"werk": werk, "pid": pid, "n": serie_stueck(werk), "rest": serie_jahre(pid) * 12})
+	serien.append({"werk": werk, "pid": pid, "n": serie_stueck(werk, pid), "rest": serie_jahre(pid) * 12})
 	map._rebuild_hand(true)
-	return "Abgemacht. Jeden Monat %d × %s, %d Jahre lang." % [serie_stueck(werk), map.PRODUCTS[pid][0], serie_jahre(pid)]
+	return "Abgemacht. Jeden Monat %d × %s, %d Jahre lang." % [serie_stueck(werk, pid), map.PRODUCTS[pid][0], serie_jahre(pid)]
 
 func serie_ende(pid: String) -> String:
 	serien.erase(serie_von(pid))
@@ -842,8 +882,8 @@ func verkauf_monat() -> float:
 	var sum := 0.0
 	for pid in lager:
 		if not map.filt.FILTER.has(pid) and map._aktiv(pid):
-			sum += verkauft_stueck(pid) * _preis(pid)
-	return sum * map.gewinn_faktor()
+			sum += verkauft_stueck(pid) * lager_wert(pid)
+	return sum
 
 # Jeden Monat verkauft sich ein Teil aus dem Lager (mehr Einwohner = mehr Kaeufer)
 func monat() -> void:
@@ -857,7 +897,7 @@ func monat() -> void:
 		if not map._aktiv(pid):
 			continue   # veraltet: bleibt liegen
 		var stueck: int = verkauft_stueck(pid)
-		var geld: float = stueck * _preis(pid) * map.gewinn_faktor()
+		var geld: float = stueck * lager_wert(pid)
 		erloes += geld
 		map.projekte.buche(pid, stueck, geld, geld - map.projekte.entnommen(pid, stueck))
 		lager[pid] = int(lager[pid]) - stueck

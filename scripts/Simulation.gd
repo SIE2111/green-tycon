@@ -421,6 +421,14 @@ func _verkaufen() -> void:
 	for pid in c.researched:
 		if not c.filt.FILTER.has(pid) and pid != "stahl" and not c.FABRIK_NO.has(pid) and not c.licenses.has(pid) and c._aktiv(pid):
 			c._license_deal(pid, "annehmen")
+	if "serien" in OS.get_cmdline_user_args():   # "-- serien": Serienvertraege in Max' eigenen Werken zuerst, das beste zuerst
+		for w in c.prod.WERKE.keys():
+			if not c.prod.serie_geht(w) or c.prod.voll(w):
+				continue
+			var beste: Array = c.prod.produkte(w).filter(func(p): return p in c.researched and c.prod.serie_von(p).is_empty() and c._aktiv(p) and c._nur_produktion(p))
+			beste.sort_custom(func(x, y): return c.prod.serie_netto(w, x, c.prod.serie_stueck(w, x)) > c.prod.serie_netto(w, y, c.prod.serie_stueck(w, y)))
+			if not beste.is_empty():
+				c.prod.serie_start(w, beste[0])
 	for w in c.prod.WERKE.keys():
 		if not c.prod.da(w) or c.prod.voll(w):
 			continue
@@ -610,6 +618,7 @@ func _bericht() -> String:
 	t.append("GELD")
 	t.append("Am Ende: %s €, am knappsten: %s €" % [c.projekte.punkte(_geld()), c.projekte.punkte(min_geld)])
 	t.append("Monate, in denen wegen Geld gar nichts voranging: %d von %d" % [monate_geldnot, monate])
+	t.append("Laufende Serien am Ende: %d, Serien im Monat: %s €" % [c.prod.serien.size(), c.projekte.punkte(c.prod.serien_monat())])
 	t.append("Gewinn aus Aufträgen für Erfindungen: %s €" % c.projekte.punkte(c.prod.verdient))
 	c.prod.verdient = 0.0
 	var quellen: Array = []   # die groessten Einnahmen einzelner Gebaeude, damit man sieht, woher das Geld kommt

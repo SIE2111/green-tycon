@@ -40,6 +40,7 @@ var brach = BrachvogelScript.new(self)      # Brachvogels Story ab 2000: mehr CO
 var kohle = KohleScript.new(self)        # Brachvogels Kohlelager am Fluss
 const BahnstromScript = preload("res://scripts/Bahnstrom.gd")
 const LehreScript = preload("res://scripts/Lehre.gd")
+var aendern = preload("res://scripts/Aendern.gd").new(self)   # Knopf "Aendern", Band und Weichen-Wahl
 var auftraege = preload("res://scripts/Auftraege.gd").new(self)   # Auftragsbrett: kleine Hilfen und das Flussprojekt
 const BauFenster := preload("res://scripts/BauFenster.gd")
 const LagerFenster := preload("res://scripts/LagerFenster.gd")
@@ -3178,6 +3179,13 @@ func _build_hud() -> void:
 	heim_b.custom_minimum_size = Vector2(90, 44)
 	heim_b.pressed.connect(_heim_sofort)
 	_zoom_box.add_child(heim_b)
+	var aend_b := Button.new()
+	aend_b.text = "🛠️ Ändern"
+	aend_b.tooltip_text = "Verschieben, abreißen, Straße oder Gleis ändern"
+	aend_b.focus_mode = Control.FOCUS_NONE
+	aend_b.custom_minimum_size = Vector2(110, 44)
+	aend_b.pressed.connect(aendern.menue)
+	_zoom_box.add_child(aend_b)
 	_zoom_box.add_theme_constant_override("separation", 6)
 	for b in _zoom_box.get_children():   # gleiche Farben wie die Leiste unten (Wunsch des Nutzers 28.12.2026)
 		for z in [["normal", Color(0.2, 0.14, 0.09, 0.9), Color(0.72, 0.53, 0.25)], ["hover", Color(0.3, 0.21, 0.13, 0.95), Color(0.95, 0.75, 0.35)], ["pressed", Color(0.16, 0.36, 0.16, 0.95), Color(0.6, 0.9, 0.45)], ["hover_pressed", Color(0.2, 0.42, 0.2, 0.95), Color(0.7, 1.0, 0.55)]]:
@@ -3455,7 +3463,7 @@ func _laufende_arbeiten(mit_stadt: bool = true) -> Array:
 	if _lab_left > 0.0:
 		l.append(["🔬 %s" % LAB_NAMES[lab_level + 1], _lab_left, maxf(_lab_left, _lab_tage(lab_level))])
 	for a in prod.auftraege:
-		var ganz_a: float = prod.dauer(a["werk"], int(a["n"])) if prod.WERKE.has(a["werk"]) and not filt.FILTER.has(a["pid"]) else float(a["rest"])
+		var ganz_a: float = prod.dauer(a["werk"], int(a["n"]), a["pid"] if a.get("art", "") == "auftrag" and a.has("v") else "") if prod.WERKE.has(a["werk"]) and not filt.FILTER.has(a["pid"]) else float(a["rest"])
 		if filt.FILTER.has(a["pid"]):
 			ganz_a = filt.dauer(a["pid"], a["werk"])
 		l.append(["🏭 %d × %s" % [int(a["n"]), PRODUCTS[a["pid"]][0]], float(a["rest"]), maxf(float(a["rest"]), ganz_a), " · Gewerbehalle" if a["werk"] == "gewerbe" else ""])
@@ -3486,6 +3494,7 @@ func _process(delta: float) -> void:
 	_kreis_auffrischen()
 	_rand_schieben(delta)
 	_schritt_achten(delta)
+	aendern.schritt()
 	_eintritt_auffrischen()
 	auftraege.marken_lage()
 	_fest_vor()
@@ -7075,7 +7084,10 @@ func _set_plan_mode(an: bool, menue: bool = false) -> void:
 	_plan_toggle.set_pressed_no_signal(an)
 	_plan_toggle.text = "✔ Fertig"
 	_plan_toggle.visible = false   # ersetzt durch das grosse Fenster unten
+	aendern.rahmen(an)
+	aendern.menue_zu()
 	_zeige_fertig_fenster(an)
+	aendern.schritt()
 	if an:
 		_schritte = []
 		_stueck_orte = {}
@@ -7159,8 +7171,6 @@ func _schritt_zurueck() -> void:
 # Grosses Fenster unten in der Mitte, solange Max etwas aufstellt oder plant
 var _fertig_fenster: PanelContainer = null
 var _fertig_text: Label = null
-var _fertig_versatz: Vector2 = Vector2.ZERO
-var _fertig_zieht: bool = false
 
 func _zeige_fertig_fenster(an: bool) -> void:
 	if not an:
@@ -7170,17 +7180,8 @@ func _zeige_fertig_fenster(an: bool) -> void:
 	if _fertig_fenster == null:
 		_fertig_fenster = PanelContainer.new()
 		_fertig_fenster.z_index = 90
-		_fertig_fenster.mouse_default_cursor_shape = Control.CURSOR_MOVE
-		_fertig_fenster.gui_input.connect(func(ev: InputEvent):
-			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
-				_fertig_zieht = ev.pressed
-			elif ev is InputEventMouseMotion and _fertig_zieht:
-				var platz: Vector2 = (get_viewport().get_visible_rect().size - _fertig_fenster.size).max(Vector2.ZERO)
-				var neu: Vector2 = (_fertig_fenster.position + ev.relative).clamp(Vector2.ZERO, platz)   # bleibt ganz im Bild
-				_fertig_versatz += neu - _fertig_fenster.position
-				_fertig_fenster.position = neu)
-		var pk: StyleBoxFlat = _leisten_kasten(Color(0.11, 0.2, 0.17, 0.96), Color(1.0, 0.79, 0.23), 4)
-		pk.set_corner_radius_all(16)
+		var pk: StyleBoxFlat = _leisten_kasten(Color(0.14, 0.11, 0.07, 0.98), Color(1.0, 0.8, 0.27), 5)
+		pk.set_corner_radius_all(0)
 		pk.content_margin_left = 16
 		pk.content_margin_right = 12
 		pk.content_margin_top = 8
@@ -7194,7 +7195,9 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		_fertig_fenster.add_child(reihe)
 		_fertig_text = Label.new()
 		_fertig_text.custom_minimum_size = Vector2(190, 0)
-		_fertig_text.add_theme_font_size_override("font_size", 16)
+		_fertig_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_fertig_text.clip_text = true
+		_fertig_text.add_theme_font_size_override("font_size", 22)
 		_fertig_text.add_theme_constant_override("outline_size", 3)
 		_fertig_text.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.5))
 		_fertig_text.add_theme_color_override("font_color", Color(1.0, 0.97, 0.86))
@@ -7203,8 +7206,8 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		var knopf := Button.new()
 		knopf.text = "✔ Fertig"
 		knopf.focus_mode = Control.FOCUS_NONE
-		knopf.custom_minimum_size = Vector2(150, 40)
-		knopf.add_theme_font_size_override("font_size", 17)
+		knopf.custom_minimum_size = Vector2(170, 60)
+		knopf.add_theme_font_size_override("font_size", 21)
 		knopf.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.2, 0.55, 0.28), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.27, 0.66, 0.35), Color(0.93, 0.87, 0.70), 2))
 		knopf.add_theme_stylebox_override("pressed", _leisten_kasten(Color(0.14, 0.4, 0.2), Color(0.93, 0.87, 0.70), 2))
@@ -7212,13 +7215,21 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		var weg := Button.new()
 		weg.text = "↩ Zurück"
 		weg.focus_mode = Control.FOCUS_NONE
-		weg.custom_minimum_size = Vector2(150, 40)
-		weg.add_theme_font_size_override("font_size", 17)
+		weg.custom_minimum_size = Vector2(170, 60)
+		weg.add_theme_font_size_override("font_size", 21)
 		weg.add_theme_stylebox_override("normal", _leisten_kasten(Color(0.55, 0.25, 0.2), Color(0.93, 0.87, 0.70), 2))
 		weg.add_theme_stylebox_override("hover", _leisten_kasten(Color(0.68, 0.32, 0.26), Color(0.93, 0.87, 0.70), 2))
 		weg.pressed.connect(_schritt_zurueck)
 		reihe.add_child(weg)
 		reihe.add_child(knopf)
+		var anderes := Button.new()
+		anderes.text = "Etwas anderes"
+		anderes.focus_mode = Control.FOCUS_NONE
+		anderes.custom_minimum_size = Vector2(190, 60)
+		anderes.add_theme_font_size_override("font_size", 21)
+		_als_knopf(anderes)
+		anderes.pressed.connect(aendern.menue)
+		reihe.add_child(anderes)
 		_area.add_child(_fertig_fenster)
 	_fertig_fenster.visible = true
 	_fertig_fenster.move_to_front()
@@ -7237,11 +7248,13 @@ func _fertig_stelle() -> void:
 		var bpid: String = _plan_tool.substr(4)
 		_fertig_text.text = "%s aufstellen (%d von %d)\nKlick auf eine freie Stelle." % [_aufsteller_name(bpid), _aufsteller_anzahl(bpid), MAX_AUFSTELLER]
 	else:
-		_fertig_text.text = "  🗺️ Stadt planen: fertig?"
-	_fertig_fenster.reset_size()
+		_fertig_text.text = aendern.band_text()
 	var vp: Vector2 = get_viewport().get_visible_rect().size
-	# mittig unten, aber mit der Maus verschiebbar (die Lage bleibt, bis das Spiel neu startet)
-	_fertig_fenster.position = Vector2((vp.x - _fertig_fenster.size.x) / 2.0, vp.y - _hand_height() - _fertig_fenster.size.y - 8.0) + _fertig_versatz
+	# ganz oben ueber die volle Breite (Wunsch des Nutzers 2.1.2027: sofort sehen, was man gerade tut)
+	_fertig_fenster.custom_minimum_size = Vector2(vp.x, 0)
+	_fertig_fenster.reset_size()
+	_fertig_fenster.position = Vector2.ZERO
+	_plan_box.position = Vector2(16, _fertig_fenster.size.y + 8.0)
 
 # ---- Aufsteller: fertige Werkstatt-Erfindungen, die Max in der Stadt aufstellt und vermietet ----
 const MAX_AUFSTELLER := 10          # so viele je Sorte
@@ -7379,7 +7392,7 @@ func _aufsteller_starten(pid: String) -> void:
 		_container_hilfe()
 		return
 	_plan_oeffne("box_" + pid)
-	_show_toast("%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Wenn du fertig bist, drück unten „Fertig“." % _aufsteller_name(pid))
+	_show_toast("%s: Klick auf eine freie Stelle, überall außer auf Grundstücken. Wenn du fertig bist, drück oben „Fertig“." % _aufsteller_name(pid))
 
 func _natur_co2() -> float:
 	var sum := 0.0
@@ -7575,9 +7588,11 @@ func _bruecke_weg(felder: Array) -> void:
 func _plan_oeffne(tid: String) -> void:
 	_plan_tool = tid
 	_set_plan_mode(true)
+	_fertig_stelle()
 	if _plan_buttons.has(tid):
 		(_plan_buttons[tid] as Button).button_pressed = true
-	_show_toast("Male oder setze es auf die Karte. Wenn du fertig bist, drück unten „Fertig“.")
+	if not tid in ["bewegen", "weg", "hand", "aendern_gleis", "aendern_strasse"]:
+		_show_toast("Male oder setze es auf die Karte. Wenn du fertig bist, drück oben „Fertig“.")
 
 # ---- Doppelklick auf Container, Baum, Straße ...: zeigt, was es ist, und erlaubt Verschieben und Entfernen ----
 var _info_box: PanelContainer = null
@@ -7686,7 +7701,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 	elif _hauptgleis(k):   # grosses Gleis mit dem Zug: hier geht nur eine Weiche (Wunsch des Nutzers 22.12.2026)
 		titel = "🛤️ Großes Gleis"
 		text = "Hier fährt der Zug durch die Stadt. Mit einer Weiche zweigst du dein eigenes Gleis ab."
-		knoepfe.append(["🔁 Weiche einsetzen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		knoepfe.append(["🔁 Weiche einbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 		_weiche_weg_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
@@ -7704,7 +7719,7 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 		titel = "🛤️ Gleis"
 		text = "Züge bringen viele Menschen und Waren mit wenig CO2 ans Ziel." + _zug_satz()
 		_weiche_weg_knopf(k, knoepfe)
-		knoepfe.append(["➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
+		knoepfe.append(["🔁 Weiche einbauen" if _gleis_durch(k).size() == 2 else "➕ Stück anbauen", func(): _stueck_fenster(k, "gleis", Vector2i.ZERO, pos)])
 		_prellbock_knopf(k, knoepfe)
 		_signal_knoepfe(k, knoepfe)
 		_zug_knopf(knoepfe)
@@ -7772,6 +7787,20 @@ func _objekt_info(k: Vector2i, pos: Vector2, box: int = -1) -> void:
 			knoepfe = kreuz + knoepfe
 	_info_zeigen(titel, text, knoepfe, pos, i)
 
+func _aendern_tippen(k: Vector2i, pos: Vector2) -> void:
+	var gleis: bool = _plan_tool == "aendern_gleis"
+	var da: bool = (_welt.schienen.has(k) or _grosses_gleis(k)) if gleis else _welt.strassen.has(k)
+	if gleis and not da:
+		var n: Vector2i = _prellbock_nah(k)
+		da = _welt.schienen.has(n)
+		k = n if da else k
+	if not da:
+		_show_toast("Tippe auf ein Gleisstück." if gleis else "Tippe auf ein Straßenstück.")
+		return
+	_schritt_getan = true
+	_objekt_info(k, pos)
+	_welt.markiere(k)
+
 # Kleines Fenster auf der Karte: Titel, Text, Knoepfe; rollt und laesst sich verschieben
 # fest: bleibt offen, auch wenn Max daneben tippt oder die Karte schiebt, und bleibt dort, wohin er es geschoben hat
 # (Stueck anbauen, Wunsch des Nutzers 31.12.2026)
@@ -7812,18 +7841,31 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 	hand.add_theme_font_size_override("font_size", 16)
 	gz.add_child(hand)
 	v.add_child(griff)
+	var aendert: bool = _plan_mode and _plan_tool.begins_with("aendern_")
 	var l1 := Label.new()
-	l1.text = text
+	l1.text = "" if aendert else text
+	l1.visible = l1.text != ""
 	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l1.custom_minimum_size = Vector2(250, 0)
 	l1.add_theme_font_size_override("font_size", 15)
 	v.add_child(l1)
+	var gitter := GridContainer.new()
+	gitter.columns = 2 if knoepfe.size() > 1 else 1
+	gitter.add_theme_constant_override("h_separation", 6)
+	gitter.add_theme_constant_override("v_separation", 6)
+	v.add_child(gitter)
 	for kn in knoepfe:
 		var b := Button.new()
 		b.text = kn[0]
 		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(250, 52)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(kn[1])
-		v.add_child(b)
+		_als_knopf(b)
+		if String(kn[0]).begins_with("🗑️"):
+			_rot_knopf(b)
+		gitter.add_child(b)
 	var zu := Button.new()
 	zu.text = "Schließen"
 	zu.focus_mode = Control.FOCUS_NONE
@@ -7832,15 +7874,28 @@ func _info_zeigen(titel: String, text: String, knoepfe: Array, pos: Vector2, i: 
 	_area.add_child(_info_box)
 	if i >= 0:   # gelb markieren, solange das Fenster offen ist
 		_welt.markiere_flaeche(_welt.land[i][1], int(_welt.land[i][2]))
-	var vp: Vector2 = get_viewport().get_visible_rect().size
-	var innen: Vector2 = v.get_combined_minimum_size()
-	var unten: float = _hand_height() + (_fertig_fenster.size.y + 10.0 if _plan_mode and _fertig_fenster != null else 0.0)   # die Leiste „Zurück / Fertig“ bleibt frei
-	rolle.custom_minimum_size = Vector2(innen.x, minf(innen.y, vp.y - unten - 40.0))
-	_info_box.reset_size()
-	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, 8.0, maxf(8.0, vp.y - unten - _info_box.size.y - 8.0)))
+	_info_anpassen(pos)
 	_zieh_info = preload("res://scripts/Ziehen.gd").new(_info_box, "stueck" if fest else "objekt_info", griff)   # am Titel greifen und verschieben
 	if fest:
 		_zieh_info.anwenden.call_deferred()
+
+# Groesse und Platz des kleinen Fensters; beim Aendern steht es rechts, unter dem Band
+func _info_anpassen(pos: Vector2) -> void:
+	var rolle: ScrollContainer = _info_box.get_child(0)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var innen: Vector2 = rolle.get_child(0).get_combined_minimum_size()
+	var unten: float = _hand_height()
+	var oben: float = _fertig_fenster.size.y + 6.0 if _plan_mode and _fertig_fenster != null else 8.0   # das Band „Zurück / Fertig“ bleibt frei
+	rolle.custom_minimum_size = Vector2(innen.x, minf(innen.y, vp.y - unten - oben - 24.0))
+	_info_box.reset_size()
+	if _plan_mode:
+		pos = Vector2(vp.x, vp.y / 2.0)
+	_info_box.position = Vector2(clampf(pos.x + 16.0, 8.0, vp.x - _info_box.size.x - 8.0), clampf(pos.y - _info_box.size.y / 2.0, oben, maxf(oben, vp.y - unten - _info_box.size.y - 8.0)))
+
+func _rot_knopf(b: Button) -> void:
+	var rand := Color(0.9, 0.47, 0.38)
+	for z in [["normal", Color(0.42, 0.17, 0.14)], ["hover", Color(0.54, 0.22, 0.18)], ["pressed", Color(0.62, 0.27, 0.22)]]:
+		b.add_theme_stylebox_override(z[0], _leisten_kasten(z[1], rand, 2))
 
 var _info_fest := false
 
@@ -7935,14 +7990,9 @@ func _stueck_fenster(k: Vector2i, art: String, f: Vector2i, pos: Vector2) -> voi
 			_welt.markiere(k)
 			return
 		if durch.size() == 2:
-			# alle vier Kurven gleich zur Wahl, kein "Fahrtrichtung drehen" (Wunsch des Nutzers 26.12.2026)
-			var kn: Array = []
+			# alle vier Kurven gleich zur Wahl, als Bilder mit Vorschau (Wunsch des Nutzers 2.1.2027)
 			durch.sort_custom(func(a, b): return _welt.iso(Vector2(a)).x < _welt.iso(Vector2(b)).x)   # Fahrtrichtung links zuerst
-			for d in durch:
-				for seite in [-1, 1]:   # benannt nach der Fahrtrichtung (Wunsch des Nutzers 31.12.2026)
-					kn.append(["🔁 " + tr("Fahrtrichtung %s: Weiche %s") % [_fahrtrichtung(d), tr("rechts" if seite > 0 else "links")], _stueck_bauen.bind(k, art, d, ["🔁 Weiche", [[0, seite * 0.5, seite, seite]]])])
-			kn.append(["‹ Zurück", func(): _objekt_info(k, pos)])
-			_info_zeigen("➕ Gleis ändern", "Wohin fährt der Zug, und auf welcher Seite soll es abzweigen? Am Ende der Kurve baust du weiter.", kn, pos, -1, true)
+			aendern.weiche_wahl(k, durch, pos)
 			_welt.markiere(k)
 			return
 	var richtungen: Array = _stueck_richtungen(k, art)
@@ -8098,7 +8148,7 @@ func _stueck_bauen(k: Vector2i, art: String, f: Vector2i, st: Array) -> void:
 	elif not erstes:
 		pass   # man sieht es, und das Fenster zum Weiterbauen ist offen
 	elif art == "gleis":
-		_show_toast("Angebaut. Gleis fertig? Dann drück unten „Fertig“, tipp aufs Gleis und stell den Zug auf.")
+		_show_toast("Angebaut. Gleis fertig? Dann drück oben „Fertig“, tipp aufs Gleis und stell den Zug auf.")
 	else:
 		_show_toast("%s angebaut." % st[0])
 	_stueck_weiter(ende, art, zuletzt)
@@ -8603,7 +8653,7 @@ func _plan_release(k: Vector2i) -> void:
 		elif neu != alt:
 			_bruecke_weg(alt)
 			_bruecke_setzen(neu)
-			_show_toast("Die Brücke steht jetzt hier. Zum Speichern unten „Fertig“.")
+			_show_toast("Die Brücke steht jetzt hier. Zum Speichern oben „Fertig“.")
 		return
 	if _plan_grab["art"] == "strom":
 		var teil: int = _plan_grab["teil"]
@@ -8633,7 +8683,7 @@ func _plan_release(k: Vector2i) -> void:
 				_show_toast("Die Badeanstalt gehört an den Badesee und bleibt hier.")
 			elif String(o["id"]).begins_with("bauplatz_wehr"):
 				if _wehr_verschieben(o, ziel):
-					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
+					_show_toast("%s steht jetzt hier. Zum Speichern oben „Fertig“." % _schild_name(o))
 				else:
 					_show_toast("Hier ist kein Platz im Fluss (Brücke, Bach, Kraftwerk oder Anlegestelle). Zieh es weiter flussauf oder flussab.")
 			elif _ist_wehr(String(o["id"])):
@@ -8646,12 +8696,12 @@ func _plan_release(k: Vector2i) -> void:
 					_bahnhof_raeumen(soll, g)
 					_fern_merken(o, soll)
 					_obj_verschiebe(o, soll)
-					_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
+					_show_toast("%s steht jetzt hier. Zum Speichern oben „Fertig“." % _schild_name(o))
 				else:
 					_show_toast("Hier ist am Gleis kein Platz (Straße, Ausweichgleis oder Gebäude im Weg).")
 			elif _plan_platz_frei(ziel, g, String(o["id"]), _tiefe(o)):
 				_obj_verschiebe(o, ziel)
-				_show_toast("%s steht jetzt hier. Zum Speichern unten „Fertig“." % _schild_name(o))
+				_show_toast("%s steht jetzt hier. Zum Speichern oben „Fertig“." % _schild_name(o))
 			else:
 				var nah := Vector2i(-9999, -9999)   # daneben: naechsten freien Platz in 5 Kacheln nehmen
 				var beste_d := 99
@@ -9218,6 +9268,16 @@ func _plan_input(event: InputEvent) -> bool:
 	if _plan_tool == "hand":
 		_welt.markiere(Vector2i(-9999, -9999))
 		return false   # linke Maustaste schiebt die Karte wie sonst
+	if _plan_tool.begins_with("aendern_"):   # Ziehen schiebt die Karte, Antippen oeffnet das Fenster zum Stueck
+		if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			var ab := event as InputEventMouseButton
+			if ab.pressed:
+				_grund_druck = ab.position
+			elif _grund_druck.distance_to(ab.position) < 14.0:
+				_dragging = false
+				_aendern_tippen(_plan_tile_at_mouse(), ab.position)
+				return true
+		return false
 	if _plan_tool == "grund":   # Ziehen schiebt die Karte, kurzes Antippen waehlt die Stelle (Wunsch des Nutzers)
 		if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			var gb := event as InputEventMouseButton
@@ -9684,6 +9744,8 @@ func _toast_stelle() -> void:
 	if _rund_box != null and _rund_box.is_visible_in_tree() and aicoins.knopf.visible:
 		oben = maxf(oben, aicoins.knopf.get_global_rect().end.y + 8.0)
 	oben = maxf(oben, sim_leiste + 8.0)   # waehrend der Simulation unter deren Leiste
+	if _plan_mode and _fertig_fenster != null and _fertig_fenster.visible:   # unter das Band beim Aendern
+		oben = maxf(oben, _fertig_fenster.size.y + 8.0)
 	_toast.position = Vector2((get_viewport().get_visible_rect().size.x - _toast.size.x) / 2.0, oben)
 	_zieh_toast.anwenden()
 
@@ -15376,6 +15438,7 @@ func _weg_warnung(ring: Control, o: Dictionary) -> void:
 func _build_actions(o: Dictionary) -> void:
 	_build_actions_roh(o)
 	_aktion_verschieben()   # ganz unten: zuerst kommt das Bauen
+	_aendern_block()
 
 # "So entsteht der Strom" bei jedem Kraftwerk: Schritt fuer Schritt ins Fenster (Wunsch des Nutzers 2.1.2027)
 func _strom_knopf(o: Dictionary) -> void:
@@ -15570,7 +15633,7 @@ func _build_actions_roh(o: Dictionary) -> void:
 		_add_action("Umbauen (sauber machen), dauert %s" % _tage_text(_umbau_tage(o, "umbau")), _altpreis(o) * 0.5, _do_convert)
 		_add_hinweis(_ausbau_satz(o, "umbau"))
 	if o["type"] != "denkmal":
-		_add_action("Abreissen", _hauspreis(o) * 0.1, _do_demolish)
+		_add_action("🗑️ Abreißen", _hauspreis(o) * 0.1, _do_demolish)
 
 # Altes Labor angetippt: sagen, wo das neue ist
 func _umzug_hinweis(o: Dictionary) -> void:
@@ -15620,12 +15683,32 @@ func _ausbau_satz(o: Dictionary, art: String) -> String:
 		was = "Umbauen: Das alte Haus bekommt Dämmung und eine saubere Heizung. Danach kannst du es modernisieren." if o["type"] == "wohn" else "Umbauen: Aus dem alten Werk wird ein sauberes. Danach kannst du es modernisieren."
 	return was + "\n➕ " + " · ".join(l)
 
+# Unten im Gebaeude-Fenster: "Aendern" mit Verschieben und Abreissen nebeneinander (Wunsch des Nutzers 2.1.2027)
+func _aendern_block() -> void:
+	var l: Array = _actions.get_children().filter(func(c): return c is Button and (c.text.begins_with("✋ Verschieben") or c.text.begins_with("🗑️ Abreißen")))
+	if l.is_empty():
+		return
+	var kopf := Label.new()
+	kopf.text = "Ändern"
+	kopf.add_theme_color_override("font_color", Color(0.62, 0.86, 0.5))
+	_actions.add_child(kopf)
+	l.sort_custom(func(a, b): return a.text.begins_with("✋"))
+	var reihe := HBoxContainer.new()
+	reihe.add_theme_constant_override("separation", 6)
+	for c in l:
+		_actions.remove_child(c)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		reihe.add_child(c)
+		if c.text.begins_with("🗑️"):
+			_rot_knopf(c)
+	_actions.add_child(reihe)
+
 func _aktion_verschieben() -> void:
 	if _berg_platz(_current) or _current["id"] == TileWorldScript.Seilbahn.PLATZ:   # liegt fest am Berg
 		return
 	if not antrag.genehmigt.has(_current["id"]) or _current["owner"] == "player":   # genehmigt ist genau diese Stelle
 		if not _ist_gedaemmt(_current):
-			_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück unten „Fertig“."))
+			_add_action("✋ Verschieben", 0.0, func(): _plan_oeffne("bewegen"); _show_toast("Zieh das Gebäude mit der Maus an die neue Stelle. Wenn du fertig bist, drück oben „Fertig“."))
 
 # Aus dem Lager-Reiter: gleich ins Werk gehen; bei mehreren darf Max waehlen
 func _hinein(ids: Array) -> void:

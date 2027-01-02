@@ -454,7 +454,7 @@ func _kunde_karte(r: Control, pid: String) -> void:
 		_karte(r, "📋 Für einen Kunden", [warum], GRAU)
 		return
 	var lust: String = "Nachfrage diesen Monat: wenig." if p.nachfrage(pid) < 1.0 else ("Nachfrage diesen Monat: sehr groß!" if p.nachfrage(pid) > 1.0 else "Nachfrage diesen Monat: normal.")
-	var c := _karte(r, "📋 Für einen Kunden", [lust, "%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n))], _kunde_satz(pid, n)], GRUEN)
+	var c := _karte(r, "📋 Für einen Kunden", [lust, "%d Stück, Dauer: %s, wird direkt geliefert." % [n, map._tage_text(p.dauer(werk, n, pid))], _kunde_satz(pid, n)], GRUEN)
 	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_knopf(c, "📋 Für Kunden bauen", func(): _tat(pid, "auftrag", true), 17)
 	else:
@@ -462,6 +462,8 @@ func _kunde_karte(r: Control, pid: String) -> void:
 
 func _kunde_satz(pid: String, n: int) -> String:
 	var p = _prod()
+	if p.gross_wert(pid):
+		return raum.tr("1 Stück kostet %s €. Nach Material, Teilen und Löhnen bleiben dir %s € je Stück, zusammen %s €.") % [_pkt(p.GROSS_WERT[pid][0]), _pkt(p.GROSS_WERT[pid][2]), _pkt(p.GROSS_WERT[pid][2] * n)]
 	if p.stoff_preis(werk, pid, n) <= 0.0:
 		return "Du verdienst %s €." % _pkt(p.gewinn(werk, pid))
 	return raum.tr("Der Kunde zahlt %s €. Material kostet %s €, dir bleiben %s €.") % [_pkt(p.gewinn(werk, pid)), _pkt(p.stoff_preis(werk, pid, n)), _pkt(p.gewinn(werk, pid) - p.stoff_preis(werk, pid, n))]
@@ -476,9 +478,12 @@ func _serie_karte(r: Control, pid: String) -> void:
 		return
 	if not map._aktiv(pid):
 		return
-	var n: int = p.serie_stueck(werk)
-	var c := _karte(r, "🔁 Serienvertrag", [raum.tr("Jeden Monat %d Stück, %d Jahre lang. Dann gibt es neuere Modelle.") % [n, p.serie_jahre(pid)],
-		raum.tr("Dir bleiben etwa %s € im Monat, mal mehr, mal weniger. Das Material ist schon abgezogen.") % _pkt(p.serie_netto(werk, pid, n))], GRUEN)
+	var n: int = p.serie_stueck(werk, pid)
+	var zeilen: Array = [raum.tr("Jeden Monat %d Stück, %d Jahre lang. Dann gibt es neuere Modelle.") % [n, p.serie_jahre(pid)],
+		raum.tr("Dir bleiben etwa %s € im Monat, mal mehr, mal weniger. Das Material ist schon abgezogen.") % _pkt(p.serie_netto(werk, pid, n))]
+	if p.gross_wert(pid):
+		zeilen.insert(1, raum.tr("1 Stück kostet %s €, dir bleiben %s € je Stück.") % [_pkt(p.GROSS_WERT[pid][0]), _pkt(p.GROSS_WERT[pid][2])])
+	var c := _karte(r, "🔁 Serienvertrag", zeilen, GRUEN)
 	if p.voll(werk):
 		_text(c, "🔒 Kein Platz frei", 15, GRAU)
 	else:
@@ -494,14 +499,14 @@ func _lager_karte(r: Control, pid: String) -> void:
 		var ohne := _karte(r, titel, ["Dafür brauchst du eine Lagerhalle."], GRAU)
 		_knopf(ohne, "🏗️ Lagerhalle bauen", map.zum_bauen.bind("lagerhalle"), 16)
 		return
-	var n: int = p.vorrat_stueck(werk)
+	var n: int = p.vorrat_stueck(werk, pid)
 	if n <= 0:
 		var belegt: String = "Kein Platz, er ist reserviert für %s." % p.bestellt_text() if p.lager_summe() < p.lager_platz() else "Dein Lager ist voll. Erweitere es, bau ein größeres oder warte, bis etwas verkauft ist."
 		var zu := _karte(r, "⛔ Lager voll", [belegt], ROT)
 		_knopf(zu, "📍 Zum Lager", _zum_lager, 16)
 		return
 	var k: float = p.kosten(werk, pid)
-	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz()],
+	var c := _karte(r, titel, ["%d Stück, Dauer: %s. Im Monat verkaufen sich etwa %d." % [n, map._tage_text(p.dauer(werk, n)), p.absatz(pid)],
 		raum.tr("Material %s € und Herstellung %s €. Du bekommst nach und nach %s €.") % [_pkt(p.stoff_preis(werk, pid, n)), _pkt(k), _pkt(p.lager_erloes(werk, pid))] if p.stoff_preis(werk, pid, n) > 0.0 else "Du bezahlst jetzt %s € und bekommst nach und nach %s €." % [_pkt(k), _pkt(p.lager_erloes(werk, pid))]], GRUEN)
 	if p.fehlt_stoff(werk, pid, n).is_empty():
 		_geld_knopf(c, "📦 Auf Lager bauen · %s €" % _pkt(k), k, func(): _tat(pid, "vorrat", true))
