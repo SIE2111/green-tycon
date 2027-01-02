@@ -21,7 +21,7 @@ const STADT_ZIELE := {
 	1980: {"einwohner": 6000, "zufrieden": 84, "bauwerke": 38, "ideen": 24},
 	1990: {"einwohner": 8200, "zufrieden": 95, "bauwerke": 78, "ideen": 46},
 	2000: {"einwohner": 10800, "zufrieden": 95, "bauwerke": 105, "ideen": 66},
-	2010: {"einwohner": 13000, "zufrieden": 95, "bauwerke": 130, "ideen": 87},
+	2010: {"einwohner": 12500, "zufrieden": 95, "bauwerke": 127, "ideen": 87},
 	2020: {"einwohner": 16000, "zufrieden": 95, "bauwerke": 145, "ideen": 110},
 	2030: {"einwohner": 19000, "zufrieden": 95, "bauwerke": 162, "ideen": 131},
 }
