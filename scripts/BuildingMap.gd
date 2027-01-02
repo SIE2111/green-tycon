@@ -2988,6 +2988,7 @@ func _build_popup() -> void:
 	_actions = VBoxContainer.new()
 	_actions.add_theme_constant_override("separation", 6)
 	_popup_innen.add_child(_actions)
+	_actions.child_entered_tree.connect(_als_knopf)
 	var close := Button.new()
 	close.text = "Schliessen"
 	close.focus_mode = Control.FOCUS_NONE
@@ -5536,6 +5537,7 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 		wahl.add_child(kn)
 	_actions.add_child(wahl)
 	_actions.move_child(wahl, 0)
+	var schon: Array = _actions.get_children().filter(func(c): return c is Button and c.text.begins_with("🏗️ %s bauen" % NEW_BUILDINGS[t][0]))
 	var nehmen := Button.new()
 	nehmen.focus_mode = Control.FOCUS_NONE
 	nehmen.custom_minimum_size = Vector2(0, 44)
@@ -5547,7 +5549,11 @@ func _blaettern_zeigen(t: String, liste: Array, i: int) -> void:
 			_bau_fragen(t)
 		else:
 			_kauf_im_buero(oid))
-	if eigen:   # fremder Grund: "Gleich kaufen" und "Im Buero verhandeln" stehen schon im Fenster darunter
+	if eigen and not schon.is_empty():   # nur ein Bau-Knopf, der mit dem Preis (Meldung des Nutzers 2.1.2027)
+		nehmen.queue_free()
+		schon[0].pressed.connect(func(): _blaettern = {})
+		_actions.move_child(schon[0], 2)
+	elif eigen:   # fremder Grund: "Gleich kaufen" und "Im Buero verhandeln" stehen schon im Fenster darunter
 		_actions.add_child(nehmen)
 		_actions.move_child(nehmen, 2)
 	else:
@@ -10553,6 +10559,10 @@ func _stadt_zeile(box: VBoxContainer) -> void:
 # Tipp auf eine Zeile im Tagesplan springt dorthin, wo gerade gearbeitet wird (Wunsch des Nutzers 1.1.2027).
 # wo liefert die Kennung eines Gebaeudes oder eine Kachel (Vector2); "" = nirgends
 func _springbar(c: Control, wo: Callable) -> void:
+	if c is Label:   # › zeigt: Antippen fuehrt dorthin (Wunsch des Nutzers 2.1.2027)
+		var ziel: Variant = wo.call()
+		if ziel is Vector2 or String(ziel) != "" and not _find(String(ziel)).is_empty():
+			c.text += "  ›"
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var druck: Array = [Vector2.INF]
@@ -15108,6 +15118,21 @@ func _bringt(o: Dictionary) -> String:
 	return aus_t
 
 # fragt = false: der Knopf fragt selbst nach (Bauen), sonst kaemen zwei Fragen hintereinander
+# Was man antippen kann, sieht im Gebaeude-Fenster wie ein Knopf aus, so gross wie "Hineingehen";
+# alles andere ist nur Text und Information (Wunsch des Nutzers 2.1.2027)
+func _als_knopf(k: Node) -> void:
+	if not (k is Button):
+		for c in k.get_children():
+			_als_knopf(c)
+		return
+	if k.has_theme_stylebox_override("normal"):   # hat schon ein eigenes Aussehen
+		return
+	k.custom_minimum_size.y = maxf(k.custom_minimum_size.y, 52.0)
+	var gold := Color(0.85, 0.65, 0.28)
+	for z in [["normal", Color(0.36, 0.27, 0.13), gold], ["hover", Color(0.46, 0.35, 0.17), Color(1.0, 0.86, 0.5)],
+			["pressed", Color(0.54, 0.41, 0.2), Color(1.0, 0.9, 0.6)], ["disabled", Color(0.22, 0.2, 0.17), Color(0.45, 0.42, 0.36)]]:
+		k.add_theme_stylebox_override(z[0], _leisten_kasten(z[1], z[2], 2))
+
 func _add_action(label: String, cost: float, cb: Callable, fragt: bool = true) -> void:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE

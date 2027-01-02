@@ -119,7 +119,7 @@ static func _suche(text: String, tiefe: int) -> String:
 	if text.ends_with(".") and _buch.has(text.left(-1)):
 		return String(_buch[text.left(-1)]) + "."
 	# Zeichen davor und dahinter (Emoji, Haken) abtrennen
-	var teile := RegEx.create_from_string("(?s)^([^\\p{L}0-9%„]+)(.*?)(\\s*[✔✖▶◀→]*\\s*)$").search(text)
+	var teile := RegEx.create_from_string("(?s)^([^\\p{L}0-9%„]+)(.*?)(\\s*[✔✖▶◀→›]*\\s*)$").search(text)
 	if teile != null:
 		var kern: String = teile.get_string(2)
 		var uebersetzt: String = _suche(kern, tiefe + 1)
