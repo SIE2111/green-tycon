@@ -2340,4 +2340,9 @@ const T := {
 	"Fertig in %s: Dann kommen alle auf einmal ins Lager und werden nach und nach verkauft, zusammen für %s €.": "Done in %s: then they all arrive in the warehouse at once and are sold bit by bit, for %s € in total.",
 	"Material für 1 Stück: %s €": "Material for 1 piece: %s €",
 	"🧾 Stückliste für 1 Stück": "🧾 Parts list for 1 piece",
+	", dann +%s € einmalig": ", then +%s € once",
+	", Verkauf zusammen %s €": ", sales in total %s €",
+	"⏳ %s, noch %s%s": "⏳ %s, %s left%s",
+	"🔁 Serie: jeden Monat, noch %d Monate": "🔁 Series: every month, %d months left",
+	"gesamt": "total",
 }

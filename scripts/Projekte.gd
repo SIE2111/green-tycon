@@ -213,12 +213,22 @@ func produkte() -> Array:
 		if map.filt.FILTER.has(pid):
 			ganz = map.filt.dauer(pid, a["werk"])
 		var wo: String = "in deiner Lagerhalle" if a["werk"] == "lagerhalle" else ("in der Gewerbehalle" if a["werk"] == "gewerbe" else "Werk: " + prod.werk_name(a["werk"]))
-		l.append(_produkt(pid, int(a["n"]), "⏳ %s, noch %s%s" % [wo, map._tage_text(float(a["rest"])), " (für einen Kunden)" if a["art"] == "auftrag" else ""],
+		# Was am Ende dafuer kommt (Wunsch des Nutzers 2.1.2027): Kunde zahlt einmal, Lagerware verkauft sich nach und nach
+		var dann: String = ""
+		if a["art"] == "auftrag" and a.has("v"):
+			dann = map.tr(", dann +%s € einmalig") % punkte(prod.auftrag_gewinn(a["werk"], pid, int(a["n"])))
+		elif a["art"] == "vorrat" and not map.filt.FILTER.has(pid):
+			dann = map.tr(", Verkauf zusammen %s €") % punkte(int(a["n"]) * prod.lager_wert(pid))
+		l.append(_produkt(pid, int(a["n"]), map.tr("⏳ %s, noch %s%s") % [map.tr(wo), map._tage_text(float(a["rest"])), dann],
 			-1.0, clampf(1.0 - float(a["rest"]) / maxf(0.1, ganz), 0.0, 1.0)))
 		if prod.WERKE.has(a["werk"]) and prod.werk_ziel(a["werk"]) != "":
 			l[l.size() - 1]["ziele"] = [prod.werk_ziel(a["werk"])]
 	for s in prod.serien:
-		l.append(_produkt(s["pid"], int(s["n"]), "🔁 Serie: jeden Monat, noch %d Monate" % int(s["rest"]), -1.0, -1.0))
+		var ruht: bool = prod.pausiert(s)
+		var voll: float = prod.serie_netto(s["werk"], s["pid"], int(s["n"]))
+		var z_s := _produkt(s["pid"], int(s["n"]), map.tr("🔁 Serie: jeden Monat, noch %d Monate") % int(s["rest"]) + (map.tr(" · ruht, Lager voll") if ruht else ""), voll * int(s["rest"]), -1.0)
+		z_s["geld"] = 0.0 if ruht or not map._aktiv(s["pid"]) else roundf(voll / int(s["n"]) * prod.serie_verkauft(s))
+		l.append(z_s)
 	for h in map.handel.reisen:
 		l.append({"emoji": map.handel.emoji_von(h["art"], h["ware"]), "name": map.handel.name_von(h["art"], h["ware"]), "stueck": int(h["n"]), "wert": -1.0,
 			"text": "🚢 Marco verkauft es, noch %s, dann +%s €" % [map._tage_text(float(h["rest"])), punkte(h["erloes"])], "anteil": clampf(1.0 - float(h["rest"]) / float(h["ganz"]), 0.0, 1.0)})
@@ -236,7 +246,11 @@ func produkte() -> Array:
 			t = "⚠️ ohne Lager kein Verkauf"
 		else:
 			t = "📦 im Lager, diesen Monat verkaufen sich %d" % prod.verkauft_stueck(pid)
-		l.append(_produkt(pid, n, t, n * float(map.PRODUCTS[pid][1])))
+		var verkauf: bool = not map.filt.FILTER.has(pid) and map._aktiv(pid) and prod.hat_lager()
+		var z_l := _produkt(pid, n, t, n * prod.lager_wert(pid) if verkauf else n * float(map.PRODUCTS[pid][1]))
+		if verkauf:
+			z_l["geld"] = prod.verkauft_stueck(pid) * prod.lager_wert(pid)
+		l.append(z_l)
 	# 3. Erfunden, aber noch nie hergestellt: sagen, wo das geht
 	for pid in map.researched:
 		if prod.gefertigt.has(pid) or prod.lager.has(pid) or map.sold.has(pid) or not map._aktiv(pid) or prod.werke_fuer(pid).is_empty():
@@ -552,7 +566,7 @@ func _baustellen(liste: VBoxContainer) -> void:
 func _produkte(liste: VBoxContainer) -> void:
 	var l: Array = produkte()
 	var leise := Color(0.78, 0.86, 0.76)
-	_titel(liste, "📦 Meine Produkte", "Wert", "im Monat", "Lager: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
+	_titel(liste, "📦 Meine Produkte", "gesamt", "im Monat", "Lager: %s von %s Plätzen belegt" % [punkte(map.prod.lager_summe()), punkte(map.prod.lager_platz())] if map.prod.hat_lager() else "")
 	if lager_modus:
 		liste.add_child(_text("👆 Bild antippen: Was ist das? Doppelklick auf eine Zeile mit Werk geht gleich hinein.", 13, Color(0.78, 0.86, 0.76)))
 	var material: Array = map.mat.bestand.keys().filter(func(s): return int(map.mat.bestand[s]) > 0)
