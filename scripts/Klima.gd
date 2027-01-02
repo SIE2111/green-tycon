@@ -31,10 +31,10 @@ const BAUWERK := {
 }
 # Erfindungen wirken auch ein wenig, sobald es sie gibt
 var ERFINDUNG := {
-	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1, "alurad": 1, "pedelec": 2},
+	"luft": {"katalysator": 4, "partikelfilter": 3, "eauto": 3, "ebus": 3, "etaxi": 1, "alurad": 1, "pedelec": 2, "kurierrad": 2, "paketrad": 2},
 	"wasser": {"wasserspar": 3, "abwasserfilter": 5, "wasserrecycler": 6, "algenduenger": 5, "meeresplastik": 5, "beetroboter": 2, "naturpool": 2},
 	"strom": {"miniwind": 1, "solarmodul": 2, "heimspeicher": 2, "balkonkraft": 2, "kinetz": 3},
-	"recycling": {"kompostbox": 3, "recyclingpapier": 4, "plastikrecycler": 4, "mehrwegbecher": 3, "sortierkamera": 5, "lithiumrecycling": 3, "plastikenzym": 4, "recyclingroboter": 4},
+	"recycling": {"kompostbox": 3, "recyclingpapier": 4, "plastikrecycler": 4, "mehrwegbecher": 3, "sortierkamera": 5, "lithiumrecycling": 3, "plastikenzym": 4, "recyclingroboter": 4, "thermobox": 3},
 }
 # So viel vom Luftschmutz kommt aus den alten Werken (Punkte, zusammen gut 100). Der Rest: Oefen und Autos.
 # Die Alte Fabrik hat zwei Hallen und vier Schornsteine und keinen Filter: Brachvogel will keinen.
@@ -70,6 +70,7 @@ const GESCHICHTE := {
 
 # Quiz zu jedem Ereignis: [Frage, richtige Antwort, falsch, falsch, Erklaerung]. K.I. mischt die Antworten.
 const QUIZ := {
+	2026: ["Wie viele Fahrten mit Waren in europäischen Städten könnte man laut einer Studie mit dem Rad erledigen?", "Etwa jede zweite", "Keine einzige", "Nur jede hundertste", "Ein EU-Projekt kam auf bis zu 51 von 100 solchen Fahrten: leichte Lasten auf kurzen Wegen."],
 	2006: ["Was wird untersucht, bevor man in einem Badesee gut baden kann?", "Ob Keime im Wasser sind", "Ob das Wasser blau genug ist", "Wie viele Fische drin sind", "Zu viele Darmbakterien im Wasser machen krank. Seit 2006 gelten dafür in der ganzen EU dieselben Regeln, die Proben werden in jeder Badesaison genommen."],
 	2003: ["Warum schont ein Lager mit hohen Regalen die Natur?", "Es braucht weniger Boden", "Es macht mehr Regen", "Die Kisten werden leichter", "Wer in die Höhe baut, bedeckt weniger Wiese mit Beton. Dort kann Regen weiter versickern und es bleibt Platz für Pflanzen und Tiere."],
 	1982: ["Wie oft kann man eine Pfandflasche aus Glas neu füllen?", "Bis zu 50-mal", "Nur einmal", "Höchstens 3-mal", "Spülen und neu füllen braucht viel weniger Energie, als jedes Mal eine neue Flasche herzustellen."],
@@ -120,7 +121,7 @@ const LINIEN := {
 	"rauch": ["🏭", "Saubere Schornsteine", "Erst fing man Staub, dann Schwefel, dann Stickoxide. CO2 einzufangen ist am schwersten.", ["russfilter", "staubfang", "ofenfilter", "kraftfilter", "rauchfilter", "denox", "partikelfilter", "co2waesche", "co2modul"]],
 	"sparen": ["💡", "Strom sparen", "Strom, den keiner braucht, muss niemand machen. Eine LED braucht über 80 % weniger Strom als eine Glühbirne.", ["sparlampe", "aplusfridge", "led", "steckdose", "energierouter", "smartmeter", "smarthome"]],
 	"heizen": ["🏠", "Warm ohne Kohle", "Erst dämmen, dann sauber heizen. Eine gute Wärmepumpe macht aus 1 Teil Strom etwa 3 bis 4 Teile Wärme.", ["daemmplatte", "waermerueck", "brennwert", "dreifachglas", "niedrigenergiehaus", "waermepumpe", "fussbodenheizung", "hanfdaemm", "aerogel", "thermostat", "plusenergie", "altbauwp"]],
-	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "alurad", "nabendynamo", "pedelec", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus"]],
+	"fahren": ["🚗", "Sauber unterwegs", "Vom Katalysator zum E-Auto. Am saubersten sind Füße, Fahrrad, Bus und Bahn.", ["dynamo", "fahrradanhaenger", "alurad", "nabendynamo", "pedelec", "katalysator", "ebike", "hybridauto", "hybridbus", "dreiliter", "eauto", "pluginhybrid", "ebus", "lastenrad", "wasserstoffzug", "autobus", "kurierrad", "paketrad"]],
 	"speicher": ["🔋", "Strom speichern", "Sonne und Wind liefern nicht immer. Gute Speicher machen sie erst richtig stark.", ["akku", "liion", "batteriezelle", "heimspeicher", "power2gas", "elektrolyseur", "h2tank", "festkoerper", "balkonspeicher", "salzbatterie"]],
 	"kreislauf": ["♻️", "Kreislauf statt Müll", "Erst vermeiden, dann reparieren, dann recyceln. So bleiben Rohstoffe für später.", ["kompostbox", "recyclingpapier", "plastikrecycler", "mehrwegbecher", "sortierkamera", "lithiumrecycling", "plastikenzym", "recyclingroboter", "bioplastik", "meeresplastik"]],
 	"roboter": ["🤖", "Roboter als Helfer", "Ein Roboter hilft der Umwelt nur, wenn er lange hält, sich reparieren lässt und mit sauberem Strom fährt.", ["poolroboter", "saugroboter", "maehroboter", "beetroboter", "haushelfer"]],

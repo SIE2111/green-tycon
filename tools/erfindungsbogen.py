@@ -230,6 +230,11 @@ BOGEN["A29"] = ("Fahrrad", 3, 1, [
     ("nabendynamo", "Nabendynamo mit LED-Licht", "bicycle front wheel with a thick hub dynamo and a small bright LED headlight"),
     ("pedelec", "E-Bike", "electric bicycle with a battery on the down tube and a motor at the pedals, side view"),
 ])
+BOGEN["A30"] = ("Boten und Zusteller", 3, 1, [
+    ("thermobox", "Mehrweg-Warmhaltebox", "insulated reusable food delivery box with its lid open and two reusable food containers inside"),
+    ("kurierrad", "Kurier-E-Bike", "electric courier bicycle with a yellow delivery box on the rear rack, side view"),
+    ("paketrad", "E-Paketrad", "electric cargo bicycle with a large box in front holding several parcels, side view"),
+])
 BOGEN["A28"] = ("Große Ideen 2030er (Zukunft)", 5, 2, [
     ("solarladen", "Solar-Fensterläden", "house window with two open wooden shutters covered with solar cells"),
     ("reparaturbot", "Reparatur-Roboter", "friendly repair robot with two small arms fixing an old radio on a workbench"),

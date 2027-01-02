@@ -63,6 +63,7 @@ var ansichten := {"_vorn": null, "_hinten": null}
 var rollt := false   # Rollstuhl: kein Wippen
 
 var art := "mensch"
+var kurier := ""   # "kurierrad", "thermobox" oder "paketrad": Bote oder Zusteller mit Kiste am Rad
 var lieferung := ""   # "rad" oder "auto": Max' Transporter mit seinem Namen darauf
 var baujahr := 1980
 var von := Vector2i.ZERO
@@ -181,6 +182,8 @@ func _waehle_bild() -> void:
 	var wahl: Array = []
 	for id in BILDER:
 		var b: Array = BILDER[id]
+		if kurier != "" and (id == "rad_kind" or (id == "rad_lasten") != (kurier == "paketrad")):
+			continue
 		if (b[0] == gruppe or id == "muellwagen" and gruppe == "eauto") and baujahr >= int(b[1]) and baujahr < int(b[2]) and ResourceLoader.exists(BILD_PFAD % (id + "_v")):
 			for i in int(b[4]) * (1 if id == "muellwagen" else 3):
 				wahl.append(id)
@@ -282,14 +285,55 @@ func _zeichne_bild() -> void:
 		_schritt_alt = schritt
 		draw_set_transform(Vector2(0, hoehe - wippen), ruht[0], Vector2(-1.0 if v.x < 0.0 else 1.0, ruht[1]))
 		draw_texture_rect(t, Rect2(-g.x / 2.0, unten - g.y, g.x, g.y), false)
-	if lieferung != "":   # die Aufschrift zeichnet das Spiel, sonst stuende sie gespiegelt da
-		draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
-		var oben: float = unten - g.y * 0.62 - 8.0
-		_kasten(Rect2(-18.0, oben, 36.0, 15.0), Color(0.97, 0.96, 0.9), Color(0.16, 0.45, 0.25), 3.0)
-		draw_string(ThemeDB.fallback_font, Vector2(-18.0, oben + 12.0), "MAX", HORIZONTAL_ALIGNMENT_CENTER, 36.0, 12, Color(0.1, 0.35, 0.18))
+	if kurier != "":
+		_kiste(g, v, unten)
+	if lieferung != "" and not steil:
+		_aufschrift(g, v, t, unten)
 	if fahrzeug:   # der Rauch kommt nach dem Bild, sonst verdeckt es ihn
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		_auspuff(g.x / 64.0 * 0.68)
+
+# Kiste hinten am Rad: gelb mit Brief (Bote), rot und eckig (Essen), braun mit Klebeband (Paket)
+func _kiste(g: Vector2, v: Vector2, unten: float) -> void:
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
+	var hinten: float = -1.0 if v.x > 0.0 else 1.0
+	var ort := Vector2(hinten * g.x * 0.27, unten - g.y * (0.5 if kurier != "paketrad" else 0.42))
+	var farben := {"kurierrad": Color(0.95, 0.75, 0.15), "thermobox": Color(0.86, 0.27, 0.2), "paketrad": Color(0.72, 0.55, 0.34)}
+	var m: float = g.x * (0.3 if kurier != "paketrad" else 0.34)
+	var r := Rect2(ort.x - m / 2.0, ort.y - m / 2.0, m, m * 0.85)
+	_kasten(r, farben[kurier], Color(0.16, 0.12, 0.1), 2.0)
+	var weiss := Color(1.0, 0.97, 0.9)
+	match kurier:
+		"kurierrad":
+			draw_polyline(PackedVector2Array([r.position + Vector2(2, 2), r.get_center(), Vector2(r.end.x - 2, r.position.y + 2)]), weiss, 1.5)
+		"thermobox":
+			draw_rect(Rect2(r.position.x + 1.5, r.position.y + r.size.y * 0.3, r.size.x - 3.0, 2.0), weiss)
+		"paketrad":
+			draw_rect(Rect2(r.get_center().x - 1.5, r.position.y + 1.0, 3.0, r.size.y - 2.0), Color(0.9, 0.82, 0.62))
+
+# "MAX" steht direkt auf dem Lastwagen, schraeg wie die Wand (Wunsch des Nutzers 2.1.2027). Das Spiel malt es,
+# damit es beim gespiegelten Bild richtig herum bleibt. Je Bild: Mitte (Anteil), Neigung, Hoehe (Anteil der Breite).
+# Neues Bild: neu ablesen.
+const AUFSCHRIFT := {
+	"rad_v": [Vector2(0.528, 0.530), 0.31, 0.080], "rad_h": [Vector2(0.697, 0.374), -0.35, 0.075],
+	"auto_v": [Vector2(0.782, 0.700), 0.31, 0.040], "auto_h": [Vector2(0.920, 0.255), -0.35, 0.040],
+}
+
+func _aufschrift(g: Vector2, v: Vector2, t: Texture2D, unten: float) -> void:
+	var a: Array = AUFSCHRIFT[lieferung + ("_h" if t == bild_h else "_v")]
+	var spiegel: float = -1.0 if v.x < 0.0 else 1.0
+	var w := Vector2(v.x / 90.5, v.y / 45.25)
+	var breit: float = (absf(w.x) + 0.5 * absf(w.y)) / (absf(w.x) + absf(w.y)) * 2.0 / 1.5 * (absf(w.x) + absf(w.y)) / 1.4142
+	var steigung: float = absf(v.y) / maxf(1.0, absf(v.x)) * signf(v.y if v.y != 0.0 else 1.0)
+	var scher: float = steigung * breit - (0.5 if v.y > 0.0 else -0.5)
+	# derselbe Punkt wie im (gescherten, vielleicht gespiegelten) Bild
+	var p := Vector2(-g.x / 2.0 + a[0].x * g.x, unten - g.y + a[0].y * g.y)
+	var ort := Vector2(spiegel * breit * p.x, scher * p.x + p.y + hoehe)
+	var achse := Vector2(breit, spiegel * (scher + float(a[1])))
+	var k: float = float(a[2]) * g.x / 23.0   # Schrift 32 ist etwa 23 hoch
+	draw_set_transform_matrix(Transform2D(achse * k, Vector2(0, k), ort))
+	draw_string(ThemeDB.fallback_font, Vector2(-40.0, 11.5), "MAX", HORIZONTAL_ALIGNMENT_CENTER, 80.0, 32, Color(0.08, 0.34, 0.17) if lieferung == "rad" else Color(0.06, 0.22, 0.11))
+	draw_set_transform(Vector2(0, hoehe), 0.0, Vector2.ONE)
 
 const STEIL := 1.2   # ab dieser Steigung auf dem Bildschirm gilt die Ansicht von vorn oder hinten
 static var _lacke: Dictionary = {}   # Bild -> Lackfarbe, einmal aus dem Bild gelesen

@@ -171,11 +171,24 @@ func _demo_angleichen() -> void:
 		add_child(t)
 		_teile.append(t)
 
-func _neu(art: String, plaetze: Array) -> void:
+func _kurier_angleichen() -> void:
+	for dienst in ["kurierrad", "thermobox", "paketrad"]:
+		var da: Array = _teile.filter(func(t): return t.kurier == dienst)
+		var soll: int = JE_DIENST if dienst in kuriere else 0
+		if da.size() < soll:
+			var plaetze := _startplaetze(false)
+			for i in soll - da.size():
+				_neu("rad", plaetze, dienst)
+		for i in da.size() - soll:
+			_teile.erase(da[i])
+			da[i].queue_free()
+
+func _neu(art: String, plaetze: Array, kurier := "") -> void:
 	if plaetze.is_empty():
 		return
 	var t = Teilnehmer.new()
 	var k: Vector2i = plaetze[randi() % plaetze.size()]
+	t.kurier = kurier
 	t.richte_ein(art, _jahr)
 	if art == "eis":   # beginnt gleich beim Park
 		var park: Vector2 = _eis_mitte()
@@ -224,6 +237,8 @@ func _bus_schritt(t, vorher: Vector2i) -> bool:
 const LADEZEIT := 5.0   # Sekunden am Werk
 
 var liefer_orte: Array = []   # [Art, Fabrik, Geschaeft]: Max' Transporter
+var kuriere: Array = []       # erfundene Dienste auf dem Rad: "kurierrad", "thermobox", "paketrad"
+const JE_DIENST := 3
 
 func _neuer_liefer(l: Array) -> void:
 	var start: Vector2i = _tor(l[1])
@@ -345,7 +360,7 @@ func _laster_weiter(t) -> void:
 # Anzahl langsam an das Soll angleichen
 func _angleichen() -> void:
 	for art in _soll.keys():
-		var da: Array = _teile.filter(func(t): return t.art == art)
+		var da: Array = _teile.filter(func(t): return t.art == art and t.kurier == "")
 		var fehlt: int = int(_soll[art]) - da.size() - (parken.saldo + laden.saldo if art == "auto" else 0)
 		if fehlt > 0:
 			var plaetze := _startplaetze(art in Teilnehmer.FAHRZEUGE)
@@ -359,6 +374,7 @@ func _angleichen() -> void:
 	for l in liefer_orte:
 		if not _teile.any(func(t): return t.art == "laster" and t.lieferung == l[0]):
 			_neuer_liefer(l)
+	_kurier_angleichen()
 	_demo_angleichen()
 	_holz_angleichen()
 	_park_leute()

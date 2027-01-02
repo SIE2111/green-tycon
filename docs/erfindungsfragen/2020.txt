@@ -228,3 +228,33 @@ How does the bed robot remove weeds?|It hoes them away|It sprays poison|It sings
 How does it tell lettuce from weeds?|With a camera|With its nose|With a magnet|With a thermometer|A program has learned from many pictures.
 Why is less weedkiller good?|Otherwise it can get into the groundwater|It makes vegetables square|It is too loud|It attracts rain|Insects and soil animals benefit too.
 100 litres of spray, the robot saves 80%. How much is left?|20 litres|80 litres|180 litres|8 litres|100 − 80 = 20.
+== thermobox
+Warum ist eine Mehrwegbox gut?|Man spült sie und nimmt sie wieder|Sie landet nach einem Mal im Müll|Sie braucht Benzin|Sie ist aus Kohle|So entsteht viel weniger Verpackungsmüll.
+Was hält das Essen warm?|Eine dämmende Wand|Ein Ofen mit Kohle|Der Fahrtwind|Eine Kerze|Dämmstoff lässt die Wärme nur langsam hinaus.
+Was macht man mit der leeren Box?|Zurückgeben|In den Fluss werfen|Verbrennen|Vergraben|Dann wird sie gespült und neu gefüllt.
+Eine Box wird 100-mal benutzt. Wie viele Wegwerfschachteln spart das etwa?|100|1|2|Keine|Jedes Füllen ersetzt eine Schachtel.
+--
+Why is a reusable box good?|You wash it and use it again|It goes in the bin after one use|It needs petrol|It is made of coal|That way there is much less packaging waste.
+What keeps the food warm?|An insulating wall|A coal oven|The wind|A candle|Insulation lets the heat out only slowly.
+What do you do with the empty box?|Give it back|Throw it in the river|Burn it|Bury it|Then it is washed and filled again.
+A box is used 100 times. How many disposable boxes does that save?|About 100|1|2|None|Every filling replaces one box.
+== kurierrad
+Was stößt ein Kurier-E-Bike beim Fahren aus?|Keine Abgase|Ruß|Viel CO2|Schwefel|Der Akku liefert Strom, aus dem Rad kommt nichts.
+Warum ist es in der Stadt oft schnell?|Es steht nicht im Stau|Es kann fliegen|Es fährt auf der Autobahn|Es hat eine Rakete|Und einen Parkplatz muss es auch nicht suchen.
+Wann ist das E-Bike besonders sauber?|Wenn es mit Ökostrom geladen wird|Wenn es Diesel tankt|Nur im Winter|Nie|Strom aus Sonne und Wind macht kaum CO2.
+Was braucht weniger Platz auf der Straße?|Das Fahrrad|Der Lieferwagen|Der Lastzug|Der Bagger|Weniger Platz heißt weniger Stau.
+--
+What comes out of a courier e-bike while riding?|No exhaust|Soot|Lots of CO2|Sulphur|The battery gives power, nothing comes out of the bike.
+Why is it often fast in town?|It is not stuck in traffic|It can fly|It uses the motorway|It has a rocket|And it does not have to look for parking.
+When is an e-bike especially clean?|When charged with green electricity|When filled with diesel|Only in winter|Never|Power from sun and wind makes hardly any CO2.
+What needs less room on the road?|The bicycle|The delivery van|The lorry|The digger|Less room means less congestion.
+== paketrad
+Was ersetzt ein E-Paketrad in der Stadt?|Oft einen Lieferwagen|Ein Schiff|Ein Flugzeug|Einen Zug|Auf kurzen Wegen mit leichter Last geht das gut.
+Wo soll die schwere Ladung liegen?|Möglichst tief|Ganz oben|Am Lenker|Auf dem Kopf|So kippt das Rad nicht.
+Was merken die Leute an der Straße?|Es ist leiser|Es stinkt mehr|Es raucht|Es wird dunkel|Ein E-Rad hört man kaum.
+Ein Rad trägt 100 kg. Wie oft muss es für 300 kg fahren?|3-mal|2-mal|30-mal|Einmal|3 mal 100 sind 300.
+--
+What does an electric parcel bike replace in town?|Often a delivery van|A ship|A plane|A train|On short trips with light loads this works well.
+Where should the heavy load go?|As low as possible|Right at the top|On the handlebars|On your head|Then the bike does not tip over.
+What do people on the street notice?|It is quieter|It smells more|It smokes|It gets dark|You hardly hear an electric bike.
+A bike carries 100 kg. How often must it ride for 300 kg?|3 times|2 times|30 times|Once|3 times 100 is 300.

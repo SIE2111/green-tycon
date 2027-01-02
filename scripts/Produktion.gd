@@ -39,7 +39,7 @@ const GROSS := ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "plugi
 const AUS_STOFF := {"giesserei": "stahl", "glashuette": "glas", "saegewerk": "holz"}
 # Max' eigene Fachfabriken (nur wenn gebaut): bauen Erfindungen aus ihrem Fach
 const FACH := {
-	"fahrradfabrik": ["dynamo", "nabendynamo", "alurad", "pedelec", "fahrradanhaenger", "lastenrad", "eroller"],
+	"fahrradfabrik": ["dynamo", "nabendynamo", "alurad", "pedelec", "fahrradanhaenger", "lastenrad", "eroller", "kurierrad", "paketrad"],
 	"windradfabrik": ["miniwind", "windrad", "rotorblatt", "gearless", "turbine5", "turbine8", "dachwindrad", "windpumpe"],
 	"eautowerk": ["ebike", "hybridauto", "dreiliter", "hybridbus", "eauto", "pluginhybrid", "etaxi", "ebus", "wallbox", "autobus", "wasserstoffzug"],
 }
@@ -47,7 +47,7 @@ const FACH := {
 const HYBRID := ["ebike", "hybridauto", "dreiliter", "hybridbus"]
 # Was in Max' Fachgeschaeften steht: das verkauft sich dreimal so oft (Wunsch des Nutzers 2.1.2027)
 const LADEN := {
-	"radladen": ["dynamo", "nabendynamo", "alurad", "pedelec", "fahrradanhaenger", "lastenrad", "eroller"],
+	"radladen": ["dynamo", "nabendynamo", "alurad", "pedelec", "fahrradanhaenger", "lastenrad", "eroller", "kurierrad", "paketrad"],
 	"autohaus": ["ebike", "hybridauto", "dreiliter", "eauto", "pluginhybrid", "etaxi", "wallbox"],
 }
 # Roboter fuer Haus und Garten (Wunsch des Nutzers 31.12.2026): bauen alle Montagehallen und das Technikwerk
@@ -77,7 +77,7 @@ var STOFF := {
 	"gearless": ["stahl", "elektronik"], "rotorblatt": ["kunststoff", "glas"], "waermerueck": ["stahl", "kunststoff"],
 	"partikelfilter": ["stahl", "kunststoff"], "mehrwegbecher": ["stahl", "kunststoff"], "sparlampe": ["glas", "elektronik"],
 	"waermetauscher": ["stahl"], "daemmplatte": ["holz"], "hanfbeton": ["holz"],
-	"pelletkessel": ["stahl", "holz"], "hanfdaemm": ["holz"], "lastenrad": ["holz", "stahl"], "alurad": ["stahl"], "nabendynamo": ["stahl", "elektronik"], "pedelec": ["stahl", "elektronik"], "fahrradanhaenger": ["holz", "stahl"],
+	"pelletkessel": ["stahl", "holz"], "hanfdaemm": ["holz"], "lastenrad": ["holz", "stahl"], "thermobox": ["kunststoff"], "kurierrad": ["stahl", "elektronik"], "paketrad": ["stahl", "elektronik"], "alurad": ["stahl"], "nabendynamo": ["stahl", "elektronik"], "pedelec": ["stahl", "elektronik"], "fahrradanhaenger": ["holz", "stahl"],
 }
 const KUNDEN := ["die Stadtwerke", "das Rathaus", "ein Händler aus der Nachbarstadt", "eine Baugenossenschaft"]
 

@@ -40,6 +40,14 @@ for _i in ["baugeruest", "klimabaeume", "moor", "fahrrad", "betonmischer", "ebag
 for _i in ["spuelkasten", "daemmfenster", "parkautomat"]:
     frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
 frei.MIN_LOCH_JE_BILD["radhaus_1"] = 200
+# A25 bis A27 und A29: weisse Geraete und Glas bleiben, bei Raedern und Aesten auch kleine Luecken weg
+for _i in ["kapselbahn", "spuelroboter"]:
+    frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE   # weisse Deckel sind keine Loecher
+for _i in ["solarhalte", "pfandautomat", "duschwaerme", "ladelaterne", "carport", "radturm", "steckerspeicher", "akkutausch", "paketbox", "reihenpumpe", "luftsaeule", "kuehlhalte", "trinksaeule"]:
+    frei.MIN_LOCH_JE_BILD[_i + "_1"] = frei.NIE
+for _i in ["alurad", "nabendynamo", "pedelec", "radleih", "windbaum", "solarpumpe", "altplastikbank"]:
+    frei.MIN_LOCH_JE_BILD[_i + "_1"] = 120
+frei.MIN_LOCH_JE_BILD.update({"trinksaeule_1": 200, "reihenpumpe_1": 500, "steckerspeicher_1": 900})   # grosse Luecken (Kabelschlaufe, Rohr) durchsichtig
 
 frei.MIN_LOCH_JE_BILD["russfilter_1"] = 900   # Luecken im Gestell, nicht der Glanz am Kessel
 
