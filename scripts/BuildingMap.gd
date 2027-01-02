@@ -7222,14 +7222,6 @@ func _zeige_fertig_fenster(an: bool) -> void:
 		weg.pressed.connect(_schritt_zurueck)
 		reihe.add_child(weg)
 		reihe.add_child(knopf)
-		var anderes := Button.new()
-		anderes.text = "Etwas anderes"
-		anderes.focus_mode = Control.FOCUS_NONE
-		anderes.custom_minimum_size = Vector2(190, 60)
-		anderes.add_theme_font_size_override("font_size", 21)
-		_als_knopf(anderes)
-		anderes.pressed.connect(aendern.menue)
-		reihe.add_child(anderes)
 		_area.add_child(_fertig_fenster)
 	_fertig_fenster.visible = true
 	_fertig_fenster.move_to_front()
