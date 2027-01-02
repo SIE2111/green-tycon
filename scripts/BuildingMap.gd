@@ -3492,6 +3492,7 @@ func _process(delta: float) -> void:
 	_lang_pruefen()
 	_pfeil_auffrischen()
 	_kreis_auffrischen()
+	_greif_pruefen()
 	_rand_schieben(delta)
 	_schritt_achten(delta)
 	aendern.schritt()
@@ -8553,7 +8554,7 @@ func _plan_press(k: Vector2i) -> void:
 		elif i >= 0:
 			_plan_greif_land(i, k)
 		else:
-			_show_toast("Hier ist nichts zum Verschieben.")
+			pass   # freie Wiese: hier schiebt man die Karte
 	elif _plan_tool == "weg":
 		var vorne: int = _box_unter_maus(true)
 		if vorne >= 0 and not _welt.land_fest(vorne):
@@ -8772,7 +8773,22 @@ func _plan_vorschau(k: Vector2i) -> void:
 
 # Beim Ziehen oder Malen an den Rand: die Karte rollt mit
 const RAND_SCHIEBEN := 26.0
+const RAND_FINGER := 90.0   # am Handy: so nah am Rand schiebt ein gezogenes Gebaeude die Karte mit
 const RAND_TEMPO := 380.0
+
+var _greif_warte: Dictionary = {}   # Finger liegt beim Verschieben, noch nichts aufgehoben
+const GREIF_NACH := 300   # Millisekunden Festhalten
+
+func _greif_pruefen() -> void:
+	if _greif_warte.is_empty():
+		return
+	if not _plan_mode or _plan_tool != "bewegen" or _finger.size() >= 2 or _zeiger_pos().distance_to(_greif_warte["ort"]) > 14.0:
+		_greif_warte = {}   # gewischt: die Karte schieben
+	elif Time.get_ticks_msec() - int(_greif_warte["zeit"]) >= GREIF_NACH:
+		_greif_warte = {}
+		_plan_press(_plan_tile_at_mouse())
+		if not _plan_grab.is_empty():
+			_dragging = false
 
 func _rand_schieben(delta: float) -> void:
 	if _plan_mode and not _plan_grab.is_empty() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _finger.is_empty() and DisplayServer.get_name() != "Android" and not DisplayServer.is_touchscreen_available():
@@ -8783,15 +8799,17 @@ func _rand_schieben(delta: float) -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var mp: Vector2 = _zeiger_pos()
 	var unten: float = vp.y - _hand_height()
+	var oben: float = _fertig_fenster.size.y if _fertig_fenster != null and _fertig_fenster.visible else 0.0   # unter dem Band
+	var zone: float = RAND_FINGER if DisplayServer.is_touchscreen_available() else RAND_SCHIEBEN   # der Finger braucht mehr Platz
 	var d := Vector2.ZERO
-	if mp.x < RAND_SCHIEBEN:
-		d.x = 1.0 - mp.x / RAND_SCHIEBEN
-	elif mp.x > vp.x - RAND_SCHIEBEN:
-		d.x = -(1.0 - (vp.x - mp.x) / RAND_SCHIEBEN)
-	if mp.y < RAND_SCHIEBEN:
-		d.y = 1.0 - mp.y / RAND_SCHIEBEN
-	elif mp.y > unten - RAND_SCHIEBEN and mp.y < unten + RAND_SCHIEBEN:
-		d.y = -clampf(1.0 - (unten - mp.y) / RAND_SCHIEBEN, 0.0, 1.0)
+	if mp.x < zone:
+		d.x = 1.0 - mp.x / zone
+	elif mp.x > vp.x - zone:
+		d.x = -(1.0 - (vp.x - mp.x) / zone)
+	if mp.y < oben + zone:
+		d.y = clampf(1.0 - (mp.y - oben) / zone, 0.0, 1.0)
+	elif mp.y > unten - zone and mp.y < unten + zone:
+		d.y = -clampf(1.0 - (unten - mp.y) / zone, 0.0, 1.0)
 	if d == Vector2.ZERO:
 		return
 	var alt := _pan
@@ -9286,9 +9304,18 @@ func _plan_input(event: InputEvent) -> bool:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if _plan_objekt_werkzeug():
+				# Am Handy: Wischen schiebt die Karte, erst kurz Festhalten hebt etwas auf (Wunsch des Nutzers 2.1.2027)
+				if _plan_tool == "bewegen" and mb.pressed and _touch_letzt:
+					_greif_warte = {"ort": mb.position, "zeit": Time.get_ticks_msec()}
+					_plan_grab = {}
+					return false
+				_greif_warte = {}
 				if mb.pressed:
 					_plan_press(_plan_tile_at_mouse())
-				else:
+				# Beim Verschieben nichts gegriffen: dann schiebt der Finger die Karte (Wunsch des Nutzers 2.1.2027)
+				if _plan_tool == "bewegen" and _plan_grab.is_empty():
+					return false
+				if not mb.pressed:
 					_plan_release(_plan_tile_at_mouse())
 				return true
 			_plan_painting = mb.pressed
@@ -11319,7 +11346,10 @@ func _build_hand() -> void:
 		tb.toggle_mode = true
 		tb.focus_mode = Control.FOCUS_NONE
 		var cid: String = c[0]
-		tb.pressed.connect(func(): _set_cat(cid))
+		tb.pressed.connect(func():
+			if _plan_mode:   # ein Knopf unten beendet das Verschieben, sonst liegt das Band ueber dem Fenster (2.1.2027)
+				_set_plan_mode(false)
+			_set_cat(cid))
 		tb.set_meta("cat", cid)
 		_stil_reiter(tb)
 		_hand_tabs.add_child(tb)

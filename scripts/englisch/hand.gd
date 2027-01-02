@@ -2298,7 +2298,7 @@ const T := {
 	"🛣️ Straße ändern": "🛣️ Change road",
 	"🗺️ Stadt planen (alles)": "🗺️ Plan the town (everything)",
 	"✋ Du verschiebst gerade": "✋ You are moving",
-	"Zieh ein Gebäude an seinen neuen Platz.": "Drag a building to its new place.",
+	"Halte ein Gebäude kurz fest und zieh es.": "Hold a building briefly, then drag it.",
 	"🗑️ Du reißt gerade ab": "🗑️ You are demolishing",
 	"Tippe an, was weg soll.": "Tap what should go.",
 	"🛤️ Du änderst gerade das Gleis": "🛤️ You are changing the track",

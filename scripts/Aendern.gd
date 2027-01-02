@@ -76,7 +76,7 @@ func _knopf(text: String, groesse: Vector2) -> Button:
 func band_text() -> String:
 	var t: String = map._plan_tool
 	if t == "bewegen":
-		return tr("✋ Du verschiebst gerade") + "\n" + tr("Zieh ein Gebäude an seinen neuen Platz.")
+		return tr("✋ Du verschiebst gerade") + "\n" + tr("Halte ein Gebäude kurz fest und zieh es.")
 	if t == "weg":
 		return tr("🗑️ Du reißt gerade ab") + "\n" + tr("Tippe an, was weg soll.")
 	if t == "aendern_gleis":
