@@ -323,3 +323,33 @@ revoke all on function greentycoon.spiel_sichern(text, text, text, double precis
 grant execute on function greentycoon.spiel_geraet(text, text, boolean) to anon, authenticated;
 grant execute on function greentycoon.spiel_sichern(text, text, text, double precision, text) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- 2.1.2027 (Migration greentycoon_stand_schutz): Ein alter Web-Tab hat mit spiel_speichern einen neueren Stand
+-- ueberschrieben. Alte Fassungen speichern nicht mehr, und vor jedem Ueberschreiben oder Loeschen bleibt der alte Stand.
+alter table greentycoon.staende_sicherung add column if not exists auto boolean not null default false;
+
+create or replace function greentycoon.spiel_speichern(p_sitzung text, p_spielstand text, p_karte text, p_saved_at double precision)
+returns jsonb language plpgsql security definer set search_path to '' as $$
+begin
+  return jsonb_build_object('ok', false, 'fehler', 'alte Fassung, bitte Seite neu laden');
+end $$;
+
+create or replace function greentycoon._stand_merken() returns trigger language plpgsql security definer set search_path to '' as $$
+begin
+  if tg_op = 'DELETE' and not exists (select 1 from greentycoon.spieler where id = old.spieler_id) then return old; end if;
+  if tg_op = 'DELETE' or not exists (select 1 from greentycoon.staende_sicherung s
+      where s.spieler_id = old.spieler_id and s.auto and s.gesichert > now() - interval '10 minutes') then
+    insert into greentycoon.staende_sicherung (spieler_id, spielstand, karte, saved_at, version, gesichert, auto)
+    values (old.spieler_id, old.spielstand, old.karte, old.saved_at, old.version, now(), true);
+    -- behalten: die letzten 24 und 14 Tage lang den ersten jedes Tages
+    delete from greentycoon.staende_sicherung d where d.spieler_id = old.spieler_id and d.auto
+      and d.id not in (select id from greentycoon.staende_sicherung where spieler_id = old.spieler_id and auto order by id desc limit 24)
+      and d.id not in (select min(id) from greentycoon.staende_sicherung where spieler_id = old.spieler_id and auto and gesichert > now() - interval '14 days' group by gesichert::date);
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+revoke all on function greentycoon._stand_merken() from public;
+
+drop trigger if exists stand_merken on greentycoon.staende;
+create trigger stand_merken before update or delete on greentycoon.staende for each row execute function greentycoon._stand_merken();
