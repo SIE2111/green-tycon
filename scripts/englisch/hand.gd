@@ -2331,4 +2331,6 @@ const T := {
 	"Große Dinge brauchen viel Platz und kommen nur in die große Lagerhalle oder ins Zentrallager.": "Big things need lots of space and only fit into the large or central warehouse.",
 	"🏗️ Große Lagerhalle bauen": "🏗️ Build a large warehouse",
 	"Jedes Stück braucht %d Lagerplätze.": "Each piece needs %d storage places.",
+	"🔁 %s: %d × %s jeden Monat, noch %d Monate%s": "🔁 %s: %d × %s every month, %d months left%s",
+	" · ruht, Lager voll": " · paused, warehouse full",
 }

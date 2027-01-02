@@ -10862,6 +10862,17 @@ func _update_tasks_panel() -> void:
 		var wk: String = _wk_ort(pid)
 		_springbar(lw, func() -> Variant: return wk)
 		box.add_child(lw)
+	for sv in prod.serien:   # Serienvertraege in den eigenen Werken (Wunsch des Nutzers 2.1.2027: auch im Status zeigen)
+		var ls := Label.new()
+		var ruht: bool = prod.pausiert(sv)
+		ls.text = tr("🔁 %s: %d × %s jeden Monat, noch %d Monate%s") % [tr(prod.werk_name(sv["werk"])), int(sv["n"]), tr(PRODUCTS[sv["pid"]][0]), int(sv["rest"]), tr(" · ruht, Lager voll") if ruht else ""]
+		ls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ls.custom_minimum_size = Vector2(250, 0)
+		ls.add_theme_font_size_override("font_size", 13)
+		ls.add_theme_color_override("font_color", Color(1.0, 0.6, 0.45) if ruht else PLAN_HERSTELLEN)
+		var sw: String = String(sv["werk"])
+		_springbar(ls, func() -> Variant: return prod.werk_ziel(sw))
+		box.add_child(ls)
 	if _last_done != "" and Time.get_ticks_msec() - _last_done_ms < 45000:
 		var ld := Label.new()
 		ld.text = "✔ " + _last_done
