@@ -563,7 +563,7 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 			var sand: bool = werkzeug == "parkplatz_sand"
 			if ist_parkplatz(k):   # nur der Belag wechselt
 				geaendert = sandpark.has(k) != sand
-			if boden.get(k, "gras") != "wasser" and not schienen.has(k) and (geaendert or not ist_parkplatz(k)) and (not strassen.has(k) or ist_parkplatz(k) or _doppelt(k)):
+			if boden.get(k, "gras") != "wasser" and not schienen.has(k) and (geaendert or not ist_parkplatz(k)) and (not strassen.has(k) or ist_parkplatz(k) or _doppelt(k) and not _ist_autobahn(k)):
 				strassen[k] = "parkplatz"
 				if sand:
 					sandpark[k] = true
@@ -573,16 +573,26 @@ func male(k: Vector2i, werkzeug: String) -> bool:
 				radwege.erase(k)
 				geaendert = true
 		"strasse_weg":
-			if kreuz_felder.has(k):   # mit der Strasse geht auch die Ueber- oder Unterfuehrung
-				for a in kreuzung.keys():
-					for i in int(kreuzung[a][2]):
-						if a + (kreuzung[a][1] as Vector2i) * i == k:
-							kreuzung.erase(a)
-							break
-				kreuz_auffrischen()
-			asphalt_neu.erase(k)
-			eng.erase(k)
-			geaendert = strassen.erase(k)
+			if _ist_autobahn(k):
+				if autobahn.durchlass.has(k):   # erst die Strasse darunter
+					var achse: Vector2i = autobahn.durchlass[k]
+					for t in AutobahnScript.felder(AutobahnScript.anker(k)):
+						if Vector2(t - k).cross(Vector2(achse)) == 0.0:
+							autobahn.durchlass.erase(t)
+					geaendert = true
+				else:
+					geaendert = autobahn.weg(k)
+			else:
+				if kreuz_felder.has(k):   # mit der Strasse geht auch die Ueber- oder Unterfuehrung
+					for a in kreuzung.keys():
+						for i in int(kreuzung[a][2]):
+							if a + (kreuzung[a][1] as Vector2i) * i == k:
+								kreuzung.erase(a)
+								break
+					kreuz_auffrischen()
+				asphalt_neu.erase(k)
+				eng.erase(k)
+				geaendert = strassen.erase(k)
 		"pfad":
 			if boden.get(k, "gras") != "wasser" and not wege.has(k):
 				wege[k] = true
@@ -635,16 +645,17 @@ func speichern() -> void:
 		return
 	var f := FileAccess.open(KARTE_SPEICHER, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "sandpark": sandpark, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung, "wanderwege": wanderwege, "regeln": regeln, "stromnetz": stromnetz})
+		f.store_var({"v": 1, "stempel": 1, "welt": 8, "haus_bloecke": haus_bloecke_fertig, "haus_v": 2, "boden": boden, "strassen": strassen, "wege": wege, "radwege": radwege, "schienen": schienen, "land": land, "objekt_pos": objekt_pos, "neue_plots": neue_plots, "entfernt": entfernt, "objekt_groesse": objekt_groesse, "teilung": teilung, "startplots": startplots, "grund_bis": grund_bis, "feldblock": feldblock, "schraeg": schraeg, "prellbock": prellbock, "sperren": sperren, "signale": signale, "sandpark": sandpark, "asphalt_neu": asphalt_neu, "eng": eng, "bach": bach, "kreuzung": kreuzung, "wanderwege": wanderwege, "regeln": regeln, "stromnetz": stromnetz, "autobahn": autobahn.daten()})
 		f.close()
 
 # Alles, was man in "Stadt planen" aendern kann, zum Merken und Zuruecknehmen (Schritt fuer Schritt)
 func plan_stand() -> Dictionary:
-	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "sandpark": sandpark.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate(), "wanderwege": wanderwege.duplicate(), "regeln": regeln.duplicate(true), "stromnetz": stromnetz.duplicate(true)}
+	return {"boden": boden.duplicate(true), "strassen": strassen.duplicate(true), "wege": wege.duplicate(true), "radwege": radwege.duplicate(true), "schienen": schienen.duplicate(true), "land": land.duplicate(true), "schraeg": schraeg.duplicate(true), "prellbock": prellbock.duplicate(), "sperren": sperren.duplicate(), "signale": signale.duplicate(), "sandpark": sandpark.duplicate(), "asphalt_neu": asphalt_neu.duplicate(), "eng": eng.duplicate(), "bach": bach.duplicate(), "kreuzung": kreuzung.duplicate(), "wanderwege": wanderwege.duplicate(), "regeln": regeln.duplicate(true), "stromnetz": stromnetz.duplicate(true), "autobahn": autobahn.daten()}
 
 func plan_setze(stand: Dictionary) -> void:
 	boden = stand["boden"].duplicate(true)
 	strassen = stand["strassen"].duplicate(true)
+	autobahn.setze(stand.get("autobahn", {}))
 	wege = stand["wege"].duplicate(true)
 	radwege = stand["radwege"].duplicate(true)
 	schienen = stand["schienen"].duplicate(true)
@@ -698,6 +709,8 @@ func laden() -> void:
 		schienen = d.get("schienen", {})
 		prellbock = d.get("prellbock", {})
 		sperren = d.get("sperren", {})
+		autobahn.setze(d.get("autobahn", {}))
+		autobahn.alte_umbauen()
 		signale = d.get("signale", {})
 		sandpark = d.get("sandpark", {})
 		asphalt_neu = d.get("asphalt_neu", {})
@@ -1101,7 +1114,6 @@ func _mittelstreifen(k: Vector2i, m: Vector2) -> void:
 		var b := m + nv * 0.36 + quer
 		_form(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.9, 0.9, 0.85))
 
-# Autobahn (ab 2000, Max malt sie): ganze Kachel Asphalt mit Randlinien und gelber Mittellinie.
 # Parkplatz: eigene Strassenart (Werkzeug "parkplatz"), ganze Kachel Belag mit Buchten und Autos.
 # Die Autos darauf sind eigene Knoten (Parken.gd)
 
@@ -1147,6 +1159,8 @@ func bahnhof_richtung(k: Vector2i) -> Vector2i:
 	return Vector2i.ZERO
 
 const Regeln := preload("res://scripts/Verkehrsregeln.gd")
+const AutobahnScript := preload("res://scripts/Autobahn.gd")
+var autobahn = AutobahnScript.new(self)   # vierspurig auf der Boeschung (Wunsch des Nutzers 2.1.2027)
 var regeln: Dictionary = Regeln.LEER.duplicate(true)   # Ampeln, Einbahnen, Tempo und Schilder von Hand
 const Stromnetz := preload("res://scripts/Stromnetz.gd")
 var stromnetz: Dictionary = Stromnetz.LEER.duplicate(true)   # Umspannstationen und Masten von Hand
@@ -1237,7 +1251,7 @@ func _fuelle_bogen(m: Vector2, a: Vector2i, b: Vector2i, halb: float, art: Strin
 
 func _ist_autobahn(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
-	return typeof(v) == TYPE_STRING and String(v) == "autobahn"
+	return typeof(v) == TYPE_STRING and (String(v) == "autobahn" or String(v) == "rampe")
 
 func ist_parkplatz(k: Vector2i) -> bool:
 	var v = strassen.get(k, false)
@@ -1252,6 +1266,12 @@ func _fahrbar(k: Vector2i) -> bool:
 func verbunden(k: Vector2i, d: Vector2i) -> bool:
 	if not _fahrbar(k) or not _fahrbar(k + d):
 		return false
+	var ak: bool = _ist_autobahn(k)
+	if ak or _ist_autobahn(k + d):   # nur ueber Auf-/Abfahrt oder quer darunter durch
+		if ak and _ist_autobahn(k + d):
+			return false
+		var x: Vector2i = k if ak else k + d
+		return autobahn.rampen.get(x) == (-d if ak else d) or autobahn.durchlass.get(x) == Vector2i(absi(d.x), absi(d.y))
 	if d.y != 0 and berg != null and (Berg.nur_autos(k) or Berg.nur_autos(k + d)):   # im Tunnel und am Bergfuss zweigt nichts ab (Meldung des Nutzers 31.12.2026)
 		return false
 	var q := Vector2i(d.y, d.x)
@@ -1356,32 +1376,7 @@ func _zeichne_autobahn_parkplatz(r: float, belag: String) -> void:
 		var bis: float = 1.0 - (MODERN_FAHRBAHN if _modern(e[0] + e[1]) else r) + 0.02
 		var tiefe: Vector2 = m + nv * bis
 		_fuelle(_min2(m + nv * 0.5 - q, tiefe + q), _max2(m + nv * 0.5 - q, tiefe + q), "pfad" if sandpark.has(e[0]) else belag)
-	var autobahnen: Array = []
-	for k in strassen.keys():
-		if _ist_autobahn(k) and boden.get(k, "gras") != "wasser":
-			autobahnen.append(k)
-			_fuelle(Vector2(k), Vector2(k) + Vector2.ONE, belag)
-	_stapel_zeichnen()
-	for k in autobahnen:
-		var kv := Vector2(k)
-		for n in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			if _fahrbar(k + n):
-				continue
-			var nv := Vector2(n)   # Randlinie auf der Seite ohne Strasse
-			var quer := Vector2(absf(nv.y), absf(nv.x))
-			var mitte := kv + Vector2(0.5, 0.5) + nv * 0.44
-			var a := mitte - quer * 0.5 - nv * 0.03
-			var b := mitte + quer * 0.5 + nv * 0.03
-			_form(_flaeche(Vector2(minf(a.x, b.x), minf(a.y, b.y)), Vector2(maxf(a.x, b.x), maxf(a.y, b.y))), Color(0.92, 0.92, 0.9))
-		var arme: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(n): return _fahrbar(k + n))
-		for n in arme:
-			var nv2 := Vector2(n)
-			var q2 := Vector2(absf(nv2.y), absf(nv2.x)) * 0.025
-			var m2 := kv + Vector2(0.5, 0.5)
-			for teil in [Vector2(0.08, 0.26), Vector2(0.36, 0.5)]:
-				var a2: Vector2 = m2 + nv2 * teil.x - q2
-				var b2: Vector2 = m2 + nv2 * teil.y + q2
-				_form(_flaeche(Vector2(minf(a2.x, b2.x), minf(a2.y, b2.y)), Vector2(maxf(a2.x, b2.x), maxf(a2.y, b2.y))), Color(0.98, 0.85, 0.25))
+	autobahn.auffrischen.call_deferred()
 	var sandrand: Array = []
 	var ein: Dictionary = {}   # vor der Einfahrt parkt niemand
 	for e in _einfahrten():
@@ -1570,7 +1565,7 @@ func _draw() -> void:
 	for k in strassen.keys():
 		if grosse.has(k):
 			continue
-		if ist_parkplatz(k):
+		if ist_parkplatz(k) or _ist_autobahn(k):
 			continue
 		var m := Vector2(k) + Vector2(0.5, 0.5)
 		var bruecke: bool = boden.get(k, "gras") == "wasser"

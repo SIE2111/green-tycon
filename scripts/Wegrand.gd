@@ -160,15 +160,12 @@ func _regeltafeln(soll: Dictionary) -> void:
 			var ort: Vector2 = mitte(k) - Vector2(d) * 0.35 + rechts(d) * (0.46 if w._modern(k) else w.STRASSE_BREITE / 2.0 + 0.1)
 			soll[["einbahn", k, d]] = ["einbahn" + ("<" if w.iso(Vector2(d)).x < w.iso(Vector2.ZERO).x else ""), ort]
 	var felder: Dictionary = {}
-	for k in w.strassen:
-		if w._ist_autobahn(k):
-			felder[k] = 130
 	felder.merge(tempo, true)
 	for k in felder:
 		for d in w.arme_von(k):
 			if felder.get(k - d, 0) == felder[k] and w.verbunden(k, -d) or ein.get(k, d) != d:
 				continue   # nur am Anfang, und nicht fuer die verbotene Richtung
-			var rand: float = 0.52 if w._ist_autobahn(k) else (0.46 if w._modern(k) else w.STRASSE_BREITE / 2.0 + 0.1)
+			var rand: float = 0.46 if w._modern(k) else w.STRASSE_BREITE / 2.0 + 0.1
 			var art: String = "tempo%d" % felder[k]
 			soll[[art, k, d]] = [art if d.x < 0 or d.y < 0 else "hinten_rund", mitte(k) + Vector2(d) * 0.1 + rechts(d) * rand]
 	for k in w.regeln["schild"]:

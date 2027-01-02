@@ -1789,7 +1789,7 @@ var _plan_last: Vector2i = Vector2i(-9999, -9999)
 const PLAN_TOOLS := [
 	["hand", "🖐️ Karte schieben"], ["bewegen", "✋ Verschieben"], ["weg", "🗑️ Abreißen, entfernen"],
 	["plot_frei", "🏗️ Bauplatz setzen"],
-	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["landstrasse", "🛣️ Landstraße (ohne Gehsteig)"], ["zeichen", "🚸 Ampel und Schilder"], ["parkplatz", "🅿️ Parkplatz"], ["parkplatz_sand", "🅿️ Parkplatz aus Sand"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
+	["", "Straßen und Wege"], ["strasse", "🛣️ Neue Straße"], ["strasse_alt", "🧱 Alte Straße (Pflaster)"], ["landstrasse", "🛣️ Landstraße (ohne Gehsteig)"], ["zeichen", "🚸 Ampel und Schilder"], ["parkplatz", "🅿️ Parkplatz"], ["parkplatz_sand", "🅿️ Parkplatz aus Sand"], ["autobahn", "🛣️ Autobahn (ab 2000)"], ["auffahrt", "↗️ Auf- und Abfahrt (ab 2000)"], ["bruecke", "🛤 Brücke (ab 1990)"], ["ueberfuehrung", "🛤 Überführung (ab 1990)"], ["unterfuehrung", "🕳️ Unterführung (ab 1990)"], ["sperre", "🚧 Straßensperre"], ["strasse_weg", "❌ Straße weg"], ["pfad", "🥾 Kleiner Weg"], ["pfad_asphalt", "🚶 Fußweg aus Asphalt (ab 1990)"], ["pfad_weg", "❌ Weg weg"], ["radweg", "🚲 Radweg"], ["radweg_weg", "❌ Radweg weg"], ["wanderweg", "🥾 Wanderweg"], ["wanderweg_weg", "❌ Wanderweg weg"],
 	["", "Schienen"], ["gleis", "🛤️ Schienen"], ["gleis_strom", "⚡ Schienen mit Strom"], ["gleis_weg", "❌ Schienen weg"], ["signal", "🔴 Signal"], ["prellbock", "⛔ Prellbock"],
 	["", "Strom"], ["umspann", "🔌 Umspannstation (3x3)"], ["holzmast", "⚡ Mast aus Holz"], ["strommast", "⚡ Hochspannungsmast"],
 	["", "Gelände"], ["neu_huegel2", "⛰️ Kleiner Hügel (2x2)"], ["neu_huegel3", "⛰️ Hügel (3x3)"], ["neu_huegel4", "⛰️ Großer Hügel (4x4)"],
@@ -1801,7 +1801,7 @@ const PLAN_TOOLS := [
 ]
 # Selber bauen kostet Geld, je Feld oder je Stueck (Wunsch des Nutzers 28.12.2026: nicht mehr gratis, ab 50 Euro).
 # Abreissen, Verschieben, Wiese und Wasser bleiben kostenlos, ebenso Wege, die das Spiel von selbst baut.
-const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "landstrasse": 120, "strasse": 150, "parkplatz": 200, "parkplatz_sand": 80, "gleis": 250, "gleis_strom": 350, "signal": 400, "umspann": 5000, "holzmast": 100, "strommast": 500,
+const PLAN_PREIS := {"bach": 60, "pfad": 50, "pfad_asphalt": 80, "radweg": 80, "wanderweg": 50, "strasse_alt": 120, "landstrasse": 120, "strasse": 150, "parkplatz": 200, "parkplatz_sand": 80, "gleis": 250, "gleis_strom": 350, "signal": 400, "auffahrt": 2000, "umspann": 5000, "holzmast": 100, "strommast": 500,
 	"neu_baum_laub": 50, "neu_baum_nadel": 50, "neu_bank": 80, "neu_liege": 100, "neu_felsen": 100, "neu_gartentisch": 150, "neu_teich": 400, "neu_brunnen": 500}
 const PLAN_GROESSE := {"neu_huegel2": 2, "neu_huegel3": 3, "neu_huegel4": 4, "neu_steine": 1, "neu_baum_laub": 1, "neu_baum_nadel": 1, "neu_wald": 2, "neu_felsen": 1, "neu_bank": 1, "neu_liege": 1, "neu_gartentisch": 1, "neu_teich": 2, "neu_brunnen": 2}
 var _plan_buttons: Dictionary = {}   # Werkzeug-Id -> Knopf im Planungsmodus
@@ -8764,6 +8764,138 @@ const KREUZ_PREIS := {"ueberfuehrung": 20000.0, "unterfuehrung": 30000.0}
 const BRUECKE_PREIS := 10000.0   # einmalig je Wasserfeld, moderne Bruecke ab 2000
 var _autobahn_hinweis: bool = false
 
+# ---- Autobahn (Wunsch des Nutzers 2.1.2027, scripts/Autobahn.gd) ----
+func _autobahn_jahr() -> bool:
+	if _year() >= 2000:
+		return true
+	_show_toast("Autobahnen gibt es erst ab dem Jahr 2000.")
+	_plan_painting = false
+	return false
+
+func _autobahn_halt(text: String) -> void:
+	_show_toast(text)
+	_plan_painting = false
+
+func _autobahn_frei(t: Vector2i) -> bool:
+	var land_i: int = _welt.land_index_bei(t)
+	return _welt.kachel_gueltig(t) and not _tile_belegt(t) and not _welt.schienen.has(t) and not _welt.bach.has(t) and not _welt.ist_parkplatz(t) \
+		and not _welt.orte_zu.has(t) and not (land_i >= 0 and _welt.land_fest(land_i)) and not (_welt.bahn != null and (t.x == _welt.bahn.spalte or _welt.bahn.im_weg(t)))
+
+# Ein Stueck sind 2 x 2 Felder; Nachbarstuecke haengen von selbst zusammen
+func _autobahn_bauen(k: Vector2i) -> void:
+	if not _autobahn_jahr():
+		return
+	var ab = _welt.autobahn
+	var a: Vector2i = ab.anker(k)
+	if ab.bloecke.has(a):
+		return
+	var felder: Array = ab.felder(a)
+	var preis := 0.0
+	var durch: Dictionary = {}
+	for t in felder:
+		if ab.rampen.has(t) or not _autobahn_frei(t):
+			_autobahn_halt("Hier ist kein Platz: Die Autobahn braucht 2 mal 2 freie Felder.")
+			return
+		if gelaende.frage(t, 1):   # erst planieren
+			_plan_painting = false
+			return
+		preis += BRUECKE_PREIS if _welt.boden.get(t, "gras") == "wasser" else AUTOBAHN_PREIS
+		if _welt.strassen.has(t):   # eine Strasse quer darunter bleibt
+			var achse := Vector2i.ZERO
+			for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+				for s in [d, -d]:
+					if not t + s in felder and _welt.strassen.has(t + s) and not ab.betrifft(t + s):
+						achse = d
+			var laengs: Vector2i = Vector2i.ZERO
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if ab.bloecke.has(a + d * 2):
+					laengs = Vector2i(absi(d.x), absi(d.y))
+			if achse == Vector2i.ZERO or achse == laengs:
+				_autobahn_halt("Hier läuft eine Straße. Die Autobahn geht nur quer darüber.")
+				return
+			for u in felder:
+				if Vector2(u - t).cross(Vector2(achse)) == 0.0:
+					durch[u] = achse
+	if not _pay(preis):
+		_geld_fehlt(preis)
+		_plan_painting = false
+		return
+	_schritt_geld += preis
+	ab.lege(a, durch)
+	for t in felder:   # Baeume weichen
+		var i: int = _welt.land_index_bei(t)
+		if i >= 0:
+			_welt.land.remove_at(i)
+	_autobahn_fertig()
+	if not _autobahn_hinweis:
+		_autobahn_hinweis = true
+		_show_toast("Autobahn: %d € je Stück, einmalig. Mit „Auf- und Abfahrt“ kommen Autos hinauf. Mehr Verkehr heißt mehr CO2: Bahn und Rad sind besser fürs Klima." % int(AUTOBAHN_PREIS * 4))
+
+func _auffahrt_bauen(k: Vector2i) -> void:
+	if not _autobahn_jahr():
+		return
+	var ab = _welt.autobahn
+	if ab.betrifft(k) or not _autobahn_frei(k) or _welt.boden.get(k, "gras") == "wasser":
+		_autobahn_halt("Tippe auf ein freies Feld direkt neben einem geraden Stück Autobahn.")
+		return
+	var wohin := Vector2i.ZERO
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if not ab.ist_block(k + d) or ab.durchlass.has(k + d):
+			continue
+		var achse: Vector2i = ab.achse(ab.anker(k + d))
+		if achse != Vector2i.ZERO and (wohin == Vector2i.ZERO or Vector2(achse).dot(Vector2(d)) == 0.0):
+			wohin = d
+	if wohin == Vector2i.ZERO:
+		_autobahn_halt("Tippe auf ein freies Feld direkt neben einem geraden Stück Autobahn.")
+		return
+	if _welt.strassen.has(k):   # nur ein Strassenende, das gerade darauf zulaeuft
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if d != -wohin and d != wohin and _welt.strassen.has(k + d):
+				_autobahn_halt("Hier geht die Straße weiter. Die Auffahrt braucht ein Straßenende oder ein freies Feld.")
+				return
+	var preis: float = float(PLAN_PREIS["auffahrt"])
+	if not _pay(preis):
+		_geld_fehlt(preis)
+		_plan_painting = false
+		return
+	_schritt_geld += preis
+	ab.lege_rampe(k, wohin)
+	var i: int = _welt.land_index_bei(k)
+	if i >= 0:
+		_welt.land.remove_at(i)
+	_autobahn_fertig()
+	_plan_painting = false
+	if not _welt.strassen.has(k - wohin):
+		_show_toast("Auffahrt gebaut. Führe jetzt eine Straße bis an ihr unteres Ende.")
+
+# Strasse quer unter der Autobahn durch (nur an einem geraden Stueck)
+func _durchlass_bauen(k: Vector2i) -> void:
+	var ab = _welt.autobahn
+	if ab.rampen.has(k) or ab.durchlass.has(k):
+		return
+	var a: Vector2i = ab.anker(k)
+	var laengs: Vector2i = ab.achse(a)
+	if laengs == Vector2i.ZERO:
+		_autobahn_halt("Unter der Autobahn geht die Straße nur gerade quer durch, nicht in der Kurve.")
+		return
+	var achse := Vector2i(laengs.y, laengs.x)
+	var preis: float = 2.0 * float(PLAN_PREIS["strasse"])
+	if not _pay(preis):
+		_geld_fehlt(preis)
+		_plan_painting = false
+		return
+	_schritt_geld += preis
+	for t in ab.felder(a):
+		if Vector2(t - k).cross(Vector2(achse)) == 0.0:
+			ab.durchlass[t] = achse
+	_autobahn_fertig()
+
+func _autobahn_fertig() -> void:
+	_welt._rechne_zufahrten()
+	_welt.queue_redraw()
+	_welt.baue_landschaft()
+	_welt.speichern()
+
 func _plan_paint_eins(k: Vector2i) -> void:
 	if KREUZ_PREIS.has(_plan_tool):   # ein Antippen je Stelle
 		if not _plan_painting or k != _prell_letzt:
@@ -8776,7 +8908,7 @@ func _plan_paint_eins(k: Vector2i) -> void:
 			return
 		_male_bezahlt(k, _plan_tool)
 		return
-	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "landstrasse", "parkplatz", "parkplatz_sand", "autobahn", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
+	var weg_art: bool = _plan_tool in ["strasse", "strasse_alt", "landstrasse", "parkplatz", "parkplatz_sand", "strasse_weg", "pfad", "pfad_asphalt", "pfad_weg", "radweg", "radweg_weg"]
 	if _tile_belegt(k) and not (weg_art and _eigener_freier_grund(k)):
 		_show_toast("Hier steht ein Gebäude oder Bauplatz. Straßen gehen nur auf freiem Boden oder auf deinem eigenen leeren Grund.")
 		return
@@ -8789,24 +8921,13 @@ func _plan_paint_eins(k: Vector2i) -> void:
 		_plan_painting = false
 		return
 	if _plan_tool == "autobahn":
-		if _year() < 2000:
-			_show_toast("Autobahnen gibt es erst ab dem Jahr 2000.")
-			return
-		if not _welt.kachel_gueltig(k) or _welt.boden.get(k, "gras") == "wasser":
-			return
-		if not _welt.strassen.has(k) and _welt.zu_nah_am_wasser(k):
-			_show_toast("Straßen halten zwei Felder Abstand zum Wasser.")
-			return
-		if not _welt._ist_autobahn(k):
-			if not _pay(AUTOBAHN_PREIS):
-				_geld_fehlt(AUTOBAHN_PREIS)
-				_plan_painting = false
-				return
-			_schritt_geld += AUTOBAHN_PREIS
-			if not _autobahn_hinweis:
-				_autobahn_hinweis = true
-				_show_toast("Autobahn: %d € je Kachel, einmalig. Schnell für Autos, aber mehr Verkehr heißt mehr CO2. Elektroautos und Bahn sind besser fürs Klima." % int(AUTOBAHN_PREIS))
-		_welt.male(k, "autobahn")
+		_autobahn_bauen(k)
+		return
+	if _plan_tool == "auffahrt":
+		_auffahrt_bauen(k)
+		return
+	if _plan_tool in ["strasse", "strasse_alt", "landstrasse"] and _welt.autobahn.betrifft(k):
+		_durchlass_bauen(k)
 		return
 	if _plan_tool in ["bruecke", "strasse"] and _welt.boden.get(k, "gras") == "wasser" and not _welt.strassen.has(k):
 		_bruecke_bauen(k)
@@ -10235,9 +10356,9 @@ func _monatsabrechnung() -> void:
 	_welt.rand_belegt = _tile_belegt
 	_welt.setze_randbaeume(_year())
 	_welt.setze_radwege(_year(), _radweg_orte(), _rad_ab())
-	if _year() >= 2000 and _ki != null and _awards.has("autobahn") and not _awards.has("autobahn_tipp"):
-		_awards["autobahn_tipp"] = true
-		_ki.zeige("🛣️ Die Stadt baut eine Autobahn. Aber Achtung: Mehr Autos heißt mehr CO2. Bahn, Rad und zu Fuß sind besser fürs Klima.")
+	if _year() >= 2000 and _ki != null and not _awards.has("autobahn_tipp2"):
+		_awards["autobahn_tipp2"] = true
+		_ki.zeige("🛣️ Ab jetzt kannst du in „Stadt planen“ eine Autobahn bauen. Aber Achtung: Mehr Autos heißt mehr CO2. Bahn, Rad und zu Fuß sind besser fürs Klima.")
 	if _year() >= 1990 and _ki != null and not _awards.has("radweg_tipp"):
 		_awards["radweg_tipp"] = true
 		_ki.zeige("🚲 Die Stadt baut jetzt Radwege und Gehsteige. Wer radelt oder zu Fuß geht, macht kein CO2.")

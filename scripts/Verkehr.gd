@@ -69,6 +69,8 @@ func _ist_weg(k: Vector2i, fahrzeug: bool) -> bool:
 	if welt.strassen.has(k):
 		if not fahrzeug and welt.berg != null and welt.Berg.nur_autos(k):
 			return false
+		if not fahrzeug and welt.autobahn.betrifft(k) and not welt.autobahn.durchlass.has(k):
+			return false
 		return not fahrzeug or not welt.ist_parkplatz(k) and not welt.sperren.has(k) and not welt.autofrei.has(k)   # auf Parkplaetzen faehrt der Verkehr nicht durch
 	return not fahrzeug and welt.wege.has(k)
 
@@ -90,6 +92,8 @@ var _start_merk: Dictionary = {}
 func _geht(k: Vector2i, s: Vector2i, fahrzeug: bool) -> bool:
 	if not _ist_weg(k + s, fahrzeug) or fahrzeug and welt.gegen_einbahn(k, s):
 		return false
+	if welt.autobahn.betrifft(k) or welt.autobahn.betrifft(k + s):
+		return welt.autobahn.darf(k, s)
 	return not welt._fahrbar(k) or not welt._fahrbar(k + s) or absi(s.x) + absi(s.y) != 1 or welt.verbunden(k, s)
 
 
@@ -114,7 +118,7 @@ func _naechste(k: Vector2i, vorher: Vector2i, fahrzeug: bool, eis: bool = false)
 	for s in SEITEN + schraeg:
 		if fahrzeug and nur_bus.has(k + s) and not nur_bus.has(k):   # dort nur mit Ziel Busbahnhof
 			continue
-		if _geht(k, s, fahrzeug) and k + s != vorher:
+		if _geht(k, s, fahrzeug) and k + s != vorher and welt.autobahn.passt(k, k - vorher, s):
 			wahl.append(k + s)
 	if wahl.is_empty():
 		return vorher if _ist_weg(vorher, fahrzeug) else k
@@ -250,7 +254,7 @@ func _tor(fabrik: Array) -> Vector2i:
 	var best := Vector2i(-99, -99)
 	var note := INF
 	for k in welt.strassen:
-		if nur_bus.has(k) or welt.ist_parkplatz(k) or welt.sperren.has(k) or welt.autofrei.has(k):
+		if nur_bus.has(k) or welt.ist_parkplatz(k) or welt.sperren.has(k) or welt.autofrei.has(k) or welt.autobahn.betrifft(k):
 			continue
 		var d: float = Vector2(k).distance_to(mitte) - (0.6 if k.x >= fabrik[0].x + int(fabrik[1]) or k.y >= fabrik[0].y + int(fabrik[1]) else 0.0)   # vorne sind die Tore
 		if d < note:
@@ -296,7 +300,7 @@ func _fahrt_suchen(a: Vector2i, b: Vector2i, bus: bool) -> Array:
 	while i < schlange.size() and not vorher.has(b):
 		for s in SEITEN + welt.schraeg_von("strasse", schlange[i]):   # auch schraege 45-Grad-Stuecke
 			var u: Vector2i = schlange[i] + s
-			if _geht(schlange[i], s, true) and not vorher.has(u) and (bus or not nur_bus.has(u)):
+			if _geht(schlange[i], s, true) and not vorher.has(u) and (bus or not nur_bus.has(u)) and welt.autobahn.passt(schlange[i], schlange[i] - vorher[schlange[i]], s):
 				vorher[u] = schlange[i]
 				schlange.append(u)
 		i += 1
@@ -1247,6 +1251,8 @@ func _setze_ort(t, delta: float) -> void:
 		seite = 0.22
 	elif t.art == "mensch":
 		seite = 0.33 if welt.strassen.has(t.von) else 0.09
+	if t.art in Teilnehmer.FAHRZEUGE and welt.autobahn.ist_block(t.nach):   # zwei Spuren je Richtung
+		seite = 0.22 if t.get_index() % 2 == 0 else -0.22
 	var ziel: Vector2 = rechts * seite
 	t.spur = t.spur.lerp(ziel, minf(1.0, delta * 6.0)) if t.spur != Vector2.INF else ziel
 	var kachel: Vector2 = Vector2(t.von) + Vector2(0.5, 0.5) + richtung * t.anteil + t.spur
@@ -1268,12 +1274,16 @@ func _setze_ort(t, delta: float) -> void:
 		if hub <= 0.0 and Rect2(b.x + 3.0, b.y - 1.0, 1.5, 3.0).has_point(kachel):
 			sortier = maxf(sortier, welt.bruecken_tiefe + 7.0 + ort.y * 0.001)
 	sortier = _vor_haeusern(kachel, ort.x, sortier)
+	var hoch: float = welt.autobahn.hub(kachel, richtung)
+	if hoch > 0.0:   # oben auf der Autobahn: nach den Feldern davor zeichnen
+		ort.y -= hoch
+		sortier = maxf(sortier, welt.iso(kachel.floor()).y + welt.KACHEL_H + 2.0)
 	for r in welt._neue_reihen:   # oben auf der Ueberfuehrung: vor ihrem Bild
 		if r.size() > 5 and r[5] == "ueber" and welt.neue_bruecke_hub(kachel) > 1.0:
 			var s: float = (kachel - Vector2(r[0])).dot(Vector2(r[1]))
 			if s >= -float(r[3]) and s <= float(int(r[2]) + int(r[4])):
 				sortier = maxf(sortier, welt.deck_sortier(r) + 1.0 + ort.y * 0.001)
-	t.self_modulate.a = 0.0 if welt.unter_deckel(kachel) else 1.0
+	t.self_modulate.a = 0.0 if welt.unter_deckel(kachel) or welt.autobahn.unten(kachel, richtung) else 1.0
 	if im_busbahnhof != null and welt._knoten.has(im_busbahnhof):   # vor dem Bussteig, hinter Baum und Schild
 		sortier = welt.tiefe_von(welt._knoten[im_busbahnhof]) + 0.5
 	if t.bank != null and is_instance_valid(t.bank.bild) and (t.von == t.bank.k or t.nach == t.bank.k):   # vor der Bank, nicht dahinter

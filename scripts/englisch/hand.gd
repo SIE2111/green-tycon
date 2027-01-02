@@ -2252,4 +2252,13 @@ const T := {
 	"und Zubehör": "and accessories",
 	"aus Max' Lager": "from Max' storage",
 	"📅 Heute ist der %s%d.": "📅 Today is %s%d.",
+	"↗️ Auf- und Abfahrt (ab 2000)": "↗️ On and off ramp (from 2000)",
+	"Hier ist kein Platz: Die Autobahn braucht 2 mal 2 freie Felder.": "No room here: the motorway needs 2 by 2 free tiles.",
+	"Hier läuft eine Straße. Die Autobahn geht nur quer darüber.": "A road runs here. The motorway can only cross it.",
+	"Autobahn: %d € je Stück, einmalig. Mit „Auf- und Abfahrt“ kommen Autos hinauf. Mehr Verkehr heißt mehr CO2: Bahn und Rad sind besser fürs Klima.": "Motorway: %d € per piece, one-off. With “On and off ramp” cars can get up. More traffic means more CO2: trains and bikes are better for the climate.",
+	"Tippe auf ein freies Feld direkt neben einem geraden Stück Autobahn.": "Tap a free tile right next to a straight piece of motorway.",
+	"Hier geht die Straße weiter. Die Auffahrt braucht ein Straßenende oder ein freies Feld.": "The road goes on here. The ramp needs a road end or a free tile.",
+	"Auffahrt gebaut. Führe jetzt eine Straße bis an ihr unteres Ende.": "Ramp built. Now lead a road to its lower end.",
+	"Unter der Autobahn geht die Straße nur gerade quer durch, nicht in der Kurve.": "A road can only pass straight under the motorway, not at a bend.",
+	"🛣️ Ab jetzt kannst du in „Stadt planen“ eine Autobahn bauen. Aber Achtung: Mehr Autos heißt mehr CO2. Bahn, Rad und zu Fuß sind besser fürs Klima.": "🛣️ From now on you can build a motorway in “Plan the city”. But careful: more cars means more CO2. Trains, bikes and walking are better for the climate.",
 }

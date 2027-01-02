@@ -1,5 +1,5 @@
 extends RefCounted
-# Die Stadt waechst (Wunsch des Nutzers): jedes Jahr ein paar Felder neue Strasse, ab 2000 eine Autobahn.
+# Die Stadt waechst (Wunsch des Nutzers): jedes Jahr ein paar Felder neue Strasse. Die Autobahn baut seit 2.1.2027 nur Max.
 # Gebaeude, Grundstuecke, Wasser und Landschaft bleiben frei. Der Stand steht in map._awards.
 
 const STRASSE_JE_JAHR := 3
@@ -19,7 +19,6 @@ func wachsen() -> void:
 		return
 	var bis: int = int(map._awards.get("netz_bis", 1980))
 	var jahr: int = map._year()
-	_autobahn(w, jahr)
 	_ring(w, jahr)
 	if jahr <= bis:
 		return
@@ -61,47 +60,6 @@ func _strasse(w) -> void:
 			if not w.zu_nah_am_wasser(neu) and _frei(w, neu) and not w.strassen.has(neu + seite) and not w.strassen.has(neu - seite):
 				w.strassen[neu] = true
 				return
-
-# Ab 2000 eine Autobahn von Rand zu Rand, laengs zum Fluss, jedes Jahr ein paar Felder
-func _autobahn(w, jahr: int) -> void:
-	var bis: int = int(map._awards.get("autobahn_bis", AUTOBAHN_AB - 1))
-	if jahr <= bis:
-		return
-	if not map._awards.has("autobahn"):
-		var beste: Array = []
-		for x in range(-w.RAND + 2, w.N + w.RAND - 2):
-			var lauf: Array = []
-			for y in range(-w.RAND, w.N + w.RAND):
-				if _darf_autobahn(w, Vector2i(x, y)):
-					lauf.append(y)
-					if beste.is_empty() or lauf.size() > int(beste[2]):
-						beste = [x, lauf[0], lauf.size()]
-				else:
-					lauf.clear()
-		if beste.is_empty() or int(beste[2]) < 8:
-			return
-		map._awards["autobahn"] = [beste[0], beste[1], beste[2], 0]
-	var a: Array = map._awards["autobahn"]
-	var mehr: int = mini((jahr - bis) * AUTOBAHN_JE_JAHR, int(a[2]) - int(a[3]))
-	for i in mehr:
-		var k := Vector2i(int(a[0]), int(a[1]) + int(a[3]))
-		if _darf_autobahn(w, k):   # inzwischen Bebautes bleibt stehen
-			w.male(k, "autobahn")
-		a[3] = int(a[3]) + 1
-	map._awards["autobahn_bis"] = jahr
-	if mehr > 0:
-		w._rechne_zufahrten()
-		w.queue_redraw()
-		w.speichern()
-
-# Freies Land oder eine querende Strasse; nie neben einer laengs laufenden
-func _darf_autobahn(w, k: Vector2i) -> bool:
-	if not w.kachel_gueltig(k) or w.boden.get(k, "gras") != "gras" or w.schienen.has(k) or w.orte_zu.has(k) or w.land_index_bei(k) >= 0 or map._tile_belegt(k) or w.zu_nah_am_wasser(k):
-		return false
-	for seite in [Vector2i(1, 0), Vector2i(-1, 0)]:
-		if w.strassen.has(k + seite) and (w.strassen.has(k + seite + Vector2i(0, 1)) or w.strassen.has(k + seite - Vector2i(0, 1))):
-			return false
-	return true
 
 # ---- Schienenkreis mit Bahnhof (Wunsch des Nutzers 22.12.2026) ----
 # Ein Kreis (Rechteck mit schraegen Ecken) zweigt vom grossen Gleis ab. Auf der Aussenseite liegt der Bahnhofsgrund
